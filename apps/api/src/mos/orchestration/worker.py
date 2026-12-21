@@ -99,6 +99,7 @@ from mos.orchestration.activities import (
     SpendCheckActivities,
     SyncActivities,
     TranslationDraftActivities,
+    TrendScoutActivities,
     WhatsAppBroadcastActivities,
     WhatsAppBroadcastCheckActivities,
     WhatsAppTemplateActivities,
@@ -157,6 +158,7 @@ from mos.orchestration.workflows import (
     SpendCheckWorkflow,
     TaskGraphWorkflow,
     TranslationDraftWorkflow,
+    TrendScoutWorkflow,
     WebCaptureWorkflow,
     WeeklyReviewWorkflow,
     WhatsAppBroadcastWorkflow,
@@ -232,6 +234,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         translations = TranslationDraftActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         business = BusinessDraftActivities(deps.maker)
+        scouts = TrendScoutActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
         crm_sync_checks = CrmSyncCheckActivities(deps.maker)
@@ -281,6 +284,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             TranslationDraftWorkflow,
             ProfileDraftWorkflow,
             BusinessDraftWorkflow,
+            TrendScoutWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
             CrmSyncWorkflow,
@@ -380,6 +384,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             business.prepare,
             business.record,
             business.fail,
+            scouts.prepare,
+            scouts.record,
+            scouts.fail,
             publish_checks.check,
             reply_checks.check,
             crm_sync_checks.check,

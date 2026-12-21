@@ -4,7 +4,7 @@
 Brand Guardian and the content critic in turn); each verdict is kept as an AI review.
 
 Revision ID: 0395
-Revises: 0237
+Revises: 0380
 """
 
 import sqlalchemy as sa
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0395"
-down_revision = "0237"
+down_revision = "0380"
 branch_labels = None
 depends_on = None
 

@@ -435,6 +435,19 @@ class BusinessDraftRunRequest(BaseModel):
         return f"business-draft:{self.draft_id}"
 
 
+class TrendScoutRunRequest(BaseModel):
+    """Ask the trend scout what is coming up (``TrendScout``); its steps and report have the
+    profile draft's shapes."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    scout_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"trend-scout:{self.scout_id}"
+
+
 class ProfileDraftStep(BaseModel):
     """What runs next: the brand profiler's task, or nothing."""
 

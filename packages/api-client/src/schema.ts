@@ -1381,6 +1381,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ai Tools
+         * @description The AI tools the Studio works with and whether each is on here.
+         */
+        get: operations["list_ai_tools_api_v1_orgs__org_id__brands__brand_id__ai_tools_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies": {
         parameters: {
             query?: never;
@@ -2042,6 +2062,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Auto Posts
+         * @description Newest first, each with its stage.
+         */
+        get: operations["list_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_get"];
+        put?: never;
+        /**
+         * Start Auto Post
+         * @description Your AI team makes the post for a calendar entry with no brief yet: code drafts the
+         *     brief (covering the inspirations named) and sends it for review; after each approval
+         *     the next writer starts by itself. 409 ``brief_exists`` when the entry has a brief.
+         */
+        post: operations["start_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Auto Post */
+        get: operations["get_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}/proceed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Proceed Auto Post
+         * @description Does the next step that needs no decision, as the person asking (409 ``waiting``
+         *     while a person has to decide or a writer is at work; 422 ``picture_needed`` when the
+         *     post's format shows media and none was picked).
+         */
+        post: operations["proceed_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__proceed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions": {
         parameters: {
             query?: never;
@@ -2540,6 +2625,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Campaign Series
+         * @description A new planned campaign of post series, every post a planned calendar entry with notes
+         *     for the AI writer. Nothing is written, published or sent.
+         */
+        post: operations["create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Campaign Series
+         * @description The days, topics and notes the campaign's posts would get. Plans nothing.
+         */
+        post: operations["preview_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
         parameters: {
             query?: never;
@@ -2594,6 +2720,47 @@ export interface paths {
          *     calendar entries. Nothing is published and no content is copied.
          */
         post: operations["repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaign Series
+         * @description The campaign's series in order, each with its posts in order.
+         */
+        get: operations["list_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_get"];
+        put?: never;
+        /**
+         * Add Follow Up
+         * @description A further series on the campaign, by default from the day after its last series.
+         */
+        post: operations["add_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Follow Up */
+        post: operations["preview_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4754,6 +4921,73 @@ export interface paths {
          */
         post: operations["revoke_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys__key_id__revoke_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Inspirations
+         * @description The brand's inspirations, newest first.
+         */
+        get: operations["list_inspirations_api_v1_orgs__org_id__brands__brand_id__inspirations_get"];
+        put?: never;
+        /**
+         * Add Inspiration
+         * @description A link, a note or an uploaded picture to take after; picking a caught item twice
+         *     returns the one kept.
+         */
+        post: operations["add_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/caught": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Caught
+         * @description What the app caught by itself: big events and viral trends the AI team named (its
+         *     suggestions, to check), festivals and seasons ahead, rising search terms and competitor
+         *     changes that are still new.
+         */
+        get: operations["list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Inspiration
+         * @description Takes it off the list; briefs that name it keep it.
+         */
+        delete: operations["remove_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations__inspiration_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -9579,6 +9813,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Trend Scout
+         * @description Asks the AI team for the big events and viral trends ahead (launches, award nights,
+         *     big films, sporting events, viral formats) for the world and the brand's countries. It
+         *     names them from what it knows, with no source; they show in caught when it is done.
+         */
+        post: operations["ask_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest Trend Scout */
+        get: operations["latest_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/trends": {
         parameters: {
             query?: never;
@@ -13001,6 +13274,28 @@ export interface components {
             /** Domain */
             domain: string;
         };
+        /** AiToolOut */
+        AiToolOut: {
+            /** Does */
+            does: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "writing" | "pictures" | "video" | "stock";
+            /** Maker */
+            maker: string;
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @description on: answers real work; practice: a stand-in answers; off: not set up.
+             * @enum {string}
+             */
+            state: "on" | "practice" | "off";
+        };
         /** AlertsOut */
         AlertsOut: {
             /** Alerts */
@@ -13763,6 +14058,98 @@ export interface components {
             next_after_seq: number | null;
             /** Next Before Seq */
             next_before_seq?: number | null;
+        };
+        /** AutoPostIn */
+        AutoPostIn: {
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Inspiration Ids */
+            inspiration_ids?: string[];
+            /**
+             * Say
+             * @description What the owner wants said (an offer, an occasion), if anything.
+             */
+            say?: string | null;
+        };
+        /** AutoPostOut */
+        AutoPostOut: {
+            /** Adaptation Id */
+            adaptation_id: string | null;
+            /** Adaptation Status */
+            adaptation_status: string | null;
+            /** Brief Id */
+            brief_id: string | null;
+            /** Brief Status */
+            brief_status: string | null;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Channel */
+            channel: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string | null;
+            /**
+             * Headline
+             * @description The AI's main version, once written.
+             */
+            headline: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inspirations */
+            inspirations: components["schemas"]["InspirationOut"][];
+            /** Master Content Id */
+            master_content_id: string | null;
+            /** Master Status */
+            master_status: string | null;
+            /**
+             * Needs Picture
+             * @description The format shows pictures or video: going on to the post needs them.
+             */
+            needs_picture: boolean;
+            /**
+             * Next Step
+             * @description What going on does now; null while it waits.
+             */
+            next_step: string | null;
+            /**
+             * Picture Ids
+             * @description The pictures or videos the channel post shows (asset versions).
+             */
+            picture_ids: string[];
+            /** Planned Local */
+            planned_local: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Started By
+             * Format: uuid
+             */
+            started_by: string;
+            /** Topic */
+            topic: string | null;
+            /**
+             * Waiting
+             * @description What it waits for, in words.
+             */
+            waiting: string | null;
         };
         /** AutonomyChangeOut */
         AutonomyChangeOut: {
@@ -14601,6 +14988,11 @@ export interface components {
              * @description On or before the planned day.
              */
             due_on?: string | null;
+            /**
+             * Inspiration Ids
+             * @description The brand's inspirations the content must cover.
+             */
+            inspiration_ids?: string[];
             /** Key Messages */
             key_messages?: string[];
             /** Notes */
@@ -14678,6 +15070,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Inspiration Ids */
+            inspiration_ids: string[];
             /** Key Messages */
             key_messages: string[];
             /** Kpi Key */
@@ -14740,6 +15134,11 @@ export interface components {
              * @description On or before the planned day.
              */
             due_on?: string | null;
+            /**
+             * Inspiration Ids
+             * @description The brand's inspirations the content must cover.
+             */
+            inspiration_ids?: string[];
             /** Key Messages */
             key_messages?: string[];
             /** Notes */
@@ -15916,6 +16315,45 @@ export interface components {
             /** Posts Planned */
             posts_planned: number;
         };
+        /** CampaignSeriesIn */
+        CampaignSeriesIn: {
+            /**
+             * Campaign Type
+             * @default other
+             * @enum {string}
+             */
+            campaign_type: "always_on" | "launch" | "seasonal" | "promotion" | "brand_building" | "performance" | "other";
+            /** Description */
+            description?: string | null;
+            /**
+             * Kpi Key
+             * @description The number that judges every post.
+             */
+            kpi_key: string;
+            /** Name */
+            name: string;
+            /**
+             * Objective Id
+             * Format: uuid
+             * @description The goal every post serves.
+             */
+            objective_id: string;
+            /** Parts */
+            parts: components["schemas"]["PostSeriesPartIn"][];
+        };
+        /** CampaignSeriesOut */
+        CampaignSeriesOut: {
+            campaign: components["schemas"]["CampaignOut"];
+            /**
+             * Left Out
+             * @description Posts that could not be planned, each with why.
+             */
+            left_out: string[];
+            /** Posts Planned */
+            posts_planned: number;
+            /** Series */
+            series: components["schemas"]["PostSeriesOut"][];
+        };
         /** CampaignSpendOut */
         CampaignSpendOut: {
             /** Brand Id */
@@ -16017,6 +16455,41 @@ export interface components {
              * @description The share of the objective weights it could be scored on.
              */
             weight_covered?: string | null;
+        };
+        /** CaughtOut */
+        CaughtOut: {
+            /**
+             * Classification
+             * @default measured
+             * @enum {string}
+             */
+            classification: "measured" | "estimated";
+            /**
+             * Day
+             * Format: date
+             * @description When it was seen, or when the festival or season starts.
+             */
+            day: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "trend" | "season" | "competitor" | "scout";
+            /** Post Idea */
+            post_idea?: string | null;
+            /** Ref */
+            ref: string;
+            /** Sure */
+            sure?: ("low" | "medium" | "high") | null;
+            /** Title */
+            title: string;
+            /**
+             * Where
+             * @description "world" or a two-letter country.
+             */
+            where?: string | null;
         };
         /** ChainReportOut */
         ChainReportOut: {
@@ -20912,6 +21385,82 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** InspirationIn */
+        InspirationIn: {
+            /**
+             * Asset Id
+             * @description A picture uploaded to the media library (kind picture).
+             */
+            asset_id?: string | null;
+            /**
+             * Caught Ref
+             * @description What the app caught, as listed by GET inspirations/caught.
+             */
+            caught_ref?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "picture" | "link" | "note";
+            /**
+             * Note
+             * @description What to take from it.
+             */
+            note?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "competitor" | "other_industry" | "trend" | "own" | "other" | "caught";
+            /** Title */
+            title: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** InspirationOut */
+        InspirationOut: {
+            /** Asset Id */
+            asset_id: string | null;
+            /** Caught Ref */
+            caught_ref: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "picture" | "link" | "note";
+            /** Note */
+            note: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "competitor" | "other_industry" | "trend" | "own" | "other" | "caught";
+            /** Source Label */
+            source_label: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
         /** InterestIn */
         InterestIn: {
             /**
@@ -24910,6 +25459,231 @@ export interface components {
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
+        /** PostSeriesEventIn */
+        PostSeriesEventIn: {
+            /**
+             * Name
+             * @example Mumbai Indians vs Chennai
+             */
+            name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             * @description Wall-clock start in the brand's time zone.
+             */
+            starts_at: string;
+        };
+        /** PostSeriesFollowUpIn */
+        PostSeriesFollowUpIn: {
+            /**
+             * Kpi Key
+             * @description Left out: the campaign's.
+             */
+            kpi_key?: string | null;
+            /**
+             * Objective Id
+             * @description Left out: the campaign's.
+             */
+            objective_id?: string | null;
+            part: components["schemas"]["PostSeriesPartIn"];
+        };
+        /** PostSeriesOut */
+        PostSeriesOut: {
+            /** Channel */
+            channel: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Objective Id
+             * Format: uuid
+             */
+            objective_id: string;
+            /** Part */
+            part: number;
+            /** Post Count */
+            post_count: number;
+            /** Posts */
+            posts: components["schemas"]["PostSeriesPostOut"][];
+            /** Schedule */
+            schedule: {
+                [key: string]: unknown;
+            };
+            /**
+             * Schedule Kind
+             * @enum {string}
+             */
+            schedule_kind: "daily" | "weekly" | "every_n_days" | "dates" | "events";
+            /**
+             * Story
+             * @enum {string}
+             */
+            story: "theme" | "build_up" | "explainer" | "before_events";
+            /** Theme */
+            theme: string;
+        };
+        /** PostSeriesPartIn */
+        PostSeriesPartIn: {
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+            /**
+             * Ideas
+             * @description An idea for post 1, 2 …; empty ones follow the story.
+             */
+            ideas?: string[];
+            /**
+             * Name
+             * @description Left empty: Part 1, Part 2 …
+             * @default
+             */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            schedule: components["schemas"]["PostSeriesScheduleIn"];
+            /**
+             * Story
+             * @enum {string}
+             */
+            story: "theme" | "build_up" | "explainer" | "before_events";
+            /**
+             * Theme
+             * @example Foodie Friday
+             */
+            theme: string;
+        };
+        /** PostSeriesPartPreviewOut */
+        PostSeriesPartPreviewOut: {
+            /** Left Out */
+            left_out: string[];
+            /** Name */
+            name: string;
+            /** Posts */
+            posts: components["schemas"]["PostSeriesPostPreviewOut"][];
+            /**
+             * Story
+             * @enum {string}
+             */
+            story: "theme" | "build_up" | "explainer" | "before_events";
+        };
+        /** PostSeriesPostOut */
+        PostSeriesPostOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /**
+             * Planned At
+             * Format: date-time
+             */
+            planned_at: string;
+            /** Status */
+            status: string;
+            /** Timezone */
+            timezone: string;
+            /** Topic */
+            topic: string;
+            /** Version */
+            version: number;
+        };
+        /** PostSeriesPostPreviewOut */
+        PostSeriesPostPreviewOut: {
+            /** Brief */
+            brief: string;
+            /** Event */
+            event: string | null;
+            /** Number */
+            number: number;
+            /**
+             * Planned Local
+             * Format: date-time
+             * @description Wall-clock time in the brand's time zone.
+             */
+            planned_local: string;
+            /** Topic */
+            topic: string;
+        };
+        /** PostSeriesPreviewOut */
+        PostSeriesPreviewOut: {
+            /** Parts */
+            parts: components["schemas"]["PostSeriesPartPreviewOut"][];
+            /** Post Count */
+            post_count: number;
+            /** Timezone */
+            timezone: string;
+        };
+        /** PostSeriesScheduleIn */
+        PostSeriesScheduleIn: {
+            /**
+             * Count
+             * @description How many posts.
+             */
+            count?: number | null;
+            /** Dates */
+            dates?: string[];
+            /**
+             * End Date
+             * @description Included.
+             */
+            end_date?: string | null;
+            /** Events */
+            events?: components["schemas"]["PostSeriesEventIn"][];
+            /**
+             * Every
+             * @description weekly: every N weeks. every_n_days: every N days.
+             * @default 1
+             */
+            every: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "daily" | "weekly" | "every_n_days" | "dates" | "events";
+            /**
+             * Lead Hours
+             * @description events: hours before each.
+             * @default 3
+             */
+            lead_hours: number;
+            /**
+             * Post Time
+             * Format: time
+             * @description Time of day of each post.
+             * @default 11:00:00
+             */
+            post_time: string;
+            /**
+             * Start Date
+             * @description Repeating schedules: the first day. Left out: the day after the series before it ends (or today).
+             */
+            start_date?: string | null;
+            /**
+             * Weekdays
+             * @description weekly: 0 = Monday … 6 = Sunday.
+             */
+            weekdays?: number[];
+        };
         /** PostedIn */
         PostedIn: {
             /**
@@ -24943,6 +25717,14 @@ export interface components {
             context: string;
             /** Currency */
             currency: string;
+        };
+        /** ProceedIn */
+        ProceedIn: {
+            /**
+             * Asset Version Ids
+             * @description For the channel post: the brand's stored, licensed pictures or videos.
+             */
+            asset_version_ids?: string[];
         };
         /** ProductIn */
         ProductIn: {
@@ -28725,6 +29507,15 @@ export interface components {
              */
             format: string | null;
         };
+        /**
+         * ScoutState
+         * @description Whether the scout can be asked, and its latest run.
+         */
+        ScoutState: {
+            latest: components["schemas"]["TrendScoutOut"] | null;
+            /** Ready */
+            ready: boolean;
+        };
         /** SearchHit */
         SearchHit: {
             /**
@@ -31603,6 +32394,34 @@ export interface components {
              * @description What it waits for, in words.
              */
             waiting: string | null;
+        };
+        /** TrendScoutOut */
+        TrendScoutOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: number;
+            /** Knowledge Note */
+            knowledge_note: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "scouting" | "found" | "failed";
+            /** Summary */
+            summary: string | null;
         };
         /** TriageOut */
         TriageOut: {
@@ -37038,6 +37857,38 @@ export interface operations {
             };
         };
     };
+    list_ai_tools_api_v1_orgs__org_id__brands__brand_id__ai_tools_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiToolOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_anomalies_api_v1_orgs__org_id__brands__brand_id__anomalies_get: {
         parameters: {
             query?: {
@@ -38388,6 +39239,144 @@ export interface operations {
             };
         };
     };
+    list_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoPostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auto_post_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proceed_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__proceed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auto_post_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProceedIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_get: {
         parameters: {
             query?: {
@@ -39474,6 +40463,78 @@ export interface operations {
             };
         };
     };
+    create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignSeriesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSeriesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignSeriesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostSeriesPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get: {
         parameters: {
             query?: {
@@ -39638,6 +40699,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignRepeatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostSeriesOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostSeriesFollowUpIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSeriesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostSeriesFollowUpIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostSeriesPreviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -44233,6 +45401,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngestionKeyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_inspirations_api_v1_orgs__org_id__brands__brand_id__inspirations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspirationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaughtOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations__inspiration_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inspiration_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"];
                 };
             };
             /** @description Validation Error */
@@ -54709,6 +56010,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrendPageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendScoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoutState"];
                 };
             };
             /** @description Validation Error */

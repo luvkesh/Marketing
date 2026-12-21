@@ -1,0 +1,287 @@
+"""Posts the AI team makes (owner ask, 2026-12-21: "the app flow should be more AI-driven at
+every step ... we should see the auto version first, as done by AI, then the manual").
+
+A person asks once for a calendar entry that has no brief yet (``start``), optionally with
+inspirations the post must cover and a line on what to say. Code drafts the brief from the
+entry (its topic, what the plan says about it), the person's line and the inspirations,
+and sends it for review. From there the AI team does every step that needs no decision,
+as for a post from a picture (``mos.creative.photo_posts``, whose stages this reuses):
+
+- once a person approves the brief, the copywriter writes the main version and the Brand
+  Guardian reviews it (``mos.creative.production``);
+- once a person approves it, the social writer writes the post for the entry's channel and
+  format (``mos.creative.adaptation_production``). A format that shows pictures or video
+  waits until a person picks them (``proceed`` with ``pictures``), since only a person can
+  say a picture is right for the post.
+
+So the first thing people read is the AI's finished version; writing it by hand stays
+possible on the brief's page. Every decision stays a person's, as for any content, and
+never the decision of the person who wrote it (CLAUDE.md constraint 12): ``proceed`` never
+approves anything. Nothing here publishes.
+"""
+
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Final
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.creative import (
+    adaptation_production,
+    briefs,
+    formats,
+    inspirations,
+    photo_posts,
+    production,
+)
+from mos.creative.models import AutoPost, ContentBrief, Inspiration
+from mos.creative.photo_posts import AUTO_STEPS, NEXT_STEPS, Stage
+from mos.iam import service as iam
+from mos.planning.models import CalendarEntry
+
+MAX_SAY: Final = 300
+MAX_LISTED: Final = 200
+_WAITING: Final = {
+    "brief_review": "Approve the brief: your AI team then writes the post.",
+    "brief_rejected": "The brief was rejected: start a new version of it.",
+    "content_writing": "Your AI team is writing the post.",
+    "content_review": "Approve the main version: your AI team then makes the channel post.",
+    "post_writing": "Your AI team is writing the channel post.",
+    "post_needs_picture": "Pick or make the picture for this post: your AI team then writes it.",
+    "post_review": "Approve the post, or ask for changes.",
+    "ready": "The post is approved: schedule it in Publishing.",
+    "cancelled": "The calendar entry was cancelled.",
+}
+
+
+@dataclass(frozen=True)
+class StartIn:
+    calendar_entry_id: UUID
+    inspiration_ids: tuple[UUID, ...] = ()
+    # What the person wants said (an offer, an occasion), if anything.
+    say: str | None = None
+
+
+@dataclass(frozen=True)
+class Progress:
+    row: AutoPost
+    stage: Stage
+    next_step: str | None
+    waiting: str | None
+    inspirations: list[Inspiration] = field(default_factory=list)
+    # The entry's format shows pictures or video: the post step needs them chosen.
+    needs_picture: bool = False
+
+
+def _person(ctx: OrgContext) -> UUID:
+    if ctx.actor_type != "user" or ctx.actor_id is None:
+        raise ProblemError(403, "person_required", "a person asks the AI team for a post")
+    return ctx.actor_id
+
+
+def _needs(ctx: OrgContext, permission: str) -> None:
+    if permission not in ctx.permissions:
+        raise ProblemError(403, "forbidden", f"this step needs '{permission}'")
+
+
+def brief_values(entry: CalendarEntry, say: str | None, chosen: list[UUID]) -> dict[str, object]:
+    """The brief code drafts for the entry (see the module docstring)."""
+    messages = [say] if say else [entry.topic[:300]]
+    notes = entry.brief or None
+    return {"key_messages": messages, "notes": notes, "inspiration_ids": chosen}
+
+
+async def start(session: AsyncSession, ctx: OrgContext, brand_id: UUID, body: StartIn) -> AutoPost:
+    who = _person(ctx)
+    _needs(ctx, "creative.write")
+    say = " ".join(body.say.split()) if body.say else None
+    if say is not None and len(say) > MAX_SAY:
+        raise ProblemError(422, "say_too_long", f"keep it to {MAX_SAY} characters")
+    entry = await session.get(CalendarEntry, body.calendar_entry_id)
+    if entry is None or entry.brand_id != brand_id:
+        raise not_found("calendar entry")
+    if entry.status == "cancelled":
+        raise ProblemError(409, "entry_cancelled", "the calendar entry was cancelled")
+    started = await session.scalar(
+        select(AutoPost.id).where(AutoPost.calendar_entry_id == entry.id)
+    )
+    if started is not None:
+        raise ProblemError(
+            409, "already_started", "your AI team is already making this post", {"id": str(started)}
+        )
+    kept = await session.scalar(
+        select(ContentBrief.id).where(
+            ContentBrief.calendar_entry_id == entry.id,
+            ContentBrief.status.in_(("draft", "in_review", "approved")),
+        )
+    )
+    if kept is not None:
+        raise ProblemError(
+            409, "brief_exists", "this entry already has a brief", {"brief_id": str(kept)}
+        )
+    chosen = list(dict.fromkeys(body.inspiration_ids))
+    row = AutoPost(
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        calendar_entry_id=entry.id,
+        started_by=who,
+        data_realm=entry.data_realm,
+    )
+    session.add(row)
+    await session.flush()
+    brief = await briefs.create(
+        session, ctx, brand_id, entry.id, values=brief_values(entry, say, chosen)
+    )
+    await briefs.move(
+        session, ctx, brand_id, brief.id, target="in_review", note=None, now=datetime.now(UTC)
+    )
+    await audit.record(
+        session,
+        ctx,
+        "creative.auto_post_started",
+        "auto_post",
+        row.id,
+        {
+            "brand_id": str(brand_id),
+            "calendar_entry_id": str(entry.id),
+            "brief_id": str(brief.id),
+            "inspirations": len(chosen),
+        },
+    )
+    return row
+
+
+async def get(session: AsyncSession, brand_id: UUID, post_id: UUID) -> AutoPost:
+    row = await session.get(AutoPost, post_id)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("auto post")
+    return row
+
+
+async def listed(session: AsyncSession, brand_id: UUID) -> list[AutoPost]:
+    rows = await session.scalars(
+        select(AutoPost)
+        .where(AutoPost.brand_id == brand_id)
+        .order_by(AutoPost.created_at.desc(), AutoPost.id)
+        .limit(MAX_LISTED)
+    )
+    return list(rows)
+
+
+async def progress(session: AsyncSession, row: AutoPost) -> Progress:
+    stage = await photo_posts.stage_of(session, row.calendar_entry_id)
+    found = await inspirations.by_id(
+        session, [] if stage.brief is None else stage.brief.inspiration_ids
+    )
+    chosen = [] if stage.brief is None else stage.brief.inspiration_ids
+    step = NEXT_STEPS.get(stage.stage)
+    shape = None if stage.entry is None else formats.limits(stage.entry.channel, stage.entry.format)
+    needs_picture = shape is not None and shape.min_media > 0
+    waiting = None if step is not None else _WAITING[stage.stage]
+    if stage.stage == "post_to_write":
+        step = "have the channel post written"
+        if needs_picture:
+            waiting = _WAITING["post_needs_picture"]
+    return Progress(
+        row,
+        stage,
+        step,
+        waiting,
+        [found[i] for i in chosen if i in found],
+        needs_picture,
+    )
+
+
+async def proceed(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: AutoPost,
+    pictures: tuple[UUID, ...] = (),
+) -> Progress:
+    """Does the next step that needs no decision, as ``ctx`` (see the module docstring).
+    The channel post shows ``pictures`` (stored, licensed versions of the brand's media);
+    a format that shows media needs them (422 ``picture_needed``)."""
+    _person(ctx)
+    _needs(ctx, "creative.write")
+    current = await progress(session, row)
+    stage = current.stage
+    if current.next_step is None:
+        raise ProblemError(409, "waiting", current.waiting or "nothing to do now")
+    if stage.stage == "brief_draft":
+        assert stage.brief is not None  # noqa: S101 (its stage)
+        await briefs.move(
+            session,
+            ctx,
+            row.brand_id,
+            stage.brief.id,
+            target="in_review",
+            note=None,
+            now=datetime.now(UTC),
+        )
+    elif stage.stage == "content_to_write":
+        assert stage.brief is not None  # noqa: S101 (its stage)
+        await production.request(session, ctx, row.brand_id, stage.brief.id)
+    elif stage.stage == "post_to_write":
+        assert stage.master is not None  # noqa: S101 (its stage)
+        assert stage.entry is not None  # noqa: S101 (its stage)
+        if current.needs_picture and not pictures:
+            raise ProblemError(422, "picture_needed", _WAITING["post_needs_picture"])
+        await adaptation_production.request(
+            session,
+            ctx,
+            row.brand_id,
+            stage.master.id,
+            [
+                adaptation_production.TargetIn(
+                    stage.entry.channel, stage.entry.format, tuple(dict.fromkeys(pictures))
+                )
+            ],
+        )
+    await audit.record(
+        session,
+        ctx,
+        "creative.auto_post_proceeded",
+        "auto_post",
+        row.id,
+        {"brand_id": str(row.brand_id), "stage": stage.stage, "step": current.next_step},
+    )
+    return await progress(session, row)
+
+
+async def after_approval(
+    session: AsyncSession, brand_id: UUID, calendar_entry_id: UUID
+) -> Progress | None:
+    """After a person approved this entry's brief or content: when the AI team makes its
+    post, the step that follows, as the person who asked. In a savepoint, so the approval
+    stands when a step is refused (``creative.auto_post_held``, audited; the post then
+    waits for ``proceed``)."""
+    row: AutoPost | None = await session.scalar(
+        select(AutoPost).where(
+            AutoPost.calendar_entry_id == calendar_entry_id, AutoPost.brand_id == brand_id
+        )
+    )
+    if row is None:
+        return None
+    try:
+        async with session.begin_nested():
+            starter = await iam.context_for(session, row.organization_id, row.started_by)
+            current = await progress(session, row)
+            while current.stage.stage in AUTO_STEPS and not (
+                current.stage.stage == "post_to_write" and current.needs_picture
+            ):
+                current = await proceed(session, starter, row)
+    except ProblemError as exc:
+        await audit.record(
+            session,
+            OrgContext(row.organization_id, "system", None),
+            "creative.auto_post_held",
+            "auto_post",
+            row.id,
+            {"brand_id": str(brand_id), "code": exc.code, "reason": exc.title[:300]},
+        )
+    return await progress(session, row)

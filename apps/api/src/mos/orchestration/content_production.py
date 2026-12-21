@@ -35,7 +35,7 @@ from mos.agents.runtime import InputContractError
 from mos.audience.models import AudienceSegment
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import claims, qa_team
+from mos.creative import claims, inspirations, qa_team
 from mos.creative import production as svc
 from mos.creative.models import (
     OPEN_PRODUCTION,
@@ -167,6 +167,7 @@ async def copy_input(session: AsyncSession, row: ContentProduction) -> CopyReque
     named = await claims.by_id(session, set(brief.claim_ids))
     usable = [named[c] for c in brief.claim_ids if c in named and c not in refused]
     facts = await builder.confirmed_facts(session, row.brand_id, today)
+    covers = await inspirations.for_writer(session, brief.inspiration_ids)
     return CopyRequest(
         brand_name=brand.name[:200],
         language=brand.default_language,
@@ -179,7 +180,7 @@ async def copy_input(session: AsyncSession, row: ContentProduction) -> CopyReque
             audience=None if audience is None else audience[:1_000],
             key_messages=list(brief.key_messages),
             cta=brief.cta,
-            notes=None if brief.notes is None else brief.notes[:4_000],
+            notes=_notes(brief.notes, covers),
             planned_day=planned_day,
         ),
         claims=[
@@ -194,6 +195,13 @@ async def copy_input(session: AsyncSession, row: ContentProduction) -> CopyReque
         facts=[CopyFact(key=f.title[:100], value=f.text[:2_000]) for f in facts[:MAX_FACTS]],
         revise=await svc.revision(session, row),
     )
+
+
+def _notes(notes: str | None, covers: str | None) -> str | None:
+    """The brief's notes for the writer, with the inspirations it must cover first, so a
+    long note never cuts them off."""
+    parts = [p for p in (covers, notes) if p]
+    return "\n\n".join(parts)[:4_000] if parts else None
 
 
 async def _write(

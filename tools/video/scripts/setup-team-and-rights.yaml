@@ -1,0 +1,217 @@
+format: 1
+id: setup-team-and-rights
+kind: explainer
+title:
+  en: Set up your team and their rights
+  hi: अपनी टीम और उनके अधिकार सेट करें
+summary:
+  en: Invite people, choose what each person may do and on which brands, and make roles of your own.
+  hi: लोगों को बुलाएँ, तय करें कि हर व्यक्ति क्या कर सकता है और किन ब्रांड पर, और अपनी खुद की भूमिकाएँ बनाएँ।
+languages: [en, hi]
+fixture: team-member
+narrator: fenrir
+music: calm
+icon: users
+
+chapters:
+  - id: intro
+    title: { en: Why it matters, hi: यह क्यों ज़रूरी है }
+    scenes:
+      - id: intro-card
+        type: card
+        card:
+          title: { en: "Your team, your rules", hi: "आपकी टीम, आपके नियम" }
+          points:
+            - { en: "Run it alone, or as a team", hi: "अकेले चलाएँ, या टीम के साथ" }
+            - { en: "Invite people with a link", hi: "लिंक से लोगों को बुलाएँ" }
+            - { en: "Give each person only the rights they need", hi: "हर व्यक्ति को बस ज़रूरी अधिकार दें" }
+            - { en: "Choose the brands they work on", hi: "चुनें कि वे किन ब्रांड पर काम करें" }
+          icon: users
+        say:
+          - en: Just one person is enough to set up and run AutoGrow X. But often, a business needs several people to run its digital marketing.
+            hi: AutoGrow X को सेट करने और चलाने के लिए बस एक व्यक्ति काफ़ी है। पर अक्सर, किसी व्यवसाय की डिजिटल मार्केटिंग चलाने के लिए कई लोगों की ज़रूरत होती है।
+            speak: { hi: "ऑटोग्रो एक्स को सेट करने और चलाने के लिए बस एक व्यक्ति काफ़ी है। पर अक्सर, किसी व्यवसाय की डिजिटल मार्केटिंग चलाने के लिए कई लोगों की ज़रूरत होती है।" }
+          - en: AutoGrow X lets you bring in your whole team, with an invite link.
+            hi: AutoGrow X आपको एक आमंत्रण लिंक से अपनी पूरी टीम को साथ लाने देता है।
+            speak: { hi: "ऑटोग्रो एक्स आपको एक आमंत्रण लिंक से अपनी पूरी टीम को साथ लाने देता है।" }
+          - en: You give each person the rights they need, and only those.
+            hi: आप हर व्यक्ति को वही अधिकार देते हैं जिनकी उसे ज़रूरत है, बस वही।
+          - en: In this video, you'll do just that, and choose which brands each person works on.
+            hi: इस वीडियो में, आप यही करेंगे, और चुनेंगे कि हर व्यक्ति किन ब्रांड पर काम करे।
+
+  - id: the-team
+    title: { en: The Team page, hi: टीम पेज }
+    scenes:
+      - id: team-page
+        type: app
+        route: /team
+        caption: { en: "Settings, then Team", hi: "सेटिंग्स, फिर टीम" }
+        say:
+          - en: Open Settings in the menu, and then Team.
+            hi: मेन्यू में सेटिंग्स खोलें, और फिर टीम।
+          - en: Here is everyone who can use this account, with their role, their brands and whether they're active.
+            hi: यहाँ हर वह व्यक्ति है जो इस खाते का उपयोग कर सकता है, उसकी भूमिका, उसके ब्रांड और वह सक्रिय है या नहीं।
+            say_as: { use: verb }
+          - en: You started the account, so you're the Super Admin. The Super Admin has every right, including budgets, payments and deleting the account.
+            hi: खाता आपने शुरू किया, इसलिए आप सुपर एडमिन हैं। सुपर एडमिन के पास हर अधिकार है, बजट, भुगतान और खाता हटाना भी।
+        steps:
+          - { do: ring, target: { role: table }, line: 1 }
+          - { do: ring, target: { role: cell, name: Super Admin, exact: true }, line: 2 }
+
+  - id: invite
+    title: { en: Invite someone, hi: किसी को बुलाएँ }
+    scenes:
+      - id: invite-form
+        type: app
+        caption: { en: Invite someone, hi: किसी को बुलाएँ }
+        say:
+          - en: To add someone, scroll down to Invite someone, and type their email address.
+            hi: किसी को जोड़ने के लिए, नीचे “किसी को बुलाएँ” तक जाएँ, और उनका ईमेल पता लिखें।
+            say_as: { address: noun }
+          - en: Then pick their role. Each role says, in one line, what it can do.
+            hi: फिर उनकी भूमिका चुनें। हर भूमिका एक पंक्ति में बताती है कि वह क्या कर सकती है।
+          - en: An analyst, for example, looks after your data sources and reads the activity history, but can't publish anything.
+            hi: उदाहरण के लिए, एक एनालिस्ट आपके डेटा स्रोत सँभालता है और गतिविधि इतिहास पढ़ता है, पर कुछ भी प्रकाशित नहीं कर सकता।
+          - en: For a Super Admin, an admin or an approver, the app first asks you to confirm it's you, with your second step.
+            hi: सुपर एडमिन, एडमिन या अप्रूवर के लिए, ऐप पहले आपसे दूसरे चरण से पुष्टि करवाता है कि यह आप ही हैं।
+        steps:
+          - { do: scroll, target: { role: region, name: Invite someone } }
+          - { do: zoom, target: { role: region, name: Invite someone }, scale: 1.3, line: 0 }
+          - { do: type, target: { label: Email, exact: true }, text: aman@sunriseholidays.example, line: 0 }
+          - { do: select, target: { css: "[aria-label='Invite someone'] select" }, option: "Analyst: Manages data sources and uploads, reads the activity history.", line: 1 }
+          - { do: ring, target: { css: "[aria-label='Invite someone'] select" }, line: 2 }
+          - { do: ring, target: { text: "Super Admin, Admin, Approver need you to confirm it's you first." }, line: 3 }
+      - id: invite-brands
+        type: app
+        caption: { en: Choose their brands, hi: उनके ब्रांड चुनें }
+        say:
+          - en: Next, choose their brands. All brands means every brand you have, and every brand you add later.
+            hi: इसके बाद, उनके ब्रांड चुनें। “सभी ब्रांड” का मतलब है आपका हर ब्रांड, और बाद में जोड़ा गया हर ब्रांड भी।
+          - en: Or choose Only these brands, and tick the ones they look after.
+            hi: या “सिर्फ़ ये ब्रांड” चुनें, और उन पर टिक करें जिन्हें वे सँभालते हैं।
+        steps:
+          - { do: ring, target: { css: "[aria-label='Invite someone'] label:has-text('All brands')" }, line: 0 }
+          - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Only these brands')" }, line: 1 }
+          - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" }, line: 1 }
+      - id: invite-link
+        type: app
+        caption: { en: A link for you to send, hi: आपके भेजने के लिए एक लिंक }
+        say:
+          - en: Now press Create invitation, and you get a link.
+            hi: अब “आमंत्रण बनाएँ” दबाएँ, और आपको एक लिंक मिलता है।
+          - en: No email is sent from here yet, so send the link to them yourself.
+            hi: अभी यहाँ से कोई ईमेल नहीं जाता, इसलिए लिंक उन्हें खुद भेजें।
+          - en: They sign in with that same email address, and press Accept and join. Until then, you'll find them under Open invitations.
+            hi: वे उसी ईमेल पते से साइन इन करते हैं, और “स्वीकार करें और जुड़ें” दबाते हैं। तब तक, वे आपको “खुले आमंत्रण” में मिलेंगे।
+            say_as: { address: noun }
+        steps:
+          - { do: click, target: { role: button, name: Create invitation }, line: 0 }
+          - { do: ring, target: { label: Invitation link }, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: scroll, target: { text: Open invitations, exact: true }, line: 2 }
+          - { do: ring, target: { role: listitem, name: "Invitation for aman@sunriseholidays.example" }, line: 2 }
+
+  - id: roles
+    title: { en: Roles and rights, hi: भूमिकाएँ और अधिकार }
+    scenes:
+      - id: roles-table
+        type: app
+        caption: { en: What each role can do, hi: हर भूमिका क्या कर सकती है }
+        say:
+          - en: Want to see exactly what each role can do? At the top of the Team page, open Roles and rights.
+            hi: जानना चाहते हैं कि हर भूमिका ठीक-ठीक क्या कर सकती है? टीम पेज के ऊपर, “भूमिकाएँ और अधिकार” खोलें।
+          - en: Every right is written in plain words, grouped by the kind of work. A tick means yes.
+            hi: हर अधिकार आसान शब्दों में लिखा है, काम के प्रकार के हिसाब से समूहों में। टिक का मतलब है हाँ।
+          - en: A few rights belong to the Super Admin only, such as downloading all the account's data, and deleting the account.
+            hi: कुछ अधिकार सिर्फ़ सुपर एडमिन के हैं, जैसे खाते का पूरा डेटा डाउनलोड करना, और खाता हटाना।
+        steps:
+          - { do: scroll, y: -4000 }
+          - { do: click, target: { role: link, name: Roles and rights }, line: 0 }
+          - { do: zoom, target: { role: region, name: Account, exact: true }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: Super Admin only, nth: 0 }, line: 2 }
+          - { do: ring, target: { text: Super Admin only, nth: 1 }, line: 2 }
+
+  - id: own-role
+    title: { en: Make your own role, hi: अपनी भूमिका बनाएँ }
+    scenes:
+      - id: role-start
+        type: app
+        caption: { en: Start from a ready-made role, hi: तैयार भूमिका से शुरू करें }
+        say:
+          - en: No built-in role fits? Make your own. Scroll down to Make a role.
+            hi: कोई बनी-बनाई भूमिका सही नहीं बैठती? अपनी खुद की बनाएँ। नीचे “भूमिका बनाएँ” तक जाएँ।
+          - en: Start from a ready-made one. Let's pick Ads manager. It runs ads and reads the results, but can't touch budgets.
+            hi: किसी तैयार भूमिका से शुरू करें। चलिए “ऐड्स मैनेजर” चुनते हैं। यह विज्ञापन चलाता है और नतीजे पढ़ता है, पर बजट को नहीं छू सकता।
+          - en: Its name is filled in for you. Change it if you like.
+            hi: इसका नाम आपके लिए भर दिया गया है। चाहें तो बदल दें।
+        steps:
+          - { do: scroll, target: { role: region, name: Make a role } }
+          - { do: zoom, target: { role: region, name: Make a role }, scale: 1.3, line: 0 }
+          - { do: click, target: { text: Ads manager, exact: true }, line: 1 }
+          - { do: ring, target: { label: Name it }, line: 2 }
+      - id: role-rights
+        type: app
+        caption: { en: Tap the rights it needs, hi: ज़रूरी अधिकारों पर टैप करें }
+        say:
+          - en: Below, every right has its own tile. Tap a tile to turn it on or off.
+            hi: नीचे, हर अधिकार की अपनी टाइल है। उसे चालू या बंद करने के लिए टाइल पर टैप करें।
+          - en: The line at the bottom always tells you how many things this role can do.
+            hi: नीचे की पंक्ति हमेशा बताती है कि यह भूमिका कितने काम कर सकती है।
+          - en: When it looks right, press Make role.
+            hi: जब सब ठीक लगे, “भूमिका बनाएँ” दबाएँ।
+        steps:
+          - { do: scroll, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" } }
+          - { do: zoom, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" }, scale: 1.4, line: 0 }
+          - { do: click, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" }, line: 0 }
+          - { do: zoom, scale: 1 }
+          - { do: scroll, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" } }
+          - { do: ring, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" }, line: 1 }
+          - { do: click, target: { role: button, name: Make role }, line: 2 }
+          - { do: ring, target: { text: "Role made. You can give it to people on the Team page." }, line: 2 }
+
+  - id: change-rights
+    title: { en: "Change someone's rights", hi: किसी के अधिकार बदलें }
+    scenes:
+      - id: change-member
+        type: app
+        caption: { en: Change rights, hi: अधिकार बदलें }
+        say:
+          - en: Now give the new role to someone. Go back to Team.
+            hi: अब नई भूमिका किसी को दें। वापस टीम पर जाएँ।
+          - en: Riya joined as a marketer. Press Change rights on her row, and pick the Ads manager role.
+            hi: रिया एक मार्केटर के रूप में जुड़ी थीं। उनकी पंक्ति में “अधिकार बदलें” दबाएँ, और “ऐड्स मैनेजर” भूमिका चुनें।
+            speak: { en: "[Riya](/ɹˈiə/) joined as a marketer. Press Change rights on her row, and pick the Ads manager role." }
+            say_as: { row: line }
+          - en: She only runs ads for the holidays brand, so choose Only the brands ticked below, and tick Sunrise Holidays.
+            hi: वे सिर्फ़ हॉलिडे ब्रांड के विज्ञापन चलाती हैं, इसलिए “सिर्फ़ ये ब्रांड” चुनें, और सनराइज़ हॉलिडेज़ पर टिक करें।
+          - en: Press Save rights. The change applies from her very next click.
+            hi: “अधिकार सहेजें” दबाएँ। बदलाव उनके अगले ही क्लिक से लागू हो जाता है।
+        steps:
+          - { do: scroll, y: -6000 }
+          - { do: click, target: { role: link, name: Back to Team }, line: 0 }
+          - { do: click, target: { css: "tr:has-text('riya@') a:has-text('Change rights')" }, line: 1 }
+          - { do: select, target: { css: "[aria-label^='Change rights for'] select" }, option: Ads manager, line: 1 }
+          - { do: click, target: { css: "[aria-label^='Change rights for'] label:has-text('Only the brands ticked below')" }, line: 2 }
+          - { do: click, target: { css: "[aria-label^='Change rights for'] label:has-text('Sunrise Holidays')" }, line: 2 }
+          - { do: click, target: { role: button, name: Save rights }, line: 3 }
+          - { do: ring, target: { text: "Rights and brands saved. They apply from their next click." }, line: 3 }
+
+  - id: wrap-up
+    title: { en: Good to know, hi: जानने लायक बातें }
+    scenes:
+      - id: wrap-card
+        type: card
+        card:
+          title: { en: Good to know, hi: जानने लायक बातें }
+          points:
+            - { en: "Someone else gives the final yes", hi: "अंतिम मंज़ूरी कोई और देता है" }
+            - { en: Every change is kept in the activity history, hi: हर बदलाव गतिविधि इतिहास में रहता है }
+            - { en: A role in use can't be retired, hi: इस्तेमाल में चल रही भूमिका हटाई नहीं जा सकती }
+          icon: shield-check
+        say:
+          - en: Two more things are worth knowing. Whoever writes a post doesn't give it the final yes. Someone else checks it. Only when nobody else can approve may you approve your own, and it's marked as self-approved.
+            hi: दो और बातें जानने लायक हैं। जो पोस्ट लिखता है, वह उसे अंतिम मंज़ूरी नहीं देता। कोई और उसे जाँचता है। सिर्फ़ तब, जब कोई और मंज़ूरी नहीं दे सकता, आप अपनी पोस्ट खुद मंज़ूर कर सकते हैं, और उस पर “खुद मंज़ूर” लिखा जाता है।
+          - en: And every invitation and every change of rights is kept in the activity history, so you can always see who changed what.
+            hi: और हर आमंत्रण और अधिकारों का हर बदलाव गतिविधि इतिहास में रहता है, ताकि आप हमेशा देख सकें कि किसने क्या बदला।
+          - en: Last, a role that someone still has can't be retired, so nobody loses their rights by accident. That's it! Your team is set up.
+            hi: आख़िर में, जो भूमिका अभी किसी के पास है उसे हटाया नहीं जा सकता, ताकि किसी के अधिकार ग़लती से न छिनें। बस इतना ही! आपकी टीम तैयार है।

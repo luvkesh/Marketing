@@ -1,0 +1,189 @@
+format: 1
+id: setup-connect-accounts
+kind: explainer
+title:
+  en: Connect your accounts
+  hi: अपने खाते जोड़ें
+summary:
+  en: Sign in to Google and Facebook to connect your pages, try a practice account, and see what each platform reads.
+  hi: अपने पेज जोड़ने के लिए Google और Facebook में साइन इन करें, एक अभ्यास खाता आज़माएँ, और देखें कि हर प्लेटफ़ॉर्म क्या पढ़ता है।
+languages: [en, hi]
+fixture: demo-business
+narrator: aoede
+music: calm
+icon: plug
+
+chapters:
+  - id: intro
+    title: { en: Why connect, hi: क्यों जोड़ें }
+    scenes:
+      - id: intro-card
+        type: card
+        card:
+          title: { en: Connect the accounts you already use, hi: वे खाते जोड़ें जो आप पहले से इस्तेमाल करते हैं }
+          points:
+            - { en: Your AI team reads their numbers, hi: आपकी AI टीम उनके आँकड़े पढ़ती है }
+            - { en: It posts only with your permission, hi: यह सिर्फ़ आपकी अनुमति से पोस्ट करती है }
+            - { en: You sign in on their own pages, hi: आप उन्हीं के पेज पर साइन इन करते हैं }
+          icon: plug
+        say:
+          - en: Your AI team works best when it can see your real numbers. Once an account is connected, it reads them.
+            hi: आपकी AI टीम सबसे अच्छा तब काम करती है जब वह आपके असली आँकड़े देख सके। खाता जुड़ने के बाद, वह उन्हें पढ़ती है।
+            speak: { hi: "आपकी एआई टीम सबसे अच्छा तब काम करती है जब वह आपके असली आँकड़े देख सके। खाता जुड़ने के बाद, वह उन्हें पढ़ती है।" }
+          - en: It posts to the account only with your permission.
+            hi: उस खाते पर यह सिर्फ़ आपकी अनुमति से पोस्ट करती है।
+          - en: And you always sign in on the platform's own pages. So let's connect the accounts you already use!
+            hi: और आप हमेशा प्लैटफ़ॉर्म के अपने पेज पर ही साइन इन करते हैं। तो चलिए, वे खाते जोड़ते हैं जो आप पहले से इस्तेमाल करते हैं!
+            say_as: { use: verb }
+
+  - id: the-page
+    title: { en: Connected accounts, hi: जुड़े हुए खाते }
+    scenes:
+      - id: open-page
+        type: app
+        route: /integrations
+        caption: { en: "Settings, then Connected accounts", hi: "सेटिंग्स, फिर जुड़े हुए खाते" }
+        say:
+          - en: Open Settings in the menu, and then Connected accounts.
+            hi: मेन्यू में सेटिंग्स खोलें, और फिर “जुड़े हुए खाते”।
+          - en: On the left are the accounts you've connected. There are none yet.
+            hi: बाईं ओर वे खाते हैं जो आपने जोड़े हैं। अभी कोई नहीं है।
+          - en: On the right are the ways to connect one.
+            hi: दाईं ओर किसी खाते को जोड़ने के तरीके हैं।
+        steps:
+          - { do: ring, target: { text: No accounts connected }, line: 1 }
+          - { do: ring, target: { role: region, name: Sign in to connect }, line: 2 }
+
+  - id: sign-in
+    title: { en: Sign in to connect, hi: जोड़ने के लिए साइन इन करें }
+    scenes:
+      - id: sign-in-card
+        type: app
+        caption: { en: "You sign in on Google's or Facebook's own page", hi: "आप Google या Facebook के अपने पेज पर साइन इन करते हैं" }
+        say:
+          - en: For Google Analytics and Google Search Console, press Sign in with Google.
+            hi: Google Analytics और Google Search Console के लिए, “Google से साइन इन करें” दबाएँ।
+            speak: { hi: "गूगल ऐनालिटिक्स और गूगल सर्च कंसोल के लिए, “गूगल से साइन इन करें” दबाएँ।" }
+          - en: For your Facebook page and your Instagram account, press Sign in with Facebook.
+            hi: अपने Facebook पेज और अपने Instagram खाते के लिए, “Facebook से साइन इन करें” दबाएँ।
+            speak: { hi: "अपने फ़ेसबुक पेज और अपने इंस्टाग्राम खाते के लिए, “फ़ेसबुक से साइन इन करें” दबाएँ।" }
+          - en: You sign in on the platform's own page, never here. AutoGrow X never sees your password.
+            hi: आप प्लेटफ़ॉर्म के अपने पेज पर साइन इन करते हैं, यहाँ कभी नहीं। AutoGrow X आपका पासवर्ड कभी नहीं देखता।
+            speak: { hi: "आप प्लेटफ़ॉर्म के अपने पेज पर साइन इन करते हैं, यहाँ कभी नहीं। ऑटोग्रो एक्स आपका पासवर्ड कभी नहीं देखता।" }
+          - en: Then you come back here, and choose which pages and accounts to connect. Only the ones you tick are added.
+            hi: फिर आप यहाँ लौटते हैं, और चुनते हैं कि कौन से पेज और खाते जोड़ने हैं। सिर्फ़ वही जुड़ते हैं जिन पर आप टिक करते हैं।
+        steps:
+          - { do: zoom, target: { role: region, name: Sign in to connect }, scale: 1.5, line: 0 }
+          - { do: hover, target: { role: button, name: Sign in with Google, nth: 0 }, line: 0 }
+          - { do: hover, target: { role: button, name: Sign in with Facebook, nth: 0 }, line: 1 }
+          - { do: ring, target: { text: "You sign in on the platform's own page, then choose which accounts to connect." }, line: 2 }
+          - { do: zoom, scale: 1, line: 3 }
+
+  - id: practice
+    title: { en: Try a practice account, hi: एक अभ्यास खाता आज़माएँ }
+    scenes:
+      - id: practice-form
+        type: app
+        caption: { en: Connect an account by its ID, hi: खाते को उसकी ID से जोड़ें }
+        say:
+          - en: Not ready to connect the real thing? Try a practice account first.
+            hi: असली खाता जोड़ने के लिए अभी तैयार नहीं? पहले एक अभ्यास खाता आज़माएँ।
+          - en: Under Connect an account by its ID, choose a simulated platform. Let's take Simulated Instagram.
+            hi: “खाते को उसकी ID से जोड़ें” में, एक सिम्युलेटेड प्लेटफ़ॉर्म चुनें। चलिए “सिम्युलेटेड Instagram” लेते हैं।
+            speak: { hi: "“खाते को उसकी आईडी से जोड़ें” में, एक सिम्युलेटेड प्लेटफ़ॉर्म चुनें। चलिए “सिम्युलेटेड इंस्टाग्राम” लेते हैं।" }
+          - en: Give it a name you'll recognise, such as Main Instagram. Then give it an ID, such as your handle.
+            hi: इसे ऐसा नाम दें जिसे आप पहचान सकें, जैसे “मेन Instagram”। फिर इसे एक ID दें, जैसे आपका हैंडल।
+            speak: { hi: "इसे ऐसा नाम दें जिसे आप पहचान सकें, जैसे “मेन इंस्टाग्राम”। फिर इसे एक आईडी दें, जैसे आपका हैंडल।" }
+          - en: Then press Connect. It's added straight away.
+            hi: फिर “जोड़ें” दबाएँ। यह तुरंत जुड़ जाता है।
+        steps:
+          - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
+          - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4, line: 0 }
+          - { do: select, target: { label: Platform }, option: Simulated Instagram, line: 1 }
+          - { do: type, target: { label: Display name }, text: Main Instagram, line: 2 }
+          - { do: type, target: { label: Account ID }, text: sunriseholidays, line: 2 }
+          - { do: click, target: { role: button, name: Connect, exact: true }, line: 3 }
+          - { do: ring, target: { text: "Simulated Instagram account \"Main Instagram\" connected." }, line: 3 }
+          - { do: zoom, scale: 1 }
+      - id: practice-card
+        type: app
+        caption: { en: Practice numbers are always badged, hi: अभ्यास के आँकड़ों पर हमेशा बैज होता है }
+        say:
+          - en: There it is, on the left. It says Connected, and it carries a Demo data badge.
+            hi: यह रहा, बाईं ओर। इस पर “जुड़ा हुआ” लिखा है, और “डेमो डेटा” का बैज लगा है।
+          - en: A practice account makes up its numbers, so you can see how everything works. They're never mixed with your real numbers.
+            hi: अभ्यास खाता अपने आँकड़े खुद बनाता है, ताकि आप देख सकें कि सब कैसे काम करता है। ये आपके असली आँकड़ों में कभी नहीं मिलाए जाते।
+        steps:
+          - { do: scroll, y: -3000 }
+          - { do: zoom, target: { css: ".mos-liquid:has(:is(h2,h3,p):text-is('Main Instagram'))" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: Connected, exact: true, nth: 0 }, line: 0 }
+          - { do: ring, target: { text: Demo data, exact: true, nth: 0 }, line: 1 }
+
+  - id: numbers
+    title: { en: Your numbers, hi: आपके आँकड़े }
+    scenes:
+      - id: sync
+        type: app
+        caption: { en: Numbers are read every few hours, hi: आँकड़े हर कुछ घंटों में पढ़े जाते हैं }
+        say:
+          - en: Numbers are read on their own, every few hours. You don't have to do anything.
+            hi: आँकड़े अपने आप पढ़े जाते हैं, हर कुछ घंटों में। आपको कुछ नहीं करना पड़ता।
+            say_as: { read: past }
+          - en: Want an older stretch of days? Open Sync numbers, choose what to read, and the days, and press Sync now.
+            hi: पुराने दिनों के आँकड़े चाहिए? “आँकड़े सिंक करें” खोलें, चुनें कि क्या पढ़ना है, और कौन से दिन, फिर “अभी सिंक करें” दबाएँ।
+            say_as: { read: present }
+          - en: Show details tells you the platform, the account's ID, and when it was connected.
+            hi: “विवरण दिखाएँ” आपको प्लेटफ़ॉर्म, खाते की ID, और यह कब जोड़ा गया, बताता है।
+            speak: { hi: "“विवरण दिखाएँ” आपको प्लेटफ़ॉर्म, खाते की आईडी, और यह कब जोड़ा गया, बताता है।" }
+        steps:
+          - { do: click, target: { text: Sync numbers, exact: true, nth: 0 }, line: 1 }
+          - { do: ring, target: { role: button, name: Sync now }, line: 1 }
+          - { do: click, target: { text: Show details, exact: true }, line: 2 }
+          - { do: zoom, scale: 1 }
+      - id: what-reads
+        type: app
+        caption: { en: What each platform reads, hi: हर प्लेटफ़ॉर्म क्या पढ़ता है }
+        say:
+          - en: Curious what each platform reads? At the bottom, open What each platform reads.
+            hi: जानना चाहते हैं कि हर प्लेटफ़ॉर्म क्या पढ़ता है? सबसे नीचे, “हर प्लेटफ़ॉर्म क्या पढ़ता है” खोलें।
+          - en: Every platform is listed, with the kind of channel it is and how many kinds of numbers it brings in.
+            hi: हर प्लेटफ़ॉर्म की सूची है, वह किस तरह का चैनल है, और कितनी तरह के आँकड़े लाता है।
+        steps:
+          - { do: scroll, target: { text: What each platform reads } }
+          - { do: click, target: { text: What each platform reads }, line: 0 }
+          - { do: zoom, target: { css: ".mos-liquid:has-text('Hide the platform list') li:nth-child(3)" }, scale: 1.6, line: 1 }
+
+  - id: in-control
+    title: { en: You stay in control, hi: नियंत्रण आपके पास रहता है }
+    scenes:
+      - id: disconnect
+        type: app
+        caption: { en: Only a person connects or disconnects, hi: सिर्फ़ एक व्यक्ति जोड़ता या हटाता है }
+        say:
+          - en: Changed your mind? Press Disconnect on the account's card. It stops reading, and it can't be posted to.
+            hi: इरादा बदल गया? खाते के कार्ड पर “डिस्कनेक्ट” दबाएँ। फिर वह न पढ़ा जाता है, न उस पर पोस्ट हो सकती है।
+          - en: Only a person ever connects or disconnects an account, never the AI. And each one is kept in the activity history.
+            hi: खाता हमेशा कोई व्यक्ति ही जोड़ता या हटाता है, AI कभी नहीं। और हर बार की जानकारी गतिविधि इतिहास में रहती है।
+            speak: { hi: "खाता हमेशा कोई व्यक्ति ही जोड़ता या हटाता है, एआई कभी नहीं। और हर बार की जानकारी गतिविधि इतिहास में रहती है।" }
+        steps:
+          - { do: scroll, y: -6000 }
+          - { do: ring, target: { role: button, name: Disconnect }, line: 0 }
+          - { do: ring, target: { text: "Only a person connects or disconnects one" }, line: 1 }
+      - id: wrap-card
+        type: card
+        card:
+          title: { en: "Connected. What's next?", hi: "जुड़ गया। अब आगे क्या?" }
+          points:
+            - { en: Your AI team reads the numbers, hi: आपकी AI टीम आँकड़े पढ़ती है }
+            - { en: Results shows what's growing, hi: नतीजे दिखाते हैं कि क्या बढ़ रहा है }
+            - { en: AI permissions decide what it may post, hi: AI अनुमतियाँ तय करती हैं कि वह क्या पोस्ट कर सकती है }
+          icon: trending-up
+        say:
+          - en: That's it! Your accounts are connected, and your AI team can start reading the numbers.
+            hi: बस इतना ही! आपके खाते जुड़ गए हैं, और आपकी AI टीम आँकड़े पढ़ना शुरू कर सकती है।
+            speak: { hi: "बस इतना ही! आपके खाते जुड़ गए हैं, और आपकी एआई टीम आँकड़े पढ़ना शुरू कर सकती है।" }
+          - en: Next, open Results to see what's growing.
+            hi: आगे, यह देखने के लिए कि क्या बढ़ रहा है, “नतीजे” खोलें।
+          - en: And when you're ready for it to post, set its level under AI permissions.
+            hi: और जब आप चाहें कि यह पोस्ट करे, “AI अनुमतियाँ” में इसका स्तर तय करें।
+            speak: { hi: "और जब आप चाहें कि यह पोस्ट करे, “एआई अनुमतियाँ” में इसका स्तर तय करें।" }

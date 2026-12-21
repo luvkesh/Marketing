@@ -1,0 +1,193 @@
+format: 1
+id: setup-ads
+kind: explainer
+title:
+  en: Set up your first ad campaign
+  hi: अपना पहला विज्ञापन अभियान सेट करें
+summary:
+  en: Connect an ad account, draft a campaign from an approved post, check the preview and the checks, and launch it within your budget.
+  hi: विज्ञापन खाता जोड़ें, मंज़ूर पोस्ट से अभियान का ड्राफ़्ट बनाएँ, प्रीव्यू और जाँचें देखें, और इसे अपने बजट के भीतर शुरू करें।
+languages: [en, hi]
+fixture: ads-ready
+narrator: fenrir
+music: calm
+icon: megaphone
+
+chapters:
+  - id: intro
+    title: { en: Before you start, hi: शुरू करने से पहले }
+    scenes:
+      - id: intro-card
+        type: card
+        card:
+          title: { en: Three things an ad needs, hi: विज्ञापन को तीन चीज़ें चाहिए }
+          points:
+            - { en: A post you approved, hi: एक पोस्ट जिसे आपने मंज़ूर किया, line: 1 }
+            - { en: A connected ad account, hi: एक जुड़ा हुआ विज्ञापन खाता, line: 2 }
+            - { en: A budget it must stay inside, hi: एक बजट जिसके भीतर इसे रहना है, line: 3 }
+          icon: megaphone
+        say:
+          - en: Ready to reach more people? In this video, you'll set up your first ad campaign.
+            hi: और ज़्यादा लोगों तक पहुँचने के लिए तैयार हैं? इस वीडियो में, आप अपना पहला विज्ञापन अभियान सेट करेंगे।
+          - en: It needs three things. First, a post you approved.
+            hi: इसे तीन चीज़ें चाहिए। पहली, एक पोस्ट जिसे आपने मंज़ूर किया।
+          - en: Then, a connected ad account.
+            hi: फिर, एक जुड़ा हुआ विज्ञापन खाता।
+          - en: And last, a budget it has to stay inside. Here, the post is approved, and a budget of fifty thousand rupees is already made. So let's connect the ad account.
+            hi: और आख़िर में, एक बजट जिसके भीतर इसे रहना है। यहाँ, पोस्ट मंज़ूर हो चुकी है, और पचास हज़ार रुपये का बजट पहले से बना है। तो चलिए विज्ञापन खाता जोड़ते हैं।
+
+  - id: account
+    title: { en: Connect an ad account, hi: विज्ञापन खाता जोड़ें }
+    scenes:
+      - id: ad-account
+        type: app
+        route: /integrations
+        caption: { en: A practice Meta ad account, hi: एक अभ्यास Meta विज्ञापन खाता }
+        say:
+          - en: Open Connected accounts. Your real Google and Meta ad accounts connect here too.
+            hi: “जुड़े हुए खाते” खोलें। आपके असली Google और Meta विज्ञापन खाते भी यहीं जुड़ते हैं।
+            speak: { hi: "“जुड़े हुए खाते” खोलें। आपके असली गूगल और मेटा विज्ञापन खाते भी यहीं जुड़ते हैं।" }
+          - en: To practise, choose Simulated Meta Ads. It behaves like the real thing, but it never spends real money.
+            hi: अभ्यास के लिए, “सिम्युलेटेड Meta Ads” चुनें। यह असली की तरह काम करता है, पर कभी असली पैसा ख़र्च नहीं करता।
+            speak: { hi: "अभ्यास के लिए, “सिम्युलेटेड मेटा ऐड्स” चुनें। यह असली की तरह काम करता है, पर कभी असली पैसा ख़र्च नहीं करता।" }
+          - en: Give it a name, such as Meta ads. Then give it an ID, such as your ad account's number.
+            hi: इसे एक नाम दें, जैसे “मेटा ऐड्स”। फिर इसे एक ID दें, जैसे आपके विज्ञापन खाते का नंबर।
+            speak: { hi: "इसे एक नाम दें, जैसे “मेटा ऐड्स”। फिर इसे एक आईडी दें, जैसे आपके विज्ञापन खाते का नंबर।" }
+          - en: Then press Connect, and it's added.
+            hi: फिर “जोड़ें” दबाएँ, और यह जुड़ जाता है।
+        steps:
+          - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
+          - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4, line: 1 }
+          - { do: select, target: { label: Platform }, option: Simulated Meta Ads, line: 1 }
+          - { do: type, target: { label: Display name }, text: Meta ads, line: 2 }
+          - { do: type, target: { label: Account ID }, text: act-sunrise, line: 2 }
+          - { do: click, target: { role: button, name: Connect, exact: true }, line: 3 }
+          - { do: ring, target: { text: "Simulated Meta Ads account \"Meta ads\" connected." }, line: 3 }
+          - { do: zoom, scale: 1 }
+
+  - id: draft
+    title: { en: Draft the campaign, hi: अभियान का ड्राफ़्ट बनाएँ }
+    scenes:
+      - id: draft-what
+        type: app
+        route: /ads
+        caption: { en: "Reach customers, then Ads", hi: "ग्राहकों तक पहुँचें, फिर विज्ञापन" }
+        say:
+          - en: Now open Reach customers, and then Ads. Scroll down to Draft a campaign.
+            hi: अब “ग्राहकों तक पहुँचें” खोलें, और फिर “विज्ञापन”। नीचे “अभियान का ड्राफ़्ट बनाएँ” तक जाएँ।
+          - en: Give it a name. The ad account and the approved post are already chosen for you.
+            hi: इसे एक नाम दें। विज्ञापन खाता और मंज़ूर पोस्ट आपके लिए पहले से चुने हुए हैं।
+          - en: Then say what the ads should achieve, in plain words. Visits to your website, more people asking about you, or sales and bookings.
+            hi: फिर आसान शब्दों में बताएँ कि विज्ञापन से क्या हासिल करना है। आपकी वेबसाइट पर विज़िट, ज़्यादा पूछताछ, या बिक्री और बुकिंग।
+          - en: The number that judges it is picked to match. For website visits, that's the cost per click.
+            hi: इसे परखने वाला आँकड़ा उसी के हिसाब से चुना जाता है। वेबसाइट विज़िट के लिए, वह है प्रति क्लिक लागत।
+        steps:
+          - { do: scroll, target: { role: region, name: Draft a campaign } }
+          - { do: zoom, target: { role: region, name: Draft a campaign }, scale: 1.3, line: 0 }
+          - { do: type, target: { label: Name, exact: true }, text: Monsoon hill stations, line: 1 }
+          - { do: ring, target: { label: Ad content }, line: 1 }
+          - { do: ring, target: { label: What the ads should achieve }, line: 2 }
+          - { do: ring, target: { label: Number that judges it }, line: 3 }
+      - id: draft-link
+        type: app
+        caption: { en: See how it may look, hi: देखें यह कैसा दिख सकता है }
+        say:
+          - en: Add the web page the ad links to, and the idea behind it, in a sentence.
+            hi: वह वेब पेज जोड़ें जिस पर विज्ञापन ले जाता है, और उसके पीछे का विचार, एक वाक्य में।
+          - en: Beside the form, the preview shows how the ad may look in a feed, with your picture and your words.
+            hi: फ़ॉर्म के बगल में, प्रीव्यू दिखाता है कि फ़ीड में विज्ञापन कैसा दिख सकता है, आपकी तस्वीर और आपके शब्दों के साथ।
+          - en: It also tells you if anything is missing before the ad can launch. Here, it has everything it needs.
+            hi: यह यह भी बताता है कि लॉन्च से पहले कुछ छूट तो नहीं रहा। यहाँ, विज्ञापन में सब कुछ है।
+        steps:
+          - { do: type, target: { label: Where the ad links to }, text: "https://sunriseholidays.example/hills", line: 0 }
+          - { do: type, target: { label: The idea behind it }, text: People who save hill-station posts book short trips., line: 0 }
+          - { do: zoom, target: { role: region, name: Preview }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: region, name: Preview }, line: 1 }
+          - { do: ring, target: { text: The ad has what it needs. }, line: 2 }
+      - id: draft-money
+        type: app
+        caption: { en: How much and for how long, hi: कितना और कितने समय तक }
+        say:
+          - en: Now the money. Choose a budget for each day, or in total, and the amount. Let's say fifteen hundred rupees a day.
+            hi: अब पैसे की बात। हर दिन का बजट चुनें, या कुल, और रक़म। मान लीजिए पंद्रह सौ रुपये रोज़।
+          - en: Pick the first and the last day.
+            hi: पहला और आख़िरी दिन चुनें।
+          - en: Last, write down why you're launching it, and what you expect. Here, a cost per click of at most twelve rupees, within a week.
+            hi: आख़िर में, लिखें कि आप इसे क्यों शुरू कर रहे हैं, और आप क्या उम्मीद करते हैं। यहाँ, एक हफ़्ते में प्रति क्लिक लागत ज़्यादा से ज़्यादा बारह रुपये।
+          - en: Every change to a campaign says why, like this. So later, you can see whether it worked.
+            hi: अभियान का हर बदलाव इसी तरह बताता है कि क्यों। ताकि बाद में, आप देख सकें कि वह काम किया या नहीं।
+        steps:
+          - { do: scroll, target: { label: Amount } }
+          - { do: type, target: { label: Amount }, text: "1500", line: 0 }
+          - { do: type, target: { label: Last day }, text: "{date:+14}", line: 1 }
+          - { do: scroll, target: { label: Why } }
+          - { do: type, target: { label: Why }, text: Hill-station posts drew the most saves this month., line: 2 }
+          - { do: select, target: { label: "Expected: it" }, option: Is at most, line: 2 }
+          - { do: type, target: { label: "Expected: by or to" }, text: "12", line: 2 }
+          - { do: ring, target: { css: "fieldset:has-text('The decision and what it should do')" }, line: 3 }
+          - { do: zoom, scale: 1 }
+
+  - id: check
+    title: { en: Check and launch, hi: जाँचें और लॉन्च करें }
+    scenes:
+      - id: campaign-page
+        type: app
+        caption: { en: "The draft, with the most it can cost", hi: "ड्राफ़्ट, उसकी अधिकतम लागत के साथ" }
+        say:
+          - en: Press Draft campaign. Nothing goes out yet. This is just a draft.
+            hi: “अभियान का ड्राफ़्ट बनाएँ” दबाएँ। अभी कुछ बाहर नहीं जाता। यह सिर्फ़ एक ड्राफ़्ट है।
+          - en: At the top, you see the budget, the days, and the most it can cost by the platform's rules. That amount is set aside in your budgets at launch.
+            hi: ऊपर, आप बजट, दिन, और प्लेटफ़ॉर्म के नियमों के हिसाब से इसकी अधिकतम लागत देखते हैं। लॉन्च पर यह रक़म आपके बजट में अलग रख दी जाती है।
+          - en: And here's how the ad may look, made from the approved post.
+            hi: और यह रहा विज्ञापन कैसा दिख सकता है, मंज़ूर पोस्ट से बना।
+        steps:
+          - { do: click, target: { role: button, name: Draft campaign }, line: 0 }
+          - { do: zoom, target: { css: ".mos-liquid:has(:text-is('Most it can cost'))" }, scale: 1.6, line: 1 }
+          - { do: ring, target: { css: "dl:has(:text-is('Most it can cost')), .mos-liquid:has(:text-is('Most it can cost'))" }, line: 1 }
+          - { do: zoom, target: { role: region, name: How the ad may look }, scale: 1.4, line: 2 }
+          - { do: zoom, scale: 1 }
+      - id: checks
+        type: app
+        caption: { en: Checks before launch, hi: लॉन्च से पहले की जाँचें }
+        say:
+          - en: Below are the checks before launch. Is the ad account active? Is the post approved? Did it pass its quality check?
+            hi: नीचे लॉन्च से पहले की जाँचें हैं। क्या विज्ञापन खाता सक्रिय है? क्या पोस्ट मंज़ूर है? क्या वह अपनी गुणवत्ता जाँच में पास हुई?
+          - en: All of them pass. When you press Launch campaign, your rules, your AI permissions and your pause switches are checked again, as you.
+            hi: सब पास हैं। जब आप “अभियान लॉन्च करें” दबाते हैं, तो आपके नियम, आपकी AI अनुमतियाँ और आपके पॉज़ स्विच फिर से जाँचे जाते हैं, आपके नाम से।
+            speak: { hi: "सब पास हैं। जब आप “अभियान लॉन्च करें” दबाते हैं, तो आपके नियम, आपकी एआई अनुमतियाँ और आपके पॉज़ स्विच फिर से जाँचे जाते हैं, आपके नाम से।" }
+          - en: The platform makes the campaign paused first. Once that's confirmed, it's switched on.
+            hi: प्लेटफ़ॉर्म पहले अभियान को रुका हुआ बनाता है। इसकी पुष्टि होते ही, उसे चालू कर दिया जाता है।
+        steps:
+          - { do: scroll, target: { role: region, name: Checks before launch } }
+          - { do: zoom, target: { role: region, name: Checks before launch }, scale: 1.4, line: 0 }
+          - { do: ring, target: { role: button, name: Launch campaign }, line: 1 }
+          - { do: click, target: { role: button, name: Launch campaign }, line: 2 }
+          - { do: zoom, scale: 1 }
+      - id: spend
+        type: app
+        caption: { en: Spend you can follow, hi: ख़र्च जिस पर आप नज़र रख सकें }
+        say:
+          - en: From then on, the Spend panel shows what's been spent, day by day, against the most it can cost.
+            hi: उसके बाद, “ख़र्च” पैनल दिन-ब-दिन दिखाता है कि कितना ख़र्च हुआ, अधिकतम लागत की तुलना में।
+          - en: And every decision, from launch to pause, is listed with why it was made.
+            hi: और हर फ़ैसला, लॉन्च से लेकर रोकने तक, इस कारण के साथ दर्ज होता है कि वह क्यों लिया गया।
+        steps:
+          - { do: scroll, target: { role: region, name: Spend } }
+          - { do: ring, target: { role: region, name: Spend }, line: 0 }
+          - { do: ring, target: { role: region, name: Decisions }, line: 1 }
+      - id: wrap-card
+        type: card
+        card:
+          title: { en: Your ads stay inside your limits, hi: आपके विज्ञापन आपकी सीमाओं के भीतर रहते हैं }
+          points:
+            - { en: Made only from approved posts, hi: सिर्फ़ मंज़ूर पोस्ट से बने }
+            - { en: The most it can cost is set aside first, hi: अधिकतम लागत पहले अलग रखी जाती है }
+            - { en: Every change says why, hi: हर बदलाव बताता है कि क्यों }
+          icon: wallet
+        say:
+          - en: That's your first campaign! It's made only from a post you approved.
+            hi: यह रहा आपका पहला अभियान! यह सिर्फ़ आपकी मंज़ूर की हुई पोस्ट से बना है।
+          - en: The most it can cost is set aside from your budget first, so it can never spend past it.
+            hi: इसकी ज़्यादा से ज़्यादा लागत पहले ही आपके बजट से अलग रख दी जाती है, ताकि यह कभी उससे ज़्यादा ख़र्च न कर सके।
+          - en: And every change to it says why. To learn more about budgets, watch the video on budgeting next.
+            hi: और इसमें हर बदलाव बताता है कि क्यों। बजट के बारे में और जानने के लिए, आगे बजट वाला वीडियो देखें।

@@ -29,7 +29,8 @@ export function WeekView({
   entries: Entry[];
   base: string;
   marks?: Marks;
-  reschedule: Reschedule;
+  /** Null for people who only read: no dragging and no Plan buttons. */
+  reschedule: Reschedule | null;
 }) {
   const { shown, dragProps, dropProps, line } = useMoves(entries, reschedule);
   const filters = useFilters();
@@ -71,9 +72,11 @@ export function WeekView({
                   </li>
                 ))}
               </ul>
-              <button type="button" onClick={() => planOn(day)} aria-label={`Plan an entry on ${dayLabel(day)}`} className="cal-week-add">
-                <Plus aria-hidden="true" className="size-3.5" /> Plan
-              </button>
+              {reschedule ? (
+                <button type="button" onClick={() => planOn(day)} aria-label={`Plan an entry on ${dayLabel(day)}`} className="cal-week-add">
+                  <Plus aria-hidden="true" className="size-3.5" /> Plan
+                </button>
+              ) : null}
             </section>
           );
         })}

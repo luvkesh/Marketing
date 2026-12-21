@@ -1,6 +1,52 @@
 {
   "components": {
     "schemas": {
+      "AcademyOut": {
+        "properties": {
+          "finished": {
+            "title": "Finished",
+            "type": "integer"
+          },
+          "guides": {
+            "items": {
+              "$ref": "#/components/schemas/GuideOut"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleOut"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "videos_unavailable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Videos Unavailable"
+          }
+        },
+        "required": [
+          "modules",
+          "guides",
+          "finished",
+          "total",
+          "videos_unavailable"
+        ],
+        "title": "AcademyOut",
+        "type": "object"
+      },
       "AccountOut": {
         "properties": {
           "account_ref": {
@@ -2755,6 +2801,1052 @@
         "title": "AiCostLineOut",
         "type": "object"
       },
+      "AiPresenterIn": {
+        "additionalProperties": false,
+        "description": "A new person the AI makes from a description (not a real person).",
+        "properties": {
+          "description": {
+            "maxLength": 600,
+            "minLength": 10,
+            "title": "Description",
+            "type": "string"
+          },
+          "kind": {
+            "const": "ai_made",
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_cost_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cost Minor"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967294.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "description"
+        ],
+        "title": "AiPresenterIn",
+        "type": "object"
+      },
+      "AiSearchAdviceOut": {
+        "properties": {
+          "check_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The check it was found in; null before one.",
+            "title": "Check Id"
+          },
+          "checked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked On"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "method": {
+            "default": "ai_search_advice@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "pages_known": {
+            "description": "Pages of the business's own site looked at.",
+            "title": "Pages Known",
+            "type": "integer"
+          },
+          "sampled": {
+            "default": true,
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "check_id",
+          "checked_on",
+          "data_realm",
+          "pages_known",
+          "suggestions"
+        ],
+        "title": "AiSearchAdviceOut",
+        "type": "object"
+      },
+      "AiSearchAnswerOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "asked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked At"
+          },
+          "check_id": {
+            "format": "uuid",
+            "title": "Check Id",
+            "type": "string"
+          },
+          "cited": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cited"
+          },
+          "competitors": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchCompetitorSeenOut"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "named": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until answered.",
+            "title": "Named"
+          },
+          "named_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Named As"
+          },
+          "provider": {
+            "enum": [
+              "chatgpt",
+              "gemini",
+              "perplexity",
+              "claude",
+              "deepseek"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchSourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "answered",
+              "failed",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "suggestions_html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gemini's Search Suggestions markup; show it with the answer.",
+            "title": "Suggestions Html"
+          }
+        },
+        "required": [
+          "id",
+          "check_id",
+          "question_id",
+          "question",
+          "provider",
+          "status",
+          "reason",
+          "asked_at",
+          "model",
+          "answer",
+          "named",
+          "named_as",
+          "cited",
+          "sources",
+          "competitors",
+          "suggestions_html",
+          "data_realm"
+        ],
+        "title": "AiSearchAnswerOut",
+        "type": "object"
+      },
+      "AiSearchCheckDetailOut": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchAnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "competitors": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchRivalOut"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "default": "ai_search@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "sampled": {
+            "default": true,
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tallies": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchTallyOut"
+            },
+            "title": "Tallies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "checked_on",
+          "status",
+          "names",
+          "domains",
+          "country",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "tallies",
+          "competitors",
+          "answers"
+        ],
+        "title": "AiSearchCheckDetailOut",
+        "type": "object"
+      },
+      "AiSearchCheckIn": {
+        "additionalProperties": false,
+        "properties": {
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "AiSearchCheckIn",
+        "type": "object"
+      },
+      "AiSearchCheckOut": {
+        "properties": {
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "competitors": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchRivalOut"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "default": "ai_search@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "sampled": {
+            "default": true,
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tallies": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchTallyOut"
+            },
+            "title": "Tallies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "checked_on",
+          "status",
+          "names",
+          "domains",
+          "country",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "tallies",
+          "competitors"
+        ],
+        "title": "AiSearchCheckOut",
+        "type": "object"
+      },
+      "AiSearchCompetitorSeenOut": {
+        "properties": {
+          "cited": {
+            "title": "Cited",
+            "type": "boolean"
+          },
+          "competitor_id": {
+            "format": "uuid",
+            "title": "Competitor Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "named": {
+            "title": "Named",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "competitor_id",
+          "name",
+          "named",
+          "cited"
+        ],
+        "title": "AiSearchCompetitorSeenOut",
+        "type": "object"
+      },
+      "AiSearchProfileIn": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "default": "IN",
+            "description": "ISO 3166-1 alpha-2.",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Country",
+            "type": "string"
+          },
+          "domains": {
+            "description": "The business's own domains, besides its active sites'.",
+            "items": {
+              "maxLength": 253,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Domains",
+            "type": "array"
+          },
+          "names": {
+            "description": "Other spellings of the business's name to count, besides the brand's name.",
+            "items": {
+              "maxLength": 120,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Names",
+            "type": "array"
+          }
+        },
+        "title": "AiSearchProfileIn",
+        "type": "object"
+      },
+      "AiSearchProfileOut": {
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "domains": {
+            "description": "Every domain counted as the business's own.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "extra_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra Domains",
+            "type": "array"
+          },
+          "extra_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra Names",
+            "type": "array"
+          },
+          "names": {
+            "description": "Every name counted: the brand's name first.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          }
+        },
+        "required": [
+          "names",
+          "domains",
+          "country",
+          "extra_names",
+          "extra_domains"
+        ],
+        "title": "AiSearchProfileOut",
+        "type": "object"
+      },
+      "AiSearchProviderOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "key": {
+            "enum": [
+              "chatgpt",
+              "gemini",
+              "perplexity",
+              "claude",
+              "deepseek"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the platform needs before it can be asked.",
+            "title": "Needs"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "available",
+          "simulated",
+          "needs"
+        ],
+        "title": "AiSearchProviderOut",
+        "type": "object"
+      },
+      "AiSearchQuestionChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "AiSearchQuestionChangeIn",
+        "type": "object"
+      },
+      "AiSearchQuestionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "A question a customer would ask an AI assistant. Leave the business's name out: the point is whether the assistant brings it up.",
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AiSearchQuestionIn",
+        "type": "object"
+      },
+      "AiSearchQuestionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "status",
+          "created_by",
+          "created_at"
+        ],
+        "title": "AiSearchQuestionOut",
+        "type": "object"
+      },
+      "AiSearchRivalOut": {
+        "properties": {
+          "answers": {
+            "description": "Sampled answers that named this competitor.",
+            "title": "Answers",
+            "type": "integer"
+          },
+          "competitor_id": {
+            "format": "uuid",
+            "title": "Competitor Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "competitor_id",
+          "name",
+          "answers"
+        ],
+        "title": "AiSearchRivalOut",
+        "type": "object"
+      },
+      "AiSearchSourceOut": {
+        "properties": {
+          "competitor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competitor Id"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "own": {
+            "description": "On one of the business's own domains.",
+            "title": "Own",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "domain",
+          "own",
+          "competitor_id"
+        ],
+        "title": "AiSearchSourceOut",
+        "type": "object"
+      },
+      "AiSearchSuggestionOut": {
+        "properties": {
+          "answer_ids": {
+            "description": "The answers this suggestion rests on.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Answer Ids",
+            "type": "array"
+          },
+          "competitors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "make_page",
+              "improve_page",
+              "get_listed",
+              "fix_cited_page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "missing": {
+            "description": "Assistants whose sampled answer did not name the business.",
+            "items": {
+              "enum": [
+                "chatgpt",
+                "gemini",
+                "perplexity",
+                "claude",
+                "deepseek"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchTopSourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "question_id",
+          "question",
+          "text",
+          "missing",
+          "answer_ids",
+          "page_url",
+          "sources",
+          "competitors",
+          "issues"
+        ],
+        "title": "AiSearchSuggestionOut",
+        "type": "object"
+      },
+      "AiSearchTallyOut": {
+        "properties": {
+          "answered": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "asked": {
+            "title": "Asked",
+            "type": "integer"
+          },
+          "cited": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Sampled answers that cited the business's site."
+          },
+          "named": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Sampled answers that named the business."
+          },
+          "named_share": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent of the sampled answers."
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "chatgpt",
+                  "gemini",
+                  "perplexity",
+                  "claude",
+                  "deepseek"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: every assistant together.",
+            "title": "Provider"
+          }
+        },
+        "required": [
+          "provider",
+          "asked",
+          "answered",
+          "named",
+          "cited",
+          "named_share"
+        ],
+        "title": "AiSearchTallyOut",
+        "type": "object"
+      },
+      "AiSearchTopSourceOut": {
+        "properties": {
+          "answers": {
+            "description": "Sampled answers that cited this site.",
+            "title": "Answers",
+            "type": "integer"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "answers"
+        ],
+        "title": "AiSearchTopSourceOut",
+        "type": "object"
+      },
+      "AiToolOut": {
+        "properties": {
+          "does": {
+            "title": "Does",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "writing",
+              "pictures",
+              "video",
+              "stock"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "maker": {
+            "title": "Maker",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "description": "on: answers real work; practice: a stand-in answers; off: not set up.",
+            "enum": [
+              "on",
+              "practice",
+              "off"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "name",
+          "maker",
+          "does",
+          "state"
+        ],
+        "title": "AiToolOut",
+        "type": "object"
+      },
       "AlertsOut": {
         "properties": {
           "alerts": {
@@ -4754,6 +5846,284 @@
           "next_after_seq"
         ],
         "title": "AuditPage",
+        "type": "object"
+      },
+      "AutoPostIn": {
+        "properties": {
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "inspiration_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Inspiration Ids",
+            "type": "array"
+          },
+          "say": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the owner wants said (an offer, an occasion), if anything.",
+            "title": "Say"
+          }
+        },
+        "required": [
+          "calendar_entry_id"
+        ],
+        "title": "AutoPostIn",
+        "type": "object"
+      },
+      "AutoPostOut": {
+        "properties": {
+          "adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Id"
+          },
+          "adaptation_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Status"
+          },
+          "brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Id"
+          },
+          "brief_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Status"
+          },
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AI's main version, once written.",
+            "title": "Headline"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inspirations": {
+            "items": {
+              "$ref": "#/components/schemas/InspirationOut"
+            },
+            "title": "Inspirations",
+            "type": "array"
+          },
+          "master_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Content Id"
+          },
+          "master_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Status"
+          },
+          "needs_picture": {
+            "description": "The format shows pictures or video: going on to the post needs them.",
+            "title": "Needs Picture",
+            "type": "boolean"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What going on does now; null while it waits.",
+            "title": "Next Step"
+          },
+          "picture_ids": {
+            "description": "The pictures or videos the channel post shows (asset versions).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Picture Ids",
+            "type": "array"
+          },
+          "planned_local": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Local"
+          },
+          "stage": {
+            "enum": [
+              "brief_draft",
+              "brief_review",
+              "brief_rejected",
+              "content_to_write",
+              "content_writing",
+              "content_review",
+              "post_to_write",
+              "post_writing",
+              "post_review",
+              "ready",
+              "cancelled"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "started_by": {
+            "format": "uuid",
+            "title": "Started By",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "waiting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it waits for, in words.",
+            "title": "Waiting"
+          }
+        },
+        "required": [
+          "id",
+          "calendar_entry_id",
+          "topic",
+          "channel",
+          "format",
+          "planned_local",
+          "started_by",
+          "started_at",
+          "stage",
+          "next_step",
+          "waiting",
+          "brief_id",
+          "brief_status",
+          "master_content_id",
+          "master_status",
+          "headline",
+          "adaptation_id",
+          "adaptation_status",
+          "picture_ids",
+          "needs_picture",
+          "inspirations",
+          "data_realm"
+        ],
+        "title": "AutoPostOut",
         "type": "object"
       },
       "AutonomyChangeOut": {
@@ -6831,6 +8201,16 @@
             "description": "On or before the planned day.",
             "title": "Due On"
           },
+          "inspiration_ids": {
+            "description": "The brand's inspirations the content must cover.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Inspiration Ids",
+            "type": "array"
+          },
           "key_messages": {
             "items": {
               "maxLength": 500,
@@ -7049,6 +8429,14 @@
             "title": "Id",
             "type": "string"
           },
+          "inspiration_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Inspiration Ids",
+            "type": "array"
+          },
           "key_messages": {
             "items": {
               "type": "string"
@@ -7175,6 +8563,7 @@
           "key_messages",
           "claim_ids",
           "claims",
+          "inspiration_ids",
           "cta",
           "due_on",
           "notes",
@@ -7244,6 +8633,16 @@
             ],
             "description": "On or before the planned day.",
             "title": "Due On"
+          },
+          "inspiration_ids": {
+            "description": "The brand's inspirations the content must cover.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Inspiration Ids",
+            "type": "array"
           },
           "key_messages": {
             "items": {
@@ -10468,6 +11867,107 @@
         "title": "CampaignRepeatOut",
         "type": "object"
       },
+      "CampaignSeriesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_type": {
+            "default": "other",
+            "enum": [
+              "always_on",
+              "launch",
+              "seasonal",
+              "promotion",
+              "brand_building",
+              "performance",
+              "other"
+            ],
+            "title": "Campaign Type",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "kpi_key": {
+            "description": "The number that judges every post.",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "objective_id": {
+            "description": "The goal every post serves.",
+            "format": "uuid",
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesPartIn"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Parts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "objective_id",
+          "kpi_key",
+          "parts"
+        ],
+        "title": "CampaignSeriesIn",
+        "type": "object"
+      },
+      "CampaignSeriesOut": {
+        "properties": {
+          "campaign": {
+            "$ref": "#/components/schemas/CampaignOut"
+          },
+          "left_out": {
+            "description": "Posts that could not be planned, each with why.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "posts_planned": {
+            "title": "Posts Planned",
+            "type": "integer"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesOut"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "campaign",
+          "series",
+          "posts_planned",
+          "left_out"
+        ],
+        "title": "CampaignSeriesOut",
+        "type": "object"
+      },
       "CampaignSpendOut": {
         "properties": {
           "brand_id": {
@@ -10735,6 +12235,95 @@
           "reason"
         ],
         "title": "CandidateOut",
+        "type": "object"
+      },
+      "CaughtOut": {
+        "properties": {
+          "classification": {
+            "default": "measured",
+            "enum": [
+              "measured",
+              "estimated"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "day": {
+            "description": "When it was seen, or when the festival or season starts.",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "trend",
+              "season",
+              "competitor",
+              "scout"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "post_idea": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Idea"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "sure": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sure"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"world\" or a two-letter country.",
+            "title": "Where"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "title",
+          "detail",
+          "day"
+        ],
+        "title": "CaughtOut",
         "type": "object"
       },
       "ChainReportOut": {
@@ -11223,6 +12812,30 @@
           "suppressed"
         ],
         "title": "ChannelStateOut",
+        "type": "object"
+      },
+      "ChapterOut": {
+        "properties": {
+          "start": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Start",
+            "type": "object"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          }
+        },
+        "required": [
+          "title",
+          "start"
+        ],
+        "title": "ChapterOut",
         "type": "object"
       },
       "CheckDay": {
@@ -16318,6 +17931,65 @@
         "title": "CrmSyncOut",
         "type": "object"
       },
+      "Cues": {
+        "additionalProperties": false,
+        "description": "How the idea is carried besides the words: the look, the type, the colours, the\nmusic's mood and the words' tone.",
+        "properties": {
+          "font": {
+            "default": "clean_sans",
+            "enum": [
+              "elegant_serif",
+              "editorial_serif",
+              "clean_sans",
+              "bold_display"
+            ],
+            "title": "Font",
+            "type": "string"
+          },
+          "look": {
+            "default": "clean",
+            "enum": [
+              "minimal",
+              "clean",
+              "bold"
+            ],
+            "title": "Look",
+            "type": "string"
+          },
+          "music_mood": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Mood"
+          },
+          "palette": {
+            "description": "The words' colour first, then accents.",
+            "items": {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Palette",
+            "type": "array"
+          },
+          "tonality": {
+            "default": "",
+            "description": "How the words sound.",
+            "maxLength": 200,
+            "title": "Tonality",
+            "type": "string"
+          }
+        },
+        "title": "Cues",
+        "type": "object"
+      },
       "CurrencyThresholdOut": {
         "properties": {
           "amount_minor": {
@@ -19382,6 +21054,84 @@
         "title": "EndIn",
         "type": "object"
       },
+      "Ending": {
+        "additionalProperties": false,
+        "properties": {
+          "logo_in_scene": {
+            "default": false,
+            "title": "Logo In Scene",
+            "type": "boolean"
+          },
+          "logo_reveal": {
+            "default": true,
+            "title": "Logo Reveal",
+            "type": "boolean"
+          },
+          "on_screen": {
+            "description": "The call to action.",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "On Screen",
+            "type": "string"
+          },
+          "presenter": {
+            "default": false,
+            "title": "Presenter",
+            "type": "boolean"
+          },
+          "seconds": {
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "text_place": {
+            "default": "middle",
+            "enum": [
+              "upper",
+              "middle",
+              "lower"
+            ],
+            "title": "Text Place",
+            "type": "string"
+          },
+          "use_product_picture": {
+            "default": false,
+            "title": "Use Product Picture",
+            "type": "boolean"
+          },
+          "visual": {
+            "anyOf": [
+              {
+                "maxLength": 800,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visual"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "on_screen",
+          "seconds"
+        ],
+        "title": "Ending",
+        "type": "object"
+      },
       "EscalationOut": {
         "properties": {
           "on_invalid_output": {
@@ -21297,6 +23047,32 @@
         "title": "FindingOut",
         "type": "object"
       },
+      "FinishedOut": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "finished_at"
+        ],
+        "title": "FinishedOut",
+        "type": "object"
+      },
       "FixOut": {
         "properties": {
           "key": {
@@ -21829,6 +23605,36 @@
         "title": "GrantOut",
         "type": "object"
       },
+      "GuideOut": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "video": {
+            "$ref": "#/components/schemas/VideoSummary"
+          }
+        },
+        "required": [
+          "item",
+          "video",
+          "finished_at"
+        ],
+        "title": "GuideOut",
+        "type": "object"
+      },
       "GuidelineIn": {
         "properties": {
           "content": {
@@ -22262,6 +24068,105 @@
           "reason"
         ],
         "title": "HoldIn",
+        "type": "object"
+      },
+      "Hook": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "default": "static",
+            "enum": [
+              "static",
+              "slow_push_in",
+              "pull_back",
+              "pan",
+              "orbit",
+              "handheld",
+              "top_down"
+            ],
+            "title": "Camera",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "question",
+              "bold_claim",
+              "surprise",
+              "pain_point",
+              "before_after",
+              "curiosity",
+              "pattern_break",
+              "number"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "logo_in_scene": {
+            "default": false,
+            "title": "Logo In Scene",
+            "type": "boolean"
+          },
+          "on_screen": {
+            "description": "Words from frame one.",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "On Screen",
+            "type": "string"
+          },
+          "presenter": {
+            "default": false,
+            "title": "Presenter",
+            "type": "boolean"
+          },
+          "seconds": {
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "text_place": {
+            "default": "upper",
+            "enum": [
+              "upper",
+              "middle",
+              "lower"
+            ],
+            "title": "Text Place",
+            "type": "string"
+          },
+          "use_product_picture": {
+            "default": false,
+            "title": "Use Product Picture",
+            "type": "boolean"
+          },
+          "visual": {
+            "description": "What the shot shows.",
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "Visual",
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is said.",
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "kind",
+          "on_screen",
+          "visual",
+          "seconds"
+        ],
+        "title": "Hook",
         "type": "object"
       },
       "HookOut": {
@@ -22926,6 +24831,213 @@
           "created_by"
         ],
         "title": "IngestionKeyOut",
+        "type": "object"
+      },
+      "InspirationIn": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A picture uploaded to the media library (kind picture).",
+            "title": "Asset Id"
+          },
+          "caught_ref": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the app caught, as listed by GET inspirations/caught.",
+            "title": "Caught Ref"
+          },
+          "kind": {
+            "enum": [
+              "picture",
+              "link",
+              "note"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to take from it.",
+            "title": "Note"
+          },
+          "source": {
+            "enum": [
+              "competitor",
+              "other_industry",
+              "trend",
+              "own",
+              "other",
+              "caught"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "title"
+        ],
+        "title": "InspirationIn",
+        "type": "object"
+      },
+      "InspirationOut": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "caught_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caught Ref"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "picture",
+              "link",
+              "note"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source": {
+            "enum": [
+              "competitor",
+              "other_industry",
+              "trend",
+              "own",
+              "other",
+              "caught"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "source_label",
+          "title",
+          "note",
+          "url",
+          "asset_id",
+          "caught_ref",
+          "status",
+          "created_by",
+          "created_at",
+          "data_realm"
+        ],
+        "title": "InspirationOut",
         "type": "object"
       },
       "InterestIn": {
@@ -24417,6 +26529,58 @@
           "ids_sha256"
         ],
         "title": "LedgerOut",
+        "type": "object"
+      },
+      "LessonOut": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "try_segment": {
+            "title": "Try Segment",
+            "type": "string"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VideoSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "try_segment",
+          "video",
+          "finished_at"
+        ],
+        "title": "LessonOut",
         "type": "object"
       },
       "LimitOut": {
@@ -26930,6 +29094,42 @@
           "transcript"
         ],
         "title": "ModelCallOut",
+        "type": "object"
+      },
+      "ModuleOut": {
+        "properties": {
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "icon",
+          "lessons"
+        ],
+        "title": "ModuleOut",
         "type": "object"
       },
       "MonthKitDecisionIn": {
@@ -30554,6 +32754,58 @@
         "title": "OverviewOut",
         "type": "object"
       },
+      "OwnPresenterIn": {
+        "additionalProperties": false,
+        "description": "The brand's own model: their photos and the consent a person confirms.",
+        "properties": {
+          "consent": {
+            "description": "The person agreed to appear in AI-made videos.",
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "kind": {
+            "const": "own_photos",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Photo Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "photo_version_ids",
+          "consent"
+        ],
+        "title": "OwnPresenterIn",
+        "type": "object"
+      },
       "PaceOut": {
         "description": "A straight-line forecast from what is used so far: never a measured number.",
         "properties": {
@@ -33202,6 +35454,529 @@
         "title": "PostMetricsOut",
         "type": "object"
       },
+      "PostSeriesEventIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "examples": [
+              "Mumbai Indians vs Chennai"
+            ],
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "starts_at": {
+            "description": "Wall-clock start in the brand's time zone.",
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "starts_at"
+        ],
+        "title": "PostSeriesEventIn",
+        "type": "object"
+      },
+      "PostSeriesFollowUpIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kpi_key": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Left out: the campaign's.",
+            "title": "Kpi Key"
+          },
+          "objective_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Left out: the campaign's.",
+            "title": "Objective Id"
+          },
+          "part": {
+            "$ref": "#/components/schemas/PostSeriesPartIn"
+          }
+        },
+        "required": [
+          "part"
+        ],
+        "title": "PostSeriesFollowUpIn",
+        "type": "object"
+      },
+      "PostSeriesOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "objective_id": {
+            "format": "uuid",
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "part": {
+            "title": "Part",
+            "type": "integer"
+          },
+          "post_count": {
+            "title": "Post Count",
+            "type": "integer"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesPostOut"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "schedule": {
+            "additionalProperties": true,
+            "title": "Schedule",
+            "type": "object"
+          },
+          "schedule_kind": {
+            "enum": [
+              "daily",
+              "weekly",
+              "every_n_days",
+              "dates",
+              "events"
+            ],
+            "title": "Schedule Kind",
+            "type": "string"
+          },
+          "story": {
+            "enum": [
+              "theme",
+              "build_up",
+              "explainer",
+              "before_events"
+            ],
+            "title": "Story",
+            "type": "string"
+          },
+          "theme": {
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "part",
+          "name",
+          "story",
+          "theme",
+          "notes",
+          "schedule_kind",
+          "schedule",
+          "channel",
+          "format",
+          "objective_id",
+          "kpi_key",
+          "post_count",
+          "data_realm",
+          "created_at",
+          "posts"
+        ],
+        "title": "PostSeriesOut",
+        "type": "object"
+      },
+      "PostSeriesPartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Format",
+            "type": "string"
+          },
+          "ideas": {
+            "description": "An idea for post 1, 2 \u2026; empty ones follow the story.",
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Ideas",
+            "type": "array"
+          },
+          "name": {
+            "default": "",
+            "description": "Left empty: Part 1, Part 2 \u2026",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/PostSeriesScheduleIn"
+          },
+          "story": {
+            "enum": [
+              "theme",
+              "build_up",
+              "explainer",
+              "before_events"
+            ],
+            "title": "Story",
+            "type": "string"
+          },
+          "theme": {
+            "examples": [
+              "Foodie Friday"
+            ],
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "story",
+          "theme",
+          "schedule",
+          "channel",
+          "format"
+        ],
+        "title": "PostSeriesPartIn",
+        "type": "object"
+      },
+      "PostSeriesPartPreviewOut": {
+        "properties": {
+          "left_out": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesPostPreviewOut"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "story": {
+            "enum": [
+              "theme",
+              "build_up",
+              "explainer",
+              "before_events"
+            ],
+            "title": "Story",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "story",
+          "posts",
+          "left_out"
+        ],
+        "title": "PostSeriesPartPreviewOut",
+        "type": "object"
+      },
+      "PostSeriesPostOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "planned_at": {
+            "format": "date-time",
+            "title": "Planned At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "topic",
+          "planned_at",
+          "timezone",
+          "status",
+          "version"
+        ],
+        "title": "PostSeriesPostOut",
+        "type": "object"
+      },
+      "PostSeriesPostPreviewOut": {
+        "properties": {
+          "brief": {
+            "title": "Brief",
+            "type": "string"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "planned_local": {
+            "description": "Wall-clock time in the brand's time zone.",
+            "format": "date-time",
+            "title": "Planned Local",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "planned_local",
+          "topic",
+          "brief",
+          "event"
+        ],
+        "title": "PostSeriesPostPreviewOut",
+        "type": "object"
+      },
+      "PostSeriesPreviewOut": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesPartPreviewOut"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "post_count": {
+            "title": "Post Count",
+            "type": "integer"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone",
+          "parts",
+          "post_count"
+        ],
+        "title": "PostSeriesPreviewOut",
+        "type": "object"
+      },
+      "PostSeriesScheduleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many posts.",
+            "title": "Count"
+          },
+          "dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Dates",
+            "type": "array"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Included.",
+            "title": "End Date"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesEventIn"
+            },
+            "maxItems": 60,
+            "title": "Events",
+            "type": "array"
+          },
+          "every": {
+            "default": 1,
+            "description": "weekly: every N weeks. every_n_days: every N days.",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Every",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "daily",
+              "weekly",
+              "every_n_days",
+              "dates",
+              "events"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lead_hours": {
+            "default": 3,
+            "description": "events: hours before each.",
+            "maximum": 72.0,
+            "minimum": 0.0,
+            "title": "Lead Hours",
+            "type": "integer"
+          },
+          "post_time": {
+            "default": "11:00:00",
+            "description": "Time of day of each post.",
+            "format": "time",
+            "title": "Post Time",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Repeating schedules: the first day. Left out: the day after the series before it ends (or today).",
+            "title": "Start Date"
+          },
+          "weekdays": {
+            "description": "weekly: 0 = Monday \u2026 6 = Sunday.",
+            "items": {
+              "maximum": 6.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "PostSeriesScheduleIn",
+        "type": "object"
+      },
       "PostedIn": {
         "additionalProperties": false,
         "properties": {
@@ -33249,6 +36024,125 @@
         "title": "PostedOut",
         "type": "object"
       },
+      "PresenterMadeOut": {
+        "properties": {
+          "cost_nanos": {
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "presenter": {
+            "$ref": "#/components/schemas/PresenterOut"
+          }
+        },
+        "required": [
+          "presenter",
+          "cost_nanos"
+        ],
+        "title": "PresenterMadeOut",
+        "type": "object"
+      },
+      "PresenterOut": {
+        "properties": {
+          "consent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent At"
+          },
+          "consent_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent By"
+          },
+          "consent_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Text"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "own_photos",
+              "ai_made"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Photo Version Ids",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "status",
+          "description",
+          "photo_version_ids",
+          "consent_by",
+          "consent_at",
+          "consent_text",
+          "created_at"
+        ],
+        "title": "PresenterOut",
+        "type": "object"
+      },
       "PriceOut": {
         "properties": {
           "amount_minor": {
@@ -33272,6 +36166,22 @@
           "context"
         ],
         "title": "PriceOut",
+        "type": "object"
+      },
+      "ProceedIn": {
+        "properties": {
+          "asset_version_ids": {
+            "description": "For the channel post: the brand's stored, licensed pictures or videos.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Asset Version Ids",
+            "type": "array"
+          }
+        },
+        "title": "ProceedIn",
         "type": "object"
       },
       "ProductIn": {
@@ -41486,6 +44396,92 @@
         "title": "ScenarioOut",
         "type": "object"
       },
+      "Scene": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "default": "static",
+            "enum": [
+              "static",
+              "slow_push_in",
+              "pull_back",
+              "pan",
+              "orbit",
+              "handheld",
+              "top_down"
+            ],
+            "title": "Camera",
+            "type": "string"
+          },
+          "logo_in_scene": {
+            "default": false,
+            "title": "Logo In Scene",
+            "type": "boolean"
+          },
+          "on_screen": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Screen"
+          },
+          "presenter": {
+            "default": false,
+            "title": "Presenter",
+            "type": "boolean"
+          },
+          "seconds": {
+            "maximum": 15.0,
+            "minimum": 0.5,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "text_place": {
+            "default": "lower",
+            "enum": [
+              "upper",
+              "middle",
+              "lower"
+            ],
+            "title": "Text Place",
+            "type": "string"
+          },
+          "use_product_picture": {
+            "default": false,
+            "title": "Use Product Picture",
+            "type": "boolean"
+          },
+          "visual": {
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "Visual",
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "visual",
+          "seconds"
+        ],
+        "title": "Scene",
+        "type": "object"
+      },
       "ScheduledTaskDetailOut": {
         "properties": {
           "cadence": {
@@ -41539,6 +44535,7 @@
               "trend_check",
               "research_question",
               "weekly_review",
+              "ai_search_check",
               "approval_digest"
             ],
             "title": "Kind",
@@ -41730,6 +44727,7 @@
               "trend_check",
               "research_question",
               "weekly_review",
+              "ai_search_check",
               "approval_digest"
             ],
             "title": "Kind",
@@ -41840,6 +44838,7 @@
               "trend_check",
               "research_question",
               "weekly_review",
+              "ai_search_check",
               "approval_digest"
             ],
             "title": "Key",
@@ -41932,6 +44931,7 @@
               "trend_check",
               "research_question",
               "weekly_review",
+              "ai_search_check",
               "approval_digest"
             ],
             "title": "Kind",
@@ -42334,6 +45334,31 @@
           "audience"
         ],
         "title": "ScopeOut",
+        "type": "object"
+      },
+      "ScoutState": {
+        "description": "Whether the scout can be asked, and its latest run.",
+        "properties": {
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrendScoutOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ready",
+          "latest"
+        ],
+        "title": "ScoutState",
         "type": "object"
       },
       "SearchHit": {
@@ -46459,6 +49484,82 @@
         "title": "StopIn",
         "type": "object"
       },
+      "Storyboard": {
+        "additionalProperties": false,
+        "properties": {
+          "cues": {
+            "$ref": "#/components/schemas/Cues"
+          },
+          "ending": {
+            "$ref": "#/components/schemas/Ending"
+          },
+          "feeling": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Feeling",
+            "type": "string"
+          },
+          "hook": {
+            "$ref": "#/components/schemas/Hook"
+          },
+          "idea": {
+            "description": "What the viewer should believe or feel after.",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Idea",
+            "type": "string"
+          },
+          "inception": {
+            "enum": [
+              "direct",
+              "indirect"
+            ],
+            "title": "Inception",
+            "type": "string"
+          },
+          "pace": {
+            "default": "comfortable",
+            "enum": [
+              "slow",
+              "comfortable",
+              "fast"
+            ],
+            "title": "Pace",
+            "type": "string"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/Scene"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Scenes",
+            "type": "array"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The director's note on the choices.",
+            "title": "Why"
+          }
+        },
+        "required": [
+          "idea",
+          "inception",
+          "hook",
+          "scenes",
+          "ending"
+        ],
+        "title": "Storyboard",
+        "type": "object"
+      },
       "StrategyCopyIn": {
         "additionalProperties": false,
         "description": "Starts the next version of a period from an existing version's content.",
@@ -48440,6 +51541,44 @@
         "title": "TrackIn",
         "type": "object"
       },
+      "TrackOut": {
+        "properties": {
+          "captions_url": {
+            "title": "Captions Url",
+            "type": "string"
+          },
+          "chapters_url": {
+            "title": "Chapters Url",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "video_url": {
+            "title": "Video Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "name",
+          "video_url",
+          "captions_url",
+          "chapters_url",
+          "seconds"
+        ],
+        "title": "TrackOut",
+        "type": "object"
+      },
       "TrackedLinkOut": {
         "properties": {
           "archived_at": {
@@ -49619,6 +52758,91 @@
         "title": "TrendPageOut",
         "type": "object"
       },
+      "TrendScoutOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "knowledge_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Note"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "scouting",
+              "found",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "summary",
+          "knowledge_note",
+          "items",
+          "reason",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "TrendScoutOut",
+        "type": "object"
+      },
       "TriageOut": {
         "properties": {
           "agent_execution_id": {
@@ -50388,6 +53612,179 @@
         "title": "VersionRef",
         "type": "object"
       },
+      "VideoCutOut": {
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "asset_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Version Id"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "format": {
+            "enum": [
+              "shorts",
+              "reel",
+              "post",
+              "square"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "cutting",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "format",
+          "status",
+          "asset_id",
+          "asset_version_id",
+          "error_kind",
+          "finished_at"
+        ],
+        "title": "VideoCutOut",
+        "type": "object"
+      },
+      "VideoFindingOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "block",
+              "advice"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "where"
+        ],
+        "title": "VideoFindingOut",
+        "type": "object"
+      },
+      "VideoFontOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "serif": {
+            "title": "Serif",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "serif"
+        ],
+        "title": "VideoFontOut",
+        "type": "object"
+      },
+      "VideoFormatOut": {
+        "properties": {
+          "aspect": {
+            "title": "Aspect",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "width",
+          "height",
+          "aspect",
+          "max_seconds"
+        ],
+        "title": "VideoFormatOut",
+        "type": "object"
+      },
       "VideoGenerationIn": {
         "additionalProperties": false,
         "description": "A new version of the video asset ``asset_id``, or the first of a new asset named\n``title``. The same request on the same model returns the version already made (or\nthe job already making it), at no extra cost.",
@@ -50875,6 +54272,214 @@
         "title": "VideoLimits",
         "type": "object"
       },
+      "VideoLookOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_words": {
+            "title": "Max Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "max_words"
+        ],
+        "title": "VideoLookOut",
+        "type": "object"
+      },
+      "VideoMakeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "max_cost_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most any one clip may cost, in US cents.",
+            "title": "Max Cost Minor"
+          }
+        },
+        "title": "VideoMakeIn",
+        "type": "object"
+      },
+      "VideoOptionsOut": {
+        "properties": {
+          "cameras": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cameras",
+            "type": "array"
+          },
+          "consent_text": {
+            "title": "Consent Text",
+            "type": "string"
+          },
+          "fonts": {
+            "items": {
+              "$ref": "#/components/schemas/VideoFontOut"
+            },
+            "title": "Fonts",
+            "type": "array"
+          },
+          "formats": {
+            "items": {
+              "$ref": "#/components/schemas/VideoFormatOut"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "hook_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hook Kinds",
+            "type": "array"
+          },
+          "hook_seconds": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Hook Seconds",
+            "type": "array"
+          },
+          "looks": {
+            "items": {
+              "$ref": "#/components/schemas/VideoLookOut"
+            },
+            "title": "Looks",
+            "type": "array"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "min_seconds": {
+            "title": "Min Seconds",
+            "type": "integer"
+          },
+          "paces": {
+            "items": {
+              "$ref": "#/components/schemas/VideoPaceOut"
+            },
+            "title": "Paces",
+            "type": "array"
+          },
+          "starting_cues": {
+            "$ref": "#/components/schemas/Cues",
+            "description": "A starting look for the brand's tier."
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's tier from its brand card, when set.",
+            "title": "Tier"
+          }
+        },
+        "required": [
+          "formats",
+          "paces",
+          "looks",
+          "fonts",
+          "hook_kinds",
+          "cameras",
+          "min_seconds",
+          "max_seconds",
+          "hook_seconds",
+          "tier",
+          "starting_cues",
+          "consent_text"
+        ],
+        "title": "VideoOptionsOut",
+        "type": "object"
+      },
+      "VideoOut": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOut"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/VideoSummary"
+          },
+          "tracks": {
+            "items": {
+              "$ref": "#/components/schemas/TrackOut"
+            },
+            "title": "Tracks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "summary",
+          "tracks",
+          "chapters"
+        ],
+        "title": "VideoOut",
+        "type": "object"
+      },
+      "VideoPaceOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_shot": {
+            "title": "Max Shot",
+            "type": "number"
+          },
+          "min_shot": {
+            "title": "Min Shot",
+            "type": "number"
+          },
+          "words_per_second": {
+            "title": "Words Per Second",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "words_per_second",
+          "min_shot",
+          "max_shot"
+        ],
+        "title": "VideoPaceOut",
+        "type": "object"
+      },
       "VideoPlanOut": {
         "properties": {
           "adaptation_id": {
@@ -50944,6 +54549,554 @@
           "created_at"
         ],
         "title": "VideoPlanOut",
+        "type": "object"
+      },
+      "VideoProjectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Formats",
+            "type": "array"
+          },
+          "music_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Version Id"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
+          },
+          "product_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Version Id"
+          },
+          "storyboard": {
+            "$ref": "#/components/schemas/Storyboard"
+          },
+          "target_seconds": {
+            "maximum": 60.0,
+            "minimum": 6.0,
+            "title": "Target Seconds",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "target_seconds",
+          "formats",
+          "storyboard"
+        ],
+        "title": "VideoProjectIn",
+        "type": "object"
+      },
+      "VideoProjectOut": {
+        "properties": {
+          "cost_nanos": {
+            "description": "What its clips and start pictures cost so far.",
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "cuts": {
+            "items": {
+              "$ref": "#/components/schemas/VideoCutOut"
+            },
+            "title": "Cuts",
+            "type": "array"
+          },
+          "error_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Detail"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "estimate_nanos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What making the clips and start pictures is expected to cost (a clip made already costs nothing again); none without a video provider.",
+            "title": "Estimate Nanos"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/VideoFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "made_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made At"
+          },
+          "make_count": {
+            "title": "Make Count",
+            "type": "integer"
+          },
+          "music_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Version Id"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
+          },
+          "product_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Version Id"
+          },
+          "seconds": {
+            "description": "What the shots add up to.",
+            "title": "Seconds",
+            "type": "number"
+          },
+          "shots": {
+            "description": "Shots that get a clip of their own.",
+            "title": "Shots",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "making",
+              "cutting",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storyboard": {
+            "$ref": "#/components/schemas/Storyboard"
+          },
+          "target_seconds": {
+            "title": "Target Seconds",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "target_seconds",
+          "formats",
+          "storyboard",
+          "presenter_id",
+          "product_version_id",
+          "music_version_id",
+          "make_count",
+          "cost_nanos",
+          "error_kind",
+          "error_detail",
+          "created_at",
+          "made_at",
+          "cuts",
+          "findings",
+          "seconds",
+          "shots",
+          "estimate_nanos",
+          "currency"
+        ],
+        "title": "VideoProjectOut",
+        "type": "object"
+      },
+      "VideoProjectPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "shorts",
+                    "reel",
+                    "post",
+                    "square"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formats"
+          },
+          "music_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Version Id"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
+          },
+          "product_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Version Id"
+          },
+          "storyboard": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Storyboard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_seconds": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 6.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Seconds"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "VideoProjectPatch",
+        "type": "object"
+      },
+      "VideoProjectSummaryOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "made_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "making",
+              "cutting",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_seconds": {
+            "title": "Target Seconds",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "target_seconds",
+          "formats",
+          "created_at",
+          "made_at"
+        ],
+        "title": "VideoProjectSummaryOut",
+        "type": "object"
+      },
+      "VideoSizesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Formats",
+            "type": "array"
+          }
+        },
+        "required": [
+          "formats"
+        ],
+        "title": "VideoSizesIn",
+        "type": "object"
+      },
+      "VideoSummary": {
+        "properties": {
+          "built_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Built At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "seconds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Seconds",
+            "type": "object"
+          },
+          "summary": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Summary",
+            "type": "object"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "summary",
+          "languages",
+          "seconds",
+          "built_at",
+          "poster_url"
+        ],
+        "title": "VideoSummary",
         "type": "object"
       },
       "VitalsAccountOut": {
@@ -57975,6 +62128,259 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy": {
+      "get": {
+        "description": "Every module and lesson in order, each with its video when it has been made, the\nexplainer videos, and what this person has finished.",
+        "operationId": "get_academy_api_v1_orgs__org_id__brands__brand_id__academy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Academy",
+        "tags": [
+          "academy"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy/finished/{item}": {
+      "delete": {
+        "operationId": "unmark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": {
+              "title": "Item",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unmark Finished",
+        "tags": [
+          "academy"
+        ]
+      },
+      "put": {
+        "description": "Marks a lesson (its id) or an explainer (``video:<id>``) as finished for this\nperson. Doing it again changes nothing.",
+        "operationId": "mark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": {
+              "title": "Item",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinishedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Finished",
+        "tags": [
+          "academy"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy/videos/{video_id}": {
+      "get": {
+        "description": "One video with a short-lived link per language to the film, its subtitles and its\nchapter marks. 404 until the video has been made.",
+        "operationId": "get_video_api_v1_orgs__org_id__brands__brand_id__academy_videos__video_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "video_id",
+            "required": true,
+            "schema": {
+              "title": "Video Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Video",
+        "tags": [
+          "academy"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests": {
       "get": {
         "operationId": "list_action_requests_api_v1_orgs__org_id__brands__brand_id__action_requests_get",
@@ -60984,6 +65390,866 @@
         "summary": "Execution",
         "tags": [
           "workforce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks": {
+      "get": {
+        "description": "Checks newest first, each with its tallies (for the trend over weeks).",
+        "operationId": "list_checks_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Realm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiSearchCheckOut"
+                  },
+                  "title": "Response List Checks Api V1 Orgs  Org Id  Brands  Brand Id  Ai Search Checks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Checks",
+        "tags": [
+          "ai search"
+        ]
+      },
+      "post": {
+        "description": "Asks every active question to every assistant that can be reached. One a day. A\nlive check is ``running`` until the worker has asked each assistant.",
+        "operationId": "start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchCheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Check",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks/{check_id}": {
+      "get": {
+        "operationId": "get_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks__check_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Check",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions": {
+      "get": {
+        "operationId": "list_questions_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "paused"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiSearchQuestionOut"
+                  },
+                  "title": "Response List Questions Api V1 Orgs  Org Id  Brands  Brand Id  Ai Search Questions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Questions",
+        "tags": [
+          "ai search"
+        ]
+      },
+      "post": {
+        "operationId": "add_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchQuestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Question",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions/{question_id}": {
+      "get": {
+        "operationId": "get_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Question",
+        "tags": [
+          "ai search"
+        ]
+      },
+      "patch": {
+        "operationId": "change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchQuestionChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Question",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/advice": {
+      "get": {
+        "description": "What to fix, found in code from the newest finished check's sampled answers, the\nbusiness's own pages read into research and its site audit's open issues.",
+        "operationId": "get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchAdviceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Advice",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/assistants": {
+      "get": {
+        "description": "Which assistants a check can ask, and what a missing one needs.",
+        "operationId": "list_assistants_api_v1_orgs__org_id__brands__brand_id__ai_search_assistants_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiSearchProviderOut"
+                  },
+                  "title": "Response List Assistants Api V1 Orgs  Org Id  Brands  Brand Id  Ai Search Assistants Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Assistants",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/profile": {
+      "get": {
+        "description": "The names and domains counted as the business in an answer.",
+        "operationId": "get_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Profile",
+        "tags": [
+          "ai search"
+        ]
+      },
+      "put": {
+        "operationId": "put_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Profile",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools": {
+      "get": {
+        "description": "The AI tools the Studio works with and whether each is on here.",
+        "operationId": "list_ai_tools_api_v1_orgs__org_id__brands__brand_id__ai_tools_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiToolOut"
+                  },
+                  "title": "Response List Ai Tools Api V1 Orgs  Org Id  Brands  Brand Id  Ai Tools Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ai Tools",
+        "tags": [
+          "creative"
         ]
       }
     },
@@ -64039,6 +69305,290 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts": {
+      "get": {
+        "description": "Newest first, each with its stage.",
+        "operationId": "list_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AutoPostOut"
+                  },
+                  "title": "Response List Auto Posts Api V1 Orgs  Org Id  Brands  Brand Id  Auto Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Auto Posts",
+        "tags": [
+          "creative"
+        ]
+      },
+      "post": {
+        "description": "Your AI team makes the post for a calendar entry with no brief yet: code drafts the\nbrief (covering the inspirations named) and sends it for review; after each approval\nthe next writer starts by itself. 409 ``brief_exists`` when the entry has a brief.",
+        "operationId": "start_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoPostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Auto Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}": {
+      "get": {
+        "operationId": "get_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "auto_post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Auto Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Auto Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}/proceed": {
+      "post": {
+        "description": "Does the next step that needs no decision, as the person asking (409 ``waiting``\nwhile a person has to decide or a writer is at work; 422 ``picture_needed`` when the\npost's format shows media and none was picked).",
+        "operationId": "proceed_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__proceed_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "auto_post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Auto Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ProceedIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Proceed Auto Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions": {
       "get": {
         "description": "Newest first (at most 200).",
@@ -66473,6 +72023,144 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series": {
+      "post": {
+        "description": "A new planned campaign of post series, every post a planned calendar entry with notes\nfor the AI writer. Nothing is written, published or sent.",
+        "operationId": "create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignSeriesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignSeriesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Campaign Series",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series/preview": {
+      "post": {
+        "description": "The days, topics and notes the campaign's posts would get. Plans nothing.",
+        "operationId": "preview_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignSeriesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostSeriesPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Campaign Series",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
       "get": {
         "description": "Tree order: each campaign, then its sub-campaigns, by start date.",
@@ -66846,6 +72534,234 @@
           }
         ],
         "summary": "Repeat Campaign",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series": {
+      "get": {
+        "description": "The campaign's series in order, each with its posts in order.",
+        "operationId": "list_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PostSeriesOut"
+                  },
+                  "title": "Response List Campaign Series Api V1 Orgs  Org Id  Brands  Brand Id  Campaigns  Campaign Id  Series Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Campaign Series",
+        "tags": [
+          "campaigns"
+        ]
+      },
+      "post": {
+        "description": "A further series on the campaign, by default from the day after its last series.",
+        "operationId": "add_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostSeriesFollowUpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignSeriesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Follow Up",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series/preview": {
+      "post": {
+        "operationId": "preview_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostSeriesFollowUpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostSeriesPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Follow Up",
         "tags": [
           "campaigns"
         ]
@@ -77137,6 +83053,268 @@
         "summary": "Revoke Ingestion Key",
         "tags": [
           "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations": {
+      "get": {
+        "description": "The brand's inspirations, newest first.",
+        "operationId": "list_inspirations_api_v1_orgs__org_id__brands__brand_id__inspirations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InspirationOut"
+                  },
+                  "title": "Response List Inspirations Api V1 Orgs  Org Id  Brands  Brand Id  Inspirations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Inspirations",
+        "tags": [
+          "creative"
+        ]
+      },
+      "post": {
+        "description": "A link, a note or an uploaded picture to take after; picking a caught item twice\nreturns the one kept.",
+        "operationId": "add_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspirationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspirationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Inspiration",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/caught": {
+      "get": {
+        "description": "What the app caught by itself: big events and viral trends the AI team named (its\nsuggestions, to check), festivals and seasons ahead, rising search terms and competitor\nchanges that are still new.",
+        "operationId": "list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaughtOut"
+                  },
+                  "title": "Response List Caught Api V1 Orgs  Org Id  Brands  Brand Id  Inspirations Caught Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Caught",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}": {
+      "delete": {
+        "description": "Takes it off the list; briefs that name it keep it.",
+        "operationId": "remove_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations__inspiration_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inspiration_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inspiration Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspirationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Inspiration",
+        "tags": [
+          "creative"
         ]
       }
     },
@@ -87513,6 +93691,228 @@
         "summary": "List Looks",
         "tags": [
           "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters": {
+      "get": {
+        "operationId": "list_presenters_api_v1_orgs__org_id__brands__brand_id__presenters_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PresenterOut"
+                  },
+                  "title": "Response List Presenters Api V1 Orgs  Org Id  Brands  Brand Id  Presenters Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Presenters",
+        "tags": [
+          "video maker"
+        ]
+      },
+      "post": {
+        "description": "Adds a person to the brand's videos. Own photos need ``consent`` true (422\n``consent_required``) and usable photos (422 ``photo_unusable``); an AI-made person is\na generated portrait (503 ``no_media_provider``, 429 ``quota_exceeded``).",
+        "operationId": "add_presenter_api_v1_orgs__org_id__brands__brand_id__presenters_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "ai_made": "#/components/schemas/AiPresenterIn",
+                    "own_photos": "#/components/schemas/OwnPresenterIn"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AiPresenterIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OwnPresenterIn"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenterMadeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Presenter",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/archive": {
+      "post": {
+        "operationId": "archive_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "presenter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Presenter Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Presenter",
+        "tags": [
+          "video maker"
         ]
       }
     },
@@ -99804,6 +106204,123 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts": {
+      "post": {
+        "description": "Asks the AI team for the big events and viral trends ahead (launches, award nights,\nbig films, sporting events, viral formats) for the world and the brand's countries. It\nnames them from what it knows, with no source; they show in caught when it is done.",
+        "operationId": "ask_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendScoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Trend Scout",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest": {
+      "get": {
+        "operationId": "latest_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_latest_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoutState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Latest Trend Scout",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/trends": {
       "get": {
         "description": "Newest window first, then by the newer window's impressions.",
@@ -100451,6 +106968,65 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/options": {
+      "get": {
+        "description": "What a plan may use: sizes, paces, looks, typefaces, hooks and camera moves.",
+        "operationId": "options_api_v1_orgs__org_id__brands__brand_id__video_maker_options_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Options",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans": {
       "get": {
         "operationId": "list_plans_api_v1_orgs__org_id__brands__brand_id__video_plans_get",
@@ -100645,6 +107221,451 @@
         "summary": "Get Plan",
         "tags": [
           "video"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VideoProjectSummaryOut"
+                  },
+                  "title": "Response List Projects Api V1 Orgs  Org Id  Brands  Brand Id  Video Projects Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Projects",
+        "tags": [
+          "video maker"
+        ]
+      },
+      "post": {
+        "description": "A planned video, with its checks (``findings``) and expected cost. 422\n``photo_unusable`` (product picture), ``music_unusable``, ``music_unlicensed``; 409\n``presenter_archived``.",
+        "operationId": "create_project_api_v1_orgs__org_id__brands__brand_id__video_projects_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoProjectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}": {
+      "get": {
+        "operationId": "get_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Project",
+        "tags": [
+          "video maker"
+        ]
+      },
+      "patch": {
+        "description": "Changes the plan or its settings; 409 ``being_made`` while it is made. Send a field\nas null to clear the person, product picture or music.",
+        "operationId": "change_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoProjectPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/make": {
+      "post": {
+        "description": "Makes the video in every planned size (202). 422 ``plan_not_ready`` with the codes\nof the blocking findings; 503 ``no_video_provider``; 409 ``presenter_archived``.",
+        "operationId": "make_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__make_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoMakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/sizes": {
+      "post": {
+        "description": "Adds sizes; a made video is cut to them from the clips already made, at no cost.",
+        "operationId": "add_sizes_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__sizes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoSizesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Sizes",
+        "tags": [
+          "video maker"
         ]
       }
     },

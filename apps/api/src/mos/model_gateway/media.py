@@ -15,6 +15,11 @@ decided 2026-12-18; ``providers/bedrock_media.py``), turned on with
 provider (``build_media_gateway`` returns None and callers say generation is unavailable);
 local and CI use the deterministic fake.
 
+With a Gemini API key (``MOS_MEDIA_GEMINI_API_KEY``) Google's Nano Banana Pro and Nano
+Banana 2 are tried first (ADR-033, ``providers/gemini_media.py``), and Stability is the
+backup. With a Higgsfield key (``MOS_MEDIA_HIGGSFIELD_API_KEY``) videos try Kling 3.0
+first (``providers/higgsfield_media.py``), and Luma Ray2 is the backup.
+
 Image edits (``MediaGateway.edit``, task type ``media.image_edit``) start from a picture the
 brand already keeps: ``remove_background`` cuts the subject out, and ``inpaint`` repaints
 the part of the picture a mask marks from a prompt. They run on Stability AI Image Services
@@ -22,6 +27,7 @@ on Bedrock, each priced per output image, with the same quotas, spend limit, fal
 ledger rows as a generated image.
 """
 
+import hashlib
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -51,7 +57,7 @@ from mos.plans import credits
 from mos.plans.price_list import Action
 
 TASK_TYPE: Final = "media.image"
-MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v3.yaml"
+MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v5.yaml"
 # Ratios the common image models offer (width:height).
 ASPECT_RATIOS: Final = ("1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21")
 MAX_PROMPT: Final = 2_000
@@ -59,17 +65,53 @@ MAX_SEED: Final = 4_294_967_294
 ImageFormat = Literal["png", "jpeg"]
 
 
+ReferenceRole = Literal["character", "object"]
+REFERENCE_TYPES: Final = ("image/jpeg", "image/png", "image/webp")
+# Nano Banana Pro takes up to 5 character and 6 object pictures (Gemini image generation
+# docs, read 2026-12-21); Nano Banana 2 up to 4 characters.
+MAX_CHARACTER_REFERENCES: Final = 5
+MAX_OBJECT_REFERENCES: Final = 6
+MAX_REFERENCE_BYTES: Final = 7 * 1024 * 1024
+
+
+@dataclass(frozen=True)
+class Reference:
+    """A picture the image must follow: a person to keep (``character``) or a thing to put
+    in it as it is, such as a product or the brand's logo (``object``)."""
+
+    content: bytes
+    mime: str
+    role: ReferenceRole
+
+    def __post_init__(self) -> None:
+        if self.mime not in REFERENCE_TYPES:
+            raise ValueError("a reference picture is a JPEG, PNG or WebP image")
+        if not self.content or len(self.content) > MAX_REFERENCE_BYTES:
+            raise ValueError("a reference picture is at most 7 MB")
+
+    @property
+    def sha256(self) -> str:
+        return hashlib.sha256(self.content).hexdigest()
+
+
 @dataclass(frozen=True)
 class ImageRequest:
-    """What to draw. The same request with the same seed asks for the same image."""
+    """What to draw. The same request with the same seed asks for the same image. With
+    ``references`` only providers that take reference pictures are tried."""
 
     prompt: str
     aspect_ratio: str = "1:1"
     negative_prompt: str | None = None
     seed: int = 0
     output_format: ImageFormat = "png"
+    references: tuple[Reference, ...] = ()
 
     def __post_init__(self) -> None:
+        characters = sum(1 for r in self.references if r.role == "character")
+        if characters > MAX_CHARACTER_REFERENCES:
+            raise ValueError(f"at most {MAX_CHARACTER_REFERENCES} pictures of people")
+        if len(self.references) - characters > MAX_OBJECT_REFERENCES:
+            raise ValueError(f"at most {MAX_OBJECT_REFERENCES} pictures of things")
         if not self.prompt.strip() or len(self.prompt) > MAX_PROMPT:
             raise ValueError(f"the prompt needs 1 to {MAX_PROMPT} characters")
         if self.negative_prompt is not None and len(self.negative_prompt) > MAX_PROMPT:
@@ -822,7 +864,9 @@ def build_media_gateway(
 ) -> MediaGateway | None:
     """The media gateway for this process, or None when no provider is set. Bedrock
     (OD-16) routes Stable Diffusion 3.5 Large first and Stable Image Core when it is
-    unavailable, Luma Ray2 video when a video output location is set, and Stability AI
+    unavailable, with Google's Nano Banana Pro and Nano Banana 2 in front of both when a
+    Gemini API key is set, Kling 3.0 through Higgsfield in front of Luma Ray2 when a
+    Higgsfield key is set, Luma Ray2 video when a video output location is set, and Stability AI
     Image Services for edits. The fake provider is for local and CI only."""
     live = settings.environment in {"staging", "production"}
     chosen = settings.media_provider or ("none" if live else "fake")
@@ -852,25 +896,53 @@ def build_media_gateway(
             else None
         )
         provider = bedrock_media.BedrockMediaProvider(client, s3=s3, video_output_uri=video)
+        providers: dict[str, MediaProvider] = {"bedrock": provider}
+        edit_routes: dict[EditOperation, list[MediaRoute]] = {
+            op: [MediaRoute("bedrock", m)] for op, m in bedrock_media.EDIT_MODELS.items()
+        }
+        image_routes = [MediaRoute("bedrock", m) for m in bedrock_media.IMAGE_MODELS]
+        if settings.media_gemini_api_key is not None:
+            from mos.model_gateway.providers import gemini_media
+
+            providers["gemini"] = gemini_media.GeminiMediaProvider(
+                settings.media_gemini_api_key.get_secret_value()
+            )
+            image_routes = [
+                *(MediaRoute("gemini", m) for m in gemini_media.IMAGE_MODELS),
+                *image_routes,
+            ]
+            edit_routes["inpaint"] = [
+                MediaRoute("gemini", gemini_media.EDIT_MODELS["inpaint"]),
+                *edit_routes["inpaint"],
+            ]
+        video_routes = (
+            [MediaRoute("bedrock", m) for m in bedrock_media.VIDEO_MODELS] if video else []
+        )
+        if settings.media_higgsfield_api_key is not None:
+            from mos.model_gateway.providers import higgsfield_media
+
+            providers["higgsfield"] = higgsfield_media.HiggsfieldMediaProvider(
+                settings.media_higgsfield_api_key.get_secret_value()
+            )
+            video_routes = [
+                *(MediaRoute("higgsfield", m) for m in higgsfield_media.VIDEO_MODELS),
+                *video_routes,
+            ]
         return MediaGateway(
-            {"bedrock": provider},
-            [MediaRoute("bedrock", m) for m in bedrock_media.IMAGE_MODELS],
+            providers,
+            image_routes,
             standard_media_prices(),
             quotas=quotas,
             ledger=ledger,
-            video_routes=(
-                [MediaRoute("bedrock", m) for m in bedrock_media.VIDEO_MODELS] if video else []
-            ),
-            edit_routes={
-                op: [MediaRoute("bedrock", m)] for op, m in bedrock_media.EDIT_MODELS.items()
-            },
+            video_routes=video_routes,
+            edit_routes=edit_routes,
         )
     if live:
         raise ValueError("the fake media provider is for local and CI only")
     from mos.model_gateway.providers.fake_media import FakeMediaProvider
 
     return MediaGateway(
-        {"fake": FakeMediaProvider()},
+        {"fake": FakeMediaProvider(settings.media_fake_samples)},
         [MediaRoute("fake", "fake-image-1")],
         standard_media_prices(),
         quotas=quotas,

@@ -16,6 +16,8 @@ import {
 const channel = (key: string) => FLOW_CHANNELS.find((c) => c.key === key)!;
 const account = (c: string, data_realm = "live", status = "connected") => ({ channel: c, data_realm, status });
 
+const TOKEN_ONLY = ["mastodon", "bluesky", "telegram", "viber", "line"];
+
 describe("how it works", () => {
   it("is a menu page, and every step and channel has a real picture and page", () => {
     expect(NAV.find((i) => i.segment === "how-it-works")?.label).toBe("How it works");
@@ -24,17 +26,17 @@ describe("how it works", () => {
     for (const c of FLOW_CHANNELS) {
       expect(segments, c.key).toContain(c.page);
       if ("art" in c.logo) expect(ART).toContain(c.logo.art);
-      // Mastodon has no practice account: it only connects to the business's own server.
-      expect(c.practice.connect, c.key).toBe(c.key === "mastodon" ? "todo" : "practice");
+      // Mastodon, Bluesky, Telegram, Viber and LINE have no practice account: they connect only to the real one.
+      expect(c.practice.connect, c.key).toBe(TOKEN_ONLY.includes(c.key) ? "todo" : "practice");
     }
   });
 
   it("claims live only where a real connector exists", () => {
     // Real accounts today: Instagram and Facebook numbers, the website's Google numbers, email,
-    // and Mastodon and Discord posts (text only, no numbers or replies).
+    // and Mastodon, Bluesky, Telegram, Viber, LINE and Discord posts (text only, no numbers or replies).
     const live = FLOW_CHANNELS.filter((c) => c.real).map((c) => c.key);
-    expect(live).toEqual(["instagram", "facebook", "email", "website", "mastodon", "discord"]);
-    for (const key of ["mastodon", "discord"]) {
+    expect(live).toEqual(["instagram", "facebook", "email", "website", ...TOKEN_ONLY, "discord"]);
+    for (const key of [...TOKEN_ONLY, "discord"]) {
       expect(channel(key).real!.publish).toBe("live");
       expect(channel(key).real!.replies).toBe("none");
       expect(channel(key).real!.results).toBe("none");

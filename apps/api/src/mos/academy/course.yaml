@@ -1,0 +1,84 @@
+# The Academy: a crash course in digital marketing, channel by channel (owner, 2026-12-20).
+# Each lesson's video is the script tools/video/scripts/academy-<lesson id>.yaml (kind
+# academy); the pipeline builds it and the app plays it from the guide videos manifest.
+# An icon is one of the app's pictures, or brand:<key> for a channel's official logo.
+# "try" is the app page (a segment of apps/web/lib/nav.ts) where the lesson is put to work.
+modules:
+  - id: basics
+    title: Marketing basics
+    summary: Goals, customers and a voice of your own, before any channel.
+    icon: compass
+    lessons:
+      - { id: goals-and-funnel, title: "Goals: the 95 who aren't buying yet", summary: "Why only about 5 in 100 buyers are shopping right now, the budget split that wins in the long run, one number for each step to a sale, and the one-hour reply that decides most enquiries.", try: objectives }
+      - { id: know-your-customer, title: "Know the moment, not just the customer", summary: "The milkshake study that made jobs to be done famous, the four forces behind every switch, a customer interview you can run on WhatsApp, and the buying moments that decide which brand comes to mind.", try: audiences }
+      - { id: brand-voice, title: "Brand voice: one voice, many tones", summary: "How Mailchimp's public style guide splits voice from tone, the four tone dials researchers tested on real readers, what Amul's 1966 idea teaches about being recognised, and how to write your own voice in a way your AI team can follow.", try: guidelines }
+  - id: content
+    title: Content that works
+    summary: What to say, how to say it, and how often.
+    icon: notebook-pen
+    lessons:
+      - { id: content-pillars, title: "Content pillars: the 70-20-10 system", summary: "Pillars built from what buyers actually ask, Coca-Cola's split between safe bets and planned experiments, pillars people recognise on sight, and how to judge one by rates instead of totals.", try: strategy }
+      - { id: hooks-and-formats, title: "Hooks: the 1.7 second window", summary: "What Facebook, TikTok, Instagram and YouTube measured about openings, how to find the exact second people leave, and the 2025 format changes that moved the goalposts.", try: studio }
+      - { id: posting-rhythm, title: "Rhythm: what millions of posts say about how often", summary: "What Buffer's studies of millions of posts found about frequency and consistency, the two waves of India's festival shoppers, and a real festival post that gets it right.", try: calendar }
+  - id: social
+    title: Instagram and Facebook
+    summary: The two places most customers in India already spend their day.
+    icon: "brand:instagram"
+    lessons:
+      - { id: instagram, title: "Instagram: grow past your followers", summary: "The signal Instagram's head calls one of the most important, posts made to be sent, testing hooks on strangers, and the reach you lose without knowing.", try: studio }
+      - { id: facebook, title: "Facebook: what Meta's system predicts, and how to win it", summary: "What Meta's own ranking pages say Facebook predicts before it shows you to a stranger, why same-day Reels and WhatsApp shares matter, the posts that quietly lose reach, and a group that grows without losing trust.", try: calendar }
+      - { id: community, title: "Replies that sell: reviews, messages and groups, by the rules", summary: "What a study of hotel reviews found when managers began replying, the real clocks on Facebook and Instagram messages, comment-to-message automation inside Meta's rules, and a group that runs with Meta's own admin tools.", try: inbox }
+  - id: video
+    title: YouTube and short video
+    summary: Video is how most people now discover what to buy.
+    icon: clapperboard
+    lessons:
+      - { id: short-video, title: "Short video: the numbers behind the swipe", summary: "Why a Short's views stopped meaning watched in 2025, the three seconds both apps now measure, why sound matters more than you were told, and the one-minute copyright trap.", try: assets }
+      - { id: youtube, title: "YouTube: what the recommendations really reward", summary: "Why YouTube asks viewers to rate videos, its own test for clickbait, the TV screen your thumbnail now lands on, Test and Compare judged on watch time, and how to read the four key moments of a retention graph.", try: studio }
+      - { id: creators, title: "Creators: the rules, the right audience, the written deal", summary: "Why a free hotel stay makes a post an ad in India, how long the label must stay on a video, choosing creators by who watches them, a brief with usage rights, and partnership ads that run your creator's post as your ad.", try: creators }
+  - id: linkedin
+    title: LinkedIn
+    summary: Where businesses, hiring and trust in your team meet.
+    icon: "brand:linkedin"
+    lessons:
+      - { id: linkedin-page, title: "LinkedIn: what the feed measures, and what your Page is for", summary: "How LinkedIn's feed times every post, what it now shows less of, the formats that hold people, and the 95:5 rule from LinkedIn's own B2B Institute: why a Page is for the buyers who are not buying yet.", try: studio }
+      - { id: linkedin-people, title: "LinkedIn: your team reaches further than your Page", summary: "LinkedIn's own numbers on employee networks, what makes one person's post travel, why the comments are the second post, and thought leader ads: paying to put your expert in the feed, not your logo.", try: team }
+  - id: search
+    title: Search, maps and AI answers
+    summary: Being found when people are already looking.
+    icon: search
+    lessons:
+      - { id: seo-basics, title: "Google search in 2026: what really ranks", summary: "Why Google ranks trust over word count, the tap speed that lifted redBus sales by about 7%, the rich results Google has switched off, and the shortcuts that now work against you.", try: website }
+      - { id: pages-that-answer, title: "Pages built for how Google now reads a question", summary: "In AI Mode one question becomes many searches. How to write the one page that answers all of them, why chopping pages up for AI is wasted work, and where to see it working.", try: website }
+      - { id: local-and-reviews, title: "Google Maps: the rules that decide who shows up", summary: "The three things Google says local results rank on, the profile mistakes that get businesses suspended, the review tactics Google removes, and the 292 million reviews it blocked or took down in 2025.", try: reviews }
+      - { id: ai-search, title: "AI answers: how ChatGPT, Perplexity and Google pick sources", summary: "Each AI search runs its own crawler with its own switch. The robots.txt line that hides you from ChatGPT answers, why llms.txt does nothing for Google, how Google's AI answers choose pages, and a monthly check of where you stand.", try: website }
+  - id: email
+    title: Email
+    summary: The channel you own, that no platform can take away.
+    icon: mail
+    lessons:
+      - { id: email-list, title: "Email lists in 2026: pass the inbox rules", summary: "The sender rules Gmail and Yahoo enforce, the spam line at 0.3 percent, what India's data law counts as a real yes, and how to keep a list that stays in the inbox.", try: contacts }
+      - { id: emails-that-get-read, title: "Your open rate is lying: emails that really get read", summary: "Why Apple Mail counts opens nobody made, the subject line test that raised millions, how to judge a test by clicks, and why an easy way out keeps you in the inbox.", try: email }
+  - id: whatsapp
+    title: WhatsApp
+    summary: Where your customers already talk to the people they trust.
+    icon: "brand:whatsapp"
+    lessons:
+      - { id: whatsapp-rules, title: "WhatsApp in 2026: what each message costs, and who decides it arrives", summary: "Per-message pricing and what changed in October 2026, the one line that turns a utility template into marketing, the 24-hour window, and the quality and limits that decide how many people you reach.", try: whatsapp }
+      - { id: whatsapp-sales, title: "Sell inside the chat: free ad replies, Flows and UPI", summary: "The free window a Click to WhatsApp ad opens, why the first hour decides a lead, forms that open inside the chat, and taking payment by UPI without leaving WhatsApp.", try: inbox }
+  - id: ads
+    title: Paid ads
+    summary: Buying attention, carefully, and only where it pays back.
+    icon: megaphone
+    lessons:
+      - { id: ads-basics, title: "Paid ads: why the biggest bid can lose", summary: "What really happens in the auction after a search, the six things Google ranks you on, the most you can pay for an enquiry, and how many ad sets your budget can feed.", try: budgets }
+      - { id: google-ads, title: "Google Ads: you buy searches, not keywords", summary: "Why exact match is no longer exact, why Google calls Smart Bidding critical for broad match, and the part of Quality Score that has nothing to do with your ad.", try: ads }
+      - { id: meta-ads, title: "Meta ads: your creative is your targeting", summary: "Why Meta says creative is targeting, what Advantage+ now switches on, how not to restart learning, the bookings your Pixel never sees, and two reports that fool most advertisers.", try: ads }
+  - id: results
+    title: Measure what matters
+    summary: Knowing what works, so you do more of it.
+    icon: chart-column
+    lessons:
+      - { id: numbers-that-matter, title: "Numbers that lie, and how to catch them", summary: "How Yahoo's own data overstated an ad's effect more than a hundred times, decision numbers versus vanity numbers, Meta's breakdown effect, why 100 milliseconds was worth millions to Bing, and two questions to ask of every number.", try: analytics }
+      - { id: which-channel-sold, title: "Which channel really sold? Credit versus cause", summary: "The eBay and Uber stories of ads switched off, why Google retired four attribution models, why every platform claims the same sale, and how lift tests and mix models like Meridian measure what ads really cause.", try: sales }
+      - { id: test-and-learn, title: "A/B tests that tell the truth", summary: "Why most ideas lose when they are tested, the shelved Bing idea worth $100 million a year, how many visitors a fair test needs, and the checks that stop a false winner.", try: page-tests }

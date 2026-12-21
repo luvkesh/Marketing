@@ -2,8 +2,9 @@
 
 A brief version is written from a calendar entry, or from an earlier version of the same
 entry's brief. Its objective, KPI, channel and format are the entry's; people write the
-topic, audience, key messages, the approved claims the content may use, the call to action,
-the due date and notes. Who may do what is decided here, in code (CLAUDE.md constraint 3):
+topic, audience, key messages, the approved claims the content may use, the inspirations
+it must cover (``mos.creative.inspirations``), the call to action, the due date and notes.
+Who may do what is decided here, in code (CLAUDE.md constraint 3):
 
 - ``creative.write`` writes drafts, edits them and sends them for review (draft →
   in_review), and may take a version back from review (in_review → draft).
@@ -33,7 +34,7 @@ from mos.audit import service as audit
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import claims, own_work, qa
+from mos.creative import claims, inspirations, own_work, qa
 from mos.creative.models import MAX_BRIEF_CLAIMS, MAX_KEY_MESSAGES, ContentBrief
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
@@ -50,6 +51,7 @@ EDITABLE: Final = (
     "audience_segment_id",
     "key_messages",
     "claim_ids",
+    "inspiration_ids",
     "cta",
     "due_on",
     "notes",
@@ -181,6 +183,9 @@ async def _check(
             )
     if "claim_ids" in changed:
         await _check_claims(session, brief, entry, 422)
+    if "inspiration_ids" in changed:
+        brief.inspiration_ids = list(brief.inspiration_ids)
+        await inspirations.check(session, brief.brand_id, brief.inspiration_ids)
 
 
 async def _entry(session: AsyncSession, brand_id: UUID, entry_id: UUID) -> CalendarEntry:
@@ -233,6 +238,7 @@ async def create(
             "audience_segment_id": entry.audience_segment_id,
             "key_messages": [],
             "claim_ids": [],
+            "inspiration_ids": [],
             "cta": None,
             "due_on": None,
             "notes": entry.brief,

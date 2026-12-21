@@ -2,7 +2,7 @@
 code, the gateway decides ``calendar.plan_month``, and people approve or reject what waits."""
 
 from collections.abc import AsyncIterator
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -12,13 +12,15 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from mos.agents import registry
-from mos.agents.contracts import BrandReview, MonthlyPlan, PlannedItem
+from mos.agents.contracts import BrandReview, MonthlyPlan, MonthlyPlanRequest, PlannedItem
 from mos.agents.definition import AgentDefinition
 from mos.agents.models import AgentExecution
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.iam.permissions import permissions_for
+from mos.integrations.models import IntegrationAccount
 from mos.outbox.models import OutboxEvent
+from mos.planning import calendar
 from mos.planning import monthly as svc
 from mos.planning.models import MonthlyPlan as PlanRow
 from mos.workflow import service as workflow
@@ -419,6 +421,44 @@ async def test_the_planner_sees_the_brand_s_plan_inputs(
         "short",
         "live",
     ]
+
+
+async def test_the_planner_gets_connected_channels_first_within_its_limit(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    # There are more calendar channels than the planner takes.
+    limit = MonthlyPlanRequest.model_fields["channels"].metadata
+    assert any(getattr(m, "max_length", None) == svc.MAX_PLAN_CHANNELS for m in limit)
+    assert len(calendar.CHANNEL_FORMATS) > svc.MAX_PLAN_CHANNELS
+    last = list(calendar.CHANNEL_FORMATS)[-1]
+    d = await desk(client, test_db)
+    await approved_strategy(d.t, MONTH.isoformat(), svc.last_of(MONTH).isoformat())
+    asked = await d.ask(entries_wanted=3)
+    async with tenant_session(d.system, test_db.app_maker) as session:
+        plan = await session.get(PlanRow, UUID(asked["id"]))
+        assert plan is not None
+        before = [c.channel for c in (await svc.planner_input(session, plan)).channels]
+        assert before == list(calendar.CHANNEL_FORMATS)[: svc.MAX_PLAN_CHANNELS]
+        assert last not in before
+        session.add(
+            IntegrationAccount(
+                organization_id=d.org,
+                brand_id=d.brand,
+                platform=last,
+                channel=last,
+                account_ref="acct",
+                display_name="Connected",
+                data_realm=plan.data_realm,
+                status="connected",
+                connected_by=uuid4(),
+                connected_at=datetime.now(UTC),
+                connect_action_id=uuid4(),
+            )
+        )
+        await session.flush()
+        after = [c.channel for c in (await svc.planner_input(session, plan)).channels]
+    assert after[0] == last
+    assert len(after) == svc.MAX_PLAN_CHANNELS
 
 
 async def test_plans_stay_inside_their_organization(

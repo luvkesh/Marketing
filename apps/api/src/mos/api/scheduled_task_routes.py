@@ -22,7 +22,12 @@ Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 
 KindKey = Literal[
-    "results_report", "trend_check", "research_question", "weekly_review", "approval_digest"
+    "results_report",
+    "trend_check",
+    "research_question",
+    "weekly_review",
+    "ai_search_check",
+    "approval_digest",
 ]
 Cadence = Literal["daily", "weekly", "monthly"]
 TaskStatus = Literal["active", "paused"]

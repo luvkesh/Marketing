@@ -76,6 +76,7 @@ export const NAV_ART: Record<NavIcon, ArtName> = {
   home: "house",
   approvals: "inbox",
   ask: "sparkles",
+  academy: "library",
   plan: "target",
   create: "palette",
   reach: "megaphone",
@@ -90,6 +91,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   home: "house",
   approvals: "inbox",
   ask: "sparkles",
+  academy: "library",
   setup: "sprout",
   palette: "palette",
 
@@ -104,6 +106,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   festivals: "gift",
 
   studio: "palette",
+  videos: "clapperboard",
   trends: "flame",
   assets: "images",
   research: "search",
@@ -111,6 +114,7 @@ export const PAGE_ART: Record<string, ArtName> = {
 
   website: "palette",
   "tracked-links": "compass",
+  "ai-search": "bot",
   "page-tests": "flask-conical",
   inbox: "inbox",
   community: "messages-square",

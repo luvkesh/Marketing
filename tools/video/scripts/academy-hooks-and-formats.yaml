@@ -1,0 +1,314 @@
+format: 1
+id: academy-hooks-and-formats
+kind: academy
+title:
+  en: "Hooks: the 1.7 second window"
+  hi: "हुक: 1.7 सेकंड की खिड़की"
+summary:
+  en: "What Facebook, TikTok, Instagram and YouTube measured about openings, how to find the exact second people leave, and the 2025 format changes that moved the goalposts."
+  hi: "फ़ेसबुक, टिकटॉक, इंस्टाग्राम और यूट्यूब ने शुरुआत के बारे में क्या मापा, ठीक किस सेकंड लोग छोड़कर जाते हैं यह कैसे पकड़ें, और 2025 के वे फ़ॉर्मैट बदलाव जिन्होंने नियम बदल दिए।"
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: aoede
+icon: magnet
+sources:
+  - { title: "Facebook releases new guide to maximise video ad performance: 1.7 seconds on mobile, recall after 0.25 seconds (Social Media Today, 21 Apr 2016)", url: "https://www.socialmediatoday.com/news/facebook-releases-new-guide-to-help-advertisers-maximize-video-ad-performan/450818" }
+  - { title: "Facebook offers tips for converting TV ads to mobile: 47% of value in 3 seconds, 74% in 10 (Marketing Dive, 3 Aug 2017)", url: "https://www.marketingdive.com/news/facebook-offers-tips-for-converting-tv-ads-to-mobile/448510/" }
+  - { title: "9 creative tips to drive performance, Auction Ads on TikTok (TikTok for Business)", url: "https://ads.tiktok.com/business/library/Auction_Ads_Creative_Tips.pdf" }
+  - { title: "Instagram adds retention insights for Reels, skip rate replaces view rate (Social Media Today, 24 Aug 2025)", url: "https://www.socialmediatoday.com/news/instagram-adds-retention-insights-reels/758464/" }
+  - { title: "Measure key moments for audience retention (YouTube Help)", url: "https://support.google.com/youtube/answer/9314415?hl=en" }
+  - { title: "Instagram: 3 minute Reels and a rectangular profile grid (Engadget, 18 Jan 2025)", url: "https://www.engadget.com/social-media/instagram-swoops-in-with-3-minute-reels-and-rectangular-profile-grids-as-the-tiktok-ban-gets-real-201316339.html" }
+  - { title: "YouTube is changing how Shorts views are counted, from 31 March 2025 (TechCrunch, 26 Mar 2025)", url: "https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted" }
+
+chapters:
+  - id: the-window
+    title: { en: "The real window", hi: "असली खिड़की" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Hooks, past the basics", hi: "हुक, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "Three seconds is generous.", hi: "तीन सेकंड भी ज़्यादा हैं।" }, line: 0 }
+              - { text: { en: "On a phone, a post gets 1.7 seconds.", hi: "फ़ोन पर एक पोस्ट को 1.7 सेकंड मिलते हैं।" }, accent: { en: "1.7 seconds", hi: "1.7 सेकंड" }, line: 1 }
+        say:
+          - en: Everyone repeats the rule about the first three seconds. Facebook's own research found a much smaller window.
+            hi: हर कोई पहले तीन सेकंड वाला नियम दोहराता है। फ़ेसबुक की अपनी रिसर्च में खिड़की इससे कहीं छोटी निकली।
+          - en: On mobile, people spent an average of one point seven seconds with a piece of content. That is the time your opening really has.
+            say_as: { content: noun }
+            hi: मोबाइल पर लोगों ने किसी एक पोस्ट पर औसतन एक दशमलव सात सेकंड बिताए। आपकी शुरुआत के पास असल में बस इतना ही समय है।
+      - id: recall
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "The good news", hi: "अच्छी ख़बर" }
+            title: { en: "Fast is not the same as forgotten", hi: "तेज़ का मतलब भुला देना नहीं" }
+            value: 0.25
+            decimals: 2
+            suffix: { en: " sec", hi: " सेकंड" }
+            label: { en: "of seeing a feed post was enough for people to recall it", hi: "फ़ीड की पोस्ट को बस इतनी देर देखकर भी लोग उसे याद रख पाए" }
+            accent: { en: "recall it", hi: "याद रख पाए" }
+            source: "Facebook research, April 2016 (Social Media Today)"
+            line: 0
+        say:
+          - en: Here's the good news. In the same study, people could recall feed content after just a quarter of a second.
+            say_as: { content: noun }
+            hi: अच्छी ख़बर यह है। उसी स्टडी में लोग फ़ीड की पोस्ट को सिर्फ़ चौथाई सेकंड देखने के बाद भी याद रख पाए।
+          - en: So a fast scroll is not a lost cause. The very first frame is already being seen, and remembered.
+            hi: तो तेज़ स्क्रॉल का मतलब हार नहीं है। सबसे पहला फ़्रेम भी देखा जाता है, और याद रहता है।
+      - id: value-curve
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Where a video ad's value lands", hi: "वीडियो विज्ञापन की असली कीमत कहाँ मिलती है" }
+            kind: bar
+            unit: { en: "% of the video's value", hi: "वीडियो की कीमत का %" }
+            points:
+              - { x: { en: "First 3 sec", hi: "पहले 3 सेकंड" }, y: 47, label: { en: "47%", hi: "47%" } }
+              - { x: { en: "First 10 sec", hi: "पहले 10 सेकंड" }, y: 74, label: { en: "74%", hi: "74%" } }
+              - { x: { en: "Whole video", hi: "पूरा वीडियो" }, y: 100, label: { en: "100%", hi: "100%" } }
+            highlight: { index: 0, text: { en: "Almost half, before most people decide", hi: "लगभग आधा, ज़्यादातर लोगों के फ़ैसले से पहले" }, line: 1 }
+            source: "Facebook research on mobile video, via Marketing Dive, August 2017"
+            line: 0
+        say:
+          - en: Facebook also measured where a mobile video's value is delivered.
+            hi: फ़ेसबुक ने यह भी मापा कि मोबाइल वीडियो की कीमत कहाँ मिलती है।
+          - en: Forty-seven percent of it lands in the first three seconds, and seventy-four percent within ten.
+            hi: उसका सैंतालीस प्रतिशत पहले तीन सेकंड में मिल जाता है, और चौहत्तर प्रतिशत दस सेकंड के अंदर।
+          - en: So the thing you most want people to know cannot wait for the end. It belongs at the start.
+            hi: इसलिए जो बात आप सबसे ज़्यादा बताना चाहते हैं, वह आख़िर तक इंतज़ार नहीं कर सकती। उसकी जगह शुरुआत में है।
+
+  - id: payoff-first
+    title: { en: "Put the payoff first", hi: "असली बात सबसे पहले" }
+    scenes:
+      - id: tiktok-63
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "TikTok's own creative tips", hi: "टिकटॉक के अपने क्रिएटिव टिप्स" }
+            title: { en: "Its best performing videos", hi: "टिकटॉक के सबसे अच्छे चलने वाले वीडियो" }
+            value: 63
+            suffix: { en: "%", hi: "%" }
+            label: { en: "of top click-through videos show the key message or product in the first 3 seconds", hi: "टॉप क्लिक वाले वीडियो, जो पहले 3 सेकंड में मुख्य बात या प्रोडक्ट दिखा देते हैं" }
+            accent: { en: "in the first 3 seconds", hi: "पहले 3 सेकंड में" }
+            source: "TikTok for Business, 9 creative tips for auction ads"
+            line: 0
+        say:
+          - en: TikTok looked at the ads that got the most clicks. Over sixty-three percent showed the key message or the product in the first three seconds.
+            hi: टिकटॉक ने उन विज्ञापनों को देखा जिन पर सबसे ज़्यादा क्लिक आए। उनमें से तिरसठ प्रतिशत से ज़्यादा ने पहले तीन सेकंड में ही मुख्य बात या प्रोडक्ट दिखा दिया।
+          - en: Not a logo, not a greeting. The reason to care, straight away.
+            hi: लोगो नहीं, नमस्ते नहीं। परवाह करने की वजह, सीधे शुरुआत में।
+      - id: rewrite
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Rewrite the first second", hi: "पहला सेकंड दोबारा लिखिए" }
+            left:
+              label: { en: "The usual opening", hi: "आम शुरुआत" }
+              text: { en: "Hi everyone, welcome back to Sunrise Holidays!", hi: "नमस्ते दोस्तों, सनराइज़ हॉलिडेज़ में फिर से स्वागत है!" }
+              note: { en: "The whole window, spent on hello", hi: "पूरी खिड़की नमस्ते में ख़त्म" }
+              line: 0
+            right:
+              label: { en: "Payoff first", hi: "असली बात पहले" }
+              text: { en: "Munnar's best view is at 6:10 am. Here's where to stand.", hi: "मुन्नार का सबसे अच्छा नज़ारा सुबह 6:10 बजे है। खड़े कहाँ होना है, यह देखिए।" }
+              accent: { en: "6:10 am", hi: "सुबह 6:10 बजे" }
+              note: { en: "A specific promise, and a reason to stay for the answer", hi: "एक पक्का वादा, और जवाब तक रुकने की वजह" }
+              line: 1
+            verdict: { text: { en: "Cut the hello. Start where the story gets good.", hi: "नमस्ते हटाइए। वहीं से शुरू कीजिए जहाँ कहानी दिलचस्प होती है।" }, line: 2 }
+        say:
+          - en: Compare two openings. The usual one spends the whole window on hello.
+            hi: दो शुरुआतें देखिए। आम शुरुआत पूरी खिड़की नमस्ते में ख़र्च कर देती है।
+          - en: The better one makes a specific promise, the best view at an exact time. Where to stand comes next.
+            hi: बेहतर शुरुआत एक पक्का वादा करती है, ठीक समय पर सबसे अच्छा नज़ारा। कहाँ खड़े होना है, वह आगे आता है।
+          - en: That gap between the promise and the answer is what keeps people watching.
+            hi: वादे और जवाब के बीच की यही दूरी लोगों को देखते रहने पर मजबूर करती है।
+      - id: reel-done-right
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: right
+            kicker: { en: "Built for the first frame", hi: "पहले फ़्रेम के लिए बनी" }
+            title: { en: "A hook you can see", hi: "ऐसा हुक जो दिखता है" }
+            platform: instagram
+            format: reel
+            handle: sunrise.holidays
+            image: hills
+            caption: { en: "Munnar at 6:10 am. Save it for the trip.", hi: "सुबह 6:10 बजे मुन्नार। ट्रिप के लिए सेव कीजिए।" }
+            overlays:
+              - { text: { en: "Munnar's best view is at 6:10 am", hi: "मुन्नार का सबसे अच्छा नज़ारा सुबह 6:10 बजे" }, accent: { en: "6:10 am", hi: "सुबह 6:10 बजे" }, big: true, top: 14, line: 0 }
+              - { text: { en: "Stand here, not at the main gate", hi: "यहाँ खड़े होइए, मेन गेट पर नहीं" }, top: 62, line: 2 }
+            likes: "9,204"
+            comments_count: "211"
+            shares: "1,876"
+            callouts:
+              - { text: { en: "The promise is on screen from frame one", hi: "वादा पहले फ़्रेम से स्क्रीन पर" }, line: 0 }
+              - { text: { en: "40% of TikTok's most watched ads: text, effects or stickers", hi: "टिकटॉक के टॉप विज्ञापनों में 40%: टेक्स्ट, इफ़ेक्ट या स्टिकर" }, accent: { en: "40%", hi: "40%" }, line: 1 }
+              - { text: { en: "The answer comes a few seconds later", hi: "जवाब कुछ सेकंड बाद आता है" }, line: 2 }
+            source: "TikTok for Business, 9 creative tips for auction ads"
+        say:
+          - en: Here's what that looks like on a Reel. The promise is written on screen in the very first frame, so it works with the sound off too.
+            hi: रील पर यह कुछ ऐसा दिखता है। वादा सबसे पहले फ़्रेम में ही स्क्रीन पर लिखा है, ताकि बिना आवाज़ के भी काम करे।
+          - en: TikTok found that forty percent of its best watched ads used text on screen, effects or stickers.
+            say_as: { used: verb }
+            hi: टिकटॉक ने पाया कि उसके सबसे ज़्यादा देखे गए चालीस प्रतिशत विज्ञापनों में स्क्रीन पर टेक्स्ट, इफ़ेक्ट या स्टिकर थे।
+          - en: And the answer, the exact spot, comes a few seconds later. People stay to get it.
+            hi: और जवाब, यानी ठीक जगह, कुछ सेकंड बाद आता है। लोग उसे पाने के लिए रुकते हैं।
+
+  - id: where-they-leave
+    title: { en: "Find the second people leave", hi: "वह सेकंड पकड़िए जब लोग जाते हैं" }
+    scenes:
+      - id: flatter-line
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: instagram
+            text: { en: "With Retention, you'll always see a downward slope, but the flatter the line, the more engaged your audience is.", hi: "रिटेंशन में आपको हमेशा नीचे जाती ढलान दिखेगी, लेकिन लाइन जितनी सपाट होगी, आपके दर्शक उतने ज़्यादा जुड़े हुए हैं।" }
+            accent: { en: "the flatter the line", hi: "लाइन जितनी सपाट होगी" }
+            who: Instagram
+            role: { en: "Announcing retention charts for every Reel", hi: "हर रील के लिए रिटेंशन चार्ट की घोषणा करते हुए" }
+            source: "Instagram, August 2025, via Social Media Today"
+            line: 1
+        say:
+          - en: In August 2025, Instagram gave every Reel a retention chart. It also began replacing view rate with skip rate, the share of views that skip in the first three seconds.
+            hi: अगस्त 2025 में इंस्टाग्राम ने हर रील को एक रिटेंशन चार्ट दिया। साथ ही व्यू रेट की जगह स्किप रेट लाना शुरू किया, यानी कितने व्यूज़ पहले तीन सेकंड में ही स्किप हो गए।
+          - en: Its advice on reading the chart fits in one sentence. The flatter the line, the more engaged your audience.
+            hi: चार्ट पढ़ने की उसकी सलाह एक वाक्य में है। लाइन जितनी सपाट, दर्शक उतने जुड़े हुए।
+      - id: retention-curve
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "One Reel, second by second", hi: "एक रील, सेकंड दर सेकंड" }
+            kind: line
+            unit: { en: "% still watching", hi: "% अब भी देख रहे" }
+            points:
+              - { x: { en: "0s", hi: "0s" }, y: 100 }
+              - { x: { en: "3s", hi: "3s" }, y: 64 }
+              - { x: { en: "6s", hi: "6s" }, y: 58 }
+              - { x: { en: "9s", hi: "9s" }, y: 55 }
+              - { x: { en: "12s", hi: "12s" }, y: 36 }
+              - { x: { en: "15s", hi: "15s" }, y: 33 }
+              - { x: { en: "20s", hi: "20s" }, y: 31 }
+            highlight: { index: 3, text: { en: "Just after 9s, people leave", hi: "9 सेकंड के ठीक बाद लोग जाने लगे" }, line: 1 }
+            source: "Illustrative example"
+            line: 0
+        say:
+          - en: Here's a made-up example. The first drop, before three seconds, is your hook. That's what skip rate counts.
+            hi: यह एक बनाया हुआ उदाहरण है। तीन सेकंड से पहले की पहली गिरावट आपका हुक है। स्किप रेट यही गिनता है।
+          - en: The sudden fall just after nine seconds is different. Something there made people leave.
+            hi: नौ सेकंड के ठीक बाद की अचानक गिरावट अलग बात है। वहाँ किसी चीज़ ने लोगों को जाने पर मजबूर किया।
+          - en: YouTube's chart names these moments for you. Dips are where people skipped or stopped. Spikes are parts they rewatched or shared.
+            hi: यूट्यूब का चार्ट इन पलों को नाम भी देता है। डिप वे जगह हैं जहाँ लोगों ने स्किप किया या देखना बंद किया। स्पाइक वे हिस्से हैं जिन्हें दोबारा देखा या शेयर किया गया।
+      - id: fix-the-dip
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Fix a dip in four moves", hi: "चार कदम में गिरावट ठीक कीजिए" }
+            steps:
+              - { icon: search, title: { en: "Find the second", hi: "सेकंड पकड़िए" }, note: { en: "Where the line falls", hi: "जहाँ लाइन गिरती है" }, line: 0 }
+              - { icon: clapperboard, title: { en: "Change something there", hi: "वहाँ कुछ बदलिए" }, note: { en: "A new shot, new words, a sound", hi: "नया शॉट, नए शब्द, कोई आवाज़" }, line: 1 }
+              - { icon: rocket, title: { en: "Move the best part up", hi: "सबसे अच्छा हिस्सा आगे लाइए" }, note: { en: "YouTube's own advice", hi: "यूट्यूब की अपनी सलाह" }, best: true, line: 2 }
+              - { icon: chart-column, title: { en: "Post and compare", hi: "पोस्ट करके तुलना कीजिए" }, note: { en: "Skip rate and the curve, not views", hi: "व्यूज़ नहीं, स्किप रेट और कर्व" }, line: 3 }
+        say:
+          - en: So fix it the way editors do. First, find the exact second where the line falls.
+            hi: तो इसे एडिटर्स की तरह ठीक कीजिए। पहले वह ठीक सेकंड पकड़िए जहाँ लाइन गिरती है।
+          - en: At that second, change something. A new shot, new words on screen, a sound. Editors call it a pattern interrupt.
+            hi: उस सेकंड पर कुछ बदलिए। नया शॉट, स्क्रीन पर नए शब्द, कोई आवाज़। एडिटर इसे पैटर्न इंटरप्ट कहते हैं।
+          - en: If your best moment comes late, move it up. That is YouTube's own advice, to bring the compelling part in earlier.
+            hi: अगर आपका सबसे अच्छा पल देर से आता है, तो उसे आगे लाइए। यही यूट्यूब की अपनी सलाह है, दमदार हिस्सा पहले लाइए।
+          - en: Then post the next one and compare skip rate and the curve. Views alone will not tell you.
+            hi: फिर अगली पोस्ट डालिए और स्किप रेट और कर्व की तुलना कीजिए। सिर्फ़ व्यूज़ से यह पता नहीं चलेगा।
+
+  - id: new-rules
+    title: { en: "The format rules changed", hi: "फ़ॉर्मैट के नियम बदल गए" }
+    scenes:
+      - id: changes
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What changed in 2025", hi: "2025 में क्या बदला" }
+            items:
+              - { icon: clapperboard, text: { en: "Reels can run 3 minutes, up from 90 seconds", hi: "रील अब 90 सेकंड की जगह 3 मिनट तक की हो सकती है" }, accent: { en: "3 minutes", hi: "3 मिनट" }, line: 0 }
+              - { icon: images, text: { en: "The profile grid shows tall rectangles, not squares", hi: "प्रोफ़ाइल ग्रिड अब चौकोर नहीं, लंबे आयत दिखाती है" }, line: 1 }
+              - { icon: trending-up, text: { en: "A Shorts view now counts every start or replay", hi: "शॉर्ट्स में अब हर बार चलने या दोबारा चलने पर व्यू गिना जाता है" }, line: 2 }
+              - { icon: shield-check, text: { en: "Earnings still use engaged views", hi: "कमाई अब भी एंगेज्ड व्यूज़ से तय होती है" }, accent: { en: "engaged views", hi: "एंगेज्ड व्यूज़" }, line: 3 }
+            source: "Instagram, January 2025 (Engadget); YouTube, from 31 March 2025 (TechCrunch)"
+        say:
+          - en: Three rules changed in 2025, and they change how you judge a hook. Since January, Reels can run up to three minutes, up from ninety seconds.
+            hi: 2025 में तीन नियम बदले, और इनसे हुक को परखने का तरीका बदलता है। जनवरी से रील नब्बे सेकंड की जगह तीन मिनट तक की हो सकती है।
+          - en: Instagram's profile grid now shows tall rectangles instead of squares. So keep the words on your cover in the middle, where the grid will not crop them.
+            hi: इंस्टाग्राम की प्रोफ़ाइल ग्रिड अब चौकोर की जगह लंबे आयत दिखाती है। इसलिए कवर पर लिखे शब्द बीच में रखिए, जहाँ ग्रिड उन्हें काटे नहीं।
+          - en: And since the end of March 2025, YouTube counts a Shorts view every time it starts or replays. So view counts can rise, without anyone watching more.
+            hi: और मार्च 2025 के आख़िर से यूट्यूब हर बार शॉर्ट के चलने या दोबारा चलने पर व्यू गिनता है। इसलिए व्यूज़ बढ़ सकते हैं, बिना किसी के ज़्यादा देखे।
+          - en: Earnings still use engaged views, the people who choose to keep watching. That is the number to judge a hook by.
+            say_as: { use: verb }
+            hi: कमाई अब भी एंगेज्ड व्यूज़ से तय होती है, यानी वे लोग जो देखते रहना चुनते हैं। हुक को इसी नंबर से परखिए।
+      - id: judge-right
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Judge a hook by the right number", hi: "हुक को सही नंबर से परखिए" }
+            left:
+              label: { en: "Views", hi: "व्यूज़" }
+              text: { en: "Counts starts and replays, so a loop pushes it up", hi: "चलना और दोबारा चलना गिनता है, इसलिए लूप इसे बढ़ा देता है" }
+              note: { en: "Easy to grow, hard to learn from", hi: "बढ़ाना आसान, सीखना मुश्किल" }
+              line: 0
+            right:
+              label: { en: "Skip rate and engaged views", hi: "स्किप रेट और एंगेज्ड व्यूज़" }
+              text: { en: "Who chose to stay past the opening", hi: "किसने शुरुआत के बाद रुकना चुना" }
+              accent: { en: "chose to stay", hi: "रुकना चुना" }
+              note: { en: "This is what your hook controls", hi: "यही आपके हुक के हाथ में है" }
+              line: 1
+        say:
+          - en: So when you test two openings, don't compare views. A Short that loops can rack up views from the same few people.
+            hi: इसलिए जब आप दो शुरुआतें आज़माएँ, तो व्यूज़ की तुलना मत कीजिए। लूप होने वाला शॉर्ट उन्हीं कुछ लोगों से ढेर सारे व्यूज़ जमा कर सकता है।
+          - en: Compare skip rate on Instagram and engaged views on YouTube. They show who chose to stay, and that is exactly what a hook controls.
+            hi: इंस्टाग्राम पर स्किप रेट और यूट्यूब पर एंगेज्ड व्यूज़ की तुलना कीजिए। ये दिखाते हैं कि किसने रुकना चुना, और हुक के हाथ में ठीक यही है।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            lines:
+              - { text: { en: "Three minutes is allowed.", hi: "तीन मिनट की इजाज़त है।" }, line: 0 }
+              - { text: { en: "Every second still has to earn the next.", hi: "फिर भी हर सेकंड को अगला सेकंड कमाना होता है।" }, accent: { en: "earn the next", hi: "अगला सेकंड कमाना" }, line: 1 }
+        say:
+          - en: Longer Reels are allowed now. That does not make longer intros a good idea.
+            hi: अब लंबी रील की इजाज़त है। इसका मतलब यह नहीं कि लंबी शुरुआत अच्छी बात है।
+          - en: Every second still has to earn the next one. Start with the payoff, and keep paying.
+            hi: हर सेकंड को फिर भी अगला सेकंड कमाना होता है। असली बात से शुरू कीजिए, और देते रहिए।
+
+  - id: try-it
+    title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+    scenes:
+      - id: try-studio
+        type: app
+        route: /studio
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, open Studio. Your AI team writes each post, checks it and lays it out for each channel, and you approve it.
+            hi: ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी AI टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।
+            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी ए आई टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।" }
+          - en: Make a post for me makes one for a post on your calendar, and takes a line you want in it. Put your hook there, like the exact time of the best view.
+            hi: “मेक अ पोस्ट फ़ॉर मी” आपके कैलेंडर की किसी पोस्ट को तैयार करता है, और उसमें आपकी चाही एक लाइन भी लेता है। वहाँ अपना हुक लिखिए, जैसे सबसे अच्छे नज़ारे का ठीक समय।
+          - en: Saw an opening that stopped your thumb? Add it under Inspirations. Your AI team is told to cover the ones you tick, in your own voice and without copying anyone.
+            hi: कोई शुरुआत दिखी जिसने आपका अंगूठा रोक दिया? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी AI टीम को उन्हें आपकी अपनी आवाज़ में, किसी की नकल किए बिना अपनाने को कहा जाता है।
+            speak: { hi: "कोई शुरुआत दिखी जिसने आपका अंगूठा रोक दिया? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी ए आई टीम को उन्हें आपकी अपनी आवाज़ में, किसी की नकल किए बिना अपनाने को कहा जाता है।" }
+        steps:
+          - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Make a post for me }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
+          - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }

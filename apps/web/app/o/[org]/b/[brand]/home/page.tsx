@@ -367,7 +367,7 @@ export default async function BrandHome({
           </FadeIn>
         ) : null}
 
-        <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="flex flex-col gap-6">
             <FadeIn delay={0.1}>
               <Card role="region" aria-label="Goals" className="flex flex-col gap-4">

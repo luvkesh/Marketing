@@ -1,0 +1,306 @@
+format: 1
+id: academy-short-video
+kind: academy
+title:
+  en: "Short video: the numbers behind the swipe"
+  hi: "शॉर्ट वीडियो: स्वाइप के पीछे के नंबर"
+summary:
+  en: Why a Short's views stopped meaning watched in 2025, the three seconds both apps now measure, why sound matters more than you were told, and the one-minute copyright trap.
+  hi: 2025 में शॉर्ट के व्यूज़ का मतलब “देखा गया” क्यों नहीं रहा, वे तीन सेकंड जिन्हें दोनों ऐप अब मापते हैं, आवाज़ उतनी अहम क्यों है जितना बताया नहीं गया, और एक मिनट का कॉपीराइट जाल।
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: aoede
+icon: clapperboard
+sources:
+  - { title: "YouTube is changing how Shorts views are counted, from 31 March 2025 (TechCrunch, 26 Mar 2025)", url: "https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted" }
+  - { title: "Understand your YouTube content performance: views, engaged views, stayed to watch (YouTube Help)", url: "https://support.google.com/youtube/answer/12220281" }
+  - { title: "Neal Mohan at Cannes Lions: Shorts average over 200 billion daily views (YouTube blog, 18 Jun 2025)", url: "https://blog.youtube/news-and-events/neal-mohan-cannes-2025/" }
+  - { title: "Retention and skip rate: the new Reels metrics (marketing4ecommerce, 25 Aug 2025)", url: "https://marketing4ecommerce.net/en/retention-and-skip-rate-reels/" }
+  - { title: "Unlock the power of Reels ads: over 75% of Reels views are sound on (Meta for Developers, 7 Nov 2024)", url: "https://developers.facebook.com/blog/post/2024/11/07/unlock-the-power-of-reel-ads/" }
+  - { title: "80% of caption users aren't hearing impaired: Verizon Media and Publicis Media study (Streaming Media, 20 May 2019)", url: "https://www.streamingmedia.com/Articles/News/Online-Video-News/80-of-Video-Caption-Users-Arent-Hearing-Impaired-Finds-Verizon-131860.aspx" }
+  - { title: "Measure key moments for audience retention: intro, top moments, spikes, dips (YouTube Help)", url: "https://support.google.com/youtube/answer/9314415?hl=en" }
+  - { title: "Tall updates coming to Shorts: up to three minutes from 15 October (YouTube blog, 3 Oct 2024)", url: "https://blog.youtube/news-and-events/tall-updates-coming-to-shorts/" }
+  - { title: "Understand three-minute YouTube Shorts: claimed Shorts over one minute are blocked (YouTube Help)", url: "https://support.google.com/youtube/answer/15424877?hl=en" }
+  - { title: "Instagram officially expands Reels length to 3 minutes (Social Media Today, 18 Jan 2025)", url: "https://www.socialmediatoday.com/news/instagram-officially-expands-reels-length-to-3-minutes/737766/" }
+
+chapters:
+  - id: views-lie
+    title: { en: "Views stopped meaning watched", hi: "व्यूज़ का मतलब अब “देखा गया” नहीं" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Short video, past the basics", hi: "शॉर्ट वीडियो, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "31 March 2025.", hi: "31 मार्च 2025." }, line: 0 }
+              - { text: { en: "Every Short got more views.", hi: "हर शॉर्ट के व्यूज़ बढ़ गए।" }, accent: { en: more views, hi: व्यूज़ बढ़ गए }, line: 0 }
+              - { text: { en: "Nobody watched a second longer.", hi: "किसी ने एक सेकंड भी ज़्यादा नहीं देखा।" }, accent: { en: Nobody, hi: किसी ने }, line: 1 }
+        say:
+          - en: On the thirty-first of March 2025, Shorts all over YouTube suddenly showed more views.
+            hi: इकतीस मार्च 2025 को, यूट्यूब पर हर जगह शॉर्ट्स के व्यूज़ अचानक बढ़ गए।
+          - en: Not one video had changed. YouTube had changed what it calls a view.
+            hi: एक भी वीडियो नहीं बदला था। यूट्यूब ने बदल दिया था कि वह व्यू किसे कहता है।
+      - id: scale
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "YouTube Shorts, June 2025", hi: "यूट्यूब शॉर्ट्स, जून 2025" }
+            title: { en: "Views a day, counted the new way", hi: "हर दिन के व्यूज़, नए तरीके से गिने हुए" }
+            value: 200
+            suffix: { en: " billion", hi: " अरब" }
+            label: { en: "A view now counts the moment a Short plays or replays", hi: "अब व्यू उसी पल गिना जाता है जब शॉर्ट चलता है या दोबारा चलता है" }
+            accent: { en: plays or replays, hi: चलता है या दोबारा चलता है }
+            source: "YouTube CEO Neal Mohan, Cannes Lions, 18 June 2025; TechCrunch, 26 March 2025"
+            line: 0
+        say:
+          - en: Since then, a view counts every time a Short starts to play, or plays again. By June, YouTube's chief executive said Shorts average over two hundred billion views a day.
+            hi: तब से, हर बार जब शॉर्ट चलना शुरू होता है, या दोबारा चलता है, एक व्यू गिना जाता है। जून तक, यूट्यूब के प्रमुख नील मोहन ने बताया कि शॉर्ट्स को औसतन हर दिन दो सौ अरब से ज़्यादा व्यूज़ मिलते हैं।
+          - en: Huge, but a view now includes the person who swiped away at once. So it tells you little.
+            hi: बहुत बड़ा नंबर, लेकिन अब व्यू में वह इंसान भी गिना जाता है जिसने तुरंत स्वाइप कर दिया। इसलिए यह आपको कम ही बताता है।
+      - id: two-numbers
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two numbers on every Short", hi: "हर शॉर्ट पर दो नंबर" }
+            left:
+              label: { en: Views, hi: व्यूज़ }
+              text: { en: "Every start and every replay", hi: "हर बार चलना और हर बार दोबारा चलना" }
+              note: { en: "Goes up even when people swipe at once", hi: "लोग तुरंत स्वाइप करें, तब भी बढ़ता है" }
+              line: 0
+            right:
+              label: { en: Engaged views, hi: एंगेज्ड व्यूज़ }
+              text: { en: "Times people stayed past the first seconds, loops left out", hi: "कितनी बार लोग शुरुआती सेकंड के बाद भी रुके, लूप छोड़कर" }
+              accent: { en: stayed past the first seconds, hi: शुरुआती सेकंड के बाद भी रुके }
+              line: 1
+            verdict: { text: { en: "Judge a Short by stayed to watch, not by views", hi: "शॉर्ट को व्यूज़ से नहीं, रुककर देखने से परखिए" }, accent: { en: stayed to watch, hi: रुककर देखने }, line: 2 }
+            source: "YouTube Help, Understand your content performance"
+        say:
+          - en: So YouTube Studio now shows two numbers. Views count every start and every loop.
+            hi: इसलिए यूट्यूब स्टूडियो अब दो नंबर दिखाता है। व्यूज़ हर बार चलने और हर लूप को गिनते हैं।
+          - en: Engaged views count only the times people stayed past the first few seconds, without the loops. YouTube's Partner Program still uses them to decide who can join.
+            say_as: { uses: verb }
+            hi: एंगेज्ड व्यूज़ सिर्फ़ वे बार गिनते हैं जब लोग शुरुआती कुछ सेकंड के बाद भी रुके, लूप के बिना। यूट्यूब पार्टनर प्रोग्राम में कौन शामिल हो सकता है, यह अब भी इन्हीं से तय होता है।
+          - en: The one to watch is called stayed to watch. Out of every start, how many people did not swipe away?
+            hi: जिस नंबर पर नज़र रखनी है, स्टूडियो में उसका नाम है “स्टेड टू वॉच”, यानी कितने लोग रुककर देखते रहे। हर बार चलने पर, कितनों ने स्वाइप नहीं किया?
+      - id: retention
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Where your viewers leave", hi: "आपके दर्शक कहाँ छोड़ते हैं" }
+            kind: line
+            unit: { en: "% still watching", hi: "% अब भी देख रहे" }
+            points:
+              - { x: { en: "0s", hi: "0 सेकंड" }, y: 100 }
+              - { x: { en: "3s", hi: "3 सेकंड" }, y: 62 }
+              - { x: { en: "10s", hi: "10 सेकंड" }, y: 55 }
+              - { x: { en: "20s", hi: "20 सेकंड" }, y: 51 }
+              - { x: { en: "30s", hi: "30 सेकंड" }, y: 48 }
+              - { x: { en: "45s", hi: "45 सेकंड" }, y: 45 }
+            highlight: { index: 1, text: { en: "Skip rate: who left in the first 3 seconds", hi: "स्किप रेट: पहले 3 सेकंड में कौन चला गया" }, line: 2 }
+            source: "Illustrative example. Skip rate and retention: Instagram Reels insights, 2025"
+            line: 0
+        say:
+          - en: Instagram now measures the same moment. Every Reel's insights show a retention graph, the share of viewers still watching at each second.
+            hi: इंस्टाग्राम भी अब यही पल मापता है। हर रील की इनसाइट्स में एक रिटेंशन ग्राफ़ होता है, हर सेकंड पर कितने दर्शक अब भी देख रहे हैं।
+          - en: Instagram's own advice is simple. The flatter the line, the more engaged your audience.
+            hi: इंस्टाग्राम की अपनी सलाह सीधी है। लाइन जितनी सपाट, आपके दर्शक उतने ज़्यादा जुड़े हुए।
+          - en: Next to it sits the skip rate, the share who left in the first three seconds. Here, more than a third are gone by second three, so fix that first.
+            hi: उसके पास होता है स्किप रेट, यानी पहले तीन सेकंड में कितने लोग चले गए। यहाँ तीसरे सेकंड तक एक तिहाई से ज़्यादा लोग जा चुके हैं, इसलिए पहले उसे ठीक कीजिए।
+
+  - id: first-seconds
+    title: { en: "Win the first three seconds", hi: "पहले तीन सेकंड जीतिए" }
+    scenes:
+      - id: opening-rewrite
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "The same Reel, two openings", hi: "एक ही रील, दो शुरुआत" }
+            left:
+              label: { en: "Seconds 0 to 3, usual", hi: "सेकंड 0 से 3, आम तरीका" }
+              text: { en: "Logo, music, then: Hi everyone, welcome to Sunrise Holidays…", hi: "लोगो, म्यूज़िक, फिर: नमस्ते दोस्तों, सनराइज़ हॉलिडेज़ में स्वागत है…" }
+              note: { en: "Three seconds spent before the point", hi: "बात शुरू होने से पहले ही तीन सेकंड ख़र्च" }
+              line: 0
+            right:
+              label: { en: "Seconds 0 to 3, better", hi: "सेकंड 0 से 3, बेहतर" }
+              text: { en: "A houseboat at dawn: 3 days in Kerala for ₹14,999. Here's the plan.", hi: "सुबह की हाउसबोट: केरल में 3 दिन ₹14,999 में। यह रहा प्लान।" }
+              accent: { en: "3 days in Kerala for ₹14,999", hi: "केरल में 3 दिन ₹14,999 में" }
+              note: { en: "Picture, promise and reason to stay, all at once", hi: "तस्वीर, वादा और रुकने की वजह, एक साथ" }
+              line: 1
+        say:
+          - en: Look at how most business videos spend those three seconds. A logo, some music, and a hello.
+            hi: देखिए ज़्यादातर बिज़नेस वीडियो वे तीन सेकंड कैसे ख़र्च करते हैं। एक लोगो, थोड़ा म्यूज़िक, और एक नमस्ते।
+          - en: Now open in the middle of the action, and say the promise at once, three days in Kerala and the price. Your name can wait for the end.
+            hi: अब बीच एक्शन से शुरू कीजिए, और वादा तुरंत कहिए, केरल में तीन दिन और कीमत। आपका नाम आख़िर तक इंतज़ार कर सकता है।
+      - id: opening-phone
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: "One opening, three layers", hi: "एक शुरुआत, तीन परतें" }
+            title: { en: "Say it, show it, write it", hi: "कहिए, दिखाइए, लिखिए" }
+            platform: instagram
+            format: reel
+            handle: sunrise.holidays
+            image: beach
+            caption: { en: "Kerala 3 day plan, with prices", hi: "केरल 3 दिन का प्लान, कीमतों के साथ" }
+            overlays:
+              - { text: { en: "3 days in Kerala. ₹14,999.", hi: "केरल में 3 दिन। ₹14,999." }, accent: { en: "₹14,999", hi: "₹14,999" }, big: true, top: 30, line: 1 }
+            likes: "8,204"
+            comments_count: "164"
+            shares: "1,930"
+            callouts:
+              - { icon: clapperboard, text: { en: "Frame one already moves", hi: "पहला फ़्रेम ही चलता हुआ" }, line: 0 }
+              - { icon: message-quote, text: { en: "The promise on screen by second one", hi: "पहले सेकंड तक वादा स्क्रीन पर" }, accent: { en: second one, hi: पहले सेकंड }, line: 1 }
+              - { icon: megaphone, text: { en: "The same words spoken, word for word", hi: "वही शब्द बोले भी गए, हूबहू" }, line: 2 }
+        say:
+          - en: A strong opening works on three layers at once. First, the picture is already moving in frame one, with no title card.
+            hi: एक दमदार शुरुआत एक साथ तीन परतों पर काम करती है। पहली, तस्वीर पहले फ़्रेम से ही चल रही होती है, कोई टाइटल कार्ड नहीं।
+          - en: Second, the promise is written on screen by the first second, big, in the middle.
+            hi: दूसरी, वादा पहले सेकंड तक स्क्रीन पर लिखा होता है, बड़ा, बीच में।
+          - en: Third, you say those same words out loud. Whoever is watching, with sound or without, gets the point at once.
+            hi: तीसरी, वही शब्द आप बोलते भी हैं। कोई भी देख रहा हो, आवाज़ के साथ या बिना, बात तुरंत समझ आती है।
+      - id: opening-rules
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Read the graph, then fix the right part", hi: "ग्राफ़ पढ़िए, फिर सही हिस्सा ठीक कीजिए" }
+            items:
+              - { icon: flame, text: { en: "High skip rate: change only the first 3 seconds", hi: "स्किप रेट ज़्यादा: सिर्फ़ पहले 3 सेकंड बदलिए" }, accent: { en: only the first 3 seconds, hi: सिर्फ़ पहले 3 सेकंड }, line: 0 }
+              - { icon: trending-up, text: { en: "A steep drop mid-way: cut that part shorter", hi: "बीच में तेज़ गिरावट: वह हिस्सा छोटा कीजिए" }, line: 1 }
+              - { icon: sparkles, text: { en: "A spike on YouTube: open with that part next time", hi: "यूट्यूब पर स्पाइक: अगली बार वहीं से शुरू कीजिए" }, accent: { en: open with that part next time, hi: अगली बार वहीं से शुरू कीजिए }, line: 2 }
+            source: "Spikes are rewatched or shared moments: YouTube Help, key moments for audience retention"
+        say:
+          - en: Then use the graph to decide what to fix. A high skip rate means the opening failed, so change those three seconds and nothing else.
+            say_as: { use: verb }
+            hi: फिर ग्राफ़ से तय कीजिए कि क्या ठीक करना है। स्किप रेट ज़्यादा है तो शुरुआत नाकाम रही, इसलिए सिर्फ़ वे तीन सेकंड बदलिए।
+          - en: A sharp drop in the middle marks the moment people got bored. Cut that part shorter in the next one.
+            hi: बीच में तेज़ गिरावट वह पल दिखाती है जब लोग ऊब गए। अगले वीडियो में वह हिस्सा छोटा कीजिए।
+          - en: And on YouTube, where the line goes up, people went back to watch that part again. That is your best moment, so open with it next time!
+            hi: और यूट्यूब पर, जहाँ लाइन ऊपर जाती है, वहाँ लोग वापस जाकर वह हिस्सा दोबारा देखते हैं। वही आपका सबसे अच्छा पल है, अगली बार वहीं से शुरू कीजिए!
+
+  - id: sound
+    title: { en: "Sound on, and still readable", hi: "आवाज़ के साथ, और पढ़ने लायक भी" }
+    scenes:
+      - id: sound-on
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "The advice everyone repeats is half right", hi: "जो सलाह सब दोहराते हैं, वह आधी सही है" }
+            title: { en: "Reels views on Instagram with the sound on", hi: "इंस्टाग्राम पर आवाज़ चालू रखकर देखे गए रील्स व्यूज़" }
+            value: 75
+            suffix: { en: "%+", hi: "%+" }
+            label: { en: "So sound is not decoration. It carries the story.", hi: "यानी आवाज़ सजावट नहीं है। कहानी वही चलाती है।" }
+            accent: { en: It carries the story., hi: कहानी वही चलाती है। }
+            source: "Meta, Unlock the power of Reels ads, 7 November 2024"
+            line: 0
+        say:
+          - en: You have heard that people watch on mute. On Reels, Meta says over seventy-five percent of views on Instagram are with the sound on.
+            hi: आपने सुना होगा कि लोग बिना आवाज़ के देखते हैं। पर मेटा कहता है कि इंस्टाग्राम पर पचहत्तर प्रतिशत से ज़्यादा रील्स व्यूज़ आवाज़ चालू रखकर होते हैं।
+          - en: So a voice, the real sound of the place, or a song people know, does a lot of the work. A silent slide show wastes it.
+            hi: इसलिए एक आवाज़, उस जगह की असली आवाज़, या कोई जाना-पहचाना गाना, बहुत काम करता है। बिना आवाज़ का स्लाइडशो यह मौका गँवा देता है।
+      - id: captions-phone
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: right
+            kicker: { en: "And the other quarter", hi: "और बाकी एक चौथाई" }
+            title: { en: "Captions that work", hi: "ऐसे कैप्शन जो काम करें" }
+            platform: youtube
+            format: short
+            handle: "@sunrise.holidays"
+            image: hills
+            caption: { en: "Munnar tea trails at 6 am", hi: "सुबह 6 बजे मुन्नार के चाय बाग़" }
+            overlays:
+              - { text: { en: "Be here before 7. The buses come at 9.", hi: "सात से पहले यहाँ पहुँचिए। बसें नौ बजे आती हैं।" }, accent: { en: before 7, hi: सात से पहले }, top: 40, line: 1 }
+            likes: "3.1k"
+            comments_count: "86"
+            shares: "412"
+            callouts:
+              - { text: { en: "69% of US adults watch with sound off in public", hi: "अमेरिका के 69% वयस्क बाहर आवाज़ बंद करके देखते हैं" }, accent: { en: "69%", hi: "69%" }, line: 0 }
+              - { text: { en: "Captions in the middle, a few words at a time", hi: "कैप्शन बीच में, कुछ शब्द एक बार में" }, line: 1 }
+              - { text: { en: "Keep the bottom clear: captions and buttons sit there", hi: "नीचे का हिस्सा खाली: वहाँ कैप्शन और बटन होते हैं" }, line: 2 }
+              - { text: { en: "80% of caption users have no hearing impairment", hi: "कैप्शन देखने वाले 80% लोग ठीक से सुन सकते हैं" }, accent: { en: "80%", hi: "80%" }, line: 3 }
+            source: "Verizon Media and Publicis Media survey of 5,616 US adults, 2019"
+        say:
+          - en: Captions still matter, because nobody watches the same way all day. In a survey by Verizon Media and Publicis Media, sixty-nine percent of American adults watched with the sound off in public.
+            speak: { en: "Captions still matter, because nobody watches the same way all day. In a survey by [Verizon](/vəɹˈIzᵊn/) Media and [Publicis](/pˈʌblɪsɪs/) Media, sixty-nine percent of American adults watched with the sound off in public." }
+            hi: कैप्शन फिर भी ज़रूरी हैं, क्योंकि कोई भी पूरे दिन एक ही तरह नहीं देखता। वेरिज़ॉन मीडिया और पब्लिसिस मीडिया के एक सर्वे में, अमेरिका के उनहत्तर प्रतिशत वयस्क सार्वजनिक जगहों पर आवाज़ बंद करके देखते थे।
+          - en: So put captions in the middle of the screen, a few words at a time, not a paragraph.
+            hi: इसलिए कैप्शन स्क्रीन के बीच में रखिए, एक बार में कुछ शब्द, पूरा पैराग्राफ़ नहीं।
+          - en: Keep the bottom clear, because that is where the app puts your caption and its buttons. Meta calls the part that stays visible the safe zone.
+            hi: नीचे का हिस्सा खाली रखिए, क्योंकि वहीं ऐप आपका कैप्शन और अपने बटन रखता है। जो हिस्सा हमेशा दिखता है, उसे मेटा सेफ़ ज़ोन कहता है।
+          - en: And captions are not only for people who cannot hear. In the same survey, eighty percent of caption users had no hearing problem at all.
+            hi: और कैप्शन सिर्फ़ उनके लिए नहीं जो सुन नहीं सकते। उसी सर्वे में, कैप्शन इस्तेमाल करने वाले अस्सी प्रतिशत लोगों को सुनने में कोई दिक्कत नहीं थी।
+
+  - id: length
+    title: { en: "Longer is allowed. Is it wise?", hi: "लंबा वीडियो चल सकता है। पर क्या समझदारी है?" }
+    scenes:
+      - id: three-minutes
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Both apps now allow three minutes", hi: "दोनों ऐप अब तीन मिनट तक चलने देते हैं" }
+            steps:
+              - { icon: clapperboard, title: { en: "Shorts: 3 minutes", hi: "शॉर्ट्स: 3 मिनट" }, note: { en: "Square or vertical, since 15 October 2024", hi: "चौकोर या खड़े, 15 अक्टूबर 2024 से" }, line: 0 }
+              - { icon: images, title: { en: "Reels: 3 minutes", hi: "रील्स: 3 मिनट" }, note: { en: "Since January 2025, up from 90 seconds", hi: "जनवरी 2025 से, पहले 90 सेकंड" }, line: 1 }
+              - { icon: chart-column, title: { en: Longer only if it holds, hi: लंबा तभी जब लोग टिकें }, note: { en: "When the retention line stays flat", hi: "जब रिटेंशन की लाइन सपाट रहे" }, best: true, line: 2 }
+            source: "YouTube blog, 3 October 2024; Social Media Today, 18 January 2025"
+        say:
+          - en: Since October 2024, a Short can run up to three minutes, as long as it is square or taller.
+            hi: अक्टूबर 2024 से, शॉर्ट तीन मिनट तक चल सकता है, बशर्ते वह चौकोर या खड़ा हो।
+          - en: In January 2025, Instagram followed, from ninety seconds to three minutes. The head of Instagram said creators had told him ninety seconds was just too short.
+            hi: जनवरी 2025 में इंस्टाग्राम ने भी यही किया, नब्बे सेकंड से तीन मिनट। इंस्टाग्राम के प्रमुख एडम मोसेरी ने बताया कि क्रिएटर्स ने उनसे कहा था कि नब्बे सेकंड बहुत कम हैं।
+          - en: Allowed is not the same as better. Make a longer one only when your retention graph stays flat to the end.
+            hi: इजाज़त होना बेहतर होना नहीं है। लंबा वीडियो तभी बनाइए जब आपका रिटेंशन ग्राफ़ आख़िर तक सपाट रहे।
+      - id: music-trap
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "The one-minute copyright trap on Shorts", hi: "शॉर्ट्स पर एक मिनट का कॉपीराइट जाल" }
+            items:
+              - { tone: dont, icon: shield-check, text: { en: "Over 1 minute plus a copyright claim: blocked worldwide", hi: "1 मिनट से लंबा, साथ में क्लेम: पूरी दुनिया में ब्लॉक" }, accent: { en: blocked worldwide, hi: पूरी दुनिया में ब्लॉक }, line: 0 }
+              - { tone: dont, icon: circle-pause, text: { en: "Blocked means not played, not recommended, not paid", hi: "ब्लॉक यानी न चलेगा, न सुझाया जाएगा, न कमाई होगी" }, line: 1 }
+              - { tone: do, icon: sparkles, text: { en: "Over a minute? Only your own sound or licensed music", hi: "मिनट से लंबा? बस अपनी आवाज़ या लाइसेंस वाला म्यूज़िक" }, line: 2 }
+              - { tone: do, icon: badge-check, text: { en: "Claim settled? It plays again, no channel penalty", hi: "क्लेम सुलझ गया? वीडियो फिर चलेगा, चैनल पर कोई सज़ा नहीं" }, line: 3 }
+            source: "YouTube Help, Understand three-minute YouTube Shorts"
+        say:
+          - en: Here is a trap many creators miss. A Short longer than one minute, with an active copyright claim of any kind, is blocked everywhere.
+            say_as: { minute: time }
+            hi: यह एक ऐसा जाल है जिसे कई क्रिएटर्स नहीं जानते। एक मिनट से लंबा शॉर्ट, जिस पर किसी भी तरह का कॉपीराइट क्लेम हो, हर जगह ब्लॉक हो जाता है।
+          - en: Blocked means nobody can play it, YouTube will not recommend it, and it earns nothing.
+            hi: ब्लॉक का मतलब है कि कोई उसे चला नहीं सकता, यूट्यूब उसे सुझाएगा नहीं, और उससे कोई कमाई नहीं होगी।
+          - en: So if a Short runs past a minute, use your own voice and sound, or music you have the rights to.
+            say_as: { minute: time, use: verb }
+            hi: इसलिए अगर शॉर्ट एक मिनट से लंबा है, तो अपनी आवाज़ और साउंड, या ऐसा म्यूज़िक इस्तेमाल कीजिए जिसके हक़ आपके पास हों।
+          - en: The good news. Your channel gets no penalty, and once the claim is settled, the Short plays again.
+            hi: अच्छी ख़बर यह है। आपके चैनल पर कोई सज़ा नहीं लगती, और क्लेम सुलझते ही शॉर्ट फिर से चलने लगता है।
+
+  - id: try-it
+    title: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+    scenes:
+      - id: try-media
+        type: app
+        route: /assets
+        caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, the Media library keeps your own clips, photos and sounds in one place. A file is only used in a post once its right to use is written down.
+            say_as: { use: noun, used: verb }
+            hi: ऑटोग्रो एक्स में, मीडिया लाइब्रेरी आपकी अपनी क्लिप, फ़ोटो और आवाज़ें एक जगह रखती है। कोई फ़ाइल पोस्ट में तभी आती है जब उसके इस्तेमाल का हक़ दर्ज हो।
+          - en: You can also make a five or nine second clip here, upright, to open a Reel with. It is checked just like an upload.
+            hi: आप यहाँ पाँच या नौ सेकंड की एक खड़ी क्लिप भी बना सकते हैं, किसी रील की शुरुआत के लिए। उसकी जाँच भी अपलोड की तरह ही होती है।
+        steps:
+          - { do: ring, target: { text: No files yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Make a short video }, scale: 1.5, line: 1 }

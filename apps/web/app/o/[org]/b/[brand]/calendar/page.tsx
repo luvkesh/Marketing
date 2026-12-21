@@ -7,6 +7,7 @@ import { api, data } from "@/lib/api";
 import { monthLabel, WAITING } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
+import { can, roleIn } from "@/lib/roles";
 import { pageMarks } from "@/lib/content-pages";
 import {
   addDays,
@@ -60,7 +61,7 @@ export default async function Calendar({
   const today = todayIn(brandRow.timezone);
   const anchor = anchorDay(query.date, today);
   const p = period(view, anchor);
-  const [entries, waiting, plans, campaigns, { choices, names }, posts, pages] = await Promise.all([
+  const [entries, waiting, plans, campaigns, { choices, names }, posts, pages, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
         params: { path, query: { from: p.start, to: p.end } },
@@ -90,7 +91,10 @@ export default async function Calendar({
         params: { path, query: { calendar_from: p.start, calendar_to: p.end } },
       })
       .then((r) => data(r, returnTo)),
+    client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
+  // People who only read see the calendar without the Plan buttons, dragging or the form.
+  const canPlan = can(roleIn(me, org), "planning.write");
   const href = (id: string) => `${base}/calendar/${id}`;
   // An empty period says so and points at the next entry, so a calendar whose entries are
   // all next month does not look like an empty calendar.
@@ -113,7 +117,7 @@ export default async function Calendar({
         title="Calendar"
         description="What goes out, where and when, in your brand's time zone. Every entry serves a goal, and every change is kept."
       />
-      <div className="grid gap-6 2xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 2xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <h2 className="text-2xl font-semibold tracking-tight">{p.label}</h2>
@@ -155,7 +159,7 @@ export default async function Calendar({
                   .
                 </>
               ) : (
-                "Plan an entry with the form, or ask the AI planner for a monthly plan."
+                canPlan ? "Plan an entry with the form, or ask the AI planner for a monthly plan." : "Nothing is planned for this period yet."
               )}
             </p>
           ) : null}
@@ -169,7 +173,7 @@ export default async function Calendar({
               entries={entries}
               base={`${base}/calendar`}
               marks={Object.fromEntries(marks)}
-              reschedule={rescheduleEntry.bind(null, org, brand)}
+              reschedule={canPlan ? rescheduleEntry.bind(null, org, brand) : null}
             />
           ) : null}
           {view === "week" ? (
@@ -181,11 +185,11 @@ export default async function Calendar({
               entries={entries}
               base={`${base}/calendar`}
               marks={Object.fromEntries(marks)}
-              reschedule={rescheduleEntry.bind(null, org, brand)}
+              reschedule={canPlan ? rescheduleEntry.bind(null, org, brand) : null}
             />
           ) : null}
           {view === "list" ? <ListView entries={entries} names={names} href={href} marks={marks} /> : null}
-          {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} /> : null}
+          {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} canPlan={canPlan} /> : null}
           {view === "timeline" ? (
             <Timeline start={p.start} end={p.end} campaigns={campaigns} entries={entries} campaignsHref={`${base}/campaigns`} />
           ) : null}
@@ -235,6 +239,7 @@ export default async function Calendar({
               All monthly plans
             </Link>
           </Card>
+          {canPlan ? (
           <Card role="region" aria-labelledby="plan-entry">
             <h2 id="plan-entry" className="mb-4 font-medium">
               Plan an entry
@@ -252,6 +257,7 @@ export default async function Calendar({
               </Field>
             </ActionForm>
           </Card>
+          ) : null}
         </div>
       </div>
     </>

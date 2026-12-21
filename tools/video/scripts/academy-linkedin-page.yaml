@@ -1,0 +1,298 @@
+format: 1
+id: academy-linkedin-page
+kind: academy
+title:
+  en: "LinkedIn: what the feed measures, and what your Page is for"
+  hi: "लिंक्डइन: फ़ीड क्या मापता है, और आपका पेज किस लिए है"
+summary:
+  en: "How LinkedIn's feed times every post, what it now shows less of, the formats that hold people, and the 95:5 rule from LinkedIn's own B2B Institute: why a Page is for the buyers who are not buying yet."
+  hi: "लिंक्डइन का फ़ीड हर पोस्ट पर बिताया समय कैसे मापता है, अब वह क्या कम दिखाता है, कौन से फ़ॉर्मैट लोगों को रोकते हैं, और लिंक्डइन के अपने B2B इंस्टीट्यूट का 95:5 नियम: पेज उन ख़रीदारों के लिए क्यों है जो अभी ख़रीद नहीं रहे।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: bella
+icon: "brand:linkedin"
+sources:
+  - { title: "Understanding feed dwell time (LinkedIn Engineering blog, Feed AI team: Dangi, Jia, Somaiya, Xuan, 2020)", url: "https://engineering.linkedin.com/blog/2020/understanding-feed-dwell-time" }
+  - { title: "How LinkedIn is improving the Feed to show more relevant, authentic professional content (LinkedIn, 12 Mar 2026)", url: "https://news.linkedin.com/2026/ImprovingTheFeed" }
+  - { title: "LinkedIn updates feed algorithm with LLM ranking and retrieval (Search Engine Land, 16 Mar 2026)", url: "https://searchengineland.com/linkedin-updates-feed-algorithm-llm-ranking-retrieval-471708" }
+  - { title: "LinkedIn changed its algorithms (Entrepreneur, Jason Feifer with LinkedIn's Dan Roth and Alice Xiong, 26 Jun 2023)", url: "https://www.entrepreneur.com/science-technology/linkedin-changed-its-algorithms-heres-how-your-posts/454728" }
+  - { title: "How LinkedIn's algorithm works, according to the LinkedIn team (Buffer, 19 Dec 2025)", url: "https://buffer.com/resources/linkedin-algorithm/" }
+  - { title: "LinkedIn's video push appears to be working in 2025 (Digiday, 31 Jan 2025)", url: "https://digiday.com/marketing/linkedins-video-push-appears-to-be-working-in-2025/" }
+  - { title: "Ehrenberg-Bass: 95% of B2B buyers are not in the market for your products (Marketing Week, on research for LinkedIn's B2B Institute)", url: "https://www.marketingweek.com/ehrenberg-bass-linkedin-b2b-buyers" }
+
+chapters:
+  - id: the-clock
+    title: { en: The feed has a stopwatch, hi: फ़ीड के पास एक स्टॉपवॉच है }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "LinkedIn, past the basics", hi: "लिंक्डइन, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: Nobody has to like your post., hi: किसी को आपकी पोस्ट लाइक करने की ज़रूरत नहीं। }, line: 0 }
+              - { text: { en: They have to stop scrolling., hi: उन्हें बस स्क्रॉल करना रोकना है। }, accent: { en: stop scrolling, hi: स्क्रॉल करना रोकना }, line: 1 }
+        say:
+          - en: Most Pages count likes. But LinkedIn's own engineers say likes and clicks are rare, especially from people who mostly scroll.
+            hi: ज़्यादातर पेज लाइक्स गिनते हैं। लेकिन लिंक्डइन के अपने इंजीनियर कहते हैं कि लाइक और क्लिक कम ही मिलते हैं, ख़ासकर उन लोगों से जो ज़्यादातर बस स्क्रॉल करते हैं।
+          - en: So the feed watches something every viewer gives, whether they like it or not. The time they stop on your post.
+            hi: इसलिए फ़ीड वह चीज़ देखता है जो हर देखने वाला देता है, चाहे वह लाइक करे या न करे। वह समय जितना वे आपकी पोस्ट पर रुकते हैं।
+      - id: dwell
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: How the feed times a post, hi: फ़ीड किसी पोस्ट का समय कैसे मापता है }
+            steps:
+              - { icon: smartphone, title: { en: Half of it on screen, hi: आधी पोस्ट स्क्रीन पर }, note: { en: The clock starts, hi: घड़ी चल पड़ती है }, line: 0 }
+              - { icon: hourglass, title: { en: Too quick, hi: बहुत जल्दी आगे }, note: { en: Counted as a skip, hi: स्किप गिना जाता है }, line: 1 }
+              - { icon: chart-column, title: { en: Likely skips rank lower, hi: जिसे स्किप करेंगे वह नीचे }, note: { en: The score drops with the chance of a skip, hi: "स्किप की संभावना जितनी, स्कोर उतना कम" }, line: 2, best: true }
+            source: "LinkedIn Engineering, Understanding feed dwell time"
+        say:
+          - en: LinkedIn's feed team wrote that a post counts as seen once at least half of it is on the screen. From then on, the time is measured.
+            hi: लिंक्डइन की फ़ीड टीम ने लिखा है कि पोस्ट तब देखी हुई मानी जाती है जब उसका कम से कम आधा हिस्सा स्क्रीन पर हो। तभी से समय मापा जाता है।
+          - en: If someone moves on faster than a set threshold, that post is treated as skipped.
+            hi: अगर कोई तय सीमा से पहले ही आगे बढ़ जाए, तो उस पोस्ट को स्किप माना जाता है।
+          - en: Then the feed predicts how likely each post is to be skipped, and lowers its score to match. A post people skip loses reach, even with no dislike button.
+            hi: फिर फ़ीड अंदाज़ा लगाता है कि हर पोस्ट के स्किप होने की कितनी संभावना है, और उसी हिसाब से उसका स्कोर घटा देता है। जिस पोस्ट को लोग स्किप करते हैं, उसकी पहुँच घटती है, डिसलाइक बटन के बिना भी।
+      - id: time-well-spent
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: linkedin
+            text: { en: "Time well spent is better than more time spent.", hi: "ज़्यादा समय बिताने से बेहतर है, अच्छा समय बिताना।" }
+            accent: { en: Time well spent, hi: अच्छा समय बिताना }
+            who: LinkedIn Feed AI team
+            role: { en: "On why they do not simply chase time on the feed", hi: "इस पर कि वे फ़ीड पर बस ज़्यादा समय के पीछे क्यों नहीं भागते" }
+            source: "LinkedIn Engineering, Understanding feed dwell time"
+            line: 0
+        say:
+          - en: But they are clear that more time is not the goal. In their words, time well spent is better than more time spent.
+            hi: लेकिन वे साफ़ कहते हैं कि ज़्यादा समय लक्ष्य नहीं है। उनके शब्दों में, ज़्यादा समय बिताने से बेहतर है, अच्छा समय बिताना।
+          - en: So padding a post does not help. A first line that makes the right person stop, and a body worth their time, does.
+            hi: इसलिए पोस्ट को खींचकर लंबा करने से फ़ायदा नहीं। फ़ायदा होता है ऐसी पहली लाइन से जो सही व्यक्ति को रोक ले, और ऐसी बात से जो उनके समय के लायक हो।
+
+  - id: knowledge
+    title: { en: Knowledge travels. Bait does not., hi: जानकारी दूर जाती है। चारा नहीं। }
+    scenes:
+      - id: outside-network
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "LinkedIn, June 2023", hi: "लिंक्डइन, जून 2023" }
+            title: { en: Knowledge and advice reach strangers, hi: जानकारी और सलाह अजनबियों तक पहुँचती है }
+            value: 40
+            prefix: { en: "~", hi: "~" }
+            suffix: { en: "%", hi: "%" }
+            label: { en: more people seeing knowledge and advice posts from outside their own network, hi: ज़्यादा लोग अपने नेटवर्क के बाहर की जानकारी और सलाह वाली पोस्ट देख रहे हैं }
+            accent: { en: from outside their own network, hi: अपने नेटवर्क के बाहर }
+            source: "LinkedIn's Alice Xiong and Dan Roth to Entrepreneur, June 2023"
+            line: 1
+        say:
+          - en: In 2023, Alice Xiong, a director of product management at LinkedIn, said people find posts most valuable when they are grounded in knowledge and advice.
+            speak: { en: "In 2023, Alice [Xiong](/ʃˈʊŋ/), a director of product management at LinkedIn, said people find posts most valuable when they are grounded in knowledge and advice." }
+            hi: 2023 में लिंक्डइन में प्रोडक्ट मैनेजमेंट की डायरेक्टर एलिस शियोंग ने कहा कि लोगों को वे पोस्ट सबसे काम की लगती हैं जो जानकारी और सलाह पर टिकी हों।
+          - en: After LinkedIn changed the feed that way, it reported nearly forty percent more people seeing that kind of post from outside their own network.
+            hi: फ़ीड में यह बदलाव करने के बाद, लिंक्डइन ने बताया कि अपने नेटवर्क के बाहर से ऐसी पोस्ट देखने वाले लोग करीब चालीस प्रतिशत बढ़ गए।
+          - en: That is how a small Page reaches people who do not follow it yet. Teach something.
+            hi: छोटा पेज इसी तरह उन लोगों तक पहुँचता है जो अभी उसे फ़ॉलो नहीं करते। कुछ सिखाइए।
+      - id: bait-rewrite
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: Put the value in the post, hi: काम की बात पोस्ट में ही रखिए }
+            left:
+              label: { en: Bait, hi: चारा }
+              text: { en: "Agree? Comment YES and we'll DM you our offsite checklist!", hi: "सहमत हैं? YES कमेंट कीजिए, हम ऑफ़साइट चेकलिस्ट DM करेंगे!" }
+              note: { en: "A “comment to agree” prompt: LinkedIn now curbs these", hi: "“सहमत हैं तो कमेंट करें” वाला संदेश: लिंक्डइन अब इसे रोकता है" }
+              line: 0
+            right:
+              label: { en: Knowledge, hi: जानकारी }
+              text: { en: "Offsite in Coorg? 5 things HR teams forget, all in this post.", hi: "कूर्ग में ऑफ़साइट? 5 बातें जो HR भूलता है, सब इसी पोस्ट में।" }
+              accent: { en: all in this post, hi: सब इसी पोस्ट में }
+              note: { en: People stop and stay to read it, hi: लोग रुकते हैं और पढ़ने के लिए ठहरते हैं }
+              line: 1
+            verdict: { text: { en: "The feed judges the value shared in the post itself", hi: "फ़ीड पोस्ट में ही दी गई काम की बात को परखता है" }, line: 2 }
+            source: "LinkedIn, March 2026; Laura Lorenzetti, LinkedIn News, to Buffer, December 2025"
+        say:
+          - en: Many Pages write this. Agree? Comment yes, and we will send you the checklist.
+            hi: कई पेज यह लिखते हैं। सहमत हैं? यस कमेंट कीजिए, हम आपको चेकलिस्ट भेज देंगे।
+          - en: But LinkedIn now names comment to agree prompts as bait it wants less of. The better version gives the checklist away, right in the post.
+            hi: लेकिन लिंक्डइन अब “सहमत हैं तो कमेंट करें” जैसे संदेशों को चारा मानता है, जिन्हें वह कम करना चाहता है। बेहतर वर्ज़न चेकलिस्ट वहीं पोस्ट में दे देता है।
+          - en: "As Laura Lorenzetti of LinkedIn News put it: our algorithm is really focusing on the value and content that's being shared in the post."
+            speak: { en: "As Laura [Lorenzetti](/lɔɹᵊnzˈɛti/) of LinkedIn News put it: our algorithm is really focusing on the value and content that's being shared in the post." }
+            say_as: { content: noun }
+            hi: जैसा लिंक्डइन न्यूज़ की लॉरा लोरेंज़ेटी ने कहा, “हमारा एल्गोरिद्म असल में उस काम की बात और कंटेंट पर ध्यान देता है जो पोस्ट में ही दिया गया है।”
+      - id: shows-less
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What LinkedIn shows less of, since March 2026", hi: "मार्च 2026 से लिंक्डइन क्या कम दिखाता है" }
+            items:
+              - { tone: dont, icon: users, text: { en: "Engagement pods: groups that like each other's posts", hi: "एंगेजमेंट पॉड: एक-दूसरे की पोस्ट लाइक करने वाले ग्रुप" }, line: 0 }
+              - { tone: dont, icon: bot, text: { en: Tools that write comments automatically, hi: ऐसे टूल जो अपने आप कमेंट लिखते हैं }, line: 0 }
+              - { tone: dont, icon: message-circle, text: { en: "“Comment to agree” prompts", hi: "“सहमत हैं तो कमेंट करें” जैसे संदेश" }, line: 1 }
+              - { tone: dont, icon: clapperboard, text: { en: "A video that doesn't match the post's text", hi: "ऐसा वीडियो जो पोस्ट के टेक्स्ट से मेल न खाए" }, accent: { en: "doesn't match", hi: मेल न खाए }, line: 2 }
+              - { tone: dont, icon: archive, text: { en: Recycled posts made for clicks, hi: क्लिक के लिए दोहराई गई पुरानी पोस्ट }, line: 3 }
+            source: "LinkedIn, Improving the Feed, 12 March 2026"
+        say:
+          - en: In March 2026, LinkedIn said it is working to make engagement pods and comment automation ineffective.
+            hi: मार्च 2026 में लिंक्डइन ने कहा कि वह एंगेजमेंट पॉड और अपने आप कमेंट करने वाले टूल को बेअसर करने पर काम कर रहा है।
+          - en: It shows less engagement bait, like prompts asking people to comment if they agree.
+            hi: वह चारे वाली पोस्ट कम दिखाता है, जैसे लोगों से कहना कि सहमत हैं तो कमेंट करें।
+          - en: One is easy to miss. A video pasted under text it has nothing to do with is on the list too.
+            hi: एक बात आसानी से छूट जाती है। किसी ऐसे टेक्स्ट के नीचे लगाया गया वीडियो, जिससे उसका कोई लेना-देना नहीं, वह भी इस लिस्ट में है।
+          - en: And so are recycled posts made for clicks. In LinkedIn's words, the feed should not be a popularity contest.
+            hi: और क्लिक के लिए दोहराई गई पुरानी पोस्ट भी। लिंक्डइन के शब्दों में, फ़ीड लोकप्रियता की होड़ नहीं होना चाहिए।
+
+  - id: formats
+    title: { en: Formats that hold people, hi: वे फ़ॉर्मैट जो लोगों को रोकते हैं }
+    scenes:
+      - id: carousel
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            platform: linkedin
+            format: carousel
+            handle: Sunrise Holidays
+            likes: "1,284"
+            caption: { en: "Planning a team offsite? Five things HR teams forget. Swipe through.", hi: "टीम ऑफ़साइट की प्लानिंग? पाँच बातें जो HR टीमें भूल जाती हैं। स्वाइप कीजिए।" }
+            slides:
+              - { image: hills, text: { en: "Team offsite in Coorg: 5 things HR forgets", hi: "कूर्ग में टीम ऑफ़साइट: 5 बातें जो HR भूल जाता है" }, line: 0 }
+              - { image: hills, text: { en: "1. Book the bus for the return too, not just the way out", hi: "1. बस सिर्फ़ जाने की नहीं, लौटने की भी बुक कीजिए" }, line: 1 }
+              - { image: hills, text: { en: "5. One rain plan for every outdoor slot", hi: "5. हर आउटडोर प्लान के लिए बारिश का एक विकल्प" }, accent: { en: rain plan, hi: बारिश का एक विकल्प }, line: 2 }
+            callouts:
+              - { text: { en: Slide one names the reader and the payoff, hi: पहली स्लाइड पाठक और फ़ायदा दोनों बताती है }, line: 0 }
+              - { text: { en: Every swipe is more time on your post, hi: हर स्वाइप आपकी पोस्ट पर और समय है }, line: 1 }
+              - { text: { en: "The feed now reads what a post is really about", hi: "फ़ीड अब समझता है कि पोस्ट असल में किस बारे में है" }, accent: { en: really about, hi: असल में किस बारे में }, line: 2 }
+            source: "LinkedIn and Search Engine Land, March 2026"
+        say:
+          - en: A carousel turns one useful idea into a few slides. Slide one names who it is for, and what they get.
+            hi: कैरोसेल एक काम के आइडिया को कुछ स्लाइड में बदल देता है। पहली स्लाइड बताती है कि यह किसके लिए है, और उन्हें क्या मिलेगा।
+          - en: Each swipe keeps a planner on your post a little longer. That is exactly the time the feed is measuring.
+            hi: हर स्वाइप किसी प्लानर को आपकी पोस्ट पर थोड़ा और रोके रखता है। फ़ीड ठीक यही समय माप रहा है।
+          - en: And since March 2026, LinkedIn says its new AI ranking better understands what a post is actually about. So write about the reader's problem, not your package.
+            hi: और मार्च 2026 से लिंक्डइन कहता है कि उसकी नई AI रैंकिंग बेहतर समझती है कि पोस्ट असल में किस बारे में है। इसलिए अपने पैकेज के बारे में नहीं, पढ़ने वाले की समस्या के बारे में लिखिए।
+            speak: { hi: "और मार्च 2026 से लिंक्डइन कहता है कि उसकी नई ए आई रैंकिंग बेहतर समझती है कि पोस्ट असल में किस बारे में है। इसलिए अपने पैकेज के बारे में नहीं, पढ़ने वाले की समस्या के बारे में लिखिए।" }
+      - id: format-chart
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Engagement by format, a text post = 1", hi: "फ़ॉर्मैट के हिसाब से एंगेजमेंट, टेक्स्ट पोस्ट = 1" }
+            kind: bar
+            points:
+              - { x: { en: Carousel, hi: कैरोसेल }, y: 6, label: { en: about 6x, hi: करीब 6 गुना } }
+              - { x: { en: Video, hi: वीडियो }, y: 2, label: { en: about 2x, hi: करीब 2 गुना } }
+              - { x: { en: Image, hi: फ़ोटो }, y: 2, label: { en: about 2x, hi: करीब 2 गुना } }
+              - { x: { en: Text only, hi: सिर्फ़ टेक्स्ट }, y: 1, label: { en: 1x, hi: 1 गुना } }
+            highlight: { index: 1, text: { en: "Carousels get nearly 3x this", hi: "कैरोसेल को इससे करीब 3 गुना" }, line: 1 }
+            source: "Buffer, over 1 million LinkedIn posts, Dec 2025; video: LinkedIn to Digiday, Jan 2025"
+            line: 0
+        say:
+          - en: Buffer looked at more than a million LinkedIn posts in 2025. Carousels earned nearly six times the engagement of text alone.
+            hi: बफ़र ने 2025 में दस लाख से ज़्यादा लिंक्डइन पोस्ट देखीं। कैरोसेल को सिर्फ़ टेक्स्ट वाली पोस्ट से करीब छह गुना एंगेजमेंट मिला।
+          - en: And nearly three times what videos and images earned.
+            hi: और वीडियो और फ़ोटो से करीब तीन गुना।
+          - en: Video is still worth testing, because LinkedIn says video viewing grew thirty-six percent in a year. Just make the video match the words above it.
+            hi: वीडियो फिर भी आज़माने लायक है, क्योंकि लिंक्डइन के मुताबिक एक साल में वीडियो देखना छत्तीस प्रतिशत बढ़ा। बस वीडियो ऊपर लिखे शब्दों से मेल खाए।
+
+  - id: the-95
+    title: { en: Your Page is for the 95%, hi: आपका पेज उन 95% के लिए है }
+    scenes:
+      - id: ninety-five
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "LinkedIn's B2B Institute", hi: "लिंक्डइन का B2B इंस्टीट्यूट" }
+            title: { en: The 95:5 rule, hi: 95:5 का नियम }
+            value: 95
+            suffix: { en: "%", hi: "%" }
+            label: { en: of business buyers are not in the market at any one time, hi: बिज़नेस ख़रीदार किसी भी समय ख़रीदने के मूड में नहीं होते }
+            accent: { en: not in the market, hi: ख़रीदने के मूड में नहीं }
+            bars:
+              - { label: { en: Buying this year, hi: इस साल ख़रीद रहे }, value: 20, text: { en: about 20%, hi: करीब 20% }, line: 2 }
+              - { label: { en: Buying this quarter, hi: इस तिमाही ख़रीद रहे }, value: 5, text: { en: about 5%, hi: करीब 5% }, best: true, line: 2 }
+            source: "John Dawes, Ehrenberg-Bass Institute, for LinkedIn's B2B Institute"
+            line: 0
+        say:
+          - en: LinkedIn runs its own think tank, the B2B Institute. Research for it by the Ehrenberg-Bass Institute found that up to ninety-five percent of business buyers are not in the market at any one time.
+            say_as: { bass: fish }
+            hi: लिंक्डइन का अपना एक थिंक टैंक है, B2B इंस्टीट्यूट। उसके साथ एहरनबर्ग-बास इंस्टीट्यूट की रिसर्च ने पाया कि किसी भी समय पंचानवे प्रतिशत तक बिज़नेस ख़रीदार बाज़ार में नहीं होते।
+            speak: { hi: "लिंक्डइन का अपना एक थिंक टैंक है, बी टू बी इंस्टीट्यूट। उसके साथ एहरनबर्ग-बास इंस्टीट्यूट की रिसर्च ने पाया कि किसी भी समय पंचानवे प्रतिशत तक बिज़नेस ख़रीदार बाज़ार में नहीं होते।" }
+          - en: Companies switch providers of services like banking or software only about every five years.
+            hi: कंपनियाँ बैंकिंग या सॉफ़्टवेयर जैसी सेवाओं के देने वाले करीब हर पाँच साल में ही बदलती हैं।
+          - en: So in a year, about one in five is choosing. In a quarter, about one in twenty.
+            hi: यानी एक साल में करीब पाँच में से एक चुन रहा होता है। और एक तिमाही में, करीब बीस में से एक।
+      - id: worked-example
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Say 1,000 companies could book offsites with you", hi: "मान लीजिए 1,000 कंपनियाँ आपसे ऑफ़साइट बुक कर सकती हैं" }
+            steps:
+              - { icon: building, title: { en: "1,000 could buy", hi: "1,000 ख़रीद सकती हैं" }, note: { en: Your whole market, hi: आपका पूरा बाज़ार }, line: 0 }
+              - { icon: calendar, title: { en: About 200 this year, hi: इस साल करीब 200 }, note: { en: The rest stay with who they have, hi: बाकी अपने पुराने साथी के साथ रहती हैं }, line: 0 }
+              - { icon: target, title: { en: About 50 this quarter, hi: इस तिमाही करीब 50 }, note: { en: What a sales push can reach, hi: जहाँ तक सेल्स की कोशिश पहुँच सकती है }, line: 1 }
+              - { icon: lightbulb, title: { en: The other 950 must remember you, hi: बाक़ी 950 को आप याद रहें }, note: { en: The job of your Page, hi: आपके पेज का काम }, line: 2, best: true }
+            source: "Illustrative example, using the 95:5 rule"
+        say:
+          - en: Here it is with example numbers. Say a thousand companies in Bengaluru and Pune could book a team offsite with you, and about two hundred will pick a partner this year.
+            hi: उदाहरण के नंबरों से समझिए। मान लीजिए बेंगलुरु और पुणे की एक हज़ार कंपनियाँ आपसे टीम ऑफ़साइट बुक कर सकती हैं, और इनमें से करीब दो सौ इस साल कोई साथी चुनेंगी।
+          - en: This quarter, maybe fifty. That is all an offer can reach.
+            hi: इस तिमाही शायद पचास। कोई ऑफ़र बस यहीं तक पहुँच सकता है।
+          - en: The other nine hundred and fifty are not buying yet. Your Page's job is to make sure they remember your name when they do.
+            hi: बाकी नौ सौ पचास अभी नहीं ख़रीद रहीं। आपके पेज का काम है कि जब वे ख़रीदें, तब उन्हें आपका नाम याद हो।
+      - id: be-remembered
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: A Page built for the 95%, hi: उन 95% के लिए बना पेज }
+            items:
+              - { tone: do, icon: palette, text: { en: "The same look, colours and sign-off on every post", hi: "हर पोस्ट पर वही लुक, रंग और अंदाज़" }, line: 0 }
+              - { tone: do, icon: notebook-pen, text: { en: "A named weekly series: “Offsite Fridays”", hi: "एक नाम वाली साप्ताहिक सीरीज़: “ऑफ़साइट फ़्राइडे”" }, accent: { en: named weekly series, hi: नाम वाली साप्ताहिक सीरीज़ }, line: 1 }
+              - { tone: dont, icon: megaphone, text: { en: "Only offers, aimed at the 5% buying now", hi: "सिर्फ़ ऑफ़र, अभी ख़रीद रहे 5% के लिए" }, line: 2 }
+              - { tone: do, icon: chart-column, text: { en: "Judge it over years, not by this week's leads", hi: "इसे सालों में परखिए, इस हफ़्ते की लीड्स से नहीं" }, line: 3 }
+            source: "Ehrenberg-Bass Institute for LinkedIn's B2B Institute, via Marketing Week"
+        say:
+          - en: Advertising works mostly by building memories of a brand. So make every post instantly yours, with the same look, colours and sign-off.
+            hi: विज्ञापन ज़्यादातर किसी ब्रैंड की यादें बनाकर काम करता है। इसलिए हर पोस्ट को पहली नज़र में अपना बनाइए, वही लुक, वही रंग, वही अंदाज़।
+          - en: Give your best ideas a series name people learn, like Offsite Fridays.
+            hi: अपने सबसे अच्छे आइडिया को एक सीरीज़ का नाम दीजिए जो लोगों को याद हो जाए, जैसे ऑफ़साइट फ़्राइडे।
+          - en: A Page of offers only speaks to the five percent. Keep offers to a small share of your posts.
+            hi: सिर्फ़ ऑफ़र वाला पेज बस उन पाँच प्रतिशत से बात करता है। ऑफ़र को अपनी पोस्ट का छोटा सा हिस्सा रखिए।
+          - en: And judge it over years. As the researcher John Dawes put it, overcoming that familiarity disadvantage does take years to do.
+            hi: और इसे सालों में परखिए। जैसा रिसर्चर जॉन डॉज़ ने कहा, अनजान होने की इस कमी को दूर करने में सच में साल लगते हैं।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+    scenes:
+      - id: try-studio
+        type: app
+        route: /studio
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+        say:
+          - en: In AutoGrow X, Studio is where your AI team makes every post. It writes it, checks it and lays it out for each channel, including LinkedIn.
+            hi: ऑटोग्रो एक्स में, स्टूडियो वह जगह है जहाँ आपकी AI टीम हर पोस्ट बनाती है। वह उसे लिखती है, जाँचती है और लिंक्डइन समेत हर चैनल के हिसाब से तैयार करती है।
+            speak: { hi: "ऑटोग्रो एक्स में, स्टूडियो वह जगह है जहाँ आपकी ए आई टीम हर पोस्ट बनाती है। वह उसे लिखती है, जाँचती है और लिंक्डइन समेत हर चैनल के हिसाब से तैयार करती है।" }
+          - en: Saw a carousel that taught something well? Drop it into Inspirations, and your AI team covers the idea in your own voice, without copying anyone.
+            hi: कोई कैरोसेल देखा जिसने कुछ अच्छे से सिखाया? उसे इंस्पिरेशन्स में डालिए, और आपकी AI टीम वह आइडिया आपकी अपनी आवाज़ में लिखेगी, किसी की नकल किए बिना।
+            speak: { hi: "कोई कैरोसेल देखा जिसने कुछ अच्छे से सिखाया? उसे इंस्पिरेशन्स में डालिए, और आपकी ए आई टीम वह आइडिया आपकी अपनी आवाज़ में लिखेगी, किसी की नकल किए बिना।" }
+          - en: And nothing goes out until you approve it.
+            hi: और आपकी मंज़ूरी के बिना कुछ भी बाहर नहीं जाता।
+        steps:
+          - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
+          - { do: ring, target: { role: heading, name: Made by your AI team }, line: 0 }
+          - { do: scroll, target: { role: heading, name: Inspirations, exact: true } }
+          - { do: zoom, target: { role: heading, name: Inspirations, exact: true }, scale: 1.4, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }

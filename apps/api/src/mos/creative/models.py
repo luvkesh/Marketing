@@ -225,6 +225,7 @@ BRIEF_STATUSES = ("draft", "in_review", "approved", "rejected", "superseded")
 BRIEF_CREATORS = ("user", "agent")
 MAX_KEY_MESSAGES = 5
 MAX_BRIEF_CLAIMS = 20
+MAX_BRIEF_INSPIRATIONS = 5
 
 
 class ContentBrief(IdMixin, TimestampMixin, Base):
@@ -260,6 +261,10 @@ class ContentBrief(IdMixin, TimestampMixin, Base):
             f"cardinality(key_messages) <= {MAX_KEY_MESSAGES}", name="key_messages_limited"
         ),
         CheckConstraint(f"cardinality(claim_ids) <= {MAX_BRIEF_CLAIMS}", name="claims_limited"),
+        CheckConstraint(
+            f"cardinality(inspiration_ids) <= {MAX_BRIEF_INSPIRATIONS}",
+            name="inspirations_limited",
+        ),
         CheckConstraint(
             "status IN ('draft') OR cardinality(key_messages) >= 1",
             name="reviewed_has_messages",
@@ -304,6 +309,10 @@ class ContentBrief(IdMixin, TimestampMixin, Base):
     key_messages: Mapped[list[str]] = mapped_column(ARRAY(Text))
     # The brand's approved claims the content may use (checked by the service; no FK on arrays).
     claim_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
+    # The brand's inspirations the content must cover (``mos.creative.inspirations``).
+    inspiration_ids: Mapped[list[UUID]] = mapped_column(
+        ARRAY(Uuid), default=list, server_default=text("'{}'")
+    )
     cta: Mapped[str | None] = mapped_column(String(200))
     due_on: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(Text)
@@ -922,3 +931,74 @@ class DraftNoteRun(IdMixin, TimestampMixin, Base):
     outcome: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     reason: Mapped[str | None] = mapped_column(Text)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+INSPIRATION_KINDS = ("picture", "link", "note")
+INSPIRATION_SOURCES = ("competitor", "other_industry", "trend", "own", "other", "caught")
+INSPIRATION_STATUSES = ("active", "removed")
+
+
+class Inspiration(IdMixin, TimestampMixin, Base):
+    """Something the brand's content should take after (``mos.creative.inspirations``): a
+    link, a note or a picture kept in the media library, added by a person or picked from
+    what the app caught (``caught_ref``, such as ``trend:<id>``)."""
+
+    __tablename__ = "inspiration"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "asset_id"],
+            ["creative_asset.organization_id", "creative_asset.brand_id", "creative_asset.id"],
+        ),
+        CheckConstraint(_in("kind", INSPIRATION_KINDS), name="kind_valid"),
+        CheckConstraint(_in("source", INSPIRATION_SOURCES), name="source_valid"),
+        CheckConstraint(_in("status", INSPIRATION_STATUSES), name="status_valid"),
+        CheckConstraint("(kind = 'picture') = (asset_id IS NOT NULL)", name="picture_kept"),
+        CheckConstraint("kind <> 'link' OR url IS NOT NULL", name="link_has_url"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        Index("ix_inspiration_brand", "brand_id", "created_at"),
+        Index(
+            "uq_inspiration_caught",
+            "brand_id",
+            "caught_ref",
+            unique=True,
+            postgresql_where=text("caught_ref IS NOT NULL AND status = 'active'"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(String(10))
+    source: Mapped[str] = mapped_column(String(20))
+    title: Mapped[str] = mapped_column(String(200))
+    # What to take from it, in the person's words.
+    note: Mapped[str | None] = mapped_column(String(1000))
+    url: Mapped[str | None] = mapped_column(String(2000))
+    asset_id: Mapped[UUID | None]
+    caught_ref: Mapped[str | None] = mapped_column(String(80))
+    status: Mapped[str] = mapped_column(String(10), default="active")
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    data_realm: Mapped[str] = mapped_column(String(10))
+
+
+class AutoPost(IdMixin, TimestampMixin, Base):
+    """A post the AI team makes for one calendar entry (``mos.creative.auto_posts``), with
+    the person who asked. Its stage is read from the rows it leads to, never stored."""
+
+    __tablename__ = "auto_post"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "calendar_entry_id"],
+            ["calendar_entry.organization_id", "calendar_entry.brand_id", "calendar_entry.id"],
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        UniqueConstraint("calendar_entry_id"),
+        Index("ix_auto_post_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    calendar_entry_id: Mapped[UUID]
+    started_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    data_realm: Mapped[str] = mapped_column(String(10))

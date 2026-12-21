@@ -79,6 +79,8 @@ locals {
         Resource = "${aws_s3_bucket.uploads.arn}/*"
       },
       { Sid = "UploadsList", Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.uploads.arn },
+      # Explainer and Academy videos: read only (guide_videos.tf).
+      { Sid = "GuideVideos", Effect = "Allow", Action = "s3:GetObject", Resource = "${aws_s3_bucket.guide_videos.arn}/*" },
       {
         Sid      = "UploadsKey"
         Effect   = "Allow"
@@ -168,6 +170,7 @@ locals {
     # reads WorkOS organizations and their SSO connections.
     { name = "MOS_COMPANY_SIGN_IN_PROVIDER", value = local.two_step ? "workos" : "none" },
     { name = "MOS_S3_BUCKET", value = aws_s3_bucket.uploads.bucket },
+    { name = "MOS_GUIDE_VIDEOS_BUCKET", value = aws_s3_bucket.guide_videos.bucket },
     { name = "MOS_S3_REGION", value = var.region },
     { name = "MOS_AV_SCANNER", value = "clamd" },
     { name = "MOS_CLAMD_HOST", value = "clamav" },
@@ -200,7 +203,23 @@ locals {
     { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
     { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
   ]
+  # The API says which assistants are connected; the connectors worker asks them. Claude is
+  # asked with the Claude API key the agents worker already has.
+  ai_search_secrets = concat(
+    [for k in local.ai_search_key_names : {
+      name      = "MOS_${upper(replace(k, "-", "_"))}"
+      valueFrom = local.secret[k]
+    }],
+    [{ name = "MOS_ANTHROPIC_API_KEY", valueFrom = local.secret["anthropic-api-key"] }],
+  )
   temporal_secret = [{ name = "MOS_TEMPORAL_API_KEY", valueFrom = local.secret["temporal-api-key"] }]
+  # Nano Banana pictures and Kling video (gemini_media.py, higgsfield_media.py), each only
+  # when its key is given; the API and the agents
+  # pool build the media gateway.
+  media_secrets = concat(
+    local.gemini_on ? [{ name = "MOS_MEDIA_GEMINI_API_KEY", valueFrom = local.secret["media-gemini-api-key"] }] : [],
+    local.higgsfield_on ? [{ name = "MOS_MEDIA_HIGGSFIELD_API_KEY", valueFrom = local.secret["media-higgsfield-api-key"] }] : [],
+  )
 
   # Background processes, all from the API image (ADR-019): three Temporal worker pools and
   # the outbox relay. Each gets only the extra database login and secrets its job needs.
@@ -222,7 +241,7 @@ locals {
       cpu     = 512
       memory  = 1024
       env     = []
-      secrets = []
+      secrets = local.ai_search_secrets
     }
     agents = {
       command = ["python", "-m", "mos.cli", "worker", "--pool", "agents"]
@@ -230,7 +249,7 @@ locals {
       cpu     = 512
       memory  = 1024
       env     = [{ name = "MOS_MODEL_GATEWAY", value = "anthropic" }]
-      secrets = [{ name = "MOS_ANTHROPIC_API_KEY", valueFrom = local.secret["anthropic-api-key"] }]
+      secrets = concat([{ name = "MOS_ANTHROPIC_API_KEY", valueFrom = local.secret["anthropic-api-key"] }], local.media_secrets)
     }
     relay = {
       command = ["python", "-m", "mos.cli", "outbox-relay"]
@@ -268,9 +287,9 @@ resource "aws_ecs_task_definition" "api" {
     secrets = concat(local.app_secrets, [
       { name = "MOS_PLATFORM_DATABASE_URL", valueFrom = local.secret["platform-database-url"] },
       { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
-      ], local.two_step ? [
+      ], local.media_secrets, local.two_step ? [
       { name = "MOS_WORKOS_API_KEY", valueFrom = lookup(local.secret, "workos-api-key", "") },
-    ] : [])
+    ] : [], local.ai_search_secrets)
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval    = 30

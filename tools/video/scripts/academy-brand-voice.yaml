@@ -1,0 +1,291 @@
+format: 1
+id: academy-brand-voice
+kind: academy
+title:
+  en: "Brand voice: one voice, many tones"
+  hi: "ब्रांड वॉइस: एक आवाज़, कई लहजे"
+summary:
+  en: "How Mailchimp's public style guide splits voice from tone, the four tone dials researchers tested on real readers, what Amul's 1966 idea teaches about being recognised, and how to write your own voice in a way your AI team can follow."
+  hi: "मेलचिम्प की पब्लिक स्टाइल गाइड आवाज़ और लहजे को कैसे अलग करती है, शोधकर्ताओं ने असली पाठकों पर लहजे के कौन-से चार डायल परखे, अमूल का 1966 का आइडिया पहचाने जाने के बारे में क्या सिखाता है, और अपनी आवाज़ ऐसे कैसे लिखें कि आपकी AI टीम उसे मान सके।"
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: bella
+icon: message-quote
+sources:
+  - { title: "Voice and Tone (Mailchimp Content Style Guide)", url: "https://styleguide.mailchimp.com/voice-and-tone/" }
+  - { title: "The Four Dimensions of Tone of Voice (Kate Moran, Nielsen Norman Group, 17 Jul 2016, reviewed 2023)", url: "https://www.nngroup.com/articles/tone-of-voice-dimensions/" }
+  - { title: "Swinging at fifty: the Amul girl at 50 (Business Standard, 24 Oct 2016)", url: "https://www.business-standard.com/article/management/swinging-at-fifty-116102401307_1.html" }
+  - { title: "The Impact of Tone of Voice on Users' Brand Perception (Kate Moran, Nielsen Norman Group, 7 Aug 2016, reviewed 2024)", url: "https://www.nngroup.com/articles/tone-voice-users/" }
+
+chapters:
+  - id: voice-and-tone
+    title: { en: "Voice stays, tone moves", hi: "आवाज़ वही, लहजा बदलता है" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Brand voice, past the basics", hi: "ब्रांड वॉइस, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "Your voice never changes.", hi: "आपकी आवाज़ कभी नहीं बदलती।" }, accent: { en: "never", hi: "कभी नहीं" }, line: 0 }
+              - { text: { en: "Your tone always does.", hi: "आपका लहजा हमेशा बदलता है।" }, accent: { en: "always", hi: "हमेशा" }, line: 1 }
+        say:
+          - en: Most brands write one list of adjectives, friendly, fun, premium, and then sound the same in a sale post and in an apology.
+            hi: ज़्यादातर ब्रांड विशेषणों की एक लिस्ट लिख लेते हैं, दोस्ताना, मज़ेदार, प्रीमियम, और फिर सेल की पोस्ट और माफ़ी, दोनों में एक जैसे सुनाई देते हैं।
+          - en: The brands that write well keep two things apart. A voice that never changes, and a tone that changes with the moment.
+            hi: जो ब्रांड अच्छा लिखते हैं, वे दो चीज़ें अलग रखते हैं। एक आवाज़ जो कभी नहीं बदलती, और एक लहजा जो मौके के साथ बदलता है।
+      - id: mailchimp
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "You have the same voice all the time, but your tone changes.", hi: "आपकी आवाज़ हमेशा वही रहती है, पर आपका लहजा बदलता है।" }
+            accent: { en: "your tone changes", hi: "आपका लहजा बदलता है" }
+            who: Mailchimp
+            role: { en: "Content Style Guide, Voice and Tone", hi: "कंटेंट स्टाइल गाइड, वॉइस एंड टोन" }
+            source: "styleguide.mailchimp.com"
+            line: 0
+        say:
+          - en: Mailchimp, the email company, publishes its writing guide for anyone to read. It puts the idea in one line. You have the same voice all the time, but your tone changes.
+            say_as: { read: present }
+            hi: ईमेल कंपनी मेलचिम्प अपनी लिखने की गाइड सबके पढ़ने के लिए छापती है। वह इस बात को एक लाइन में कहती है। आपकी आवाज़ हमेशा वही रहती है, पर आपका लहजा बदलता है।
+            speak: { en: "[Mailchimp](/mˈAlʧˌɪmp/), the email company, publishes its writing guide for anyone to read. It puts the idea in one line. You have the same voice all the time, but your tone changes." }
+          - en: You would not use the same tone with someone who is scared or upset, as with someone who is laughing.
+            say_as: { use: verb }
+            hi: जो डरा हुआ या परेशान है, उससे आप उस लहजे में बात नहीं करेंगे जिसमें किसी हँसते हुए इंसान से करते हैं।
+      - id: mailchimp-traits
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Mailchimp's voice in four words", hi: "चार शब्दों में मेलचिम्प की आवाज़" }
+            items:
+              - { icon: lightbulb, text: { en: "Plainspoken: clarity above all", hi: "सीधी बात: सबसे ऊपर साफ़ बात" }, accent: { en: "Plainspoken", hi: "सीधी बात" }, line: 0 }
+              - { icon: handshake, text: { en: "Genuine: familiar, warm, accessible", hi: "सच्ची: अपनापन, गर्मजोशी, आसान" }, accent: { en: "Genuine", hi: "सच्ची" }, line: 0 }
+              - { icon: library, text: { en: "Translator: demystify the jargon", hi: "अनुवादक: मुश्किल शब्दों को आसान बनाना" }, accent: { en: "Translator", hi: "अनुवादक" }, line: 1 }
+              - { icon: sparkles, text: { en: "Dry humour: winking, not shouting", hi: "हल्का मज़ाक: इशारों में, शोर में नहीं" }, accent: { en: "Dry humour", hi: "हल्का मज़ाक" }, line: 2 }
+            source: "Mailchimp Content Style Guide"
+        say:
+          - en: Its voice is four traits. Plain spoken, which means clarity above all. And genuine, which means familiar, warm and easy to follow.
+            hi: उसकी आवाज़ चार खूबियाँ हैं। सीधी बात, यानी सबसे ऊपर साफ़ बात। और सच्ची, यानी अपनापन, गर्मजोशी और समझने में आसान।
+          - en: A translator, whose job is to turn industry jargon into plain words.
+            hi: एक अनुवादक, जिसका काम है इंडस्ट्री के भारी शब्दों को आसान भाषा में बदलना।
+          - en: And a dry sense of humour. In their own words, they prefer winking to shouting, and it is always more important to be clear than entertaining.
+            hi: और हल्का, दबा-दबा मज़ाक। उनके अपने शब्दों में, वे शोर मचाने के बजाय इशारों में मज़ाक पसंद करते हैं, और मनोरंजन से ज़्यादा ज़रूरी हमेशा साफ़ बात है।
+
+  - id: four-dials
+    title: { en: "Four dials, tested on readers", hi: "चार डायल, पाठकों पर परखे हुए" }
+    scenes:
+      - id: dials
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The four dials of tone", hi: "लहजे के चार डायल" }
+            steps:
+              - { icon: building, title: { en: "Formal ↔ casual", hi: "औपचारिक ↔ सहज" }, line: 0 }
+              - { icon: sparkles, title: { en: "Serious ↔ funny", hi: "गंभीर ↔ मज़ेदार" }, line: 1 }
+              - { icon: handshake, title: { en: "Respectful ↔ irreverent", hi: "आदर भरा ↔ बेबाक" }, line: 1 }
+              - { icon: flame, title: { en: "Factual ↔ enthusiastic", hi: "सीधा-सादा ↔ जोशीला" }, line: 2 }
+            source: "Kate Moran, Nielsen Norman Group, 2016"
+        say:
+          - en: Researchers at the Nielsen Norman Group boiled thirty-seven tone words down to four dials. The first runs from formal to casual.
+            hi: नीलसन नॉर्मन ग्रुप के शोधकर्ताओं ने लहजे के सैंतीस शब्दों को चार डायल में समेटा। पहला औपचारिक से सहज तक जाता है।
+            speak: { en: "Researchers at the [Nielsen](/nˈilsən/) Norman Group boiled thirty-seven tone words down to four dials. The first runs from formal to casual." }
+          - en: Then serious to funny, and respectful to irreverent.
+            hi: फिर गंभीर से मज़ेदार तक, और आदर भरे से बेबाक तक।
+          - en: And matter-of-fact to enthusiastic. Your voice is where you set each dial on a normal day.
+            hi: और सीधे-सादे से जोशीले तक। आपकी आवाज़ वह है जहाँ आप आम दिन पर हर डायल को रखते हैं।
+      - id: trust-stat
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "100 American adults, four pairs of web pages", hi: "100 अमेरिकी वयस्क, वेब पेज के चार जोड़े" }
+            title: { en: "What makes people recommend you?", hi: "लोग आपकी सिफ़ारिश क्यों करते हैं?" }
+            value: 52
+            prefix: { en: "~", hi: "~" }
+            suffix: { en: "%", hi: "%" }
+            label: { en: "of the will to recommend was explained by trust", hi: "सिफ़ारिश का फ़र्क भरोसे से समझ आया" }
+            accent: { en: "trust", hi: "भरोसे" }
+            line: 0
+            bars:
+              - { label: { en: "Trust", hi: "भरोसा" }, value: 52, text: { en: "~52%", hi: "~52%" }, best: true, line: 0 }
+              - { label: { en: "Friendliness, on top", hi: "दोस्ताना होना, उसके ऊपर" }, value: 8, text: { en: "~8%", hi: "~8%" }, line: 1 }
+            source: "Kate Moran, Nielsen Norman Group, August 2016"
+        say:
+          - en: Then they tested it. The same web page, written in two tones, rated by a hundred American adults. How trustworthy the page felt explained about half of whether people would recommend it.
+            hi: फिर उन्होंने इसे परखा। एक ही वेब पेज, दो लहजों में लिखा हुआ, जिसे सौ अमेरिकी वयस्कों ने रेट किया। पेज कितना भरोसेमंद लगा, इसी से करीब आधा समझ आया कि लोग उसकी सिफ़ारिश करेंगे या नहीं।
+          - en: Feeling friendly added only about eight percent more. So a tone that wins friends but loses trust is a bad trade.
+            hi: दोस्ताना लगने से सिर्फ़ करीब आठ प्रतिशत और जुड़ा। इसलिए ऐसा लहजा जो दोस्त बनाए पर भरोसा खोए, घाटे का सौदा है।
+      - id: playful-insurance
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same dial, different results", hi: "एक ही डायल, अलग नतीजे" }
+            left:
+              label: { en: "Playful car insurance", hi: "मज़ाकिया कार इंश्योरेंस" }
+              text: { en: "Friendlier, but less trusted, and no more likely to be recommended", hi: "ज़्यादा दोस्ताना, पर कम भरोसेमंद, और सिफ़ारिश में कोई बढ़त नहीं" }
+              accent: { en: "less trusted", hi: "कम भरोसेमंद" }
+              line: 0
+            right:
+              label: { en: "Conversational banking", hi: "बातचीत वाली बैंकिंग" }
+              text: { en: "Friendlier, more trusted and more likely to be recommended", hi: "ज़्यादा दोस्ताना, ज़्यादा भरोसेमंद, और सिफ़ारिश की ज़्यादा संभावना" }
+              accent: { en: "more trusted", hi: "ज़्यादा भरोसेमंद" }
+              line: 1
+            verdict: { text: { en: "Casual and warm helps. Jokes where nobody expects fun can hurt.", hi: "सहज और गर्मजोशी मदद करती है। जहाँ कोई मज़े की उम्मीद नहीं करता, वहाँ मज़ाक नुकसान कर सकता है।" }, accent: { en: "can hurt", hi: "नुकसान कर सकता है" }, line: 2 }
+            source: "Kate Moran, Nielsen Norman Group, August 2016"
+        say:
+          - en: The surprise was in the details. A playful page for car insurance felt friendlier, but was trusted less, and was no more likely to be recommended.
+            hi: असली चौंकाने वाली बात बारीकियों में थी। कार इंश्योरेंस का एक मज़ाकिया पेज ज़्यादा दोस्ताना लगा, पर उस पर भरोसा कम हुआ, और सिफ़ारिश में कोई बढ़त नहीं मिली।
+          - en: A bank page written as a conversation won on all three. Friendlier, more trusted, and more likely to be recommended.
+            hi: बातचीत की तरह लिखा बैंक का पेज तीनों में जीता। ज़्यादा दोस्ताना, ज़्यादा भरोसेमंद, और सिफ़ारिश की ज़्यादा संभावना।
+          - en: Their conclusion. Casual, conversational and moderately enthusiastic tones did best. And humour, they warn, is extremely risky, most of all where people do not expect fun.
+            hi: उनका नतीजा। सहज, बातचीत वाले और थोड़े जोशीले लहजे सबसे अच्छे रहे। और वे चेताते हैं कि मज़ाक बहुत जोखिम भरा है, ख़ासकर वहाँ जहाँ लोग मज़े की उम्मीद नहीं करते।
+
+  - id: recognised
+    title: { en: "A voice people recognise", hi: "एक आवाज़ जिसे लोग पहचानें" }
+    scenes:
+      - id: amul
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Amul's topical ads, 1966 to 2016", hi: "अमूल के टॉपिकल विज्ञापन, 1966 से 2016" }
+            title: { en: "One format for fifty years", hi: "पचास साल, एक फ़ॉर्मैट" }
+            value: 4000
+            suffix: { en: "+", hi: "+" }
+            label: { en: "topical ads in 50 years, every one in the same voice", hi: "टॉपिकल विज्ञापन 50 साल में, हर एक उसी आवाज़ में" }
+            accent: { en: "the same voice", hi: "उसी आवाज़" }
+            line: 0
+            bars:
+              - { label: { en: "Early years", hi: "शुरुआती साल" }, value: 1, text: { en: "1 a month", hi: "महीने में 1" }, line: 1 }
+              - { label: { en: "By 2016", hi: "2016 तक" }, value: 22, text: { en: "5 or 6 a week", hi: "हफ़्ते में 5 या 6" }, best: true, line: 1 }
+            source: "Business Standard, Swinging at fifty, 24 October 2016"
+        say:
+          - en: Now an Indian example of a voice kept for decades. By 2016, the Amul girl had appeared in over four thousand topical ads in fifty years.
+            hi: अब दशकों तक संभाली गई आवाज़ का एक भारतीय उदाहरण। 2016 तक अमूल गर्ल पचास साल में चार हज़ार से ज़्यादा टॉपिकल विज्ञापनों में आ चुकी थी।
+            speak: { en: "Now an Indian example of a voice kept for decades. By 2016, the [Amul](/ˈʌmʊl/) girl had appeared in over four thousand topical ads in fifty years." }
+          - en: The agency went from one ad a month in the early years to five or six a week. The news changes every time.
+            hi: एजेंसी शुरुआती सालों में महीने में एक विज्ञापन से बढ़कर हफ़्ते में पाँच या छह तक पहुँची। हर बार ख़बर बदलती है।
+      - id: amul-format
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What stays the same at Amul", hi: "अमूल में क्या वही रहता है" }
+            items:
+              - { icon: message-quote, text: { en: "A topical headline with wordplay", hi: "शब्दों के खेल वाली ताज़ा हेडलाइन" }, accent: { en: "wordplay", hi: "शब्दों के खेल" }, line: 0 }
+              - { icon: users, text: { en: "The Amul girl", hi: "अमूल गर्ल" }, line: 0 }
+              - { icon: star, text: { en: "The name, and Utterly Butterly Delicious", hi: "नाम, और “अटरली बटरली डिलीशियस”" }, line: 1 }
+              - { icon: sparkles, text: { en: "Gentle humour, never cruel", hi: "हल्का मज़ाक, कभी चुभता हुआ नहीं" }, line: 2 }
+            source: "Business Standard, October 2016"
+        say:
+          - en: But the frame stays the same. A headline on the week's news with a play on words, and the Amul girl.
+            speak: { en: "But the frame stays the same. A headline on the week's news with a play on words, and the [Amul](/ˈʌmʊl/) girl." }
+            hi: पर ढाँचा वही रहता है। हफ़्ते की ख़बर पर शब्दों के खेल वाली हेडलाइन, और अमूल गर्ल।
+          - en: Then the name, and the same line, utterly butterly delicious.
+            speak: { en: "Then the name, and the same line, utterly [butterly](/bˈʌtəɹli/) delicious." }
+            hi: फिर नाम, और वही लाइन, अटरली बटरली डिलीशियस।
+          - en: Experts quoted on the campaign credit simplicity, consistency, honesty and humour. That is the lesson. Change the topic every week, never the voice!
+            hi: इस कैंपेन पर बोलने वाले जानकार इसका श्रेय सादगी, एकरूपता, ईमानदारी और हास्य को देते हैं। यही सबक है। विषय हर हफ़्ते बदलिए, आवाज़ कभी नहीं!
+
+  - id: write-yours
+    title: { en: "Write your own voice", hi: "अपनी आवाज़ लिखिए" }
+    scenes:
+      - id: rewrite
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Generic, then in a voice", hi: "आम लिखावट, फिर अपनी आवाज़ में" }
+            left:
+              label: { en: "Could be anyone", hi: "कोई भी हो सकता है" }
+              text: { en: "We offer best-in-class holiday packages at affordable prices!", hi: "हम किफ़ायती दामों पर बेहतरीन हॉलिडे पैकेज देते हैं!" }
+              note: { en: "No fact, no picture, no person", hi: "न कोई तथ्य, न तस्वीर, न इंसान" }
+              line: 0
+            right:
+              label: { en: "Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़" }
+              text: { en: "Munnar, 3 nights for two, ₹18,500. Tea trails at 6, before the buses.", hi: "मुन्नार, दो लोगों के लिए 3 रातें, ₹18,500। सुबह 6 बजे चाय के बाग़, बसों से पहले।" }
+              accent: { en: "before the buses", hi: "बसों से पहले" }
+              note: { en: "Plain, specific, a quiet wink", hi: "सीधी, ठोस, हल्की-सी मुस्कान" }
+              line: 1
+            source: "Example"
+        say:
+          - en: Here is the test. Cover the logo. If any travel company could have written the line, it has no voice.
+            hi: यह रहा टेस्ट। लोगो ढक दीजिए। अगर वह लाइन कोई भी ट्रैवल कंपनी लिख सकती थी, तो उसमें कोई आवाज़ नहीं है।
+          - en: Now a version with a voice. A real price, a real hour, and a small wink about the tourist buses. Plain, specific and a little dry.
+            hi: अब आवाज़ वाला वर्ज़न। असली कीमत, असली समय, और टूरिस्ट बसों पर एक छोटी-सी मुस्कान। सीधा, ठोस और थोड़ा सूखा मज़ाक।
+      - id: tone-shift
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: "Same voice, serious tone", hi: "आवाज़ वही, लहजा गंभीर" }
+            title: { en: "When a trip goes wrong", hi: "जब ट्रिप में गड़बड़ हो" }
+            platform: whatsapp
+            format: chat
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "Our flight to Kochi is cancelled. We land tomorrow now. What about the hotel??", hi: "कोच्चि की हमारी फ़्लाइट कैंसल हो गई। अब कल पहुँचेंगे। होटल का क्या होगा??" }, time: "21:40", line: 0 }
+              - { from: us, text: { en: "I'm sorry, that's a stressful evening. Your first night is moved to tomorrow at no cost, and the driver will meet the new flight.", hi: "माफ़ कीजिए, यह परेशानी वाली शाम है। आपकी पहली रात बिना किसी खर्च के कल पर कर दी है, और ड्राइवर नई फ़्लाइट पर मिलेगा।" }, time: "21:46", line: 1 }
+              - { from: us, text: { en: "I'll message you the new times in 10 minutes.", hi: "10 मिनट में नए समय भेजती हूँ।" }, time: "21:47", line: 2 }
+            callouts:
+              - { icon: shield-check, text: { en: "No jokes, no exclamation marks", hi: "मज़ाक नहीं, “!” भी नहीं" }, line: 0 }
+              - { icon: lightbulb, text: { en: "Still plain and specific: what, when, who", hi: "फिर भी सीधी और ठोस: क्या, कब, कौन" }, accent: { en: "plain and specific", hi: "सीधी और ठोस" }, line: 1 }
+              - { icon: alarm-clock, text: { en: "A promise with a time on it", hi: "समय बताकर वादा" }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Now the same company on a bad night. A family's flight is cancelled, and they are worried.
+            hi: अब वही कंपनी एक मुश्किल रात में। एक परिवार की फ़्लाइट कैंसल हो गई है, और वे परेशान हैं।
+          - en: The tone drops the jokes, and says sorry first. But the voice is still there, plain and specific. What has been fixed, and who will be waiting.
+            hi: लहजा मज़ाक छोड़ देता है, और पहले माफ़ी माँगता है। पर आवाज़ वही रहती है, सीधी और ठोस। क्या ठीक कर दिया गया है, और कौन इंतज़ार करेगा।
+          - en: And it ends with a promise that has a time on it.
+            hi: और आख़िर में समय बताकर एक वादा करता है।
+      - id: voice-chart
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "A voice your AI team can follow", hi: "ऐसी आवाज़ जिसे आपकी AI टीम मान सके" }
+            items:
+              - { tone: do, icon: list-checks, text: { en: "Three traits, each with a ‘but not’", hi: "तीन खूबियाँ, हर एक के साथ एक “पर नहीं”" }, accent: { en: "but not", hi: "पर नहीं" }, line: 0 }
+              - { tone: do, icon: settings, text: { en: "Where each tone dial sits on a normal day", hi: "आम दिन पर लहजे का हर डायल कहाँ है" }, line: 1 }
+              - { tone: do, icon: messages-square, text: { en: "Words you always use, and words you never use", hi: "वे शब्द जो हमेशा, और वे जो कभी नहीं" }, line: 2 }
+              - { tone: do, icon: message-quote, text: { en: "Two real examples: a good day and a bad day", hi: "दो असली उदाहरण: एक अच्छा दिन, एक बुरा दिन" }, accent: { en: "a bad day", hi: "एक बुरा दिन" }, line: 3 }
+        say:
+          - en: So borrow a trick from Mailchimp's humour trait, smart but not snobbish. Write three traits, each with a but not. For example, warm, but not gushing.
+            hi: इसलिए मेलचिम्प की मज़ाक वाली खूबी से एक तरकीब लीजिए, स्मार्ट पर घमंडी नहीं। तीन खूबियाँ लिखिए, हर एक के साथ एक “पर नहीं”। जैसे, गर्मजोशी, पर चापलूसी नहीं।
+            speak: { en: "So borrow a trick from [Mailchimp's](/mˈAlʧˌɪmps/) humour trait, smart but not snobbish. Write three traits, each with a but not. For example, warm, but not gushing." }
+          - en: Say where each of the four dials sits on a normal day.
+            hi: बताइए कि आम दिन पर चारों डायल कहाँ रहते हैं।
+          - en: List the words you always use, like stay instead of accommodation, and the words you never use.
+            say_as: { use: verb }
+            hi: वे शब्द लिखिए जो आप हमेशा इस्तेमाल करते हैं, जैसे अकोमोडेशन की जगह ठहरना, और वे जो कभी नहीं।
+          - en: And paste two real examples, one from a good day and one from a bad day. Examples teach a writer faster than adjectives!
+            hi: और दो असली उदाहरण चिपकाइए, एक अच्छे दिन का और एक बुरे दिन का। लिखने वाले को उदाहरण विशेषणों से जल्दी सिखाते हैं!
+
+  - id: try-it
+    title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+    scenes:
+      - id: guidelines-page
+        type: app
+        route: /guidelines
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, Brand guidelines keeps your voice section by section, such as your tone of voice, the words you use, and how you ask people to act.
+            say_as: { use: verb }
+            hi: AutoGrow X में Brand guidelines आपकी आवाज़ को अलग-अलग हिस्सों में रखता है, जैसे आपका लहजा, आपके पसंदीदा शब्द, और लोगों से कदम उठाने को कहने का आपका तरीका।
+            speak: { hi: "ऑटोग्रो एक्स में ब्रांड गाइडलाइंस आपकी आवाज़ को अलग-अलग हिस्सों में रखता है, जैसे आपका लहजा, आपके पसंदीदा शब्द, और लोगों से कदम उठाने को कहने का आपका तरीका।" }
+          - en: Your AI team follows only the sections a person has confirmed, and its suggestions wait for you.
+            hi: आपकी AI टीम सिर्फ़ उन्हीं हिस्सों को मानती है जिन्हें किसी इंसान ने कन्फ़र्म किया हो, और उसके सुझाव आपका इंतज़ार करते हैं।
+            speak: { hi: "आपकी ए आई टीम सिर्फ़ उन्हीं हिस्सों को मानती है जिन्हें किसी इंसान ने कन्फ़र्म किया हो, और उसके सुझाव आपका इंतज़ार करते हैं।" }
+        steps:
+          - { do: ring, target: { role: heading, name: Brand guidelines, exact: true }, line: 0 }
+          - { do: ring, target: { text: Tone of voice, exact: true }, line: 0 }
+          - { do: ring, target: { text: Approved terminology, exact: true }, line: 0 }
+          - { do: ring, target: { text: Calls to action, exact: true }, line: 0 }

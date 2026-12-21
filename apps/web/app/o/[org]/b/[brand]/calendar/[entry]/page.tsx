@@ -67,7 +67,7 @@ export default async function CalendarEntryPage({
         </Link>
       </p>
       <PageHeader title={e.topic} description={`${when(e)} · ${placement(e)}`} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-1.5">

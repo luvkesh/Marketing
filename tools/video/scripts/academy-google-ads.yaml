@@ -1,0 +1,267 @@
+format: 1
+id: academy-google-ads
+kind: academy
+title:
+  en: "Google Ads: you buy searches, not keywords"
+  hi: "गूगल ऐड्स: आप कीवर्ड नहीं, खोजें ख़रीदते हैं"
+summary:
+  en: "Why exact match is no longer exact, why Google calls Smart Bidding critical for broad match, and the part of Quality Score that has nothing to do with your ad."
+  hi: "एग्ज़ैक्ट मैच अब एग्ज़ैक्ट क्यों नहीं रहा, गूगल ब्रॉड मैच के लिए स्मार्ट बिडिंग को बहुत ज़रूरी क्यों कहता है, और क्वालिटी स्कोर का वह हिस्सा जिसका आपके विज्ञापन से कोई लेना-देना नहीं।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: fenrir
+icon: "brand:google_ads"
+sources:
+  - { title: "About keyword matching options (Google Ads Help, read 21 Dec 2026)", url: "https://support.google.com/google-ads/answer/7478529?hl=en" }
+  - { title: "Introducing AI Max for Search campaigns (Google, 6 May 2025)", url: "https://blog.google/products/ads-commerce/google-ai-max-for-search-campaigns/" }
+  - { title: "About Performance Max campaigns (Google Ads Help, read 21 Dec 2026)", url: "https://support.google.com/google-ads/answer/10724817?hl=en-GB" }
+  - { title: "About Quality Score for Search campaigns (Google Ads Help, read 21 Dec 2026)", url: "https://support.google.com/google-ads/answer/6167118?hl=en" }
+
+chapters:
+  - id: searches
+    title: { en: "You buy searches, not keywords", hi: "आप कीवर्ड नहीं, खोजें ख़रीदते हैं" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Google Ads, past the basics", hi: "गूगल ऐड्स, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: You don't buy keywords., hi: आप कीवर्ड नहीं ख़रीदते। }, line: 0 }
+              - { text: { en: You buy the searches they match., hi: आप वे खोजें ख़रीदते हैं जिनसे वे मेल खाते हैं। }, accent: { en: searches, hi: खोजें }, line: 1 }
+        say:
+          - en: A keyword is not what you pay for. It is only a description of the searches you want.
+            hi: कीवर्ड वह चीज़ नहीं जिसके आप पैसे देते हैं। वह बस उन खोजों का एक ब्योरा है जो आप चाहते हैं।
+          - en: Google decides which real searches fit that description. And today, it reads them by meaning, not by the exact words.
+            hi: गूगल तय करता है कि कौन सी असली खोजें उस ब्योरे में फ़िट होती हैं। और आज वह उन्हें शब्दों से नहीं, मतलब से पढ़ता है।
+      - id: googles-example
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: "Google's own example", hi: "गूगल का अपना उदाहरण" }
+            title: { en: "One broad keyword, many searches", hi: "एक ब्रॉड कीवर्ड, कई खोजें" }
+            platform: google
+            format: search
+            query: { en: how to cut carbs for beginners, hi: how to cut carbs for beginners }
+            results:
+              - { url: "Sponsored · diet.example", title: { en: "Low carb diet plan", hi: "Low carb diet plan" }, snippet: { en: "Shown for the broad keyword low carb diet plan", hi: "ब्रॉड कीवर्ड low carb diet plan के लिए दिखा" }, best: true, line: 1 }
+              - { url: "Also matched, per Google", title: { en: "carb free foods · low carb diets", hi: "carb free foods · low carb diets" }, snippet: { en: "Related searches the same keyword can show on", hi: "मिलती-जुलती खोजें जिन पर यही कीवर्ड दिख सकता है" }, line: 1 }
+            callouts:
+              - { text: { en: "The keyword is low carb diet plan, in broad match", hi: "कीवर्ड है low carb diet plan, ब्रॉड मैच में" }, line: 0 }
+              - { text: { en: Google shows it on related searches, hi: गूगल इसे मिलती-जुलती खोजों पर दिखाता है }, accent: { en: related searches, hi: मिलती-जुलती खोजों }, line: 1 }
+              - { text: { en: So read what people really typed, hi: इसलिए देखिए कि लोगों ने असल में क्या टाइप किया }, line: 2 }
+            source: "Google Ads Help, About keyword matching options"
+        say:
+          - en: Here is the example from Google's own help page. The keyword is low carb diet plan, in broad match.
+            hi: यह गूगल के अपने हेल्प पेज का उदाहरण है। कीवर्ड है लो कार्ब डाइट प्लान, ब्रॉड मैच में।
+          - en: Google says that keyword can show on searches like carb free foods, and how to cut carbs for beginners. Words you never wrote.
+            hi: गूगल कहता है कि यह कीवर्ड कार्ब फ़्री फ़ूड्स, और शुरुआत करने वालों के लिए कार्ब कैसे घटाएँ, जैसी खोजों पर दिख सकता है। ऐसे शब्द जो आपने कभी लिखे ही नहीं।
+          - en: So the keyword list is a guess. What people actually typed is the truth, and that is where your money went.
+            hi: इसलिए कीवर्ड की लिस्ट एक अंदाज़ा है। लोगों ने असल में क्या टाइप किया, वही सच है, और वहीं आपका पैसा गया।
+      - id: match-types
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: The three match types today, hi: आज के तीन मैच टाइप }
+            items:
+              - { icon: globe, text: { en: "Broad: searches related to your keyword", hi: "ब्रॉड: आपके कीवर्ड से जुड़ी खोजें" }, accent: { en: related, hi: जुड़ी }, line: 0 }
+              - { icon: search, text: { en: "\"Phrase\": searches that include its meaning", hi: "\"फ़्रेज़\": जिन खोजों में उसका मतलब शामिल हो" }, accent: { en: its meaning, hi: उसका मतलब }, line: 1 }
+              - { icon: target, text: { en: "[Exact]: the same meaning or the same intent", hi: "[एग्ज़ैक्ट]: वही मतलब या वही इरादा" }, accent: { en: same intent, hi: वही इरादा }, line: 2 }
+            source: "Google Ads Help, About keyword matching options"
+        say:
+          - en: In Google's words today, broad match can show your ad on searches related to your keyword.
+            hi: आज गूगल के शब्दों में, ब्रॉड मैच आपका विज्ञापन आपके कीवर्ड से जुड़ी खोजों पर दिखा सकता है।
+          - en: Phrase match, written in quotes, shows on searches that include its meaning.
+            hi: फ़्रेज़ मैच, जो कोट्स में लिखा जाता है, उन खोजों पर दिखता है जिनमें उसका मतलब शामिल हो।
+          - en: And exact match, in square brackets, is not exact any more. It covers searches with the same meaning, or the same intent.
+            hi: और एग्ज़ैक्ट मैच, जो स्क्वेयर ब्रैकेट में लिखा जाता है, अब बिल्कुल एग्ज़ैक्ट नहीं रहा। यह उसी मतलब, या उसी इरादे वाली खोजों पर भी दिखता है।
+
+  - id: broad-and-bidding
+    title: { en: Broad match needs a brain behind it, hi: ब्रॉड मैच के पीछे दिमाग़ चाहिए }
+    scenes:
+      - id: critical
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google_ads
+            text: { en: "“It's critical to use Smart Bidding with broad match.”", hi: "“ब्रॉड मैच के साथ स्मार्ट बिडिंग इस्तेमाल करना बहुत ज़रूरी है।”" }
+            accent: { en: critical, hi: बहुत ज़रूरी }
+            who: Google Ads Help
+            role: { en: About keyword matching options, hi: कीवर्ड मैचिंग के विकल्पों के बारे में }
+            source: "Google Ads Help, About keyword matching options"
+            line: 0
+        say:
+          - en: Google is unusually direct about this. It says it is critical to use Smart Bidding with broad match. Its reason is that every search is different, and Smart Bidding reads the signals of each one at auction time, to bid only where it fits.
+            say_as: { use: verb }
+            hi: गूगल इस बारे में बहुत सीधा है। वह कहता है कि ब्रॉड मैच के साथ स्मार्ट बिडिंग इस्तेमाल करना बहुत ज़रूरी है। उसकी वजह यह है कि हर खोज अलग होती है, और स्मार्ट बिडिंग नीलामी के पल हर खोज के संकेत पढ़कर सिर्फ़ वहीं बोली लगाती है जहाँ वह सही बैठे।
+      - id: broad-pairs
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "The same broad keyword, two setups", hi: "एक ही ब्रॉड कीवर्ड, दो तरीके" }
+            left:
+              label: { en: "Broad match, manual bids", hi: "ब्रॉड मैच, हाथ से बोली" }
+              text: { en: "Every related search pays the same bid, good or bad", hi: "हर जुड़ी हुई खोज पर वही बोली, अच्छी हो या बुरी" }
+              line: 0
+            right:
+              label: { en: "Broad match, Smart Bidding", hi: "ब्रॉड मैच, स्मार्ट बिडिंग" }
+              text: { en: "Each search gets its own bid, from the signals at auction time", hi: "हर खोज को अपनी बोली, नीलामी के पल के संकेतों से" }
+              accent: { en: its own bid, hi: अपनी बोली }
+              line: 1
+            verdict: { text: { en: "It can only learn from bookings you count as conversions", hi: "वह सिर्फ़ उन्हीं बुकिंग से सीख सकती है जिन्हें आप कन्वर्ज़न के रूप में दर्ज करते हैं" }, accent: { en: count as conversions, hi: कन्वर्ज़न के रूप में दर्ज }, line: 2 }
+            source: "Google Ads Help, About keyword matching options"
+        say:
+          - en: Broad match with a fixed bid is a classic way to burn money. A related search from someone looking for jobs in Goa could pay the same as one for a Goa family package.
+            hi: ब्रॉड मैच के साथ एक तय बोली, पैसा जलाने का पुराना तरीका है। गोवा में नौकरी ढूँढ रहे किसी व्यक्ति की मिलती-जुलती खोज भी उतनी ही महँगी पड़ सकती है जितनी गोवा फ़ैमिली पैकेज की खोज।
+          - en: With Smart Bidding, each search gets its own bid, and the system learns from your conversions which searches turn into customers.
+            hi: स्मार्ट बिडिंग के साथ हर खोज को अपनी बोली मिलती है, और सिस्टम आपके कन्वर्ज़न से सीखता है कि कौन सी खोजें ग्राहक बनती हैं।
+          - en: But it can only learn from what you tell it. If bookings are not counted as conversions, broad match has nothing to learn from.
+            hi: लेकिन वह सिर्फ़ उसी से सीख सकता है जो आप उसे बताते हैं। अगर बुकिंग कन्वर्ज़न के रूप में दर्ज नहीं होतीं, तो ब्रॉड मैच के पास सीखने को कुछ नहीं।
+
+  - id: ai-max-pmax
+    title: { en: When Google writes the ad, hi: जब गूगल विज्ञापन लिखता है }
+    scenes:
+      - id: ai-max-stat
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "AI Max for Search, Google, May 2025", hi: "सर्च के लिए AI Max, गूगल, मई 2025" }
+            title: { en: More conversions at a similar cost, hi: मिलती-जुलती लागत पर ज़्यादा कन्वर्ज़न }
+            value: 14
+            suffix: { en: "%", hi: "%" }
+            label: { en: "Typical lift Google reports when advertisers turn on AI Max", hi: "AI Max चालू करने पर गूगल का बताया आम फ़ायदा" }
+            accent: { en: Google reports, hi: गूगल का बताया }
+            bars:
+              - { label: { en: All advertisers, hi: सभी विज्ञापनदाता }, value: 14, text: { en: "+14%", hi: "+14%" }, line: 0 }
+              - { label: { en: Mostly exact and phrase keywords, hi: ज़्यादातर एग्ज़ैक्ट और फ़्रेज़ कीवर्ड }, value: 27, text: { en: "+27%", hi: "+27%" }, best: true, line: 1 }
+            source: "Google, AI Max for Search campaigns, 6 May 2025 (Google's internal data)"
+            line: 0
+        say:
+          - en: In May 2025, Google added AI Max to Search campaigns. Google says advertisers who turn it on typically see fourteen percent more conversions or conversion value, at a similar cost.
+            hi: मई 2025 में गूगल ने सर्च कैंपेन में AI Max जोड़ा। गूगल कहता है कि इसे चालू करने वाले विज्ञापनदाताओं को आमतौर पर मिलती-जुलती लागत पर चौदह प्रतिशत ज़्यादा कन्वर्ज़न या कन्वर्ज़न वैल्यू मिलती है।
+            speak: { hi: "मई 2025 में गूगल ने सर्च कैंपेन में ए आई मैक्स जोड़ा। गूगल कहता है कि इसे चालू करने वाले विज्ञापनदाताओं को आमतौर पर मिलती-जुलती लागत पर चौदह प्रतिशत ज़्यादा कन्वर्ज़न या कन्वर्ज़न वैल्यू मिलती है।" }
+          - en: For campaigns still built mostly on exact and phrase keywords, Google puts it at twenty seven percent.
+            hi: जो कैंपेन अब भी ज़्यादातर एग्ज़ैक्ट और फ़्रेज़ कीवर्ड पर बने हैं, उनके लिए गूगल यह सत्ताईस प्रतिशत बताता है।
+          - en: Google's named example is L'Oréal, with twice the conversion rate at a thirty one percent lower cost per conversion. These are Google's own figures, so test them on your account.
+            hi: गूगल का बताया एक उदाहरण है लॉरियाल, जिसकी कन्वर्ज़न दर दोगुनी हुई और हर कन्वर्ज़न की लागत इकतीस प्रतिशत घटी। ये गूगल के अपने आँकड़े हैं, इसलिए अपने अकाउंट पर परखिए।
+            speak: { en: "Google's named example is [L'Oréal](/lˌɔɹiˈæl/), with twice the conversion rate at a thirty one percent lower cost per conversion. These are Google's own figures, so test them on your account." }
+      - id: ai-max-parts
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: What AI Max changes, hi: AI Max क्या बदलता है }
+            steps:
+              - { icon: search, title: { en: Search term matching, hi: सर्च टर्म मैचिंग }, note: { en: Finds queries beyond your keywords, hi: आपके कीवर्ड से आगे की खोजें ढूँढता है }, line: 0 }
+              - { icon: notebook-pen, title: { en: Text customization, hi: टेक्स्ट कस्टमाइज़ेशन }, note: { en: Writes headlines from your page and ads, hi: आपके पेज और विज्ञापनों से हेडलाइन लिखता है }, line: 1 }
+              - { icon: globe, title: { en: Final URL expansion, hi: फ़ाइनल यूआरएल एक्सपैंशन }, note: { en: Picks the page on your site to send people to, hi: तय करता है कि लोगों को आपकी साइट का कौन सा पेज खुले }, line: 2 }
+              - { icon: shield-check, title: { en: Your controls, hi: आपके कंट्रोल }, note: { en: "Remove generated text, limit the URLs", hi: "बना हुआ टेक्स्ट हटाइए, यूआरएल सीमित कीजिए" }, best: true, line: 3 }
+            source: "Google, AI Max for Search campaigns, 6 May 2025"
+        say:
+          - en: AI Max does three things. It finds searches beyond your keywords, with broad match and with matching that needs no keyword at all.
+            hi: AI Max तीन काम करता है। ब्रॉड मैच और बिना कीवर्ड वाली मैचिंग से, यह आपके कीवर्ड से आगे की खोजें ढूँढता है।
+            speak: { hi: "ए आई मैक्स तीन काम करता है। ब्रॉड मैच और बिना कीवर्ड वाली मैचिंग से, यह आपके कीवर्ड से आगे की खोजें ढूँढता है।" }
+          - en: It writes new headlines and descriptions from your landing page, your ads and your keywords.
+            hi: यह आपके लैंडिंग पेज, आपके विज्ञापनों और आपके कीवर्ड से नई हेडलाइन और डिस्क्रिप्शन लिखता है।
+          - en: And it can choose which page of your site a person lands on.
+            hi: और यह चुन सकता है कि आपकी साइट का कौन सा पेज किसी व्यक्ति के सामने खुले।
+          - en: So check what it wrote. The search terms report now shows the headline and the page used for each search, and you can remove generated text and limit the pages.
+            say_as: { used: verb }
+            hi: इसलिए देखिए कि इसने क्या लिखा। सर्च टर्म्स रिपोर्ट अब हर खोज के लिए इस्तेमाल हुई हेडलाइन और पेज दिखाती है, और आप बना हुआ टेक्स्ट हटा सकते हैं और पेज सीमित कर सकते हैं।
+      - id: pmax-priority
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Performance Max and Search: who serves?", hi: "परफ़ॉर्मेंस मैक्स और सर्च: विज्ञापन किसका चलेगा?" }
+            left:
+              label: { en: Performance Max, hi: परफ़ॉर्मेंस मैक्स }
+              text: { en: "One campaign for Search, YouTube, Display, Discover, Gmail and Maps", hi: "सर्च, यूट्यूब, डिस्प्ले, डिस्कवर, जीमेल और मैप्स के लिए एक कैंपेन" }
+              note: { en: Its search themes rank like phrase and broad keywords, hi: इसकी सर्च थीम फ़्रेज़ और ब्रॉड कीवर्ड जैसी गिनी जाती हैं }
+              line: 0
+            right:
+              label: { en: Search campaign with an exact keyword, hi: एग्ज़ैक्ट कीवर्ड वाला सर्च कैंपेन }
+              text: { en: "When a search matches your exact keyword, the Search campaign serves first", hi: "जब खोज आपके एग्ज़ैक्ट कीवर्ड से मेल खाए, तो पहले सर्च कैंपेन चलता है" }
+              accent: { en: serves first, hi: पहले सर्च कैंपेन चलता है }
+              line: 1
+            verdict: { text: { en: "Keep your best searches as exact keywords, and let Performance Max find the rest", hi: "अपनी सबसे अच्छी खोजें एग्ज़ैक्ट कीवर्ड में रखिए, बाकी परफ़ॉर्मेंस मैक्स को ढूँढने दीजिए" }, line: 2 }
+            source: "Google Ads Help, About Performance Max campaigns"
+        say:
+          - en: Performance Max goes further. One campaign runs across Search, YouTube, Display, Discover, Gmail and Maps. Its search themes count like phrase and broad keywords.
+            speak: { en: "Performance Max goes further. One campaign runs across Search, YouTube, Display, Discover, G mail and Maps. Its search themes count like phrase and broad keywords." }
+            hi: परफ़ॉर्मेंस मैक्स इससे भी आगे जाता है। एक ही कैंपेन सर्च, यूट्यूब, डिस्प्ले, डिस्कवर, जीमेल और मैप्स पर चलता है। इसकी सर्च थीम फ़्रेज़ और ब्रॉड कीवर्ड जैसी गिनी जाती हैं।
+          - en: But Google gives one clear rule. When a search matches an exact keyword in a Search campaign, that Search campaign is served first.
+            hi: लेकिन गूगल एक साफ़ नियम देता है। जब कोई खोज किसी सर्च कैंपेन के एग्ज़ैक्ट कीवर्ड से मेल खाती है, तो पहले वही सर्च कैंपेन चलता है।
+          - en: So keep the searches you know sell, like your own brand name, as exact keywords you control. Let Performance Max hunt for the rest.
+            hi: इसलिए जिन खोजों से आपको पता है बिक्री होती है, जैसे आपका अपना ब्रैंड नाम, उन्हें एग्ज़ैक्ट कीवर्ड में अपने कंट्रोल में रखिए। बाकी की तलाश परफ़ॉर्मेंस मैक्स को करने दीजिए।
+
+  - id: landing-page
+    title: { en: The part of the score that is not your ad, hi: स्कोर का वह हिस्सा जो आपका विज्ञापन नहीं }
+    scenes:
+      - id: three-parts
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: The three parts of Quality Score, hi: क्वालिटी स्कोर के तीन हिस्से }
+            steps:
+              - { icon: trending-up, title: { en: Expected click-through rate, hi: अनुमानित क्लिक-थ्रू रेट }, note: { en: "Will people click?", hi: "क्या लोग क्लिक करेंगे?" }, line: 0 }
+              - { icon: megaphone, title: { en: Ad relevance, hi: विज्ञापन की प्रासंगिकता }, note: { en: "Does the ad fit the search?", hi: "क्या विज्ञापन खोज से मेल खाता है?" }, line: 0 }
+              - { icon: globe, title: { en: Landing page experience, hi: लैंडिंग पेज का अनुभव }, note: { en: "Relevant and useful to people who click", hi: "क्लिक करने वालों के लिए काम का और सही" }, best: true, line: 1 }
+            source: "Google Ads Help, About Quality Score"
+        say:
+          - en: Quality Score has three parts. Two are about your ad. The expected click-through rate, and ad relevance, how well the ad fits the search.
+            hi: क्वालिटी स्कोर के तीन हिस्से हैं। दो आपके विज्ञापन के बारे में हैं। अनुमानित क्लिक-थ्रू रेट, और विज्ञापन की प्रासंगिकता, यानी विज्ञापन खोज से कितना मेल खाता है।
+          - en: The third is not about the ad at all. It is the page the click opens, and how relevant and useful it is to the people who click.
+            hi: तीसरा विज्ञापन के बारे में है ही नहीं। यह वह पेज है जो क्लिक से खुलता है, और यह कि क्लिक करने वालों के लिए वह कितना सही और काम का है।
+      - id: home-vs-offer
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Search: kerala family package december", hi: "खोज: kerala family package december" }
+            left:
+              label: { en: Opens the home page, hi: होम पेज खुलता है }
+              text: { en: "Welcome to Sunrise Holidays! Explore 40 destinations", hi: "Sunrise Holidays में आपका स्वागत है! 40 जगहें देखिए" }
+              note: { en: The searcher has to start again, hi: खोजने वाले को फिर से शुरू करना पड़ता है }
+              line: 0
+            right:
+              label: { en: Opens the offer itself, hi: सीधे ऑफ़र खुलता है }
+              text: { en: "Kerala family package, December: 5 nights, price per person, enquire on WhatsApp", hi: "केरल फ़ैमिली पैकेज, दिसंबर: 5 रातें, हर व्यक्ति का दाम, व्हाट्सऐप पर पूछिए" }
+              accent: { en: "Kerala family package, December", hi: "केरल फ़ैमिली पैकेज, दिसंबर" }
+              note: { en: The first screen answers the search, hi: पहली स्क्रीन ही खोज का जवाब देती है }
+              line: 1
+            verdict: { text: { en: "One page per kind of search, in the searcher's words", hi: "हर तरह की खोज के लिए एक पेज, खोजने वाले के शब्दों में" }, line: 2 }
+            source: "Illustrative example"
+        say:
+          - en: Picture someone searching for a Kerala family package in December. Sending them to your home page makes them start their search again, on your site.
+            hi: सोचिए, कोई दिसंबर में केरल फ़ैमिली पैकेज खोज रहा है। उसे होम पेज पर भेजना, यानी उसे आपकी साइट पर फिर से खोज शुरू करवाना।
+          - en: A page about exactly that trip, with the month, the nights, the price and a WhatsApp button, answers the search on its first screen.
+            hi: ठीक उसी ट्रिप का पेज, महीना, रातें, दाम और व्हाट्सऐप बटन के साथ, पहली ही स्क्रीन पर खोज का जवाब दे देता है।
+          - en: So build one page for each kind of search that matters to you, and write it in the words people search with.
+            hi: इसलिए हर उस तरह की खोज के लिए, जो आपके लिए मायने रखती है, एक पेज बनाइए, और उसे उन्हीं शब्दों में लिखिए जिनसे लोग खोजते हैं।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+    scenes:
+      - id: ads-page
+        type: app
+        route: /ads
+        caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माइए" }
+        say:
+          - en: In AutoGrow X, the Ads page holds your campaigns on Google and Meta, built from posts you approved. Every change says why, and none can pass your rules or budgets.
+            hi: AutoGrow X में ऐड्स पेज पर गूगल और मेटा के आपके कैंपेन रहते हैं, जो आपकी मंज़ूर की हुई पोस्ट से बनते हैं। हर बदलाव की वजह लिखी होती है, और कोई भी बदलाव आपके नियम या बजट पार नहीं कर सकता।
+            speak: { hi: "ऑटोग्रो एक्स में ऐड्स पेज पर गूगल और मेटा के आपके कैंपेन रहते हैं, जो आपकी मंज़ूर की हुई पोस्ट से बनते हैं। हर बदलाव की वजह लिखी होती है, और कोई भी बदलाव आपके नियम या बजट पार नहीं कर सकता।" }
+          - en: Spend checks compare what each day spent with what your budgets set aside, and a day that spends past it raises an alert.
+            hi: स्पेंड चेक हर दिन के ख़र्च को आपके बजट में रखी रक़म से मिलाते हैं, और जो दिन उससे ज़्यादा ख़र्च करे, उस पर अलर्ट आता है।
+        steps:
+          - { do: ring, target: { text: No paid campaigns yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Spend checks }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }

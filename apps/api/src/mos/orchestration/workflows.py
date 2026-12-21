@@ -73,6 +73,7 @@ with workflow.unsafe.imports_passed_through():
         SpendCheckActivities,
         SyncActivities,
         TranslationDraftActivities,
+        TrendScoutActivities,
         WhatsAppBroadcastActivities,
         WhatsAppBroadcastCheckActivities,
         WhatsAppTemplateActivities,
@@ -201,6 +202,7 @@ with workflow.unsafe.imports_passed_through():
         TranslationDraftReport,
         TranslationDraftRequest,
         TranslationDraftStep,
+        TrendScoutRunRequest,
         WebCaptureReport,
         WebCaptureRequest,
         WhatsAppBroadcastRequest,
@@ -1419,6 +1421,42 @@ class BusinessDraftWorkflow:
                 retry_policy=DB_RETRY,
             )
         return ProfileDraftReport(draft_id=request.draft_id, status=step.status, reason=step.reason)
+
+
+TREND_SCOUT_FAILED = "The trend scout workflow failed; ask again in a minute."
+
+
+@workflow.defn(name="TrendScout")
+class TrendScoutWorkflow:
+    """Asks the trend scout for the big events and viral trends ahead (trend_scout.py),
+    started by the outbox relay under ``request.workflow_id``. A step that fails fails the
+    run; the Studio then lets a person ask again."""
+
+    @workflow.run
+    async def run(self, request: TrendScoutRunRequest) -> ProfileDraftReport:
+        try:
+            step: ProfileDraftStep = await workflow.execute_activity_method(
+                TrendScoutActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "draft" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    TrendScoutActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                TrendScoutActivities.fail,
+                args=[request, TREND_SCOUT_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return ProfileDraftReport(draft_id=request.scout_id, status=step.status, reason=step.reason)
 
 
 # A purge reads and deletes every table once; a crashed worker is noticed by its heartbeats.

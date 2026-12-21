@@ -4,6 +4,7 @@ import type { Schemas } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { currencyOf } from "@/lib/countries";
 import { type FormState, problemState, text } from "@/lib/form";
 import { glossaryOf } from "@/lib/languages";
 import { refsOf } from "@/lib/ads";
@@ -48,6 +49,12 @@ function marketBody(form: FormData) {
 /** A new market: a country (and a region's name), its states or cities, languages and currency. */
 export async function addMarket(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const body = marketBody(form);
+  // Left empty, a new market is priced in its country's own currency (AED for Dubai).
+  if (!body.currency) body.currency = currencyOf(body.country) ?? "";
+  // The state and city picker lists places in India only.
+  if (body.country !== "IN" && body.places.length) {
+    return { error: "States and cities can be picked for India only. Leave them out, or choose India." };
+  }
   if (!/^[A-Z]{3}$/.test(body.currency)) return { error: "Write the currency as its three-letter code, such as INR or AED." };
   const client = await api(base(org, brand));
   const made = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {

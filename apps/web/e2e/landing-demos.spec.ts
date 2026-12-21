@@ -54,6 +54,18 @@ test("landing page examples: a visitor can try setup, the plan, voice, the daily
   await ads.getByRole("button", { name: /Try to spend/ }).click();
   await expect(ads.getByText(/^Refused:/)).toBeVisible();
 
+  // Markets: a version per place and language; a rupee price in the dirham market blocks approval.
+  const markets = page.locator("article:has(#feature-markets)");
+  await markets.getByRole("button", { name: "Chennai" }).click();
+  await expect(markets.locator(".sgd-mk-text")).toHaveAttribute("lang", "ta");
+  await markets.getByRole("button", { name: "Dubai" }).click();
+  await markets.getByRole("button", { name: /Try a mistake/ }).click();
+  await expect(markets.getByText(/is not in AED/)).toBeVisible();
+  await expect(markets.getByRole("button", { name: "Approve" })).toBeDisabled();
+  await markets.getByRole("button", { name: "Put the AED price back" }).click();
+  await markets.getByRole("button", { name: "Approve" }).click();
+  await expect(markets.getByText(/Approved by you/)).toBeVisible();
+
   // Measure: a missing number says so, with the reason.
   const results = page.locator("article:has(#feature-results)");
   await results.getByRole("button", { name: /Sales from email/ }).click();

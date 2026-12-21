@@ -1,7 +1,9 @@
 """Imports every ORM model so ``Base.metadata`` is complete (Alembic, tests)."""
 
+from mos.academy import models as academy_models
 from mos.ads import models as ads_models
 from mos.agents import models as agents_models
+from mos.ai_search import models as ai_search_models
 from mos.alerts import models as alerts_models
 from mos.assistant import models as assistant_models
 from mos.audience import models as audience_models
@@ -19,6 +21,7 @@ from mos.community import models as community_models
 from mos.competitors import models as competitors_models
 from mos.contacts import models as contacts_models
 from mos.creative import models as creative_models
+from mos.creative import video_maker_models as creative_video_maker_models
 from mos.creative import video_models as creative_video_models
 from mos.creators import models as creators_models
 from mos.customers import models as customers_models
@@ -61,8 +64,10 @@ from mos.whatsapp import models as whatsapp_models
 from mos.workflow import models as workflow_models
 
 __all__ = [
+    "academy_models",
     "ads_models",
     "agents_models",
+    "ai_search_models",
     "alerts_models",
     "assistant_models",
     "audience_models",
@@ -80,6 +85,7 @@ __all__ = [
     "competitors_models",
     "contacts_models",
     "creative_models",
+    "creative_video_maker_models",
     "creative_video_models",
     "creators_models",
     "customers_models",

@@ -2,12 +2,14 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, 
 import { Plug } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { ChannelTile } from "@/components/channel-logo";
 import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
   directlyConnectable,
   platformLabel,
+  platformLogo,
   providerLabel,
   statusLabel,
   statusTone,
@@ -50,7 +52,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
         title="Connected accounts"
         description="The accounts you post from and read numbers from. Only a person connects or disconnects one, and it is kept in the activity history. Demo accounts are badged and never mixed with real numbers."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-3">
           {accounts.length === 0 ? (
             <Card>
@@ -190,6 +192,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                 {withSignIn.map((c) => (
                   <li key={c.platform} className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      <ChannelTile channel={platformLogo(c.platform)} size={24} />
                       <span className="font-medium">{platformLabel(c.platform)}</span>
                       {c.sign_in && !c.connectable ? <Badge>Sign-in not set up</Badge> : null}
                     </div>
@@ -224,7 +227,10 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   const spec = c.token_sign_in!;
                   return (
                     <li key={c.platform} className="flex flex-col gap-1">
-                      <span className="font-medium">{platformLabel(c.platform)}</span>
+                      <div className="flex items-center gap-2">
+                        <ChannelTile channel={platformLogo(c.platform)} size={24} />
+                        <span className="font-medium">{platformLabel(c.platform)}</span>
+                      </div>
                       <a
                         href={spec.how_to}
                         target="_blank"
@@ -239,7 +245,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                           org,
                           brand,
                           c.platform,
-                          spec.fields.map((f) => f.key),
+                          spec.fields.map((f) => ({ key: f.key, label: f.label })),
                         )}
                         submitLabel={`Connect ${platformLabel(c.platform)}`}
                         pendingLabel="Checking with the platform…"

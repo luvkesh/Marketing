@@ -124,10 +124,12 @@ const SECTIONS = [
   ["channel-tiles", "Channel tiles"],
   ["calendar", "Calendar entries"],
   ["frame", "Frame"],
+  ["videos", "Videos"],
   ["numbers", "Numbers"],
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
+  ["studio", "Studio"],
   ["landing", "Landing page"],
 ] as const;
 
@@ -595,7 +597,7 @@ export default function CssLibrary() {
               </StepBar>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>
-                  <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit</p>
+                  <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit (mos-orbit-clip keeps its turning ring inside the page)</p>
                   <p className="mb-4 text-[13px] text-fg-muted">
                     Orbit: mos-orbit, mos-orbit-centre, mos-orbit-ring, mos-orbit-item; busy spins faster. Progress rail: mos-rail,
                     mos-rail-step, mos-rail-dot, mos-rail-meter.
@@ -782,6 +784,46 @@ export default function CssLibrary() {
             mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
+        </Section>
+
+        <Section id="videos" title="Videos" intro="The Academy's parts: how far along someone is, a video's cover in a tile, and the chapter list beside the player.">
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-meter</p>
+              <div className="mos-meter" style={{ "--at": 0.4 } as CSSProperties} role="img" aria-label="4 of 10 finished" />
+              <p className="text-[13px] text-fg-muted">Set --at from 0 to 1 on the bar.</p>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-cover</p>
+              <span className="mos-cover">
+                <span className="mos-cover-art">
+                  <Art name="compass" size={64} />
+                </span>
+                <span className="mos-cover-done">Finished</span>
+                <span className="mos-cover-time">4:12</span>
+              </span>
+              <p className="text-[13px] text-fg-muted">mos-cover-art without a poster yet; mos-cover-time, mos-cover-done on top.</p>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-chapters</p>
+              <ol className="mos-chapters">
+                <li>
+                  <button type="button" className="mos-chapter">
+                    <span>0:00</span>
+                    <span>Why goals come first</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" className="mos-chapter" aria-current="true">
+                    <span>1:05</span>
+                    <span>The steps to a sale</span>
+                  </button>
+                </li>
+              </ol>
+              <p className="text-[13px] text-fg-muted">The one playing has aria-current=&quot;true&quot;. A video sits straight inside mos-frame.</p>
+            </Card>
+          </div>
+          <Code>{`<div className="mos-meter" style={{ "--at": 0.4 }} />\n<span className="mos-cover"><img …/><span className="mos-cover-time">4:12</span></span>\n<ol className="mos-chapters"><li><button className="mos-chapter" aria-current="true">…</button></li></ol>`}</Code>
         </Section>
 
         <Section
@@ -972,6 +1014,65 @@ export default function CssLibrary() {
             </div>
           </article>
           <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
+          <p className="mt-6 text-[13px] font-medium">Campaign creator: starting points and the posts it would plan</p>
+          <div className="camp-starters mt-2">
+            <button type="button" className="camp-starter" aria-pressed="true">
+              <Art name="calendar" size={44} />
+              <span>
+                <span className="camp-starter-name">A weekly theme</span>
+                <span className="camp-starter-hint">camp-starters · camp-starter (aria-pressed)</span>
+              </span>
+            </button>
+            <button type="button" className="camp-starter" aria-pressed="false">
+              <Art name="sparkles" size={44} />
+              <span>
+                <span className="camp-starter-name">Reveal a new product</span>
+                <span className="camp-starter-hint">camp-starter-name · camp-starter-hint</span>
+              </span>
+            </button>
+          </div>
+          <ol className="camp-posts mt-4 max-w-md">
+            <li className="camp-post">
+              <span className="camp-post-number">1</span>
+              <span className="camp-post-when">Fri, 25 Dec, 12:00 pm (camp-post-when)</span>
+              <span className="camp-post-topic">Foodie Friday: 1 of 8 (camp-posts · camp-post · camp-post-topic)</span>
+              <details>
+                <summary>What the AI writer is told</summary>
+                <p>camp-post-number, then details and summary inside camp-post.</p>
+              </details>
+            </li>
+          </ol>
+        </Section>
+
+        <Section
+          id="studio"
+          title="Studio"
+          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, and an AI tool with its state said in words."
+        >
+          <div className="mos-drop" data-over="false">
+            <strong>Drop a picture here</strong>
+            <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+          </div>
+          <ul className="mos-inspos mt-4">
+            <li className="mos-inspo">
+              <span className="mos-inspo-kind">Something trending</span>
+              <span className="mos-inspo-title">A GTA 6 style meme</span>
+              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
+            </li>
+          </ul>
+          <div className="mos-scout mt-4">
+            <span className="mos-inspo-title">What&apos;s coming up</span>
+            <div>mos-scout · the trend scout&apos;s row: art, what it found, the button to ask</div>
+          </div>
+          <ul className="mos-tools mt-4">
+            <li className="mos-tool">
+              <span className="mos-tool-name">Claude Opus 5.5</span>
+              <span>Writes your posts. mos-tools · mos-tool · mos-tool-name</span>
+              <span className="mos-tool-state" data-state="on">
+                On (mos-tool-state, data-state on, practice or off)
+              </span>
+            </li>
+          </ul>
         </Section>
 
         <Section
@@ -998,7 +1099,7 @@ export default function CssLibrary() {
             sgd-art-hand · sgd-art-outline · sgd-art-poster · sgd-art-serif · sgd-btn-small · sgd-cal · sgd-cal-badge ·
             sgd-cal-has-pic · sgd-cal-on · sgd-cal-pic · sgd-carousel-arrow · sgd-carousel-bar · sgd-carousel-dots ·
             sgd-carousel-note · sgd-carousel-strip · sgd-carousel-track · sgd-daily · sgd-daily-head · sgd-daily-note ·
-            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
+            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-mk · sgd-mk-actions · sgd-mk-ad · sgd-mk-checks · sgd-mk-done · sgd-mk-facts · sgd-mk-kicker · sgd-mk-mark · sgd-mk-market · sgd-mk-name · sgd-mk-original · sgd-mk-places · sgd-mk-text · sgd-mk-version · sgd-mk-why · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
             sgd-post-avatar · sgd-post-bar · sgd-post-chat · sgd-post-cta · sgd-post-dots · sgd-post-email · sgd-post-head ·
             sgd-post-headline · sgd-post-kicker · sgd-post-line · sgd-post-url · sgd-post-web · sgd-post-word · sgd-post-words ·
             sgd-reel · sgd-reel-caption · sgd-reel-foot · sgd-reel-progress · sgd-reel-rail · sgd-reel-scene · sgd-reel-stage ·

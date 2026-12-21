@@ -1,0 +1,252 @@
+format: 1
+id: academy-whatsapp-rules
+kind: academy
+title:
+  en: "WhatsApp in 2026: what each message costs, and who decides it arrives"
+  hi: "2026 में व्हाट्सऐप: हर मैसेज की क़ीमत, और कौन तय करता है कि वह पहुँचे"
+summary:
+  en: Per-message pricing and what changed in October 2026, the one line that turns a utility template into marketing, the 24-hour window, and the quality and limits that decide how many people you reach.
+  hi: हर मैसेज की क़ीमत और अक्टूबर 2026 में क्या बदला, वह एक लाइन जो यूटिलिटी टेम्पलेट को मार्केटिंग बना देती है, चौबीस घंटे की विंडो, और वह क्वालिटी और सीमा जो तय करती है कि आप कितने लोगों तक पहुँचें।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: heart
+icon: "brand:whatsapp"
+sources:
+  - { title: "Pricing on the WhatsApp Business Platform (Meta for Developers, updated 30 Sep 2026, read Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" }
+  - { title: "Template categorization (Meta for Developers)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-categorization" }
+  - { title: "Messaging limits (Meta for Developers, updated 21 May 2026, read Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/messaging-limits" }
+  - { title: "Template quality rating (Meta for Developers)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-quality" }
+  - { title: "Per-user marketing template message limits (Meta for Developers)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/per-user-limits/" }
+  - { title: "Get opt-in for WhatsApp (Meta for Developers)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in" }
+
+chapters:
+  - id: the-meter
+    title: { en: What a message costs now, hi: अब एक मैसेज की क़ीमत }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "WhatsApp, past the basics", hi: "व्हाट्सऐप, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: Their message to you is free., hi: उनका मैसेज आपके लिए मुफ़्त है। }, line: 0 }
+              - { text: { en: Yours has a meter running., hi: आपके मैसेज पर मीटर चल रहा है। }, accent: { en: meter running, hi: मीटर चल रहा है }, line: 1 }
+        say:
+          - en: Since the first of July 2025, WhatsApp has billed businesses for each message delivered, not for each conversation. Messages people send you cost nothing.
+            hi: एक जुलाई 2025 से व्हाट्सऐप बिज़नेस से हर डिलीवर हुए मैसेज का पैसा लेता है, हर बातचीत का नहीं। लोग जो मैसेज आपको भेजते हैं, उनका कोई पैसा नहीं।
+          - en: What you pay depends on why you are writing, and on the country code of the person you write to.
+            hi: आप कितना देते हैं, यह इस पर निर्भर है कि आप क्यों लिख रहे हैं, और जिसे लिख रहे हैं उसका कंट्री कोड क्या है।
+      - id: categories
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Four kinds of message, four prices", hi: "चार तरह के मैसेज, चार दाम" }
+            steps:
+              - { icon: megaphone, title: { en: Marketing, hi: मार्केटिंग }, note: { en: "Offers, festival sales, new trips", hi: "ऑफ़र, त्योहार की सेल, नई ट्रिप" }, line: 0 }
+              - { icon: receipt, title: { en: Utility, hi: यूटिलिटी }, note: { en: "Booking confirmed, flight time changed", hi: "बुकिंग पक्की, फ़्लाइट का समय बदला" }, line: 1 }
+              - { icon: key, title: { en: Auth codes, hi: OTP कोड }, note: { en: "Authentication: one-time codes", hi: "ऑथेंटिकेशन: वन टाइम कोड" }, line: 1 }
+              - { icon: message-circle, title: { en: Service, hi: सर्विस }, note: { en: "Your own replies, typed by a person or an AI", hi: "आपके अपने जवाब, किसी इंसान या AI के लिखे" }, best: true, line: 2 }
+            source: "Meta, Pricing on the WhatsApp Business Platform"
+        say:
+          - en: Marketing templates are for offers and promotions, like a Diwali sale or a new trip.
+            hi: मार्केटिंग टेम्पलेट ऑफ़र और प्रमोशन के लिए हैं, जैसे दिवाली की सेल या कोई नई ट्रिप।
+          - en: Utility templates confirm or update something the customer asked for. Authentication templates carry one-time codes.
+            hi: यूटिलिटी टेम्पलेट उस चीज़ की पुष्टि या अपडेट करते हैं जो ग्राहक ने माँगी। ऑथेंटिकेशन टेम्पलेट वन टाइम कोड भेजते हैं।
+          - en: And service messages are your own replies, in your own words, while the customer's chat is open.
+            hi: और सर्विस मैसेज आपके अपने जवाब हैं, आपके अपने शब्दों में, जब तक ग्राहक की चैट खुली है।
+      - id: october
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "What changed on 1 October 2026", hi: "1 अक्टूबर 2026 को क्या बदला" }
+            left:
+              label: { en: July 2025 to September 2026, hi: जुलाई 2025 से सितंबर 2026 }
+              text: { en: "Service messages and utility messages in an open chat were free", hi: "खुली चैट में सर्विस मैसेज और यूटिलिटी मैसेज मुफ़्त थे" }
+              line: 0
+            right:
+              label: { en: From 1 October 2026, hi: 1 अक्टूबर 2026 से }
+              text: { en: "1,000 free service messages a month per number, then charged. Utility messages in an open chat are charged too.", hi: "हर नंबर पर महीने में 1,000 सर्विस मैसेज मुफ़्त, फिर पैसा लगता है। खुली चैट में यूटिलिटी मैसेज का भी पैसा लगता है।" }
+              accent: { en: "1,000 free service messages", hi: "1,000 सर्विस मैसेज मुफ़्त" }
+              line: 1
+            verdict: { text: { en: "Now count your replies, not only your broadcasts", hi: "अब सिर्फ़ ब्रॉडकास्ट नहीं, अपने जवाब भी गिनिए" }, line: 2 }
+            source: "Meta, Pricing on the WhatsApp Business Platform, updated September 2026"
+        say:
+          - en: Until the end of September 2026, your service messages inside an open chat were free, and so were utility messages sent there.
+            hi: सितंबर 2026 के आख़िर तक खुली चैट में आपके सर्विस मैसेज मुफ़्त थे, और वहाँ भेजे गए यूटिलिटी मैसेज भी।
+          - en: Since the first of October, each business number gets one thousand free service messages a month. Meta charges from the one thousand and first, and utility messages in an open chat are charged too.
+            hi: एक अक्टूबर से हर बिज़नेस नंबर को महीने में एक हज़ार सर्विस मैसेज मुफ़्त मिलते हैं। एक हज़ार एकवें मैसेज से मेटा पैसा लेता है, और खुली चैट में यूटिलिटी मैसेज का भी पैसा लगता है।
+          - en: So a busy travel desk should now watch its reply count as closely as its broadcasts.
+            hi: इसलिए किसी व्यस्त ट्रैवल डेस्क को अब अपने जवाबों की गिनती पर भी उतनी ही नज़र रखनी चाहिए जितनी ब्रॉडकास्ट पर।
+
+  - id: window
+    title: { en: The 24-hour window, hi: चौबीस घंटे की विंडो }
+    scenes:
+      - id: chat
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: How a chat really works, hi: चैट असल में कैसे चलती है }
+            title: { en: Their message opens the door, hi: उनका मैसेज दरवाज़ा खोलता है }
+            platform: whatsapp
+            format: chat
+            side: left
+            handle: "Sunrise Holidays"
+            messages:
+              - { from: them, text: { en: "Is the Alleppey houseboat trip still on for 14 Feb?", hi: "क्या 14 फ़रवरी की अलेप्पी हाउसबोट ट्रिप अब भी है?" }, time: "10:02", line: 0 }
+              - { from: us, text: { en: "Yes! Two cabins left. Shall I hold one for you?", hi: "जी हाँ! दो केबिन बचे हैं। क्या एक आपके लिए रोक दूँ?" }, time: "10:04", line: 1 }
+              - { from: them, text: { en: "Let me check with my husband", hi: "मैं अपने पति से पूछकर बताती हूँ" }, time: "10:05", line: 1 }
+              - { from: us, text: { en: "Your cabin hold for 14 Feb ends tonight. Keep it?", hi: "14 फ़रवरी के लिए आपके केबिन की होल्ड आज रात ख़त्म होगी। रखें?" }, button: { en: Keep my cabin, hi: मेरा केबिन रखिए }, time: "Next day", line: 2 }
+            callouts:
+              - { text: { en: Their message opens a 24-hour window, hi: उनका मैसेज चौबीस घंटे की विंडो खोलता है }, accent: { en: 24-hour window, hi: चौबीस घंटे की विंडो }, line: 0 }
+              - { text: { en: "Inside it, reply in your own words", hi: "उसके अंदर, अपने शब्दों में जवाब दीजिए" }, line: 1 }
+              - { text: { en: "After it closes, only an approved template", hi: "विंडो बंद होने के बाद, सिर्फ़ मंज़ूर टेम्पलेट" }, accent: { en: only an approved template, hi: सिर्फ़ मंज़ूर टेम्पलेट }, line: 2 }
+            source: "Meta, Pricing on the WhatsApp Business Platform"
+        say:
+          - en: Every time a customer writes to you, a twenty-four hour customer service window opens, and each new message from them resets it.
+            hi: हर बार जब ग्राहक आपको लिखता है, चौबीस घंटे की कस्टमर सर्विस विंडो खुलती है, और उनका हर नया मैसेज उसे फिर से शुरू कर देता है।
+          - en: Inside that window, you can reply in your own words, as freely as a person would.
+            hi: उस विंडो के अंदर आप अपने शब्दों में जवाब दे सकते हैं, उतनी ही आसानी से जितना कोई इंसान देता।
+          - en: Once it closes, you can only reach them with a template Meta has approved, like this reminder that their hold ends tonight.
+            say_as: { closes: to-close }
+            hi: विंडो बंद होने के बाद आप उन तक सिर्फ़ मेटा के मंज़ूर किए टेम्पलेट से पहुँच सकते हैं, जैसे यह याद दिलाना कि उनकी होल्ड आज रात ख़त्म होगी।
+      - id: one-line
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: One line changes the category, hi: एक लाइन कैटेगरी बदल देती है }
+            left:
+              label: { en: Utility, hi: यूटिलिटी }
+              text: { en: "Your Goa booking is confirmed for 12 Jan. Check-in is at 2 pm.", hi: "12 जनवरी की आपकी गोवा बुकिंग पक्की है। चेक इन दोपहर 2 बजे है।" }
+              note: { en: "Asked for by the customer, nothing to sell", hi: "ग्राहक ने माँगा, बेचने को कुछ नहीं" }
+              line: 0
+            right:
+              label: { en: Now it is marketing, hi: अब यह मार्केटिंग है }
+              text: { en: "Your Goa booking is confirmed for 12 Jan. Add a sunset cruise for ₹999!", hi: "12 जनवरी की आपकी गोवा बुकिंग पक्की है। ₹999 में सनसेट क्रूज़ जोड़िए!" }
+              accent: { en: "Add a sunset cruise for ₹999!", hi: "₹999 में सनसेट क्रूज़ जोड़िए!" }
+              note: { en: Mixed content counts as marketing, hi: मिला जुला कंटेंट मार्केटिंग गिना जाता है }
+              line: 1
+            verdict: { text: { en: "Meta can move it to marketing, even after approval", hi: "मेटा इसे मंज़ूरी के बाद भी मार्केटिंग में डाल सकता है" }, accent: { en: even after approval, hi: मंज़ूरी के बाद भी }, line: 2 }
+            source: "Meta, Template categorization"
+        say:
+          - en: A utility template must be non-promotional. A booking confirmation the customer is waiting for is exactly that.
+            hi: यूटिलिटी टेम्पलेट में कोई प्रमोशन नहीं होना चाहिए। ग्राहक जिस बुकिंग कन्फ़र्मेशन का इंतज़ार कर रहा है, वह ठीक ऐसा ही है।
+          - en: Add one line that sells, and Meta's rules say the whole template is marketing. Mixed content counts as marketing.
+            say_as: { content: noun }
+            hi: बेचने वाली एक लाइन जोड़िए, और मेटा के नियमों के मुताबिक़ पूरा टेम्पलेट मार्केटिंग हो जाता है। मिला जुला कंटेंट मार्केटिंग गिना जाता है।
+          - en: And Meta can change an approved template's category itself. Since April 2025, a business it has already warned gets no advance notice.
+            hi: और मेटा किसी मंज़ूर टेम्पलेट की कैटेगरी ख़ुद बदल सकता है। अप्रैल 2025 से, जिस बिज़नेस को वह पहले चेतावनी दे चुका है, उसे पहले से कोई सूचना नहीं मिलती।
+
+  - id: who-decides
+    title: { en: Who decides your message arrives, hi: कौन तय करता है कि मैसेज पहुँचे }
+    scenes:
+      - id: limits
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "How many people a day you can message first", hi: "एक दिन में कितने लोगों को आप पहले मैसेज कर सकते हैं" }
+            steps:
+              - { icon: sprout, title: { en: "250", hi: "250" }, note: { en: "Every new portfolio, shared by all its numbers", hi: "हर नया पोर्टफ़ोलियो, उसके सभी नंबरों में बँटी" }, line: 0 }
+              - { icon: shield-check, title: { en: "2,000", hi: "2,000" }, note: { en: "Verify, or 2,000 good sends in 30 days", hi: "वेरिफ़ाई कीजिए, या 30 दिन में 2,000 अच्छे मैसेज" }, line: 1 }
+              - { icon: trending-up, title: { en: "10,000 and 100,000", hi: "10,000 और 1,00,000" }, note: { en: "Automatic, with high quality", hi: "अपने आप, अच्छी क्वालिटी पर" }, line: 2 }
+              - { icon: rocket, title: { en: Unlimited, hi: अनलिमिटेड }, note: { en: No daily cap, hi: रोज़ की कोई सीमा नहीं }, best: true, line: 2 }
+            source: "Meta, Messaging limits, updated May 2026"
+        say:
+          - en: A new business portfolio can reach two hundred and fifty different people a day outside an open chat. That is the messaging limit, counted over any twenty-four hours.
+            hi: एक नया बिज़नेस पोर्टफ़ोलियो खुली चैट के बाहर एक दिन में ढाई सौ अलग लोगों तक पहुँच सकता है। यही मैसेजिंग लिमिट है, किन्हीं भी चौबीस घंटों में गिनी जाती है।
+          - en: To reach two thousand, verify your business, or deliver two thousand good quality templates to different people within thirty days.
+            hi: दो हज़ार तक पहुँचने के लिए अपना बिज़नेस वेरिफ़ाई कीजिए, या तीस दिन में अलग अलग लोगों तक दो हज़ार अच्छी क्वालिटी के टेम्पलेट डिलीवर कीजिए।
+          - en: After that, it rises on its own, to ten thousand, a hundred thousand and then unlimited, when your quality is high and you have used at least half your limit in the last seven days. And the limit is shared by every number in your portfolio.
+            say_as: { used: verb }
+            hi: उसके बाद यह अपने आप बढ़ती है, दस हज़ार, एक लाख और फिर अनलिमिटेड तक, जब आपकी क्वालिटी अच्छी हो और पिछले सात दिनों में आपने अपनी लिमिट का कम से कम आधा इस्तेमाल किया हो। और यह लिमिट आपके पोर्टफ़ोलियो के हर नंबर में बँटती है।
+      - id: quality
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: Each template has a quality rating, hi: हर टेम्पलेट की एक क्वालिटी रेटिंग होती है }
+            items:
+              - { tone: do, icon: shield-check, text: { en: "Green: little or no negative feedback", hi: "हरी: बहुत कम या कोई शिकायत नहीं" }, accent: { en: Green, hi: हरी }, line: 0 }
+              - { tone: dont, icon: bell, text: { en: "Yellow: complaints or low read rates", hi: "पीली: शिकायतें या कम लोग पढ़ते हैं" }, accent: { en: Yellow, hi: पीली }, line: 1 }
+              - { tone: dont, icon: flame, text: { en: "Red: in danger of being paused or disabled", hi: "लाल: रुकने या बंद होने का ख़तरा" }, accent: { en: Red, hi: लाल }, line: 1 }
+              - { tone: dont, icon: circle-pause, text: { en: "Low quality for long: WhatsApp limits your sending", hi: "लंबे समय तक ख़राब क्वालिटी: व्हाट्सऐप भेजना सीमित करता है" }, line: 2 }
+            source: "Meta, Template quality rating; Get opt-in for WhatsApp"
+        say:
+          - en: Every template gets a rating from how people respond. Green means little or no negative feedback.
+            hi: हर टेम्पलेट को इस हिसाब से रेटिंग मिलती है कि लोग कैसा जवाब देते हैं। हरी का मतलब है बहुत कम या कोई शिकायत नहीं।
+          - en: Yellow and red come from negative feedback, like blocks and reports, and from messages people do not read. Red means the template is in danger of being paused or disabled.
+            say_as: { read: present }
+            hi: पीली और लाल रेटिंग शिकायतों, जैसे ब्लॉक और रिपोर्ट, और न पढ़े गए मैसेज से आती है। लाल का मतलब है टेम्पलेट रुकने या बंद होने के ख़तरे में है।
+          - en: And if your quality stays low for a long time, WhatsApp limits how much you can send.
+            hi: और अगर आपकी क्वालिटी लंबे समय तक ख़राब रहे, तो व्हाट्सऐप सीमित कर देता है कि आप कितना भेज सकते हैं।
+      - id: per-user
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: The cap most businesses never hear about, hi: वह सीमा जिसके बारे में ज़्यादातर बिज़नेस नहीं जानते }
+            lines:
+              - { text: { en: WhatsApp decides how many offers each person gets., hi: व्हाट्सऐप तय करता है कि हर व्यक्ति को कितने ऑफ़र मिलें। }, line: 0 }
+              - { text: { en: "Ignore offers, get fewer.", hi: "ऑफ़र अनदेखे किए, तो कम मिलेंगे।" }, accent: { en: get fewer, hi: कम मिलेंगे }, line: 1 }
+              - { text: { en: Wait 24 hours before you try again., hi: दोबारा भेजने से पहले चौबीस घंटे रुकिए। }, accent: { en: Wait 24 hours, hi: चौबीस घंटे रुकिए }, small: true, line: 2 }
+        say:
+          - en: There is one more limit, and it is about the person, not you. WhatsApp can cap how many marketing messages a person receives from businesses.
+            hi: एक और सीमा है, और वह आपके बारे में नहीं, उस व्यक्ति के बारे में है। व्हाट्सऐप सीमित कर सकता है कि किसी व्यक्ति को बिज़नेस से कितने मार्केटिंग मैसेज मिलें।
+          - en: The cap depends on how often that person reads marketing messages, so people who ignore offers receive fewer of them.
+            hi: यह सीमा इस पर निर्भर है कि वह व्यक्ति मार्केटिंग मैसेज कितनी बार पढ़ता है, इसलिए जो ऑफ़र अनदेखे करते हैं, उन्हें कम मिलते हैं।
+          - en: If yours is held back, Meta says wait at least twenty-four hours before you send it again. Resend sooner, and you will likely get more errors, and can lose that person for up to a day.
+            hi: अगर आपका मैसेज रोका गया, तो मेटा कहता है कि दोबारा भेजने से पहले कम से कम चौबीस घंटे रुकिए। पहले दोबारा भेजा, तो शायद फिर से गड़बड़ी मिलेगी, और एक दिन तक उस व्यक्ति तक पहुँचना बंद हो सकता है।
+
+  - id: consent
+    title: { en: An opt-in that protects your rating, hi: ऐसी सहमति जो आपकी रेटिंग बचाए }
+    scenes:
+      - id: opt-in
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: The opt-in at booking, hi: बुकिंग के समय सहमति }
+            left:
+              label: { en: One vague yes, hi: एक धुंधली हाँ }
+              text: { en: "☑ I agree to be contacted", hi: "☑ मैं संपर्क के लिए सहमत हूँ" }
+              note: { en: "No business name, no channel, no kinds of message", hi: "न बिज़नेस का नाम, न चैनल, न मैसेज की क़िस्म" }
+              line: 0
+            right:
+              label: { en: A yes for each kind, hi: हर क़िस्म के लिए अलग हाँ }
+              text: { en: "Sunrise Holidays may WhatsApp me: ☐ trip updates ☐ offers", hi: "सनराइज़ हॉलिडेज़ मुझे व्हाट्सऐप कर सकता है: ☐ ट्रिप अपडेट ☐ ऑफ़र" }
+              accent: { en: "☐ offers", hi: "☐ ऑफ़र" }
+              note: { en: "Separate opt-ins lower the chance of blocks, says Meta", hi: "मेटा कहता है, अलग अलग सहमति से ब्लॉक का ख़तरा घटता है" }
+              line: 1
+            verdict: { text: { en: "And a clear way to stop each kind, honoured every time", hi: "और हर क़िस्म को रोकने का साफ़ तरीका, जो हर बार माना जाए" }, line: 2 }
+            source: "Meta, Get opt-in for WhatsApp"
+        say:
+          - en: Meta's rule is simple. People must clearly opt in to messages from your business, and your business must be named.
+            hi: मेटा का नियम सीधा है। लोगों को साफ़ तौर पर आपके बिज़नेस से मैसेज पाने के लिए हाँ कहनी होगी, और आपके बिज़नेस का नाम साफ़ लिखा होना चाहिए।
+          - en: Its advice goes further. Ask for each kind of message separately, trip updates and offers, because it lowers the chance that people block you.
+            hi: उसकी सलाह इससे आगे जाती है। हर क़िस्म के मैसेज के लिए अलग से पूछिए, ट्रिप अपडेट और ऑफ़र, क्योंकि इससे लोगों के आपको ब्लॉक करने की संभावना कम होती है।
+          - en: Then give a clear way to stop each kind, and honour it every time. In India, the data protection law asks for the same kind of clear, specific yes.
+            hi: फिर हर क़िस्म को रोकने का साफ़ तरीका दीजिए, और उसे हर बार मानिए। भारत में डेटा प्रोटेक्शन क़ानून भी ऐसी ही साफ़ और ख़ास हाँ माँगता है।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+    scenes:
+      - id: try-whatsapp
+        type: app
+        route: /whatsapp
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+        say:
+          - en: In AutoGrow X, the WhatsApp page holds your templates. You send them to Meta for review from here, and only an approved template is ever sent.
+            hi: ऑटोग्रो एक्स में व्हाट्सऐप पेज पर आपके टेम्पलेट रहते हैं। यहीं से आप उन्हें मेटा की जाँच के लिए भेजते हैं, और सिर्फ़ मंज़ूर टेम्पलेट ही कभी भेजा जाता है।
+          - en: First, connect your WhatsApp Business account under Connected accounts. Then an approved WhatsApp broadcast from the Studio can become a template.
+            hi: पहले कनेक्टेड अकाउंट्स में अपना व्हाट्सऐप बिज़नेस अकाउंट जोड़िए। फिर स्टूडियो का मंज़ूर किया गया व्हाट्सऐप ब्रॉडकास्ट टेम्पलेट बन सकता है।
+        steps:
+          - { do: ring, target: { text: Only an approved template is ever sent }, line: 0 }
+          - { do: zoom, target: { text: No WhatsApp account connected }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: ring, target: { text: Submit a template, exact: true }, line: 1 }

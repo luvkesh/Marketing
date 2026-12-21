@@ -1,0 +1,161 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { api } from "@/lib/api";
+import { type FormState, problemState, text } from "@/lib/form";
+import { formatsFrom, storyboardFrom } from "@/lib/video-maker";
+
+const base = (org: string, brand: string) => `/o/${org}/b/${brand}/videos`;
+
+function links(form: FormData) {
+  return {
+    presenter_id: text(form, "presenter_id") || null,
+    product_version_id: text(form, "product_version_id") || null,
+    music_version_id: text(form, "music_version_id") || null,
+  };
+}
+
+function seconds(form: FormData): number {
+  const n = Math.round(Number(text(form, "target_seconds")));
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Saves a new plan; the API checks it and the project page shows what to fix. */
+export async function createVideo(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const formats = formatsFrom(form);
+  if (formats.length === 0) return { error: "Choose at least one size." };
+  const client = await api(`${base(org, brand)}/new`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      title: text(form, "title"),
+      target_seconds: seconds(form),
+      formats,
+      storyboard: storyboardFrom(form),
+      ...links(form),
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  redirect(`${base(org, brand)}/${result.data.id}`);
+}
+
+/** Saves changes to a plan that is not being made. */
+export async function updateVideo(
+  org: string,
+  brand: string,
+  project: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const formats = formatsFrom(form);
+  if (formats.length === 0) return { error: "Choose at least one size." };
+  const client = await api(`${base(org, brand)}/${project}`);
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}", {
+    params: { path: { org_id: org, brand_id: brand, project_id: project } },
+    body: {
+      title: text(form, "title"),
+      target_seconds: seconds(form),
+      formats,
+      storyboard: storyboardFrom(form),
+      ...links(form),
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/${project}`);
+  const blocks = result.data.findings.filter((f) => f.severity === "block").length;
+  return { ok: blocks ? `Saved. ${blocks} thing${blocks === 1 ? "" : "s"} to fix before making it.` : "Saved. Ready to make." };
+}
+
+/** Starts making the video in every size it is planned for. */
+export async function makeVideo(
+  org: string,
+  brand: string,
+  project: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/${project}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/make", {
+    params: { path: { org_id: org, brand_id: brand, project_id: project } },
+    body: {},
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/${project}`);
+  return { ok: "Making it now. The page updates by itself." };
+}
+
+/** Cuts a made video to more sizes, from the clips it already has. */
+export async function addSizes(
+  org: string,
+  brand: string,
+  project: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const formats = formatsFrom(form);
+  if (formats.length === 0) return { error: "Choose a size to add." };
+  const client = await api(`${base(org, brand)}/${project}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/sizes", {
+    params: { path: { org_id: org, brand_id: brand, project_id: project } },
+    body: { formats },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/${project}`);
+  return { ok: "Cutting the new size from the same clips." };
+}
+
+/** Adds the brand's own model, from their photos, once a person confirms consent. */
+export async function addOwnPerson(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const photos = form.getAll("photo_version_ids").map(String).filter(Boolean);
+  if (photos.length === 0) return { error: "Choose at least one photo of the person." };
+  if (photos.length > 5) return { error: "Choose at most 5 photos." };
+  if (form.get("consent") !== "on") {
+    return { error: "Tick the box to confirm this person agreed to appear in AI-made videos." };
+  }
+  const client = await api(`${base(org, brand)}/people`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/presenters", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      kind: "own_photos",
+      name: text(form, "name"),
+      photo_version_ids: photos,
+      consent: true,
+      description: text(form, "description") || null,
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/people`);
+  return { ok: `${result.data.presenter.name} can now appear in your videos.` };
+}
+
+/** Has the AI make a new person (not a real one) from a description. */
+export async function addAiPerson(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/people`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/presenters", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { kind: "ai_made", name: text(form, "name"), description: text(form, "description"), seed: 0 },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/people`);
+  return { ok: `${result.data.presenter.name} is made. Their picture appears once it is checked.` };
+}
+
+/** Stops using a person in new videos (videos made with them stay). */
+export async function archivePerson(
+  org: string,
+  brand: string,
+  presenter: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/people`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/archive", {
+    params: { path: { org_id: org, brand_id: brand, presenter_id: presenter } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/people`);
+  return { ok: "Removed from new videos." };
+}

@@ -154,6 +154,9 @@ class Settings(BaseSettings):
     s3_bucket: str = "mos-local"
     s3_region: str = "ap-south-1"
     s3_endpoint_url: str | None = "http://localhost:9000"
+    # The explainer and Academy videos (tools/video, mos.academy): a bucket of their own,
+    # written by the Videos workflow. Unset: the Academy shows its lessons without videos.
+    guide_videos_bucket: str | None = None
     s3_access_key_id: str | None = "mos"
     s3_secret_access_key: SecretStr | None = SecretStr("mos-local-only")
     upload_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1024)
@@ -241,6 +244,18 @@ class Settings(BaseSettings):
     model_gateway: Literal["anthropic", "fake"] = "fake"
     anthropic_api_key: SecretStr | None = None
     model_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
+    # AI search visibility (backlog AS.2): the platform's own keys for the assistants it
+    # asks. Without a key that assistant is unavailable; a demo check uses the twins.
+    openai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    perplexity_api_key: SecretStr | None = None
+    # Claude is asked with the Claude API key above (``anthropic_api_key``).
+    deepseek_api_key: SecretStr | None = None
+    ai_search_claude_model: str = "claude-opus-5-5"
+    ai_search_deepseek_model: str = "deepseek-flash"
+    ai_search_openai_model: str = "gpt-6.3-astra"
+    ai_search_gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.\-]+$")
+    ai_search_perplexity_effort: Literal["fast", "low", "medium", "high", "xhigh"] = "fast"
     # SDK retries per route before the gateway moves to the next route.
     model_max_retries: int = Field(default=1, ge=0, le=5)
     # Model spend limits per organization in US cents, used until an owner sets its own
@@ -256,12 +271,20 @@ class Settings(BaseSettings):
     # CI runs and no provider in staging and production; the fake is refused there.
     media_provider: Literal["none", "fake", "bedrock"] | None = None
     media_bedrock_region: str = "us-west-2"
+    # Recording the explainer videos only (tools/video): the fake provider returns the
+    # picture in this folder whose name, as a slug, is in the prompt's slug, instead of
+    # coloured blocks. Unused by staging and production, which refuse the fake provider.
+    media_fake_samples: str | None = None
     # Where Luma Ray2 writes its videos (s3://bucket/prefix, a bucket in
     # media_bedrock_region); each video is copied into the asset store and deleted here.
     # Without it Bedrock makes images only.
     media_video_output_uri: str | None = Field(
         default=None, pattern=r"^s3://[a-z0-9.-]{3,63}(/.*)?$"
     )
+    # Google's Gemini image models (Nano Banana Pro, then Nano Banana 2) through the Gemini
+    # API, routed before Stability when the chosen provider is Bedrock (owner, 2026-12-20:
+    # "use top-end models"). The key must be on a project with billing on (paid tier).
+    media_gemini_api_key: SecretStr | None = None
     # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
     # library without its key is off. Openverse and Wikimedia Commons need no key.
     # Freesound's API terms allow free use only for non-commercial purposes: set its key
@@ -279,6 +302,9 @@ class Settings(BaseSettings):
     stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
     # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
     stock_twin: bool = False
+    # Kling 3.0 video through the Higgsfield API ("<key id>:<key secret>"), routed before
+    # Luma Ray2 when the chosen provider is Bedrock (owner, 2026-12-20).
+    media_higgsfield_api_key: SecretStr | None = None
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

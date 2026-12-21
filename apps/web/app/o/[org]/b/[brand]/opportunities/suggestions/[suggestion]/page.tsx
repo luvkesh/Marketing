@@ -67,7 +67,7 @@ export default async function OpportunitySuggestion({
       </div>
       {s.reason ? <p className="mb-4 max-w-prose text-fg-muted">{s.reason}</p> : null}
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
           {s.summary ? (
             <Card role="region" aria-labelledby="answer">

@@ -40,8 +40,12 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is the Calendar. See what goes out, where and when. Switch between month, week and list, and open any entry to change it.",
   festivals:
     "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
+  "ai-search":
+    "This is AI search. See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name your business when customers ask, and what to fix so they do. Each answer is a sample.",
   "page-tests":
     "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
+  academy:
+    "This is the Academy. A short video course in digital marketing, one channel at a time, and videos on using AutoGrow X. Pick a lesson, choose your language, and mark it finished when you are done.",
   "how-it-works":
     "This is How it works. Every channel runs the same eight steps, from connecting an account to seeing results. Green means it works with your real account, blue a practice account, orange a step you do yourself. Tap a channel to see its journey.",
   listing:
@@ -62,6 +66,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Scheduled tasks. Routine work that runs itself, such as a results summary every Monday. Pause or remove a task any time.",
   studio:
     "This is the Studio, where content is made. Start with a brief, then the main version, then a version for each channel. Nobody approves their own work.",
+  videos:
+    "This is the Video maker. Plan a short video with a strong hook in the first seconds, a calm pace and one idea, then get it cut for Shorts, Reels and posts.",
   trends:
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
   assets:

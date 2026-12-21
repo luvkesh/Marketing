@@ -1,5 +1,5 @@
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
-import { ChartColumn, Megaphone, Target } from "lucide-react";
+import { CalendarPlus, ChartColumn, Megaphone, Target } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -23,6 +23,8 @@ import {
   VIEW_STATUSES,
 } from "@/lib/campaigns";
 import { dateRange } from "@/lib/periods";
+import { can, roleIn } from "@/lib/roles";
+import { type Series, seriesLine } from "@/lib/post-series";
 
 import { createCampaign, editCampaign, moveCampaign, repeatCampaign } from "./actions";
 import { type ActionPanel, CampaignActions } from "./campaign-actions";
@@ -55,7 +57,7 @@ export default async function Campaigns({
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/campaigns`);
-  const [shown, all, objectives, kpis, strategies] = await Promise.all([
+  const [shown, all, objectives, kpis, strategies, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", {
         params: { path, query: { status: VIEW_STATUSES[current] } },
@@ -67,7 +69,24 @@ export default async function Campaigns({
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Viewers, approvers and analysts read campaigns; only people who plan change them.
+  const canPlan = can(roleIn(me, org), "planning.write");
+  // Each open campaign's post series (campaign creator), for the line on its tile.
+  const seriesOf = new Map<string, Series[]>(
+    await Promise.all(
+      shown.filter(isOpen).map(
+        async (c) =>
+          [
+            c.id,
+            await client
+              .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series", { params: { path: { ...path, campaign_id: c.id } } })
+              .then((r) => data(r)),
+          ] as const,
+      ),
+    ),
+  );
   const today = new Date().toISOString().slice(0, 10);
   const names = {
     campaign: new Map(all.map((c) => [c.id, c.name])),
@@ -132,11 +151,28 @@ export default async function Campaigns({
             </Card>
           ) : null}
           {shown.map((c) => (
-            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} today={today} />
+            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} today={today} series={seriesOf.get(c.id) ?? []} canPlan={canPlan} />
           ))}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
+          {canPlan ? (
+            <>
+          <section className="camp-new" aria-labelledby="campaign-creator">
+            <div className="camp-new-head">
+              <Art name="calendar" size={44} />
+              <div>
+                <h2 id="campaign-creator" className="text-[17px] font-semibold">
+                  Campaign creator
+                </h2>
+                <p className="text-[13px] text-fg-muted">A run of posts in one go: every Friday for 8 weeks, a post before every match, a build-up to a new product.</p>
+              </div>
+            </div>
+            <Link href={`${base}/campaigns/creator`} className="camp-pill">
+              <CalendarPlus aria-hidden />
+              Plan a series of posts
+            </Link>
+          </section>
           <section className="camp-new" aria-labelledby="new-campaign">
             <div className="camp-new-head">
               <Art name="sparkles" size={44} />
@@ -151,6 +187,10 @@ export default async function Campaigns({
               <CampaignFields idPrefix="new" choices={choices} />
             </ActionForm>
           </section>
+            </>
+          ) : (
+            <p className="text-[13px] text-fg-muted">You can read campaigns. People who plan campaigns add and change them.</p>
+          )}
         </div>
       </div>
     </>
@@ -292,6 +332,8 @@ function CampaignCard({
   names,
   choices,
   today,
+  series,
+  canPlan,
 }: {
   c: Campaign;
   org: string;
@@ -299,6 +341,8 @@ function CampaignCard({
   names: { campaign: Map<string, string>; objective: Map<string, string>; kpi: Map<string, string>; strategy: Map<string, string> };
   choices: Choices;
   today: string;
+  series: Series[];
+  canPlan: boolean;
 }) {
   const status = CAMPAIGN_STATUS[c.status];
   const parent = c.parent_id ? names.campaign.get(c.parent_id) : undefined;
@@ -420,7 +464,24 @@ function CampaignCard({
             ) : null}
           </dl>
         ) : null}
+        {series.length ? (
+          <ul className="camp-chips" aria-label="Series of posts">
+            {series.map((x) => (
+              <li key={x.id} className="camp-chip">
+                <CalendarPlus aria-hidden />
+                {seriesLine(x)}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {canPlan ? (
         <CampaignActions panels={panels}>
+          {isOpen(c) ? (
+            <Link href={`/o/${org}/b/${brand}/campaigns/creator?campaign=${c.id}`} className="camp-pill">
+              <CalendarPlus aria-hidden />
+              {series.length ? "Add a follow-up series" : "Add a series of posts"}
+            </Link>
+          ) : null}
           {moves
             .filter((m) => !m.reason)
             .map((m) => (
@@ -432,6 +493,7 @@ function CampaignCard({
               />
             ))}
         </CampaignActions>
+        ) : null}
       </div>
     </article>
   );

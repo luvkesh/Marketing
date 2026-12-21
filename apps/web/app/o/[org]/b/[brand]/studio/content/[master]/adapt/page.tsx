@@ -126,7 +126,7 @@ export default async function AdaptPage({
         }
       />
       {back}
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
           {dropped > 0 ? (
             <div className="mb-4">

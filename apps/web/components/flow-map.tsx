@@ -2,7 +2,8 @@ import { Check, Plug, User } from "lucide-react";
 import Link from "next/link";
 
 import { Art } from "@/components/art";
-import { ChannelIcon } from "@/components/channel-icon";
+import { ChannelIcon, hasChannelIcon } from "@/components/channel-icon";
+import { ChannelLogo } from "@/components/channel-logo";
 import {
   CONNECTION_LABEL,
   type FlowChannel,
@@ -71,6 +72,14 @@ export function FlowLogo({ channel }: { channel: FlowChannel }) {
     return (
       <span className="mos-flow-logo" data-art={channel.logo.art}>
         <Art name={channel.logo.art} size={38} />
+      </span>
+    );
+  }
+  if (!hasChannelIcon(channel.logo.brand)) {
+    // A many-coloured logo (Google's G) keeps its own colours, with no tile behind it.
+    return (
+      <span className="mos-flow-logo" data-art={channel.logo.brand}>
+        <ChannelLogo channel={channel.logo.brand} />
       </span>
     );
   }

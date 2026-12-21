@@ -1,7 +1,7 @@
 "use client";
 
 import { AiBadge, Button, Field, HintBubble, Input, Orbit, PictureChoice, QuestionCard, ScanChecklist, StepBar, StepRail } from "@mos/ui";
-import { ArrowLeft, ArrowRight, AtSign, Check, CirclePause, Globe, Heart, MessageCircle, Music, Play, RotateCcw, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CirclePause, Globe, Heart, MessageCircle, Music, Play, RotateCcw, Send } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useId, useState, type CSSProperties } from "react";
 
@@ -849,7 +849,7 @@ export function SetupDemo() {
                 <input readOnly value="sunriseholidays.example" />
               </label>
               <label className="mos-hero-input flex items-center gap-3">
-                <AtSign className="size-5 text-fg-muted" aria-hidden="true" />
+                <ChannelLogo channel="instagram" size={20} className="shrink-0" />
                 <span className="sr-only">Your Instagram page</span>
                 <input readOnly value="sunriseholidays" />
               </label>

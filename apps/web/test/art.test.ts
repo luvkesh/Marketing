@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { ART, GOAL_ART, NAV_ART, PAGE_ART, STEP_ART, artSrc, pageArtUrl } from "@/lib/art";
+import { ART, GOAL_ART, NAV_ART, PAGE_ART, STEP_ART, actionBrand, artSrc, pageArtUrl } from "@/lib/art";
+import { channelLogoDataUrl } from "@/lib/channel-brands";
 import { NAV, NAV_GROUPS } from "@/lib/nav";
 import { QUICK_GOALS, STEPS } from "@/lib/onboarding";
 
@@ -56,6 +57,15 @@ describe("gold and emerald 3D icons", () => {
   it("builds the page's CSS value, and none for a page without one", () => {
     expect(pageArtUrl("campaigns")).toBe('url("/art/icons/rocket.webp")');
     expect(pageArtUrl("nowhere")).toBeUndefined();
+    // A page about one brand's product shows that brand's official logo.
+    expect(pageArtUrl("whatsapp")).toBe(`url("${channelLogoDataUrl("whatsapp")}")`);
+    expect(pageArtUrl("listing")).toBe(`url("${channelLogoDataUrl("google")}")`);
     expect(pageArtUrl(undefined)).toBeUndefined();
+  });
+
+  it("shows WhatsApp's logo for the WhatsApp actions only", () => {
+    expect(actionBrand("whatsapp.broadcast")).toBe("whatsapp");
+    expect(actionBrand("whatsapp.reply")).toBe("whatsapp");
+    expect(actionBrand("email.send")).toBeNull();
   });
 });

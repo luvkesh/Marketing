@@ -193,8 +193,9 @@ export type VideoPart = { start: number; title: string; text: string; say: strin
  * app and also add in the presentation style and video."): a scene in the setup step adds a
  * market on the app's "Languages and markets" page (a state of India, its language, rupees).
  * Its words promise only what the app does now: a version of a post for that market, checked
- * and approved by a person, and ads aimed at states and cities. AI-written versions are not in
- * the film, because the app does not offer them yet. To stay under two minutes, the levels
+ * and approved by a person, and ads aimed at states and cities. The app's "Draft with AI" for
+ * those versions was switched on (PR 485) after this scene was filmed, so the film neither shows
+ * nor promises it; a later cut can film it. To stay under two minutes, the levels
  * line is one sentence and the result goes straight to the month plan.
  *
  * A warm, lively voice talks over quiet music, and each part's short words are written on

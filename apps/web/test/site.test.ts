@@ -150,7 +150,8 @@ describe("landing page search data", () => {
     // The owner (2026-12-20): "Add an option to create multi lingual and multi currency content and
     // regional Indian conent and promote in specific geographic locations. On the main app and also add in
     // the presentation style and video." So a setup part adds a market: its own language and currency.
-    // AI-written versions are not offered by the app yet, so the film may not promise them.
+    // The scene shows a person's version, not the AI drafts the app switched on after it was filmed, and
+    // the film's words say only what its screens show.
     const market = VIDEO_TOUR.parts.find((p) => p.title === "Selling in more places? Add a market.");
     expect(market?.say).toMatch(/own language and currency/);
     expect(market?.text).toMatch(/approved by a person.*states and cities/);

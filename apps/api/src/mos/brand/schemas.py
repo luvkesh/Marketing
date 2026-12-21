@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 BusinessModel = Literal["b2b", "b2c", "d2c", "saas", "marketplace", "services", "other"]
 
@@ -10,6 +10,58 @@ class SeasonalPattern(BaseModel):
     period: str = Field(max_length=100, description="e.g. 'Oct-Nov', 'Diwali', 'summer holidays'")
     effect: Literal["peak", "high", "normal", "low"]
     note: str | None = Field(default=None, max_length=500)
+
+
+BrandTier = Literal["ultra_luxury", "luxury", "premium", "mid_market", "value", "budget"]
+BrandTrait = Literal[
+    "youthful",
+    "modern",
+    "cool",
+    "classic",
+    "playful",
+    "bold",
+    "calm",
+    "warm",
+    "expert",
+    "elegant",
+    "rebellious",
+    "minimal",
+    "family",
+    "sporty",
+    "eco",
+    "quirky",
+    "local",
+    "global",
+]
+MAX_TRAITS = 5
+
+
+class BrandStyle(BaseModel):
+    """Where the brand sits and how it feels, set by a person (no model decides it). Every
+    writer, the Brand Guardian and every picture or video prompt read it through the brand
+    card (``mos.creative.brand_card``); the tier also drives the ``brand_fit`` QA check."""
+
+    model_config = ConfigDict(extra="forbid")
+    tier: BrandTier | None = Field(default=None, description="Where the brand sits on price.")
+    traits: list[BrandTrait] = Field(default_factory=list, max_length=MAX_TRAITS)
+    in_their_words: str | None = Field(
+        default=None,
+        max_length=600,
+        description="The brand in its own words, e.g. 'we make older members feel young'.",
+    )
+    picture_look: str | None = Field(
+        default=None,
+        max_length=600,
+        description="How pictures and videos should look: light, colours, places, people.",
+    )
+    never: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
+        default_factory=list, max_length=10, description="Things never to say or show."
+    )
+
+    @field_validator("traits")
+    @classmethod
+    def _unique(cls, traits: list[str]) -> list[str]:
+        return list(dict.fromkeys(traits))
 
 
 class CompanyProfileContent(BaseModel):
@@ -39,3 +91,5 @@ class CompanyProfileContent(BaseModel):
         max_length=1000,
         description="Narrative only. Enforced budgets live in the budget ledger (P7).",
     )
+    # Set on its own page (PUT /style); a profile saved without it keeps the current one.
+    brand_style: BrandStyle | None = None

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { styleFromForm } from "@/lib/brand-style";
 import { type FormState, problemState, text } from "@/lib/form";
 
 const path = (org: string, brand: string) => `/o/${org}/b/${brand}/guidelines`;
@@ -44,4 +45,18 @@ export async function decideProposal(
   if (result.error) return problemState(result.error);
   revalidatePath(path(org, brand));
   return { ok: accept ? "Accepted." : "Rejected." };
+}
+
+/** Saves the brand's style (position, personality, look, never list) as a new profile version. */
+export async function saveStyle(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const read = styleFromForm(form);
+  if ("error" in read) return { error: read.error };
+  const client = await api(path(org, brand));
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/style", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: read.style,
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(path(org, brand));
+  return { ok: "Saved. Every new post, picture and video follows it from now on." };
 }

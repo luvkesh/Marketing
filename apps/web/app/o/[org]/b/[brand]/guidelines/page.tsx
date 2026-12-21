@@ -1,11 +1,12 @@
 import { Badge, Card, PageHeader, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { BrandStyleCard } from "@/components/brand-style-card";
 import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { human } from "@/lib/objectives";
 
-import { confirmSection, decideProposal } from "./actions";
+import { confirmSection, decideProposal, saveStyle } from "./actions";
 
 function body(content: Record<string, unknown>): string {
   return typeof content.text === "string" ? content.text : JSON.stringify(content, null, 2);
@@ -18,10 +19,10 @@ export default async function Guidelines({
 }) {
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/guidelines`);
-  const [overview, me] = await Promise.all([
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", { params: { path: { org_id: org, brand_id: brand } } })
-      .then((r) => data(r)),
+  const path = { params: { path: { org_id: org, brand_id: brand } } };
+  const [overview, style, me] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/style", path).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   const canWrite = can(roleIn(me, org), "guidelines.write");
@@ -37,6 +38,12 @@ export default async function Guidelines({
         description={`${overview.confirmed.length} of ${sections.length} sections confirmed. The AI follows only confirmed sections; its suggestions wait for a person.`}
       />
       <div className="flex flex-col gap-4">
+        <BrandStyleCard
+          out={style}
+          audiencesHref={`/o/${org}/b/${brand}/audiences`}
+          canWrite={canWrite}
+          action={saveStyle.bind(null, org, brand)}
+        />
         {sections.map((section) => {
           const current = confirmed.get(section);
           return (

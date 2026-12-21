@@ -43,6 +43,15 @@ disclosures) as ``asset_version_ids[i].<slot>``.
 
 P5 (backlog 5.2.1) adds, for adaptations:
 
+Brand fit (owner ask 2026-12-21, "superb quality content"), for master content and
+adaptations:
+
+- ``brand_fit@1``: the copy suits the brand's position (``brand_style.tier``,
+  ``mos.brand.style.FIT``). Ultra luxury and luxury copy holds no bargain or pressure words
+  ("cheapest", "hurry", "flash sale"), premium copy no bargain words; ultra luxury fields
+  have no exclamation mark and no emoji, luxury fields at most one of each. Other tiers,
+  and a brand with no tier set, always pass.
+
 - ``adaptation_mode@1``: the copy is what its mode says. ``reuse`` keeps the master
   content's words: every text field is a run of the master's headline, core message, body
   and call to action as written (spacing aside). ``minor`` keeps most of them: at most a
@@ -59,6 +68,7 @@ from typing import Any, Final
 from uuid import UUID
 
 from mos.agents.hybrid import banned_matches, excerpt, normal, unapproved_figures
+from mos.brand import style
 from mos.creative import formats
 from mos.creative.claims import Unusable
 from mos.creative.licences import Shown
@@ -118,6 +128,8 @@ class Material:
     # core message, body, call to action).
     mode: str | None = None
     master_texts: Sequence[str] = ()
+    # The brand's position (mos.brand.schemas.BrandTier), when set.
+    tier: str | None = None
 
 
 @dataclass(frozen=True)
@@ -138,6 +150,41 @@ def _prohibited_terms(m: Material) -> list[Finding]:
         text = normal(value)
         for term, start, end in banned_matches(text, m.banned_terms):
             found.append(Finding(name, f'Prohibited term "{term}"', excerpt(text, start, end)))
+    return found
+
+
+_EMOJI: Final = re.compile(
+    "[\U0001f000-\U0001faff\U00002600-\U000027bf\U00002b00-\U00002bff\U0001f900-\U0001f9ff]"
+)
+
+
+def _brand_fit(m: Material) -> list[Finding]:
+    rule = style.FIT.get(m.tier or "")
+    if rule is None:
+        return []
+    name_ = style.TIERS[m.tier or ""].label.lower()
+    label = ("an " if name_[0] in "aeiou" else "a ") + name_
+    found: list[Finding] = []
+    for name, value in m.texts:
+        text = normal(value)
+        for term, start, end in banned_matches(text, rule.words):
+            found.append(
+                Finding(name, f'"{term}" does not suit {label} brand', excerpt(text, start, end))
+            )
+        shouts = text.count("!")
+        if rule.max_exclamations is not None and shouts > rule.max_exclamations:
+            found.append(
+                Finding(
+                    name,
+                    f"{shouts} exclamation marks; {label} brand uses at most "
+                    f"{rule.max_exclamations}",
+                )
+            )
+        emoji = len(_EMOJI.findall(text))
+        if rule.max_emoji is not None and emoji > rule.max_emoji:
+            found.append(
+                Finding(name, f"{emoji} emoji; {label} brand uses at most {rule.max_emoji}")
+            )
     return found
 
 
@@ -299,6 +346,7 @@ REGISTRY: Final[tuple[Check, ...]] = (
     Check("text_contrast", 1, _ADAPTATION, _text_contrast),
     Check("logo_present", 1, _ADAPTATION, _logo_present),
     Check("adaptation_mode", 1, _ADAPTATION, _adaptation_mode),
+    Check("brand_fit", 1, _COPY, _brand_fit),
 )
 
 

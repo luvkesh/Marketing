@@ -68,9 +68,15 @@ class ImageSlot(_Box):
 
 
 class LogoSlot(_Box):
+    """``blend`` natural (owner, 2026-12-21: logos "should not be like a patch"): a flat
+    background around the mark is taken away, and a mark that would not stand out from the
+    picture behind it is drawn in one colour, white or near-black, whichever reads better.
+    ``as_is`` pastes the logo file unchanged."""
+
     kind: Literal["logo"] = "logo"
     name: str = Field(default="logo", pattern=r"^[a-z][a-z0-9_]{0,29}$")
     required: bool = True
+    blend: Literal["natural", "as_is"] = "natural"
 
 
 class ColourSlot(_Box):

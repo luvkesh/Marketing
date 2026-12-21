@@ -83,6 +83,7 @@ const CHECK_LABEL: Record<string, string> = {
   text_contrast: "Readable text contrast",
   logo_present: "Brand logo on rendered images",
   adaptation_mode: "Text matches how it was adapted",
+  brand_fit: "Suits the brand's position",
 };
 
 export function checkLabel(check: { check: string; verdict?: string | null }): string {

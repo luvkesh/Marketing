@@ -6547,6 +6547,168 @@
         "title": "BrandScanTextOut",
         "type": "object"
       },
+      "BrandStyle": {
+        "additionalProperties": false,
+        "description": "Where the brand sits and how it feels, set by a person (no model decides it). Every\nwriter, the Brand Guardian and every picture or video prompt read it through the brand\ncard (``mos.creative.brand_card``); the tier also drives the ``brand_fit`` QA check.",
+        "properties": {
+          "in_their_words": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand in its own words, e.g. 'we make older members feel young'.",
+            "title": "In Their Words"
+          },
+          "never": {
+            "description": "Things never to say or show.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Never",
+            "type": "array"
+          },
+          "picture_look": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How pictures and videos should look: light, colours, places, people.",
+            "title": "Picture Look"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ultra_luxury",
+                  "luxury",
+                  "premium",
+                  "mid_market",
+                  "value",
+                  "budget"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the brand sits on price.",
+            "title": "Tier"
+          },
+          "traits": {
+            "items": {
+              "enum": [
+                "youthful",
+                "modern",
+                "cool",
+                "classic",
+                "playful",
+                "bold",
+                "calm",
+                "warm",
+                "expert",
+                "elegant",
+                "rebellious",
+                "minimal",
+                "family",
+                "sporty",
+                "eco",
+                "quirky",
+                "local",
+                "global"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Traits",
+            "type": "array"
+          }
+        },
+        "title": "BrandStyle",
+        "type": "object"
+      },
+      "BrandStyleOut": {
+        "properties": {
+          "card": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What every writer and the Brand Guardian read.",
+            "title": "Card"
+          },
+          "core_groups": {
+            "description": "Confirmed customer groups marked main.",
+            "title": "Core Groups",
+            "type": "integer"
+          },
+          "niche_groups": {
+            "description": "Confirmed customer groups marked niche.",
+            "title": "Niche Groups",
+            "type": "integer"
+          },
+          "picture_look": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Added to picture and video prompts.",
+            "title": "Picture Look"
+          },
+          "profile_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Version"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandStyle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "style",
+          "card",
+          "picture_look",
+          "profile_version",
+          "core_groups",
+          "niche_groups"
+        ],
+        "title": "BrandStyleOut",
+        "type": "object"
+      },
       "BreakGlassIn": {
         "additionalProperties": false,
         "properties": {
@@ -13554,6 +13716,16 @@
         "additionalProperties": false,
         "description": "PRD \u00a73.1. Structured where it feeds decisions; free text where it is context.",
         "properties": {
+          "brand_style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandStyle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "business_category": {
             "anyOf": [
               {
@@ -22175,6 +22347,18 @@
             ],
             "title": "Asset Id"
           },
+          "brand_look": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Add the brand's look (its style and main customers, GET /style) to the prompt and what its position never shows to the negative prompt.",
+            "title": "Brand Look"
+          },
           "max_cost_minor": {
             "anyOf": [
               {
@@ -25046,7 +25230,17 @@
       },
       "LogoSlot": {
         "additionalProperties": false,
+        "description": "``blend`` natural (owner, 2026-12-21: logos \"should not be like a patch\"): a flat\nbackground around the mark is taken away, and a mark that would not stand out from the\npicture behind it is drawn in one colour, white or near-black, whichever reads better.\n``as_is`` pastes the logo file unchanged.",
         "properties": {
+          "blend": {
+            "default": "natural",
+            "enum": [
+              "natural",
+              "as_is"
+            ],
+            "title": "Blend",
+            "type": "string"
+          },
           "h": {
             "maximum": 4096.0,
             "minimum": 1.0,
@@ -50223,6 +50417,18 @@
               }
             ],
             "title": "Asset Id"
+          },
+          "brand_look": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Add the brand's look (GET /style) to the prompt.",
+            "title": "Brand Look"
           },
           "loop": {
             "default": false,
@@ -87651,6 +87857,7 @@
         ]
       },
       "put": {
+        "description": "Saves a new version. A body without ``brand_style`` keeps the current brand style\n(it is set on its own, with PUT /style).",
         "operationId": "put_profile_api_v1_orgs__org_id__brands__brand_id__profile_put",
         "parameters": [
           {
@@ -98715,6 +98922,132 @@
         "summary": "Move Strategy",
         "tags": [
           "strategy"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/style": {
+      "get": {
+        "description": "The brand's style and the card every writer, the Brand Guardian and every picture\nor video prompt read (``card`` and ``picture_look`` are None while nothing is set).",
+        "operationId": "get_style_api_v1_orgs__org_id__brands__brand_id__style_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandStyleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Style",
+        "tags": [
+          "guidelines"
+        ]
+      },
+      "put": {
+        "description": "Saves the style as a new company profile version (nothing else changes).",
+        "operationId": "put_style_api_v1_orgs__org_id__brands__brand_id__style_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandStyle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandStyleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Style",
+        "tags": [
+          "guidelines"
         ]
       }
     },

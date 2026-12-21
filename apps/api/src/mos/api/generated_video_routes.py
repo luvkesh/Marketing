@@ -10,8 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.creative_routes import AssetOut, AssetVersionOut, Tag, _one
 from mos.api.deps import BrandScope, Maker, Media, brand_scope
+from mos.brand import style
 from mos.core.db import tenant_session
-from mos.creative import videos
+from mos.creative import brand_card, videos
 from mos.creative.models import MAX_TAGS
 from mos.creative.video_models import JOB_STATUSES, VideoJob
 from mos.model_gateway.media import MAX_PROMPT
@@ -46,6 +47,10 @@ class VideoGenerationIn(BaseModel):
     )
     max_cost_minor: int | None = Field(
         default=None, gt=0, description="The most this video may cost, in US cents."
+    )
+    # Optional so callers need not send it: left out or null means yes.
+    brand_look: bool | None = Field(
+        default=None, description="Add the brand's look (GET /style) to the prompt."
     )
 
 
@@ -91,12 +96,16 @@ async def generate_video(
     ``kind_not_generated``; 409 ``asset_archived``. Quotas and the spend limit are checked
     when the job starts (it then ends ``over_budget``)."""
     async with tenant_session(s.ctx, maker) as session:
+        prompt = body.prompt
+        if body.brand_look is not False:
+            look = (await brand_card.load(session, s.brand_id)).look
+            prompt = style.with_look(prompt, look, MAX_PROMPT)
         asked = await videos.request_video(
             session,
             s.ctx,
             media,
             s.brand_id,
-            prompt=body.prompt,
+            prompt=prompt,
             aspect_ratio=body.aspect_ratio,
             seconds=body.seconds,
             resolution=body.resolution,

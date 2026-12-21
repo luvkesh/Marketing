@@ -10,7 +10,7 @@ export const JOURNEY_LABEL: Record<(typeof JOURNEY_STAGES)[number], string> = {
 };
 
 /** The fields shown before "more": the rest wait behind one click. */
-export const FIRST_FIELDS = new Set(["geographies", "needs", "notes"]);
+export const FIRST_FIELDS = new Set(["geographies", "needs", "how_to_speak", "make_them_feel", "notes"]);
 
 /**
  * The definition keys the API accepts (mos.audience.guard.ALLOWED_KEYS). Sensitive personal
@@ -26,6 +26,9 @@ export const AUDIENCE_FIELDS = [
   { key: "preferred_channels", label: "Where they spend time", hint: "e.g. Instagram, WhatsApp", list: true },
   { key: "price_sensitivity", label: "How much price matters", hint: "e.g. a lot", list: false },
   { key: "occupations", label: "Occupations", hint: "e.g. founders, students", list: true },
+  { key: "how_to_speak", label: "How to speak to them", hint: "e.g. short, upbeat, a little cheeky", list: false },
+  { key: "how_to_show", label: "How to show them in pictures", hint: "e.g. friends training together", list: false },
+  { key: "make_them_feel", label: "How they should feel", hint: "e.g. younger and stronger", list: false },
   { key: "notes", label: "Notes", hint: "Anything else", list: false },
 ] as const;
 
@@ -34,6 +37,8 @@ export type Definition = Record<string, string | string[]>;
 /** Builds the definition from form values, leaving out empty fields. */
 export function buildDefinition(get: (key: string) => string): Definition {
   const out: Definition = {};
+  const role = get("role").trim();
+  if (role === "core" || role === "niche") out.role = role;
   for (const field of AUDIENCE_FIELDS) {
     const value = get(field.key).trim();
     if (!value) continue;
@@ -68,6 +73,7 @@ export function fieldLabelOf(path: string): string {
 export function sensitiveLine(d: { path?: unknown; match?: unknown; category?: unknown }): string {
   const field = fieldLabelOf(String(d.path ?? ""));
   if (d.category === "unknown_attribute") return `${field}: this is not a detail a customer group can have.`;
+  if (d.category === "unknown_role") return "Main or niche: choose one of the two.";
   const what = String(d.category ?? "a sensitive detail").replaceAll("_", " ");
   return `${field}: "${String(d.match ?? "")}" is about ${what}. Leave it out.`;
 }

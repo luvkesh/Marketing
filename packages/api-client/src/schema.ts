@@ -7337,7 +7337,11 @@ export interface paths {
         };
         /** Get Profile */
         get: operations["get_profile_api_v1_orgs__org_id__brands__brand_id__profile_get"];
-        /** Put Profile */
+        /**
+         * Put Profile
+         * @description Saves a new version. A body without ``brand_style`` keeps the current brand style
+         *     (it is set on its own, with PUT /style).
+         */
         put: operations["put_profile_api_v1_orgs__org_id__brands__brand_id__profile_put"];
         post?: never;
         delete?: never;
@@ -9745,6 +9749,31 @@ export interface paths {
         put?: never;
         /** Move Strategy */
         post: operations["move_strategy_api_v1_orgs__org_id__brands__brand_id__strategies__strategy_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/style": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Style
+         * @description The brand's style and the card every writer, the Brand Guardian and every picture
+         *     or video prompt read (``card`` and ``picture_look`` are None while nothing is set).
+         */
+        get: operations["get_style_api_v1_orgs__org_id__brands__brand_id__style_get"];
+        /**
+         * Put Style
+         * @description Saves the style as a new company profile version (nothing else changes).
+         */
+        put: operations["put_style_api_v1_orgs__org_id__brands__brand_id__style_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15187,6 +15216,62 @@ export interface components {
             /** Text */
             text: string;
         };
+        /**
+         * BrandStyle
+         * @description Where the brand sits and how it feels, set by a person (no model decides it). Every
+         *     writer, the Brand Guardian and every picture or video prompt read it through the brand
+         *     card (``mos.creative.brand_card``); the tier also drives the ``brand_fit`` QA check.
+         */
+        BrandStyle: {
+            /**
+             * In Their Words
+             * @description The brand in its own words, e.g. 'we make older members feel young'.
+             */
+            in_their_words?: string | null;
+            /**
+             * Never
+             * @description Things never to say or show.
+             */
+            never?: string[];
+            /**
+             * Picture Look
+             * @description How pictures and videos should look: light, colours, places, people.
+             */
+            picture_look?: string | null;
+            /**
+             * Tier
+             * @description Where the brand sits on price.
+             */
+            tier?: ("ultra_luxury" | "luxury" | "premium" | "mid_market" | "value" | "budget") | null;
+            /** Traits */
+            traits?: ("youthful" | "modern" | "cool" | "classic" | "playful" | "bold" | "calm" | "warm" | "expert" | "elegant" | "rebellious" | "minimal" | "family" | "sporty" | "eco" | "quirky" | "local" | "global")[];
+        };
+        /** BrandStyleOut */
+        BrandStyleOut: {
+            /**
+             * Card
+             * @description What every writer and the Brand Guardian read.
+             */
+            card: string | null;
+            /**
+             * Core Groups
+             * @description Confirmed customer groups marked main.
+             */
+            core_groups: number;
+            /**
+             * Niche Groups
+             * @description Confirmed customer groups marked niche.
+             */
+            niche_groups: number;
+            /**
+             * Picture Look
+             * @description Added to picture and video prompts.
+             */
+            picture_look: string | null;
+            /** Profile Version */
+            profile_version: number | null;
+            style: components["schemas"]["BrandStyle"] | null;
+        };
         /** BreakGlassIn */
         BreakGlassIn: {
             /**
@@ -17901,6 +17986,7 @@ export interface components {
          * @description PRD §3.1. Structured where it feeds decisions; free text where it is context.
          */
         CompanyProfileContent: {
+            brand_style?: components["schemas"]["BrandStyle"] | null;
             /** Business Category */
             business_category?: string | null;
             /**
@@ -21539,6 +21625,11 @@ export interface components {
             /** Asset Id */
             asset_id?: string | null;
             /**
+             * Brand Look
+             * @description Add the brand's look (its style and main customers, GET /style) to the prompt and what its position never shows to the negative prompt.
+             */
+            brand_look?: boolean | null;
+            /**
              * Max Cost Minor
              * @description The most this image may cost, in US cents.
              */
@@ -22743,8 +22834,20 @@ export interface components {
              */
             special_days: components["schemas"]["ListingUpdateOut"][];
         };
-        /** LogoSlot */
+        /**
+         * LogoSlot
+         * @description ``blend`` natural (owner, 2026-12-21: logos "should not be like a patch"): a flat
+         *     background around the mark is taken away, and a mark that would not stand out from the
+         *     picture behind it is drawn in one colour, white or near-black, whichever reads better.
+         *     ``as_is`` pastes the logo file unchanged.
+         */
         LogoSlot: {
+            /**
+             * Blend
+             * @default natural
+             * @enum {string}
+             */
+            blend: "natural" | "as_is";
             /** H */
             h: number;
             /**
@@ -33397,6 +33500,11 @@ export interface components {
             aspect_ratio: "1:1" | "16:9" | "9:16" | "4:3" | "3:4" | "21:9" | "9:21";
             /** Asset Id */
             asset_id?: string | null;
+            /**
+             * Brand Look
+             * @description Add the brand's look (GET /style) to the prompt.
+             */
+            brand_look?: boolean | null;
             /**
              * Loop
              * @default false
@@ -56760,6 +56868,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StrategyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_style_api_v1_orgs__org_id__brands__brand_id__style_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandStyleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_style_api_v1_orgs__org_id__brands__brand_id__style_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandStyle"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandStyleOut"];
                 };
             };
             /** @description Validation Error */

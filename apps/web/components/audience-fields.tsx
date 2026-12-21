@@ -1,5 +1,6 @@
 import { Disclosure, Field, Input, Select } from "@mos/ui";
 
+import { ROLE_LABEL } from "@/lib/brand-style";
 import { AUDIENCE_FIELDS, FIRST_FIELDS, JOURNEY_LABEL, JOURNEY_STAGES, fieldValue } from "@/lib/audiences";
 
 export function AudienceFields({
@@ -21,6 +22,17 @@ export function AudienceFields({
       </Field>
       <Field id={`${id}-description`} label="Description (optional)">
         <Input id={`${id}-description`} name="description" defaultValue={defaults?.description ?? undefined} />
+      </Field>
+      <Field
+        id={`${id}-role`}
+        label="Main or niche"
+        hint="Main customers are who most posts speak to. Niche customers get posts made for them and always feel welcome."
+      >
+        <Select id={`${id}-role`} name="role" defaultValue={typeof defaults?.definition.role === "string" ? defaults.definition.role : ""}>
+          <option value="">Not set</option>
+          <option value="core">{ROLE_LABEL.core}</option>
+          <option value="niche">{ROLE_LABEL.niche}</option>
+        </Select>
       </Field>
       {AUDIENCE_FIELDS.filter((f) => FIRST_FIELDS.has(f.key)).map((f) => field(f))}
       <Disclosure label="Age, languages, interests and more" openLabel="Hide the extra details" keepMounted>

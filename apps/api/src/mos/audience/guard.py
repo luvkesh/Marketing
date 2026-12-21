@@ -30,8 +30,15 @@ ALLOWED_KEYS = frozenset(
         "company_size",
         "industries",
         "notes",
+        # How the brand card speaks to and shows the group (mos.brand.style): "core" groups
+        # are the main customers, "niche" groups are spoken to in posts made for them.
+        "role",
+        "how_to_speak",
+        "how_to_show",
+        "make_them_feel",
     }
 )
+ROLES = ("core", "niche")
 
 _BLOCKED_TERMS = {
     "health": [
@@ -107,6 +114,9 @@ def check_definition(definition: dict[str, Any], *, name: str = "", description:
     for key in definition:
         if key not in ALLOWED_KEYS:
             findings.append({"path": key, "category": "unknown_attribute", "match": key})
+    role = definition.get("role")
+    if role is not None and role not in ROLES:
+        findings.append({"path": "role", "category": "unknown_role", "match": str(role)[:50]})
     texts = [("name", name), ("description", description), *_strings(definition, "definition")]
     for path, text in texts:
         for category, patterns in _COMPILED.items():

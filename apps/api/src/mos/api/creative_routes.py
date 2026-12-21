@@ -11,9 +11,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
+from mos.brand import style
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
-from mos.creative import assets, brand_logo, generations, licences, renders, templates
+from mos.creative import assets, brand_card, brand_logo, generations, licences, renders, templates
 from mos.creative.inspect import IMAGE_TYPES
 from mos.creative.models import MAX_TAGS, AssetLicense, AssetVersion, CreativeAsset
 from mos.model_gateway.media import ASPECT_RATIOS, MAX_PROMPT, MAX_SEED, ImageRequest
@@ -193,6 +194,14 @@ class ImageGenerationIn(BaseModel):
     output_format: Literal["png", "jpeg"] = "png"
     max_cost_minor: int | None = Field(
         default=None, gt=0, description="The most this image may cost, in US cents."
+    )
+    # Optional so callers need not send it: left out or null means yes.
+    brand_look: bool | None = Field(
+        default=None,
+        description=(
+            "Add the brand's look (its style and main customers, GET /style) to the prompt "
+            "and what its position never shows to the negative prompt."
+        ),
     )
 
 
@@ -465,14 +474,19 @@ async def generate_image(
     returns the one made from the same request (``reused``). 503 ``no_media_provider``
     while none is chosen, 429 ``quota_exceeded``, 409 ``over_budget``, 422
     ``generation_rejected``, 503 ``generation_unavailable``."""
-    request = ImageRequest(
-        prompt=body.prompt,
-        aspect_ratio=body.aspect_ratio,
-        negative_prompt=body.negative_prompt,
-        seed=body.seed,
-        output_format=body.output_format,
-    )
     async with tenant_session(s.ctx, maker) as session:
+        prompt, negative = body.prompt, body.negative_prompt
+        if body.brand_look is not False:
+            card = await brand_card.load(session, s.brand_id)
+            prompt = style.with_look(prompt, card.look, MAX_PROMPT)
+            negative = style.with_avoid(negative, card.avoid, MAX_PROMPT)
+        request = ImageRequest(
+            prompt=prompt,
+            aspect_ratio=body.aspect_ratio,
+            negative_prompt=negative,
+            seed=body.seed,
+            output_format=body.output_format,
+        )
         made = await generations.generate_image(
             session,
             s.ctx,

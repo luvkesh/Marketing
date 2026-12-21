@@ -13,6 +13,7 @@ from mos.api.bi_schemas import (
     AdAccountDetailOut,
     AudienceIn,
     AudienceOut,
+    BrandStyleOut,
     ClaimAction,
     ClaimIn,
     ClaimOut,
@@ -38,11 +39,12 @@ from mos.audience.guard import SensitiveAttributeError, check_definition
 from mos.audience.models import AudienceSegment
 from mos.brand import service as brand_svc
 from mos.brand.models import GUIDELINE_SECTIONS, ApprovedClaim
-from mos.brand.schemas import CompanyProfileContent
+from mos.brand.schemas import BrandStyle, CompanyProfileContent
 from mos.catalog import service as catalog
 from mos.catalog.models import AdAccountDetail, Competitor, Market, Product
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.creative import brand_card
 from mos.languages import service as languages
 from mos.research.site import normalize_domain
 from mos.tenancy.models import Brand, Organization
@@ -79,10 +81,14 @@ async def get_profile(s: Read, maker: Maker) -> Any:
 
 @router.put("/profile", response_model=ProfileVersionOut, tags=["company"])
 async def put_profile(body: CompanyProfileContent, s: WriteCompany, maker: Maker) -> Any:
+    """Saves a new version. A body without ``brand_style`` keeps the current brand style
+    (it is set on its own, with PUT /style)."""
+    content = body.model_dump(mode="json")
     async with tenant_session(s.ctx, maker) as session:
-        return await brand_svc.save_profile(
-            session, s.ctx, s.brand_id, body.model_dump(mode="json")
-        )
+        if "brand_style" not in body.model_fields_set:
+            previous = await brand_svc.current_profile(session, s.brand_id)
+            content["brand_style"] = (previous.content if previous else {}).get("brand_style")
+        return await brand_svc.save_profile(session, s.ctx, s.brand_id, content)
 
 
 @router.get("/profile/versions", response_model=list[ProfileVersionOut], tags=["company"])
@@ -112,6 +118,47 @@ async def restore_profile(version: VersionPath, s: WriteCompany, maker: Maker) -
     async with tenant_session(s.ctx, maker) as session:
         old = await brand_svc.profile_version(session, s.brand_id, version)
         return await brand_svc.save_profile(session, s.ctx, s.brand_id, dict(old.content))
+
+
+# --- brand style and the brand card -------------------------------------------------------
+
+
+async def _style_out(session: AsyncSession, brand_id: UUID) -> BrandStyleOut:
+    card = await brand_card.load(session, brand_id)
+    profile = await brand_svc.current_profile(session, brand_id)
+    return BrandStyleOut(
+        style=card.style,
+        card=card.text,
+        picture_look=card.look,
+        profile_version=profile.version if profile else None,
+        core_groups=sum(1 for a in card.audiences if a.role == "core"),
+        niche_groups=sum(1 for a in card.audiences if a.role == "niche"),
+    )
+
+
+@router.get("/style", response_model=BrandStyleOut, tags=["guidelines"])
+async def get_style(s: Read, maker: Maker) -> BrandStyleOut:
+    """The brand's style and the card every writer, the Brand Guardian and every picture
+    or video prompt read (``card`` and ``picture_look`` are None while nothing is set)."""
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        return await _style_out(session, s.brand_id)
+
+
+@router.put("/style", response_model=BrandStyleOut, tags=["guidelines"])
+async def put_style(body: BrandStyle, s: WriteGuidelines, maker: Maker) -> BrandStyleOut:
+    """Saves the style as a new company profile version (nothing else changes)."""
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        previous = await brand_svc.current_profile(session, s.brand_id)
+        content = (
+            dict(previous.content)
+            if previous is not None
+            else CompanyProfileContent().model_dump(mode="json")
+        )
+        content["brand_style"] = body.model_dump(mode="json")
+        await brand_svc.save_profile(session, s.ctx, s.brand_id, content)
+        return await _style_out(session, s.brand_id)
 
 
 # --- guidelines ---------------------------------------------------------------------------

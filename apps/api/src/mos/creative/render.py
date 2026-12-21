@@ -95,6 +95,95 @@ def _fit(picture: Any, width: int, height: int, fit: str) -> tuple[Any, int, int
     return resized, (width - size[0]) // 2, (height - size[1]) // 2
 
 
+# A logo whose four corners are within this distance of one colour sits on a flat backdrop.
+FLAT_CORNERS: Final = 24
+# Pixels this close to the backdrop colour become clear; up to twice as far, partly clear.
+KNOCK_NEAR: Final = 28
+# Below this contrast with what is behind it, a mark is drawn in one colour (WCAG 2 non-text
+# contrast, 1.4.11).
+MARK_CONTRAST: Final = 3.0
+NEAR_BLACK: Final = (17, 17, 17)
+
+
+def _distance(a: tuple[int, ...], b: tuple[int, ...]) -> int:
+    return max(abs(a[0] - b[0]), abs(a[1] - b[1]), abs(a[2] - b[2]))
+
+
+def knock_out(logo: Any) -> Any:
+    """The logo without a flat backdrop (a white or coloured box around the mark), so it
+    sits in the picture rather than on a patch. A logo already transparent, or without a
+    flat backdrop, is returned unchanged."""
+
+    alpha = logo.getchannel("A")
+    if alpha.getextrema()[0] < 250:
+        return logo  # it has transparency of its own
+    w, h = logo.size
+    rgb = logo.convert("RGB")
+    corners = [rgb.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+    if any(_distance(c, corners[0]) > FLAT_CORNERS for c in corners):
+        return logo
+    bg = tuple(sum(c[i] for c in corners) // 4 for i in range(3))
+    # Per pixel, how far it is from the backdrop (largest channel difference), as alpha.
+    channels = [
+        band.point(lambda v, k=k: abs(v - k)) for band, k in zip(rgb.split(), bg, strict=True)
+    ]
+    clear = _max(channels).point(_clearness)
+    if clear.getextrema()[1] < 255:
+        return logo  # all one colour: the whole file is the mark
+    out = logo.copy()
+    out.putalpha(clear)
+    return out
+
+
+def _clearness(d: int) -> int:
+    if d <= KNOCK_NEAR:
+        return 0
+    if d >= 2 * KNOCK_NEAR:
+        return 255
+    return (d - KNOCK_NEAR) * 255 // KNOCK_NEAR
+
+
+def _max(bands: list[Any]) -> Any:
+    from PIL import ImageChops
+
+    out = bands[0]
+    for band in bands[1:]:
+        out = ImageChops.lighter(out, band)
+    return out
+
+
+def settle(mark: Any, behind: Any) -> Any:
+    """The mark in one colour (white or near-black, whichever stands out more) when its own
+    colours would not stand out from the picture behind it; otherwise unchanged."""
+    from PIL import Image
+
+    alpha = mark.getchannel("A")
+    if alpha.getextrema()[1] == 0:
+        return mark
+    shown = Image.new("RGBA", mark.size, (0, 0, 0, 0))
+    shown.paste(mark, (0, 0), mark)
+    ink = _mean(shown.convert("RGB"), alpha)
+    under = _mean(behind.convert("RGB"), alpha)
+    if ratio(luminance(ink), luminance(under)) >= MARK_CONTRAST:
+        return mark
+    white, dark = (255, 255, 255), NEAR_BLACK
+    colour = (
+        white
+        if ratio(luminance(white), luminance(under)) >= ratio(luminance(dark), luminance(under))
+        else dark
+    )
+    solid = Image.new("RGBA", mark.size, (*colour, 255))
+    solid.putalpha(alpha)
+    return solid
+
+
+def _mean(picture: Any, mask: Any) -> tuple[int, int, int]:
+    from PIL import ImageStat
+
+    r, g, b = (round(v) for v in ImageStat.Stat(picture, mask).mean[:3])
+    return r, g, b
+
+
 def wrap(text: str, font: Any, width: int) -> list[str] | None:
     """Words wrapped to ``width`` pixels, keeping the text's own line breaks; None when a
     word alone is wider."""
@@ -143,7 +232,14 @@ def run(payload: dict[str, Any]) -> dict[str, Any]:
                     "detail": [{"slot": slot.name, "rule": "The image cannot be read"}],
                 }
             fit = slot.fit if isinstance(slot, ImageSlot) else "contain"
+            if isinstance(slot, LogoSlot) and slot.blend == "natural":
+                picture = knock_out(picture)
             fitted, dx, dy = _fit(picture, slot.w, slot.h, fit)
+            if isinstance(slot, LogoSlot) and slot.blend == "natural":
+                at = (slot.x + dx, slot.y + dy)
+                fitted = settle(
+                    fitted, canvas.crop((*at, at[0] + fitted.width, at[1] + fitted.height))
+                )
             canvas.paste(fitted, (slot.x + dx, slot.y + dy), fitted)
         elif isinstance(slot, TextSlot):
             value = (texts.get(slot.name) or "").strip()

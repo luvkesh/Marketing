@@ -33,6 +33,7 @@ from mos.brand import service as brand_service
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
+from mos.creative import brand_card
 from mos.knowledge import facts
 from mos.learnings import service as learnings
 
@@ -102,8 +103,16 @@ async def proposals(session: AsyncSession, brand_id: UUID, day: date) -> list[Co
 
 
 async def guidelines(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+    """The brand card first (position, personality, main and niche customers, picture look,
+    how to treat inspirations, occasions and platforms), then every confirmed section."""
     confirmed, _ = await brand_service.guidelines_overview(session, brand_id)
-    return [
+    card = await brand_card.load(session, brand_id)
+    first = (
+        []
+        if card.text is None
+        else [ContextItem("brand_guidelines", "confirmed", "brand_style", card.text, card.ref)]
+    )
+    return first + [
         ContextItem(
             "brand_guidelines",
             "confirmed",

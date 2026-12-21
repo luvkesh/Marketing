@@ -195,6 +195,7 @@ async def test_qa_checks_the_format_and_assets_and_someone_else_approves(
     assert review["check_versions"] == [
         "adaptation_mode@1",
         "assets_usable@1",
+        "brand_fit@1",
         "claims_usable@1",
         "disclosures_present@1",
         "figures_from_claims@1",

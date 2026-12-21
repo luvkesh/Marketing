@@ -41,7 +41,16 @@ from mos.audit import service as audit
 from mos.brand.service import brand_rules
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import adaptations, claims, draft_notes, formats, master, note_runs, qa
+from mos.creative import (
+    adaptations,
+    brand_card,
+    claims,
+    draft_notes,
+    formats,
+    master,
+    note_runs,
+    qa,
+)
 from mos.creative import read_aloud as aloud
 from mos.creative.models import (
     NOTE_SUBJECTS,
@@ -189,6 +198,10 @@ async def critic_request(
     )
     named = await claims.by_id(session, set(source.claim_ids if source else []))
     guidelines, banned = await brand_rules(session, brand_id)
+    # The brand card (ADR-031) leads: position, personality, main and niche customers.
+    card = await brand_card.load(session, brand_id)
+    if card.text is not None:
+        guidelines = [f"brand_style: {card.text}", *guidelines]
     limits = _limits(version)
     fields = []
     for name, text in draft_notes.texts_of(version).items():
@@ -234,7 +247,8 @@ async def critic_request(
             if c.brand_id == brand_id
         ][:20],
         guidelines=[g[:2_000] for g in guidelines][:100],
-        avoid=[t[:200] for t in banned][:30],
+        brand_look=card.look,
+        avoid=[t[:200] for t in [*banned, *([card.avoid] if card.avoid else [])]][:30],
         audience=None if audience is None else audience[:1_000],
         objective=(objective.name if objective is not None else brief.kpi_key)[:200],
         media=await _media(session, version),

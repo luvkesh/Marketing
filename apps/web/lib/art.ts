@@ -268,6 +268,7 @@ export const CHECK_ART: Record<string, ArtName> = {
   text_contrast: "palette",
   logo_present: "star",
   adaptation_mode: "messages-square",
+  brand_fit: "paintbrush",
   html_allowed: "notebook-pen",
   links_safe: "plug",
   one_h1: "list-checks",

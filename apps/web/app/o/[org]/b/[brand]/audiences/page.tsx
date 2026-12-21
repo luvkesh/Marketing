@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { AudienceFields } from "@/components/audience-fields";
 import { api, data } from "@/lib/api";
 import { AUDIENCE_FIELDS, JOURNEY_LABEL, fieldValue } from "@/lib/audiences";
+import { ROLE_LABEL } from "@/lib/brand-style";
 import { can, roleIn } from "@/lib/roles";
 
 import { createAudience, deleteAudience, updateAudience } from "./actions";
@@ -22,7 +23,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title="Customer groups"
-        description="Who you are speaking to, by their needs and situation. Sensitive details such as religion, caste, health or sexuality are refused."
+        description="Who you are speaking to, by their needs and situation. Mark each group main or niche, and say how to speak to them and how they should feel: every post follows it. Sensitive details such as religion, caste, health or sexuality are refused."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-3">
@@ -35,6 +36,9 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
             <Card key={a.id} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-medium">{a.name}</h2>
+                {typeof a.definition.role === "string" && ROLE_LABEL[a.definition.role] ? (
+                  <Badge tone={a.definition.role === "core" ? "success" : "info"}>{ROLE_LABEL[a.definition.role]}</Badge>
+                ) : null}
                 {a.journey_stage ? <Badge tone="info">{JOURNEY_LABEL[a.journey_stage as keyof typeof JOURNEY_LABEL] ?? a.journey_stage}</Badge> : null}
                 {a.source !== "manual" ? <Badge tone="warning">{a.source.replaceAll("_", " ")}</Badge> : null}
               </div>

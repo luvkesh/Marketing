@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from mos.brand.schemas import CompanyProfileContent
+from mos.brand.schemas import BrandStyle, CompanyProfileContent
 from mos.core import places
 from mos.core.money import CurrencyCode
 
@@ -307,6 +307,15 @@ class AudienceIn(BaseModel):
     description: str | None = None
     definition: dict[str, Any] = {}
     journey_stage: JourneyStage | None = None
+
+
+class BrandStyleOut(BaseModel):
+    style: BrandStyle | None
+    card: str | None = Field(description="What every writer and the Brand Guardian read.")
+    picture_look: str | None = Field(description="Added to picture and video prompts.")
+    profile_version: int | None
+    core_groups: int = Field(description="Confirmed customer groups marked main.")
+    niche_groups: int = Field(description="Confirmed customer groups marked niche.")
 
 
 class AudienceOut(Orm):

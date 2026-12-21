@@ -28,7 +28,7 @@ from mos.audit import service as audit
 from mos.brand.service import brand_rules
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import checks, claims, formats, licences, media
+from mos.creative import brand_card, checks, claims, formats, licences, media
 from mos.creative.models import (
     AssetVersion,
     ChannelAdaptation,
@@ -181,6 +181,7 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
         renders=rendered,
         mode=mode,
         master_texts=master_texts,
+        tier=await brand_card.tier_of(session, subject.brand_id),
     )
 
 
@@ -341,6 +342,10 @@ async def ai_request(
     await require_checks_passed(session, subject_type, subject.id)
     m = await material(session, subject)
     guidelines, banned = await brand_rules(session, brand_id)
+    card = await brand_card.load(session, brand_id)
+    if card.text is not None:
+        # The brand card leads, so the review judges position, personality and audience fit.
+        guidelines = [f"brand_style: {card.text}", *guidelines][:100]
     refused = {u.claim_id for u in m.unusable}
     claims_used = [
         m.claim_texts[c]

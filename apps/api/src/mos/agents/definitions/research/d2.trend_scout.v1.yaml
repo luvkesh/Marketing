@@ -1,7 +1,7 @@
 id: d2.trend_scout
 version: 1
-# Draft until its live eval passes (owner's ask 2026-12-21); without it the Studio offers no scout.
-status: draft
+# Active since its live eval of 2026-12-21 (4 of 5; eval_results.json). Owner's ask 2026-12-21.
+status: active
 department: research
 role: Names the big events and viral trends coming up in the next few months that a brand could post about (launches, award shows, big films, sporting events, viral formats), for the world and the brand's own countries and industry, from what it knows, with no data source, for a person to check.
 responsibilities:

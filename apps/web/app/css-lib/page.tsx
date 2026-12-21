@@ -254,6 +254,7 @@ export default function CssLibrary() {
               <Button variant="secondary">Secondary</Button>
               <Button variant="ghost">Ghost</Button>
               <Button variant="danger">Pause brand</Button>
+              <Button variant="danger-quiet">Remove from team</Button>
               <Button variant="link">Link</Button>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -654,7 +655,7 @@ export default function CssLibrary() {
         <Section
           id="business-mark"
           title="Business mark"
-          intro="Each business in the account menu's switcher: its logo on a white tile when it has one, otherwise its first letter on one of eight colours that comes from the business's id."
+          intro="Each business in the account menu's switcher, and each brand on the Team page's brand choices (large size): its logo on a white tile when it has one, otherwise its first letter on one of eight colours that comes from its id."
         >
           <div className="flex flex-wrap items-center gap-3">
             {["0", "1", "2", "3", "4", "5", "6", "7"].map((hue) => (
@@ -666,9 +667,17 @@ export default function CssLibrary() {
               {/* eslint-disable-next-line @next/next/no-img-element -- the library's own example */}
               <img src="/icon.svg" alt="" />
             </span>
+            <span className="mos-business-mark mos-business-mark-lg" data-hue="1" aria-hidden="true">
+              S
+            </span>
+            <span className="mos-business-mark mos-business-mark-logo mos-business-mark-lg" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the library's own example */}
+              <img src="/icon.svg" alt="" />
+            </span>
           </div>
           <p className="mt-3 font-mono text-[12px] text-fg-muted">
-            mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside)
+            mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside) · add
+            mos-business-mark-lg for a choice tile
           </p>
         </Section>
         <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">

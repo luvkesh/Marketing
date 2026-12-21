@@ -24,6 +24,8 @@ export const buttonVariants = cva(
           "border border-border bg-surface-raised text-fg shadow-xs hover:border-fg-muted/40 hover:bg-surface-muted",
         ghost: "text-fg hover:bg-surface-muted",
         danger: "bg-danger text-danger-fg shadow-xs hover:opacity-90",
+        // A quieter danger action set apart from the main one (Team: remove someone).
+        "danger-quiet": "border border-danger/35 bg-transparent text-danger hover:bg-danger/10",
         link: "rounded-sm text-accent underline-offset-4 hover:underline",
       },
       size: {

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { parseSignInProviders, type SignInProvider } from "./sign-in-providers";
+
 /**
  * Server-side configuration. Nothing here is sent to the browser: the access token stays
  * in an encrypted, httpOnly cookie and API calls are made from the server.
@@ -26,6 +28,8 @@ export interface WebConfig {
     adminClientId: string | undefined;
   } | null;
   devAuthSecret: string | undefined;
+  /** Sign in with Google, Apple or Microsoft: the buttons shown (switched on at the provider). */
+  signInProviders: SignInProvider[];
   /** How long an operator's sign-in lasts; the admin API refuses older second factors. */
   adminSessionSeconds: number;
 }
@@ -70,6 +74,7 @@ export function readConfig(env: Record<string, string | undefined> = process.env
           }
         : null,
     devAuthSecret,
+    signInProviders: parseSignInProviders(env.MOS_SIGN_IN_PROVIDERS),
     adminSessionSeconds: adminSessionSeconds(env.MOS_ADMIN_SESSION_MAX_AGE_SECONDS),
   };
 }

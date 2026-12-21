@@ -139,7 +139,7 @@ export function AppShell({
   /** The menu cookies the server rendered with, so hydration does not redraw the menu. */
   savedNav: SavedNav;
   /** Account-menu words in the person's language. */
-  labels: { theme: ThemeLabels; preferences: string };
+  labels: { theme: ThemeLabels; preferences: string; search: string; ask: string; askClose: string; pauseStatus: string };
   /** A short-lived link to the business's logo, shown on the account button; null for none. */
   logo?: string | null;
   children: ReactNode;
@@ -286,14 +286,14 @@ export function AppShell({
               </SheetContent>
             </Sheet>
             <div className="w-full min-w-0 max-w-sm">
-              <CommandPalette base={base} items={items} />
+              <CommandPalette base={base} items={items} label={labels.search} />
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
-              <AssistantDrawer base={base} demo={demo} />
+              <AssistantDrawer base={base} demo={demo} label={labels.ask} closeLabel={labels.askClose} />
               <VoiceGuide base={base} />
               <Link
                 href={`${base}/pauses`}
-                aria-label={`Pause status: ${pause.label}`}
+                aria-label={labels.pauseStatus}
                 className="hidden rounded-full transition-opacity duration-150 hover:opacity-80 sm:block"
               >
                 <Badge tone={pause.tone}>{pause.label}</Badge>

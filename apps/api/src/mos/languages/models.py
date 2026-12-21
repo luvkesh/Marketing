@@ -5,7 +5,10 @@
   (brand and product names).
 - ``content_translation``: one language version of an approved channel adaptation: its copy
   by field, checked in code (``mos.languages.service.check``) and approved by a person who
-  did not write it. Versions never change their copy; a new copy is a new version.
+  did not write it. Versions never change their copy; a new copy is a new version. A
+  version may be for one of the brand's markets (``market_id``, ``mos.catalog.models.Market``,
+  backlog L.3): in one of the market's languages, its prices in the market's currency, kept
+  apart from the plain language version and from other markets'.
 """
 
 from datetime import datetime
@@ -28,7 +31,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
-# India first (owner, 2026-12-12): English and the most used regional languages.
+# India first (owner, 2026-12-12): English and the most used regional languages; Odia,
+# Assamese and Urdu added with markets (backlog L.2, 2026-12-20).
 LANGUAGES = (
     "en-IN",
     "hi-IN",
@@ -40,7 +44,11 @@ LANGUAGES = (
     "kn-IN",
     "ml-IN",
     "pa-IN",
+    "or-IN",
+    "as-IN",
+    "ur-IN",
 )
+
 STATUSES = ("draft", "approved", "rejected", "superseded")
 MAX_TERMS = 200
 
@@ -88,7 +96,19 @@ class ContentTranslation(IdMixin, TimestampMixin, Base):
             ],
             name="fk_content_translation_adaptation",
         ),
-        UniqueConstraint("adaptation_id", "language", "version"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "market_id"],
+            ["market.organization_id", "market.brand_id", "market.id"],
+            name="fk_content_translation_market",
+        ),
+        UniqueConstraint(
+            "adaptation_id",
+            "language",
+            "market_id",
+            "version",
+            name="uq_content_translation_version",
+            postgresql_nulls_not_distinct=True,
+        ),
         CheckConstraint(_in("language", LANGUAGES), name="language_valid"),
         CheckConstraint(_in("status", STATUSES), name="status_valid"),
         CheckConstraint("jsonb_typeof(copy) = 'object'", name="copy_by_field"),
@@ -104,8 +124,10 @@ class ContentTranslation(IdMixin, TimestampMixin, Base):
             "uq_content_translation_approved",
             "adaptation_id",
             "language",
+            "market_id",
             unique=True,
             postgresql_where="status = 'approved'",
+            postgresql_nulls_not_distinct=True,
         ),
     )
 
@@ -113,6 +135,7 @@ class ContentTranslation(IdMixin, TimestampMixin, Base):
     brand_id: Mapped[UUID]
     adaptation_id: Mapped[UUID]
     language: Mapped[str] = mapped_column(String(10))
+    market_id: Mapped[UUID | None]
     version: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(12), default="draft")
     copy: Mapped[dict[str, Any]] = mapped_column(JSONB)

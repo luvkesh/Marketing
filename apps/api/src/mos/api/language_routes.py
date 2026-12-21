@@ -41,6 +41,7 @@ class TranslationOut(BaseModel):
     id: UUID
     adaptation_id: UUID
     language: str
+    market_id: UUID | None
     version: int
     status: str
     copy_: dict[str, Any] = Field(alias="copy")
@@ -68,6 +69,7 @@ def translation_out(row: ContentTranslation) -> TranslationOut:
         id=row.id,
         adaptation_id=row.adaptation_id,
         language=row.language,
+        market_id=row.market_id,
         version=row.version,
         status=row.status,
         copy_=row.copy,
@@ -108,8 +110,9 @@ async def get_languages(s: Read, maker: Maker) -> Any:
 async def write_translation(
     adaptation_id: UUID, body: service.TranslationIn, s: Write, maker: Maker
 ) -> Any:
-    """A new version in one language, checked as written. 409 ``adaptation_not_approved``;
-    422 ``language_not_used``, ``main_language``."""
+    """A new version in one language, or for a market (``market_id``: in its language, its
+    prices in its currency), checked as written. 409 ``adaptation_not_approved``,
+    ``market_exited``; 422 ``language_not_used``, ``main_language``, ``market_language``."""
     async with tenant_session(s.ctx, maker) as session:
         row = await service.create(session, s.ctx, s.brand_id, adaptation_id, body)
         return translation_out(row)

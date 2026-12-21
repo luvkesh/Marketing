@@ -1153,8 +1153,9 @@ export interface paths {
         put?: never;
         /**
          * Write Translation
-         * @description A new version in one language, checked as written. 409 ``adaptation_not_approved``;
-         *     422 ``language_not_used``, ``main_language``.
+         * @description A new version in one language, or for a market (``market_id``: in its language, its
+         *     prices in its currency), checked as written. 409 ``adaptation_not_approved``,
+         *     ``market_exited``; 422 ``language_not_used``, ``main_language``, ``market_language``.
          */
         post: operations["write_translation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_post"];
         delete?: never;
@@ -4828,6 +4829,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect With Token
+         * @description Connect an account with a token the person pasted (a Mastodon access token, a
+         *     Discord webhook link): checked with the platform, sealed, then connected through the
+         *     Action Gateway.
+         */
+        post: operations["connect_with_token_api_v1_orgs__org_id__brands__brand_id__integrations_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/pages": {
         parameters: {
             query?: never;
@@ -5388,10 +5411,17 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Put Market */
+        /**
+         * Put Market
+         * @description Change a market. Its currency, and a language versions were written in, stay while
+         *     those versions are there (409 ``market_in_use``): add a new market instead.
+         */
         put: operations["put_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__put"];
         post?: never;
-        /** Delete Market */
+        /**
+         * Delete Market
+         * @description 409 ``market_in_use`` when versions are written for it: set it to ``exited``.
+         */
         delete: operations["delete_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__delete"];
         options?: never;
         head?: never;
@@ -11194,6 +11224,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sign-in/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Company Sign In
+         * @description The company sign-in for this email's domain. 404 ``company_sign_in_not_set_up`` when
+         *     the company has none (or the address is not an email), 404
+         *     ``company_sign_in_not_offered`` when this deployment offers no company sign-in.
+         */
+        post: operations["find_company_sign_in_api_v1_sign_in_company_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sign-in/second-step": {
         parameters: {
             query?: never;
@@ -16830,6 +16882,22 @@ export interface components {
             /** Website */
             website?: string | null;
         };
+        /** CompanySignInIn */
+        CompanySignInIn: {
+            /**
+             * Email
+             * @description The person's work email.
+             */
+            email: string;
+        };
+        /** CompanySignInOut */
+        CompanySignInOut: {
+            /**
+             * Organization Id
+             * @description The login provider's organization to sign in at.
+             */
+            organization_id: string;
+        };
         /** CompareRowOut */
         CompareRowOut: {
             before: components["schemas"]["MetricValue"];
@@ -16982,6 +17050,8 @@ export interface components {
             simulated: boolean;
             /** Sync Resources */
             sync_resources: string[];
+            /** @description Set when it connects with a pasted token instead of a sign-in. */
+            token_sign_in?: components["schemas"]["TokenSignInOut"] | null;
             /** Unavailable Markets */
             unavailable_markets: string[];
             /** Version */
@@ -20879,12 +20949,12 @@ export interface components {
             /** Glossary */
             glossary?: components["schemas"]["TermIn"][];
             /** Languages */
-            languages: ("en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN")[];
+            languages: ("en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN")[];
             /**
              * Main Language
              * @enum {string}
              */
-            main_language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN";
+            main_language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN";
         };
         /** LateSourceOut */
         LateSourceOut: {
@@ -21517,7 +21587,12 @@ export interface components {
             /** Value Pct */
             value_pct: string | null;
         };
-        /** MarketIn */
+        /**
+         * MarketIn
+         * @description A market: a country, optionally a region's name, the states and cities in it ads and
+         *     content are for (``places``, ``mos.core.places``; none: the whole country), the
+         *     languages its content is in (brand language codes, such as ta-IN) and its currency.
+         */
         MarketIn: {
             /** Country */
             country: string;
@@ -21528,6 +21603,11 @@ export interface components {
              * @default []
              */
             languages: string[];
+            /**
+             * Places
+             * @default []
+             */
+            places: string[];
             /**
              * Region
              * @default
@@ -21556,6 +21636,11 @@ export interface components {
              * @default []
              */
             languages: string[];
+            /**
+             * Places
+             * @default []
+             */
+            places: string[];
             /**
              * Region
              * @default
@@ -30549,6 +30634,52 @@ export interface components {
              */
             orders_note: string;
         };
+        /** TokenConnectIn */
+        TokenConnectIn: {
+            /**
+             * Fields
+             * @description The connector's token_sign_in fields by key. Secrets are sealed and never returned.
+             */
+            fields: {
+                [key: string]: string;
+            };
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            /** Platform */
+            platform: string;
+        };
+        /** TokenFieldOut */
+        TokenFieldOut: {
+            /**
+             * Help
+             * @description Where to find it on the platform, in plain words.
+             */
+            help: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Pattern
+             * @description A pattern the value must match (Python re).
+             */
+            pattern: string | null;
+            /**
+             * Secret
+             * @description Sealed and never shown again (a token).
+             */
+            secret: boolean;
+        };
+        /**
+         * TokenSignInOut
+         * @description What a person pastes to connect it, and the platform's page on making the token.
+         */
+        TokenSignInOut: {
+            /** Fields */
+            fields: components["schemas"]["TokenFieldOut"][];
+            /** How To */
+            how_to: string;
+        };
         /**
          * TouchpointBody
          * @description Where the customer came from before the order: the landing page's address (its UTM
@@ -30698,7 +30829,9 @@ export interface components {
              * Language
              * @enum {string}
              */
-            language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN";
+            language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN";
+            /** Market Id */
+            market_id?: string | null;
         };
         /** TranslationOut */
         TranslationOut: {
@@ -30740,6 +30873,8 @@ export interface components {
             id: string;
             /** Language */
             language: string;
+            /** Market Id */
+            market_id: string | null;
             /** Status */
             status: string;
             /** Version */
@@ -43706,6 +43841,51 @@ export interface operations {
         };
         responses: {
             /** @description Already connected with this sign-in. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_with_token_api_v1_orgs__org_id__brands__brand_id__integrations_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenConnectIn"];
+            };
+        };
+        responses: {
+            /** @description Already connected with this token. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -57520,6 +57700,39 @@ export interface operations {
                 };
                 content: {
                     "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_company_sign_in_api_v1_sign_in_company_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanySignInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanySignInOut"];
                 };
             };
             /** @description Validation Error */

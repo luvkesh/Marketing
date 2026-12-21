@@ -178,6 +178,16 @@ main :is(p, li) > a.text-accent {
     padding: 2px;
     object-fit: contain;
   }
+  /* The large size, a brand's picture on a choice tile (Team: which brands someone works on). */
+  .mos-business-mark-lg {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 12px;
+    font-size: 18px;
+  }
+  .mos-business-mark-lg.mos-business-mark-logo img {
+    padding: 4px;
+  }
 }
 
 /*

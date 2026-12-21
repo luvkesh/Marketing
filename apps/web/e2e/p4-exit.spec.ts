@@ -52,6 +52,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   // The brief, written by a marketer and approved by the owner.
   const writer = await marketer(browser, owner, `p4-writer-${stamp}@example.test`);
   await openPage(writer, "Studio");
+  await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
   await writer.getByRole("button", { name: "Start brief" }).click();
@@ -65,7 +66,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
 
   // Master content, through QA, approved by someone else.
   await writer.reload();
-  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByRole("link", { name: "Write it yourself" }).click();
   await writer.getByLabel("The idea").fill("Cool hill towns for the monsoon.");
   await writer.getByLabel("Headline").fill("Escape to the hills");
   await writer.getByLabel("Main message").fill("The hills are a short flight away.");

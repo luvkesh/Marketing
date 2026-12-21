@@ -1,23 +1,59 @@
-import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import { PenLine } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
+import { ChannelTile } from "@/components/channel-logo";
 import { GlossaryTerm } from "@/components/glossary-term";
+import { InspirationDrop } from "@/components/inspiration-drop";
+import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
+import {
+  AUTO_BUSY,
+  AUTO_STAGE,
+  AUTO_STEPS,
+  CAUGHT_ART,
+  CAUGHT_LABEL,
+  INSPIRATION_TAG,
+  SCOUT_SURE,
+  SOURCES,
+  TOOL_KIND,
+  TOOL_STATE,
+  placeLabel,
+} from "@/lib/inspirations";
 import { dayLabel } from "@/lib/periods";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 
-import { startBrief } from "./actions";
+import { assetVersionStatus, completeAssetUpload, startAssetUpload } from "../assets/actions";
+import {
+  addInspiration,
+  addPictureInspiration,
+  askTrendScout,
+  keepCaught,
+  proceedAutoPost,
+  removeInspiration,
+  startAutoPost,
+  startBrief,
+} from "./actions";
 
+const MAX_BYTES = 25 * 1024 * 1024;
+
+/**
+ * The Studio, AI first (owner, 2026-12-21): what your AI team is making comes first, then
+ * asking it for the next post with the inspirations it must cover, what the app caught, the
+ * AI tools it works with, and last, writing a brief by hand.
+ */
 export default async function Studio({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}/studio`;
+  const assetsBase = `/o/${org}/b/${brand}/assets`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
-  const [allBriefs, entries] = await Promise.all([
+  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
@@ -33,15 +69,40 @@ export default async function Studio({ params }: { params: Promise<{ org: string
         },
       })
       .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/caught", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools", { params: { path } }).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
+        params: { path, query: { tag: INSPIRATION_TAG, kind: "image", limit: 200 } },
+      })
+      .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
+        params: { path, query: { kind: "image", licence: "valid", limit: 24 } },
+      })
+      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest", { params: { path } }).then((r) => data(r)),
   ]);
   const briefs = byAttention(allBriefs);
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
+  const pictureOf = new Map(
+    inspirationPictures.filter((a) => a.current_version).map((a) => [a.id, a.current_version!.id]),
+  );
+  const usable = pictures.filter(
+    (a) => a.current_version && a.current_version.status === "stored" && !a.tags.includes(INSPIRATION_TAG),
+  );
+  const kept = new Set(inspirations.map((i) => i.caught_ref).filter(Boolean));
+  const scouting = scout.latest !== null && ["requested", "scouting"].includes(scout.latest.status);
+  const working = autoPosts.some((p) => AUTO_BUSY.has(p.stage)) || scouting;
+
   return (
     <>
       <PageHeader
         title="Studio"
-        description="From brief, to main version, to a version for each channel. Every version is checked, and nobody approves their own work."
+        description="Your AI team makes every post: it writes it, checks it and lays it out for each channel. You approve, or change anything you like."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild>
@@ -56,69 +117,159 @@ export default async function Studio({ params }: { params: Promise<{ org: string
           </div>
         }
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <Card className="overflow-x-auto p-0">
-          {briefs.length === 0 ? (
-            <div className="p-5">
-              <EmptyState title="No briefs yet" icon={PenLine}>
-                Start one with the form from an entry on the calendar.
+      {working ? <PollRefresh seconds={6} /> : null}
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <section aria-labelledby="made-by-ai" className="mp-section">
+          <h2 id="made-by-ai">Made by your AI team</h2>
+          <p>What your AI team is making, newest first. Each one waits for your approval before it goes anywhere.</p>
+          {autoPosts.length === 0 ? (
+            <Card>
+              <EmptyState title="Nothing in the making yet">
+                Pick a post from your calendar and ask your AI team to make it.
               </EmptyState>
-            </div>
+            </Card>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
-                <tr>
-                  <th className="px-4 py-2 font-medium">
-                    <GlossaryTerm id="brief" />
-                  </th>
-                  <th className="px-4 py-2 font-medium">Channel</th>
-                  <th className="px-4 py-2 font-medium">Status</th>
-                  <th className="px-4 py-2 font-medium">Due</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {briefs.map((b) => (
-                  <tr key={b.id} data-testid="brief">
-                    <td className="px-4 py-2">
-                      <Link className="font-medium hover:underline" href={`${base}/briefs/${b.id}`}>
-                        {b.topic}
-                      </Link>
-                      <p className="flex items-center gap-1.5 text-[12px] text-fg-muted">
-                        Version {b.version}
-                        {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+            <ul className="flex flex-col gap-3">
+              {autoPosts.map((p) => {
+                const stage = AUTO_STAGE[p.stage] ?? { label: p.stage, tone: "neutral" as const, step: 0 };
+                return (
+                  <li key={p.id}>
+                    <Card className="flex flex-col gap-2" data-testid="auto-post" aria-label={`AI post: ${p.topic ?? ""}`}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {p.channel ? <ChannelTile channel={p.channel} size={22} /> : null}
+                        <span className="font-medium">{p.topic}</span>
+                        <Badge tone={stage.tone}>{stage.label}</Badge>
+                        {p.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                      </div>
+                      <p className="text-[13px] text-fg-muted">
+                        {p.planned_local ? `${wallClock(p.planned_local)} · ` : ""}
+                        {p.channel && p.format ? placement({ channel: p.channel, format: p.format }) : ""} · Step{" "}
+                        {Math.max(stage.step, 1)} of {AUTO_STEPS}
                       </p>
-                    </td>
-                    <td className="px-4 py-2 text-fg-muted">{placement(b)}</td>
-                    <td className="px-4 py-2">
-                      <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
-                    </td>
-                    <td className="px-4 py-2 tabular-nums text-fg-muted">{b.due_on ? dayLabel(b.due_on) : "–"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      {p.picture_ids[0] ? (
+                        <Image
+                          src={`${assetsBase}/versions/${p.picture_ids[0]}/file`}
+                          alt={p.headline ?? p.topic ?? "The post's picture"}
+                          width={160}
+                          height={160}
+                          unoptimized
+                          className="aspect-square rounded-xl object-cover"
+                        />
+                      ) : null}
+                      {p.headline ? (
+                        <p className="text-[15px]">
+                          <span className="text-fg-muted">Your AI team wrote: </span>
+                          <strong>{p.headline}</strong>
+                        </p>
+                      ) : null}
+                      {p.waiting ? <p className="text-[13px]">{p.waiting}</p> : null}
+                      {p.inspirations.length > 0 ? (
+                        <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
+                          Covers:
+                          {p.inspirations.map((i) => (
+                            <Badge key={i.id} tone="info">
+                              {i.title}
+                            </Badge>
+                          ))}
+                        </p>
+                      ) : null}
+                      <p className="flex flex-wrap gap-3 text-[13px]">
+                        {p.adaptation_id ? (
+                          <Link className="font-medium text-accent hover:underline" href={`${base}/adaptations/${p.adaptation_id}`}>
+                            Review the post: comment, ask for changes or redo
+                          </Link>
+                        ) : null}
+                        {p.master_content_id ? (
+                          <Link className="text-accent hover:underline" href={`${base}/content/${p.master_content_id}`}>
+                            {p.adaptation_id ? "Main version" : "See what it wrote"}
+                          </Link>
+                        ) : null}
+                        {p.brief_id ? (
+                          <Link className="text-accent hover:underline" href={`${base}/briefs/${p.brief_id}`}>
+                            Brief
+                          </Link>
+                        ) : null}
+                      </p>
+                      {p.next_step && p.stage === "post_to_write" && p.needs_picture ? (
+                        <Disclosure label="Pick the pictures" openLabel="Pick the pictures">
+                          {usable.length === 0 ? (
+                            <p className="text-[13px] text-fg-muted">
+                              No pictures you may use yet.{" "}
+                              <Link className="text-accent hover:underline" href={assetsBase}>
+                                Make one with AI or upload one
+                              </Link>
+                              .
+                            </p>
+                          ) : (
+                            <ActionForm action={proceedAutoPost.bind(null, org, brand, p.id)} submitLabel="Make the post">
+                              <ul className="mos-inspos">
+                                {usable.map((a) => (
+                                  <li key={a.id}>
+                                    <label className="mos-inspo">
+                                      <Image
+                                        src={`${assetsBase}/versions/${a.current_version!.id}/file`}
+                                        alt={a.title}
+                                        width={176}
+                                        height={176}
+                                        unoptimized
+                                        className="aspect-square w-full rounded-xl object-cover"
+                                      />
+                                      <span className="flex items-center gap-2">
+                                        <input type="checkbox" name="asset_version_ids" value={a.current_version!.id} />
+                                        <span className="mos-inspo-title">{a.title}</span>
+                                      </span>
+                                    </label>
+                                  </li>
+                                ))}
+                              </ul>
+                            </ActionForm>
+                          )}
+                        </Disclosure>
+                      ) : p.next_step ? (
+                        <ActionForm
+                          action={proceedAutoPost.bind(null, org, brand, p.id)}
+                          submitLabel={
+                            p.stage === "content_to_write"
+                              ? p.master_status === "rejected"
+                                ? "Have it written again"
+                                : "Have it written"
+                              : p.stage === "brief_draft"
+                                ? "Send the brief for approval"
+                                : "Make the channel post"
+                          }
+                          pendingLabel="Asking…"
+                          variant="secondary"
+                        />
+                      ) : null}
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </Card>
-        <Card>
-          <h2 className="mb-1 font-medium">Start a brief</h2>
-          <p className="mb-4 text-[13px] text-fg-muted">
-            The brief takes its topic, goal, number to track, channel and format from the calendar entry.
-          </p>
+        </section>
+
+        <Card className="self-start">
+          <div className="mb-3 flex items-center gap-3">
+            <Art name="sparkles" size={48} />
+            <div>
+              <h2 className="font-medium">Make a post for me</h2>
+              <p className="text-[13px] text-fg-muted">Your AI team drafts the brief, writes the post and checks it. You approve.</p>
+            </div>
+          </div>
           {open.length === 0 ? (
             <p className="text-[13px] text-fg-muted">
-              Every calendar entry in the next six months has a brief.{" "}
-              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/calendar`}>
-                Plan an entry
+              Every post on your calendar for the next six months is already being made.{" "}
+              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/calendar/month-plan`}>
+                Plan my month
               </Link>
               .
             </p>
           ) : (
-            <ActionForm action={startBrief.bind(null, org, brand)} submitLabel="Start brief">
-              <Field id="entry" label="Calendar entry">
-                <Select id="entry" name="calendar_entry_id" required defaultValue="">
-                  <option value="" disabled>
-                    Choose…
-                  </option>
+            <ActionForm action={startAutoPost.bind(null, org, brand)} submitLabel="Make it for me" pendingLabel="Asking…">
+              <Field id="auto-entry" label="Which post">
+                <Select id="auto-entry" name="calendar_entry_id" required defaultValue={open[0]?.id ?? ""}>
                   {open.map((e) => (
                     <option key={e.id} value={e.id}>
                       {wallClock(e.planned_local)} · {placement(e)} · {e.topic}
@@ -126,20 +277,305 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                   ))}
                 </Select>
               </Field>
-              <Field
-                id="key-messages"
-                label="Key messages (optional)"
-                hint="One per line. You can add them later, but a brief needs at least one before it goes for review."
-              >
-                <Textarea id="key-messages" name="key_messages" rows={3} maxLength={5000} />
+              <Field id="auto-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it.">
+                <Input id="auto-say" name="say" maxLength={300} />
               </Field>
-              <Field id="cta" label="What readers should do (optional)" hint="A call to action, such as Book now.">
-                <Input id="cta" name="cta" maxLength={200} />
-              </Field>
+              {inspirations.length > 0 ? (
+                <fieldset className="flex flex-col gap-1.5">
+                  <legend className="mb-1 text-[13px] font-medium">Make it cover (up to five)</legend>
+                  {inspirations.slice(0, 12).map((i) => (
+                    <label key={i.id} className="flex items-start gap-2 text-[13px]">
+                      <input type="checkbox" name="inspiration_ids" value={i.id} />
+                      <span>
+                        {i.title} <span className="text-fg-muted">({i.source_label})</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : (
+                <p className="text-[13px] text-fg-muted">Add inspirations below, and your AI team will make the post cover them.</p>
+              )}
             </ActionForm>
           )}
         </Card>
       </div>
+
+      <section aria-labelledby="inspirations" className="mp-section mt-8">
+        <h2 id="inspirations">Inspirations</h2>
+        <p>
+          Drop in what you want your posts to take after: a competitor&apos;s post, an idea from another industry, something
+          trending. Your AI team is told to cover each one you tick, in your own voice and without copying anyone.
+        </p>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <InspirationDrop
+            maxBytes={MAX_BYTES}
+            actions={{
+              start: startAssetUpload.bind(null, org, brand, null),
+              complete: completeAssetUpload.bind(null, org, brand),
+              status: assetVersionStatus.bind(null, org, brand),
+              keep: addPictureInspiration.bind(null, org, brand),
+            }}
+          />
+          <ActionForm action={addInspiration.bind(null, org, brand)} submitLabel="Add it" resetOnSuccess variant="secondary">
+            <Field id="inspo-title" label="A link or an idea">
+              <Input id="inspo-title" name="title" maxLength={200} required placeholder="A GTA 6 style meme" />
+            </Field>
+            <Field id="inspo-url" label="Link (optional)" hint="A post, a reel or a page.">
+              <Input id="inspo-url" name="url" type="url" maxLength={2000} placeholder="https://" />
+            </Field>
+            <Field id="inspo-source" label="Where it comes from">
+              <Select id="inspo-source" name="source" defaultValue="trend">
+                {SOURCES.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field id="inspo-note" label="What to take from it (optional)">
+              <Input id="inspo-note" name="note" maxLength={1000} placeholder="The bold caption over a game-style scene" />
+            </Field>
+          </ActionForm>
+        </div>
+        {inspirations.length > 0 ? (
+          <ul className="mos-inspos mt-5" aria-label="Your inspirations">
+            {inspirations.map((i) => {
+              const pic = i.asset_id ? pictureOf.get(i.asset_id) : undefined;
+              return (
+                <li key={i.id} className="mos-inspo" data-testid="inspiration">
+                  {pic ? (
+                    <Image
+                      src={`${assetsBase}/versions/${pic}/file`}
+                      alt={i.title}
+                      width={192}
+                      height={192}
+                      unoptimized
+                      className="aspect-square w-full rounded-xl object-cover"
+                    />
+                  ) : null}
+                  <span className="mos-inspo-kind">{i.source_label}</span>
+                  <span className="mos-inspo-title">{i.title}</span>
+                  {i.note ? <span>{i.note}</span> : null}
+                  {i.url ? (
+                    <a className="truncate text-accent hover:underline" href={i.url} target="_blank" rel="noopener noreferrer">
+                      {i.url}
+                    </a>
+                  ) : null}
+                  <ActionForm
+                    action={removeInspiration.bind(null, org, brand, i.id)}
+                    submitLabel="Remove"
+                    pendingLabel="Removing…"
+                    variant="secondary"
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="caught" className="mp-section mt-8">
+        <h2 id="caught">Caught for you</h2>
+        <p>
+          What your AI team noticed by itself: big events and viral trends coming up in the world and where you sell,
+          festivals and seasons ahead, searches rising for you, and changes at the competitors you watch. Keep one as an
+          inspiration to make a post about it.
+        </p>
+        <div className="mos-scout" data-testid="trend-scout">
+          <Art name="sparkles" size={40} />
+          <div>
+            <span className="mos-inspo-title">What&apos;s coming up</span>
+            <p className="text-[13px] text-fg-muted">
+              {!scout.ready
+                ? "Your AI team will soon spot big launches, award nights, films, sporting events and viral trends for you. It is being tested first."
+                : scouting
+                  ? "Your AI team is looking at big launches, award nights, films, sporting events and viral trends. It takes a minute."
+                  : scout.latest?.status === "failed"
+                    ? `It could not look this time: ${scout.latest.reason ?? "try again"}.`
+                    : scout.latest?.status === "found"
+                      ? `${scout.latest.summary ?? ""} ${scout.latest.knowledge_note ?? ""}`.trim()
+                      : "Ask your AI team which big launches, award nights, films, sporting events and viral trends are coming up for you. No setup needed."}
+            </p>
+          </div>
+          {scout.ready && !scouting ? (
+            <ActionForm
+              action={askTrendScout.bind(null, org, brand)}
+              submitLabel={scout.latest?.status === "found" ? "Look again" : "Ask what's coming up"}
+              pendingLabel="Asking…"
+              variant={scout.latest?.status === "found" ? "secondary" : "primary"}
+            />
+          ) : null}
+        </div>
+        {caught.length === 0 ? (
+          <p className="text-[13px] text-fg-muted">
+            Nothing new right now. Add{" "}
+            <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/festivals`}>
+              festivals and seasons
+            </Link>{" "}
+            or{" "}
+            <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/competitors`}>
+              competitors to watch
+            </Link>
+            , and connect Search Console to catch rising searches.
+          </p>
+        ) : (
+          <ul className="mp-grid-3">
+            {caught.map((c) => (
+              <li key={c.ref} className="mp-tile" data-testid="caught">
+                <Art name={CAUGHT_ART[c.kind] ?? "sparkles"} size={40} />
+                <span className="mos-inspo-kind">{CAUGHT_LABEL[c.kind] ?? c.kind}</span>
+                <span className="mp-tile-title">{c.title}</span>
+                <span className="mp-tile-sub">
+                  {c.kind === "scout" ? `${placeLabel(c.where)} · ` : ""}
+                  {dayLabel(c.day)} · {c.detail}
+                </span>
+                {c.kind === "scout" ? (
+                  <>
+                    {c.post_idea ? <span className="mp-tile-sub">Post idea: {c.post_idea}</span> : null}
+                    <span className="flex flex-wrap gap-1">
+                      <Badge tone="info">AI&apos;s suggestion: check it</Badge>
+                      {c.sure ? <Badge tone={c.sure === "high" ? "success" : "warning"}>{SCOUT_SURE[c.sure]}</Badge> : null}
+                    </span>
+                  </>
+                ) : null}
+                <span className="mt-auto">
+                  {kept.has(c.ref) ? (
+                    <Badge tone="success">Kept as an inspiration</Badge>
+                  ) : (
+                    <ActionForm
+                      action={keepCaught.bind(null, org, brand, c.ref, c.title)}
+                      submitLabel="Use as inspiration"
+                      pendingLabel="Keeping…"
+                      variant="secondary"
+                    />
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="ai-tools" className="mp-section mt-8">
+        <h2 id="ai-tools">Your AI tools</h2>
+        <p>The models and libraries your AI team works with, and whether each is on here.</p>
+        <ul className="mos-tools">
+          {tools.map((tool) => (
+            <li key={tool.key} className="mos-tool" data-testid="ai-tool">
+              <span className="mos-inspo-kind">{TOOL_KIND[tool.kind] ?? tool.kind}</span>
+              <span className="mos-tool-name">{tool.name}</span>
+              <span>
+                {tool.maker !== tool.name ? `${tool.maker}. ` : ""}
+                {tool.does}
+              </span>
+              <span className="mos-tool-state" data-state={tool.state}>
+                {TOOL_STATE[tool.state] ?? tool.state}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="by-hand" className="mp-section mt-8">
+        <h2 id="by-hand">Your briefs</h2>
+        <p>Every brief, whoever wrote it. You can also write one yourself.</p>
+        <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+          <Card className="overflow-x-auto p-0">
+            {briefs.length === 0 ? (
+              <div className="p-5">
+                <EmptyState title="No briefs yet" icon={PenLine}>
+                  Ask your AI team for a post, or write a brief yourself.
+                </EmptyState>
+              </div>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                  <tr>
+                    <th className="px-4 py-2 font-medium">
+                      <GlossaryTerm id="brief" />
+                    </th>
+                    <th className="px-4 py-2 font-medium">Channel</th>
+                    <th className="px-4 py-2 font-medium">Status</th>
+                    <th className="px-4 py-2 font-medium">Due</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {briefs.map((b) => (
+                    <tr key={b.id} data-testid="brief">
+                      <td className="px-4 py-2">
+                        <Link className="font-medium hover:underline" href={`${base}/briefs/${b.id}`}>
+                          {b.topic}
+                        </Link>
+                        <p className="flex items-center gap-1.5 text-[12px] text-fg-muted">
+                          Version {b.version}
+                          {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                        </p>
+                      </td>
+                      <td className="px-4 py-2 text-fg-muted">{placement(b)}</td>
+                      <td className="px-4 py-2">
+                        <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
+                      </td>
+                      <td className="px-4 py-2 tabular-nums text-fg-muted">{b.due_on ? dayLabel(b.due_on) : "–"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
+          <Card className="self-start">
+            <Disclosure label="Write a brief yourself" openLabel="Write a brief yourself">
+              <p className="mb-4 text-[13px] text-fg-muted">
+                The brief takes its topic, goal, number to track, channel and format from the calendar entry.
+              </p>
+              {open.length === 0 ? (
+                <p className="text-[13px] text-fg-muted">
+                  Every calendar entry in the next six months has a brief.{" "}
+                  <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/calendar`}>
+                    Plan an entry
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <ActionForm action={startBrief.bind(null, org, brand)} submitLabel="Start brief">
+                  <Field id="entry" label="Calendar entry">
+                    <Select id="entry" name="calendar_entry_id" required defaultValue="">
+                      <option value="" disabled>
+                        Choose…
+                      </option>
+                      {open.map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {wallClock(e.planned_local)} · {placement(e)} · {e.topic}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field
+                    id="key-messages"
+                    label="Key messages (optional)"
+                    hint="One per line. You can add them later, but a brief needs at least one before it goes for review."
+                  >
+                    <Textarea id="key-messages" name="key_messages" rows={3} maxLength={5000} />
+                  </Field>
+                  <Field id="cta" label="What readers should do (optional)" hint="A call to action, such as Book now.">
+                    <Input id="cta" name="cta" maxLength={200} />
+                  </Field>
+                  {inspirations.length > 0 ? (
+                    <fieldset className="flex flex-col gap-1.5">
+                      <legend className="mb-1 text-[13px] font-medium">Inspirations it must cover (optional)</legend>
+                      {inspirations.slice(0, 12).map((i) => (
+                        <label key={i.id} className="flex items-start gap-2 text-[13px]">
+                          <input type="checkbox" name="inspiration_ids" value={i.id} />
+                          <span>{i.title}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  ) : null}
+                </ActionForm>
+              )}
+            </Disclosure>
+          </Card>
+        </div>
+      </section>
     </>
   );
 }

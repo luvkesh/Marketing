@@ -170,6 +170,7 @@ def with_translator(monkeypatch: pytest.MonkeyPatch, *, active: bool) -> None:
 async def test_asking_needs_the_translator_on_and_one_ask_at_a_time(
     t: Team, test_db: DbHandles, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    with_translator(monkeypatch, active=False)
     await set_languages(t)
     a = await approved_adaptation(t, test_db, copy=ORIGINAL)
     path = f"/adaptations/{a['id']}/translation-drafts"

@@ -128,6 +128,7 @@ const SECTIONS = [
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
+  ["studio", "Studio"],
   ["landing", "Landing page"],
 ] as const;
 
@@ -972,6 +973,37 @@ export default function CssLibrary() {
             </div>
           </article>
           <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
+        </Section>
+
+        <Section
+          id="studio"
+          title="Studio"
+          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, and an AI tool with its state said in words."
+        >
+          <div className="mos-drop" data-over="false">
+            <strong>Drop a picture here</strong>
+            <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+          </div>
+          <ul className="mos-inspos mt-4">
+            <li className="mos-inspo">
+              <span className="mos-inspo-kind">Something trending</span>
+              <span className="mos-inspo-title">A GTA 6 style meme</span>
+              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
+            </li>
+          </ul>
+          <div className="mos-scout mt-4">
+            <span className="mos-inspo-title">What&apos;s coming up</span>
+            <div>mos-scout · the trend scout&apos;s row: art, what it found, the button to ask</div>
+          </div>
+          <ul className="mos-tools mt-4">
+            <li className="mos-tool">
+              <span className="mos-tool-name">Claude Opus 5.5</span>
+              <span>Writes your posts. mos-tools · mos-tool · mos-tool-name</span>
+              <span className="mos-tool-state" data-state="on">
+                On (mos-tool-state, data-state on, practice or off)
+              </span>
+            </li>
+          </ul>
         </Section>
 
         <Section

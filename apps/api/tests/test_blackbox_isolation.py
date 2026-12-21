@@ -106,6 +106,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "scheduled-tasks/": "scheduled_task",
     "video-jobs/": "video_job",
     "photo-posts/": "photo_post",
+    "auto-posts/": "auto_post",
+    "inspirations/": "inspiration",
     "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
@@ -1012,6 +1014,35 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
         },
     )
     assert photo_post.status_code == 201, photo_post.text
+    # An inspiration, and a post B's AI team makes for a new entry, covering it.
+    inspiration = await t.call(
+        "marketer", "POST", "/inspirations", {"kind": "note", "source": "trend", "title": MARKER}
+    )
+    assert inspiration.status_code == 201, inspiration.text
+    planned_entry = await t.call(
+        "marketer",
+        "POST",
+        "/calendar-entries",
+        {
+            "topic": MARKER,
+            "objective_id": t.objective,
+            "kpi_key": "engaged_sessions",
+            "channel": "instagram",
+            "format": "carousel",
+            "planned_local": "2027-02-05T10:00:00",
+        },
+    )
+    assert planned_entry.status_code == 201, planned_entry.text
+    auto_post = await t.call(
+        "marketer",
+        "POST",
+        "/auto-posts",
+        {
+            "calendar_entry_id": planned_entry.json()["id"],
+            "inspiration_ids": [inspiration.json()["id"]],
+        },
+    )
+    assert auto_post.status_code == 201, auto_post.text
     # A requested video, queued until a worker makes it.
     video = await t.call("owner", "POST", "/assets/videos", {"title": "b-video", "prompt": MARKER})
     assert video.status_code == 202, video.text

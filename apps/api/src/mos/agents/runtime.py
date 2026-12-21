@@ -130,6 +130,7 @@ CREDIT_ACTION: Final[Mapping[str, Action]] = {
     "cmo.strategist": "report",
     "d2.keyword_analyst": "report",
     "d2.market_researcher": "report",
+    "d2.trend_scout": "report",
     "d3.opportunity_analyst": "report",
     "d7.seo_strategist": "report",
     "d8.media_buyer": "report",

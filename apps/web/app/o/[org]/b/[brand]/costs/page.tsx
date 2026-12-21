@@ -58,7 +58,7 @@ export default async function Costs({
         title="Costs"
         description="What the AI cost you, by team, AI team member and task. Every try is counted, so every view adds up to the same total."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         {/* min-w-0: a grid column is as wide as its widest child unless told it may shrink,
             and the table then pushed the whole page wider than a phone. */}
         <div className="flex min-w-0 flex-col gap-4">

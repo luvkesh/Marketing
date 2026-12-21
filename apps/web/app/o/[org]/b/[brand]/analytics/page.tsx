@@ -128,7 +128,7 @@ export default async function Analytics({
         <span className="text-fg-muted"> · which published posts beat the brand&apos;s usual ones, and why</span>
       </p>
       <ResultsOverview org={org} brand={brand} query={query} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-3">
           {!calc ? (
             <Card>

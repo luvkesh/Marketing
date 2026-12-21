@@ -13,6 +13,7 @@ import {
   patternWords,
   previewDocument,
   zoneText,
+  zoneWhy,
 } from "@/lib/sites";
 
 describe("site changes", () => {
@@ -99,6 +100,11 @@ describe("site changes", () => {
     expect(patternWords("/robots.txt")).toBe("/robots.txt");
     expect(patternWords("/flights-*")).toBe("/flights-*");
     expect(zoneText({ kind: "resource", pattern: "theme", source: "platform" })).toBe("theme files (protected by the CMS)");
+    // The reason and the zone read as two sentences, not a bracket inside a bracket.
+    expect(zoneWhy({ kind: "path", pattern: "**/cart/**", source: "default", reason: "Cart pages hold orders in progress." })).toBe(
+      `Cart pages hold orders in progress. It covers ${zoneText({ kind: "path", pattern: "**/cart/**", source: "default" })}.`,
+    );
+    expect(zoneWhy({ kind: "path", pattern: "**/x/**", source: "default", reason: "Ours" })).toMatch(/^Ours\. It covers /);
   });
 
   it("turns site problems into messages, naming the protecting zone", () => {

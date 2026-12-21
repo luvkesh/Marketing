@@ -16,6 +16,7 @@ import {
   ZONE_ROLES,
   changeKindLabel,
   zoneText,
+  zoneWhy,
 } from "@/lib/sites";
 
 import { addZone, removeZone } from "../actions";
@@ -129,7 +130,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                     </div>
                     {p.protected && p.zone ? (
                       <span className="text-fg-muted" data-testid="protected-why">
-                        Protected, never changed here: {p.zone.reason} ({zoneText(p.zone)}). Change it in your website
+                        Protected, never changed here: {zoneWhy(p.zone)} Change it in your website
                         editor itself.
                       </span>
                     ) : canWrite && writable.has(p.kind) ? (

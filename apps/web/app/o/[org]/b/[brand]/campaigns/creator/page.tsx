@@ -4,6 +4,7 @@ import Link from "next/link";
 import { api, data } from "@/lib/api";
 import { channelLabel, formatLabel } from "@/lib/calendar";
 import { groupKpis } from "@/lib/kpi-groups";
+import { can, roleIn } from "@/lib/roles";
 
 import { Creator, type CreatorChoices } from "./creator";
 
@@ -26,7 +27,7 @@ export default async function CampaignCreator({
   const here = `${base}/campaigns/creator${campaignId ? `?campaign=${campaignId}` : ""}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(here);
-  const [objectives, kpis, channels, campaign, series] = await Promise.all([
+  const [objectives, kpis, channels, campaign, series, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", {
         params: { path },
@@ -48,7 +49,9 @@ export default async function CampaignCreator({
           .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series", { params: { path: { ...path, campaign_id: campaignId } } })
           .then((r) => data(r, here))
       : Promise.resolve([]),
+    client.GET("/api/v1/me").then((r) => data(r, here)),
   ]);
+  const canPlan = can(roleIn(me, org), "planning.write");
   const choices: CreatorChoices = {
     objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
     kpiGroups: groupKpis(kpis).map((g) => ({
@@ -67,6 +70,8 @@ export default async function CampaignCreator({
         name: campaign.name,
         hasGoal: campaign.objective_ids.length > 0 && campaign.kpi_keys.length > 0,
         series: series.map((s) => s.name),
+        // A follow-up is usually about the same thing as the series before it.
+        theme: series.at(-1)?.theme ?? "",
       }
     : null;
 
@@ -85,7 +90,11 @@ export default async function CampaignCreator({
           </Link>
         }
       />
-      <Creator key={campaignId ?? "new"} org={org} brand={brand} choices={choices} followUp={followUp} />
+      {canPlan ? (
+        <Creator key={campaignId ?? "new"} org={org} brand={brand} choices={choices} followUp={followUp} />
+      ) : (
+        <p className="text-sm text-fg-muted">You can read campaigns. People who plan campaigns make series of posts.</p>
+      )}
     </>
   );
 }

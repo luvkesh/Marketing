@@ -38,6 +38,7 @@ interface FollowUp {
   name: string;
   hasGoal: boolean;
   series: string[];
+  theme: string;
 }
 
 export function Creator({ org, brand, choices, followUp }: { org: string; brand: string; choices: CreatorChoices; followUp: FollowUp | null }) {
@@ -55,6 +56,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
       ? [
           blankPart({
             name: "Follow-up",
+            theme: followUp.theme,
             story: "explainer",
             kind: "every_n_days",
             every: "2",
@@ -305,7 +307,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
         ) : null}
       </div>
 
-      <aside aria-labelledby="posts-heading" className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-6 xl:self-start">
+      <aside aria-labelledby="posts-heading" className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-20 xl:self-start">
         <section className="camp-new flex flex-col gap-4">
           <div className="camp-new-head !mb-0">
             <Art name="calendar" size={44} />

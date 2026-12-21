@@ -292,7 +292,7 @@ export default async function Setup({
           pendingLabel="Starting…"
           bar={{ start: <SkipLink base={base} step="start" />, flat: true }}
         >
-          <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
             <div className="flex min-w-0 flex-col gap-4">
               <label className="mos-hero-input flex items-center gap-3">
                 <Globe aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
@@ -532,7 +532,7 @@ export default async function Setup({
           />
         </QuestionCard>
         <QuestionCard title="Something more specific?" hint="Optional. Exact targets can wait." art={<Art name="lightbulb" size={72} />}>
-          <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
             <Field id="own_goal" label="Or write your own (optional)">
               <Input id="own_goal" name="own_goal" maxLength={200} placeholder="e.g. Fill the Goa tours for December" />
             </Field>
@@ -783,7 +783,7 @@ export default async function Setup({
         }
         stacked
       >
-        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
           <ul className="flex flex-col divide-y divide-border">
             {STEPS.map((s) => (
               <li key={s.key} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -832,7 +832,7 @@ export default async function Setup({
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="lg:sticky lg:top-6 lg:row-span-2 lg:self-start">{rail}</aside>
+      <aside className="lg:sticky lg:top-20 lg:row-span-2 lg:self-start">{rail}</aside>
       <div className="min-w-0 max-lg:-order-1">
         <header className="flex flex-col gap-2">
           <h1 className="mos-premium text-[2.4rem] leading-tight text-fg sm:text-5xl">

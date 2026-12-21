@@ -209,12 +209,34 @@ class BlueskyConnector:
     def _xrpc(self, method: str) -> str:
         return f"{self._base}/xrpc/{method}"
 
+    async def _call(
+        self,
+        verb: str,
+        method: str,
+        what: str,
+        *,
+        headers: Mapping[str, str] | None = None,
+        params: Mapping[str, str] | None = None,
+        body: Mapping[str, object] | None = None,
+    ) -> httpx.Response:
+        """One XRPC call. A network failure (no answer, a timeout) is transient: the record
+        key makes a retried post safe, and a person connecting is told to try again
+        instead of seeing a server error."""
+        try:
+            return await self._http.request(
+                verb, self._xrpc(method), headers=headers, params=params, json=body
+            )
+        except httpx.TransportError as exc:
+            raise TransientError(f"{PRODUCT} could not be reached ({what})") from exc
+
     async def _session(self, identifier: str, password: SecretStr | None) -> dict[str, object]:
         if password is None:
             raise AuthExpiredError(f"no {PRODUCT} app password was given for this call")
-        response = await self._http.post(
-            self._xrpc("com.atproto.server.createSession"),
-            json={"identifier": identifier, "password": password.get_secret_value()},
+        response = await self._call(
+            "POST",
+            "com.atproto.server.createSession",
+            "sign in",
+            body={"identifier": identifier, "password": password.get_secret_value()},
         )
         _raise_for(response, "sign in")
         body = _json(response, "sign in")
@@ -270,8 +292,10 @@ class BlueskyConnector:
         return text
 
     async def _record(self, did: str, rkey: str) -> httpx.Response:
-        return await self._http.get(
-            self._xrpc("com.atproto.repo.getRecord"),
+        return await self._call(
+            "GET",
+            "com.atproto.repo.getRecord",
+            "read the post",
             params={"repo": did, "collection": COLLECTION, "rkey": rkey},
         )
 
@@ -283,10 +307,12 @@ class BlueskyConnector:
             if not TID.fullmatch(rkey):
                 raise PermanentError("no post to delete")
             did, headers = await self._write_session(account)
-            response = await self._http.post(
-                self._xrpc("com.atproto.repo.deleteRecord"),
+            response = await self._call(
+                "POST",
+                "com.atproto.repo.deleteRecord",
+                "delete the post",
                 headers=headers,
-                json={"repo": did, "collection": COLLECTION, "rkey": rkey},
+                body={"repo": did, "collection": COLLECTION, "rkey": rkey},
             )
             _raise_for(response, "delete the post")
             return ExecutionResult("succeeded", rkey, response.content)
@@ -303,10 +329,12 @@ class BlueskyConnector:
         if facets:
             record["facets"] = facets
         did, headers = await self._write_session(account)
-        response = await self._http.post(
-            self._xrpc("com.atproto.repo.createRecord"),
+        response = await self._call(
+            "POST",
+            "com.atproto.repo.createRecord",
+            "post",
             headers=headers,
-            json={"repo": did, "collection": COLLECTION, "rkey": rkey, "record": record},
+            body={"repo": did, "collection": COLLECTION, "rkey": rkey, "record": record},
         )
         if response.status_code == 400 and (await self._record(did, rkey)).status_code == 200:
             # Our record key is taken: an earlier send of this publication made the post.

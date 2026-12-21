@@ -1,6 +1,7 @@
 import { Badge, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
 import { CalendarClock, FilePlus2, FileSearch, Megaphone, PencilLine, type LucideIcon } from "lucide-react";
 
+import { can, roleIn } from "@/lib/roles";
 import { ActionForm } from "@/components/action-form";
 import { AssistantLogo } from "@/components/assistant-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -50,12 +51,15 @@ export default async function AiSearch({
   const client = await api(`/o/${org}/b/${brand}/ai-search`);
   const path = { org_id: org, brand_id: brand };
   const base = "/api/v1/orgs/{org_id}/brands/{brand_id}" as const;
-  const [questions, checks, assistants, profile] = await Promise.all([
+  const [questions, checks, assistants, profile, me] = await Promise.all([
     client.GET(`${base}/ai-search-questions`, { params: { path } }).then((r) => data(r)),
     client.GET(`${base}/ai-search-checks`, { params: { path, query: { limit: 8 } } }).then((r) => data(r)),
     client.GET(`${base}/ai-search/assistants`, { params: { path, query: { realm: "live" } } }).then((r) => data(r)),
     client.GET(`${base}/ai-search/profile`, { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Starting checks and changing questions or names needs knowledge.write (the API checks it too).
+  const canWrite = can(roleIn(me, org), "knowledge.write");
   const tasks = await client.GET(`${base}/scheduled-tasks`, { params: { path } }).then((r) => r.data ?? []);
   const weekly = tasks.find((t) => t.kind === "ai_search_check" && t.status === "active") ?? null;
   const latest = checks[0] ?? null;
@@ -124,11 +128,15 @@ export default async function AiSearch({
                   {all ? heard(all) : "No answers yet"}
                 </p>
                 {total ? (
-                  <p className="-mt-2 text-[13px] text-fg-muted">Your site was a source in {total.cited}.</p>
+                  <p className="-mt-2 text-[13px] text-fg-muted">
+                    {total.cited === 0
+                      ? "None of these answers used your site as a source."
+                      : `Your site was a source in ${total.cited} of ${total.answered}.`}
+                  </p>
                 ) : null}
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <span className="ais-pill">Latest check, {day(latest.checked_on)}</span>
-                  {demo ? <Badge tone="warning">demo</Badge> : null}
+                  {demo ? <Badge tone="warning">Test data</Badge> : null}
                   {latest.status === "running" ? <Badge tone="info">asking…</Badge> : null}
                 </div>
               </>
@@ -148,7 +156,8 @@ export default async function AiSearch({
                         <h3 className="text-[15px] font-semibold">{a.name}</h3>
                         <span className="flex items-center gap-1.5 text-[12px] whitespace-nowrap text-fg-muted">
                           <span className="ais-dot" data-on={a.available} />
-                          {a.available ? "Connected" : "Not connected"}
+                          {/* A test check has made-up answers from every assistant, connected or not. */}
+                          {demo ? "Test answers" : a.available ? "Connected" : "Not connected"}
                         </span>
                       </div>
                     </div>
@@ -167,6 +176,7 @@ export default async function AiSearch({
               })}
             </div>
 
+            {canWrite ? (
             <div className="flex flex-wrap items-start gap-3">
               <ActionForm action={startCheck.bind(null, org, brand, "live")} submitLabel="Check now" pendingLabel="Asking…" />
               <ActionForm
@@ -188,6 +198,7 @@ export default async function AiSearch({
                 <ActionForm action={checkWeekly.bind(null, org, brand)} submitLabel="Check every week" variant="secondary" />
               )}
             </div>
+            ) : null}
             {assistants.some((a) => !a.available) ? (
               <p className="text-[13px] text-fg-muted" data-testid="ai-search-not-connected">
                 Not connected yet:{" "}
@@ -337,7 +348,7 @@ export default async function AiSearch({
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-semibold">{SUGGESTION_TITLE[s.kind]}</h3>
-                      {demo ? <Badge tone="warning">demo</Badge> : null}
+                      {demo ? <Badge tone="warning">Test data</Badge> : null}
                     </div>
                     <p className="mt-1 text-[13px] text-fg-muted">For “{s.question}”</p>
                     <p className="mt-2 text-[14px] leading-relaxed">{s.text}</p>
@@ -472,16 +483,19 @@ export default async function AiSearch({
                 <li key={q.id} className="flex flex-wrap items-center gap-3 py-2.5 text-[14px]" data-testid="ai-search-question">
                   <span className="min-w-0 flex-1">{q.text}</span>
                   {q.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
+                  {canWrite ? (
                   <ActionForm
                     action={setQuestionStatus.bind(null, org, brand, q.id, q.status === "active" ? "paused" : "active")}
                     submitLabel={q.status === "active" ? "Pause" : "Ask again"}
                     variant="secondary"
                     className="flex items-center gap-2"
                   />
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
+          {canWrite ? (
           <ActionForm
             action={addQuestion.bind(null, org, brand)}
             submitLabel="Add question"
@@ -496,6 +510,7 @@ export default async function AiSearch({
               <Input id="ai-question" name="text" required minLength={5} maxLength={300} placeholder="best travel agent for Europe trips" />
             </Field>
           </ActionForm>
+          ) : null}
         </section>
 
         <section aria-label="What counts as you" className="ais-panel" hidden={tab !== "settings"}>
@@ -521,6 +536,7 @@ export default async function AiSearch({
             ))}
             <span className="ais-pill">Asked for {profile.country}</span>
           </div>
+          {canWrite ? (
           <Disclosure label="Change names and websites" openLabel="Close" keepMounted className="mt-3">
             <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save" className="mt-3 grid gap-3">
               <Field id="ai-names" label="Other spellings of your name (comma separated)">
@@ -534,6 +550,7 @@ export default async function AiSearch({
               </Field>
             </ActionForm>
           </Disclosure>
+          ) : null}
         </section>
       </div>
     </>

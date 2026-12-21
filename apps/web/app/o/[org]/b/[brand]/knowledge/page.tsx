@@ -34,7 +34,7 @@ export default async function KnowledgeDocuments({
         description="Your own documents the AI may quote, such as brochures and FAQs. Every file is virus-checked before it is read."
       />
       <KnowledgeTabs base={base} active="" />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="overflow-x-auto p-0">
           {documents.length === 0 ? (
             <div className="p-5">

@@ -12,7 +12,8 @@ summary:
   hi: साइन अप करें, अपनी AI टीम को अपने व्यवसाय के बारे में बताएँ, और अपने खाते जोड़ें।
 languages: [en, hi]
 fixture: none
-music: calm
+music: bright
+narrator: heart
 icon: rocket
 
 chapters:
@@ -94,6 +95,7 @@ chapters:
         say:
           - en: We email you a code, to check that the address is really yours. Type it in, and confirm.
             hi: हम आपको ईमेल पर एक कोड भेजते हैं, यह जाँचने के लिए कि पता सच में आपका है। उसे लिखें, और पक्का करें।
+            say_as: { address: noun }
         steps:
           - { do: ring, target: { text: We emailed a code }, line: 0 }
           - { do: type, target: { label: Code from the email }, text: "123456" }
@@ -138,6 +140,7 @@ chapters:
             hi: "दूसरा हिस्सा: आपका व्यवसाय। आपकी एआई टीम आपकी वेबसाइट, और आपके इंस्टाग्राम पेज से शुरू करती है।"
           - en: Tick the box to say it's your own site. Then click Read and fill in for me.
             hi: यह बताने के लिए बॉक्स पर टिक करें कि साइट आपकी अपनी है। फिर रीड एंड फ़िल इन फ़ॉर मी पर क्लिक करें।
+            say_as: { read: present }
         steps:
           - { do: ring, target: { role: link, name: Start here }, line: 0 }
           - { do: type, target: { label: Your website }, text: sunriseholidays.example, line: 0 }
@@ -256,6 +259,7 @@ chapters:
               hi: कनेक्ट पर क्लिक करें, और आप उसी प्लेटफ़ॉर्म के अपने पेज पर साइन इन करते हैं। ऑटोग्रो एक्स आपके पासवर्ड कभी नहीं देखता।
           - en: Skip any you don't use. You can connect more whenever you like, from the Connected accounts page.
             hi: जो इस्तेमाल नहीं करते, उन्हें छोड़ दें। आप जब चाहें, कनेक्टेड अकाउंट्स पेज से और खाते जोड़ सकते हैं।
+            say_as: { use: verb }
         steps:
           - { do: ring, target: { role: heading, name: Connect your accounts }, line: 0 }
           - { do: hover, target: { role: button, name: Connect, nth: 0 }, line: 1 }

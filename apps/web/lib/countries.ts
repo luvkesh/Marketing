@@ -16,6 +16,19 @@ const CALLING_CODES: Record<string, string> = {
 
 export const DEFAULT_COUNTRY = "IN";
 
+/** Each listed country's own currency (ISO 4217), for a market whose currency is left empty. */
+const CURRENCIES: Record<string, string> = {
+  AE: "AED", AR: "ARS", AT: "EUR", AU: "AUD", BD: "BDT", BE: "EUR", BH: "BHD", BR: "BRL", BT: "BTN", CA: "CAD",
+  CH: "CHF", CL: "CLP", CN: "CNY", CO: "COP", CZ: "CZK", DE: "EUR", DK: "DKK", EG: "EGP", ES: "EUR", FI: "EUR",
+  FR: "EUR", GB: "GBP", GR: "EUR", HK: "HKD", ID: "IDR", IE: "EUR", IL: "ILS", IN: "INR", IT: "EUR", JP: "JPY",
+  KE: "KES", KR: "KRW", KW: "KWD", LK: "LKR", MV: "MVR", MX: "MXN", MY: "MYR", NG: "NGN", NL: "EUR", NO: "NOK",
+  NP: "NPR", NZ: "NZD", OM: "OMR", PH: "PHP", PK: "PKR", PL: "PLN", PT: "EUR", QA: "QAR", SA: "SAR", SE: "SEK",
+  SG: "SGD", TH: "THB", TR: "TRY", US: "USD", VN: "VND", ZA: "ZAR",
+};
+
+/** "AED" for AE; null for a country outside the list. */
+export const currencyOf = (country: string): string | null => CURRENCIES[country.toUpperCase()] ?? null;
+
 /** The countries offered, with the current one kept even if it is not in the list. */
 export function countryChoices(current: string): string[] {
   const all = Object.keys(CALLING_CODES);

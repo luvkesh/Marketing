@@ -1,0 +1,243 @@
+format: 1
+id: academy-emails-that-get-read
+kind: academy
+title:
+  en: "Your open rate is lying: emails that really get read"
+  hi: "आपका ओपन रेट झूठ बोलता है: ऐसे ईमेल जो सच में पढ़े जाएँ"
+title_say_as: { read: past }
+summary:
+  en: Why Apple Mail counts opens nobody made, the subject line test that raised millions, how to judge a test by clicks, and why an easy way out keeps you in the inbox.
+  hi: ऐपल मेल ऐसे ओपन क्यों गिनता है जो किसी ने किए ही नहीं, वह सब्जेक्ट लाइन टेस्ट जिसने करोड़ों जुटाए, टेस्ट को क्लिक से कैसे परखें, और बाहर का आसान रास्ता आपको इनबॉक्स में क्यों रखता है।
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: aoede
+icon: mail
+sources:
+  - { title: "Mail Privacy Protection and privacy (Apple, legal privacy page)", url: "https://www.apple.com/legal/privacy/data/en/mail-privacy-protection/" }
+  - { title: "Apple privacy changes FAQ: Mail Privacy Protection and open rates (Mailchimp)", url: "https://mailchimp.com/help/apple-privacy-faq/" }
+  - { title: "Odd Obama email subject lines drew huge cash (ABC News, Devin Dwyer, 29 November 2012, confirming Bloomberg Businessweek)", url: "https://abcnews.com/blogs/politics/2012/11/odd-obama-email-subject-lines-drew-huge-cash" }
+  - { title: "Email sender guidelines (Google, Gmail Help)", url: "https://support.google.com/a/answer/81126" }
+  - { title: "Email sender guidelines FAQ (Google, Gmail Help)", url: "https://support.google.com/mail/answer/14229414?hl=en" }
+  - { title: "Sender best practices (Yahoo Senders Hub)", url: "https://senders.yahooinc.com/best-practices" }
+
+chapters:
+  - id: fake-opens
+    title: { en: Opens nobody made, hi: ऐसे ओपन जो किसी ने किए ही नहीं }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Email, past the basics", hi: "ईमेल, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: An email can count as opened, hi: एक ईमेल खुला हुआ गिना जा सकता है }, line: 0 }
+              - { text: { en: when nobody opened it., hi: जब किसी ने उसे खोला ही नहीं। }, accent: { en: nobody, hi: किसी ने }, line: 1 }
+        say:
+          - en: Most email reports lead with one number, the open rate. And for many of your readers, it no longer means what it says.
+            say_as: { lead: to-lead }
+            hi: ज़्यादातर ईमेल रिपोर्ट एक नंबर से शुरू होती हैं, ओपन रेट। और आपके बहुत से पाठकों के लिए अब इसका वह मतलब नहीं रहा जो लगता है।
+          - en: Since 2021, Apple Mail can make an email count as opened when nobody looked at it at all.
+            hi: 2021 से ऐपल मेल की वजह से कोई ईमेल खुला हुआ गिना जा सकता है, जबकि किसी ने उसे देखा तक नहीं।
+      - id: apple
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "Protect Mail Activity downloads remote content in the background by default… regardless of whether you engage with the email.", hi: "प्रोटेक्ट मेल एक्टिविटी डिफ़ॉल्ट रूप से रिमोट कंटेंट बैकग्राउंड में डाउनलोड करता है… चाहे आप ईमेल से जुड़ें या नहीं।" }
+            accent: { en: regardless of whether you engage, hi: चाहे आप ईमेल से जुड़ें या नहीं }
+            who: Apple
+            role: { en: "on Mail Privacy Protection", hi: "मेल प्राइवेसी प्रोटेक्शन के बारे में" }
+            source: "Apple, Mail Privacy Protection and privacy"
+            line: 0
+        say:
+          - en: Apple says it in its own words. When a person turns on Protect Mail Activity, Mail downloads an email's pictures in the background, whether or not they ever engage with it.
+            hi: ऐपल ख़ुद यह कहता है। जब कोई प्रोटेक्ट मेल एक्टिविटी चालू करता है, तो मेल ईमेल की तस्वीरें बैकग्राउंड में डाउनलोड कर लेता है, चाहे वे उससे कभी जुड़ें या नहीं।
+          - en: Email tools count an open with a tiny invisible picture. Mailchimp says Apple Mail preloads it, so those opens are inflated and inaccurate.
+            speak: { en: "Email tools count an open with a tiny invisible picture. Mail chimp says Apple Mail preloads it, so those opens are inflated and inaccurate." }
+            hi: ईमेल टूल एक छोटी सी अदृश्य तस्वीर से ओपन गिनते हैं। मेलचिम्प कहता है कि ऐपल मेल उसे पहले से लोड कर लेता है, इसलिए ये ओपन बढ़े हुए और ग़लत होते हैं।
+      - id: what-to-trust
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: Which number to believe, hi: किस नंबर पर भरोसा करें }
+            left:
+              label: { en: Open rate, hi: ओपन रेट }
+              text: { en: Counts opens a mail app made on its own, hi: वे ओपन भी गिनता है जो मेल ऐप ने ख़ुद किए }
+              note: { en: "Inflated, and you cannot tell by how much", hi: "बढ़ा हुआ, और पता नहीं कितना" }
+              line: 0
+            right:
+              label: { en: "Clicks, replies, bookings", hi: "क्लिक, जवाब, बुकिंग" }
+              text: { en: Only a real person can do these, hi: ये सिर्फ़ असली इंसान कर सकता है }
+              accent: { en: real person, hi: असली इंसान }
+              note: { en: Not changed by Apple's privacy feature, hi: ऐपल के प्राइवेसी फ़ीचर से नहीं बदलते }
+              line: 1
+            verdict: { text: { en: "Judge every email by what people did after reading it", hi: "हर ईमेल को इस पर परखिए कि पढ़ने के बाद लोगों ने क्या किया" }, accent: { en: what people did, hi: लोगों ने क्या किया }, line: 2 }
+            source: "Mailchimp, Apple privacy changes FAQ"
+        say:
+          - en: So an open rate that jumps can be nothing more than more readers on iPhones.
+            hi: इसलिए अचानक बढ़ा ओपन रेट बस इतना हो सकता है कि ज़्यादा पाठक आईफ़ोन पर हैं।
+          - en: Clicks are different. Mailchimp points out that clicks and purchases are stronger signs than opens, and Apple's feature does not touch them.
+            speak: { en: "Clicks are different. Mail chimp points out that clicks and purchases are stronger signs than opens, and Apple's feature does not touch them." }
+            hi: क्लिक अलग हैं। मेलचिम्प बताता है कि क्लिक और ख़रीदारी ओपन से ज़्यादा पक्के संकेत हैं, और ऐपल का फ़ीचर उन्हें नहीं छूता।
+          - en: So judge every email by what people did after reading it. A click on a trip, a reply, a booking.
+            hi: इसलिए हर ईमेल को इस पर परखिए कि पढ़ने के बाद लोगों ने क्या किया। किसी ट्रिप पर क्लिक, एक जवाब, एक बुकिंग।
+
+  - id: millions
+    title: { en: The subject line test that raised millions, hi: वह सब्जेक्ट लाइन टेस्ट जिसने करोड़ों जुटाए }
+    scenes:
+      - id: obama
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Two subject lines, one campaign, 2012", hi: "दो सब्जेक्ट लाइन, एक कैंपेन, 2012" }
+            kind: bar
+            unit: { en: "Raised by one email, US dollars", hi: "एक ईमेल से जुटाए गए, अमेरिकी डॉलर" }
+            points:
+              - { x: { en: "“Thankful every day”", hi: "“Thankful every day”" }, y: 0.55, label: { en: "$0.55M", hi: "$0.55M" } }
+              - { x: { en: "“I will be outspent”", hi: "“I will be outspent”" }, y: 2.5, label: { en: "$2.5M", hi: "$2.5M" } }
+            highlight: { index: 0, text: { en: "Under a quarter as much", hi: "एक चौथाई से भी कम" }, line: 1 }
+            source: "ABC News and Bloomberg Businessweek, November 2012"
+            line: 0
+        say:
+          - en: Here is what testing subject lines is worth. In 2012, Barack Obama's campaign had twenty full-time email writers, and sent each version to small lists first.
+            speak: { en: "Here is what testing subject lines is worth. In 2012, [Barack](/bəɹˈɑk/) Obama's campaign had twenty full-time email writers, and sent each version to small lists first." }
+            say_as: { subject: noun }
+            hi: सब्जेक्ट लाइन टेस्ट करने की क़ीमत देखिए। 2012 में बराक ओबामा के कैंपेन में बीस फ़ुल टाइम ईमेल लेखक थे, और हर वर्ज़न पहले छोटी लिस्ट पर भेजा जाता था।
+          - en: One subject, I will be outspent, raised two and a half million dollars in a single send. Another, Thankful every day, raised about five hundred and forty-five thousand.
+            say_as: { subject: noun }
+            hi: एक सब्जेक्ट, “आई विल बी आउटस्पेंट”, ने एक ही बार भेजने में ढाई मिलियन डॉलर जुटाए। दूसरा, “थैंकफ़ुल एवरी डे”, करीब पाँच लाख पैंतालीस हज़ार डॉलर।
+          - en: And by the reporting at the time, the most effective of all was a subject of just one word. Hey.
+            say_as: { subject: noun }
+            hi: और उस समय की रिपोर्टिंग के मुताबिक़ सबसे असरदार था सिर्फ़ एक शब्द का सब्जेक्ट। “हे”।
+      - id: inbox
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: Why it works, hi: यह क्यों चलता है }
+            title: { en: "Sound like a person, not a newsletter", hi: "न्यूज़लेटर नहीं, इंसान जैसा लगिए" }
+            platform: google
+            format: inbox
+            side: left
+            emails:
+              - { from: "Travel deals", subject: { en: "December newsletter: offers inside", hi: "दिसंबर न्यूज़लेटर: अंदर ऑफ़र" }, preview: { en: "View this email in your browser…", hi: "यह ईमेल अपने ब्राउज़र में देखें…" }, line: 0 }
+              - { from: "Priya at Sunrise Holidays", subject: { en: "the hill town nobody has told you about", hi: "वह पहाड़ी शहर जिसके बारे में किसी ने नहीं बताया" }, accent: { en: nobody has told you about, hi: किसी ने नहीं बताया }, preview: { en: "Two hours from Shimla, and almost empty in January.", hi: "शिमला से दो घंटे, और जनवरी में लगभग ख़ाली।" }, best: true, line: 1 }
+              - { from: "Bank alerts", subject: { en: "Your monthly statement", hi: "आपका मासिक स्टेटमेंट" }, preview: { en: "Your statement is ready…", hi: "आपका स्टेटमेंट तैयार है…" } }
+            callouts:
+              - { text: { en: "A name, the way a friend's email arrives", hi: "एक नाम, जैसे किसी दोस्त का ईमेल आता है" }, line: 1 }
+              - { text: { en: A subject that opens a question, hi: ऐसा सब्जेक्ट जो सवाल जगाए }, accent: { en: opens a question, hi: सवाल जगाए }, line: 2 }
+              - { text: { en: "Preview text that adds, never 'view in browser'", hi: "प्रीव्यू जो कुछ जोड़े, कभी “ब्राउज़र में देखें” नहीं" }, accent: { en: adds, hi: जोड़े }, line: 2 }
+        say:
+          - en: Look at your own inbox. Newsletters announce themselves, and the first words of the preview are often wasted.
+            hi: अपना इनबॉक्स देखिए। न्यूज़लेटर ख़ुद बता देते हैं कि वे न्यूज़लेटर हैं, और प्रीव्यू के पहले शब्द अक्सर बेकार जाते हैं।
+          - en: The Obama emails looked like a note from a person. Try it with a real name from your team next to the brand.
+            hi: ओबामा के ईमेल किसी इंसान के नोट जैसे लगते थे। आप भी ब्रांड के साथ अपनी टीम के किसी असली व्यक्ति का नाम आज़माइए।
+          - en: Then make the subject open a question, and let the preview text add one fact that makes people want the answer.
+            say_as: { subject: noun }
+            hi: फिर सब्जेक्ट ऐसा रखिए जो सवाल जगाए, और प्रीव्यू एक ऐसी बात जोड़े जिससे लोग जवाब जानना चाहें।
+
+  - id: test-right
+    title: { en: Test it the 2026 way, hi: 2026 के तरीके से टेस्ट कीजिए }
+    scenes:
+      - id: test-loop
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: A subject line test you can trust, hi: ऐसा सब्जेक्ट लाइन टेस्ट जिस पर भरोसा हो }
+            steps:
+              - { icon: lightbulb, title: { en: "One email, two subjects", hi: "एक ईमेल, दो सब्जेक्ट" }, note: { en: Change nothing else, hi: और कुछ मत बदलिए }, line: 0 }
+              - { icon: users, title: { en: Random halves, hi: रैंडम दो हिस्से }, note: { en: Not your best customers in one half, hi: किसी एक हिस्से में सिर्फ़ अच्छे ग्राहक नहीं }, line: 0 }
+              - { icon: target, title: { en: Judge by clicks, hi: क्लिक से परखिए }, note: { en: Opens are inflated by Apple Mail, hi: ऐपल मेल ओपन बढ़ा देता है }, best: true, line: 1 }
+              - { icon: notebook-pen, title: { en: Write down the winner, hi: जीतने वाला लिख लीजिए }, note: { en: "Patterns win, not single tests", hi: "एक टेस्ट नहीं, पैटर्न जीतते हैं" }, line: 2 }
+        say:
+          - en: So test the way the Obama team did, but judge it the way 2026 demands. One email, two subject lines, sent to two random halves of your list.
+            say_as: { subject: noun }
+            hi: इसलिए टेस्ट वैसे कीजिए जैसे ओबामा की टीम करती थी, पर परखिए 2026 के हिसाब से। एक ईमेल, दो सब्जेक्ट लाइन, आपकी लिस्ट के दो रैंडम हिस्सों को।
+          - en: Then pick the winner by clicks, not opens. A subject that gets opened by Apple Mail and clicked by nobody has lost.
+            say_as: { subject: noun }
+            hi: फिर जीतने वाला क्लिक से चुनिए, ओपन से नहीं। जिस सब्जेक्ट को ऐपल मेल खोले और कोई क्लिक न करे, वह हार गया।
+          - en: Write down every result. After five or six tests you will see what your customers answer to, and that is worth more than any one win.
+            hi: हर नतीजा लिख लीजिए। पाँच छह टेस्ट के बाद आपको दिखेगा कि आपके ग्राहक किस बात पर जवाब देते हैं, और यह किसी एक जीत से ज़्यादा क़ीमती है।
+      - id: read-the-test
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Which subject won? A worked example", hi: "कौन सा सब्जेक्ट जीता? एक उदाहरण" }
+            left:
+              label: { en: "Subject A: “December offers inside”", hi: "सब्जेक्ट A: “दिसंबर के ऑफ़र अंदर”" }
+              text: { en: "38% opens · 1.2% clicks", hi: "38% ओपन · 1.2% क्लिक" }
+              note: { en: "More opens, fewer people who acted", hi: "ज़्यादा ओपन, पर कम लोगों ने कुछ किया" }
+              line: 0
+            right:
+              label: { en: "Subject B: “the hill town nobody has told you about”", hi: "सब्जेक्ट B: “वह पहाड़ी शहर जिसके बारे में किसी ने नहीं बताया”" }
+              text: { en: "31% opens · 3.4% clicks", hi: "31% ओपन · 3.4% क्लिक" }
+              accent: { en: "3.4% clicks", hi: "3.4% क्लिक" }
+              note: { en: "Nearly three times the clicks: the real winner", hi: "करीब तीन गुना क्लिक: असली विजेता" }
+              line: 1
+            source: "Example numbers"
+        say:
+          - en: Here is a test with made-up numbers. Subject A gets more opens, thirty-eight percent, but only one point two percent of people click.
+            say_as: { subject: noun }
+            hi: बनाए हुए नंबरों वाला एक टेस्ट देखिए। सब्जेक्ट A को ज़्यादा ओपन मिलते हैं, अड़तीस प्रतिशत, पर सिर्फ़ एक दशमलव दो प्रतिशत लोग क्लिक करते हैं।
+          - en: Subject B gets fewer opens, but nearly three times the clicks. Judge by opens and you would keep the wrong one.
+            say_as: { subject: noun }
+            hi: सब्जेक्ट B को कम ओपन मिलते हैं, पर करीब तीन गुना क्लिक। ओपन से परखेंगे, तो ग़लत वाला रख लेंगे।
+      - id: tricks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: Tricks that cost you the inbox, hi: ऐसी चालाकियाँ जो इनबॉक्स छीन लेती हैं }
+            items:
+              - { tone: dont, icon: message-circle, text: { en: "A fake “Re:” to look like a reply", hi: "जवाब जैसा दिखने के लिए झूठा “Re:”" }, line: 0 }
+              - { tone: dont, icon: alarm-clock, text: { en: A “last chance” that is not the last, hi: ऐसा “आख़िरी मौक़ा” जो आख़िरी नहीं }, line: 0 }
+              - { tone: dont, icon: archive, text: { en: An unsubscribe link hidden in grey, hi: स्लेटी रंग में छिपा अनसब्सक्राइब लिंक }, line: 1 }
+              - { tone: do, icon: shield-check, text: { en: "A clear way out, honoured within two days", hi: "बाहर का साफ़ रास्ता, दो दिन में लागू" }, accent: { en: within two days, hi: दो दिन में }, line: 2 }
+            source: "Google, Email sender guidelines; Yahoo, Sender best practices"
+        say:
+          - en: Some tricks raise opens once, and cost you for months. A fake Re, or a last chance that comes back next week.
+            speak: { en: "Some tricks raise opens once, and cost you for months. A fake [Re](/ɹˈi/), or a last chance that comes back next week." }
+            hi: कुछ चालाकियाँ एक बार ओपन बढ़ाती हैं, और महीनों तक नुकसान करती हैं। झूठा “री”, या ऐसा आख़िरी मौक़ा जो अगले हफ़्ते फिर आ जाए।
+          - en: And a hidden unsubscribe link. Someone who cannot find the way out has one button left, and it says spam.
+            hi: और छिपा हुआ अनसब्सक्राइब लिंक। जिसे बाहर का रास्ता न मिले, उसके पास एक ही बटन बचता है, और उस पर लिखा है स्पैम।
+          - en: Gmail asks bulk senders for a clearly visible unsubscribe link, and Yahoo asks that it is honoured within two days.
+            speak: { en: "Gee mail asks bulk senders for a clearly visible unsubscribe link, and Yahoo asks that it is honoured within two days." }
+            hi: जीमेल बल्क सेंडर से साफ़ दिखने वाला अनसब्सक्राइब लिंक माँगता है, और याहू कहता है कि अनसब्सक्राइब दो दिन के अंदर लागू हो।
+      - id: spam-line
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: Why an easy exit pays, hi: आसान रास्ता क्यों फ़ायदे का है }
+            lines:
+              - { text: { en: An unsubscribe costs you one reader., hi: अनसब्सक्राइब से आप एक पाठक खोते हैं। }, line: 0 }
+              - { text: { en: A spam report costs you the inbox., hi: स्पैम रिपोर्ट से आप इनबॉक्स खोते हैं। }, accent: { en: the inbox, hi: इनबॉक्स }, line: 0 }
+              - { text: { en: Make leaving easier than complaining., hi: बाहर जाना शिकायत करने से आसान बनाइए। }, accent: { en: easier than complaining, hi: शिकायत करने से आसान }, small: true, line: 1 }
+        say:
+          - en: An unsubscribe removes one reader, and that is all. A spam report counts against your sender reputation, and that decides where your next email lands for everyone on the list.
+            hi: अनसब्सक्राइब से एक पाठक जाता है, बस इतना ही। स्पैम रिपोर्ट आपकी सेंडर साख के ख़िलाफ़ गिनी जाती है, और वही तय करती है कि आपका अगला ईमेल लिस्ट के हर व्यक्ति के यहाँ कहाँ पहुँचे।
+          - en: So an easy unsubscribe is not a loss. It is the cheapest protection your inbox placement has.
+            hi: इसलिए आसान अनसब्सक्राइब नुकसान नहीं है। यह इनबॉक्स में बने रहने की सबसे सस्ती सुरक्षा है।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+    scenes:
+      - id: try-email
+        type: app
+        route: /email
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+        say:
+          - en: In AutoGrow X, the Email page sends approved emails only to the people who agreed to hear from you, and each email carries its own unsubscribe link.
+            hi: ऑटोग्रो एक्स में ईमेल पेज मंज़ूर किए गए ईमेल सिर्फ़ उन लोगों को भेजता है जिन्होंने सहमति दी है, और हर ईमेल में उसका अपना अनसब्सक्राइब लिंक होता है।
+          - en: When you write a campaign, you can test a second subject line. Half the people, picked at random, get it, and the campaign page shows how each half did.
+            say_as: { subject: noun }
+            hi: जब आप कैंपेन लिखते हैं, तो एक दूसरी सब्जेक्ट लाइन भी आज़मा सकते हैं। रैंडम तरीके से चुने गए आधे लोगों को वह मिलती है, और कैंपेन पेज दिखाता है कि हर हिस्से ने कैसा किया।
+        steps:
+          - { do: ring, target: { text: No campaigns yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Write a campaign }, scale: 1.5, line: 1 }

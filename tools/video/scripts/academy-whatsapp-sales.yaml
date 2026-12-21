@@ -1,0 +1,245 @@
+format: 1
+id: academy-whatsapp-sales
+kind: academy
+title:
+  en: "Sell inside the chat: free ad replies, Flows and UPI"
+  hi: "चैट के अंदर बेचिए: ऐड के मुफ़्त जवाब, फ़्लोज़ और UPI"
+summary:
+  en: The free window a Click to WhatsApp ad opens, why the first hour decides a lead, forms that open inside the chat, and taking payment by UPI without leaving WhatsApp.
+  hi: क्लिक टू व्हाट्सऐप ऐड से खुलने वाली मुफ़्त विंडो, पहला घंटा किसी लीड का फ़ैसला क्यों करता है, चैट के अंदर खुलने वाले फ़ॉर्म, और व्हाट्सऐप छोड़े बिना UPI से पेमेंट लेना।
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: michael
+icon: "brand:whatsapp"
+sources:
+  - { title: "Pricing on the WhatsApp Business Platform: free entry point window (Meta for Developers, updated 30 Sep 2026, read Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" }
+  - { title: "Creating new experiences for people and businesses on WhatsApp: payments in India, Flows (Meta, 19 September 2023)", url: "https://about.fb.com/news/2023/09/whatsapp-new-experiences-for-people-and-businesses/" }
+  - { title: "The Short Life of Online Sales Leads (Oldroyd, McElheran and Elkington, Harvard Business Review, 2011)", url: "https://scholarsarchive.byu.edu/facpub/9711" }
+  - { title: "Are you letting online leads go cold? Reporting the HBR study (SmartCompany, 1 July 2011)", url: "https://www.smartcompany.com.au/marketing/20110704-are-you-letting-online-leads-go-cold/" }
+  - { title: "Template categorization (Meta for Developers)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-categorization" }
+
+chapters:
+  - id: free-window
+    title: { en: The reply that costs nothing, hi: वह जवाब जिसका कोई पैसा नहीं }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Selling on WhatsApp, past the basics", hi: "व्हाट्सऐप पर बिक्री, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: Your cheapest messages, hi: आपके सबसे सस्ते मैसेज }, line: 0 }
+              - { text: { en: follow a tap on your ad., hi: ऐड पर एक टैप के बाद आते हैं। }, accent: { en: a tap on your ad, hi: ऐड पर एक टैप }, line: 1 }
+        say:
+          - en: Here is a pricing rule most businesses never use on purpose.
+            say_as: { use: verb }
+            hi: यह कीमत का एक ऐसा नियम है जिसका ज़्यादातर बिज़नेस सोच समझकर कभी इस्तेमाल नहीं करते।
+          - en: When someone taps a Click to WhatsApp ad on their phone and writes to you, your reply can open a window in which WhatsApp charges you nothing at all.
+            hi: जब कोई अपने फ़ोन पर क्लिक टू व्हाट्सऐप ऐड पर टैप करके आपको लिखता है, तो आपका जवाब एक ऐसी विंडो खोल सकता है जिसमें व्हाट्सऐप आपसे कोई पैसा नहीं लेता।
+      - id: ad-chat
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: The free entry point window, hi: फ़्री एंट्री पॉइंट विंडो }
+            title: { en: "Reply in time, and the next days are free", hi: "समय पर जवाब दीजिए, अगले दिन मुफ़्त" }
+            platform: whatsapp
+            format: chat
+            side: left
+            handle: "Sunrise Holidays"
+            messages:
+              - { from: them, text: { en: "Hi! I saw your ad for Munnar in 3 days. Price for two?", hi: "नमस्ते! मैंने तीन दिन में मुन्नार वाला आपका ऐड देखा। दो लोगों का दाम?" }, time: "21:14", line: 0 }
+              - { from: us, text: { en: "₹18,400 for two: stay, breakfast and a tea estate walk. Which dates?", hi: "दो लोगों के लिए ₹18,400: ठहरना, नाश्ता और चाय बागान की सैर। कौन सी तारीख़ें?" }, time: "21:16", line: 1 }
+              - { from: us, text: { en: "Your Munnar hold ends tomorrow. Want the 2 pm check-in?", hi: "आपका मुन्नार होल्ड कल ख़त्म होगा। दोपहर 2 बजे का चेक इन चाहिए?" }, button: { en: "Yes", hi: "हाँ" }, time: "3 days later", line: 2 }
+            callouts:
+              - { text: { en: "They wrote from your ad, on the phone app", hi: "उन्होंने आपके ऐड से, फ़ोन ऐप पर लिखा" }, line: 0 }
+              - { text: { en: "Your reply inside 24 hours is free, and opens the window", hi: "चौबीस घंटे के अंदर आपका जवाब मुफ़्त है, और विंडो खोलता है" }, accent: { en: free, hi: मुफ़्त }, line: 1 }
+              - { text: { en: "Open for up to 7 days: templates and replies free", hi: "सात दिन तक खुली: टेम्पलेट और जवाब मुफ़्त" }, accent: { en: up to 7 days, hi: सात दिन तक }, line: 2 }
+            source: "Meta, Pricing on the WhatsApp Business Platform"
+        say:
+          - en: Say a traveller taps your Munnar ad on their phone and asks the price. That message comes in through the ad.
+            hi: मान लीजिए कोई यात्री फ़ोन पर आपके मुन्नार ऐड पर टैप करके दाम पूछता है। यह मैसेज ऐड के रास्ते आता है।
+          - en: If you reply within the twenty-four hour customer service window, that reply is free, and it opens what Meta calls a free entry point window.
+            hi: अगर आप चौबीस घंटे की कस्टमर सर्विस विंडो के अंदर जवाब देते हैं, तो वह जवाब मुफ़्त है, और यह वह खोलता है जिसे मेटा फ़्री एंट्री पॉइंट विंडो कहता है।
+          - en: According to Meta's pricing page today, it can stay open for up to seven days. While it is open, marketing, utility and service messages cost nothing.
+            hi: मेटा के प्राइसिंग पेज के मुताबिक़, यह सात दिन तक खुली रह सकती है। जब तक यह खुली है, मार्केटिंग, यूटिलिटी और सर्विस मैसेज का कोई पैसा नहीं लगता।
+
+  - id: first-hour
+    title: { en: The first hour decides, hi: पहला घंटा फ़ैसला करता है }
+    scenes:
+      - id: speed
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "The first hour", hi: "पहला घंटा" }
+            value: 7
+            suffix: { en: "×", hi: "×" }
+            label: { en: "Reply within the hour, and you are nearly 7 times as likely to qualify the lead", hi: "एक घंटे में जवाब दिया तो लीड पक्की होने की संभावना करीब 7 गुना" }
+            accent: { en: qualify the lead, hi: लीड पक्की होने की }
+            source: "Oldroyd, McElheran and Elkington, Harvard Business Review, 2011"
+            line: 0
+        say:
+          - en: Speed matters more than most people think. In a Harvard Business Review study, firms that answered an online lead within an hour were nearly seven times as likely to qualify it as firms that waited even one hour longer.
+            speak: { en: "Speed matters more than most people think. In a [Harvard](/hˈɑɹvəɹd/) Business Review study, firms that answered an online lead within an hour were nearly seven times as likely to qualify it as firms that waited even one hour longer." }
+            say_as: { lead: to-lead }
+            hi: रफ़्तार उससे ज़्यादा मायने रखती है जितना ज़्यादातर लोग सोचते हैं। हार्वर्ड बिज़नेस रिव्यू की एक स्टडी में, जिन कंपनियों ने ऑनलाइन लीड को एक घंटे के अंदर जवाब दिया, उनके लीड पक्की करने की संभावना करीब सात गुना थी, उनके मुक़ाबले जिन्होंने एक घंटा और इंतज़ार किया।
+      - id: the-gap
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "2,241 companies, one test enquiry each", hi: "2,241 कंपनियाँ, हर एक को एक टेस्ट पूछताछ" }
+            left:
+              label: { en: The average company, hi: औसत कंपनी }
+              text: { en: "Replied after 42 hours on average. 23% never replied.", hi: "औसतन 42 घंटे बाद जवाब। 23% ने कभी जवाब नहीं दिया।" }
+              accent: { en: 42 hours, hi: 42 घंटे }
+              line: 0
+            right:
+              label: { en: You on WhatsApp, hi: व्हाट्सऐप पर आप }
+              text: { en: A reply in minutes, hi: मिनटों में जवाब }
+              accent: { en: in minutes, hi: मिनटों में }
+              line: 1
+            source: "Oldroyd, McElheran and Elkington, Harvard Business Review, 2011, via SmartCompany"
+        say:
+          - en: And yet, when the same researchers sent test enquiries to two thousand two hundred and forty-one US companies, the firms that replied took forty-two hours on average. Twenty-three percent never replied at all.
+            hi: फिर भी, जब इन्हीं शोधकर्ताओं ने अमेरिका की दो हज़ार दो सौ इकतालीस कंपनियों को टेस्ट पूछताछ भेजी, तो जवाब देने वाली कंपनियों को औसतन बयालीस घंटे लगे। तेईस प्रतिशत ने कभी जवाब ही नहीं दिया।
+          - en: That gap is your chance. On WhatsApp, a reply in minutes can put you ahead of a slower rival before they have even seen the message.
+            hi: यही कमी आपका मौक़ा है। व्हाट्सऐप पर मिनटों में दिया जवाब आपको किसी धीमे प्रतिद्वंद्वी से आगे कर सकता है, उसके मैसेज देखने से भी पहले।
+      - id: first-reply
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: A first reply that moves the sale, hi: ऐसा पहला जवाब जो बिक्री आगे बढ़ाए }
+            steps:
+              - { icon: alarm-clock, title: { en: Answer in minutes, hi: मिनटों में जवाब }, note: { en: "Even if it's only: checking now", hi: "भले ही बस इतना: अभी देखता हूँ" }, line: 0 }
+              - { icon: wallet, title: { en: The price first, hi: पहले दाम }, note: { en: In rupees with what is included, hi: रुपये में और क्या शामिल है }, best: true, line: 1 }
+              - { icon: message-circle, title: { en: One question back, hi: एक सवाल वापस }, note: { en: "Which dates? How many people?", hi: "कौन सी तारीख़ें? कितने लोग?" }, line: 2 }
+              - { icon: calendar, title: { en: An honest hold, hi: असली डेडलाइन वाला होल्ड }, note: { en: Keep the seat until a real deadline, hi: उस तारीख़ तक सीट रोकिए }, line: 3 }
+        say:
+          - en: So reply in minutes, even if the first message is only that you are checking.
+            hi: इसलिए मिनटों में जवाब दीजिए, भले ही पहला मैसेज बस इतना हो कि आप देख रहे हैं।
+          - en: Then give the price first, in rupees, with what is included. Someone who asked for a price and got a brochure goes to the next agent.
+            hi: फिर पहले दाम बताइए, रुपये में, और उसमें क्या शामिल है। जिसने दाम पूछा और ब्रोशर मिला, वह अगले एजेंट के पास चला जाता है।
+          - en: Ask one question back, like which dates or how many people, so the chat keeps going.
+            hi: एक सवाल वापस पूछिए, जैसे कौन सी तारीख़ें या कितने लोग, ताकि बातचीत चलती रहे।
+          - en: And offer to hold the seat until a real deadline. A deadline that is true is a reason to decide, not a trick.
+            hi: और असली डेडलाइन तक सीट रोकने की पेशकश कीजिए। सच्ची डेडलाइन फ़ैसला करने की वजह देती है, यह कोई चालाकी नहीं।
+
+  - id: inside-the-chat
+    title: { en: Keep every step inside the chat, hi: हर कदम चैट के अंदर रखिए }
+    scenes:
+      - id: flows
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: WhatsApp Flows, hi: व्हाट्सऐप फ़्लोज़ }
+            title: { en: A form that opens inside the chat, hi: ऐसा फ़ॉर्म जो चैट के अंदर खुले }
+            platform: whatsapp
+            format: chat
+            side: right
+            handle: "Sunrise Holidays"
+            messages:
+              - { from: them, text: { en: "We want a Goa trip in March. 4 people.", hi: "हमें मार्च में गोवा ट्रिप चाहिए। चार लोग।" }, time: "11:20", line: 0 }
+              - { from: us, text: { en: "Lovely! Tell us your dates and budget in 3 taps.", hi: "बढ़िया! तीन टैप में अपनी तारीख़ें और बजट बताइए।" }, button: { en: Plan my trip, hi: मेरी ट्रिप प्लान कीजिए }, time: "11:21", line: 1 }
+              - { from: them, text: { en: "Dates: 8 to 11 March · Budget: ₹60,000 · Beach stay", hi: "तारीख़ें: 8 से 11 मार्च · बजट: ₹60,000 · बीच पर ठहरना" }, time: "11:23", line: 2 }
+            callouts:
+              - { text: { en: "A Flow: screens with choices, inside WhatsApp", hi: "फ़्लो: चुनने वाली स्क्रीनें, व्हाट्सऐप के अंदर" }, line: 1 }
+              - { text: { en: No website to load and no form to lose, hi: "न कोई वेबसाइट खोलनी, न कोई फ़ॉर्म खोना" }, line: 2 }
+              - { text: { en: "Meta's own examples: a train seat, a meal, an appointment", hi: "मेटा के अपने उदाहरण: ट्रेन की सीट, खाना, अपॉइंटमेंट" }, accent: { en: a train seat, hi: ट्रेन की सीट }, line: 3 }
+            source: "Meta, September 2023"
+        say:
+          - en: Every time you send someone off to a website form, you give them a chance to drift away. WhatsApp Flows keep that step inside the chat.
+            hi: हर बार जब आप किसी को वेबसाइट के फ़ॉर्म पर भेजते हैं, आप उन्हें भटक जाने का मौक़ा देते हैं। व्हाट्सऐप फ़्लोज़ यह कदम चैट के अंदर ही रखते हैं।
+          - en: A Flow is a button that opens a few screens with choices, right inside WhatsApp. Here, dates, people and budget.
+            hi: फ़्लो एक बटन है जो व्हाट्सऐप के अंदर ही चुनने वाली कुछ स्क्रीनें खोलता है। यहाँ, तारीख़ें, लोग और बजट।
+          - en: The answers come back to you as a tidy message, ready for a quote.
+            hi: जवाब आपके पास एक साफ़ सुथरे मैसेज की तरह आते हैं, कोटेशन के लिए तैयार।
+          - en: When Meta launched Flows in 2023, its own examples were choosing a train seat, ordering a meal and booking an appointment.
+            hi: जब मेटा ने 2023 में फ़्लोज़ शुरू किए, तो उसके अपने उदाहरण थे ट्रेन की सीट चुनना, खाना ऑर्डर करना और अपॉइंटमेंट बुक करना।
+      - id: pay-quote
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: whatsapp
+            text: { en: "People in India can add items to their cart and send a payment using the method of their choice.", hi: "भारत में लोग चीज़ें अपने कार्ट में डाल सकते हैं और अपनी पसंद के तरीके से पेमेंट भेज सकते हैं।" }
+            accent: { en: the method of their choice, hi: अपनी पसंद के तरीके से }
+            who: Meta
+            role: { en: "announcing payments with businesses on WhatsApp in India", hi: "भारत में व्हाट्सऐप पर बिज़नेस को पेमेंट की घोषणा करते हुए" }
+            source: "Meta, 19 September 2023"
+            line: 0
+        say:
+          - en: And the last step, paying, can happen in the chat too. In September 2023, Meta announced that people in India can pay a business inside WhatsApp, with the method of their choice.
+            hi: और आख़िरी कदम, पेमेंट, भी चैट में हो सकता है। सितंबर 2023 में मेटा ने बताया कि भारत में लोग व्हाट्सऐप के अंदर ही किसी बिज़नेस को अपनी पसंद के तरीके से पेमेंट कर सकते हैं।
+          - en: That means any UPI app, or a debit or credit card, through payment partners Razorpay and PayU.
+            hi: यानी कोई भी UPI ऐप, या डेबिट या क्रेडिट कार्ड, पेमेंट पार्टनर रेज़रपे और पेयू के ज़रिए।
+            speak: { en: "That means any U P I app, or a debit or credit card, through payment partners Razor pay and Pay U.", hi: "यानी कोई भी यू पी आई ऐप, या डेबिट या क्रेडिट कार्ड, पेमेंट पार्टनर रेज़रपे और पेयू के ज़रिए।" }
+
+  - id: close
+    title: { en: Close without breaking the rules, hi: नियम तोड़े बिना बिक्री पक्की कीजिए }
+    scenes:
+      - id: week-plan
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One ad enquiry, one free window", hi: "ऐड से एक पूछताछ, एक मुफ़्त विंडो" }
+            steps:
+              - { icon: alarm-clock, title: { en: Minute one, hi: पहला मिनट }, note: { en: The price and one question, hi: दाम और एक सवाल }, line: 0 }
+              - { icon: clipboard-list, title: { en: Same day, hi: उसी दिन }, note: { en: A Flow for dates and budget, hi: तारीख़ और बजट के लिए फ़्लो }, line: 1 }
+              - { icon: receipt, title: { en: Next day, hi: अगले दिन }, note: { en: The quote with a way to pay, hi: पेमेंट के तरीके के साथ कोटेशन }, best: true, line: 1 }
+              - { icon: calendar, title: { en: Before it closes, hi: बंद होने से पहले }, note: { en: An honest reminder that the hold ends, hi: साफ़ याद दिलाइए कि होल्ड ख़त्म हो रहा है }, line: 2 }
+            source: "Example plan, using Meta's free entry point window"
+        say:
+          - en: So plan the whole sale inside the free window. In the first minute, the price and one question.
+            hi: इसलिए पूरी बिक्री मुफ़्त विंडो के अंदर प्लान कीजिए। पहले मिनट में, दाम और एक सवाल।
+            say_as: { minute: time }
+          - en: The same day, a Flow for dates and budget. The next day, the quote, with a way to pay inside the chat.
+            hi: उसी दिन, तारीख़ और बजट के लिए एक फ़्लो। अगले दिन, कोटेशन, चैट के अंदर पेमेंट के तरीके के साथ।
+          - en: And before the window closes, one honest reminder that their hold is ending. Every one of those messages is free.
+            say_as: { closes: to-close }
+            hi: और विंडो बंद होने से पहले, साफ़ याद दिलाइए कि उनका होल्ड ख़त्म हो रहा है। इनमें से हर मैसेज मुफ़्त है।
+      - id: close-list
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: From question to paid booking, hi: सवाल से पेमेंट वाली बुकिंग तक }
+            items:
+              - { tone: do, icon: wallet, text: { en: "Price in rupees, with what is included", hi: "दाम रुपये में, और क्या शामिल है" }, line: 0 }
+              - { tone: do, icon: shopping-bag, text: { en: "Payment in the chat: UPI or card", hi: "चैट में पेमेंट: UPI या कार्ड" }, accent: { en: UPI, hi: UPI }, line: 0 }
+              - { tone: do, icon: receipt, text: { en: "A confirmation with no offer in it", hi: "ऐसा कन्फ़र्मेशन जिसमें कोई ऑफ़र न हो" }, accent: { en: no offer, hi: कोई ऑफ़र न }, line: 1 }
+              - { tone: dont, icon: megaphone, text: { en: An upsell squeezed into the receipt, hi: रसीद में ठूँसा गया अपसेल }, line: 1 }
+              - { tone: do, icon: message-circle, text: { en: "The upsell later, as its own message, to people who said yes to offers", hi: "अपसेल बाद में, अलग मैसेज में, उन्हें जिन्होंने ऑफ़र के लिए हाँ कहा" }, line: 2 }
+            source: "Meta, September 2023; Meta, Template categorization"
+        say:
+          - en: Put it together. A clear price, and payment right in the chat by UPI or card.
+            hi: अब सब जोड़िए। साफ़ दाम, और चैट में ही UPI या कार्ड से पेमेंट।
+            speak: { en: "Put it together. A clear price, and payment right in the chat by U P I or card.", hi: "अब सब जोड़िए। साफ़ दाम, और चैट में ही यू पी आई या कार्ड से पेमेंट।" }
+          - en: Then a confirmation that only confirms. Squeeze an upsell into it, and Meta counts the whole template as marketing.
+            hi: फिर ऐसा कन्फ़र्मेशन जो सिर्फ़ पुष्टि करे। उसमें अपसेल ठूँसा, तो मेटा पूरे टेम्पलेट को मार्केटिंग गिनता है।
+          - en: Send the sunset cruise later, as its own message, and only to people who said yes to offers.
+            hi: सनसेट क्रूज़ बाद में भेजिए, अलग मैसेज में, और सिर्फ़ उन्हें जिन्होंने ऑफ़र के लिए हाँ कहा।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+    scenes:
+      - id: try-inbox
+        type: app
+        route: /inbox
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+        say:
+          - en: In AutoGrow X, the Inbox puts WhatsApp messages, comments, reviews and community threads in one place, most urgent first, so a new question does not sit and wait.
+            hi: ऑटोग्रो एक्स में इनबॉक्स व्हाट्सऐप मैसेज, कमेंट, रिव्यू और कम्युनिटी थ्रेड को एक जगह रखता है, सबसे ज़रूरी सबसे ऊपर, ताकि कोई नया सवाल पड़ा न रहे।
+          - en: A new business starts all caught up. Once your accounts are connected, new messages arrive here each time they sync.
+            hi: नया बिज़नेस बिल्कुल ख़ाली इनबॉक्स से शुरू होता है। अकाउंट जुड़ जाने पर, हर सिंक के साथ नए मैसेज यहाँ आते हैं।
+        steps:
+          - { do: ring, target: { text: most urgent first }, line: 0 }
+          - { do: zoom, target: { text: All caught up }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: hover, target: { text: How the inbox is sorted }, line: 1 }

@@ -62,7 +62,7 @@ export default async function SearchQueryReport({
         {source ? <Badge tone="info">Cited in research</Badge> : null}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <Card role="region" aria-labelledby="totals">
             <h2 id="totals" className="mb-2 font-medium">

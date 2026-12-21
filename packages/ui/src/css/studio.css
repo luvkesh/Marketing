@@ -1,0 +1,161 @@
+/*
+ * The AI-first Studio (studio/page.tsx): the drop zone for inspirations, an inspiration as a
+ * small card (with its picture when there is one), and an AI tool with its state in words.
+ * Colours come from the --mos-* tokens, so dark mode follows.
+ */
+.mos-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 8.5rem;
+  padding: 1.25rem;
+  border-radius: 22px;
+  border: 2px dashed color-mix(in srgb, var(--mos-accent) 45%, var(--mos-border));
+  background: color-mix(in srgb, var(--mos-accent-soft) 55%, transparent);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--mos-text-muted);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.mos-drop strong {
+  font-size: 1rem;
+  color: var(--mos-text);
+}
+.mos-drop[data-over="true"] {
+  border-color: var(--mos-accent);
+  background: var(--mos-accent-soft);
+}
+.mos-drop:focus-within {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 3px;
+}
+/* The file input covers the zone, so a click or a tap opens the picker too. */
+.mos-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mos-inspos {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+.mos-inspo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background: var(--mos-surface-raised);
+  box-shadow: var(--mos-shadow-xs);
+  font-size: 0.8125rem;
+  color: var(--mos-text-muted);
+}
+.mos-inspo-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--mos-text);
+}
+.mos-inspo-kind {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--mos-accent-strong);
+}
+label.mos-inspo {
+  cursor: pointer;
+}
+label.mos-inspo:has(input:checked) {
+  border-color: var(--mos-accent);
+  box-shadow: 0 0 0 2px var(--mos-accent);
+}
+
+.mos-tools {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+/* Two to a row on a phone: one a row made eleven tools a very long scroll. */
+@media (max-width: 639px) {
+  .mos-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mos-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background: linear-gradient(180deg, var(--mos-surface-raised), var(--mos-surface));
+  font-size: 0.8125rem;
+  color: var(--mos-text-muted);
+}
+.mos-tool-name {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--mos-text);
+}
+.mos-tool-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.mos-tool-state::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--mos-text-muted);
+}
+.mos-tool-state[data-state="on"] {
+  color: var(--mos-success);
+}
+.mos-tool-state[data-state="on"]::before {
+  background: var(--mos-success);
+}
+.mos-tool-state[data-state="practice"] {
+  color: var(--mos-warning);
+}
+.mos-tool-state[data-state="practice"]::before {
+  background: var(--mos-warning);
+}
+
+/* The trend scout's row in "Caught for you": its art, what it found (or that it is looking)
+ * and the button to ask. One box, never inside another. */
+.mos-scout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--mos-accent) 30%, var(--mos-border));
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--mos-accent-soft) 70%, transparent),
+    color-mix(in srgb, var(--mos-warning) 10%, transparent)
+  );
+}
+.mos-scout > div {
+  flex: 1 1 18rem;
+  min-width: 0;
+}

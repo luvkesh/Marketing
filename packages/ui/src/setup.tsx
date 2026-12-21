@@ -110,7 +110,7 @@ export function QuestionCard({
           </span>
         ) : null}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <Heading id={`${id}-title`} className="text-[22px] font-semibold tracking-tight text-fg sm:text-2xl">
+          <Heading id={`${id}-title`} className="text-[22px] font-semibold tracking-tight text-fg wrap-anywhere sm:text-2xl">
             {title}
           </Heading>
           {badge}
@@ -293,12 +293,14 @@ export function Orbit({
   return (
     <div aria-hidden="true" className={cn("mos-orbit", className)} data-busy={busy ? "" : undefined}>
       <div className="mos-orbit-centre">{centre}</div>
-      <div className="mos-orbit-ring">
-        {items.map((item, i) => (
-          <span key={i} className="mos-orbit-item" style={{ "--angle": `${(360 / items.length) * i}deg` } as CSSProperties}>
-            <span>{item}</span>
-          </span>
-        ))}
+      <div className="mos-orbit-clip">
+        <div className="mos-orbit-ring">
+          {items.map((item, i) => (
+            <span key={i} className="mos-orbit-item" style={{ "--angle": `${(360 / items.length) * i}deg` } as CSSProperties}>
+              <span>{item}</span>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

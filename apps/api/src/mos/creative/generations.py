@@ -56,6 +56,11 @@ def inputs_hash(route: MediaRoute, request: ImageRequest) -> str:
             "aspect_ratio": request.aspect_ratio,
             "seed": request.seed,
             "output_format": request.output_format,
+            **(
+                {"references": [[r.role, r.sha256] for r in request.references]}
+                if request.references
+                else {}
+            ),
         },
         sort_keys=True,
         separators=(",", ":"),
@@ -226,6 +231,12 @@ async def generate_image(
             "aspect_ratio": request.aspect_ratio,
             "seed": request.seed,
             "output_format": request.output_format,
+            # Pictures of people or things the model was shown, only when there were any.
+            **(
+                {"references": [[r.role, r.sha256] for r in request.references]}
+                if request.references
+                else {}
+            ),
             "inputs_hash": inputs_hash(route, request),
             "generation_id": str(made.generation_id),
             "provider_request_id": image.provider_request_id,

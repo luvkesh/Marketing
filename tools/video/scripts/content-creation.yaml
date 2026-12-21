@@ -1,0 +1,268 @@
+format: 1
+id: content-creation
+kind: explainer
+title:
+  en: Make your content with AutoGrow X
+  hi: AutoGrow X के साथ अपना कंटेंट बनाएँ
+title_say_as: { content: noun }
+summary:
+  en: Drop in ideas, let your AI team make every post with its pictures, review each one, and approve it all from one place.
+  hi: आइडिया डालिए, आपकी एआई टीम हर पोस्ट तस्वीरों के साथ बनाती है, आप हर एक को देखते हैं, और सब कुछ एक जगह से मंज़ूर करते हैं।
+languages: [en, hi]
+fixture: content-studio
+music: bright
+narrator: bella
+icon: palette
+
+chapters:
+  - id: welcome
+    title: { en: Welcome, hi: स्वागत }
+    scenes:
+      - id: why
+        type: card
+        card:
+          title: { en: "Your AI team makes the posts", hi: "पोस्ट आपकी एआई टीम बनाती है" }
+          points:
+            - { en: Ideas and trends it catches for you, hi: आपके लिए पकड़े गए आइडिया और ट्रेंड, line: 1 }
+            - { en: Every post written and pictured by AI, hi: हर पोस्ट एआई लिखता है और तस्वीर लगाता है, line: 1 }
+            - { en: You review each one and say yes, hi: आप हर एक को देखते हैं और हाँ कहते हैं, line: 1 }
+          icon: palette
+        say:
+          - en: Posting every week takes ideas, words, pictures and a lot of checking.
+            hi: हर हफ़्ते पोस्ट करने के लिए आइडिया, शब्द, तस्वीरें और बहुत सारी जाँच चाहिए।
+          - en: In AutoGrow X, your AI team makes each post first. You look it over, and you decide!
+            hi: ऑटोग्रो एक्स में, हर पोस्ट पहले आपकी एआई टीम बनाती है। आप उसे देखते हैं, और फ़ैसला आप करते हैं!
+
+  - id: ideas
+    title: { en: Ideas to work from, hi: काम के लिए आइडिया }
+    scenes:
+      - id: inspirations
+        type: app
+        as: priya@sunriseholidays.example
+        route: /studio
+        caption: { en: Drop in an inspiration, hi: एक प्रेरणा डालिए }
+        say:
+          - en: "Seen something you love? A competitor's post, an idea from another industry, or a trend. Drop it in here."
+            hi: कुछ ऐसा देखा जो पसंद आया? किसी प्रतियोगी की पोस्ट, किसी और उद्योग का आइडिया, या कोई ट्रेंड। उसे यहाँ डालिए।
+          - en: Our marketer adds a GTA 6 style meme.
+            hi: हमारी मार्केटर एक जीटीए सिक्स स्टाइल मीम जोड़ती है।
+          - en: And what to take from it. The bold caption over a game-style scene.
+            hi: और उससे क्या लेना है। गेम जैसे दृश्य पर बड़ा, बोल्ड कैप्शन।
+          - en: Your AI team will cover it, in your own voice, and never copy anyone.
+            hi: आपकी एआई टीम इसे अपनी आवाज़ में शामिल करेगी, और कभी किसी की नकल नहीं करेगी।
+        steps:
+          - { do: scroll, target: { role: heading, name: Inspirations, exact: true } }
+          - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 0 }
+          - { do: type, target: { label: A link or an idea }, text: A GTA 6 style meme, line: 1 }
+          - { do: type, target: { label: What to take from it (optional) }, text: The bold caption over a game-style scene, line: 2 }
+          - { do: click, target: { role: button, name: Add it }, line: 3 }
+          - { do: wait, target: { testid: inspiration } }
+
+      - id: caught
+        type: app
+        as: priya@sunriseholidays.example
+        route: /studio
+        caption: { en: Caught for you, hi: आपके लिए पकड़ा गया }
+        say:
+          - en: Your AI team keeps watch too. Festivals and seasons ahead, and, once connected, rising searches and news from your competitors.
+            hi: आपकी एआई टीम भी नज़र रखती है। आने वाले त्योहार और मौसम, और जुड़ने के बाद, बढ़ती खोजें और आपके प्रतियोगियों की ख़बरें।
+          - en: Like one? Keep it as an inspiration.
+            hi: कोई पसंद आया? उसे प्रेरणा के रूप में रख लीजिए।
+          - en: And here are the AI tools it works with, for writing, pictures and video.
+            hi: और ये हैं वे एआई टूल जिनके साथ यह काम करती है, लिखने, तस्वीरों और वीडियो के लिए।
+        steps:
+          - { do: scroll, target: { role: heading, name: Caught for you } }
+          - { do: ring, target: { role: heading, name: Caught for you }, line: 0 }
+          - { do: zoom, target: { testid: caught }, scale: 1.4, line: 0 }
+          - { do: click, target: { role: button, name: Use as inspiration }, line: 1 }
+          - { do: scroll, target: { role: heading, name: Your AI tools } }
+          - { do: ring, target: { role: heading, name: Your AI tools }, line: 2 }
+
+  - id: make
+    title: { en: Make it for me, hi: मेरे लिए बना दो }
+    scenes:
+      - id: make-it
+        type: app
+        as: priya@sunriseholidays.example
+        route: /studio
+        caption: { en: One click to start, hi: शुरू करने के लिए एक क्लिक }
+        say:
+          - en: Now, make a post. Our marketer picks one from the calendar.
+            hi: अब, एक पोस्ट बनाइए। हमारी मार्केटर कैलेंडर से एक पोस्ट चुनती है।
+          - en: She ticks the meme, so the post covers it.
+            hi: वह मीम पर टिक करती है, ताकि पोस्ट में वह शामिल हो।
+          - en: One click, and the AI team drafts the brief.
+            hi: एक क्लिक, और एआई टीम ब्रीफ़ का ड्राफ़्ट बना देती है।
+          - en: Every step shows here, from brief to finished post.
+            hi: ब्रीफ़ से लेकर तैयार पोस्ट तक, हर क़दम यहाँ दिखता है।
+        steps:
+          - { do: ring, target: { role: heading, name: Make a post for me }, line: 0 }
+          - { do: select, target: { label: Which post }, option: Five hill stations for a cool weekend, line: 0 }
+          - { do: click, target: { role: checkbox, name: A GTA 6 style meme }, line: 1 }
+          - { do: click, target: { role: button, name: Make it for me }, line: 2 }
+          - { do: wait, target: { testid: auto-post } }
+          - { do: ring, target: { testid: auto-post }, line: 3 }
+
+  - id: write
+    title: { en: The AI writes it, hi: एआई इसे लिखता है }
+    scenes:
+      - id: approve-brief
+        type: app
+        route: /studio
+        caption: { en: You approve the brief, hi: ब्रीफ़ आप मंज़ूर करते हैं }
+        say:
+          - en: Your marketer asked, so you approve. Nobody approves their own work.
+            hi: आपकी मार्केटर ने माँगा, इसलिए मंज़ूरी आप देते हैं। कोई अपना ही काम मंज़ूर नहीं करता।
+          - en: The brief lists the inspiration it must cover.
+            hi: ब्रीफ़ में वह प्रेरणा लिखी है जिसे शामिल करना ज़रूरी है।
+          - en: Approve it, and the AI writer starts by itself.
+            hi: इसे मंज़ूर कीजिए, और एआई लेखक ख़ुद काम शुरू कर देता है।
+        steps:
+          - { do: click, target: { role: link, name: Brief, exact: true }, line: 0 }
+          - { do: ring, target: { text: Inspirations it must cover }, line: 1 }
+          - { do: click, target: { role: button, name: Approve brief }, line: 2 }
+
+      - id: written
+        type: app
+        setup:
+          - { do: py, script: tests/e2e_ai_team.py, args: ["{org}", "{brand}"] }
+          - { do: goto, route: /studio }
+        caption: { en: Written and checked, hi: लिखा और जाँचा गया }
+        say:
+          - en: Moments later, the post is written.
+            hi: कुछ ही पलों में, पोस्ट लिख दी जाती है।
+          - en: Here's what it wrote. A headline, the main message, and the text.
+            hi: यह रहा जो इसने लिखा। एक हेडलाइन, मुख्य संदेश, और पूरा टेक्स्ट।
+          - en: Every word was checked against your rules, and a second AI looked at your brand's tone. It passed.
+            hi: हर शब्द आपके नियमों पर जाँचा गया, और एक दूसरे एआई ने आपके ब्रांड का अंदाज़ देखा। यह पास हो गई।
+          - en: Happy with it? Approve. Or leave a note, and the AI makes the change.
+            hi: पसंद आई? मंज़ूर कीजिए। या एक नोट छोड़िए, और बदलाव एआई कर देता है।
+        steps:
+          - { do: ring, target: { testid: auto-post }, line: 0 }
+          - { do: click, target: { role: link, name: See what it wrote }, line: 1 }
+          - { do: zoom, target: { testid: master-detail }, scale: 1.3, line: 1 }
+          - { do: zoom, target: { testid: qa-panel }, scale: 1.3, line: 2 }
+          - { do: zoom, scale: 1 }
+          - { do: click, target: { role: button, name: Approve content }, line: 3 }
+
+  - id: pictures
+    title: { en: Pictures for every post, hi: हर पोस्ट के लिए तस्वीरें }
+    scenes:
+      - id: pick
+        type: app
+        as: priya@sunriseholidays.example
+        route: /studio
+        caption: { en: Pick the pictures, hi: तस्वीरें चुनिए }
+        say:
+          - en: An Instagram carousel needs pictures, and only a person can say a picture is right.
+            hi: इंस्टाग्राम कैरोसेल को तस्वीरें चाहिए, और कौन-सी तस्वीर सही है, यह सिर्फ़ इंसान बता सकता है।
+          - en: So your marketer picks them, from pictures the AI made for her.
+            hi: इसलिए आपकी मार्केटर उन्हें चुनती है, उन तस्वीरों में से जो एआई ने उसके लिए बनाईं।
+          - en: The hill road first, then the chai, and last of all, the cottage at dusk.
+            hi: पहले पहाड़ी सड़क, फिर चाय, और आख़िर में शाम का कॉटेज।
+          - en: Then the AI lays out the post.
+            hi: फिर एआई पोस्ट को सजा देता है।
+        steps:
+          - { do: ring, target: { testid: auto-post }, line: 0 }
+          - { do: click, target: { text: Pick the pictures, exact: true }, line: 1 }
+          - { do: click, target: { label: Misty hill road at sunrise }, line: 2 }
+          - { do: click, target: { label: Chai on a cottage balcony }, line: 2 }
+          - { do: click, target: { label: Cottage at dusk }, line: 2 }
+          - { do: click, target: { role: button, name: Make the post }, line: 3 }
+
+      - id: review-post
+        type: app
+        setup:
+          - { do: py, script: tests/e2e_ai_team.py, args: ["{org}", "{brand}"] }
+          - { do: goto, route: /studio }
+        caption: { en: Review every post, hi: हर पोस्ट देखिए }
+        say:
+          - en: Here's the finished post, with its pictures.
+            hi: यह रही तैयार पोस्ट, अपनी तस्वीरों के साथ।
+          - en: Open it, and see it the way Instagram will show it.
+            hi: इसे खोलिए, और वैसे देखिए जैसे इंस्टाग्राम इसे दिखाएगा।
+          - en: Comment on it, ask for changes, or have it redone. It's your call.
+            hi: इस पर टिप्पणी कीजिए, बदलाव माँगिए, या इसे फिर से बनवाइए। फ़ैसला आपका है।
+          - en: Then approve it, and schedule it. The checks run once more when it goes out.
+            hi: फिर इसे मंज़ूर कीजिए, और समय तय कीजिए। जाते समय जाँच एक बार फिर चलती है।
+        steps:
+          - { do: ring, target: { testid: auto-post }, line: 0 }
+          - { do: click, target: { role: link, name: "Review the post: comment, ask for changes or redo" }, line: 1 }
+          - { do: zoom, target: { role: region, name: Preview }, scale: 1.3, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: scroll, target: { role: heading, name: Notes } }
+          - { do: ring, target: { role: heading, name: Notes }, line: 2 }
+          - { do: click, target: { role: button, name: Approve channel version }, line: 3 }
+          - { do: click, target: { role: button, name: Schedule }, line: 3 }
+
+  - id: month
+    title: { en: A whole month at once, hi: एक साथ पूरा महीना }
+    scenes:
+      - id: month-form
+        type: app
+        route: /calendar/month-plan
+        caption: { en: Plan my month, hi: मेरे महीने की योजना }
+        say:
+          - en: Want a whole month? Open Plan my month, and pick your goal.
+            hi: पूरा महीना चाहिए? प्लान माय मंथ खोलिए, और अपना लक्ष्य चुनिए।
+          - en: Choose how much to post. Light means about two posts a week.
+            hi: चुनिए कि कितना पोस्ट करना है। लाइट का मतलब है हफ़्ते में लगभग दो पोस्ट।
+          - en: One click, and your AI team plans it all.
+            hi: एक क्लिक, और आपकी एआई टीम सब कुछ प्लान कर देती है।
+        steps:
+          - { do: ring, target: { role: radio, name: More holiday bookings }, line: 0 }
+          - { do: click, target: { role: radio, name: Light }, line: 1 }
+          - { do: click, target: { role: button, name: Plan my month }, line: 2 }
+          - { do: wait, target: { role: list, name: What your AI team drafts } }
+
+      - id: month-ready
+        type: app
+        setup:
+          - { do: py, script: tests/e2e_month_kit.py, args: ["{org}", "{brand}", "{id}"] }
+        caption: { en: One yes for the month, hi: पूरे महीने के लिए एक हाँ }
+        say:
+          - en: Soon, the month is ready. A strategy with clear themes, and every post on its day.
+            hi: जल्द ही महीना तैयार है। साफ़ थीम वाली रणनीति, और हर पोस्ट अपने दिन पर।
+          - en: Approve everything at once.
+            hi: सब कुछ एक साथ मंज़ूर कीजिए।
+          - en: Then have your AI team make every post. Each one shows where it is, and waits for your review.
+            hi: फिर अपनी एआई टीम से हर पोस्ट बनवाइए। हर पोस्ट बताती है कि वह कहाँ तक पहुँची, और आपकी समीक्षा का इंतज़ार करती है।
+        steps:
+          - { do: zoom, target: { role: region, name: Strategy for }, scale: 1.4, line: 0 }
+          - { do: zoom, scale: 1 }
+          - { do: click, target: { role: button, name: Approve everything }, line: 1 }
+          - { do: click, target: { role: button, name: Have your AI team make all }, line: 2 }
+          - { do: wait, target: { testid: made-by-ai } }
+          - { do: scroll, target: { testid: made-by-ai } }
+          - { do: ring, target: { testid: made-by-ai }, line: 2 }
+
+  - id: approvals
+    title: { en: Your approvals, hi: आपकी मंज़ूरियाँ }
+    scenes:
+      - id: approvals-page
+        type: app
+        route: /approvals
+        caption: { en: Nothing goes out without your yes, hi: आपकी हाँ के बिना कुछ नहीं जाता }
+        say:
+          - en: Everything waiting for you is also in one list.
+            hi: आपका इंतज़ार करती हर चीज़ एक ही सूची में भी है।
+          - en: Tick a few, and approve them together. Or approve from your phone, from the morning email.
+            hi: कुछ पर टिक कीजिए, और एक साथ मंज़ूर कीजिए। या सुबह के ईमेल से, अपने फ़ोन से मंज़ूर कीजिए।
+        steps:
+          - { do: zoom, target: { role: region, name: Publish content request }, scale: 1.3, line: 0 }
+          - { do: zoom, scale: 1 }
+          - { do: click, target: { label: Tick to approve with others }, line: 1 }
+          - { do: click, target: { label: Tick to approve with others, nth: 1 }, line: 1 }
+          - { do: click, target: { role: button, name: Approve the ticked requests }, line: 1 }
+
+      - id: end
+        type: card
+        card:
+          title: { en: AutoGrow X, hi: AutoGrow X }
+          points:
+            - { en: "Ideas, words and pictures, made by AI", hi: "आइडिया, शब्द और तस्वीरें, एआई से बनी" }
+            - { en: "You review, change and decide", hi: "आप देखते हैं, बदलते हैं और फ़ैसला करते हैं" }
+          icon: palette
+        say:
+          - en: AutoGrow X! Your AI team does the work, and you make the calls.
+            hi: ऑटोग्रो एक्स! काम आपकी एआई टीम करती है, और फ़ैसले आप लेते हैं।

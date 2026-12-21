@@ -1,0 +1,125 @@
+/**
+ * Films the motion scenes (motion/motion.js): for each job, lays the scene out in Chromium,
+ * steps its clock one frame at a time and pipes JPEG frames to ffmpeg, so every frame is
+ * exactly where the plan says it is, however slow the machine.
+ *
+ *   node motion.mjs <jobs.json>
+ *
+ * jobs: [{ out: ".../scene.mp4", fps, spec: { template, data, at, dur, lang, icons: [names],
+ *          photos: {name: path} } }]
+ * Writes <out> and <out>.json ({frames, problems}); a scene whose text runs out of its box
+ * or off the screen is a problem (owner, 2026-12-21: no UI slip-ups in a video).
+ */
+import { spawn } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { HERE, SERIF, SERIF_UP, SORA, b64, icon, require } from "./art.mjs";
+
+const { chromium } = require("@playwright/test");
+
+const face = (family, data, extra) => (data ? `@font-face { font-family: "${family}"; src: url(data:font/woff2;base64,${data}) format("woff2"); ${extra} }` : "");
+const PAGE = `<!doctype html><html><meta charset="utf-8"><style>
+${face("Sora Variable", SORA, "font-weight: 100 800;")}
+${face("Instrument Serif", SERIF_UP, "font-style: normal;")}
+${face("Instrument Serif", SERIF, "font-style: italic;")}
+${readFileSync(path.join(HERE, "motion/motion.css"), "utf8")}
+</style><body><div id="stage"></div><script>${readFileSync(path.join(HERE, "motion/motion.js"), "utf8")}</script></body></html>`;
+
+// Text that does not fit: an element whose content is wider or taller than its box, or that
+// leaves the frame. Checked at the scene's last frame, when everything is in.
+const OVERFLOW = () => {
+  const out = [];
+  document.getElementById("stage").style.transform = "none"; // the slow push is not a layout
+  for (const e of document.querySelectorAll("#stage *")) {
+    if (!e.childElementCount && !e.textContent.trim()) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || getComputedStyle(e).opacity === "0") continue;
+    const label = (e.textContent || "").trim().slice(0, 50);
+    if (e.closest(".screen") === null && (r.right > 1920 + 1 || r.bottom > 1080 + 1 || r.left < -1 || r.top < -1)) out.push(`"${label}" runs off the screen`);
+    if (["DIV", "SPAN", "BLOCKQUOTE", "H1", "B", "P", "SMALL"].includes(e.tagName) && !e.classList.contains("track") && !e.classList.contains("w") && !e.closest(".track")) {
+      if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== "visible") out.push(`"${label}" is cut off`);
+    }
+    if (e.closest(".screen") && !e.closest(".track") && !e.classList.contains("media") && !e.closest(".media")) {
+      const s = e.closest(".screen").getBoundingClientRect();
+      if (r.bottom > s.bottom + 1 || r.right > s.right + 1) out.push(`"${label}" runs off the phone screen`);
+    }
+  }
+  // Two text boxes on top of each other (not inside each other) are a slip as well.
+  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .verdict, #stage .phone, #stage .callout")]
+    .filter((e) => getComputedStyle(e).opacity !== "0").map((e) => [e, e.getBoundingClientRect()]);
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const [a, ra] = boxes[i], [b, rb] = boxes[j];
+      if (a.contains(b) || b.contains(a) || a.classList.contains("callout") || b.classList.contains("callout")) continue;
+      const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (w > 6 && h > 6) out.push(`"${a.textContent.trim().slice(0, 30)}" overlaps "${b.textContent.trim().slice(0, 30)}"`);
+    }
+  return [...new Set(out)];
+};
+
+async function film(page, job) {
+  const { spec, out } = job;
+  const fps = job.fps ?? 30;
+  const icons = Object.fromEntries((spec.icons ?? []).map((n) => [n, icon(n)]));
+  const photos = Object.fromEntries(Object.entries(spec.photos ?? {}).map(([n, f]) => [n, `data:image/jpeg;base64,${b64(f)}`]));
+  await page.setContent(PAGE);
+  // Fonts load only once text asks for them, so load them first: the layout fit measures text.
+  await page.evaluate(() => Promise.all(["700 78px 'Sora Variable'", "400 60px 'Sora Variable'", "italic 400 80px 'Instrument Serif'",
+    "400 80px 'Instrument Serif'"].map((f) => document.fonts.load(f))).then(() => document.fonts.ready));
+  await page.evaluate((s) => window.build(s), { ...spec, icons, photos });
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => null))));
+  // MOSVIDEO_MOTION_STILL=end (or seconds): one still per scene as <out>.jpg, for a quick look.
+  const still = process.env.MOSVIDEO_MOTION_STILL;
+  if (still) {
+    await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
+    await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
+    const problems = await page.evaluate(OVERFLOW);
+    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, problems }));
+    return problems;
+  }
+  const n = Math.max(1, Math.ceil(spec.dur * fps));
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", String(fps), "-i", "-",
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", out], { stdio: ["pipe", "inherit", "inherit"] });
+  const done = new Promise((ok, bad) => ff.on("close", (c) => (c === 0 ? ok() : bad(new Error(`ffmpeg failed for ${out}`)))));
+  for (let i = 0; i < n; i++) {
+    await page.evaluate((t) => window.render(t), i / fps);
+    const jpg = await page.screenshot({ type: "jpeg", quality: 92 });
+    if (!ff.stdin.write(jpg)) await new Promise((r) => ff.stdin.once("drain", r));
+  }
+  ff.stdin.end();
+  await done;
+  await page.evaluate((t) => window.render(t), spec.dur + 5);
+  const problems = await page.evaluate(OVERFLOW);
+  writeFileSync(`${out}.json`, JSON.stringify({ frames: n, problems }));
+  return problems;
+}
+
+async function main() {
+  const jobs = JSON.parse(readFileSync(process.argv[2], "utf8"));
+  const browser = await chromium.launch();
+  // A frame spends most of its time waiting on the browser, so a few pages film at once.
+  const workers = Math.max(1, Math.min(jobs.length, Number(process.env.MOSVIDEO_MOTION_PAGES ?? 3)));
+  let next = 0;
+  const worker = async () => {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    while (next < jobs.length) {
+      const job = jobs[next++];
+      const problems = await film(page, job);
+      if (errors.length) throw new Error(`${job.out}: ${errors.join("; ")}`);
+      for (const p of problems) console.error(`${path.basename(job.out)}: ${p}`);
+    }
+    await page.close();
+  };
+  try {
+    await Promise.all(Array.from({ length: workers }, worker));
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

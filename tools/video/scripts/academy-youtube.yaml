@@ -1,0 +1,264 @@
+format: 1
+id: academy-youtube
+kind: academy
+title:
+  en: "YouTube: what the recommendations really reward"
+  hi: "यूट्यूब: रिकमेंडेशन असल में किस चीज़ को इनाम देते हैं"
+summary:
+  en: Why YouTube asks viewers to rate videos, what it says clickbait does to recommendations, the TV screen your thumbnail now lands on, Test and Compare judged on watch time, and how to read the four key moments of a retention graph.
+  hi: यूट्यूब दर्शकों से वीडियो को रेटिंग क्यों दिलवाता है, क्लिकबेट के बारे में वह क्या कहता है, वह टीवी स्क्रीन जिस पर अब आपका थंबनेल दिखता है, वॉच टाइम से तय होने वाला टेस्ट एंड कम्पेयर, और रिटेंशन ग्राफ़ के चार अहम पल कैसे पढ़ें।
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: heart
+icon: "brand:youtube"
+sources:
+  - { title: "On YouTube's recommendation system (YouTube blog, Cristos Goodrow, VP of Engineering, 15 Sep 2021)", url: "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/" }
+  - { title: "How YouTube recommendations work (YouTube Help)", url: "https://support.google.com/youtube/answer/16089387?hl=en" }
+  - { title: "Impressions and click-through rate FAQ (YouTube Help)", url: "https://support.google.com/youtube/answer/7628154" }
+  - { title: "Neal Mohan at Cannes Lions 2025: over a billion hours a day on TVs (YouTube blog, 18 Jun 2025)", url: "https://blog.youtube/news-and-events/neal-mohan-cannes-2025/" }
+  - { title: "A/B test titles and thumbnails, Test and Compare (YouTube Help)", url: "https://support.google.com/youtube/answer/16391400?hl=en" }
+  - { title: "Measure key moments for audience retention (YouTube Help)", url: "https://support.google.com/youtube/answer/9314415?hl=en" }
+
+chapters:
+  - id: what-it-rewards
+    title: { en: "What YouTube actually rewards", hi: "यूट्यूब असल में किसे इनाम देता है" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "YouTube, past the basics", hi: "यूट्यूब, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "2012: YouTube stopped rewarding the click alone.", hi: "2012: यूट्यूब ने सिर्फ़ क्लिक को इनाम देना बंद किया।" }, accent: { en: the click alone, hi: सिर्फ़ क्लिक }, line: 0 }
+              - { text: { en: "Views fell 20% at once.", hi: "व्यूज़ एकदम 20% गिर गए।" }, accent: { en: "20%", hi: "20%" }, line: 1 }
+        say:
+          - en: In 2012, YouTube changed what it rewards. It stopped treating a click alone as success, and started counting how long people watched.
+            hi: 2012 में यूट्यूब ने बदल दिया कि वह किसे इनाम देता है। उसने सिर्फ़ क्लिक को कामयाबी मानना बंद किया, और गिनना शुरू किया कि लोग कितनी देर देखते हैं।
+          - en: Its own engineers wrote that views dropped twenty percent straight away. Since then, it has gone even further.
+            hi: उसके अपने इंजीनियरों ने लिखा कि व्यूज़ तुरंत बीस प्रतिशत गिर गए। और तब से, वह इससे भी आगे जा चुका है।
+      - id: signals
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "How YouTube learned what a good video is", hi: "यूट्यूब ने कैसे सीखा कि अच्छा वीडियो क्या है" }
+            steps:
+              - { icon: target, title: { en: Clicks, hi: क्लिक }, note: { en: "A click is not a watch", hi: "क्लिक करना देखना नहीं है" }, line: 0 }
+              - { icon: hourglass, title: { en: "Watch time, 2012", hi: "वॉच टाइम, 2012" }, note: { en: "Which videos, and for how long", hi: "कौन से वीडियो, और कितनी देर" }, line: 1 }
+              - { icon: star, title: { en: Valued watch time, hi: वैल्यूड वॉच टाइम }, note: { en: "Surveys: only 4 or 5 stars count", hi: "सर्वे: सिर्फ़ 4 या 5 स्टार गिने जाते हैं" }, best: true, line: 2 }
+              - { icon: users, title: { en: "Likes, shares, dislikes", hi: "लाइक, शेयर, डिसलाइक" }, note: { en: "Signs of a glad viewer, or not", hi: "ख़ुश दर्शक के संकेत, या नहीं" }, line: 3 }
+            source: "Cristos Goodrow, VP of Engineering, YouTube blog, September 2021"
+        say:
+          - en: A click was once the main sign. But as a vice president of engineering at YouTube wrote, clicking on a video does not mean you actually watched it.
+            hi: कभी क्लिक ही सबसे बड़ा संकेत था। लेकिन जैसा यूट्यूब के इंजीनियरिंग के एक वाइस प्रेसिडेंट ने लिखा, किसी वीडियो पर क्लिक करने का मतलब यह नहीं कि आपने उसे सच में देखा।
+          - en: So watch time came in, which videos people watched and for how long.
+            hi: इसलिए वॉच टाइम आया, लोगों ने कौन से वीडियो देखे और कितनी देर।
+          - en: Then surveys. Viewers are asked to rate a video from one to five stars, and only four or five stars count as what YouTube calls valued watch time.
+            hi: फिर सर्वे आए। दर्शकों से किसी वीडियो को एक से पाँच स्टार देने को कहा जाता है, और सिर्फ़ चार या पाँच स्टार ही उसमें गिने जाते हैं जिसे यूट्यूब वैल्यूड वॉच टाइम कहता है।
+          - en: Likes and shares point the same way, and a dislike tells it what to avoid.
+            hi: लाइक और शेयर भी यही बताते हैं, और डिसलाइक बताता है कि किससे बचना है।
+      - id: satisfaction
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "YouTube Help, in one line", hi: "यूट्यूब हेल्प, एक लाइन में" }
+            lines:
+              - { text: { en: Rating surveys help YouTube understand satisfaction, hi: रेटिंग वाले सर्वे यूट्यूब को संतुष्टि समझने में मदद करते हैं }, accent: { en: satisfaction, hi: संतुष्टि }, line: 0 }
+              - { text: { en: "not just watch time.", hi: "सिर्फ़ वॉच टाइम नहीं।" }, small: true, line: 0 }
+              - { text: { en: The aim is a viewer glad they clicked., hi: लक्ष्य है ऐसा दर्शक जो क्लिक करके ख़ुश हो। }, accent: { en: glad they clicked, hi: क्लिक करके ख़ुश }, line: 1 }
+        say:
+          - en: YouTube's help pages put it in one line. Surveys help the system understand satisfaction, not just watch time.
+            hi: यूट्यूब के हेल्प पेज इसे एक लाइन में कहते हैं। सर्वे सिस्टम को सिर्फ़ वॉच टाइम नहीं, संतुष्टि समझने में मदद करते हैं।
+          - en: So a video people sit through but feel tricked by is a loss. The aim is a viewer who is glad they clicked.
+            hi: इसलिए ऐसा वीडियो जिसे लोग देख तो लें पर ठगा हुआ महसूस करें, घाटे का सौदा है। लक्ष्य है ऐसा दर्शक जो क्लिक करके ख़ुश हो।
+
+  - id: the-click
+    title: { en: "A click is a promise", hi: "क्लिक एक वादा है" }
+    scenes:
+      - id: ctr
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Impressions click-through rate", hi: "इम्प्रेशन क्लिक-थ्रू रेट" }
+            title: { en: "Where half of all channels and videos sit", hi: "जहाँ आधे चैनल और वीडियो होते हैं" }
+            prefix: { en: "2–", hi: "2–" }
+            value: 10
+            suffix: { en: "%", hi: "%" }
+            label: { en: "And it falls naturally when a video reaches the Home page", hi: "और जब वीडियो होम पेज तक पहुँचता है, तो यह अपने आप घटता है" }
+            accent: { en: falls naturally, hi: अपने आप घटता है }
+            source: "YouTube Help, Impressions and click-through rate FAQ"
+            line: 0
+        say:
+          - en: Click-through rate is the share of people who click after seeing your thumbnail. YouTube says half of all channels and videos sit between two and ten percent.
+            hi: क्लिक-थ्रू रेट वह हिस्सा है जो आपका थंबनेल देखकर क्लिक करता है। यूट्यूब कहता है कि आधे चैनल और वीडियो दो से दस प्रतिशत के बीच होते हैं।
+          - en: And it says a lower rate is natural when a video spreads to the Home page, in front of a wider crowd. So a falling rate on a growing video is fine.
+            hi: और वह कहता है कि जब वीडियो होम पेज पर, कहीं बड़ी भीड़ के सामने फैलता है, तो रेट का घटना स्वाभाविक है। इसलिए बढ़ते वीडियो पर घटता रेट ठीक है।
+      - id: clickbait
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "What clickbait looks like to YouTube", hi: "यूट्यूब को क्लिकबेट कैसा दिखता है" }
+            left:
+              label: { en: "Clicks, then a low view duration", hi: "क्लिक, फिर देखने का समय कम" }
+              text: { en: "You WON'T believe this ₹999 Goa trip!!", hi: "आप यक़ीन नहीं करेंगे, ₹999 में गोवा ट्रिप!!" }
+              note: { en: "People click, feel tricked and leave", hi: "लोग क्लिक करते हैं, ठगा महसूस करते हैं और चले जाते हैं" }
+              line: 0
+            right:
+              label: { en: "A promise the first minute keeps", hi: "ऐसा वादा जो पहला मिनट निभाए" }
+              text: { en: "Goa in the monsoon: 3 days, ₹11,500, and is it worth it?", hi: "मानसून में गोवा: 3 दिन, ₹11,500, और क्या यह इसके लायक है?" }
+              accent: { en: "is it worth it?", hi: "क्या यह इसके लायक है?" }
+              note: { en: "Specific, honest, and still makes you curious", hi: "साफ़, सच्चा, और फिर भी जिज्ञासा जगाने वाला" }
+              line: 1
+            verdict: { text: { en: "Clickbait is less likely to be recommended, says YouTube", hi: "यूट्यूब कहता है, क्लिकबेट के सुझाए जाने की संभावना कम होती है" }, accent: { en: less likely to be recommended, hi: सुझाए जाने की संभावना कम }, line: 2 }
+            source: "YouTube Help, Impressions and click-through rate FAQ"
+        say:
+          - en: YouTube describes what clickbait looks like in the numbers. People click, then leave early, so the average view duration is low.
+            hi: यूट्यूब बताता है कि नंबरों में क्लिकबेट कैसा दिखता है। लोग क्लिक करते हैं, फिर जल्दी चले जाते हैं, इसलिए औसत देखने का समय कम रहता है।
+          - en: The better title is specific and honest. Three days, a real price, and a real question the video answers.
+            hi: बेहतर टाइटल साफ़ और सच्चा होता है। तीन दिन, असली कीमत, और एक असली सवाल जिसका जवाब वीडियो देता है।
+          - en: In YouTube's words, clickbait videos tend to have low average view duration, and so are less likely to be recommended.
+            hi: यूट्यूब के शब्दों में, क्लिकबेट वीडियो को आम तौर पर कम देर देखा जाता है, और इसलिए उनके सुझाए जाने की संभावना कम होती है।
+      - id: on-tv
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Your thumbnail now lands on a TV", hi: "आपका थंबनेल अब टीवी पर दिखता है" }
+            items:
+              - { icon: house, text: { en: "Over 1 billion hours of YouTube on TVs every day", hi: "हर दिन टीवी पर एक अरब घंटे से ज़्यादा यूट्यूब" }, accent: { en: on TVs every day, hi: हर दिन टीवी पर }, line: 0 }
+              - { icon: star, text: { en: "Top 100 channels: for over half, TV is the top screen", hi: "टॉप 100 में से आधे से ज़्यादा चैनलों के लिए टीवी सबसे बड़ी स्क्रीन" }, line: 1 }
+              - { tone: do, icon: images, text: { en: "Three or four big words and one clear picture", hi: "तीन-चार बड़े शब्द और एक साफ़ तस्वीर" }, accent: { en: one clear picture, hi: एक साफ़ तस्वीर }, line: 2 }
+              - { tone: do, icon: smartphone, text: { en: "Still readable on a phone", hi: "फ़ोन पर भी पढ़ने लायक" }, line: 2 }
+            source: "Neal Mohan, YouTube CEO, Cannes Lions, 18 June 2025"
+        say:
+          - en: And where is that thumbnail seen? In June 2025, YouTube's chief executive said people watch over a billion hours of YouTube on TVs every day.
+            hi: और वह थंबनेल दिखता कहाँ है? जून 2025 में यूट्यूब के सीईओ नील मोहन ने बताया कि लोग हर दिन टीवी पर एक अरब घंटे से ज़्यादा यूट्यूब देखते हैं।
+          - en: For more than half of the hundred most-watched channels, the TV is now the top screen.
+            hi: सबसे ज़्यादा देखे जाने वाले सौ चैनलों में से आधे से ज़्यादा के लिए, अब टीवी ही सबसे बड़ी स्क्रीन है।
+          - en: So make it readable from across a living room, and on a phone. A few big words, one clear picture, and let the title say the rest.
+            hi: इसलिए उसे ऐसा बनाइए कि ड्रॉइंग रूम के उस पार से भी पढ़ा जा सके, और फ़ोन पर भी। कुछ बड़े शब्द, एक साफ़ तस्वीर, और बाकी बात टाइटल को कहने दीजिए।
+
+  - id: test
+    title: { en: "Let YouTube run the test", hi: "जाँच यूट्यूब को करने दीजिए" }
+    scenes:
+      - id: test-compare
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Test and Compare, in YouTube Studio", hi: "यूट्यूब स्टूडियो में टेस्ट एंड कम्पेयर" }
+            steps:
+              - { icon: images, title: { en: "Up to 3 versions", hi: "3 वर्ज़न तक" }, note: { en: "Titles, thumbnails or both", hi: "टाइटल, थंबनेल या दोनों" }, line: 0 }
+              - { icon: users, title: { en: Viewers split, hi: दर्शक बँटते हैं }, note: { en: "All versions at once; a control group may see only the default", hi: "सारे वर्ज़न एक साथ; कंट्रोल ग्रुप सिर्फ़ पहला वर्ज़न देख सकता है" }, line: 1 }
+              - { icon: calendar, title: { en: "Up to 2 weeks", hi: "2 हफ़्ते तक" }, note: { en: "Often a few days", hi: "अक्सर कुछ ही दिन" }, line: 2 }
+              - { icon: hourglass, title: { en: Most watch time wins, hi: ज़्यादा वॉच टाइम की जीत }, note: { en: "Not the highest click-through rate", hi: "सबसे ज़्यादा क्लिक-थ्रू रेट नहीं" }, best: true, line: 3 }
+            source: "YouTube Help, A/B test titles and thumbnails"
+        say:
+          - en: You do not have to guess which title and thumbnail work. In YouTube Studio, Test and Compare lets you upload up to three versions.
+            hi: आपको अंदाज़ा लगाने की ज़रूरत नहीं कि कौन सा टाइटल और थंबनेल चलेगा। यूट्यूब स्टूडियो में, टेस्ट एंड कम्पेयर आपको तीन वर्ज़न तक अपलोड करने देता है।
+          - en: YouTube shows all the versions to different viewers at the same time, and a control group may see only your default title and thumbnail.
+            hi: यूट्यूब सारे वर्ज़न एक ही समय पर अलग-अलग दर्शकों को दिखाता है, और एक कंट्रोल ग्रुप सिर्फ़ आपका डिफ़ॉल्ट टाइटल और थंबनेल देख सकता है।
+          - en: It takes from a few days up to two weeks.
+            hi: इसमें कुछ दिन से लेकर दो हफ़्ते तक लगते हैं।
+          - en: And here is the surprise. The winner is the version with the most watch time, not the most clicks, and YouTube says it chose that on purpose!
+            hi: और यह है हैरानी की बात। जीतता वह वर्ज़न है जिसका वॉच टाइम सबसे ज़्यादा हो, न कि जिस पर सबसे ज़्यादा क्लिक हों, और यूट्यूब कहता है कि उसने यह जानबूझकर चुना!
+      - id: test-rules
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you start a test", hi: "जाँच शुरू करने से पहले" }
+            items:
+              - { icon: settings, text: { en: "On a computer, with advanced features turned on", hi: "कंप्यूटर पर, एडवांस्ड फ़ीचर चालू करके" }, line: 0 }
+              - { tone: dont, icon: circle-pause, text: { en: "Not for Shorts, made-for-kids or private videos", hi: "शॉर्ट्स, बच्चों वाले या प्राइवेट वीडियो पर नहीं" }, line: 1 }
+              - { icon: star, text: { en: "No winner? Version one stays: upload your best first", hi: "विजेता नहीं? पहला वर्ज़न रहता है: सबसे अच्छा पहले" }, accent: { en: upload your best first, hi: सबसे अच्छा पहले }, line: 2 }
+              - { icon: lightbulb, text: { en: "Test different promises, not different colours", hi: "अलग-अलग रंग नहीं, अलग-अलग वादे आज़माइए" }, accent: { en: different promises, hi: अलग-अलग वादे }, line: 3 }
+            source: "YouTube Help, A/B test titles and thumbnails"
+        say:
+          - en: A few rules first. It runs on a computer, in YouTube Studio, and your channel needs advanced features turned on.
+            hi: पहले कुछ नियम। यह कंप्यूटर पर, यूट्यूब स्टूडियो में चलता है, और आपके चैनल पर एडवांस्ड फ़ीचर चालू होने चाहिए।
+          - en: Shorts, videos made for kids and private videos cannot be tested.
+            hi: शॉर्ट्स, बच्चों के लिए बने वीडियो और प्राइवेट वीडियो की जाँच नहीं हो सकती।
+          - en: If there is no clear winner, the first version you uploaded is kept. So upload your best guess first.
+            hi: अगर कोई साफ़ विजेता नहीं निकलता, तो जो वर्ज़न आपने पहले अपलोड किया था, वही रहता है। इसलिए अपना सबसे अच्छा अंदाज़ा पहले अपलोड कीजिए।
+          - en: And make the versions really different. Monsoon Goa on a budget against Goa with no crowds teaches you something, two shades of blue do not.
+            hi: और वर्ज़न सच में अलग रखिए। कम बजट में मानसून का गोवा बनाम बिना भीड़ का गोवा आपको कुछ सिखाता है, नीले के दो शेड नहीं।
+
+  - id: retention
+    title: { en: "Read the retention graph", hi: "रिटेंशन ग्राफ़ पढ़िए" }
+    scenes:
+      - id: graph
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Audience retention, an 8 minute video", hi: "ऑडियंस रिटेंशन, 8 मिनट का वीडियो" }
+            kind: line
+            unit: { en: "% still watching", hi: "% अब भी देख रहे" }
+            points:
+              - { x: { en: "0:00", hi: "0:00" }, y: 100 }
+              - { x: { en: "1:00", hi: "1:00" }, y: 64 }
+              - { x: { en: "2:00", hi: "2:00" }, y: 56 }
+              - { x: { en: "3:00", hi: "3:00" }, y: 52 }
+              - { x: { en: "4:00", hi: "4:00" }, y: 59 }
+              - { x: { en: "5:00", hi: "5:00" }, y: 47 }
+              - { x: { en: "6:00", hi: "6:00" }, y: 41 }
+              - { x: { en: "7:00", hi: "7:00" }, y: 38 }
+              - { x: { en: "8:00", hi: "8:00" }, y: 36 }
+            highlight: { index: 4, text: { en: "A spike: people went back to watch again", hi: "एक स्पाइक: लोग वापस जाकर दोबारा देख रहे हैं" }, line: 1 }
+            source: "Illustrative example. Key moments: YouTube Help"
+            line: 0
+        say:
+          - en: Every long video in YouTube Studio has an audience retention graph, like this example. The first key moment is the intro, the share still watching after thirty seconds.
+            hi: यूट्यूब स्टूडियो में हर लंबे वीडियो का एक ऑडियंस रिटेंशन ग्राफ़ होता है, जैसे यह उदाहरण। पहला अहम पल है इंट्रो, यानी तीस सेकंड के बाद कितने लोग अब भी देख रहे हैं।
+          - en: And when the line goes up, like here at four minutes, people rewound to watch that part again, or shared it.
+            hi: और जब लाइन ऊपर जाती है, जैसे यहाँ चार मिनट पर, तो लोग वह हिस्सा दोबारा देखने के लिए पीछे गए, या उसे शेयर किया।
+      - id: key-moments
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Four key moments, four fixes", hi: "चार अहम पल, चार सुधार" }
+            steps:
+              - { icon: alarm-clock, title: { en: Intro, hi: इंट्रो }, note: { en: "Low after 30 seconds? Show the payoff sooner", hi: "30 सेकंड बाद कम? नतीजा जल्दी दिखाइए" }, line: 0 }
+              - { icon: star, title: { en: Top moments, hi: टॉप मोमेंट्स }, note: { en: "Almost nobody left. Make more like it", hi: "लगभग कोई नहीं गया। ऐसा और बनाइए" }, line: 1 }
+              - { icon: flame, title: { en: Spikes, hi: स्पाइक्स }, note: { en: "Rewatched or shared. Use it in the next thumbnail", hi: "दोबारा देखा या शेयर किया। अगले थंबनेल में लीजिए" }, best: true, line: 2 }
+              - { icon: scroll-text, title: { en: Dips, hi: डिप्स }, note: { en: "Skipped or left. Cut it next time", hi: "छोड़ा या बंद किया। अगली बार काटिए" }, line: 3 }
+            source: "YouTube Help, Measure key moments for audience retention"
+        say:
+          - en: YouTube names four key moments. If the intro loses people, the warm-up is too long, so show what the title promised sooner.
+            hi: यूट्यूब चार अहम पल बताता है। अगर इंट्रो में लोग चले जाते हैं, तो शुरुआत बहुत लंबी है, इसलिए टाइटल का वादा जल्दी दिखाइए।
+          - en: Top moments are where almost no one dropped off. That is the kind of video your viewers want more of.
+            hi: टॉप मोमेंट्स वे हैं जहाँ लगभग कोई नहीं गया। आपके दर्शक ऐसा ही और चाहते हैं।
+          - en: Spikes were rewatched or shared. That moment is your best thumbnail for the next video.
+            hi: स्पाइक्स को दोबारा देखा या शेयर किया गया। वह पल आपके अगले वीडियो का सबसे अच्छा थंबनेल है।
+          - en: And dips are where people skipped ahead or stopped watching. Cut that kind of part next time.
+            hi: और डिप्स वे हैं जहाँ लोग आगे बढ़ गए या देखना बंद कर दिया। अगली बार ऐसा हिस्सा काट दीजिए।
+
+  - id: try-it
+    title: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+    scenes:
+      - id: try-studio
+        type: app
+        route: /studio
+        caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, open Studio. Your AI team writes each post, checks it and lays it out for each channel, and you approve it.
+            hi: ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी AI टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।
+            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी ए आई टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।" }
+          - en: Under Make a post for me, you pick a post from your calendar and add a line you want in it, like the honest promise of your next video.
+            hi: “मेक अ पोस्ट फ़ॉर मी” में आप अपने कैलेंडर से एक पोस्ट चुनते हैं और वह लाइन जोड़ते हैं जो आप उसमें चाहते हैं, जैसे आपके अगले वीडियो का सच्चा वादा।
+          - en: Saw a title and thumbnail you admire? Add it under Inspirations, and your AI team covers it in your own voice, without copying anyone.
+            hi: कोई टाइटल और थंबनेल अच्छा लगा? उसे इंस्पिरेशन्स में जोड़िए, और आपकी AI टीम उसे आपकी अपनी आवाज़ में अपनाती है, किसी की नकल किए बिना।
+            speak: { hi: "कोई टाइटल और थंबनेल अच्छा लगा? उसे इंस्पिरेशन्स में जोड़िए, और आपकी ए आई टीम उसे आपकी अपनी आवाज़ में अपनाती है, किसी की नकल किए बिना।" }
+        steps:
+          - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Make a post for me }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
+          - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }

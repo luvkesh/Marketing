@@ -27,6 +27,7 @@ on Bedrock, each priced per output image, with the same quotas, spend limit, fal
 ledger rows as a generated image.
 """
 
+import hashlib
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -64,17 +65,53 @@ MAX_SEED: Final = 4_294_967_294
 ImageFormat = Literal["png", "jpeg"]
 
 
+ReferenceRole = Literal["character", "object"]
+REFERENCE_TYPES: Final = ("image/jpeg", "image/png", "image/webp")
+# Nano Banana Pro takes up to 5 character and 6 object pictures (Gemini image generation
+# docs, read 2026-12-21); Nano Banana 2 up to 4 characters.
+MAX_CHARACTER_REFERENCES: Final = 5
+MAX_OBJECT_REFERENCES: Final = 6
+MAX_REFERENCE_BYTES: Final = 7 * 1024 * 1024
+
+
+@dataclass(frozen=True)
+class Reference:
+    """A picture the image must follow: a person to keep (``character``) or a thing to put
+    in it as it is, such as a product or the brand's logo (``object``)."""
+
+    content: bytes
+    mime: str
+    role: ReferenceRole
+
+    def __post_init__(self) -> None:
+        if self.mime not in REFERENCE_TYPES:
+            raise ValueError("a reference picture is a JPEG, PNG or WebP image")
+        if not self.content or len(self.content) > MAX_REFERENCE_BYTES:
+            raise ValueError("a reference picture is at most 7 MB")
+
+    @property
+    def sha256(self) -> str:
+        return hashlib.sha256(self.content).hexdigest()
+
+
 @dataclass(frozen=True)
 class ImageRequest:
-    """What to draw. The same request with the same seed asks for the same image."""
+    """What to draw. The same request with the same seed asks for the same image. With
+    ``references`` only providers that take reference pictures are tried."""
 
     prompt: str
     aspect_ratio: str = "1:1"
     negative_prompt: str | None = None
     seed: int = 0
     output_format: ImageFormat = "png"
+    references: tuple[Reference, ...] = ()
 
     def __post_init__(self) -> None:
+        characters = sum(1 for r in self.references if r.role == "character")
+        if characters > MAX_CHARACTER_REFERENCES:
+            raise ValueError(f"at most {MAX_CHARACTER_REFERENCES} pictures of people")
+        if len(self.references) - characters > MAX_OBJECT_REFERENCES:
+            raise ValueError(f"at most {MAX_OBJECT_REFERENCES} pictures of things")
         if not self.prompt.strip() or len(self.prompt) > MAX_PROMPT:
             raise ValueError(f"the prompt needs 1 to {MAX_PROMPT} characters")
         if self.negative_prompt is not None and len(self.negative_prompt) > MAX_PROMPT:
@@ -905,7 +942,7 @@ def build_media_gateway(
     from mos.model_gateway.providers.fake_media import FakeMediaProvider
 
     return MediaGateway(
-        {"fake": FakeMediaProvider()},
+        {"fake": FakeMediaProvider(settings.media_fake_samples)},
         [MediaRoute("fake", "fake-image-1")],
         standard_media_prices(),
         quotas=quotas,

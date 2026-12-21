@@ -17,6 +17,8 @@
 @import "./css/brand.css";
 @import "./css/sign-in.css";
 @import "./css/brand-tile.css";
+@import "./css/academy.css";
+@import "./css/studio.css";
 @import "./css/ai-search.css";
 
 :root {
@@ -220,6 +222,11 @@
   }
   html[data-theme="dark"] {
     color-scheme: dark;
+  }
+  /* A fieldset is as wide as its widest line by default (min-inline-size: min-content), so a
+     long source name or link in a list of ticks pushed the whole page wider than a phone. */
+  fieldset {
+    min-inline-size: 0;
   }
   body {
     background: var(--mos-surface-muted);

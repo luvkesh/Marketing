@@ -1,0 +1,271 @@
+format: 1
+id: academy-email-list
+kind: academy
+title:
+  en: "Email lists in 2026: pass the inbox rules"
+  hi: "2026 में ईमेल लिस्ट: इनबॉक्स के नियमों पर खरी उतरिए"
+summary:
+  en: The sender rules Gmail and Yahoo enforce, the spam line at 0.3 percent, what India's data law counts as a real yes, and how to keep a list that stays in the inbox.
+  hi: जीमेल और याहू के सेंडर नियम, 0.3 प्रतिशत की स्पैम सीमा, भारत का डेटा क़ानून किसे असली हाँ मानता है, और ऐसी लिस्ट कैसे रखें जो इनबॉक्स में बनी रहे।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: fenrir
+icon: mail
+sources:
+  - { title: "Email sender guidelines (Google, Gmail Help, requirements from 1 February 2024)", url: "https://support.google.com/a/answer/81126" }
+  - { title: "Email sender guidelines FAQ (Google, Gmail Help: bulk sender status, enforcement from November 2025)", url: "https://support.google.com/mail/answer/14229414?hl=en" }
+  - { title: "Sender best practices (Yahoo Senders Hub)", url: "https://senders.yahooinc.com/best-practices" }
+  - { title: "Digital Personal Data Protection Act 2023, section 6: consent", url: "https://dpdpa.com/dpdpa2023/chapter-2/section6.html" }
+  - { title: "DPDP Rules 2025 notified, backgrounder (Press Information Bureau, Government of India, 14 November 2025)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=2190655" }
+  - { title: "MeitY notifies final DPDP Rules 2025: notice and consent rules take effect 13 May 2027, 18 months after notification on 13 November 2025 (Bar & Bench, November 2025)", url: "https://www.barandbench.com/view-point/meity-notifies-final-digital-personal-data-protection-rules-2025" }
+  - { title: "Apple privacy changes FAQ: Mail Privacy Protection and open rates (Mailchimp)", url: "https://mailchimp.com/help/apple-privacy-faq/" }
+
+chapters:
+  - id: new-rules
+    title: { en: The rules most senders missed, hi: वे नियम जो ज़्यादातर सेंडर चूक गए }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Email lists, past the basics", hi: "ईमेल लिस्ट, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: Gmail now checks who you are, hi: जीमेल अब देखता है कि आप कौन हैं }, line: 0 }
+              - { text: { en: before it lets your email in., hi: आपका ईमेल अंदर आने देने से पहले। }, accent: { en: before it lets your email in, hi: अंदर आने देने से पहले }, line: 1 }
+        say:
+          - en: Since February 2024, Gmail and Yahoo have set firm rules for anyone who sends email in bulk. Many small businesses still have not noticed.
+            speak: { en: "Since February 2024, Gee mail and Yahoo have set firm rules for anyone who sends email in bulk. Many small businesses still have not noticed." }
+            hi: फ़रवरी 2024 से जीमेल और याहू ने बड़ी तादाद में ईमेल भेजने वालों के लिए पक्के नियम बना दिए हैं। कई छोटे बिज़नेस ने अब तक इस पर ध्यान नहीं दिया।
+          - en: And since November 2025, Gmail has been stepping up enforcement. Mail that breaks the rules can be rejected outright.
+            speak: { en: "And since November 2025, Gee mail has been stepping up enforcement. Mail that breaks the rules can be rejected outright." }
+            hi: और नवंबर 2025 से जीमेल इन नियमों को और सख़्ती से लागू कर रहा है। नियम तोड़ने वाला मेल सीधे लौटाया जा सकता है।
+      - id: bulk-sender
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: When the strict rules start, hi: सख़्त नियम कब लागू होते हैं }
+            value: 5000
+            label: { en: emails to Gmail addresses in a day make you a bulk sender, hi: एक दिन में जीमेल पतों पर इतने ईमेल आपको बल्क सेंडर बना देते हैं }
+            accent: { en: bulk sender, hi: बल्क सेंडर }
+            source: "Google, Email sender guidelines FAQ"
+            line: 0
+        say:
+          - en: The strictest rules apply at about five thousand emails to personal Gmail accounts in one day. Everything from your domain counts together.
+            speak: { en: "The strictest rules apply at about five thousand emails to personal Gee mail accounts in one day. Everything from your domain counts together." }
+            hi: सबसे सख़्त नियम तब लागू होते हैं जब एक दिन में निजी जीमेल खातों पर करीब पाँच हज़ार ईमेल जाएँ। आपके डोमेन से गया हर ईमेल साथ गिना जाता है।
+          - en: And the label never expires. Cross the line once, say with one big Diwali sale, and Gmail treats you as a bulk sender for good.
+            speak: { en: "And the label never expires. Cross the line once, say with one big Diwali sale, and Gee mail treats you as a bulk sender for good." }
+            hi: और यह पहचान कभी ख़त्म नहीं होती। एक बार भी सीमा पार की, मान लीजिए दिवाली की एक बड़ी सेल में, तो जीमेल आपको हमेशा के लिए बल्क सेंडर मानता है।
+      - id: the-rules
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: What a bulk sender must have, hi: बल्क सेंडर के पास क्या होना ज़रूरी है }
+            items:
+              - { icon: key, text: { en: "SPF and DKIM set up for your domain", hi: "आपके डोमेन के लिए SPF और DKIM" }, accent: { en: SPF and DKIM, hi: SPF और DKIM }, line: 0 }
+              - { icon: shield-check, text: { en: "A DMARC record, even one set to none", hi: "एक DMARC रिकॉर्ड, भले ही none पर सेट हो" }, accent: { en: DMARC, hi: DMARC }, line: 1 }
+              - { icon: mail, text: { en: "One-click unsubscribe, and a visible link", hi: "एक क्लिक में अनसब्सक्राइब, और दिखता हुआ लिंक" }, accent: { en: One-click unsubscribe, hi: एक क्लिक में अनसब्सक्राइब }, line: 2 }
+              - { icon: hourglass, text: { en: "Every unsubscribe honoured within two days", hi: "हर अनसब्सक्राइब दो दिन में लागू हो" }, accent: { en: within two days, hi: दो दिन में }, line: 3 }
+            source: "Google, Email sender guidelines; Yahoo, Sender best practices"
+        say:
+          - en: First, your domain must prove the email is really yours. That means two settings called SPF and DKIM.
+            hi: पहला, आपके डोमेन को साबित करना होगा कि ईमेल सच में आपका है। इसके लिए दो सेटिंग चाहिए, SPF और DKIM।
+            speak: { en: "First, your domain must prove the email is really yours. That means two settings called S P F and D K I M.", hi: "पहला, आपके डोमेन को साबित करना होगा कि ईमेल सच में आपका है। इसके लिए दो सेटिंग चाहिए, एस पी एफ और डी के आई एम।" }
+          - en: Second, a DMARC record. The good news is that even the gentlest setting, called none, meets the rule.
+            say_as: { record: noun }
+            hi: दूसरा, एक DMARC रिकॉर्ड। अच्छी बात यह है कि सबसे नरम सेटिंग, जिसे none कहते हैं, वह भी नियम पूरा करती है।
+            speak: { en: "Second, a dee mark record. The good news is that even the gentlest setting, called none, meets the rule.", hi: "दूसरा, एक डी मार्क रिकॉर्ड। अच्छी बात यह है कि सबसे नरम सेटिंग, जिसे नन कहते हैं, वह भी नियम पूरा करती है।" }
+          - en: Third, every marketing email must carry a one-click unsubscribe that the mail app can use, and a clearly visible link inside the email.
+            say_as: { use: verb }
+            hi: तीसरा, हर मार्केटिंग ईमेल में एक क्लिक वाला अनसब्सक्राइब हो जिसे मेल ऐप इस्तेमाल कर सके, और ईमेल के अंदर साफ़ दिखता लिंक भी।
+          - en: And Yahoo asks that every unsubscribe is honoured within two days.
+            hi: और याहू कहता है कि हर अनसब्सक्राइब दो दिन के अंदर लागू हो।
+
+  - id: spam-line
+    title: { en: The 0.3 percent line, hi: 0.3 प्रतिशत की सीमा }
+    scenes:
+      - id: spam-rate
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: The number that decides delivery, hi: वह नंबर जो डिलीवरी तय करता है }
+            value: 0.3
+            decimals: 1
+            suffix: { en: "%", hi: "%" }
+            label: { en: of emails reported as spam is the most Gmail and Yahoo allow, hi: "ईमेल स्पैम बताए जाएँ, यही जीमेल और याहू की अधिकतम सीमा है" }
+            accent: { en: the most Gmail and Yahoo allow, hi: अधिकतम सीमा }
+            bars:
+              - { label: { en: Google's target, hi: गूगल का लक्ष्य }, value: 0.1, text: { en: "under 0.1%", hi: "0.1% से कम" }, best: true, line: 1 }
+              - { label: { en: The hard line, hi: पक्की सीमा }, value: 0.3, text: { en: "never 0.3%", hi: "0.3% कभी नहीं" }, line: 1 }
+            source: "Google, Email sender guidelines FAQ; Yahoo, Sender best practices"
+            line: 0
+        say:
+          - en: The number that decides whether you reach the inbox is your spam rate. Out of every thousand emails, how many get marked as spam.
+            hi: आप इनबॉक्स तक पहुँचेंगे या नहीं, यह आपका स्पैम रेट तय करता है। हर हज़ार ईमेल में से कितने लोग उसे स्पैम बताते हैं।
+          - en: Google asks you to stay under one in a thousand, and never to reach three in a thousand.
+            hi: गूगल कहता है कि हज़ार में एक से नीचे रहिए, और हज़ार में तीन तक कभी मत पहुँचिए।
+          - en: Go over that, and Gmail stops considering your requests for help with delivery, until you have stayed below it for seven days in a row.
+            speak: { en: "Go over that, and Gee mail stops considering your requests for help with delivery, until you have stayed below it for seven days in a row." }
+            say_as: { row: line }
+            hi: उससे ऊपर गए, तो जीमेल डिलीवरी में मदद की आपकी अर्ज़ी पर तब तक विचार नहीं करता, जब तक आप लगातार सात दिन उससे नीचे न रहें।
+      - id: bought-list
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same email, ten thousand people", hi: "वही ईमेल, दस हज़ार लोग" }
+            left:
+              label: { en: A list you bought, hi: ख़रीदी हुई लिस्ट }
+              text: { en: "40 spam reports = 0.4%", hi: "40 स्पैम रिपोर्ट = 0.4%" }
+              note: { en: Over the line on day one, hi: पहले ही दिन सीमा के पार }
+              line: 0
+            right:
+              label: { en: People who asked for it, hi: जिन्होंने ख़ुद माँगा }
+              text: { en: "5 spam reports = 0.05%", hi: "5 स्पैम रिपोर्ट = 0.05%" }
+              accent: { en: "0.05%", hi: "0.05%" }
+              note: { en: Well inside the line, hi: सीमा के काफ़ी अंदर }
+              line: 1
+            verdict: { text: { en: "A bought list costs you the inbox for everyone else too", hi: "ख़रीदी लिस्ट बाकी सबके लिए भी आपका इनबॉक्स छीन लेती है" }, line: 2 }
+            source: "Example numbers"
+        say:
+          - en: Here is a worked example, with made-up numbers. You send ten thousand emails to a list you bought, and forty strangers press spam. That is zero point four percent, already over the line.
+            hi: एक उदाहरण देखिए, बनाए हुए नंबरों के साथ। आप ख़रीदी हुई लिस्ट पर दस हज़ार ईमेल भेजते हैं, और चालीस अजनबी स्पैम दबाते हैं। यह शून्य दशमलव चार प्रतिशत है, सीमा के पार।
+          - en: Send the same email to ten thousand people who asked for it, and five reports is zero point zero five percent.
+            hi: वही ईमेल उन दस हज़ार लोगों को भेजिए जिन्होंने ख़ुद माँगा, तो पाँच रिपोर्ट का मतलब है शून्य दशमलव शून्य पाँच प्रतिशत।
+          - en: And the damage is not limited to that one send. Your spam rate shapes where your next email lands, for every customer.
+            hi: और नुकसान उस एक ईमेल तक नहीं रुकता। आपका स्पैम रेट इस पर असर डालता है कि आपका अगला ईमेल हर ग्राहक के यहाँ कहाँ पहुँचे।
+
+  - id: real-yes
+    title: { en: What counts as a yes in India, hi: भारत में हाँ किसे माना जाता है }
+    scenes:
+      - id: dpdp
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "free, specific, informed, unconditional and unambiguous with a clear affirmative action", hi: "स्वतंत्र, विशिष्ट, सूचित, बिना शर्त और स्पष्ट, एक साफ़ सकारात्मक कार्य के साथ" }
+            accent: { en: clear affirmative action, hi: साफ़ सकारात्मक कार्य }
+            who: "Digital Personal Data Protection Act, 2023"
+            role: { en: "India, section 6(1), on consent", hi: "भारत, धारा 6(1), सहमति पर" }
+            source: "DPDP Act 2023, section 6(1); applies from May 2027 under the DPDP Rules 2025"
+            line: 0
+        say:
+          - en: In India, the Digital Personal Data Protection Act spells out what consent is. It must be free, specific, informed, unconditional and unambiguous, with a clear affirmative action.
+            hi: भारत में डिजिटल पर्सनल डेटा प्रोटेक्शन एक्ट साफ़ बताता है कि सहमति क्या है। वह स्वतंत्र, विशिष्ट, सूचित, बिना शर्त और स्पष्ट होनी चाहिए, एक साफ़ सकारात्मक कार्य के साथ।
+          - en: Its rules were notified in November 2025, and these consent duties apply from May 2027, eighteen months later. So build your sign-up the right way now.
+            hi: इसके नियम नवंबर 2025 में जारी हुए, और सहमति की ये शर्तें अठारह महीने बाद, मई 2027 से लागू होंगी। इसलिए अपना साइन अप अभी से सही तरीके से बनाइए।
+      - id: tick-box
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: The sign-up box at checkout, hi: चेकआउट पर साइन अप का बॉक्स }
+            left:
+              label: { en: Not a clear yes, hi: साफ़ हाँ नहीं }
+              text: { en: "☑ I agree to the terms and to receive offers", hi: "☑ मैं शर्तों और ऑफ़र पाने के लिए सहमत हूँ" }
+              note: { en: "Ticked for them, and tied to the booking", hi: "उनके लिए पहले से टिक, और बुकिंग से जुड़ा" }
+              line: 0
+            right:
+              label: { en: A clear yes, hi: साफ़ हाँ }
+              text: { en: "☐ Email me monsoon trip deals, about twice a month", hi: "☐ मुझे मानसून ट्रिप के ऑफ़र ईमेल कीजिए, महीने में करीब दो बार" }
+              accent: { en: about twice a month, hi: महीने में करीब दो बार }
+              note: { en: "Empty, separate, and says what and how often", hi: "ख़ाली, अलग, और बताता है क्या और कितनी बार" }
+              line: 1
+            verdict: { text: { en: "Leaving must be as easy as joining: section 6(4)", hi: "छोड़ना उतना ही आसान हो जितना जुड़ना: धारा 6(4)" }, accent: { en: as easy as joining, hi: उतना ही आसान }, line: 2 }
+            source: "DPDP Act 2023, sections 6(1) and 6(4); apply from May 2027"
+        say:
+          - en: By that test, a box ticked for people is not their action. And a yes folded into the booking terms is neither specific nor unconditional.
+            hi: इस कसौटी पर, लोगों के लिए पहले से टिक किया बॉक्स उनका अपना कार्य नहीं है। और बुकिंग की शर्तों में छिपी हाँ न विशिष्ट है, न बिना शर्त।
+          - en: A clear yes is an empty box of its own, which says exactly what they will get and how often.
+            hi: साफ़ हाँ एक अलग, ख़ाली बॉक्स है, जो ठीक-ठीक बताता है कि उन्हें क्या मिलेगा और कितनी बार।
+          - en: And the Act adds one more test. Withdrawing consent must be as easy as giving it. One tick in, one click out.
+            hi: और एक्ट एक और कसौटी जोड़ता है। सहमति वापस लेना उतना ही आसान हो जितना देना। एक टिक से अंदर, एक क्लिक से बाहर।
+
+  - id: keep-it
+    title: { en: A list that stays in the inbox, hi: ऐसी लिस्ट जो इनबॉक्स में बनी रहे }
+    scenes:
+      - id: welcome
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: The first email after the yes, hi: हाँ के बाद पहला ईमेल }
+            title: { en: Remind them why they are here, hi: उन्हें याद दिलाइए कि वे यहाँ क्यों हैं }
+            platform: google
+            format: inbox
+            emails:
+              - { from: "Sunrise Holidays", subject: { en: "You're in: monsoon deals, twice a month", hi: "आप जुड़ गए: मानसून ऑफ़र, महीने में दो बार" }, accent: { en: twice a month, hi: महीने में दो बार }, preview: { en: "You asked at checkout on your Munnar booking. One click to leave, any time.", hi: "आपने मुन्नार बुकिंग के चेकआउट पर माँगा था। जाना हो तो बस एक क्लिक।" }, best: true, line: 0 }
+              - { from: "Bank alerts", subject: { en: "Your monthly statement", hi: "आपका मासिक स्टेटमेंट" }, preview: { en: "Your statement is ready…", hi: "आपका स्टेटमेंट तैयार है…" } }
+              - { from: "Food delivery", subject: { en: "Hungry? 20% off tonight", hi: "भूख लगी? आज रात 20% छूट" }, preview: { en: "Order now…", hi: "अभी ऑर्डर कीजिए…" } }
+            callouts:
+              - { text: { en: "Sent at once, while they remember saying yes", hi: "तुरंत भेजा, जब उन्हें हाँ कहना याद है" }, line: 0 }
+              - { text: { en: "Says where they signed up, and how often you will write", hi: "बताता है कहाँ साइन अप किया, और आप कितनी बार लिखेंगे" }, accent: { en: how often, hi: कितनी बार }, line: 1 }
+              - { text: { en: "The way out is right there, so nobody needs the spam button", hi: "बाहर का रास्ता सामने है, ताकि किसी को स्पैम बटन न दबाना पड़े" }, accent: { en: spam button, hi: स्पैम बटन }, line: 2 }
+        say:
+          - en: The best moment to send the first email is the minute someone says yes, while they still remember doing it.
+            say_as: { minute: time }
+            hi: पहला ईमेल भेजने का सबसे अच्छा समय वही पल है जब कोई हाँ कहे, जब उन्हें अभी याद हो कि उन्होंने हाँ कहा।
+          - en: Tell them where they signed up, and how often you will write. A stranger who forgets why they get your mail is the one who reports it.
+            hi: उन्हें बताइए कि उन्होंने कहाँ साइन अप किया, और आप कितनी बार लिखेंगे। जो भूल जाए कि आपका मेल क्यों आता है, वही उसे स्पैम बताता है।
+          - en: And put the way out in plain sight. Every unsubscribe is a spam report you did not get.
+            hi: और बाहर का रास्ता साफ़ दिखाइए। हर अनसब्सक्राइब एक ऐसी स्पैम रिपोर्ट है जो आपको नहीं मिली।
+      - id: consent-record
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: Keep proof of every yes, hi: हर हाँ का सबूत रखिए }
+            steps:
+              - { icon: magnet, title: { en: Where, hi: कहाँ }, note: { en: "Checkout, website, a trip enquiry", hi: "चेकआउट, वेबसाइट, ट्रिप की पूछताछ" }, line: 0 }
+              - { icon: calendar, title: { en: When, hi: कब }, note: { en: The date and time they said yes, hi: जिस तारीख़ और समय हाँ कहा }, line: 0 }
+              - { icon: scroll-text, title: { en: What they saw, hi: उन्होंने क्या देखा }, note: { en: The exact words beside the box, hi: बॉक्स के पास लिखे ठीक वही शब्द }, line: 1 }
+              - { icon: shield-check, title: { en: When they left, hi: कब छोड़ा }, note: { en: "A stop is for good, never re-added", hi: "मना करना हमेशा के लिए, दोबारा कभी नहीं जोड़ा" }, best: true, line: 2 }
+        say:
+          - en: For every person on the list, keep a short record. Where they signed up, and when.
+            say_as: { record: noun }
+            hi: लिस्ट के हर व्यक्ति का एक छोटा रिकॉर्ड रखिए। उन्होंने कहाँ साइन अप किया, और कब।
+          - en: And the exact words they saw beside the box, because that is what they agreed to.
+            hi: और बॉक्स के पास लिखे ठीक वही शब्द जो उन्होंने देखे, क्योंकि उन्होंने उसी पर सहमति दी।
+          - en: When someone leaves, note that too, and never add them back from an old spreadsheet.
+            hi: जब कोई छोड़े, तो वह भी लिखिए, और किसी पुरानी स्प्रेडशीट से उन्हें दोबारा कभी मत जोड़िए।
+      - id: clean-list
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: Clean the list the 2026 way, hi: लिस्ट 2026 के तरीके से साफ़ कीजिए }
+            items:
+              - { tone: dont, icon: chart-column, text: { en: Judging who is active by opens, hi: खुलने से तय करना कि कौन सक्रिय है }, line: 0 }
+              - { tone: do, icon: target, text: { en: "Judge by clicks, replies and bookings", hi: "क्लिक, जवाब और बुकिंग से परखिए" }, accent: { en: clicks, hi: क्लिक }, line: 1 }
+              - { tone: do, icon: archive, text: { en: Remove addresses that bounce, hi: बाउंस होने वाले पते हटाइए }, line: 2 }
+              - { tone: do, icon: message-circle, text: { en: "Ask the silent ones once, then let them go", hi: "चुप लोगों से एक बार पूछिए, फिर उन्हें जाने दीजिए" }, line: 2 }
+            source: "Mailchimp, Apple privacy changes FAQ"
+        say:
+          - en: Old advice says remove people who never open. But Apple Mail can load emails on its own, so an Apple user who never looks can still count as opened.
+            hi: पुरानी सलाह कहती है, जो कभी नहीं खोलते उन्हें हटाइए। लेकिन ऐपल मेल ईमेल को ख़ुद ही लोड कर लेता है, इसलिए जो ऐपल यूज़र कभी नहीं देखता, वह भी खोला हुआ गिना जा सकता है।
+          - en: So judge people by clicks, replies and bookings. Those are things only a real person does.
+            hi: इसलिए लोगों को क्लिक, जवाब और बुकिंग से परखिए। ये काम सिर्फ़ असली इंसान करता है।
+          - en: Remove addresses that bounce. And ask the silent ones once if they still want your emails, then let them go.
+            hi: बाउंस होने वाले पते हटाइए। और चुप लोगों से एक बार पूछिए कि क्या वे अब भी आपके ईमेल चाहते हैं, फिर उन्हें जाने दीजिए।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+    scenes:
+      - id: try-contacts
+        type: app
+        route: /contacts
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+        say:
+          - en: In AutoGrow X, your list is on the Contacts page. You can add a contact or a file of them, and note how each person agreed.
+            hi: ऑटोग्रो एक्स में आपकी लिस्ट कॉन्टैक्ट्स पेज पर है। आप एक कॉन्टैक्ट या उनकी पूरी फ़ाइल जोड़ सकते हैं, और लिख सकते हैं कि हर व्यक्ति ने सहमति कैसे दी।
+          - en: It shows how many people can be emailed. And the do-not-contact list keeps every stop for good.
+            hi: यह दिखाता है कि कितने लोगों को ईमेल भेजा जा सकता है। और डू नॉट कॉन्टैक्ट लिस्ट हर मना करने को हमेशा के लिए याद रखती है।
+        steps:
+          - { do: ring, target: { role: button, name: Add a contact }, line: 0 }
+          - { do: ring, target: { text: Can be emailed, exact: true }, line: 1 }
+          - { do: zoom, target: { role: heading, name: Do-not-contact list }, scale: 1.5, line: 1 }

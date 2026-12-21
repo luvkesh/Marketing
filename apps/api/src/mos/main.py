@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from mos.academy.videos import GuideVideos
+from mos.api.academy_routes import router as academy_router
 from mos.api.ad_review_routes import router as ad_review_router
 from mos.api.adaptation_production_routes import router as adaptation_production_router
 from mos.api.adaptation_routes import router as adaptation_router
@@ -51,6 +53,7 @@ from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
 from mos.api.ingest_routes import router as ingest_router
+from mos.api.inspiration_routes import router as inspiration_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.language_routes import router as language_router
@@ -105,6 +108,7 @@ from mos.api.trend_routes import router as trend_router
 from mos.api.two_step_routes import router as two_step_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.usage_routes import router as usage_router
+from mos.api.video_maker_routes import router as video_maker_router
 from mos.api.video_routes import router as video_router
 from mos.api.voc_routes import router as voc_router
 from mos.api.website_routes import router as website_router
@@ -191,6 +195,7 @@ def create_app(
     if isinstance(bind := app.state.sessionmaker.kw.get("bind"), AsyncEngine):
         instrument_engine(bind)
     app.state.store = store or S3ObjectStore.from_settings(settings)
+    app.state.guide_videos = GuideVideos.from_settings(settings)
     # Image generation (backlog 4.2.4); None while no provider is chosen (OD-16).
     app.state.media = media or build_media_gateway(settings, ledger=app.state.sessionmaker)
     app.state.scanner = scanner or scanner_from_settings(
@@ -252,8 +257,10 @@ def create_app(
     app.include_router(creative_router)
     app.include_router(stock_router)
     app.include_router(generated_video_router)
+    app.include_router(video_maker_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
+    app.include_router(inspiration_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(draft_note_router)
@@ -309,6 +316,7 @@ def create_app(
     app.include_router(budget_planner_router)
     app.include_router(marketing_review_router)
     app.include_router(language_router)
+    app.include_router(academy_router)
     app.include_router(brand_safety_router)
     app.include_router(video_router)
     app.include_router(format_router)

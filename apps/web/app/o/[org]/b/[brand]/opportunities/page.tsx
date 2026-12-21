@@ -128,7 +128,7 @@ export default async function Opportunities({
         title="Ideas"
         description="Topics worth posting about, ranked by fixed rules from your goals, research and ratings. Prioritization, not prediction: the score shows fit with what matters to you, not the results an idea will get."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-3">
             <nav aria-label="Idea status" className="mos-segmented">

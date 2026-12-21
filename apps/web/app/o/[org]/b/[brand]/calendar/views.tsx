@@ -107,7 +107,19 @@ export function ListView({
 
 /** Columns by status. Moving is a button per allowed move; cancelling (which needs a reason)
  * is on the entry's page. */
-export function Board({ entries, org, brand, href }: { entries: Entry[]; org: string; brand: string; href: (id: string) => string }) {
+export function Board({
+  entries,
+  org,
+  brand,
+  href,
+  canPlan,
+}: {
+  entries: Entry[];
+  org: string;
+  brand: string;
+  href: (id: string) => string;
+  canPlan: boolean;
+}) {
   return (
     // Each column is at least 13rem wide, so a card's buttons fit; a narrow screen scrolls the
     // board sideways inside itself. The columns are not shaded boxes: the cards are the only layer.
@@ -136,7 +148,7 @@ export function Board({ entries, org, brand, href }: { entries: Entry[]; org: st
                 </p>
                 <DemoBadge realm={e.data_realm} />
                 <div className="flex flex-wrap gap-1.5">
-                  {ENTRY_MOVES[e.status]
+                  {(canPlan ? ENTRY_MOVES[e.status] : [])
                     .filter((m) => m.to !== "cancelled")
                     .map((m) => (
                       <ActionForm

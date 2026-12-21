@@ -101,7 +101,7 @@ export default async function ObjectiveDetail({
         title={o.name}
         description={`${human(o.category)} · ${dateRange(o.timeframe_start, o.timeframe_end)}${o.description ? ` · ${o.description}` : ""}`}
       />
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Card className="min-w-0">
           <h2 className="mb-1 font-medium">Targets</h2>
           <p className="mb-4 text-[13px] text-fg-muted">

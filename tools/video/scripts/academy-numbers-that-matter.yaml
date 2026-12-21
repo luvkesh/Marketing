@@ -1,0 +1,240 @@
+format: 1
+id: academy-numbers-that-matter
+kind: academy
+title:
+  en: "Numbers that lie, and how to catch them"
+  hi: "झूठ बोलते आँकड़े, और उन्हें कैसे पकड़ें"
+summary:
+  en: "How Yahoo's own data overstated an ad's effect more than a hundred times, decision numbers versus vanity numbers, why two ad reports can claim the same sale, why 100 milliseconds was worth millions to Bing, and two questions to ask of every number."
+  hi: "कैसे याहू के अपने डेटा ने एक विज्ञापन का असर सौ गुना से भी ज़्यादा बढ़ाकर दिखाया, फ़ैसले के आँकड़े बनाम दिखावे के आँकड़े, दो विज्ञापन रिपोर्ट एक ही बिक्री का दावा क्यों कर सकती हैं, बिंग के लिए 100 मिलीसेकंड करोड़ों के क्यों थे, और हर आँकड़े से पूछने वाले दो सवाल।"
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: heart
+icon: chart-column
+sources:
+  - { title: "The Surprising Power of Online Experiments (Ron Kohavi and Stefan Thomke, Harvard Business Review, Sept-Oct 2017)", url: "https://web-docs.stern.nyu.edu/executive/The%20Surprising%20Power%20of%20Online%20Experiments.pdf" }
+  - { title: "Meta ads attribution setting: a complete guide, default 7-day click and 1-day view (Jon Loomer, updated 1 Mar 2025)", url: "https://www.jonloomer.com/meta-ads-attribution-setting-a-complete-guide/" }
+
+chapters:
+  - id: the-number-that-fooled
+    title: { en: The number that fooled Yahoo, hi: वह आँकड़ा जिसने याहू को धोखा दिया }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Same ads, two answers", hi: "वही विज्ञापन, दो जवाब" }
+            lines:
+              - { text: { en: "Up to 1,198% more searches.", hi: "1,198% तक ज़्यादा सर्च।" }, accent: { en: "1,198%", hi: "1,198%" }, line: 0 }
+              - { text: { en: "Or 5.4%.", hi: "या 5.4%।" }, accent: { en: "5.4%", hi: "5.4%" }, line: 1 }
+              - { text: { en: Only one of them was true., hi: इनमें से सिर्फ़ एक सच था। }, small: true, line: 2 }
+        say:
+          - en: Yahoo once checked whether display ads for a brand made people search for that brand. Looking at the data, searches seemed to jump by up to eleven hundred and ninety-eight percent.
+            hi: याहू ने एक बार जाँचा कि किसी ब्रांड के डिस्प्ले विज्ञापन लोगों को उस ब्रांड को सर्च करने पर मजबूर करते हैं या नहीं। डेटा देखकर लगा कि सर्च ग्यारह सौ अट्ठानबे प्रतिशत तक बढ़ गई।
+          - en: Then Yahoo ran a proper controlled experiment. The real rise was five point four percent.
+            hi: फिर याहू ने एक सही कंट्रोल्ड एक्सपेरिमेंट चलाया। असली बढ़त थी पाँच दशमलव चार प्रतिशत।
+          - en: Same ads, same company, two answers. Only one of them was true.
+            hi: वही विज्ञापन, वही कंपनी, दो जवाब। इनमें से सिर्फ़ एक सच था।
+      - id: yahoo
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: Yahoo display ads, hi: याहू के डिस्प्ले विज्ञापन }
+            title: { en: What the ads really did, hi: विज्ञापनों ने असल में क्या किया }
+            value: 5.4
+            decimals: 1
+            suffix: { en: "%", hi: "%" }
+            label: { en: more searches in the controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट में ज़्यादा सर्च }
+            accent: { en: controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट }
+            line: 0
+            bars:
+              - { label: { en: Before and after view, hi: पहले और बाद की तुलना }, value: 1198, text: { en: "871-1,198%", hi: "871-1,198%" }, line: 1 }
+              - { label: { en: Controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट }, value: 5.4, text: { en: "5.4%", hi: "5.4%" }, best: true, line: 2 }
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+        say:
+          - en: Why was the first answer so wrong? Because other things changed in the same weeks.
+            hi: पहला जवाब इतना गलत क्यों था? क्योंकि उन्हीं हफ़्तों में और भी बहुत कुछ बदला था।
+          - en: The before and after view gave the ads the credit for all of it, somewhere between eight hundred and seventy-one and eleven hundred and ninety-eight percent.
+            hi: पहले और बाद की तुलना ने उस सबका श्रेय विज्ञापनों को दे दिया, कहीं आठ सौ इकहत्तर से ग्यारह सौ अट्ठानबे प्रतिशत के बीच।
+          - en: The experiment showed the ads to some people and not to others, picked at random. That gap was the ads' true effect.
+            hi: एक्सपेरिमेंट ने विज्ञापन कुछ लोगों को दिखाए और कुछ को नहीं, बिना किसी पसंद के, रैंडम तरीके से। वही फ़र्क विज्ञापनों का असली असर था।
+      - id: causality
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "Clearly, observational studies cannot establish causality.", hi: "साफ़ है, सिर्फ़ देखकर किए गए अध्ययन कारण साबित नहीं कर सकते।" }
+            accent: { en: cannot establish causality, hi: कारण साबित नहीं कर सकते }
+            who: Ron Kohavi and Stefan Thomke
+            role: { en: "Harvard Business Review, on the Yahoo study", hi: "हार्वर्ड बिज़नेस रिव्यू, याहू के अध्ययन पर" }
+            source: "Harvard Business Review, Sept-Oct 2017"
+            line: 0
+        say:
+          - en: Ron Kohavi, who ran experiments at Microsoft, wrote it plainly with Stefan Thomke of Harvard. Watching the numbers move cannot tell you what caused them.
+            speak: { en: "Ron [Kohavi](/kOhˈɑvi/), who ran experiments at [Microsoft](/mˈIkɹəsˌɔft/), wrote it plainly with [Stefan](/stˈɛfən/) [Thomke](/tˈɑmki/) of [Harvard](/hˈɑɹvəɹd/). Watching the numbers move cannot tell you what caused them." }
+            hi: माइक्रोसॉफ़्ट में एक्सपेरिमेंट चलाने वाले रॉन कोहावी ने हार्वर्ड के स्टीफ़न थॉमके के साथ साफ़ लिखा। आँकड़ों को बदलते देखकर यह पता नहीं चलता कि उन्हें किसने बदला।
+          - en: Your Diwali sales went up after the new ad? So did everyone's. That alone proves nothing.
+            hi: नया विज्ञापन चलाने के बाद आपकी दिवाली की बिक्री बढ़ी? सबकी बढ़ी। सिर्फ़ इससे कुछ साबित नहीं होता।
+
+  - id: vanity-and-decision
+    title: { en: Vanity numbers and decision numbers, hi: दिखावे के आँकड़े और फ़ैसले के आँकड़े }
+    scenes:
+      - id: vanity
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Which number changes what you do?", hi: "कौन सा आँकड़ा आपका अगला कदम बदलता है?" }
+            left:
+              label: { en: Vanity numbers, hi: दिखावे के आँकड़े }
+              text: { en: "Total followers, total likes, total views", hi: "कुल फ़ॉलोअर्स, कुल लाइक्स, कुल व्यूज़" }
+              note: { en: "They mostly go up. They never tell you what to fix.", hi: "ये ज़्यादातर बढ़ते ही हैं। ये कभी नहीं बताते कि क्या सुधारना है।" }
+              line: 0
+            right:
+              label: { en: Decision numbers, hi: फ़ैसले के आँकड़े }
+              text: { en: "Enquiries per 100 visits, cost per booking", hi: "हर 100 विज़िट पर पूछताछ, हर बुकिंग की लागत" }
+              accent: { en: per 100 visits, hi: हर 100 विज़िट पर }
+              note: { en: A rate can fall. That is why it is useful., hi: दर गिर भी सकती है। इसीलिए वह काम की है। }
+              line: 1
+            verdict: { text: { en: "Test: if this number moved, would I do anything differently?", hi: "जाँच: अगर यह आँकड़ा बदले, तो क्या मैं कुछ अलग करूँगा?" }, accent: { en: do anything differently, hi: कुछ अलग करूँगा }, line: 2 }
+        say:
+          - en: A vanity number is a total that only grows. Followers, likes, views. It feels good and it never tells you what to fix.
+            hi: दिखावे का आँकड़ा वह कुल गिनती है जो बस बढ़ती है। फ़ॉलोअर्स, लाइक्स, व्यूज़। अच्छा लगता है, पर यह कभी नहीं बताता कि क्या सुधारना है।
+          - en: A decision number is a rate, like enquiries for every hundred visits, or what each booking cost you. A rate can fall, and that is exactly why it is useful.
+            hi: फ़ैसले का आँकड़ा एक दर होती है, जैसे हर सौ विज़िट पर पूछताछ, या हर बुकिंग पर आपका खर्च। दर गिर भी सकती है, और इसीलिए वह काम की है।
+          - en: "Here is the test. If this number moved tomorrow, would you do anything differently? If not, stop reporting it."
+            hi: "जाँच यह है। अगर यह आँकड़ा कल बदल जाए, तो क्या आप कुछ अलग करेंगे? अगर नहीं, तो उसे रिपोर्ट करना बंद कीजिए।"
+      - id: leak
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Find the leaking step", hi: "वह कदम खोजिए जहाँ से लोग निकल रहे हैं" }
+            steps:
+              - { icon: users, title: { en: Saw the ad, hi: विज्ञापन देखा }, value: "40,000", line: 0 }
+              - { icon: target, title: { en: Visited the page, hi: पेज पर आए }, note: { en: 2 in 100, hi: 100 में 2 }, value: "800", line: 0 }
+              - { icon: message-circle, title: { en: Enquired, hi: पूछताछ की }, note: { en: 5 in 100, hi: 100 में 5 }, value: "40", best: true, line: 1 }
+              - { icon: receipt, title: { en: Booked, hi: बुक किया }, note: { en: 15 in 100, hi: 100 में 15 }, value: "6", line: 2 }
+            source: "Illustrative example"
+        say:
+          - en: Say a Goa offer is seen forty thousand times, and eight hundred people visit the page. These are example numbers.
+            hi: मान लीजिए गोवा का एक ऑफ़र चालीस हज़ार बार देखा गया, और आठ सौ लोग पेज पर आए। ये उदाहरण के आँकड़े हैं।
+          - en: Only forty of them enquire. Five in a hundred. That is the leak, and it is on your page, not in your ad.
+            hi: उनमें से सिर्फ़ चालीस पूछताछ करते हैं। सौ में पाँच। यही वह छेद है, और वह आपके पेज में है, विज्ञापन में नहीं।
+          - en: Six people book. Doubling the ad budget would only pour more people into the same leak. Fix the page first.
+            hi: छह लोग बुक करते हैं। विज्ञापन का बजट दोगुना करने से बस और लोग उसी छेद में गिरेंगे। पहले पेज सुधारिए।
+      - id: reading-rules
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: Four habits of people who read numbers well, hi: आँकड़े अच्छे से पढ़ने वालों की चार आदतें }
+            items:
+              - { tone: do, icon: chart-column, text: { en: "Read rates between steps, not totals", hi: "कुल गिनती नहीं, कदमों के बीच की दर पढ़िए" }, accent: { en: rates between steps, hi: कदमों के बीच की दर }, line: 0 }
+              - { tone: do, icon: calendar, text: { en: "Compare Diwali with last Diwali, not with last week", hi: "दिवाली की तुलना पिछली दिवाली से, पिछले हफ़्ते से नहीं" }, line: 1 }
+              - { tone: dont, icon: hourglass, text: { en: Judging a trip ad before late bookers arrive, hi: देर से बुक करने वालों के आने से पहले ट्रिप के विज्ञापन को परखना }, line: 2 }
+              - { tone: do, icon: shield-check, text: { en: "A missing number is unknown, not zero", hi: "जो आँकड़ा नहीं मिला, वह अनजाना है, शून्य नहीं" }, accent: { en: "unknown, not zero", hi: "अनजाना है, शून्य नहीं" }, line: 3 }
+        say:
+          - en: People who read numbers well look at the rate between two steps, because that is where a problem shows up.
+            say_as: { read: present }
+            hi: जो लोग आँकड़े अच्छे से पढ़ते हैं, वे दो कदमों के बीच की दर देखते हैं, क्योंकि समस्या वहीं दिखती है।
+          - en: They compare a season with the same season last year. Diwali week against an ordinary week tells you nothing.
+            hi: वे किसी मौसम की तुलना पिछले साल के उसी मौसम से करते हैं। दिवाली के हफ़्ते की तुलना किसी आम हफ़्ते से करने पर कुछ पता नहीं चलता।
+          - en: They wait. People often book a holiday weeks after they first see it, so day one makes every trip ad look bad.
+            hi: वे इंतज़ार करते हैं। लोग अक्सर छुट्टी पहली बार देखने के हफ़्तों बाद बुक करते हैं, इसलिए पहले दिन हर ट्रिप का विज्ञापन बुरा दिखता है।
+          - en: And when a number is missing, they treat it as unknown. Nothing measured is not the same as nothing sold.
+            hi: और जब कोई आँकड़ा नहीं मिलता, तो वे उसे अनजाना मानते हैं। कुछ न मापा जाना और कुछ न बिकना एक बात नहीं है।
+
+  - id: platform-traps
+    title: { en: Traps inside the reports, hi: रिपोर्ट के अंदर छिपे जाल }
+    scenes:
+      - id: double-count
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two reports, one booking", hi: "दो रिपोर्ट, एक बुकिंग" }
+            left:
+              label: { en: Adding up the reports, hi: रिपोर्ट जोड़कर }
+              text: { en: "Meta: 30 bookings. Google: 25. So 55?", hi: "मेटा: 30 बुकिंग। गूगल: 25। यानी 55?" }
+              note: { en: Each platform counts by its own rules, hi: हर प्लेटफ़ॉर्म अपने नियमों से गिनता है }
+              line: 0
+            right:
+              label: { en: Your own booking records, hi: आपके अपने बुकिंग रिकॉर्ड }
+              text: { en: "40 bookings. Many were counted by both.", hi: "40 बुकिंग। कई को दोनों ने गिना।" }
+              accent: { en: counted by both, hi: दोनों ने गिना }
+              note: { en: "Meta's default: up to 7 days after a click, 1 day after a view", hi: "मेटा का डिफ़ॉल्ट: क्लिक के 7 दिन, व्यू के 1 दिन बाद तक" }
+              line: 1
+            verdict: { text: { en: "Count each sale once, in your own records", hi: "हर बिक्री एक बार गिनिए, अपने रिकॉर्ड में" }, accent: { en: once, hi: एक बार }, line: 2 }
+            source: "Illustrative example. Meta's default attribution setting, via Jon Loomer, March 2025"
+        say:
+          - en: Ad platforms have traps of their own. Say Meta's report shows thirty bookings, and Google's shows twenty-five. These are example numbers. So fifty-five in total?
+            hi: विज्ञापन प्लेटफ़ॉर्म के अपने जाल होते हैं। मान लीजिए मेटा की रिपोर्ट तीस बुकिंग दिखाती है, और गूगल की पच्चीस। ये उदाहरण के आँकड़े हैं। तो कुल पचपन?
+          - say_as: { records: noun }
+            en: Your own records say forty. By default, Meta counts a booking made up to seven days after a click on your ad, or a day after a view, even if the buyer also clicked a Google ad. Google counts by its own rules, so one booking can land in both reports.
+            hi: आपके अपने रिकॉर्ड में चालीस हैं। मेटा डिफ़ॉल्ट रूप से वह बुकिंग गिनता है जो ऐड पर क्लिक के सात दिन, या ऐड देखने के एक दिन के अंदर हुई हो, भले ही ख़रीदार ने गूगल के ऐड पर भी क्लिक किया हो। गूगल अपने नियमों से गिनता है, इसलिए एक ही बुकिंग दोनों रिपोर्ट में आ सकती है।
+          - say_as: { records: noun, use: verb }
+            en: So count each sale once, in your own records. Use a platform's numbers to compare ads inside that platform, not to add up your total.
+            hi: इसलिए हर बिक्री एक बार गिनिए, अपने रिकॉर्ड में। किसी प्लेटफ़ॉर्म के आँकड़े उसी प्लेटफ़ॉर्म के ऐड आपस में तुलना करने के लिए इस्तेमाल कीजिए, अपनी कुल बिक्री जोड़ने के लिए नहीं।
+      - id: speed
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Bing, measured by experiment", hi: "बिंग, एक्सपेरिमेंट से मापा गया" }
+            title: { en: The number nobody puts on a dashboard, hi: वह आँकड़ा जो कोई डैशबोर्ड पर नहीं रखता }
+            value: 0.6
+            decimals: 1
+            suffix: { en: "%", hi: "%" }
+            label: { en: more revenue for every 100 milliseconds faster, hi: "ज़्यादा कमाई, पेज के हर 100 मिलीसेकंड तेज़ होने पर" }
+            accent: { en: 100 milliseconds faster, hi: 100 मिलीसेकंड तेज़ }
+            line: 0
+            bars:
+              - { label: { en: "A 100 ms speed-up, per year", hi: "100 मिलीसेकंड तेज़, हर साल" }, value: 18, text: { en: "$18 million", hi: "1.8 करोड़ डॉलर" }, best: true, line: 1 }
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+        say:
+          - en: Some numbers that matter never make it onto a dashboard. At Bing, every hundred milliseconds faster raised revenue by zero point six percent.
+            hi: कुछ ज़रूरी आँकड़े कभी डैशबोर्ड तक पहुँचते ही नहीं। बिंग में पेज के हर सौ मिलीसेकंड तेज़ होने पर कमाई शून्य दशमलव छह प्रतिशत बढ़ती थी।
+          - en: On revenue above three billion dollars a year, that made a tenth of a second worth about eighteen million dollars. Your buyers on a slow phone connection notice too.
+            hi: सालाना तीन अरब डॉलर से ज़्यादा की कमाई पर, एक सेकंड का दसवाँ हिस्सा करीब एक करोड़ अस्सी लाख डॉलर का था। धीमे फ़ोन कनेक्शन पर आपके खरीदार भी यह महसूस करते हैं।
+
+  - id: the-rule
+    title: { en: Two questions for every number, hi: हर आँकड़े के लिए दो सवाल }
+    scenes:
+      - id: compared-with-what
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: Ask this of every number, hi: हर आँकड़े से यह पूछिए }
+            lines:
+              - { text: { en: "Compared with what?", hi: "किसके मुक़ाबले?" }, accent: { en: with what, hi: किसके }, line: 0 }
+              - { text: { en: "What would have happened anyway?", hi: "वैसे भी क्या हो जाता?" }, accent: { en: anyway, hi: वैसे भी }, line: 1 }
+        say:
+          - en: So ask two questions of every number you see. First, compared with what? The same season last year, the page before you changed it, people who never saw the ad?
+            hi: इसलिए हर आँकड़े से दो सवाल पूछिए। पहला, किसके मुक़ाबले? पिछले साल का यही मौसम, बदलाव से पहले वाला पेज, या वे लोग जिन्होंने विज्ञापन कभी देखा ही नहीं?
+          - en: And second, what would have happened anyway? That is the question Yahoo's first answer never asked, and the next lesson is all about it!
+            hi: और दूसरा, वैसे भी क्या हो जाता? यही वह सवाल है जो याहू के पहले जवाब ने कभी नहीं पूछा, और अगला पाठ पूरा इसी के बारे में है!
+
+  - id: try
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+    scenes:
+      - id: results-page
+        type: app
+        route: /analytics
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+        say:
+          - en: In AutoGrow X, the Results page shows how your numbers moved, straight from your connected accounts.
+            hi: ऑटोग्रो एक्स में, रिज़ल्ट्स पेज दिखाता है कि आपके आँकड़े कैसे बदले, सीधे आपके जुड़े हुए खातों से।
+            speak: { hi: "ऑटोग्रो एक्स में, रिज़ल्ट्स पेज दिखाता है कि आपके आँकड़े कैसे बदले, सीधे आपके जुड़े हुए खातों से।" }
+          - en: Your goal decides which key numbers come first, so the rates that matter sit at the top.
+            hi: आपका लक्ष्य तय करता है कि कौन से मुख्य आँकड़े पहले आएँ, ताकि ज़रूरी दरें सबसे ऊपर रहें।
+          - en: To check one number, choose it and a period. Every figure shows how it was worked out, and a missing one says unavailable, not zero.
+            hi: किसी एक आँकड़े को जाँचने के लिए, उसे और एक समय चुनिए। हर आँकड़ा बताता है कि वह कैसे निकाला गया, और जो नहीं मिला वह शून्य नहीं, उपलब्ध नहीं लिखा आता है।
+        steps:
+          - { do: ring, target: { role: heading, name: Results }, line: 0 }
+          - { do: ring, target: { role: heading, name: Your key numbers }, line: 1 }
+          - { do: zoom, target: { role: heading, name: Check a number }, scale: 1.4, line: 2 }

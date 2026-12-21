@@ -98,6 +98,7 @@ from mos.orchestration.activities import (
     SpendCheckActivities,
     SyncActivities,
     TranslationDraftActivities,
+    TrendScoutActivities,
     WhatsAppBroadcastActivities,
     WhatsAppBroadcastCheckActivities,
     WhatsAppTemplateActivities,
@@ -109,6 +110,7 @@ from mos.orchestration.approval_digest import ApprovalDigestActivities, Approval
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
 from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
+from mos.orchestration.video_maker import VideoMakerActivities, VideoMakerWorkflow
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AdaptationProductionWorkflow,
@@ -155,6 +157,7 @@ from mos.orchestration.workflows import (
     SpendCheckWorkflow,
     TaskGraphWorkflow,
     TranslationDraftWorkflow,
+    TrendScoutWorkflow,
     WebCaptureWorkflow,
     WeeklyReviewWorkflow,
     WhatsAppBroadcastWorkflow,
@@ -229,6 +232,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         translations = TranslationDraftActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         business = BusinessDraftActivities(deps.maker)
+        scouts = TrendScoutActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
         crm_sync_checks = CrmSyncCheckActivities(deps.maker)
@@ -277,6 +281,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             TranslationDraftWorkflow,
             ProfileDraftWorkflow,
             BusinessDraftWorkflow,
+            TrendScoutWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
             CrmSyncWorkflow,
@@ -301,6 +306,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ScheduledTasksWorkflow,
             RecoveryWorkflow,
             VideoGenerationWorkflow,
+            VideoMakerWorkflow,
             ApprovalDigestWorkflow,
             BrandScanMediaWorkflow,
             AiSearchCheckWorkflow,
@@ -373,6 +379,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             business.prepare,
             business.record,
             business.fail,
+            scouts.prepare,
+            scouts.record,
+            scouts.fail,
             publish_checks.check,
             reply_checks.check,
             crm_sync_checks.check,
@@ -413,6 +422,13 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             deps.scanner,
             deps.video_limits or UploadLimits(videos.MAX_VIDEO_BYTES, 600),
         )
+        maker = VideoMakerActivities(
+            deps.maker,
+            deps.store,
+            deps.media,
+            deps.scanner,
+            deps.video_limits or UploadLimits(videos.MAX_VIDEO_BYTES, 600),
+        )
         pictures = BrandScanMediaActivities(
             deps.maker,
             deps.store,
@@ -428,6 +444,15 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             made.verify,
             made.fail,
             made.discard,
+            maker.stills,
+            maker.verify,
+            maker.clips,
+            maker.clips_state,
+            maker.start_cutting,
+            maker.cut,
+            maker.cut_kept,
+            maker.finish,
+            maker.fail,
         ]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     release = ReleaseActivities(deps.maker, deps.credentials)

@@ -1,0 +1,285 @@
+format: 1
+id: academy-creators
+kind: academy
+title:
+  en: "Creators: the rules, the right audience, the written deal"
+  hi: "क्रिएटर्स: नियम, सही ऑडियंस, लिखित सौदा"
+title_speak: { en: "Creators! The rules, the right audience, the written deal." }
+summary:
+  en: Why a free hotel stay makes a post an ad in India, how long the label must stay on a video, choosing creators by who watches them, a brief with usage rights, and partnership ads that run your creator's post as your ad.
+  hi: भारत में मुफ़्त होटल स्टे से पोस्ट विज्ञापन क्यों बन जाती है, वीडियो पर लेबल कितनी देर रहना चाहिए, क्रिएटर को उसे देखने वालों से चुनना, इस्तेमाल के हक़ वाला ब्रीफ़, और पार्टनरशिप ऐड्स जो क्रिएटर की पोस्ट को आपका विज्ञापन बनाकर चलाते हैं।
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: michael
+icon: users
+sources:
+  - { title: "ASCI Guidelines for Influencer Advertising in Digital Media, with Addenda of 15 Jul 2021 and 17 Aug 2023 (Advertising Standards Council of India)", url: "https://www.ascionline.in/social/wp-content/uploads/2025/04/ASCI-Influencer-Guidelines.pdf" }
+  - { title: "Endorsements Know-hows! for celebrities, influencers and virtual influencers (Department of Consumer Affairs, PIB, 20 Jan 2023)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=1892527" }
+  - { title: "About Instagram insights: trends across your followers (Instagram Help Center)", url: "https://help.instagram.com/iphone-app/788388387972460" }
+  - { title: "Partnership ads: ad codes, account-level permission, metrics limited to the brand's account (Instagram for Creators, 20 Feb 2025)", url: "https://creators.instagram.com/blog/introducing-partnership-ads" }
+
+chapters:
+  - id: free-is-paid
+    title: { en: "A free stay is a paid post", hi: "मुफ़्त स्टे भी पेड पोस्ट है" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Creators, past the basics", hi: "क्रिएटर्स, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "No money changed hands.", hi: "कोई पैसा नहीं दिया गया।" }, line: 0 }
+              - { text: { en: "Just a free weekend in Coorg.", hi: "बस कूर्ग में एक मुफ़्त वीकेंड।" }, line: 0 }
+              - { text: { en: "In India, that post is an ad.", hi: "भारत में, वह पोस्ट एक विज्ञापन है।" }, accent: { en: that post is an ad, hi: वह पोस्ट एक विज्ञापन है }, line: 1 }
+        say:
+          - en: Say you host a travel creator for a free weekend in Coorg. No fee, no contract, just a nice stay.
+            say_as: { contract: noun }
+            hi: मान लीजिए आप एक ट्रैवल क्रिएटर को कूर्ग में एक मुफ़्त वीकेंड पर बुलाते हैं। कोई फ़ीस नहीं, कोई कॉन्ट्रैक्ट नहीं, बस एक अच्छा स्टे।
+          - en: Under India's advertising code, the post they make about it is an ad, and it has to say so.
+            hi: भारत के विज्ञापन कोड के तहत, उस पर बनी उनकी पोस्ट एक विज्ञापन है, और उसे यह बताना होगा।
+      - id: material
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What ASCI calls a material connection", hi: "ASCI किसे मटीरियल कनेक्शन कहता है" }
+            items:
+              - { icon: banknote-arrow-up, text: { en: "Money, or any other payment", hi: "पैसा, या कोई और भुगतान" }, line: 0 }
+              - { icon: gift, text: { en: "Free products, stays, trips and gifts", hi: "मुफ़्त प्रोडक्ट, स्टे, ट्रिप और तोहफ़े" }, accent: { en: "stays, trips", hi: "स्टे, ट्रिप" }, line: 1 }
+              - { icon: receipt, text: { en: "Discounts and contest entries", hi: "छूट और कॉन्टेस्ट में एंट्री" }, line: 1 }
+              - { icon: users, text: { en: "A family or job connection", hi: "परिवार या नौकरी का रिश्ता" }, accent: { en: family, hi: परिवार }, line: 2 }
+            source: "ASCI Guidelines for Influencer Advertising in Digital Media"
+        say:
+          - en: The Advertising Standards Council of India calls it a material connection, any link between a brand and a creator. Money is the obvious one.
+            hi: भारतीय विज्ञापन मानक परिषद, यानी ASCI, इसे मटीरियल कनेक्शन कहती है। ब्रांड और क्रिएटर के बीच कोई भी रिश्ता। पैसा तो सबसे साफ़ है।
+            speak: { hi: "भारतीय विज्ञापन मानक परिषद, यानी ए एस सी आई, इसे मटीरियल कनेक्शन कहती है। ब्रांड और क्रिएटर के बीच कोई भी रिश्ता। पैसा तो सबसे साफ़ है।" }
+          - en: But so are free products, free trips, gifts, discounts and even a contest entry.
+            hi: लेकिन मुफ़्त प्रोडक्ट, मुफ़्त ट्रिप, तोहफ़े, छूट और कॉन्टेस्ट की एंट्री भी।
+          - en: And so is family. Your cousin's glowing review of your resort needs a label too.
+            hi: और परिवार भी। आपके रिसॉर्ट के बारे में आपके कज़िन की तारीफ़ भरी पोस्ट पर भी लेबल चाहिए।
+      - id: label-timing
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: "ASCI's rules for video", hi: "वीडियो के लिए ASCI के नियम" }
+            title: { en: "How long the label stays on screen", hi: "लेबल स्क्रीन पर कितनी देर रहे" }
+            platform: instagram
+            format: reel
+            handle: creator.example
+            image: hills
+            caption: { en: "Advertisement. Two days in Coorg with Sunrise Holidays", hi: "विज्ञापन। सनराइज़ हॉलिडेज़ के साथ कूर्ग में दो दिन" }
+            overlays:
+              - { text: { en: "Advertisement", hi: "विज्ञापन" }, accent: { en: Advertisement, hi: विज्ञापन }, top: 12, line: 0 }
+            likes: "6,410"
+            comments_count: "212"
+            shares: "980"
+            callouts:
+              - { text: { en: "Up to 15 seconds: at least 3 seconds", hi: "15 सेकंड तक: कम से कम 3 सेकंड" }, line: 1 }
+              - { text: { en: "15 seconds to 2 minutes: a third of its length", hi: "15 सेकंड से 2 मिनट: उसकी लंबाई का एक तिहाई" }, accent: { en: a third of its length, hi: लंबाई का एक तिहाई }, line: 1 }
+              - { text: { en: "2 minutes or more: all through the part about the brand", hi: "2 मिनट या ज़्यादा: ब्रांड वाले पूरे हिस्से में" }, line: 2 }
+              - { text: { en: "The app's paid partnership label is extra, not instead", hi: "ऐप का पेड पार्टनरशिप लेबल अतिरिक्त है, बदले में नहीं" }, accent: { en: "extra, not instead", hi: "अतिरिक्त है, बदले में नहीं" }, line: 3 }
+            source: "ASCI Guidelines for Influencer Advertising in Digital Media"
+        say:
+          - en: The label has to be one people notice. Words like Advertisement, Ad, Sponsored, Collaboration or Free gift, not hidden in a pile of hashtags or behind the more button.
+            hi: लेबल ऐसा हो जिस पर लोगों की नज़र पड़े। जैसे विज्ञापन, ऐड, स्पॉन्सर्ड, कोलैबोरेशन या फ़्री गिफ़्ट, हैशटैग के ढेर में या “मोर” बटन के पीछे छिपा हुआ नहीं।
+          - en: On a video, ASCI even sets the time. Up to fifteen seconds long, the label stays at least three seconds, and under two minutes, for a third of the video.
+            hi: वीडियो पर, ASCI समय भी तय करता है। पंद्रह सेकंड तक के वीडियो में लेबल कम से कम तीन सेकंड रहे, और दो मिनट से छोटे वीडियो में, एक तिहाई समय तक।
+            speak: { hi: "वीडियो पर, ए एस सी आई समय भी तय करता है। पंद्रह सेकंड तक के वीडियो में लेबल कम से कम तीन सेकंड रहे, और दो मिनट से छोटे वीडियो में, एक तिहाई समय तक।" }
+          - en: From two minutes on, it stays for the whole part where your brand is shown or talked about.
+            hi: दो मिनट या उससे लंबे वीडियो में, उस पूरे हिस्से में जहाँ आपका ब्रांड दिखाया या बताया जा रहा है।
+          - en: And the paid partnership tag in the app does not replace it. ASCI says the platform's tool comes in addition to the creator's own label.
+            hi: और ऐप का पेड पार्टनरशिप टैग इसकी जगह नहीं लेता। ASCI कहता है कि प्लेटफ़ॉर्म का टूल क्रिएटर के अपने लेबल के अलावा है।
+            speak: { hi: "और ऐप का पेड पार्टनरशिप टैग इसकी जगह नहीं लेता। ए एस सी आई कहता है कि प्लेटफ़ॉर्म का टूल क्रिएटर के अपने लेबल के अलावा है।" }
+      - id: govt
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "Should not endorse any product or service … that they have not personally used or experienced.", hi: "ऐसे किसी प्रोडक्ट या सेवा का प्रचार नहीं करना चाहिए … जिसे उन्होंने ख़ुद इस्तेमाल या अनुभव न किया हो।" }
+            accent: { en: personally used or experienced, hi: ख़ुद इस्तेमाल या अनुभव }
+            who: Department of Consumer Affairs
+            role: { en: "Government of India, Endorsements Know-hows, January 2023", hi: "भारत सरकार, एंडोर्समेंट्स नो-हाउज़, जनवरी 2023" }
+            source: "Press Information Bureau, 20 January 2023"
+            line: 0
+        say:
+          - en: The government says the same, and more. Its guide for influencers, from January 2023, says disclosures must be extremely hard to miss.
+            hi: सरकार भी यही कहती है, और उससे ज़्यादा भी। जनवरी 2023 की इन्फ़्लुएंसर्स के लिए उसकी गाइड कहती है कि डिस्क्लोज़र ऐसे हों जिन्हें नज़रअंदाज़ करना बेहद मुश्किल हो।
+          - en: And creators should not endorse anything they have not personally used or experienced. So the free weekend is not the problem, hiding it is.
+            say_as: { used: verb }
+            hi: और क्रिएटर्स को ऐसी किसी चीज़ का प्रचार नहीं करना चाहिए जिसे उन्होंने ख़ुद इस्तेमाल या अनुभव न किया हो। यानी मुफ़्त वीकेंड समस्या नहीं है, उसे छिपाना है।
+
+  - id: audience
+    title: { en: "Pick the audience, not the follower count", hi: "फ़ॉलोअर की गिनती नहीं, ऑडियंस चुनिए" }
+    scenes:
+      - id: two-creators
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two creators, one trip to sell", hi: "दो क्रिएटर, बेचनी है एक ट्रिप" }
+            left:
+              label: { en: "1.2 million followers", hi: "12 लाख फ़ॉलोअर्स" }
+              text: { en: "Mostly outside India, aged 18 to 24, here for travel videos", hi: "ज़्यादातर भारत के बाहर, उम्र 18 से 24, ट्रैवल वीडियो देखने आते हैं" }
+              note: { en: "Huge reach, few people who can book", hi: "बड़ी पहुँच, बुक करने वाले कम" }
+              line: 0
+            right:
+              label: { en: "38,000 followers", hi: "38,000 फ़ॉलोअर्स" }
+              text: { en: "Mostly Bengaluru and Mysuru, aged 28 to 40, parents planning weekends", hi: "ज़्यादातर बेंगलुरु और मैसूरु, 28 से 40 साल, वीकेंड प्लान करते माता-पिता" }
+              accent: { en: "Bengaluru and Mysuru", hi: "बेंगलुरु और मैसूरु" }
+              note: { en: "Your next customers, a few hours from Coorg", hi: "आपके अगले ग्राहक, कूर्ग से कुछ घंटे दूर" }
+              line: 1
+            verdict: { text: { en: "Ask for their audience screenshot: top cities and ages", hi: "उनकी ऑडियंस का स्क्रीनशॉट माँगिए: टॉप शहर और उम्र" }, accent: { en: top cities and ages, hi: टॉप शहर और उम्र }, line: 2 }
+            source: "Example numbers"
+        say:
+          - en: Here are two made-up creators. The first has over a million followers, but most of them live abroad and are too young to book a family trip.
+            say_as: { live: to-live }
+            hi: ये दो काल्पनिक क्रिएटर हैं। पहले के दस लाख से ज़्यादा फ़ॉलोअर्स हैं, लेकिन उनमें से ज़्यादातर विदेश में रहते हैं और फ़ैमिली ट्रिप बुक करने के लिए बहुत छोटे हैं।
+          - en: The second has thirty-eight thousand, mostly parents in Bengaluru and Mysuru who plan long weekends. For a Coorg package, she is the better buy.
+            hi: दूसरे के अड़तीस हज़ार हैं, ज़्यादातर बेंगलुरु और मैसूरु के माता-पिता जो लंबे वीकेंड प्लान करते हैं। कूर्ग पैकेज के लिए, वही बेहतर सौदा है।
+          - en: So before you talk money, ask for a screenshot of their audience, the top cities and ages. Followers tell you size, the audience tells you sales.
+            hi: इसलिए पैसे की बात से पहले, उनकी ऑडियंस का स्क्रीनशॉट माँगिए, टॉप शहर और उम्र। फ़ॉलोअर्स आकार बताते हैं, ऑडियंस बिक्री।
+      - id: shortlist
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "A shortlist in four checks", hi: "चार जाँचों में शॉर्टलिस्ट" }
+            steps:
+              - { icon: compass, title: { en: Audience fit, hi: ऑडियंस मेल }, note: { en: "Cities and ages you sell to", hi: "वे शहर और उम्र जहाँ आप बेचते हैं" }, best: true, line: 0 }
+              - { icon: messages-square, title: { en: Real comments, hi: असली कमेंट }, note: { en: "Questions like how much and when, not just emojis", hi: "कितने का और कब जैसे सवाल, सिर्फ़ इमोजी नहीं" }, line: 1 }
+              - { icon: shield-check, title: { en: Past brand posts, hi: पुरानी ब्रांड पोस्ट }, note: { en: "Were they labelled as ads?", hi: "क्या उन पर विज्ञापन का लेबल था?" }, line: 2 }
+              - { icon: handshake, title: { en: Their own words, hi: उनके अपने शब्द }, note: { en: "Would they really stay with you?", hi: "क्या वे सच में आपके यहाँ रुकेंगे?" }, line: 3 }
+        say:
+          - en: Then shortlist in four checks. First, the audience fit, the cities and ages you actually sell to.
+            hi: फिर चार जाँचों में शॉर्टलिस्ट बनाइए। पहली, ऑडियंस का मेल, यानी वे शहर और उम्र जहाँ आप सच में बेचते हैं।
+          - en: Second, read the comments. People asking how much and which dates are buyers, a wall of fire emojis is not.
+            say_as: { read: present }
+            hi: दूसरी, कमेंट पढ़िए। कितने का है और कौन सी तारीख़ें, पूछने वाले लोग ख़रीदार हैं, आग वाले इमोजी की दीवार नहीं।
+          - en: Third, check their past brand posts. A creator who never labels ads puts your brand at risk too, because ASCI holds the advertiser responsible as well.
+            hi: तीसरी, उनकी पुरानी ब्रांड पोस्ट देखिए। जो क्रिएटर कभी विज्ञापन पर लेबल नहीं लगाता, वह आपके ब्रांड को भी जोखिम में डालता है, क्योंकि ASCI विज्ञापन देने वाले को भी ज़िम्मेदार मानता है।
+            speak: { hi: "तीसरी, उनकी पुरानी ब्रांड पोस्ट देखिए। जो क्रिएटर कभी विज्ञापन पर लेबल नहीं लगाता, वह आपके ब्रांड को भी जोखिम में डालता है, क्योंकि ए एस सी आई विज्ञापन देने वाले को भी ज़िम्मेदार मानता है।" }
+          - en: Fourth, would they choose a trip like yours without being paid? If not, their followers will feel it.
+            hi: चौथी, क्या वे बिना पैसे के भी आपकी जैसी ट्रिप चुनते? अगर नहीं, तो उनके फ़ॉलोअर्स यह महसूस कर लेंगे।
+
+  - id: the-deal
+    title: { en: "Put the deal in writing", hi: "सौदा लिखित में कीजिए" }
+    scenes:
+      - id: brief
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "A one-page brief", hi: "एक पेज का ब्रीफ़" }
+            items:
+              - { icon: target, text: { en: "The one thing viewers should feel or do", hi: "दर्शक क्या महसूस करें या क्या करें: बस एक बात" }, line: 0 }
+              - { icon: receipt, text: { en: "Facts to get right: price, dates, what's included", hi: "सही तथ्य: कीमत, तारीख़ें, क्या शामिल है" }, line: 1 }
+              - { tone: dont, icon: shield-check, text: { en: "Claims you cannot prove, like best or cheapest", hi: "बिना सबूत के दावे, जैसे सबसे अच्छा या सबसे सस्ता" }, line: 1 }
+              - { icon: badge-check, text: { en: "The label, its wording, and how long it stays", hi: "लेबल, उसके शब्द, और वह कितनी देर रहेगा" }, line: 2 }
+              - { icon: key, text: { en: "Usage rights: where, how long, and as an ad or not", hi: "इस्तेमाल के हक़: कहाँ, कब तक, विज्ञापन में या नहीं" }, accent: { en: Usage rights, hi: इस्तेमाल के हक़ }, line: 3 }
+            source: "ASCI Guidelines for Influencer Advertising in Digital Media, 2021, updated August 2023"
+        say:
+          - en: Write the brief on one page, starting with the one thing viewers should feel or do. Leave the creative part to the creator, because that is what you pay for.
+            hi: ब्रीफ़ एक पेज पर लिखिए, और शुरुआत इस एक बात से कि दर्शक क्या महसूस करें या क्या करें। क्रिएटिव हिस्सा क्रिएटर पर छोड़िए, क्योंकि आप उसी के पैसे देते हैं।
+          - en: List the facts that must be right, like price and dates, and no claims you cannot prove. ASCI tells creators to check that a brand can back up what they are asked to say.
+            hi: वे तथ्य लिखिए जो सही होने चाहिए, जैसे कीमत और तारीख़ें, और ऐसा कोई दावा नहीं जो आप साबित न कर सकें। ASCI क्रिएटर्स से कहता है कि वे जाँच लें कि ब्रांड जो कहलवा रहा है, उसे साबित कर सकता है।
+            speak: { hi: "वे तथ्य लिखिए जो सही होने चाहिए, जैसे कीमत और तारीख़ें, और ऐसा कोई दावा नहीं जो आप साबित न कर सकें। ए एस सी आई क्रिएटर्स से कहता है कि वे जाँच लें कि ब्रांड जो कहलवा रहा है, उसे साबित कर सकता है।" }
+          - en: Spell out the label, and how long it stays on screen.
+            hi: लेबल साफ़ लिखिए, और यह कि वह स्क्रीन पर कितनी देर रहेगा।
+          - en: And the part most brands forget, usage rights. Where you may post the video, for how long, and whether you may run it as an ad.
+            hi: और वह हिस्सा जो ज़्यादातर ब्रांड भूल जाते हैं, इस्तेमाल के हक़। आप वीडियो कहाँ पोस्ट कर सकते हैं, कितने समय तक, और क्या उसे विज्ञापन के रूप में चला सकते हैं।
+      - id: rights
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Usage rights, said two ways", hi: "इस्तेमाल के हक़, दो तरह से" }
+            left:
+              label: { en: "On WhatsApp", hi: "व्हाट्सऐप पर" }
+              text: { en: "Can we use your Reel? 👍", hi: "क्या हम आपकी रील इस्तेमाल कर सकते हैं? 👍" }
+              note: { en: "Use it where? For how long? Edited?", hi: "कहाँ? कितने समय? एडिट करके?" }
+              line: 0
+            right:
+              label: { en: "In the agreement", hi: "समझौते में" }
+              text: { en: "6-month repost. 30-day ad, up to ₹50,000. No face or voice edits.", hi: "6 महीने रीपोस्ट। 30 दिन विज्ञापन, ₹50,000 तक। चेहरा-आवाज़ एडिट नहीं।" }
+              accent: { en: "30-day ad", hi: "30 दिन विज्ञापन" }
+              note: { en: "Both sides know what they agreed to", hi: "दोनों को पता है कि क्या तय हुआ" }
+              line: 1
+            verdict: { text: { en: "Paying for ad use? Put it in the price", hi: "विज्ञापन के इस्तेमाल के पैसे? उसे कीमत में जोड़िए" }, line: 2 }
+            source: "Illustrative example"
+        say:
+          - en: A thumbs up on WhatsApp is not usage rights. It does not say where, for how long, or whether you can cut the video.
+            hi: व्हाट्सऐप पर अंगूठा इस्तेमाल का हक़ नहीं है। इसमें यह नहीं लिखा कि कहाँ, कितने समय, या क्या आप वीडियो काट सकते हैं।
+          - en: Write it like this example. A repost for six months, an ad for thirty days with a spend limit, and no edits to their face or voice.
+            hi: इसे इस उदाहरण की तरह लिखिए। छह महीने तक रीपोस्ट, खर्च की सीमा के साथ तीस दिन तक विज्ञापन, और उनके चेहरे या आवाज़ में कोई एडिट नहीं।
+          - en: Running their video as an ad is worth more to you, so agree on its price up front.
+            hi: उनका वीडियो विज्ञापन के रूप में चलाना आपके लिए ज़्यादा कीमती है, इसलिए उसकी कीमत पहले ही तय कीजिए।
+
+  - id: partnership-ads
+    title: { en: "Run their post as your ad", hi: "उनकी पोस्ट को अपना विज्ञापन बनाइए" }
+    scenes:
+      - id: partnership-ad
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: right
+            kicker: { en: "Instagram and Facebook", hi: "इंस्टाग्राम और फ़ेसबुक" }
+            title: { en: "Partnership ads", hi: "पार्टनरशिप ऐड्स" }
+            platform: instagram
+            format: reel
+            handle: "creator.example with sunrise.holidays"
+            image: beach
+            caption: { en: "Coorg, two days, one homestay", hi: "कूर्ग, दो दिन, एक होमस्टे" }
+            likes: "11.8k"
+            comments_count: "402"
+            shares: "2,310"
+            callouts:
+              - { icon: users, text: { en: "Shows the creator's handle together with yours", hi: "क्रिएटर का हैंडल आपके हैंडल के साथ दिखता है" }, line: 0 }
+              - { icon: key, text: { en: "One post: the creator sends you an ad code", hi: "एक पोस्ट: क्रिएटर आपको ऐड कोड भेजता है" }, accent: { en: ad code, hi: ऐड कोड }, line: 1 }
+              - { icon: handshake, text: { en: "Long term: account-level permission", hi: "लंबे समय के लिए: अकाउंट-लेवल परमिशन" }, line: 1 }
+              - { icon: chart-column, text: { en: "The results stay in your ad account, not theirs", hi: "नतीजे आपके ऐड अकाउंट में रहते हैं, उनके नहीं" }, line: 2 }
+            source: "Instagram for Creators, Partnership ads, 20 February 2025"
+        say:
+          - en: Once the post is live, you can pay to show it to more people as a partnership ad. It runs with the creator's handle and yours together.
+            say_as: { live: on-air }
+            hi: पोस्ट लाइव होने के बाद, आप उसे पार्टनरशिप ऐड बनाकर, पैसे देकर ज़्यादा लोगों को दिखा सकते हैं। यह क्रिएटर के हैंडल और आपके हैंडल, दोनों के साथ चलता है।
+          - en: The creator stays in control. For a single post they send you an ad code, and for a long partnership they can give your account permission.
+            hi: नियंत्रण क्रिएटर के पास रहता है। एक पोस्ट के लिए वे आपको एक ऐड कोड भेजते हैं, और लंबी पार्टनरशिप के लिए वे आपके अकाउंट को परमिशन दे सकते हैं।
+          - en: And the ad's results stay in your ad account, so you see what it really brought in, not just how many people liked it. Instagram suggests you share them with the creator.
+            hi: और विज्ञापन के नतीजे आपके ऐड अकाउंट में रहते हैं, तो आप देख सकते हैं कि उससे असल में क्या मिला, न कि सिर्फ़ कितने लाइक आए। इंस्टाग्राम सुझाता है कि आप ये नतीजे क्रिएटर के साथ भी शेयर करें।
+      - id: borrowed-trust
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Why the paperwork matters", hi: "यह लिखा-पढ़ी क्यों ज़रूरी है" }
+            lines:
+              - { text: { en: "Their followers trust them, not you.", hi: "उनके फ़ॉलोअर्स उन पर भरोसा करते हैं, आप पर नहीं।" }, accent: { en: "not you", hi: "आप पर नहीं" }, line: 0 }
+              - { text: { en: "The brief, the label and the rights keep it.", hi: "ब्रीफ़, लेबल और हक़ उसे बचाते हैं।" }, accent: { en: "keep it", hi: "बचाते हैं" }, line: 1 }
+        say:
+          - en: A creator's followers trust the creator, not you. You are borrowing that trust for one post.
+            hi: क्रिएटर के फ़ॉलोअर्स क्रिएटर पर भरोसा करते हैं, आप पर नहीं। एक पोस्ट के लिए आप वह भरोसा उधार ले रहे हैं।
+          - en: A clear brief, an honest label and rights in writing are how you keep it, for them and for you.
+            hi: साफ़ ब्रीफ़, सच्चा लेबल और लिखे हुए हक़, इन्हीं से वह भरोसा बना रहता है, उनके लिए भी और आपके लिए भी।
+
+  - id: try-it
+    title: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+    scenes:
+      - id: try-creators
+        type: app
+        route: /creators
+        caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, Creators finds creators by topic, or you add one you know. Each gets a fit score, and followers in your markets count toward it.
+            hi: ऑटोग्रो एक्स में, क्रिएटर्स पेज विषय के हिसाब से क्रिएटर्स ढूँढता है, या आप किसी जानने वाले को जोड़ सकते हैं। हर एक को फ़िट स्कोर मिलता है, और आपके बाज़ारों में उनके फ़ॉलोअर्स उसमें गिने जाते हैं।
+          - en: It can draft your first message, but you send it yourself, from your own account. And it reminds you that paid posts start with a label, as ASCI asks.
+            hi: यह आपका पहला संदेश तैयार कर सकता है, लेकिन उसे आप ख़ुद, अपने अकाउंट से भेजते हैं। और यह याद दिलाता है कि पेड पोस्ट लेबल से शुरू हो, जैसा ASCI कहता है।
+            speak: { hi: "यह आपका पहला संदेश तैयार कर सकता है, लेकिन उसे आप ख़ुद, अपने अकाउंट से भेजते हैं। और यह याद दिलाता है कि पेड पोस्ट लेबल से शुरू हो, जैसा ए एस सी आई कहता है।" }
+        steps:
+          - { do: ring, target: { role: heading, name: Find creators }, line: 0 }
+          - { do: click, target: { text: How creators are found and scored }, line: 1 }
+          - { do: ring, target: { text: ASCI guidelines }, line: 1 }

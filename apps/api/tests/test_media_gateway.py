@@ -170,7 +170,9 @@ def test_prices_are_exact_and_every_route_is_priced() -> None:
         {"provider": "p", "model": "m", "per_image": "1", "resolution": "720p"},
         {"provider": "p", "model": "m", "per_character": "1", "per_image": "1"},
     ):
-        with pytest.raises(ValueError, match=r"one of per_image, per_second, per_character|needs a resolution"):
+        with pytest.raises(
+            ValueError, match=r"one of per_image, per_second, per_character|needs a resolution"
+        ):
             parse_prices({"version": 2, "currency": "USD", "read_on": "x", "models": [bad]})
     table = {"version": 2, "currency": "USD", "read_on": "2026-12-14", "models": []}
     model = {"provider": "p", "model": "m", "per_image": "0.0000000001"}

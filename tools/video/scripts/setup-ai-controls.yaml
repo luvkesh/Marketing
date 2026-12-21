@@ -117,8 +117,8 @@ chapters:
             hi: हर तरह के काम के लिए, आप देखते हैं कि अभी उसका स्तर क्या है, आगे क्या होगा, और ठीक-ठीक कौन से काम इसमें आते हैं।
           - en: Type the reason you're changing it.
             hi: वह वजह लिखें जिससे आप इसे बदल रहे हैं।
-          - en: Then tick that you understand, and save.
-            hi: फिर टिक करें कि आप समझते हैं, और सहेजें।
+          - en: Then tick the box to say you understand, and press Save, Ask first.
+            hi: फिर बॉक्स पर टिक करके बताएँ कि आप समझते हैं, और “सहेजें: पहले पूछें” दबाएँ।
           - en: Saving asks you to confirm it's you, with your second step. And from now on, your AI team goes ahead once someone says yes.
             hi: सहेजते समय आपसे दूसरे चरण से पुष्टि करवाई जाती है कि यह आप ही हैं। और अब से, आपकी AI टीम तब आगे बढ़ती है जब कोई हाँ कहे।
             speak: { hi: "सहेजते समय आपसे दूसरे चरण से पुष्टि करवाई जाती है कि यह आप ही हैं। और अब से, आपकी एआई टीम तब आगे बढ़ती है जब कोई हाँ कहे।" }

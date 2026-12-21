@@ -143,6 +143,7 @@ chapters:
         steps:
           - { do: click, target: { role: button, name: Write campaign }, line: 0 }
           - { do: zoom, target: { role: region, name: Send yourself a test }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: button, name: Send test }, line: 1 }
           - { do: zoom, scale: 1 }
       - id: schedule
         type: app
@@ -160,7 +161,6 @@ chapters:
           - { do: ring, target: { text: contacts agree to email now }, line: 0 }
           - { do: ring, target: { label: "Send at (Asia/Kolkata, optional)" }, line: 1 }
           - { do: ring, target: { text: "Anyone who unsubscribes or joins the do-not-email list" }, line: 2 }
-          - { do: zoom, scale: 1 }
       - id: wrap-card
         type: card
         card:

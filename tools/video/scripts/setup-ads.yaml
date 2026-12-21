@@ -102,6 +102,7 @@ chapters:
           - { do: type, target: { label: Where the ad links to }, text: "https://sunriseholidays.example/hills", line: 0 }
           - { do: type, target: { label: The idea behind it }, text: People who save hill-station posts book short trips., line: 0 }
           - { do: zoom, target: { role: region, name: Preview }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: region, name: Preview }, line: 1 }
           - { do: ring, target: { text: The ad has what it needs. }, line: 2 }
       - id: draft-money
         type: app

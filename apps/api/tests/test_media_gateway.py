@@ -132,7 +132,7 @@ def test_requests_are_checked(fields: dict[str, Any], message: str) -> None:
 
 def test_prices_are_exact_and_every_route_is_priced() -> None:
     standard = standard_media_prices()
-    assert (standard.version, standard.currency, standard.price(FAKE)) == (3, "USD", 40_000_000)
+    assert (standard.version, standard.currency, standard.price(FAKE)) == (5, "USD", 40_000_000)
     assert standard.price(MediaRoute("bedrock", "stability.sd3-5-large-v1:0")) == 80_000_000
     assert standard.price(MediaRoute("bedrock", "stability.stable-image-core-v1:1")) == 40_000_000
     ray2 = MediaRoute("bedrock", "luma.ray-v2:0")

@@ -104,6 +104,7 @@ export const NAV: readonly NavItem[] = [
     group: "reach",
     aliases: ["short link", "tracked link", "link in bio", "bio link", "instagram bio", "utm", "clicks"],
   },
+  { segment: "ai-search", label: "AI search", group: "reach", aliases: ["chatgpt", "gemini", "perplexity", "ai answers", "geo"] },
   { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
   {
     segment: "inbox",

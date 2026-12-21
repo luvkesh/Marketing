@@ -155,6 +155,10 @@ cases:
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
+    - key: ai-search
+      description: 'AI search: whether ChatGPT, Gemini, Perplexity, Claude and DeepSeek name you when customers ask, and
+        what to fix.'
+      record: false
     - key: page-tests
       description: 'Page tests: a page of your site against new versions, and which gets more enquiries.'
       record: false
@@ -286,6 +290,19 @@ cases:
       arguments:
       - name: data_source_id
         takes: 'optional: the id of one Search Console data source, when the brand has several'
+      - name: cadence
+        takes: daily, weekly or monthly
+      - name: time
+        takes: the time of day on a 24-hour clock, as HH:MM (09:00 if not said)
+      - name: day
+        takes: 'weekly: the weekday, such as Monday (Monday if not said); monthly: the day of the month, 1
+          to 28 (1 if not said); daily: leave it out'
+      - name: timezone
+        takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
+    - key: schedule.ai_search_check
+      description: 'Set up an AI search check on a schedule: it asks ChatGPT, Gemini, Perplexity, Claude and DeepSeek the questions
+        your customers ask and reads whether they name the business.'
+      arguments:
       - name: cadence
         takes: daily, weekly or monthly
       - name: time
@@ -714,6 +731,10 @@ cases:
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
+    - key: ai-search
+      description: 'AI search: whether ChatGPT, Gemini, Perplexity, Claude and DeepSeek name you when customers ask, and
+        what to fix.'
+      record: false
     - key: page-tests
       description: 'Page tests: a page of your site against new versions, and which gets more enquiries.'
       record: false

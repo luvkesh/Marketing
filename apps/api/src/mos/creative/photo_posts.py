@@ -267,20 +267,45 @@ async def listed(
     return list(rows)
 
 
+@dataclass(frozen=True)
+class Stage:
+    """Where a post planned for a calendar entry is, read from the rows it leads to."""
+
+    entry: CalendarEntry | None
+    stage: str
+    brief: ContentBrief | None = None
+    production: ContentProduction | None = None
+    master: MasterContent | None = None
+    post_production: AdaptationProduction | None = None
+    post: ChannelAdaptation | None = None
+
+
 async def progress(session: AsyncSession, row: PhotoPost) -> Progress:
     """Where the post is, read from the rows it leads to (see the module docstring)."""
-    found: dict[str, object] = {}
-    entry = await session.get(CalendarEntry, row.calendar_entry_id)
+    found = await stage_of(session, row.calendar_entry_id)
+    stage = found.stage
+    return Progress(
+        row,
+        found.entry,
+        stage,
+        NEXT_STEPS.get(stage),
+        None if stage in NEXT_STEPS else _WAITING[stage],
+        found.brief,
+        found.production,
+        found.master,
+        found.post_production,
+        found.post,
+    )
 
-    def at(stage: str, waiting: str | None = None) -> Progress:
-        return Progress(
-            row,
-            entry,
-            stage,
-            NEXT_STEPS.get(stage),
-            None if stage in NEXT_STEPS else (waiting or _WAITING[stage]),
-            **found,  # type: ignore[arg-type]
-        )
+
+async def stage_of(session: AsyncSession, calendar_entry_id: UUID) -> Stage:
+    """The stage of the post an entry plans, from its newest brief, content and post (also
+    used by ``mos.creative.auto_posts``)."""
+    found: dict[str, object] = {}
+    entry = await session.get(CalendarEntry, calendar_entry_id)
+
+    def at(stage: str) -> Stage:
+        return Stage(entry, stage, **found)  # type: ignore[arg-type]
 
     if entry is None or entry.status == "cancelled":
         return at("cancelled")

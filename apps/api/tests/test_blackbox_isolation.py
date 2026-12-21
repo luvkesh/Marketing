@@ -108,6 +108,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "video-projects/": "video_project",
     "presenters/": "presenter",
     "photo-posts/": "photo_post",
+    "auto-posts/": "auto_post",
+    "inspirations/": "inspiration",
     "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
@@ -131,6 +133,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "review-replies/": "review_reply",
     "listing-updates/": "listing_update",
     "competitor-watches/": "competitor_watch",
+    "ai-search-questions/": "ai_search_question",
+    "ai-search-checks/": "ai_search_check",
     "voc-themes/": "voc_theme",
     "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
@@ -745,6 +749,8 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     )
     assert marketed.status_code == 201, marketed.text
     await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
+    await t.made("marketer", "POST", "/ai-search-questions", {"text": f"{MARKER} best agent"})
+    await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
     safety_source = str((await watch_source(t, "refund"))["id"])
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
     assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
@@ -1011,6 +1017,35 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
         },
     )
     assert photo_post.status_code == 201, photo_post.text
+    # An inspiration, and a post B's AI team makes for a new entry, covering it.
+    inspiration = await t.call(
+        "marketer", "POST", "/inspirations", {"kind": "note", "source": "trend", "title": MARKER}
+    )
+    assert inspiration.status_code == 201, inspiration.text
+    planned_entry = await t.call(
+        "marketer",
+        "POST",
+        "/calendar-entries",
+        {
+            "topic": MARKER,
+            "objective_id": t.objective,
+            "kpi_key": "engaged_sessions",
+            "channel": "instagram",
+            "format": "carousel",
+            "planned_local": "2027-02-05T10:00:00",
+        },
+    )
+    assert planned_entry.status_code == 201, planned_entry.text
+    auto_post = await t.call(
+        "marketer",
+        "POST",
+        "/auto-posts",
+        {
+            "calendar_entry_id": planned_entry.json()["id"],
+            "inspiration_ids": [inspiration.json()["id"]],
+        },
+    )
+    assert auto_post.status_code == 201, auto_post.text
     # A requested video, queued until a worker makes it.
     video = await t.call("owner", "POST", "/assets/videos", {"title": "b-video", "prompt": MARKER})
     assert video.status_code == 202, video.text

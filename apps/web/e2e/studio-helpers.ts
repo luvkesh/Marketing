@@ -57,6 +57,7 @@ export async function marketer(browser: Browser, owner: Page, email: string): Pr
 /** ``media``: the titles of stored, licensed image assets the adaptation shows. */
 export async function approvedAdaptation(owner: Page, writer: Page, text: string, media: string[] = []): Promise<string> {
   await openPage(writer, "Studio");
+  await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
   await writer.getByRole("button", { name: "Start brief" }).click();
@@ -69,7 +70,7 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
 
   await writer.reload();
-  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByRole("link", { name: "Write it yourself" }).click();
   await writer.getByLabel("The idea").fill("Cool hill towns for the monsoon.");
   await writer.getByLabel("Headline").fill("Escape to the hills");
   await writer.getByLabel("Main message").fill("The hills are a short flight away.");

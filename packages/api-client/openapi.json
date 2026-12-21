@@ -2804,6 +2804,1003 @@
         "title": "AiPresenterIn",
         "type": "object"
       },
+      "AiSearchAdviceOut": {
+        "properties": {
+          "check_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The check it was found in; null before one.",
+            "title": "Check Id"
+          },
+          "checked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked On"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "method": {
+            "default": "ai_search_advice@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "pages_known": {
+            "description": "Pages of the business's own site looked at.",
+            "title": "Pages Known",
+            "type": "integer"
+          },
+          "sampled": {
+            "default": true,
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "check_id",
+          "checked_on",
+          "data_realm",
+          "pages_known",
+          "suggestions"
+        ],
+        "title": "AiSearchAdviceOut",
+        "type": "object"
+      },
+      "AiSearchAnswerOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "asked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked At"
+          },
+          "check_id": {
+            "format": "uuid",
+            "title": "Check Id",
+            "type": "string"
+          },
+          "cited": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cited"
+          },
+          "competitors": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchCompetitorSeenOut"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "named": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until answered.",
+            "title": "Named"
+          },
+          "named_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Named As"
+          },
+          "provider": {
+            "enum": [
+              "chatgpt",
+              "gemini",
+              "perplexity",
+              "claude",
+              "deepseek"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchSourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "answered",
+              "failed",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "suggestions_html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gemini's Search Suggestions markup; show it with the answer.",
+            "title": "Suggestions Html"
+          }
+        },
+        "required": [
+          "id",
+          "check_id",
+          "question_id",
+          "question",
+          "provider",
+          "status",
+          "reason",
+          "asked_at",
+          "model",
+          "answer",
+          "named",
+          "named_as",
+          "cited",
+          "sources",
+          "competitors",
+          "suggestions_html",
+          "data_realm"
+        ],
+        "title": "AiSearchAnswerOut",
+        "type": "object"
+      },
+      "AiSearchCheckDetailOut": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchAnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "competitors": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchRivalOut"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "default": "ai_search@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "sampled": {
+            "default": true,
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tallies": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchTallyOut"
+            },
+            "title": "Tallies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "checked_on",
+          "status",
+          "names",
+          "domains",
+          "country",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "tallies",
+          "competitors",
+          "answers"
+        ],
+        "title": "AiSearchCheckDetailOut",
+        "type": "object"
+      },
+      "AiSearchCheckIn": {
+        "additionalProperties": false,
+        "properties": {
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "AiSearchCheckIn",
+        "type": "object"
+      },
+      "AiSearchCheckOut": {
+        "properties": {
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "competitors": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchRivalOut"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "default": "ai_search@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "sampled": {
+            "default": true,
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tallies": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchTallyOut"
+            },
+            "title": "Tallies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "checked_on",
+          "status",
+          "names",
+          "domains",
+          "country",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "tallies",
+          "competitors"
+        ],
+        "title": "AiSearchCheckOut",
+        "type": "object"
+      },
+      "AiSearchCompetitorSeenOut": {
+        "properties": {
+          "cited": {
+            "title": "Cited",
+            "type": "boolean"
+          },
+          "competitor_id": {
+            "format": "uuid",
+            "title": "Competitor Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "named": {
+            "title": "Named",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "competitor_id",
+          "name",
+          "named",
+          "cited"
+        ],
+        "title": "AiSearchCompetitorSeenOut",
+        "type": "object"
+      },
+      "AiSearchProfileIn": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "default": "IN",
+            "description": "ISO 3166-1 alpha-2.",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Country",
+            "type": "string"
+          },
+          "domains": {
+            "description": "The business's own domains, besides its active sites'.",
+            "items": {
+              "maxLength": 253,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Domains",
+            "type": "array"
+          },
+          "names": {
+            "description": "Other spellings of the business's name to count, besides the brand's name.",
+            "items": {
+              "maxLength": 120,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Names",
+            "type": "array"
+          }
+        },
+        "title": "AiSearchProfileIn",
+        "type": "object"
+      },
+      "AiSearchProfileOut": {
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "domains": {
+            "description": "Every domain counted as the business's own.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "extra_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra Domains",
+            "type": "array"
+          },
+          "extra_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra Names",
+            "type": "array"
+          },
+          "names": {
+            "description": "Every name counted: the brand's name first.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          }
+        },
+        "required": [
+          "names",
+          "domains",
+          "country",
+          "extra_names",
+          "extra_domains"
+        ],
+        "title": "AiSearchProfileOut",
+        "type": "object"
+      },
+      "AiSearchProviderOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "key": {
+            "enum": [
+              "chatgpt",
+              "gemini",
+              "perplexity",
+              "claude",
+              "deepseek"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the platform needs before it can be asked.",
+            "title": "Needs"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "available",
+          "simulated",
+          "needs"
+        ],
+        "title": "AiSearchProviderOut",
+        "type": "object"
+      },
+      "AiSearchQuestionChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "AiSearchQuestionChangeIn",
+        "type": "object"
+      },
+      "AiSearchQuestionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "A question a customer would ask an AI assistant. Leave the business's name out: the point is whether the assistant brings it up.",
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AiSearchQuestionIn",
+        "type": "object"
+      },
+      "AiSearchQuestionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "status",
+          "created_by",
+          "created_at"
+        ],
+        "title": "AiSearchQuestionOut",
+        "type": "object"
+      },
+      "AiSearchRivalOut": {
+        "properties": {
+          "answers": {
+            "description": "Sampled answers that named this competitor.",
+            "title": "Answers",
+            "type": "integer"
+          },
+          "competitor_id": {
+            "format": "uuid",
+            "title": "Competitor Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "competitor_id",
+          "name",
+          "answers"
+        ],
+        "title": "AiSearchRivalOut",
+        "type": "object"
+      },
+      "AiSearchSourceOut": {
+        "properties": {
+          "competitor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competitor Id"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "own": {
+            "description": "On one of the business's own domains.",
+            "title": "Own",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "domain",
+          "own",
+          "competitor_id"
+        ],
+        "title": "AiSearchSourceOut",
+        "type": "object"
+      },
+      "AiSearchSuggestionOut": {
+        "properties": {
+          "answer_ids": {
+            "description": "The answers this suggestion rests on.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Answer Ids",
+            "type": "array"
+          },
+          "competitors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "make_page",
+              "improve_page",
+              "get_listed",
+              "fix_cited_page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "missing": {
+            "description": "Assistants whose sampled answer did not name the business.",
+            "items": {
+              "enum": [
+                "chatgpt",
+                "gemini",
+                "perplexity",
+                "claude",
+                "deepseek"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchTopSourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "question_id",
+          "question",
+          "text",
+          "missing",
+          "answer_ids",
+          "page_url",
+          "sources",
+          "competitors",
+          "issues"
+        ],
+        "title": "AiSearchSuggestionOut",
+        "type": "object"
+      },
+      "AiSearchTallyOut": {
+        "properties": {
+          "answered": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "asked": {
+            "title": "Asked",
+            "type": "integer"
+          },
+          "cited": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Sampled answers that cited the business's site."
+          },
+          "named": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Sampled answers that named the business."
+          },
+          "named_share": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent of the sampled answers."
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "chatgpt",
+                  "gemini",
+                  "perplexity",
+                  "claude",
+                  "deepseek"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: every assistant together.",
+            "title": "Provider"
+          }
+        },
+        "required": [
+          "provider",
+          "asked",
+          "answered",
+          "named",
+          "cited",
+          "named_share"
+        ],
+        "title": "AiSearchTallyOut",
+        "type": "object"
+      },
+      "AiSearchTopSourceOut": {
+        "properties": {
+          "answers": {
+            "description": "Sampled answers that cited this site.",
+            "title": "Answers",
+            "type": "integer"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "answers"
+        ],
+        "title": "AiSearchTopSourceOut",
+        "type": "object"
+      },
+      "AiToolOut": {
+        "properties": {
+          "does": {
+            "title": "Does",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "writing",
+              "pictures",
+              "video",
+              "stock"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "maker": {
+            "title": "Maker",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "description": "on: answers real work; practice: a stand-in answers; off: not set up.",
+            "enum": [
+              "on",
+              "practice",
+              "off"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "name",
+          "maker",
+          "does",
+          "state"
+        ],
+        "title": "AiToolOut",
+        "type": "object"
+      },
       "AlertsOut": {
         "properties": {
           "alerts": {
@@ -4805,6 +5802,284 @@
         "title": "AuditPage",
         "type": "object"
       },
+      "AutoPostIn": {
+        "properties": {
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "inspiration_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Inspiration Ids",
+            "type": "array"
+          },
+          "say": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the owner wants said (an offer, an occasion), if anything.",
+            "title": "Say"
+          }
+        },
+        "required": [
+          "calendar_entry_id"
+        ],
+        "title": "AutoPostIn",
+        "type": "object"
+      },
+      "AutoPostOut": {
+        "properties": {
+          "adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Id"
+          },
+          "adaptation_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Status"
+          },
+          "brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Id"
+          },
+          "brief_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Status"
+          },
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AI's main version, once written.",
+            "title": "Headline"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inspirations": {
+            "items": {
+              "$ref": "#/components/schemas/InspirationOut"
+            },
+            "title": "Inspirations",
+            "type": "array"
+          },
+          "master_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Content Id"
+          },
+          "master_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Status"
+          },
+          "needs_picture": {
+            "description": "The format shows pictures or video: going on to the post needs them.",
+            "title": "Needs Picture",
+            "type": "boolean"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What going on does now; null while it waits.",
+            "title": "Next Step"
+          },
+          "picture_ids": {
+            "description": "The pictures or videos the channel post shows (asset versions).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Picture Ids",
+            "type": "array"
+          },
+          "planned_local": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Local"
+          },
+          "stage": {
+            "enum": [
+              "brief_draft",
+              "brief_review",
+              "brief_rejected",
+              "content_to_write",
+              "content_writing",
+              "content_review",
+              "post_to_write",
+              "post_writing",
+              "post_review",
+              "ready",
+              "cancelled"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "started_by": {
+            "format": "uuid",
+            "title": "Started By",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "waiting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it waits for, in words.",
+            "title": "Waiting"
+          }
+        },
+        "required": [
+          "id",
+          "calendar_entry_id",
+          "topic",
+          "channel",
+          "format",
+          "planned_local",
+          "started_by",
+          "started_at",
+          "stage",
+          "next_step",
+          "waiting",
+          "brief_id",
+          "brief_status",
+          "master_content_id",
+          "master_status",
+          "headline",
+          "adaptation_id",
+          "adaptation_status",
+          "picture_ids",
+          "needs_picture",
+          "inspirations",
+          "data_realm"
+        ],
+        "title": "AutoPostOut",
+        "type": "object"
+      },
       "AutonomyChangeOut": {
         "properties": {
           "action_type": {
@@ -6718,6 +7993,16 @@
             "description": "On or before the planned day.",
             "title": "Due On"
           },
+          "inspiration_ids": {
+            "description": "The brand's inspirations the content must cover.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Inspiration Ids",
+            "type": "array"
+          },
           "key_messages": {
             "items": {
               "maxLength": 500,
@@ -6936,6 +8221,14 @@
             "title": "Id",
             "type": "string"
           },
+          "inspiration_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Inspiration Ids",
+            "type": "array"
+          },
           "key_messages": {
             "items": {
               "type": "string"
@@ -7062,6 +8355,7 @@
           "key_messages",
           "claim_ids",
           "claims",
+          "inspiration_ids",
           "cta",
           "due_on",
           "notes",
@@ -7131,6 +8425,16 @@
             ],
             "description": "On or before the planned day.",
             "title": "Due On"
+          },
+          "inspiration_ids": {
+            "description": "The brand's inspirations the content must cover.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Inspiration Ids",
+            "type": "array"
           },
           "key_messages": {
             "items": {
@@ -10622,6 +11926,95 @@
           "reason"
         ],
         "title": "CandidateOut",
+        "type": "object"
+      },
+      "CaughtOut": {
+        "properties": {
+          "classification": {
+            "default": "measured",
+            "enum": [
+              "measured",
+              "estimated"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "day": {
+            "description": "When it was seen, or when the festival or season starts.",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "trend",
+              "season",
+              "competitor",
+              "scout"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "post_idea": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Idea"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "sure": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sure"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"world\" or a two-letter country.",
+            "title": "Where"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "title",
+          "detail",
+          "day"
+        ],
+        "title": "CaughtOut",
         "type": "object"
       },
       "ChainReportOut": {
@@ -23029,6 +24422,213 @@
         "title": "IngestionKeyOut",
         "type": "object"
       },
+      "InspirationIn": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A picture uploaded to the media library (kind picture).",
+            "title": "Asset Id"
+          },
+          "caught_ref": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the app caught, as listed by GET inspirations/caught.",
+            "title": "Caught Ref"
+          },
+          "kind": {
+            "enum": [
+              "picture",
+              "link",
+              "note"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to take from it.",
+            "title": "Note"
+          },
+          "source": {
+            "enum": [
+              "competitor",
+              "other_industry",
+              "trend",
+              "own",
+              "other",
+              "caught"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "title"
+        ],
+        "title": "InspirationIn",
+        "type": "object"
+      },
+      "InspirationOut": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "caught_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caught Ref"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "picture",
+              "link",
+              "note"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source": {
+            "enum": [
+              "competitor",
+              "other_industry",
+              "trend",
+              "own",
+              "other",
+              "caught"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "source_label",
+          "title",
+          "note",
+          "url",
+          "asset_id",
+          "caught_ref",
+          "status",
+          "created_by",
+          "created_at",
+          "data_realm"
+        ],
+        "title": "InspirationOut",
+        "type": "object"
+      },
       "InterestIn": {
         "properties": {
           "id": {
@@ -33536,6 +35136,22 @@
         "title": "PriceOut",
         "type": "object"
       },
+      "ProceedIn": {
+        "properties": {
+          "asset_version_ids": {
+            "description": "For the channel post: the brand's stored, licensed pictures or videos.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Asset Version Ids",
+            "type": "array"
+          }
+        },
+        "title": "ProceedIn",
+        "type": "object"
+      },
       "ProductIn": {
         "properties": {
           "availability": {
@@ -41887,6 +43503,7 @@
               "trend_check",
               "research_question",
               "weekly_review",
+              "ai_search_check",
               "approval_digest"
             ],
             "title": "Kind",
@@ -42078,6 +43695,7 @@
               "trend_check",
               "research_question",
               "weekly_review",
+              "ai_search_check",
               "approval_digest"
             ],
             "title": "Kind",
@@ -42188,6 +43806,7 @@
               "trend_check",
               "research_question",
               "weekly_review",
+              "ai_search_check",
               "approval_digest"
             ],
             "title": "Key",
@@ -42280,6 +43899,7 @@
               "trend_check",
               "research_question",
               "weekly_review",
+              "ai_search_check",
               "approval_digest"
             ],
             "title": "Kind",
@@ -42682,6 +44302,31 @@
           "audience"
         ],
         "title": "ScopeOut",
+        "type": "object"
+      },
+      "ScoutState": {
+        "description": "Whether the scout can be asked, and its latest run.",
+        "properties": {
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrendScoutOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ready",
+          "latest"
+        ],
+        "title": "ScoutState",
         "type": "object"
       },
       "SearchHit": {
@@ -50041,6 +51686,91 @@
           "data_realm"
         ],
         "title": "TrendPageOut",
+        "type": "object"
+      },
+      "TrendScoutOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "knowledge_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Note"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "scouting",
+              "found",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "summary",
+          "knowledge_note",
+          "items",
+          "reason",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "TrendScoutOut",
         "type": "object"
       },
       "TriageOut": {
@@ -62226,6 +63956,866 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks": {
+      "get": {
+        "description": "Checks newest first, each with its tallies (for the trend over weeks).",
+        "operationId": "list_checks_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Realm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiSearchCheckOut"
+                  },
+                  "title": "Response List Checks Api V1 Orgs  Org Id  Brands  Brand Id  Ai Search Checks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Checks",
+        "tags": [
+          "ai search"
+        ]
+      },
+      "post": {
+        "description": "Asks every active question to every assistant that can be reached. One a day. A\nlive check is ``running`` until the worker has asked each assistant.",
+        "operationId": "start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchCheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Check",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks/{check_id}": {
+      "get": {
+        "operationId": "get_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks__check_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Check",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions": {
+      "get": {
+        "operationId": "list_questions_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "paused"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiSearchQuestionOut"
+                  },
+                  "title": "Response List Questions Api V1 Orgs  Org Id  Brands  Brand Id  Ai Search Questions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Questions",
+        "tags": [
+          "ai search"
+        ]
+      },
+      "post": {
+        "operationId": "add_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchQuestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Question",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions/{question_id}": {
+      "get": {
+        "operationId": "get_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Question",
+        "tags": [
+          "ai search"
+        ]
+      },
+      "patch": {
+        "operationId": "change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchQuestionChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Question",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/advice": {
+      "get": {
+        "description": "What to fix, found in code from the newest finished check's sampled answers, the\nbusiness's own pages read into research and its site audit's open issues.",
+        "operationId": "get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchAdviceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Advice",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/assistants": {
+      "get": {
+        "description": "Which assistants a check can ask, and what a missing one needs.",
+        "operationId": "list_assistants_api_v1_orgs__org_id__brands__brand_id__ai_search_assistants_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiSearchProviderOut"
+                  },
+                  "title": "Response List Assistants Api V1 Orgs  Org Id  Brands  Brand Id  Ai Search Assistants Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Assistants",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/profile": {
+      "get": {
+        "description": "The names and domains counted as the business in an answer.",
+        "operationId": "get_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Profile",
+        "tags": [
+          "ai search"
+        ]
+      },
+      "put": {
+        "operationId": "put_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Profile",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools": {
+      "get": {
+        "description": "The AI tools the Studio works with and whether each is on here.",
+        "operationId": "list_ai_tools_api_v1_orgs__org_id__brands__brand_id__ai_tools_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiToolOut"
+                  },
+                  "title": "Response List Ai Tools Api V1 Orgs  Org Id  Brands  Brand Id  Ai Tools Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ai Tools",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies": {
       "get": {
         "description": "Newest day first. Demo anomalies carry ``data_realm='demo'``.",
@@ -65275,6 +67865,290 @@
         "summary": "Put Audience",
         "tags": [
           "audiences"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts": {
+      "get": {
+        "description": "Newest first, each with its stage.",
+        "operationId": "list_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AutoPostOut"
+                  },
+                  "title": "Response List Auto Posts Api V1 Orgs  Org Id  Brands  Brand Id  Auto Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Auto Posts",
+        "tags": [
+          "creative"
+        ]
+      },
+      "post": {
+        "description": "Your AI team makes the post for a calendar entry with no brief yet: code drafts the\nbrief (covering the inspirations named) and sends it for review; after each approval\nthe next writer starts by itself. 409 ``brief_exists`` when the entry has a brief.",
+        "operationId": "start_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoPostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Auto Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}": {
+      "get": {
+        "operationId": "get_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "auto_post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Auto Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Auto Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}/proceed": {
+      "post": {
+        "description": "Does the next step that needs no decision, as the person asking (409 ``waiting``\nwhile a person has to decide or a writer is at work; 422 ``picture_needed`` when the\npost's format shows media and none was picked).",
+        "operationId": "proceed_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__proceed_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "auto_post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Auto Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ProceedIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Proceed Auto Post",
+        "tags": [
+          "creative"
         ]
       }
     },
@@ -78376,6 +81250,268 @@
         "summary": "Revoke Ingestion Key",
         "tags": [
           "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations": {
+      "get": {
+        "description": "The brand's inspirations, newest first.",
+        "operationId": "list_inspirations_api_v1_orgs__org_id__brands__brand_id__inspirations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InspirationOut"
+                  },
+                  "title": "Response List Inspirations Api V1 Orgs  Org Id  Brands  Brand Id  Inspirations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Inspirations",
+        "tags": [
+          "creative"
+        ]
+      },
+      "post": {
+        "description": "A link, a note or an uploaded picture to take after; picking a caught item twice\nreturns the one kept.",
+        "operationId": "add_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspirationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspirationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Inspiration",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/caught": {
+      "get": {
+        "description": "What the app caught by itself: big events and viral trends the AI team named (its\nsuggestions, to check), festivals and seasons ahead, rising search terms and competitor\nchanges that are still new.",
+        "operationId": "list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaughtOut"
+                  },
+                  "title": "Response List Caught Api V1 Orgs  Org Id  Brands  Brand Id  Inspirations Caught Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Caught",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}": {
+      "delete": {
+        "description": "Takes it off the list; briefs that name it keep it.",
+        "operationId": "remove_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations__inspiration_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inspiration_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inspiration Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspirationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Inspiration",
+        "tags": [
+          "creative"
         ]
       }
     },
@@ -101135,6 +104271,123 @@
         "summary": "List Trend Pages",
         "tags": [
           "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts": {
+      "post": {
+        "description": "Asks the AI team for the big events and viral trends ahead (launches, award nights,\nbig films, sporting events, viral formats) for the world and the brand's countries. It\nnames them from what it knows, with no source; they show in caught when it is done.",
+        "operationId": "ask_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendScoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Trend Scout",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest": {
+      "get": {
+        "operationId": "latest_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_latest_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoutState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Latest Trend Scout",
+        "tags": [
+          "creative"
         ]
       }
     },

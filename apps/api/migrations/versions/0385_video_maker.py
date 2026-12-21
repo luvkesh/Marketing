@@ -5,7 +5,7 @@ person the AI made). ``video_project``: a planned short video (backlog 4.2.7) an
 making it went. ``video_cut``: one size of it (Shorts, Reel, 4:5 post, square).
 
 Revision ID: 0385
-Revises: 0366
+Revises: 0376
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0385"
-down_revision = "0366"
+down_revision = "0376"
 branch_labels = None
 depends_on = None
 

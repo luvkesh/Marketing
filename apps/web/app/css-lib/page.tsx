@@ -128,6 +128,7 @@ const SECTIONS = [
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
+  ["studio", "Studio"],
   ["landing", "Landing page"],
 ] as const;
 
@@ -975,6 +976,37 @@ export default function CssLibrary() {
         </Section>
 
         <Section
+          id="studio"
+          title="Studio"
+          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, and an AI tool with its state said in words."
+        >
+          <div className="mos-drop" data-over="false">
+            <strong>Drop a picture here</strong>
+            <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+          </div>
+          <ul className="mos-inspos mt-4">
+            <li className="mos-inspo">
+              <span className="mos-inspo-kind">Something trending</span>
+              <span className="mos-inspo-title">A GTA 6 style meme</span>
+              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
+            </li>
+          </ul>
+          <div className="mos-scout mt-4">
+            <span className="mos-inspo-title">What&apos;s coming up</span>
+            <div>mos-scout · the trend scout&apos;s row: art, what it found, the button to ask</div>
+          </div>
+          <ul className="mos-tools mt-4">
+            <li className="mos-tool">
+              <span className="mos-tool-name">Claude Opus 5.5</span>
+              <span>Writes your posts. mos-tools · mos-tool · mos-tool-name</span>
+              <span className="mos-tool-state" data-state="on">
+                On (mos-tool-state, data-state on, practice or off)
+              </span>
+            </li>
+          </ul>
+        </Section>
+
+        <Section
           id="landing"
           title="Landing page"
           intro="The public landing page's own parts: the story sections, the live examples and the scroll motion. They sit inside an sg wrapper, which brings the landing colours (light and dark), so here they are shown on the landing page's own background."
@@ -998,7 +1030,7 @@ export default function CssLibrary() {
             sgd-art-hand · sgd-art-outline · sgd-art-poster · sgd-art-serif · sgd-btn-small · sgd-cal · sgd-cal-badge ·
             sgd-cal-has-pic · sgd-cal-on · sgd-cal-pic · sgd-carousel-arrow · sgd-carousel-bar · sgd-carousel-dots ·
             sgd-carousel-note · sgd-carousel-strip · sgd-carousel-track · sgd-daily · sgd-daily-head · sgd-daily-note ·
-            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
+            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-mk · sgd-mk-actions · sgd-mk-ad · sgd-mk-checks · sgd-mk-done · sgd-mk-facts · sgd-mk-kicker · sgd-mk-mark · sgd-mk-market · sgd-mk-name · sgd-mk-original · sgd-mk-places · sgd-mk-text · sgd-mk-version · sgd-mk-why · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
             sgd-post-avatar · sgd-post-bar · sgd-post-chat · sgd-post-cta · sgd-post-dots · sgd-post-email · sgd-post-head ·
             sgd-post-headline · sgd-post-kicker · sgd-post-line · sgd-post-url · sgd-post-web · sgd-post-word · sgd-post-words ·
             sgd-reel · sgd-reel-caption · sgd-reel-foot · sgd-reel-progress · sgd-reel-rail · sgd-reel-scene · sgd-reel-stage ·

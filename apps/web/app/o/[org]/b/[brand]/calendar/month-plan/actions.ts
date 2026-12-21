@@ -61,3 +61,32 @@ export async function decideMonth(
       : "Rejected. Nothing was added.",
   };
 }
+
+/** After the month is on the calendar: your AI team makes every post of it (each brief is
+ * drafted and sent for approval; each approval starts the next writer). Posts that already
+ * have a brief are left as they are. */
+export async function makeAllPosts(
+  org: string,
+  brand: string,
+  entries: string[],
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/month-plan`);
+  let started = 0;
+  let skipped = 0;
+  for (const entry of entries) {
+    const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
+      params: { path: path(org, brand) },
+      body: { calendar_entry_id: entry, inspiration_ids: [] },
+    });
+    if (!result.error) started += 1;
+    else if (result.response.status === 409) skipped += 1;
+    else return problemState(result.error);
+  }
+  revalidatePath(`/o/${org}/b/${brand}`, "layout");
+  const kept = skipped ? ` ${skipped} already had a brief and were left as they are.` : "";
+  return {
+    ok: `Your AI team drafted ${started} briefs and sent them for approval.${kept} Approve each one and it writes the post.`,
+  };
+}

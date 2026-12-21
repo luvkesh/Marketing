@@ -2,6 +2,7 @@
 
 from mos.ads import models as ads_models
 from mos.agents import models as agents_models
+from mos.ai_search import models as ai_search_models
 from mos.alerts import models as alerts_models
 from mos.assistant import models as assistant_models
 from mos.audience import models as audience_models
@@ -64,6 +65,7 @@ from mos.workflow import models as workflow_models
 __all__ = [
     "ads_models",
     "agents_models",
+    "ai_search_models",
     "alerts_models",
     "assistant_models",
     "audience_models",

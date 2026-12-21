@@ -80,7 +80,7 @@ describe("landing page search data", () => {
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
       duration: "PT119.375S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
-      uploadDate: "2026-12-20T00:00:00+05:30",
+      uploadDate: "2026-12-21T00:00:00+05:30",
     });
     const software = data["@graph"].find((n) => n["@type"] === "SoftwareApplication");
     expect(software?.image).toBe("https://marketing.example.com/landing/tour-poster.webp");
@@ -141,6 +141,20 @@ describe("landing page search data", () => {
     // that said "each one solving one problem": that "does not sound positive as it sounds like they are
     // under-powered. Rather say, You get an 'army of resources'", show three "together on 1 screen", "Then
     // show all the other agents together". So the voice says an army of experts right after the name.
+    // The owner, of the fifth cut: "You get the idea voiceover is still not having the effect. It's like an
+    // excited rhetorical question." So the line ends as a question; the recording goes up on "right?".
+    expect(VIDEO_TOUR.parts.find((p) => p.title === "And many more.")?.say).toMatch(/You get the idea, right\?$/);
+    // And of their note ten (a number that drops goes "directly from reports to action screen"): the weekly
+    // part shows that step, and promises places to start, not a found cause (the app says the same).
+    expect(VIDEO_TOUR.parts.find((p) => p.title === "A number dropped? Fix it from here.")?.say).toMatch(/where it fell, and what you can do/);
+    // The owner (2026-12-20): "Add an option to create multi lingual and multi currency content and
+    // regional Indian conent and promote in specific geographic locations. On the main app and also add in
+    // the presentation style and video." So a setup part adds a market: its own language and currency.
+    // AI-written versions are not offered by the app yet, so the film may not promise them.
+    const market = VIDEO_TOUR.parts.find((p) => p.title === "Selling in more places? Add a market.");
+    expect(market?.say).toMatch(/own language and currency/);
+    expect(market?.text).toMatch(/approved by a person.*states and cities/);
+    expect(`${market?.text} ${market?.say}`).not.toMatch(/\bAI\b|translat|automatic/i);
     const team = VIDEO_TOUR.parts.findIndex((p) => p.title === "An army of experts.");
     expect(team).toBe(VIDEO_TOUR.parts.findIndex((p) => p.title === "There's a calmer way.") + 1);
     expect(VIDEO_TOUR.parts[team]?.say).toMatch(/an army of experts.*master of its craft/i);
@@ -208,11 +222,13 @@ describe("landing page search data", () => {
     expect(videoPartAt(37.4)?.title).toBe("And many more.");
     expect(videoPartAt(38)?.title).toBe("Step one: set it up, once.");
     expect(videoPartAt(41)?.title).toBe("Give it your website.");
-    expect(videoPartAt(66)?.title).toBe("Or let routine work run by itself.");
+    expect(videoPartAt(54)?.title).toBe("Selling in more places? Add a market.");
+    expect(videoPartAt(66)?.title).toBe("Start with suggestions only.");
     expect(videoPartAt(80)?.title).toBe("Step three: your daily check-in.");
-    expect(videoPartAt(87)?.title).toBe("Approve with one click.");
-    expect(videoPartAt(98)?.title).toBe("See what's growing, and what isn't.");
-    expect(videoPartAt(101)?.title).toBe("Straight from your own accounts.");
+    expect(videoPartAt(89)?.title).toBe("Approve with one click.");
+    expect(videoPartAt(101)?.title).toBe("See what's growing, and what isn't.");
+    expect(videoPartAt(103)?.title).toBe("A number dropped? Fix it from here.");
+    expect(videoPartAt(108)?.title).toBe("A whole month, planned.");
     expect(videoPartAt(119.3)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });

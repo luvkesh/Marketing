@@ -265,6 +265,26 @@ _DISCORD_WEBHOOK = FormatSource(
     "https://discord.com/developers/docs/resources/webhook",
     date(2026, 12, 20),
 )
+_BLUESKY_POST = FormatSource(
+    "Bluesky: app.bsky.feed.post lexicon (text maxGraphemes 300, maxLength 3000)",
+    "https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/feed/post.json",
+    date(2026, 12, 20),
+)
+_TELEGRAM_SEND = FormatSource(
+    "Telegram Bot API: sendMessage (text 1-4096 characters)",
+    "https://core.telegram.org/bots/api#sendmessage",
+    date(2026, 12, 20),
+)
+_VIBER_CHANNELS = FormatSource(
+    "Viber: Channels Post API (text message, max 7000 characters)",
+    "https://developers.viber.com/docs/tools/channels-post-api/",
+    date(2026, 12, 20),
+)
+_LINE_TEXT = FormatSource(
+    "LINE Messaging API: text message (max 5000 characters, counted in UTF-16)",
+    "https://developers.line.biz/en/docs/messaging-api/text-character-count/",
+    date(2026, 12, 20),
+)
 _X_COUNTING = FormatSource(
     "X API: Counting characters", "https://docs.x.com/fundamentals/counting-characters"
 )
@@ -658,6 +678,56 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "Posts made here carry text and links only for now; files are added by a person.",
             ),
             sources=(_DISCORD_WEBHOOK,),
+        ),
+        FormatLimits(
+            "bluesky",
+            "post",
+            texts=(TextLimit("text", 300),),
+            max_media=0,
+            notes=(
+                "Bluesky counts 300 graphemes (and at most 3,000 bytes); 300 characters is the "
+                "safe limit.",
+                "Links are made clickable; posts made here carry text only for now.",
+            ),
+            sources=(_BLUESKY_POST,),
+        ),
+        FormatLimits(
+            "telegram",
+            "post",
+            texts=(TextLimit("text", 4_096),),
+            max_media=0,
+            notes=(
+                "A channel message is 1 to 4,096 characters.",
+                "Posts made here carry text and links only for now; pictures are added by a "
+                "person.",
+            ),
+            sources=(_TELEGRAM_SEND,),
+        ),
+        FormatLimits(
+            "viber",
+            "post",
+            texts=(TextLimit("text", 7_000),),
+            max_media=0,
+            notes=(
+                "A channel text post is up to 7,000 characters; it can't be edited or deleted "
+                "by API.",
+                "Posts made here carry text only for now; pictures (JPEG only) are added by a "
+                "person.",
+            ),
+            sources=(_VIBER_CHANNELS,),
+        ),
+        FormatLimits(
+            "line",
+            "post",
+            texts=(TextLimit("text", 5_000),),
+            max_media=0,
+            notes=(
+                "A text message is up to 5,000 characters, counted in UTF-16: an emoji is "
+                "often two.",
+                "It goes to every friend of the account and counts against the month's "
+                "messages; it can't be edited or deleted.",
+            ),
+            sources=(_LINE_TEXT,),
         ),
         FormatLimits("email", "newsletter", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),
         FormatLimits("email", "campaign_email", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),

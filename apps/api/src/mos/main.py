@@ -17,6 +17,7 @@ from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
 from mos.api.ads_routes import router as ads_router
 from mos.api.agent_routes import router as agent_router
+from mos.api.ai_search_routes import router as ai_search_router
 from mos.api.alert_routes import router as alert_router
 from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
@@ -50,6 +51,7 @@ from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
 from mos.api.ingest_routes import router as ingest_router
+from mos.api.inspiration_routes import router as inspiration_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.language_routes import router as language_router
@@ -255,6 +257,7 @@ def create_app(
     app.include_router(video_maker_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
+    app.include_router(inspiration_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(draft_note_router)
@@ -267,6 +270,7 @@ def create_app(
     app.include_router(inbox_router)
     app.include_router(listing_router)
     app.include_router(competitor_router)
+    app.include_router(ai_search_router)
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)

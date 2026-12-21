@@ -594,7 +594,7 @@ async def sync(
     connector = connector_for(row.platform)
     if resource not in connector.profile.sync_resources:
         raise ProblemError(422, "unknown_resource", f"{row.platform} has no {resource!r}")
-    provider = connector.profile.oauth_provider
+    provider = connector.profile.credential_provider
     if provider is not None and credentials is None:
         raise ProblemError(
             409,
@@ -694,7 +694,7 @@ async def read[T](
     if row.status != "connected":
         raise ProblemError(409, "integration_not_connected", f"integration is {row.status}")
     connector = connector_for(row.platform)
-    provider = connector.profile.oauth_provider
+    provider = connector.profile.credential_provider
     if provider is not None and credentials is None:
         raise ProblemError(
             409, "read_in_worker", f"{row.platform} is read with a sign-in, in the worker"

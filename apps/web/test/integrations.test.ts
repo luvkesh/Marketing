@@ -4,12 +4,14 @@ import { problemState } from "@/lib/form";
 import {
   directlyConnectable,
   platformLabel,
+  platformLogo,
   providerLabel,
   signInMessage,
   signInOpen,
   statusLabel,
   statusTone,
   syncSummary,
+  tokenConnectable,
 } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
@@ -84,8 +86,11 @@ describe("directlyConnectable", () => {
       { platform: "meta", connectable: false, sign_in: "meta" },
       // Connected from the site it reads instead.
       { platform: "simulated_web_vitals", connectable: true, sign_in: null, web_vitals: true },
+      // Connected by pasting a token instead.
+      { platform: "mastodon", connectable: true, sign_in: null, token_sign_in: { fields: [] } },
     ];
     expect(directlyConnectable(connectors).map((c) => c.platform)).toEqual(["simulated_social"]);
+    expect(tokenConnectable(connectors).map((c) => c.platform)).toEqual(["mastodon"]);
   });
 });
 
@@ -109,5 +114,14 @@ describe("platform sign-ins", () => {
     expect(signInOpen({ status: "signed_in", expires_at: "2026-12-13T10:30:00Z" }, now)).toBe(true);
     expect(signInOpen({ status: "signed_in", expires_at: "2026-12-13T09:59:59Z" }, now)).toBe(false);
     expect(signInOpen({ status: "failed", expires_at: "2026-12-13T10:30:00Z" }, now)).toBe(false);
+  });
+
+  it("names each platform's official logo", () => {
+    expect(platformLogo("ga4")).toBe("google_analytics");
+    expect(platformLogo("meta_ads")).toBe("meta");
+    expect(platformLogo("simulated_whatsapp")).toBe("whatsapp");
+    expect(platformLogo("whatsapp_cloud")).toBe("whatsapp");
+    expect(platformLogo("search_console")).toBe("search_console");
+    expect(platformLogo("amazon_ses")).toBe("amazon_ses");
   });
 });

@@ -66,6 +66,32 @@ async def member_permissions(session: AsyncSession, membership: Membership) -> f
     return permissions_for(membership.role)
 
 
+async def someone_else_holds(
+    session: AsyncSession, org_id: UUID, brand_id: UUID, permission: str, *, besides: UUID
+) -> bool:
+    """Whether an active member other than ``besides``, who can see ``brand_id``, holds
+    ``permission``. Decides the one-person-team exception to "creator is not the final
+    reviewer" (ADR-030): the creator may approve their own request only when this is False.
+    Plain code over memberships and roles, never a model."""
+    rows = await session.scalars(
+        select(Membership)
+        .join(AppUser, AppUser.id == Membership.user_id)
+        .where(
+            Membership.organization_id == org_id,
+            Membership.status == "active",
+            AppUser.status == "active",
+            Membership.user_id != besides,
+        )
+        .order_by(Membership.id)
+    )
+    for membership in rows:
+        if membership.brand_ids is not None and brand_id not in membership.brand_ids:
+            continue
+        if permission in await member_permissions(session, membership):
+            return True
+    return False
+
+
 async def context_for(session: AsyncSession, org_id: UUID, user_id: UUID) -> OrgContext:
     """Resolve the caller's context in ``org_id``. Non-members get 404, not 403."""
     membership = await session.scalar(

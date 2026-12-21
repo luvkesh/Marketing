@@ -65,6 +65,33 @@ variable "admin_oidc_client_id" {
   default     = ""
 }
 
+variable "sign_in_providers" {
+  description = <<-EOT
+    The "Continue with ..." buttons in the sign-in pop-up, comma separated: google, apple,
+    microsoft. List only those switched on in the WorkOS dashboard (Authentication). Empty:
+    only email and company sign-in.
+  EOT
+  type        = string
+  default     = ""
+  validation {
+    condition     = can(regex("^((google|apple|microsoft)(,(google|apple|microsoft))*)?$", var.sign_in_providers))
+    error_message = "Use google, apple and microsoft, separated by commas."
+  }
+}
+
+variable "sign_in_mode" {
+  description = <<-EOT
+    hosted: people sign in on WorkOS's own page (today). own: on the app's own screens, which
+    use the WorkOS API (needs workos_api_key). Try "own" on staging before switching for real.
+  EOT
+  type        = string
+  default     = "hosted"
+  validation {
+    condition     = contains(["hosted", "own"], var.sign_in_mode)
+    error_message = "Use hosted or own."
+  }
+}
+
 variable "platform_admin_subjects" {
   description = "Login provider user ids allowed into /admin (WorkOS: user_...). Empty: nobody."
   type        = list(string)
@@ -79,6 +106,17 @@ variable "step_up_provider_requires_mfa" {
   EOT
   type        = bool
   default     = false
+}
+
+variable "workos_api_key" {
+  description = <<-EOT
+    WorkOS API key (sk_...) for the two-step sign-in card in Preferences: the API reads a
+    person's authenticator factors at WorkOS and removes them when they move to a new phone.
+    Empty: the card is hidden. Stored in Secrets Manager.
+  EOT
+  type        = string
+  sensitive   = true
+  default     = ""
 }
 
 variable "vpc_cidr" {

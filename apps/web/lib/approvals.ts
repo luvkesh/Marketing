@@ -260,8 +260,10 @@ export function tickedApprovals(form: FormData): string[] {
 }
 
 /**
- * The person who asked for an action never decides it (creator is not the final
- * reviewer): the workflow refuses, so their own request offers no Approve or Reject.
+ * The person who asked for an action does not decide it (creator is not the final
+ * reviewer), so their own request offers no Approve or Reject. The one exception is a
+ * one-person team (ADR-030): when nobody else may approve it, the API says so
+ * (`you_may_self_approve`) and the page offers Approve behind a tick.
  */
 export function ownRequest(request: { requester_type: string; requester_ref: string }, meId: string): boolean {
   return request.requester_type === "user" && request.requester_ref === meId;
@@ -272,3 +274,21 @@ export const REJECT_REASON_NEEDED = "Write why you are rejecting it.";
 
 /** Shown in place of the decision forms on a person's own request. */
 export const OWN_REQUEST_NOTE = "You asked for this, so someone else on your team approves or rejects it.";
+
+/** The tick a person gives to approve their own request when nobody else can (ADR-030). */
+export const SELF_APPROVE_LABEL = "I wrote this myself and I'm the only approver";
+
+/** Shown above that tick. */
+export const SELF_APPROVE_NOTE =
+  "You asked for this, and nobody else on your team can approve it. You can approve it yourself: it is marked as self-approved in the history.";
+
+/** The badge on a request its own asker approved. */
+export const SELF_APPROVED_LABEL = "Self-approved";
+
+/** Whether the decision form carries the self-approval tick. */
+export function selfApproveTicked(form: FormData): boolean {
+  return form.get("self_approve") === "yes";
+}
+
+/** Added after "Approved." on a Studio version its own writer approved. */
+export const SELF_APPROVED_NOTE = "Self-approved: you were the only one who could approve it.";

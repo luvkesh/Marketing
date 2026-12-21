@@ -2,6 +2,7 @@ import { Badge, Button, Card, EmptyState, InlineAlert, PageHeader } from "@mos/u
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
+import { SELF_APPROVED_LABEL } from "@/lib/approvals";
 import { auditActionLabel, auditPerson } from "@/lib/audit-log";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
@@ -85,7 +86,10 @@ export default async function AuditLog({
                     {dateTime(e.occurred_at, zone)}
                   </td>
                   <td className="px-4 py-2" title={e.action}>
-                    {auditActionLabel(e.action)}
+                    <span className="flex flex-wrap items-center gap-2">
+                      {auditActionLabel(e.action)}
+                      {e.data.self_approved === true ? <Badge tone="info">{SELF_APPROVED_LABEL}</Badge> : null}
+                    </span>
                   </td>
                   <td className="px-4 py-2">
                     {e.actor_type === "user" ? (

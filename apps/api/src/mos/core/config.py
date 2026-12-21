@@ -98,6 +98,52 @@ class Settings(BaseSettings):
     # tokens carry no amr/acr (WorkOS AuthKit with Required MFA): a recent sign-in then
     # counts as one. The web app always asks for a fresh sign-in before a sensitive change.
     step_up_provider_requires_mfa: bool = False
+    # Two-step sign-in in Preferences (mos.iam.two_step): where people's authenticator
+    # factors live, to show that it is on and to reset it for a new phone. "workos" uses the
+    # WorkOS API with MOS_WORKOS_API_KEY; "local" keeps them in memory for local and CI runs
+    # and is refused elsewhere; "none" hides the card.
+    two_step_provider: Literal["none", "workos", "local"] = "none"
+    workos_api_key: SecretStr | None = None
+    workos_api_url: str = "https://api.workos.com"
+    # Company sign-in (single sign-on, mos.iam.company_sign_in): which work email domains
+    # sign in through their company's own identity provider. "workos" reads WorkOS
+    # organizations and SSO connections with MOS_WORKOS_API_KEY; "local" treats the listed
+    # domains as company domains for local and CI runs and is refused elsewhere; "none"
+    # leaves only the usual sign-in.
+    company_sign_in_provider: Literal["none", "workos", "local"] = "none"
+    company_sign_in_local_domains: tuple[str, ...] = ()
+    # The app's own sign-in screens (the WorkOS API with our UI, owner 2026-12-20): the WorkOS
+    # environment's client id. Set, the product API also accepts WorkOS session tokens
+    # (mos.iam.auth.SessionTokenVerifier) for the same people as the hosted sign-in's.
+    auth_session_client_id: str | None = None
+    # Who asks for the second step at sign-in (mos.iam.second_step). "provider": the sign-in
+    # provider does (WorkOS MFA Required, app codes only). "own": this app does, on its own
+    # sign-in screens, with the method each person picks (app, text or WhatsApp code).
+    second_step: Literal["provider", "own"] = "provider"
+    # Text codes: "aws" sends through AWS End User Messaging SMS in second_step_sms_region
+    # from second_step_sms_origination; "local" keeps them in memory (local and CI only).
+    # Indian numbers need the DLT entity and template ids, and second_step_sms_text must be
+    # the registered template's text exactly, with {code} where the code goes.
+    second_step_sms: Literal["none", "aws", "local"] = "none"
+    second_step_sms_region: str = "ap-south-1"
+    second_step_sms_origination: str | None = None
+    second_step_sms_configuration_set: str | None = None
+    second_step_sms_entity_id: str | None = None
+    second_step_sms_template_id: str | None = None
+    second_step_sms_text: str = (
+        "{code} is your AutoGrow X sign-in code. It expires in 10 minutes. Do not share it."
+    )
+    # WhatsApp codes: "meta" sends an approved authentication template (copy-code button)
+    # from the app's own WhatsApp Business number through the Cloud API.
+    second_step_whatsapp: Literal["none", "meta", "local"] = "none"
+    second_step_whatsapp_phone_number_id: str | None = None
+    second_step_whatsapp_token: SecretStr | None = None
+    second_step_whatsapp_template: str = "sign_in_code"
+    second_step_whatsapp_language: str = "en"
+    second_step_whatsapp_api_url: str = "https://graph.facebook.com/v26.0"
+    # Local and CI only: the local senders also append "<number> <code>" lines to this file,
+    # so browser tests can type the code. Refused in staging and production.
+    second_step_local_code_file: str | None = None
     # The admin sign-in's own OAuth client(s). Providers that give every client the same
     # audience (WorkOS AuthKit: the environment's client id) tell the admin sign-in apart by
     # the token's client_id instead: when this is set, admin tokens must come from one of
@@ -338,6 +384,11 @@ class Settings(BaseSettings):
         return hmac.new(self.contact_hash_secret, b"mos-unsubscribe-links", "sha256").digest()
 
     @property
+    def second_step_code_key(self) -> bytes:
+        """Keys the hashes of sign-in codes: derived from the contact hash key."""
+        return hmac.new(self.contact_hash_secret, b"mos-second-step-codes", "sha256").digest()
+
+    @property
     def payment_page_base(self) -> str:
         hosted = self.environment in {"staging", "production"}
         if self.payment_page_url is None:
@@ -395,6 +446,60 @@ class Settings(BaseSettings):
             raise ValueError("MOS_STOCK_TWIN is for local and CI only")
         if self.research_fetch_allow_private and self.environment in {"staging", "production"}:
             raise ValueError("MOS_RESEARCH_FETCH_ALLOW_PRIVATE is for local and CI only")
+        return self
+
+    @model_validator(mode="after")
+    def _session_tokens_have_what_they_need(self) -> "Settings":
+        if self.auth_session_client_id is not None:
+            if self.workos_api_key is None:
+                raise ValueError("MOS_WORKOS_API_KEY is required with MOS_AUTH_SESSION_CLIENT_ID")
+            if not self.auth_session_client_id.startswith("client_"):
+                raise ValueError(
+                    "MOS_AUTH_SESSION_CLIENT_ID must be a WorkOS client id (client_...)"
+                )
+            hosted = self.environment in {"staging", "production"}
+            if hosted and not self.workos_api_url.startswith("https://"):
+                raise ValueError("MOS_WORKOS_API_URL must use https outside local and CI")
+        if self.second_step == "own" and self.auth_session_client_id is None:
+            # The own second step happens on the own sign-in screens; the hosted page has none.
+            raise ValueError(
+                "MOS_SECOND_STEP=own needs the own sign-in screens (MOS_AUTH_SESSION_CLIENT_ID)"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _company_sign_in_provider_is_real(self) -> "Settings":
+        if self.company_sign_in_provider == "local" and self.environment in {
+            "staging",
+            "production",
+        }:
+            raise ValueError("MOS_COMPANY_SIGN_IN_PROVIDER=local is for local and CI only")
+        if self.company_sign_in_provider == "workos" and self.workos_api_key is None:
+            raise ValueError(
+                "MOS_WORKOS_API_KEY is required with MOS_COMPANY_SIGN_IN_PROVIDER=workos"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _two_step_provider_is_real(self) -> "Settings":
+        if self.two_step_provider == "local" and self.environment in {"staging", "production"}:
+            raise ValueError("MOS_TWO_STEP_PROVIDER=local is for local and CI only")
+        if self.two_step_provider == "workos" and self.workos_api_key is None:
+            raise ValueError("MOS_WORKOS_API_KEY is required with MOS_TWO_STEP_PROVIDER=workos")
+        hosted = self.environment in {"staging", "production"}
+        if hosted and "local" in {self.second_step_sms, self.second_step_whatsapp}:
+            raise ValueError("local sign-in code senders are for local and CI only")
+        if hosted and self.second_step_local_code_file:
+            raise ValueError("MOS_SECOND_STEP_LOCAL_CODE_FILE is for local and CI only")
+        if self.second_step_sms == "aws":
+            if not self.second_step_sms_origination:
+                raise ValueError("MOS_SECOND_STEP_SMS_ORIGINATION is required for text codes")
+            if "{code}" not in self.second_step_sms_text:
+                raise ValueError("MOS_SECOND_STEP_SMS_TEXT must contain {code}")
+        if self.second_step_whatsapp == "meta" and (
+            not self.second_step_whatsapp_phone_number_id or self.second_step_whatsapp_token is None
+        ):
+            raise ValueError("WhatsApp codes need a phone number id and an access token")
         return self
 
     @model_validator(mode="after")

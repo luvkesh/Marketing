@@ -162,6 +162,11 @@ locals {
     { name = "MOS_ADMIN_CLIENT_IDS", value = jsonencode(var.admin_oidc_client_id != "" ? [var.admin_oidc_client_id] : []) },
     { name = "MOS_PLATFORM_ADMIN_SUBJECTS", value = jsonencode(var.platform_admin_subjects) },
     { name = "MOS_STEP_UP_PROVIDER_REQUIRES_MFA", value = tostring(var.step_up_provider_requires_mfa) },
+    # Two-step sign-in card (mos.iam.two_step): shown once a WorkOS API key is given.
+    { name = "MOS_TWO_STEP_PROVIDER", value = local.two_step ? "workos" : "none" },
+    # Company sign-in (SSO) in the sign-in pop-up (mos.iam.company_sign_in): the same key
+    # reads WorkOS organizations and their SSO connections.
+    { name = "MOS_COMPANY_SIGN_IN_PROVIDER", value = local.two_step ? "workos" : "none" },
     { name = "MOS_S3_BUCKET", value = aws_s3_bucket.uploads.bucket },
     { name = "MOS_S3_REGION", value = var.region },
     { name = "MOS_AV_SCANNER", value = "clamd" },
@@ -262,11 +267,17 @@ resource "aws_ecs_task_definition" "api" {
     image        = local.api_image
     essential    = true
     portMappings = [{ name = "api", containerPort = 8000, protocol = "tcp" }]
-    environment  = local.api_environment
+    # The own sign-in screens (sign_in_mode = "own"): the API also accepts WorkOS session
+    # tokens for this client. Only this container has the WorkOS key it needs.
+    environment = concat(local.api_environment, local.own_sign_in ? [
+      { name = "MOS_AUTH_SESSION_CLIENT_ID", value = var.oidc_client_id },
+    ] : [])
     secrets = concat(local.app_secrets, [
       { name = "MOS_PLATFORM_DATABASE_URL", valueFrom = local.secret["platform-database-url"] },
       { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
-    ], local.media_secrets)
+    ], local.media_secrets, local.two_step ? [
+      { name = "MOS_WORKOS_API_KEY", valueFrom = lookup(local.secret, "workos-api-key", "") },
+    ] : [])
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval    = 30
@@ -341,10 +352,17 @@ resource "aws_ecs_task_definition" "web" {
       { name = "MOS_OIDC_AUDIENCE", value = var.oidc_request_audience },
       # The platform admin sign-in's own client (empty: /admin sign-in is not configured).
       { name = "MOS_OIDC_ADMIN_CLIENT_ID", value = var.admin_oidc_client_id },
+      # Sign in with Google, Apple or Microsoft buttons: those switched on in WorkOS.
+      { name = "MOS_SIGN_IN_PROVIDERS", value = var.sign_in_providers },
       # The API presigns path-style URLs on the regional S3 endpoint.
       { name = "MOS_UPLOAD_ORIGIN", value = "https://s3.${var.region}.amazonaws.com" },
+      # hosted: WorkOS's sign-in page. own: the app's own screens on the WorkOS API.
+      { name = "MOS_SIGN_IN_MODE", value = local.own_sign_in ? "own" : "hosted" },
+      { name = "MOS_WORKOS_CLIENT_ID", value = local.own_sign_in ? var.oidc_client_id : "" },
     ]
-    secrets          = [{ name = "MOS_SESSION_SECRET", valueFrom = local.secret["session-secret"] }]
+    secrets = concat([{ name = "MOS_SESSION_SECRET", valueFrom = local.secret["session-secret"] }], local.own_sign_in ? [
+      { name = "MOS_WORKOS_API_KEY", valueFrom = lookup(local.secret, "workos-api-key", "") },
+    ] : [])
     logConfiguration = local.logs["web"]
   }])
 }

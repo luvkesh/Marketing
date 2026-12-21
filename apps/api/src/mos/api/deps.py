@@ -1,5 +1,5 @@
 from collections.abc import Callable, Coroutine
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Annotated, Any
 from uuid import UUID
@@ -16,8 +16,8 @@ from mos.core.errors import ProblemError, forbidden, not_found
 from mos.core.observability import tag_organization
 from mos.core.storage import ObjectStore
 from mos.iam import service as iam
-from mos.iam import step_up
-from mos.iam.auth import TokenVerifier
+from mos.iam import sessions, step_up
+from mos.iam.auth import TokenVerifier, Verifier
 from mos.model_gateway.media import MediaGateway
 from mos.tenancy.models import Brand, Organization
 
@@ -28,7 +28,12 @@ bearer = HTTPBearer(auto_error=False)
 class Principal:
     user_id: UUID
     email: str
+    # The sign-in provider's id for the person (the token's ``sub``).
+    subject: str = ""
     authentication: step_up.Authentication = step_up.UNKNOWN
+    # The WorkOS session of an own-screens session token (mos.iam.sessions); None for the
+    # hosted sign-in's tokens.
+    session_id: str | None = None
 
 
 def get_store(request: Request) -> ObjectStore:
@@ -61,11 +66,17 @@ async def get_principal(
     maker: Maker,
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> Principal:
-    verifier: TokenVerifier | None = request.app.state.verifier
+    verifier: Verifier | None = request.app.state.verifier
     if creds is None or verifier is None:
         raise ProblemError(401, "unauthenticated", "bearer token required")
     claims = verifier.verify(creds.credentials)
+    if claims.session_id is not None:
+        # An own-screens session token: its sign-in is dated by its session (mos.iam.sessions).
+        at = await sessions.signed_in_at(request.app.state.signin_redis, claims.session_id)
+        claims = replace(claims, authentication=replace(claims.authentication, auth_time=at))
     settings: Settings = request.app.state.settings
+    if settings.second_step == "own":
+        await _require_second_step(request, claims.session_id)
     if claims.client_id is not None and claims.client_id in settings.admin_client_ids:
         # The operator's admin sign-in is no use on the product API.
         raise ProblemError(401, "unauthenticated", "admin sign-in tokens are for /admin only")
@@ -77,10 +88,38 @@ async def get_principal(
     )
     async with maker() as session, session.begin():
         user = await iam.upsert_user(session, claims)
-    return Principal(user_id=user.id, email=user.email, authentication=claims.authentication)
+    return Principal(
+        user_id=user.id,
+        email=user.email,
+        subject=claims.subject,
+        session_id=claims.session_id,
+        authentication=claims.authentication,
+    )
 
 
 CurrentPrincipal = Annotated[Principal, Depends(get_principal)]
+
+# Where a first-step sign-in may go before its second step (mos.iam.second_step routes).
+SECOND_STEP_PREFIX = "/api/v1/sign-in/second-step"
+
+
+async def _require_second_step(request: Request, session_id: str | None) -> None:
+    """With the app's own second step (MOS_SECOND_STEP=own), a sign-in counts only once its
+    code is right: until then its session reaches the second-step routes only. The hosted
+    sign-in page has no such step, so its tokens are refused outright."""
+    if session_id is None:
+        raise ProblemError(401, "unauthenticated", "sign in again on the sign-in screens")
+    path = request.url.path
+    if path == SECOND_STEP_PREFIX or path.startswith(SECOND_STEP_PREFIX + "/"):
+        return
+    if not await sessions.second_step_done(request.app.state.signin_redis, session_id):
+        raise ProblemError(401, "second_step_required", "finish the second sign-in step first")
+
+
+async def mark_second_step_done(request: Request, principal: Principal) -> None:
+    """app.state.second_step_done: the person typed the right code, so their session may go on."""
+    if principal.session_id is not None:
+        await sessions.mark_second_step(request.app.state.signin_redis, principal.session_id)
 
 
 @dataclass(frozen=True)

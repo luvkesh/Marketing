@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelLogo } from "@/components/channel-logo";
 import { ADMIN_SIGN_IN, adminApi } from "@/lib/admin";
 import { type ArtName, pageArtStyle } from "@/lib/art";
 import { LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
@@ -472,7 +473,11 @@ function UsageTable({ figures }: { figures: Metric[] }) {
           <tr key={`${f.kpi}-${f.currency ?? ""}-${f.data_realm ?? ""}`}>
             <td className="py-2 pr-4">
               <span className="inline-flex items-center gap-2.5">
-                <Art name={USAGE_ART[f.kpi] ?? "chart-column"} size={26} small />
+                {f.kpi === "usage.whatsapp_messages_sent" ? (
+                  <ChannelLogo channel="whatsapp" size={26} />
+                ) : (
+                  <Art name={USAGE_ART[f.kpi] ?? "chart-column"} size={26} small />
+                )}
                 <span>
                   {USAGE_LABEL[f.kpi] ?? f.kpi}
                   {f.unit === "minor" && f.currency ? <span className="text-fg-muted"> ({f.currency})</span> : null}

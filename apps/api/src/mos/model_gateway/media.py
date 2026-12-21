@@ -16,7 +16,7 @@ provider (``build_media_gateway`` returns None and callers say generation is una
 local and CI use the deterministic fake.
 
 With a Gemini API key (``MOS_MEDIA_GEMINI_API_KEY``) Google's Nano Banana Pro and Nano
-Banana 2 are tried first (ADR-030, ``providers/gemini_media.py``), and Stability is the
+Banana 2 are tried first (ADR-033, ``providers/gemini_media.py``), and Stability is the
 backup. With a Higgsfield key (``MOS_MEDIA_HIGGSFIELD_API_KEY``) videos try Kling 3.0
 first (``providers/higgsfield_media.py``), and Luma Ray2 is the backup.
 

@@ -24,14 +24,21 @@ describe("how it works", () => {
     for (const c of FLOW_CHANNELS) {
       expect(segments, c.key).toContain(c.page);
       if ("art" in c.logo) expect(ART).toContain(c.logo.art);
-      expect(c.practice.connect, c.key).toBe("practice");
+      // Mastodon has no practice account: it only connects to the business's own server.
+      expect(c.practice.connect, c.key).toBe(c.key === "mastodon" ? "todo" : "practice");
     }
   });
 
   it("claims live only where a real connector exists", () => {
-    // Real accounts today: Instagram and Facebook numbers, the website's Google numbers, email.
+    // Real accounts today: Instagram and Facebook numbers, the website's Google numbers, email,
+    // and Mastodon and Discord posts (text only, no numbers or replies).
     const live = FLOW_CHANNELS.filter((c) => c.real).map((c) => c.key);
-    expect(live).toEqual(["instagram", "facebook", "email", "website"]);
+    expect(live).toEqual(["instagram", "facebook", "email", "website", "mastodon", "discord"]);
+    for (const key of ["mastodon", "discord"]) {
+      expect(channel(key).real!.publish).toBe("live");
+      expect(channel(key).real!.replies).toBe("none");
+      expect(channel(key).real!.results).toBe("none");
+    }
     // No real account posts to social or answers comments: a person posts, replies are practice.
     for (const key of ["instagram", "facebook"]) {
       expect(channel(key).real!.publish).toBe("you");

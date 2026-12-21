@@ -6,6 +6,7 @@ import { Fragment } from "react";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelLogo } from "@/components/channel-logo";
+import { SelfApproveForm } from "@/components/self-approve-form";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
@@ -19,6 +20,7 @@ import {
   outcomeText,
   ownRequest,
   OWN_REQUEST_NOTE,
+  SELF_APPROVED_LABEL,
   reasonText,
   referenceEntries,
   STATUS_LABEL,
@@ -271,7 +273,10 @@ export default async function Approvals({
                 {a.decided_at ? (
                   <>
                     <dt className="text-fg-muted">{DECIDED_LABEL[a.status] ?? "Closed"}</dt>
-                    <dd>{when(a.decided_at)}</dd>
+                    <dd className="flex flex-wrap items-center gap-2">
+                      {when(a.decided_at)}
+                      {a.self_approved ? <Badge tone="info">{SELF_APPROVED_LABEL}</Badge> : null}
+                    </dd>
                   </>
                 ) : null}
                 {a.outcome ? (
@@ -344,6 +349,8 @@ export default async function Approvals({
               </Disclosure>
               {a.status === "pending" && !canDecide ? (
                 <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+              ) : a.status === "pending" && mine(a) && a.you_may_self_approve ? (
+                <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id={`self-${a.id}`} />
               ) : a.status === "pending" && mine(a) ? (
                 <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
               ) : null}

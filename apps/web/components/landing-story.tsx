@@ -115,7 +115,7 @@ export function HubSection() {
     <section id="fix" aria-labelledby="hub-title" className="px-5 pt-24 md:pt-32">
       <div className="mx-auto max-w-4xl text-center">
         <p className="sg-eyebrow">There&apos;s a calmer way</p>
-        <h2 id="hub-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+        <h2 id="hub-title" className="sgm-reveal sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
           Meet <span className="sg-gradient">{SITE_NAME}.</span>
         </h2>
         <p className="sgm-head sg-title mx-auto mt-6 max-w-3xl text-2xl font-semibold md:text-3xl">

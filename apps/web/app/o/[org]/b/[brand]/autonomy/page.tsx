@@ -3,8 +3,9 @@ import { ArrowRight } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelLogo } from "@/components/channel-logo";
 import { api, data } from "@/lib/api";
-import { LEVEL_ART, actionArt } from "@/lib/art";
+import { LEVEL_ART, actionArt, actionBrand } from "@/lib/art";
 import {
   BEHAVIOUR_LABEL,
   CHANNEL_SUGGESTIONS,
@@ -27,11 +28,16 @@ import { saveLevel } from "./actions";
 const MANAGERS = ["owner", "admin"];
 const LEVEL_NUMBERS = [1, 2, 3, 4, 5] as const;
 
-/** An action with its own picture. */
+/** An action with its own picture, or its brand's official logo (WhatsApp). */
 function ActionChip({ action }: { action: string }) {
+  const brand = actionBrand(action);
   return (
     <span className="inline-flex items-center gap-2 text-sm">
-      <Art name={actionArt(action)} size={24} className="shrink-0" />
+      {brand ? (
+        <ChannelLogo channel={brand} size={24} className="shrink-0" />
+      ) : (
+        <Art name={actionArt(action)} size={24} className="shrink-0" />
+      )}
       <span>{actionName(action)}</span>
     </span>
   );

@@ -151,7 +151,7 @@ export default async function BudgetDetail({
             </p>
             <ul className="flex flex-col gap-2" data-testid="budget-stops">
               {stops.map((s) => (
-                <li key={s.id} className="flex flex-col gap-1 rounded-md border border-border p-3 text-sm">
+                <li key={s.id} className="flex flex-col gap-1 border-b border-border pb-2 text-sm last:border-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={s.in_force ? "danger" : "neutral"}>{s.in_force ? "Campaigns held" : "Lifted"}</Badge>
                     {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
@@ -324,7 +324,8 @@ export default async function BudgetDetail({
               </label>
               <div className="sm:col-span-2">
                 <Field id="note" label="Note (optional)">
-                  <Textarea id="note" name="note" maxLength={500} rows={2} />
+                  {/* Keyed on the version: after a save the note starts empty, so it is not saved again with the next change. */}
+                  <Textarea key={b.version} id="note" name="note" maxLength={500} rows={2} />
                 </Field>
               </div>
             </ActionForm>

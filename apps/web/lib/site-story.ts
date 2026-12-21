@@ -101,34 +101,24 @@ export const HUB: HubChannel[] = [
   { name: "X", logo: "x", where: { file: "publishing/capabilities.py", has: '"x"' } },
   { name: "Discord", logo: "discord", where: { file: "connectors/simulated/community_posting.py", has: "simulated_discord" } },
   { name: "Google Business", logo: "google", where: { file: "connectors/simulated/listing.py", has: "Google Business Profile" } },
-  // The rest of the owner's list (2026-12-20): every platform, each marked "Soon" until a
-  // connector reaches it. A name with no logo in lib/channel-brands.ts shows its initial.
+  // The rest of the owner's list (2026-12-20) that a business can connect to, each marked
+  // "Soon" until a connector reaches it. Left out (owner, 16:44Z: "Remove the options that
+  // cannot be a part"): Quora, Signal, Josh, Likee, Tieba, Xiaohongshu, Picsart and Qzone have
+  // no way for a business to post; Weibo, Douyin, Kuaishou and QQ need a company in China.
   { name: "Threads", logo: "threads", soon: true },
   { name: "TikTok", logo: "tiktok", soon: true },
   { name: "Snapchat", logo: "snapchat", soon: true },
   { name: "Pinterest", logo: "pinterest", soon: true },
   { name: "Reddit", logo: "reddit", soon: true },
-  { name: "Quora", logo: "quora", soon: true },
   { name: "Messenger", logo: "messenger", soon: true },
   { name: "Telegram", logo: "telegram", soon: true },
-  { name: "Signal", logo: "signal", soon: true },
   { name: "Viber", logo: "viber", soon: true },
   { name: "LINE", logo: "line", soon: true },
   { name: "Twitch", logo: "twitch", soon: true },
   { name: "Tumblr", logo: "tumblr", soon: true },
   { name: "Bluesky", logo: "bluesky", soon: true },
   { name: "Mastodon", logo: "mastodon", soon: true },
-  { name: "Picsart", logo: "picsart", soon: true },
-  { name: "Josh", soon: true },
-  { name: "Likee", soon: true },
   { name: "WeChat", logo: "wechat", soon: true },
-  { name: "Weibo", logo: "weibo", soon: true },
-  { name: "Douyin", logo: "douyin", soon: true },
-  { name: "Kuaishou", logo: "kuaishou", soon: true },
-  { name: "Xiaohongshu", logo: "xiaohongshu", soon: true },
-  { name: "QQ", logo: "qq", soon: true },
-  { name: "Qzone", logo: "qzone", soon: true },
-  { name: "Tieba", soon: true },
 ];
 
 /** "May 2025" from "2025-05". */

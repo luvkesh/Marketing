@@ -4,20 +4,24 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { points, rating, risksFrom, type Status, ticked, weightsFrom } from "@/lib/opportunities";
+import { points, rating, risksFrom, risksProblem, type Status, ticked, weightsFrom } from "@/lib/opportunities";
 import type { PreviewState } from "@/lib/weights";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/opportunities`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
 
 export async function createOpportunity(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  if (!text(form, "topic")) return { error: "Give the idea a topic." };
+  const risks = risksFrom(text(form, "risks"));
+  const risky = risksProblem(risks);
+  if (risky) return { error: risky };
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", {
     params: { path: path(org, brand) },
     body: {
       topic: text(form, "topic"),
       description: optional(form, "description"),
-      risks: risksFrom(text(form, "risks")),
+      risks,
       objective_ids: ticked(form, "objective"),
       audience_segment_ids: ticked(form, "segment"),
       finding_ids: ticked(form, "finding"),
@@ -30,6 +34,37 @@ export async function createOpportunity(org: string, brand: string, _prev: FormS
   revalidatePath(base(org, brand));
   const score = points(result.data.score.value);
   return { ok: score ? `Added with a score of ${score}.` : "Added. It has no score until more is known." };
+}
+
+/** The idea itself as edited: its topic, description, risks and what it is linked to. The
+ * ratings stay as they are. Unticking every box removes those links. */
+export async function editOpportunity(
+  org: string,
+  brand: string,
+  opportunity: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  if (!text(form, "topic")) return { error: "Give the idea a topic." };
+  const risks = risksFrom(text(form, "risks"));
+  const risky = risksProblem(risks);
+  if (risky) return { error: risky };
+  const client = await api(base(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/{opportunity_id}", {
+    params: { path: { ...path(org, brand), opportunity_id: opportunity } },
+    body: {
+      topic: text(form, "topic"),
+      description: optional(form, "description"),
+      risks,
+      objective_ids: ticked(form, "objective"),
+      audience_segment_ids: ticked(form, "segment"),
+      finding_ids: ticked(form, "finding"),
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  const score = points(result.data.score.value);
+  return { ok: score ? `Saved. The score is now ${score}.` : "Saved. It has no score until more is known." };
 }
 
 /** The ratings a person gives; the links stay as they are. */

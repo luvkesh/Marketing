@@ -3,9 +3,9 @@
 import { THEME_ICONS, useTheme } from "@/components/theme-picker";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
-const NAMES: Record<Theme, string> = { auto: "Auto", light: "Light", dark: "Dark" };
+const NAMES: Record<Theme, string> = { auto: "System", light: "Light", dark: "Dark" };
 const HINTS: Record<Theme, string> = {
-  auto: "Auto: follow this device",
+  auto: "System: follow this device",
   light: "Light",
   dark: "Dark",
 };

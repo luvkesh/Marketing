@@ -2,11 +2,10 @@ import { Badge, Card, EmptyState } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { ChannelTile } from "@/components/channel-logo";
 import {
   bar,
-  byDay,
   COLUMNS,
-  dayHeading,
   days,
   type Entry,
   ENTRY_MOVES,
@@ -14,6 +13,7 @@ import {
   placement,
   timeOf,
 } from "@/lib/calendar";
+import { STATUS_ICON } from "@/lib/calendar-icons";
 import { type Campaign, CAMPAIGN_STATUS, indent } from "@/lib/campaigns";
 import { dateRange, dayLabel } from "@/lib/periods";
 import type { PostMark } from "@/lib/publishing";
@@ -37,67 +37,6 @@ function PostMarker({ mark }: { mark: PostMark | undefined }) {
 function DemoBadge({ realm }: { realm: string }) {
   if (realm === "live") return null;
   return <Badge tone="warning">{realm === "demo" ? "Demo" : "Test"}</Badge>;
-}
-
-/** An entry as a link to its page; the accessible name says when, where and what. */
-function EntryLink({ e, href, compact = false, mark }: { e: Entry; href: string; compact?: boolean; mark?: PostMark }) {
-  const cancelled = e.status === "cancelled";
-  return (
-    <Link
-      href={href}
-      aria-label={`${timeOf(e)} ${e.topic}, ${placement(e)}, ${ENTRY_STATUS[e.status].label}${mark ? `, ${mark.label}` : ""}${e.data_realm === "demo" ? ", demo" : ""}`}
-      className={`block rounded px-1 py-0.5 text-[12px] hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus ${cancelled ? "text-fg-muted line-through" : ""}`}
-    >
-      <span className="tabular-nums text-fg-muted">{timeOf(e)}</span> {e.topic}
-      {compact ? null : <span className="block text-fg-muted">{placement(e)}</span>}
-      {e.data_realm !== "live" ? <span className="ml-1 text-warning">(demo)</span> : null}
-      <PostMarker mark={mark} />
-    </Link>
-  );
-}
-
-export function WeekView({
-  start,
-  end,
-  today,
-  entries,
-  href,
-  marks = NO_MARKS,
-}: {
-  start: string;
-  end: string;
-  today: string;
-  entries: Entry[];
-  href: (id: string) => string;
-  marks?: Marks;
-}) {
-  const map = byDay(entries);
-  return (
-    <div className="grid gap-3 md:grid-cols-7">
-      {days(start, end).map((day) => {
-        const list = map.get(day) ?? [];
-        return (
-          <section key={day} aria-label={dayLabel(day)} className="flex min-h-32 flex-col gap-1 rounded-md border border-border p-2">
-            <h3 className={`text-[13px] font-medium ${day === today ? "text-accent" : ""}`}>
-              {dayHeading(day)}
-              {day === today ? <span className="sr-only"> (today)</span> : null}
-            </h3>
-            {list.length === 0 ? <p className="text-[12px] text-fg-muted">Nothing planned</p> : null}
-            <ul className="flex flex-col gap-1">
-              {list.map((e) => (
-                <li key={e.id} className="flex flex-col gap-0.5">
-                  <EntryLink e={e} href={href(e.id)} mark={marks.get(e.id)} />
-                  <span className="px-1">
-                    <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
-  );
 }
 
 export function ListView({
@@ -145,7 +84,12 @@ export function ListView({
                 </Link>{" "}
                 <DemoBadge realm={e.data_realm} />
               </th>
-              <td className="py-1.5 pr-3">{placement(e)}</td>
+              <td className="py-1.5 pr-3">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <ChannelTile channel={e.channel} size={18} />
+                  {placement(e)}
+                </span>
+              </td>
               <td className="py-1.5 pr-3">
                 <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
                 <PostMarker mark={marks.get(e.id)} />
@@ -165,21 +109,30 @@ export function ListView({
  * is on the entry's page. */
 export function Board({ entries, org, brand, href }: { entries: Entry[]; org: string; brand: string; href: (id: string) => string }) {
   return (
-    <div className="grid gap-3 lg:grid-cols-5">
+    // Each column is at least 13rem wide, so a card's buttons fit; a narrow screen scrolls the
+    // board sideways inside itself. The columns are not shaded boxes: the cards are the only layer.
+    <div className="grid gap-3 lg:grid-cols-[repeat(5,minmax(13rem,1fr))] lg:overflow-x-auto lg:pb-1">
       {COLUMNS.map((status) => {
         const list = entries.filter((e) => e.status === status);
+        const Icon = STATUS_ICON[status];
         return (
-          <section key={status} aria-label={`${ENTRY_STATUS[status].label} (${list.length})`} className="flex flex-col gap-2 rounded-md bg-surface-muted p-2">
-            <h3 className="text-[13px] font-medium">
+          <section key={status} aria-label={`${ENTRY_STATUS[status].label} (${list.length})`} className="flex min-w-0 flex-col gap-2">
+            <h3 className="flex items-center gap-1.5 text-[13px] font-medium">
+              <span className="cal-key-icon" data-status={status}>
+                <Icon aria-hidden="true" />
+              </span>
               {ENTRY_STATUS[status].label} <span className="text-fg-muted tabular-nums">{list.length}</span>
             </h3>
             {list.map((e) => (
-              <Card key={e.id} role="article" aria-label={e.topic} className="flex flex-col gap-1.5 p-2">
+              <Card key={e.id} role="article" aria-label={e.topic} className="flex min-w-0 flex-col gap-1.5 p-3">
                 <Link href={href(e.id)} className="text-[13px] font-medium text-accent hover:underline">
                   {e.topic}
                 </Link>
-                <p className="text-[12px] text-fg-muted">
-                  {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)} · {placement(e)}
+                <p className="flex items-center gap-1.5 text-[12px] text-fg-muted">
+                  <ChannelTile channel={e.channel} size={18} />
+                  <span>
+                    {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)} · {placement(e)}
+                  </span>
                 </p>
                 <DemoBadge realm={e.data_realm} />
                 <div className="flex flex-wrap gap-1.5">

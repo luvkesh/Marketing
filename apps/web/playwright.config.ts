@@ -27,6 +27,8 @@ const env = {
   MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS: '["sso.example.test"]',
   // Sign in with Google, Apple and Microsoft buttons (locally they lead to the dev sign-in).
   MOS_SIGN_IN_PROVIDERS: "google,apple,microsoft",
+  // Free stock libraries answer from the API's own stand-in (mos.creative.stock_twin).
+  MOS_STOCK_TWIN: "true",
 };
 
 export default defineConfig({

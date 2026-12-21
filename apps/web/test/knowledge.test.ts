@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { declaredType, formatBytes, parseFactValue } from "@/lib/knowledge";
+import { declaredType, formatBytes, parseFactValue, passages, uploadResult } from "@/lib/knowledge";
 
 describe("declaredType", () => {
   it("prefers an accepted browser type, else the extension", () => {
@@ -24,4 +24,14 @@ it("formats sizes", () => {
   expect(formatBytes(512)).toBe("512 B");
   expect(formatBytes(2048)).toBe("2.0 KB");
   expect(formatBytes(5 * 1024 * 1024)).toBe("5.0 MB");
+});
+
+describe("upload results", () => {
+  it("says what happened in words, never the stored status", () => {
+    expect(uploadResult("ready")).toBe("Uploaded, checked and searchable.");
+    expect(uploadResult("rejected")).toBe("The file was refused. The list says why.");
+    expect(uploadResult("some_new_state")).toBe("Finished: some new state.");
+    expect(passages(1)).toBe("1 passage");
+    expect(passages(3)).toBe("3 passages");
+  });
 });

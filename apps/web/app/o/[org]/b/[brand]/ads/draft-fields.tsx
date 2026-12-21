@@ -3,7 +3,9 @@
 import { AdPreview, Field, InlineAlert, Input, Select, Textarea } from "@mos/ui";
 import { useState } from "react";
 
+import { LanguageChips } from "@/components/language-chips";
 import { MoreFields } from "@/components/more-fields";
+import { PlacePicker } from "@/components/place-picker";
 import { type AdRules, adGaps, defaultObjective, linkHost, madeHere, OBJECTIVE_WORDS, objectiveName, objectiveOrder, suggestedKpi } from "@/lib/ads";
 import { KPI_WORDS, kpiName } from "@/lib/kpi-names";
 
@@ -116,11 +118,7 @@ export function DraftFields({
             <Field
               id="objective"
               label="What the ads should achieve"
-              hint={
-                aimWords
-                  ? `${aimWords.explanation} ${rules?.name.replace(/^Simulated /, "") ?? "The platform"} calls it ${objective}.`
-                  : undefined
-              }
+              hint={aimWords?.explanation}
             >
               <Select id="objective" name="objective" value={objective} onChange={(e) => pickObjective(e.target.value)}>
                 {objectiveOrder(rules?.objectives ?? []).map((o) => (
@@ -168,6 +166,7 @@ export function DraftFields({
               placeholder="https://"
               value={link}
               onChange={(e) => setLink(e.target.value)}
+              required={makesAd}
             />
           </Field>
           <Field id="hypothesis" label="The idea behind it" hint="What you expect these ads to do, in a sentence or two.">
@@ -214,13 +213,13 @@ export function DraftFields({
         </section>
       </div>
       <MoreFields label="Who sees the ads">
+        <PlacePicker
+          name="locations"
+          legend="Where people see the ads"
+          hint="Countries, Indian states or cities. Pick a state or a city instead of all of India to promote locally."
+        />
+        <LanguageChips name="languages" legend="Languages they speak (optional, Meta only)" defaultValues={["en"]} />
         <div className="grid gap-3 sm:grid-cols-4">
-          <Field id="locations" label="Countries" hint="Two-letter codes, comma separated, such as IN, AE.">
-            <Input id="locations" name="locations" required maxLength={200} defaultValue="IN" />
-          </Field>
-          <Field id="languages" label="Languages (optional)" hint="Two-letter codes, such as en, hi.">
-            <Input id="languages" name="languages" maxLength={100} defaultValue="en" />
-          </Field>
           <Field id="age_min" label="Youngest age">
             <Input id="age_min" name="age_min" type="number" min={13} max={65} defaultValue="18" />
           </Field>

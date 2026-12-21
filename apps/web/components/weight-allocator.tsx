@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, InlineAlert, cn } from "@mos/ui";
-import { useActionState, useMemo, useRef, useState, useTransition } from "react";
+import { type CSSProperties, useActionState, useMemo, useRef, useState, useTransition } from "react";
 
 import type { FormState } from "@/lib/form";
 import { type PreviewState, previewPercentages } from "@/lib/weights";
@@ -99,7 +99,8 @@ export function WeightAllocator({
               step={1}
               value={raw[o.id] ?? 0}
               onChange={(e) => set(o.id, Number(e.target.value))}
-              className="w-full accent-[var(--mos-accent)]"
+              className="mos-range"
+              style={{ "--at": (raw[o.id] ?? 0) / 100 } as CSSProperties}
             />
             <input
               aria-label={`${o.name} importance`}

@@ -64,6 +64,20 @@ METHOD: Final = "page-test@1"
 SESSIONS: Final = "landing_sessions"
 KEY_EVENTS: Final = "landing_key_events"
 DEFAULT_KPI: Final = "landing_key_event_rate"
+# A variant's page change, in the words the Website page uses, for messages people read.
+_CHANGE_WORDS: Final = {
+    "draft": "still a draft",
+    "in_review": "in review",
+    "approved": "approved but not published yet",
+    "rejected": "rejected",
+    "superseded": "replaced by a newer draft",
+    "queued": "on its way to the site",
+    "awaiting_approval": "waiting for approval",
+    "unknown": "being checked on the site",
+    "published": "published but has no address yet",
+    "failed": "failed to publish",
+    "rolled_back": "rolled back",
+}
 Conclusion = Literal[
     "not_started", "unavailable", "inconclusive", "variant_better", "no_difference"
 ]
@@ -346,7 +360,8 @@ async def start(session: AsyncSession, ctx: OrgContext, brand_id: UUID, test_id:
             raise ProblemError(
                 409,
                 "variant_not_live",
-                f"variant {v.name} is {change.status}: publish it before the test starts",
+                f"variant {v.name} is {_CHANGE_WORDS.get(change.status, 'not published')}: "
+                "publish it before the test starts",
             )
         why = canonical_problem(row, change, await served_canonicals(session, ctx, site, change))
         if why is not None:

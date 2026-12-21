@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { forBrand, type Pause, pauseMessage, pauseStatus, scopeLabel } from "@/lib/pauses";
+import { CHANNEL_PATTERN, channelKey, forBrand, type Pause, pauseMessage, pauseStatus, scopeLabel } from "@/lib/pauses";
 
 const names = (id: string) => ({ "b-1": "Main", "b-2": "Second" })[id];
 
@@ -52,5 +52,14 @@ describe("pause switches", () => {
     expect(pauseMessage("paused")).toMatch(/Nothing new starts there/);
     expect(pauseMessage(["released"])).toMatch(/The AI can act there again/);
     expect(pauseMessage("x")).toBeNull();
+  });
+});
+
+describe("a typed channel", () => {
+  it("lets a capital or a stray space through and sends the lower-case key", () => {
+    const field = new RegExp(`^(?:${CHANNEL_PATTERN})$`);
+    expect(field.test("Instagram ")).toBe(true);
+    expect(field.test("insta gram")).toBe(false);
+    expect(channelKey(" Instagram ")).toBe("instagram");
   });
 });

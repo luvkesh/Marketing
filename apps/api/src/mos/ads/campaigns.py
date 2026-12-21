@@ -35,6 +35,7 @@ from mos.budget import spend as spend_ledger
 from mos.budget.models import SpendRecord
 from mos.connectors import ads as ad_rules
 from mos.connectors.sdk import AdAccountRead, AdBudget, Ads, AdsConnector, BudgetKind
+from mos.core import places
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -51,7 +52,6 @@ from mos.plans import features
 MAX_DAYS = 366
 MAX_NAME = ad_rules.MAX_NAME - 20
 REF = re.compile(r"^(kpi|calculation|observation|spend|ad_campaign):([A-Za-z0-9_.:-]{1,120})$")
-COUNTRY = re.compile(r"^[A-Z]{2}$")
 LANGUAGE = re.compile(r"^[a-z]{2,3}$")
 TARGET = r"^-?\d{1,12}(\.\d{1,6})?$"
 
@@ -66,7 +66,11 @@ class AudienceIn(BaseModel):
     what its docs offer (Google: ages in its ranges, no languages or interests) and the
     rest is refused (422 ``audience_not_offered``), never dropped."""
 
-    locations: list[str] = Field(min_length=1, max_length=50, description="ISO 3166-1 alpha-2.")
+    locations: list[str] = Field(
+        min_length=1,
+        max_length=50,
+        description="Places: a country (IN), a state (IN-MH, ISO 3166-2) or a city (IN-MH/Pune).",
+    )
     age_min: int = Field(default=18, ge=13, le=65)
     age_max: int = Field(default=65, ge=13, le=65, description="65 means 65 and over.")
     genders: list[Literal["female", "male"]] = Field(
@@ -86,10 +90,7 @@ class AudienceIn(BaseModel):
     @field_validator("locations")
     @classmethod
     def _countries(cls, v: list[str]) -> list[str]:
-        out = sorted({x.strip().upper() for x in v})
-        if not all(COUNTRY.match(x) for x in out):
-            raise ValueError("locations are two-letter country codes")
-        return out
+        return places.normalize(v)
 
     @field_validator("languages")
     @classmethod
@@ -320,7 +321,9 @@ async def run_checks(
         Check(
             "creative_qa_passed",
             qa,
-            "the creative's newest QA passed" if qa else "the creative's newest QA has not passed",
+            "the ad content passed its latest quality check"
+            if qa
+            else "the ad content has not passed its latest quality check",
         )
     )
     ready = await groups.ad_readiness(session, c, rules_of(account))
@@ -331,12 +334,17 @@ async def run_checks(
         Check(
             "starts_ahead",
             ahead,
-            f"it starts on {c.first_day.isoformat()}"
+            f"it starts on {day_label(c.first_day)}"
             if ahead
-            else f"its first day {c.first_day.isoformat()} has passed in {c.time_zone}",
+            else f"its first day, {day_label(c.first_day)}, has already passed",
         )
     )
     return out
+
+
+def day_label(d: date) -> str:
+    """21 Dec 2026: a day as people read it in a check's message."""
+    return f"{d.day} {d:%b %Y}"
 
 
 def _store_checks(c: AdCampaign, checks: list[Check], now: datetime) -> None:

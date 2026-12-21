@@ -11,6 +11,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.connectors.stock import Library
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.malware import Scanner
@@ -79,6 +80,8 @@ async def make_client(
     platform_maker: async_sessionmaker[AsyncSession] | None = None,
     second_factors: SecondFactors | None = None,
     code_senders: Mapping[Channel, CodeSender] | None = None,
+    stock_http: httpx.AsyncClient | None = None,
+    stock_libraries: Mapping[str, Library] | None = None,
 ) -> AsyncIterator[AsyncClient]:
     verifier = TokenVerifier(
         issuer=ISSUER, audience=AUDIENCE, key_resolver=lambda _t: KEY.public_key()
@@ -99,6 +102,9 @@ async def make_client(
         oauth_http=oauth_http,
         second_factors=second_factors,
         code_senders=code_senders,
+        stock_http=stock_http,
+        # No test reaches a real stock library unless it brings its own.
+        stock_libraries=stock_libraries if stock_libraries is not None else {},
     )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c

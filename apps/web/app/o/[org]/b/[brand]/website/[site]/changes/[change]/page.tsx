@@ -2,8 +2,10 @@ import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader, type To
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { checkArt } from "@/lib/art";
 import { inZone } from "@/lib/publishing";
 import {
   CHANGE_STATUS,
@@ -13,7 +15,9 @@ import {
   changeActions,
   changeKindLabel,
   changeStatusText,
+  checkLabel,
   diffFields,
+  findingField,
   previewDocument,
 } from "@/lib/sites";
 
@@ -176,7 +180,7 @@ export default async function ChangePage({
             title="Preview of the page"
             sandbox=""
             srcDoc={previewDocument(change.fields)}
-            className="h-96 w-full rounded border border-border bg-white"
+            className="h-96 w-full"
           />
         </Card>
       )}
@@ -232,14 +236,17 @@ function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string 
         {qa.checks.map((c) => (
           <li key={c.check} className="flex flex-col gap-1" data-testid="check">
             <div className="flex items-center justify-between gap-2">
-              <span>{sentenceCase(c.check.replaceAll("_", " "))}</span>
+              <span className="flex min-w-0 items-center gap-2.5">
+                <Art name={checkArt({ check: c.check })} size={28} className="shrink-0" />
+                <span>{checkLabel(c.check)}</span>
+              </span>
               <Badge tone={outcome(c.outcome).tone}>{outcome(c.outcome).label}</Badge>
             </div>
             {c.findings.length ? (
-              <ul className="flex flex-col gap-1 border-l-2 border-border pl-3">
+              <ul className="ml-[37px] flex flex-col gap-1 border-l-2 border-border pl-3">
                 {c.findings.map((f, i) => (
                   <li key={i}>
-                    <span className="font-medium">{f.field}</span>: {f.rule}
+                    <span className="font-medium">{findingField(f.field)}</span>: {f.rule}
                     {f.excerpt ? <q className="block text-fg-muted">{f.excerpt}</q> : null}
                   </li>
                 ))}
@@ -252,5 +259,3 @@ function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string 
     </Card>
   );
 }
-
-const sentenceCase = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);

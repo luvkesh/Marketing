@@ -36,7 +36,9 @@ export function StepRail({
 }) {
   const done = steps.filter((s) => s.state === "done").length;
   return (
-    <nav aria-label={title} className={cn("mos-rail mos-liquid", className)}>
+    // min-w-0 and a row that scrolls on its own: on a 320 px phone the seven dots no longer
+    // widen the page (the page grid's column used to grow to the row's width).
+    <nav aria-label={title} className={cn("mos-rail mos-liquid min-w-0", className)}>
       <div className="mb-3 px-2">
         <p className="text-[13px] font-semibold text-fg">{title}</p>
         {note ? <p className="text-[12px] text-fg-muted">{note}</p> : null}
@@ -44,7 +46,7 @@ export function StepRail({
           <span style={{ width: `${Math.round((done / Math.max(steps.length, 1)) * 100)}%` }} />
         </div>
       </div>
-      <ol className="flex flex-col gap-1.5 max-lg:flex-row max-lg:justify-between">
+      <ol className="flex flex-col gap-1.5 max-lg:flex-row max-lg:justify-between max-lg:gap-1 max-lg:overflow-x-auto">
         {steps.map((s, i) => (
           <li key={s.key} data-state={s.state} data-current={s.current ? "" : undefined}>
             <a href={s.href} className="mos-rail-step" aria-current={s.current ? "step" : undefined}>
@@ -256,9 +258,20 @@ export function HintBubble({ children, className }: { children: ReactNode; class
 }
 
 /** The glass bar under a step: Back on the left; skip, a hint and the main button on the right. */
-export function StepBar({ start, children, className }: { start?: ReactNode; children: ReactNode; className?: string }) {
+export function StepBar({
+  start,
+  children,
+  className,
+  flat = false,
+}: {
+  start?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  /** For a short step: the bar sits at the end of the card, flat in it, not as a floating glass pill. */
+  flat?: boolean;
+}) {
   return (
-    <div className={cn("mos-step-bar mos-bar", className)}>
+    <div className={cn("mos-step-bar", !flat && "mos-bar", className)} data-flat={flat ? "" : undefined}>
       <div className="flex items-center gap-3">{start}</div>
       <div className="flex flex-wrap items-center justify-end gap-3">{children}</div>
     </div>

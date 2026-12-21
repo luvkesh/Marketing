@@ -11,8 +11,8 @@ test("landing page examples: a visitor can try setup, the plan, voice, the daily
   const setup = page.locator("#step-setup");
   await setup.getByRole("button", { name: "Read and fill in for me" }).click();
   await setup.getByRole("button", { name: "Looks right" }).click();
-  await setup.getByRole("button", { name: "More website visitors" }).click();
-  await expect(setup.getByRole("button", { name: "More website visitors" })).toHaveAttribute("aria-pressed", "true");
+  await setup.getByRole("checkbox", { name: "More website visitors" }).check();
+  await expect(setup.getByRole("checkbox", { name: "More website visitors" })).toBeChecked();
   await setup.getByRole("button", { name: "Save and continue" }).click();
   for (const a of ["Instagram", "Facebook", "Google", "WhatsApp"]) await setup.getByRole("button", { name: `Connect ${a}` }).click();
   await expect(setup.getByText("All set. Your AI team gets to work.")).toBeVisible();

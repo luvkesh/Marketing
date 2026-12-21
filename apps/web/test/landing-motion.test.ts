@@ -45,6 +45,8 @@ describe("landing page motion", () => {
         "transform",
         "filter",
         "translate",
+        // The hub's rings turning (a transform, like translate).
+        "rotate",
         "clip-path",
         "color",
         "background",

@@ -193,6 +193,7 @@ async def create(
             .where(
                 ScheduledTask.brand_id == brand_id,
                 ScheduledTask.kind == found.key,
+                ScheduledTask.params == parsed.model_dump(mode="json"),
                 ScheduledTask.created_by == who,
                 ScheduledTask.removed_at.is_(None),
             )

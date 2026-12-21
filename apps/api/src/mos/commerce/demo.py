@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.commerce import ingest
 from mos.commerce.customers import CustomerIn
 from mos.core.db import OrgContext
+from mos.core.timezones import known_zone
 from mos.vault import secrets
 
 MAX_DAYS = 180
@@ -119,7 +120,7 @@ async def seed(
     time_zone: str,
     now: datetime,
 ) -> Seeded:
-    orders, leads = plan(brand_id, min(max(days, 1), MAX_DAYS), now, ZoneInfo(time_zone))
+    orders, leads = plan(brand_id, min(max(days, 1), MAX_DAYS), now, known_zone(time_zone))
     made_orders = await ingest.orders(
         session,
         ctx,

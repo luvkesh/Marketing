@@ -15,10 +15,12 @@ import { Building2, Mail, ShieldCheck } from "lucide-react";
 import { type MouseEvent, type ReactNode, useActionState, useEffect, useState } from "react";
 
 import { type CompanySignInState, signInWithCompany } from "@/app/sign-in/actions";
+import type { OwnSignInState } from "@/app/sign-in/own-actions";
 
 import { SIGN_IN_PROVIDERS, type SignInProvider } from "@/lib/sign-in-providers";
 
 import { BrandLogo } from "./brand-mark";
+import { OwnSignIn } from "./own-sign-in";
 import { ProviderLogo } from "./provider-logos";
 
 /**
@@ -34,6 +36,8 @@ export function SignInPanel({
   heading,
   intro,
   titleAs: Title = "h1",
+  own = false,
+  ownInitial,
 }: {
   returnTo: string;
   id: string;
@@ -41,7 +45,13 @@ export function SignInPanel({
   heading?: ReactNode;
   intro?: ReactNode;
   titleAs?: "h1" | "h2" | "h3" | typeof DialogTitle;
+  /** The app's own email sign-in screens (MOS_SIGN_IN_MODE=own) instead of the hosted page. */
+  own?: boolean;
+  /** Where a sign-in left off (a code or the authenticator app still to come). */
+  ownInitial?: OwnSignInState;
 }) {
+  const [ownStep, setOwnStep] = useState<OwnSignInState["step"]>(ownInitial?.step ?? "email");
+  const others = !own || ownStep === "email";
   const [state, action, pending] = useActionState<CompanySignInState, FormData>(signInWithCompany, {});
   const going = Boolean(state.go);
   useEffect(() => {
@@ -59,6 +69,7 @@ export function SignInPanel({
         <p className="text-sm text-fg-muted">{intro ?? "Sign in, or create your account in a minute."}</p>
       </div>
 
+      {others ? (
       <div className="flex flex-col gap-2.5">
         {providers.map((provider) => (
           <a
@@ -70,14 +81,25 @@ export function SignInPanel({
             Continue with {SIGN_IN_PROVIDERS[provider].label}
           </a>
         ))}
-        <a href={emailHref} className={cn(buttonVariants({ size: "lg" }), "w-full gap-2")}>
-          <Mail aria-hidden="true" className="size-4" />
-          Continue with email
-        </a>
+        {own ? null : (
+          <a href={emailHref} className={cn(buttonVariants({ size: "lg" }), "w-full gap-2")}>
+            <Mail aria-hidden="true" className="size-4" />
+            Continue with email
+          </a>
+        )}
       </div>
+      ) : null}
 
-      <p className="mos-signin-or">or</p>
+      {own ? (
+        <>
+          {providers.length > 0 && others ? <p className="mos-signin-or">or</p> : null}
+          <OwnSignIn id={id} returnTo={returnTo} initial={ownInitial} onStep={setOwnStep} />
+        </>
+      ) : null}
 
+      {others ? <p className="mos-signin-or">or</p> : null}
+
+      {others ? (
       <form action={action} className="flex flex-col gap-3">
         <input type="hidden" name="returnTo" value={returnTo} />
         <Field
@@ -104,6 +126,7 @@ export function SignInPanel({
           {going ? "Taking you to your company…" : pending ? "Finding your company…" : "Continue with SSO"}
         </Button>
       </form>
+      ) : null}
 
       <p className="mos-signin-note">
         <ShieldCheck aria-hidden="true" className="size-3.5" />
@@ -122,11 +145,13 @@ export function SignInLink({
   children,
   providers,
   returnTo = "/o",
+  own = false,
 }: {
   className?: string;
   children: ReactNode;
   providers: readonly SignInProvider[];
   returnTo?: string;
+  own?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -142,7 +167,7 @@ export function SignInLink({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogDescription className="sr-only">Sign in or create your AutoGrow X account.</DialogDescription>
-          {open ? <SignInPanel id="signin-pop" returnTo={returnTo} providers={providers} titleAs={DialogTitle} /> : null}
+          {open ? <SignInPanel id="signin-pop" returnTo={returnTo} providers={providers} titleAs={DialogTitle} own={own} /> : null}
         </DialogContent>
       </Dialog>
     </>

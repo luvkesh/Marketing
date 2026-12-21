@@ -1141,6 +1141,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Translation Drafts
+         * @description The asks on an adaptation, newest first.
+         */
+        get: operations["list_translation_drafts_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_get"];
+        put?: never;
+        /**
+         * Ask Translation Draft
+         * @description Asks the AI to draft a version in one language, or for a market. Its text becomes a
+         *     version checked like any other, and a person approves it. 409 ``translator_unavailable``,
+         *     ``draft_in_progress`` and the errors of writing a version.
+         */
+        post: operations["ask_translation_draft_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations": {
         parameters: {
             query?: never;
@@ -1382,7 +1408,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Decide Approval */
+        /**
+         * Decide Approval
+         * @description 403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says
+         *     whether you may approve it yourself with ``self_approve``); 403
+         *     ``other_approver_exists`` when you tick ``self_approve`` but someone else can decide.
+         */
         post: operations["decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post"];
         delete?: never;
         options?: never;
@@ -12046,6 +12077,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -12113,6 +12150,12 @@ export interface components {
              */
             mode: "reuse" | "minor" | "convert" | "redevelop" | "original";
             /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -12132,6 +12175,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** AdaptationProductionIn */
         AdaptationProductionIn: {
@@ -12709,11 +12758,23 @@ export interface components {
             /** Required Permission */
             required_permission: string;
             /**
+             * Self Approved
+             * @description Approved by the person who asked for it, which is allowed only when nobody else on the team could approve it (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @description A pending approval past expires_at shows as expired; it can no longer be decided.
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+            /**
+             * You May Self Approve
+             * @description Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /**
          * ApprovalOutcomeOut
@@ -14246,6 +14307,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -14313,6 +14380,12 @@ export interface components {
              */
             objective_id: string;
             /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -14334,6 +14407,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** BriefPatch */
         BriefPatch: {
@@ -18564,6 +18643,16 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** DraftAskIn */
+        DraftAskIn: {
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN";
+            /** Market Id */
+            market_id?: string | null;
+        };
         /** DraftNoteIn */
         DraftNoteIn: {
             /**
@@ -21693,6 +21782,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -21756,6 +21851,12 @@ export interface components {
              */
             id: string;
             /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -21775,6 +21876,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** MatchedOut */
         MatchedOut: {
@@ -30840,11 +30947,10 @@ export interface components {
              * Format: uuid
              */
             adaptation_id: string;
-            /**
-             * Author User Id
-             * Format: uuid
-             */
-            author_user_id: string;
+            /** Author Execution Id */
+            author_execution_id: string | null;
+            /** Author User Id */
+            author_user_id: string | null;
             /** Checks */
             checks: {
                 [key: string]: unknown;
@@ -30879,6 +30985,50 @@ export interface components {
             status: string;
             /** Version */
             version: number;
+        };
+        /** TranslationRunOut */
+        TranslationRunOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Market Id */
+            market_id: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Result Translation Id */
+            result_translation_id: string | null;
+            /** Status */
+            status: string;
+        };
+        /** TranslationRunsOut */
+        TranslationRunsOut: {
+            /** Ai Can Draft */
+            ai_can_draft: boolean;
+            /** Runs */
+            runs: components["schemas"]["TranslationRunOut"][];
         };
         /** TrendOpportunityIn */
         TrendOpportunityIn: {
@@ -33059,6 +33209,12 @@ export interface components {
              * @enum {string}
              */
             decision: "approve" | "reject";
+            /**
+             * Self Approve
+             * @description I asked for this myself and I'm the only one who can approve it. Only for approving your own request when nobody else on the team may decide it (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
         };
         /** ReasonOut */
         mos__api__governance_routes__ReasonOut: {
@@ -35939,6 +36095,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdaptationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_translation_drafts_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationRunsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_translation_draft_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftAskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationRunOut"];
                 };
             };
             /** @description Validation Error */

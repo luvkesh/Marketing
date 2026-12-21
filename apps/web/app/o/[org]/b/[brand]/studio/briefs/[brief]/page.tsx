@@ -2,6 +2,8 @@ import { Badge, Button, Card, Disclosure, Field, Input, PageHeader, Textarea } f
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { SelfApproveTick } from "@/components/self-approve-form";
+import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -263,6 +265,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   <Field id="approve-note" label="Note (optional)">
                     <Input id="approve-note" name="note" maxLength={2000} />
                   </Field>
+                  {brief.you_may_self_approve ? <SelfApproveTick id="self-approve" /> : null}
                 </ActionForm>
                 <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
                   <Field id="reject-note" label="Why">
@@ -279,7 +282,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </>
             ) : null}
             {brief.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">Approved. The main version can be written now.</p>
+              <p className="text-[13px] text-fg-muted">
+                Approved. The main version can be written now.{brief.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
+              </p>
             ) : null}
             {canWrite && (brief.status === "rejected" || brief.status === "approved") ? (
               <ActionForm

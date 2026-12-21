@@ -5,6 +5,7 @@ import { ACCOUNT_SLOTS } from "@/lib/accounts";
 import { clearSession, readAccounts, removeAccount } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { oidcConfiguration } from "@/lib/oidc";
+import { logoutUrl } from "@/lib/workos";
 
 /**
  * POST only, so a link or image elsewhere cannot sign the user out. `?account=<slot>` signs
@@ -24,8 +25,13 @@ export async function POST(request: NextRequest) {
     }
   }
   const idToken = accounts.find((a) => !a.signedOut && a.idToken)?.idToken;
+  const workosSession = accounts.find((a) => !a.signedOut && a.workosSessionId)?.workosSessionId;
   await clearSession();
   let target = new URL("/", cfg.webUrl);
+  if (workosSession && cfg.ownSignIn) {
+    // A sign-in on the own screens: end the WorkOS session too, then back to the home page.
+    return NextResponse.redirect(logoutUrl(workosSession), { status: 303 });
+  }
   if (cfg.oidc) {
     const oidc = await oidcConfiguration();
     if (oidc.serverMetadata().end_session_endpoint) {

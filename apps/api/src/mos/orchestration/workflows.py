@@ -72,6 +72,7 @@ with workflow.unsafe.imports_passed_through():
         SiteReadActivities,
         SpendCheckActivities,
         SyncActivities,
+        TranslationDraftActivities,
         TrendScoutActivities,
         WhatsAppBroadcastActivities,
         WhatsAppBroadcastCheckActivities,
@@ -198,6 +199,9 @@ with workflow.unsafe.imports_passed_through():
         SyncPlan,
         SyncReport,
         SyncRequest,
+        TranslationDraftReport,
+        TranslationDraftRequest,
+        TranslationDraftStep,
         TrendScoutRunRequest,
         WebCaptureReport,
         WebCaptureRequest,
@@ -1149,6 +1153,43 @@ class DraftNotesWorkflow:
                 retry_policy=DB_RETRY,
             )
         return DraftNotesReport(run_id=request.run_id, status=step.status, reason=step.reason)
+
+
+TRANSLATION_FAILED = "The translation workflow failed. Ask the AI again."
+
+
+@workflow.defn(name="TranslationDraft")
+class TranslationDraftWorkflow:
+    """Has the translator draft one language version (translation_draft.py, backlog L.4),
+    started by the outbox relay under ``request.workflow_id``: its text becomes a version in
+    the run's name, checked like any other. A step that fails fails the ask, so a person can
+    ask again."""
+
+    @workflow.run
+    async def run(self, request: TranslationDraftRequest) -> TranslationDraftReport:
+        try:
+            step: TranslationDraftStep = await workflow.execute_activity_method(
+                TranslationDraftActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "translate" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    TranslationDraftActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                TranslationDraftActivities.fail,
+                args=[request, TRANSLATION_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return TranslationDraftReport(run_id=request.run_id, status=step.status, reason=step.reason)
 
 
 TRIAGE_FAILED = "The comment sorting workflow failed. Ask for suggestions again."

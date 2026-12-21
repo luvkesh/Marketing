@@ -2,6 +2,8 @@ import { Badge, Button, Card, Field, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { SelfApproveTick } from "@/components/self-approve-form";
+import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
@@ -211,6 +213,7 @@ export default async function MasterContentPage({
                     <Field id="approve-note" label="Note (optional)">
                       <Input id="approve-note" name="note" maxLength={2000} />
                     </Field>
+                    {master.you_may_self_approve ? <SelfApproveTick id="self-approve" /> : null}
                   </ActionForm>
                 ) : null}
                 {canApprove ? (
@@ -233,7 +236,9 @@ export default async function MasterContentPage({
               </>
             ) : null}
             {master.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">Approved. Channel versions can be made now.</p>
+              <p className="text-[13px] text-fg-muted">
+                Approved. Channel versions can be made now.{master.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
+              </p>
             ) : null}
             {(master.status === "approved" || master.status === "rejected") && !open && canWrite ? (
               <Button asChild variant="secondary">

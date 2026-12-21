@@ -10,11 +10,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
-from mos.core.db import tenant_session
+from mos.core.db import OrgContext, tenant_session
 from mos.creative import adaptations as svc
-from mos.creative import draft_notes
+from mos.creative import draft_notes, own_work
 from mos.creative.models import MAX_ADAPTATION_ASSETS, ChannelAdaptation
 from mos.website import trend_flow
 
@@ -55,6 +56,12 @@ class AdaptationMoveIn(BaseModel):
         max_length=2000,
         description="Needed to reject, and to return someone else's version to draft.",
     )
+    self_approve: bool = Field(
+        default=False,
+        description="I wrote this myself and I'm the only approver. Only to approve your own"
+        " version when nobody else on the team may approve content (ADR-030); recorded as"
+        " self-approved.",
+    )
 
 
 class AdaptationOut(BaseModel):
@@ -84,10 +91,42 @@ class AdaptationOut(BaseModel):
     superseded_by_id: UUID | None
     created_at: datetime
     updated_at: datetime
+    self_approved: bool = Field(
+        default=False,
+        description="Approved by the person who wrote it or sent it on, which is allowed only"
+        " when nobody else on the team could approve content (ADR-030).",
+    )
+    you_may_self_approve: bool = Field(
+        default=False,
+        description="Waiting, yours, and nobody else who can see the brand may approve"
+        " content: approve it yourself with self_approve (ADR-030). Checked in code.",
+    )
 
 
 def _out(row: ChannelAdaptation) -> AdaptationOut:
     return AdaptationOut.model_validate(row)
+
+
+_SHOWN = {"claims", "self_approved", "you_may_self_approve"}
+
+
+async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool:
+    return own_work.APPROVE in ctx.permissions and await own_work.nobody_else(
+        session, ctx, brand_id
+    )
+
+
+def _own(out: AdaptationOut, ctx: OrgContext, alone: bool) -> AdaptationOut:
+    """Whether it was self-approved, and whether the caller may self-approve it (ADR-030)."""
+    people = (out.author_user_id, out.submitted_by_id)
+    return out.model_copy(
+        update={
+            "self_approved": own_work.self_approved(out.status, out.decided_by_id, people),
+            "you_may_self_approve": own_work.may_self_approve(
+                ctx, alone=alone, status=out.status, waiting="in_qa", people=people
+            ),
+        }
+    )
 
 
 @router.get("/adaptations", response_model=list[AdaptationOut], response_model_by_alias=True)
@@ -109,7 +148,8 @@ async def list_adaptations(
             status=status,
             limit=limit,
         )
-        return [_out(r) for r in rows]
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return [_own(_out(r), s.ctx, alone) for r in rows]
 
 
 @router.post(
@@ -141,7 +181,8 @@ async def write_adaptation(body: AdaptationIn, s: Write, maker: Maker) -> Adapta
 )
 async def get_adaptation(adaptation_id: UUID, s: Read, maker: Maker) -> AdaptationOut:
     async with tenant_session(s.ctx, maker) as session:
-        return _out(await svc.get(session, s.brand_id, adaptation_id))
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return _own(_out(await svc.get(session, s.brand_id, adaptation_id)), s.ctx, alone)
 
 
 @router.post(
@@ -164,6 +205,7 @@ async def move_adaptation(
             target=body.status,
             note=body.note,
             now=datetime.now(UTC),
+            self_approve=body.self_approve,
         )
         if row.status in ("approved", "rejected"):
             # Deciding settles the notes still open on it.
@@ -172,4 +214,5 @@ async def move_adaptation(
             # A trend page goes on by itself after each approval (backlog 6.9.3).
             await trend_flow.after_approval(session, store, s.brand_id, row.calendar_entry_id)
         await session.refresh(row)
-        return _out(row)
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return _own(_out(row), s.ctx, alone)

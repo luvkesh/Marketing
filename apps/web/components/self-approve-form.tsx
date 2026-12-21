@@ -1,0 +1,39 @@
+import type { FormState } from "@/lib/form";
+import { SELF_APPROVE_LABEL, SELF_APPROVE_NOTE } from "@/lib/approvals";
+
+import { ActionForm } from "./action-form";
+
+/**
+ * Approve your own request, for a one-person team (ADR-030): shown only when the API says
+ * nobody else may decide it, and only with the tick. The API checks both again.
+ */
+export function SelfApproveForm({
+  action,
+  id,
+}: {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  id: string;
+}) {
+  return (
+    <ActionForm action={action} submitLabel="Approve" className="flex flex-col gap-2">
+      <p className="text-[13px] text-fg-muted">{SELF_APPROVE_NOTE}</p>
+      <label htmlFor={id} className="flex items-center gap-2 text-sm">
+        <input id={id} type="checkbox" name="self_approve" value="yes" required className="size-4" />
+        {SELF_APPROVE_LABEL}
+      </label>
+    </ActionForm>
+  );
+}
+
+/** The same tick inside an existing Approve form (Studio briefs, content, channel versions). */
+export function SelfApproveTick({ id }: { id: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-[13px] text-fg-muted">{SELF_APPROVE_NOTE}</p>
+      <label htmlFor={id} className="flex items-center gap-2 text-sm">
+        <input id={id} type="checkbox" name="self_approve" value="yes" required className="size-4" />
+        {SELF_APPROVE_LABEL}
+      </label>
+    </div>
+  );
+}

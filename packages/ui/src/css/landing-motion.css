@@ -80,13 +80,13 @@
 
 /* ---------- With motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* The hero comes in: words sharpen into place, then the buttons follow. */
+  /* The hero comes in: words rise into place, then the buttons follow. */
   .sgm-intro {
     animation: sgm-intro 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: var(--d, 0ms);
   }
   /* The headline is the page's largest text, so it never starts invisible: it only
-     sharpens and settles, and is painted (and measured) at once. */
+     rises and settles, and is painted (and measured) at once. */
   .sgm-intro-title {
     animation: sgm-intro-title 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
@@ -213,17 +213,24 @@
       animation-range: 0 100vh;
     }
 
-    /* Section headlines come into focus. */
+    /* Section lines fade up. (Owner, 2026-12-20: the blur-to-sharp reveal was "over used";
+       it is kept for one moment of suspense, the hub's title, `.sgm-reveal`.) */
     .sgm-head {
       animation: sgm-head linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 28%;
     }
-    /* Big headlines start a little larger and settle, like Apple's chapter titles. */
+    /* Big headlines rise out from behind a mask, like Apple's chapter titles. */
     .sgm-zoom {
       animation: sgm-zoom linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 32%;
+    }
+    /* The page's one suspense moment: after the problem, the answer comes into focus. */
+    .sgm-reveal {
+      animation: sgm-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
     }
 
     /* Each example window tips up into view, then lies flat to be used. */
@@ -348,7 +355,7 @@
       padding-top: 64px;
     }
     .sgm-p2-title {
-      animation: sgm-pin-title linear both;
+      animation: sgm-slam linear both;
       animation-timeline: --sgm-every;
       animation-range: contain 0% contain 12%;
     }
@@ -459,22 +466,18 @@
   from {
     opacity: 0;
     transform: translateY(18px);
-    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 @keyframes sgm-intro-title {
   from {
-    transform: translateY(24px) scale(0.97);
-    filter: blur(10px);
+    transform: translateY(28px) scale(0.96);
   }
   to {
     transform: none;
-    filter: none;
   }
 }
 @keyframes sgm-progress {
@@ -502,19 +505,29 @@
   from {
     opacity: 0;
     transform: translateY(40px);
-    filter: blur(8px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 @keyframes sgm-zoom {
   from {
-    opacity: 0.15;
+    opacity: 0.3;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+@keyframes sgm-reveal {
+  from {
+    opacity: 0.1;
     transform: scale(1.18);
-    filter: blur(6px);
+    filter: blur(14px);
   }
   to {
     opacity: 1;
@@ -564,14 +577,22 @@
 }
 @keyframes sgm-pin-title {
   from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-24px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+@keyframes sgm-slam {
+  from {
     opacity: 0.1;
     transform: scale(1.35);
-    filter: blur(8px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 @keyframes sgm-pin-item {

@@ -1,12 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { PATH_HEADER } from "@/lib/page-title";
+import { ACCOUNT_SLOTS, accountCookie } from "@/lib/accounts";
+import { refreshSessionCookie } from "@/lib/session-refresh";
 
 /**
  * Security headers, set per request so deploy-time settings (the object-storage origin
  * that browsers upload to) apply without rebuilding the image.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV !== "production";
   // Only a bare origin may enter the policy; anything else is ignored rather than injected.
   const configured = process.env.MOS_UPLOAD_ORIGIN ?? "";
@@ -37,9 +39,33 @@ export function proxy(request: NextRequest) {
   ].join("; ");
   // The page asked for, so a layout can name the browser tab after it (lib/page-title.ts).
   // Set here, so whatever a client sends under this name is replaced.
+  // Sign-ins on the own screens: new tokens just before the old ones end, for every account
+  // signed in here, for this request's pages and for the browser (lib/session-refresh.ts).
+  const refreshed = await Promise.all(
+    ACCOUNT_SLOTS.map(async (slot) => {
+      const name = accountCookie(slot);
+      return { name, result: await refreshSessionCookie(request.cookies.get(name)?.value, name) };
+    }),
+  );
+  for (const { name, result } of refreshed) {
+    if (result.kind === "refreshed") request.cookies.set(name, result.value);
+    if (result.kind === "ended") request.cookies.delete(name);
+  }
   const headers = new Headers(request.headers);
   headers.set(PATH_HEADER, request.nextUrl.pathname);
   const response = NextResponse.next({ request: { headers } });
+  for (const { name, result } of refreshed) {
+    if (result.kind === "refreshed") {
+      response.cookies.set(name, result.value, {
+        httpOnly: true,
+        secure: (process.env.MOS_WEB_URL ?? "").startsWith("https://"),
+        sameSite: "lax",
+        path: "/",
+        expires: new Date(result.until * 1000),
+      });
+    }
+    if (result.kind === "ended") response.cookies.delete(name);
+  }
   response.headers.set("Content-Security-Policy", csp);
   // On a deploy served over HTTPS, browsers are told to never fall back to plain HTTP.
   if ((process.env.MOS_WEB_URL ?? "").startsWith("https://")) {

@@ -57,6 +57,16 @@ describe("landing page motion", () => {
     );
   });
 
+  it("keeps the blur-to-sharp reveal for one moment only (owner: it was over used)", () => {
+    const blurred = [...code.slice(keyframes).matchAll(/@keyframes ([a-z-]+) \{[^@]*?blur\(/g)].map((m) => m[1]);
+    expect(blurred).toEqual(["sgm-reveal"]);
+    const story = read("../components/landing-story.tsx");
+    const uses = [page, story, read("../components/landing-showcase.tsx"), read("../components/landing-pricing.tsx")]
+      .join("\n")
+      .match(/\bsgm-reveal\b/g);
+    expect(uses).toHaveLength(1);
+  });
+
   it("takes every colour from the landing tokens, so light and dark both follow", () => {
     const colours = [...code.matchAll(/(?:^|[\s:])(#[0-9a-f]{3,8})\b/gim)].map((m) => m[1]);
     expect(colours).toEqual([]);

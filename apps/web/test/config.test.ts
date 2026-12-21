@@ -21,6 +21,23 @@ describe("readConfig", () => {
     expect(() => readConfig({ ...base, MOS_SIGN_IN_PROVIDERS: "google,facebook" })).toThrow(/unknown provider/);
   });
 
+  it("switches the own sign-in screens on only with a WorkOS key and client", () => {
+    expect(readConfig(base).ownSignIn).toBeNull();
+    expect(() => readConfig({ ...base, MOS_SIGN_IN_MODE: "mine" })).toThrow(/hosted or own/);
+    expect(() => readConfig({ ...base, MOS_SIGN_IN_MODE: "own" })).toThrow(/MOS_WORKOS_API_KEY/);
+    expect(
+      readConfig({ ...base, MOS_SIGN_IN_MODE: "own", MOS_WORKOS_API_KEY: "sk_1", MOS_WORKOS_CLIENT_ID: "client_1" }).ownSignIn,
+    ).toEqual({ apiUrl: "https://api.workos.com", apiKey: "sk_1", clientId: "client_1" });
+  });
+
+  it("asks for the app's own second step only on the own sign-in screens", () => {
+    expect(readConfig(base).secondStep).toBe("provider");
+    expect(() => readConfig({ ...base, MOS_SECOND_STEP: "own" })).toThrow(/MOS_SIGN_IN_MODE=own/);
+    const own = { ...base, MOS_SIGN_IN_MODE: "own", MOS_WORKOS_API_KEY: "sk_1", MOS_WORKOS_CLIENT_ID: "client_1" };
+    expect(readConfig({ ...own, MOS_SECOND_STEP: "own" }).secondStep).toBe("own");
+    expect(() => readConfig({ ...own, MOS_SECOND_STEP: "sms" })).toThrow(/provider or own/);
+  });
+
   it("requires a long session secret", () => {
     expect(() => readConfig({ MOS_SESSION_SECRET: "short" })).toThrow(/at least 32/);
   });

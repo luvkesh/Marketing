@@ -6,6 +6,7 @@ import json
 from dataclasses import replace
 from datetime import UTC, datetime
 
+import httpx
 import pytest
 from pydantic import SecretStr
 
@@ -48,6 +49,19 @@ async def test_a_pasted_app_password_connects_the_account_by_its_did() -> None:
     assert grant.secret.get_secret_value() == APP_PASSWORD
     with pytest.raises(AuthExpiredError):
         await c.token_account({"handle": HANDLE, "app_password": "wxyz-wxyz-wxyz-wxyz"})
+
+
+async def test_no_answer_from_bluesky_is_a_transient_error_not_a_crash() -> None:
+    def down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("no route", request=request)
+
+    c = BlueskyConnector(httpx.AsyncClient(transport=httpx.MockTransport(down)))
+    with pytest.raises(TransientError, match="could not be reached"):
+        await c.token_account({"handle": HANDLE, "app_password": APP_PASSWORD})
+    with pytest.raises(TransientError):
+        await c.execute(
+            account(), approved("content.publish", format="post", copy={"text": "Hello"})
+        )
 
 
 def test_record_keys_are_tids_made_from_the_publication() -> None:

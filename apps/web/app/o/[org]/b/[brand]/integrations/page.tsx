@@ -52,7 +52,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
         title="Connected accounts"
         description="The accounts you post from and read numbers from. Only a person connects or disconnects one, and it is kept in the activity history. Demo accounts are badged and never mixed with real numbers."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-3">
           {accounts.length === 0 ? (
             <Card>
@@ -245,7 +245,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                           org,
                           brand,
                           c.platform,
-                          spec.fields.map((f) => f.key),
+                          spec.fields.map((f) => ({ key: f.key, label: f.label })),
                         )}
                         submitLabel={`Connect ${platformLabel(c.platform)}`}
                         pendingLabel="Checking with the platform…"

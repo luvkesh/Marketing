@@ -98,7 +98,8 @@ export function Chip({ e, href, mark, layout = "cell", dragging = false, onDragS
  * shows at once and is then saved through the entry's own edit (kept in its history); it keeps
  * the entry's time.
  */
-export function useMoves(entries: Entry[], reschedule: Reschedule) {
+/** Moves by drag and drop; with no `reschedule` (people who only read) nothing can be dragged. */
+export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
   const [shown, move] = useOptimistic(entries, (list: Entry[], to: { id: string; planned_local: string }) =>
     list.map((e) => (e.id === to.id ? { ...e, planned_local: to.planned_local } : e)).sort(byTime),
   );
@@ -109,7 +110,7 @@ export function useMoves(entries: Entry[], reschedule: Reschedule) {
 
   const drop = (day: string, id: string) => {
     const e = shown.find((x) => x.id === id);
-    if (!e || e.planned_local.slice(0, 10) === day) return;
+    if (!e || !reschedule || e.planned_local.slice(0, 10) === day) return;
     const plannedLocal = onDay(e, day);
     startTransition(async () => {
       move({ id, planned_local: plannedLocal });
@@ -121,7 +122,7 @@ export function useMoves(entries: Entry[], reschedule: Reschedule) {
   const dragProps = (e: Entry): DragProps => ({
     dragging: dragged === e.id,
     onDragStart:
-      e.status === "cancelled"
+      e.status === "cancelled" || !reschedule
         ? undefined
         : (event) => {
             event.dataTransfer.setData(DRAG_TYPE, e.id);

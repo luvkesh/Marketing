@@ -76,7 +76,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
           ← Studio
         </Link>
       </p>
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3" data-testid="brief-detail">
             {brief.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

@@ -8,7 +8,6 @@ import { api, data } from "@/lib/api";
 import { countryChoices, countryName } from "@/lib/countries";
 import { BRAND_LANGUAGES, glossaryText, languageLabel, marketName } from "@/lib/languages";
 import { placeLabel } from "@/lib/places";
-import { defaultCurrency } from "@/lib/preferences-server";
 import { can, roleIn } from "@/lib/roles";
 
 import { addMarket, saveLanguages, saveMarket } from "./actions";
@@ -29,7 +28,7 @@ type Market = {
 };
 
 /** A market's fields, for adding one or changing it. */
-function MarketFields({ market, languages, currency }: { market?: Market; languages: string[]; currency: string }) {
+function MarketFields({ market, languages }: { market?: Market; languages: string[] }) {
   const country = market?.country ?? "IN";
   return (
     <>
@@ -49,14 +48,19 @@ function MarketFields({ market, languages, currency }: { market?: Market; langua
         <Field id={`region-${market?.id ?? "new"}`} label="Name (optional)" hint="Such as Tamil Nadu or Dubai.">
           <Input id={`region-${market?.id ?? "new"}`} name="region" maxLength={100} defaultValue={market?.region ?? ""} />
         </Field>
-        <Field id={`currency-${market?.id ?? "new"}`} label="Currency" hint="Prices in its posts are in this.">
+        <Field
+          id={`currency-${market?.id ?? "new"}`}
+          label="Currency"
+          hint={market ? "Prices in its posts are in this." : "Prices in its posts are in this. Leave empty for the country's own, such as AED for Dubai."}
+        >
           <Input
             id={`currency-${market?.id ?? "new"}`}
             name="currency"
-            required
+            required={Boolean(market)}
             pattern="[A-Za-z]{3}"
             maxLength={3}
-            defaultValue={market?.currency ?? currency}
+            defaultValue={market?.currency ?? ""}
+            placeholder={market ? undefined : "From the country"}
           />
         </Field>
       </div>
@@ -67,7 +71,7 @@ function MarketFields({ market, languages, currency }: { market?: Market; langua
           legend="States or cities (optional)"
           kinds={["region", "city"]}
           defaultValues={market?.places ?? []}
-          hint="Leave empty for all of India."
+          hint={market ? "Leave empty for all of India." : "For a market in India. Leave empty for the whole country."}
         />
       ) : (
         <input type="hidden" name="places" value={(market?.places ?? []).join(", ")} />
@@ -114,7 +118,6 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
   const role = roleIn(me, org);
   const canLanguages = can(role, "guidelines.write");
   const canMarkets = can(role, "catalog.write");
-  const currency = await defaultCurrency(client, org);
   const chosen = settings?.languages ?? ["en-IN"];
   const main = settings?.main_language ?? "en-IN";
   const supported = new Set(settings?.supported ?? BRAND_LANGUAGES.map((l) => l.code));
@@ -124,7 +127,7 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
         title="Languages and markets"
         description="Write once, then reach people in their own language and currency. Each market is a place you sell, the languages its posts are in, and its currency."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <section aria-labelledby="markets-title" className="flex flex-col gap-3">
             <h2 id="markets-title" className="flex items-center gap-2 text-base font-semibold">
@@ -156,7 +159,7 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
                       {canMarkets ? (
                         <MoreFields label="Change">
                           <ActionForm action={saveMarket.bind(null, org, brand, m.id)} submitLabel="Save market" className="flex flex-col gap-3">
-                            <MarketFields market={m as Market} languages={chosen} currency={currency} />
+                            <MarketFields market={m as Market} languages={chosen} />
                           </ActionForm>
                         </MoreFields>
                       ) : null}
@@ -169,7 +172,7 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
               <Card className="flex flex-col gap-3 p-4">
                 <h3 className="text-[15px] font-semibold">Add a market</h3>
                 <ActionForm action={addMarket.bind(null, org, brand)} submitLabel="Add market" resetOnSuccess className="flex flex-col gap-3">
-                  <MarketFields languages={chosen} currency={currency} />
+                  <MarketFields languages={chosen} />
                 </ActionForm>
               </Card>
             ) : null}

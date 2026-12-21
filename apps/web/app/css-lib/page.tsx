@@ -596,7 +596,7 @@ export default function CssLibrary() {
               </StepBar>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>
-                  <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit</p>
+                  <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit (mos-orbit-clip keeps its turning ring inside the page)</p>
                   <p className="mb-4 text-[13px] text-fg-muted">
                     Orbit: mos-orbit, mos-orbit-centre, mos-orbit-ring, mos-orbit-item; busy spins faster. Progress rail: mos-rail,
                     mos-rail-step, mos-rail-dot, mos-rail-meter.

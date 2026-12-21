@@ -345,6 +345,15 @@ export function scheduleLabel(s: Series): string {
   return `Chosen dates · ${posts}`;
 }
 
+/** A series on its campaign's tile: "Teasers: a build-up to a reveal, every day · 5 posts".
+ * The story is left out when the series is named after it ("Explainers: explainers"). */
+export function seriesLine(s: Series): string {
+  const story = STORY_LABEL[s.story].toLowerCase();
+  const when = scheduleLabel(s).replace(/^(Every|Chosen)\b/, (w) => w.toLowerCase());
+  const named = s.name.trim().toLowerCase();
+  return named && (named === story || story.startsWith(named)) ? `${s.name}: ${when}` : `${s.name}: ${story}, ${when}`;
+}
+
 /** A wall-clock time from the API ("2027-03-28T15:30:00") as "Sun 28 Mar, 3:30 pm". */
 export function wallClock(local: string): string {
   const [day, time = "00:00"] = local.split("T");

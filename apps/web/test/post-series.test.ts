@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { blankPart, parseDates, parseDay, parseEvents, parseTime, scheduleLabel, STARTERS, toPart, wallClock, type Series } from "@/lib/post-series";
+import { blankPart, parseDates, parseDay, parseEvents, parseTime, scheduleLabel, seriesLine, STARTERS, toPart, wallClock, type Series } from "@/lib/post-series";
 
 describe("campaign creator text", () => {
   it("reads dates the Indian way and the ISO way", () => {
@@ -89,5 +89,14 @@ describe("campaign creator text", () => {
     expect(scheduleLabel(s("every_n_days", { every_days: 2 }))).toBe("Every 2 days · 8 posts");
     expect(wallClock("2027-03-28T15:30:00")).toBe("Sun, 28 Mar, 3:30 pm");
     expect(wallClock("2027-03-28T00:05:00")).toBe("Sun, 28 Mar, 12:05 am");
+  });
+
+  it("puts a series on its campaign's tile as one sentence", () => {
+    const s = (name: string, story: Series["story"], kind: Series["schedule_kind"], schedule: Record<string, unknown>) =>
+      ({ name, story, schedule_kind: kind, schedule, post_count: 5 }) as Series;
+    expect(seriesLine(s("Teasers", "build_up", "daily", {}))).toBe("Teasers: build up to a reveal, every day · 5 posts");
+    // Named after its story: the story is not said twice.
+    expect(seriesLine(s("Explainers", "explainer", "every_n_days", { every_days: 2 }))).toBe("Explainers: every 2 days · 5 posts");
+    expect(seriesLine(s("Foodie Friday", "theme", "weekly", { weekdays: [4] }))).toMatch(/^Foodie Friday: .+, Fridays · 5 posts$/);
   });
 });

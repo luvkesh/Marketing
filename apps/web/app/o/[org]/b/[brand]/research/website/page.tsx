@@ -68,7 +68,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
         description="Read your own website into research, then let the AI propose brand guidelines from it. Only pages your site's reading rules (robots.txt) allow are read, and nothing changes until a person confirms."
       />
       {working(reads, drafts) ? <PollRefresh seconds={5} /> : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <section aria-labelledby="proposals" className="flex flex-col gap-3">
             <h2 id="proposals" className="font-medium">

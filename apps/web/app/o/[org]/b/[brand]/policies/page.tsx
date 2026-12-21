@@ -120,7 +120,7 @@ export default async function PolicyRules({
           <InlineAlert tone="warning" title="That rule is not in the current version any more." />
         </div>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="flex flex-col gap-4">
           {draft && "problem" in draft ? <InlineAlert tone="warning" title={draft.problem} /> : null}
           {draft && "rule" in draft ? (
@@ -340,7 +340,7 @@ export default async function PolicyRules({
                   </Field>
                 ) : null}
                 {kind === "cost_above" ? (
-                  <div className="grid grid-cols-[1fr_6rem] gap-3">
+                  <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
                     <Field id="amount" label="Amount">
                       <Input id="amount" name="amount" inputMode="decimal" required defaultValue={value("amount")} />
                     </Field>

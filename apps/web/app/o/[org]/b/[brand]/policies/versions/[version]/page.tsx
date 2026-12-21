@@ -50,7 +50,7 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
           ← All rules
         </Link>
       </p>
-      <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <Card role="region" aria-label={`Rules in version ${shown.version}`} className="flex flex-col gap-3">
           <h2 className="font-medium">Rules in version {shown.version}</h2>
           {shown.rules.length === 0 ? (

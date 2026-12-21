@@ -171,6 +171,16 @@ export function voiceLabel(voice: VideoOptions["voices"][number], languages: Vid
   return `${voice.name} (${voice.gender === "female" ? "woman" : "man"}; ${names.join(", ")})`;
 }
 
+/** The voices that speak a language. */
+export function voicesFor(voices: VideoOptions["voices"], language: string): VideoOptions["voices"] {
+  return voices.filter((v) => v.languages.includes(language));
+}
+
+/** Where a finding points, as the start of its line, or nothing when it is about the whole video. */
+export function findingPlace(where: string): string | null {
+  return where === "plan" ? null : placeOf(where);
+}
+
 /** The sizes ticked on the form, in a fixed order. */
 export function formatsFrom(form: FormData): FormatId[] {
   const ticked = new Set(form.getAll("formats").map(String));

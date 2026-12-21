@@ -375,6 +375,23 @@ def key_words(text: str) -> set[str]:
     return {_stem(w) for w in words(text.lower()) if len(w) >= 4 and w not in _STOP}
 
 
+def _key(word: str) -> str:
+    """One word as ``key_words`` keeps it ("" for filler and short words)."""
+    low = word.lower()
+    return _stem(low) if len(low) >= 4 and low not in _STOP else ""
+
+
+def place_name(where: str) -> str:
+    """Where a finding points, in words: "the hook", "scene 2", "the ending"."""
+    if where.startswith("scene:"):
+        return f"scene {where.split(':', 1)[1]}"
+    return {"hook": "the hook", "ending": "the ending"}.get(where, "the video")
+
+
+def _and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
 def _stem(word: str) -> str:
     for end in ("iously", "ious", "ness", "ment", "ing", "ely", "ly", "ies", "ed", "es", "s",
                 "y", "e"):  # fmt: skip
@@ -613,7 +630,14 @@ def check(
             "length_off",
             "block",
             f"The shots add up to {total:g} s, but the video is meant to be about "
-            f"{target_seconds} s.",
+            f"{target_seconds} s. Shorten or lengthen a shot, or change the length.",
+        )
+    elif abs(total - target_seconds) >= 1:
+        add(
+            "length_off",
+            "advice",
+            f"The shots add up to {total:g} s; you asked for {target_seconds} s. The video "
+            f"runs {total:g} s unless you change a shot.",
         )
     if len(made_shots(board)) > MAX_SCENES + 2:
         add("too_many_shots", "block", f"At most {MAX_SCENES + 2} shots are made for one video.")
@@ -621,16 +645,26 @@ def check(
     idea = key_words(board.idea)
     on_screen = [s for s in all_shots if s.on_screen]
     if board.inception == "indirect" and idea:
+        # One finding for the whole video, naming the words as they are written and the
+        # shots that show them.
+        shown: dict[str, str] = {}
+        places: list[str] = []
         for shot in on_screen:
-            said = idea & key_words(shot.on_screen or "")
-            if said:
-                add(
-                    "idea_said_outright",
-                    "block",
-                    "An indirect idea is shown, not said: the words "
-                    f'"{", ".join(sorted(said))}" put it on screen.',
-                    shot.where,
-                )
+            hits = [w for w in words(shot.on_screen or "") if _key(w) in idea]
+            if hits:
+                places.append(place_name(shot.where))
+                for w in hits:
+                    shown.setdefault(w.lower(), w)
+        if shown:
+            listed = ", ".join(f'"{w}"' for w in shown.values())
+            add(
+                "idea_said_outright",
+                "block",
+                f"The idea is meant to be shown, not said, but {listed} "
+                f"{'is' if len(shown) == 1 else 'are'} on screen in {_and(places)}. Take "
+                f"{'it' if len(shown) == 1 else 'them'} off the screen, or choose "
+                '"Said outright".',
+            )
     if (
         board.inception == "direct"
         and idea

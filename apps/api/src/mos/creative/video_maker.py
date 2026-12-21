@@ -569,7 +569,12 @@ async def review(session: AsyncSession, media: MediaGateway | None, row: VideoPr
         currency = media.currency
     spoken = video_plan.spoken_lines(board)
     voice = None
-    if spoken and board.narration.language in voices.LANGUAGES:
+    named = board.narration.voice
+    if (
+        spoken
+        and board.narration.language in voices.LANGUAGES
+        and (named is None or voices.offered(named, board.narration.language))
+    ):
         voice = await voice_for(session, row)
     return Review(found, video_plan.length(board), len(made), estimate, currency, voice)
 

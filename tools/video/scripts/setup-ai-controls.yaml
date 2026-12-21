@@ -9,6 +9,7 @@ summary:
   hi: अपनी AI टीम की अनुमतियाँ तय करें, एक बटन से सब कुछ रोकें, और ऐसे नियम जोड़ें जिनसे हर काम को गुज़रना हो।
 languages: [en, hi]
 fixture: demo-business
+narrator: michael
 music: calm
 icon: shield-check
 
@@ -182,6 +183,7 @@ chapters:
             hi: चुनें कि यह क्या जाँचे। कुछ ख़ास शब्द, किसी रक़म से ज़्यादा लागत, दिन का समय, या काम में कोई संख्या।
           - en: Let's make sure no post ever promises what you can't keep. Choose Content mentions certain words, and press Next.
             hi: चलिए पक्का करते हैं कि कोई भी पोस्ट ऐसा वादा न करे जो आप निभा न सकें। “सामग्री में कुछ ख़ास शब्द” चुनें, और “आगे” दबाएँ।
+            say_as: { content: noun }
         steps:
           - { do: zoom, target: { role: region, name: Add a rule }, scale: 1.3, line: 1 }
           - { do: click, target: { text: Content mentions certain words, exact: true }, line: 2 }
@@ -208,8 +210,10 @@ chapters:
         say:
           - en: Press Review, and read the rule in plain words before anything is saved.
             hi: “समीक्षा करें” दबाएँ, और कुछ भी सहेजने से पहले नियम को आसान शब्दों में पढ़ें।
+            say_as: { read: present }
           - en: Then press Save rule. Every change saves a new version of your rules, so each decision shows which version it used.
             hi: फिर “नियम सहेजें” दबाएँ। हर बदलाव आपके नियमों का नया संस्करण सहेजता है, ताकि हर फ़ैसला दिखाए कि उसने कौन सा संस्करण इस्तेमाल किया।
+            say_as: { used: verb }
         steps:
           - { do: click, target: { role: button, name: Review }, line: 0 }
           - { do: zoom, target: { css: ".mos-liquid:has-text('Review: Never promise')" }, scale: 1.3, line: 0 }

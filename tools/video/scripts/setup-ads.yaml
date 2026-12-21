@@ -9,6 +9,7 @@ summary:
   hi: विज्ञापन खाता जोड़ें, मंज़ूर पोस्ट से अभियान का ड्राफ़्ट बनाएँ, प्रीव्यू और जाँचें देखें, और इसे अपने बजट के भीतर शुरू करें।
 languages: [en, hi]
 fixture: ads-ready
+narrator: fenrir
 music: calm
 icon: megaphone
 

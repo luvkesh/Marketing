@@ -9,6 +9,7 @@ summary:
   hi: हर साइन-इन कोड क्यों माँगता है, और ऑथेंटिकेटर ऐप, टेक्स्ट मैसेज या WhatsApp से कोड कैसे पाएँ ताकि आप कभी लॉक न हों।
 languages: [en, hi]
 fixture: demo-business
+narrator: heart
 music: calm
 icon: shield-check
 

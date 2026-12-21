@@ -9,6 +9,7 @@ summary:
   hi: WhatsApp Business खाता जोड़ें, मंज़ूर संदेश को Meta की समीक्षा के लिए टेम्पलेट बनाएँ, और ब्रॉडकास्ट के लिए तैयार हो जाएँ।
 languages: [en, hi]
 fixture: whatsapp-ready
+narrator: bella
 music: calm
 icon: "brand:whatsapp"
 
@@ -29,6 +30,7 @@ chapters:
           - en: Your customers live on WhatsApp! In this video, you'll set up WhatsApp, so you can send them offers and news.
             hi: आपके ग्राहक WhatsApp पर ही रहते हैं! इस वीडियो में, आप WhatsApp सेट करेंगे, ताकि आप उन्हें ऑफ़र और ख़बरें भेज सकें।
             speak: { hi: "आपके ग्राहक व्हाट्सऐप पर ही रहते हैं! इस वीडियो में, आप व्हाट्सऐप सेट करेंगे, ताकि आप उन्हें ऑफ़र और ख़बरें भेज सकें।" }
+            say_as: { live: to-live }
           - en: There's one rule to know first. A business can start a chat only with a message that Meta has approved. Meta calls these templates.
             hi: पहले एक नियम जान लें। कोई व्यवसाय चैट सिर्फ़ उसी संदेश से शुरू कर सकता है जिसे Meta ने मंज़ूर किया हो। Meta इन्हें टेम्पलेट कहता है।
             speak: { hi: "पहले एक नियम जान लें। कोई व्यवसाय चैट सिर्फ़ उसी संदेश से शुरू कर सकता है जिसे मेटा ने मंज़ूर किया हो। मेटा इन्हें टेम्पलेट कहता है।" }
@@ -91,6 +93,7 @@ chapters:
             hi: “टेम्पलेट भेजें” में, ब्रॉडकास्ट चुनें। यह वह संदेश है जो आपने स्टूडियो में लिखा और मंज़ूर किया, बिल्कुल किसी पोस्ट की तरह।
           - en: Its template name is filled in for you. Choose the language your customers read.
             hi: इसका टेम्पलेट नाम आपके लिए भर दिया गया है। वह भाषा चुनें जो आपके ग्राहक पढ़ते हैं।
+            say_as: { read: present }
           - en: Then the message type. Marketing is for offers and news. Utility is about something the customer did, like a booking. The type sets what Meta charges.
             hi: फिर संदेश का प्रकार। मार्केटिंग ऑफ़र और ख़बरों के लिए है। यूटिलिटी ग्राहक के किसी काम के बारे में है, जैसे बुकिंग। प्रकार से तय होता है कि Meta कितना शुल्क लेता है।
             speak: { hi: "फिर संदेश का प्रकार। मार्केटिंग ऑफ़र और ख़बरों के लिए है। यूटिलिटी ग्राहक के किसी काम के बारे में है, जैसे बुकिंग। प्रकार से तय होता है कि मेटा कितना शुल्क लेता है।" }

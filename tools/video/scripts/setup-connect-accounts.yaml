@@ -9,6 +9,7 @@ summary:
   hi: अपने पेज जोड़ने के लिए Google और Facebook में साइन इन करें, एक अभ्यास खाता आज़माएँ, और देखें कि हर प्लेटफ़ॉर्म क्या पढ़ता है।
 languages: [en, hi]
 fixture: demo-business
+narrator: heart
 music: calm
 icon: plug
 
@@ -33,6 +34,7 @@ chapters:
             hi: उस खाते पर यह सिर्फ़ आपकी अनुमति से पोस्ट करती है।
           - en: And you always sign in on the platform's own pages. So let's connect the accounts you already use!
             hi: और आप हमेशा प्लैटफ़ॉर्म के अपने पेज पर ही साइन इन करते हैं। तो चलिए, वे खाते जोड़ते हैं जो आप पहले से इस्तेमाल करते हैं!
+            say_as: { use: verb }
 
   - id: the-page
     title: { en: Connected accounts, hi: जुड़े हुए खाते }
@@ -126,8 +128,10 @@ chapters:
         say:
           - en: Numbers are read on their own, every few hours. You don't have to do anything.
             hi: आँकड़े अपने आप पढ़े जाते हैं, हर कुछ घंटों में। आपको कुछ नहीं करना पड़ता।
+            say_as: { read: past }
           - en: Want an older stretch of days? Open Sync numbers, choose what to read, and the days, and press Sync now.
             hi: पुराने दिनों के आँकड़े चाहिए? “आँकड़े सिंक करें” खोलें, चुनें कि क्या पढ़ना है, और कौन से दिन, फिर “अभी सिंक करें” दबाएँ।
+            say_as: { read: present }
           - en: Show details tells you the platform, the account's ID, and when it was connected.
             hi: “विवरण दिखाएँ” आपको प्लेटफ़ॉर्म, खाते की ID, और यह कब जोड़ा गया, बताता है।
             speak: { hi: "“विवरण दिखाएँ” आपको प्लेटफ़ॉर्म, खाते की आईडी, और यह कब जोड़ा गया, बताता है।" }

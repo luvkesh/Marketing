@@ -9,6 +9,7 @@ summary:
   hi: लोगों को बुलाएँ, तय करें कि हर व्यक्ति क्या कर सकता है और किन ब्रांड पर, और अपनी खुद की भूमिकाएँ बनाएँ।
 languages: [en, hi]
 fixture: team-member
+narrator: michael
 music: calm
 icon: users
 
@@ -50,6 +51,7 @@ chapters:
             hi: मेन्यू में सेटिंग्स खोलें, और फिर टीम।
           - en: Here is everyone who can use this account, with their role, their brands and whether they're active.
             hi: यहाँ हर वह व्यक्ति है जो इस खाते का उपयोग कर सकता है, उसकी भूमिका, उसके ब्रांड और वह सक्रिय है या नहीं।
+            say_as: { use: verb }
           - en: You started the account, so you're the Super Admin. The Super Admin has every right, including budgets, payments and deleting the account.
             hi: खाता आपने शुरू किया, इसलिए आप सुपर एडमिन हैं। सुपर एडमिन के पास हर अधिकार है, बजट, भुगतान और खाता हटाना भी।
         steps:
@@ -65,6 +67,7 @@ chapters:
         say:
           - en: To add someone, scroll down to Invite someone, and type their email address.
             hi: किसी को जोड़ने के लिए, नीचे “किसी को बुलाएँ” तक जाएँ, और उनका ईमेल पता लिखें।
+            say_as: { address: noun }
           - en: Then pick their role. Each role says, in one line, what it can do.
             hi: फिर उनकी भूमिका चुनें। हर भूमिका एक पंक्ति में बताती है कि वह क्या कर सकती है।
           - en: An analyst, for example, looks after your data sources and reads the activity history, but can't publish anything.
@@ -100,6 +103,7 @@ chapters:
             hi: अभी यहाँ से कोई ईमेल नहीं जाता, इसलिए लिंक उन्हें खुद भेजें।
           - en: They sign in with that same email address, and press Accept and join. Until then, you'll find them under Open invitations.
             hi: वे उसी ईमेल पते से साइन इन करते हैं, और “स्वीकार करें और जुड़ें” दबाते हैं। तब तक, वे आपको “खुले आमंत्रण” में मिलेंगे।
+            say_as: { address: noun }
         steps:
           - { do: click, target: { role: button, name: Create invitation }, line: 0 }
           - { do: ring, target: { label: Invitation link }, line: 1 }
@@ -177,6 +181,7 @@ chapters:
           - en: Riya joined as a marketer. Press Change rights on her row, and pick the Ads manager role.
             hi: रिया एक मार्केटर के रूप में जुड़ी थीं। उनकी पंक्ति में “अधिकार बदलें” दबाएँ, और “ऐड्स मैनेजर” भूमिका चुनें।
             speak: { en: "[Riya](/ɹˈiə/) joined as a marketer. Press Change rights on her row, and pick the Ads manager role." }
+            say_as: { row: line }
           - en: She only runs ads for the holidays brand, so choose Only the brands ticked below, and tick Sunrise Holidays.
             hi: वे सिर्फ़ हॉलिडे ब्रांड के विज्ञापन चलाती हैं, इसलिए “सिर्फ़ ये ब्रांड” चुनें, और सनराइज़ हॉलिडेज़ पर टिक करें।
           - en: Press Save rights. The change applies from her very next click.

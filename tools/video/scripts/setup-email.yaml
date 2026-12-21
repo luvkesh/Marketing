@@ -9,6 +9,7 @@ summary:
   hi: अपना ईमेल प्रदाता जोड़ें, वे संपर्क जोड़ें जिन्होंने आपसे सुनने की सहमति दी, और अपना पहला अभियान लिखें, जाँचें और तय समय पर भेजें।
 languages: [en, hi]
 fixture: email-ready
+narrator: aoede
 music: calm
 icon: mail
 
@@ -77,6 +78,7 @@ chapters:
             hi: दो लोग यहाँ पहले से हैं। सारांश दिखाता है कि उनमें से कितनों को ईमेल भेजा जा सकता है।
           - en: Have a list already? Import a file brings in a whole spreadsheet at once.
             hi: पहले से कोई सूची है? “फ़ाइल इम्पोर्ट करें” से पूरी स्प्रेडशीट एक साथ आ जाती है।
+            say_as: { import: verb }
         steps:
           - { do: ring, target: { role: region, name: Summary }, line: 1 }
           - { do: ring, target: { role: button, name: Import a file }, line: 2 }
@@ -86,10 +88,12 @@ chapters:
         say:
           - en: Or add one person by hand. Press Add a contact, and type their email address.
             hi: या किसी एक व्यक्ति को ख़ुद जोड़ें। “संपर्क जोड़ें” दबाएँ, और उनका ईमेल पता लिखें।
+            say_as: { address: noun }
           - en: If they agreed to marketing email, tick it, and say how they agreed. For example, the newsletter box on your website.
             hi: अगर उन्होंने मार्केटिंग ईमेल की सहमति दी है, तो टिक करें, और बताएँ कि कैसे। जैसे, आपकी वेबसाइट पर न्यूज़लेटर बॉक्स।
           - en: That record matters. Every batch checks it again, so nobody who said no is ever emailed.
             hi: यह रिकॉर्ड ज़रूरी है। हर बैच इसे फिर से जाँचता है, ताकि जिसने मना किया उसे कभी ईमेल न जाए।
+            say_as: { record: noun }
         steps:
           - { do: click, target: { role: button, name: Add a contact }, line: 0 }
           - { do: type, target: { label: Email, exact: true }, text: meera@example.com, line: 0 }
@@ -116,6 +120,7 @@ chapters:
             hi: सिर्फ़ कुछ लोगों को भेजना है? “भेजने वाला और किसे मिलेगा” में, संपर्कों को उनके टैग से चुनें।
           - en: And under Test two subject lines, write a second one. Half the people get each, and you'll see which did better.
             hi: और “दो विषय पंक्तियाँ आज़माएँ” में, दूसरी पंक्ति लिखें। आधे लोगों को एक मिलती है, आधों को दूसरी, और आप देखेंगे कि कौन बेहतर रही।
+            say_as: { subject: noun }
         steps:
           - { do: zoom, target: { role: region, name: Write a campaign }, scale: 1.3, line: 0 }
           - { do: ring, target: { text: Ready to send, nth: 0 }, line: 0 }
@@ -168,5 +173,7 @@ chapters:
             hi: बस इतना ही! आपका प्रदाता जुड़ गया है।
           - en: Your contacts are there, with their agreement on record.
             hi: आपके संपर्क मौजूद हैं, उनकी सहमति के रिकॉर्ड के साथ।
+            say_as: { record: noun }
           - en: And your campaign is written, tested and ready. When you press Send campaign, it goes out in batches, and the campaign page shows how many were delivered, and how each subject line did.
             hi: और आपका अभियान लिखा, जाँचा और तैयार है। जब आप “अभियान भेजें” दबाते हैं, तो यह बैचों में जाता है, और अभियान पेज दिखाता है कि कितने डिलीवर हुए, और हर विषय पंक्ति कैसी रही।
+            say_as: { subject: noun }

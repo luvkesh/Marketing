@@ -179,7 +179,7 @@ fill that also as we are showing a 24x7x365 team." The fifth pass:
 Of the fifth cut, once it was live (2026-12-20): "Main story: 1. You get the idea voiceover is
 still not having the effect. It's like an excited rhetorical question. 2. Later parts of the
 video are still not replaced with the newer screens. Those have already been approved. 3.
-Replace it on the home-screen." The sixth pass, which is the film here:
+Replace it on the home-screen." The sixth pass:
 
 - **An excited question** (1). The line ends "You get the idea, right?", and the voice goes up
   on "right?". The speech model lets a question fall at its end, whatever melody it is given,
@@ -201,6 +201,27 @@ Replace it on the home-screen." The sixth pass, which is the film here:
 - **On the home page** (3). These files replace the fifth cut's on the landing page.
 - **The length** is unchanged: 119.375 seconds, 29 lines.
 
+The owner had also asked (2026-12-20): "Add an option to create multi lingual and multi currency
+content and regional Indian conent and promote in specific geographic locations. On the main app
+and also add in the presentation style and video." Once the app had it (markets: a place, its
+languages and its currency, on the "Languages and markets" page), the seventh pass, which is the
+film here, adds a scene to the setup step:
+
+- **Add a market.** On the demo business, which already sells in Tamil Nadu (Tamil) and
+  Bengaluru (Kannada), the state of Maharashtra is picked, Marathi is ticked and "Add market"
+  is pressed; the new market "Maharashtra, India" appears under the others, in rupees. The voice
+  says "Selling in more places? Add a market, with its own language and currency." and the
+  picture "Each post can have its own version, checked and approved by a person. Ads can aim at
+  states and cities." That is what the app does today: a person writes and approves a market's
+  version of a post, and an ad's audience can name Indian states and cities. The app can also
+  draft a version with AI, but that step is not switched on yet, so the film does not show or
+  promise it.
+- **Still under two minutes.** The scene takes five seconds. The levels line became one
+  sentence ("Start with suggestions only. Let it ask you first, or run routine work by itself,
+  inside your rules."), the result goes straight to the planned month (the "So, what do you
+  get?" card is gone), and its last two lines are a little shorter. Still 119.375 seconds; 29
+  lines, 29 parts on the page.
+
 So this cut is a story in four parts:
 
 1. **The problem** (motion graphics): the work piles up, every channel wants something, and
@@ -209,7 +230,8 @@ So this cut is a story in four parts:
    by side with what each one does, then everyone else.
 3. **The steps**, each opened by a numbered card and then shown as real actions in the app:
    set it up once (the website and Instagram page typed in, the app reading the website,
-   the filled-in answers checked, goals tapped, the four kinds of account it connects to);
+   the filled-in answers checked, goals tapped, a market added in another state, the four
+   kinds of account it connects to);
    decide how much the AI does on its own (the five levels, a preview of a level change that
    is not saved, pausing the brand); the daily check-in (a card that says when it is needed,
    Home shows one approval waiting, it is read and approved, a post is dragged to another day
@@ -237,7 +259,7 @@ print says, so the voice does not claim it is read.
 | Channel logos | The official marks of Instagram, Facebook, WhatsApp, YouTube, X, Threads, Pinterest, Google, Google Ads, Google Analytics and Google Search Console, from the app's own list (`lib/channel-brands.ts`, Simple Icons 16.41.0), drawn as the app's tiles (`ChannelLogo tile`): the unaltered mark in white on the brand's own colour, or in its own colours on white. They are shown small, only to say which accounts and channels the product works with. The website and email tiles are not brands: they are the globe and envelope of the Lucide icon set the app already uses. | Each mark belongs to its owner. Used to name the service, not as our branding; never redrawn, stretched or combined. Lucide (`lucide-react` 1.94.0) is under the ISC License. |
 | Voice | A computer voice, not a recording of a person: the Kokoro v1.0 text-to-speech model (Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M). The sound is the model's voice `af_heart` (American English, female); its melody and rhythm are moved toward and a little past those of the model's voice `af_sarah`, which gives a livelier delivery at the same pitch. Speed 1.05. Run on our own machine with the `kokoro-onnx` package (https://github.com/thewh1teagle/kokoro-onnx, model files from its `model-files-v1.0` release) and the model's own pronunciation step, `misaki` (https://github.com/hexgrad/misaki). | The model and `misaki` are under the Apache License 2.0 and `kokoro-onnx` under the MIT License; all allow commercial use. |
 | Music | Original. A script (`music2.py`) builds every sound from sine waves, sawtooth waves and noise: no samples, loops or recordings from anywhere else. | Ours. No outside licence is needed. |
-| Sound effects | Original. A script (`sfx.py`) reads the film's plan and makes each sound at the moment of its action, from sine waves shaped into small tuned instruments (taps, plucks, bells, a thumb piano, bubbles, low thuds, notes played backwards): 143 in all, 74 different kinds, each tuned to the chord under it. No noise whoosh, no samples. | Ours. No outside licence is needed. |
+| Sound effects | Original. A script (`sfx.py`) reads the film's plan and makes each sound at the moment of its action, from sine waves shaped into small tuned instruments (taps, plucks, bells, a thumb piano, bubbles, low thuds, notes played backwards): 145 in all, 76 different kinds, each tuned to the chord under it. No noise whoosh, no samples. | Ours. No outside licence is needed. |
 
 Read on 2026-12-19: the licence files shipped with the `kokoro-onnx` and `misaki` packages, and
 the Apache License 2.0 text in the Kokoro v1.0 model package. The voice is the one the owner
@@ -311,15 +333,16 @@ cut's settings it came to 14.19 MB and 6.05 MB, over both ceilings. So the two M
 half a step lighter, `-crf 29.5` and `-crf 33`: 13.53 MB and 5.83 MB (the spare stays at
 `-crf 49`, 5.66 MB). Measured on four frames against the drawn picture, the sharp file is
 34.8 to 39.9 dB PSNR; the smallest text of the Fix a drop screen, compared side by side at
-full size, reads the same. The poster must stay a frame of the goals scene: the page
+full size, reads the same. The seventh cut, at the same settings, is 13.64 MB, 5.85 MB and
+5.72 MB, and the sharp file 35.0 to 39.3 dB PSNR. The poster must stay a frame of the goals scene: the page
 describes that picture to screen readers.
 
 ## Making it again
 
 The sources are kept with the project's files (`landing-video/source`, the folders
-`v7-story`, `v8-story`, `v9-story`, `v10-story`, `v11-story` and `v12-story`, one for each cut, with a README), not here:
+`v7-story`, `v8-story`, `v9-story`, `v10-story`, `v11-story`, `v12-story` and `v13-story`, one for each cut, with a README), not here:
 `lines.json` (the words), `story.py` (scenes, beats and timings, from the lengths of the
-recorded lines and clips), `rec.js` and `clips.js` (the recorder and the eight recorded
+recorded lines and clips), `rec.js` and `clips.js` (the recorder and the nine recorded
 clips), `scan_site.py` (the stand-in website for the setup scene), `seed-weekends.js` (the
 weekend posts of the demo calendar), `mkbrands.js` (the logo tiles, from the app's list), `film.html` and
 `render.js` (the layout page and the frame-by-frame draw), `audit-text.js` (the check for cut

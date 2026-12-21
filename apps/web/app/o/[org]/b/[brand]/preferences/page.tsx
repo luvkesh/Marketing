@@ -1,4 +1,4 @@
-import { Button, Card, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import { Button, Card, Field, Input, PageHeader, Select } from "@mos/ui";
 import { cookies } from "next/headers";
 
 import { ActionForm } from "@/components/action-form";
@@ -90,7 +90,7 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
               </Select>
             </Field>
           </ActionForm>
-          <InlineAlert tone="info" title={t("prefs.language.preview")} />
+          <p className="text-[13px] text-fg-muted">{t("prefs.language.preview")}</p>
         </Card>
 
         {twoStep?.available || channels.length > 0 ? (

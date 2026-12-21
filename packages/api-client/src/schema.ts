@@ -4676,6 +4676,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect With Token
+         * @description Connect an account with a token the person pasted (a Mastodon access token, a
+         *     Discord webhook link): checked with the platform, sealed, then connected through the
+         *     Action Gateway.
+         */
+        post: operations["connect_with_token_api_v1_orgs__org_id__brands__brand_id__integrations_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/pages": {
         parameters: {
             query?: never;
@@ -16668,6 +16690,8 @@ export interface components {
             simulated: boolean;
             /** Sync Resources */
             sync_resources: string[];
+            /** @description Set when it connects with a pasted token instead of a sign-in. */
+            token_sign_in?: components["schemas"]["TokenSignInOut"] | null;
             /** Unavailable Markets */
             unavailable_markets: string[];
             /** Version */
@@ -30142,6 +30166,52 @@ export interface components {
              */
             orders_note: string;
         };
+        /** TokenConnectIn */
+        TokenConnectIn: {
+            /**
+             * Fields
+             * @description The connector's token_sign_in fields by key. Secrets are sealed and never returned.
+             */
+            fields: {
+                [key: string]: string;
+            };
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            /** Platform */
+            platform: string;
+        };
+        /** TokenFieldOut */
+        TokenFieldOut: {
+            /**
+             * Help
+             * @description Where to find it on the platform, in plain words.
+             */
+            help: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Pattern
+             * @description A pattern the value must match (Python re).
+             */
+            pattern: string | null;
+            /**
+             * Secret
+             * @description Sealed and never shown again (a token).
+             */
+            secret: boolean;
+        };
+        /**
+         * TokenSignInOut
+         * @description What a person pastes to connect it, and the platform's page on making the token.
+         */
+        TokenSignInOut: {
+            /** Fields */
+            fields: components["schemas"]["TokenFieldOut"][];
+            /** How To */
+            how_to: string;
+        };
         /**
          * TouchpointBody
          * @description Where the customer came from before the order: the landing page's address (its UTM
@@ -42968,6 +43038,51 @@ export interface operations {
         };
         responses: {
             /** @description Already connected with this sign-in. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_with_token_api_v1_orgs__org_id__brands__brand_id__integrations_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenConnectIn"];
+            };
+        };
+        responses: {
+            /** @description Already connected with this token. */
             200: {
                 headers: {
                     [name: string]: unknown;

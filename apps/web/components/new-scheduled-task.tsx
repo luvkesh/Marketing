@@ -46,6 +46,7 @@ const ICON: Record<KindKey, ArtName> = {
   trend_check: "trending-up",
   research_question: "lightbulb",
   weekly_review: "list-checks",
+  ai_search_check: "bot",
   approval_digest: "mail",
 };
 

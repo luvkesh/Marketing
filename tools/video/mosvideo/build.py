@@ -23,13 +23,13 @@ from typing import Any
 import cv2
 import numpy as np
 
-from mosvideo import PIPELINE_VERSION
+from mosvideo import PIPELINE_VERSION, hear
 from mosvideo.audio import mix, vtt
 from mosvideo.film import Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.plan import sync_problems
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
-from mosvideo.voice import RATE, speak
+from mosvideo.voice import RATE, narrator_for, speak, take_path
 
 HERE = Path(__file__).resolve().parents[1]
 MB_PER_MINUTE = 4.0
@@ -67,6 +67,20 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
             small = np.asarray(cv2.resize(img, (192, 108), interpolation=cv2.INTER_AREA), np.uint8) >> 4
             h.update(small.tobytes())
     return h.hexdigest()[:24]
+
+
+def heard_wrong(text: str, take: np.ndarray, narrator: str, music: str) -> str | None:
+    return hear.check(text, take, RATE, take_path(text, "en", narrator, music))
+
+
+def screen_problems(rec: dict[str, Any], rec_dir: Path) -> list[str]:
+    """Bugs the recorder saw on screen, and pictures that came out blank."""
+    out = [f"{g['scene']} ({g['shot']}): {g['what']}" for g in rec.get("glitches", [])]
+    for png in sorted(rec_dir.glob("s*.png")):
+        img = cv2.imread(str(png), cv2.IMREAD_GRAYSCALE)
+        if img is not None and float(np.std(cv2.resize(img, (320, 180)))) < 2.0:
+            out.append(f"{png.name}: the picture is blank")
+    return out
 
 
 def _shape(rec: dict[str, Any]) -> Any:
@@ -125,6 +139,8 @@ def build_one(
         log(f"{script.id}: recording")
         _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", args.web)
     rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
+    if rec is not None and rec_dir is not None and (seen := screen_problems(rec, rec_dir)):
+        raise RuntimeError(f"{script.id}: the screen shows a bug: " + "; ".join(seen))
     fp = fingerprint(script, rec_dir)
     langs = [lang for lang in script.languages if not args.languages or lang in args.languages.split(",")]
     out = args.out / script.id / fp
@@ -158,10 +174,26 @@ def build_one(
         lw = work / lang
         lw.mkdir(exist_ok=True)
         log(f"{script.id}/{lang}: voice")
+        who = narrator_for(script.id, script.narrator)
         title_audio = (
-            speak(script.title[lang] + ".", lang) if lang == "en" else speak(script.title[lang], lang)
+            speak(script.spoken_title(lang) + ".", lang, who, script.music)
+            if lang == "en"
+            else speak(script.title[lang], lang, who, script.music)
         )
-        lines = {s.id: [speak(line.spoken(lang), lang) for line in s.say] for s in script.scenes()}
+        lines = {
+            s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say]
+            for s in script.scenes()
+        }
+        if lang == "en":
+            # Every take listened to: it must say its line (mosvideo/hear.py).
+            misheard = [
+                f"{s.id} line {i}: {m}"
+                for s in script.scenes()
+                for i, line in enumerate(s.say)
+                if (m := heard_wrong(line.spoken(lang), lines[s.id][i], who, script.music))
+            ]
+            if misheard:
+                raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(misheard))
         durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
         p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
         log(f"{script.id}/{lang}: {p.total:.1f} s; overlays")
@@ -233,7 +265,10 @@ def record_only(script_id: str, web: str) -> int:
     (work / "script.json").write_text(script.model_dump_json(by_alias=True))
     _node("record.mjs", str(work / "script.json"), str(work / "rec"), "--web", web)
     print(f"recorded: {work / 'rec'}")
-    return 0
+    seen = screen_problems(json.loads((work / "rec" / "rec.json").read_text()), work / "rec")
+    for what in seen:
+        print(f"bug on screen: {what}")
+    return 1 if seen else 0
 
 
 def _poster(film: Film, p: Any, path: Path) -> None:

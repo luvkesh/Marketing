@@ -19,6 +19,9 @@ import {
   VOICE_SAMPLES,
   exampleSpend,
   examplePlan,
+  MARKETS,
+  MARKET_SLIP,
+  checkMarketVersion,
   mayIncrease,
   publishStage,
   rupees,
@@ -115,6 +118,20 @@ describe("landing page interactive examples", () => {
       expect(slides.slice(1).some((w) => /^[a-z]/.test(w))).toBe(true);
       expect(/^[A-Z]/.test(slides[0] ?? "")).toBe(true);
     }
+  });
+
+  it("checks each market version: prices in the market's currency, figures kept", () => {
+    expect(new Set(MARKETS.map((m) => m.language)).size).toBeGreaterThanOrEqual(4);
+    expect(MARKETS.some((m) => m.currency.code !== "INR")).toBe(true);
+    for (const m of MARKETS) {
+      expect(m.places.length).toBeGreaterThan(0);
+      expect(checkMarketVersion(m, m.text).every((c) => c.ok), m.id).toBe(true);
+    }
+    const dubai = MARKETS.find((m) => m.id === "dubai")!;
+    const slip = checkMarketVersion(dubai, MARKET_SLIP);
+    expect(slip.find((c) => c.id === "prices")?.ok).toBe(false);
+    expect(slip.find((c) => c.id === "prices")?.detail).toContain("not in AED");
+    expect(checkMarketVersion(dubai, "Kerala this weekend.").every((c) => c.ok)).toBe(false);
   });
 
   it("has a different draft for every voice and channel, with no prices or promises", () => {

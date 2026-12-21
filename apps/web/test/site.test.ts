@@ -80,7 +80,7 @@ describe("landing page search data", () => {
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
       duration: "PT119.375S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
-      uploadDate: "2026-12-20T00:00:00+05:30",
+      uploadDate: "2026-12-21T00:00:00+05:30",
     });
     const software = data["@graph"].find((n) => n["@type"] === "SoftwareApplication");
     expect(software?.image).toBe("https://marketing.example.com/landing/tour-poster.webp");
@@ -141,6 +141,12 @@ describe("landing page search data", () => {
     // that said "each one solving one problem": that "does not sound positive as it sounds like they are
     // under-powered. Rather say, You get an 'army of resources'", show three "together on 1 screen", "Then
     // show all the other agents together". So the voice says an army of experts right after the name.
+    // The owner, of the fifth cut: "You get the idea voiceover is still not having the effect. It's like an
+    // excited rhetorical question." So the line ends as a question; the recording goes up on "right?".
+    expect(VIDEO_TOUR.parts.find((p) => p.title === "And many more.")?.say).toMatch(/You get the idea, right\?$/);
+    // And of their note ten (a number that drops goes "directly from reports to action screen"): the weekly
+    // part shows that step, and promises places to start, not a found cause (the app says the same).
+    expect(VIDEO_TOUR.parts.find((p) => p.title === "A number dropped? Fix it from here.")?.say).toMatch(/where it fell, and what you can do/);
     const team = VIDEO_TOUR.parts.findIndex((p) => p.title === "An army of experts.");
     expect(team).toBe(VIDEO_TOUR.parts.findIndex((p) => p.title === "There's a calmer way.") + 1);
     expect(VIDEO_TOUR.parts[team]?.say).toMatch(/an army of experts.*master of its craft/i);
@@ -212,7 +218,7 @@ describe("landing page search data", () => {
     expect(videoPartAt(80)?.title).toBe("Step three: your daily check-in.");
     expect(videoPartAt(87)?.title).toBe("Approve with one click.");
     expect(videoPartAt(98)?.title).toBe("See what's growing, and what isn't.");
-    expect(videoPartAt(101)?.title).toBe("Straight from your own accounts.");
+    expect(videoPartAt(101)?.title).toBe("A number dropped? Fix it from here.");
     expect(videoPartAt(119.3)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });

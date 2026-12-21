@@ -1039,7 +1039,7 @@ export default function CssLibrary() {
             sgd-art-hand · sgd-art-outline · sgd-art-poster · sgd-art-serif · sgd-btn-small · sgd-cal · sgd-cal-badge ·
             sgd-cal-has-pic · sgd-cal-on · sgd-cal-pic · sgd-carousel-arrow · sgd-carousel-bar · sgd-carousel-dots ·
             sgd-carousel-note · sgd-carousel-strip · sgd-carousel-track · sgd-daily · sgd-daily-head · sgd-daily-note ·
-            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
+            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-mk · sgd-mk-actions · sgd-mk-ad · sgd-mk-checks · sgd-mk-done · sgd-mk-facts · sgd-mk-kicker · sgd-mk-mark · sgd-mk-market · sgd-mk-name · sgd-mk-original · sgd-mk-places · sgd-mk-text · sgd-mk-version · sgd-mk-why · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
             sgd-post-avatar · sgd-post-bar · sgd-post-chat · sgd-post-cta · sgd-post-dots · sgd-post-email · sgd-post-head ·
             sgd-post-headline · sgd-post-kicker · sgd-post-line · sgd-post-url · sgd-post-web · sgd-post-word · sgd-post-words ·
             sgd-reel · sgd-reel-caption · sgd-reel-foot · sgd-reel-progress · sgd-reel-rail · sgd-reel-scene · sgd-reel-stage ·
@@ -1060,7 +1060,7 @@ export default function CssLibrary() {
             sgm-chapnav · sgm-chapnav-n · sgm-chapters · sgm-expand · sgm-flow · sgm-from-left · sgm-from-right · sgm-head ·
             sgm-hub · sgm-hub-node · sgm-hub-soon · sgm-intro · sgm-intro-title · sgm-p2-chip · sgm-p2-demand · sgm-p2-end ·
             sgm-p2-lead · sgm-p2-title · sgm-par · sgm-pin · sgm-pin-end · sgm-pin-item · sgm-pin-stage · sgm-pin-title ·
-            sgm-pin2 · sgm-pin2-stage · sgm-progress · sgm-ring · sgm-ring-back · sgm-stage · sgm-stagger · sgm-tilt · sgm-zoom
+            sgm-pin2 · sgm-pin2-stage · sgm-progress · sgm-reveal · sgm-ring · sgm-ring-back · sgm-stage · sgm-stagger · sgm-tilt · sgm-zoom
           </code>
         </Section>
       </main>

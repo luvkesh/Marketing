@@ -10,6 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
+narrator: heart
 icon: "brand:whatsapp"
 
 chapters:
@@ -101,6 +102,7 @@ chapters:
           - en: When a customer messages you, a 24-hour window opens, and every new message from them starts it again.
             hi: जब ग्राहक आपको मैसेज करता है, तो चौबीस घंटे की एक विंडो खुलती है, और उनका हर नया मैसेज उसे फिर से शुरू कर देता है।
           - en: Inside the window you can reply freely, in your own words. Once it closes, you can only send an approved template. So answer while the customer is still there!
+            say_as: { closes: to-close }
             hi: विंडो के अंदर आप खुलकर, अपने शब्दों में जवाब दे सकते हैं। बंद होने के बाद सिर्फ़ मंज़ूर टेम्पलेट भेज सकते हैं। इसलिए जवाब तभी दीजिए जब ग्राहक अभी वहीं है!
 
   - id: routine

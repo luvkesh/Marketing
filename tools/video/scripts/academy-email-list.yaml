@@ -10,6 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
+narrator: fenrir
 icon: mail
 
 chapters:
@@ -27,6 +28,7 @@ chapters:
           icon: mail
         say:
           - en: Your followers on Instagram or Facebook live on someone else's app. If the app changes its rules, fewer of them may see you.
+            say_as: { live: to-live }
             hi: इंस्टाग्राम या फ़ेसबुक पर आपके फ़ॉलोअर्स किसी और के ऐप पर रहते हैं। ऐप अपने नियम बदले, तो उनमें से कम लोग आपको देख पाएँगे।
           - en: An email list is different. It's yours, and you decide when people hear from you.
             hi: ईमेल लिस्ट अलग है। वह आपकी अपनी है, और आप तय करते हैं कि लोग आपसे कब सुनें।
@@ -62,6 +64,7 @@ chapters:
           - en: Start with consent. Never buy a list or copy addresses from somewhere else, and never tick the sign-up box for people.
             hi: शुरुआत सहमति से करें। कभी लिस्ट न ख़रीदें, कहीं और से पते कॉपी न करें, और लोगों के लिए साइन अप का बॉक्स पहले से टिक न करें।
           - en: Gmail's own sender guidelines ask for exactly this. Send only to people who signed up, and confirm each address before you add it.
+            say_as: { address: noun }
             hi: जीमेल के अपने सेंडर नियम यही कहते हैं। सिर्फ़ उन्हें भेजें जिन्होंने साइन अप किया, और हर पता जोड़ने से पहले उसे पक्का करें।
           - en: And tell people plainly what they'll get, and how often. Then a yes really means yes.
             hi: और लोगों को साफ़ बताएँ कि उन्हें क्या मिलेगा, और कितनी बार। तब हाँ का मतलब सच में हाँ होता है।
@@ -113,6 +116,7 @@ chapters:
           - en: Someone who just booked a trip is often happy to hear about the next one!
             hi: जिसने अभी अभी ट्रिप बुक की है, वह अक्सर अगली ट्रिप के बारे में सुनकर ख़ुश होता है!
           - en: Whatever the place, keep the form short. An email address is enough to begin with, and a name is a nice extra.
+            say_as: { address: noun }
             hi: जगह कोई भी हो, फ़ॉर्म छोटा रखें। शुरुआत के लिए ईमेल पता काफ़ी है, और नाम मिल जाए तो और अच्छा।
 
   - id: keep-it-clean
@@ -153,6 +157,7 @@ chapters:
         caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
         say:
           - en: In AutoGrow X, your list lives on the Contacts page. You can add a contact or import a file, and record how each person agreed.
+            say_as: { lives: to-live, import: verb, record: verb }
             hi: ऑटोग्रो एक्स में, आपकी लिस्ट कॉन्टैक्ट्स पेज पर रहती है। आप एक कॉन्टैक्ट जोड़ सकते हैं या फ़ाइल इम्पोर्ट कर सकते हैं, और लिख सकते हैं कि हर व्यक्ति ने सहमति कैसे दी।
           - en: It shows how many people can be emailed. And the do-not-contact list keeps every stop for good.
             hi: यह दिखाता है कि कितने लोगों को ईमेल भेजा जा सकता है। और डू नॉट कॉन्टैक्ट लिस्ट हर मना करने को हमेशा के लिए याद रखती है।

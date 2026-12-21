@@ -9,7 +9,8 @@ summary:
   hi: ऐसे क्रिएटर्स चुनें जिनके फ़ॉलोअर्स आपके ग्राहक हैं, और हर बात लिखित में तय करें।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: upbeat
+narrator: michael
 icon: users
 
 chapters:
@@ -50,6 +51,7 @@ chapters:
           - en: Start with fit, not follower count. Does this person talk about the things you sell, to people in the places you serve?
             hi: फ़ॉलोअर्स की गिनती से नहीं, सही मेल से शुरू कीजिए। क्या यह व्यक्ति उन चीज़ों की बात करता है जो आप बेचते हैं, उन लोगों से जो आपके इलाकों में हैं?
           - en: Then read the comments. Real questions and real conversations tell you far more than a big number.
+            say_as: { read: present }
             hi: फिर कमेंट्स पढ़िए। असली सवाल और असली बातचीत, किसी बड़ी गिनती से कहीं ज़्यादा बताते हैं।
           - en: Look through many of their posts, not only the best one. You want someone who is steady, not lucky once.
             hi: उनकी कई पोस्ट देखिए, सिर्फ़ सबसे अच्छी वाली नहीं। आपको ऐसा व्यक्ति चाहिए जो लगातार अच्छा हो, सिर्फ़ एक बार किस्मत से नहीं।
@@ -103,6 +105,7 @@ chapters:
           - en: In India, the ASCI guidelines ask creators to label paid posts clearly. That includes free trips and gifts, not only money!
             hi: भारत में, ए एस सी आई के दिशानिर्देश कहते हैं कि क्रिएटर्स पेड पोस्ट पर साफ़ लेबल लगाएँ। इसमें सिर्फ़ पैसा नहीं, मुफ़्त ट्रिप और गिफ़्ट भी आते हैं!
           - en: The label, such as Ad or Collaboration, goes at the start where people will see it, not hidden among hashtags. The platform's own paid partnership tag is used as well, not instead.
+            say_as: { used: verb }
             hi: लेबल, जैसे ऐड या कोलैबोरेशन, शुरुआत में लगता है जहाँ लोग उसे देख सकें, हैशटैग के बीच छिपा नहीं। प्लेटफ़ॉर्म का अपना पेड पार्टनरशिप टैग भी साथ में लगता है, उसकी जगह नहीं।
 
       - id: after-the-post
@@ -119,6 +122,7 @@ chapters:
           - en: Give each creator their own link, so you can see who sent people your way. And ask new customers how they heard of you.
             hi: हर क्रिएटर को उसका अपना लिंक दीजिए, ताकि पता चले कि लोग किसके ज़रिए आए। और नए ग्राहकों से पूछिए कि उन्हें आपके बारे में कैसे पता चला।
           - en: When the post goes live, answer questions in its comments too. Then thank the creator. The best partnerships often grow over many posts.
+            say_as: { live: on-air }
             hi: पोस्ट लाइव होने पर, उसके कमेंट्स में आए सवालों का जवाब भी दीजिए। फिर क्रिएटर को धन्यवाद कहिए। सबसे अच्छी साझेदारी अक्सर कई पोस्ट में आगे बढ़ती है।
   - id: routine
     title: { en: "A weekly routine", hi: "हर हफ़्ते का तरीका" }

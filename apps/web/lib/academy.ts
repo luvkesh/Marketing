@@ -11,6 +11,11 @@ export type Academy = components["schemas"]["AcademyOut"];
 export type VideoSummary = components["schemas"]["VideoSummary"];
 export type Video = components["schemas"]["VideoOut"];
 
+/** The channel whose official logo a module shows (course.yaml icon brand:<key>), if any. */
+export function moduleBrand(icon: string): string | null {
+  return icon.startsWith("brand:") ? icon.slice(6) : null;
+}
+
 /** A module's picture: course.yaml names one of the app's icons; the course's own otherwise. */
 export function moduleArt(icon: string): ArtName {
   return (ART as readonly string[]).includes(icon) ? (icon as ArtName) : "library";

@@ -57,6 +57,7 @@ from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 from typing import Any, Final
 
 from mos.connectors.sdk import AdBudget, Ads, PermanentError
+from mos.core import places
 from mos.core.money import exponent
 
 GENDERS: Final = ("female", "male")
@@ -64,7 +65,6 @@ MAX_LOCATIONS: Final = 50
 MAX_LANGUAGES: Final = 20
 MAX_INTERESTS: Final = 25
 MAX_IMAGES: Final = 10
-_COUNTRY = re.compile(r"^[A-Z]{2}$")
 _LANGUAGE = re.compile(r"^[a-z]{2,3}$")
 _INTEREST = re.compile(r"^\d{1,20}$")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -314,8 +314,9 @@ class Interest:
 
 @dataclass(frozen=True)
 class Audience:
-    """Who an ad group reaches: countries (ISO 3166-1 alpha-2), ages (``age_max`` 65 means
-    65 and over), genders (none: everyone), languages (ISO 639) and interests."""
+    """Who an ad group reaches: places (``mos.core.places``: countries, states and cities),
+    ages (``age_max`` 65 means 65 and over), genders (none: everyone), languages (ISO 639)
+    and interests."""
 
     locations: tuple[str, ...]
     age_min: int = 18
@@ -342,10 +343,11 @@ def read_audience(raw: Any) -> Audience:
         raise PermanentError("an audience is {locations, age_min, age_max, …}")
     locations = raw.get("locations")
     if not isinstance(locations, list) or not 1 <= len(locations) <= MAX_LOCATIONS:
-        raise PermanentError(f"an audience names 1 to {MAX_LOCATIONS} countries")
-    countries = tuple(sorted({str(x).strip().upper() for x in locations}))
-    if not all(_COUNTRY.match(x) for x in countries):
-        raise PermanentError("locations are two-letter country codes")
+        raise PermanentError(f"an audience names 1 to {MAX_LOCATIONS} places")
+    try:
+        countries = tuple(places.normalize([str(x) for x in locations]))
+    except ValueError as e:
+        raise PermanentError(f"locations: {e}") from None
     ages = (raw.get("age_min", 18), raw.get("age_max", 65))
     if not all(isinstance(a, int) and not isinstance(a, bool) and 13 <= a <= 65 for a in ages):
         raise PermanentError("ages are whole years from 13 to 65")
@@ -384,9 +386,12 @@ def audience_refusals(ads: Ads, audience: Audience) -> list[str]:
         "languages": bool(audience.languages),
         "interests": bool(audience.interests),
     }
+    if any(places.parse(x).kind != "country" for x in audience.locations):
+        asked["local_places"] = True
     for field_name, used in asked.items():
         if used and field_name not in ads.audience_fields:
-            out.append(f"{ads.name} ad groups take no {field_name} here")
+            words = "states or cities" if field_name == "local_places" else field_name
+            out.append(f"{ads.name} ad groups take no {words} here")
     if ads.age_steps is not None:
         steps = ads.age_steps
         ends = {s - 1 for s in steps[1:]} | {65}

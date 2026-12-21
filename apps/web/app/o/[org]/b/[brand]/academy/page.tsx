@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Art } from "@/components/art";
-import { type ArtName } from "@/lib/art";
-import { type VideoSummary, minutes, moduleArt, said, share, videoHref } from "@/lib/academy";
+import { ChannelLogo } from "@/components/channel-logo";
+import { type VideoSummary, minutes, moduleArt, moduleBrand, said, share, videoHref } from "@/lib/academy";
 import { api, data } from "@/lib/api";
 import { preferences } from "@/lib/preferences-server";
 import { SITE_NAME } from "@/lib/site";
@@ -77,7 +77,7 @@ export default async function AcademyPage({ params }: { params: Promise<{ org: s
                     video={g.video}
                     title={said(g.video.title, lang)}
                     summary={said(g.video.summary, lang)}
-                    art="clapperboard"
+                    icon="clapperboard"
                     finished={Boolean(g.finished_at)}
                     lang={lang}
                   />
@@ -91,7 +91,7 @@ export default async function AcademyPage({ params }: { params: Promise<{ org: s
           <section key={m.id} aria-labelledby={`module-${m.id}`} className="flex flex-col gap-4">
             <div className="flex items-center gap-4">
               <span className="tile-art tile-art-quiet">
-                <Art name={moduleArt(m.icon)} size={36} />
+                <ModuleMark icon={m.icon} size={36} />
               </span>
               <div>
                 <h2 id={`module-${m.id}`} className="text-lg font-semibold">
@@ -109,7 +109,7 @@ export default async function AcademyPage({ params }: { params: Promise<{ org: s
                       video={lesson.video}
                       title={lesson.title}
                       summary={lesson.summary}
-                      art={moduleArt(m.icon)}
+                      icon={m.icon}
                       finished={Boolean(lesson.finished_at)}
                       lang={lang}
                     />
@@ -135,7 +135,7 @@ function VideoTile({
   video,
   title,
   summary,
-  art,
+  icon,
   finished,
   lang,
 }: {
@@ -143,7 +143,7 @@ function VideoTile({
   video: VideoSummary;
   title: string;
   summary: string;
-  art: ArtName;
+  icon: string;
   finished: boolean;
   lang: string;
 }) {
@@ -157,7 +157,7 @@ function VideoTile({
           <img src={video.poster_url} alt="" loading="lazy" />
         ) : (
           <span className="mos-cover-art">
-            <Art name={art} size={64} />
+            <ModuleMark icon={icon} size={64} />
           </span>
         )}
         {finished && <span className="mos-cover-done">Finished</span>}
@@ -167,4 +167,12 @@ function VideoTile({
       <span className="text-sm text-fg-muted">{summary}</span>
     </Link>
   );
+}
+
+/** A module's picture: the channel's official logo for a channel module (owner, 2026-12-21:
+ * "why are we not using the official WhatsApp logo everywhere where it's relevant"), else one
+ * of the app's 3D icons. */
+function ModuleMark({ icon, size }: { icon: string; size: number }) {
+  const brand = moduleBrand(icon);
+  return brand ? <ChannelLogo channel={brand} size={size} /> : <Art name={moduleArt(icon)} size={size} />;
 }

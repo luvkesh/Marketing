@@ -147,4 +147,4 @@ chapters:
         steps:
           - { do: ring, target: { role: heading, name: Calendar, exact: true }, line: 0 }
           - { do: ring, target: { text: Nothing is planned for this month }, line: 1 }
-          - { do: zoom, target: { role: heading, name: Monthly plans }, scale: 1.5 }
+          - { do: zoom, target: { role: heading, name: Monthly plans }, scale: 1.5, line: 1 }

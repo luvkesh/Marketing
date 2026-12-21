@@ -32,6 +32,7 @@ MIN_APART = {
     "wait": 0.2,
 }
 POINTER = {"click", "type", "select", "hover", "upload"}
+ZOOM_HOLD = 2.0  # from a zoom in to the next step
 
 
 def typing_time(text: str) -> float:
@@ -105,8 +106,14 @@ def _place_events(
     cues: list[EventCue] = []
     last = start + 0.2
     busy_until = last
+    after_zoom = 0.0
     for ev, t in zip(events, times, strict=True):
-        need = MIN_APART.get(ev["do"], 0.8)
+        # After a zoom: time to see it, and for the camera to follow if this step is elsewhere;
+        # after a zoom out, for the camera to get back.
+        need = max(MIN_APART.get(ev["do"], 0.8), after_zoom)
+        after_zoom = 0.0
+        if ev["do"] == "zoom":
+            after_zoom = ZOOM_HOLD if (ev.get("scale") or 1.6) > 1 else 1.0
         t = max(
             t,
             busy_until + (need if cues else 0.0),
@@ -118,6 +125,44 @@ def _place_events(
         busy_until = t + (typing_time(ev.get("text", "")) if ev["do"] == "type" else 0.0)
         last = busy_until
     return cues, max(end, last + 1.1)
+
+
+SYNC_SLACK = 0.45  # how far after its line's start a tied step may land
+
+
+def late_steps(lines: list[LineCue], events: list[EventCue]) -> list[tuple[int, float]]:
+    """(line, seconds late) for each line whose first tied step lands later than it allows."""
+    late = []
+    seen: set[int] = set()
+    for cue in events:
+        n = cue.ev.get("line")
+        if n is None or n >= len(lines) or n in seen:
+            continue
+        seen.add(n)
+        by = cue.t - (lines[n].start + 0.35 + SYNC_SLACK)
+        if by > 0.01:
+            late.append((n, by + 0.05))
+    return late
+
+
+def sync_problems(p: Plan) -> list[str]:
+    """Steps that land before their line is spoken, or after it has ended."""
+    problems = []
+    for sp in p.scenes:
+        firsts = dict(reversed([(c.ev.get("line"), c.t) for c in sp.events]))
+        for cue in sp.events:
+            n = cue.ev.get("line")
+            if n is None or n >= len(sp.lines):
+                continue
+            line = sp.lines[n]
+            where = f"{p.lang} {sp.scene.id} step {cue.ev.get('step')} ({cue.ev['do']})"
+            if cue.t < line.start - 0.05:
+                problems.append(f"{where} comes before line {n}")
+            elif cue.t > line.start + line.dur and cue.t > firsts[n] + 0.05:
+                problems.append(f"{where} comes after line {n} has ended: give it the next line")
+            elif cue.t > line.start + 0.35 + SYNC_SLACK + 0.06 and cue.t <= firsts[n] + 0.05:
+                problems.append(f"{where} is late for line {n}")
+    return problems
 
 
 def plan(
@@ -133,19 +178,31 @@ def plan(
     for ci, chapter in enumerate(script.chapters):
         for si, scene in enumerate(chapter.scenes):
             start = t
-            cur = start + LEAD
-            lines: list[LineCue] = []
-            for li, line in enumerate(scene.say):
-                d = durations[scene.id][li]
-                lines.append(LineCue(cur, d, line.texts()[lang]))
-                cur += d + GAP
-            end = cur - GAP + TAIL
-            if scene.type == "card":
-                end = max(end, start + 2.0 + 0.8 * len(scene.card.points if scene.card else []))
             r = recs.get(scene.id)
-            events: list[EventCue] = []
-            if scene.type == "app" and r is not None:
+            waits = [0.0] * len(scene.say)  # extra silence before each line
+            for _ in range(4 * len(scene.say) + 4):
+                cur = start + LEAD
+                lines: list[LineCue] = []
+                for li, line in enumerate(scene.say):
+                    cur += waits[li]
+                    d = durations[scene.id][li]
+                    lines.append(LineCue(cur, d, line.texts()[lang]))
+                    cur += d + GAP
+                end = cur - GAP + TAIL
+                if scene.type == "card":
+                    end = max(end, start + 2.0 + 0.8 * len(scene.card.points if scene.card else []))
+                events: list[EventCue] = []
+                if scene.type != "app" or r is None:
+                    break
                 events, end = _place_events(r, lines, start, end)
+                # A step tied to a line happens as the line starts. When the steps before it
+                # need longer, the line waits for it, so the words never run ahead of the
+                # picture (owner, 2026-12-21: spoken and on-screen "out of sync").
+                late = late_steps(lines, events)
+                if not late:
+                    break
+                li, by = late[0]
+                waits[li] += by
             scenes.append(ScenePlan(scene, ci, si == 0, start, end, lines, events, r))
             t = end
     return Plan(lang, title_line, intro_end, scenes, t, t + OUTRO)

@@ -30,8 +30,8 @@ chapters:                      # shown as chapter marks in the player
         steps:                 # recorded: the page is photographed after each step
           - { do: type, target: { label: Website }, text: sunriseholidays.example, line: 0 }
           - { do: click, target: { role: button, name: Read and fill in for me }, line: 1 }
-          - { do: ring, target: { text: Reading your website } }
-          - { do: zoom, target: { role: region, name: Your answers }, scale: 1.5 }
+          - { do: ring, target: { text: Reading your website }, line: 1 }
+          - { do: zoom, target: { role: region, name: Your answers }, scale: 1.5, line: 1 }
 
       - id: why-goals
         type: card             # a title card drawn by the pipeline, no app screen

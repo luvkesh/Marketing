@@ -10,7 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
-icon: star
+icon: "brand:google"
 
 chapters:
   - id: local-search

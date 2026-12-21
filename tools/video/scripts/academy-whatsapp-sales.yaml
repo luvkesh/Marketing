@@ -10,7 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
-icon: shopping-bag
+icon: "brand:whatsapp"
 
 chapters:
   - id: why-chat
@@ -24,7 +24,7 @@ chapters:
             - { en: The customer came to you, hi: ग्राहक ख़ुद आपके पास आया }
             - { en: They want an answer now, hi: उन्हें अभी जवाब चाहिए }
             - { en: "A person, not a brochure", hi: "एक इंसान, ब्रोशर नहीं" }
-          icon: messages-square
+          icon: "brand:whatsapp"
         say:
           - en: When someone writes to your business on WhatsApp, they have already walked up to your counter. They are interested, and they want an answer.
             hi: जब कोई व्हाट्सऐप पर आपके बिज़नेस को लिखता है, तो वह पहले ही आपके काउंटर तक आ चुका है। उसे दिलचस्पी है, और उसे जवाब चाहिए।
@@ -59,7 +59,7 @@ chapters:
             - { en: Quick replies for common answers, hi: आम जवाबों के लिए क्विक रिप्लाई }
             - { en: An away message for after hours, hi: छुट्टी के समय के लिए अवे मैसेज }
             - { en: A catalog with your main packages, hi: मुख्य पैकेजों वाला कैटलॉग }
-          icon: smartphone
+          icon: "brand:whatsapp"
         say:
           - en: The WhatsApp Business app helps here. Save quick replies for questions you hear every day, and set an away message that says when you will be back.
             hi: व्हाट्सऐप बिज़नेस ऐप यहाँ मदद करता है। रोज़ आने वाले सवालों के लिए क्विक रिप्लाई सेव कीजिए, और एक अवे मैसेज लगाइए जो बताए कि आप कब लौटेंगे।
@@ -142,4 +142,4 @@ chapters:
           - { do: ring, target: { text: most urgent first }, line: 0 }
           - { do: zoom, target: { text: All caught up }, scale: 1.5, line: 1 }
           - { do: zoom, scale: 1 }
-          - { do: hover, target: { text: How the inbox is sorted } }
+          - { do: hover, target: { text: How the inbox is sorted }, line: 1 }

@@ -27,7 +27,8 @@ from mosvideo import PIPELINE_VERSION
 from mosvideo.audio import mix, vtt
 from mosvideo.film import Film
 from mosvideo.plan import plan as make_plan
-from mosvideo.script import Script, check, load
+from mosvideo.plan import sync_problems
+from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
 from mosvideo.voice import RATE, speak
 
 HERE = Path(__file__).resolve().parents[1]
@@ -52,7 +53,10 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
     for mod in ("film.py", "plan.py", "audio.py", "music.py", "voice.py"):
         h.update((HERE / "mosvideo" / mod).read_bytes())
     for icon in script.icons():
-        h.update((HERE.parents[1] / "apps/web/public/art/icons" / f"{icon}.webp").read_bytes())
+        if icon.startswith(BRAND_PREFIX):
+            h.update(BRANDS_FILE.read_bytes())  # a channel logo is drawn from the app's own
+        else:
+            h.update((HERE.parents[1] / "apps/web/public/art/icons" / f"{icon}.webp").read_bytes())
     if rec_dir is not None:
         rec = json.loads((rec_dir / "rec.json").read_text())
         h.update(json.dumps(_shape(rec), sort_keys=True).encode())
@@ -167,6 +171,10 @@ def build_one(
         seed = int(hashlib.sha256(script.id.encode()).hexdigest()[:8], 16)
         wav = mix(p, lines, title_audio, script.music, seed, lw)
         film = Film(p, rec_dir, lw / "ov", layout, float(rec["dsf"]) if rec else 2.0)
+        # Words in step with the pictures, and every step's target on screen as it happens.
+        problems = sync_problems(p) + [m for app in film.apps.values() for m in app.framing_problems()]
+        if problems:
+            raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(problems))
         mp4 = out / f"{lang}.mp4"
         for crf in CRF:
             log(f"{script.id}/{lang}: drawing and encoding (crf {crf})")

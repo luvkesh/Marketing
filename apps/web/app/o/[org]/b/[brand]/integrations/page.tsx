@@ -142,9 +142,8 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   <p className="text-[13px] text-fg-muted">Numbers are read automatically every few hours.</p>
                 ) : null}
                 {canSync && a.status === "connected" && !signedIn && resources.length > 0 && a.data_source_id ? (
-                  <details>
-                    <summary className="cursor-pointer text-[13px] font-medium text-accent">Sync numbers</summary>
-                    <p className="mt-2 text-[13px] text-fg-muted">Read this account&apos;s numbers for the days you choose.</p>
+                  <Disclosure label="Sync numbers" openLabel="Hide sync numbers">
+                    <p className="text-[13px] text-fg-muted">Read this account&apos;s numbers for the days you choose.</p>
                     <div className="mt-3">
                       <ActionForm action={syncAccount.bind(null, org, brand, a.id, zone)} submitLabel="Sync now" variant="secondary">
                         <div className="grid gap-3 sm:grid-cols-3">
@@ -166,7 +165,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                         </div>
                       </ActionForm>
                     </div>
-                  </details>
+                  </Disclosure>
                 ) : null}
                 {canManage ? (
                 <div className="flex flex-wrap gap-3">

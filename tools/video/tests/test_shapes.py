@@ -239,6 +239,13 @@ def test_a_ring_goes_when_the_page_moves_under_it(tmp_path: Path) -> None:
     assert _app([events[0], ticked], "wide", tmp_path).ring_end(t) == pytest.approx(t + RING)
 
 
+def test_a_ring_around_words_kept_for_screen_readers_is_refused(tmp_path: Path) -> None:
+    hidden = {"step": 0, "do": "ring", "line": 0, "box": [300, 300, 1, 1]}
+    assert any("too small to see" in p for p in _app([hidden], "wide", tmp_path).framing_problems())
+    seen = {**hidden, "box": [300, 300, 120, 20]}
+    assert _app([seen], "wide", tmp_path).framing_problems() == []
+
+
 def test_pictures_are_shown_in_the_order_they_were_taken(tmp_path: Path) -> None:
     # A click, then at once a step that needed a scroll: its scrolled page ("before") may not
     # show ahead of the click's own picture, or that picture would replace it for good.

@@ -175,6 +175,12 @@ OPENING = 1.3
 # How long a ring shows. A narrow film's camera, coming from the step before, may reach it
 # LATE seconds after it appears.
 RING = 2.4
+# How far outside its target a ring is drawn (window pixels): close, because the app's lists
+# and labels sit 4 to 8 apart and a wider ring strikes through the next line of words.
+RING_GAP = 5
+# A target smaller than this either way is not something a viewer can see (words kept for
+# screen readers are one pixel square).
+RING_LEAST = 8
 LATE = 0.9
 # How fast a narrow film's camera travels along a target too wide to show whole (window
 # pixels a second), and the least and most time it takes.
@@ -480,10 +486,16 @@ class AppScene:
         return [subject[0], subject[1], min(subject[2], w), min(subject[3], h)]
 
     def framing_problems(self) -> list[str]:
-        """Steps whose target (with its label) is not wholly on screen when it happens."""
+        """Steps whose target (with its label) is not wholly on screen when it happens, and rings
+        around something nobody can see."""
         problems = []
         for cue in self.sp.events:
             ev = cue.ev
+            box = ev.get("box")
+            if ev["do"] == "ring" and box and min(box[2], box[3]) < RING_LEAST:
+                problems.append(
+                    f"{self.sp.scene.id}: step {ev.get('step')} (ring) marks something too small to see"
+                )
             frame = self._must_show(ev)
             if not frame or (ev["do"] not in POINTER and ev["do"] not in ("ring", "zoom")):
                 continue
@@ -570,8 +582,8 @@ class AppScene:
             gone = self.ring_end(tr)
             if tr <= t < gone:
                 a = ease((t - tr) / 0.3) * (1 - ease((t - gone + 0.5) / 0.5))
-                x, y = self._to_view((box[0] - 10, box[1] - 10), rect)
-                x2, y2 = self._to_view((box[0] + box[2] + 10, box[1] + box[3] + 10), rect)
+                x, y = self._to_view((box[0] - RING_GAP, box[1] - RING_GAP), rect)
+                x2, y2 = self._to_view((box[0] + box[2] + RING_GAP, box[1] + box[3] + RING_GAP), rect)
                 th = max(4 * px, int(2.4 * k))
                 # Only the ring's own patch of the picture is blended, not the whole frame.
                 x0, y0 = max(0, x - th), max(0, y - th)

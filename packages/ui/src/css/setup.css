@@ -64,6 +64,12 @@
     padding: 0.3rem;
   }
 }
+/* On a phone the seven dots fit a 262px row (they needed 287px and the last one was cut off). */
+@media (max-width: 639px) {
+  .mos-rail-step {
+    padding: 0.3rem 0.15rem;
+  }
+}
 .mos-rail-dot {
   display: flex;
   flex-shrink: 0;
@@ -209,9 +215,24 @@
 }
 [data-round] > .mos-picture {
   aspect-ratio: 1;
-  min-height: 0;
+  /* auto, not 0: a long label makes the circle taller instead of spilling out of it. */
+  min-height: auto;
   padding: 1rem 1.1rem;
   border-radius: 999px;
+}
+/* On a phone a circle is about 114px, too small for the picture and a two-line label: the
+   round tiles become rounded squares with a smaller picture, so everything stays inside. */
+@media (max-width: 639px) {
+  [data-round] > .mos-picture {
+    aspect-ratio: auto;
+    min-height: 8.5rem;
+    padding: 0.9rem 0.6rem;
+    border-radius: 24px;
+  }
+  [data-round] > .mos-picture .mos-picture-art {
+    width: 48px;
+    height: 48px;
+  }
 }
 [data-round] > .mos-picture .text-\[15px\] {
   font-size: 14px;
@@ -501,6 +522,7 @@
 }
 
 .mos-step-bar {
+  container: step-bar / inline-size;
   position: sticky;
   bottom: 0.75rem;
   z-index: 10;
@@ -513,11 +535,28 @@
   padding: 0.6rem 0.6rem 0.6rem 1rem;
   border-radius: 999px;
 }
-/* On a phone the bar keeps only its buttons; the hint would crowd them. */
-@media (max-width: 767px) {
-  .mos-step-bar .mos-hint {
+/* When the bar itself is narrow it keeps only its buttons, so it stays one row. Sized by the
+   bar's own width, not the screen's: beside the sidebar and the rail on a landscape iPad the
+   bar is about 560px wide and with the hint it wrapped to three rows. */
+@container step-bar (max-width: 50rem) {
+  .mos-hint {
     display: none;
   }
+}
+/* Typing on a touch screen: the floating bar steps out of the way (it covered the field being
+   typed in once the keyboard was up) and waits at the end of the step. Text fields only: a
+   tap on a tile or a button never moves the bar under the finger. */
+@media (pointer: coarse) {
+  :has(> .mos-step-bar):has(
+      :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="submit"], [type="button"]), textarea):focus
+    )
+    > .mos-step-bar {
+    position: static;
+  }
+}
+/* A field brought into view (Tab, or the browser on focus) stops above the floating bar. */
+html:has(.mos-step-bar.mos-bar:not([data-flat])) {
+  scroll-padding-bottom: 6rem;
 }
 /* More solid than a plain bar: it floats over the step's fields while the page scrolls. */
 .mos-step-bar.mos-bar {
@@ -788,4 +827,29 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* --- A list row with actions ---------------------------------------------------------------- */
+
+/* A saved item in a list (a competitor, an ad account): picture, words and its buttons. When
+   the row has no room for all three (a 320px phone) the buttons go onto their own line, so
+   the words keep their width instead of one letter per line. */
+.mos-list-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-block: 0.75rem;
+}
+.mos-list-row-main {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mos-list-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-left: auto;
 }

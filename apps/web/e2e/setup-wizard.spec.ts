@@ -56,7 +56,8 @@ test("a new business is walked through setup and its answers are saved", async (
   const list = page.getByRole("list", { name: "Your competitors" });
   await expect(list.getByText("Rival Trips")).toBeVisible();
   await expect(list.getByText("rival-trips.example · Instagram @rivaltrips")).toBeVisible();
-  await page.getByRole("link", { name: "Continue" }).click();
+  // Continue sends the add form (a competitor typed in but not added is added on the way).
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=ads");
 
   // 6. Ad accounts: IDs only, never a password.

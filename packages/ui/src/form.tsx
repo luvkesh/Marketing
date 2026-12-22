@@ -3,7 +3,6 @@ import type {
   ComponentProps,
   InputHTMLAttributes,
   ReactNode,
-  TextareaHTMLAttributes,
 } from "react";
 
 import { cn } from "./cn";
@@ -29,9 +28,8 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return <input className={cn(control, file ? "mos-file h-auto min-h-10 py-1" : "h-10", className)} {...props} />;
 }
 
-export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(control, "min-h-24 py-2", className)} {...props} />;
-}
+/** The text box grows with its text (a client part: it has a fallback where CSS cannot). */
+export { Textarea } from "./textarea";
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
   return <select className={cn(control, "mos-select h-10", className)} {...props} />;

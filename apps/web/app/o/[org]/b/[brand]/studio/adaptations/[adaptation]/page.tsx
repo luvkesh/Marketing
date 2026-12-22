@@ -258,7 +258,7 @@ export default async function AdaptationPage({
                         fill
                         unoptimized
                         sizes="200px"
-                        className="object-cover"
+                        className="object-contain"
                       />
                     </span>
                   </li>

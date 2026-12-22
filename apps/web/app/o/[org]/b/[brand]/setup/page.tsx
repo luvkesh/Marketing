@@ -85,6 +85,9 @@ const HINT: Record<Exclude<StepKey, "done">, string> = {
   accounts: "You sign in on each platform's own page.",
 };
 
+/** The competitors step's add form: its Continue button sends it too (`form` attribute). */
+const COMPETITOR_FORM = "setup-add-competitor";
+
 /** The business step's line when no website was read, so nothing was filled in. */
 const HINT_BLANK = "A few quick answers. Change them any time.";
 
@@ -121,7 +124,7 @@ function SkipLink({ base, step }: { base: string; step: StepKey }) {
 function ContinueBar({ base, step, hint, href }: { base: string; step: StepKey; hint: string; href?: string }) {
   return (
     <StepBar start={<BackLink base={base} step={step} />}>
-      <HintBubble className="hidden md:inline-flex">{hint}</HintBubble>
+      <HintBubble>{hint}</HintBubble>
       <Button asChild>
         <Link href={href ?? `${base}?step=${nextStep(step)}`}>
           Continue
@@ -376,7 +379,7 @@ export default async function Setup({
           start: <BackLink base={base} step="business" />,
           end: (
             <>
-              <HintBubble className="hidden md:inline-flex">{found || ai ? HINT.business : HINT_BLANK}</HintBubble>
+              <HintBubble>{found || ai ? HINT.business : HINT_BLANK}</HintBubble>
               <SkipLink base={base} step="business" />
             </>
           ),
@@ -542,7 +545,7 @@ export default async function Setup({
           start: <BackLink base={base} step="goals" />,
           end: (
             <>
-              <HintBubble className="hidden md:inline-flex">{HINT.goals}</HintBubble>
+              <HintBubble>{HINT.goals}</HintBubble>
               <SkipLink base={base} step="goals" />
             </>
           ),
@@ -644,9 +647,9 @@ export default async function Setup({
               </p>
               <ul className="flex flex-col divide-y divide-border">
                 {ideas.map((idea) => (
-                  <li key={idea.name} className="flex items-center gap-3 py-3">
+                  <li key={idea.name} className="mos-list-row">
                     <SiteLogo sources={logoSourcesOf(idea.domain)} fallback={<Art name="sparkles" size={40} />} />
-                    <div className="min-w-0 flex-1">
+                    <div className="mos-list-row-main">
                       <p className="truncate font-semibold">{idea.name}</p>
                       <p className="line-clamp-2 text-[13px] text-fg-muted">{[idea.domain, idea.why].filter(Boolean).join(" · ")}</p>
                     </div>
@@ -655,7 +658,7 @@ export default async function Setup({
                       submitLabel="Add"
                       pendingLabel="Adding…"
                       variant="secondary"
-                      className="flex items-center gap-2"
+                      className="mos-list-row-actions"
                     >
                       <input type="hidden" name="name" value={idea.name} />
                       <input type="hidden" name="website" value={idea.domain ?? ""} />
@@ -669,9 +672,9 @@ export default async function Setup({
           {competitors.length ? (
             <ul className="flex flex-col divide-y divide-border" aria-label="Your competitors">
               {competitors.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 py-3">
+                <li key={c.id} className="mos-list-row">
                   <SiteLogo sources={logoSourcesOf(c.domains[0], competitorLogoPath(org, brand, c.id))} fallback={<Art name="binoculars" size={40} />} />
-                  <div className="min-w-0 flex-1">
+                  <div className="mos-list-row-main">
                     <p className="truncate font-semibold" title={c.name}>
                       {c.name}
                     </p>
@@ -681,23 +684,25 @@ export default async function Setup({
                     </p>
                     {c.notes ? <p className="line-clamp-2 text-[13px] text-fg-muted">{c.notes}</p> : null}
                   </div>
-                  <Link className="text-sm font-medium text-accent hover:underline" href={`${brandBase}/competitors`}>
-                    Change
-                  </Link>
-                  <ActionForm
-                    action={removeCompetitor.bind(null, org, brand, c.id)}
-                    submitLabel="Remove"
-                    pendingLabel="Removing…"
-                    variant="secondary"
-                    className="flex items-center gap-2"
-                  />
+                  <div className="mos-list-row-actions">
+                    <Link className="text-sm font-medium text-accent hover:underline" href={`${brandBase}/competitors`}>
+                      Change
+                    </Link>
+                    <ActionForm
+                      action={removeCompetitor.bind(null, org, brand, c.id)}
+                      submitLabel="Remove"
+                      pendingLabel="Removing…"
+                      variant="secondary"
+                      className="flex items-center gap-2"
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="text-sm text-fg-muted">No competitors yet. Most businesses name two or three, and that&apos;s plenty.</p>
           )}
-          <ActionForm action={addCompetitor.bind(null, org, brand)} submitLabel="Add competitor" resetOnSuccess variant="secondary">
+          <ActionForm id={COMPETITOR_FORM} action={addCompetitor.bind(null, org, brand)} submitLabel="Add competitor" resetOnSuccess variant="secondary">
             <div className="grid gap-4 md:grid-cols-3">
               <Field id="competitor_name" label="Name">
                 <Input id="competitor_name" name="name" required maxLength={200} />
@@ -714,7 +719,15 @@ export default async function Setup({
             </Field>
           </ActionForm>
         </QuestionCard>
-        <ContinueBar base={base} step="competitors" hint={HINT.competitors} />
+        {/* Continue sends the add form too: a competitor typed in but not yet added is added
+            on the way (it used to be thrown away). With nothing typed it just moves on. */}
+        <StepBar start={<BackLink base={base} step="competitors" />}>
+          <HintBubble>{HINT.competitors}</HintBubble>
+          <Button type="submit" form={COMPETITOR_FORM} name="then" value="continue" formNoValidate>
+            Continue
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </StepBar>
       </div>
     );
   } else if (step === "ads") {
@@ -724,9 +737,9 @@ export default async function Setup({
           {adAccounts.length ? (
             <ul className="flex flex-col divide-y divide-border" aria-label="Your ad accounts">
               {adAccounts.map((a) => (
-                <li key={a.id} className="flex items-center gap-3 py-3">
+                <li key={a.id} className="mos-list-row">
                   <PlatformPicture platform={a.platform} size={40} />
-                  <div className="min-w-0 flex-1">
+                  <div className="mos-list-row-main">
                     <p className="font-semibold">
                       {adPlatformLabel(a.platform)} {adAccountShown(a.platform, a.account_ref)}
                     </p>
@@ -741,7 +754,7 @@ export default async function Setup({
                     submitLabel="Remove"
                     pendingLabel="Removing…"
                     variant="secondary"
-                    className="flex items-center gap-2"
+                    className="mos-list-row-actions"
                   />
                 </li>
               ))}
@@ -866,7 +879,7 @@ export default async function Setup({
           </li>
         </ul>
         <StepBar flat start={<BackLink base={base} step="done" />}>
-          <HintBubble className="hidden md:inline-flex">{left === 0 ? "Let's grow!" : "You can come back any time."}</HintBubble>
+          <HintBubble>{left === 0 ? "Let's grow!" : "You can come back any time."}</HintBubble>
           <Button asChild>
             <Link href={`${brandBase}/home`}>Go to Home</Link>
           </Button>

@@ -691,6 +691,27 @@ export default function CssLibrary() {
                   />
                 </div>
               </Card>
+              <Card>
+                <p className="mb-1 text-sm font-semibold">List row with actions (mos-list-row, mos-list-row-main, mos-list-row-actions)</p>
+                <p className="text-[13px] text-fg-muted">The buttons go onto their own line when the row has no room, so the words keep their width.</p>
+                <ul className="flex flex-col divide-y divide-border">
+                  <li className="mos-list-row">
+                    <Art name="binoculars" size={40} />
+                    <div className="mos-list-row-main">
+                      <p className="truncate font-semibold">Chai Point Beverages International</p>
+                      <p className="truncate text-[13px] text-fg-muted">chaipoint.example · Instagram @chaipoint</p>
+                    </div>
+                    <div className="mos-list-row-actions">
+                      <a className="text-sm font-medium text-accent hover:underline" href="#setup">
+                        Change
+                      </a>
+                      <Button type="button" variant="secondary">
+                        Remove
+                      </Button>
+                    </div>
+                  </li>
+                </ul>
+              </Card>
             </div>
           </div>
           <Code>{`<QuestionCard title="…" art={<Art …/>} badge={<AiBadge />} stacked>\n  <PictureChoice name="…" legend="…" multiple options={[…]} />\n</QuestionCard>`}</Code>

@@ -61,6 +61,9 @@
   --mos-liquid-edge: rgb(0 0 0 / 0.06);
   /* The outline of a switcher's track: the white rim alone vanishes on a white page (owner, 2026-12-22: "tabs are not visible"). */
   --mos-track-edge: rgb(0 0 0 / 0.1);
+  /* The chosen pill of a link switcher (mos-segmented). */
+  --mos-pill-fill: var(--mos-liquid-fill);
+  --mos-pill-edge: var(--mos-liquid-edge);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.35);
   /* The light caught in a glass card's corners (mos-liquid, mos-glass). */
   --mos-liquid-glow: rgb(255 255 255 / 0.35);
@@ -126,6 +129,8 @@
   --mos-liquid-rim: rgb(255 255 255 / 0.09);
   --mos-liquid-edge: rgb(0 0 0 / 0.5);
   --mos-track-edge: rgb(255 255 255 / 0.12);
+  --mos-pill-fill: rgb(255 255 255 / 0.14);
+  --mos-pill-edge: rgb(255 255 255 / 0.18);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
   --mos-liquid-glow: rgb(255 255 255 / 0.015);
   --mos-liquid-glow-soft: rgb(255 255 255 / 0);
@@ -140,8 +145,8 @@
   --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --mos-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 5px 12px -5px rgb(0 0 0 / 0.12);
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
-  --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
-  --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 6px 14px -6px rgb(0 0 0 / 0.5);
+  --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 3px 8px -1px rgb(0 0 0 / 0.35);
+  --mos-shadow-md: 0 2px 6px rgb(0 0 0 / 0.5), 0 4px 8px -2px rgb(0 0 0 / 0.55);
   --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.75), 0 6px 12px -6px rgb(0 0 0 / 0.6);
 }
 
@@ -176,6 +181,8 @@
     --mos-liquid-rim: rgb(255 255 255 / 0.09);
     --mos-liquid-edge: rgb(0 0 0 / 0.5);
     --mos-track-edge: rgb(255 255 255 / 0.12);
+    --mos-pill-fill: rgb(255 255 255 / 0.14);
+    --mos-pill-edge: rgb(255 255 255 / 0.18);
     --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
     --mos-liquid-glow: rgb(255 255 255 / 0.015);
     --mos-liquid-glow-soft: rgb(255 255 255 / 0);
@@ -190,8 +197,8 @@
     --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --mos-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 5px 12px -5px rgb(0 0 0 / 0.12);
     --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
-    --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
-    --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 6px 14px -6px rgb(0 0 0 / 0.5);
+    --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 3px 8px -1px rgb(0 0 0 / 0.35);
+    --mos-shadow-md: 0 2px 6px rgb(0 0 0 / 0.5), 0 4px 8px -2px rgb(0 0 0 / 0.55);
     --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.75), 0 6px 12px -6px rgb(0 0 0 / 0.6);
   }
 }
@@ -451,9 +458,9 @@ em.mos-premium {
 }
 .mos-segmented > [aria-current="page"] {
   color: var(--mos-text);
-  background: var(--mos-liquid-fill);
+  background: var(--mos-pill-fill);
   /* The track scrolls sideways, so it clips: the pill's shadow fits inside its 4px padding. */
-  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), 0 1px 3px rgb(0 0 0 / 0.12);
+  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-pill-edge), 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
 /* A strong chosen state for toggle pills and tabs inside a mos-segmented track

@@ -250,8 +250,11 @@ chapters:
             hi: Preview दिखाता है कि पेज पढ़ने में कैसा लगेगा। ऊपर वादा। दाम में क्या शामिल है। और एक अगला क़दम।
             say_as: { read: present }
             speak: { hi: "प्रीव्यू दिखाता है कि पेज पढ़ने में कैसा लगेगा। ऊपर वादा। दाम में क्या शामिल है। और एक अगला क़दम।" }
-          - en: And nine more checks ran in code. Safe links. No words the brand avoids. Title and description length. All passed. This is a practice site, so nothing reaches a real website.
-            hi: और नौ जाँचें कोड ने और चलाईं। सुरक्षित लिंक। ब्रांड जिन शब्दों से बचता है, वे नहीं। टाइटल और डिस्क्रिप्शन की लंबाई। सब पास। यह एक अभ्यास साइट है, इसलिए असली वेबसाइट तक कुछ नहीं पहुँचता।
+          - en: Below it are nine more checks. The app ran them in code. Open Show each check, and look down the list.
+            hi: उसके नीचे नौ और जाँचें हैं। ऐप ने इन्हें कोड से चलाया। Show each check खोलिए, और पूरी सूची देखिए।
+            speak: { hi: "उसके नीचे नौ और जाँचें हैं। ऐप ने इन्हें कोड से चलाया। शो ईच चेक खोलिए, और पूरी सूची देखिए।" }
+          - en: Safe links. No words the brand avoids. Title and description length. All passed. This is a practice site, so nothing reaches a real website.
+            hi: सुरक्षित लिंक। ब्रांड जिन शब्दों से बचता है, वे नहीं। टाइटल और डिस्क्रिप्शन की लंबाई। सब पास। यह एक अभ्यास साइट है, इसलिए असली वेबसाइट तक कुछ नहीं पहुँचता।
         steps:
           - { do: zoom, target: { role: button, name: Approve, exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { role: button, name: Approve, exact: true }, line: 0 }
@@ -261,9 +264,9 @@ chapters:
           - { do: click, target: { text: "Show each check" }, line: 2 }
           - { do: scroll, target: { text: "Title and description length" }, line: 2 }
           - { do: zoom, target: { text: "Title and description length" }, scale: 1.4, line: 2 }
-          - { do: ring, target: { text: "Safe links and images" }, line: 2 }
-          - { do: ring, target: { text: "No words the brand avoids" }, line: 2 }
-          - { do: ring, target: { text: "Title and description length" }, line: 2 }
+          - { do: ring, target: { text: "Safe links and images" }, line: 3 }
+          - { do: ring, target: { text: "No words the brand avoids" }, line: 3 }
+          - { do: ring, target: { text: "Title and description length" }, line: 3 }
       - id: next
         type: motion
         motion:

@@ -57,6 +57,9 @@ def main(argv: list[str] | None = None) -> int:
     vo = sub.add_parser("voices", help="speak every line of the scripts now, before any drawing")
     vo.add_argument("ids", nargs="*")
     vo.add_argument("--languages", default="")
+    vo.add_argument(
+        "--keep", type=Path, default=None, help="also copy each script's takes to <keep>/<id>/<lang>/"
+    )
     vo.set_defaults(shard="")
     bt = sub.add_parser("batches", help="share the todo lists out between drawing jobs (a workflow matrix)")
     bt.add_argument("parts", nargs="*", type=Path)

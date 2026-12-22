@@ -4,6 +4,7 @@ import { Button, InlineAlert, cn } from "@mos/ui";
 import { type CSSProperties, useActionState, useMemo, useRef, useState, useTransition } from "react";
 
 import type { FormState } from "@/lib/form";
+import { fieldsOf } from "@/lib/form-fields";
 import { type PreviewState, previewPercentages } from "@/lib/weights";
 
 const PALETTE = ["#2f5bea", "#1a7f4b", "#9a6200", "#c42b2b", "#2463a6", "#7a4cc2", "#0f7c80", "#a33d7a"];
@@ -55,11 +56,13 @@ export function WeightAllocator({
     setRaw((r) => ({ ...r, [id]: Math.max(0, Math.min(100, Math.round(value) || 0)) }));
 
   return (
+    // The `action` is for a press made before the page is ready (see ActionForm).
     <form
       ref={form}
+      action={formAction}
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = fieldsOf(event.currentTarget);
         startTransition(() => formAction(data));
       }}
       className="flex flex-col gap-5"
@@ -133,7 +136,7 @@ export function WeightAllocator({
             disabled={previewing || total === 0}
             onClick={() => {
               if (form.current) {
-                const data = new FormData(form.current);
+                const data = fieldsOf(form.current);
                 startTransition(() => previewAction(data));
               }
             }}

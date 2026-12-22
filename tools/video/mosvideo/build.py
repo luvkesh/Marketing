@@ -34,6 +34,7 @@ from mosvideo.film import COLOUR, FPS, SHAPES, Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.plan import sync_problems
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
+from mosvideo.series import series
 from mosvideo.voice import RATE, narrator_for, polly_ready, speak, take_path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -72,6 +73,9 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
     h = hashlib.sha256()
     h.update(f"pipeline {PIPELINE_VERSION}\n".encode())
     h.update(script.model_dump_json(by_alias=True).encode())
+    if place := series(script.id, list(script.languages)):
+        # Its place in the course is on its cards, and not in the script.
+        h.update(json.dumps(place, sort_keys=True, ensure_ascii=False).encode())
     for name in (
         "overlays.mjs",
         "art.mjs",
@@ -204,6 +208,7 @@ def web_for(script: Script, web: str) -> str:
 
 
 def _overlay_spec(script: Script, lang: str, shape: str = "wide", px: int = 1) -> dict[str, Any]:
+    place = series(script.id, [lang]).get(lang, {})  # a lesson of a numbered course
     items: list[dict[str, Any]] = [
         {
             "key": "title",
@@ -211,8 +216,9 @@ def _overlay_spec(script: Script, lang: str, shape: str = "wide", px: int = 1) -
             "title": script.title[lang],
             "summary": script.summary[lang],
             "icon": script.icon,
+            "kicker": place.get("kicker"),
         },
-        {"key": "end", "kind": "end", "title": script.title[lang]},
+        {"key": "end", "kind": "end", "title": script.title[lang], "next": place.get("next")},
     ]
     for ci, chapter in enumerate(script.chapters):
         items.append(
@@ -414,13 +420,17 @@ def _kept(
     )
 
 
+def _title_said(script: Script, lang: str) -> str:
+    """The title as the voice says it."""
+    said = script.spoken_title(lang) if lang == "en" else script.title[lang]
+    return said + "." if lang == "en" and said[-1:] not in ".!?" else said
+
+
 def _said(script: Script, lang: str) -> tuple[str, np.ndarray, dict[str, list[np.ndarray]]]:
     """Speaks the title and every line in one language (a take is kept by its words, so a
     line is spoken once): the title as it is said, its take, and each scene's takes."""
     who = narrator_for(script.id, script.narrator)
-    title_said = script.spoken_title(lang) if lang == "en" else script.title[lang]
-    if lang == "en" and title_said[-1:] not in ".!?":
-        title_said += "."
+    title_said = _title_said(script, lang)
     title_audio = speak(title_said, lang, who, script.music)
     lines = {
         s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say] for s in script.scenes()
@@ -431,12 +441,26 @@ def _said(script: Script, lang: str) -> tuple[str, np.ndarray, dict[str, list[np
 def voices(args: argparse.Namespace) -> int:
     """Speaks every line of the scripts, in every language, before any film is drawn. A job
     that draws for hours does this first: its sign-in for the Hindi voice lasts one hour, and
-    a line spoken now is not asked for again."""
+    a line spoken now is not asked for again. With --keep, each script's takes (and what was
+    heard in them) are also copied to <keep>/<id>/<lang>/, to store for the next run."""
     for path in _paths(args):
         script = load(path)
+        who = narrator_for(script.id, script.narrator)
         for lang in _languages(script, args):
             log(f"{script.id}/{lang}: voice")
             _said(script, lang)
+            if args.keep is None:
+                continue
+            said = [_title_said(script, lang)] + [
+                line.spoken(lang) for s in script.scenes() for line in s.say
+            ]
+            to = args.keep / script.id / lang
+            to.mkdir(parents=True, exist_ok=True)
+            for text in said:
+                take = take_path(text, lang, who, script.music)
+                for file in (take, take.with_suffix(".heard.json")):
+                    if file.exists():
+                        shutil.copy2(file, to / file.name)
     return 0
 
 

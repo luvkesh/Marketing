@@ -234,7 +234,7 @@ export default async function BrandHome({
   // Counted only when every read it needs came back (null is "not read", never zero).
   const setup =
     profileRead && objectives && competitors && adAccounts && accounts
-      ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }))
+      ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan, read: lastRead }))
       : null;
   const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
   // A request of one's own waits for someone else, unless one may approve it oneself (ADR-030).

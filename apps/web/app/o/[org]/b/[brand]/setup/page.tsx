@@ -40,6 +40,7 @@ import { notWrittenNotice } from "@/lib/languages";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   BUSINESS_MODELS,
+  lookNotNeeded,
   setupCountries,
   QUICK_GOALS,
   STEPS,
@@ -188,7 +189,8 @@ export default async function Setup({
   const site = profile?.content.website ?? null;
   const found = scan && scan.status === "scanned" && (!site || scan.domain === site) ? scan.found : null;
 
-  const setup = setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan });
+  const setup = setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan, read });
+  const lookSkip = lookNotNeeded({ profile, objectives, competitors, adAccounts, accounts, scan, read });
   // "/setup" with no step picks up where the person left off: the first step not done, else the summary.
   if (query.step === undefined && setup.next !== "start") redirect(`${base}?step=${setup.next}`);
   const left = setup.left;
@@ -528,7 +530,11 @@ export default async function Setup({
         <QuestionCard title="Your look" hint={info?.intro} art={<Art name="palette" size={72} eager />} stacked>
           <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} website={profile?.content.website} />
         </QuestionCard>
-        <ContinueBar base={base} step="website" hint={HINT.website} />
+        <ContinueBar
+          base={base}
+          step="website"
+          hint={state === "failed" || state === "unreadable" ? "Carry on. You can add your look later." : state === "none" ? "Read your site, or carry on." : HINT.website}
+        />
       </div>
     );
   } else if (step === "goals") {
@@ -840,7 +846,7 @@ export default async function Setup({
                 {s.state === "done" ? (
                   <Badge tone="success">Done</Badge>
                 ) : s.state === "not_needed" ? (
-                  <Badge>Not needed: no website</Badge>
+                  <Badge>{lookSkip === "unreadable" ? "Skipped: we couldn't read your website" : "Not needed: no website"}</Badge>
                 ) : (
                   <Link className="font-medium text-accent hover:underline" href={`${base}?step=${s.key}`}>
                     {s.state === "optional" ? "Optional: add if you run ads" : "Finish this step"}

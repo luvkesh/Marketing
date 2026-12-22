@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { formatsFrom, storyboardFrom } from "@/lib/video-maker";
+import { formatsFrom, platformSoundFrom, storyboardFrom } from "@/lib/video-maker";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/videos`;
 
@@ -62,6 +62,7 @@ export async function planVideo(org: string, brand: string, _prev: FormState, fo
       language: text(form, "language") || "en-IN",
       voice: text(form, "voice") || null,
       voice_over: form.get("voice_over") === "on",
+      platform_sound: platformSoundFrom(text(form, "platform_sound")),
       ...links(form),
     },
   });

@@ -3,11 +3,28 @@
 Backlog 2.6.5 (Meta insights, read). Reads a brand's Instagram professional account (business
 or creator) results with a Meta sign-in: the Instagram API with Facebook Login, so the
 account must be linked to a Facebook Page the person works on. Permissions
-`instagram_basic`, `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement`.
+`instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`, `pages_show_list`,
+`pages_read_engagement`.
+
+Resource `trending_audio` (added 2026-12-22, owner: "Use of trending audio and songs are
+missing") asks `GET /ig_audio?audio_type=music&user_id=<ig id>` with no search words, which
+lists the music trending on Instagram. It needs `instagram_basic` and
+`instagram_content_publish`, with Facebook Login only, so `instagram_content_publish` is in the
+scopes now: accounts connected before must be reconnected, and the platform's Meta app needs
+the permission (App Review for people outside the app's roles). A refusal is kept as
+`unavailable` (its code only), so the insights go on syncing. Kept per sound: `audio_id`,
+`title`, `display_artist`, `duration_in_ms`, `cover_artwork_thumbnail_uri`,
+`on_platform_audio_preview_link`, `is_ads_eligible`, `audio_type`; `download_url` (expires in
+about 1.5 days) is never kept: the sound is used inside Instagram only (added when the Reel is
+posted, or attached with `audio_configuration` once Reels publishing by API is built), never
+mixed into our own file. No observations.
 Read-only: it has no actions, and `execute` always refuses. Its accounts fill
 `meta_insights` measurement sources on channel `instagram`.
 
 ## Official documentation (read 2026-12-13, Graph API v26.0)
+
+- Audio API (read 2026-12-22: `ig_audio`, its fields, `download_url` expiry, attaching a sound
+  with `audio_configuration` on `POST /{ig-user-id}/media`, permissions): https://developers.facebook.com/docs/instagram-platform/content-publishing/audio-api
 
 - Instagram API with Facebook Login (host `graph.facebook.com`, permissions): https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login
 - Insights guide (permissions, "User Metrics data is stored for up to 90 days", empty set

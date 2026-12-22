@@ -32,7 +32,7 @@ from mos.ads import groups
 from mos.ads.models import MAX_BUDGET_MINOR, MAX_DATA_REFS, AdCampaign, AdDecision
 from mos.audit import service as audit
 from mos.budget import spend as spend_ledger
-from mos.budget.models import SpendRecord
+from mos.budget.models import MAX_LIMIT_MINOR, SpendRecord
 from mos.connectors import ads as ad_rules
 from mos.connectors.sdk import AdAccountRead, AdBudget, Ads, AdsConnector, BudgetKind
 from mos.core import places
@@ -50,6 +50,8 @@ from mos.planning.models import Campaign
 from mos.plans import features
 
 MAX_DAYS = 366
+# Campaigns made on the platform that may still spend: they end once their last day passed.
+RUNNING = ("active", "paused")
 MAX_NAME = ad_rules.MAX_NAME - 20
 REF = re.compile(r"^(kpi|calculation|observation|spend|ad_campaign):([A-Za-z0-9_.:-]{1,120})$")
 LANGUAGE = re.compile(r"^[a-z]{2,3}$")
@@ -207,11 +209,43 @@ def rules_of(row: IntegrationAccount) -> Ads:
     return found
 
 
-def most_minor(c: AdCampaign, rules: Ads) -> int:
-    """What the campaign could cost by the platform's rules: what launch will reserve."""
-    budget = AdBudget(cast("BudgetKind", c.budget_kind), c.budget_minor)
+def most_minor(c: AdCampaign, rules: Ads, budget_minor: int | None = None) -> int:
+    """What the campaign could cost by the platform's rules: what launch will reserve
+    (with ``budget_minor``: what it could cost with that budget instead)."""
+    amount = c.budget_minor if budget_minor is None else budget_minor
+    budget = AdBudget(cast("BudgetKind", c.budget_kind), amount)
     spend = ad_rules.exposure(rules, budget, c.first_day, c.last_day, c.time_zone, c.currency)
     return int(spend["total_minor"])
+
+
+def within_limit(c: AdCampaign, rules: Ads, budget_minor: int | None = None) -> None:
+    """422 ``budget_too_large`` when the most the campaign could cost by the platform's
+    rules (a day may spend more than its daily budget) is past what any budget holds: it
+    could never be set aside at launch."""
+    if most_minor(c, rules, budget_minor) > MAX_LIMIT_MINOR:
+        raise ProblemError(
+            422,
+            "budget_too_large",
+            "that is more than any budget can hold, counting what the platform may spend "
+            "past a daily budget",
+            {"max_minor": MAX_LIMIT_MINOR},
+        )
+
+
+def account_today(c: AdCampaign, now: datetime | None = None) -> date:
+    """Today in the campaign's ad account's time zone."""
+    return (now or datetime.now(UTC)).astimezone(ZoneInfo(c.time_zone)).date()
+
+
+def over(c: AdCampaign, now: datetime | None = None) -> bool:
+    """Whether a running campaign's last day has passed in its ad account's time zone: it
+    has ended, whether or not it has been marked so yet (``launch.end_past``)."""
+    return c.status in RUNNING and c.last_day < account_today(c, now)
+
+
+def status_of(c: AdCampaign, now: datetime | None = None) -> str:
+    """The campaign's status as people read it: ``ended`` once its last day passed."""
+    return "ended" if over(c, now) else c.status
 
 
 def known_kpi(key: str) -> None:
@@ -358,7 +392,8 @@ async def draft(
     """A draft campaign and its proposed launch. 404 for an account, content or planning
     campaign not of this brand; 409 ``integration_not_connected``; 422 ``not_an_ad_account``,
     ``currency_mismatch``, ``unknown_objective``, ``budget_kind_not_offered``,
-    ``audience_not_offered``, ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``."""
+    ``audience_not_offered``, ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``,
+    ``budget_too_large``."""
     await features.require(session, ctx.org_id, "ads")
     if ctx.user_id is None:
         raise ProblemError(403, "people_only", "a person drafts a paid campaign")
@@ -383,6 +418,7 @@ async def draft(
             422,
             "currency_mismatch",
             f"the ad account spends in {read.currency}, not {new.currency}",
+            {"currency": read.currency},
         )
     c = AdCampaign(
         organization_id=ctx.org_id,
@@ -411,6 +447,7 @@ async def draft(
         version=1,
         created_by=ctx.user_id,
     )
+    within_limit(c, rules)
     session.add(c)
     await session.flush()
     _store_checks(c, await run_checks(session, ctx, c, account, now), now)
@@ -468,7 +505,10 @@ async def listed(
     offset: int = 0,
 ) -> list[AdCampaign]:
     q = select(AdCampaign).where(AdCampaign.brand_id == brand_id)
-    if status is not None:
+    if status == "ended":
+        # Ended, or running past its last day (``over``): the caller keeps those.
+        q = q.where(AdCampaign.status.in_(("ended", *RUNNING)))
+    elif status is not None:
         q = q.where(AdCampaign.status == status)
     rows = await session.scalars(
         q.order_by(AdCampaign.created_at.desc(), AdCampaign.id.desc()).limit(limit).offset(offset)
@@ -490,6 +530,52 @@ async def spend(session: AsyncSession, c: AdCampaign) -> list[SpendRecord]:
     if c.platform_ref is None:
         return []
     return await spend_ledger.of_campaign(session, c.integration_account_id, c.platform_ref)
+
+
+async def keeps_account(session: AsyncSession, account: IntegrationAccount) -> None:
+    """Refuse to disconnect an ad account while a campaign on it may spend (409
+    ``campaigns_running``, naming them): launching, active and not past its last day, or
+    with a change in flight. Once disconnected, the platform's campaign keeps running, but
+    nothing here could pause it, read its spend or hold it to a budget. A paused campaign
+    does not hold the account: it spends nothing until it is resumed, which needs the
+    account connected again."""
+    rows = await session.scalars(
+        select(AdCampaign)
+        .where(
+            AdCampaign.integration_account_id == account.id,
+            AdCampaign.status.in_(("launching", *RUNNING)),
+        )
+        .order_by(AdCampaign.created_at, AdCampaign.id)
+    )
+    busy = set(
+        await session.scalars(
+            select(AdDecision.ad_campaign_id).where(
+                AdDecision.status == "requested",
+                AdDecision.kind != "launch",
+                AdDecision.ad_campaign_id.in_(
+                    select(AdCampaign.id).where(AdCampaign.integration_account_id == account.id)
+                ),
+            )
+        )
+    )
+    live = [
+        c
+        for c in rows
+        if c.status == "launching" or (c.status == "active" and not over(c)) or c.id in busy
+    ]
+    if not live:
+        return
+    names = ", ".join(c.name for c in live[:5]) + (
+        f" and {len(live) - 5} more" if len(live) > 5 else ""
+    )
+    raise ProblemError(
+        409,
+        "campaigns_running",
+        f"pause {names} first: once {account.display_name} is disconnected, its campaigns "
+        "keep running on the platform, and this app can no longer pause them, read what they "
+        "spend or hold them to your budgets",
+        {"campaigns": [{"id": str(c.id), "name": c.name, "status": c.status} for c in live]},
+    )
 
 
 async def locked_draft(
@@ -540,6 +626,7 @@ async def change(
         c.destination_url = body.destination_url
     if body.budget_minor is not None:
         c.budget_minor = body.budget_minor
+    within_limit(c, rules)
     c.version += 1
     now = datetime.now(UTC)
     _store_checks(c, await run_checks(session, ctx, c, account, now), now)

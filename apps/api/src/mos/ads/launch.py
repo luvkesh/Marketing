@@ -187,10 +187,14 @@ async def _ask(
     decision: AdDecision,
     account: IntegrationAccount,
     rules: Ads,
+    run: int | None,
 ) -> ActionRequest:
-    """A new gateway request for the launch, asked as the person who launched it."""
+    """A new gateway request for the launch, asked as the person who launched it. ``run``
+    is the launch it belongs to (the AdCampaign workflow's, ``launch`` in its target), so
+    a decided approval wakes that workflow at once; None when it is not known."""
     c.launch_requests += 1
     parts = await groups.plan(session, c, rules)
+    target = target_of(c, account) | ({"launch": run} if run is not None else {})
     submitted = await gateway.submit(
         session,
         person,
@@ -201,7 +205,7 @@ async def _ask(
             idempotency_key=attempt_key(c),
             payload=payload_of(c, rules, parts),
             channel=c.channel,
-            target_ref=target_of(c, account),
+            target_ref=target,
         ),
         gateway.user_requester(person),
         integrations=integrations.AccountIntegrations(),
@@ -209,6 +213,12 @@ async def _ask(
     decision.action_request_id = submitted.request.id
     await session.flush()
     return submitted.request
+
+
+def run_of(asked: ActionRequest | None) -> int | None:
+    """The launch an earlier request of it belonged to (``launch`` in its target)."""
+    found = (asked.target_ref or {}).get("launch") if asked is not None else None
+    return found if isinstance(found, int) and not isinstance(found, bool) else None
 
 
 def _refusal(asked: ActionRequest) -> str:
@@ -225,7 +235,7 @@ async def _back_to_draft(
     reason: str,
 ) -> None:
     """Nothing was made: the campaign is a draft again and its launch is proposed anew."""
-    decision.status = outcome
+    decision.status, decision.reason = outcome, reason[:1000]
     again = AdDecision(
         organization_id=c.organization_id,
         brand_id=c.brand_id,
@@ -278,10 +288,12 @@ async def _launched(
     now = datetime.now(UTC)
     zone = ZoneInfo(c.time_zone)
     starts = max(now, datetime.combine(c.first_day, time(0), zone))
+    ends = datetime.combine(c.last_day + timedelta(days=1), time(0), zone)
     c.platform_ref = ref
     c.launch_state = None
     c.launched_at = now
-    c.learning_until = starts + timedelta(days=rules.learning_days)
+    # The platform settles in for its first days, never past the campaign's last day.
+    c.learning_until = max(now, min(starts + timedelta(days=rules.learning_days), ends))
     c.version += 1
     if not verified:
         await _failed(
@@ -349,7 +361,7 @@ async def request(
     c.launch_requested_by, c.launch_requested_at = ctx.user_id, now
     c.version += 1
     await session.flush()
-    asked = await _ask(session, ctx, c, decision, account, rules)
+    asked = await _ask(session, ctx, c, decision, account, rules, c.launch_requests + 1)
     if asked.decision == "deny":
         await _back_to_draft(session, ctx, c, decision, "rejected", _refusal(asked))
         await session.refresh(c)
@@ -602,7 +614,7 @@ async def attempt(
                 "The person who asked to launch it is no longer a member: launch it again.",
             )
             return state_of(c)
-        asked = await _ask(session, person, c, decision, account, rules)
+        asked = await _ask(session, person, c, decision, account, rules, run_of(asked))
     if asked.decision == "deny":
         await _back_to_draft(session, ctx, c, decision, "rejected", _refusal(asked))
         return state_of(c)
@@ -635,7 +647,7 @@ async def attempt(
             # Nothing ran: the hold lapsed while it waited. Hold it again on a new request.
             assert c.launch_requested_by is not None  # noqa: S101 (launching_state)
             person = await iam.context_for(session, c.organization_id, c.launch_requested_by)
-            await _ask(session, person, c, decision, account, rules)
+            await _ask(session, person, c, decision, account, rules, run_of(asked))
             return LaunchAttempt(c.launch_state or "queued", retry_after_seconds=1.0)
         await _back_to_draft(
             session, ctx, c, decision, "failed", f"It did not run: {problem.title}."
@@ -680,6 +692,51 @@ async def attempt(
         return state_of(c)
     await _set(session, ctx, c, "unknown", reason)
     return LaunchAttempt("unknown", retry_after_seconds=UNKNOWN_WAIT)
+
+
+async def end_past(
+    session: AsyncSession,
+    ctx: OrgContext,
+    integration_account_id: UUID,
+    now: datetime | None = None,
+) -> int:
+    """Mark the account's running campaigns whose last day has passed (in the account's
+    time zone) ended: no decision changes them any more. One with a change still in flight
+    is left for the next time. Audited, with ``ads.campaign.ended`` on the event stream.
+    How many it ended."""
+    now = now or datetime.now(UTC)
+    rows = await session.scalars(
+        select(AdCampaign)
+        .where(
+            AdCampaign.integration_account_id == integration_account_id,
+            AdCampaign.status.in_(campaigns.RUNNING),
+            # A day's slack for the account's time zone; ``over`` decides.
+            AdCampaign.last_day < now.date() + timedelta(days=1),
+        )
+        .order_by(AdCampaign.created_at, AdCampaign.id)
+        .with_for_update(skip_locked=True)
+    )
+    ended = 0
+    for c in rows:
+        if not campaigns.over(c, now):
+            continue
+        busy = await session.scalar(
+            select(AdDecision.id).where(
+                AdDecision.ad_campaign_id == c.id,
+                AdDecision.kind != "launch",
+                AdDecision.status == "requested",
+            )
+        )
+        if busy is not None:
+            continue
+        was = c.status
+        c.status = "ended"
+        c.reason = f"Ended after its last day, {campaigns.day_label(c.last_day)}."
+        c.version += 1
+        await session.flush()
+        await event(session, ctx, c, "ads.campaign.ended", was=was)
+        ended += 1
+    return ended
 
 
 async def check(session: AsyncSession, campaign_id: UUID) -> LaunchAttempt:

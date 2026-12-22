@@ -7,7 +7,8 @@ turned into Temporal calls:
 - ``governance.approval.requested`` starts ``ApprovalWait`` for the approval (an existing
   run under the same id is joined, a finished one is left alone), so every approval expires
   at its deadline;
-- ``governance.approval.decided`` signals that run to read the decision now. A run that is
+- ``governance.approval.decided`` signals that run to read the decision now, and the
+  paid campaign launch or decision that waits on it (``waits_on_approval``). A run that is
   not there is fine: the decision is in Postgres, which is what the workflow reads;
 - ``integration.connected`` starts the account's scheduled syncs (``AccountSync``), or tells
   the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
@@ -151,6 +152,8 @@ from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
     ACCOUNT_CHANGED,
+    AD_CAMPAIGN_CHANGED,
+    AD_DECISION_CHANGED,
     APPROVAL_DECIDED,
     DELETION_CHANGED,
     EMAIL_CAMPAIGN_CHANGED,
@@ -1008,6 +1011,9 @@ class Relay:
     async def _signal_approval_wait(self, event: OutboxEvent) -> None:
         request = ApprovalWaitRequest(org_id=event.organization_id, approval_id=event.entity_id)
         await self._signal(request.workflow_id, APPROVAL_DECIDED)
+        woken = waits_on_approval(event)
+        if woken is not None:
+            await self._signal(*woken)
 
     def _account_sync(self, event: OutboxEvent) -> AccountSyncRequest:
         if event.brand_id is None:
@@ -1075,6 +1081,40 @@ class Relay:
         except RPCError as err:
             if err.status != RPCStatusCode.NOT_FOUND:
                 raise
+
+
+def waits_on_approval(event: OutboxEvent) -> tuple[str, str] | None:
+    """The workflow a decided approval wakes at once, and its signal: the AdDecision run of
+    a decision, or the AdCampaign run of the launch it belongs to (``launch`` in the
+    request's target). None for any other request: its workflow reads the decision at its
+    next look."""
+    data = event.data or {}
+    target = data.get("target_ref")
+    if not isinstance(target, dict):
+        return None
+    decision = target.get("ad_decision_id")
+    if isinstance(decision, str):
+        try:
+            found = AdDecisionRequest(org_id=event.organization_id, decision_id=UUID(decision))
+        except ValueError:
+            return None
+        return found.workflow_id, AD_DECISION_CHANGED
+    campaign, run = target.get("ad_campaign_id"), target.get("launch")
+    if (
+        data.get("action_type") == "ads.create_campaign"
+        and isinstance(campaign, str)
+        and isinstance(run, int)
+        and not isinstance(run, bool)
+        and run >= 1
+    ):
+        try:
+            launch = AdCampaignRequest(
+                org_id=event.organization_id, campaign_id=UUID(campaign), launch=run
+            )
+        except ValueError:
+            return None
+        return launch.workflow_id, AD_CAMPAIGN_CHANGED
+    return None
 
 
 def graph_to_wake(event: OutboxEvent) -> GraphRequest | None:

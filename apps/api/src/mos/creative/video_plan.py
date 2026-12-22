@@ -363,7 +363,9 @@ def length(board: Storyboard) -> float:
     return round(sum(s.seconds for s in shots(board)), 2)
 
 
-_WORD = re.compile(r"[\w'\u2019-]+", re.UNICODE)
+# Letters with their combining marks (Indic vowel signs, Arabic harakat), so a Hindi word
+# counts as one word.
+_WORD = re.compile(r"[\w\u0300-\u036f\u064b-\u065f\u0900-\u0dff\u200c\u200d'\u2019-]+", re.UNICODE)
 _EMOJI = re.compile("[\U0001f000-\U0001faff\u2600-\u27bf\u2b00-\u2bff\ufe0f]")
 # Words that carry no idea of their own.
 _STOP: Final = frozenset(

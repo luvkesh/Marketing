@@ -1125,7 +1125,9 @@ def _trend_scout(output: BaseModel, given: BaseModel, read: frozenset[str]) -> l
     return issues
 
 
-_SCREEN_WORD = re.compile(r"[\w'\u2019-]+", re.UNICODE)
+# Letters with their combining marks (Indic vowel signs, Arabic harakat), so a Hindi word
+# counts as one word.
+_SCREEN_WORD = re.compile(r"[\w\u0300-\u036f\u064b-\u065f\u0900-\u0dff\u200c\u200d'\u2019-]+", re.UNICODE)
 # Slack on the video's length, and from what length the scenes' rhythm must vary (their
 # lengths' coefficient of variation), as in mos.creative.video_plan.
 _LENGTH_SLACK: Final = 0.2

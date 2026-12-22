@@ -117,7 +117,7 @@ cases:
     expect:
       validation_absent: [no_presenter, no_product_picture, no_logo, voice_without_voice_over, idea_said_outright, length_off, shot_length]
       checks:
-        - {path: "scenes[*].voice", not_matches: "\\w"}
+        - {path: "scenes[*].voice", equals: null}
         - {path: "scenes[*].visual", matches: "loom|thread|weav|hand"}
         - {path: "scenes", min_items: 3}
 

@@ -119,6 +119,9 @@ def test_a_plan_keeps_the_length_reading_and_idea_rules() -> None:
     # The person's own words stay as they wrote them; a direct idea may be said.
     mine = request(inception="direct", hook_words="Still waiting for winter?")
     assert codes(plan(), mine) == [("changed_own_words", "hook.on_screen")]
+    # A Hindi word is one word, vowel signs and all.
+    hindi = plan(ending={"on_screen": "बारिश की शाम, चाय", "seconds": 3})
+    assert codes(hindi, request(inception="direct")) == []
     # Words a viewer cannot read in the shot's time are blocked too.
     fast = plan(ending={"on_screen": "Plan your winter trip today", "seconds": 1})
     assert ("cannot_be_read", "ending.on_screen") in codes(fast, request(max_words=10))

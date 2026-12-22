@@ -214,7 +214,9 @@ async def _pause_event(
         "key": switch.scope_key,
         "pause_platform": switch.pause_platform,
     }
-    await audit.record(session, ctx, kind, "pause_switch", switch.id, body)
+    # The activity history says why it was paused; the event stream does not need the reason.
+    audited = {**body, "reason": switch.reason}
+    await audit.record(session, ctx, kind, "pause_switch", switch.id, audited)
     await outbox.emit(session, ctx, kind, "pause_switch", switch.id, body, brand_id=switch.brand_id)
 
 
@@ -286,7 +288,12 @@ async def release(
         "governance.pause.released",
         "pause_switch",
         switch.id,
-        {"scope": switch.scope_type, "reason": reason},
+        {
+            "scope": switch.scope_type,
+            "brand_id": switch.brand_id and str(switch.brand_id),
+            "key": switch.scope_key,
+            "reason": reason,
+        },
     )
     # On the stream only: releasing a pause resumes nothing on its own.
     await outbox.emit(

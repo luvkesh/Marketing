@@ -1,3 +1,4 @@
+import { type PauseScope, scopeLabel } from "@/lib/pauses";
 import { roleLabel } from "@/lib/team";
 
 /**
@@ -7,13 +8,30 @@ import { roleLabel } from "@/lib/team";
 const WORDS: Record<string, string> = {
   org: "organization",
   kpi: "KPI",
-  mfa: "second factor",
+  mfa: "sign-in code",
   ai: "AI",
   qa: "quality check",
   seo: "search",
   url: "link",
+  qr: "QR code",
+  crm: "CRM",
+  whatsapp: "WhatsApp",
+  voc: "customer voice",
+  integration: "account",
+  publication: "post",
+  workflow: "review steps",
+  ingested: "read in",
+  superseded: "replaced",
+  versioned: "saved",
+  analysing: "being looked at",
   id: "",
 };
+
+/**
+ * The part of the app an action belongs to, left out of its label when more words follow:
+ * "governance.pause.activated" reads "Paused", not "Governance pause activated".
+ */
+const AREAS = new Set(["governance", "measurement", "publishing", "creative", "notices", "optimization", "planning"]);
 
 /** Actions named the way the app's screens name them ("Withdraw", not "revoke"). */
 const ACTION_LABELS: Record<string, string> = {
@@ -24,26 +42,88 @@ const ACTION_LABELS: Record<string, string> = {
   "membership.updated": "Team member changed",
   "invitation.created": "Invitation made",
   "invitation.revoked": "Invitation withdrawn",
-  "invitation.accepted": "Invitation accepted",
+  "invitation.accepted": "Joined from an invitation",
   "custom_role.created": "Role made",
   "custom_role.updated": "Role changed",
   "custom_role.archived": "Role retired",
   "governance.autonomy.set": "AI autonomy changed",
-  "governance.pause.released": "Pause released",
+  "governance.autonomy.removed": "AI permission choice removed",
+  "governance.autonomy.demoted": "AI autonomy lowered",
+  "governance.pause.activated": "Paused",
+  "governance.pause.released": "Pause lifted",
   "governance.break_glass": "Emergency stop",
+  "governance.policy.changed": "Rules changed",
+  "governance.action.decided": "Checked against your controls",
+  "governance.action.executed": "Carried out",
+  "governance.action.settled": "Result confirmed",
+  "governance.approval.requested": "Approval asked for",
+  "governance.approval.approved_together": "Approved together",
   "org.plan_requested": "Plan asked for",
   "org.plan_request_withdrawn": "Plan request taken back",
   "org.plan_request_declined": "Plan request declined",
   "org.plan_set": "Plan changed",
   "org.deletion_scheduled": "Account deletion scheduled",
   "org.deletion_cancelled": "Account deletion cancelled",
+  "org.purge_started": "Account deletion started",
+  "org.purged": "Account deleted",
+  "data_export.requested": "Data export asked for",
+  "data_export.ready": "Data export ready",
+  "data_export.downloaded": "Data export downloaded",
+  "data_export.failed": "Data export failed",
+  "agent.execution": "AI helper did a task",
+  "agent.tool_refused": "AI helper was refused a tool",
+  "model.generation": "AI wrote a draft",
+  "model.quota_set": "AI usage limit set",
+  "media.generation": "AI made a picture or video",
+  "asset_version.generation_reused": "Earlier AI picture used again",
+  "asset_version.render_reused": "Earlier render used again",
+  "media.video_started": "AI video started",
+  "outbox.event_redelivered": "Background step sent again",
+  "workflow.created": "Review steps started",
+  "workflow.driver_claimed": "Review steps picked up",
+  "vault.credential_stored": "Sign-in kept safe",
+  "vault.credential_destroyed": "Kept sign-in destroyed",
+  "vault.secret_issued": "Secret made",
+  "vault.secret_revoked": "Secret withdrawn",
+  "user.two_step_reset": "Sign-in code reset",
+  "user.second_step_added": "Sign-in code turned on",
+  "user.second_step_removed": "Sign-in code turned off",
+  "user.second_step_passed": "Confirmed it's them with a sign-in code",
+  "user.second_step_locked": "Sign-in code locked after wrong tries",
+  "governance.pause.platform_requested": "Ad platforms asked to pause too",
+  "integration.revoked": "Account disconnected",
+  "integration.sign_in_released": "Sign-in let go",
+  "integration.token_pasted": "Access key pasted",
+  "measurement.calculation.created": "Number worked out",
+  "measurement.search_query_report.created": "Search report made",
+  "measurement.search_term.archived": "Search term removed",
+  "measurement.source.created": "Data source added",
+  "measurement.source.status_changed": "Data source changed",
+  "measurement.sync_run.ingested": "Numbers read in",
+  "measurement.sync_run.synced": "Numbers synced",
+  "measurement.sync_run.unchanged": "Numbers checked, nothing new",
+  "community.comments.ingested": "Comments read in",
+  "publishing.hero_scores.refreshed": "Best-post scores refreshed",
+  "publishing.publication.posted_by_person": "Posted by a person",
+  "website.site.indexnow_key_made": "Search engine key made",
+  "commerce.demo_seeded": "Demo shop data added",
+  "alerts.read_all": "All alerts read",
+  "ads.ad.recorded": "Ad recorded",
+  "ads.ad.replaced": "Ad replaced",
+  "ads.ad_group.recorded": "Ad group recorded",
+  "contacts.contact_added": "Contact added",
+  "contacts.contact_updated": "Contact changed",
+  "contacts.suppressed": "Contact told not to be messaged",
+  "academy.finished": "Academy lesson finished",
+  "academy.unfinished": "Academy lesson marked not finished",
 };
 
 export function auditActionLabel(action: string): string {
   const named = ACTION_LABELS[action];
   if (named) return named;
-  const words = action
-    .split(/[._]/)
+  const parts = action.split(/[._]/);
+  if (parts.length > 1 && AREAS.has(parts[0] ?? "")) parts.shift();
+  const words = parts
     .map((w) => WORDS[w] ?? w)
     .filter(Boolean)
     .join(" ");
@@ -88,10 +168,16 @@ const brands = (ids: unknown): string =>
 /**
  * What an entry changed, in one plain sentence from its data ("Default currency INR → USD",
  * "asha@example.com removed from the team"); for an action with no sentence here, the kind
- * of thing it changed. `page` is the rest of the page shown, to name a withdrawn invitation
- * from the entry that made it.
+ * name or reason it carries, else nothing (the action already says what it was). `page` is the
+ * rest of the page shown, to name a withdrawn invitation from the entry that made it;
+ * `brandName` names the brand a pause covered.
  */
-export function auditChange(e: Event, members: readonly Member[], page: readonly Event[] = []): string {
+export function auditChange(
+  e: Event,
+  members: readonly Member[],
+  page: readonly Event[] = [],
+  brandName: (id: string) => string | undefined = () => undefined,
+): string {
   const d = e.data;
   const member = members.find((m) => m.id === e.entity_id);
   const who = member ? member.name?.trim() || member.email : "A former member";
@@ -157,11 +243,36 @@ export function auditChange(e: Event, members: readonly Member[], page: readonly
     case "organization.created":
       if (str(d.name)) return String(d.name);
       break;
-    case "governance.pause.released":
+    case "governance.pause.activated":
+    case "governance.pause.released": {
+      const covered = str(d.scope)
+        ? scopeLabel({ scope_type: String(d.scope) as PauseScope, brand_id: str(d.brand_id), scope_key: str(d.key) }, brandName)
+        : null;
+      const reason = str(d.reason) ? `Reason: ${String(d.reason)}` : null;
+      const said = [covered, reason].filter(Boolean).join(". ");
+      if (said) return said;
+      break;
+    }
+    case "invitation.accepted": {
+      const joined = members.find((m) => m.id === d.membership_id);
+      return `${joined ? joined.name?.trim() || joined.email : "Someone"} accepted an invitation and joined`;
+    }
+    case "custom_role.archived":
+      return str(d.name) ? `Role “${String(d.name)}” retired` : "A role retired";
+    case "data_export.requested":
+      return "A copy of the organization's data was asked for";
+    case "data_export.ready":
+      return "The copy of the organization's data is ready to download";
+    case "data_export.downloaded":
+      return "The copy of the organization's data was downloaded";
+    case "org.deletion_cancelled":
+      return "The organization will not be deleted";
     case "governance.break_glass":
     case "org.deletion_scheduled":
       if (str(d.reason)) return `Reason: ${String(d.reason)}`;
       break;
   }
-  return auditActionLabel(e.entity_type);
+  const named = str(d.name) ?? str(d.title);
+  if (named) return named;
+  return str(d.reason) ? `Reason: ${String(d.reason)}` : "";
 }

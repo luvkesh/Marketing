@@ -310,6 +310,8 @@ async def test_versions_audit_and_effect_on_members(
         "custom_role.archived",
     ]
     assert events[1]["data"]["removed"] == ["audit.read"]
+    # The history names the role it retired.
+    assert events[2]["data"]["name"] == detail["name"]
     granted = [
         e
         for e in page["items"]

@@ -94,7 +94,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await expiring.getByText("Sync numbers").click();
   await expiring.getByRole("button", { name: "Sync now" }).click();
   await expect(expiring.getByText("Sign-in expired", { exact: true })).toBeVisible();
-  await expect(expiring.getByText("credential expired; reconnect the account")).toBeVisible();
+  await expect(expiring.getByText("The sign-in expired. Reconnect the account.")).toBeVisible();
   await expect(expiring.getByRole("button", { name: "Reconnect" })).toBeVisible();
 
   // The brand's home says so, with where to act.

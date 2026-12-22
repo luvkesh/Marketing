@@ -203,3 +203,106 @@ export function syncSummary(
   const text = parts.join("; ");
   return `Synced: ${text}.`;
 }
+
+/** What a platform's channel key means, for people ("organic_search" → "Google search"). */
+const CHANNEL_NAMES: Record<string, string> = {
+  simulated: "Practice social account",
+  organic_search: "Google search",
+  meta_ads: "Meta ads",
+  google_ads: "Google Ads",
+  google_business: "Google Business Profile",
+  google_play: "Google Play",
+  app_store: "App Store",
+  crm: "CRM",
+  whatsapp: "WhatsApp",
+  website: "Website",
+  email: "Email",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  linkedin: "LinkedIn",
+  x: "X",
+  youtube: "YouTube",
+  mastodon: "Mastodon",
+  bluesky: "Bluesky",
+  telegram: "Telegram",
+  viber: "Viber",
+  line: "LINE",
+  discord: "Discord",
+  reddit: "Reddit",
+};
+
+export function channelName(channel: string): string {
+  const named = CHANNEL_NAMES[channel];
+  if (named) return named;
+  const words = channel.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** What each kind of data a sync reads is called (connector `sync_resources`). */
+const RESOURCE_NAMES: Record<string, string> = {
+  daily_metrics: "Daily numbers",
+  daily_account: "Daily account numbers",
+  daily_search: "Daily search numbers",
+  daily_traffic: "Daily visits",
+  daily_page: "Daily page numbers",
+  page_search: "Search numbers by page",
+  page_traffic: "Visits by page",
+  search_queries: "Search terms",
+  search_query_pages: "Search terms by page",
+  trending_audio: "Trending audio",
+  field_vitals: "Page speed (Core Web Vitals)",
+  post_metrics: "Post numbers",
+  post_comments: "Comments",
+  reply_metrics: "Reply numbers",
+  reviews: "Reviews",
+  message_templates: "Templates and Meta's review",
+  messages: "Message statuses",
+  email_events: "Email deliveries and bounces",
+  campaign_spend: "Campaign spend",
+};
+
+export function resourceName(resource: string): string {
+  const named = RESOURCE_NAMES[resource];
+  if (named) return named;
+  const words = resource.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** One line on what a platform reads: its channel and, when it reads any, how many numbers. */
+export function readsLine(c: { channel: string; metrics: readonly string[] }): string {
+  const name = channelName(c.channel);
+  return c.metrics.length ? `${name} · ${plural(c.metrics.length, "kind of number", "kinds of numbers")}` : name;
+}
+
+/** The hint under "Account ID" for the platform chosen. */
+export function accountIdHint(platform: string): string {
+  if (platform === "amazon_ses") {
+    return "Region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing.";
+  }
+  if (platform.startsWith("simulated_")) {
+    return "Any ID you like, for example demo-page. Practice accounts make demo numbers only.";
+  }
+  return "The platform's own ID for the page or account.";
+}
+
+/** A field label inside a sentence: "Your channel" → "your channel"; "LINE token" stays. */
+function inSentence(label: string): string {
+  return /^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
+}
+
+/** What to say when the platform's fields do not look right. */
+export function fieldsInvalidText(labels: readonly string[], platform: string): string {
+  const names = labels.map(inSentence);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");
+  const verb = names.length > 1 ? "they do not look" : "it does not look";
+  return `Check ${list}: ${verb} like what ${platformLabel(platform)} shows. Copy ${names.length > 1 ? "them" : "it"} again from its settings.`;
+}
+
+/** What "Connect all" did: the accounts it connected and those that already were. */
+export function connectAllText(connected: readonly string[], already: readonly string[]): string {
+  const parts: string[] = [];
+  if (connected.length === 1) parts.push(`Connected ${connected[0]}.`);
+  else if (connected.length > 1) parts.push(`Connected ${connected.length} accounts: ${connected.join(", ")}.`);
+  if (already.length) parts.push(`${already.join(", ")} ${already.length === 1 ? "was" : "were"} already connected.`);
+  return parts.join(" ") || "Nothing to connect.";
+}

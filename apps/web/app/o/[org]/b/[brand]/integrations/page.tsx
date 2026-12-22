@@ -1,6 +1,7 @@
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Term } from "@mos/ui";
 import { Plug } from "lucide-react";
 
+import { AccountIdFields } from "@/components/account-id-fields";
 import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
 import { ConnectTiles } from "@/components/connect-tiles";
@@ -8,11 +9,14 @@ import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
+  channelName,
   connectOffers,
   directlyConnectable,
   platformLabel,
   platformLogo,
   providerLabel,
+  readsLine,
+  resourceName,
   statusLabel,
   statusTone,
 } from "@/lib/integrations";
@@ -114,7 +118,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     <dt className="text-fg-muted">Account ID</dt>
                     <dd className="break-all">{a.account_ref}</dd>
                     <dt className="text-fg-muted">Channel</dt>
-                    <dd>{a.channel}</dd>
+                    <dd>{channelName(a.channel)}</dd>
                     <dt className="text-fg-muted">Connected</dt>
                     <dd>{when(a.connected_at)}</dd>
                     {a.revoked_at ? (
@@ -139,7 +143,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                             <Select id={`resource-${a.id}`} name="resource" defaultValue={resources[0]}>
                               {resources.map((r) => (
                                 <option key={r} value={r}>
-                                  {r.replaceAll("_", " ")}
+                                  {resourceName(r)}
                                 </option>
                               ))}
                             </Select>
@@ -213,25 +217,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
               <p className="text-sm text-fg-muted">No platform can be connected this way yet.</p>
             ) : (
               <ActionForm action={connectAccount.bind(null, org, brand)} submitLabel="Connect" resetOnSuccess>
-                <Field id="platform" label="Platform">
-                  <Select id="platform" name="platform" defaultValue={connectable[0]!.platform}>
-                    {connectable.map((c) => (
-                      <option key={c.platform} value={c.platform}>
-                        {platformLabel(c.platform)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field id="display_name" label="Display name" hint="What you call it here, for example Main Instagram.">
-                  <Input id="display_name" name="display_name" required maxLength={200} />
-                </Field>
-                <Field
-                  id="account_ref"
-                  label="Account ID"
-                  hint="The platform's own ID for the page or account. For Amazon SES: region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing."
-                >
-                  <Input id="account_ref" name="account_ref" required maxLength={200} pattern="[A-Za-z0-9._:@\-]+" />
-                </Field>
+                <AccountIdFields platforms={connectable.map((c) => c.platform)} />
               </ActionForm>
             )}
           </Card>
@@ -247,7 +233,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                         {c.simulated ? <Badge tone="warning">Simulated</Badge> : null}
                       </div>
                       <p className="text-[13px] text-fg-muted">
-                        {c.channel} · {c.metrics.length} kinds of numbers
+                        {readsLine(c)}
                         {c.unavailable_markets.length ? ` · not available in ${c.unavailable_markets.join(", ")}` : ""}
                       </p>
                     </li>

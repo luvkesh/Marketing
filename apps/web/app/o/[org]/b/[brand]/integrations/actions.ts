@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { config } from "@/lib/config";
 import { type FormState, problemState, text } from "@/lib/form";
-import { platformLabel, syncSummary } from "@/lib/integrations";
+import { connectAllText, fieldsInvalidText, platformLabel, syncSummary } from "@/lib/integrations";
 import { PLATFORM_CALLBACK_PATH, PLATFORM_SIGN_IN_COOKIE, type PlatformSignIn, seal } from "@/lib/session";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/integrations`;
@@ -79,6 +79,7 @@ export async function connectAllFromSignIn(
 ): Promise<FormState> {
   const client = await api(signInPage(org, brand, signIn));
   const names: string[] = [];
+  const already: string[] = [];
   for (const accountRef of accountRefs) {
     const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/connect", {
       params: { path: { org_id: org, brand_id: brand, sign_in_id: signIn } },
@@ -90,11 +91,12 @@ export async function connectAllFromSignIn(
       const state = problemState(result.error);
       return names.length && state.error ? { ...state, error: `Connected ${names.join(", ")}, then stopped: ${state.error}` } : state;
     }
-    names.push(`"${result.data.display_name}"`);
+    // 201 connected it now; 200 means it already was.
+    (result.response.status === 201 ? names : already).push(`"${result.data.display_name}"`);
   }
   revalidatePath(signInPage(org, brand, signIn));
   revalidatePath(base(org, brand));
-  return { ok: names.length === 1 ? `Connected ${names[0]}.` : `Connected ${names.length} accounts: ${names.join(", ")}.` };
+  return { ok: connectAllText(names, already) };
 }
 
 /**
@@ -122,7 +124,7 @@ export async function connectWithToken(
     const bad = new Set(result.error.detail.map(String));
     const labels = asked.filter(({ key }) => bad.has(key)).map(({ label }) => label);
     if (labels.length) {
-      return { error: `Check ${labels.join(" and ")}: it does not look like what ${platformLabel(platform)} shows. Copy it again from its settings.` };
+      return { error: fieldsInvalidText(labels, platform) };
     }
   }
   if (result.error) return problemState(result.error);

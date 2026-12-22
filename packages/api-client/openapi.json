@@ -21096,10 +21096,31 @@
             "title": "Logo In Scene",
             "type": "boolean"
           },
+          "logo_place": {
+            "default": "with_words",
+            "enum": [
+              "with_words",
+              "upper",
+              "middle",
+              "lower"
+            ],
+            "title": "Logo Place",
+            "type": "string"
+          },
           "logo_reveal": {
             "default": true,
             "title": "Logo Reveal",
             "type": "boolean"
+          },
+          "logo_size": {
+            "default": "medium",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "title": "Logo Size",
+            "type": "string"
           },
           "on_screen": {
             "description": "The call to action.",
@@ -55143,6 +55164,11 @@
             "title": "Consent Text",
             "type": "string"
           },
+          "director": {
+            "description": "Whether the AI can plan a video from an idea here.",
+            "title": "Director",
+            "type": "boolean"
+          },
           "fonts": {
             "items": {
               "$ref": "#/components/schemas/VideoFontOut"
@@ -55251,7 +55277,8 @@
           "consent_text",
           "voice_overs",
           "languages",
-          "voices"
+          "voices",
+          "director"
         ],
         "title": "VideoOptionsOut",
         "type": "object"
@@ -55315,6 +55342,156 @@
           "max_shot"
         ],
         "title": "VideoPaceOut",
+        "type": "object"
+      },
+      "VideoPlanForMeIn": {
+        "additionalProperties": false,
+        "description": "A new video the AI plans from the idea: the hook, the scenes and the ending.",
+        "properties": {
+          "ending_words": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ending Words"
+          },
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Formats",
+            "type": "array"
+          },
+          "hook_words": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hook Words"
+          },
+          "idea": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Idea",
+            "type": "string"
+          },
+          "inception": {
+            "default": "indirect",
+            "enum": [
+              "direct",
+              "indirect"
+            ],
+            "title": "Inception",
+            "type": "string"
+          },
+          "language": {
+            "default": "en-IN",
+            "maxLength": 10,
+            "title": "Language",
+            "type": "string"
+          },
+          "music_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Version Id"
+          },
+          "pace": {
+            "default": "comfortable",
+            "enum": [
+              "slow",
+              "comfortable",
+              "fast"
+            ],
+            "title": "Pace",
+            "type": "string"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
+          },
+          "product_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Version Id"
+          },
+          "target_seconds": {
+            "maximum": 60.0,
+            "minimum": 6.0,
+            "title": "Target Seconds",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          },
+          "voice_over": {
+            "default": false,
+            "description": "Write lines to be said aloud.",
+            "title": "Voice Over",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "idea",
+          "target_seconds",
+          "formats"
+        ],
+        "title": "VideoPlanForMeIn",
         "type": "object"
       },
       "VideoPlanOut": {
@@ -55621,6 +55798,7 @@
           "status": {
             "enum": [
               "draft",
+              "drafting",
               "making",
               "cutting",
               "ready",
@@ -55826,6 +56004,7 @@
           "status": {
             "enum": [
               "draft",
+              "drafting",
               "making",
               "cutting",
               "ready",
@@ -108801,6 +108980,75 @@
           }
         ],
         "summary": "Create Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/plan": {
+      "post": {
+        "description": "A new video the AI plans from the idea. It is saved at once as ``drafting``; the\nplan arrives in a minute or so, for the person to adjust before making it. 409\n``director_unavailable`` (no active AI director); 403 ``person_required``.",
+        "operationId": "plan_project_api_v1_orgs__org_id__brands__brand_id__video_projects_plan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoPlanForMeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Project",
         "tags": [
           "video maker"
         ]

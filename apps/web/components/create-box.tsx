@@ -33,6 +33,7 @@ import {
   VIDEO_TYPE,
   wordsLimitProblem,
 } from "@/lib/create-box";
+import { goalsTrip, TRIP_WORDS_MAX } from "@/lib/goal-trip";
 import type { FormState } from "@/lib/form";
 import { fieldsOf } from "@/lib/form-fields";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -108,6 +109,7 @@ export function CreateBox({
   day,
   maxBytes,
   canPlan,
+  brandBase,
   initialMake = "post",
   initialWords = "",
   inspirationId,
@@ -120,6 +122,8 @@ export function CreateBox({
   day: string;
   maxBytes: number;
   canPlan: boolean;
+  /** The brand's address (/o/{org}/b/{brand}), for the link to Goals when there is none yet. */
+  brandBase?: string;
   initialMake?: Make;
   initialWords?: string;
   /** An inspiration the post must cover (its "Make a post" was pressed). */
@@ -560,7 +564,17 @@ export function CreateBox({
       {make === "post" ? (
         goals.length === 0 ? (
           <InlineAlert tone="info" title="Set a goal first">
-            Every post works toward one of your goals.
+            Every post works toward one of your goals.{" "}
+            {brandBase ? (
+              <Link className="font-medium text-accent hover:underline" href={goalsTrip(brandBase, words)}>
+                Add a goal
+              </Link>
+            ) : null}
+            {brandBase && words.trim()
+              ? words.trim().length > TRIP_WORDS_MAX
+                ? ` The first ${TRIP_WORDS_MAX} letters of what you typed come back with you.`
+                : " What you typed comes back with you."
+              : null}
           </InlineAlert>
         ) : (
           <Disclosure label="Where and when" openLabel="Hide where and when" keepMounted>

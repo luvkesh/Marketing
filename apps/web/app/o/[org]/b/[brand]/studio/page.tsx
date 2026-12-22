@@ -33,6 +33,7 @@ import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
 import { can, rightsIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
+import { tripWords } from "@/lib/goal-trip";
 import { isWorkingFile } from "@/lib/video-maker";
 
 import {
@@ -69,11 +70,12 @@ export default async function Studio({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ make?: string | string[] }>;
+  searchParams: Promise<{ make?: string | string[]; words?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   // ?make=<inspiration id> or ?make=new: a post that is not on the calendar yet.
-  const asked = (await searchParams).make;
+  const query = await searchParams;
+  const asked = query.make;
   const make = Array.isArray(asked) ? asked[0] : asked;
   const base = `/o/${org}/b/${brand}/studio`;
   const assetsBase = `/o/${org}/b/${brand}/assets`;
@@ -216,7 +218,8 @@ export default async function Studio({
             day={dayAfter(todayIn(brandRow.timezone))}
             maxBytes={MAX_BYTES}
             canPlan={canPlan}
-            initialWords={from ? topicFrom(from) : ""}
+            brandBase={`/o/${org}/b/${brand}`}
+            initialWords={from ? topicFrom(from) : tripWords(query.words)}
             inspirationId={from?.id}
             inspirationTitle={from?.title}
           />

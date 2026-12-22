@@ -11,7 +11,7 @@ export default async function OrganizationIndex({ params }: { params: Promise<{ 
     await client.GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } }),
   );
   // The brand used last, else the first active one.
-  const first = openingBrand(brands, (await cookies()).get(LAST_BRAND_COOKIE)?.value);
+  const first = openingBrand(brands, (await cookies()).get(LAST_BRAND_COOKIE)?.value, org);
   if (!first) notFound();
   redirect(`/o/${org}/b/${first.id}/home`);
 }

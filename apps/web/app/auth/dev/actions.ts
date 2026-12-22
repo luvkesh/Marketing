@@ -46,7 +46,7 @@ export async function devSignIn(formData: FormData): Promise<void> {
   let next = returnTo;
   try {
     const session = { accessToken: token, expiresAt, email, subject: `dev:${email}` };
-    if (add) next = await writeAddedSession(session);
+    if (add) next = await writeAddedSession(session, returnTo);
     else await writeSession(session);
   } catch (error) {
     if (error instanceof AccountsFull) redirect("/o?notice=accounts_full");

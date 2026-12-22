@@ -25,8 +25,8 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
         title="Customer groups"
         description="Who you are speaking to, by their needs and situation. Mark each group main or niche, and say how to speak to them and how they should feel: every post follows it. Sensitive details such as religion, caste, health or sexuality are refused."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-3">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-3">
           {audiences.length === 0 ? (
             <Card>
               <EmptyState title="No customer groups yet">Describe the people you serve, and your content is written for them.</EmptyState>
@@ -35,19 +35,19 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
           {audiences.map((a) => (
             <Card key={a.id} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-medium">{a.name}</h2>
+                <h2 className="min-w-0 font-medium wrap-anywhere">{a.name}</h2>
                 {typeof a.definition.role === "string" && ROLE_LABEL[a.definition.role] ? (
                   <Badge tone={a.definition.role === "core" ? "success" : "info"}>{ROLE_LABEL[a.definition.role]}</Badge>
                 ) : null}
                 {a.journey_stage ? <Badge tone="info">{JOURNEY_LABEL[a.journey_stage as keyof typeof JOURNEY_LABEL] ?? a.journey_stage}</Badge> : null}
                 {a.source !== "manual" ? <Badge tone="warning">{a.source.replaceAll("_", " ")}</Badge> : null}
               </div>
-              {a.description ? <p className="text-sm text-fg-muted">{a.description}</p> : null}
-              <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+              {a.description ? <p className="text-sm text-fg-muted wrap-anywhere">{a.description}</p> : null}
+              <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
                 {AUDIENCE_FIELDS.filter((f) => fieldValue(a.definition, f.key)).map((f) => (
                   <div key={f.key} className="contents">
                     <dt className="text-fg-muted">{f.label}</dt>
-                    <dd>{fieldValue(a.definition, f.key)}</dd>
+                    <dd className="min-w-0 wrap-anywhere">{fieldValue(a.definition, f.key)}</dd>
                   </div>
                 ))}
               </dl>

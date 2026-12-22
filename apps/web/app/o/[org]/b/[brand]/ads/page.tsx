@@ -9,6 +9,7 @@ import {
   CAMPAIGN_STATUS,
   creativeLabel,
   MANAGER_ROLES,
+  namesByRef,
   overCampaigns,
   spendCheckLine,
   spendKind,
@@ -79,6 +80,7 @@ export default async function Ads({
     const a = accounts.find((x) => x.id === id);
     return a ? `${platformLabel(a.platform)}: ${a.display_name}` : "An ad account";
   };
+  const campaignNames = namesByRef(campaigns);
   const usable = adAccounts(accounts, connectors);
   const rulesOf = new Map(connectors.flatMap((c) => (c.ads ? [[c.platform, c.ads] as const] : [])));
   const draftAccounts = usable.flatMap((a) => {
@@ -150,7 +152,7 @@ export default async function Ads({
                 </div>
                 <p className="text-sm">{spendCheckLine(a)}</p>
                 <ul className="text-[13px] text-fg-muted">
-                  {overCampaigns(a).map((line) => (
+                  {overCampaigns(a, campaignNames).map((line) => (
                     <li key={line}>{line}</li>
                   ))}
                 </ul>

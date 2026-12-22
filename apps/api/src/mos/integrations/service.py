@@ -289,7 +289,7 @@ async def connect(
             brand_id,
             kind="simulated" if profile.simulated else (profile.source_kind or platform),
             connector=platform,
-            name=f"{display_name} ({platform})",
+            name=display_name,
             channel=profile.channel,
             account_ref=account_ref,
             realm=realm,

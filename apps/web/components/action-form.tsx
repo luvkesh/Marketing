@@ -102,6 +102,7 @@ export function ActionForm({
         </>
       ) : (
         <>
+          {children}
           {state.stepUp ? (
             <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
               <a className="font-medium underline" href={stepUpHref(here, state.stepUp.maxAge)}>
@@ -132,7 +133,6 @@ export function ActionForm({
             </InlineAlert>
           ) : null}
           {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
-          {children}
           {(() => {
             const button = (
               <Button type="submit" variant={variant} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>

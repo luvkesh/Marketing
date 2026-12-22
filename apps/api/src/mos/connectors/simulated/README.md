@@ -8,10 +8,13 @@ constraint 14).
 - **Realm**: serves only `demo` accounts. Any other realm is refused, so its numbers can
   never be stored as live data.
 - **Sync** (`daily_metrics`): one row per day with impressions, reach, engagements, clicks,
-  spend, sessions, engaged and eligible sessions, conversions and attributed revenue. Money
-  is INR paise. Values come from a hash of the account and date, so the same window always
-  returns the same payload. About one day in thirty withholds conversions and revenue
-  (`withheld`, never 0). Observations are parsed from the raw payload.
+  sessions, engaged and eligible sessions and conversions. It is an organic page, so it
+  reports no spend and no attributed revenue (2026-12-22): ad spend comes only from the ad
+  twins below, which also write it to the spend ledger, so Money and Results count the same
+  spend. Values come from a hash of the account and date, so the same window always
+  returns the same payload. About one day in thirty withholds conversions (`withheld`,
+  never 0). Observations are parsed from the raw payload; a payload stored earlier with
+  spend parses to the page's own numbers only.
 - **Execute**: `content.publish`, `content.edit_published`, `content.delete`,
   `community.reply`, `ads.pause`. The platform id is derived from the idempotency key, so a
   retry returns the same id; `verify_execution` confirms it.

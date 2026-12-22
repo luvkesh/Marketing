@@ -100,6 +100,8 @@ export async function changeMessage(
   // The button pressed may set the status ("I sent it", "Discard" beside "Save the message").
   const pressed = text(form, "status");
   if (pressed === "sent" || pressed === "dismissed") status = pressed;
+  // An empty box is not "no change": saving or sending it would keep the text the person deleted.
+  if (!message && status !== "dismissed") return { error: "Write the message first." };
   const client = await api(root(org, brand));
   const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/creator-outreach/{outreach_id}", {
     params: { path: { org_id: org, brand_id: brand, outreach_id: outreach } },

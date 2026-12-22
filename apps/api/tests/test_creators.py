@@ -83,9 +83,17 @@ async def test_creators_are_found_scored_and_written_to_by_a_person(
 ) -> None:
     # A live brand has no reader until it connects an account with the access.
     live = {"platform": "instagram", "handle": "@goa_trips"}
-    assert problem(await t.call("marketer", "POST", "/creators", live)) == (
+    refused = await t.call("marketer", "POST", "/creators", live)
+    assert problem(refused) == (422, "no_read_connector")
+    # Adding reads one creator: the message says so, not that it searches.
+    assert refused.json()["title"] == service.LIVE_READ_NEEDS
+    looked = await t.call("marketer", "POST", "/creators/search", {"keywords": ["travel"]})
+    assert looked.json()["title"] == service.LIVE_NEEDS
+    # Handles are at most 30 characters on Instagram and YouTube.
+    too_long = {"platform": "instagram", "handle": "@" + "a" * 31, "realm": "demo"}
+    assert problem(await t.call("marketer", "POST", "/creators", too_long)) == (
         422,
-        "no_read_connector",
+        "invalid_handle",
     )
     added = await t.made(
         "marketer",

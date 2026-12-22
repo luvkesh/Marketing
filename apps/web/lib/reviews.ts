@@ -61,6 +61,14 @@ export function stars(rating: number): string {
   return "★".repeat(n) + "☆".repeat(5 - n);
 }
 
+/** The longest reply the API keeps (``mos.reputation.models.MAX_REPLY``), for channels whose docs give no limit. */
+export const MAX_REPLY = 4000;
+
+/** The flags shown on a review: one set aside is no longer waiting for a reply. */
+export function shownFlags<F extends string>(flags: readonly F[], status: string): F[] {
+  return status === "dismissed" ? flags.filter((f) => f !== "needs_reply") : [...flags];
+}
+
 /** The longest reply the channel accepts, or undefined when its docs give none. */
 export function maxReply(channel: string): number | undefined {
   return channel === "google_play" ? PLAY_MAX_REPLY : undefined;

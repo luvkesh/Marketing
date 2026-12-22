@@ -39,6 +39,9 @@ def _clean(name: str, terms: Sequence[str]) -> tuple[str, list[str]]:
     name = " ".join(name.split())
     if not 1 <= len(name) <= 60:
         raise ProblemError(422, "validation_failed", "a theme's name is 1 to 60 characters")
+    if name.casefold() in {v.casefold() for v in voc.FLAG_THEMES.values()}:
+        # A built-in theme (review flags) is always counted: a second one of that name confuses.
+        raise ProblemError(409, "theme_exists", "a theme with this name exists")
     cleaned: list[str] = []
     for term in terms:
         t = voc.normalize(term)

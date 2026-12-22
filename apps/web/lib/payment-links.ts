@@ -42,6 +42,18 @@ export function rupeesToPaise(value: string): number | null {
   return minor !== null && minor >= 100 ? minor : null;
 }
 
+/** What is wrong with an amount `rupeesToPaise` refused, in words: "499.999" has too many decimals. */
+export function amountProblem(value: string): string {
+  return /\.\d{3,}$/.test(value.replaceAll(",", "").trim())
+    ? "Give rupees with at most 2 decimals (for example 499.50)."
+    : "Give an amount of ₹1 or more (for example 499.50).";
+}
+
+/** True when an instant is after now: a payment cannot have been made in the future. */
+export function isFuture(iso: string, now: Date = new Date()): boolean {
+  return new Date(iso).getTime() > now.getTime();
+}
+
 /**
  * A date and time typed as India time (`2026-12-19T14:30`, from a datetime-local input) as
  * an instant; null when it is not one. UPI is India's, so its payment times are India time.

@@ -35,6 +35,11 @@ describe("cost helpers", () => {
     expect(keyLabel("agent", "d10.data_analyst@1", names)).toBe("Data analyst (version 1)");
     expect(keyLabel("department", "website_seo", names)).toBe("Website and search");
     expect(keyLabel("task_type", "seo_audit", names)).toBe("SEO audit");
+    expect(keyLabel("workflow", "weekly_review", names)).toBe("Weekly review");
+    expect(keyLabel("model", "fake/fake-echo", names)).toBe("fake-echo (test stand-in)");
+    expect(keyLabel("model", "anthropic/claude-sonnet-4", names)).toBe("claude-sonnet-4 (Anthropic)");
+    expect(keyLabel("model", "local-model", names)).toBe("local-model");
+    expect(keyLabel("day", "2026-12-22", names)).toBe("22 Dec 2026");
   });
 
   it("heads the table in plain words and keeps capitals where they belong", () => {

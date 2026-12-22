@@ -32,6 +32,8 @@ import {
   timeLeft,
 } from "@/lib/assistant";
 
+import { staleMessage } from "@/lib/recovery";
+
 // The time, for how long a request can still be confirmed: one clock for every chat on the
 // page, ticking while one is shown; null on the server, where the API decides.
 let clock = 0;
@@ -233,10 +235,11 @@ export function AssistantChat({
         setSaid("");
         setError(result.error);
       }
-    } catch {
+    } catch (error) {
       takeBack();
       setSaid("");
-      setError("That did not reach the app. Check your connection and try again.");
+      // A page from before an app update: a reload would lose the message, so it is only said.
+      setError(staleMessage(error, false) ?? "That did not reach the app. Check your connection and try again.");
     } finally {
       setOutgoing(null);
       setSending(false);
@@ -275,8 +278,9 @@ export function AssistantChat({
         setCardErrors((errors) => ({ ...errors, [key]: result.error }));
         if (result.code === "proposal_used") await refresh();
       }
-    } catch {
-      setCardErrors((errors) => ({ ...errors, [key]: "That did not reach the app. Check your connection and try again." }));
+    } catch (error) {
+      const text = staleMessage(error, false) ?? "That did not reach the app. Check your connection and try again.";
+      setCardErrors((errors) => ({ ...errors, [key]: text }));
     } finally {
       setBusy(null);
     }

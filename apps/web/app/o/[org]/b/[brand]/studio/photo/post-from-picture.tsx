@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ChannelLogo } from "@/components/channel-logo";
 import { PromptBox } from "@/components/prompt-box";
 import { POST_PLACES } from "@/lib/photo-shoot";
+import { NOT_REACHED, staleMessage } from "@/lib/recovery";
 
 import type { PostResult } from "./actions";
 
@@ -97,6 +98,10 @@ export function PostFromPicture({
           objectiveId: String(data.get("goal") ?? ""),
         })
           .then(setDone)
+          .catch((error: unknown) => {
+            // A page left open across an app update reloads into the new one; anything else is said.
+            setDone({ ok: false, error: staleMessage(error) ?? NOT_REACHED });
+          })
           .finally(() => setBusy(false));
       }}
     >

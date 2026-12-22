@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, Field, Input } from "@mos/ui";
+import { Button, Field, InlineAlert, Input } from "@mos/ui";
 import { ArrowLeft, Mail, MessageCircle, MessageSquareText, Smartphone } from "lucide-react";
-import { useActionState, useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { type OwnSignInState, ownSignIn } from "@/app/sign-in/own-actions";
+import { RESUMED_AFTER_UPDATE, useResilientAction } from "@/lib/use-resilient-action";
 
 /**
  * The app's own sign-in screens on the WorkOS API (owner, 2026-12-20: "use the WorkOS API with
@@ -25,7 +26,13 @@ export function OwnSignIn({
   initial?: OwnSignInState;
   onStep?: (step: OwnSignInState["step"]) => void;
 }) {
-  const [state, action, pending] = useActionState<OwnSignInState, FormData>(ownSignIn, initial ?? { step: "email" });
+  const formRef = useRef<HTMLFormElement>(null);
+  // A page left open across an app update reloads into the new one and keeps the email.
+  const { state, formProps, pending, resumed } = useResilientAction<OwnSignInState>(
+    ownSignIn,
+    initial ?? { step: "email" },
+    formRef,
+  );
   const going = Boolean(state.go);
   useEffect(() => {
     if (state.go) window.location.assign(state.go);
@@ -332,7 +339,8 @@ export function OwnSignIn({
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-3">
+      {resumed ? <InlineAlert tone="info" title={RESUMED_AFTER_UPDATE} /> : null}
       <input type="hidden" name="returnTo" value={returnTo} />
       {state.step !== "email" && state.step !== "sign_up" ? <input type="hidden" name="email" value={email} /> : null}
       {body}

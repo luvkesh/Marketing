@@ -248,6 +248,12 @@ def status_of(c: AdCampaign, now: datetime | None = None) -> str:
     return "ended" if over(c, now) else c.status
 
 
+def ended_reason(c: AdCampaign) -> str:
+    """What an ended campaign says, in place of why it was last paused (that stays in its
+    decisions)."""
+    return f"Ended after its last day, {day_label(c.last_day)}."
+
+
 def known_kpi(key: str) -> None:
     if key not in registry():
         raise ProblemError(422, "unknown_kpi", f"no KPI {key!r} in the registry")

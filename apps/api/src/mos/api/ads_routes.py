@@ -239,8 +239,12 @@ async def _out(session: AsyncSession, c: AdCampaign) -> AdCampaignOut:
     except ProblemError:  # the platform no longer runs paid campaigns
         most = None
     status = cast("CampaignStatus", campaigns.status_of(c))
-    stopped = await budget_stops.state(session, c) if status == "paused" else None
-    reason = budget_stops.lifted_reason(c) if stopped == "lifted" else c.reason
+    stopped, reason = (
+        await budget_stops.shown(session, c) if status == "paused" else (None, c.reason)
+    )
+    if status == "ended":
+        # Not why it was last paused: that stays in its decisions.
+        reason = campaigns.ended_reason(c)
     return AdCampaignOut(
         id=c.id,
         brand_id=c.brand_id,

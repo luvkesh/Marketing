@@ -86,7 +86,7 @@ export function SidebarNav({
         {art ? <Art name={art} size={28} small eager className="relative size-7 shrink-0" /> : null}
         {pageArt ? <Art name={pageArt} size={20} small className="relative size-5 shrink-0" /> : null}
         {brandLogo ? <ChannelLogo channel={brandLogo} size={20} className="relative shrink-0" /> : null}
-        {compact ? null : <span className="relative line-clamp-2">{item.label}</span>}
+        {compact ? null : <span className="relative line-clamp-2 min-w-0 leading-snug">{item.label}</span>}
         {compact || !item.needsPlan ? null : (
           <span className="relative ml-auto" title={`Part of the ${item.needsPlan} plan`}>
             <Badge tone="accent">{item.needsPlan}</Badge>

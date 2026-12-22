@@ -5,6 +5,7 @@ import {
   adaptationLabel,
   campaignBadge,
   campaignDone,
+  halfCount,
   campaignStatus,
   cancellable,
   countsLine,
@@ -15,6 +16,7 @@ import {
   testable,
   usableSender,
   waitingForTime,
+  type CampaignStatus,
   type Sender,
 } from "@/lib/email";
 
@@ -144,5 +146,28 @@ describe("campaign send and cancel", () => {
     expect(campaignDone("discarded", 0)).toBe("Draft cancelled. It will not be sent.");
     expect(campaignDone("other", 2)).toBeNull();
     expect(campaignDone(undefined, 2)).toBeNull();
+  });
+
+  it("drops the confirmation once the campaign has moved on", () => {
+    const now = new Date("2026-12-22T10:00:00Z");
+    const row = (status: CampaignStatus, send_at: string | null = null, batches = 0) => ({ status, batches, send_at });
+    expect(campaignDone("queued", 4, row("queued"), now)).toMatch(/^Queued for 4/);
+    expect(campaignDone("queued", 4, row("sending", null, 1), now)).toMatch(/^Queued for 4/);
+    expect(campaignDone("queued", 4, row("sent", null, 1), now)).toBeNull();
+    expect(campaignDone("scheduled", 4, row("queued", "2026-12-23T10:00:00Z"), now)).toMatch(/^Scheduled/);
+    expect(campaignDone("scheduled", 4, row("sending", "2026-12-22T09:00:00Z", 1), now)).toBeNull();
+    expect(campaignDone("approval", 4, row("awaiting_approval"), now)).toMatch(/^Waiting for approval/);
+    expect(campaignDone("approval", 4, row("queued"), now)).toBeNull();
+    expect(campaignDone("cancelled", 4, row("cancelled"), now)).toMatch(/^Cancelled/);
+    // A cancel that came too late says so while the campaign stays finished.
+    expect(campaignDone("finished", 4, row("sent", null, 1), now)).toMatch(/had already finished/);
+    expect(campaignDone("finished", 4, row("sending", null, 1), now)).toBeNull();
+  });
+
+  it("shows a provider count as not reported until the provider reports", () => {
+    expect(halfCount(null)).toBe("Not reported yet");
+    expect(halfCount(undefined)).toBe("Not reported yet");
+    expect(halfCount(0)).toBe("0");
+    expect(halfCount(2)).toBe("2");
   });
 });

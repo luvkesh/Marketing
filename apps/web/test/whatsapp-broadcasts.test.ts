@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   broadcastable,
+  broadcastDone,
   broadcastStatus,
   costLine,
   countedNote,
   deliveryParts,
+  metaError,
   outcomeOf,
   type BroadcastCost,
 } from "@/lib/whatsapp-broadcasts";
@@ -98,5 +100,29 @@ describe("whatsapp broadcasts", () => {
       tone: "danger",
       text: "Your controls stopped it: no INR budget",
     });
+  });
+
+  it("says Meta's errors in plain words, without the code", () => {
+    expect(metaError("(131049) This message was not delivered to maintain healthy ecosystem engagement.")).toBe(
+      "WhatsApp held it back: this person has had many business messages lately. Try again in a few days.",
+    );
+    expect(metaError("(132001) Template name does not exist in the translation")).toMatch(/could not find the template/);
+    expect(metaError("(999999) Something new")).toBe("Something new");
+    expect(metaError("(999999)")).toBe("WhatsApp could not deliver it.");
+    expect(metaError("Refused: rate limit")).toBe("Refused: rate limit");
+    expect(metaError(null)).toBeNull();
+    expect(metaError("")).toBeNull();
+  });
+
+  it("says what Cancel did once the cancel card has gone, only while it is true", () => {
+    expect(broadcastDone("discarded", "cancelled")?.text).toBe("Draft cancelled. It will not be sent.");
+    expect(broadcastDone(["cancelled"], "cancelled")?.text).toMatch(/^Cancelled/);
+    expect(broadcastDone("finished", "sent")).toEqual({
+      tone: "info",
+      text: "This broadcast had already finished, so there was nothing to cancel. Below is where it stands.",
+    });
+    expect(broadcastDone("finished", "sending")).toBeNull();
+    expect(broadcastDone("cancelled", "draft")).toBeNull();
+    expect(broadcastDone(undefined, "sent")).toBeNull();
   });
 });

@@ -205,7 +205,7 @@ export function AppShell({
   const org = `/o/${orgId}`;
   const several = accounts.length > 1;
   // Sign-out choices count only accounts still signed in: with every other one already
-  // signed out, "Sign out of this account" would sign out of everything.
+  // signed out, signing out of just this one (labels.account.signOutOne) would end everything.
   const severalLive = accounts.filter((a) => !a.signedOut).length > 1;
   const switchTo = switchTargets(accounts, orgId);
   const signedOutAccounts = accounts.filter((a) => a.signedOut);

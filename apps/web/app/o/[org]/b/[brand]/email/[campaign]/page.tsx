@@ -8,13 +8,14 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { dateTime } from "@/lib/when";
+import { zoneLabel } from "@/lib/when";
 import {
   campaignBadge,
   campaignDone,
   cancellable,
   countsLine,
   domainLine,
+  halfCount,
   EMAIL_KPI_LABEL,
   IN_FLIGHT,
   messageStatus,
@@ -40,7 +41,9 @@ export const dynamic = "force-dynamic";
 /** The rates, each with its classification, the counts it used and where they came from. */
 function Numbers({ found, when }: { found: CampaignNumbers; when: (iso: string) => string }) {
   const run = found.runs[found.runs.length - 1];
-  const freshness = found.source ? freshnessOf(found.source.freshness) : null;
+  // Freshness says how recent the provider's report on this campaign is: none before it reports.
+  const reported = found.as_of !== null || found.values.some((v) => v.status === "ok");
+  const freshness = found.source && reported ? freshnessOf(found.source.freshness) : null;
   return (
     <Card role="region" aria-labelledby="campaign-numbers" className="mb-4 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -75,7 +78,8 @@ function Numbers({ found, when }: { found: CampaignNumbers; when: (iso: string) 
       </dl>
       <Disclosure label="How these are worked out" openLabel="Hide how these are worked out">
         <p className="text-[12px] text-fg-muted">
-          Shares of the emails the provider accepted (marked as spam: of those delivered). Opens and clicks are not
+          Shares of the emails the provider accepted (marked as spam: of those delivered). Marked as spam shows one more
+          decimal because mailbox providers act on rates as small as 0.1%. Opens and clicks are not
           measured: the emails carry no hidden tracking image or tracked links.
           {run ? ` From the provider's report read ${when(run.started_at)}, stored unchanged.` : ""}
         </p>
@@ -122,7 +126,7 @@ function Subjects({ halves }: { halves: SubjectHalf[] }) {
                 </th>
                 {halves.map((h) => (
                   <td key={h.variant} className="px-3 py-2 tabular-nums">
-                    {count(Number(h[r.key]))}
+                    {halfCount(h[r.key])}
                   </td>
                 ))}
               </tr>
@@ -172,7 +176,8 @@ export default async function CampaignPage({
   const { org, brand, campaign } = await params;
   const doneParam = (await searchParams).done;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
+  // One format on the page: "23 Dec 2026, 10:00 IST", in the brand's zone.
+  const when = (iso: string | null | undefined) => (iso ? inZone(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/email/${campaign}`;
   const client = await api(here);
@@ -203,7 +208,7 @@ export default async function CampaignPage({
   const testing = tests.some((x) => TEST_OPEN.has(x.status));
   const scheduled = waitingForTime(row);
   const domain = preflight ? domainLine(preflight.domain) : null;
-  const done = campaignDone(doneParam, row.recipient_count);
+  const done = campaignDone(doneParam, row.recipient_count, row);
   const draft = row.status === "draft";
   return (
     <>
@@ -219,7 +224,7 @@ export default async function CampaignPage({
           </span>
           {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated provider, sample contacts</Badge> : null}
         </div>
-        {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : "success"} title={done} /> : null}
+        {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : doneParam === "finished" ? "info" : "success"} title={done} /> : null}
         {row.reason ? <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} /> : null}
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_1fr]">
           <dt className="text-fg-muted">Email</dt>
@@ -320,8 +325,8 @@ export default async function CampaignPage({
             >
               <Field
                 id="send_local"
-                label={`Send at (${timeZone}, optional)`}
-                hint="Leave empty to send now. A set time is 10 minutes to 60 days ahead."
+                label="Send at (optional)"
+                hint={`In ${zoneLabel(timeZone)}. Leave empty to send now. A set time is 10 minutes to 60 days ahead.`}
               >
                 <Input id="send_local" name="send_local" type="datetime-local" />
               </Field>
@@ -345,7 +350,7 @@ export default async function CampaignPage({
           >
             <p className="text-[13px] text-fg-muted">
               {draft
-                ? "Nothing has gone: the draft is marked cancelled and can no longer be sent."
+                ? "Cancelling marks the draft cancelled: nothing has gone, and it can no longer be sent."
                 : scheduled
                   ? "Nothing has gone yet: cancelling stops it before its time."
                   : "Recipients not reached yet are skipped. What went cannot be called back."}

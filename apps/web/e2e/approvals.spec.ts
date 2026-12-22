@@ -85,13 +85,20 @@ test("approvals: one request opens on its own page on a phone and is approved th
   const [, org, brand] = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname)!;
   const link = `/a/${org}/${brand}/${id}`;
 
-  // Without a session the link asks for sign-in, will come back to itself, and decides nothing.
+  // Without a session the link asks for sign-in, will come back to the request's own page (a
+  // page its forms can post to, not the short link), and decides nothing.
   const stranger = await browser.newContext();
   const outside = await stranger.newPage();
   await outside.goto(link);
-  await expect(outside).toHaveURL(new RegExp(`/auth/.*returnTo=${encodeURIComponent(link)}$`));
+  const own = `/o/${org}/b/${brand}/approvals/${id}`;
+  await expect(outside).toHaveURL(new RegExp(`/auth/.*returnTo=${encodeURIComponent(own)}$`));
   await stranger.close();
   expect((await page.request.get("/a/x/y/z", { maxRedirects: 0 })).status()).toBe(404);
+  // A cut-off link shows the app's own "Page not found", not a blank page.
+  const cut = await page.context().newPage();
+  await cut.goto(`/a/${org}/${brand}/nothex`);
+  await expect(cut.getByText("Page not found", { exact: true })).toBeVisible();
+  await cut.close();
 
   const phone = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -114,6 +121,33 @@ test("approvals: one request opens on its own page on a phone and is approved th
   await expect(small.getByText("This request is approved. There is nothing left to decide.")).toBeVisible();
   await expect(small.getByRole("button", { name: "Approve" })).toHaveCount(0);
   await phone.close();
+});
+
+test("approvals: signing in from a digest link opens the request, and Approve works there", async ({ browser }) => {
+  const email = `appr-link-${Date.now()}@example.test`;
+  const page = await onboard(browser, email, "Link Co", "Main");
+  seedApproval(page, "Spring fares to Kochi");
+  await openPage(page, "Approvals");
+  const listed = page.getByRole("region", { name: "Publish content request" });
+  await expect(listed.getByText("Spring fares to Kochi")).toBeVisible();
+  const id = (await listed.locator("input[id^='approve-']").getAttribute("id"))!.replace("approve-", "");
+  const [, org, brand] = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname)!;
+
+  // Signed out, as when the link is opened from the email on another device.
+  const other = await browser.newContext();
+  const fresh = await other.newPage();
+  await fresh.goto(`/a/${org}/${brand}/${id}`);
+  await expect(fresh).toHaveURL(/\/auth\//);
+  await fresh.getByLabel("Email").fill(email);
+  await fresh.getByRole("button", { name: "Sign in" }).click();
+  // The address is the request's own page, so its buttons post there (not to the short link).
+  await expect(fresh).toHaveURL(new RegExp(`/o/${org}/b/${brand}/approvals/${id}$`));
+  const request = fresh.getByRole("region", { name: "Publish content request" });
+  await expect(request.getByText("Spring fares to Kochi")).toBeVisible();
+  await hydrated(request.getByRole("button", { name: "Approve" }));
+  await request.getByRole("button", { name: "Approve" }).click();
+  await expect(fresh.getByText("Approved. It can now go ahead exactly as shown.")).toBeVisible();
+  await other.close();
 });
 
 test("approvals: a person turns on the daily email of what waits for them", async ({ browser }) => {

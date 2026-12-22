@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { counts, heard, outsideLink, topSources, type Tally } from "@/lib/ai-search";
+import { counts, countryName, heard, outsideLink, topSources, type Tally } from "@/lib/ai-search";
 
 const ok = (value: number) => ({ status: "ok", value: String(value) });
 const none = { status: "unavailable", value: null, reason: "no answer" };
@@ -40,5 +40,17 @@ describe("AI search page words", () => {
       { domain: "a.example", own: false, answers: 2 },
       { domain: "me.example", own: true, answers: 1 },
     ]);
+  });
+});
+
+describe("the country asked for", () => {
+  it("is named, not a two-letter code", () => {
+    expect(countryName("IN")).toBe("India");
+    expect(countryName("in")).toBe("India");
+    expect(countryName("India")).toBe("India");
+  });
+
+  it("keeps a code no one assigned instead of saying Unknown Region", () => {
+    expect(countryName("ZZ")).toBe("ZZ");
   });
 });

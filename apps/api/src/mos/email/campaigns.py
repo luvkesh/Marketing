@@ -658,9 +658,10 @@ class VariantCounts:
     subject: str
     recipients: int
     sent: int
-    delivered: int
-    bounced: int
-    complained: int
+    # None until the provider has reported any event on the campaign: missing is not zero.
+    delivered: int | None
+    bounced: int | None
+    complained: int | None
     unsubscribed: int
 
 
@@ -689,6 +690,12 @@ async def variants(session: AsyncSession, row: EmailCampaign) -> list[VariantCou
         .group_by(CampaignMessage.variant, MessageEvent.kind)
     )
     by_kind: dict[tuple[str | None, str], int] = {(v, k): n for v, k, n in events}
+    # Unsubscribes come from our own link; the other kinds only from the provider's report.
+    reported = any(k != "unsubscribe" for _, k in by_kind)
+
+    def provider(v: str, kind: str) -> int | None:
+        return by_kind.get((v, kind), 0) if reported else None
+
     out: list[VariantCounts] = []
     for v in VARIANTS:
         out.append(
@@ -697,9 +704,9 @@ async def variants(session: AsyncSession, row: EmailCampaign) -> list[VariantCou
                 subject=subjects[v],
                 recipients=sum(n for (var, _), n in by_status.items() if var == v),
                 sent=by_status.get((v, "sent"), 0) + by_status.get((v, "unknown"), 0),
-                delivered=by_kind.get((v, "delivery"), 0),
-                bounced=by_kind.get((v, "bounce"), 0),
-                complained=by_kind.get((v, "complaint"), 0),
+                delivered=provider(v, "delivery"),
+                bounced=provider(v, "bounce"),
+                complained=provider(v, "complaint"),
                 unsubscribed=by_kind.get((v, "unsubscribe"), 0),
             )
         )

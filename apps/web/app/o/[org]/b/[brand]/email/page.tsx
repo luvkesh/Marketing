@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { MoreFields } from "@/components/more-fields";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
 import { adaptationLabel, campaignBadge, countsLine, domainLine, usableSender } from "@/lib/email";
 
@@ -18,7 +18,7 @@ import { can, rightsIn } from "@/lib/roles";
 export default async function Email({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
+  const when = (iso: string) => inZone(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/email`);
   const path = { org_id: org, brand_id: brand };

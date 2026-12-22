@@ -13,6 +13,7 @@ import { RefreshWebsite } from "@/components/website-scan";
 import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
 import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
+import { mayDecide, requestExcerpt, waitingTile } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, waitingCounts } from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
@@ -137,7 +138,7 @@ export default async function BrandHome({
   const studio = <S extends "in_review" | "in_qa">(status: S) => ({
     params: { ...path.params, query: { status, limit: STUDIO_WAITING_LIMIT } },
   });
-  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations] = await Promise.all([
+  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations, kinds] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -166,7 +167,8 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path)
       .then((r) => r.data ?? null)
       .catch(() => null),
-    // To offer "Connect …" in the flow to those who may connect accounts, and Studio drafts by rights.
+    // To offer "Connect …" in the flow to those who may connect accounts, Studio drafts by
+    // rights, and who may decide approvals here, so the tile says "waiting for you" only to them.
     client
       .GET("/api/v1/me")
       .then((r) => r.data ?? null)
@@ -184,7 +186,13 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
       .then((r) => r.data ?? null)
       .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", path)
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
+  const rights = me ? rightsIn(me, org) : new Set<string>();
+  const tile = waiting ? waitingTile(waiting, mayDecide(rights, kinds), me?.id ?? null) : null;
   const lastRead = siteReads[0] ?? null;
   const site = scanState(lastRead, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
@@ -193,8 +201,9 @@ export default async function BrandHome({
   const attention = attentionItems(publications, accounts, base, comments, spend, stops);
   // The guided setup's own steps and rules (lib/onboarding.ts), so Home counts what it counts.
   const setup = guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }));
-  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
-  const pending = waitingCounts(waiting, claims, drafts);
+  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rights, base) : null;
+  // Approvals counted are those the tile shows: not one's own requests that wait for someone else.
+  const pending = waitingCounts(tile ? tile.shown : null, claims, drafts);
   const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
   const things = nextThings({
     profile,
@@ -279,8 +288,8 @@ export default async function BrandHome({
 
         <FadeIn className="grid gap-4 md:grid-cols-3">
           <Tile
-            region="Waiting for you"
-            label="Waiting for you"
+            region={tile?.label ?? "Waiting for you"}
+            label={tile?.label ?? "Waiting for you"}
             art="inbox"
             footer={
               pending.total > 0 && !pending.approvals && !pending.drafts ? (
@@ -295,22 +304,38 @@ export default async function BrandHome({
             {pending.total === 0 && (waiting === null || claims === null || drafts === null) ? (
               <p className="text-sm text-fg-muted">What is waiting for you could not be read just now.</p>
             ) : pending.total === 0 ? (
-              <p className="flex items-center gap-2 text-sm">
-                <CircleCheck aria-hidden="true" className="size-4 text-success" />
-                All clear. Nothing needs you right now.
-              </p>
+              <>
+                <p className="flex items-center gap-2 text-sm">
+                  <CircleCheck aria-hidden="true" className="size-4 text-success" />
+                  All clear. Nothing needs you right now.
+                </p>
+                {tile && tile.others > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    {tile.others === 1 ? "1 request of yours waits" : `${tile.others} requests of yours wait`} for someone
+                    else on your team.
+                  </p>
+                ) : null}
+              </>
             ) : (
               <>
                 <p className="text-3xl font-semibold tabular-nums">
                   {(waiting?.length ?? 0) >= WAITING_LIMIT ? `${WAITING_LIMIT - 1 + (pending.statements ?? 0) + (pending.drafts ?? 0)}+` : pending.total}
                 </p>
-                <p className="text-[13px] text-fg-muted">{pending.total === 1 ? "thing waits" : "things wait"} for a person</p>
+                <p className="text-[13px] text-fg-muted">
+                  {tile && pending.total === pending.approvals
+                    ? tile.note
+                    : `${pending.total === 1 ? "thing waits" : "things wait"} for a person`}
+                </p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
-                  {(waiting ?? []).slice(0, 3).map((a) => (
-                    <li key={a.id} className="truncate">
-                      {actionName(a.action_request.action_type)}
-                    </li>
-                  ))}
+                  {(tile?.shown ?? []).slice(0, 3).map((a) => {
+                    const words = requestExcerpt(a.action_request.payload, 32);
+                    return (
+                      <li key={a.id} className="truncate">
+                        {actionName(a.action_request.action_type)}
+                        {words ? <span className="text-fg-muted">: “{words}”</span> : null}
+                      </li>
+                    );
+                  })}
                   {(drafts ?? []).slice(0, 3).map((d) => (
                     <li key={d.id} className="truncate">
                       <Link className="text-accent hover:underline" href={d.href}>
@@ -335,6 +360,11 @@ export default async function BrandHome({
                     </li>
                   ) : null}
                 </ul>
+                {tile && tile.others > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    And {tile.others} of yours {tile.others === 1 ? "waits" : "wait"} for someone else.
+                  </p>
+                ) : null}
               </>
             )}
           </Tile>
@@ -453,7 +483,7 @@ export default async function BrandHome({
               rows={homeRows(flowRows(accounts, connectors), FLOW_SHOWN)}
               base={base}
               bare
-              canConnect={me ? can(rightsIn(me, org), "integrations.manage") : false}
+              canConnect={can(rights, "integrations.manage")}
             />
           </Card>
         </FadeIn>

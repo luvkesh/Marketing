@@ -6,6 +6,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
 import { platformLabel } from "@/lib/integrations";
+import { cannotRead } from "@/lib/page-numbers";
 import { inZone } from "@/lib/publishing";
 import { day } from "@/lib/research";
 import { proposalSummary, SEO_STATUS } from "@/lib/seo";
@@ -13,7 +14,7 @@ import {
   CHANGE_STATUS,
   type SiteChange,
   changeKindLabel,
-  zoneText,
+  zoneLines,
   zoneWhy,
 } from "@/lib/sites";
 import { can, rightsIn } from "@/lib/roles";
@@ -34,7 +35,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
   const base = `/o/${org}/b/${brand}/website`;
   const client = await api(`${base}/${siteId}`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
-  const [brandRow, me, site, changes, vitals, connectors, pageAccounts, audits, openIssues, fixedIssues, seo] = await Promise.all([
+  const [brandRow, me, site, changes, vitals, connectors, pageAccounts, audits, openIssues, fixedIssues, seo, brandAccounts] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } }).then(data),
@@ -54,6 +55,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
       })
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
   ]);
   const vitalsPlatforms = connectors
     .filter((c) => c.web_vitals && c.connectable)
@@ -197,6 +199,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         brand={brand}
         siteId={siteId}
         found={pageAccounts}
+        unreadable={cannotRead(pageAccounts, brandAccounts, connectors, site)}
         rights={rights}
         active={site.status === "active"}
       />
@@ -233,11 +236,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           </p>
         </Disclosure>
         <ul className="flex flex-col gap-1 text-[13px]">
-          {site.zones.map((z) => (
-            <li key={`${z.source}-${z.kind}-${z.pattern}`} className="flex flex-wrap items-center gap-2" data-testid="zone">
-              <span className="font-medium">{zoneText(z)}</span>
-              <span className="text-fg-muted">{z.reason}</span>
-              {z.id && canGovern ? (
+          {zoneLines(site.zones).map(({ key, text, reason, zone: z }) => (
+            <li key={key} className="flex flex-wrap items-center gap-2" data-testid="zone">
+              <span className="font-medium">{text}</span>
+              <span className="text-fg-muted">{reason}</span>
+              {z?.id && canGovern ? (
                 <ActionForm
                   action={removeZone.bind(null, org, brand, siteId, z.id)}
                   submitLabel="Remove"
@@ -253,14 +256,19 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
             action={addZone.bind(null, org, brand, siteId)}
             submitLabel="Add protected area"
             resetOnSuccess
-            className="flex flex-wrap items-end gap-3"
+            className="flex flex-col gap-3"
           >
-            <Field id="pattern" label="Path" hint="For example /offers/** (everything under /offers) or **/careers.">
-              <Input id="pattern" name="pattern" required maxLength={200} />
-            </Field>
-            <Field id="reason" label="Why">
-              <Input id="reason" name="reason" required maxLength={300} />
-            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="pattern" label="Path">
+                <Input id="pattern" name="pattern" required maxLength={200} aria-describedby="pattern-example" />
+              </Field>
+              <Field id="reason" label="Why">
+                <Input id="reason" name="reason" required maxLength={300} />
+              </Field>
+            </div>
+            <p id="pattern-example" className="text-[12px] text-fg-muted">
+              For example /offers/** (everything under /offers) or **/careers.
+            </p>
           </ActionForm>
         ) : null}
       </Card>

@@ -12,6 +12,7 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
 
+from mos.audit.models import AuditEvent
 from mos.connectors import registry
 from mos.connectors.simulated.publishing import SimulatedPublisher
 from mos.core.config import Settings
@@ -131,7 +132,7 @@ async def test_an_unknown_outcome_is_read_before_any_retry(
     pub = await scheduled(t, test_db, ref)
     first = await attempt(t, test_db, s3_store, pub)
     assert (first.status, first.final, first.retry_after_seconds) == ("unknown", False, 30.0)
-    assert (await get(t, pub))["reason"] == "Outcome unknown: simulated timeout after send."
+    assert (await get(t, pub))["reason"] == engine.NO_ANSWER
     second = await attempt(t, test_db, s3_store, pub)
     assert second.status == "published"
     assert twin().sent(ref, pub["id"]) == 1
@@ -189,14 +190,23 @@ async def test_holds_and_failures_say_why(
         None,
     )
 
-    # The platform refuses it: failed, with the platform's reason.
+    # The platform refuses it: failed, in plain words (its own words are in the audit log).
     ref = f"ig-{uuid4().hex[:8]}:fail"
     pub = await scheduled(t, test_db, ref)
     failed = await attempt(t, test_db, s3_store, pub)
     assert (failed.status, (await get(t, pub))["reason"]) == (
         "failed",
-        "The platform refused it: simulated rejection",
+        engine.REFUSED,
     )
+    async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
+        kept = await s.scalar(
+            select(AuditEvent.data).where(
+                AuditEvent.entity_id == UUID(pub["id"]),
+                AuditEvent.action == "publishing.publication.failed",
+            )
+        )
+    assert kept is not None
+    assert kept["error"] == "simulated rejection"
 
     # Rate limited: nothing posted, tried again later with a new gateway request.
     ref = f"ig-{uuid4().hex[:8]}:rate_limited"

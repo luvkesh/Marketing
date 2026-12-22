@@ -2,6 +2,7 @@ import type { Tone } from "@mos/ui";
 
 import { platformLabel } from "./integrations";
 import { formatMinor } from "./money";
+import { supersededIds } from "./publishing";
 
 /** Something on the brand that waits on a person, with where to act on it. */
 export interface AttentionItem {
@@ -14,8 +15,12 @@ export interface AttentionItem {
 }
 
 interface PublicationLike {
+  id?: string;
   status: string;
   reason?: string | null;
+  adaptation_id?: string;
+  integration_account_id?: string | null;
+  created_at?: string;
 }
 
 interface AccountLike {
@@ -128,7 +133,9 @@ export function attentionItems(
     });
   }
   const publishing = `${base}/studio/publishing`;
-  const of = (status: string) => publications.filter((p) => p.status === status);
+  // A failure that was scheduled again on the same account no longer needs a person.
+  const replaced = supersededIds(publications);
+  const of = (status: string) => publications.filter((p) => p.status === status && !(p.id && replaced.has(p.id)));
   const firstReason = (rows: PublicationLike[]) => rows.find((p) => p.reason)?.reason;
   const held = of("held");
   if (held.length) {

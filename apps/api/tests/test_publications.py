@@ -266,7 +266,7 @@ async def test_a_person_posts_an_assisted_publication_and_gives_its_link(
     cancel = await t.call("marketer", "POST", f"/publications/{pub['id']}/cancel")
     assert problem(cancel) == (409, "not_cancellable")
     # Posted means live: the adaptation is not posted there a second time.
-    assert problem(await schedule(t, a, None)) == (409, "already_scheduled")
+    assert problem(await schedule(t, a, None)) == (409, "already_posted")
 
 
 def test_post_links_by_channel() -> None:

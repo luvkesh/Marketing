@@ -332,7 +332,7 @@ export default async function BrandHome({
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {scan && site !== "reading" ? <RefreshWebsite org={org} brand={brand} back={`${base}/home`} domain={scan.domain} /> : null}
-            <More href={`${base}/setup?step=website`}>{site === "none" ? "Read my website" : "See what we found"}</More>
+            <More href={`${base}/setup?step=website`}>{site === "none" ? "Read my website" : site === "failed" || site === "unreadable" ? "Try again" : "See what we found"}</More>
           </div>
         </Card>
 

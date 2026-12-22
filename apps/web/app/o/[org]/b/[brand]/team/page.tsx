@@ -6,14 +6,13 @@ import {
   Field,
   InlineAlert,
   Input,
-  OptionTiles,
   PageHeader,
-  Segmented,
   Select,
 } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { BrandAccess } from "@/components/brand-access";
 import { BusinessMark } from "@/components/business-mark";
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
@@ -163,6 +162,7 @@ export default async function Team({
                             action={setMemberStatus.bind(null, org, brand, m.id, "active")}
                             submitLabel="Restore"
                             variant="secondary"
+                            size="sm"
                             className="flex items-end"
                           />
                         )}
@@ -181,7 +181,7 @@ export default async function Team({
               <div>
                 <h2 className="font-medium">Change rights for {editing.name ?? editing.email}</h2>
                 <p className="text-[13px] text-fg-muted">
-                  Now: {roleLabel(editing.role, editing.custom_role_name)} on {brandSummary(editing.brand_ids, brandName).toLowerCase()}.
+                  Now: {roleLabel(editing.role, editing.custom_role_name)} on {editing.brand_ids === null ? "all brands" : brandSummary(editing.brand_ids, brandName)}.
                 </p>
               </div>
               <Link href={base} className={buttonVariants({ variant: "ghost", size: "sm" })}>
@@ -202,23 +202,17 @@ export default async function Team({
                   ))}
                 </Select>
               </Field>
-              <Segmented
-                name="brands"
+              <BrandAccess
                 legend="Which brands"
-                defaultValue={editing.brand_ids === null && myBrands === null ? "all" : "some"}
-                options={[
-                  ...(myBrands === null
-                    ? [{ value: "all", label: "All brands, including ones added later", icon: <Art name="globe" size={24} /> }]
-                    : []),
-                  { value: "some", label: "Only the brands ticked below", icon: <Art name="building" size={24} /> },
-                ]}
-              />
-              <OptionTiles
-                multiple
-                name="brand_id"
-                legend="Brands they work on"
-                defaultValue={editing.brand_ids ?? []}
-                options={invitable.map(brandTile)}
+                tilesLegend="Brands they work on"
+                allLabel="All brands, including ones added later"
+                someLabel="Only the brands ticked below"
+                allIcon={<Art name="globe" size={24} />}
+                someIcon={<Art name="building" size={24} />}
+                allowAll={myBrands === null}
+                defaultAll={editing.brand_ids === null}
+                defaultBrands={editing.brand_ids ?? []}
+                brands={invitable.map(brandTile)}
               />
             </ActionForm>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
@@ -242,7 +236,9 @@ export default async function Team({
           ) : (
             <ul className="flex flex-col divide-y divide-border">
               {invitations.map((i) => (
-                <li key={i.id} aria-label={`Invitation for ${i.email}`} className="flex min-w-0 flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                // Keyed by address: a new link replaces the invitation (a new id), and the
+                // row must stay put to show that link.
+                <li key={i.email} aria-label={`Invitation for ${i.email}`} className="flex min-w-0 flex-col gap-2 py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="min-w-0 font-medium wrap-anywhere">{i.email}</span>
                     <Badge tone="neutral">{roleLabel(i.role)}</Badge>
@@ -253,12 +249,31 @@ export default async function Team({
                     {i.status === "expired" ? "expired" : "expires"} {when(i.expires_at)}
                   </p>
                   {canChange(i.role) ? (
-                    <ActionForm
-                      action={withdrawInvitation.bind(null, org, brand, i.id)}
-                      submitLabel="Withdraw"
-                      variant="secondary"
-                      className="flex"
-                    />
+                    <div className="flex flex-wrap items-start gap-2">
+                      {/* The link is shown only once; a new one replaces the invitation, same role and brands. */}
+                      <ActionForm
+                        action={invite.bind(null, org, brand)}
+                        submitLabel="New link"
+                        submitAriaLabel={`New link for ${i.email}`}
+                        pendingLabel="Making a link…"
+                        variant="secondary"
+                        className="flex min-w-0 flex-col gap-2"
+                      >
+                        <input type="hidden" name="renew" value="1" />
+                        <input type="hidden" name="email" value={i.email} />
+                        <input type="hidden" name="role" value={i.role} />
+                        <input type="hidden" name="brands" value={i.brand_ids === null ? "all" : "some"} />
+                        {(i.brand_ids ?? []).map((id) => (
+                          <input key={id} type="hidden" name="brand_id" value={id} />
+                        ))}
+                      </ActionForm>
+                      <ActionForm
+                        action={withdrawInvitation.bind(null, org, brand, i.id)}
+                        submitLabel="Withdraw"
+                        variant="secondary"
+                        className="flex"
+                      />
+                    </div>
                   ) : null}
                 </li>
               ))}
@@ -295,29 +310,16 @@ export default async function Team({
                   ))}
                 </Select>
               </Field>
-              <Segmented
-                name="brands"
+              <BrandAccess
                 legend="Brands"
-                defaultValue={myBrands === null ? "all" : "some"}
-                options={[
-                  ...(myBrands === null
-                    ? [
-                        {
-                          value: "all",
-                          label: "All brands, including ones added later",
-                          icon: <Art name="globe" size={24} />,
-                        },
-                      ]
-                    : []),
-                  { value: "some", label: "Only these brands", icon: <Art name="building" size={24} /> },
-                ]}
-              />
-              <OptionTiles
-                multiple
-                name="brand_id"
-                legend="Brands to share"
-                hideLegend
-                options={invitable.map(brandTile)}
+                tilesLegend="Brands to share"
+                allLabel="All brands, including ones added later"
+                someLabel="Only these brands"
+                allIcon={<Art name="globe" size={24} />}
+                someIcon={<Art name="building" size={24} />}
+                allowAll={myBrands === null}
+                defaultAll
+                brands={invitable.map(brandTile)}
               />
             </ActionForm>
           </Card>

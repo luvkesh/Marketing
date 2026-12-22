@@ -103,6 +103,30 @@ async def withdraw(session: AsyncSession, ctx: OrgContext) -> None:
     )
 
 
+async def decline(session: AsyncSession, org_id: UUID, *, reason: str, admin: str) -> PlanRequest:
+    """The platform operator closes a business's open ask without changing its plan (they
+    talked and it stays, or the plan cannot be offered), with a reason for its audit log.
+    Stored as withdrawn, closed by the operator's email. The caller has set the tenant."""
+    reason = reason.strip()
+    if len(reason) < 3:
+        raise ProblemError(422, "validation_failed", "give a reason of at least 3 characters")
+    row = await open_request(session, org_id)
+    if row is None:
+        raise not_found("plan request")
+    row.status, row.closed_at, row.closed_by = "withdrawn", datetime.now(UTC), admin
+    await session.flush()
+    ctx = OrgContext(org_id=org_id, actor_type="platform", actor_id=None)
+    await audit.record(
+        session,
+        ctx,
+        "org.plan_request_declined",
+        "plan_request",
+        row.id,
+        {"plan": row.plan, "reason": reason, "admin": admin},
+    )
+    return row
+
+
 async def open_requests(session: AsyncSession) -> dict[UUID, PlanRequest]:
     """Every organization's open ask, for the operator's business list (platform role)."""
     rows = await session.scalars(select(PlanRequest).where(PlanRequest.status == "open"))

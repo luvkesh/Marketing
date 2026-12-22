@@ -34,6 +34,10 @@ class DataExportOut(BaseModel):
     # Rows per table, once ready.
     tables: dict[str, int]
     error: str | None
+    stalled: bool = Field(
+        default=False,
+        description="Queued or running far longer than usual: asking again stops it.",
+    )
 
 
 class DownloadLink(BaseModel):
@@ -53,6 +57,7 @@ def _out(export: DataExport, email: str, now: datetime) -> DataExportOut:
         sha256=export.sha256,
         tables={k: int(v) for k, v in export.tables.items()},
         error=export.error,
+        stalled=exports.is_stalled(export, now),
     )
 
 

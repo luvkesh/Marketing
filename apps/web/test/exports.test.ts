@@ -8,13 +8,14 @@ import {
   deletionNotice,
   fileSize,
   inProgress,
+  stalled,
   type OrgDeletion,
   rowCount,
   STATUS,
 } from "@/lib/exports";
 import { visibleNav } from "@/lib/nav";
 
-const made = (status: DataExport["status"]): DataExport => ({
+const made = (status: DataExport["status"], stalled = false): DataExport => ({
   id: status,
   status,
   requested_by_email: "owner@example.test",
@@ -25,6 +26,7 @@ const made = (status: DataExport["status"]): DataExport => ({
   sha256: null,
   tables: {},
   error: null,
+  stalled,
 });
 
 describe("data export", () => {
@@ -40,6 +42,13 @@ describe("data export", () => {
     expect(inProgress([made("ready"), made("queued")])).toBe(true);
     expect(inProgress([made("running")])).toBe(true);
     expect(inProgress([])).toBe(false);
+  });
+
+  it("stops waiting on an export stuck far longer than usual, and offers to start again", () => {
+    expect(inProgress([made("queued", true)])).toBe(false);
+    expect(stalled([made("queued", true)])).toBe(true);
+    expect(stalled([made("running", true)])).toBe(true);
+    expect(stalled([made("queued"), made("failed")])).toBe(false);
   });
 
   it("labels every status in words", () => {

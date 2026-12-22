@@ -203,6 +203,43 @@ async def test_one_export_at_a_time_and_a_failed_one_can_be_asked_again(
     assert (await ask(client, org_id, owner)).status_code == 202
 
 
+async def test_an_export_stuck_in_the_queue_is_shown_and_asking_again_stops_it(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner, org_id = await owner_org(client)
+    first = (await ask(client, org_id, owner)).json()
+    assert first["stalled"] is False
+    # Not yet stuck: still one at a time.
+    assert (await ask(client, org_id, owner)).status_code == 409
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "UPDATE data_export SET created_at = now() - interval '31 minutes' WHERE id = :id"
+            ),
+            {"id": first["id"]},
+        )
+    listed = (await client.get(f"/api/v1/orgs/{org_id}/exports", headers=auth(owner))).json()
+    assert (listed[0]["status"], listed[0]["stalled"]) == ("queued", True)
+
+    second = await ask(client, org_id, owner)
+    assert second.status_code == 202, second.text
+    listed = (await client.get(f"/api/v1/orgs/{org_id}/exports", headers=auth(owner))).json()
+    assert [(e["id"], e["status"]) for e in listed] == [
+        (second.json()["id"], "queued"),
+        (first["id"], "failed"),
+    ]
+    assert listed[1]["error"] == exports.STALLED_ERROR
+    async with tenant_session(_ctx(org_id), test_db.app_maker) as session:
+        failed = await session.scalar(
+            select(AuditEvent).where(
+                AuditEvent.organization_id == UUID(org_id),
+                AuditEvent.action == "data_export.failed",
+            )
+        )
+        assert failed is not None
+        assert failed.data["stalled"] is True
+
+
 async def test_a_ready_export_expires_and_a_retry_changes_nothing(
     client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:

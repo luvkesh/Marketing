@@ -14,6 +14,8 @@ export interface ThemeLabels {
   auto: string;
   light: string;
   dark: string;
+  /** Shown under the switch only while System is chosen: it is about that option. */
+  autoHint?: string;
 }
 
 /** The theme stored in this browser; `initial` is what the server rendered with. */
@@ -25,27 +27,30 @@ export function useTheme(initial: Theme): Theme {
 export function ThemePicker({ initial, labels }: { initial: Theme; labels: ThemeLabels }) {
   const theme = useTheme(initial);
   return (
-    <div role="radiogroup" aria-label={labels.label} className="inline-flex gap-1 rounded-lg border border-border bg-surface-muted p-1">
-      {THEMES.map((option) => {
-        const Icon = THEME_ICONS[option];
-        const chosen = option === theme;
-        return (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={chosen}
-            onClick={() => setTheme(option)}
-            className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors duration-150 ease-soft",
-              chosen ? "bg-surface-raised font-medium text-fg shadow-xs" : "text-fg-muted hover:text-fg",
-            )}
-          >
-            <Icon aria-hidden="true" className="size-4" />
-            {labels[option]}
-          </button>
-        );
-      })}
+    <div className="flex flex-col items-start gap-3">
+      <div role="radiogroup" aria-label={labels.label} className="inline-flex gap-1 rounded-lg border border-border bg-surface-muted p-1">
+        {THEMES.map((option) => {
+          const Icon = THEME_ICONS[option];
+          const chosen = option === theme;
+          return (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={chosen}
+              onClick={() => setTheme(option)}
+              className={cn(
+                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors duration-150 ease-soft",
+                chosen ? "bg-surface-raised font-medium text-fg shadow-xs" : "text-fg-muted hover:text-fg",
+              )}
+            >
+              <Icon aria-hidden="true" className="size-4" />
+              {labels[option]}
+            </button>
+          );
+        })}
+      </div>
+      {theme === "auto" && labels.autoHint ? <p className="text-[13px] text-fg-muted">{labels.autoHint}</p> : null}
     </div>
   );
 }

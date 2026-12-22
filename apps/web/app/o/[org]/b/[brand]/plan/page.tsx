@@ -7,6 +7,7 @@ import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
+import { headerButton } from "@/lib/plan-choices";
 import { can, rightsIn } from "@/lib/roles";
 
 import { UsedMeter } from "../budgets/used-meter";
@@ -78,7 +79,7 @@ export default async function PlanPage({
           </div>
           {choices ? (
             <Button asChild>
-              <a href="#change-plan">{canAsk ? "Upgrade plan" : "See plans"}</a>
+              <a href="#change-plan">{headerButton(choices.plans, canAsk)}</a>
             </Button>
           ) : null}
         </Card>
@@ -187,7 +188,9 @@ export default async function PlanPage({
           Monthly limits start again on {new Date(plan.month_resets_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{" "}
           (UTC). Counts are measured from what the app has recorded.
         </p>
-        {choices ? <PlanChoices org={org} brand={brand} choices={choices} canAsk={canAsk} choose={choose} /> : null}
+        {choices ? (
+          <PlanChoices org={org} brand={brand} choices={choices} canAsk={canAsk} choose={choose} usage={plan.limits} />
+        ) : null}
       </div>
     </>
   );

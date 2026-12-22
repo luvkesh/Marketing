@@ -48,6 +48,12 @@ VALID_FOR = timedelta(days=7)
 DOWNLOAD_SECONDS = 300
 # Kept in memory while it is built; larger organizations wait for a streamed version.
 MAX_BYTES = 256 * 1024 * 1024
+# An export still queued this long after it was asked for, or running this long since it
+# last moved, is taken as lost (the worker or the event that starts it is down): the owner
+# is told and may ask again, which stops it.
+QUEUED_STALE_AFTER = timedelta(minutes=30)
+RUNNING_STALE_AFTER = timedelta(hours=3)
+STALLED_ERROR = "It took too long, so it was stopped. A new export was asked for."
 # The bucket deletes everything under this prefix after VALID_FOR (infra/terraform).
 PREFIX = "exports"
 WITHHELD_COLUMNS = frozenset(
@@ -87,19 +93,44 @@ def status_now(export: DataExport, now: datetime) -> ExportStatus:
     return cast(ExportStatus, export.status)
 
 
+def is_stalled(export: DataExport, now: datetime) -> bool:
+    """Queued or running far longer than an export takes (see QUEUED_STALE_AFTER)."""
+    if export.status == "queued":
+        return now - export.created_at > QUEUED_STALE_AFTER
+    if export.status == "running":
+        return now - export.updated_at > RUNNING_STALE_AFTER
+    return False
+
+
 async def request_export(session: AsyncSession, ctx: OrgContext) -> DataExport:
     if ctx.user_id is None:
         raise ProblemError(403, "forbidden", "only people can ask for an export")
     # Owner decision 2026-12-20: a new export is a Scale feature; earlier ones stay downloadable.
     await features.require(session, ctx.org_id, "team_tools")
     running = await session.scalar(
-        select(DataExport.id).where(
+        select(DataExport)
+        .where(
             DataExport.organization_id == ctx.org_id,
             DataExport.status.in_(("queued", "running")),
         )
+        .with_for_update()
     )
     if running is not None:
-        raise ProblemError(409, "export_in_progress", "an export is already being made")
+        now = await session.scalar(select(sa.func.now()))
+        if now is None or not is_stalled(running, now):
+            raise ProblemError(409, "export_in_progress", "an export is already being made")
+        # A lost export no longer blocks a new one; a worker that picks it up late finds it
+        # failed and leaves it.
+        running.status, running.error, running.finished_at = "failed", STALLED_ERROR, now
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            "data_export.failed",
+            "data_export",
+            running.id,
+            {"error": STALLED_ERROR, "stalled": True},
+        )
     export = DataExport(
         organization_id=ctx.org_id, requested_by=ctx.user_id, status="queued", tables={}
     )

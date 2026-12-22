@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { RoleBuilder } from "@/components/role-builder";
 import { api, data } from "@/lib/api";
-import { canGive, myRights, RIGHT_GROUPS, rightLabel, roleLabel, ROLES, teamMessage } from "@/lib/team";
+import { canGive, myRights, RIGHT_GROUPS, rightLabel, rightsInOrder, roleLabel, ROLES, teamMessage } from "@/lib/team";
 
 import { archiveRole, createRole, saveRole } from "./actions";
 
@@ -135,7 +135,7 @@ export default async function Roles({
                       <Badge tone="neutral">{count === 1 ? "1 person" : `${count} people`}</Badge>
                       {r.privileged ? <Badge tone="info">Needs your second factor to give</Badge> : null}
                     </div>
-                    <p className="text-[13px] text-fg-muted">{r.permissions.map(rightLabel).join(" · ")}</p>
+                    <p className="text-[13px] text-fg-muted">{rightsInOrder(r.permissions).map(rightLabel).join(" · ")}</p>
                     {editable ? (
                       <div className="flex flex-col items-start gap-2">
                         <Disclosure label="Change this role" openLabel="Close" keepMounted>

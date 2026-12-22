@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelLogo } from "@/components/channel-logo";
+import { CountryField } from "@/components/country-field";
 import { ThemePicker } from "@/components/theme-picker";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -66,10 +67,10 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
                 auto: t("theme.auto"),
                 light: t("theme.light"),
                 dark: t("theme.dark"),
+                autoHint: t("theme.auto.hint"),
               }}
             />
           </div>
-          <p className="text-[13px] text-fg-muted">{t("theme.auto.hint")}</p>
         </Card>
 
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.language.title")}>
@@ -270,37 +271,35 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.country.title")}>
           <h2 className="text-base font-semibold">{t("prefs.country.title")}</h2>
           <p className="text-sm text-fg-muted">{t("prefs.country.body", { org: organization.name })}</p>
-          <p className="text-sm text-fg-muted" data-testid="number-example">
-            {t("prefs.country.example", { number: count(100000) })}
-          </p>
           {can(rights, "org.update") ? (
             <ActionForm
               action={setCountry.bind(null, org, brand)}
               submitLabel={t("prefs.save")}
               pendingLabel={t("prefs.saving")}
               variant="secondary"
+              className="flex flex-col gap-3"
             >
-              <Field
-                id="country"
+              {/* The example and the calling code follow the country picked, before it is saved. */}
+              <CountryField
                 label={t("prefs.country.field")}
-                hint={code ? t("prefs.country.hint", { code }) : t("prefs.country.hint.unknown")}
-              >
-                <Select id="country" name="country" defaultValue={country} className="max-w-xs">
-                  {countryChoices(country)
-                    .map((c) => ({ code: c, name: countryName(c, locale) }))
-                    .sort((a, b) => a.name.localeCompare(b.name, locale))
-                    .map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.name}
-                      </option>
-                    ))}
-                </Select>
-              </Field>
+                defaultCountry={country}
+                choices={countryChoices(country)
+                  .map((c) => ({ code: c, name: countryName(c, locale) }))
+                  .sort((a, b) => a.name.localeCompare(b.name, locale))}
+                example={t("prefs.country.example")}
+                hint={t("prefs.country.hint")}
+                hintUnknown={t("prefs.country.hint.unknown")}
+              />
             </ActionForm>
           ) : (
-            <p className="text-sm">
+            <>
+              <p className="text-sm text-fg-muted" data-testid="number-example">
+                {t("prefs.country.example", { number: count(100000) })}
+              </p>
+              <p className="text-sm">
               {t("prefs.country.readonly", { org: organization.name, country: countryName(country, locale) })}
-            </p>
+              </p>
+            </>
           )}
         </Card>
       </div>

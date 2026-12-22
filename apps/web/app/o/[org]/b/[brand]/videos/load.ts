@@ -7,7 +7,7 @@ import { choicesOf } from "@/lib/video-maker";
 export async function planChoices(org: string, brand: string, here: string) {
   const client = await api(here);
   const path = { org_id: org, brand_id: brand };
-  const [options, people, images, sounds] = await Promise.all([
+  const [options, people, images, sounds, trending] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/options", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/presenters", { params: { path } }).then((r) => data(r)),
     client
@@ -20,6 +20,7 @@ export async function planChoices(org: string, brand: string, here: string) {
         params: { path, query: { kind: "audio", status: "active", limit: 100 } },
       })
       .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/sounds", { params: { path } }).then((r) => data(r)),
   ]);
-  return { options, people, products: choicesOf(images, "image"), sounds: choicesOf(sounds, "audio") };
+  return { options, people, products: choicesOf(images, "image"), sounds: choicesOf(sounds, "audio"), trending };
 }

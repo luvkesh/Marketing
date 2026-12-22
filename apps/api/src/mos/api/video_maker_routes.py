@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
 from mos.core.db import tenant_session
-from mos.creative import assets, video_director, video_maker, video_plan, voices
+from mos.creative import assets, sounds, video_director, video_maker, video_plan, voices
 from mos.creative.video_maker_models import MAX_PHOTOS, Presenter, VideoCut, VideoProject
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["video maker"])
@@ -138,6 +138,50 @@ async def options(s: Read, maker: Maker, media: Media) -> VideoOptionsOut:
             for v in voices.VOICES
         ],
         director=video_director.director_active(),
+    )
+
+
+class TrendingSoundOut(BaseModel):
+    audio_id: str
+    title: str
+    artist: str | None
+    seconds: float | None
+    cover: str | None = Field(description="The cover picture, on Instagram's servers.")
+    preview: str | None = Field(description="Where to hear it in Instagram.")
+    ads_eligible: bool = Field(description="Instagram lets it be used in an ad.")
+
+
+class TrendingSoundsOut(BaseModel):
+    platform: Literal["instagram"] = "instagram"
+    sounds: list[TrendingSoundOut]
+    reason: str | None = Field(description="Why there are none, in words; none when listed.")
+    read_at: datetime | None
+    account: str | None = Field(description="The Instagram account they were read with.")
+
+
+@router.get("/video-maker/sounds", response_model=TrendingSoundsOut)
+async def trending_sounds(s: Read, maker: Maker, store: Store) -> TrendingSoundsOut:
+    """The music trending on Instagram now, read by the brand's connected Instagram account.
+    A plan may name one (``storyboard.platform_sound``): it is added in Instagram when the
+    Reel is posted, never mixed into the video file."""
+    async with tenant_session(s.ctx, maker) as session:
+        listed = await sounds.trending(session, store, s.brand_id)
+    return TrendingSoundsOut(
+        sounds=[
+            TrendingSoundOut(
+                audio_id=x.audio_id,
+                title=x.title,
+                artist=x.artist,
+                seconds=x.seconds,
+                cover=x.cover,
+                preview=x.preview,
+                ads_eligible=x.ads_eligible,
+            )
+            for x in listed.sounds
+        ],
+        reason=listed.reason,
+        read_at=listed.read_at,
+        account=listed.account,
     )
 
 
@@ -372,6 +416,7 @@ class VideoPlanForMeIn(BaseModel):
     language: str = Field(default="en-IN", max_length=10)
     voice: str | None = Field(default=None, max_length=40)
     voice_over: bool = Field(default=False, description="Write lines to be said aloud.")
+    platform_sound: video_plan.PlatformSound | None = None
     presenter_id: UUID | None = None
     product_version_id: UUID | None = None
     music_version_id: UUID | None = None
@@ -443,7 +488,7 @@ async def plan_project(
             target_seconds=body.target_seconds, formats=list(body.formats),
             inception=body.inception, pace=body.pace, hook_words=body.hook_words or None,
             ending_words=body.ending_words or None, language=body.language, voice=body.voice,
-            voice_over=speaks, presenter_id=body.presenter_id,
+            voice_over=speaks, platform_sound=body.platform_sound, presenter_id=body.presenter_id,
             product_version_id=body.product_version_id, music_version_id=body.music_version_id,
         )  # fmt: skip
         return await _out(session, media, row)

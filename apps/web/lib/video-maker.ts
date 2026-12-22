@@ -2,6 +2,7 @@ import type { components } from "@mos/api-client";
 
 export type Storyboard = components["schemas"]["Storyboard"];
 export type VideoProject = components["schemas"]["VideoProjectOut"];
+export type TrendingSounds = components["schemas"]["TrendingSoundsOut"];
 export type VideoProjectSummary = components["schemas"]["VideoProjectSummaryOut"];
 export type Presenter = components["schemas"]["PresenterOut"];
 export type VideoOptions = components["schemas"]["VideoOptionsOut"];
@@ -175,7 +176,27 @@ export function storyboardFrom(form: FormData): Storyboard {
       voice: optional(form, "voice"),
       gender: null,
     },
+    platform_sound: platformSoundFrom(get(form, "platform_sound")),
   };
+}
+
+/** The trending Instagram sound a plan names: the picker's value is the sound as JSON. */
+export function platformSoundFrom(value: string): Storyboard["platform_sound"] {
+  if (!value) return null;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const { audio_id, title, artist } = parsed as Record<string, unknown>;
+    if (typeof audio_id !== "string" || !/^\d{1,40}$/.test(audio_id) || typeof title !== "string" || !title) return null;
+    return { platform: "instagram", audio_id, title: title.slice(0, 200), artist: typeof artist === "string" ? artist.slice(0, 200) : null };
+  } catch {
+    return null;
+  }
+}
+
+/** A trending sound as the picker's value. */
+export function soundValue(sound: { audio_id: string; title: string; artist?: string | null }): string {
+  return JSON.stringify({ audio_id: sound.audio_id, title: sound.title, artist: sound.artist ?? null });
 }
 
 /** A voice as a choice: its name and the languages it speaks. */

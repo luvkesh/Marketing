@@ -65,9 +65,12 @@ chapters:
             lines:
               - { text: { en: "Whoever makes it", hi: "जो बनाता है," }, line: 0 }
               - { text: { en: "never gives the final yes.", hi: "आख़िरी हाँ वह कभी नहीं देता।" }, accent: { en: final yes, hi: आख़िरी हाँ }, line: 0 }
+              - { text: { en: "In a bank, or in a travel agency.", hi: "बैंक में भी, ट्रैवल एजेंसी में भी।" }, small: true, line: 1 }
         say:
           - en: It is the oldest rule in business. The one who makes is never the one who gives the final yes!
             hi: यह कारोबार का सबसे पुराना नियम है। जो बनाता है, आख़िरी हाँ वह कभी नहीं देता!
+          - en: A travel agency is not a bank. But the trap is the same.
+            hi: ट्रैवल एजेंसी कोई बैंक नहीं है। पर जाल वही है।
       - id: your-eyes
         type: motion
         motion:
@@ -78,18 +81,16 @@ chapters:
               label: { en: One pair of hands, hi: सब एक ही हाथ में }
               text: { en: "You write it, check it and approve it", hi: "आप ही लिखें, जाँचें और मंज़ूर करें" }
               note: { en: "Fast, until the first big mistake", hi: "तेज़, पहली बड़ी ग़लती तक" }
-              line: 1
+              line: 0
             right:
               label: { en: "Make, check, decide", hi: "बनाना, जाँचना, फ़ैसला" }
               text: { en: "Priya makes it. The AI team checks it. You say yes.", hi: "प्रिया बनाती हैं। AI टीम जाँचती है। हाँ आप कहते हैं।" }
               accent: { en: You say yes, hi: हाँ आप कहते हैं }
               note: { en: "Every mistake gets two chances to be caught", hi: "हर ग़लती के पकड़े जाने के दो मौक़े" }
-              line: 2
-            verdict: { text: { en: "Three jobs. Never all in one pair of hands.", hi: "तीन काम। तीनों कभी एक ही हाथ में नहीं।" }, line: 3 }
+              line: 1
+            verdict: { text: { en: "Three jobs. Never all in one pair of hands.", hi: "तीन काम। तीनों कभी एक ही हाथ में नहीं।" }, line: 2 }
             source: "Example team: Sunrise Holidays"
         say:
-          - en: A travel agency is not a bank. But the trap is the same.
-            hi: ट्रैवल एजेंसी कोई बैंक नहीं है। पर जाल वही है।
           - en: You write a post and read it five times. Your eyes read what you meant, not what you wrote.
             hi: आप एक पोस्ट लिखते हैं और उसे पाँच बार पढ़ते हैं। आपकी आँखें वह पढ़ती हैं जो आप कहना चाहते थे, वह नहीं जो आपने लिखा।
             say_as: { read: present }
@@ -123,9 +124,12 @@ chapters:
           - en: Now scroll down. Still done by people.
             hi: अब नीचे जाइए। Still done by people, यानी जो काम अब भी लोग करते हैं।
             speak: { hi: "अब नीचे जाइए। स्टिल डन बाइ पीपल, यानी जो काम अब भी लोग करते हैं।" }
-          - en: Controls is on that list. The AI team does not set its own limits.
-            hi: इस सूची में Controls भी है। AI टीम अपनी सीमा ख़ुद तय नहीं करती।
-            speak: { hi: "इस सूची में कंट्रोल्स भी है। ए आई टीम अपनी सीमा ख़ुद तय नहीं करती।" }
+          - en: And look, Controls is on that list. No AI helpers here yet. People do this work for now.
+            hi: और देखिए, इस सूची में Controls भी है। यहाँ अभी कोई AI हेल्पर नहीं है। यह काम फ़िलहाल लोग करते हैं।
+            speak: { hi: "और देखिए, इस सूची में कंट्रोल्स भी है। यहाँ अभी कोई ए आई हेल्पर नहीं है। यह काम फ़िलहाल लोग करते हैं।" }
+          - en: The AI team does not set its own limits.
+            hi: AI टीम अपनी सीमा ख़ुद तय नहीं करती।
+            speak: { hi: "ए आई टीम अपनी सीमा ख़ुद तय नहीं करती।" }
         steps:
           - { do: scroll, target: { css: "li:has-text('Writes the main version of each piece')" }, line: 1 }
           - { do: ring, target: { css: "li:has-text('Writes the main version of each piece')" }, line: 1 }
@@ -136,7 +140,9 @@ chapters:
           - { do: ring, target: { css: "li:has-text('Reads every draft like a demanding editor')" }, line: 3 }
           - { do: scroll, target: { text: Still done by people, exact: true }, line: 4 }
           - { do: ring, target: { text: Still done by people, exact: true }, line: 4 }
+          - { do: zoom, target: { role: region, name: Controls, exact: true }, scale: 1.8, line: 5 }
           - { do: ring, target: { role: region, name: Controls, exact: true }, line: 5 }
+          - { do: zoom, scale: 1, line: 6 }
       - id: roles
         type: motion
         motion:
@@ -192,6 +198,7 @@ chapters:
             hi: AutoGrow X पहले पक्का करता है कि यह आप ही हैं। Approver की हाँ का वज़न होता है।
             speak: { hi: "ऑटोग्रो एक्स पहले पक्का करता है कि यह आप ही हैं। अप्रूवर की हाँ का वज़न होता है।" }
         steps:
+          - { do: zoom, target: { role: row, name: owner@sunriseholidays.example }, scale: 1.5, line: 0 }
           - { do: ring, target: { role: row, name: owner@sunriseholidays.example }, line: 1 }
           - { do: ring, target: { role: row, name: priya@sunriseholidays.example }, line: 2 }
           - { do: scroll, target: { role: region, name: Invite someone }, line: 3 }
@@ -219,8 +226,11 @@ chapters:
             hi: प्रिया के लिए Approve बटन कहीं नहीं है।
             speak: { hi: "प्रिया के लिए अप्रूव बटन कहीं नहीं है।" }
         steps:
+          - { do: zoom, target: { css: "h1" }, scale: 1.6, line: 0 }
+          - { do: zoom, target: { role: button, name: Send for review }, scale: 2.4, line: 1 }
           - { do: ring, target: { role: button, name: Send for review }, line: 1 }
-          - { do: zoom, target: { text: "Someone who can approve, and who did not write it, decides." }, scale: 1.5, line: 2 }
+          - { do: ring, target: { text: "Someone who can approve, and who did not write it, decides." }, line: 2 }
+          - { do: zoom, scale: 1, line: 3 }
       - id: owner-view
         type: app
         setup:
@@ -239,9 +249,11 @@ chapters:
             hi: यही है दूसरी नज़र। इसे वैसे पढ़िए जैसे पुणे के कोई माता-पिता पढ़ेंगे।
             say_as: { read: present }
         steps:
-          - { do: zoom, target: { role: button, name: Approve brief }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { css: "h1" }, scale: 1.6, line: 0 }
+          - { do: zoom, target: { role: button, name: Approve brief }, scale: 1.8, line: 1 }
           - { do: ring, target: { role: button, name: Approve brief }, line: 1 }
           - { do: ring, target: { role: button, name: Reject }, line: 1 }
+          - { do: zoom, target: { css: "[data-testid=brief-detail] section:has(> h2:text('Key messages'))" }, scale: 1.7, line: 2 }
           - { do: ring, target: { css: "[data-testid=brief-detail] section:has(> h2:text('Key messages'))" }, line: 2 }
       - id: alone
         type: app
@@ -257,15 +269,22 @@ chapters:
           - en: AutoGrow X does not look away.
             hi: AutoGrow X इसे अनदेखा नहीं करता।
             speak: { hi: "ऑटोग्रो एक्स इसे अनदेखा नहीं करता।" }
-          - en: You may approve your own work only behind this tick, and it is marked as self-approved in the history.
-            hi: अपना काम आप सिर्फ़ इस टिक के साथ मंज़ूर कर सकते हैं, और रिकॉर्ड में दर्ज होता है कि इसे आपने ख़ुद मंज़ूर किया।
-          - en: The AI team never gets this exception. And the real fix is a second approver.
-            hi: AI टीम को यह छूट कभी नहीं मिलती। और असली हल है, मंज़ूरी देने वाला एक और व्यक्ति।
-            speak: { hi: "ए आई टीम को यह छूट कभी नहीं मिलती। और असली हल है, मंज़ूरी देने वाला एक और व्यक्ति।" }
+          - en: You may approve your own work only behind this tick.
+            hi: अपना काम आप सिर्फ़ इस टिक के साथ मंज़ूर कर सकते हैं।
+          - en: And it is marked as self-approved in the history.
+            hi: और रिकॉर्ड में दर्ज होता है कि इसे आपने ख़ुद मंज़ूर किया।
+          - en: The AI team never gets this exception.
+            hi: AI टीम को यह छूट कभी नहीं मिलती।
+            speak: { hi: "ए आई टीम को यह छूट कभी नहीं मिलती।" }
+          - en: And the real fix is a second approver.
+            hi: और असली हल है, मंज़ूरी देने वाला एक और व्यक्ति।
         steps:
-          - { do: zoom, target: { text: "nobody else on your team can approve it" }, scale: 1.5, line: 0 }
+          - { do: zoom, target: { css: "div:has(> p:text('nobody else on your team can approve it'))" }, scale: 2.4, line: 0 }
           - { do: ring, target: { css: "div:has(> p:text('nobody else on your team can approve it'))" }, line: 0 }
           - { do: hover, target: { css: "input[name=self_approve]" }, line: 2 }
+          - { do: ring, target: { css: "label:has(input[name=self_approve])" }, line: 2 }
+          - { do: ring, target: { css: "p:text('nobody else on your team can approve it')" }, line: 3 }
+          - { do: zoom, scale: 1, line: 5 }
 
   - id: evaluate
     title: { en: "Is your split working?", hi: "क्या आपका बँटवारा काम कर रहा है?" }

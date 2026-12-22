@@ -150,14 +150,11 @@ chapters:
             hi: दोनों पर Demo data का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।
             speak: { hi: "दोनों पर डेमो डेटा का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।" }
         steps:
-          - { do: ring, target: { role: region, name: Sunrise Holidays ads account }, line: 1 }
-          - { do: ring, target: { role: region, name: Sunrise Holidays website account }, line: 1 }
+          - { do: zoom, target: { role: region, name: Sunrise Holidays ads account }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: Fresh, exact: true }, line: 2 }
-          - { do: zoom, target: { role: region, name: Sunrise Holidays ads account }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "it should sync at least every 36 hours" }, line: 3 }
           - { do: ring, target: { text: Never synced, exact: true }, line: 4 }
           - { do: ring, target: { text: "No successful sync yet." }, line: 5 }
-          - { do: zoom, scale: 1, line: 6 }
           - { do: ring, target: { text: Demo data, exact: true, nth: 0 }, line: 6 }
           - { do: ring, target: { text: Demo data, exact: true, nth: 1 }, line: 6 }
 
@@ -172,7 +169,7 @@ chapters:
           - { do: select, target: { css: "#realm" }, option: Demo }
           - { do: click, target: { role: button, name: Calculate, exact: true } }
           - { do: wait, target: { text: "Unavailable, not zero" } }
-          - { do: scroll, target: { role: region, name: Your result } }
+          - { do: scroll, y: 330 }
         caption: { en: "Results: unavailable, not zero", hi: "Results: Unavailable, शून्य नहीं" }
         say:
           - en: Now open Results, and check a number. Website visits, last thirty days.
@@ -186,7 +183,8 @@ chapters:
           - en: That is the never synced account, shown honestly.
             hi: यह वही अकाउंट है जो कभी सिंक नहीं हुआ, ईमानदारी से दिखाया गया।
         steps:
-          - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
+          - { do: zoom, target: { role: region, name: Your result }, scale: 1.6, line: 0 }
+          - { do: ring, target: { css: "[aria-label='Your result'] span:has(> span[aria-hidden='true']:text-is('—'))" }, line: 1 }
           - { do: ring, target: { css: "[aria-label='Your result'] [data-slot=alert]" }, line: 2 }
       - id: worked-out
         type: app
@@ -196,7 +194,7 @@ chapters:
           - { do: select, target: { css: "#realm" }, option: Demo }
           - { do: click, target: { role: button, name: Calculate, exact: true } }
           - { do: wait, target: { role: button, name: How it was worked out } }
-          - { do: scroll, target: { role: region, name: Your result } }
+          - { do: scroll, y: 330 }
         caption: { en: "How it was worked out: formula, readings, accounts", hi: "How it was worked out: फ़ॉर्मूला, रीडिंग, अकाउंट" }
         say:
           - en: Try click rate. It has a value, and a label, Calculated.
@@ -216,15 +214,17 @@ chapters:
           - en: Any number here can show its working. Make it.
             hi: यहाँ हर आँकड़ा अपना हिसाब दिखा सकता है। दिखवाइए।
         steps:
-          - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
+          - { do: zoom, target: { role: region, name: Your result }, scale: 1.6, line: 0 }
           - { do: ring, target: { css: "[aria-label='Your result'] div:has(> h2)" }, line: 0 }
           - { do: ring, target: { css: "[aria-label='Your result'] [data-slot=badge]:has-text('May still change')" }, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { role: button, name: How it was worked out }, line: 2 }
+          - { do: zoom, target: { css: "section:has(> h3:text-is('Numbers it used'))" }, scale: 1.8, line: 2 }
           - { do: hover, target: { text: "clicks / impressions * 100" }, line: 3 }
           - { do: ring, target: { css: "section:has(> h3:text-is('Numbers it used'))" }, line: 3 }
           - { do: ring, target: { text: "Readings from your accounts" }, line: 4 }
           - { do: hover, target: { text: "Sunrise Holidays ads (simulated_meta_ads)", nth: 0 }, line: 4 }
+          - { do: zoom, scale: 1, line: 5 }
       - id: kinds
         type: motion
         motion:

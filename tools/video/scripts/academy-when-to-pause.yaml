@@ -127,9 +127,11 @@ chapters:
           - en: This brand, or the whole organization. Or only a part.
             hi: यह ब्रांड, या पूरी कंपनी। या सिर्फ़ एक हिस्सा।
         steps:
+          - { do: zoom, target: { text: Nothing is paused, exact: true }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: Nothing is paused, exact: true }, line: 1 }
-          - { do: zoom, target: { text: "Stop anything new from going out" }, scale: 1.5, line: 2 }
-          - { do: zoom, scale: 1, line: 4 }
+          - { do: zoom, target: { text: "Stop anything new from going out" }, scale: 1.9, line: 2 }
+          - { do: ring, target: { text: "Stop anything new from going out" }, line: 2 }
+          - { do: zoom, target: { css: "div:has(> [aria-label='Pause this brand'])" }, scale: 1.6, line: 3 }
           - { do: ring, target: { role: region, name: Pause this brand }, line: 4 }
           - { do: ring, target: { role: region, name: Pause the organization }, line: 4 }
       - id: triggers
@@ -176,12 +178,13 @@ chapters:
           - en: It stops just one department, or one channel.
             hi: यह सिर्फ़ एक विभाग रोकता है, या सिर्फ़ एक चैनल।
         steps:
-          - { do: zoom, target: { role: region, name: Pause this brand }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { role: region, name: Pause this brand }, scale: 1.9, line: 0 }
           - { do: type, target: { label: Reason, nth: 0 }, text: "Wrong Kerala price. Checking posts, ads, emails.", line: 0 }
           - { do: ring, target: { css: "label:has-text('Also pause the ad campaigns')", nth: 0 }, line: 1 }
           - { do: ring, target: { role: button, name: Pause brand }, line: 2 }
           - { do: zoom, scale: 1, line: 3 }
           - { do: click, target: { role: button, name: Pause only part of the work }, line: 3 }
+          - { do: zoom, target: { css: "div:has(> [aria-label='Pause a department'])" }, scale: 1.6, line: 3 }
           - { do: ring, target: { role: region, name: Pause a department }, line: 4 }
           - { do: ring, target: { role: region, name: Pause a channel }, line: 4 }
       - id: reason
@@ -231,10 +234,12 @@ chapters:
           - en: Lifting it is slower, on purpose. It needs your sign-in code.
             hi: इसे हटाना जानबूझकर धीमा है। इसके लिए आपका साइन-इन कोड चाहिए।
         steps:
-          - { do: zoom, target: { role: region, name: Active pauses }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { role: region, name: Active pauses }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: Stops this brand, exact: true }, line: 0 }
-          - { do: zoom, scale: 1, line: 1 }
+          - { do: zoom, target: { text: "Paused: this brand" }, scale: 1.2, line: 1 }
           - { do: ring, target: { text: "Paused: this brand" }, line: 1 }
+          - { do: zoom, target: { role: region, name: Active pauses }, scale: 1.6, line: 2 }
+          - { do: zoom, target: { text: "Lifting a pause needs your sign-in code" }, scale: 1.3, line: 3 }
           - { do: ring, target: { role: button, name: Lift this pause }, line: 3 }
           - { do: ring, target: { text: "Lifting a pause needs your sign-in code" }, line: 3 }
 
@@ -316,9 +321,11 @@ chapters:
         steps:
           - { do: zoom, target: { css: "p:has(> a:text-is('emergency stop'))" }, scale: 1.6, line: 0 }
           - { do: click, target: { role: link, name: emergency stop }, line: 1 }
-          - { do: zoom, target: { role: button, name: Stop everything }, scale: 1.8, line: 1 }
-          - { do: ring, target: { text: "Anyone in the team can use this" }, line: 2 }
+          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.5, line: 1 }
           - { do: ring, target: { role: button, name: Stop everything }, line: 2 }
+          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.75, line: 3 }
+          - { do: ring, target: { text: "Anyone in the team can use this" }, line: 3 }
+          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.5, line: 4 }
       - id: next
         type: motion
         motion:

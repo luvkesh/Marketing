@@ -29,8 +29,9 @@ import { MonthView } from "./month-view";
 import { Board, ListView, Timeline } from "./views";
 import { WeekView } from "./week-view";
 
-// The view switcher and the period arrows: one rounded bar of pills each, as in iCloud Calendar.
-const PILL_BAR = "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-surface-muted p-0.5";
+// The period arrows: one rounded bar of pills, as in iCloud Calendar. The view switcher is the
+// library's pill switcher (mos-segmented), which wraps on a narrow screen instead of clipping.
+const PILL_BAR = "inline-flex max-w-full items-center gap-0.5 rounded-full border border-border bg-surface-muted p-0.5";
 const PILL =
   "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-focus";
 
@@ -133,14 +134,9 @@ export default async function Calendar({
                   <ChevronRight aria-hidden="true" className="size-5 text-fg" />
                 </Link>
               </nav>
-              <nav aria-label="Calendar view" className={`${PILL_BAR} text-sm`}>
+              <nav aria-label="Calendar view" className="mos-segmented">
                 {CALENDAR_VIEWS.map((v) => (
-                  <Link
-                    key={v}
-                    href={here(v, query.date)}
-                    aria-current={v === view ? "page" : undefined}
-                    className={`${PILL} ${v === view ? "bg-surface-raised font-medium text-fg shadow-xs" : ""}`}
-                  >
+                  <Link key={v} href={here(v, query.date)} aria-current={v === view ? "page" : undefined}>
                     {CALENDAR_VIEW_LABEL[v]}
                   </Link>
                 ))}
@@ -235,7 +231,7 @@ export default async function Calendar({
                 </li>
               ))}
             </ul>
-            <Link href={`${base}/calendar/plans`} className="text-sm text-accent hover:underline">
+            <Link href={`${base}/calendar/plans`} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-sm text-accent hover:underline">
               All monthly plans
             </Link>
           </Card>

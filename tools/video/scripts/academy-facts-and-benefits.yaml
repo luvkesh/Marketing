@@ -271,27 +271,24 @@ chapters:
       - id: twice
         type: motion
         motion:
-          template: compare
+          template: checklist
           data:
             title: { en: "Read every draft twice", hi: "हर ड्राफ़्ट दो बार पढ़िए" }
-            left:
-              label: { en: Once for facts, hi: एक बार तथ्यों के लिए }
-              text: { en: "Is every detail one you confirmed?", hi: "क्या हर बात आपकी पक्की की हुई है?" }
-              note: { en: "Wrong price? Fix the fact, not just the post", hi: "दाम ग़लत? सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए" }
-              line: 0
-            right:
-              label: { en: Once for benefits, hi: एक बार फ़ायदों के लिए }
-              text: { en: "Would a tired parent care about this line?", hi: "क्या थके हुए माता-पिता को इस लाइन से कोई फ़र्क़ पड़ेगा?" }
-              note: { en: "If not, add a “so that”", hi: "नहीं, तो एक “ताकि” जोड़िए" }
-              line: 1
-            verdict: { text: { en: "True first. Then worth wanting.", hi: "पहले सच। फिर चाहने लायक़।" }, line: 1 }
-            source: "Example review"
+            items:
+              - { icon: badge-check, text: { en: "Once for facts: is every detail confirmed?", hi: "एक बार तथ्यों के लिए: क्या हर बात पक्की है?" }, accent: { en: "Once for facts", hi: "एक बार तथ्यों के लिए" }, tone: do, line: 0 }
+              - { icon: key, text: { en: "Price wrong? Fix the fact, not just the post", hi: "दाम ग़लत? सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए" }, tone: do, line: 1 }
+              - { icon: users, text: { en: "Once for benefits: would a tired parent care?", hi: "एक बार फ़ायदों के लिए: क्या थके माता-पिता को फ़र्क़ पड़ेगा?" }, accent: { en: "Once for benefits", hi: "एक बार फ़ायदों के लिए" }, tone: do, line: 2 }
+              - { icon: lightbulb, text: { en: "If not, add “so that”", hi: "नहीं, तो “ताकि” जोड़िए" }, tone: do, line: 3 }
         say:
-          - en: When the draft comes back, read it twice. Once for facts. Is every detail one you confirmed? If a price is wrong, fix the fact, not just the post. Otherwise the next post repeats it.
+          - en: When the draft comes back, read it twice. Once for facts. Is every detail one you confirmed?
             say_as: { read: present }
-            hi: जब ड्राफ़्ट लौटकर आए, उसे दो बार पढ़िए। एक बार तथ्यों के लिए। क्या हर बात आपकी पक्की की हुई है? दाम ग़लत हो, तो सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए। वरना अगली पोस्ट वही ग़लती दोहराएगी।
-          - en: And once for benefits. Would a tired parent care about this line? If not, add a so that.
-            hi: और एक बार फ़ायदों के लिए। क्या थके हुए माता-पिता को इस लाइन से कोई फ़र्क़ पड़ेगा? नहीं, तो एक “ताकि” जोड़िए।
+            hi: जब ड्राफ़्ट लौटकर आए, उसे दो बार पढ़िए। एक बार तथ्यों के लिए। क्या हर बात आपकी पक्की की हुई है?
+          - en: If a price is wrong, fix the fact, not just the post. Otherwise the next post repeats it.
+            hi: दाम ग़लत हो, तो सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए। वरना अगली पोस्ट वही ग़लती दोहराएगी।
+          - en: And once for benefits. Would a tired parent care about this line?
+            hi: और एक बार फ़ायदों के लिए। क्या थके हुए माता-पिता को इस लाइन से कोई फ़र्क़ पड़ेगा?
+          - en: If not, add those two words, so that, and finish the sentence.
+            hi: नहीं, तो एक “ताकि” जोड़िए, और वाक्य पूरा कीजिए।
 
   - id: apply
     title: { en: "Five facts, three benefits", hi: "पाँच तथ्य, तीन फ़ायदे" }

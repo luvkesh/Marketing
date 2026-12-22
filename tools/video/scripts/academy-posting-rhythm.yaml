@@ -164,6 +164,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "India's festive shopper moves at two speeds", hi: "भारत का त्योहारी ख़रीदार दो रफ़्तार से चलता है" }
             left:
               label: { en: "Wave one: the planners", hi: "पहली लहर: योजना बनाने वाले" }

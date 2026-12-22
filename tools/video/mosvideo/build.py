@@ -197,8 +197,9 @@ def _shape(rec: dict[str, Any]) -> Any:
     for s in out.get("scenes", []):
         s.pop("url", None)
         for ev in s.get("events", []):
-            if ev.get("box"):
-                ev["box"] = [round(v) for v in ev["box"]]
+            for part in ("box", "words"):
+                if ev.get(part):
+                    ev[part] = [round(v) for v in ev[part]]
     return out
 
 
@@ -596,24 +597,25 @@ def build_one(
     return entry
 
 
-def merge(parts: list[Path], out: Path) -> int:
-    """One manifest from the last one and the shards' parts (later files win): every video
-    whose script still exists. A shard that failed leaves its videos as they were."""
+def merged(manifests: list[dict[str, Any]]) -> dict[str, Any]:
+    """One manifest from several (later ones win): every video whose script still exists.
+    A job that failed leaves its videos as they were."""
     known = {p.stem for p in (HERE / "scripts").glob("*.yaml")}
-    by_id: dict[str, Any] = {}
-    for part in parts:
-        for v in json.loads(part.read_text()).get("videos", []):
-            if v["id"] in known:
-                by_id[v["id"]] = v
-    manifest = {
+    by_id = {v["id"]: v for m in manifests for v in m.get("videos", []) if v["id"] in known}
+    missing = sorted(known - set(by_id))
+    log(f"manifest: {len(by_id)} videos; not built yet: {', '.join(missing) or 'none'}")
+    return {
         "format": 1,
         "pipeline": PIPELINE_VERSION,
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "videos": [by_id[k] for k in sorted(by_id)],
     }
+
+
+def merge(parts: list[Path], out: Path) -> int:
+    """One manifest file from the jobs' parts, for a build that has no bucket."""
+    manifest = merged([json.loads(part.read_text()) for part in parts])
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
-    missing = sorted(known - set(by_id))
-    log(f"manifest: {len(by_id)} videos; not built yet: {', '.join(missing) or 'none'}")
     return 0
 
 

@@ -87,7 +87,7 @@ export function ClaimFields({
               defaultValue={defaults.markets}
             />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
             <Field id={`${id}-from`} label="Valid from">
               <Input
                 id={`${id}-from`}

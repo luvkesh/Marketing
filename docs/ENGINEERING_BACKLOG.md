@@ -736,7 +736,7 @@ Other threads own P6 trends, SES and community (E6.8–E6.10), P7, P8, P9 and th
 | G.2.2 | Flags in code: complaint (1–2 stars, or a complaint word list the brand edits), needs a reply, urgent (legal, safety, refund words); an agent's category suggestion (draft until evaluated) never overrides a rule | S | G.2.1 | a 1-star review is a complaint whatever an agent says |
 | G.2.3 | Reply drafts (`d9.review_responder`, draft until evaluated): polite, approved claims only, within the platform's length (Play 350); QA runs the existing checks | M | G.2.2, 4.4.x | a draft over the limit fails QA |
 | G.2.4 | Replying: action `reviews.reply` (public-facing) through the gateway; below L4 a person approves every reply; at L4 a reply to a 4–5 star review with no flag is routine; a complaint always needs a person | M | G.2.3 | a reply to a complaint is never routine |
-| G.2.5 | Rating numbers into `measurement` (average rating, reviews, complaint share per platform and week; no reviews is `unavailable`, not zero) and page "Reviews" (Reach customers) | M | G.2.1 | browser test: draft, approve, reply on a twin |
+| G.2.5 | (the average rating built 2026-12-22: after each sync `mos.measurement.reviews` keeps each account's `review_count` and `rating_points` per day, which `review_rating@1` divides) Rating numbers into `measurement` (average rating, reviews, complaint share per platform and week; no reviews is `unavailable`, not zero) and page "Reviews" (Reach customers) | M | G.2.1 | browser test: draft, approve, reply on a twin |
 
 ### EG.3 Landing page tester
 | ID | Task | Size | → | AC |

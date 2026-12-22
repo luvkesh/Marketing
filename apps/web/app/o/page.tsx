@@ -34,7 +34,7 @@ export default async function Organizations({
         {several ? `${live.length} accounts signed in` : `Signed in as ${live[0]?.email ?? ""}`}
       </span>
       <button
-        className="rounded-full px-3 py-1.5 font-medium text-fg transition-colors duration-150 hover:bg-fg/5"
+        className="shrink-0 rounded-full px-3 py-1.5 font-medium whitespace-nowrap text-fg transition-colors duration-150 hover:bg-fg/5"
         type="submit"
       >
         {several ? "Sign out of all" : "Sign out"}
@@ -71,6 +71,24 @@ export default async function Organizations({
             </InlineAlert>
           </div>
         ) : null}
+        {notice === "account_added" ? (
+          <div className="mb-6">
+            <InlineAlert tone="success" title="Account added">
+              <p>It has no businesses yet. Add one below and choose it under Owned by.</p>
+            </InlineAlert>
+          </div>
+        ) : null}
+        {notice === "same_account" ? (
+          <div className="mb-6">
+            <InlineAlert tone="info" title="That account is already signed in here">
+              <p>
+                The sign-in went to an account that is already here, so nothing was added. To add another account,
+                sign in with a different email. With Google, Microsoft or Apple, choose a different login on their
+                screen. To add a business to this account, use Add another business below.
+              </p>
+            </InlineAlert>
+          </div>
+        ) : null}
         {notice === "suspended" ? (
           <div className="mb-6">
             <InlineAlert tone="warning" title="That organization is suspended">
@@ -81,7 +99,7 @@ export default async function Organizations({
             </InlineAlert>
           </div>
         ) : null}
-        <div className={first ? "" : "grid items-start gap-5 md:grid-cols-2"}>
+        <div className={first ? "" : "grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2"}>
           {first ? null : (
             <section aria-labelledby="open-business" className="mos-liquid welcome-card p-3">
               <h2 id="open-business" className="px-3 pt-3 pb-2 text-[13px] font-medium text-fg-muted">
@@ -150,6 +168,7 @@ export default async function Organizations({
             </h2>
             <CreateOrganizationForm
               accounts={live.length > 1 ? live.map((a) => ({ slot: a.slot, email: a.email })) : []}
+              defaultSlot={(live.find((a) => a.businesses?.length === 0) ?? live[0])?.slot}
             />
           </section>
         </div>

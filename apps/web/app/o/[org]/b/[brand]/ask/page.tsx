@@ -63,8 +63,9 @@ export default async function AskPage({
           </>
         }
       />
-      <div className="grid gap-6 @[52rem]/main:grid-cols-[17rem_minmax(0,1fr)]">
-        <nav aria-label="Your conversations" className="min-w-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @[52rem]/main:grid-cols-[17rem_minmax(0,1fr)]">
+        {/* Phones and tablets: the chat comes first and fills the screen; the list follows. */}
+        <nav aria-label="Your conversations" className="order-last min-w-0 @[52rem]/main:order-none">
           <h2 className="mb-2 text-[13px] font-medium text-fg-muted">Your conversations</h2>
           {conversations.length ? (
             <ul className="flex flex-col gap-1">
@@ -94,10 +95,11 @@ export default async function AskPage({
           )}
         </nav>
         {/* Sized to what is left under the page header (about 20rem with the top bar), so the
-            message box is on screen without scrolling the page. */}
+            message box is on screen without scrolling the page. Below lg, where the header
+            wraps taller, it is the screen under the top bar. */}
         <section
           aria-label={conversation ? conversation.title : "New conversation"}
-          className="flex h-[calc(100dvh-21rem)] min-h-[22rem] flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-xs"
+          className="flex h-[calc(100dvh-5rem)] min-h-[22rem] flex-col lg:h-[calc(100dvh-21rem)] overflow-hidden rounded-lg border border-border bg-surface-raised shadow-xs"
         >
           <AskConversation base={base} org={org} brand={brand} initial={conversation} />
         </section>

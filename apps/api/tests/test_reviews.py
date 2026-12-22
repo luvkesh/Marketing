@@ -3,20 +3,29 @@ sync, kept once, flagged in code; numbers per channel are computed from them (no
 unavailable, never zero); a reply goes out only as ``community.review_reply`` through the Action
 Gateway as the person who wrote it, once, verified; another organization sees nothing."""
 
+from collections import Counter
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
+from decimal import Decimal
 from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import exists, func, select, update
+from sqlalchemy.orm import aliased
 
 from mos.audit.models import AuditEvent
+from mos.connectors.sdk import ReviewRead
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest
+from mos.integrations.models import IntegrationAccount
+from mos.measurement import reviews as reviews_totals
+from mos.measurement.models import MetricObservation
 from mos.reputation import replies
+from mos.reputation import service as reputation
+from mos.reputation.models import Review
 from mos.reputation.service import flags
 from tests.conftest import DbHandles
 from tests.helpers import make_client
@@ -102,6 +111,150 @@ async def test_reviews_come_in_once_with_their_flags(t: Team) -> None:
     assert avg["classification"] == "calculated"
     ratings = [r["rating"] for r in listed]
     assert float(avg["value"]) == round(sum(ratings) / len(ratings), 2)
+
+
+async def rating(t: Team, days: int = 30, channel: str | None = None) -> dict[str, Any]:
+    """ "Average review rating" as Results works it out."""
+    today = datetime.now(UTC).date()
+    out = await t.made(
+        "marketer",
+        "POST",
+        "/measurement/calculations",
+        {
+            "kpi": "review_rating",
+            "period_start": str(today - timedelta(days=days)),
+            "period_end": str(today),
+            "realm": "demo",
+            "channel": channel,
+        },
+    )
+    return out
+
+
+@pytest.mark.integration
+async def test_results_show_the_average_rating_of_the_reviews(t: Team, test_db: DbHandles) -> None:
+    assert (await rating(t))["status"] == "unavailable"
+    await synced(t, "simulated_google_business", "loc-1")
+    await synced(t, "simulated_google_business", "loc-2")
+    await synced(t, "simulated_app_store", "123456789")
+    listed = (await t.call("viewer", "GET", "/reviews")).json()
+
+    def expected(rows: list[dict[str, Any]]) -> tuple[str, str]:
+        points = sum(r["rating"] for r in rows)
+        return f"{Decimal(points) / len(rows):.2f}", str(len(rows))
+
+    shown = await rating(t)
+    assert (shown["status"], shown["classification"]) == ("ok", "calculated")
+    assert (shown["value"], shown["inputs"]["review_count"]) == expected(listed)
+    # Two locations on one channel add up, weighted by their reviews.
+    google = [r for r in listed if r["channel"] == "google_business"]
+    shown = await rating(t, channel="google_business")
+    assert (shown["value"], shown["inputs"]["review_count"]) == expected(google)
+    # Demo reviews never reach the live number.
+    today = datetime.now(UTC).date()
+    live = await t.made(
+        "marketer",
+        "POST",
+        "/measurement/calculations",
+        {"kpi": "review_rating", "period_start": str(today), "period_end": str(today)},
+    )
+    assert live["status"] == "unavailable"
+
+
+@pytest.mark.integration
+async def test_a_days_stars_follow_the_reviews_kept(t: Team, test_db: DbHandles) -> None:
+    account, out = await synced(t, "simulated_app_store", "987654321", days=5)
+    org, brand = UUID(t.org), UUID(t.brand)
+    ctx = OrgContext(org, "system", None)
+    day, before = date(2026, 11, 20), date(2026, 11, 19)
+
+    def review(ref: str, stars: int, on: date, text: str = "Words") -> ReviewRead:
+        at = datetime.combine(on, time(23, 30), tzinfo=UTC)
+        return ReviewRead(ref, stars, text, "Asha", at, None, None, "en")
+
+    async def take(*reviews: ReviewRead) -> None:
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            row = await session.get(IntegrationAccount, UUID(account))
+            assert row is not None
+            await reputation.ingest(session, ctx, row, UUID(out["sync_run_id"]), reviews)
+
+    async def totals() -> dict[tuple[date, str], int]:
+        """The rows in force: those no later row supersedes."""
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            newer = aliased(MetricObservation)
+            rows = await session.scalars(
+                select(MetricObservation).where(
+                    MetricObservation.brand_id == brand,
+                    MetricObservation.period_start.in_([day, before]),
+                    ~exists().where(newer.supersedes_id == MetricObservation.id),
+                )
+            )
+            found = {(o.period_start, o.metric_key): int(o.value or 0) for o in rows}
+        return found
+
+    await take(review("a", 5, day), review("b", 2, day))
+    assert await totals() == {(day, "review_count"): 2, (day, "rating_points"): 7}
+    # The platform returns only one of the day's reviews, unchanged: the day keeps both.
+    await take(review("a", 5, day))
+    assert await totals() == {(day, "review_count"): 2, (day, "rating_points"): 7}
+    # One is edited to other stars, a new one arrives: the day is corrected, not doubled.
+    await take(review("b", 4, day), review("c", 1, day))
+    assert await totals() == {(day, "review_count"): 3, (day, "rating_points"): 10}
+    # A review edited on another day, as the platform dates it, leaves its old day.
+    await take(review("c", 1, before, "Other words"))
+    assert await totals() == {
+        (day, "review_count"): 2,
+        (day, "rating_points"): 9,
+        (before, "review_count"): 1,
+        (before, "rating_points"): 1,
+    }
+
+
+@pytest.mark.integration
+async def test_reviews_kept_before_their_stars_were_counted_are_counted_once(
+    t: Team, test_db: DbHandles
+) -> None:
+    account, out = await synced(t, "simulated_app_store", "555", days=40)
+    ctx = OrgContext(UUID(t.org), "system", None)
+    # As an account synced before this was built: its reviews, and no totals. A record of
+    # measurement is never deleted, so the reviews move to an account of their own.
+    other = await connect(t, "simulated_app_store", "556")
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        old = await session.scalar(
+            select(func.min(Review.reviewed_at)).where(
+                Review.integration_account_id == UUID(account)
+            )
+        )
+        await session.execute(
+            update(Review)
+            .where(Review.integration_account_id == UUID(account))
+            .values(integration_account_id=UUID(other["id"]))
+        )
+        assert old is not None
+        first = await reviews_totals.begin(session, UUID(other["id"]), UUID(out["sync_run_id"]))
+        assert first[1] is True
+    today = datetime.now(UTC).date()
+    window = {"resource": "reviews", "window_start": str(today - timedelta(days=3)),
+              "window_end": str(today)}  # fmt: skip
+    await t.made("owner", "POST", f"/integrations/{other['id']}/sync", window)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        days = {
+            o.period_start: int(o.value or 0)
+            for o in await session.scalars(
+                select(MetricObservation).where(
+                    MetricObservation.entity_id == other["id"],
+                    MetricObservation.metric_key == "review_count",
+                )
+            )
+        }
+        kept = Counter(
+            at.astimezone(UTC).date()
+            for at in await session.scalars(
+                select(Review.reviewed_at).where(Review.integration_account_id == UUID(other["id"]))
+            )
+        )
+    assert days == dict(kept)
+    assert min(days) == old.astimezone(UTC).date()
 
 
 @pytest.mark.integration

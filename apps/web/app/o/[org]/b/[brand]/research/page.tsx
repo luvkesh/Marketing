@@ -199,23 +199,27 @@ export default async function Research({
                 <thead className="border-b border-border text-left text-[13px] text-fg-muted">
                   <tr>
                     <th className="px-4 py-2 font-medium">Source</th>
-                    <th className="px-4 py-2 font-medium">Kind</th>
-                    <th className="px-4 py-2 font-medium">Supports</th>
-                    <th className="px-4 py-2 font-medium">Retrieved</th>
+                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Kind</th>
+                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Supports</th>
+                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Retrieved</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {sources.map((s) => (
                     <tr key={s.id}>
-                      <td className="px-4 py-2">
+                      <td className="px-4 py-2 wrap-anywhere">
                         <SourceTitle source={s} base={base} />
                         <SnapshotLink source={s} base={base} /> <RealmBadge realm={s.data_realm} />
                         {s.publisher ? <p className="text-[12px] text-fg-muted">{s.publisher}</p> : null}
                         {s.excerpt ? <p className="text-[12px] text-fg-muted">{s.excerpt}</p> : null}
+                        {/* On phones the other columns go here, so the title has room. */}
+                        <p className="text-[12px] text-fg-muted sm:hidden">
+                          {KIND_LABEL[s.kind] ?? s.kind} · up to grade {s.max_grade} · retrieved {day(s.retrieved_at)}
+                        </p>
                       </td>
-                      <td className="px-4 py-2 text-fg-muted">{KIND_LABEL[s.kind] ?? s.kind}</td>
-                      <td className="px-4 py-2">up to grade {s.max_grade}</td>
-                      <td className="px-4 py-2 text-fg-muted">{day(s.retrieved_at)}</td>
+                      <td className="hidden px-4 py-2 text-fg-muted sm:table-cell">{KIND_LABEL[s.kind] ?? s.kind}</td>
+                      <td className="hidden px-4 py-2 sm:table-cell">up to grade {s.max_grade}</td>
+                      <td className="hidden px-4 py-2 whitespace-nowrap text-fg-muted sm:table-cell">{day(s.retrieved_at)}</td>
                     </tr>
                   ))}
                 </tbody>

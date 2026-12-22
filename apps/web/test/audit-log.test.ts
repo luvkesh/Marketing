@@ -21,7 +21,7 @@ describe("activity history in plain words", () => {
   it("names actions as the screens do", () => {
     expect(auditActionLabel("invitation.revoked")).toBe("Invitation withdrawn");
     expect(auditActionLabel("governance.autonomy.set")).toBe("AI autonomy changed");
-    expect(auditActionLabel("data_export.requested")).toBe("Data export asked for");
+    expect(auditActionLabel("data_export.requested")).toBe("Data export requested");
     expect(auditActionLabel("governance.pause.activated")).toBe("Paused");
     expect(auditActionLabel("governance.policy.changed")).toBe("Rules changed");
   });

@@ -66,7 +66,7 @@ const ACTION_LABELS: Record<string, string> = {
   "org.deletion_cancelled": "Account deletion cancelled",
   "org.purge_started": "Account deletion started",
   "org.purged": "Account deleted",
-  "data_export.requested": "Data export asked for",
+  "data_export.requested": "Data export requested",
   "data_export.ready": "Data export ready",
   "data_export.downloaded": "Data export downloaded",
   "data_export.failed": "Data export failed",

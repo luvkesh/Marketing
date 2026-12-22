@@ -61,7 +61,7 @@ describe("knowledge fact values", () => {
 
 describe("activity history in plain words", () => {
   it("turns an action code into a sentence", () => {
-    expect(auditActionLabel("data_export.requested")).toBe("Data export asked for");
+    expect(auditActionLabel("data_export.requested")).toBe("Data export requested");
     expect(auditActionLabel("org.suspended")).toBe("Organization suspended");
     expect(auditActionLabel("governance.pause.activated")).toBe("Paused");
   });

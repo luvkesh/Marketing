@@ -10,6 +10,17 @@ async function confirmItsYou(page: Page, scope: ReturnType<Page["getByRole"]>) {
   await page.getByRole("button", { name: "Confirm" }).click();
 }
 
+/** Types the strategy's main themes into its rows (name, share, description), adding rows as needed. */
+async function fillThemes(scope: ReturnType<Page["getByRole"]>, themes: [string, string, string?][]) {
+  for (const [i, [name, share, description]] of themes.entries()) {
+    const n = i + 1;
+    if ((await scope.getByLabel(`Theme ${n} name`).count()) === 0) await scope.getByRole("button", { name: "Add a theme" }).click();
+    await scope.getByLabel(`Theme ${n} name`).fill(name);
+    await scope.getByLabel(`Theme ${n} share of posts in %`).fill(share);
+    await scope.getByLabel(`Theme ${n} description`).fill(description ?? "");
+  }
+}
+
 test("strategy: a draft is reviewed and approved by someone else, then revised with a diff", async ({ browser }) => {
   const stamp = Date.now();
   const approverEmail = `strategy-approver-${stamp}@example.test`;
@@ -32,11 +43,11 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await add.getByLabel("Title").fill("Q1 plan");
   await add.getByLabel("Summary").fill("Lead with monsoon planning.\nPublish twice a week.");
   // Shares must total 100.
-  await add.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 30");
+  await fillThemes(add, [["Destinations", "60"], ["Travel tips", "30"]]);
   await add.getByRole("checkbox", { name: "Revenue growth" }).check();
   await add.getByRole("button", { name: "Save draft" }).click();
   await expect(add.getByText("The theme shares must add up to 100%.")).toBeVisible();
-  await add.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 40 | How to plan a trip");
+  await fillThemes(add, [["Destinations", "60"], ["Travel tips", "40", "How to plan a trip"]]);
   await add.getByRole("button", { name: "Save draft" }).click();
   await expect(add.getByText('Draft "Q1 plan" saved as version 1.')).toBeVisible();
 
@@ -49,9 +60,8 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
 
   await v1.getByRole("button", { name: "Send for review" }).click();
   await expect(v1.getByText("In review", { exact: true })).toBeVisible();
-  // The author cannot approve their own version (creator ≠ final reviewer).
-  await v1.getByRole("button", { name: "Approve" }).click();
-  await expect(v1.getByText("You wrote this version, so someone else must approve it.")).toBeVisible();
+  // Alone on the team, the author may approve their own version only with the tick (ADR-030).
+  await expect(v1.getByLabel("I wrote this myself and I'm the only approver")).toBeVisible();
 
   // An approver joins and approves it.
   await openPage(page, "Team");
@@ -98,7 +108,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await expect(v2.getByText("started from version 1", { exact: false })).toBeVisible();
   await v2.getByText("Edit draft").click();
   await v2.getByLabel("Summary").fill("Lead with monsoon planning.\nPublish three times a week.");
-  await v2.getByLabel("Main themes").fill("Destinations | 50\nDeals | 50");
+  await fillThemes(v2, [["Destinations", "50"], ["Deals", "50"]]);
   await v2.getByRole("button", { name: "Save draft" }).click();
   await expect(v2.getByText("Draft saved.")).toBeVisible();
   await v2.getByText("Changes from version 1").click();

@@ -50,7 +50,7 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await add.getByRole("checkbox", { name: "Revenue growth" }).check();
   await add.getByRole("checkbox", { name: "Weekend explorers" }).check();
   await add.getByRole("checkbox", { name: "Hill stations gain in the monsoon. (grade C)" }).check();
-  await add.getByLabel("Audience fit").selectOption("4");
+  await add.getByLabel("Fits your customers").selectOption("4");
   await add.getByLabel("Effort").selectOption("2");
   await add.getByLabel("Risk", { exact: true }).selectOption("1");
   await add.getByRole("button", { name: "Add idea" }).click();
@@ -65,19 +65,19 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   const guides = page.getByRole("article", { name: "Monsoon hill-station guides" });
   await expect(guides.getByRole("heading", { name: "1. Monsoon hill-station guides" })).toBeVisible();
   await expect(guides.getByLabel("Score")).toHaveText("66.8 points");
-  await expect(guides.getByText("85% known")).toBeVisible();
+  await expect(guides.getByText("100% known")).toBeVisible();
   await guides.getByRole("button", { name: "Show details" }).click();
-  await expect(guides.getByRole("row", { name: /Objective alignment 60% 30% 21\.2/ })).toBeVisible();
-  await expect(guides.getByRole("row", { name: "Demand signal Unavailable: Search demand is not measured yet." })).toBeVisible();
+  await expect(guides.getByRole("row", { name: /Fits your goals 60% 30% 35\.3% 21\.2/ })).toBeVisible();
+  await expect(guides.getByRole("row", { name: "Search demand Unavailable: Not measured yet, so it is left out of how much is known." })).toBeVisible();
   await expect(guides.getByText("Landslide closures can make guides outdated.")).toBeVisible();
   await expect(guides.getByText("Grade C")).toBeVisible();
 
   const visas = page.getByRole("article", { name: "Visa explainers" });
   await expect(visas.getByLabel("Score")).toHaveText("No score");
-  await expect(visas.getByText("Too little is known to score it: under half of the weight is covered.")).toBeVisible();
+  await expect(visas.getByText("Too little is known to score it: under half of what can be known is known.")).toBeVisible();
   // Missing is never zero.
   await visas.getByRole("button", { name: "Show details" }).click();
-  await expect(visas.getByRole("row", { name: "Audience fit Unavailable: Audience fit not rated." })).toBeVisible();
+  await expect(visas.getByRole("row", { name: "Fits your customers Unavailable: Fit with your customers not rated." })).toBeVisible();
 
   // A preview ranks with other weights and saves nothing.
   const weights = page.getByRole("region", { name: "What counts in the score" });
@@ -86,7 +86,7 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   // The page now holds an edit form per idea and hydrates later. On CI the preview once showed
   // other numbers, as when the weight is typed before React owns the form: wait for it.
   await hydrated(weights.getByRole("button", { name: "Preview ranking" }));
-  await weights.getByLabel("Objective alignment importance").fill("100");
+  await weights.getByLabel("Fits your goals importance").fill("100");
   await weights.getByRole("button", { name: "Preview ranking" }).click();
   const preview = weights.getByRole("region", { name: "Preview" });
   await expect(preview.getByRole("row", { name: "1 Monsoon hill-station guides 66.8 63.7" })).toBeVisible();
@@ -95,7 +95,7 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await weights.getByRole("button", { name: "Change the weights" }).click();
   await expect(page.getByRole("region", { name: "What counts in the score" }).getByText("Using the defaults")).toBeVisible();
 
-  await weights.getByLabel("Objective alignment importance").fill("100");
+  await weights.getByLabel("Fits your goals importance").fill("100");
   await weights.getByRole("button", { name: "Save weights" }).click();
   await expect(weights.getByText("Saved as version 1; 2 scores changed.")).toBeVisible();
   await expect(guides.getByLabel("Score")).toHaveText("63.7 points");

@@ -20,7 +20,7 @@ import {
   Textarea,
 } from "@mos/ui";
 import { ArrowLeft, Plus } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { FormState } from "@/lib/form";
 import {
@@ -33,7 +33,10 @@ import {
   MAX_KPIS,
   PERIOD_CHOICE,
   WEEKDAYS,
+  zoneChoices,
 } from "@/lib/scheduled-tasks";
+import { categoryName } from "@/lib/kpi-names";
+import { zoneName } from "@/lib/when";
 
 import { type ArtName, CADENCE_ART } from "@/lib/art";
 
@@ -285,6 +288,12 @@ function When({ timezone: brandZone }: { timezone: string }) {
   const [day, setDay] = useState(1);
   const [time, setTime] = useState(DEFAULT_TIME);
   const [zone, setZone] = useState(brandZone);
+  // Every zone the browser knows. The panel only opens in the browser, after the page is
+  // shown, so the server never renders this list.
+  const zones = useMemo(
+    () => zoneChoices(brandZone, typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : []),
+    [brandZone],
+  );
   const sentence = cadenceSentence({
     cadence,
     time_of_day: time || DEFAULT_TIME,
@@ -331,8 +340,14 @@ function When({ timezone: brandZone }: { timezone: string }) {
           <Input id="time_of_day" name="time_of_day" type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
         </Field>
       </div>
-      <Field id="timezone" label="Time zone" hint="The brand's time zone. Clock changes are handled: 09:00 stays 09:00.">
-        <Input id="timezone" name="timezone" value={zone} onChange={(e) => setZone(e.target.value)} maxLength={64} spellCheck={false} />
+      <Field id="timezone" label="Time zone" hint="Your brand's time zone comes first. Clock changes are handled: 09:00 stays 09:00.">
+        <Select id="timezone" name="timezone" value={zone} onChange={(e) => setZone(e.target.value)}>
+          {zones.map((z) => (
+            <option key={z} value={z}>
+              {z === brandZone ? `${zoneName(z)}, your brand's (${z})` : `${zoneName(z)} (${z})`}
+            </option>
+          ))}
+        </Select>
       </Field>
       <p aria-live="polite" className="rounded-md bg-accent-soft px-3 py-2 text-[13px]">
         It will run <span className="font-medium">{sentence}</span>.
@@ -375,9 +390,9 @@ function ReportOptions({
         </p>
         <div className="flex max-h-72 flex-col gap-3 overflow-y-auto rounded-md border border-border p-3">
           {categories.map((category) => (
-            <div key={category} role="group" aria-label={category.replaceAll("_", " ")} className="flex flex-col gap-1.5">
-              <p aria-hidden="true" className="text-[12px] font-medium tracking-wide text-fg-muted uppercase">
-                {category.replaceAll("_", " ")}
+            <div key={category} role="group" aria-label={categoryName(category)} className="flex flex-col gap-1.5">
+              <p aria-hidden="true" className="text-[12px] font-medium text-fg-muted">
+                {categoryName(category)}
               </p>
               {kpis
                 .filter((k) => k.category === category)

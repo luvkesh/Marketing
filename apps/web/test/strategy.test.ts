@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { campaignFields, campaignView, CAMPAIGN_MOVES, indent, parentLabel, type Campaign } from "@/lib/campaigns";
 import { visibleNav } from "@/lib/nav";
 import { dateRange, dayLabel } from "@/lib/periods";
-import { byPeriod, diff, lineDiff, pillarKey, pillarsFrom, pillarsText, type Strategy, unchanged } from "@/lib/strategy";
+import { byPeriod, diff, lineDiff, overlaps, pillarKey, pillarsFrom, pillarsFromRows, pillarsText, type Strategy, unchanged } from "@/lib/strategy";
 
 const version = (over: Partial<Strategy>): Strategy => ({
   id: "s1",
@@ -28,6 +28,8 @@ const version = (over: Partial<Strategy>): Strategy => ({
   submitted_by_id: null,
   review_note: null,
   approved_at: null,
+  self_approved: false,
+  you_may_self_approve: false,
   approved_by_id: null,
   superseded_at: null,
   superseded_by_id: null,
@@ -181,5 +183,34 @@ describe("campaigns", () => {
     expect(campaignView("finished")).toBe("finished");
     expect(campaignView("nonsense")).toBe("running");
     expect(campaignView(undefined)).toBe("running");
+  });
+});
+
+describe("themes as rows (bug sweep T1-17)", () => {
+  it("reads rows, skips empty ones and names a bad row by its number", () => {
+    expect(
+      pillarsFromRows([
+        { name: "Destinations", share: "60", description: "" },
+        { name: "", share: "", description: "" },
+        { name: "Travel tips", share: "40%", description: "How to plan" },
+      ]),
+    ).toEqual({
+      pillars: [
+        { key: "destinations", name: "Destinations", mix_target_pct: 60, description: null },
+        { key: "travel_tips", name: "Travel tips", mix_target_pct: 40, description: "How to plan" },
+      ],
+    });
+    expect(pillarsFromRows([{ name: "", share: "40", description: "" }])).toEqual({ error: "Theme 1: give the theme a name." });
+    expect(pillarsFromRows([{ name: "Deals", share: "lots", description: "" }])).toEqual({
+      error: "Theme 1: the share is a whole percent, for example 40.",
+    });
+  });
+});
+
+describe("overlaps (bug sweep T1-17, T1-18)", () => {
+  it("is true when two periods share a day", () => {
+    expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2027-02-01", end: "2027-04-30" })).toBe(true);
+    expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2027-03-31", end: "2027-03-31" })).toBe(true);
+    expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2020-01-01", end: "2020-12-31" })).toBe(false);
   });
 });

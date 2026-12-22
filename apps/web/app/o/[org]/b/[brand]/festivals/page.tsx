@@ -18,7 +18,7 @@ type SeasonEvent = components["schemas"]["SeasonEventOut"];
 const WRITE_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 /** Festivals and seasons (growth backlog EG.6): the dates the brand plans around, and for
- * the next 120 days when to plan, brief and publish (rule season-plan@1), with a way to add
+ * the next 120 days when to plan, brief and publish (rule season-plan@2), with a way to add
  * a post for one to the calendar. */
 export default async function Festivals({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -47,7 +47,8 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
       <Disclosure label="How the dates are worked out" openLabel="Hide how the dates are worked out" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">
           Each date says how many days ahead to plan. Planning starts that many days before, the brief should be ready half
-          way, and the first post should go out a week before (the day before when you plan less than two weeks ahead). The
+          way, and the first post should go out a week before (the day before when you plan less than two weeks ahead). A post
+          counts as planned for a date when its topic or brief names it. The
           starter lists are a beginning: festivals that follow the moon can move by a day and regional festivals differ by
           state, so change any date that differs for you.
         </p>
@@ -56,9 +57,21 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
         <Card className="mb-4 flex flex-col gap-2">
           <h2 className="font-medium">Start with a list</h2>
           <div className="flex min-w-0 flex-wrap gap-3">
-            {starters.map((s) => (
-              <ActionForm key={s.key} action={addStarter.bind(null, org, brand, s.key)} submitLabel={`Add ${s.label} (${s.events})`} variant="secondary" wrapLabel />
-            ))}
+            {starters.map((s) =>
+              s.to_add === 0 ? (
+                <p key={s.key} className="flex items-center gap-2 text-[13px] text-fg-muted">
+                  <Badge tone="success">Added</Badge> {s.label} ({s.events})
+                </p>
+              ) : (
+                <ActionForm
+                  key={s.key}
+                  action={addStarter.bind(null, org, brand, s.key)}
+                  submitLabel={s.to_add === s.events ? `Add ${s.label} (${s.events})` : `Add the ${s.to_add} missing ${s.label}`}
+                  variant="secondary"
+                  wrapLabel
+                />
+              ),
+            )}
           </div>
         </Card>
       ) : null}
@@ -86,7 +99,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
                   </p>
                   {canWrite ? (
                     <Disclosure label="Add a post for it to the calendar" openLabel="Hide the post form">
-                      <ActionForm action={planEntry.bind(null, org, brand)} submitLabel="Add to calendar" resetOnSuccess className="pt-2">
+                      <ActionForm action={planEntry.bind(null, org, brand)} submitLabel="Add to calendar" resetOnSuccess className="flex flex-col gap-4 pt-2">
                         <EntryFields idPrefix={`fest-${event.id}`} choices={choices} start={{ topic: event.name, date: plan.publish_by < today ? today : plan.publish_by }} />
                         <input type="hidden" name="status" value="idea" />
                         <input

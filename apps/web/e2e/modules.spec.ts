@@ -44,7 +44,7 @@ test("objectives: weights from the reference mock save as 1.8/1.8/35.7/35.7/25.0
   await expect(page).toHaveTitle("Goals · AutoGrow X");
   // Where it stands: nothing is measured yet, so no number and no bar, never a zero.
   const stands = page.getByTestId("goal-progress");
-  await expect(stands).toContainText("Customer acquisition cost");
+  await expect(stands).toContainText("Cost to win a customer");
   await expect(stands.getByRole("progressbar")).toHaveCount(0);
   await expect(stands.getByText("Unavailable", { exact: false })).toBeAttached();
 

@@ -4,14 +4,15 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { SELF_APPROVED_NOTE, selfApproveTicked } from "@/lib/approvals";
 import { ticked } from "@/lib/opportunities";
-import { pillarsFrom, type StrategyStatus } from "@/lib/strategy";
+import { pillarRowsOf, pillarsFromRows, type StrategyStatus } from "@/lib/strategy";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/strategy`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
 
 export async function createStrategy(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const parsed = pillarsFrom(text(form, "pillars"));
+  const parsed = pillarsFromRows(pillarRowsOf(form));
   if ("error" in parsed) return { error: parsed.error };
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", {
@@ -37,7 +38,7 @@ export async function editStrategy(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const parsed = pillarsFrom(text(form, "pillars"));
+  const parsed = pillarsFromRows(pillarRowsOf(form));
   if ("error" in parsed) return { error: parsed.error };
   const client = await api(base(org, brand));
   const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies/{strategy_id}", {
@@ -71,11 +72,11 @@ export async function moveStrategy(
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies/{strategy_id}/status", {
     params: { path: { ...path(org, brand), strategy_id: strategy } },
-    body: { status: to, note: optional(form, "note") },
+    body: { status: to, note: optional(form, "note"), self_approve: to === "approved" && selfApproveTicked(form) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: MOVED[to] };
+  return { ok: result.data.self_approved ? `${MOVED[to]} ${SELF_APPROVED_NOTE}` : MOVED[to] };
 }
 
 /** The next version of a period, starting from this one's content. */

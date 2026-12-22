@@ -1,8 +1,9 @@
 """Marketing strategy versions (backlog 3.4.1). Reading needs ``knowledge.read``; drafting
 and editing need ``planning.write``; moving a version is checked by the service
 (``mos.planning.strategy.MOVES``): approving needs ``strategy.approve`` and a person other
-than the author."""
+than the author, except for a one-person team (ADR-030, ``self_approve``)."""
 
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
@@ -10,9 +11,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, brand_scope
-from mos.core.db import tenant_session
+from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.planning import strategy as svc
 from mos.planning.models import MarketingStrategy
@@ -78,6 +80,11 @@ class StrategyMoveIn(BaseModel):
         max_length=1000,
         description="Required to send someone else's version back to draft.",
     )
+    self_approve: bool = Field(
+        default=False,
+        description="The writer approves their own version: only when no other active member"
+        " who can see the brand may approve strategies (ADR-030). Recorded as self-approved.",
+    )
 
 
 class StrategyOut(BaseModel):
@@ -104,6 +111,35 @@ class StrategyOut(BaseModel):
     approved_by_id: UUID | None
     superseded_at: datetime | None
     superseded_by_id: UUID | None
+    self_approved: bool = Field(default=False, description="Approved by its own writer.")
+    you_may_self_approve: bool = Field(
+        default=False,
+        description="The caller wrote this version in review and nobody else may approve it:"
+        " approve it with self_approve (ADR-030). Checked in code.",
+    )
+
+
+async def _out(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, rows: Sequence[MarketingStrategy]
+) -> list[StrategyOut]:
+    own_in_review = any(
+        r.status == "in_review" and ctx.actor_id is not None and r.created_by_id == ctx.actor_id
+        for r in rows
+    )
+    alone = (
+        own_in_review
+        and svc.APPROVE in ctx.permissions
+        and await svc.nobody_else(session, ctx, brand_id)
+    )
+    return [
+        StrategyOut.model_validate(r).model_copy(
+            update={
+                "self_approved": svc.self_approved(r),
+                "you_may_self_approve": svc.may_self_approve(ctx, r, alone=alone),
+            }
+        )
+        for r in rows
+    ]
 
 
 def _pillars(items: list[PillarIn]) -> list[svc.Pillar]:
@@ -118,7 +154,7 @@ async def list_strategies(
     period_end: date | None = None,
     status: Status | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
-) -> list[MarketingStrategy]:
+) -> list[StrategyOut]:
     """Newest period first, then newest version first."""
     if (period_start is None) != (period_end is None):
         raise ProblemError(
@@ -140,21 +176,20 @@ async def list_strategies(
                 MarketingStrategy.version.desc(),
             ).limit(limit)
         )
-        return list(rows)
+        return await _out(session, s.ctx, s.brand_id, list(rows))
 
 
 @router.get("/strategies/current", response_model=list[StrategyOut])
-async def current_strategies(
-    s: Read, maker: Maker, on: date | None = None
-) -> list[MarketingStrategy]:
+async def current_strategies(s: Read, maker: Maker, on: date | None = None) -> list[StrategyOut]:
     """The approved strategies covering a day (today in UTC by default), shortest period
     first: a quarter's strategy before the year's."""
     async with tenant_session(s.ctx, maker) as session:
-        return await svc.covering(session, s.brand_id, on or datetime.now(UTC).date())
+        rows = await svc.covering(session, s.brand_id, on or datetime.now(UTC).date())
+        return await _out(session, s.ctx, s.brand_id, rows)
 
 
 @router.post("/strategies", response_model=StrategyOut, status_code=201)
-async def draft_strategy(body: StrategyIn, s: Write, maker: Maker) -> MarketingStrategy:
+async def draft_strategy(body: StrategyIn, s: Write, maker: Maker) -> StrategyOut:
     async with tenant_session(s.ctx, maker) as session:
         if await session.get(Brand, s.brand_id) is None:
             raise not_found("brand")
@@ -171,11 +206,11 @@ async def draft_strategy(body: StrategyIn, s: Write, maker: Maker) -> MarketingS
             based_on_id=body.based_on_id,
         )
         await session.refresh(strategy)
-        return strategy
+        return (await _out(session, s.ctx, s.brand_id, [strategy]))[0]
 
 
 @router.post("/strategies/copy", response_model=StrategyOut, status_code=201)
-async def copy_strategy(body: StrategyCopyIn, s: Write, maker: Maker) -> MarketingStrategy:
+async def copy_strategy(body: StrategyCopyIn, s: Write, maker: Maker) -> StrategyOut:
     """A new draft for the same period with the content of ``from_id``."""
     async with tenant_session(s.ctx, maker) as session:
         source = await svc.get(session, s.brand_id, body.from_id)
@@ -195,19 +230,20 @@ async def copy_strategy(body: StrategyCopyIn, s: Write, maker: Maker) -> Marketi
             based_on_id=source.id,
         )
         await session.refresh(strategy)
-        return strategy
+        return (await _out(session, s.ctx, s.brand_id, [strategy]))[0]
 
 
 @router.get("/strategies/{strategy_id}", response_model=StrategyOut)
-async def get_strategy(strategy_id: UUID, s: Read, maker: Maker) -> MarketingStrategy:
+async def get_strategy(strategy_id: UUID, s: Read, maker: Maker) -> StrategyOut:
     async with tenant_session(s.ctx, maker) as session:
-        return await svc.get(session, s.brand_id, strategy_id)
+        found = await svc.get(session, s.brand_id, strategy_id)
+        return (await _out(session, s.ctx, s.brand_id, [found]))[0]
 
 
 @router.patch("/strategies/{strategy_id}", response_model=StrategyOut)
 async def edit_strategy(
     strategy_id: UUID, body: StrategyPatch, s: Write, maker: Maker
-) -> MarketingStrategy:
+) -> StrategyOut:
     async with tenant_session(s.ctx, maker) as session:
         strategy = await svc.update(
             session,
@@ -220,13 +256,13 @@ async def edit_strategy(
             objective_ids=body.objective_ids,
         )
         await session.refresh(strategy)
-        return strategy
+        return (await _out(session, s.ctx, s.brand_id, [strategy]))[0]
 
 
 @router.post("/strategies/{strategy_id}/status", response_model=StrategyOut)
 async def move_strategy(
     strategy_id: UUID, body: StrategyMoveIn, s: Read, maker: Maker
-) -> MarketingStrategy:
+) -> StrategyOut:
     async with tenant_session(s.ctx, maker) as session:
         strategy = await svc.move(
             session,
@@ -236,6 +272,7 @@ async def move_strategy(
             target=body.status,
             note=body.note,
             now=datetime.now(UTC),
+            self_approve=body.self_approve,
         )
         await session.refresh(strategy)
-        return strategy
+        return (await _out(session, s.ctx, s.brand_id, [strategy]))[0]

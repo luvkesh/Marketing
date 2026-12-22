@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -74,6 +74,8 @@ export default async function Research({
   const cited = sources.find((s) => s.id === query.cite);
   // A source just cited from Analytics comes first, ticked.
   const choices = cited ? [cited, ...sources.filter((s) => s !== cited)] : sources;
+  // No source supports a grade stronger than this one: stronger grades are offered off.
+  const strongest = bestAllowed(sources);
   const verified = documents.filter((d) => VERIFIED.includes(d.status));
   const topics = [...new Set(findings.map((f) => f.topic))].sort();
   const today = todayIn(await brandTimeZone(org, brand));
@@ -135,7 +137,7 @@ export default async function Research({
                     </div>
                   </div>
                   <p className="text-[12px] text-fg-muted">
-                    Recorded {day(f.created_at)} by {f.created_by_type === "agent" ? "an agent" : "a person"}
+                    Recorded {day(f.created_at)} by {f.created_by_type === "agent" ? "the AI researcher" : "someone on your team"}
                     {f.proposed_by_execution_id ? ", proposed by the AI researcher" : ""}
                   </p>
                   <div>
@@ -160,8 +162,7 @@ export default async function Research({
                     </ol>
                   </div>
                   {f.status === "active" && !canWrite ? null : f.status === "active" ? (
-                    <details>
-                      <summary className="cursor-pointer text-[13px] text-accent">Archive</summary>
+                    <Disclosure label="Archive…" openLabel="Keep it">
                       <div className="mt-3">
                         <ActionForm
                           action={archiveFinding.bind(null, org, brand, f.id)}
@@ -173,7 +174,7 @@ export default async function Research({
                           </Field>
                         </ActionForm>
                       </div>
-                    </details>
+                    </Disclosure>
                   ) : (
                     <p className="text-[13px] text-fg-muted">
                       Archived {f.archived_at ? day(f.archived_at) : ""}: {f.archive_reason}
@@ -246,17 +247,20 @@ export default async function Research({
                   <Textarea id="summary" name="summary" required maxLength={5000} />
                 </Field>
                 <Field id="evidence_grade" label="How strong the evidence is" hint="No stronger than the best source you pick.">
-                  <Select id="evidence_grade" name="evidence_grade" defaultValue={cited ? (bestAllowed([cited]) ?? "C") : "C"}>
-                    {GRADES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}: {GRADE_SHORT[g]}
-                      </option>
-                    ))}
+                  <Select id="evidence_grade" name="evidence_grade" defaultValue={cited ? (bestAllowed([cited]) ?? "C") : strongest && GRADES.indexOf(strongest) > GRADES.indexOf("C") ? strongest : "C"}>
+                    {GRADES.map((g) => {
+                      const tooStrong = strongest !== null && GRADES.indexOf(g) < GRADES.indexOf(strongest);
+                      return (
+                        <option key={g} value={g} disabled={tooStrong}>
+                          {g}: {GRADE_SHORT[g]}
+                          {tooStrong ? " (no source supports it)" : ""}
+                        </option>
+                      );
+                    })}
                   </Select>
                 </Field>
-                <details className="text-[13px] text-fg-muted">
-                  <summary className="cursor-pointer text-accent">What the grades mean</summary>
-                  <dl className="mt-2 grid grid-cols-[1.5rem_1fr] gap-x-2 gap-y-1">
+                <Disclosure label="What the grades mean" openLabel="Hide what the grades mean">
+                  <dl className="mt-2 grid grid-cols-[1.5rem_1fr] gap-x-2 gap-y-1 text-[13px] text-fg-muted">
                     {GRADES.map((g) => (
                       <div key={g} className="contents">
                         <dt className="font-medium text-fg">{g}</dt>
@@ -264,7 +268,7 @@ export default async function Research({
                       </div>
                     ))}
                   </dl>
-                </details>
+                </Disclosure>
                 <Field id="relevance" label="How much it matters (%)" hint="How much this matters to your goals, 0 to 100.">
                   <Input id="relevance" name="relevance" type="number" min={0} max={100} step={1} required defaultValue={50} />
                 </Field>
@@ -448,13 +452,12 @@ function SourceChoice({ source, checked }: { source: Source; checked: boolean })
           <RealmBadge realm={source.data_realm} />
         </span>
       </label>
-      <details className="mt-1 pl-6">
-        <summary className="cursor-pointer text-[12px] text-accent">Page or quote</summary>
+      <Disclosure keepMounted label="Page or quote" openLabel="Hide page and quote" className="mt-1 pl-6">
         <div className="mt-2 flex flex-col gap-2">
           <Input name={`locator-${id}`} aria-label={`Page or section in ${source.title}`} placeholder="Page or section" maxLength={200} />
           <Textarea name={`quote-${id}`} aria-label={`Quote from ${source.title}`} placeholder="Quote" maxLength={2000} className="min-h-16" />
         </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }

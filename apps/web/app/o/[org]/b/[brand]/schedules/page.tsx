@@ -251,7 +251,7 @@ function TaskCard({
               </div>
             ))}
             <dt className="text-fg-muted">Runs as</dt>
-            <dd>{runsAs}, with their permissions when it runs</dd>
+            <dd>{runsAs === "You" ? "You, with your permissions when it runs" : `${runsAs}, with their permissions when it runs`}</dd>
             <dt className="text-fg-muted">Needs permission to</dt>
             <dd>{PERMISSION_LABEL[t.permission] ?? t.permission}</dd>
             <dt className="text-fg-muted">Set up</dt>

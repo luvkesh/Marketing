@@ -110,6 +110,10 @@ export const KPI_WORDS: Record<string, KpiWords> = {
     plain: "Your own sales for each unit spent on ads",
     explanation: "Your own sales credited to an ad channel, divided by what that channel spent.",
   },
+  first_party_attributed_revenue: {
+    plain: "Sales credited to marketing",
+    explanation: "Sales from your own records that your tracking credits to a post, ad or email.",
+  },
   first_party_revenue: { plain: "Revenue from your own records", explanation: "Sales as your own systems record them, not as an ad platform claims them." },
   gsc_clicks_non_brand: {
     plain: "Clicks from Google, not for your name",
@@ -147,6 +151,15 @@ export const KPI_WORDS: Record<string, KpiWords> = {
   publishing_success_rate: { plain: "Posts published without a problem", explanation: "The share of posts that the platform confirmed as published." },
   qa_first_pass_rate: { plain: "Content approved first time", explanation: "The share of content approved without being sent back for changes." },
   qualified_leads: { plain: "Good leads", explanation: "Enquiries your team judged worth following up." },
+  query_page_clicks: { plain: "Clicks from a Google search to a page", explanation: "Unpaid clicks from one search phrase to one page of your site." },
+  query_page_impressions: {
+    plain: "Times a page was shown for a Google search",
+    explanation: "How often one page of your site appeared for one search phrase.",
+  },
+  query_page_position: {
+    plain: "A page's place for a Google search",
+    explanation: "Where one page appears on average for one search phrase; 1 is the top.",
+  },
   repeat_purchase_rate: { plain: "Customers who buy again", explanation: "The share of customers who bought more than once." },
   review_rating: { plain: "Average review rating", explanation: "The average star rating in your reviews." },
   roas: { plain: "Sales for each unit spent on ads", explanation: "Revenue the platforms credit to ads divided by what the ads cost." },

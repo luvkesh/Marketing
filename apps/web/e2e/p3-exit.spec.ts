@@ -14,6 +14,17 @@ const monthName = (day: string) =>
   new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${day}T00:00:00Z`));
 
 /** Confirms with the dev second factor, which returns to the page that asked. */
+/** Types the strategy's main themes into its rows (name, share, description), adding rows as needed. */
+async function fillThemes(scope: ReturnType<Page["getByRole"]>, themes: [string, string, string?][]) {
+  for (const [i, [name, share, description]] of themes.entries()) {
+    const n = i + 1;
+    if ((await scope.getByLabel(`Theme ${n} name`).count()) === 0) await scope.getByRole("button", { name: "Add a theme" }).click();
+    await scope.getByLabel(`Theme ${n} name`).fill(name);
+    await scope.getByLabel(`Theme ${n} share of posts in %`).fill(share);
+    await scope.getByLabel(`Theme ${n} description`).fill(description ?? "");
+  }
+}
+
 async function confirmItsYou(page: Page, scope: ReturnType<Page["getByRole"]>) {
   await expect(scope.getByText("Confirm it's you with your second factor, then save again.", { exact: false })).toBeVisible();
   await scope.getByRole("link", { name: "Confirm it's you" }).click();
@@ -78,17 +89,17 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await add.getByRole("button", { name: "Add research, risks and ratings" }).click();
   await add.getByRole("checkbox", { name: "Weekend explorers" }).check();
   await add.getByRole("checkbox", { name: "Short trips rise in the rains. (grade C)" }).check();
-  await add.getByLabel("Audience fit").selectOption("4");
+  await add.getByLabel("Fits your customers").selectOption("4");
   await add.getByLabel("Effort").selectOption("2");
   await add.getByLabel("Risk", { exact: true }).selectOption("1");
   await add.getByRole("button", { name: "Add idea" }).click();
   await expect(add.getByText(/Added with a score of [\d.]+\./)).toBeVisible();
   const guides = page.getByRole("article", { name: "Monsoon getaway guides" });
   await guides.getByRole("button", { name: "Show details" }).click();
-  await expect(guides.getByRole("row", { name: /^Evidence strength/ })).toBeVisible();
-  await expect(guides.getByRole("row", { name: "Demand signal Unavailable: Search demand is not measured yet." })).toBeVisible();
+  await expect(guides.getByRole("row", { name: /^Research behind it/ })).toBeVisible();
+  await expect(guides.getByRole("row", { name: "Search demand Unavailable: Not measured yet, so it is left out of how much is known." })).toBeVisible();
   await page.getByRole("button", { name: "How the score works" }).click();
-  await expect(page.getByText("Scored with opportunity-score@1", { exact: false })).toBeVisible();
+  await expect(page.getByText("Scored with version 2 of the scoring rules", { exact: false })).toBeVisible();
   await guides.getByRole("button", { name: "Accept" }).click();
   await expect(guides.getByText("Accepted", { exact: true })).toBeVisible();
 
@@ -103,7 +114,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await draft.getByLabel("To (included)").fill(to);
   await draft.getByLabel("Title").fill("Monsoon half-year");
   await draft.getByLabel("Summary").fill("Lead with monsoon getaways.");
-  await draft.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 40");
+  await fillThemes(draft, [["Destinations", "60"], ["Travel tips", "40"]]);
   await draft.getByRole("checkbox", { name: "Bookings" }).check();
   await draft.getByRole("button", { name: "Save draft" }).click();
   await expect(draft.getByText('Draft "Monsoon half-year" saved as version 1.')).toBeVisible();

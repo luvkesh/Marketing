@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chosenSources, type Proposal, proposalSummary } from "@/lib/research-questions";
+import { chosenSources, type Proposal, proposalSummary, questionStatus } from "@/lib/research-questions";
 
 const proposal = (index: number, status: Proposal["status"]): Proposal => ({
   index,
@@ -62,5 +62,12 @@ describe("chosenSources", () => {
     expect(chosenSources(form)).toBeNull();
     form.append("source_ids", "");
     expect(chosenSources(form)).toBeNull();
+  });
+});
+
+describe("questionStatus (bug sweep T1-30)", () => {
+  it("says No answer, not a green Answered, when nothing was proposed", () => {
+    expect(questionStatus({ status: "answered", proposals: [] })).toEqual({ label: "No answer", tone: "neutral" });
+    expect(questionStatus({ status: "requested", proposals: [] }).label).toBe("Asked");
   });
 });

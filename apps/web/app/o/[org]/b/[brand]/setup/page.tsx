@@ -219,6 +219,8 @@ export default async function Setup({
     : profile?.content;
   const prefill = businessPrefill(profileContent, found, markets.map((m) => m.country), ai, organization.country);
   const countries = setupCountries(organization.country);
+  // Instagram can be connected in the last step only once its real link is open.
+  const instagramOpen = connectors.some((c) => c.platform === "instagram" && c.connectable && !c.simulated);
   const notAdded = notWrittenNotice(query.not_added);
   const instagram = instagramPrefill(profile?.content, found);
   const badge = (...fills: Filled<unknown>[]) => {
@@ -352,14 +354,17 @@ export default async function Setup({
                 />
               </label>
               <label className="mos-chip self-start">
-                {/* Never ticked for the person: a changed address needs a fresh yes. The saved site was confirmed already. */}
+                {/* Never ticked for the person: a changed address needs a fresh yes. The saved site was confirmed already, so it needs none. */}
                 <input type="checkbox" name="confirm_website" />
                 <span aria-hidden="true" className="mos-chip-box" />
                 This is our own website, and the AI may read it
               </label>
               <p className="text-[13px] text-fg-muted">
                 We read public pages only and follow your site&apos;s robots.txt file. Your Instagram username is saved so your AI team
-                knows where you post; your posts are read only after you connect Instagram in the last step.
+                knows where you post;{" "}
+                {instagramOpen
+                  ? "your posts are read only after you connect Instagram in the last step."
+                  : "your posts are read only once you connect Instagram, which opens soon."}
               </p>
             </div>
             <div className="hidden md:block lg:hidden xl:block">

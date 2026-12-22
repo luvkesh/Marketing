@@ -98,7 +98,14 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
   const content: Profile = { ...carried(current.data?.content), website: domain, instagram: handle };
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);
-  if (domain) {
+  // The same website as before, already read: only the Instagram page changed, so it is not
+  // read again (Your look offers Refresh for that).
+  const last =
+    domain && domain === before
+      ? ((await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", { params: { ...params.params, query: { limit: 1 } } })).data ?? [])[0]
+      : undefined;
+  const readAgain = Boolean(domain) && !(last && last.domain === domain);
+  if (domain && readAgain) {
     const read = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
       ...params,
       body: { domain, confirm: true, max_pages: MAX_PAGES },
@@ -120,7 +127,7 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
     }
   }
   revalidatePath(base(org, brand));
-  redirect(domain ? `${base(org, brand)}?step=start&reading=1` : at(org, brand, nextStep("start")));
+  redirect(readAgain ? `${base(org, brand)}?step=start&reading=1` : at(org, brand, nextStep("start")));
 }
 
 /** The business step: the company profile and the countries it sells in, pre-filled from the scan. */

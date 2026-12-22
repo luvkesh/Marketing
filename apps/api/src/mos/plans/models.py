@@ -119,3 +119,40 @@ class CreditEntry(IdMixin, Base):
     # A member's id, or the platform operator's email.
     created_by: Mapped[str] = mapped_column(String(320))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PlanRequest(IdMixin, Base):
+    """A business asking for another plan from the price list (Plan & usage), until paying
+    online is built (backlog 9.2.3). The platform operator sees it in the back office and
+    puts the business on the plan, which closes it (``done``); the business may take it back
+    (``withdrawn``). At most one is open per organization."""
+
+    __tablename__ = "plan_request"
+    __table_args__ = (
+        CheckConstraint("status IN ('open', 'done', 'withdrawn')", name="status_known"),
+        CheckConstraint("billing IN ('monthly', 'yearly')", name="billing_known"),
+        CheckConstraint("plan ~ '^[a-z][a-z0-9_]+$'", name="plan_format"),
+        CheckConstraint("(status = 'open') = (closed_at IS NULL)", name="closed_has_time"),
+        Index(
+            "uq_plan_request_open",
+            "organization_id",
+            unique=True,
+            postgresql_where=text("status = 'open'"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    # The price list's plan key (``growth``), not a catalogue key: the operator sets the
+    # newest version's plan.
+    plan: Mapped[str] = mapped_column(String(40))
+    price_list_version: Mapped[int] = mapped_column(Integer)
+    # The plan the organization was on when it asked (a catalogue key).
+    from_plan: Mapped[str] = mapped_column(String(40))
+    billing: Mapped[str] = mapped_column(String(8))
+    note: Mapped[str | None] = mapped_column(String(500))
+    status: Mapped[str] = mapped_column(String(10), default="open")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # A member's id, or the platform operator's email.
+    closed_by: Mapped[str | None] = mapped_column(String(320))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

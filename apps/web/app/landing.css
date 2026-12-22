@@ -15,6 +15,12 @@
   /* Small grey text: dark enough to read on the soft grey panels (4.5:1 or better). */
   --sg-dim: #5f6368;
   --sg-surface: #ffffff;
+  /* Glass tiles on the sky: a hairline edge and a soft halo on every side, so a white tile
+     still reads on the white page (owner, 2026-12-22: "the card is merging on to background"). */
+  --sg-glass-lift:
+    0 0 0 1px rgb(30 40 90 / 0.07),
+    0 2px 10px -2px rgb(30 40 90 / 0.08),
+    0 22px 44px -26px rgb(40 60 120 / 0.34);
   --sg-header: rgb(255 255 255 / 0.8);
   --sg-tour: rgb(255 255 255 / 0.94);
   --sg-on-fg: #ffffff;
@@ -55,6 +61,10 @@
   --sg-muted: #c3c6d1;
   --sg-dim: #9a9dab;
   --sg-surface: #1a1b22;
+  --sg-glass-lift:
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 2px 10px -2px rgb(0 0 0 / 0.35),
+    0 22px 44px -26px rgb(0 0 0 / 0.6);
   --sg-header: rgb(13 14 18 / 0.8);
   --sg-tour: rgb(26 27 34 / 0.94);
   --sg-on-fg: #0d0e12;
@@ -84,6 +94,10 @@
     --sg-muted: #c3c6d1;
     --sg-dim: #9a9dab;
     --sg-surface: #1a1b22;
+    --sg-glass-lift:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 2px 10px -2px rgb(0 0 0 / 0.35),
+      0 22px 44px -26px rgb(0 0 0 / 0.6);
     --sg-header: rgb(13 14 18 / 0.8);
     --sg-tour: rgb(26 27 34 / 0.94);
     --sg-on-fg: #0d0e12;
@@ -2024,7 +2038,7 @@
   backdrop-filter: blur(28px) saturate(180%);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--sg-surface, #ffffff) 70%, transparent),
-    0 24px 60px -32px rgb(40 60 120 / 0.35);
+    var(--sg-glass-lift);
 }
 .sg-sky .sgd-stage {
   border-radius: 40px;
@@ -2066,7 +2080,7 @@
   backdrop-filter: blur(28px) saturate(180%);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--sg-surface, #ffffff) 80%, transparent),
-    0 30px 70px -36px rgb(40 60 120 / 0.45);
+    var(--sg-glass-lift);
 }
 .sgd-window .sg-window-bar {
   border-bottom-color: transparent;
@@ -2267,7 +2281,7 @@
   backdrop-filter: blur(28px) saturate(180%);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--sg-surface, #ffffff) 70%, transparent),
-    0 24px 60px -32px rgb(40 60 120 / 0.35);
+    var(--sg-glass-lift);
 }
 .sg-sky .sg-power.sg-power-wide {
   color: var(--sg-fg);

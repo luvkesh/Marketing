@@ -21,6 +21,7 @@ import {
   StepRail,
   Card,
   Carousel,
+  CurrencyPicker,
   EmptyState,
   Field,
   FieldGroup,
@@ -281,7 +282,7 @@ export default function CssLibrary() {
           </Card>
         </Section>
 
-        <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below. A dropdown (mos-select) draws its own arrow, with room between it and the rounded end.">
+        <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below. A dropdown (mos-select) draws its own arrow, with room between it and the rounded end. A currency is picked with CurrencyPicker (mos-currency-*): the field shows the sign, code and name, and opens a side panel where you type a sign, code or name.">
           <Card className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field id="lib-name" label="Company name" hint="The name your customers know you by.">
               <Input id="lib-name" placeholder="Sunrise Holidays" />
@@ -291,6 +292,12 @@ export default function CssLibrary() {
                 <option value="sales">Sales</option>
                 <option value="leads">More enquiries</option>
               </Select>
+            </Field>
+            <Field id="lib-currency" label="Currency (CurrencyPicker)" hint="mos-currency-field, mos-currency-sign, mos-currency-code, mos-currency-name, mos-currency-chevron; the panel: mos-currency-panel, mos-currency-search, mos-currency-list, mos-currency-option, mos-currency-text, mos-currency-none.">
+              <CurrencyPicker id="lib-currency" name="lib_currency" defaultValue="INR" describedBy="lib-currency-hint" />
+            </Field>
+            <Field id="lib-currency-empty" label="Currency that may be left empty" hint="emptyLabel adds the empty choice at the top of the list.">
+              <CurrencyPicker id="lib-currency-empty" name="lib_currency_empty" emptyLabel="Not money" describedBy="lib-currency-empty-hint" />
             </Field>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />

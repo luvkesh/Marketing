@@ -160,3 +160,33 @@ async def test_the_entry_moves_to_its_post_s_new_time(t: Team, test_db: DbHandle
     stays = await t.call("marketer", "POST", path, {"scheduled_at": "2027-01-06T09:00:00+05:30"})
     assert stays.status_code == 200, stays.text
     assert (await entry_of(t, a["calendar_entry_id"]))["planned_local"] == "2027-01-04T09:00:00"
+
+
+async def test_moving_the_entry_moves_its_post(t: Team, test_db: DbHandles) -> None:
+    """Moving the entry on the calendar moves its scheduled post that still went out at the
+    entry's time (phone hunt, not phone specific), with the post's own audit event."""
+    a = await approved_adaptation(t, test_db)
+    made = await schedule(t, a, None)
+    assert made.status_code == 201, made.text
+    pub = made.json()
+    entry = await entry_of(t, a["calendar_entry_id"])
+    edit = {
+        "version": entry["version"],
+        "planned_local": "2027-01-07T11:15:00",
+        "reason": "The launch moved to Thursday.",
+    }
+    r = await t.call("marketer", "PATCH", f"/calendar-entries/{entry['id']}", edit)
+    assert r.status_code == 200, r.text
+    assert r.json()["planned_local"] == "2027-01-07T11:15:00"
+    after = await t.made("viewer", "GET", f"/publications/{pub['id']}", None)
+    assert after["scheduled_at"].startswith("2027-01-07T05:45:00")
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        kinds = list(
+            await session.scalars(
+                select(AuditEvent.action)
+                .where(AuditEvent.entity_id == UUID(pub["id"]))
+                .order_by(AuditEvent.seq)
+            )
+        )
+    assert kinds[-1] == "publishing.publication.rescheduled"

@@ -363,6 +363,33 @@ async def reschedule(
     return row
 
 
+async def follow_entry(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    entry_id: UUID,
+    *,
+    channel: str,
+    was: datetime,
+    now: datetime,
+) -> list[Publication]:
+    """The calendar entry moved from ``was`` to ``now``: its posts on the entry's channel that
+    still go out at the entry's old time, and can still be moved, move with it (each one a
+    reschedule with its own audit event). A post given a time of its own keeps it; one that is
+    going out, out already or cancelled is never touched."""
+    rows = await session.scalars(
+        select(Publication).where(
+            Publication.brand_id == brand_id,
+            Publication.calendar_entry_id == entry_id,
+            Publication.channel == channel,
+            # A held post waits for a person's "Try again": moving the plan never releases it.
+            Publication.status.in_([s for s in RESCHEDULABLE if s != "held"]),
+            Publication.scheduled_at == was,
+        )
+    )
+    return [await reschedule(session, ctx, brand_id, row.id, now) for row in list(rows)]
+
+
 async def _entry_follows(
     session: AsyncSession, ctx: OrgContext, row: Publication, reason: str
 ) -> None:

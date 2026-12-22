@@ -120,7 +120,7 @@ function TokenConnect({
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <div className="flex flex-col gap-4">
+        <div className="mos-dialog-body">
           <div className="flex items-center gap-3">
             <ChannelTile channel={platformLogo(platform)} size={40} />
             <DialogTitle className="text-lg font-semibold">Connect {name}</DialogTitle>

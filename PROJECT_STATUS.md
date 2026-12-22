@@ -2376,6 +2376,11 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
   - Not done: the panel's own words are English on the Hindi preview; amounts shown elsewhere already carry their sign through formatMinor.
   - Verified: web currency-picker, preferences and css-library tests (all 821 web tests), tsc, eslint; screenshots light/dark, desktop/phone. e2e preferences.spec and modules.spec updated for the panel, run in CI.
 
+- PR "Setup wizard fixes from the tester sweep" (2026-12-22; no migration, no API change).
+  - Fixed: `/setup` resumes at the first step not done (`setupProgress()` in lib/onboarding.ts, for Home too); Your look is "not needed" without a website and Your ads is optional, so every business can finish; reading screen ticks "Found your website" only once a page comes back and says "still trying" after 90 s; a new address given during a read is offered on Your look and an old site's scan no longer fills in answers; reading from Your look saves the website; a changed address needs a fresh tick; saved spend and empty lists are kept; kept scan items show ticked; goals and competitors steps show saved goals, notes and full names; competitors page shows and edits Instagram and notes; connect dialog padded (`mos-dialog-body`); plainer field and token errors; a second business with the same name is refused.
+  - Not done: Home's own counts (separate PR); ads step wording and fields (PR 512); fewer retries for an unreachable site on the first read; typed answers are still lost on Back or Skip without a warning; a new business still starts in INR and India time.
+  - Verified: web vitest (850), tsc, eslint; e2e specs updated for the new button name and the six counted steps, not run here.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Google Ads API Explorer or Basic access on the sign-in Cloud project, since developer tokens were sunset on 2026-09-09; OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

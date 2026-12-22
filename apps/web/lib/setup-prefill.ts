@@ -166,8 +166,10 @@ function pick<T>(
   empty: T,
   isEmpty: (v: T) => boolean,
   fromAi?: T | null,
+  /** The step was saved before, so an empty answer is the person's own ("none of these"), not a gap. */
+  answered = false,
 ): Filled<T> {
-  if (saved !== null && saved !== undefined && !isEmpty(saved)) return { value: saved, fromSite: false };
+  if (saved !== null && saved !== undefined && (answered || !isEmpty(saved))) return { value: saved, fromSite: false };
   if (fromAi !== null && fromAi !== undefined && !isEmpty(fromAi)) return { value: fromAi, fromSite: true, byAi: true };
   if (fromScan !== null && fromScan !== undefined && !isEmpty(fromScan)) return { value: fromScan, fromSite: true };
   return { value: empty, fromSite: false };
@@ -177,7 +179,9 @@ const none = (v: readonly unknown[]) => v.length === 0;
 
 /**
  * The business step's answers: what the person saved, else what the AI team wrote, else what
- * the scan read. `markets` are the countries already added (they stay ticked).
+ * the scan read. `markets` are the countries already added (they stay ticked). Once the step
+ * was saved (it always saves the kind of business), a list saved empty stays empty: the
+ * person removed every language or channel on purpose.
  */
 export function businessPrefill(
   profile: Partial<Profile> | null | undefined,
@@ -207,7 +211,8 @@ export function businessPrefill(
       : scanCountries.length
         ? { value: scanCountries, fromSite: true }
         : { value: ["IN"], fromSite: false };
-  const languages = pick(profile?.languages, scanLanguages, ["English"], none, ai?.languages);
+  const answered = Boolean(profile?.business_category?.trim());
+  const languages = pick(profile?.languages, scanLanguages, ["English"], none, ai?.languages, answered);
   return {
     business_category: pick(profile?.business_category, kind?.kind, "", blank, ai?.business_category),
     industry: pick(profile?.industry, kind?.industry, "", blank, ai?.industry),
@@ -218,11 +223,11 @@ export function businessPrefill(
       blank,
       ai?.products_and_services_summary,
     ),
-    business_models: pick(profile?.business_models, scanModels, [], none, aiModels),
+    business_models: pick(profile?.business_models, scanModels, [], none, aiModels, answered),
     countries,
     languages,
-    sales_channels: pick(profile?.sales_channels, scanChannels, [], none, ai?.sales_channels),
-    unique_selling_propositions: pick(profile?.unique_selling_propositions, [], [], none, ai?.unique_selling_propositions),
+    sales_channels: pick(profile?.sales_channels, scanChannels, [], none, ai?.sales_channels, answered),
+    unique_selling_propositions: pick(profile?.unique_selling_propositions, [], [], none, ai?.unique_selling_propositions, answered),
   };
 }
 
@@ -277,7 +282,7 @@ export const MODEL_PICTURE: Record<BusinessModel, { art: ArtName; glow: "emerald
   saas: { art: "smartphone", glow: "violet", label: "Software", hint: "Subscriptions (SaaS)" },
   marketplace: { art: "package", glow: "gold", label: "Marketplace", hint: "Many sellers, one place" },
   services: { art: "handshake", glow: "rose", label: "Services", hint: "Time and expertise" },
-  other: { art: "sparkles", glow: "emerald", label: "Something else", hint: "Tell us below" },
+  other: { art: "sparkles", glow: "emerald", label: "Something else", hint: "None of these" },
 };
 
 /** Monthly marketing spend stops for the slider, in the currency of the first market. */
@@ -294,4 +299,37 @@ export function spendStops(currency: string): { value: string; label: string }[]
     { value: `About ${money(c)} to ${money(d)} a month`, label: `${money(c)}–${money(d)}` },
     { value: `More than ${money(d)} a month`, label: `${money(d)}+` },
   ];
+}
+
+/**
+ * The slider's stops and where it starts. A saved answer that is none of the stops (the main
+ * market changed to another currency, or it was written on Company profile) is kept as a stop
+ * of its own, so the slider shows it and saving again does not wipe it.
+ */
+export function spendChoice(currency: string, saved: string | null | undefined): { stops: { value: string; label: string }[]; index: number } {
+  const stops = spendStops(currency);
+  const answer = saved?.trim() ?? "";
+  if (!answer) return { stops, index: 0 };
+  const at = stops.findIndex((s) => s.value === answer);
+  if (at !== -1) return { stops, index: at };
+  const label = answer.replace(/^About /, "").replace(/ a month$/, "");
+  return { stops: [stops[0]!, { value: answer, label }, ...stops.slice(1)], index: 1 };
+}
+
+type SiteRead = Schemas["ResearchSiteReadOut"];
+
+/** After this long still waiting to reach the site, the reading screen says so. */
+export const SLOW_READ_MS = 90_000;
+
+/**
+ * The reading screen's first line: the site counts as found only once a page came back (the
+ * read moved on to reading, or listed or fetched a page). `slow` while it is still trying to
+ * reach the site after SLOW_READ_MS: an unreachable site is retried for several minutes.
+ */
+export function readingStart(read: SiteRead | null, now: Date): { found: boolean; slow: boolean } {
+  if (!read) return { found: false, slow: false };
+  const p = read.pages;
+  const found = read.status !== "requested" || (read.pages_listed ?? 0) > 0 || p.captured + p.refused + p.failed > 0;
+  const slow = !found && now.getTime() - new Date(read.created_at).getTime() > SLOW_READ_MS;
+  return { found, slow };
 }

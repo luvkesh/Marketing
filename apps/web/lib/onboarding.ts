@@ -16,6 +16,8 @@ export interface OnboardingStep {
   label: string;
   /** One line under the step's title, in plain words. */
   intro: string;
+  /** Not every business has this (a business that runs no ads): left undone, it is not counted as left. */
+  optional?: boolean;
 }
 
 export const STEPS: readonly OnboardingStep[] = [
@@ -38,18 +40,19 @@ export const STEPS: readonly OnboardingStep[] = [
   {
     key: "goals",
     label: "Your goals",
-    intro: "What would make this a great year? Pick what marketing should do for you. Exact targets can wait.",
+    intro: "Pick what marketing should do for you. Exact targets can wait.",
   },
   {
     key: "competitors",
     label: "Your competitors",
-    intro: "Who else do your customers look at? Name two or three. Your AI team watches them and finds where you can win.",
+    intro: "Name two or three. Your AI team watches them and finds where you can win.",
   },
   {
     key: "ads",
     label: "Your ads",
     intro:
       "If you advertise on Facebook, Instagram or Google, tell us which ad accounts are yours. Only the account numbers: you never share a password here, and the AI spends nothing until the accounts are connected and you set a budget.",
+    optional: true,
   },
   {
     key: "accounts",
@@ -80,7 +83,7 @@ export interface Progress {
   /** A website or Instagram page was given. */
   start: boolean;
   business: boolean;
-  /** Something found on the website was kept. */
+  /** Something found on the website was kept, or there is nothing to read: only an Instagram page was given. */
   website: boolean;
   goals: boolean;
   competitors: boolean;
@@ -88,7 +91,8 @@ export interface Progress {
   accounts: boolean;
 }
 
-export function progressOf(input: {
+/** The saved data setup's progress is read from (the same lists the setup page and Home load). */
+export interface ProgressInput {
   profile: { content: Pick<Schemas["CompanyProfileContent"], "business_category" | "website" | "instagram"> } | null | undefined;
   objectives: readonly unknown[];
   competitors: readonly unknown[];
@@ -96,11 +100,16 @@ export function progressOf(input: {
   accounts: readonly { status: string }[];
   /** The latest website scan, if any. */
   scan?: { applied_at: string | null } | null;
-}): Progress {
+}
+
+/** A business that gave only its Instagram page has no website to take its look from. */
+const noWebsite = (input: ProgressInput): boolean => !input.profile?.content.website && Boolean(input.profile?.content.instagram);
+
+export function progressOf(input: ProgressInput): Progress {
   return {
     start: Boolean(input.profile?.content.website || input.profile?.content.instagram),
     business: Boolean(input.profile?.content.business_category),
-    website: Boolean(input.scan?.applied_at),
+    website: Boolean(input.scan?.applied_at) || noWebsite(input),
     goals: input.objectives.length > 0,
     competitors: input.competitors.length > 0,
     ads: input.adAccounts.length > 0,
@@ -108,7 +117,58 @@ export function progressOf(input: {
   };
 }
 
-export const stepsLeft = (progress: Progress): number => STEPS.filter((s) => !progress[s.key]).length;
+/** Steps still to do. An optional step left undone (no ad accounts) is not counted. */
+export const stepsLeft = (progress: Progress): number => STEPS.filter((s) => !progress[s.key] && !s.optional).length;
+
+/**
+ * How a step stands: done; not needed (Your look for a business with no website); still to
+ * do; or optional and not done (Your ads for a business that runs no ads).
+ */
+export type SetupStepState = "done" | "not_needed" | "todo" | "optional";
+
+export interface SetupStepProgress {
+  key: OnboardingStep["key"];
+  label: string;
+  state: SetupStepState;
+  /** Done or not needed: nothing left to do on it. */
+  done: boolean;
+  optional: boolean;
+}
+
+export interface SetupProgress {
+  /** Every step, in order. */
+  steps: SetupStepProgress[];
+  /** Steps still to do (optional ones left undone are not counted). */
+  left: number;
+  /** Steps that count: every step but the optional ones. "`left` of `total` steps left". */
+  total: number;
+  /** Where setup picks up: the first step still to do, or "done" (the summary) once none is left. */
+  next: StepKey;
+  /** At least one step was actually done (a "not needed" step does not count). */
+  started: boolean;
+}
+
+/**
+ * The guided setup's progress, one rule for every screen that shows it (the setup page and
+ * Home). Read from the saved data only. Keep this signature stable: Home calls it.
+ */
+export function setupProgress(input: ProgressInput): SetupProgress {
+  const progress = progressOf(input);
+  const skipLook = noWebsite(input) && !input.scan?.applied_at;
+  const steps = STEPS.map((s): SetupStepProgress => {
+    const done = progress[s.key];
+    const state: SetupStepState =
+      s.key === "website" && skipLook ? "not_needed" : done ? "done" : s.optional ? "optional" : "todo";
+    return { key: s.key, label: s.label, state, done, optional: Boolean(s.optional) };
+  });
+  return {
+    steps,
+    left: steps.filter((s) => s.state === "todo").length,
+    total: steps.filter((s) => !s.optional).length,
+    next: steps.find((s) => s.state === "todo")?.key ?? "done",
+    started: steps.some((s) => s.state === "done"),
+  };
+}
 
 // --- the business step --------------------------------------------------------------------------
 
@@ -126,8 +186,8 @@ export const BUSINESS_MODEL_LABEL: Record<BusinessModel, string> = {
   other: "Other",
 };
 
-/** Countries offered as markets on the first step, with the currency each sells in. More
- * can be added on the Products page. */
+/** Countries offered as markets on the business step, with the currency each sells in. More
+ * can be added, or stopped, on Languages and markets. */
 export const COUNTRIES: readonly { code: string; name: string; currency: string }[] = [
   { code: "IN", name: "India", currency: "INR" },
   { code: "AE", name: "United Arab Emirates", currency: "AED" },

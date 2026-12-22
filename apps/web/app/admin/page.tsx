@@ -142,7 +142,14 @@ export default async function PlatformAdmin({
                       <p className="mt-1 text-[13px] text-warning">Deletion scheduled: purged {when(t.purge_after)}</p>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3">{t.plan_key ? (planName.get(t.plan_key) ?? t.plan_key) : "Not known"}</td>
+                  <td className="px-4 py-3">
+                    {t.plan_key ? (planName.get(t.plan_key) ?? t.plan_key) : "Not known"}
+                    {t.plan_request ? (
+                      <p className="mt-1">
+                        <Badge tone="info">Wants {t.plan_request.name}</Badge>
+                      </p>
+                    ) : null}
+                  </td>
                   <td className="px-4 py-3 text-fg-muted">{sizeLine(t)}</td>
                   <td className="px-4 py-3 tabular-nums">
                     <span className="inline-flex items-center gap-1.5">

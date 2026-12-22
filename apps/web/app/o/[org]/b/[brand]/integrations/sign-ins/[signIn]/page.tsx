@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { platformLabel, providerLabel, signInMessage, signInOpen } from "@/lib/integrations";
 
-import { connectFromSignIn } from "../../actions";
+import { connectAllFromSignIn, connectFromSignIn } from "../../actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -36,6 +36,7 @@ export default async function SignIn({
   const open = signInOpen(s, new Date());
   // A repeated answer for a sign-in that already worked is not worth a warning.
   const message = s.status === "signed_in" ? null : signInMessage(problem ?? s.error);
+  const waiting = open ? s.accounts.filter((a) => !a.connected_account_id) : [];
   const back = (
     <Link className="text-sm font-medium text-accent underline" href={integrations}>
       Back to connected accounts
@@ -46,7 +47,7 @@ export default async function SignIn({
     <>
       <PageHeader
         title={`Connect ${platform} accounts`}
-        description={`Choose which accounts this brand reads with your ${provider} sign-in. Each connection passes your controls first, so a pause or a missing permission stops it. The sign-in is stored encrypted and only the sync worker can open it.`}
+        description={`Pick the accounts this brand uses from your ${provider} sign-in. Each connection passes your controls first, so a pause or a missing permission stops it. The sign-in is stored encrypted and only the sync worker can open it.`}
       />
       <div className="flex max-w-3xl flex-col gap-4">
         {s.status === "signed_in" ? (
@@ -76,6 +77,19 @@ export default async function SignIn({
             <EmptyState title="No accounts">This sign-in did not list any accounts.</EmptyState>
           </Card>
         ) : null}
+        {waiting.length > 1 ? (
+          <Card role="region" aria-label="Connect them all" className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm">
+              {`${waiting.length} accounts found. Connect them all at once, or pick below.`}
+            </p>
+            <ActionForm
+              action={connectAllFromSignIn.bind(null, org, brand, signIn, waiting.map((a) => a.account_ref))}
+              submitLabel={`Connect all ${waiting.length}`}
+              pendingLabel="Connecting…"
+              className="flex flex-col gap-2"
+            />
+          </Card>
+        ) : null}
         {s.accounts.map((a) => (
           <Card key={a.account_ref} role="region" aria-label={`${a.display_name} choice`} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -90,7 +104,7 @@ export default async function SignIn({
                 action={connectFromSignIn.bind(null, org, brand, signIn, a.account_ref)}
                 submitLabel="Connect"
                 pendingLabel="Connecting…"
-                variant="secondary"
+                variant={waiting.length === 1 ? "primary" : "secondary"}
                 className="flex flex-col gap-2"
               />
             ) : null}

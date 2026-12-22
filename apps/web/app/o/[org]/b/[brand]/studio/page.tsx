@@ -9,6 +9,7 @@ import { ChannelTile } from "@/components/channel-logo";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { CreateBox } from "@/components/create-box";
 import { InspirationDrop } from "@/components/inspiration-drop";
+import { PicksInOrder } from "@/components/picks-in-order";
 import { PollRefresh } from "@/components/poll-refresh";
 import { picturesFor } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
@@ -337,26 +338,17 @@ export default async function Studio({
                             </p>
                           ) : (
                             <ActionForm action={proceedAutoPost.bind(null, org, brand, p.id)} submitLabel="Make the post">
-                              <ul className="mos-inspos">
-                                {offered.usable.map((a) => (
-                                  <li key={a.id}>
-                                    <label className="mos-inspo">
-                                      <Image
-                                        src={`${assetsBase}/versions/${a.current_version!.id}/file`}
-                                        alt={a.title}
-                                        width={176}
-                                        height={176}
-                                        unoptimized
-                                        className="aspect-square w-full rounded-xl object-cover"
-                                      />
-                                      <span className="flex items-center gap-2">
-                                        <input type="checkbox" name="asset_version_ids" value={a.current_version!.id} />
-                                        <span className="mos-inspo-title">{a.title}</span>
-                                      </span>
-                                    </label>
-                                  </li>
-                                ))}
-                              </ul>
+                              <p className="text-[13px] text-fg-muted">
+                                The pictures go into the post in the order you tick them: the first one you tick comes first.
+                              </p>
+                              <PicksInOrder
+                                name="asset_version_ids"
+                                pictures={offered.usable.map((a) => ({
+                                  id: a.current_version!.id,
+                                  title: a.title,
+                                  src: `${assetsBase}/versions/${a.current_version!.id}/file`,
+                                }))}
+                              />
                             </ActionForm>
                           )}
                         </Disclosure>

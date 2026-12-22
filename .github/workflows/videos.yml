@@ -110,10 +110,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @mos/web build
       - name: Install Chromium and the fonts for Hindi and CJK text
-        run: |
-          pnpm --filter @mos/web exec playwright install --with-deps chromium
-          sudo apt-get update -q
-          sudo apt-get install -y -q fonts-noto-core fonts-noto-cjk
+        run: tools/video/install-tools.sh
       - name: Video tools
         working-directory: tools/video
         run: uv sync --frozen
@@ -230,10 +227,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Install Chromium, ffmpeg and the fonts for Hindi and CJK titles
-        run: |
-          pnpm --filter @mos/web exec playwright install --with-deps chromium
-          sudo apt-get update -q
-          sudo apt-get install -y -q ffmpeg fonts-noto-core fonts-noto-cjk
+        run: tools/video/install-tools.sh ffmpeg
       - name: Voice models
         uses: actions/cache@v4
         with:

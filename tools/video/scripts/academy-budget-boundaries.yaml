@@ -138,11 +138,11 @@ chapters:
           template: stat
           data:
             kicker: { en: "Example split", hi: "उदाहरण का बँटवारा" }
-            title: { en: "A spend must fit inside every budget that covers it", hi: "हर ख़र्च को उस पर लागू हर बजट के अंदर आना होता है" }
+            title: { en: "How the ₹60,000 is split", hi: "₹60,000 का बँटवारा" }
             value: 3
-            label: { en: "hard limits, one inside another. ₹10,000 is kept back for creators", hi: "पक्की सीमाएँ, एक के अंदर एक। ₹10,000 क्रिएटर के लिए बचाकर रखे हैं" }
+            label: { en: "hard limits, one inside another", hi: "पक्की सीमाएँ, एक के अंदर एक" }
             accent: { en: "hard limits", hi: "पक्की सीमाएँ" }
-            source: "Example split. The rule: AutoGrow X, Budgets page"
+            source: "Example split"
             line: 0
             bars:
               - { label: { en: "Whole campaign", hi: "पूरा कैंपेन" }, value: 60000, text: { en: "₹60,000", hi: "₹60,000" }, best: true, line: 0 }
@@ -153,8 +153,28 @@ chapters:
             hi: अब साठ हज़ार को बाँटिए।
           - en: Thirty five for Meta, fifteen for Google, ten kept for creators. That split is our example.
             hi: पैंतीस मेटा के लिए, पंद्रह गूगल के लिए, दस क्रिएटर के लिए बचाकर। यह बँटवारा हमारा उदाहरण है।
-          - en: Each channel gets its own hard limit, inside the big one. And a spend must fit inside every budget that covers it.
-            hi: हर चैनल को बड़ी सीमा के अंदर अपनी पक्की सीमा मिलती है। और हर ख़र्च को उस पर लागू हर बजट के अंदर आना होता है।
+      # The rule at work on one spend, a step to each line.
+      - id: every-budget
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "₹20,000 on Google: does it fit? (example)", hi: "गूगल पर ₹20,000: क्या यह आ पाएगा? (उदाहरण)" }
+            steps:
+              - { icon: megaphone, title: { en: "₹20,000", hi: "₹20,000" }, note: { en: "A new Google campaign", hi: "एक नया गूगल कैंपेन" }, line: 0 }
+              - { icon: badge-check, title: { en: "Whole campaign", hi: "पूरा कैंपेन" }, note: { en: "₹60,000: it fits", hi: "₹60,000: आ जाता है" }, line: 1 }
+              - { icon: circle-pause, title: { en: "Google ads", hi: "गूगल विज्ञापन" }, note: { en: "₹15,000: it does not", hi: "₹15,000: नहीं आता" }, line: 2 }
+              - { icon: shield-check, title: { en: "It never starts", hi: "शुरू ही नहीं होता" }, note: { en: "Every limit must hold", hi: "हर सीमा माननी होगी" }, best: true, line: 2 }
+            source: "Example. The rule: AutoGrow X, hard budgets"
+        say:
+          - en: Each channel gets its own hard limit, inside the big one. Say someone tries to put twenty thousand on Google.
+            hi: हर चैनल को बड़ी सीमा के अंदर अपनी पक्की सीमा मिलती है। मान लीजिए, कोई गूगल पर बीस हज़ार लगाना चाहे।
+          - en: It fits inside the sixty.
+            hi: साठ हज़ार की सीमा में यह आ जाता है।
+          - en: But it does not fit inside the fifteen. So it never starts!
+            hi: पर पंद्रह हज़ार की सीमा में नहीं आता। इसलिए यह शुरू ही नहीं होता!
+          - en: A spend must fit inside every budget that covers it.
+            hi: हर ख़र्च को उस पर लागू हर बजट के अंदर आना होता है।
 
   - id: direct
     title: { en: "Ask the AI to raise a limit", hi: "AI से सीमा बढ़ाने को कहिए" }

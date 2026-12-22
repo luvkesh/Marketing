@@ -106,15 +106,19 @@ chapters:
             title: { en: "2017: a travel influencer who never existed", hi: "2017: एक ट्रैवल इन्फ़्लुएंसर, जो कभी थी ही नहीं" }
             steps:
               - { icon: images, title: { en: "Stock photos", hi: "स्टॉक फ़ोटो" }, note: { en: "Every picture", hi: "हर तस्वीर" }, line: 0 }
-              - { icon: coins, title: { en: "Bought followers", hi: "ख़रीदे हुए फ़ॉलोअर" }, note: { en: "$3 to $8 per 1,000", hi: "हर 1,000 पर $3 से $8" }, line: 0 }
-              - { icon: users, title: { en: "30,000 followers", hi: "30,000 फ़ॉलोअर" }, note: { en: "In two months", hi: "दो महीने में" }, line: 1 }
-              - { icon: handshake, title: { en: "Paid brand deals", hi: "ब्रांड की पेड डील" }, note: { en: "4, for the agency's two fake accounts", hi: "4, एजेंसी के दो नक़ली अकाउंट को" }, best: true, line: 1 }
+              - { icon: coins, title: { en: "Bought followers", hi: "ख़रीदे हुए फ़ॉलोअर" }, note: { en: "$3 to $8 per 1,000", hi: "हर 1,000 पर $3 से $8" }, line: 1 }
+              - { icon: users, title: { en: "30,000 followers", hi: "30,000 फ़ॉलोअर" }, note: { en: "In two months", hi: "दो महीने में" }, line: 2 }
+              - { icon: handshake, title: { en: "Paid brand deals", hi: "ब्रांड की पेड डील" }, note: { en: "4, for the agency's two fake accounts", hi: "4, एजेंसी के दो नक़ली अकाउंट को" }, best: true, line: 3 }
             source: "Digiday, 10 Aug 2017, on an experiment by the agency Mediakix"
         say:
-          - en: Why insist on proof? In twenty seventeen, a marketing agency invented a travel influencer. Every picture was a stock photo. Then it bought her followers, for three to eight dollars a thousand.
-            hi: सबूत पर इतना ज़ोर क्यों? साल दो हज़ार सत्रह में, एक मार्केटिंग एजेंसी ने एक ट्रैवल इन्फ़्लुएंसर गढ़ी। उसकी हर तस्वीर स्टॉक फ़ोटो थी। फिर एजेंसी ने उसके लिए फ़ॉलोअर ख़रीदे, हज़ार फ़ॉलोअर तीन से आठ डॉलर में।
-          - en: Thirty thousand followers in two months. And real brands offered paid deals. A follower count is the cheapest thing on the internet to fake!
-            hi: दो महीने में तीस हज़ार फ़ॉलोअर। और असली ब्रांड पैसे वाली डील लेकर आ गए। इंटरनेट पर फ़ॉलोअर की गिनती से सस्ता झूठ कोई नहीं!
+          - en: Why insist on proof? In twenty seventeen, a marketing agency invented a travel influencer. Every picture was a stock photo.
+            hi: सबूत पर इतना ज़ोर क्यों? साल दो हज़ार सत्रह में, एक मार्केटिंग एजेंसी ने एक ट्रैवल इन्फ़्लुएंसर गढ़ी। उसकी हर तस्वीर स्टॉक फ़ोटो थी।
+          - en: Then it bought her followers, for three to eight dollars a thousand.
+            hi: फिर एजेंसी ने उसके लिए फ़ॉलोअर ख़रीदे, हज़ार फ़ॉलोअर तीन से आठ डॉलर में।
+          - en: Thirty thousand followers in two months.
+            hi: दो महीने में तीस हज़ार फ़ॉलोअर।
+          - en: And real brands offered paid deals. A follower count is the cheapest thing on the internet to fake!
+            hi: और असली ब्रांड पैसे वाली डील लेकर आ गए। इंटरनेट पर फ़ॉलोअर की गिनती से सस्ता झूठ कोई नहीं!
       - id: proof
         type: motion
         motion:

@@ -57,6 +57,11 @@ const OVERFLOW = ([W, H]) => {
     if (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1) out.push(`"${n.textContent.trim().slice(0, 50)}" is cut by the edge of the frame`);
   }
   stage.style.transform = "none"; // the slow push is not a layout
+  // A logo or icon keeps its proportions, so a wide one in a square place is drawn as a thin line.
+  for (const i of stage.querySelectorAll("img:not(.ph)")) {
+    const fit = (i.naturalWidth / i.naturalHeight) * (i.clientHeight / i.clientWidth);
+    if (fit > 1.5 || fit < 1 / 1.5) out.push(`a logo or icon (${i.className}) is the wrong shape for its place`);
+  }
   for (const e of document.querySelectorAll("#stage *")) {
     if (!e.childElementCount && !e.textContent.trim()) continue;
     const r = e.getBoundingClientRect();

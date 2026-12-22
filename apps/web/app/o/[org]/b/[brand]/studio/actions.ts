@@ -30,7 +30,7 @@ import {
   wellFormed,
   wordsLimitProblem,
 } from "@/lib/create-box";
-import { isBareLink, isSource, NEW_POST_KPI } from "@/lib/inspirations";
+import { goalKpi, isBareLink, isSource, repeatsInspiration } from "@/lib/inspirations";
 import { FAILED_NOTE } from "@/lib/qa-words";
 import { plainFieldNames } from "@/lib/studio";
 
@@ -789,7 +789,9 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
         prompt: words,
         aspect_ratio: ratio as (typeof ASPECT_RATIOS)[number],
         seed: 0,
-        output_format: "png",
+        // A JPEG, the one file type every channel's posts take (an Instagram post takes JPEG
+        // only), so a picture made here can go in any post.
+        output_format: "jpeg",
         model,
         reference_version_ids: pictures.map((p) => p.versionId),
       },
@@ -869,18 +871,34 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
     }
     return problemState(error);
   };
-  const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
-    params: { path: path(org, brand) },
-    body: {
-      kind: "note",
-      source: "own",
-      title: titleOf(words, "What you asked for"),
-      note: words,
-    },
-  });
-  if (asked.error) return problemState(asked.error);
-  chosen.push(asked.data.id);
-  made.push(asked.data.id);
+  const [goals, from] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path: path(org, brand) } })
+      .then((r) => r.data ?? []),
+    covered[0]
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", { params: { path: path(org, brand) } })
+          .then((r) => (r.data ?? []).find((i) => i.id === covered[0]))
+      : undefined,
+  ]);
+  // The words are kept as an inspiration only when they say more than the post's topic (its
+  // first sentence, which the brief already carries) and are not the covered inspiration's
+  // own words: a post made from an inspiration covers it once (t3-6).
+  const saysMore = words.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim() !== topic;
+  if (saysMore && !repeatsInspiration(words, from)) {
+    const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+      params: { path: path(org, brand) },
+      body: {
+        kind: "note",
+        source: "own",
+        title: titleOf(words, "What you asked for").slice(0, 200),
+        note: words.slice(0, 1000),
+      },
+    });
+    if (asked.error) return problemState(asked.error);
+    chosen.push(asked.data.id);
+    made.push(asked.data.id);
+  }
   for (const url of links) {
     const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
       params: { path: path(org, brand) },
@@ -914,7 +932,8 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
     body: {
       topic,
       objective_id: fields.objective_id,
-      kpi_key: NEW_POST_KPI,
+      // The goal's own number, the way the calendar names it (not one number for every post).
+      kpi_key: goalKpi(goals.find((g) => g.id === fields.objective_id)),
       channel: fields.channel,
       format: fields.format,
       planned_local: fields.planned_local,

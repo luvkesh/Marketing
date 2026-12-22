@@ -298,6 +298,7 @@ const MESSAGES: Record<string, string> = {
   duplicate_claim: "Each approved statement can be used once.",
   qa_not_passed: "This version has not passed the checks, so it cannot be approved. Run the checks on a new version.",
   master_not_approved: "The main version is no longer approved.",
+  assets_unfit: "These pictures do not fit this kind of post, or the right to use one is not recorded.",
   adaptation_in_progress: "Another version for this format is being written or checked. Work on that one.",
   other_brief: "A new version starts from this brief's own content.",
   other_adaptation: "A new version starts from a channel version of the same brief and format.",
@@ -519,6 +520,12 @@ function fieldReason(loc: unknown[], msg: string, labels?: FieldLabels): string 
 }
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
+/** A picture's place in a post ("asset_version_ids[0]" is "Picture 1"), or "Pictures". */
+function pictureField(field: string): string {
+  const at = /^asset_version_ids\[(\d+)\]$/.exec(field);
+  return at ? `Picture ${Number(at[1]) + 1}` : "Pictures";
+}
+
 function problemDetails(code: string, detail: unknown, title?: string, labels?: FieldLabels): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
   // The platform's own reason for refusing a connection (a mistyped ID, a missing setup).
@@ -552,6 +559,7 @@ function problemDetails(code: string, detail: unknown, title?: string, labels?: 
   }
   if (code === "import_invalid") return items.map((d) => `Line ${String(d.line)}: ${String(d.error)}`);
   if (code === "over_format_limit") return items.map((d) => `${String(d.field)}: ${String(d.rule)}`);
+  if (code === "assets_unfit") return items.map((d) => `${pictureField(String(d.field))}: ${String(d.rule)}`);
   if (code === "inputs_unusable" || code === "inputs_invalid") {
     return items.map((d) => `${String(d.slot)}: ${String(d.rule)}`);
   }

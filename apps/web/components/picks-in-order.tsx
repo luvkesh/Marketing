@@ -17,7 +17,7 @@ export type PictureToPick = { id: string; title: string; src: string };
  * the form's `formdata` event, which fires for every way a form's fields are gathered, puts
  * them in tick order.
  */
-export function PicksInOrder({ name, pictures }: { name: string; pictures: PictureToPick[] }) {
+export function PicksInOrder({ name, pictures, max }: { name: string; pictures: PictureToPick[]; max?: number | null }) {
   const list = useRef<HTMLUListElement>(null);
   const order = useRef<string[]>([]);
   const [shown, setShown] = useState<string[]>([]);
@@ -49,12 +49,14 @@ export function PicksInOrder({ name, pictures }: { name: string; pictures: Pictu
     <ul ref={list} className="mos-inspos" onChange={read}>
       {pictures.map((p) => {
         const at = shown.indexOf(p.id);
+        // As many as the post takes, and no more: the rest wait until one is unticked.
+        const full = max != null && shown.length >= max && at < 0;
         return (
           <li key={p.id}>
             <label className="mos-inspo">
               <Image src={p.src} alt={p.title} width={176} height={176} unoptimized className="aspect-square w-full rounded-xl object-cover" />
               <span className="flex items-center gap-2">
-                <input type="checkbox" name={name} value={p.id} />
+                <input type="checkbox" name={name} value={p.id} disabled={full} />
                 <span className="mos-inspo-title">{p.title}</span>
                 {at >= 0 ? (
                   <span className="ml-auto" data-testid="pick-number">

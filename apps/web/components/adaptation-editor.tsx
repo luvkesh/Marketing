@@ -2,6 +2,7 @@
 
 import { Badge, Field, Input, Select, Textarea, type Tone } from "@mos/ui";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 import { ActionForm } from "@/components/action-form";
@@ -49,8 +50,11 @@ export function AdaptationEditor({
   mode,
   assets,
   selected,
+  library,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
+  /** The Media library, where pictures are added and their right to use is recorded. */
+  library?: string;
   limits: Limits;
   fields: string[];
   initial: Record<string, string>;
@@ -64,16 +68,21 @@ export function AdaptationEditor({
   const tags = tagUsage(limits, copy);
   const types = limits.images?.types ?? [];
   const max = limits.max_media;
+  // Never more than the format takes: a format of one picture swaps the picture, and a full
+  // set takes no more ticks (the API would refuse the save).
   const toggle = (id: string) =>
-    setChosen((now) => (now.includes(id) ? now.filter((v) => v !== id) : [...now, id]));
+    setChosen((now) =>
+      now.includes(id) ? now.filter((v) => v !== id) : max === 1 ? [id] : max != null && now.length >= max ? now : [...now, id],
+    );
   const count = chosen.length;
+  const full = max != null && max > 1 && count >= max;
   const min = limits.min_media ?? 0;
   const mediaOver = max != null && count > max;
   // Too few is not "over the limit": say how many more are needed.
   const mediaUnder = count < min ? `pick at least ${min}` : undefined;
   return (
     <ActionForm action={action} submitLabel="Save channel version">
-      <Field id="mode" label="How it was adapted" hint={MODE_HINT[how]}>
+      <Field id="mode" label="How close it stays to the main version" hint={MODE_HINT[how]}>
         <Select id="mode" name="mode" value={how} onChange={(e) => setHow(e.target.value)}>
           {MODES.map((m) => (
             <option key={m.value} value={m.value}>
@@ -135,13 +144,28 @@ export function AdaptationEditor({
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-[13px] font-medium">Pictures</legend>
           <p className="text-[12px]" data-testid="count-media">
-            <Counter label={`${count} chosen. ${mediaRule(limits)}`} over={mediaOver} under={mediaUnder} />
+            <Counter label={`This post takes ${mediaRule(limits).replace(/^(\w)/, (c) => c.toLowerCase())} ${count} chosen.`} over={mediaOver} under={mediaUnder} />
           </p>
+          {full ? (
+            <p className="text-[12px] text-fg-muted" data-testid="media-full">
+              That is as many as this kind of post takes. Untick one to choose another.
+            </p>
+          ) : null}
           {chosen.map((id) => (
             <input key={id} type="hidden" name="asset_version_ids" value={id} />
           ))}
           {assets.length === 0 ? (
-            <p className="text-[13px] text-fg-muted">The brand has no pictures yet. Add them in the Media library.</p>
+            <p className="text-[13px] text-fg-muted">
+              The brand has no pictures yet. Add them in the{" "}
+              {library ? (
+                <Link className="text-accent hover:underline" href={library}>
+                  Media library
+                </Link>
+              ) : (
+                "Media library"
+              )}
+              .
+            </p>
           ) : (
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {assets.map((a) => {
@@ -150,7 +174,7 @@ export function AdaptationEditor({
                 return (
                   <li key={a.versionId}>
                     <label
-                      className={`flex flex-col gap-1 rounded-md border p-2 text-[12px] ${wrongType && position < 0 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${position >= 0 ? "border-accent" : "border-border"}`}
+                      className={`flex flex-col gap-1 rounded-md border p-2 text-[12px] ${(wrongType || full) && position < 0 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${position >= 0 ? "border-accent" : "border-border"}`}
                     >
                       <span className="flex items-center gap-2">
                         <input
@@ -158,7 +182,7 @@ export function AdaptationEditor({
                           checked={position >= 0}
                           // A type the format does not take cannot be ticked (it can still be
                           // unticked when an earlier version used it).
-                          disabled={wrongType && position < 0}
+                          disabled={(wrongType || full) && position < 0}
                           onChange={() => toggle(a.versionId)}
                           aria-label={`Use ${a.title}`}
                           className="shrink-0"

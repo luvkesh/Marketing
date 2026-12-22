@@ -361,7 +361,10 @@ async def test_a_series_on_a_campaign_that_starts_later_starts_with_it(
     assert made["posts_planned"] == 3
     assert made["series"][0]["posts"][0]["planned_at"][:10] == str(start)
     # A first day before the campaign's is refused in the preview, naming both days.
-    early = {**follow, "part": {**follow["part"], "schedule": {"kind": "daily", "count": 1}}}
+    early: dict[str, Any] = {
+        **follow,
+        "part": {**follow["part"], "schedule": {"kind": "daily", "count": 1}},
+    }
     early["part"]["schedule"]["start_date"] = str(start - timedelta(days=5))
     r = await t.call("marketer", "POST", f"/campaigns/{campaign['id']}/series/preview", early)
     assert problem(r) == (422, "outside_campaign_dates")

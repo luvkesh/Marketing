@@ -132,3 +132,24 @@ export function storedInputs(inputs: Record<string, unknown>): {
     context: Object.entries(record(inputs.context)).map(([k, v]) => [k, String(v)]),
   };
 }
+
+/**
+ * The KPIs whose registry unit is money (`unit: currency` in mos/measurement/kpis/*.yaml; a
+ * test compares the two), so a target or value written for them is shown in a currency.
+ */
+export const CURRENCY_KPIS: ReadonlySet<string> = new Set([
+  "ad_spend",
+  "ai_cost",
+  "cac",
+  "contribution_after_ad_spend",
+  "contribution_margin",
+  "cost_per_approved_asset",
+  "cpa",
+  "cpc",
+  "cpl",
+  "cpm",
+  "cpql",
+  "first_party_attributed_revenue",
+  "first_party_revenue",
+  "platform_attributed_revenue",
+]);

@@ -29,7 +29,8 @@ export function DecisionFields({
       <Field id={id("rationale")} label="Why" hint="What you saw and why this should help, in a sentence or two.">
         <Textarea id={id("rationale")} name={id("rationale")} required minLength={10} maxLength={2000} rows={2} />
       </Field>
-      <div className="grid items-end gap-3 sm:grid-cols-2 @[52rem]/main:grid-cols-4">
+      {/* Aligned to the top: a hint under one field must not lift the others' labels and inputs. */}
+      <div className="grid items-start gap-3 sm:grid-cols-2 @[52rem]/main:grid-cols-4">
         {kpis?.length ? (
           <Field id={id("kpi_key")} label="Expected: number">
             <Select key={kpi} id={id("kpi_key")} name={id("kpi_key")} defaultValue={kpis.includes(kpi) ? kpi : kpis[0]}>
@@ -54,7 +55,7 @@ export function DecisionFields({
             ))}
           </Select>
         </Field>
-        <Field id={id("by")} label="Expected: by or to" hint="A percent for up or down, the value otherwise.">
+        <Field id={id("by")} label="Expected: by or to" hint="A percent for up or down, the value otherwise (for a cost, an amount in the campaign's currency).">
           <Input id={id("by")} name={id("by")} required maxLength={20} inputMode="decimal" />
         </Field>
         <Field id={id("within_days")} label="Expected: within days">

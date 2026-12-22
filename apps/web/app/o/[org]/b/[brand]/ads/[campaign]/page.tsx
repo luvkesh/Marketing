@@ -229,7 +229,7 @@ function Groups({
 
 function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: string; creatives: Map<string, Creative>; when: When }) {
   const s = decisionStatus(d.status);
-  const observed = observedLine(d.observed_outcome);
+  const observed = observedLine(d.observed_outcome, currency);
   const change = changeLine(d, currency, creatives);
   return (
     <li className="flex flex-col gap-1 border-b border-border pb-3 last:border-0 last:pb-0" data-testid="ad-decision">
@@ -246,7 +246,7 @@ function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: s
         </span>
       </div>
       <p className="text-sm">{d.rationale}</p>
-      <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome)}</p>
+      <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome, currency)}</p>
       <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
       {d.reason ? <p className="text-[13px] text-fg-muted">{d.reason}</p> : null}
       {d.executed_at ? <p className="text-[13px] text-fg-muted">Ran {when(d.executed_at)}</p> : null}

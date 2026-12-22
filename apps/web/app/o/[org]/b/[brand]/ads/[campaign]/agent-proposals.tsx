@@ -60,7 +60,7 @@ export function AgentProposals({
               </div>
               <p className="text-sm">{d.rationale}</p>
               <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
-              <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome)}</p>
+              <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome, c.currency)}</p>
               {notes.warnings.map((w) => (
                 <p key={w} className="text-[13px]">
                   <Badge tone="warning">Look closely</Badge> {warningLine(w)}

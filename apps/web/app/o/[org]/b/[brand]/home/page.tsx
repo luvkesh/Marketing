@@ -108,6 +108,7 @@ export default async function BrandHome({
     competitors,
     adAccounts,
     connectors,
+    pausedCampaigns,
   ] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
@@ -134,6 +135,13 @@ export default async function BrandHome({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/connectors", orgPath).then((r) => data(r)),
+    // Paused campaigns, to say which a hard budget no longer holds (they resume only by a decision).
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", {
+        params: { ...path.params, query: { status: "paused", limit: 200 } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
   const studio = <S extends "in_review" | "in_qa">(status: S) => ({
@@ -199,7 +207,8 @@ export default async function BrandHome({
   const siteChanges = changeLines(scan?.changes ?? null);
   const retry = lastRead ? retryWebsite(profile?.content.website, lastRead.domain) : null;
 
-  const attention = attentionItems(publications, accounts, base, comments, spend, stops);
+  const resumable = pausedCampaigns.filter((c) => c.budget_stop === "lifted").length;
+  const attention = attentionItems(publications, accounts, base, comments, spend, stops, resumable);
   // The guided setup's own steps and rules (lib/onboarding.ts), so Home counts what it counts.
   const setup = guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }));
   const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rights, base) : null;

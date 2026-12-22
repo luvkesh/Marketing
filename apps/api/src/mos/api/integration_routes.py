@@ -70,6 +70,14 @@ class ConnectorAdsOut(BaseModel):
     """How the platform runs paid campaigns, so a form offers only what it takes."""
 
     name: str
+    day_most: list[int] = Field(
+        default_factory=lambda: [1, 1],
+        description="The most one day may spend, as a fraction [numerator, denominator] of "
+        "a daily budget (Meta 5/4, Google 2/1).",
+    )
+    learning_days: int = Field(
+        default=7, description="Days after a launch when only a pause or a resume changes it."
+    )
     objectives: list[str] = Field(
         description="The platform's objectives (campaign types); the first is the default."
     )
@@ -149,6 +157,8 @@ def _ads_out(rules: Ads | None) -> ConnectorAdsOut | None:
         audience_fields=sorted(rules.audience_fields),
         age_steps=list(rules.age_steps) if rules.age_steps is not None else None,
         kpis=campaign_kpis(),
+        day_most=list(rules.day_most),
+        learning_days=rules.learning_days,
     )
 
 

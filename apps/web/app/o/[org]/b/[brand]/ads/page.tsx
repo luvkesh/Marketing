@@ -2,11 +2,13 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader } from "@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { ChannelTile } from "@/components/channel-logo";
 import { KpiName } from "@/components/kpi-name";
 import {
   adAccounts,
   budgetLine,
   CAMPAIGN_STATUS,
+  campaignAccounts,
   creativeLabel,
   namesByRef,
   overCampaigns,
@@ -17,7 +19,7 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { formatDay } from "@/lib/budgets";
-import { platformLabel } from "@/lib/integrations";
+import { platformLabel, platformLogo } from "@/lib/integrations";
 import { todayIn } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -43,7 +45,7 @@ export default async function Ads({
 }) {
   const { org, brand } = await params;
   // A draft started from a post doing better than usual (Analytics, backlog 7.3.2).
-  const { from_post: fromPost } = await searchParams;
+  const { from_post: fromPost, account: accountFilter } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
@@ -81,6 +83,11 @@ export default async function Ads({
     return a ? `${platformLabel(a.platform)}: ${a.display_name}` : "An ad account";
   };
   const campaignNames = namesByRef(campaigns);
+  // The accounts the brand's campaigns run on, to tell them apart and filter by one.
+  const onAccounts = campaignAccounts(campaigns, accounts, platformLabel);
+  const picked = onAccounts.find((a) => a.id === accountFilter)?.id ?? null;
+  const shownCampaigns = picked ? campaigns.filter((c) => c.integration_account_id === picked) : campaigns;
+  const byId = new Map(accounts.map((a) => [a.id, a]));
   const usable = adAccounts(accounts, connectors);
   const rulesOf = new Map(connectors.flatMap((c) => (c.ads ? [[c.platform, c.ads] as const] : [])));
   const draftAccounts = usable.flatMap((a) => {
@@ -102,17 +109,35 @@ export default async function Ads({
           </EmptyState>
         </Card>
       ) : (
+        <>
+        {onAccounts.length > 1 ? (
+          <nav aria-label="Ad account" className="mos-segmented mos-segmented-wrap mb-3" data-testid="ad-account-filter">
+            <Link href={`${base}/ads`} aria-current={picked === null ? "page" : undefined}>
+              All accounts
+            </Link>
+            {onAccounts.map((a) => (
+              <Link key={a.id} href={`${base}/ads?account=${a.id}`} aria-current={picked === a.id ? "page" : undefined}>
+                {a.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
         <ul className="mb-4 flex flex-col gap-3" data-testid="ad-campaigns">
-          {campaigns.map((c) => {
+          {shownCampaigns.map((c) => {
             const s = CAMPAIGN_STATUS[c.status];
+            const on = byId.get(c.integration_account_id);
             return (
               <li key={c.id}>
                 <Card className="flex flex-wrap items-center gap-3">
+                  {on ? <ChannelTile channel={platformLogo(on.platform)} size={24} /> : null}
                   <Link className="font-medium text-accent hover:underline" href={`${base}/ads/${c.id}`}>
                     {c.name}
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
                   {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                  <span className="text-[13px]" data-testid="ad-campaign-account">
+                    {on ? `${platformLabel(on.platform)}: ${on.display_name}` : "An ad account"}
+                  </span>
                   <span className="text-[13px] text-fg-muted">
                     {budgetLine(c)} · {formatDay(c.first_day)} to {formatDay(c.last_day)} · judged by{" "}
                     <KpiName id={c.kpi_key} registryName={c.kpi_key.toUpperCase()} />
@@ -122,6 +147,7 @@ export default async function Ads({
             );
           })}
         </ul>
+        </>
       )}
       <Card role="region" aria-labelledby="spend-checks-title" id="spend-checks" className="mb-4 flex flex-col gap-3">
         <h2 id="spend-checks-title" className="font-medium">

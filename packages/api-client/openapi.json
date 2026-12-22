@@ -16114,6 +16114,14 @@
             "title": "Budget Kinds",
             "type": "array"
           },
+          "day_most": {
+            "description": "The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Day Most",
+            "type": "array"
+          },
           "kpis": {
             "description": "Registry KPIs a campaign's own numbers give, so it can be judged on them.",
             "items": {
@@ -16121,6 +16129,12 @@
             },
             "title": "Kpis",
             "type": "array"
+          },
+          "learning_days": {
+            "default": 7,
+            "description": "Days after a launch when only a pause or a resume changes it.",
+            "title": "Learning Days",
+            "type": "integer"
           },
           "name": {
             "title": "Name",

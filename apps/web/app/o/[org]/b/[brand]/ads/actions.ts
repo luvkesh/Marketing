@@ -4,7 +4,7 @@ import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { audienceRefused, changeBody, decisionBody, draftBody } from "@/lib/ads";
+import { accountCurrency, audienceRefused, changeBody, decisionBody, draftBody } from "@/lib/ads";
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
 
@@ -25,7 +25,9 @@ const ADS_MESSAGES: Record<string, string> = {
   not_active: "Only an active campaign can be paused.",
   not_paused: "Only a paused campaign can be resumed.",
   not_running: "Only an active or paused campaign's budget changes.",
-  campaign_ended: "The campaign's last day has passed.",
+  campaign_ended: "The campaign's last day has passed: it has ended, so nothing changes it any more.",
+  budget_too_large:
+    "That is more than any budget can hold, counting what the platform may spend past a daily budget. Write a smaller amount or fewer days.",
   learning_period: "The campaign is still settling in on the platform: only a pause or a resume changes it until then.",
   decision_in_flight: "Another decision on this campaign is still running. Wait for it to finish.",
   budget_unchanged: "That is the budget it has now.",
@@ -48,7 +50,7 @@ function problem(error: unknown): FormState {
   const code = isProblem(error) ? error.code : "";
   if (code === "currency_mismatch" && isProblem(error)) {
     // The API names the account's currency ("the ad account spends in USD, not INR").
-    const spends = /spends in ([A-Z]{3})/.exec(typeof error.detail === "string" ? error.detail : "")?.[1];
+    const spends = accountCurrency(error.detail, error.title);
     if (spends) return { ...state, error: `This ad account spends in ${spends}. Write the budget in ${spends}.` };
   }
   if (code === "audience_not_offered" && isProblem(error)) {

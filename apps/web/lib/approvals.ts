@@ -1,6 +1,7 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { AD_WAITING_TEXT } from "./ad-approvals";
 import { channelName } from "./inbox";
 import { words } from "./names";
 import { can, type Rights, whoCan } from "./roles";
@@ -324,10 +325,16 @@ export const OUTCOME_LABEL: Record<Outcome["state"], string> = {
  * What became of an approved request, in a sentence. "Done" is said only when the platform
  * confirmed it; sent-but-unconfirmed and not-yet-carried-out are said as such.
  */
-export function outcomeText(outcome: Outcome, when: (iso: string) => string): { text: string; tone: Tone } {
+export function outcomeText(
+  outcome: Outcome,
+  when: (iso: string) => string,
+  actionType?: string,
+): { text: string; tone: Tone } {
   const at = outcome.finished_at ? ` on ${when(outcome.finished_at)}` : "";
   switch (outcome.state) {
     case "waiting":
+      // An ad launch or decision has no planned time: an approval wakes it at once.
+      if (actionType?.startsWith("ads.")) return { text: AD_WAITING_TEXT, tone: "neutral" };
       return { text: "Not carried out yet. It goes ahead at its planned time.", tone: "neutral" };
     case "running":
       return { text: "Being carried out now.", tone: "info" };

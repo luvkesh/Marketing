@@ -190,7 +190,7 @@ function ReviewItem({
           })}
           {r.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        {r.text ? <p className="whitespace-pre-wrap">{r.text}</p> : <p className="text-fg-muted">Rating only, no text.</p>}
+        {r.text ? <p className="whitespace-pre-wrap wrap-anywhere">{r.text}</p> : <p className="text-fg-muted">Rating only, no text.</p>}
         {r.reply_text ? (
           <p className="border-l-2 border-border pl-3 text-[13px]">
             <span className="text-fg-muted">Your reply on the platform: </span>
@@ -207,7 +207,7 @@ function ReviewItem({
                     <Badge tone={s.tone}>{s.label}</Badge>
                     <span className="text-fg-muted">{inZone(p.verified_at ?? p.created_at, zone)}</span>
                   </span>
-                  <span className="whitespace-pre-wrap">{p.text}</span>
+                  <span className="whitespace-pre-wrap wrap-anywhere">{p.text}</span>
                   {p.reason ? <span className="text-fg-muted">{p.reason}</span> : null}
                 </li>
               );

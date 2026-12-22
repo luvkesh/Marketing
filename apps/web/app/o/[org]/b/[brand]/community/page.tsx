@@ -256,15 +256,18 @@ function CommentItem({
           </span>
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        <p className="whitespace-pre-wrap">{c.text}</p>
+        <p className="whitespace-pre-wrap wrap-anywhere">{c.text}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
           {category ? <span>Category: {category}</span> : <span>Not categorized yet</span>}
           {c.escalated_because ? <span data-testid="escalated-because">Why a person: {escalationReason(c.escalated_because)}</span> : null}
           {window !== null ? (
             c.contact_id ? (
-              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/contacts/${c.contact_id}`}>
-                WhatsApp message: the contact
-              </Link>
+              <span>
+                WhatsApp message ·{" "}
+                <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/contacts/${c.contact_id}`}>
+                  Open {c.author_name}&apos;s contact
+                </Link>
+              </span>
             ) : (
               <span>WhatsApp message</span>
             )
@@ -304,7 +307,7 @@ function CommentItem({
                       </a>
                     ) : null}
                   </span>
-                  <span className="whitespace-pre-wrap">{r.text}</span>
+                  <span className="whitespace-pre-wrap wrap-anywhere">{r.text}</span>
                   {r.reason ? <span className="text-fg-muted">{r.reason}</span> : null}
                 </li>
               );
@@ -352,7 +355,7 @@ function CommentItem({
             {c.status !== "handled" ? (
               <ActionForm action={decide("handled")} submitLabel="Mark handled" className="flex flex-wrap items-end gap-2">
                 <Field id={`category-${c.id}`} label="Category">
-                  <Select id={`category-${c.id}`} name="category" defaultValue={c.category ?? ""}>
+                  <Select id={`category-${c.id}`} name="category" defaultValue="">
                     <option value="">Leave as it is</option>
                     {Object.entries(CATEGORY_LABEL).map(([value, label]) => (
                       <option key={value} value={value}>

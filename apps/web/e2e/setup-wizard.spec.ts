@@ -80,12 +80,12 @@ test("a new business is walked through setup and its answers are saved", async (
   // The answers are on the full pages too.
   await page.getByRole("link", { name: "Go to Home" }).click();
   await page.waitForURL("**/home");
-  // Home counts its own "Brand setup" list, so its link goes to that list, not back to
-  // the guided setup (which may have nothing left).
-  await page.getByRole("region", { name: "Setup", exact: true }).getByRole("link", { name: "See what's left" }).click();
-  await expect(page).toHaveURL(/\/home#setup$/);
-  await expect(page.getByRole("region", { name: "Brand setup" })).toBeInViewport();
-  await page.goto(page.url().replace(/\/home#setup$/, "/objectives"));
+  // Home counts the guided setup's own steps, as the summary did, and leads back into it.
+  const tile = page.getByRole("region", { name: "Setup", exact: true });
+  await expect(tile.getByText("5 of 7")).toBeVisible();
+  await expect(page.getByText("2 of 7 setup steps left.")).toBeVisible();
+  await expect(tile.getByRole("link", { name: "Continue the guided setup" })).toHaveAttribute("href", /\/setup$/);
+  await page.goto(page.url().replace(/\/home$/, "/objectives"));
   await expect(page.getByRole("link", { name: "More sales" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Fill the Goa tours" })).toBeVisible();
   await page.goto(page.url().replace(/\/objectives$/, "/company"));

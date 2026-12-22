@@ -164,8 +164,9 @@ chapters:
             hi: Add theme दबाते ही गिनती शुरू हो जाती है। यहाँ हम उससे पहले रुकते हैं।
         steps:
           - { do: ring, target: { text: "Matched by your words, not by AI" }, line: 0 }
-          - { do: zoom, target: { css: 'li[aria-label="Complaints (review flags)"]' }, scale: 1.5, line: 1 }
+          # The ring first: the line is short, and the page scrolls right after it.
           - { do: ring, target: { text: "Complaints (review flags)", exact: true }, line: 1 }
+          - { do: zoom, target: { css: 'li[aria-label="Complaints (review flags)"]' }, scale: 1.5, line: 1 }
           - { do: scroll, target: { label: Name }, line: 2 }
           - { do: zoom, target: { label: Name }, scale: 1.5, line: 2 }
           - { do: type, target: { label: Name }, text: "App problems", line: 2 }

@@ -254,7 +254,8 @@ chapters:
             speak: { hi: "भेजने के बाद, वही आँकड़ा देखिए जिसका आपने नाम लिया था। अगर क्वालिफ़ाइड लीड्स वहीं का वहीं रहे, तो डिज़ाइन से पहले ऑफ़र बदलिए।" }
             hi: भेजने के बाद, वही आँकड़ा देखिए जिसका आपने नाम लिया था। अगर Qualified leads वहीं का वहीं रहे, तो डिज़ाइन से पहले ऑफ़र बदलिए।
         steps:
-          - { do: scroll, target: { label: Email to send }, line: 0 }
+          # Far enough for the next click too: a page that scrolls under a ring leaves it in the wrong place.
+          - { do: scroll, target: { text: Test two subject lines, exact: true }, line: 0 }
           - { do: zoom, target: { label: Email to send }, scale: 1.4, line: 0 }
           - { do: ring, target: { label: Email to send }, line: 0 }
           - { do: click, target: { text: Test two subject lines, exact: true }, line: 1 }

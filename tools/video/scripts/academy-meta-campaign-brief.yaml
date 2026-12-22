@@ -101,6 +101,17 @@ chapters:
   - id: concept
     title: { en: "The aim is an instruction", hi: "मक़सद एक हिदायत है" }
     scenes:
+      - id: an-order
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Why the choice matters", hi: "यह चुनाव क्यों मायने रखता है" }
+            lines:
+              - { text: { en: "An aim is an instruction.", hi: "मक़सद एक हिदायत है।" }, accent: { en: "an instruction", hi: "हिदायत" }, line: 0 }
+        say:
+          - en: Here is why that matters. An aim is an instruction to the platform.
+            hi: यह क्यों मायने रखता है, देखिए। मक़सद, प्लैटफ़ॉर्म के लिए एक हिदायत है।
       - id: instruction
         type: motion
         motion:
@@ -121,9 +132,9 @@ chapters:
             verdict: { text: { en: "The platform follows the aim exactly", hi: "प्लैटफ़ॉर्म मक़सद को हूबहू मानता है" }, line: 2 }
             source: "AutoGrow X, Ads: What the ads should achieve"
         say:
-          - en: Here is why that matters. An aim is an instruction to the platform. AutoGrow X spells it out. Be seen by more people. The platform shows the ad to as many people as it can for the budget.
-            hi: यह क्यों मायने रखता है, देखिए। मक़सद, प्लैटफ़ॉर्म के लिए एक हिदायत है। AutoGrow X इसे साफ़ लिखता है। ज़्यादा लोगों को दिखना। प्लैटफ़ॉर्म बजट में जितने ज़्यादा लोगों को हो सके, विज्ञापन दिखाता है।
-            speak: { hi: "यह क्यों मायने रखता है, देखिए। मक़सद, प्लैटफ़ॉर्म के लिए एक हिदायत है। ऑटोग्रो एक्स इसे साफ़ लिखता है। ज़्यादा लोगों को दिखना। प्लैटफ़ॉर्म बजट में जितने ज़्यादा लोगों को हो सके, विज्ञापन दिखाता है।" }
+          - en: AutoGrow X spells it out. Be seen by more people. The platform shows the ad to as many people as it can for the budget.
+            hi: AutoGrow X इसे साफ़ लिखता है। ज़्यादा लोगों को दिखना। प्लैटफ़ॉर्म बजट में जितने ज़्यादा लोगों को हो सके, विज्ञापन दिखाता है।
+            speak: { hi: "ऑटोग्रो एक्स इसे साफ़ लिखता है। ज़्यादा लोगों को दिखना। प्लैटफ़ॉर्म बजट में जितने ज़्यादा लोगों को हो सके, विज्ञापन दिखाता है।" }
           - en: Visits to your website. The platform shows the ad to people likely to click through to your link.
             hi: आपकी वेबसाइट पर विज़िट। प्लैटफ़ॉर्म विज्ञापन उन लोगों को दिखाता है, जो आपके लिंक पर क्लिक कर सकते हैं।
           - en: Same ad, same money, different people. The platform follows the aim exactly.

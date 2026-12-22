@@ -231,15 +231,18 @@ chapters:
         route: /ads
         caption: { en: "Ads: a practice search campaign, badged Demo data", hi: "Ads: अभ्यास का सर्च कैंपेन, Demo data के बैज के साथ" }
         say:
-          - en: Now open Ads. One honest note first. Signing in to a real Google Ads account is not switched on in AutoGrow X today. So this is a practice account, badged Demo data.
-            hi: अब Ads खोलिए। पहले एक सच्ची बात। AutoGrow X में आज असली Google Ads अकाउंट से साइन इन चालू नहीं है। इसलिए यह अभ्यास का अकाउंट है, जिस पर Demo data का बैज है।
-            speak: { hi: "अब ऐड्स खोलिए। पहले एक सच्ची बात। ऑटोग्रो एक्स में आज असली गूगल ऐड्स अकाउंट से साइन इन चालू नहीं है। इसलिए यह अभ्यास का अकाउंट है, जिस पर डेमो डेटा का बैज है।" }
+          - en: Now open Ads. One honest note first. Signing in to a real Google Ads account is not switched on in AutoGrow X today.
+            hi: अब Ads खोलिए। पहले एक सच्ची बात। AutoGrow X में आज असली Google Ads अकाउंट से साइन इन चालू नहीं है।
+            speak: { hi: "अब ऐड्स खोलिए। पहले एक सच्ची बात। ऑटोग्रो एक्स में आज असली गूगल ऐड्स अकाउंट से साइन इन चालू नहीं है।" }
+          - en: So this is a practice account, badged Demo data.
+            hi: इसलिए यह अभ्यास का अकाउंट है, जिस पर Demo data का बैज है।
+            speak: { hi: "इसलिए यह अभ्यास का अकाउंट है, जिस पर डेमो डेटा का बैज है।" }
           - en: Here is the approach, running in practice. A search campaign, fifteen thousand rupees in total, judged by cost per click.
             hi: यह रहा वही तरीक़ा, अभ्यास में चलता हुआ। एक सर्च कैंपेन, कुल पंद्रह हज़ार रुपये, जिसे कॉस्ट पर क्लिक से परखा जाता है।
         steps:
-          - { do: ring, target: { text: "Demo data", nth: 1 }, line: 0 }
-          - { do: zoom, target: { role: link, name: "May family holidays: search" }, scale: 1.5, line: 1 }
-          - { do: ring, target: { text: "₹15,000.00 in total", exact: false }, line: 1 }
+          - { do: zoom, target: { role: link, name: "May family holidays: search" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: "Demo data", nth: 1 }, line: 1 }
+          - { do: ring, target: { text: "₹15,000.00 in total", exact: false }, line: 2 }
       - id: draft-form
         type: app
         caption: { en: "Draft a campaign: Google's types in plain words", hi: "Draft a campaign: गूगल के टाइप, सीधे शब्दों में" }

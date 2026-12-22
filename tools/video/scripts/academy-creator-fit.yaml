@@ -158,9 +158,9 @@ chapters:
           - en: In AutoGrow X, open Ask. Nothing happens here until you confirm.
             hi: AutoGrow X में Ask खोलिए। यहाँ आपकी हाँ के बिना कुछ नहीं होता।
             speak: { hi: "ऑटोग्रो एक्स में आस्क खोलिए। यहाँ आपकी हाँ के बिना कुछ नहीं होता।" }
-          - en: Type the brief the way you would say it to Priya.
-            hi: ब्रीफ़ वैसे ही लिखिए जैसे प्रिया से कहते।
-            speak: { en: "Type the brief the way you would say it to [Priya](/pɹˈiə/)." }
+          - en: Type the brief the way you would say it to Priya. The goal, the customers, and three questions.
+            hi: ब्रीफ़ वैसे ही लिखिए जैसे प्रिया से कहते। लक्ष्य, ग्राहक, और तीन सवाल।
+            speak: { en: "Type the brief the way you would say it to [Priya](/pɹˈiə/). The goal, the customers, and three questions." }
         steps:
           - { do: ring, target: { text: "Nothing happens until you confirm", exact: false }, line: 0 }
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5, line: 1 }

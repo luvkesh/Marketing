@@ -308,7 +308,8 @@ beside them, listed in its manifest entry as `formats: {<lang>: {uhd | vertical 
 they have no size cap. The subtitles and chapter files fit every one of them: the timing is
 the same. Each carries its own `path`: the Videos workflow makes them when it is asked to,
 not on every change of the app, so a master may be older than the film the app plays, and
-stays listed where it was made until it is made again.
+stays listed where it was made until it is made again. The operator downloads them in the back
+office, under Videos (`/admin/videos`).
 
 ## Checking a script
 

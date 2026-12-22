@@ -34,7 +34,9 @@ import {
   TOGETHER_MAX,
   whoMayDecide,
 } from "@/lib/approvals";
+import { adRequestEntries } from "@/lib/ad-approvals";
 import { channelName } from "@/lib/inbox";
+import { platformLabel } from "@/lib/integrations";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
@@ -92,6 +94,21 @@ export default async function Approvals({
       .then((r) => r.data ?? null)
       .catch(() => null),
   ]);
+  // Ad requests name their ad account and campaign (lib/ad-approvals.ts).
+  const [adAccountsList, adCampaignsList] = approvals.some((a) => a.action_request.action_type.startsWith("ads."))
+    ? await Promise.all([
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } })
+          .then((r) => r.data ?? [])
+          .catch(() => []),
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", { params: { path, query: { limit: 200 } } })
+          .then((r) => r.data ?? [])
+          .catch(() => []),
+      ])
+    : [[], []];
+  const accountNames = new Map(adAccountsList.map((x) => [x.id, x]));
+  const campaignNames = new Map(adCampaignsList.map((x) => [x.id, x.name]));
   const rights = rightsIn(me, org);
   const drafts =
     status === "pending" ? (studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []) : [];
@@ -295,10 +312,15 @@ export default async function Approvals({
         {approvals.map((a) => {
           const request = a.action_request;
           const label = actionName(request.action_type);
-          const content = [
-            ...contentEntries(request.payload),
-            ...contentEntries(request.target_ref),
-          ];
+          const adCampaign = request.target_ref.ad_campaign_id;
+          const content = adRequestEntries(
+            request.action_type,
+            request.payload,
+            request.target_ref,
+            accountNames,
+            platformLabel,
+            typeof adCampaign === "string" ? campaignNames.get(adCampaign) : null,
+          ) ?? [...contentEntries(request.payload), ...contentEntries(request.target_ref)];
           const references = referenceEntries(request.payload, request.target_ref);
           return (
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
@@ -339,8 +361,8 @@ export default async function Approvals({
                   <>
                     <dt className="text-fg-muted">What happened</dt>
                     <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                      <Badge tone={outcomeText(a.outcome, when).tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
-                      <span>{outcomeText(a.outcome, when).text}</span>
+                      <Badge tone={outcomeText(a.outcome, when, request.action_type).tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
+                      <span>{outcomeText(a.outcome, when, request.action_type).text}</span>
                       {outcomeLink(a.outcome) ? (
                         <a
                           className="text-accent hover:underline"

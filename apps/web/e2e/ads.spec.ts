@@ -193,7 +193,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
 
   await openPage(writer, "Home");
   const stopped = attention.getByRole("listitem").filter({ hasText: "The hard budget Paid media is spent" });
-  await expect(stopped).toContainText(/\(₹[\d,.]+ of ₹50,000\.00\)\. 1 campaign paused: they resume once it is raised\./);
+  await expect(stopped).toContainText(/\(₹[\d,.]+ of ₹50,000\.00\)\. 1 campaign paused\. They stay paused until you raise the budget and then resume each one\./);
   await stopped.getByRole("link", { name: "Open" }).click();
   const reached = writer.getByRole("region", { name: "Reached by spend" });
   await expect(reached.getByTestId("budget-stops").getByRole("listitem")).toHaveCount(1);

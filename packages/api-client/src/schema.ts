@@ -18917,10 +18917,21 @@ export interface components {
             /** Budget Kinds */
             budget_kinds: string[];
             /**
+             * Day Most
+             * @description The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).
+             */
+            day_most?: number[];
+            /**
              * Kpis
              * @description Registry KPIs a campaign's own numbers give, so it can be judged on them.
              */
             kpis: string[];
+            /**
+             * Learning Days
+             * @description Days after a launch when only a pause or a resume changes it.
+             * @default 7
+             */
+            learning_days: number;
             /** Name */
             name: string;
             /**

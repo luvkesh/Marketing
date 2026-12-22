@@ -279,6 +279,15 @@ export function changeBody(form: FormData, currency: string): ChangeBody | { err
   return body;
 }
 
+/** "5/4" (the most a day may spend, as a fraction of a daily budget) → [5, 4]; [1, 1] otherwise. */
+export function dayMostOf(raw: string): [number, number] {
+  const m = /^(\d{1,3})\/(\d{1,3})$/.exec(raw.trim());
+  if (!m) return [1, 1];
+  const num = Number(m[1]);
+  const den = Number(m[2]);
+  return num >= den && den > 0 ? [num, den] : [1, 1];
+}
+
 /** A draft from the draft form. */
 export function draftBody(form: FormData): DraftBody | { error: string } {
   const currency = text(form, "currency").trim().toUpperCase();
@@ -286,7 +295,9 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
   if (typeof minor !== "number") return minor;
   const kind = text(form, "budget_kind") === "lifetime" ? "lifetime" : "daily";
   const days = daysBetween(text(form, "first_day"), text(form, "last_day"));
-  const most = kind === "daily" && days !== null && days > 0 ? minor * days : minor;
+  const [num, den] = dayMostOf(text(form, "day_most"));
+  // A day may spend past a daily budget (Meta 25% more, Google twice): count it, rounded up.
+  const most = kind === "daily" && days !== null && days > 0 ? Math.ceil((minor * days * num) / den) : minor;
   if (most > MAX_BUDGET_MINOR) {
     return { error: `That is more than any budget can hold (${formatMinor(MAX_BUDGET_MINOR, currency)}). Write a smaller amount.` };
   }
@@ -616,4 +627,119 @@ export function audienceRefused(detail: unknown): string | null {
   const parts = Array.isArray(refused) ? refused.filter((x): x is string => typeof x === "string" && x.trim() !== "") : [];
   if (!parts.length) return null;
   return `The platform does not take that audience: ${parts.join("; ")}.`;
+}
+
+/**
+ * The ad account's currency from a 422 `currency_mismatch`: `detail.currency`, or the
+ * title's "the ad account spends in USD, not INR"; null when neither says it.
+ */
+export function accountCurrency(detail: unknown, title?: string | null): string | null {
+  const given = typeof detail === "object" && detail !== null ? (detail as { currency?: unknown }).currency : undefined;
+  if (typeof given === "string" && /^[A-Z]{3}$/.test(given)) return given;
+  const said = `${typeof detail === "string" ? detail : ""} ${title ?? ""}`;
+  return /spends in ([A-Z]{3})/.exec(said)?.[1] ?? null;
+}
+
+type OnAccount = Pick<AdCampaign, "status" | "integration_account_id">;
+
+const campaignsWord = (n: number, kind: string) => `${n} ${kind} campaign${n === 1 ? "" : "s"}`;
+
+/**
+ * What an ad account's card says about the campaigns on it: while one is launching or
+ * active it cannot be disconnected (the API refuses, `campaigns_running`); paused ones stay
+ * paused on the platform and can't be resumed or read here once it is gone. Null when no
+ * campaign is concerned.
+ */
+export function accountCampaignsNote(
+  account: Pick<Account, "id" | "status">,
+  campaigns: readonly OnAccount[],
+): { tone: "info" | "warning" | "danger"; text: string } | null {
+  const on = campaigns.filter((c) => c.integration_account_id === account.id);
+  const live = on.filter((c) => c.status === "active" || c.status === "launching").length;
+  const paused = on.filter((c) => c.status === "paused").length;
+  if (account.status !== "connected") {
+    if (live + paused === 0) return null;
+    return {
+      tone: "danger",
+      text: `This account is not connected, so ${campaignsWord(live + paused, live ? "running or paused" : "paused")} on it can't be paused, resumed or have their spend read here. Reconnect it to control them again.`,
+    };
+  }
+  if (live > 0) {
+    return {
+      tone: "warning",
+      text: `${campaignsWord(live, "running")} on this account: pause ${live === 1 ? "it" : "them"} before you disconnect it. Once disconnected, they would keep running on the platform, and this app could no longer pause them, read what they spend or hold them to your budgets.`,
+    };
+  }
+  if (paused > 0) {
+    return {
+      tone: "info",
+      text: `${campaignsWord(paused, "paused")} on this account. If you disconnect it, ${paused === 1 ? "it stays" : "they stay"} paused on the platform, but can't be resumed or have their spend read here until you reconnect.`,
+    };
+  }
+  return null;
+}
+
+/** What a campaign page says when its ad account is no longer connected; null while it is. */
+export function accountGoneNote(account: Pick<Account, "status" | "display_name"> | undefined, c: Pick<AdCampaign, "status">): string | null {
+  if (!account || account.status === "connected") return null;
+  if (c.status === "draft" || c.status === "cancelled" || c.status === "ended") return null;
+  const why = account.status === "expired" ? "its sign-in expired" : "it was disconnected";
+  return `The ad account ${account.display_name} is not connected (${why}). This app can no longer pause or resume this campaign, read what it spends or hold it to your budgets. If it is still on the platform, it keeps doing what it did. Reconnect the account under Connected accounts to control it again.`;
+}
+
+/**
+ * The spend line of a campaign page: what the platform reported, of the most it can cost.
+ * After launch and before the platform's first read, spend is not known yet (missing, not
+ * ₹0.00); before launch nothing is spent.
+ */
+export function spendTotalLine(spend: AdSpend, launched: boolean): string {
+  const money = (minor: number) => formatMinor(minor, spend.currency);
+  const most = spend.most_minor !== null ? ` of at most ${money(spend.most_minor)}` : "";
+  if (launched && spend.last_read_at === null) {
+    const cap = spend.most_minor !== null ? ` It can cost at most ${money(spend.most_minor)}.` : "";
+    return `Spend not read from the platform yet.${cap}`;
+  }
+  return `${money(spend.spent_minor)} spent (${money(spend.confirmed_minor)} final, ${money(spend.estimated_minor)} still an estimate)${most}.`;
+}
+
+export type AutomaticPause = Schemas["AutomaticPauseOut"];
+
+/** A campaign's history: the decisions people made and the pauses no person decided, oldest first. */
+export type HistoryEntry = { kind: "decision"; at: string; d: AdDecision } | { kind: "automatic"; at: string; p: AutomaticPause };
+
+export function historyOf(decisions: readonly AdDecision[], automatic: readonly AutomaticPause[]): HistoryEntry[] {
+  const out: HistoryEntry[] = [
+    ...decisions.map((d): HistoryEntry => ({ kind: "decision", at: d.created_at, d })),
+    ...automatic.map((p): HistoryEntry => ({ kind: "automatic", at: p.requested_at, p })),
+  ];
+  // Stable: entries at the same moment keep their order (decisions first).
+  return out
+    .map((e, i) => ({ e, i, t: Date.parse(e.at) }))
+    .sort((a, b) => a.t - b.t || a.i - b.i)
+    .map((x) => x.e);
+}
+
+/** What the Decide card says while the platform settles in. */
+export function stillLearningNote(status: AdCampaign["status"]): string {
+  return `While it settles in on the platform, only a ${status === "active" ? "pause" : "resume"} changes the campaign. A new budget, creative or audience can be decided once it has settled in.`;
+}
+
+/**
+ * The ad accounts a brand's campaigns run on, in the order first used, each with its
+ * label ("Simulated Meta Ads: Meta two"), for the Ads list's account filter.
+ */
+export function campaignAccounts(
+  campaigns: readonly Pick<AdCampaign, "integration_account_id">[],
+  accounts: readonly Pick<Account, "id" | "platform" | "display_name">[],
+  label: (platform: string) => string = (p) => p,
+): { id: string; label: string }[] {
+  const seen = new Set<string>();
+  const out: { id: string; label: string }[] = [];
+  for (const c of campaigns) {
+    if (seen.has(c.integration_account_id)) continue;
+    seen.add(c.integration_account_id);
+    const a = accounts.find((x) => x.id === c.integration_account_id);
+    out.push({ id: c.integration_account_id, label: a ? `${label(a.platform)}: ${a.display_name}` : "An ad account" });
+  }
+  return out;
 }

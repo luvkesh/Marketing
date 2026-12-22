@@ -80,19 +80,33 @@ describe("attentionItems", () => {
       {
         key: "stop-s1",
         label: "budget spent",
-        text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). 2 campaigns paused, 1 could not be: they resume once it is raised.",
+        text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). 2 campaigns paused, 1 could not be. They stay paused until you raise the budget and then resume each one.",
         href: "/b/budgets/b1",
         tone: "danger",
       },
       {
         key: "stop-s2",
         label: "budget spent",
-        text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). Its campaigns are being paused: they resume once it is raised.",
+        text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). Its campaigns are being paused. They stay paused until you raise the budget and then resume each one.",
         href: "/b/budgets/b1",
         tone: "danger",
       },
     ]);
     expect(items[2]?.key).not.toMatch(/^stop-/);
+    // Once a budget no longer holds them, Home says they wait for a resume, not that they restart.
+    const lifted = attentionItems([], [], "/b", undefined, [], [], 2);
+    expect(lifted).toEqual([
+      {
+        key: "budget-lifted",
+        label: "can resume",
+        text: "2 campaigns a hard budget paused are no longer held by it. They stay paused until you resume each one with a decision.",
+        href: "/b/ads",
+        tone: "warning",
+      },
+    ]);
+    expect(attentionItems([], [], "/b", undefined, [], [{ ...stop, paused: 0, failed: 0 }])[0]?.text).toMatch(
+      /No campaign under it was running\.$/,
+    );
   });
 
   it("is empty when nothing waits", () => {

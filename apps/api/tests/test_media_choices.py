@@ -4,6 +4,7 @@ what each costs from the price list (v2), and the API that lists them and takes 
 
 from collections.abc import AsyncIterator
 from typing import Any
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -163,3 +164,50 @@ async def test_the_picker_lists_each_model_with_credits_and_takes_one(t: Team) -
     # The choice sets the resolution and is kept for the job's start.
     assert asked.json()["job"]["request"]["resolution"] == "540p"
     assert asked.json()["job"]["request"]["choice"] == "video_fast"
+
+
+@pytest.mark.integration
+async def test_a_picture_can_follow_the_brands_own_pictures(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """Pictures put in the Studio's creation box go to the model as pictures to show as
+    they are; a model that draws from words only is refused before anything is spent."""
+    from sqlalchemy import text
+
+    from mos.core.db import OrgContext, tenant_session
+    from tests.test_channel_adaptations import stored_image
+
+    vid = await stored_image(t, test_db, 800, 800, "image/png", 1_000)
+    system = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(system, test_db.app_maker) as s:
+        key = (
+            await s.execute(
+                text("SELECT storage_key FROM asset_version WHERE id = :id"), {"id": vid}
+            )
+        ).scalar_one()
+    await s3_store.put_once(key, b"\x89PNG product", "image/png")
+
+    picture = {
+        "title": "Bag on a beach",
+        "prompt": "This bag on a sunny beach",
+        "model": "picture_best",
+        "reference_version_ids": [vid],
+    }
+    made = await t.call("marketer", "POST", "/assets/generations", picture)
+    assert made.status_code == 201, made.text
+    plain = await t.call(
+        "marketer",
+        "POST",
+        "/assets/generations",
+        {**picture, "seed": 0, "reference_version_ids": []},
+    )
+    assert plain.status_code == 201, plain.text
+    # The picture to follow is part of the request: without it, it is another picture.
+    assert plain.json()["version"]["id"] != made.json()["version"]["id"]
+    fast = {**picture, "model": "picture_fast"}
+    assert problem(await t.call("marketer", "POST", "/assets/generations", fast)) == (
+        422,
+        "model_takes_no_pictures",
+    )
+    other = {**picture, "reference_version_ids": [str(uuid4())]}
+    assert (await t.call("marketer", "POST", "/assets/generations", other)).status_code == 404

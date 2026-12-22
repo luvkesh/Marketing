@@ -24384,6 +24384,19 @@
             "description": "The most this image may cost, in US cents.",
             "title": "Max Cost Minor"
           },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A picture choice from GET /media-models (it sets what the picture costs); left out, every model in the usual order at the usual price.",
+            "title": "Model"
+          },
           "negative_prompt": {
             "anyOf": [
               {
@@ -28362,6 +28375,107 @@
           "memberships"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "MediaModelOut": {
+        "properties": {
+          "credits": {
+            "description": "Credits for a picture, or for each started 5 seconds.",
+            "title": "Credits",
+            "type": "integer"
+          },
+          "credits_per": {
+            "enum": [
+              "picture",
+              "5 seconds"
+            ],
+            "title": "Credits Per",
+            "type": "string"
+          },
+          "default": {
+            "description": "The one picked when the person picks none.",
+            "title": "Default",
+            "type": "boolean"
+          },
+          "effort": {
+            "enum": [
+              "fast",
+              "standard",
+              "best"
+            ],
+            "title": "Effort",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "picture",
+              "video"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "The effort level in words: \"Fast\", \"Standard\", \"Best\".",
+            "title": "Label",
+            "type": "string"
+          },
+          "models": {
+            "description": "The models behind it, in the order they are tried.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "quality": {
+            "description": "What to expect, in plain words (not a measured score).",
+            "title": "Quality",
+            "type": "string"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "enum": [
+                  "540p",
+                  "720p"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution"
+          },
+          "speed": {
+            "title": "Speed",
+            "type": "string"
+          },
+          "takes_pictures": {
+            "description": "Whether it works from pictures the person adds.",
+            "title": "Takes Pictures",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "effort",
+          "label",
+          "models",
+          "credits",
+          "credits_per",
+          "quality",
+          "speed",
+          "takes_pictures",
+          "resolution",
+          "default"
+        ],
+        "title": "MediaModelOut",
         "type": "object"
       },
       "MemberOut": {
@@ -54491,6 +54605,19 @@
             ],
             "description": "The most this video may cost, in US cents.",
             "title": "Max Cost Minor"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A video choice from GET /media-models: it sets the resolution and what the video costs; left out, every model in the usual order at the resolution's price.",
+            "title": "Model"
           },
           "prompt": {
             "maxLength": 2000,
@@ -88947,6 +89074,69 @@
         "summary": "List Run Observations",
         "tags": [
           "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/media-models": {
+      "get": {
+        "description": "The picture and video models a person may pick here, each an effort level with its\ncredits from the price list and what to expect. Empty where no media provider is set.",
+        "operationId": "list_media_models_api_v1_orgs__org_id__brands__brand_id__media_models_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MediaModelOut"
+                  },
+                  "title": "Response List Media Models Api V1 Orgs  Org Id  Brands  Brand Id  Media Models Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Media Models",
+        "tags": [
+          "assets"
         ]
       }
     },

@@ -6056,6 +6056,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/media-models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Media Models
+         * @description The picture and video models a person may pick here, each an effort level with its
+         *     credits from the price list and what to expect. Empty where no media provider is set.
+         */
+        get: operations["list_media_models_api_v1_orgs__org_id__brands__brand_id__media_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits": {
         parameters: {
             query?: never;
@@ -21703,6 +21724,11 @@ export interface components {
              * @description The most this image may cost, in US cents.
              */
             max_cost_minor?: number | null;
+            /**
+             * Model
+             * @description A picture choice from GET /media-models (it sets what the picture costs); left out, every model in the usual order at the usual price.
+             */
+            model?: string | null;
             /** Negative Prompt */
             negative_prompt?: string | null;
             /**
@@ -23274,6 +23300,60 @@ export interface components {
             id: string;
             /** Memberships */
             memberships: components["schemas"]["MyMembership"][];
+        };
+        /** MediaModelOut */
+        MediaModelOut: {
+            /**
+             * Credits
+             * @description Credits for a picture, or for each started 5 seconds.
+             */
+            credits: number;
+            /**
+             * Credits Per
+             * @enum {string}
+             */
+            credits_per: "picture" | "5 seconds";
+            /**
+             * Default
+             * @description The one picked when the person picks none.
+             */
+            default: boolean;
+            /**
+             * Effort
+             * @enum {string}
+             */
+            effort: "fast" | "standard" | "best";
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "picture" | "video";
+            /**
+             * Label
+             * @description The effort level in words: "Fast", "Standard", "Best".
+             */
+            label: string;
+            /**
+             * Models
+             * @description The models behind it, in the order they are tried.
+             */
+            models: string[];
+            /**
+             * Quality
+             * @description What to expect, in plain words (not a measured score).
+             */
+            quality: string;
+            /** Resolution */
+            resolution: ("540p" | "720p") | null;
+            /** Speed */
+            speed: string;
+            /**
+             * Takes Pictures
+             * @description Whether it works from pictures the person adds.
+             */
+            takes_pictures: boolean;
         };
         /** MemberOut */
         MemberOut: {
@@ -33702,6 +33782,11 @@ export interface components {
              * @description The most this video may cost, in US cents.
              */
             max_cost_minor?: number | null;
+            /**
+             * Model
+             * @description A video choice from GET /media-models: it sets the resolution and what the video costs; left out, every model in the usual order at the resolution's price.
+             */
+            model?: string | null;
             /** Prompt */
             prompt: string;
             /**
@@ -49151,6 +49236,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObservationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_media_models_api_v1_orgs__org_id__brands__brand_id__media_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaModelOut"][];
                 };
             };
             /** @description Validation Error */

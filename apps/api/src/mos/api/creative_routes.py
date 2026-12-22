@@ -209,6 +209,12 @@ class ImageGenerationIn(BaseModel):
         description="A picture choice from GET /media-models (it sets what the picture costs); "
         "left out, every model in the usual order at the usual price.",
     )
+    reference_version_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=6,
+        description="The brand's stored pictures to show as they are in the new one (a "
+        "product, a place); only models that take pictures are tried.",
+    )
 
 
 class ImageGenerationOut(BaseModel):
@@ -486,12 +492,20 @@ async def generate_image(
             card = await brand_card.load(session, s.brand_id)
             prompt = style.with_look(prompt, card.look, MAX_PROMPT)
             negative = style.with_avoid(negative, card.avoid, MAX_PROMPT)
+        references = await generations.references_of(
+            session,
+            store,
+            s.brand_id,
+            body.reference_version_ids,
+            generations.picked_choice(media, body.model, "picture") if media else None,
+        )
         request = ImageRequest(
             prompt=prompt,
             aspect_ratio=body.aspect_ratio,
             negative_prompt=negative,
             seed=body.seed,
             output_format=body.output_format,
+            references=references,
         )
         made = await generations.generate_image(
             session,

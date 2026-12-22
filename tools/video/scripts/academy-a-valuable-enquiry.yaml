@@ -122,6 +122,7 @@ chapters:
         steps:
           - { do: ring, target: { text: "The people most likely to buy" }, line: 0 }
           - { do: click, target: { text: How the score works, exact: true }, line: 1 }
+          - { do: zoom, target: { text: "A sign-up through a form is worth 20 points" }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: "A sign-up through a form is worth 20 points" }, line: 1 }
           - { do: click, target: { text: Why this score, exact: true, nth: 0 }, line: 2 }
           - { do: zoom, target: { text: "Sent the brand a WhatsApp message" }, scale: 1.4, line: 2 }
@@ -175,10 +176,14 @@ chapters:
           - { do: wait, target: { text: "30 family bookings for May trips by 15 April" } }
         caption: { en: "Knowledge, Facts: where your definition lives", hi: "Knowledge, Facts: आपकी परिभाषा यहाँ रहती है" }
         say:
-          - en: Tell an AI you want good leads, and it has to guess. So write your definition down once, in Knowledge, under Facts. The AI uses only facts a person has confirmed.
-            say_as: { leads: to-lead, uses: verb }
-            speak: { hi: "ए आई से बस इतना कहिए कि अच्छी लीड चाहिए, तो वह अंदाज़ा लगाएगा। इसलिए अपनी परिभाषा एक बार लिख दीजिए, नॉलेज में, फ़ैक्ट्स के नीचे। ए आई सिर्फ़ वही तथ्य इस्तेमाल करता है जिन्हें किसी इंसान ने पक्का किया हो।" }
-            hi: AI से बस इतना कहिए कि अच्छी लीड चाहिए, तो वह अंदाज़ा लगाएगा। इसलिए अपनी परिभाषा एक बार लिख दीजिए, Knowledge में, Facts के नीचे। AI सिर्फ़ वही तथ्य इस्तेमाल करता है जिन्हें किसी इंसान ने पक्का किया हो।
+          - en: Tell an AI you want good leads, and it has to guess. So write your definition down once, in Knowledge, under Facts.
+            say_as: { leads: to-lead }
+            speak: { hi: "ए आई से बस इतना कहिए कि अच्छी लीड चाहिए, तो वह अंदाज़ा लगाएगा। इसलिए अपनी परिभाषा एक बार लिख दीजिए, नॉलेज में, फ़ैक्ट्स के नीचे।" }
+            hi: AI से बस इतना कहिए कि अच्छी लीड चाहिए, तो वह अंदाज़ा लगाएगा। इसलिए अपनी परिभाषा एक बार लिख दीजिए, Knowledge में, Facts के नीचे।
+          - en: The AI uses only facts a person has confirmed. Here are three, already in place.
+            say_as: { uses: verb }
+            speak: { hi: "ए आई सिर्फ़ वही तथ्य इस्तेमाल करता है जिन्हें किसी इंसान ने पक्का किया हो। यहाँ तीन पहले से मौजूद हैं।" }
+            hi: AI सिर्फ़ वही तथ्य इस्तेमाल करता है जिन्हें किसी इंसान ने पक्का किया हो। यहाँ तीन पहले से मौजूद हैं।
           - en: Give it a short name. Valuable enquiry, joined by an underscore.
             speak: { hi: "इसे एक छोटा नाम दीजिए। वैल्युएबल एन्क्वायरी, बीच में अंडरस्कोर।" }
             hi: इसे एक छोटा नाम दीजिए। valuable enquiry, बीच में अंडरस्कोर।
@@ -189,9 +194,11 @@ chapters:
             hi: Confirm fact इसे सेव कर देता है। पाठ में हम यहीं रुकते हैं।
         steps:
           - { do: ring, target: { text: "The AI uses only confirmed ones" }, line: 0 }
-          - { do: type, target: { label: Short name }, text: valuable_enquiry, line: 1 }
-          - { do: type, target: { label: Value }, text: "Family of 3+, in May, budget, call OK", line: 2 }
-          - { do: ring, target: { role: button, name: Confirm fact }, line: 3 }
+          - { do: zoom, target: { text: "No discount above 10%" }, scale: 1.5, line: 1 }
+          - { do: zoom, target: { label: Short name }, scale: 1.6, line: 2 }
+          - { do: type, target: { label: Short name }, text: valuable_enquiry, line: 2 }
+          - { do: type, target: { label: Value }, text: "Family of 3+, in May, budget, call OK", line: 3 }
+          - { do: ring, target: { role: button, name: Confirm fact }, line: 4 }
 
   - id: evaluate
     title: { en: "Make the AI show its working", hi: "AI से उसका हिसाब दिखवाइए" }

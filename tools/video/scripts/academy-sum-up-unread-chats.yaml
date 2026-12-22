@@ -108,6 +108,7 @@ chapters:
         steps:
           - { do: ring, target: { text: "most urgent first" }, line: 0 }
           - { do: click, target: { text: How the inbox is sorted, exact: true }, line: 1 }
+          - { do: zoom, target: { text: "Needs a person comes first" }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: "Needs a person comes first" }, line: 1 }
           - { do: ring, target: { text: "Why a person:", nth: 0 }, line: 2 }
           - { do: zoom, target: { text: "Why a person:", nth: 0 }, scale: 1.4, line: 2 }
@@ -176,6 +177,7 @@ chapters:
             speak: { hi: "यह इस बटन से शुरू होता है। यहाँ हम सिर्फ़ देख रहे हैं, क्योंकि इसे दबाते ही ए आई असली कमेंट पर चल पड़ता है।" }
             hi: यह इस बटन से शुरू होता है। यहाँ हम सिर्फ़ देख रहे हैं, क्योंकि इसे दबाते ही AI असली कमेंट पर चल पड़ता है।
         steps:
+          - { do: zoom, target: { text: "Suggests a category and drafts a reply" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Suggests a category and drafts a reply" }, line: 0 }
           - { do: click, target: { text: What the AI may see and do, exact: true }, line: 1 }
           - { do: ring, target: { text: "Comments a rule sent to a person are never given to it" }, line: 1 }
@@ -255,6 +257,7 @@ chapters:
           - { do: click, target: { role: link, name: Only what needs a person }, line: 0 }
           - { do: ring, target: { text: "Showing only what needs a person" }, line: 0 }
           - { do: scroll, target: { text: "Why a person:", nth: 2 }, line: 1 }
+          - { do: zoom, target: { text: "Why a person:", nth: 2 }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "Why a person:", nth: 2 }, line: 1 }
       - id: teaser
         type: motion

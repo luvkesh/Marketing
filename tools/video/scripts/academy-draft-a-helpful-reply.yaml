@@ -168,8 +168,10 @@ chapters:
             hi: What the assistant may say and do खोलिए। यह कभी छूट, रिफ़ंड या तारीख़ का वादा नहीं करता। और जिस जवाब में ऐसा दाम हो जो आपके प्रोडक्ट में नहीं है, वह रद्द कर दिया जाता है, और चैट आपके पास आ जाती है।
         steps:
           - { do: scroll, target: { text: WhatsApp sales assistant, exact: true }, line: 0 }
+          - { do: zoom, target: { text: WhatsApp sales assistant, exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: WhatsApp sales assistant, exact: true }, line: 0 }
           - { do: click, target: { text: What the assistant may say and do, exact: true }, line: 1 }
+          - { do: zoom, target: { text: "never promises a" }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "never promises a" }, line: 1 }
 
   - id: evaluate
@@ -229,6 +231,7 @@ chapters:
             hi: और बॉक्स के नीचे की लाइन पढ़िए। Sent as you, यानी आपके नाम से, जब आपके नियम इजाज़त दें। हम Send reply से पहले रुक जाते हैं।
         steps:
           - { do: scroll, target: { text: "You can reply on WhatsApp until" }, line: 0 }
+          - { do: zoom, target: { text: "You can reply on WhatsApp until" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "You can reply on WhatsApp until" }, line: 0 }
           - { do: type, target: { label: Reply, nth: 0 }, text: "Hello Asha, thank you for asking. A teammate is checking this weekend's Shimla options and will message you here by 6 p.m. today.", line: 1 }
           - { do: ring, target: { text: "Sent as you to the customer's WhatsApp" }, line: 2 }

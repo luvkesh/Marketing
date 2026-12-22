@@ -122,9 +122,12 @@ chapters:
             say_as: { record: noun }
             hi: यही रिकॉर्ड आपका सबूत है। क़ानून के मुताबिक़, अगर सहमति पर कभी सवाल उठे, तो उसे साबित करना बिज़नेस का काम है।
         steps:
+          - { do: zoom, target: { text: Can be emailed, exact: true }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: Can be emailed, exact: true }, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
           - { do: click, target: { role: button, name: Add a contact }, line: 1 }
           - { do: click, target: { role: button, name: How they agreed }, line: 1 }
+          - { do: zoom, target: { label: How we know }, scale: 1.6, line: 1 }
           - { do: type, target: { label: How we know }, text: "Trip ideas box, website footer", line: 1 }
           - { do: ring, target: { label: Notice they saw }, line: 2 }
 
@@ -247,8 +250,10 @@ chapters:
             hi: Sender and who gets it खोलिए। यहाँ आप टैग से लिस्ट और छोटी कर सकते हैं, बस उन लोगों तक जिन्होंने मई में गोवा के बारे में पूछा था।
         steps:
           - { do: scroll, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
+          - { do: zoom, target: { text: "It goes to everyone who agreed to get email" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
           - { do: click, target: { text: Sender and who gets it, exact: true }, line: 1 }
+          - { do: zoom, target: { label: Only contacts tagged (optional) }, scale: 1.4, line: 1 }
           - { do: type, target: { label: Only contacts tagged (optional) }, text: "goa-may", line: 1 }
       - id: measure
         type: motion

@@ -149,14 +149,15 @@ chapters:
           - en: In AutoGrow X, every email starts as an entry on the Calendar, and every entry serves a goal.
             speak: { hi: "ऑटोग्रो एक्स में हर ईमेल कैलेंडर की एक एंट्री से शुरू होता है, और हर एंट्री किसी लक्ष्य के लिए होती है।" }
             hi: AutoGrow X में हर ईमेल Calendar की एक एंट्री से शुरू होता है, और हर एंट्री किसी लक्ष्य के लिए होती है।
-          - en: Plan an entry is the same chain. A topic, then channel and format, where both kinds of email are listed.
-            speak: { hi: "प्लान ऐन एंट्री में वही कड़ियाँ हैं। पहले विषय, फिर चैनल और फ़ॉर्मैट, जहाँ दोनों क़िस्म के ईमेल मौजूद हैं।" }
-            hi: Plan an entry में वही कड़ियाँ हैं। पहले विषय, फिर चैनल और फ़ॉर्मैट, जहाँ दोनों क़िस्म के ईमेल मौजूद हैं।
+          - en: Plan an entry is the same chain. First a topic. Then channel and format, where both kinds of email are listed, the newsletter and the campaign email.
+            speak: { hi: "प्लान ऐन एंट्री में वही कड़ियाँ हैं। पहले विषय। फिर चैनल और फ़ॉर्मैट, जहाँ दोनों क़िस्म के ईमेल मौजूद हैं, न्यूज़लेटर भी और कैंपेन ईमेल भी।" }
+            hi: Plan an entry में वही कड़ियाँ हैं। पहले विषय। फिर चैनल और फ़ॉर्मैट, जहाँ दोनों क़िस्म के ईमेल मौजूद हैं, न्यूज़लेटर भी और कैंपेन ईमेल भी।
           - en: Then the goal it serves, and the number that shows if it worked. An entry with no number is only a wish.
             hi: फिर वह लक्ष्य जिसके लिए यह है, और वह आँकड़ा जो बताए कि काम हुआ। बिना आँकड़े की एंट्री बस एक इच्छा है।
         steps:
           - { do: ring, target: { text: "Every entry serves a goal" }, line: 0 }
-          - { do: scroll, target: { label: Topic }, line: 1 }
+          - { do: scroll, target: { label: Number that shows if it worked }, line: 1 }
+          - { do: zoom, target: { label: Topic }, scale: 1.6, line: 1 }
           - { do: type, target: { label: Topic }, text: "Goa in May: the last 12 seats", line: 1 }
           - { do: select, target: { label: Channel and format }, option: "Email campaign email", line: 1 }
           - { do: select, target: { label: Goal it serves }, option: "30 family bookings for May trips", line: 2 }
@@ -253,8 +254,10 @@ chapters:
             hi: भेजने के बाद, वही आँकड़ा देखिए जिसका आपने नाम लिया था। अगर Qualified leads वहीं का वहीं रहे, तो डिज़ाइन से पहले ऑफ़र बदलिए।
         steps:
           - { do: scroll, target: { label: Email to send }, line: 0 }
+          - { do: zoom, target: { label: Email to send }, scale: 1.4, line: 0 }
           - { do: ring, target: { label: Email to send }, line: 0 }
           - { do: click, target: { text: Test two subject lines, exact: true }, line: 1 }
+          - { do: zoom, target: { label: Second subject line (optional) }, scale: 1.4, line: 1 }
           - { do: ring, target: { label: Second subject line (optional) }, line: 1 }
       - id: teaser
         type: motion

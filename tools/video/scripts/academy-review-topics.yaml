@@ -163,8 +163,10 @@ chapters:
             hi: Add theme दबाते ही गिनती शुरू हो जाती है। यहाँ हम उससे पहले रुकते हैं।
         steps:
           - { do: ring, target: { text: "Matched by your words, not by AI" }, line: 0 }
+          - { do: zoom, target: { css: 'li[aria-label="Complaints (review flags)"]' }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: "Complaints (review flags)", exact: true }, line: 1 }
           - { do: scroll, target: { label: Name }, line: 2 }
+          - { do: zoom, target: { label: Name }, scale: 1.5, line: 2 }
           - { do: type, target: { label: Name }, text: "App problems", line: 2 }
           - { do: type, target: { label: Words or phrases }, text: "payment, booking failed, app was slow, crash, stuck, OTP", line: 2 }
           - { do: ring, target: { role: button, name: Add theme }, line: 3 }
@@ -234,9 +236,11 @@ chapters:
             hi: Show messages दबाइए। यह रहे आँकड़े के पीछे के मैसेज, हूबहू। ऐप ठीक करने वाली टीम पढ़ सकती है कि ठीक-ठीक क्या बिगड़ा।
         steps:
           - { do: scroll, target: { css: 'li[aria-label="App problems"]' }, line: 0 }
+          - { do: zoom, target: { css: 'li[aria-label="App problems"]' }, scale: 1.5, line: 0 }
           - { do: ring, target: { css: 'li[aria-label="App problems"]' }, line: 0 }
           - { do: click, target: { css: 'li[aria-label="App problems"] a' }, line: 1 }
           - { do: scroll, target: { role: region, name: Messages about App problems }, line: 1 }
+          - { do: zoom, target: { role: region, name: Messages about App problems }, scale: 1.5, line: 1 }
           - { do: ring, target: { role: region, name: Messages about App problems }, line: 1 }
 
   - id: apply

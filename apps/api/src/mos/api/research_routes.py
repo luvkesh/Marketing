@@ -137,6 +137,9 @@ class ResearchFindingOut(BaseModel):
     status: Literal["active", "archived"]
     data_realm: str
     created_by_type: str
+    created_by_id: UUID | None = Field(
+        default=None, description="The person who recorded it, when a person did."
+    )
     proposed_by_execution_id: UUID | None = Field(
         description="The research agent's run that proposed it, when a person accepted it."
     )
@@ -181,6 +184,7 @@ def _finding_out(finding: ResearchFinding, cited: list[svc.Cited]) -> ResearchFi
         status=finding.status,
         data_realm=finding.data_realm,
         created_by_type=finding.created_by_type,
+        created_by_id=finding.created_by_id if finding.created_by_type == "user" else None,
         proposed_by_execution_id=finding.proposed_by_execution_id,
         created_at=finding.created_at,
         archived_at=finding.archived_at,

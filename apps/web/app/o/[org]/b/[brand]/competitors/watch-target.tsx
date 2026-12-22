@@ -1,7 +1,9 @@
 "use client";
 
 import { Field, Input, Select } from "@mos/ui";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { watchHint } from "@/lib/competitors";
 
 const TARGET: Record<string, { label: string; placeholder: string; hint?: string }> = {
   page: { label: "Page address", placeholder: "https://…" },
@@ -13,17 +15,47 @@ const TARGET: Record<string, { label: string; placeholder: string; hint?: string
   },
 };
 
+export interface WatchCompetitor {
+  id: string;
+  name: string;
+  domains: string[];
+}
+
 /**
- * "What to watch" and the box for it: the box's label, example and hint follow the choice,
- * so a page asks for an address and Instagram for a username.
+ * "Competitor", "What to watch" and the box for it: the box's label, example and hint follow
+ * the choices, so a page asks for an address on the chosen competitor's own sites and
+ * Instagram for a username.
  */
-export function WatchTarget({ domains }: { domains: Record<string, string[]> }) {
+export function WatchTarget({ competitors }: { competitors: WatchCompetitor[] }) {
+  const first = competitors[0]?.id ?? "";
+  const [competitor, setCompetitor] = useState(first);
   const [kind, setKind] = useState("page");
+  const ref = useRef<HTMLDivElement>(null);
+  // The form resets after a watch is added: the choices go back with it.
+  useEffect(() => {
+    const form = ref.current?.closest("form");
+    if (!form) return;
+    const reset = () => {
+      setCompetitor(first);
+      setKind("page");
+    };
+    form.addEventListener("reset", reset);
+    return () => form.removeEventListener("reset", reset);
+  }, [first]);
   const words = TARGET[kind] ?? TARGET.page!;
-  const sites = [...new Set(Object.values(domains).flat())];
-  const hint = kind === "page" && sites.length ? `A page on ${sites.slice(0, 3).join(", ")}.` : words.hint;
+  const sites = competitors.find((c) => c.id === competitor)?.domains ?? [];
+  const hint = kind === "page" ? (watchHint(sites) ?? words.hint) : words.hint;
   return (
-    <>
+    <div ref={ref} className="flex flex-col gap-3">
+      <Field id="competitor_id" label="Competitor">
+        <Select id="competitor_id" name="competitor_id" value={competitor} onChange={(e) => setCompetitor(e.target.value)}>
+          {competitors.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
       <Field id="kind" label="What to watch">
         <Select id="kind" name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="page">A page on their website (prices, offers)</option>
@@ -34,6 +66,6 @@ export function WatchTarget({ domains }: { domains: Record<string, string[]> }) 
       <Field id="target" label={words.label} hint={hint}>
         <Input id="target" name="target" placeholder={words.placeholder} required />
       </Field>
-    </>
+    </div>
   );
 }

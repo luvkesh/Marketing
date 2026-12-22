@@ -1,4 +1,4 @@
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { ConfirmAction } from "@/components/confirm-action";
@@ -276,14 +276,17 @@ export default async function Competitors({
             action={addCompetitor.bind(null, org, brand)}
             submitLabel="Add competitor"
             resetOnSuccess
-            className="grid gap-3 sm:grid-cols-2"
           >
-            <Field id="competitor-name" label="Name">
-              <Input id="competitor-name" name="name" required maxLength={200} />
-            </Field>
-            <Field id="competitor-domains" label="Websites (comma separated)">
-              <Input id="competitor-domains" name="domains" placeholder="example.com" />
-            </Field>
+            {/* The fields have a grid of their own: a refusal the form shows stays above them,
+                not in a grid cell that pushes the fields around. */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="competitor-name" label="Name">
+                <Input id="competitor-name" name="name" required maxLength={200} />
+              </Field>
+              <Field id="competitor-domains" label="Websites (comma separated)">
+                <Input id="competitor-domains" name="domains" placeholder="example.com" />
+              </Field>
+            </div>
           </ActionForm>
         </Card>
       </section>
@@ -300,16 +303,7 @@ export default async function Competitors({
               resetOnSuccess
               className="flex flex-col gap-3"
             >
-                <Field id="competitor_id" label="Competitor">
-                  <Select id="competitor_id" name="competitor_id" defaultValue={competitors[0]!.id}>
-                    {competitors.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              <WatchTarget domains={Object.fromEntries(competitors.map((c) => [c.id, c.domains]))} />
+              <WatchTarget competitors={competitors.map((c) => ({ id: c.id, name: c.name, domains: c.domains }))} />
               <Disclosure label="More options" openLabel="Fewer options" keepMounted>
                 <div className="flex flex-col gap-3 pt-2">
                   <Field id="label" label="Name it (optional)">

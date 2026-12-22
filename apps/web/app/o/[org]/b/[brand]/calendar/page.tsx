@@ -202,8 +202,8 @@ export default async function Calendar({
               reschedule={canPlan ? rescheduleEntry.bind(null, org, brand) : null}
             />
           ) : null}
-          {view === "list" ? <ListView entries={entries} names={names} href={href} marks={marks} /> : null}
-          {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} canPlan={canPlan} /> : null}
+          {view === "list" ? <ListView entries={entries} names={names} href={href} marks={marks} now={now} /> : null}
+          {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} canPlan={canPlan} now={now} /> : null}
           {view === "timeline" ? (
             <Timeline start={p.start} end={p.end} campaigns={campaigns} entries={entries} campaignsHref={`${base}/campaigns`} />
           ) : null}

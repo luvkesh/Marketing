@@ -31,6 +31,11 @@ export function nowIn(timeZone: string, now: Date = new Date()): string {
 /** Whether a planned time (the brand's wall clock) is at or before `now` (from nowIn). */
 export const hasPassed = (plannedLocal: string, now: string): boolean => plannedLocal.slice(0, 19) <= now.slice(0, 19);
 
+/** The tag on a missed entry, the same in every Calendar view (Month, Week, List, Board). */
+export const TIME_PASSED = "Time passed";
+/** The same in a chip's accessible name and tooltip. */
+export const TIME_PASSED_WORDS = "its time has passed";
+
 /** A planned entry whose time passed without it going further: shown as missed. */
 export const isOverdue = (e: { status: string; planned_local: string }, now: string): boolean =>
   e.status === "planned" && hasPassed(e.planned_local, now);

@@ -15,10 +15,10 @@ export function kindLabel(kind: string): string {
 
 /**
  * Where planning stands for an event (rule season-plan@2), in plain words. The count is of
- * the posts planned for it: their topic or brief names the event.
+ * its posts on the calendar, ideas included (so not "planned"): their topic or brief names the event.
  */
 export function behindLabel(behind: string | null, planned: number): { label: string; tone: Tone } {
-  if (planned > 0) return { label: `${planned} ${planned === 1 ? "post" : "posts"} planned for it`, tone: "success" };
+  if (planned > 0) return { label: `${planned} ${planned === 1 ? "post" : "posts"} on the calendar for it`, tone: "success" };
   if (behind === "publish") return { label: "Late: posts should be out", tone: "danger" };
   if (behind === "brief") return { label: "Behind: brief it now", tone: "warning" };
   if (behind === "plan") return { label: "Time to start planning", tone: "info" };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { blankPart, parseDates, parseDay, parseEvents, parseTime, scheduleLabel, seriesLine, STARTERS, toPart, wallClock, type Series } from "@/lib/post-series";
+import { blankPart, parseDates, parseDay, parseEvents, parseTime, SCHEDULES, scheduleLabel, seriesLine, STARTERS, toPart, wallClock, type Series } from "@/lib/post-series";
 
 describe("campaign creator text", () => {
   it("reads dates the Indian way and the ISO way", () => {
@@ -108,5 +108,12 @@ describe("campaign creator text", () => {
     expect(weekly({ every: "0", count: "8" })).toEqual(["Every how many weeks: a number from 1 to 60."]);
     expect(weekly({ every: "1", count: "0" })).toEqual(["How many posts: a number from 1 to 60."]);
     expect(weekly({ every: "1", start: "2027-03-10", end: "2027-03-01" })).toEqual(["The last day is before the first day."]);
+  });
+});
+
+describe("the \"When the posts go out\" switcher (R1-13)", () => {
+  it("has short words, so its five choices fit one row", () => {
+    expect(SCHEDULES.map((s) => s.label)).toEqual(["Weekly", "Daily", "Every few days", "On dates", "Before events"]);
+    expect(SCHEDULES.map((s) => s.label).join("").length).toBeLessThanOrEqual(50);
   });
 });

@@ -374,10 +374,23 @@ export function problemState(error: unknown, fallback = "That did not work. Try 
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
   }
+  if (error.code === "percent_out_of_range") return { error: percentMessage(error.detail) };
   return {
     error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),
     details: problemDetails(error.code, error.detail, error.title),
   };
+}
+
+/**
+ * A target outside 0 to 100% (or -100 to 100% for a difference). The API's title names the
+ * number by its registry name ("Conversion rate is a percentage…"), which is not what the
+ * picker calls it, so the message does not name it.
+ */
+function percentMessage(detail: unknown): string {
+  const d = detail && typeof detail === "object" && !Array.isArray(detail) ? (detail as Record<string, unknown>) : {};
+  const which = { baseline_value: "starting point", target_value: "target", floor_value: "lowest acceptable" }[String(d.field)] ?? "value";
+  const low = typeof d.min === "string" && d.min.trim() ? d.min : "0";
+  return `This number is a percentage, so the ${which} must be between ${low} and 100.`;
 }
 
 /** The API's title for a request its schema refused (the reasons are in the detail). */

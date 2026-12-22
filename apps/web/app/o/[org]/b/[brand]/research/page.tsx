@@ -7,6 +7,7 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { can, roleIn } from "@/lib/roles";
+import { teamOf } from "@/lib/team-names";
 import { todayIn } from "@/lib/when";
 import {
   bestAllowed,
@@ -20,6 +21,7 @@ import {
   GRADES,
   KIND_LABEL,
   percent,
+  recordedBy,
   snapshotHref,
   type Source,
   sourceHref,
@@ -69,6 +71,10 @@ export default async function Research({
   ]);
   // Recording findings and adding sources is for the roles that write knowledge.
   const canWrite = can(roleIn(me, org), "knowledge.write");
+  // Names for "Recorded … by": read only when a person recorded one that is not the caller's.
+  const team = findings.some((f) => f.created_by_type === "user" && f.created_by_id && f.created_by_id !== me.id)
+    ? await teamOf(client, org, brand, me.id)
+    : { names: {} };
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const reading = captures.some((c) => c.status === "requested");
   const cited = sources.find((s) => s.id === query.cite);
@@ -137,7 +143,7 @@ export default async function Research({
                     </div>
                   </div>
                   <p className="text-[12px] text-fg-muted">
-                    Recorded {day(f.created_at)} by {f.created_by_type === "agent" ? "the AI researcher" : "someone on your team"}
+                    Recorded {day(f.created_at)} by {recordedBy(f, me.id, team.names)}
                     {f.proposed_by_execution_id ? ", proposed by the AI researcher" : ""}
                   </p>
                   <div>

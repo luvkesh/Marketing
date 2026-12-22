@@ -136,11 +136,39 @@ export function scheduleInWords(schedule: string, timezone: string): string {
 }
 
 /**
+ * Old names some browsers still list (Chromium gives Asia/Calcutta, not Asia/Kolkata), with
+ * today's name: the list shows each place once, by its current name.
+ */
+const ZONE_ALIASES: Readonly<Record<string, string>> = {
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Europe/Kiev": "Europe/Kyiv",
+  "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+  "Atlantic/Faeroe": "Atlantic/Faroe",
+  "Pacific/Ponape": "Pacific/Pohnpei",
+  "Pacific/Truk": "Pacific/Chuuk",
+  "America/Godthab": "America/Nuuk",
+  "Etc/UTC": "UTC",
+};
+
+/** Today's name of a zone (an old alias becomes the current one). */
+export const canonicalZone = (zone: string): string => ZONE_ALIASES[zone] ?? zone;
+
+/**
  * The time zones to choose from: the brand's first, then every zone the runtime knows, A to
- * Z. `all` is `Intl.supportedValuesOf("timeZone")` where there is one.
+ * Z, each place once (old aliases fold into today's name) and UTC always among them. `all`
+ * is `Intl.supportedValuesOf("timeZone")` where there is one.
  */
 export function zoneChoices(brandZone: string, all: readonly string[]): string[] {
-  const rest = [...new Set(all)].filter((z) => z !== brandZone && isTimeZone(z)).sort();
+  const brand = canonicalZone(brandZone);
+  const names = [...all, "UTC"].map((z) => {
+    const now = canonicalZone(z);
+    // The current name only if this runtime knows it (an old runtime may know only the alias).
+    return now !== z && !isTimeZone(now) ? z : now;
+  });
+  const rest = [...new Set(names)].filter((z) => z !== brandZone && canonicalZone(z) !== brand && isTimeZone(z)).sort();
   return [brandZone, ...rest];
 }
 

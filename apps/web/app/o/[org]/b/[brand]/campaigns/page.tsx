@@ -1,4 +1,4 @@
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import { CalendarPlus, ChartColumn, Megaphone, Target } from "lucide-react";
 import Link from "next/link";
 
@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { kpiName } from "@/lib/kpi-names";
 import {
   type Campaign,
   CAMPAIGN_MOVES,
@@ -16,6 +17,8 @@ import {
   campaignTime,
   campaignView,
   indent,
+  emptyView,
+  finishedMessage,
   isOpen,
   parentLabel,
   selfAndBelow,
@@ -57,7 +60,9 @@ export default async function Campaigns({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { org, brand } = await params;
-  const current = campaignView((await searchParams).view);
+  const query = await searchParams;
+  const current = campaignView(query.view);
+  const done = finishedMessage(query);
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/campaigns`);
@@ -97,13 +102,13 @@ export default async function Campaigns({
   const names = {
     campaign: new Map(all.map((c) => [c.id, c.name])),
     objective: new Map(objectives.map((o) => [o.id, o.name])),
-    kpi: new Map(kpis.map((k) => [k.key, k.name])),
+    kpi: new Map(kpis.map((k) => [k.key, kpiName(k.key, k.name)])),
     strategy: new Map(strategies.map((s) => [s.id, `${s.title}, version ${s.version}`])),
   };
   const choices: Choices = {
     parents: all.filter(isOpen).map((c) => ({ id: c.id, label: parentLabel(c), parentId: c.parent_id })),
     objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
-    kpis: kpis.map((k) => ({ id: k.key, label: k.name })),
+    kpis: kpis.map((k) => ({ id: k.key, label: kpiName(k.key, k.name) })),
     strategies: strategies
       .filter((s) => s.status === "approved")
       .map((s) => ({ id: s.id, label: `${s.title}, version ${s.version} (${dateRange(s.period_start, s.period_end)})` })),
@@ -115,6 +120,11 @@ export default async function Campaigns({
         title="Campaigns"
         description="Your campaigns, from a year-long programme to a short burst inside it. Each names its goals and the numbers that prove it works."
       />
+      {done ? (
+        <div role="status" className="mb-4">
+          <InlineAlert tone="success" title={done} />
+        </div>
+      ) : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="camp-stats" aria-label="Campaigns at a glance">
@@ -142,12 +152,18 @@ export default async function Campaigns({
           {shown.length === 0 ? (
             <Card>
               <EmptyState
-                title={current === "finished" ? "Nothing finished yet" : "No campaigns yet"}
+                title={emptyView(current, all.length).title}
                 icon={current === "finished" ? undefined : Megaphone}
               >
-                {current === "finished" ? (
-                  "Completed and cancelled campaigns move here."
-                ) : (
+                {current === "running" && all.length > 0 ? (
+                  <>
+                    Your other campaigns are under{" "}
+                    <Link href={`${base}/campaigns?view=finished`} className="text-accent hover:underline">
+                      Finished
+                    </Link>
+                    .
+                  </>
+                ) : emptyView(current, all.length).text ?? (
                   <>
                     Add a campaign with the form, then the smaller campaigns and{" "}
                     <GlossaryTerm id="flight">short bursts</GlossaryTerm> inside it.

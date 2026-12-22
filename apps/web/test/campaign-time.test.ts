@@ -78,3 +78,23 @@ describe("campaignProblem", () => {
     expect(campaignProblem(error).error).toBe("A sub-campaign must run inside 1 Jan 2027 to 30 Jun 2027, the dates of World Cup 2027 season.");
   });
 });
+
+describe("a campaign that leaves the list (R1-09)", () => {
+  it("says on the page what happened, from the address the action sends it to", async () => {
+    const { emptyView, finishedMessage, finishedQuery } = await import("@/lib/campaigns");
+    const query = Object.fromEntries(
+      new URLSearchParams(finishedQuery("Diwali", "cancelled", { cancelled: 8, failed: 0, kept: 0, left: 0 })),
+    );
+    expect(finishedMessage(query)).toBe('"Diwali" is cancelled. It is under Finished. 8 posts on the Calendar cancelled too.');
+    expect(finishedMessage(Object.fromEntries(new URLSearchParams(finishedQuery("Q1", "completed"))))).toBe(
+      '"Q1" is completed. It is under Finished.',
+    );
+    expect(finishedMessage({ done: "cancelled", posts: "-3" })).toBe(
+      "The campaign is cancelled. It is under Finished. It had no posts waiting on the Calendar.",
+    );
+    expect(finishedMessage({})).toBeNull();
+    expect(emptyView("running", 1).title).toBe("Nothing running or planned");
+    expect(emptyView("running", 0).title).toBe("No campaigns yet");
+    expect(emptyView("finished", 3).title).toBe("Nothing finished yet");
+  });
+});

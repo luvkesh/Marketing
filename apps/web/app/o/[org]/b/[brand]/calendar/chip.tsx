@@ -7,14 +7,14 @@ import { type DragEvent, useOptimistic, useState, useTransition } from "react";
 import { ChannelTile } from "@/components/channel-logo";
 import { channelColour, type Entry, ENTRY_STATUS, onDay, placement, timeOf } from "@/lib/calendar";
 import { STATUS_ICON } from "@/lib/calendar-icons";
-import { isOverdue } from "@/lib/calendar-past";
+import { isOverdue, TIME_PASSED, TIME_PASSED_WORDS } from "@/lib/calendar-past";
 import type { FormState } from "@/lib/form";
 import type { PostMark } from "@/lib/publishing";
 
 export type Marks = Readonly<Record<string, PostMark>>;
 export type Reschedule = (entry: string, version: number, plannedLocal: string) => Promise<FormState>;
 
-const MISSED = "its time has passed";
+const MISSED = TIME_PASSED_WORDS;
 const DRAG_TYPE = "application/x-mos-calendar-entry";
 const byTime = (a: Entry, b: Entry) => a.planned_local.localeCompare(b.planned_local);
 
@@ -64,19 +64,23 @@ export function Chip({
       {words ? mark.label : mark.label.replace(/^Post /, "").replace(/^./, (c) => c.toUpperCase())}
     </span>
   ) : null;
+  // A missed entry says so in words in every layout, a month day's one-line chip too.
+  const passedTag = overdue ? (
+    <span className="cal-chip-tag" data-tone="warning">
+      {TIME_PASSED}
+    </span>
+  ) : null;
   const statusTag = words ? (
     <>
       <span className="cal-chip-tag" data-tone={status.tone}>
         <StatusIcon aria-hidden="true" className="cal-chip-tag-icon" />
         {status.label}
       </span>
-      {overdue ? (
-        <span className="cal-chip-tag" data-tone="warning">
-          Time passed
-        </span>
-      ) : null}
+      {passedTag}
     </>
-  ) : null;
+  ) : (
+    passedTag
+  );
   return (
     <Link
       href={href}

@@ -8,6 +8,7 @@ import type {
 } from "react";
 
 import { cn } from "./cn";
+import { DateInput } from "./date-input";
 
 const control = [
   "w-full rounded-xl border border-border/80 bg-field px-3.5 text-[14px] text-fg placeholder:text-fg-muted/70",
@@ -17,7 +18,11 @@ const control = [
   "aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/20",
 ].join(" ");
 
+/** Fields Safari draws as a value even when empty: they mark the empty state (DateInput). */
+const DATE_TYPES = new Set(["date", "datetime-local", "time", "month", "week"]);
+
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  if (props.type && DATE_TYPES.has(props.type)) return <DateInput className={cn(control, "h-10", className)} {...props} />;
   return <input className={cn(control, "h-10", className)} {...props} />;
 }
 

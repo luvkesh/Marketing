@@ -74,6 +74,45 @@ export function campaignView(value: string | undefined): CampaignView {
   return CAMPAIGN_VIEWS.includes(value as CampaignView) ? (value as CampaignView) : "running";
 }
 
+/**
+ * A campaign that was completed or cancelled leaves the "Running and planned" list, and the
+ * message of the form on its tile went with it. The page shows the result instead, from the
+ * address the action sends it to (`?done=cancelled&posts=8…`).
+ */
+export type DoneCounts = { cancelled: number; failed: number; kept: number; left: number };
+
+export function finishedQuery(name: string, to: "completed" | "cancelled", counts?: DoneCounts): string {
+  const q = new URLSearchParams({ done: to, name: name.slice(0, 200) });
+  if (counts) {
+    q.set("posts", String(counts.cancelled));
+    q.set("failed", String(counts.failed));
+    q.set("kept", String(counts.kept));
+    q.set("left", String(counts.left));
+  }
+  return q.toString();
+}
+
+/** The page's message for that address, or null. */
+export function finishedMessage(query: Record<string, string | undefined>): string | null {
+  const name = (query.name ?? "").trim();
+  const what = name ? `"${name}"` : "The campaign";
+  const n = (key: string) => {
+    const v = Number(query[key] ?? "0");
+    return Number.isInteger(v) && v >= 0 ? v : 0;
+  };
+  if (query.done === "completed") return `${what} is completed. It is under Finished.`;
+  if (query.done !== "cancelled") return null;
+  const posts = cancelledPostsLine({ cancelled: n("posts"), failed: n("failed"), kept: n("kept"), left: n("left") });
+  return `${what} is cancelled. It is under Finished. ${posts}`;
+}
+
+/** The empty list's words: for one view, saying where the campaigns are when there are some. */
+export function emptyView(view: CampaignView, total: number): { title: string; text: string | null } {
+  if (view === "finished") return { title: "Nothing finished yet", text: "Completed and cancelled campaigns move here." };
+  if (view === "running" && total > 0) return { title: "Nothing running or planned", text: "Your other campaigns are under Finished." };
+  return { title: "No campaigns yet", text: null };
+}
+
 /** Indentation for a depth in the tree (at most four levels). */
 export const INDENT = ["", "ml-6", "ml-12", "ml-18"] as const;
 export const indent = (depth: number) => INDENT[Math.min(depth, INDENT.length - 1)];

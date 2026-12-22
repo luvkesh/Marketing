@@ -100,7 +100,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await page.waitForURL(/view=list/);
   const row = page.getByRole("row", { name: /Hill-station guide/ });
   await expect(row).toContainText("Revenue growth");
-  await expect(row).toContainText("Return on ad spend (attributed)");
+  await expect(row).toContainText("Sales for each unit spent on ads");
   await expect(row).toContainText("Monsoon");
 
   // Board: moving is a button, no dragging needed.

@@ -117,9 +117,11 @@ export default async function Objectives({
                 </InlineAlert>
               ) : null}
               {ended.length > 0 ? (
-                <p className="text-[13px] text-fg-muted">
-                  {ended.length === 1 ? `“${ended[0]?.name}” has ended` : `${ended.length} goals have ended`} but still take a
-                  share. Mark a goal achieved or archived on its page to leave it out.
+                <p className="mb-2 text-[13px] text-fg-muted">
+                  {ended.length === 1
+                    ? `“${ended[0]?.name}” has ended but still takes a share.`
+                    : `${ended.length} goals have ended but still take a share.`}{" "}
+                  Mark a goal achieved or archived on its page to leave it out.
                 </p>
               ) : null}
               <WeightAllocator

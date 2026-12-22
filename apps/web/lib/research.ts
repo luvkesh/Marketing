@@ -105,6 +105,20 @@ export function citationsFrom(form: FormData): Citation[] {
 }
 
 /** A day as people in India read it ("12 Dec 2026"). */
+/**
+ * Who recorded a finding, after "by": "you", the person's name, or "a person" when the team
+ * cannot be read (a one-person business is not a "team", so the words do not say one).
+ */
+export function recordedBy(
+  f: { created_by_type: string; created_by_id?: string | null },
+  me: string,
+  names: Readonly<Record<string, string>>,
+): string {
+  if (f.created_by_type === "agent") return "the AI researcher";
+  if (f.created_by_id && f.created_by_id === me) return "you";
+  return (f.created_by_id && names[f.created_by_id]) || "a person";
+}
+
 export function day(iso: string): string {
   return new Date(iso).toLocaleDateString("en-IN", {
     timeZone: "Asia/Kolkata",

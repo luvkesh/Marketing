@@ -39,7 +39,8 @@ export function PillarRows({ id, initial = [] }: { id: string; initial?: PillarR
         What the posts are about. A share of posts is optional; if you give one, give one to every theme, adding up to 100.
       </p>
       {rows.map((row, i) => (
-        <div key={keys[i]} className="flex flex-col gap-1.5 rounded-md border border-border p-2">
+        // Rows are not boxes inside the card (no box in a box): a divider sets each one apart.
+        <div key={keys[i]} className="flex flex-col gap-1.5 border-t border-border/60 pt-2 first-of-type:border-t-0 first-of-type:pt-0">
           <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-2">
             <Input
               aria-label={`Theme ${i + 1} name`}

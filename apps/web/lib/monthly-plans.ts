@@ -55,6 +55,22 @@ export function monthRange(today: string): { min: string; max: string } {
   return { min: today.slice(0, 7), max: d.toISOString().slice(0, 7) };
 }
 
+/**
+ * The months a plan may be asked for, as a list to choose from: value "2027-01" (what the form
+ * posts, as the month field did), label "January 2027". Safari on a Mac has no month picker,
+ * so a type="month" field there was a plain text box that wanted "2027-01" typed in.
+ */
+export function monthChoices(today: string): { value: string; label: string }[] {
+  const { min, max } = monthRange(today);
+  const out: { value: string; label: string }[] = [];
+  const d = new Date(`${min}-01T00:00:00Z`);
+  for (let value = min; value <= max; value = d.toISOString().slice(0, 7)) {
+    out.push({ value, label: monthLabel(value) });
+    d.setUTCMonth(d.getUTCMonth() + 1);
+  }
+  return out;
+}
+
 /** The first day of the month after the given day ("2027-12-15" → "2028-01-01"). */
 export function nextMonth(day: string): string {
   const d = new Date(`${day.slice(0, 7)}-01T00:00:00Z`);

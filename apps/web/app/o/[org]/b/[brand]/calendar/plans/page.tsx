@@ -6,6 +6,7 @@ import {
   InlineAlert,
   Input,
   PageHeader,
+  Select,
   Textarea,
 } from "@mos/ui";
 import { CalendarRange } from "lucide-react";
@@ -18,8 +19,8 @@ import { api, data } from "@/lib/api";
 import { todayIn } from "@/lib/calendar";
 import {
   IN_PROGRESS,
+  monthChoices,
   monthLabel,
-  monthRange,
   nextMonth,
   type Plan,
   PLAN_STATUS,
@@ -60,7 +61,7 @@ export default async function MonthlyPlans({
   const ready = planner.current_version !== null;
   const busy = plans.some((p) => IN_PROGRESS.includes(p.status));
   const suggested = nextMonth(todayIn(brandRow.timezone)).slice(0, 7);
-  const range = monthRange(todayIn(brandRow.timezone));
+  const months = monthChoices(todayIn(brandRow.timezone));
 
   return (
     <>
@@ -122,15 +123,18 @@ export default async function MonthlyPlans({
               resetOnSuccess
             >
               <Field id="plan-month" label="Month">
-                <Input
+                <Select
                   id="plan-month"
                   name="month"
-                  type="month"
                   defaultValue={suggested}
-                  min={range.min}
-                  max={range.max}
                   required
-                />
+                >
+                  {months.map((m) => (
+                    <option key={m.value} value={m.value}>
+                      {m.label}
+                    </option>
+                  ))}
+                </Select>
               </Field>
               <Field id="plan-wanted" label="How many entries" hint="1 to 60.">
                 <Input

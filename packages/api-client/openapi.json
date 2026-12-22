@@ -41570,6 +41570,19 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person who recorded it, when a person did.",
+            "title": "Created By Id"
+          },
           "created_by_type": {
             "title": "Created By Type",
             "type": "string"

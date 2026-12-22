@@ -3,10 +3,12 @@ import { Compass } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { SelfApproveTick } from "@/components/self-approve-form";
-import { SELF_APPROVED_LABEL } from "@/lib/approvals";
+import { SELF_APPROVE_NOTE_WROTE, SELF_APPROVED_LABEL } from "@/lib/approvals";
 import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { todayIn } from "@/lib/calendar";
 import { dateRange, dayLabel } from "@/lib/periods";
 import {
   byPeriod,
@@ -52,6 +54,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
     .filter((o) => o.status === "active")
     .map((o) => ({ id: o.id, name: o.name, start: o.timeframe_start, end: o.timeframe_end }));
   const groups = byPeriod(strategies);
+  const today = todayIn(await brandTimeZone(org, brand));
 
   return (
     <>
@@ -177,7 +180,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
                 <Textarea id="summary" name="summary" required maxLength={20000} rows={6} />
               </Field>
               <PillarRows id="new" />
-              <StrategyGoalChoices goals={activeObjectives} idPrefix="new" />
+              <StrategyGoalChoices goals={activeObjectives} idPrefix="new" today={today} />
             </ActionForm>
           </Card>
         </div>
@@ -382,15 +385,19 @@ function Actions({
   /** The caller wrote this version. */
   mine: boolean;
 }) {
+  // Each form is keyed on the version's state: React would otherwise keep a form's last message
+  // ("Sent for review.") across a round trip, as the forms sit in the same place on the card.
+  const at = `${s.id}-${s.status}-${s.version}-${s.submitted_at ?? ""}`;
   if (s.status === "draft" && may.write) {
     return (
       <div className="flex flex-col gap-3">
         <ActionForm
+          key={`review-${at}`}
           action={moveStrategy.bind(null, org, brand, s.id, "in_review")}
           submitLabel="Send for review"
           variant="secondary"
         />
-        <Disclosure key={`edit-${s.id}`} label="Edit draft" openLabel="Close the editor">
+        <Disclosure key={`edit-${at}`} label="Edit draft" openLabel="Close the editor">
           <ActionForm action={editStrategy.bind(null, org, brand, s.id)} submitLabel="Save draft" variant="secondary">
             <Field id={`title-${s.id}`} label="Title">
               <Input id={`title-${s.id}`} name="title" required maxLength={200} defaultValue={s.title} />
@@ -421,8 +428,8 @@ function Actions({
     return (
       <div className="flex flex-col gap-3">
         {may.approve && (!mine || s.you_may_self_approve) ? (
-          <ActionForm action={moveStrategy.bind(null, org, brand, s.id, "approved")} submitLabel="Approve">
-            {mine ? <SelfApproveTick id={`self-${s.id}`} /> : null}
+          <ActionForm key={`approve-${at}`} action={moveStrategy.bind(null, org, brand, s.id, "approved")} submitLabel="Approve">
+            {mine ? <SelfApproveTick id={`self-${s.id}`} note={SELF_APPROVE_NOTE_WROTE} /> : null}
             <Field id={`approve-note-${s.id}`} label="Note (optional)">
               <Input id={`approve-note-${s.id}`} name="note" minLength={3} maxLength={1000} />
             </Field>
@@ -430,7 +437,7 @@ function Actions({
         ) : mine ? (
           <p className="text-[13px] text-fg-muted">You wrote this version: waiting for someone else to approve it.</p>
         ) : null}
-        <Disclosure key={`back-${s.id}`} label="Send back to draft…" openLabel="Keep it in review">
+        <Disclosure key={`back-${at}`} label="Send back to draft…" openLabel="Keep it in review">
           <ActionForm
             action={moveStrategy.bind(null, org, brand, s.id, "draft")}
             submitLabel="Send back to draft"

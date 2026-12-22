@@ -250,12 +250,29 @@ describe("the daily approval digest", () => {
   });
 });
 
+describe("zoneChoices: each place once (R1-12)", () => {
+  it("folds old names into today's and always offers UTC", () => {
+    const zones = zoneChoices("Asia/Kolkata", ["Asia/Calcutta", "Asia/Kolkata", "Asia/Katmandu", "Europe/Kiev", "Europe/London"]);
+    expect(zones[0]).toBe("Asia/Kolkata");
+    expect(zones).not.toContain("Asia/Calcutta");
+    expect(zones).not.toContain("Asia/Katmandu");
+    expect(zones).not.toContain("Europe/Kiev");
+    expect(zones).toContain("Asia/Kathmandu");
+    expect(zones).toContain("Europe/Kyiv");
+    expect(zones).toContain("UTC");
+    expect(new Set(zones).size).toBe(zones.length);
+    // A brand saved with the old name keeps it first, with no second Kolkata.
+    expect(zoneChoices("Asia/Calcutta", ["Asia/Kolkata", "Europe/London"])).toEqual(["Asia/Calcutta", "Europe/London", "UTC"]);
+  });
+});
+
 describe("zoneChoices (bug sweep T1-26)", () => {
   it("puts the brand's zone first, then the known zones A to Z, leaving out unknown names", () => {
     expect(zoneChoices("Asia/Kolkata", ["Europe/London", "Mars/Olympus", "Asia/Kolkata", "America/New_York"])).toEqual([
       "Asia/Kolkata",
       "America/New_York",
       "Europe/London",
+      "UTC",
     ]);
   });
 });

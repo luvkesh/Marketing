@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
-import { CANCEL_WITH_CAMPAIGN, campaignFields, campaignProblem, cancelledPostsLine, entryRanges } from "@/lib/campaigns";
+import { CANCEL_WITH_CAMPAIGN, campaignFields, campaignProblem, entryRanges, finishedQuery } from "@/lib/campaigns";
 import { type FormState, optional, problemState } from "@/lib/form";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/campaigns`;
@@ -59,10 +60,12 @@ export async function moveCampaign(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
+  if (to === "completed") redirect(`${base(org, brand)}?${finishedQuery(result.data.name, to)}`);
   if (to !== "cancelled") return { ok: MOVED[to] };
   const posts = await cancelPosts(client, org, brand, result.data, form.get("cancel_posts") === "on");
   revalidatePath(`/o/${org}/b/${brand}/calendar`, "layout");
-  return { ok: `${MOVED[to]} ${cancelledPostsLine(posts)}` };
+  // The tile leaves this list, and its form's message with it: the page says what happened.
+  redirect(`${base(org, brand)}?${finishedQuery(result.data.name, to, posts)}`);
 }
 
 /**

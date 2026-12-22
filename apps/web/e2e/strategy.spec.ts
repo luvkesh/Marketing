@@ -137,7 +137,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   }
   await addCampaign("Year of travel", "Always on", "2027-01-01", "2027-12-31");
   await add.getByRole("button", { name: "Description, goals, numbers and strategy" }).click();
-  await add.getByRole("checkbox", { name: "Return on ad spend (attributed)" }).check();
+  await add.getByRole("checkbox", { name: "Sales for each unit spent on ads" }).check();
   await add.getByRole("button", { name: "Add campaign" }).click();
   await expect(add.getByText('Campaign "Year of travel" added.')).toBeVisible();
 
@@ -159,7 +159,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   const monsoon = page.getByRole("article", { name: "Monsoon getaways" });
   const flight = page.getByRole("article", { name: "Late flight" });
   await expect(year.getByText("Always on · 1 Jan 2027 to 31 Dec 2027")).toBeVisible();
-  await expect(year.getByRole("definition").filter({ hasText: "Return on ad spend (attributed)" })).toBeVisible();
+  await expect(year.getByRole("definition").filter({ hasText: "Sales for each unit spent on ads" })).toBeVisible();
   await expect(monsoon.getByText("part of Year of travel", { exact: false })).toBeVisible();
 
   // Started top-down.
@@ -184,6 +184,8 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   await flight.getByText("Cancel…").click();
   await flight.getByLabel("Why it is cancelled").fill("Folded into the monsoon flight");
   await flight.getByRole("button", { name: "Cancel campaign", exact: true }).click();
+  // The tile leaves the list; the page says what happened.
+  await expect(page.getByRole("status").getByText('"Late flight" is cancelled. It is under Finished.', { exact: false })).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(2);
 
   await monsoon.getByText("Edit").click();

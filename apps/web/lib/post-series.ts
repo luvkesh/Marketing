@@ -52,11 +52,15 @@ export const STORIES: {
 ];
 export const STORY_LABEL = Object.fromEntries(STORIES.map((s) => [s.value, s.label])) as Record<Story, string>;
 
+/**
+ * "When the posts go out". Short words, so the five fit one row of the switcher: longer ones
+ * wrapped in Safari and left "Before events" alone on a second line of the track.
+ */
 export const SCHEDULES: { value: ScheduleKind; label: string }[] = [
-  { value: "weekly", label: "Days of the week" },
-  { value: "daily", label: "Every day" },
+  { value: "weekly", label: "Weekly" },
+  { value: "daily", label: "Daily" },
   { value: "every_n_days", label: "Every few days" },
-  { value: "dates", label: "Chosen dates" },
+  { value: "dates", label: "On dates" },
   { value: "events", label: "Before events" },
 ];
 

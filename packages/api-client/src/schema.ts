@@ -28659,6 +28659,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Created By Id
+             * @description The person who recorded it, when a person did.
+             */
+            created_by_id?: string | null;
             /** Created By Type */
             created_by_type: string;
             /** Data Realm */

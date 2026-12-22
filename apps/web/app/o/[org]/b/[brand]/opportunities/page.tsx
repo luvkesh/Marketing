@@ -8,6 +8,9 @@ import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { todayIn } from "@/lib/calendar";
+import { goalEnded } from "@/lib/objectives";
 import {
   effectiveWeights,
   type Factor,
@@ -157,7 +160,9 @@ export default async function Opportunities({
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const audienceName = new Map(audiences.map((a) => [a.id, a.name]));
   const findingById = new Map(findings.map((f) => [f.id, f]));
-  const activeObjectives = objectives.filter((o) => o.status === "active");
+  // A goal that has already ended is not offered for new links (one already linked stays).
+  const today = todayIn(await brandTimeZone(org, brand));
+  const activeObjectives = objectives.filter((o) => o.status === "active" && !goalEnded(o.timeframe_end, today));
   const liveAudiences = audiences.filter((a) => a.status !== "archived");
   const activeFindings = findings.filter((f) => f.status === "active");
   const stale = opportunities.filter((o) => o.score.stale).length;

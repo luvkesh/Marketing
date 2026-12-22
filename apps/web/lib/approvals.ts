@@ -280,7 +280,11 @@ export const SELF_APPROVE_LABEL = "I wrote this myself and I'm the only approver
 
 /** Shown above that tick. */
 export const SELF_APPROVE_NOTE =
-  "You asked for this, and nobody else on your team can approve it. You can approve it yourself: it is marked as self-approved in the history.";
+  "You asked for this, and nobody else here can approve it. You can approve it yourself: it is marked as self-approved in the history.";
+
+/** The same note on something the person wrote (a strategy version), not asked for. */
+export const SELF_APPROVE_NOTE_WROTE =
+  "You wrote this version, and nobody else here can approve it. You can approve it yourself: it is marked as self-approved in the history.";
 
 /** The badge on a request its own asker approved. */
 export const SELF_APPROVED_LABEL = "Self-approved";

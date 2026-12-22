@@ -390,7 +390,11 @@ function words(text: string): string {
 
 /** A service's own reason as a sentence a person reads. */
 export function plainReason(text: string): string {
-  return sentence(words(text.replace(/^Value error, /, "")));
+  // A field the form calls something else ("account_ref: …" is the Ad account ID) by its label.
+  const labelled = text
+    .replace(/^Value error, /, "")
+    .replace(/\b[a-z]+(?:_[a-z0-9]+)+\b/g, (m) => (Object.hasOwn(FIELD_LABEL, m) ? FIELD_LABEL[m]! : m));
+  return sentence(words(labelled));
 }
 
 /**

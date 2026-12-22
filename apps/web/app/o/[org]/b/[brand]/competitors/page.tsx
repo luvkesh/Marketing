@@ -147,8 +147,12 @@ export default async function Competitors({
                     <div className="min-w-0">
                       <h3 className="font-medium">{comp.name}</h3>
                       <p className="text-[13px] text-fg-muted">
-                        {comp.domains.length ? comp.domains.join(", ") : "No website added"}
+                        {[
+                          comp.domains.length ? comp.domains.join(", ") : "No website added",
+                          ...(comp.social_handles.instagram ? [`Instagram @${comp.social_handles.instagram}`] : []),
+                        ].join(" · ")}
                       </p>
+                      {comp.notes ? <p className="text-[13px] text-fg-muted">{comp.notes}</p> : null}
                     </div>
                   </div>
                   {mine.length === 0 ? (
@@ -213,6 +217,18 @@ export default async function Competitors({
                               placeholder="example.com"
                               defaultValue={comp.domains.join(", ")}
                             />
+                          </Field>
+                          <Field id={`competitor-instagram-${comp.id}`} label="Instagram (optional)">
+                            <Input
+                              id={`competitor-instagram-${comp.id}`}
+                              name="instagram"
+                              placeholder="@example"
+                              maxLength={100}
+                              defaultValue={comp.social_handles.instagram ?? ""}
+                            />
+                          </Field>
+                          <Field id={`competitor-notes-${comp.id}`} label="What they do better or worse than you (optional)">
+                            <Input id={`competitor-notes-${comp.id}`} name="notes" maxLength={2000} defaultValue={comp.notes ?? ""} />
                           </Field>
                         </ActionForm>
                         <ConfirmAction

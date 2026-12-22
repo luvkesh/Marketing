@@ -247,7 +247,7 @@ export function CommandPalette({
               : failed
                 ? labels.failed
                 : q.length >= MIN_QUERY
-                  ? matchCount(labels, records.length, q)
+                  ? matchCount(labels, records.length, q, pages.length)
                   : labels.idle}
         </p>
       </dialog>

@@ -56,6 +56,7 @@ export const en = {
   "palette.searching": "Searching…",
   "palette.failed": "Search did not answer. Try again.",
   "palette.none": "No records match “{q}”.",
+  "palette.pagesOnly": "Only pages match “{q}”, no records.",
   "palette.one": "1 record matches “{q}”.",
   "palette.many": "{n} records match “{q}”.",
   "palette.idle": "Every page is listed; type to find a page or a record.",

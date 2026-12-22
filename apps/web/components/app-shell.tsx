@@ -278,7 +278,7 @@ export function AppShell({
   return (
     <MotionProvider>
       {/* The first stop for the keyboard: past the menu and the top bar, straight to the page. */}
-      <Button asChild variant="secondary" size="sm" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2.5 focus:z-50">
+      <Button asChild variant="secondary" size="sm" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2.5 focus:z-50 focus:h-9 focus:px-4">
         <a href="#main">Skip to content</a>
       </Button>
       <div

@@ -20359,10 +20359,22 @@ export interface components {
              */
             logo_in_scene: boolean;
             /**
+             * Logo Place
+             * @default with_words
+             * @enum {string}
+             */
+            logo_place: "with_words" | "upper" | "middle" | "lower";
+            /**
              * Logo Reveal
              * @default true
              */
             logo_reveal: boolean;
+            /**
+             * Logo Size
+             * @default medium
+             * @enum {string}
+             */
+            logo_size: "small" | "medium" | "large";
             /**
              * On Screen
              * @description The call to action.

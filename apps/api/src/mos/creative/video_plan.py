@@ -51,6 +51,11 @@ HookKind = Literal[
 ]
 Camera = Literal["static", "slow_push_in", "pull_back", "pan", "orbit", "handheld", "top_down"]
 TextPlace = Literal["upper", "middle", "lower"]
+# Where the logo sits in the end frame: with the words (above them), or at the top, in the
+# middle or at the bottom of the safe area; and how wide, as a share of the safe width.
+LogoPlace = Literal["with_words", "upper", "middle", "lower"]
+LogoSize = Literal["small", "medium", "large"]
+LOGO_WIDTH: Final[dict[str, float]] = {"small": 0.22, "medium": 1 / 3, "large": 0.5}
 FormatId = Literal["shorts", "reel", "post", "square"]
 Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 
@@ -238,6 +243,8 @@ class Ending(_Strict):
     logo_in_scene: bool = False
     # The brand's logo is revealed as part of the end frame's design, not stamped on.
     logo_reveal: bool = True
+    logo_place: LogoPlace = "with_words"
+    logo_size: LogoSize = "medium"
     voice: str | None = Field(default=None, max_length=300)
 
 

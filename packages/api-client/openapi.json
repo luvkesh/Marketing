@@ -21092,10 +21092,31 @@
             "title": "Logo In Scene",
             "type": "boolean"
           },
+          "logo_place": {
+            "default": "with_words",
+            "enum": [
+              "with_words",
+              "upper",
+              "middle",
+              "lower"
+            ],
+            "title": "Logo Place",
+            "type": "string"
+          },
           "logo_reveal": {
             "default": true,
             "title": "Logo Reveal",
             "type": "boolean"
+          },
+          "logo_size": {
+            "default": "medium",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "title": "Logo Size",
+            "type": "string"
           },
           "on_screen": {
             "description": "The call to action.",

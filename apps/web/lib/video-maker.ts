@@ -2,7 +2,8 @@ import type { components } from "@mos/api-client";
 
 export type Storyboard = components["schemas"]["Storyboard"];
 export type VideoProject = components["schemas"]["VideoProjectOut"];
-export type VideoProjectSummary = components["schemas"]["VideoProjectSummaryOut"];
+export type VideoProjectSummary =
+  components["schemas"]["VideoProjectSummaryOut"];
 export type Presenter = components["schemas"]["PresenterOut"];
 export type VideoOptions = components["schemas"]["VideoOptionsOut"];
 export type FormatId = VideoProject["formats"][number];
@@ -20,7 +21,14 @@ export const SCENE_ROWS = 6;
  * plan ("same_camera"), so a plan written without touching the camera lists must not start
  * with every scene on a still camera.
  */
-export const SCENE_CAMERAS = ["static", "pan", "slow_push_in", "handheld", "pull_back", "top_down"] as const;
+export const SCENE_CAMERAS = [
+  "static",
+  "pan",
+  "slow_push_in",
+  "handheld",
+  "pull_back",
+  "top_down",
+] as const;
 
 export const FORMAT_LABEL: Record<FormatId, string> = {
   shorts: "YouTube Shorts",
@@ -65,7 +73,10 @@ export const STATUS_LABEL: Record<VideoProject["status"], string> = {
   failed: "Did not finish",
 };
 
-export const STATUS_TONE: Record<VideoProject["status"], "neutral" | "info" | "success" | "danger"> = {
+export const STATUS_TONE: Record<
+  VideoProject["status"],
+  "neutral" | "info" | "success" | "danger"
+> = {
   draft: "neutral",
   making: "info",
   cutting: "info",
@@ -82,24 +93,39 @@ export function placeOf(where: string): string {
   return "Whole video";
 }
 
-const get = (form: FormData, key: string): string => String(form.get(key) ?? "").trim();
+const get = (form: FormData, key: string): string =>
+  String(form.get(key) ?? "").trim();
 const on = (form: FormData, key: string): boolean => form.get(key) === "on";
 const seconds = (form: FormData, key: string, fallback: number): number => {
   const n = Number(get(form, key));
   return Number.isFinite(n) && n > 0 ? n : fallback;
 };
-const optional = (form: FormData, key: string): string | null => get(form, key) || null;
+const optional = (form: FormData, key: string): string | null =>
+  get(form, key) || null;
 
-function pick<T extends string>(value: string, allowed: readonly T[], fallback: T): T {
-  return (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+function pick<T extends string>(
+  value: string,
+  allowed: readonly T[],
+  fallback: T,
+): T {
+  return (allowed as readonly string[]).includes(value)
+    ? (value as T)
+    : fallback;
 }
 
 const HOOK_KINDS = Object.keys(HOOK_LABEL) as HookKind[];
 const CAMERAS = Object.keys(CAMERA_LABEL) as Camera[];
 const PACES: Pace[] = ["slow", "comfortable", "fast"];
 const LOOKS: Look[] = ["minimal", "clean", "bold"];
-const FONTS: FontId[] = ["elegant_serif", "editorial_serif", "clean_sans", "bold_display"];
+const FONTS: FontId[] = [
+  "elegant_serif",
+  "editorial_serif",
+  "clean_sans",
+  "bold_display",
+];
 const PLACES = ["upper", "middle", "lower"] as const;
+const LOGO_ENDS = ["with_words", "upper", "middle", "lower", "none"] as const;
+const LOGO_SIZES = ["small", "medium", "large"] as const;
 export const FORMATS = Object.keys(FORMAT_LABEL) as FormatId[];
 
 /**
@@ -110,7 +136,7 @@ export function storyboardFrom(form: FormData): Storyboard {
   const scenes: Storyboard["scenes"] = [];
   for (let i = 1; i <= SCENE_ROWS; i++) {
     const visual = get(form, `scene${i}_visual`);
-    if (!visual) continue;
+    if (!visual || on(form, `scene${i}_skip`)) continue;
     scenes.push({
       visual,
       on_screen: optional(form, `scene${i}_words`),
@@ -123,6 +149,7 @@ export function storyboardFrom(form: FormData): Storyboard {
       voice: optional(form, `scene${i}_voice`),
     });
   }
+  const logoEnd = pick(get(form, "logo_end"), LOGO_ENDS, "with_words");
   const palette = get(form, "palette")
     .split(/[\s,]+/)
     .filter((c) => /^#[0-9a-fA-F]{6}$/.test(c))
@@ -160,7 +187,9 @@ export function storyboardFrom(form: FormData): Storyboard {
       text_place: "middle",
       use_product_picture: false,
       logo_in_scene: false,
-      logo_reveal: !on(form, "ending_no_logo"),
+      logo_reveal: logoEnd !== "none" && !on(form, "ending_no_logo"),
+      logo_place: logoEnd === "none" ? "with_words" : logoEnd,
+      logo_size: pick(get(form, "logo_size"), LOGO_SIZES, "medium"),
       voice: optional(form, "ending_voice"),
     },
     narration: {
@@ -172,13 +201,21 @@ export function storyboardFrom(form: FormData): Storyboard {
 }
 
 /** A voice as a choice: its name and the languages it speaks. */
-export function voiceLabel(voice: VideoOptions["voices"][number], languages: VideoOptions["languages"]): string {
-  const names = voice.languages.map((id) => languages.find((l) => l.id === id)?.label ?? id);
+export function voiceLabel(
+  voice: VideoOptions["voices"][number],
+  languages: VideoOptions["languages"],
+): string {
+  const names = voice.languages.map(
+    (id) => languages.find((l) => l.id === id)?.label ?? id,
+  );
   return `${voice.name} (${voice.gender === "female" ? "woman" : "man"}; ${names.join(", ")})`;
 }
 
 /** The voices that speak a language. */
-export function voicesFor(voices: VideoOptions["voices"], language: string): VideoOptions["voices"] {
+export function voicesFor(
+  voices: VideoOptions["voices"],
+  language: string,
+): VideoOptions["voices"] {
   return voices.filter((v) => v.languages.includes(language));
 }
 
@@ -194,8 +231,14 @@ export function formatsFrom(form: FormData): FormatId[] {
 }
 
 /** What the shots add up to, for the form's running total. */
-export function totalSeconds(board: Pick<Storyboard, "hook" | "scenes" | "ending">): number {
-  return board.hook.seconds + board.scenes.reduce((n, s) => n + s.seconds, 0) + board.ending.seconds;
+export function totalSeconds(
+  board: Pick<Storyboard, "hook" | "scenes" | "ending">,
+): number {
+  return (
+    board.hook.seconds +
+    board.scenes.reduce((n, s) => n + s.seconds, 0) +
+    board.ending.seconds
+  );
 }
 
 /** A blank plan with a brand's starting look. */
@@ -226,6 +269,8 @@ export function blankPlan(cues: VideoOptions["starting_cues"]): Storyboard {
       use_product_picture: false,
       logo_in_scene: false,
       logo_reveal: true,
+      logo_place: "with_words",
+      logo_size: "medium",
     },
     narration: { language: "en-IN", voice: null, gender: null },
   };
@@ -246,7 +291,10 @@ export function isWorkingFile(tags: readonly string[]): boolean {
 }
 
 /** Checked, licensed files of one kind, as choices for a plan (product pictures, music). */
-export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { versionId: string; title: string }[] {
+export function choicesOf(
+  assets: readonly Asset[],
+  kind: "image" | "audio",
+): { versionId: string; title: string }[] {
   return assets
     .filter(
       (a) =>

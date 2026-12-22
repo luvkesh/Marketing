@@ -15,7 +15,8 @@ import {
 
 function form(entries: Record<string, string | string[]>): FormData {
   const f = new FormData();
-  for (const [k, v] of Object.entries(entries)) for (const one of [v].flat()) f.append(k, one);
+  for (const [k, v] of Object.entries(entries))
+    for (const one of [v].flat()) f.append(k, one);
   return f;
 }
 
@@ -46,12 +47,43 @@ describe("video maker plan form", () => {
       }),
     );
     expect(board.hook.on_screen).toBe("What does silence look like?");
-    expect(board.scenes.map((s) => s.visual)).toEqual(["A watch dial, close", "Hands polishing a case"]);
+    expect(board.scenes.map((s) => s.visual)).toEqual([
+      "A watch dial, close",
+      "Hands polishing a case",
+    ]);
     expect(board.scenes[0]?.presenter).toBe(true);
     expect(board.scenes[1]?.camera).toBe("static");
     expect(board.cues?.palette).toEqual(["#F5F1EA", "#000000"]);
     expect(board.ending.logo_reveal).toBe(true);
     expect(totalSeconds(board)).toBe(13);
+  });
+
+  it("leaves out scenes the person removed and reads where the logo goes and how big", () => {
+    const board = storyboardFrom(
+      form({
+        hook_words: "Look",
+        scene1_visual: "A dial",
+        scene2_visual: "Kept in the form but removed",
+        scene2_skip: "on",
+        ending_words: "Visit",
+        logo_end: "upper",
+        logo_size: "large",
+      }),
+    );
+    expect(board.scenes.map((s) => s.visual)).toEqual(["A dial"]);
+    expect([
+      board.ending.logo_reveal,
+      board.ending.logo_place,
+      board.ending.logo_size,
+    ]).toEqual([true, "upper", "large"]);
+    const none = storyboardFrom(
+      form({ logo_end: "none", logo_size: "huge" }),
+    ).ending;
+    expect([none.logo_reveal, none.logo_place, none.logo_size]).toEqual([
+      false,
+      "with_words",
+      "medium",
+    ]);
   });
 
   it("keeps the lines said aloud and the voice-over's language and voice", () => {
@@ -70,30 +102,59 @@ describe("video maker plan form", () => {
     expect(board.hook.voice).toBe("Silence, made by hand.");
     expect(board.scenes[0]?.voice).toBeNull();
     expect(board.ending.voice).toBe("Visit the atelier.");
-    expect(board.narration).toEqual({ language: "hi-IN", voice: null, gender: null });
-    expect(storyboardFrom(form({ voice: "Kiara" })).narration).toEqual({ language: "en-IN", voice: "Kiara", gender: null });
+    expect(board.narration).toEqual({
+      language: "hi-IN",
+      voice: null,
+      gender: null,
+    });
+    expect(storyboardFrom(form({ voice: "Kiara" })).narration).toEqual({
+      language: "en-IN",
+      voice: "Kiara",
+      gender: null,
+    });
     expect(
-      voiceLabel({ id: "Kiara", name: "Kiara", gender: "female", languages: ["en-IN", "hi-IN"] }, [
-        { id: "en-IN", label: "English (India)", voices: [] },
-        { id: "hi-IN", label: "Hindi", voices: [] },
-      ]),
+      voiceLabel(
+        {
+          id: "Kiara",
+          name: "Kiara",
+          gender: "female",
+          languages: ["en-IN", "hi-IN"],
+        },
+        [
+          { id: "en-IN", label: "English (India)", voices: [] },
+          { id: "hi-IN", label: "Hindi", voices: [] },
+        ],
+      ),
     ).toBe("Kiara (woman; English (India), Hindi)");
   });
 
   it("keeps sizes in a fixed order and names where a finding points", () => {
-    expect(formatsFrom(form({ formats: ["post", "reel", "x"] }))).toEqual(["reel", "post"]);
-    expect([placeOf("hook"), placeOf("scene:2"), placeOf("ending"), placeOf("plan")]).toEqual([
-      "Hook",
-      "Scene 2",
-      "Ending",
-      "Whole video",
+    expect(formatsFrom(form({ formats: ["post", "reel", "x"] }))).toEqual([
+      "reel",
+      "post",
     ]);
+    expect([
+      placeOf("hook"),
+      placeOf("scene:2"),
+      placeOf("ending"),
+      placeOf("plan"),
+    ]).toEqual(["Hook", "Scene 2", "Ending", "Whole video"]);
   });
 
   it("offers only voices that speak the language, and rounds an estimate to cents", () => {
     const voices = [
-      { id: "Kajal", name: "Kajal", gender: "female" as const, languages: ["en-IN", "hi-IN"] },
-      { id: "Amy", name: "Amy", gender: "female" as const, languages: ["en-GB"] },
+      {
+        id: "Kajal",
+        name: "Kajal",
+        gender: "female" as const,
+        languages: ["en-IN", "hi-IN"],
+      },
+      {
+        id: "Amy",
+        name: "Amy",
+        gender: "female" as const,
+        languages: ["en-GB"],
+      },
     ];
     expect(voicesFor(voices, "en-IN").map((v) => v.id)).toEqual(["Kajal"]);
     expect(voicesFor(voices, "en-GB").map((v) => v.id)).toEqual(["Amy"]);
@@ -101,7 +162,10 @@ describe("video maker plan form", () => {
     expect(formatEstimateNanos(45_325_000_000, "USD", "en-US")).toBe("$45.33");
     expect(formatEstimateNanos(4_000_000, "USD", "en-US")).toBe("< $0.01");
     expect(formatEstimateNanos(0, "USD", "en-US")).toBe("$0.00");
-    expect([findingPlace("plan"), findingPlace("scene:3")]).toEqual([null, "Scene 3"]);
+    expect([findingPlace("plan"), findingPlace("scene:3")]).toEqual([
+      null,
+      "Scene 3",
+    ]);
   });
 
   it("offers no portrait, clip, shot or voice-over of the video maker as a product picture or music", () => {
@@ -122,8 +186,13 @@ describe("video maker plan form", () => {
       file("Sitar loop", "audio", ["stock"]),
       file("Voice-over for Diwali", "audio", ["video-maker", "voice-over"]),
     ] as unknown as Assets;
-    expect(choicesOf(files, "image").map((c) => c.title)).toEqual(["Jar", "Jar (cut-out)"]);
-    expect(choicesOf(files, "audio")).toEqual([{ versionId: "v-Sitar loop", title: "Sitar loop" }]);
+    expect(choicesOf(files, "image").map((c) => c.title)).toEqual([
+      "Jar",
+      "Jar (cut-out)",
+    ]);
+    expect(choicesOf(files, "audio")).toEqual([
+      { versionId: "v-Sitar loop", title: "Sitar loop" },
+    ]);
   });
 
   it("starts empty scene rows on different cameras, so a plan is not stopped for sameness", () => {
@@ -131,6 +200,8 @@ describe("video maker plan form", () => {
       expect(new Set(SCENE_CAMERAS.slice(i, i + 3)).size).toBeGreaterThan(1);
     }
     // The hook starts on a slow push in, then scene 1 and scene 2.
-    expect(new Set(["slow_push_in", SCENE_CAMERAS[0], SCENE_CAMERAS[1]]).size).toBeGreaterThan(1);
+    expect(
+      new Set(["slow_push_in", SCENE_CAMERAS[0], SCENE_CAMERAS[1]]).size,
+    ).toBeGreaterThan(1);
   });
 });

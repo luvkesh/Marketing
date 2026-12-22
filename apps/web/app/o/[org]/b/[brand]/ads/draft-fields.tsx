@@ -1,6 +1,6 @@
 "use client";
 
-import { AdPreview, Field, InlineAlert, Input, Select, Textarea } from "@mos/ui";
+import { AdPreview, CurrencyPicker, Field, InlineAlert, Input, Select, Textarea } from "@mos/ui";
 import { useState } from "react";
 
 import { LanguageChips } from "@/components/language-chips";
@@ -242,7 +242,7 @@ export function DraftFields({
           <Input id="budget" name="budget" required inputMode="decimal" maxLength={20} placeholder="2000" />
         </Field>
         <Field id="currency" label="Currency" hint="The ad account's own.">
-          <Input id="currency" name="currency" required pattern="[A-Za-z]{3}" maxLength={3} defaultValue={currency} />
+          <CurrencyPicker id="currency" name="currency" defaultValue={currency} />
         </Field>
         <Field id="first_day" label="First day">
           <Input id="first_day" name="first_day" type="date" required defaultValue={firstDay} />

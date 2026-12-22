@@ -120,10 +120,18 @@ def test_the_plan_to_write_keeps_the_pace_and_never_passes_its_placeholder_words
         "one_start_picture",
         "presenter_missing",
         "product_picture_missing",
+        "same_camera",
+        "flat_rhythm",
     }
     assert all(s.presenter != s.use_product_picture for s in board.scenes)
     assert any(s.presenter for s in board.scenes)
     assert any(s.use_product_picture for s in board.scenes)
+
+    # r2 N5: the app's own plan of a short video never fails its camera check either.
+    for seconds in (15, 20):
+        short = video_director.placeholder("Monsoon getaway", "indirect", pace, seconds)
+        found_short = video_plan.check(short, target_seconds=seconds)
+        assert {f.code for f in found_short if f.severity == "block"} == {"words_missing"}
 
     # Once the person writes the words, those checks pass.
     written = board.model_copy(

@@ -19,11 +19,11 @@ import { dayLabel } from "@/lib/periods";
 import {
   BRIEF_FAILED_CHECKS_NOTE,
   BRIEF_TONE,
-  CONTENT_TONE,
   PRODUCTION_LABEL,
   PRODUCTION_TONE,
   STATUS_LABEL,
   qaStanding,
+  versionBadge,
 } from "@/lib/studio";
 import { dateTime } from "@/lib/when";
 
@@ -83,6 +83,23 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
   const claims = allClaims.filter((c) => c.status === "approved");
   const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
+  // A version in QA reads as the version page reads it: "Did not pass the checks" once its
+  // newest checks failed, not "Being checked" (versionBadge, lib/studio.ts).
+  const standings = new Map(
+    await Promise.all(
+      masters
+        .filter((m) => m.status === "in_qa")
+        .map((m) =>
+          client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews", {
+              params: { path, query: { subject_type: "master_content", subject_id: m.id } },
+            })
+            .then((r) => [m.id, qaStanding(data(r))] as const),
+        ),
+    ),
+  );
+  const badgeOf = (m: { id: string; status: string }) => versionBadge(m.status, standings.get(m.id) ?? "pending");
+  const openFailed = open?.status === "in_qa" && standings.get(open.id) === "failed";
   const working = productions.some((p) => WORKING.has(p.status));
   // A brief in review that did not pass its checks cannot be approved (the API answers
   // `qa_not_passed`): the page says so and shows what the checks found, instead of offering
@@ -234,7 +251,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                       </Link>
                       <span className="flex items-center gap-2">
                         <span className="text-fg-muted">{m.author_type === "agent" ? "AI writer" : "A person"}</span>
-                        <Badge tone={CONTENT_TONE[m.status] ?? "neutral"}>{STATUS_LABEL[m.status] ?? m.status}</Badge>
+                        <Badge tone={badgeOf(m).tone}>{badgeOf(m).label}</Badge>
                       </span>
                     </li>
                   ))}
@@ -263,7 +280,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               ) : null}
               {open ? (
                 <p className="text-[13px] text-fg-muted">
-                  Main version {open.version} is {(STATUS_LABEL[open.status] ?? open.status).toLowerCase()}. Finish it before starting another.
+                  {openFailed
+                    ? `Main version ${open.version} did not pass the checks: open it and make a new version from it.`
+                    : `Main version ${open.version} is ${(STATUS_LABEL[open.status] ?? open.status).toLowerCase()}. Finish it before starting another.`}
                 </p>
               ) : null}
               {productions.length ? (
@@ -320,7 +339,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   <Field id="approve-note" label="Note (optional)">
                     <Input id="approve-note" name="note" maxLength={2000} />
                   </Field>
-                  {brief.you_may_self_approve ? <SelfApproveTick id="self-approve" /> : null}
+                  {/* A brief is often made from the person's words by the Studio or the AI team, so the
+                      tick says they checked it, not that they wrote it. */}
+                  {brief.you_may_self_approve ? <SelfApproveTick id="self-approve" drafted /> : null}
                 </ActionForm>
                 {!yours ? (
                 <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">

@@ -213,7 +213,14 @@ export function modelName(provider: unknown, model: unknown): string {
  * say they are not for publication, so no page calls them "OK to use". */
 export function isPractice(v: AssetVersion | null | undefined): boolean {
   const g = (v?.generation ?? {}) as Record<string, unknown>;
-  return g.provider === "fake";
+  // A Studio picture drawn here from a practice cut-out is a practice file too.
+  return g.provider === "fake" || g.cutout_provider === "fake";
+}
+
+/** The badge of a working file the Studio made for itself (the product cut out of a photo,
+ * which Studio pictures are drawn from), so it is not taken for a picture to post. */
+export function workingFileBadge(tags: readonly string[]): string | null {
+  return tags.includes("cut-out") ? "Cut-out for Studio pictures" : null;
 }
 
 /** Who gave the right to use a file, in words: "fake (fake-video-1)" as recorded for a file an

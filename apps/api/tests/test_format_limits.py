@@ -156,6 +156,11 @@ def test_media_are_checked_for_count_kind_type_size_ratio_and_measures() -> None
         ("media", "Media kinds cannot be mixed in this format"),
         ("media", "At most 1 videos (2)"),
     ]
+    # r2 N13: up to 4 photos in an X post (docs.x.com media best practices).
+    assert breaches(x_post, {}, [image(1200, 675)] * 4) == []
+    assert ("media", "At most 4 pictures or videos (has 5)") in rules(
+        breaches(x_post, {}, [image(1200, 675)] * 5)
+    )
     # Missing is not within the limit: an unmeasured video cannot pass.
     assert rules(breaches(x_post, {}, [video(None, None, None, None)])) == [
         ("media[0]", "Duration not measured"),

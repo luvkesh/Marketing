@@ -129,55 +129,62 @@ export function AdaptationEditor({
           ))}
         </p>
       ) : null}
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[13px] font-medium">Pictures</legend>
-        <p className="text-[12px]" data-testid="count-media">
-          <Counter label={`${count} chosen. ${mediaRule(limits)}`} over={mediaOver} under={mediaUnder} />
-        </p>
-        {chosen.map((id) => (
-          <input key={id} type="hidden" name="asset_version_ids" value={id} />
-        ))}
-        {assets.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">The brand has no pictures yet. Add them in the Media library.</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {assets.map((a) => {
-              const position = chosen.indexOf(a.versionId);
-              const wrongType = types.length > 0 && a.type !== null && !types.includes(a.type);
-              return (
-                <li key={a.versionId}>
-                  <label
-                    className={`flex cursor-pointer flex-col gap-1 rounded-md border p-2 text-[12px] ${position >= 0 ? "border-accent" : "border-border"}`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={position >= 0}
-                        onChange={() => toggle(a.versionId)}
-                        aria-label={`Use ${a.title}`}
-                      />
-                      <span className="truncate font-medium">{a.title}</span>
-                      {position >= 0 ? <span className="ml-auto text-fg-muted">#{position + 1}</span> : null}
-                    </span>
-                    <span className="relative block aspect-square w-full overflow-hidden rounded bg-surface-muted">
-                      <Image src={a.src} alt="" fill unoptimized sizes="200px" className="object-cover" />
-                    </span>
-                    <span className="flex flex-wrap items-center gap-1">
-                      <Badge tone={a.licence.tone}>{a.licence.label}</Badge>
-                      {a.size ? <span className="text-fg-muted">{a.size}</span> : null}
-                    </span>
-                    {wrongType ? (
-                      <span className="text-danger">
-                        {a.type?.replace("image/", "").toUpperCase()} is not accepted here
+      {/* A format that takes no pictures (an email newsletter here) has no picture picker; the
+          page then reads none, so "the brand has no pictures yet" would not be true. */}
+      {!limits.images && count === 0 ? null : (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-[13px] font-medium">Pictures</legend>
+          <p className="text-[12px]" data-testid="count-media">
+            <Counter label={`${count} chosen. ${mediaRule(limits)}`} over={mediaOver} under={mediaUnder} />
+          </p>
+          {chosen.map((id) => (
+            <input key={id} type="hidden" name="asset_version_ids" value={id} />
+          ))}
+          {assets.length === 0 ? (
+            <p className="text-[13px] text-fg-muted">The brand has no pictures yet. Add them in the Media library.</p>
+          ) : (
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {assets.map((a) => {
+                const position = chosen.indexOf(a.versionId);
+                const wrongType = types.length > 0 && a.type !== null && !types.includes(a.type);
+                return (
+                  <li key={a.versionId}>
+                    <label
+                      className={`flex flex-col gap-1 rounded-md border p-2 text-[12px] ${wrongType && position < 0 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${position >= 0 ? "border-accent" : "border-border"}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={position >= 0}
+                          // A type the format does not take cannot be ticked (it can still be
+                          // unticked when an earlier version used it).
+                          disabled={wrongType && position < 0}
+                          onChange={() => toggle(a.versionId)}
+                          aria-label={`Use ${a.title}`}
+                        />
+                        <span className="truncate font-medium">{a.title}</span>
+                        {position >= 0 ? <span className="ml-auto text-fg-muted">#{position + 1}</span> : null}
                       </span>
-                    ) : null}
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </fieldset>
+                      <span className="relative block aspect-square w-full overflow-hidden rounded bg-surface-muted">
+                        <Image src={a.src} alt="" fill unoptimized sizes="200px" className="object-cover" />
+                      </span>
+                      <span className="flex flex-wrap items-center gap-1">
+                        <Badge tone={a.licence.tone}>{a.licence.label}</Badge>
+                        {a.size ? <span className="text-fg-muted">{a.size}</span> : null}
+                      </span>
+                      {wrongType ? (
+                        <span className="text-danger">
+                          {a.type?.replace("image/", "").toUpperCase()} is not accepted here
+                        </span>
+                      ) : null}
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </fieldset>
+      )}
     </ActionForm>
   );
 }

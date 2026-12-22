@@ -533,6 +533,8 @@ export async function addInspiration(org: string, brand: string, _prev: FormStat
   if (!isSource(source)) return { error: "Say what kind of inspiration it is." };
   const url = optional(form, "url");
   const title = text(form, "title");
+  // Spaces only are no idea; the field is "Your idea", not the API's "title".
+  if (!title) return { error: "Write your idea in a few words." };
   // The idea is said in words: a link on its own names nothing a post can be about.
   if (isBareLink(title)) return { error: "Say the idea in a few words, and put the link in the Link field." };
   const client = await api(root(org, brand));
@@ -893,7 +895,8 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
 export async function makeFromBoxEarly(org: string, brand: string, _prev: BoxState, form: FormData): Promise<BoxState> {
   const fields = earlyFields(form);
   const result = await makeFromBox(org, brand, {}, fields);
-  if (result.ok) return result;
+  // The box stays on what was made ("A picture"), also when it worked.
+  if (result.ok) return { ...result, make: text(fields, "make") };
   return { ...result, words: text(fields, "words"), make: text(fields, "make") };
 }
 

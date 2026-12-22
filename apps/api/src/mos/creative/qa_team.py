@@ -639,7 +639,9 @@ async def fixes(
     if not chosen:
         raise ProblemError(422, "no_findings", "choose at least one finding to fix")
     if ai and version.status == "in_qa":
-        why = "Fixing what the QA team found"
+        # No reviewer wrote this; the page shows it as why the version went back to draft
+        # (apps/web/lib/qa-words.ts FIX_NOTE).
+        why = "Sent to the AI writer to fix what the checks found"
         if isinstance(version, MasterContent):
             version = await master.move(
                 session, ctx, brand_id, version.id, target="draft", note=why, now=now

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AdaptationEditor, type AssetChoice } from "@/components/adaptation-editor";
 import { api, data } from "@/lib/api";
 import { DEFAULT_MODE, editable, fieldsOf, formatSummary, placementKey, startingCopy } from "@/lib/adaptation";
-import { LICENCE_LABEL, LICENCE_TONE, VIEWABLE, dimensions } from "@/lib/assets";
+import { VIEWABLE, dimensions, licenceBadge } from "@/lib/assets";
 import { channelLabel, placement } from "@/lib/calendar";
 import { isWorkingFile } from "@/lib/video-maker";
 
@@ -113,7 +113,8 @@ export default async function AdaptPage({
         src: `/o/${org}/b/${brand}/assets/versions/${v.id}/file`,
         type: v.detected_type,
         size: dimensions(v),
-        licence: { tone: LICENCE_TONE[a.licence_state] ?? "neutral", label: LICENCE_LABEL[a.licence_state] ?? a.licence_state },
+        // The same badge as the Media library: a practice file never reads "OK to use".
+        licence: licenceBadge(a),
       },
     ];
   });

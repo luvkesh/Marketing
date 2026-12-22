@@ -45,6 +45,8 @@ interface Actions {
   >;
   complete: (versionId: string) => Promise<string | null>;
   status: (versionId: string) => Promise<string>;
+  /** The stored file a new one turned out to be (a photo already in the library). */
+  kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
   own: (assetId: string) => Promise<string | null>;
   make: (request: {
     sourceVersionId: string;
@@ -69,7 +71,6 @@ interface Picture {
 const shapeRatio = (shape: Shape) => shape.replace(":", " / ");
 
 const REFUSED: Record<string, string> = {
-  duplicate: "You already uploaded this exact photo. Pick it from the list instead.",
   rejected: "This file could not be read as a photo. Try another one.",
   quarantined: "This file failed the virus check and was deleted.",
   failed: "The photo could not be checked. Try again in a moment.",
@@ -205,10 +206,14 @@ export function PhotoShoot({
     if (problem) return fail(problem);
     setStep("Checking your photo…");
     const status = await checked(actions.status, ticket.versionId);
-    if (status !== "stored") return fail(REFUSED[status] ?? "The photo is still being checked. Try again in a moment.");
-    const owned = await actions.own(ticket.assetId);
+    if (status !== "stored" && status !== "duplicate")
+      return fail(REFUSED[status] ?? "The photo is still being checked. Try again in a moment.");
+    // A photo already in the library is used from there, as the Studio's creation box does.
+    const kept = await actions.kept(ticket.versionId);
+    if (!kept) return fail("The photo could not be checked. Try again in a moment.");
+    const owned = await actions.own(kept.assetId);
     if (owned) return fail(owned);
-    return ticket.versionId;
+    return kept.versionId;
   }
 
   function fail(message: string): null {

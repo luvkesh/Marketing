@@ -40,11 +40,32 @@ def director_active() -> bool:
     return registry().get(DIRECTOR) is not None
 
 
-def _split(seconds: float, longest: float = 6.0) -> list[float]:
-    """Equal scene lengths that add up to about ``seconds``, none longer than ``longest``
-    (each rounded down to a tenth, so rounding never takes one past it)."""
+def _split(seconds: float, longest: float = 6.0, shortest: float = 1.0) -> list[float]:
+    """Scene lengths that add up to about ``seconds``, none longer than ``longest`` (each
+    rounded down to a tenth, so rounding never takes one past it). In a video long enough to
+    need a varied rhythm, short and long scenes take turns where the pace allows it, so the
+    plan passes its own "every scene lasts about the same" check."""
+    seconds = max(1.0, seconds)
     count = max(1, -int(-seconds // longest))
-    return [math.floor(max(1.0, seconds) / count * 10) / 10] * count
+    if seconds + _HOOK_AND_END >= video_plan.RHYTHM_FROM:
+        for n in range(max(3, count), video_plan.MAX_SCENES + 1):
+            for f in (0.25, 0.2, 0.17):
+                weights = [1 + f if i % 2 == 0 else 1 - f for i in range(n)]
+                cut = [math.floor(w * seconds / sum(weights) * 10) / 10 for w in weights]
+                mean = sum(cut) / n
+                spread = (sum((x - mean) ** 2 for x in cut) / n) ** 0.5 / mean
+                if max(cut) <= longest and min(cut) >= shortest and spread >= _SPREAD:
+                    return cut
+    return [math.floor(seconds / count * 10) / 10] * count
+
+
+# The hook and the ending a placeholder plan adds around its scenes, and the rhythm it
+# aims for (a little over the check's least spread).
+_HOOK_AND_END: Final = video_plan.HOOK_MIN + 1 + 3.0
+_SPREAD: Final = video_plan.MIN_RHYTHM_SPREAD + 0.01
+# The moves a placeholder plan's scenes take turns with (the hook pushes in), so the plan
+# never fails its own "same camera three times in a row" check.
+_CAMERAS: tuple[video_plan.Camera, ...] = ("pan", "static", "pull_back")
 
 
 def placeholder(
@@ -87,8 +108,9 @@ def placeholder(
                 seconds=max(s, rule.min_shot),
                 presenter=presenter and not (product and i % 2),
                 use_product_picture=product and not (presenter and not i % 2),
+                camera=_CAMERAS[i % len(_CAMERAS)],
             )
-            for i, s in enumerate(_split(target_seconds - hook - end, longest))
+            for i, s in enumerate(_split(target_seconds - hook - end, longest, rule.min_shot))
         ],
         ending=video_plan.Ending(on_screen=ending_words or video_plan.UNWRITTEN, seconds=end),
         narration=video_plan.Narration(language=language),

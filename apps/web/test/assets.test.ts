@@ -15,6 +15,7 @@ import {
   provenance,
   scanLabel,
   versionReason,
+  workingFileBadge,
 } from "@/lib/assets";
 
 const version = (fields: Partial<AssetVersion>): AssetVersion =>
@@ -183,6 +184,10 @@ describe("names of the AI that made a file (t5 B7, B22)", () => {
     expect(isPractice(version({ origin: "generated", generation: { provider: "fake", model: "fake-image-1" } }))).toBe(true);
     expect(isPractice(version({ origin: "generated", generation: { provider: "bedrock", model: "x" } }))).toBe(false);
     expect(isPractice(null)).toBe(false);
+    // r2 B17: a picture drawn here from a practice cut-out is a practice file too.
+    expect(isPractice(version({ origin: "generated", generation: { kind: "picture", provider: null, cutout_provider: "fake" } }))).toBe(true);
+    expect(workingFileBadge(["cut-out", "product-photo"])).toBe("Cut-out for Studio pictures");
+    expect(workingFileBadge(["product-photo"])).toBeNull();
   });
 });
 

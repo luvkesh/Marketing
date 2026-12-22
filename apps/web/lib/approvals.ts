@@ -278,6 +278,10 @@ export const OWN_REQUEST_NOTE = "You asked for this, so someone else on your tea
 /** The tick a person gives to approve their own request when nobody else can (ADR-030). */
 export const SELF_APPROVE_LABEL = "I wrote this myself and I'm the only approver";
 
+/** The same tick on something the person did not write themselves (the AI team drafted it,
+ * or the Studio made the brief from their words). */
+export const SELF_APPROVE_CHECKED_LABEL = "I checked this and I'm the only approver";
+
 /** Shown above that tick. */
 export const SELF_APPROVE_NOTE =
   "You asked for this, and nobody else on your team can approve it. You can approve it yourself: it is marked as self-approved in the history.";

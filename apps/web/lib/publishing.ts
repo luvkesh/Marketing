@@ -119,6 +119,16 @@ export function destinations(accounts: readonly AccountFormats[], channel: strin
   return out;
 }
 
+/** The places a channel version can still be scheduled: not one where it is already going
+ * out or live (the API refuses a second one, `already_scheduled`). "" is "by hand". */
+export function freeDestinations(
+  choices: readonly Destination[],
+  publications: readonly { integration_account_id?: string | null; status: string }[],
+): Destination[] {
+  const taken = new Set(publications.filter((p) => LIVE.has(p.status)).map((p) => p.integration_account_id ?? ""));
+  return choices.filter((c) => !taken.has(c.value));
+}
+
 /** Roles with `actions.execute` (mos.iam.permissions); the API checks it again. */
 export const PUBLISHING_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 

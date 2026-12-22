@@ -27,6 +27,7 @@ import {
   isVideo,
   licenceBadge,
   provenance,
+  workingFileBadge,
 } from "@/lib/assets";
 import { formatBytes } from "@/lib/knowledge";
 import { formatNanos } from "@/lib/costs";
@@ -218,6 +219,7 @@ export default async function AssetLibrary({
                               {a.licence?.expires_on ? ` (to ${dayLabel(a.licence.expires_on)})` : ""}
                             </Badge>
                           )}
+                          {workingFileBadge(a.tags) ? <Badge tone="info">{workingFileBadge(a.tags)}</Badge> : null}
                           {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                           {a.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
                         </div>

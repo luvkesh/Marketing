@@ -326,6 +326,12 @@ export function AppShell({
                         onLoad={(e) => {
                           if (tooWideForRound(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) setLogoFailed(true);
                         }}
+                        // The logo often loads before the page's scripts run, so onLoad never
+                        // fires: check it once it is on the page too (broken or too wide).
+                        ref={(img) => {
+                          if (!img?.complete) return;
+                          if (!img.naturalWidth || tooWideForRound(img.naturalWidth, img.naturalHeight)) setLogoFailed(true);
+                        }}
                       />
                     ) : (
                       <CircleUserRound aria-hidden="true" />

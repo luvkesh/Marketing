@@ -300,6 +300,7 @@ label.mp-tile {
   border-radius: 26px;
   border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
   background: color-mix(in srgb, var(--mos-surface-raised) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: var(--mos-shadow-lg);
 }

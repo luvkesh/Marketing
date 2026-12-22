@@ -254,8 +254,8 @@ chapters:
               - { text: { en: "Nothing is lost.", hi: "कुछ नहीं बिगड़ा।" }, accent: { en: Nothing, hi: कुछ नहीं }, line: 0 }
               - { text: { en: "It goes nowhere without you.", hi: "आपके बिना वह कहीं नहीं जाता।" }, small: true, line: 1 }
         say:
-          - en: So if a draft surprises you, nothing is lost.
-            hi: इसलिए अगर कोई ड्राफ़्ट आपको चौंका दे, तो कुछ बिगड़ा नहीं।
+          - en: What if a draft surprises you? Nothing is lost.
+            hi: और अगर कोई ड्राफ़्ट आपको चौंका दे? कुछ बिगड़ा नहीं।
           - en: It was never going anywhere without you.
             hi: आपके बिना वह कहीं जाने वाला था ही नहीं।
 

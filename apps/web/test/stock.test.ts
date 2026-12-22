@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clipLength, sourceNote, sourcesFor, stockKind, stockPage } from "../lib/stock";
+import { clipLength, sourceNote, sourcesFor, stockKind, stockPage, uniqueItems } from "../lib/stock";
 
 describe("free libraries page", () => {
   it("reads the kind and page from the address, with safe defaults", () => {
@@ -34,5 +34,14 @@ describe("free libraries page", () => {
       { name: "freesound", label: "Freesound", kinds: ["sound"] as ("photo" | "video" | "sound")[], home_url: "" },
     ];
     expect(sourcesFor(sources, "sound").map((s) => s.name)).toEqual(["freesound"]);
+  });
+
+  it("lists each result once (t5 B23)", () => {
+    const items = [
+      { source: "pexels", id: "1", title: "Brown Rocks During Golden Hour" },
+      { source: "pexels", id: "1", title: "Brown Rocks During Golden Hour" },
+      { source: "unsplash", id: "1", title: "Coffee" },
+    ];
+    expect(uniqueItems(items).map((i) => `${i.source}:${i.id}`)).toEqual(["pexels:1", "unsplash:1"]);
   });
 });

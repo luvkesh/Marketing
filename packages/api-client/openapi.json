@@ -34660,6 +34660,14 @@
             "description": "What a short upright video from a picture costs, charged once it is made; null where video is not turned on.",
             "title": "Video Cost Nanos"
           },
+          "video_second_nanos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "What a second of video costs at each size (540p, 720p), charged once it is made; empty where video is not turned on.",
+            "title": "Video Second Nanos",
+            "type": "object"
+          },
           "video_seconds": {
             "title": "Video Seconds",
             "type": "integer"
@@ -34672,7 +34680,8 @@
           "shapes",
           "looks",
           "video_cost_nanos",
-          "video_seconds"
+          "video_seconds",
+          "video_second_nanos"
         ],
         "title": "PhotoLooksOut",
         "type": "object"
@@ -34705,11 +34714,18 @@
             "type": "string"
           },
           "kpi_key": {
-            "default": "er_impressions",
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Kpi Key",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The KPI the post is judged by. Default: the goal's main KPI.",
+            "title": "Kpi Key"
           },
           "objective_id": {
             "format": "uuid",

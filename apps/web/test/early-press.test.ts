@@ -21,9 +21,6 @@ const web = fileURLToPath(new URL("..", import.meta.url));
  * shrink: a new form names its action, as components/action-form.tsx does.
  */
 const NOT_YET = new Set([
-  "app/o/[org]/b/[brand]/studio/photo/photo-shoot.tsx",
-  "app/o/[org]/b/[brand]/studio/photo/post-from-picture.tsx",
-  "components/asset-upload.tsx",
   "components/assistant-chat.tsx",
   "components/document-upload.tsx",
 ]);

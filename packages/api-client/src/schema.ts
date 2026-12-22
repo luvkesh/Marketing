@@ -25906,6 +25906,13 @@ export interface components {
              * @description What a short upright video from a picture costs, charged once it is made; null where video is not turned on.
              */
             video_cost_nanos: number | null;
+            /**
+             * Video Second Nanos
+             * @description What a second of video costs at each size (540p, 720p), charged once it is made; empty where video is not turned on.
+             */
+            video_second_nanos: {
+                [key: string]: number;
+            };
             /** Video Seconds */
             video_seconds: number;
         };
@@ -25928,9 +25935,9 @@ export interface components {
             format: string;
             /**
              * Kpi Key
-             * @default er_impressions
+             * @description The KPI the post is judged by. Default: the goal's main KPI.
              */
-            kpi_key: string;
+            kpi_key?: string | null;
             /**
              * Objective Id
              * Format: uuid

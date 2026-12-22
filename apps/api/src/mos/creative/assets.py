@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import ColumnElement, Text, and_, cast, exists, func, not_, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -30,6 +30,9 @@ from mos.core.storage import ObjectStore, PresignedUpload
 from mos.creative import audio_inspect, licences, video_inspect
 from mos.creative import inspect as images
 from mos.creative.models import AssetVersion, CreativeAsset
+from mos.creative.video_maker_models import VideoCut, VideoProject
+from mos.creative.video_models import OPEN_STATUSES as OPEN_JOBS
+from mos.creative.video_models import VideoJob
 from mos.knowledge.documents import UploadLimits
 
 # Kinds a person can upload now; video arrives with the media provider (backlog 4.2.4) and
@@ -124,16 +127,21 @@ async def list_assets(
     limit: int = 50,
 ) -> list[CreativeAsset]:
     """Newest first. ``q`` matches the title or a tag, in any case; ``licence`` keeps assets
-    whose current licence is in that state today, in the brand's time zone."""
+    whose current licence is in that state today, in the brand's time zone. Empty assets
+    (``_empty``) and the video maker's raw clips are never listed."""
     query = select(CreativeAsset).where(
-        CreativeAsset.brand_id == brand_id, CreativeAsset.status == status
+        CreativeAsset.brand_id == brand_id,
+        CreativeAsset.status == status,
+        not_(_empty()),
+        not_(_raw_clips()),
     )
     if kind is not None:
         query = query.where(CreativeAsset.kind == kind)
     if tag is not None:
-        query = query.where(CreativeAsset.tags.contains([tag.strip().lower()]))
-    if q:
-        words = " ".join(q.split()).lower()
+        query = query.where(CreativeAsset.tags.contains([tag.strip().lower().lstrip("#")]))
+    # The library shows tags as "#product": a search for "#product" finds the tag "product".
+    words = " ".join((q or "").split()).lower().lstrip("#").strip()
+    if words:
         pattern = "%" + words.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         query = query.where(
             or_(
@@ -147,6 +155,41 @@ async def list_assets(
         query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc()).limit(limit)
     )
     return list(rows)
+
+
+def _empty() -> ColumnElement[bool]:
+    """An asset with nothing in it and nothing on the way: every version was refused, was a
+    copy or never came, and no video is being made or cut for it. It is a ghost of an upload
+    or a cut that did not work, so no list shows it."""
+    return and_(
+        ~exists().where(
+            AssetVersion.asset_id == CreativeAsset.id,
+            AssetVersion.status.not_in(tuple(NOT_KEPT)),
+        ),
+        ~exists().where(VideoJob.asset_id == CreativeAsset.id, VideoJob.status.in_(OPEN_JOBS)),
+        ~exists().where(VideoCut.asset_id == CreativeAsset.id, VideoCut.status.in_(OPEN_CUTS)),
+    )
+
+
+def _raw_clips() -> ColumnElement[bool]:
+    """The video maker's raw clips, kept for cutting the sizes: part of a video, not a file
+    of their own."""
+    return exists().where(
+        VideoProject.brand_id == CreativeAsset.brand_id,
+        VideoProject.shots["_clips_asset"].astext == cast(CreativeAsset.id, Text),
+    )
+
+
+#: A video cut still being made.
+OPEN_CUTS: Final = ("queued", "cutting")
+
+
+async def has_content(session: AsyncSession, asset_id: UUID) -> bool:
+    """Whether the asset has a kept version or one on the way (see ``_empty``)."""
+    found = await session.scalar(
+        select(CreativeAsset.id).where(CreativeAsset.id == asset_id, not_(_empty()))
+    )
+    return found is not None
 
 
 async def _new_version(
@@ -549,6 +592,12 @@ async def set_status(
         raise ProblemError(422, "validation_failed", "status is active or archived")
     if asset.status == status:
         return asset
+    if status == "active" and not await has_content(session, asset.id):
+        raise ProblemError(
+            409,
+            "asset_empty",
+            "This file has no picture or video in it, so there is nothing to restore.",
+        )
     asset.status = status
     await session.flush()
     action = "creative_asset.archived" if status == "archived" else "creative_asset.restored"

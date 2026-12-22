@@ -15,15 +15,17 @@ import {
   KINDS,
   LICENCE_LABEL,
   LICENCE_STATES,
-  LICENCE_TONE,
+  MAX_VARIATION,
   OPEN_JOBS,
   VIDEO_RATIOS,
   VIDEO_RESOLUTIONS,
   VIDEO_SECONDS,
   VIEWABLE,
+  dayLabel,
   dimensions,
   isAudio,
   isVideo,
+  licenceBadge,
   provenance,
 } from "@/lib/assets";
 import { formatBytes } from "@/lib/knowledge";
@@ -37,6 +39,7 @@ import {
   refreshAssets,
   startAssetUpload,
 } from "./actions";
+import { VideoPrice } from "./video-price";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -55,7 +58,8 @@ export default async function AssetLibrary({
   const { org, brand } = await params;
   const search = await searchParams;
   const base = `/o/${org}/b/${brand}/assets`;
-  const q = search.q?.trim().slice(0, 200) || undefined;
+  // "#product" finds the tag "product": cards show tags with a "#".
+  const q = search.q?.trim().replace(/^#+/, "").trim().slice(0, 200) || undefined;
   const kind = pick(search.kind, KINDS);
   const licence = pick(search.licence, LICENCE_STATES);
   const status = pick(search.status, ["active", "archived"] as const) ?? "active";
@@ -82,12 +86,6 @@ export default async function AssetLibrary({
       })
       .then((r) => data(r)),
   ]);
-  // What a short video costs here, from the price of the video service in use (it differs
-  // between services, so the page never states a fixed price).
-  const videoPrice =
-    prices.video_cost_nanos != null && prices.currency
-      ? ` (about ${formatNanos(prices.video_cost_nanos, prices.currency)} for ${prices.video_seconds} seconds at 720p)`
-      : "";
   // Uploading and making pictures is for roles that write content.
   const canWrite = can(roleIn(me, org), "creative.write");
   const filtered = Boolean(q || kind || licence || status !== "active");
@@ -107,7 +105,7 @@ export default async function AssetLibrary({
     <>
       <PageHeader
         title="Media library"
-        description="Your pictures, videos, sounds, logos and templates. Every file is virus-checked, and needs a recorded right to use before content can show it."
+        description="Your pictures, videos, sounds, logos and templates. Every file is checked when it is added, and needs a recorded right to use before content can show it."
       />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Filter files">
         <Field id="q" label="Search">
@@ -162,6 +160,7 @@ export default async function AssetLibrary({
                 const v = a.current_version;
                 const shown = v && VIEWABLE.has(v.status) && a.kind !== "template";
                 const beingMade = !v && making.has(a.id);
+                const badge = licenceBadge(a);
                 return (
                   <li key={a.id}>
                     <Card className="flex h-full flex-col gap-2 overflow-hidden p-0" data-testid="asset">
@@ -206,7 +205,7 @@ export default async function AssetLibrary({
                         )}
                       </div>
                       <div className="flex flex-col gap-2 px-4 pb-4">
-                        <Link href={`${base}/${a.id}`} className="font-medium hover:underline">
+                        <Link href={`${base}/${a.id}`} className="line-clamp-2 min-w-0 break-words font-medium hover:underline">
                           {a.title}
                         </Link>
                         <div className="flex flex-wrap gap-1.5">
@@ -214,21 +213,21 @@ export default async function AssetLibrary({
                           {beingMade ? (
                             <Badge tone="info">Being made</Badge>
                           ) : (
-                            <Badge tone={LICENCE_TONE[a.licence_state] ?? "neutral"}>
-                              {LICENCE_LABEL[a.licence_state]}
-                              {a.licence?.expires_on ? ` (to ${a.licence.expires_on})` : ""}
+                            <Badge tone={badge.tone}>
+                              {badge.label}
+                              {a.licence?.expires_on ? ` (to ${dayLabel(a.licence.expires_on)})` : ""}
                             </Badge>
                           )}
                           {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                           {a.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
                         </div>
                         {v ? (
-                          <p className="text-[12px] text-fg-muted">
+                          <p className="break-words text-[12px] text-fg-muted">
                             v{v.version} · {provenance(v)}
                             {dimensions(v) ? ` · ${dimensions(v)}` : ""} · {formatBytes(v.size_bytes)}
                           </p>
                         ) : null}
-                        {a.tags.length ? <p className="text-[12px] text-fg-muted">#{a.tags.join(" #")}</p> : null}
+                        {a.tags.length ? <p className="break-words text-[12px] text-fg-muted">#{a.tags.join(" #")}</p> : null}
                       </div>
                     </Card>
                   </li>
@@ -298,10 +297,11 @@ export default async function AssetLibrary({
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Generate an image</h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[13px] text-fg-muted">
               Counts toward your AI spending limit. Asking again with the same words gives back the picture already
               made, at no cost; change the variation number for another take.
             </p>
+            <Disclosure label="Describe the image" openLabel="Close" keepMounted>
             <ActionForm action={generateImage.bind(null, org, brand)} submitLabel="Generate" pendingLabel="Generating…">
               <Field id="gen-title" label="Title">
                 <Input id="gen-title" name="title" maxLength={200} required />
@@ -326,7 +326,7 @@ export default async function AssetLibrary({
                     </Select>
                   </Field>
                   <Field id="gen-seed" label="Variation">
-                    <Input id="gen-seed" name="seed" type="number" min={0} defaultValue={0} />
+                    <Input id="gen-seed" name="seed" type="number" min={0} max={MAX_VARIATION} step={1} defaultValue={0} />
                   </Field>
                   <Field id="gen-format" label="File type">
                     <Select id="gen-format" name="output_format" defaultValue="jpeg">
@@ -340,13 +340,15 @@ export default async function AssetLibrary({
                 <Input id="gen-tags" name="tags" maxLength={500} />
               </Field>
             </ActionForm>
+            </Disclosure>
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Make a short video</h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[13px] text-fg-muted">
               A 5 or 9 second clip, made in a few minutes and checked like an upload. It is charged per second only once
-              it is made{videoPrice} and counts toward your AI spending limit.
+              it is made, and counts toward your AI spending limit.
             </p>
+            <Disclosure label="Describe the video" openLabel="Close" keepMounted>
             <ActionForm action={generateVideo.bind(null, org, brand)} submitLabel="Make video" pendingLabel="Starting…">
               <Field id="vid-title" label="Title">
                 <Input id="vid-title" name="title" maxLength={200} required />
@@ -399,7 +401,15 @@ export default async function AssetLibrary({
               <Field id="vid-tags" label="Tags (optional)" hint="Separate tags with commas.">
                 <Input id="vid-tags" name="tags" maxLength={500} />
               </Field>
+              {/* The price follows the length and size chosen above. */}
+              <VideoPrice
+                perSecond={prices.video_second_nanos ?? {}}
+                currency={prices.currency ?? null}
+                seconds={5}
+                resolution="720p"
+              />
             </ActionForm>
+            </Disclosure>
           </Card>
           </>
           ) : (

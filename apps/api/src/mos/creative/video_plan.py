@@ -62,6 +62,16 @@ Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 MIN_SECONDS: Final = 6
 MAX_SECONDS: Final = 60
 MAX_SCENES: Final = 8
+#: What holds the hook's and the ending's words in a plan the AI has not written (or could
+#: not write): never words for the screen. The checks block a video that still has them.
+UNWRITTEN: Final = "Planned by the AI"
+
+
+def unwritten(words_on_screen: str | None) -> bool:
+    """Whether these are the placeholder's words, not a person's or the AI's."""
+    return (words_on_screen or "").strip() == UNWRITTEN
+
+
 HOOK_MIN: Final = 2.0
 HOOK_MAX: Final = 5.0
 MAX_HOOK_WORDS: Final = 8
@@ -551,6 +561,14 @@ def check(
             f"The hook lasts {hook.seconds:g} s; give it at least {HOOK_MIN:g} s to be read.",
             "hook",
         )
+    for where, said in (("hook", hook.on_screen), ("ending", board.ending.on_screen)):
+        if unwritten(said):
+            add(
+                "words_missing",
+                "block",
+                f"Write the words on screen for the {where}: the AI did not write them.",
+                where,
+            )
     hook_words = len(words(hook.on_screen))
     hook_limit = min(MAX_HOOK_WORDS, max_words(hook.seconds, board.pace))
     if hook_words > hook_limit:

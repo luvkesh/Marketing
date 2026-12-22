@@ -41,6 +41,7 @@ import { SidebarNav } from "@/components/sidebar-nav";
 import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-picker";
 import { VoiceGuide } from "@/components/voice-guide";
 import { pageArtUrl } from "@/lib/art";
+import { tooWideForRound } from "@/lib/assets";
 import { initial } from "@/lib/names";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
@@ -149,7 +150,8 @@ export function AppShell({
   const compact = useSyncExternalStore(subscribe, compactSnapshot, () => savedNav.compact) === "1";
   // The slide-in menu on small screens closes when one of its pages is chosen.
   const [menuOpen, setMenuOpen] = useState(false);
-  // A logo that cannot load gives way to the plain account icon.
+  // A logo that cannot load, or a wide one that would shrink to a thin bar in the round
+  // button (wider than twice its height), gives way to the plain account icon.
   const [logoFailed, setLogoFailed] = useState(false);
 
   // Opening this business again returns to this brand (app/o/[org]/page.tsx).
@@ -316,7 +318,15 @@ export function AppShell({
                   <Button type="button" variant="ghost" size="icon-sm" aria-label="Your account">
                     {logo && !logoFailed ? (
                       // eslint-disable-next-line @next/next/no-img-element -- a short-lived link to the business's own logo
-                      <img src={logo} alt="" className="mos-account-logo" onError={() => setLogoFailed(true)} />
+                      <img
+                        src={logo}
+                        alt=""
+                        className="mos-account-logo"
+                        onError={() => setLogoFailed(true)}
+                        onLoad={(e) => {
+                          if (tooWideForRound(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) setLogoFailed(true);
+                        }}
+                      />
                     ) : (
                       <CircleUserRound aria-hidden="true" />
                     )}

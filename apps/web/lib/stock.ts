@@ -54,3 +54,14 @@ export function clipLength(ms: number | null | undefined): string | null {
 export function sourcesFor(sources: readonly StockSource[], kind: StockKind): StockSource[] {
   return sources.filter((s) => s.kinds.includes(kind));
 }
+
+/** Each result once: a library can list the same file twice on one page. */
+export function uniqueItems<T extends Pick<StockItem, "source" | "id">>(items: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = `${item.source}:${item.id}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}

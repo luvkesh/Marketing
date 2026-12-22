@@ -66,10 +66,15 @@ export function DirectorFields({
           </FieldGroup>
           {options.voice_overs ? (
             <FieldGroup title="The voice-over">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="voice_over" /> Write lines to be said aloud
-              </label>
-              <VoicePicker languages={options.languages} voices={options.voices} language="en-IN" voice={null} prefix="ai_" />
+              {/* The language and voice show only once lines are to be said aloud. */}
+              <div className="group/voice flex flex-col gap-4">
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="voice_over" /> Write lines to be said aloud
+                </label>
+                <div className="hidden group-has-[input:checked]/voice:block">
+                  <VoicePicker languages={options.languages} voices={options.voices} language="en-IN" voice={null} prefix="ai_" />
+                </div>
+              </div>
             </FieldGroup>
           ) : null}
           <FieldGroup title="People, product and music">

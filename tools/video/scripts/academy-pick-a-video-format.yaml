@@ -229,10 +229,11 @@ chapters:
         type: app
         route: /videos/new
         setup:
+          - { do: click, target: { text: "Or write the plan yourself" } }
           - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May" }
           - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs" }
-          - { do: click, target: { role: checkbox, name: YouTube Shorts } }
-          - { do: click, target: { role: checkbox, name: Instagram post } }
+          - { do: click, target: { role: checkbox, name: YouTube Shorts, nth: 1 } }
+          - { do: click, target: { role: checkbox, name: Instagram post, nth: 1 } }
           - { do: type, target: { css: "#hook_words" }, text: "Goa with kids. The real price?" }
           - { do: type, target: { css: "#hook_visual" }, text: "A family of four walks onto an empty Goa beach at sunrise, seen from behind" }
           - { do: type, target: { css: "#scene1_visual" }, text: "Two children run into the shallow waves, their parents laughing behind them" }
@@ -257,19 +258,28 @@ chapters:
             speak: { hi: "फिर साइज़। सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करेंगे। सनराइज़ के लिए यूट्यूब शॉर्ट्स और इंस्टाग्राम रील, दोनों खड़े।" }
           - en: And the length, in seconds. Fifteen here. The page takes anything from six to sixty.
             hi: और लंबाई, सेकंड में। यहाँ पंद्रह। पेज छह से साठ सेकंड के बीच कुछ भी ले लेता है।
-          - en: Once the rest of the plan is written and saved, it waits in Video maker, marked Plan, with its length and sizes. Nothing is made until you ask for it.
-            hi: बाक़ी योजना लिखकर सेव कर दीजिए, तो वह Video maker में आपका इंतज़ार करती है। उस पर Plan लिखा होता है, साथ में उसकी लंबाई और साइज़। जब तक आप न कहें, कुछ नहीं बनता।
-            speak: { hi: "बाक़ी योजना लिखकर सेव कर दीजिए, तो वह वीडियो मेकर में आपका इंतज़ार करती है। उस पर प्लान लिखा होता है, साथ में उसकी लंबाई और साइज़। जब तक आप न कहें, कुछ नहीं बनता।" }
+          - en: Then Plan it for me hands the hook, the scenes and the ending to your AI. Or you write them yourself, as the next lesson shows.
+            hi: इसके बाद Plan it for me हुक, सीन और अंत आपके AI को सौंप देता है। या इन्हें आप ख़ुद लिखिए, जैसा अगला पाठ दिखाता है।
+            speak: { hi: "इसके बाद प्लान इट फ़ॉर मी हुक, सीन और अंत आपके ए आई को सौंप देता है। या इन्हें आप ख़ुद लिखिए, जैसा अगला पाठ दिखाता है।" }
         steps:
-          - { do: zoom, target: { css: "#title" }, scale: 1.25, line: 0 }
-          - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May", line: 0 }
-          - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs", line: 0 }
+          - { do: zoom, target: { css: "#ai_title" }, scale: 1.25, line: 0 }
+          - { do: type, target: { css: "#ai_title" }, text: "Goa with the kids, in May", line: 0 }
+          - { do: type, target: { css: "#ai_idea" }, text: "A Goa family holiday with no hidden costs", line: 0 }
           - { do: click, target: { role: checkbox, name: YouTube Shorts }, line: 1 }
           - { do: click, target: { role: checkbox, name: Instagram post }, line: 1 }
           - { do: ring, target: { label: Length in seconds }, line: 2 }
-          - { do: goto, route: /videos, line: 3 }
-          - { do: zoom, target: { testid: video-projects }, scale: 1.4, line: 3 }
-          - { do: ring, target: { testid: video-projects }, line: 3 }
+          - { do: ring, target: { role: button, name: Plan it for me }, line: 3 }
+      - id: saved-plan
+        type: app
+        route: /videos
+        caption: { en: "The plan waits. Nothing is made yet.", hi: "योजना तैयार है। अभी कुछ बना नहीं।" }
+        say:
+          - en: A saved plan waits in Video maker, marked Plan, with its length and sizes. Nothing is made until you ask for it.
+            hi: सेव की हुई योजना Video maker में आपका इंतज़ार करती है। उस पर Plan लिखा होता है, साथ में उसकी लंबाई और साइज़। जब तक आप न कहें, कुछ नहीं बनता।
+            speak: { hi: "सेव की हुई योजना वीडियो मेकर में आपका इंतज़ार करती है। उस पर प्लान लिखा होता है, साथ में उसकी लंबाई और साइज़। जब तक आप न कहें, कुछ नहीं बनता।" }
+        steps:
+          - { do: zoom, target: { testid: video-projects }, scale: 1.4, line: 0 }
+          - { do: ring, target: { testid: video-projects }, line: 0 }
       - id: measure
         type: motion
         motion:

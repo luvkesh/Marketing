@@ -114,18 +114,31 @@ chapters:
   - id: direct
     title: { en: "Write the brief on screen", hi: "ब्रीफ़ स्क्रीन पर लिखिए" }
     scenes:
+      - id: plan-open
+        type: app
+        route: /videos/new
+        caption: { en: "Video maker: AI plans it, or you do", hi: "Video maker: योजना AI बनाए, या आप" }
+        say:
+          - en: In AutoGrow X, open Video maker, and Plan a video. Give the AI a name and one idea, and it plans the video for you.
+            hi: AutoGrow X में Video maker खोलिए, और Plan a video। AI को एक नाम और एक आइडिया दीजिए, और वह पूरे वीडियो की योजना बना देता है।
+            speak: { hi: "ऑटोग्रो एक्स में वीडियो मेकर खोलिए, और प्लान अ वीडियो। ए आई को एक नाम और एक आइडिया दीजिए, और वह पूरे वीडियो की योजना बना देता है।" }
+          - en: To judge its plan, you need to know what a good one holds. So open Or write the plan yourself.
+            hi: उसकी योजना परखने के लिए आपको पता होना चाहिए कि अच्छी योजना में क्या होता है। इसलिए Or write the plan yourself खोलिए।
+            speak: { hi: "उसकी योजना परखने के लिए आपको पता होना चाहिए कि अच्छी योजना में क्या होता है। इसलिए ऑर राइट द प्लान योरसेल्फ़ खोलिए।" }
+        steps:
+          - { do: ring, target: { role: button, name: Plan it for me }, line: 0 }
+          - { do: click, target: { text: "Or write the plan yourself" }, line: 1 }
+          - { do: scroll, target: { css: "#idea" }, line: 1 }
       - id: plan-idea
         type: app
+        # Off camera: the sizes the last lesson chose, so the form matches the brief from its first picture.
         setup:
-          - { do: goto, route: /videos/new }
-          - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May" }
-          - { do: click, target: { role: checkbox, name: YouTube Shorts } }
-          - { do: click, target: { role: checkbox, name: Instagram post } }
+          - { do: click, target: { role: checkbox, name: YouTube Shorts, nth: 1 } }
+          - { do: click, target: { role: checkbox, name: Instagram post, nth: 1 } }
         caption: { en: "Video maker: the plan is your brief", hi: "Video maker: यह योजना ही आपका ब्रीफ़ है" }
         say:
-          - en: In AutoGrow X, open Video maker, and Plan a video. The plan is your brief. Start with the one idea people should leave with, in one sentence.
-            hi: AutoGrow X में Video maker खोलिए, और Plan a video। यह योजना ही आपका ब्रीफ़ है। शुरुआत उस एक आइडिया से कीजिए जो लोग साथ लेकर जाएँ, एक ही वाक्य में।
-            speak: { hi: "ऑटोग्रो एक्स में वीडियो मेकर खोलिए, और प्लान अ वीडियो। यह योजना ही आपका ब्रीफ़ है। शुरुआत उस एक आइडिया से कीजिए जो लोग साथ लेकर जाएँ, एक ही वाक्य में।" }
+          - en: The plan is your brief. Give it a name, then the one idea people should leave with, in one sentence.
+            hi: यह योजना ही आपका ब्रीफ़ है। इसे एक नाम दीजिए, फिर वह एक आइडिया लिखिए जो लोग साथ लेकर जाएँ, एक ही वाक्य में।
           - en: Now the hook. The page says it plainly. The first two to five seconds decide whether people stay. So write the words that are on screen from the very first frame.
             hi: अब हुक। पेज ख़ुद साफ़ कहता है। पहले दो से पाँच सेकंड तय करते हैं कि लोग रुकेंगे या नहीं। तो वे शब्द लिखिए जो पहले ही फ़्रेम से स्क्रीन पर होंगे।
           - en: Then, what people see. Be specific, because this is what the AI films.
@@ -133,6 +146,7 @@ chapters:
             speak: { hi: "फिर, लोग क्या देखेंगे। साफ़-साफ़ लिखिए, क्योंकि ए आई यही फ़िल्माएगा।" }
         steps:
           - { do: zoom, target: { css: "#idea" }, scale: 1.25, line: 0 }
+          - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May", line: 0 }
           - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs", line: 0 }
           - { do: scroll, target: { css: "#hook_visual" } }
           - { do: zoom, target: { css: "#hook_words" }, scale: 1.25, line: 1 }

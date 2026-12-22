@@ -99,6 +99,42 @@ export async function looksBroken(page) {
     .catch((err) => [`could not check the screen: ${err.message}`]);
 }
 
+/** The part of a target with something in it to read: its words and pictures, or what a field
+ * says. A heading, a row or a field is often as wide as the page while its words end early, and
+ * the close camera of a phone film must not stand in the empty rest. Null when it has none. */
+async function wordsOf(loc, timeout = 20_000) {
+  return loc.evaluate((el, [vw, vh]) => {
+    const own = el.getBoundingClientRect();
+    const cut = (l, t, r, b) => {
+      const x1 = Math.max(0, own.left, l), y1 = Math.max(0, own.top, t);
+      const x2 = Math.min(vw, own.right, r), y2 = Math.min(vh, own.bottom, b);
+      return x2 > x1 && y2 > y1 ? [x1, y1, x2 - x1, y2 - y1] : null;
+    };
+    if (el.matches("input, select, textarea")) {
+      const css = getComputedStyle(el);
+      const pen = document.createElement("canvas").getContext("2d");
+      // Piece by piece: the short form reads empty here, and the pen would keep its tiny default.
+      pen.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+      const says = el.matches("select") ? (el.selectedOptions[0]?.textContent ?? "") : el.value || el.placeholder || "";
+      const wide = Math.max(0, ...says.split("\n").map((line) => pen.measureText(line).width));
+      // At least the start of the field, so an empty one is seen for what it is.
+      return cut(own.left, own.top, own.left + Math.max(240, parseFloat(css.paddingLeft) + wide + 24), own.bottom);
+    }
+    const rects = [];
+    const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      if (!n.textContent.trim() || getComputedStyle(n.parentElement).visibility === "hidden") continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      rects.push(...range.getClientRects());
+    }
+    for (const e of el.querySelectorAll("img, svg, video, canvas, button")) rects.push(e.getBoundingClientRect());
+    const seen = rects.filter((r) => r.width > 2 && r.height > 2 && r.bottom > own.top && r.top < own.bottom && r.right > own.left && r.left < own.right);
+    if (!seen.length) return null;
+    return cut(Math.min(...seen.map((r) => r.left)), Math.min(...seen.map((r) => r.top)), Math.max(...seen.map((r) => r.right)), Math.max(...seen.map((r) => r.bottom)));
+  }, [VIEWPORT.width, VIEWPORT.height], { timeout });
+}
+
 async function box(loc) {
   await loc.waitFor({ state: "visible", timeout: 20_000 });
   const before = await loc.page().evaluate(() => [scrollX, scrollY]);
@@ -145,6 +181,7 @@ async function box(loc) {
   return {
     rect: [b.x, b.y, b.width, b.height],
     frame,
+    words: await wordsOf(loc),
     scrolled: before[0] !== after[0] || before[1] !== after[1],
   };
 }
@@ -305,6 +342,7 @@ async function main() {
       const b = await box(t);
       ev.box = b.rect;
       ev.frame = b.frame;
+      if (b.words) ev.words = b.words;
       if (b.scrolled && record) ev.before = await shoot(page);
     }
     switch (step.do) {
@@ -345,6 +383,8 @@ async function main() {
           await t.pressSequentially(text.slice(Math.round((text.length * (i - 1)) / n), upto));
           if (record && i < n) ev.typing.push({ chars: upto, file: await shoot(page) });
         }
+        // What the field says now that it is filled in is what the viewer follows.
+        ev.words = (await wordsOf(t, 1_000).catch(() => null)) ?? ev.words;
         break;
       }
       case "select":

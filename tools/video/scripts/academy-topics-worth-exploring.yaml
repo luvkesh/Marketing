@@ -71,6 +71,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "Two ways AutoGrow\u00A0X catches a topic", hi: "AutoGrow\u00A0X विषय दो तरह से पकड़ता है" }
             left:
               label: { en: A guess, hi: अंदाज़ा }

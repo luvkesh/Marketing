@@ -346,6 +346,26 @@ def test_the_logo_sits_where_asked_at_the_size_asked_and_never_over_the_words(
     assert abs(small - 0.22 * 1080 * 0.88) <= 3
 
 
+def test_a_trending_sound_is_added_in_instagram_never_in_our_file() -> None:
+    from mos.creative.video_maker import sound_findings
+
+    assert sound_findings(plan(), ["reel"], has_music=True) == []
+    sound = {"audio_id": "1234567890", "title": "Monsoon Nights", "artist": "Arijit Example"}
+    board = plan(platform_sound=sound)
+    assert [f.code for f in sound_findings(board, ["reel", "post"], has_music=False)] == [
+        "add_sound_in_instagram"
+    ]
+    found = sound_findings(board, ["shorts", "reel"], has_music=True)
+    assert [(f.code, f.severity) for f in found] == [
+        ("add_sound_in_instagram", "advice"),
+        ("music_left_out", "advice"),
+        ("shorts_without_sound", "advice"),
+    ]
+    assert "Monsoon Nights" in found[0].message
+    with pytest.raises(ValueError, match="audio_id"):
+        plan(platform_sound={**sound, "audio_id": "../x"})
+
+
 def test_a_size_that_did_not_finish_is_told_in_words() -> None:
     cut = VideoCut(format="post", error_kind="clip_unreadable")
     assert cut_failure(cut) == (

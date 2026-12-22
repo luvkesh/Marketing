@@ -1,8 +1,8 @@
 id: d4.video_director
 version: 1
-# Draft until its live eval scores at least 80% (eval_results.json). Owner's ask 2026-12-22:
+# Active since its live eval of 2026-12-22 (6 of 6, eval_results.json). Owner's ask 2026-12-22:
 # "Hard to direct a complete scene": the AI drafts the scenes, the person adjusts them.
-status: draft
+status: active
 department: creative_production
 role: Drafts a short video's plan (a hook, the scenes and the ending, with words on screen, camera and timing) from a person's one idea, keeping the pace, length and reading rules it is given, for the person to adjust before anything is made.
 responsibilities:

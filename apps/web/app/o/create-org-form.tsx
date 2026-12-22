@@ -3,6 +3,8 @@
 import { Button, Field, InlineAlert, Input, Select } from "@mos/ui";
 import { useActionState, useTransition } from "react";
 
+import { fieldsOf } from "@/lib/form-fields";
+
 import { createOrganization, type FormState } from "./actions";
 
 /** With several accounts signed in, `accounts` lists them so the person picks the owner. */
@@ -10,12 +12,14 @@ export function CreateOrganizationForm({ accounts = [] }: { accounts?: { slot: n
   const [state, action, pending] = useActionState<FormState, FormData>(createOrganization, {});
   const [, startTransition] = useTransition();
   return (
-    // Submitted through a transition, not `<form action>`: React resets a form after an
-    // action, so a refused name used to clear what the person typed.
+    // Submitted through a transition, not by `<form action>`: React resets a form after an
+    // action, so a refused name used to clear what the person typed. The `action` is for a
+    // press made before the page is ready (see ActionForm).
     <form
+      action={action}
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = fieldsOf(event.currentTarget);
         startTransition(() => action(data));
       }}
       className="flex flex-col gap-4"

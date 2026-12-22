@@ -1,21 +1,21 @@
-import { Button, Card, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Button, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { Art } from "@/components/art";
-import { ChannelLogo } from "@/components/channel-logo";
+import { ChapterMark, CourseHeading, CourseLead, CoursePath } from "@/components/academy-course";
 import {
   LEVEL_NAMES,
   type Lesson,
   type VideoSummary,
+  allLessons,
+  canOpen,
   filterHref,
+  lessonHref,
+  lessonOfTotal,
   matches,
   minutes,
-  moduleArt,
-  moduleBrand,
   readFilter,
   said,
-  share,
   toggleTag,
   videoHref,
 } from "@/lib/academy";
@@ -27,12 +27,16 @@ export const metadata = { title: "Academy" };
 
 const UNAVAILABLE: Record<string, string> = {
   not_set_up:
-    "The videos are on their way. The lessons below are ready to read, and each one gets its video as soon as it has been made.",
+    "The videos are on their way. The lessons below are ready to work through, and each one gets its video as soon as it has been made.",
   unreachable:
     "The videos cannot be reached just now. Try again in a few minutes.",
 };
 
-/** The Academy: the course, module by module, and the videos on using the app. */
+/**
+ * The Academy: the course that leads (its progress and one button to continue), then every
+ * course as a path of chapters, and the videos on using the app. Searching or filtering
+ * shows the matching lessons of all courses instead.
+ */
 export default async function AcademyPage({
   params,
   searchParams,
@@ -53,49 +57,24 @@ export default async function AcademyPage({
   const filter = readFilter(await searchParams, academy.levels, academy.tags);
   const filtering = Boolean(filter.q || filter.level || filter.tags.length);
   const tagLabel = new Map(academy.tags.map((t) => [t.id, t.label]));
+  const lessons = allLessons(academy);
   // Only tags some lesson has, most used first.
   const used = new Map<string, number>();
-  for (const m of academy.modules)
-    for (const l of m.lessons)
-      for (const t of l.tags) used.set(t, (used.get(t) ?? 0) + 1);
+  for (const { lesson } of lessons) for (const t of lesson.tags) used.set(t, (used.get(t) ?? 0) + 1);
   const chips = academy.tags
     .filter((t) => used.has(t.id))
     .sort((a, b) => (used.get(b.id) ?? 0) - (used.get(a.id) ?? 0));
-  const found = academy.modules.flatMap((m) =>
-    m.lessons
-      .filter((l) => matches(l, filter, academy.tags))
-      .map((l) => ({ lesson: l, icon: m.icon })),
-  );
+  const found = lessons.filter(({ lesson }) => matches(lesson, filter, academy.tags));
+  const [lead, ...others] = academy.courses;
 
   return (
     <>
       <PageHeader
         title="Academy"
-        description={`A crash course in digital marketing, one channel at a time, and short videos on using ${SITE_NAME}.`}
+        description={`Learn to run your marketing with an AI team: a complete course you can finish in one go, a crash course on each channel, and short videos on using ${SITE_NAME}.`}
       />
       <div className="flex flex-col gap-10">
-        <Card className="flex flex-col gap-3">
-          <p className="font-medium">
-            {academy.finished} of {academy.total} finished
-          </p>
-          <div
-            className="mos-meter"
-            style={
-              {
-                "--at": share(academy.finished, academy.total),
-              } as CSSProperties
-            }
-            role="progressbar"
-            aria-label="Your progress"
-            aria-valuemin={0}
-            aria-valuemax={academy.total}
-            aria-valuenow={academy.finished}
-          />
-          <p className="text-sm text-fg-muted">
-            Each video is made from the real app and is made again whenever the
-            app changes, with subtitles in every language it speaks.
-          </p>
-        </Card>
+        {lead && !filtering && <CourseLead base={base} course={lead} lang={lang} />}
 
         {academy.videos_unavailable && (
           <InlineAlert tone="info" title="Videos">
@@ -203,14 +182,15 @@ export default async function AcademyPage({
               </p>
             ) : (
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {found.map(({ lesson, icon }) => (
+                {found.map(({ course, chapter, lesson }) => (
                   <li key={lesson.id}>
                     <LessonTile
                       base={base}
                       lesson={lesson}
-                      icon={icon}
+                      icon={chapter.icon}
                       lang={lang}
                       tagLabel={tagLabel}
+                      place={`${course.title} · ${lessonOfTotal(lesson.position, course.total)}`}
                     />
                   </li>
                 ))}
@@ -218,6 +198,29 @@ export default async function AcademyPage({
             )}
           </section>
         )}
+
+        {!filtering && lead && (
+          <section aria-labelledby={`path-${lead.id}`} className="flex flex-col gap-6">
+            <div>
+              <h2 id={`path-${lead.id}`} className="text-2xl font-semibold tracking-tight">
+                Your path through the course
+              </h2>
+              <p className="mt-1 max-w-2xl text-[15px] text-fg-muted">
+                {lead.chapters.length} chapters, in the order one campaign is run. Each lesson is a short video and a
+                class you can act on straight away.
+              </p>
+            </div>
+            <CoursePath base={base} course={lead} lang={lang} />
+          </section>
+        )}
+
+        {!filtering &&
+          others.map((course) => (
+            <section key={course.id} aria-labelledby={`course-${course.id}`} className="flex flex-col gap-6">
+              <CourseHeading base={base} course={course} lang={lang} />
+              <CoursePath base={base} course={course} lang={lang} />
+            </section>
+          ))}
 
         {!filtering && academy.guides.length > 0 && (
           <section aria-labelledby="guides" className="flex flex-col gap-4">
@@ -246,40 +249,6 @@ export default async function AcademyPage({
             </ul>
           </section>
         )}
-
-        {!filtering &&
-          academy.modules.map((m, i) => (
-            <section
-              key={m.id}
-              aria-labelledby={`module-${m.id}`}
-              className="flex flex-col gap-4"
-            >
-              <div className="flex items-center gap-4">
-                <span className="tile-art tile-art-quiet">
-                  <ModuleMark icon={m.icon} size={36} />
-                </span>
-                <div>
-                  <h2 id={`module-${m.id}`} className="text-lg font-semibold">
-                    {i + 1}. {m.title}
-                  </h2>
-                  <p className="text-sm text-fg-muted">{m.summary}</p>
-                </div>
-              </div>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {m.lessons.map((lesson) => (
-                  <li key={lesson.id}>
-                    <LessonTile
-                      base={base}
-                      lesson={lesson}
-                      icon={m.icon}
-                      lang={lang}
-                      tagLabel={tagLabel}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
       </div>
     </>
   );
@@ -309,26 +278,30 @@ function TagChip({
   );
 }
 
-/** A lesson: its video tile once made, else its outline; its level and first tags below. */
+/**
+ * A lesson among search results: where it sits ("Channel crash course · Lesson 3 of 28"), its
+ * cover, and its level and first tags. A lesson that can be opened is a link to its page; one
+ * with neither a video nor a class yet says its video is coming and is not.
+ */
 function LessonTile({
   base,
   lesson,
   icon,
   lang,
   tagLabel,
+  place,
 }: {
   base: string;
   lesson: Lesson;
   icon: string;
   lang: string;
   tagLabel: Map<string, string>;
+  place: string;
 }) {
-  const facets = (status?: string) => (
+  const facets = (
     <span className="mt-auto flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-      {status && <span className="tile-status">{status}</span>}
-      <span className="font-medium text-fg">
-        {LEVEL_NAMES[lesson.level] ?? lesson.level}
-      </span>
+      {!lesson.video && <span className="tile-status">Video coming soon</span>}
+      <span className="font-medium text-fg">{LEVEL_NAMES[lesson.level] ?? lesson.level}</span>
       <span>
         {lesson.tags
           .slice(0, 3)
@@ -337,23 +310,27 @@ function LessonTile({
       </span>
     </span>
   );
-  return lesson.video ? (
+  if (!canOpen(lesson))
+    return (
+      <div className="tile tile-quiet flex h-full flex-col gap-2">
+        <span className="text-xs font-medium text-fg-muted">{place}</span>
+        <span className="tile-title">{lesson.title}</span>
+        <span className="text-sm text-fg-muted">{lesson.summary}</span>
+        {facets}
+      </div>
+    );
+  return (
     <VideoTile
-      href={videoHref(base, lesson.video.id)}
+      href={lessonHref(base, lesson.id)}
       video={lesson.video}
       title={lesson.title}
       summary={lesson.summary}
       icon={icon}
       finished={Boolean(lesson.finished_at)}
       lang={lang}
-      facets={facets()}
+      place={place}
+      facets={facets}
     />
-  ) : (
-    <div className="tile tile-quiet flex h-full flex-col gap-2">
-      <span className="tile-title">{lesson.title}</span>
-      <span className="text-sm text-fg-muted">{lesson.summary}</span>
-      {facets("Video coming soon")}
-    </div>
   );
 }
 
@@ -365,48 +342,40 @@ function VideoTile({
   icon,
   finished,
   lang,
+  place,
   facets,
 }: {
   href: string;
-  video: VideoSummary;
+  /** Null while the video is being made: the tile shows the chapter's picture instead. */
+  video: VideoSummary | null;
   title: string;
   summary: string;
   icon: string;
   finished: boolean;
   lang: string;
+  place?: string;
   facets?: ReactNode;
 }) {
-  const length = minutes(video.seconds[lang] ?? video.seconds.en);
+  const length = minutes(video?.seconds[lang] ?? video?.seconds.en);
   return (
     <Link href={href} className="tile tile-link flex h-full flex-col gap-3">
       <span className="mos-cover">
-        {video.poster_url ? (
+        {video?.poster_url ? (
           // A short-lived link to the video's own poster: no image optimizer in between.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={video.poster_url} alt="" loading="lazy" />
         ) : (
           <span className="mos-cover-art">
-            <ModuleMark icon={icon} size={64} />
+            <ChapterMark icon={icon} size={64} />
           </span>
         )}
         {finished && <span className="mos-cover-done">Finished</span>}
         {length && <span className="mos-cover-time">{length}</span>}
       </span>
+      {place && <span className="text-xs font-medium text-fg-muted">{place}</span>}
       <span className="tile-title">{title}</span>
       <span className="text-sm text-fg-muted">{summary}</span>
       {facets}
     </Link>
-  );
-}
-
-/** A module's picture: the channel's official logo for a channel module (owner, 2026-12-21:
- * "why are we not using the official WhatsApp logo everywhere where it's relevant"), else one
- * of the app's 3D icons. */
-function ModuleMark({ icon, size }: { icon: string; size: number }) {
-  const brand = moduleBrand(icon);
-  return brand ? (
-    <ChannelLogo channel={brand} size={size} />
-  ) : (
-    <Art name={moduleArt(icon)} size={size} />
   );
 }

@@ -203,6 +203,12 @@ class ImageGenerationIn(BaseModel):
             "and what its position never shows to the negative prompt."
         ),
     )
+    model: str | None = Field(
+        default=None,
+        max_length=40,
+        description="A picture choice from GET /media-models (it sets what the picture costs); "
+        "left out, every model in the usual order at the usual price.",
+    )
 
 
 class ImageGenerationOut(BaseModel):
@@ -498,6 +504,7 @@ async def generate_image(
             title=body.title,
             tags=body.tags,
             max_cost_nanos=None if body.max_cost_minor is None else body.max_cost_minor * 10**7,
+            choice=body.model,
         )
         out = ImageGenerationOut(
             asset=await _one(session, made.asset),

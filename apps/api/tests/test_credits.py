@@ -98,7 +98,7 @@ async def test_the_month_s_plan_credits_are_granted_once(client: AsyncClient) ->
     ]
     assert datetime.fromisoformat(body["grants"][0]["expires_at"]) == month_end
     assert body["prices"]["post"] == 60
-    assert body["price_list_version"] == 1
+    assert body["price_list_version"] == price_list.load().version
     again = await read(client, ctx, owner)
     assert again["balance"] == 2_000
     assert len(again["grants"]) == 1
@@ -322,6 +322,24 @@ async def test_a_picture_is_paid_for_when_it_is_made_and_only_then(
     async with tenant_session(free_ctx, test_db.app_maker) as session:
         assert (await g.image(session, free_ctx, HILLS)).image is not None
         assert (await session.scalars(select(CreditEntry))).all() == []
+
+
+async def test_a_picked_model_costs_its_own_credits(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    from mos.model_gateway.media_choices import BY_KEY
+    from mos.model_gateway.providers.fake_media import FakeMediaProvider
+    from tests.test_media_gateway import HILLS, gateway
+
+    owner, ctx = await on_plan(client, "starter_v1")
+    g = gateway(FakeMediaProvider())
+    for key, price in (("picture_best", 35), ("picture_fast", 10), ("picture_standard", 20)):
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            assert (await g.image(session, ctx, HILLS, choice=BY_KEY[key])).image is not None
+    body = await read(client, ctx, owner)
+    assert body["balance"] == 2000 - 35 - 10 - 20
+    spent = sorted((e["action"], e["credits"]) for e in body["recent"] if e["kind"] == "spend")
+    assert spent == [("image", 20), ("image_best", 35), ("image_fast", 10)]
 
 
 async def test_a_refund_gives_back_once_and_ends_when_its_grant_ends(

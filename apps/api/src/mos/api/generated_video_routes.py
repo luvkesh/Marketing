@@ -15,7 +15,9 @@ from mos.core.db import tenant_session
 from mos.creative import brand_card, videos
 from mos.creative.models import MAX_TAGS
 from mos.creative.video_models import JOB_STATUSES, VideoJob
-from mos.model_gateway.media import MAX_PROMPT
+from mos.model_gateway import media_choices
+from mos.model_gateway.media import MAX_PROMPT, MediaGateway
+from mos.plans import price_list
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["assets"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -51,6 +53,12 @@ class VideoGenerationIn(BaseModel):
     # Optional so callers need not send it: left out or null means yes.
     brand_look: bool | None = Field(
         default=None, description="Add the brand's look (GET /style) to the prompt."
+    )
+    model: str | None = Field(
+        default=None,
+        max_length=40,
+        description="A video choice from GET /media-models: it sets the resolution and what "
+        "the video costs; left out, every model in the usual order at the resolution's price.",
     )
 
 
@@ -115,6 +123,7 @@ async def generate_video(
             title=body.title,
             tags=body.tags,
             max_cost_nanos=None if body.max_cost_minor is None else body.max_cost_minor * 10**7,
+            choice=body.model,
         )
         return VideoGenerationOut(
             asset=await _one(session, asked.asset),
@@ -140,3 +149,63 @@ async def list_video_jobs(
 async def get_video_job(job_id: UUID, s: Read, maker: Maker) -> VideoJob:
     async with tenant_session(s.ctx, maker) as session:
         return await videos.get_job(session, s.brand_id, job_id)
+
+
+class MediaModelOut(BaseModel):
+    key: str
+    kind: Literal["picture", "video"]
+    effort: Literal["fast", "standard", "best"]
+    label: str = Field(description='The effort level in words: "Fast", "Standard", "Best".')
+    models: list[str] = Field(description="The models behind it, in the order they are tried.")
+    credits: int = Field(description="Credits for a picture, or for each started 5 seconds.")
+    credits_per: Literal["picture", "5 seconds"]
+    quality: str = Field(description="What to expect, in plain words (not a measured score).")
+    speed: str
+    takes_pictures: bool = Field(description="Whether it works from pictures the person adds.")
+    resolution: Literal["540p", "720p"] | None
+    default: bool = Field(description="The one picked when the person picks none.")
+
+
+@router.get("/media-models", response_model=list[MediaModelOut])
+async def list_media_models(s: Read, media: Media) -> list[MediaModelOut]:
+    """The picture and video models a person may pick here, each an effort level with its
+    credits from the price list and what to expect. Empty where no media provider is set."""
+    del s
+    if media is None:
+        return []
+    actions = price_list.load().actions
+    offered = media.choices()
+    out: list[MediaModelOut] = []
+    for kind in ("picture", "video"):
+        mine = [c for c in offered if c.kind == kind]
+        default = next(
+            (c.key for c in mine if c.key == media_choices.DEFAULT[kind]),
+            mine[0].key if mine else None,
+        )
+        out += [
+            MediaModelOut(
+                key=c.key,
+                kind=c.kind,
+                effort=c.effort,
+                label=c.label,
+                models=[
+                    media_choices.MODEL_NAMES.get(m, m)
+                    for m in c.models
+                    if m in media_choices.MODEL_NAMES and _routed(media, c.kind, m)
+                ],
+                credits=actions[c.action],
+                credits_per="picture" if c.kind == "picture" else "5 seconds",
+                quality=c.quality,
+                speed=c.speed,
+                takes_pictures=c.takes_pictures,
+                resolution=c.resolution,
+                default=c.key == default,
+            )
+            for c in mine
+        ]
+    return out
+
+
+def _routed(media: MediaGateway, kind: str, model: str) -> bool:
+    routes = media.routes if kind == "picture" else media.video_routes
+    return any(r.model == model for r in routes)

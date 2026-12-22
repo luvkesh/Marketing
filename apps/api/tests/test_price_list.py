@@ -16,7 +16,7 @@ ADMIN = "price-list-operator"
 
 def test_the_list_holds_the_approved_prices() -> None:
     prices = price_list.load()
-    assert (prices.version, prices.currency, prices.approved_on) == (1, "INR", "2026-12-19")
+    assert (prices.version, prices.currency, prices.approved_on) == (2, "INR", "2026-12-22")
     assert {
         p.key: (p.price_month_minor, p.credits_month, p.brands, p.seats, p.posts_month)
         for p in prices.plans
@@ -35,12 +35,15 @@ def test_the_list_holds_the_approved_prices() -> None:
     assert prices.actions == {
         "post": 60,
         "channel_version": 15,
+        "image_fast": 10,
         "image": 20,
+        "image_best": 35,
         "report": 60,
         "reply": 12,
         "assistant_question": 10,
         "video_5s_540p": 700,
         "video_5s_720p": 1_400,
+        "video_5s_kling": 150,
     }
     trial = prices.trial
     assert (trial.plan, trial.days, trial.credits, trial.video) == ("growth", 14, 500, False)

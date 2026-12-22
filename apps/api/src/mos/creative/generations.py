@@ -34,6 +34,7 @@ from mos.creative import assets, audio_inspect, licences
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.model_gateway import quota
 from mos.model_gateway.media import ImageRequest, MediaGateway, MediaRoute, SpeechRequest
+from mos.model_gateway.media_choices import MediaChoice, MediaKind
 from mos.model_gateway.types import Attribution
 
 GENERATED_KINDS: Final = ("image", "video", "audio")
@@ -43,6 +44,19 @@ _REFUSALS: Final = {
     "unavailable": (503, "generation_unavailable", "no image provider could answer; try later"),
     "over_budget": (409, "over_budget", "the image costs more than the request's limit"),
 }
+
+
+def picked_choice(media: MediaGateway, key: str | None, kind: MediaKind) -> MediaChoice | None:
+    """The model a person picked, checked: 422 ``model_unavailable`` when it is not one this
+    workspace offers for ``kind``."""
+    if key is None:
+        return None
+    found = next((c for c in media.choices() if c.key == key and c.kind == kind), None)
+    if found is None:
+        raise ProblemError(
+            422, "model_unavailable", f"{key} is not a {kind} model this workspace offers"
+        )
+    return found
 
 
 def inputs_hash(route: MediaRoute, request: ImageRequest) -> str:
@@ -155,6 +169,7 @@ async def generate_image(
     tags: list[str] | None = None,
     max_cost_nanos: int | None = None,
     attribution: Attribution | None = None,
+    choice: str | None = None,
 ) -> Generated:
     """Makes the image as a new version of the asset (or of a new asset named ``title``),
     or returns the brand's version made from the same request. The new version is
@@ -165,7 +180,8 @@ async def generate_image(
             "no_media_provider",
             "image generation is not turned on here (MOS_MEDIA_PROVIDER)",
         )
-    keys = [inputs_hash(route, request) for route in media.routes]
+    picked = picked_choice(media, choice, "picture")
+    keys = [inputs_hash(route, request) for route in media.chosen(list(media.routes), picked)]
     kept = await kept_version(session, brand_id, keys)
     if kept is not None:
         asset = await session.get(CreativeAsset, kept.asset_id)
@@ -189,6 +205,7 @@ async def generate_image(
             request,
             brand_id=brand_id,
             max_cost_nanos=max_cost_nanos,
+            choice=picked,
             **({"attribution": attribution} if attribution is not None else {}),
         )
     except quota.QuotaExceededError as exc:

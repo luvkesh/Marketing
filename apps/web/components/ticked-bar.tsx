@@ -2,6 +2,7 @@
 
 import { buttonVariants } from "@mos/ui";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 /** "1 contact ticked", "12 contacts ticked". */
 export function tickedLine(count: number, one: string, many: string): string {
@@ -45,7 +46,9 @@ export function TickedBar({
   useEffect(() => {
     const el = bar.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const seen = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)));
+    const seen = new IntersectionObserver(([entry]) =>
+      setInView(Boolean(entry?.isIntersecting)),
+    );
     seen.observe(el);
     return () => seen.disconnect();
   }, []);
@@ -58,14 +61,21 @@ export function TickedBar({
         </p>
         {children}
       </div>
-      {count && !inView ? (
-        <div className="mos-ticked-float">
-          <span className="mos-ticked-count">{line}</span>
-          <a href={`#${form}-actions`} className={buttonVariants({ size: "sm" })}>
-            {go}
-          </a>
-        </div>
-      ) : null}
+      {/* On the page's body: a card that fades in (transform) would hold a fixed bar in place. */}
+      {count && !inView
+        ? createPortal(
+            <div className="mos-ticked-float">
+              <span className="mos-ticked-count">{line}</span>
+              <a
+                href={`#${form}-actions`}
+                className={buttonVariants({ size: "sm" })}
+              >
+                {go}
+              </a>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

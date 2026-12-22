@@ -11,6 +11,7 @@ import { type ArtName, pageArtStyle } from "@/lib/art";
 import { LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 import { catalogueKeyFor } from "@/lib/plan-choices";
 import {
+  DECLINED_TEXT,
   TENANT_STATUS,
   TENANT_VIEWS,
   type Metric,
@@ -47,7 +48,7 @@ const LIMIT_ART: Record<TenantDetail["plan"]["limits"][number]["limit"], ArtName
   posts_month: "megaphone",
 };
 
-type Search = { view?: string; month?: string; before?: string; action?: string };
+type Search = { view?: string; month?: string; before?: string; action?: string; declined?: string };
 type Client = Awaited<ReturnType<typeof adminApi>>;
 
 function getDetail(client: Client, id: string) {
@@ -127,6 +128,12 @@ export default async function TenantPage({
           ),
         )}
       </nav>
+      {search.declined === "1" && !t.plan_request ? (
+        // The decline form is gone with the request, so its answer is shown here.
+        <div className="mb-6">
+          <InlineAlert tone="success" title={DECLINED_TEXT} />
+        </div>
+      ) : null}
       {view === "overview" ? <Overview detail={detail} client={client} change={change} /> : null}
       {view === "people" ? <People detail={detail} /> : null}
       {view === "usage" ? <Usage id={id} month={search.month} since={t.created_at} client={client} /> : null}
@@ -329,7 +336,7 @@ async function Overview({
             <Field
               id="decline-reason"
               label="Why it is declined"
-              hint="Kept in its audit log. The business sees the request is no longer open."
+              hint="Kept in its audit log. The business sees on Plan & usage that it was declined, with this reason."
             >
               <Input id="decline-reason" name="reason" minLength={3} maxLength={500} required />
             </Field>

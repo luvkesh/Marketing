@@ -100,6 +100,24 @@ export function requestTitle(
   return `You asked for ${name}${billing} on ${on}`;
 }
 
+/**
+ * The last request, when the AutoGrow X team declined it: "Your request for Growth was
+ * declined on 22 Dec 2026", and the body with their reason.
+ */
+export function declinedNotice(
+  declined: { plan: string; reason: string },
+  asked: PlanChoice | undefined,
+  on: string,
+  canAsk: boolean,
+): { title: string; body: string } {
+  const reason = declined.reason.trim();
+  const why = reason ? `Why: ${/[.!?]$/.test(reason) ? reason : `${reason}.`} ` : "";
+  return {
+    title: `Your request for ${asked?.name ?? declined.plan} was declined on ${on}`,
+    body: `${why}Your plan stays as it is.${canAsk ? " You can pick a plan below to ask again." : ""}`,
+  };
+}
+
 /** "3 brands, 5 people, 100 posts a month". */
 export function planLimits(plan: PlanChoice): string {
   const brands = `${plan.brands} ${plan.brands === 1 ? "brand" : "brands"}`;

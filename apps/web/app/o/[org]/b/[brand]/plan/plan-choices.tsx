@@ -8,6 +8,7 @@ import { Art } from "@/components/art";
 import { count } from "@/lib/numbers";
 import {
   BILLING_LABEL,
+  declinedNotice,
   lineArt,
   overLimits,
   planButton,
@@ -97,9 +98,10 @@ function PlanCard({
           </li>
         ) : null}
       </ul>
+      {/* The link scrolls to the form, which opens above the plans: from a lower card nothing would seem to happen. */}
       {plan.current || asked ? null : canAsk ? (
         <Button asChild variant={story.popular ? "primary" : "secondary"} className="w-full">
-          <Link href={`${base}?choose=${plan.key}#choose-plan`} scroll={false}>
+          <Link href={`${base}?choose=${plan.key}#choose-plan`}>
             {planButton(plan, plans)}
           </Link>
         </Button>
@@ -134,7 +136,8 @@ function ChooseForm({
       id="choose-plan"
       role="region"
       aria-label={planButton(plan, choices.plans)}
-      className="flex flex-col gap-3 ring-2 ring-accent/40"
+      // Clear of the sticky top bar when the Choose link scrolls to it.
+      className="flex scroll-mt-20 flex-col gap-3 ring-2 ring-accent/40"
     >
       <h3 className="flex items-center gap-2.5 text-lg font-semibold">
         <Art name={planStory(plan.key).icon} size={40} className="size-10 drop-shadow-md" />
@@ -212,6 +215,15 @@ export function PlanChoices({
   // Asking again replaces the open request (the API keeps one), so Choose works while one is open.
   const asking = canAsk ? choices.plans.find((p) => p.key === choose && !p.current && p.key !== request?.plan) : undefined;
   const askedFor = request ? choices.plans.find((p) => p.key === request.plan) : undefined;
+  const declined =
+    !request && choices.declined
+      ? declinedNotice(
+          choices.declined,
+          choices.plans.find((p) => p.key === choices.declined?.plan),
+          day(choices.declined.declined_at),
+          canAsk,
+        )
+      : null;
   const contact = contactEmail();
   return (
     <section aria-labelledby="change-plan" className="flex flex-col gap-4">
@@ -246,6 +258,11 @@ export function PlanChoices({
               />
             </div>
           ) : null}
+        </InlineAlert>
+      ) : null}
+      {declined ? (
+        <InlineAlert tone="warning" title={declined.title}>
+          {declined.body}
         </InlineAlert>
       ) : null}
       {asking ? (

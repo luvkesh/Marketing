@@ -74,7 +74,11 @@ export default async function PlanPage({
             <h2 className="font-medium">{plan.name}</h2>
             <p className="text-[13px] text-fg-muted">
               {since ? `Since ${since}.` : "The standard plan, until you choose another."}{" "}
-              {choices ? "To change it, pick a plan below." : "To change plans, contact your provider."}
+              {!choices
+                ? "To change plans, contact your provider."
+                : canAsk
+                  ? "To change it, pick a plan below."
+                  : "Your Super Admin or an admin can ask to change it."}
             </p>
           </div>
           {choices ? (

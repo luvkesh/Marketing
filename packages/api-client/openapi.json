@@ -35478,6 +35478,17 @@
             "title": "Currency",
             "type": "string"
           },
+          "declined": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanDeclinedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last ask, when the platform team declined it and no newer ask is open."
+          },
           "gst_basis_points": {
             "title": "Gst Basis Points",
             "type": "integer"
@@ -35524,6 +35535,32 @@
           "pay_online"
         ],
         "title": "PlanChoicesOut",
+        "type": "object"
+      },
+      "PlanDeclinedOut": {
+        "properties": {
+          "declined_at": {
+            "format": "date-time",
+            "title": "Declined At",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The price list's plan key that was asked for.",
+            "title": "Plan",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the platform team declined it, as they wrote it.",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "reason",
+          "declined_at"
+        ],
+        "title": "PlanDeclinedOut",
         "type": "object"
       },
       "PlanIssueOut": {

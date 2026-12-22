@@ -113,7 +113,9 @@ async def test_the_owner_sees_the_plans_and_asks_for_one(
 
     gone = await client.delete(f"{base}/request", headers=auth(owner))
     assert gone.status_code == 204
-    assert (await client.get(f"{base}/choices", headers=auth(owner))).json()["request"] is None
+    after = (await client.get(f"{base}/choices", headers=auth(owner))).json()
+    # Taken back by the business itself: nothing says it was declined.
+    assert (after["request"], after["declined"]) == (None, None)
     assert (await client.delete(f"{base}/request", headers=auth(owner))).status_code == 404
     assert len(await events(test_db, org["id"], "org.plan_request_withdrawn")) == 1
 
@@ -216,7 +218,19 @@ async def test_the_operator_can_decline_an_ask_and_set_a_listed_plan_not_yet_in_
         decline, json={"reason": "Talked, staying put"}, headers=admin_auth(ADMIN)
     )
     assert r.status_code == 204, r.text
-    assert (await client.get(f"{base}/choices", headers=auth(owner))).json()["request"] is None
+    choices = (await client.get(f"{base}/choices", headers=auth(owner))).json()
+    assert choices["request"] is None
+    # The business is told it was declined, and why.
+    assert (choices["declined"]["plan"], choices["declined"]["reason"]) == (
+        "payg",
+        "Talked, staying put",
+    )
+    # Another business sees nothing of it.
+    other = new_sub()
+    elsewhere = await new_org(client, other)
+    assert (
+        await client.get(f"/api/v1/orgs/{elsewhere['id']}/plan/choices", headers=auth(other))
+    ).json()["declined"] is None
     (declined,) = await events(test_db, org["id"], "org.plan_request_declined")
     assert declined.data["reason"] == "Talked, staying put"
     assert declined.data["plan"] == "payg"

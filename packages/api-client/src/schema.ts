@@ -26323,6 +26323,8 @@ export interface components {
         PlanChoicesOut: {
             /** Currency */
             currency: string;
+            /** @description The last ask, when the platform team declined it and no newer ask is open. */
+            declined?: components["schemas"]["PlanDeclinedOut"] | null;
             /** Gst Basis Points */
             gst_basis_points: number;
             /**
@@ -26338,6 +26340,24 @@ export interface components {
             request: components["schemas"]["PlanRequestOut"] | null;
             /** Yearly Months Charged */
             yearly_months_charged: number;
+        };
+        /** PlanDeclinedOut */
+        PlanDeclinedOut: {
+            /**
+             * Declined At
+             * Format: date-time
+             */
+            declined_at: string;
+            /**
+             * Plan
+             * @description The price list's plan key that was asked for.
+             */
+            plan: string;
+            /**
+             * Reason
+             * @description Why the platform team declined it, as they wrote it.
+             */
+            reason: string;
         };
         /** PlanIssueOut */
         PlanIssueOut: {

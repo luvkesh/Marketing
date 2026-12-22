@@ -11,6 +11,7 @@ import {
   planLimits,
   planStory,
   requestTitle,
+  declinedNotice,
 } from "@/lib/plan-choices";
 import { SITE_PLANS } from "@/lib/site-pricing";
 
@@ -98,5 +99,14 @@ describe("plan choices on Plan & usage", () => {
     expect(requestTitle({ plan: "growth", billing: "yearly" }, plan("growth", "Growth", 599900), "22 Dec 2026")).toBe(
       "You asked for Growth (yearly) on 22 Dec 2026",
     );
+  });
+
+  it("tells the business its last request was declined, and why", () => {
+    const growth = plan("growth", "Growth", 599900);
+    expect(declinedNotice({ plan: "growth", reason: "Talked, staying put" }, growth, "22 Dec 2026", true)).toEqual({
+      title: "Your request for Growth was declined on 22 Dec 2026",
+      body: "Why: Talked, staying put. Your plan stays as it is. You can pick a plan below to ask again.",
+    });
+    expect(declinedNotice({ plan: "growth", reason: "" }, undefined, "22 Dec 2026", false).body).toBe("Your plan stays as it is.");
   });
 });

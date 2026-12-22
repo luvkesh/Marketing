@@ -60,6 +60,9 @@ export function sizeLine(t: Pick<Tenant, "brands" | "members">): string {
 export const NOT_ADMIN_TEXT =
   "Being the Super Admin of your own business does not open this area. Your business and its settings are where they always were.";
 
+/** Shown on a business's page once its plan request is declined (the form goes with the request). */
+export const DECLINED_TEXT = "Request declined. Its plan stays as it is, and the business sees on Plan & usage that it was declined, with your reason.";
+
 export const ADMIN_MESSAGES: Record<string, string> = {
   not_platform_admin: "This area is for the AutoGrow X team only.",
   organization_deleted: "This organization has been deleted and cannot change.",

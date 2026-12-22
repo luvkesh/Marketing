@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.plans import price_list, service
@@ -125,6 +126,51 @@ async def decline(session: AsyncSession, org_id: UUID, *, reason: str, admin: st
         {"plan": row.plan, "reason": reason, "admin": admin},
     )
     return row
+
+
+@dataclass(frozen=True)
+class Declined:
+    plan: str
+    reason: str
+    at: datetime
+
+
+def _by_member(closed_by: str | None) -> bool:
+    """A member's own take-back is closed by their user id; the operator's by their email."""
+    try:
+        UUID(closed_by or "")
+    except ValueError:
+        return False
+    return True
+
+
+async def last_declined(session: AsyncSession, org_id: UUID) -> Declined | None:
+    """The business's latest ask when the platform operator declined it, with the reason they
+    gave (kept in the audit log); None when it was closed any other way. The caller shows it
+    only while no newer ask is open."""
+    row = await session.scalar(
+        select(PlanRequest)
+        .where(PlanRequest.organization_id == org_id, PlanRequest.status != "open")
+        .order_by(PlanRequest.closed_at.desc())
+        .limit(1)
+    )
+    if row is None or row.status != "withdrawn" or row.closed_at is None:
+        return None
+    if _by_member(row.closed_by):
+        return None
+    event = await session.scalar(
+        select(AuditEvent)
+        .where(
+            AuditEvent.organization_id == org_id,
+            AuditEvent.action == "org.plan_request_declined",
+            AuditEvent.entity_id == row.id,
+        )
+        .order_by(AuditEvent.seq.desc())
+        .limit(1)
+    )
+    if event is None:
+        return None
+    return Declined(row.plan, str(event.data.get("reason") or ""), row.closed_at)
 
 
 async def open_requests(session: AsyncSession) -> dict[UUID, PlanRequest]:

@@ -73,7 +73,8 @@ export async function declinePlanRequest(orgId: string, _state: FormState, form:
   if (error !== undefined) return refused(error, { not_found: "That request is no longer open. Refresh the page." });
   revalidatePath("/admin");
   revalidatePath(`/admin/tenants/${orgId}`);
-  return { ok: "Request declined. Its plan stays as it is." };
+  // The form goes with the request, so the page says it was declined.
+  redirect(`/admin/tenants/${orgId}?declined=1`);
 }
 
 export async function signOutAdmin(): Promise<void> {

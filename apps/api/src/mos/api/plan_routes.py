@@ -185,6 +185,12 @@ class PlanRequestOut(BaseModel):
     created_at: datetime
 
 
+class PlanDeclinedOut(BaseModel):
+    plan: str = Field(description="The price list's plan key that was asked for.")
+    reason: str = Field(description="Why the platform team declined it, as they wrote it.")
+    declined_at: datetime
+
+
 class PlanChoicesOut(BaseModel):
     currency: str
     gst_basis_points: int
@@ -192,6 +198,10 @@ class PlanChoicesOut(BaseModel):
     price_list_version: int
     plans: list[PlanChoiceOut]
     request: PlanRequestOut | None = Field(description="The open ask for another plan, if any.")
+    declined: PlanDeclinedOut | None = Field(
+        default=None,
+        description="The last ask, when the platform team declined it and no newer ask is open.",
+    )
     pay_online: bool = Field(
         description="False: paying online is not built yet; an ask goes to the provider, who "
         "sets the plan up."
@@ -215,6 +225,7 @@ async def plan_choices(ctx: Read, maker: Maker) -> PlanChoicesOut:
     async with tenant_session(ctx, maker) as session:
         prices, found = await requests.choices(session, ctx.org_id)
         asked = await requests.open_request(session, ctx.org_id)
+        declined = await requests.last_declined(session, ctx.org_id) if asked is None else None
         return PlanChoicesOut(
             currency=prices.currency,
             gst_basis_points=prices.gst_basis_points,
@@ -239,6 +250,11 @@ async def plan_choices(ctx: Read, maker: Maker) -> PlanChoicesOut:
                 for c in found
             ],
             request=request_out(asked) if asked is not None else None,
+            declined=(
+                PlanDeclinedOut(plan=declined.plan, reason=declined.reason, declined_at=declined.at)
+                if declined is not None
+                else None
+            ),
             pay_online=False,
         )
 

@@ -8,6 +8,7 @@ summary:
   en: "In 2020 a spreadsheet ran out of rows and 15,841 cases dropped out of England's daily count. The three ways data lets you down, how AutoGrow X labels fresh, never synced and unavailable numbers, how to make any number show how it was worked out, and a send-off for finishing all 48 lessons."
   hi: "2020 में एक स्प्रेडशीट की लाइनें ख़त्म हो गईं, और इंग्लैंड की रोज़ की गिनती से 15,841 मामले छूट गए। डेटा किन तीन तरह से धोखा देता है, AutoGrow X ताज़ा, कभी सिंक न हुए और उपलब्ध न होने वाले आँकड़ों पर क्या लिखता है, किसी भी आँकड़े का हिसाब कैसे देखें, और सभी 48 पाठ पूरे करने पर एक विदाई।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-data-gaps
 music: upbeat
 narrator: bella
@@ -45,7 +46,7 @@ chapters:
         motion:
           template: stat
           data:
-            kicker: { en: "Public Health England · 25 September to 2 October 2020", hi: "पब्लिक हेल्थ इंग्लैंड · 25 सितंबर से 2 अक्टूबर 2020" }
+            kicker: { en: "England · 25 September to 2 October 2020", hi: "पब्लिक हेल्थ इंग्लैंड · 25 सितंबर से 2 अक्टूबर 2020" }
             title: { en: "The sheet was full. Nobody was told.", hi: "शीट भर चुकी थी। किसी को पता नहीं चला।" }
             value: 65536
             label: { en: "rows: all an old .XLS sheet can hold", hi: "लाइनें: पुरानी .XLS शीट में बस इतनी ही आती हैं" }
@@ -60,8 +61,20 @@ chapters:
             say_as: { row: line }
           - en: The daily figures did not say, data missing. They just came out lower.
             hi: रोज़ के आँकड़ों ने यह नहीं कहा कि डेटा अधूरा है। वे बस कम निकले।
-          - en: That is the most dangerous thing data can do. Look complete, when it is not!
-            hi: डेटा की सबसे ख़तरनाक हरकत यही है। पूरा दिखना, जबकि वह पूरा नहीं है!
+      - id: looks-complete
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The real danger", hi: "असली ख़तरा" }
+            lines:
+              - { text: { en: "The worst thing data can do?", hi: "डेटा की सबसे बुरी हरकत?" }, line: 0 }
+              - { text: { en: "Look complete.", hi: "पूरा दिखना।" }, accent: { en: Look complete, hi: पूरा दिखना }, line: 1 }
+        say:
+          - en: And that is the worst thing data can do.
+            hi: और डेटा की सबसे बुरी हरकत यही है।
+          - en: Look complete, when it is not!
+            hi: पूरा दिखना, जबकि वह पूरा नहीं है!
       - id: fake-zero
         type: motion
         motion:
@@ -137,14 +150,11 @@ chapters:
             hi: दोनों पर Demo data का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।
             speak: { hi: "दोनों पर डेमो डेटा का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।" }
         steps:
-          - { do: ring, target: { role: region, name: Sunrise Holidays ads account }, line: 1 }
-          - { do: ring, target: { role: region, name: Sunrise Holidays website account }, line: 1 }
+          - { do: zoom, target: { role: region, name: Sunrise Holidays ads account }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: Fresh, exact: true }, line: 2 }
-          - { do: zoom, target: { role: region, name: Sunrise Holidays ads account }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "it should sync at least every 36 hours" }, line: 3 }
           - { do: ring, target: { text: Never synced, exact: true }, line: 4 }
           - { do: ring, target: { text: "No successful sync yet." }, line: 5 }
-          - { do: zoom, scale: 1, line: 6 }
           - { do: ring, target: { text: Demo data, exact: true, nth: 0 }, line: 6 }
           - { do: ring, target: { text: Demo data, exact: true, nth: 1 }, line: 6 }
 
@@ -159,7 +169,7 @@ chapters:
           - { do: select, target: { css: "#realm" }, option: Demo }
           - { do: click, target: { role: button, name: Calculate, exact: true } }
           - { do: wait, target: { text: "Unavailable, not zero" } }
-          - { do: scroll, target: { role: region, name: Your result } }
+          - { do: scroll, y: 330 }
         caption: { en: "Results: unavailable, not zero", hi: "Results: Unavailable, शून्य नहीं" }
         say:
           - en: Now open Results, and check a number. Website visits, last thirty days.
@@ -173,8 +183,9 @@ chapters:
           - en: That is the never synced account, shown honestly.
             hi: यह वही अकाउंट है जो कभी सिंक नहीं हुआ, ईमानदारी से दिखाया गया।
         steps:
-          - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
-          - { do: ring, target: { text: "Unavailable, not zero", exact: true }, line: 2 }
+          - { do: zoom, target: { role: region, name: Your result }, scale: 1.6, line: 0 }
+          - { do: ring, target: { css: "[aria-label='Your result'] span:has(> span[aria-hidden='true']:text-is('—'))" }, line: 1 }
+          - { do: ring, target: { css: "[aria-label='Your result'] [data-slot=alert]" }, line: 2 }
       - id: worked-out
         type: app
         setup:
@@ -183,7 +194,7 @@ chapters:
           - { do: select, target: { css: "#realm" }, option: Demo }
           - { do: click, target: { role: button, name: Calculate, exact: true } }
           - { do: wait, target: { role: button, name: How it was worked out } }
-          - { do: scroll, target: { role: region, name: Your result } }
+          - { do: scroll, y: 330 }
         caption: { en: "How it was worked out: formula, readings, accounts", hi: "How it was worked out: फ़ॉर्मूला, रीडिंग, अकाउंट" }
         say:
           - en: Try click rate. It has a value, and a label, Calculated.
@@ -192,9 +203,9 @@ chapters:
           - en: And a note, May still change.
             hi: साथ में एक नोट, May still change।
             speak: { hi: "साथ में एक नोट, मे स्टिल चेंज।" }
-          - en: Press How it was worked out.
-            hi: How it was worked out दबाइए।
-            speak: { hi: "हाउ इट वॉज़ वर्क्ड आउट दबाइए।" }
+          - en: Now press the button on the right, How it was worked out.
+            hi: अब दाईं ओर का बटन दबाइए, How it was worked out।
+            speak: { hi: "अब दाईं ओर का बटन दबाइए, हाउ इट वॉज़ वर्क्ड आउट।" }
           - en: The formula. The numbers it used.
             hi: फ़ॉर्मूला। और जिन आँकड़ों से यह बना।
             say_as: { used: verb }
@@ -203,15 +214,17 @@ chapters:
           - en: Any number here can show its working. Make it.
             hi: यहाँ हर आँकड़ा अपना हिसाब दिखा सकता है। दिखवाइए।
         steps:
-          - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
-          - { do: ring, target: { css: "[aria-label='Your result'] h2 + p" }, line: 0 }
-          - { do: ring, target: { text: May still change, exact: true }, line: 1 }
+          - { do: zoom, target: { role: region, name: Your result }, scale: 1.6, line: 0 }
+          - { do: ring, target: { css: "[aria-label='Your result'] div:has(> h2)" }, line: 0 }
+          - { do: ring, target: { css: "[aria-label='Your result'] [data-slot=badge]:has-text('May still change')" }, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { role: button, name: How it was worked out }, line: 2 }
-          - { do: ring, target: { text: "clicks / impressions * 100" }, line: 3 }
-          - { do: ring, target: { text: Numbers it used, exact: true }, line: 3 }
+          - { do: zoom, target: { css: "section:has(> h3:text-is('Numbers it used'))" }, scale: 1.8, line: 2 }
+          - { do: hover, target: { text: "clicks / impressions * 100" }, line: 3 }
+          - { do: ring, target: { css: "section:has(> h3:text-is('Numbers it used'))" }, line: 3 }
           - { do: ring, target: { text: "Readings from your accounts" }, line: 4 }
-          - { do: ring, target: { text: "Sunrise Holidays ads (simulated_meta_ads)", nth: 0 }, line: 4 }
+          - { do: hover, target: { text: "Sunrise Holidays ads (simulated_meta_ads)", nth: 0 }, line: 4 }
+          - { do: zoom, scale: 1, line: 5 }
       - id: kinds
         type: motion
         motion:
@@ -289,8 +302,23 @@ chapters:
           - en: And when an account goes stale, the warning travels with the number. This value may be out of date.
             hi: और जब कोई अकाउंट पुराना पड़ जाए, तो चेतावनी आँकड़े के साथ चलती है। This value may be out of date, यानी यह आँकड़ा पुराना हो सकता है।
             speak: { hi: "और जब कोई अकाउंट पुराना पड़ जाए, तो चेतावनी आँकड़े के साथ चलती है। दिस वैल्यू मे बी आउट ऑफ़ डेट, यानी यह आँकड़ा पुराना हो सकता है।" }
-          - en: See that, and do not decide on that number yet. Fix the sync first. Then ask again.
-            hi: यह दिखे, तो उस आँकड़े पर अभी फ़ैसला मत कीजिए। पहले सिंक ठीक कीजिए। फिर दोबारा पूछिए।
+      - id: when-stale
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "When you see that warning", hi: "यह चेतावनी दिखे, तो" }
+            lines:
+              - { text: { en: "Do not decide yet.", hi: "अभी फ़ैसला नहीं।" }, accent: { en: Do not decide, hi: फ़ैसला नहीं }, line: 0 }
+              - { text: { en: "Bring it up to date.", hi: "पहले सिंक ठीक कीजिए।" }, line: 1 }
+              - { text: { en: "Then ask again.", hi: "फिर दोबारा पूछिए।" }, small: true, line: 2 }
+        say:
+          - en: See that, and do not decide on that number yet.
+            hi: यह दिखे, तो उस आँकड़े पर अभी फ़ैसला मत कीजिए।
+          - en: First, bring that account up to date.
+            hi: पहले सिंक ठीक कीजिए।
+          - en: Then ask again.
+            hi: फिर दोबारा पूछिए।
       - id: monday
         type: motion
         motion:

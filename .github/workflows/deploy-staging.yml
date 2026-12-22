@@ -39,6 +39,8 @@ jobs:
           echo "REGISTRY=$registry" >> "$GITHUB_ENV"
           aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
       - name: Build and push images
+        env:
+          ACTIONS_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
         run: |
           for app in api web; do
             image="$REGISTRY/$NAME/$app:$TAG"
@@ -50,8 +52,13 @@ jobs:
             fi
             # One plain image manifest, no attestations: ECR basic scanning refuses an
             # image index (UnsupportedImageTypeException), and ECS runs X86_64.
+            # The web image's form-action key (GitHub secret NEXT_SERVER_ACTIONS_ENCRYPTION_KEY,
+            # 32 random bytes in base64) stays the same on every deploy, so pages opened before
+            # a deploy still save (apps/web/Dockerfile).
+            secret=()
+            if [ "$app" = web ] && [ -n "$ACTIONS_KEY" ]; then secret=(--secret id=actions_key,env=ACTIONS_KEY); fi
             docker buildx build --platform linux/amd64 --provenance=false --sbom=false \
-              -f "apps/$app/Dockerfile" -t "$image" --push .
+              "${secret[@]}" -f "apps/$app/Dockerfile" -t "$image" --push .
           done
       - name: Stop on critical vulnerabilities (ECR scan on push)
         run: |

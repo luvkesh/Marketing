@@ -91,7 +91,7 @@ chapters:
             kicker: { en: "Sunrise Holidays, this month", hi: "Sunrise Holidays, इस महीने" }
             title: { en: "Enquiries for May trips", hi: "मई की यात्राओं की पूछताछ" }
             value: 27
-            label: { en: "enquiries this month, down from 42", hi: "पूछताछ इस महीने, पिछले महीने 42 थीं" }
+            label: { en: "enquiries, down from 42", hi: "पूछताछ, पिछले महीने 42 थीं" }
             accent: { en: "down from 42", hi: "पिछले महीने 42" }
             line: 0
             bars:
@@ -102,8 +102,23 @@ chapters:
           - en: Here is your worry at Sunrise Holidays. Enquiries for May trips fell from forty-two last month to twenty-seven this month. These are example numbers.
             hi: Sunrise Holidays में आपकी चिंता यह है। मई की यात्राओं की पूछताछ पिछले महीने बयालीस थी, इस महीने सत्ताईस रह गई। ये उदाहरण के आँकड़े हैं।
             speak: { hi: "सनराइज़ हॉलिडेज़ में आपकी चिंता यह है। मई की यात्राओं की पूछताछ पिछले महीने बयालीस थी, इस महीने सत्ताईस रह गई। ये उदाहरण के आँकड़े हैं।" }
-          - en: The fifteenth of April is coming. You have fifteen minutes today, and you need one thing to do this week.
-            hi: पंद्रह अप्रैल पास आ रही है। आज आपके पास पंद्रह मिनट हैं, और इस हफ़्ते करने के लिए एक काम चाहिए।
+      - id: short-of-time
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Sunrise Holidays, this morning", hi: "Sunrise Holidays, आज सुबह" }
+            lines:
+              - { text: { en: "15 April is coming.", hi: "15 अप्रैल पास आ रही है।" }, line: 0 }
+              - { text: { en: "You have 15 minutes.", hi: "आपके पास 15 मिनट हैं।" }, line: 1 }
+              - { text: { en: "You need one thing to do.", hi: "करने के लिए एक काम चाहिए।" }, accent: { en: one thing, hi: एक काम }, line: 2 }
+        say:
+          - en: The fifteenth of April is coming.
+            hi: पंद्रह अप्रैल पास आ रही है।
+          - en: You have fifteen minutes today.
+            hi: आज आपके पास पंद्रह मिनट हैं।
+          - en: And you need one thing to do this week.
+            hi: और इस हफ़्ते करने के लिए एक काम चाहिए।
 
   - id: concept
     title: { en: "Advice or an answer?", hi: "सलाह, या जवाब?" }

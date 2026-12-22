@@ -5,6 +5,7 @@
  * as such, made through the app's own screens (FORMAT.md, "Fixtures").
  */
 import { fixture as demoBusiness } from "./demo-business.mjs";
+import { saveBudget } from "./lib/studio.mjs";
 
 /** "2026-12-20" in the business's time zone, `offset` days from today. */
 export function day(offset = 0) {
@@ -20,28 +21,13 @@ export function monthStart() {
 export async function makeBudget(page, base, { name, where = "brand", limit, period = "Each month", first = monthStart(), last }) {
   await page.goto(`${base}/budgets`);
   const make = page.getByRole("region", { name: "Make a budget" });
-  const fill = async () => {
-    await make.getByLabel("Name").fill(name);
-    await make.getByLabel("Covers").selectOption(where);
-    await make.getByLabel("Limit applies").selectOption({ label: period });
-    await make.getByLabel("First day").fill(first);
-    if (last) await make.getByLabel("Last day (optional)").fill(last);
-    await make.getByLabel("Limit", { exact: true }).fill(String(limit));
-  };
-  await fill();
-  await make.getByRole("button", { name: "Make budget" }).click();
-  const confirm = make.getByRole("link", { name: "Confirm it's you" });
-  const made = page.getByText("Budget made. Spends in its currency and scope are held against it from now on.");
-  await confirm.or(made).first().waitFor();
-  if (await confirm.isVisible()) {
-    await confirm.click();
-    await page.getByLabel("Authentication code").fill("246810");
-    await page.getByRole("button", { name: "Confirm" }).click();
-    await page.waitForURL(/\/budgets$/);
-    await fill();
-    await make.getByRole("button", { name: "Make budget" }).click();
-    await made.waitFor();
-  }
+  await make.getByLabel("Name").fill(name);
+  await make.getByLabel("Covers").selectOption(where);
+  await make.getByLabel("Limit applies").selectOption({ label: period });
+  await make.getByLabel("First day").fill(first);
+  if (last) await make.getByLabel("Last day (optional)").fill(last);
+  await make.getByLabel("Limit", { exact: true }).fill(String(limit));
+  await saveBudget(page, make);
 }
 
 

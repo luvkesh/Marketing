@@ -240,7 +240,7 @@ chapters:
             hi: सिर्फ़ नंबर, पासवर्ड कभी नहीं। और जब तक आप खाता नहीं जोड़ते और बजट तय नहीं करते, तब तक कुछ भी ख़र्च नहीं होता।
         steps:
           - { do: ring, target: { role: heading, name: "Do you run ads?" }, line: 0 }
-          - { do: zoom, target: { label: Ad account ID }, scale: 1.25, line: 0 }
+          - { do: zoom, target: { label: Meta ad account ID }, scale: 1.25, line: 0 }
           - { do: zoom, scale: 1, line: 1 }
           - { do: click, target: { role: link, name: Continue }, line: 1 }
           - { do: wait, target: { role: heading, name: Connect your accounts } }

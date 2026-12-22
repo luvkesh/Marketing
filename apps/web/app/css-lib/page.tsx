@@ -141,6 +141,7 @@ const SECTIONS = [
   ["videos", "Videos"],
   ["course", "Course"],
   ["numbers", "Numbers"],
+  ["tables", "Tables"],
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
@@ -1161,6 +1162,73 @@ export default function CssLibrary() {
               </span>
             </article>
           </div>
+        </Section>
+        <Section
+          id="tables"
+          title="Tables"
+          intro="Wide tables on phones. mos-table-scroll is a box the table scrolls sideways in; the edge with more to see fades out, so a cut-off column reads as more this way. mos-table-stack, on the table, turns each row into a short list in a main column under 40rem: the first cell is the title and every other cell names its column from data-label."
+        >
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+            <Card className="@container/main flex max-w-xs flex-col gap-2">
+              <span className="text-[13px] text-fg-muted">mos-table-scroll</span>
+              <div className="mos-table-scroll" data-testid="lib-table-scroll">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left">
+                      {["Period", "Spent", "Used", "Left"].map((h) => (
+                        <th key={h} scope="col" className="px-3 py-2 whitespace-nowrap">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {["1 Dec to 31 Dec", "₹41,200", "₹43,000", "₹7,000"].map((v) => (
+                        <td key={v} className="px-3 py-2 whitespace-nowrap tabular-nums">
+                          {v}
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card className="@container/main flex max-w-xs flex-col gap-2">
+              <span className="text-[13px] text-fg-muted">mos-table-stack · data-label</span>
+              <table className="mos-table-stack w-full text-sm" data-testid="lib-table-stack">
+                <thead>
+                  <tr className="text-left">
+                    {["Period", "Spent", "Used", "Left"].map((h) => (
+                      <th key={h} scope="col" className="px-3 py-2">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["1 Dec to 31 Dec", "₹41,200", "₹43,000", "₹7,000"],
+                    ["1 Jan to 31 Jan", "₹0", "₹0", "₹50,000"],
+                  ].map(([period, spent, used, left]) => (
+                    <tr key={period}>
+                      <td className="px-3 py-2">{period}</td>
+                      <td data-label="Spent" className="px-3 py-2 tabular-nums">
+                        {spent}
+                      </td>
+                      <td data-label="Used" className="px-3 py-2 tabular-nums">
+                        {used}
+                      </td>
+                      <td data-label="Left" className="px-3 py-2 tabular-nums">
+                        {left}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </div>
+          <Code>{`<div className="mos-table-scroll">\n  <table className="mos-table-stack">…\n    <td data-label="Used">₹43,000</td>`}</Code>
         </Section>
         <Section
           id="drops"

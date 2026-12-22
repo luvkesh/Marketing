@@ -64,6 +64,12 @@ export function TrendChart({
     const x = ((event.clientX - box.left) / box.width) * l.width;
     setActive(nearest(l.xs, x));
   };
+  // A tap picks the point under the finger (a tap sends no pointermove), and the choice
+  // stays when the finger lifts: only a mouse leaving the chart clears it. Sideways drags
+  // scrub; vertical swipes scroll the page (touch-pan-y).
+  const onPointerLeave = (event: PointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === "mouse") setActive(null);
+  };
   const onKey = (event: KeyboardEvent<SVGSVGElement>) => {
     const moves: Record<string, (i: number) => number> = {
       ArrowRight: (i) => Math.min(points.length - 1, i + 1),
@@ -82,12 +88,13 @@ export function TrendChart({
       <div ref={box} className="relative">
         <svg
           viewBox={`0 0 ${l.width} ${l.height}`}
-          className="h-auto w-full touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="h-auto w-full touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-focus"
           role="img"
           aria-label={summary(name, points, by)}
           tabIndex={0}
+          onPointerDown={fromPointer}
           onPointerMove={fromPointer}
-          onPointerLeave={() => setActive(null)}
+          onPointerLeave={onPointerLeave}
           onFocus={() => setActive((i) => i ?? l.last ?? 0)}
           onBlur={() => setActive(null)}
           onKeyDown={onKey}
@@ -184,7 +191,8 @@ export function TrendChart({
             />
           ) : null}
           {endLabel && l.last !== null && active === null ? (
-            // The value at the end of the line, beside its dot; above it when it would not fit.
+            // The value at the end of the line, beside its dot; when it would not fit there it
+            // goes above the plot's top-right corner, clear of the line.
             endLabel.length * 7 <= l.endRoom - 14 || l.xs[l.last]! + 10 + endLabel.length * 7 <= l.width ? (
               <text
                 x={l.xs[l.last]! + 10}
@@ -196,8 +204,8 @@ export function TrendChart({
               </text>
             ) : (
               <text
-                x={l.xs[l.last]}
-                y={l.ys[l.last]! - 12}
+                x={l.plot.right}
+                y={l.plot.top - 12}
                 textAnchor="end"
                 className="fill-fg text-[12px] font-medium tabular-nums"
               >

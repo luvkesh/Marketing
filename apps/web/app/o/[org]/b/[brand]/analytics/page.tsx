@@ -141,7 +141,7 @@ export default async function Analytics({
               <EmptyState title="No number chosen yet">Choose a number and a period, then calculate it.</EmptyState>
             </Card>
           ) : (
-            <Card role="region" aria-label="Your result" className="flex flex-col gap-4">
+            <Card role="region" aria-label="Your result" id="result" className="flex scroll-mt-4 flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-medium">
@@ -405,7 +405,14 @@ function Trend({
       <h2 id="trend-heading" className="font-medium">
         Over time
       </h2>
-      <form method="get" role="search" aria-label="Trend filters" className="flex flex-wrap items-end gap-3">
+      {/* The fragment brings the reader back to this section after "Show trend", not the top. */}
+      <form
+        method="get"
+        action="#trend-heading"
+        role="search"
+        aria-label="Trend filters"
+        className="grid grid-cols-1 items-end gap-3 min-[400px]:grid-cols-2 @[40rem]/main:grid-cols-3"
+      >
         {calculation ? <input type="hidden" name="calculation" value={calculation} /> : null}
         <Field id="trend_kpi" label="Number to follow">
           <KpiOptions id="trend_kpi" name="trend" defaultValue={trend?.kpi ?? "ctr"} kpis={kpis} categories={categories} />
@@ -439,7 +446,7 @@ function Trend({
             defaultValue={trend?.channel ?? ""}
           />
         </Field>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" className="justify-self-start">
           Show trend
         </Button>
       </form>
@@ -491,66 +498,68 @@ function Trend({
               </ul>
             </Disclosure>
             <Disclosure label="Show as a table" openLabel="Hide the table">
-              <table className="w-full text-[13px]">
-                <caption className="sr-only">{name} by {shown.granularity}</caption>
-                <thead>
-                  <tr className="text-left text-fg-muted">
-                    <th scope="col" className="py-1 pr-3 font-medium">
-                      Period
-                    </th>
-                    <th scope="col" className="py-1 pr-3 font-medium">
-                      Value
-                    </th>
-                    <th scope="col" className="py-1 font-medium">
-                      <span className="sr-only">Details</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.points.map((p, i) => (
-                    <tr key={p.period_start} className="border-t border-border align-top">
-                      <th scope="row" className="py-2 pr-3 text-left font-normal">
-                        {bucketLabel(p.period_start, trend.by)}
+              <div className="mos-table-scroll">
+                <table className="w-full text-[13px]">
+                  <caption className="sr-only">{name} by {shown.granularity}</caption>
+                  <thead>
+                    <tr className="text-left text-fg-muted">
+                      <th scope="col" className="py-1 pr-3 font-medium">
+                        Period
                       </th>
-                      <td className="py-2 pr-3">
-                        <MetricValue
-                          value={p.value.value}
-                          status={p.value.status}
-                          unit={p.value.unit}
-                          currency={p.value.currency ?? null}
-                          classification={p.value.classification}
-                          reason={p.value.reason}
-                          provisional={p.value.provisional}
-                          realm={p.value.data_realm}
-                        />
-                        {p.value.status !== "ok" ? (
-                          <span className="block text-fg-muted">{plainReason(p.value.reason)}</span>
-                        ) : null}
-                        {partialNote(points[i]!) ? (
-                          <span className="block text-fg-muted">{partialNote(points[i]!)}</span>
-                        ) : null}
-                      </td>
-                      <td className="py-1">
-                        {p.value.status === "ok" ? (
-                          <ActionForm
-                            action={inspectPoint.bind(null, org, brand, back)}
-                            submitLabel="See details"
-                            pendingLabel="Opening…"
-                            variant="secondary"
-                            className="flex flex-col items-end gap-2"
-                          >
-                            <input type="hidden" name="kpi" value={shown.kpi} />
-                            <input type="hidden" name="period_start" value={p.period_start} />
-                            <input type="hidden" name="period_end" value={p.period_end} />
-                            <input type="hidden" name="realm" value={shown.realm} />
-                            {shown.channel ? <input type="hidden" name="channel" value={shown.channel} /> : null}
-                          </ActionForm>
-                        ) : null}
-                      </td>
+                      <th scope="col" className="py-1 pr-3 font-medium">
+                        Value
+                      </th>
+                      <th scope="col" className="py-1 font-medium">
+                        <span className="sr-only">Details</span>
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {shown.points.map((p, i) => (
+                      <tr key={p.period_start} className="border-t border-border align-top">
+                        <th scope="row" className="py-2 pr-3 text-left font-normal">
+                          {bucketLabel(p.period_start, trend.by)}
+                        </th>
+                        <td className="py-2 pr-3">
+                          <MetricValue
+                            value={p.value.value}
+                            status={p.value.status}
+                            unit={p.value.unit}
+                            currency={p.value.currency ?? null}
+                            classification={p.value.classification}
+                            reason={p.value.reason}
+                            provisional={p.value.provisional}
+                            realm={p.value.data_realm}
+                          />
+                          {p.value.status !== "ok" ? (
+                            <span className="block text-fg-muted">{plainReason(p.value.reason)}</span>
+                          ) : null}
+                          {partialNote(points[i]!) ? (
+                            <span className="block text-fg-muted">{partialNote(points[i]!)}</span>
+                          ) : null}
+                        </td>
+                        <td className="py-1">
+                          {p.value.status === "ok" ? (
+                            <ActionForm
+                              action={inspectPoint.bind(null, org, brand, back)}
+                              submitLabel="See details"
+                              pendingLabel="Opening…"
+                              variant="secondary"
+                              className="flex flex-col items-end gap-2"
+                            >
+                              <input type="hidden" name="kpi" value={shown.kpi} />
+                              <input type="hidden" name="period_start" value={p.period_start} />
+                              <input type="hidden" name="period_end" value={p.period_end} />
+                              <input type="hidden" name="realm" value={shown.realm} />
+                              {shown.channel ? <input type="hidden" name="channel" value={shown.channel} /> : null}
+                            </ActionForm>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Disclosure>
           </>
         ) : null}

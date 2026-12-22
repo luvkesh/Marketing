@@ -81,16 +81,43 @@ export function niceTicks(lo: number, hi: number, target = 4): number[] {
   return ticks;
 }
 
+/** Locales that count in lakhs and crores, like moneyLocale's currencies. */
+const LAKH_LOCALE = /-(IN|NP|BD|PK)$/i;
+
+/**
+ * 25000 → "25K", 1500000 → "15L" (lakh locales) or "1.5M": written here rather than with
+ * Intl's compact notation, whose letters depend on the browser's data (Safari writes
+ * "20T" for twenty thousand in en-IN, which reads as trillions).
+ */
+export function compactNumber(value: number, locale: string, lakh = LAKH_LOCALE.test(locale)): string {
+  const steps: [number, string][] = lakh
+    ? [[1e7, "Cr"], [1e5, "L"], [1e3, "K"]]
+    : [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
+  const abs = Math.abs(value);
+  const one = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  // The largest step the value still reaches once rounded, so 99,960 reads "1L", not "100K".
+  const step = steps.find(([size]) => Math.round((abs / size) * 10) / 10 >= 1);
+  const text = step ? `${one.format(abs / step[0])}${step[1]}` : one.format(abs);
+  return value < 0 ? `-${text}` : text;
+}
+
 /** A tick in the KPI's unit, compact from ten thousand up ("1.5%", "₹12K", "3×"). */
 export function tickLabel(value: number, unit: string, currency: string | null): string {
   const compact = Math.abs(value) >= 10_000;
-  const options: Intl.NumberFormatOptions = compact
-    ? { notation: "compact", maximumFractionDigits: 1 }
-    : { maximumFractionDigits: 2 };
   if (unit === "currency" && currency) {
-    return new Intl.NumberFormat(moneyLocale(currency), { ...options, style: "currency", currency }).format(value);
+    const locale = moneyLocale(currency);
+    if (!compact) {
+      return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
+    }
+    const sign =
+      new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol" })
+        .formatToParts(1)
+        .find((p) => p.type === "currency")?.value ?? `${currency} `;
+    const amount = compactNumber(Math.abs(value), locale);
+    return `${value < 0 ? "-" : ""}${sign}${amount}`;
   }
-  const n = new Intl.NumberFormat(countLocale(), options).format(value);
+  const locale = countLocale();
+  const n = compact ? compactNumber(value, locale) : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
   if (unit === "percent") return `${n}%`;
   if (unit === "ratio") return `${n}×`;
   return n;

@@ -178,7 +178,8 @@ export function MoneyByCampaign({
                 {m.label}
               </span>
             ) : (
-              <Link key={m.key} href={modelHref(m.key)} title={m.title}>
+              // The fragment keeps the reader at this switcher instead of the top of the page.
+              <Link key={m.key} href={`${modelHref(m.key)}#money-campaigns`} title={m.title}>
                 {m.label}
               </Link>
             ),

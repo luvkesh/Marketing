@@ -188,7 +188,7 @@ export default async function BudgetDetail({
           </Card>
         ) : null}
 
-        <Card role="region" aria-label="By period" className="overflow-x-auto p-0">
+        <Card role="region" aria-label="By period" className="p-0">
           <h2 className="px-4 pt-4 font-medium">By period</h2>
           <Disclosure className="px-4 pb-2" label="What these columns mean" openLabel="Hide what these columns mean">
             <p className="mt-2 text-[13px] text-fg-muted">
@@ -203,33 +203,39 @@ export default async function BudgetDetail({
               <EmptyState title="No periods to show" />
             </div>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="border-y border-border text-left text-[13px] text-fg-muted">
-                <tr>
-                  <th className="px-4 py-2 font-medium">Period</th>
-                  <th className="px-4 py-2 text-right font-medium">Set aside, ran</th>
-                  <th className="px-4 py-2 text-right font-medium">Set aside</th>
-                  <th className="px-4 py-2 text-right font-medium">Spent</th>
-                  <th className="px-4 py-2 text-right font-medium">Used</th>
-                  <th className="px-4 py-2 text-right font-medium">Left</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {windows.map((w) => (
-                  <tr key={w.start}>
-                    <td className="px-4 py-2">{windowLabel(w)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{money(w.committed_minor)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{money(w.held_minor)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">
-                      {money(w.estimated_minor + w.confirmed_minor)}
-                      {w.estimated_minor > 0 ? <span className="block text-[12px] text-fg-muted">not all confirmed</span> : null}
-                    </td>
-                    <td className="px-4 py-2 text-right tabular-nums">{money(w.used_minor)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{leftLine(w, b.currency)}</td>
+            // On a phone each period is a short list of label and value pairs (mos-table-stack),
+            // so Used and Left are never off the edge; wider, it scrolls with an edge hint.
+            <div className="mos-table-scroll">
+              <table className="mos-table-stack w-full text-sm">
+                <thead className="border-y border-border text-left text-[13px] text-fg-muted">
+                  <tr>
+                    <th className="px-4 py-2 font-medium">Period</th>
+                    <th className="px-4 py-2 text-right font-medium">Set aside, ran</th>
+                    <th className="px-4 py-2 text-right font-medium">Set aside</th>
+                    <th className="px-4 py-2 text-right font-medium">Spent</th>
+                    <th className="px-4 py-2 text-right font-medium">Used</th>
+                    <th className="px-4 py-2 text-right font-medium">Left</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {windows.map((w) => (
+                    <tr key={w.start}>
+                      <td className="px-4 py-2">{windowLabel(w)}</td>
+                      <td data-label="Set aside, ran" className="px-4 py-2 text-right tabular-nums">{money(w.committed_minor)}</td>
+                      <td data-label="Set aside" className="px-4 py-2 text-right tabular-nums">{money(w.held_minor)}</td>
+                      <td data-label="Spent" className="px-4 py-2 text-right tabular-nums">
+                        <span>
+                          {money(w.estimated_minor + w.confirmed_minor)}
+                          {w.estimated_minor > 0 ? <span className="block text-[12px] text-fg-muted">not all confirmed</span> : null}
+                        </span>
+                      </td>
+                      <td data-label="Used" className="px-4 py-2 text-right tabular-nums">{money(w.used_minor)}</td>
+                      <td data-label="Left" className="px-4 py-2 text-right tabular-nums">{leftLine(w, b.currency)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
 

@@ -34,8 +34,10 @@ export {
   StepBar,
   StepRail,
 } from "./setup";
-export { ChipInput, RangeChoice, SitePicture } from "./setup-client";
+export { ChipInput, RangeChoice, SiteLogo, SitePicture } from "./setup-client";
 export { Skeleton } from "./skeleton";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export { Term } from "./term";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
+export { CurrencyPicker } from "./currency-picker";
+export { type Currency, CURRENCY_LIST, currencyInfo, currencyLabel, POPULAR_CURRENCIES, searchCurrencies } from "./currencies";

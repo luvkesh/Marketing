@@ -1,0 +1,301 @@
+format: 1
+id: academy-find-your-audience
+kind: academy
+title:
+  en: "Find the groups hiding in your customers"
+  hi: "अपने ग्राहकों में छिपे समूह ढूँढिए"
+summary:
+  en: "Netflix threw age and city on the garbage heap, and grouped people by what they do. Ask the AI researcher which groups your real evidence shows, keep the ones that hold up, and write them on Customer groups, where every post follows them."
+  hi: "Netflix ने उम्र और शहर को कूड़े के ढेर में डाला, और लोगों को उनके काम से बाँटा। AI रिसर्चर से पूछिए कि आपके असली सबूतों में कौन-से समूह दिखते हैं, जो टिकें उन्हें रखिए, और Customer groups पर लिखिए, जहाँ हर पोस्ट उन्हीं पर चलती है।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-customer-groups
+music: upbeat
+narrator: fenrir
+icon: users
+sources:
+  - { title: "Netflix says Geography, Age, and Gender Are 'Garbage' for Predicting Taste (Fortune, David Z. Morris, 27 March 2016, read 22 Dec 2026)", url: "https://fortune.com/2016/03/27/netflix-predicts-taste/" }
+
+chapters:
+  - id: challenge
+    title: { en: "One trip, two reasons", hi: "एक ट्रिप, दो वजहें" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "How does Netflix guess?", hi: "Netflix अंदाज़ा कैसे लगाता है?" }
+            lines:
+              - { text: { en: "What will you watch next?", hi: "आप अगली बार क्या देखेंगे?" }, accent: { en: watch next, hi: क्या देखेंगे }, line: 0 }
+              - { text: { en: "Your age? Your city?", hi: "आपकी उम्र? आपका शहर?" }, line: 1 }
+              - { text: { en: "Man or woman?", hi: "पुरुष या महिला?" }, line: 2 }
+        say:
+          - en: How does Netflix guess what you will watch next?
+            hi: Netflix कैसे अंदाज़ा लगाता है कि आप अगली बार क्या देखेंगे?
+            speak: { hi: "नेटफ़्लिक्स कैसे अंदाज़ा लगाता है कि आप अगली बार क्या देखेंगे?" }
+          - en: By your age? Your city?
+            hi: आपकी उम्र से? आपके शहर से?
+          - en: Whether you are a man or a woman?
+            hi: इस बात से कि आप पुरुष हैं या महिला?
+      - id: garbage-heap
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "“Geography, age, and gender? We put that in the garbage heap.”", hi: "“जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया।”" }
+            accent: { en: the garbage heap, hi: कूड़े के ढेर }
+            who: Todd Yellin
+            role: { en: "VP of product, Netflix, 2016", hi: "Netflix के VP, प्रोडक्ट, 2016" }
+            source: "Quoted by Fortune, 27 March 2016"
+            line: 0
+        say:
+          - en: A Netflix product chief answered that in twenty sixteen. Geography, age and gender? We put that in the garbage heap!
+            hi: दो हज़ार सोलह में Netflix के एक प्रोडक्ट प्रमुख ने इसका जवाब दिया। जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया!
+            speak: { hi: "दो हज़ार सोलह में नेटफ़्लिक्स के एक प्रोडक्ट प्रमुख ने इसका जवाब दिया। जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया!" }
+          - en: Netflix groups viewers by taste. By what they actually do. And that idea is about to change how Sunrise sells a trip to Goa.
+            hi: Netflix दर्शकों को उनकी पसंद से बाँटता है। इस बात से कि वे असल में क्या करते हैं। और यही सोच बदलने वाली है कि Sunrise गोवा की ट्रिप कैसे बेचता है।
+            speak: { hi: "नेटफ़्लिक्स दर्शकों को उनकी पसंद से बाँटता है। इस बात से कि वे असल में क्या करते हैं। और यही सोच बदलने वाली है कि सनराइज़ गोवा की ट्रिप कैसे बेचता है।" }
+      - id: same-trip
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Same Goa trip, same price", hi: "वही गोवा ट्रिप, वही दाम" }
+            lines:
+              - { text: { en: "Parents book it for the shallow pool.", hi: "माता-पिता इसे कम गहरे पूल के लिए बुक करते हैं।" }, line: 0 }
+              - { text: { en: "Couples book it for the quiet beach.", hi: "जोड़े इसे शांत बीच के लिए बुक करते हैं।" }, line: 1 }
+              - { text: { en: "One ad cannot say both.", hi: "एक विज्ञापन दोनों बातें नहीं कह सकता।" }, accent: { en: One ad, hi: एक विज्ञापन }, line: 2 }
+        say:
+          - en: Take one Goa trip, at one price. Young parents book it because the hotel pool is shallow and safe.
+            hi: गोवा की एक ही ट्रिप लीजिए, एक ही दाम पर। छोटे बच्चों के माता-पिता इसे इसलिए बुक करते हैं कि होटल का पूल कम गहरा और सुरक्षित है।
+          - en: Couples book the same trip because the beach is quiet.
+            hi: जोड़े वही ट्रिप इसलिए बुक करते हैं कि बीच शांत है।
+          - en: One ad cannot say both. Speak to everyone at once, and nobody feels spoken to.
+            hi: एक विज्ञापन दोनों बातें नहीं कह सकता। सबसे एक साथ बात कीजिए, तो किसी को नहीं लगता कि बात उससे हो रही है।
+      - id: who-booked
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Example: who booked with Sunrise last season", hi: "उदाहरण: पिछले सीज़न Sunrise के साथ किसने बुक किया" }
+            kind: bar
+            unit: { en: bookings, hi: बुकिंग }
+            points:
+              - { x: { en: "Young families", hi: "बच्चों वाले" }, y: 22, label: { en: "22", hi: "22" } }
+              - { x: { en: "Couples", hi: "जोड़े" }, y: 10, label: { en: "10", hi: "10" } }
+              - { x: { en: "Friends", hi: "दोस्त" }, y: 6, label: { en: "6", hi: "6" } }
+              - { x: { en: "3 generations", hi: "तीन पीढ़ियाँ" }, y: 4, label: { en: "4", hi: "4" } }
+            highlight: { index: 3, text: { en: "Small, but a clear need", hi: "छोटा, पर ज़रूरत साफ़" }, line: 1 }
+            source: "Example booking list"
+            line: 0
+        say:
+          - en: Sunrise already holds the evidence. Here is last season's booking list, as an example. Families with small children are the biggest group by far.
+            hi: सबूत Sunrise के पास पहले से है। यह रही पिछले सीज़न की बुकिंग लिस्ट, उदाहरण के तौर पर। छोटे बच्चों वाले परिवार सबसे बड़ा समूह हैं।
+            speak: { hi: "सबूत सनराइज़ के पास पहले से है। यह रही पिछले सीज़न की बुकिंग लिस्ट, उदाहरण के तौर पर। छोटे बच्चों वाले परिवार सबसे बड़ा समूह हैं।" }
+          - en: Then couples, friends, and a small group of three generations travelling together. Small, but with a very clear need.
+            hi: फिर जोड़े, दोस्त, और एक छोटा समूह, जिसमें तीन पीढ़ियाँ साथ घूमती हैं। छोटा है, पर ज़रूरत बिल्कुल साफ़ है।
+
+  - id: concept
+    title: { en: "Group by situation, not by age", hi: "उम्र से नहीं, हालात से बाँटिए" }
+    scenes:
+      - id: age-situation
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to describe the same people", hi: "एक ही लोगों को बताने के दो तरीक़े" }
+            left:
+              label: { en: By age and city, hi: उम्र और शहर से }
+              text: { en: "“Adults 30 to 45 in Pune.”", hi: "“पुणे के 30 से 45 साल के लोग।”" }
+              note: { en: "True, and tells the writer nothing", hi: "सच है, पर लिखने वाले को कुछ नहीं बताता" }
+              line: 0
+            right:
+              label: { en: By situation and need, hi: हालात और ज़रूरत से }
+              text: { en: "“Parents taking a toddler to the beach for the first time.”", hi: "“माता-पिता, जो पहली बार अपने छोटे बच्चे को बीच ले जा रहे हैं।”" }
+              accent: { en: for the first time, hi: पहली बार }
+              note: { en: "You already know what they worry about", hi: "आप पहले से जानते हैं कि उन्हें किस बात की चिंता है" }
+              line: 1
+            verdict: { text: { en: "A good group tells the AI what to say", hi: "अच्छा समूह AI को बताता है कि क्या कहना है" }, line: 2 }
+        say:
+          - en: Most audience descriptions sound like this. Adults thirty to forty-five, in Pune. True. And it tells a writer nothing.
+            hi: ज़्यादातर लोग अपने ग्राहकों को ऐसे बताते हैं। पुणे के तीस से पैंतालीस साल के लोग। बात सच है। पर लिखने वाले को इससे कुछ नहीं मिलता।
+          - en: Now try this. Parents taking a toddler to the beach for the first time. You can already hear their questions.
+            hi: अब यह सुनिए। माता-पिता, जो पहली बार अपने छोटे बच्चे को बीच ले जा रहे हैं। उनके सवाल आपको अभी से सुनाई दे रहे हैं।
+          - en: Describe a group by its situation and its need, and the AI knows what to say.
+            hi: समूह को उसके हालात और ज़रूरत से बताइए, तो AI जान जाता है कि कहना क्या है।
+            speak: { hi: "समूह को उसके हालात और ज़रूरत से बताइए, तो ए आई जान जाता है कि कहना क्या है।" }
+      - id: good-group
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "A group worth writing down", hi: "ऐसा समूह जो लिखने लायक है" }
+            items:
+              - { icon: chart-column, text: { en: "Real: seen in your bookings, chats or reviews", hi: "असली: आपकी बुकिंग, चैट या रिव्यू में दिखा" }, accent: { en: Real, hi: असली }, tone: do, line: 0 }
+              - { icon: lightbulb, text: { en: "Different: needs its own message", hi: "अलग: इसे अपना संदेश चाहिए" }, accent: { en: Different, hi: अलग }, tone: do, line: 1 }
+              - { icon: smartphone, text: { en: "Reachable: you know where they spend time", hi: "पहुँच में: आप जानते हैं वे कहाँ समय बिताते हैं" }, accent: { en: Reachable, hi: पहुँच में }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Age and city alone", hi: "सिर्फ़ उम्र और शहर" }, tone: dont, line: 2 }
+        say:
+          - en: A group is worth writing down when it is real. You have seen it in your bookings, chats or reviews, not just in a hunch.
+            hi: समूह तब लिखने लायक है, जब वह असली हो। आपने उसे अपनी बुकिंग, चैट या रिव्यू में देखा हो, सिर्फ़ अंदाज़े में नहीं।
+          - en: When it needs its own message. If two groups want the same thing, they are one group.
+            hi: जब उसे अपना अलग संदेश चाहिए। अगर दो समूहों को एक ही चीज़ चाहिए, तो वे एक ही समूह हैं।
+          - en: And when you can reach it. Age and city alone are not a group. They are a census.
+            hi: और जब आप उस तक पहुँच सकें। सिर्फ़ उम्र और शहर कोई समूह नहीं है। वह जनगणना है।
+
+  - id: direct
+    title: { en: "Let the AI dig, you decide", hi: "खोज AI करे, फ़ैसला आप करें" }
+    scenes:
+      - id: ask
+        type: app
+        route: /research/questions
+        caption: { en: "Research: ask which groups your evidence shows", hi: "Research: पूछिए, सबूतों में कौन-से समूह दिखते हैं" }
+        say:
+          - en: So let the AI do the digging. On Research, your last question is still here. Answered, with two findings waiting for a person.
+            hi: तो खोजने का काम AI को करने दीजिए। Research पर आपका पिछला सवाल अब भी यहीं है। जवाब आ चुका है, और दो बातें किसी इंसान के मानने का इंतज़ार कर रही हैं।
+            speak: { hi: "तो खोजने का काम ए आई को करने दीजिए। रिसर्च पर आपका पिछला सवाल अब भी यहीं है। जवाब आ चुका है, और दो बातें किसी इंसान के मानने का इंतज़ार कर रही हैं।" }
+          - en: Now ask a new one. Which groups do your sources show, what does each one need, and which are only guesses?
+            hi: अब एक नया सवाल पूछिए। आपके स्रोतों में कौन-से समूह दिखते हैं, हर एक को क्या चाहिए, और कौन-से सिर्फ़ अंदाज़े हैं?
+          - en: It reads only the sources you added. So the groups come from your customers, not from the internet's average traveller.
+            hi: यह सिर्फ़ वही स्रोत पढ़ता है जो आपने जोड़े हैं। इसलिए समूह आपके ग्राहकों से निकलते हैं, इंटरनेट के औसत यात्री से नहीं।
+        steps:
+          - { do: zoom, target: { role: article, name: "What do families with young children ask about or worry about before they book a beach trip?" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { role: article, name: "What do families with young children ask about or worry about before they book a beach trip?" }, line: 0 }
+          - { do: zoom, target: { label: Question, exact: true }, scale: 1.6, line: 1 }
+          - { do: type, target: { label: Question, exact: true }, text: "Which groups of customers show up in our sources, what does each one need, and which groups are only guesses?", line: 1 }
+          - { do: ring, target: { role: group, name: Sources it may read }, line: 2 }
+          - { do: hover, target: { text: "About the market, competitors or customers." }, line: 2 }
+      - id: answer
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Example answer: groups in the evidence", hi: "उदाहरण जवाब: सबूतों में दिखे समूह" }
+            steps:
+              - { icon: users, title: { en: "Parents of small children", hi: "छोटे बच्चों के माता-पिता" }, note: { en: "Ask about pool safety. Grade C", hi: "पूल की सुरक्षा पूछते हैं। ग्रेड C" }, line: 0 }
+              - { icon: handshake, title: { en: "Three generations together", hi: "तीन पीढ़ियाँ साथ" }, note: { en: "Ask about short walks. Grade C", hi: "पूछते हैं, कितना चलना होगा। ग्रेड C" }, line: 0 }
+              - { icon: search, title: { en: "Couples", hi: "जोड़े" }, note: { en: "Not in these sources: still a guess", hi: "इन स्रोतों में नहीं: अभी अंदाज़ा" }, best: true, line: 1 }
+            source: "Example answer"
+        say:
+          - en: For example, the answer might say this. Parents of small children ask about pool safety. Families with grandparents ask about short walks. Both grade C, from your notes.
+            hi: उदाहरण के लिए, जवाब कुछ ऐसा हो सकता है। छोटे बच्चों के माता-पिता पूल की सुरक्षा पूछते हैं। दादा-दादी के साथ आने वाले परिवार पूछते हैं कि कितना चलना पड़ेगा। दोनों ग्रेड C, आपके नोट्स से।
+            speak: { hi: "उदाहरण के लिए, जवाब कुछ ऐसा हो सकता है। छोटे बच्चों के माता-पिता पूल की सुरक्षा पूछते हैं। दादा-दादी के साथ आने वाले परिवार पूछते हैं कि कितना चलना पड़ेगा। दोनों ग्रेड सी, आपके नोट्स से।" }
+          - en: And couples? Not in these sources. That group is still a guess, and it stays one until you add evidence.
+            hi: और जोड़े? इन स्रोतों में नहीं हैं। यह समूह अभी सिर्फ़ अंदाज़ा है, और तब तक वही रहेगा जब तक आप सबूत न जोड़ें।
+      - id: groups-page
+        type: app
+        route: /audiences
+        caption: { en: "Customer groups: who every post speaks to", hi: "Customer groups: हर पोस्ट किससे बात करती है" }
+        say:
+          - en: Now you decide. The groups that hold up, you write down yourself, on Customer groups, under Your business.
+            hi: अब फ़ैसला आपका। जो समूह टिकते हैं, उन्हें आप ख़ुद लिखते हैं, Your business के अंदर Customer groups पर।
+            speak: { hi: "अब फ़ैसला आपका। जो समूह टिकते हैं, उन्हें आप ख़ुद लिखते हैं, योर बिज़नेस के अंदर कस्टमर ग्रुप्स पर।" }
+          - en: Sunrise has two. Young families on their first beach trip are its main customers. Most posts speak to them.
+            hi: Sunrise के दो समूह हैं। पहली बार बीच जा रहे छोटे परिवार इसके Main customers हैं। ज़्यादातर पोस्ट इन्हीं से बात करती हैं।
+            speak: { hi: "सनराइज़ के दो समूह हैं। पहली बार बीच जा रहे छोटे परिवार इसके मेन कस्टमर्स हैं। ज़्यादातर पोस्ट इन्हीं से बात करती हैं।" }
+          - en: Each group says what they need, how to speak to them, and how they should feel.
+            hi: हर समूह बताता है कि उन्हें क्या चाहिए, उनसे कैसे बात करनी है, और उन्हें कैसा महसूस होना चाहिए।
+          - en: Calm and practical. Relaxed, and sure they chose well.
+            hi: शांत और काम की बात। बेफ़िक्र, और अपने चुनाव पर पूरा भरोसा।
+          - en: And the page makes a promise. Every post follows it.
+            hi: और पेज एक वादा करता है। हर पोस्ट इसी पर चलती है।
+        steps:
+          - { do: hover, target: { role: link, name: Customer groups, exact: true }, line: 0 }
+          - { do: zoom, target: { role: heading, name: "Three generations, one trip" }, scale: 1.6, line: 1 }
+          - { do: ring, target: { css: "div.mos-liquid:has(> div > h2:text-is('Young families, first beach trip'))" }, line: 1 }
+          - { do: hover, target: { text: "Main customers", exact: true }, line: 1 }
+          - { do: hover, target: { text: "A safe, easy beach week with small children" }, line: 2 }
+          - { do: hover, target: { text: "Calm and practical, like a parent who has done this trip" }, line: 3 }
+          - { do: hover, target: { text: "Relaxed, and sure they chose well" }, line: 3 }
+          - { do: ring, target: { text: "Who you are speaking to, by their needs and situation." }, line: 4 }
+
+  - id: evaluate
+    title: { en: "What a group may never say", hi: "समूह में क्या कभी नहीं लिखा जाता" }
+    scenes:
+      - id: refused
+        type: app
+        caption: { en: "Customer groups: a sensitive detail is refused", hi: "Customer groups: संवेदनशील बात मना है" }
+        setup:
+          - { do: type, target: { label: Name, exact: true }, text: "Grandparents with health conditions" }
+          - { do: select, target: { label: Main or niche }, option: Niche customers }
+          - { do: type, target: { label: Needs, exact: true }, text: "A slow, easy trip" }
+          - { do: click, target: { role: button, name: Save group } }
+          - { do: wait, target: { text: "Leave it out." } }
+          - { do: scroll, target: { text: "Customer groups cannot use sensitive personal details" } }
+        say:
+          - en: Now look at the form. Someone at Sunrise tried to save a group with a health detail in its name.
+            hi: अब फ़ॉर्म देखिए। Sunrise में किसी ने ऐसा समूह सेव करने की कोशिश की, जिसके नाम में सेहत की एक बात थी।
+            speak: { hi: "अब फ़ॉर्म देखिए। सनराइज़ में किसी ने ऐसा समूह सेव करने की कोशिश की, जिसके नाम में सेहत की एक बात थी।" }
+          - en: Refused! Customer groups cannot use sensitive personal details such as religion, caste, health or sexuality.
+            hi: मना कर दिया गया! Customer groups में धर्म, जाति, सेहत या यौन रुझान जैसी संवेदनशील निजी बातें नहीं आ सकतीं।
+            speak: { hi: "मना कर दिया गया! कस्टमर ग्रुप्स में धर्म, जाति, सेहत या यौन रुझान जैसी संवेदनशील निजी बातें नहीं आ सकतीं।" }
+            say_as: { use: verb }
+          - en: The app catches the obvious words. The rest is on you. Describe people by what they need, never by who they are.
+            hi: ऐप साफ़ दिखने वाले शब्द पकड़ लेता है। बाक़ी ज़िम्मेदारी आपकी है। लोगों को उनकी ज़रूरत से बताइए, इससे नहीं कि वे कौन हैं।
+        steps:
+          - { do: zoom, target: { label: Name, exact: true }, scale: 1.5, line: 0 }
+          - { do: ring, target: { label: Name, exact: true }, line: 0 }
+          - { do: zoom, target: { role: alert }, scale: 1.7, line: 1 }
+          - { do: ring, target: { role: alert }, line: 1 }
+          - { do: hover, target: { label: Name, exact: true }, line: 2 }
+      - id: main-niche
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Main or niche: choose on purpose", hi: "Main या niche: सोच-समझकर चुनिए" }
+            items:
+              - { icon: users, text: { en: "Main customers: who most posts speak to", hi: "Main customers: जिनसे ज़्यादातर पोस्ट बात करती हैं" }, accent: { en: Main customers, hi: Main customers }, tone: do, line: 0 }
+              - { icon: house, text: { en: "At Sunrise: young families, first beach trip", hi: "Sunrise में: पहली बार बीच जा रहे छोटे परिवार" }, tone: do, line: 0 }
+              - { icon: sparkles, text: { en: "Niche customers: posts made for them, and always feel welcome", hi: "Niche customers: इनके लिए अलग पोस्ट, और हमेशा अपनापन" }, accent: { en: Niche customers, hi: Niche customers }, tone: do, line: 1 }
+              - { icon: handshake, text: { en: "At Sunrise: three generations, one trip", hi: "Sunrise में: तीन पीढ़ियाँ, एक ट्रिप" }, tone: do, line: 1 }
+        say:
+          - en: One more choice on each group. Main or niche. Main customers are who most posts speak to. For Sunrise, young families on a first beach trip.
+            hi: हर समूह पर एक और चुनाव है। Main या niche। Main customers वे हैं जिनसे ज़्यादातर पोस्ट बात करती हैं। Sunrise के लिए, पहली बार बीच जा रहे छोटे परिवार।
+            speak: { hi: "हर समूह पर एक और चुनाव है। मेन या नीश। मेन कस्टमर्स वे हैं जिनसे ज़्यादातर पोस्ट बात करती हैं। सनराइज़ के लिए, पहली बार बीच जा रहे छोटे परिवार।" }
+          - en: Niche customers get posts made for them, and always feel welcome. For Sunrise, that is three generations travelling together.
+            hi: Niche customers के लिए अलग से पोस्ट बनती हैं, और उन्हें हमेशा अपनापन महसूस होता है। Sunrise के लिए ये वे परिवार हैं जिनमें तीन पीढ़ियाँ साथ घूमती हैं।
+            speak: { hi: "नीश कस्टमर्स के लिए अलग से पोस्ट बनती हैं, और उन्हें हमेशा अपनापन महसूस होता है। सनराइज़ के लिए ये वे परिवार हैं जिनमें तीन पीढ़ियाँ साथ घूमती हैं।" }
+          - en: So a small group with a clear need is never lost in the crowd.
+            hi: इस तरह साफ़ ज़रूरत वाला छोटा समूह कभी भीड़ में नहीं खोता।
+
+  - id: apply
+    title: { en: "Your first two groups", hi: "आपके पहले दो समूह" }
+    scenes:
+      - id: routine
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "From evidence to every post", hi: "सबूत से हर पोस्ट तक" }
+            steps:
+              - { icon: library, title: { en: Gather evidence, hi: सबूत जुटाइए }, note: { en: "Bookings, chats, reviews", hi: "बुकिंग, चैट, रिव्यू" }, line: 0 }
+              - { icon: search, title: { en: Ask for groups, hi: समूह पूछिए }, note: { en: "And which are guesses", hi: "और कौन-से अंदाज़े हैं" }, line: 0 }
+              - { icon: users, title: { en: Write two groups, hi: दो समूह लिखिए }, note: { en: "One main, one niche", hi: "एक main, एक niche" }, best: true, line: 1 }
+              - { icon: trending-up, title: { en: Compare results, hi: नतीजे मिलाइए }, note: { en: "Enquiries from each group", hi: "हर समूह से पूछताछ" }, line: 2 }
+        say:
+          - en: Start small. Gather your bookings, chats and reviews, and ask the AI which groups they show.
+            hi: छोटे से शुरू कीजिए। अपनी बुकिंग, चैट और रिव्यू जुटाइए, और AI से पूछिए कि उनमें कौन-से समूह दिखते हैं।
+            speak: { hi: "छोटे से शुरू कीजिए। अपनी बुकिंग, चैट और रिव्यू जुटाइए, और ए आई से पूछिए कि उनमें कौन-से समूह दिखते हैं।" }
+          - en: Write two groups. One main, one niche.
+            hi: दो समूह लिखिए। एक main, एक niche।
+            speak: { hi: "दो समूह लिखिए। एक मेन, एक नीश।" }
+          - en: After a month, look at the enquiries. If posts written for young families bring young families, your groups are working.
+            hi: एक महीने बाद पूछताछ देखिए। अगर छोटे परिवारों के लिए लिखी पोस्ट छोटे परिवारों को ही ला रही हैं, तो आपके समूह काम कर रहे हैं।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "You can now", hi: "अब आप कर सकते हैं" }
+            lines:
+              - { text: { en: "Find the real groups in your customers.", hi: "अपने ग्राहकों में असली समूह ढूँढना।" }, accent: { en: real groups, hi: असली समूह }, line: 0 }
+              - { text: { en: "And tell the AI how to speak to each.", hi: "और AI को बताना, हर एक से कैसे बात करे।" }, line: 0 }
+              - { text: { en: "Next: what buyers search for before they book.", hi: "आगे: ख़रीदार बुकिंग से पहले क्या खोजते हैं।" }, small: true, line: 1 }
+        say:
+          - en: You can now find the real groups inside your customers, from evidence, and tell your AI team how to speak to each one.
+            hi: अब आप अपने ग्राहकों के अंदर छिपे असली समूह ढूँढ सकते हैं, सबूत से। और अपनी AI टीम को बता सकते हैं कि हर एक से कैसे बात करनी है।
+            speak: { hi: "अब आप अपने ग्राहकों के अंदर छिपे असली समूह ढूँढ सकते हैं, सबूत से। और अपनी ए आई टीम को बता सकते हैं कि हर एक से कैसे बात करनी है।" }
+          - en: But before a family ever messages you, they type their worry into a search box. Next, what buyers search for before they book.
+            hi: पर कोई परिवार आपको मैसेज करे, उससे पहले वह अपनी चिंता सर्च बॉक्स में लिखता है। आगे, ख़रीदार बुकिंग से पहले क्या खोजते हैं।

@@ -117,15 +117,44 @@ export function wasKept(scan: BrandScan, kind: "colors" | "fonts" | "logos" | "p
   return Array.isArray(kept) && kept.some((k) => String(k).toLowerCase() === key.toLowerCase());
 }
 
+/** The line the scan keeps for a picture someone asked to copy, if any. */
+function pictureLine(scan: BrandScan, url: string): { status?: string; reason?: string } | undefined {
+  const media = scan.applied.media;
+  if (!Array.isArray(media)) return undefined;
+  return media.find((m) => typeof m === "object" && m !== null && (m as { url?: unknown }).url === url) as
+    | { status?: string; reason?: string }
+    | undefined;
+}
+
 /** A picture's copy into the media library: requested, copied, refused, or not asked for. */
 export function pictureState(scan: BrandScan, url: string): "requested" | "copied" | "refused" | null {
-  const media = scan.applied.media;
-  if (!Array.isArray(media)) return null;
-  const found = media.find((m) => typeof m === "object" && m !== null && (m as { url?: unknown }).url === url) as
-    | { status?: string }
-    | undefined;
-  const status = found?.status;
+  const status = pictureLine(scan, url)?.status;
   return status === "requested" || status === "copied" || status === "refused" ? status : null;
+}
+
+/** Why a picture could not be copied, in plain words, and whether ticking it again can help:
+ * one refused for robots.txt, before a tick was enough (ADR-040), or whose site was down.
+ * The API's list is ASK_AGAIN in mos/research/brand_scan.py. Null when not refused. */
+export function copyRefusal(scan: BrandScan, url: string): { why: string; again: boolean } | null {
+  const line = pictureLine(scan, url);
+  if (line?.status !== "refused") return null;
+  switch (line.reason) {
+    case "robots_txt":
+      return { why: "The site that serves it asks robots to stay out. Tick it again and we'll copy it for you.", again: true };
+    case "unavailable":
+      return { why: "Its site did not answer when we tried. Tick it again to try once more.", again: true };
+    case "too_large":
+      return { why: "It is larger than 2 MB. Upload a smaller copy in your Media library.", again: false };
+    case "unsupported_type":
+    case "not_a_picture":
+      return { why: "It is not a PNG, JPEG or WebP picture.", again: false };
+    case "http_status":
+    case "unknown_host":
+    case "too_many_redirects":
+      return { why: "Its site did not hand it over when we asked. Upload it in your Media library instead.", again: false };
+    default:
+      return { why: "It could not be fetched from its address. Upload it in your Media library instead.", again: false };
+  }
 }
 
 /** Where to show a picture the scan found from: our own copy when the scan made one (the site

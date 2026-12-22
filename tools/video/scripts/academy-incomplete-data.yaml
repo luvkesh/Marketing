@@ -1,0 +1,364 @@
+format: 1
+id: academy-incomplete-data
+kind: academy
+title:
+  en: "Missing is not zero: catch thin or old data before you decide"
+  hi: "ग़ायब का मतलब शून्य नहीं: फ़ैसले से पहले अधूरा या पुराना डेटा पकड़िए"
+summary:
+  en: "In 2020 a spreadsheet ran out of rows and 15,841 cases dropped out of England's daily count. The three ways data lets you down, how AutoGrow X labels fresh, never synced and unavailable numbers, how to make any number show how it was worked out, and a send-off for finishing all 48 lessons."
+  hi: "2020 में एक स्प्रेडशीट की लाइनें ख़त्म हो गईं, और इंग्लैंड की रोज़ की गिनती से 15,841 मामले छूट गए। डेटा किन तीन तरह से धोखा देता है, AutoGrow X ताज़ा, कभी सिंक न हुए और उपलब्ध न होने वाले आँकड़ों पर क्या लिखता है, किसी भी आँकड़े का हिसाब कैसे देखें, और सभी 48 पाठ पूरे करने पर एक विदाई।"
+languages: [en, hi]
+fixture: academy-data-gaps
+music: upbeat
+narrator: bella
+icon: plug
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "What a Hancock-up: Excel spreadsheet blunder blamed after England under-reports 16,000 COVID-19 cases (The Register, 5 Oct 2020, read 22 Dec 2026)", url: "https://www.theregister.com/2020/10/05/excel_england_coronavirus_contact_error/" }
+  - { title: "Data freshness: data processing can take 24-48 hours (Google Analytics Help, read 22 Dec 2026)", url: "https://support.google.com/analytics/answer/11198161" }
+
+chapters:
+  - id: challenge
+    title: { en: "The cases that fell off a spreadsheet", hi: "वे मामले जो स्प्रेडशीट से गिर गए" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "England · October 2020", hi: "इंग्लैंड · अक्टूबर 2020" }
+            lines:
+              - { text: { en: "For a week, the daily count was wrong.", hi: "एक हफ़्ते तक, रोज़ की गिनती ग़लत थी।" }, small: true, line: 0 }
+              - { text: { en: "15,841 cases.", hi: "15,841 मामले।" }, accent: { en: "15,841", hi: "15,841" }, line: 1 }
+              - { text: { en: "Missing from the count.", hi: "गिनती से ग़ायब।" }, line: 1 }
+              - { text: { en: "Nobody hid them.", hi: "किसी ने छिपाए नहीं थे।" }, small: true, line: 2 }
+        say:
+          - en: For one week in twenty twenty, England's daily virus figures were wrong.
+            hi: दो हज़ार बीस में एक हफ़्ते तक, इंग्लैंड के कोरोना के रोज़ के आँकड़े ग़लत थे।
+          - en: Fifteen thousand, eight hundred and forty one cases were missing from the count.
+            hi: पंद्रह हज़ार आठ सौ इकतालीस मामले गिनती में थे ही नहीं।
+          - en: Nobody hid them. An old spreadsheet format ran out of rows, and everything after the last row was left out.
+            hi: किसी ने उन्हें छिपाया नहीं था। एक पुराने स्प्रेडशीट फ़ॉर्मैट में लाइनें ख़त्म हो गईं, और आख़िरी लाइन के बाद का सब कुछ छूट गया।
+            say_as: { row: line }
+      - id: excel
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Public Health England · 25 September to 2 October 2020", hi: "पब्लिक हेल्थ इंग्लैंड · 25 सितंबर से 2 अक्टूबर 2020" }
+            title: { en: "The sheet was full. Nobody was told.", hi: "शीट भर चुकी थी। किसी को पता नहीं चला।" }
+            value: 65536
+            label: { en: "rows: all an old .XLS sheet can hold", hi: "लाइनें: पुरानी .XLS शीट में बस इतनी ही आती हैं" }
+            accent: { en: all an old .XLS sheet can hold, hi: बस इतनी ही आती हैं }
+            line: 0
+            bars:
+              - { label: { en: "Cases left out of the daily figures", hi: "रोज़ के आँकड़ों से छूटे मामले" }, value: 15841, text: { en: "15,841", hi: "15,841" }, best: true, line: 1 }
+            source: "The Register, 5 October 2020"
+        say:
+          - en: Sixty five thousand, five hundred and thirty six. That is every row the old Excel format can hold.
+            hi: पैंसठ हज़ार पाँच सौ छत्तीस। पुराने एक्सेल फ़ॉर्मैट की एक शीट में बस इतनी ही लाइनें आती हैं।
+            say_as: { row: line }
+          - en: The daily figures did not say, data missing. They just came out lower.
+            hi: रोज़ के आँकड़ों ने यह नहीं कहा कि डेटा अधूरा है। वे बस कम निकले।
+          - en: That is the most dangerous thing data can do. Look complete, when it is not!
+            hi: डेटा की सबसे ख़तरनाक हरकत यही है। पूरा दिखना, जबकि वह पूरा नहीं है!
+      - id: fake-zero
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "The most dangerous number is a fake zero", hi: "सबसे ख़तरनाक आँकड़ा है नक़ली शून्य" }
+            left:
+              label: { en: "Missing, shown as zero", hi: "ग़ायब को शून्य दिखाना" }
+              text: { en: "“Website visits: 0”", hi: "“Website visits: 0”" }
+              note: { en: "You stop the ad that was working", hi: "आप वही विज्ञापन बंद कर देते हैं जो अच्छा चल रहा था" }
+              line: 0
+            right:
+              label: { en: How AutoGrow X shows it, hi: AutoGrow X ऐसे दिखाता है }
+              text: { en: "“Website visits: — Unavailable, not zero. No readings for these days.”", hi: "“Website visits: — Unavailable, not zero. इन दिनों की कोई रीडिंग नहीं।”" }
+              accent: { en: "Unavailable, not zero", hi: "Unavailable, not zero" }
+              note: { en: "A gap, with its reason", hi: "कमी, अपनी वजह के साथ" }
+              line: 1
+            verdict: { text: { en: "Zero is a fact. Missing is a question.", hi: "शून्य एक तथ्य है। ग़ायब होना एक सवाल है।" }, line: 2 }
+            source: "Left: example. Right: AutoGrow X, Results"
+        say:
+          - en: Now your Monday. A report says website visits, zero. You panic, and stop the ad that was working. This is an example.
+            hi: अब आपका सोमवार। रिपोर्ट कहती है, वेबसाइट विज़िट, शून्य। आप घबराकर वही विज्ञापन बंद कर देते हैं जो अच्छा चल रहा था। यह एक उदाहरण है।
+          - en: AutoGrow X never shows missing as zero. A number it cannot work out shows a dash, and the words, Unavailable, not zero.
+            hi: AutoGrow X जो नहीं है, उसे कभी शून्य नहीं दिखाता। जो आँकड़ा वह निकाल नहीं सकता, वहाँ एक डैश दिखता है, और लिखा होता है, Unavailable, not zero।
+            speak: { hi: "ऑटोग्रो एक्स जो नहीं है, उसे कभी शून्य नहीं दिखाता। जो आँकड़ा वह निकाल नहीं सकता, वहाँ एक डैश दिखता है, और लिखा होता है, अनअवेलेबल, नॉट ज़ीरो।" }
+          - en: Zero is a fact. Missing is a question.
+            hi: शून्य एक तथ्य है। ग़ायब होना एक सवाल है।
+
+  - id: concept
+    title: { en: "Three ways data lets you down", hi: "डेटा तीन तरह से धोखा देता है" }
+    scenes:
+      - id: three-gaps
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Three ways data lets you down", hi: "डेटा तीन तरह से धोखा देता है" }
+            steps:
+              - { icon: plug, title: { en: Not connected, hi: जुड़ा ही नहीं }, note: { en: "The AI team can't see it at all", hi: "AI टीम उसे देख ही नहीं सकती" }, line: 0 }
+              - { icon: hourglass, title: { en: "Never synced or stale", hi: "सिंक नहीं, या पुराना" }, note: { en: "Connected, but the numbers stopped", hi: "जुड़ा है, पर आँकड़े रुक गए" }, line: 1 }
+              - { icon: history, title: { en: Still settling, hi: अभी पक रहा है }, note: { en: "Processing can take 24 to 48 hours", hi: "प्रोसेसिंग में 24 से 48 घंटे लग सकते हैं" }, best: true, line: 2 }
+            source: "Google Analytics Help, Data freshness"
+        say:
+          - en: Data lets you down in three ways. Not connected. Your AI team cannot see that account at all.
+            hi: डेटा तीन तरह से धोखा देता है। जुड़ा ही नहीं। आपकी AI टीम उस अकाउंट को देख ही नहीं सकती।
+            speak: { hi: "डेटा तीन तरह से धोखा देता है। जुड़ा ही नहीं। आपकी ए आई टीम उस अकाउंट को देख ही नहीं सकती।" }
+          - en: Connected, but never synced, or stale. The numbers stopped arriving.
+            hi: जुड़ा है, पर कभी सिंक नहीं हुआ, या पुराना पड़ गया। आँकड़े आना बंद हो गए।
+          - en: And still settling. Google Analytics says processing can take twenty four to forty eight hours. So the newest days are the least finished.
+            hi: और अभी पक रहा है। गूगल एनालिटिक्स के मुताबिक़ प्रोसेसिंग में चौबीस से अड़तालीस घंटे लग सकते हैं। इसलिए सबसे ताज़ा दिन सबसे अधूरे होते हैं।
+      - id: accounts
+        type: app
+        route: /integrations
+        caption: { en: "Connected accounts: every account wears a label", hi: "Connected accounts: हर अकाउंट पर एक लेबल" }
+        say:
+          - en: Start where the data comes in. Open Connected accounts, under Settings.
+            hi: वहीं से शुरू कीजिए जहाँ से डेटा आता है। Settings में Connected accounts खोलिए।
+            speak: { hi: "वहीं से शुरू कीजिए जहाँ से डेटा आता है। सेटिंग्स में कनेक्टेड अकाउंट्स खोलिए।" }
+          - en: Every account wears a label.
+            hi: हर अकाउंट पर एक लेबल है।
+          - en: The ads account says Fresh.
+            hi: विज्ञापन वाले अकाउंट पर Fresh लिखा है।
+            speak: { hi: "विज्ञापन वाले अकाउंट पर फ़्रेश लिखा है।" }
+          - en: It should sync at least every thirty six hours, and it has.
+            hi: इसे कम से कम हर छत्तीस घंटे में सिंक होना चाहिए, और यह हुआ है।
+          - en: The website account says Never synced.
+            hi: वेबसाइट वाले अकाउंट पर Never synced लिखा है।
+            speak: { hi: "वेबसाइट वाले अकाउंट पर नेवर सिंक्ड लिखा है।" }
+          - en: No successful sync yet. So every website number will be missing.
+            hi: No successful sync yet, यानी अब तक एक भी सिंक पूरा नहीं हुआ। इसलिए वेबसाइट का हर आँकड़ा ग़ायब रहेगा।
+            speak: { hi: "नो सक्सेसफ़ुल सिंक येट, यानी अब तक एक भी सिंक पूरा नहीं हुआ। इसलिए वेबसाइट का हर आँकड़ा ग़ायब रहेगा।" }
+          - en: Both carry a Demo data badge. Sample numbers never mix with real ones.
+            hi: दोनों पर Demo data का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।
+            speak: { hi: "दोनों पर डेमो डेटा का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।" }
+        steps:
+          - { do: ring, target: { role: region, name: Sunrise Holidays ads account }, line: 1 }
+          - { do: ring, target: { role: region, name: Sunrise Holidays website account }, line: 1 }
+          - { do: ring, target: { text: Fresh, exact: true }, line: 2 }
+          - { do: zoom, target: { role: region, name: Sunrise Holidays ads account }, scale: 1.4, line: 2 }
+          - { do: ring, target: { text: "it should sync at least every 36 hours" }, line: 3 }
+          - { do: ring, target: { text: Never synced, exact: true }, line: 4 }
+          - { do: ring, target: { text: "No successful sync yet." }, line: 5 }
+          - { do: zoom, scale: 1, line: 6 }
+          - { do: ring, target: { text: Demo data, exact: true, nth: 0 }, line: 6 }
+          - { do: ring, target: { text: Demo data, exact: true, nth: 1 }, line: 6 }
+
+  - id: direct
+    title: { en: "Make the number show its working", hi: "आँकड़े से उसका हिसाब दिखवाइए" }
+    scenes:
+      - id: unavailable
+        type: app
+        setup:
+          - { do: goto, route: /analytics }
+          - { do: select, target: { css: "#kpi" }, option: Website visits }
+          - { do: select, target: { css: "#realm" }, option: Demo }
+          - { do: click, target: { role: button, name: Calculate, exact: true } }
+          - { do: wait, target: { text: "Unavailable, not zero" } }
+          - { do: scroll, target: { role: region, name: Your result } }
+        caption: { en: "Results: unavailable, not zero", hi: "Results: Unavailable, शून्य नहीं" }
+        say:
+          - en: Now open Results, and check a number. Website visits, last thirty days.
+            hi: अब Results खोलिए, और एक आँकड़ा जाँचिए। Website visits, पिछले तीस दिन।
+            speak: { hi: "अब रिज़ल्ट्स खोलिए, और एक आँकड़ा जाँचिए। वेबसाइट विज़िट्स, पिछले तीस दिन।" }
+          - en: There is no zero here. Just a dash.
+            hi: यहाँ शून्य नहीं है। बस एक डैश।
+          - en: And the words, Unavailable, not zero. No readings for these days.
+            hi: और ये शब्द, Unavailable, not zero। इन दिनों की कोई रीडिंग नहीं।
+            speak: { hi: "और ये शब्द, अनअवेलेबल, नॉट ज़ीरो। इन दिनों की कोई रीडिंग नहीं।" }
+          - en: That is the never synced account, shown honestly.
+            hi: यह वही अकाउंट है जो कभी सिंक नहीं हुआ, ईमानदारी से दिखाया गया।
+        steps:
+          - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
+          - { do: ring, target: { text: "Unavailable, not zero", exact: true }, line: 2 }
+      - id: worked-out
+        type: app
+        setup:
+          - { do: goto, route: /analytics }
+          - { do: select, target: { css: "#kpi" }, option: Click rate }
+          - { do: select, target: { css: "#realm" }, option: Demo }
+          - { do: click, target: { role: button, name: Calculate, exact: true } }
+          - { do: wait, target: { role: button, name: How it was worked out } }
+          - { do: scroll, target: { role: region, name: Your result } }
+        caption: { en: "How it was worked out: formula, readings, accounts", hi: "How it was worked out: फ़ॉर्मूला, रीडिंग, अकाउंट" }
+        say:
+          - en: Try click rate. It has a value, and a label, Calculated.
+            hi: अब Click rate देखिए। यहाँ एक आँकड़ा है, और एक लेबल, Calculated।
+            speak: { hi: "अब क्लिक रेट देखिए। यहाँ एक आँकड़ा है, और एक लेबल, कैलकुलेटेड।" }
+          - en: And a note, May still change.
+            hi: साथ में एक नोट, May still change।
+            speak: { hi: "साथ में एक नोट, मे स्टिल चेंज।" }
+          - en: Press How it was worked out.
+            hi: How it was worked out दबाइए।
+            speak: { hi: "हाउ इट वॉज़ वर्क्ड आउट दबाइए।" }
+          - en: The formula. The numbers it used.
+            hi: फ़ॉर्मूला। और जिन आँकड़ों से यह बना।
+            say_as: { used: verb }
+          - en: And every reading, with the account it came from.
+            hi: और हर रीडिंग, उस अकाउंट के नाम के साथ जहाँ से वह आई।
+          - en: Any number here can show its working. Make it.
+            hi: यहाँ हर आँकड़ा अपना हिसाब दिखा सकता है। दिखवाइए।
+        steps:
+          - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
+          - { do: ring, target: { css: "[aria-label='Your result'] h2 + p" }, line: 0 }
+          - { do: ring, target: { text: May still change, exact: true }, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: click, target: { role: button, name: How it was worked out }, line: 2 }
+          - { do: ring, target: { text: "clicks / impressions * 100" }, line: 3 }
+          - { do: ring, target: { text: Numbers it used, exact: true }, line: 3 }
+          - { do: ring, target: { text: "Readings from your accounts" }, line: 4 }
+          - { do: ring, target: { text: "Sunrise Holidays ads (simulated_meta_ads)", nth: 0 }, line: 4 }
+      - id: kinds
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Every number says what kind it is", hi: "हर आँकड़ा बताता है कि वह किस क़िस्म का है" }
+            items:
+              - { icon: chart-column, text: { en: "Measured: reported by the platform or your own records", hi: "Measured: प्लेटफ़ॉर्म या आपके अपने रिकॉर्ड से" }, accent: { en: Measured, hi: Measured }, tone: do, line: 0 }
+              - { icon: list-checks, text: { en: "Calculated: from measured numbers, with a fixed formula", hi: "Calculated: मापे गए आँकड़ों से, तय फ़ॉर्मूले से" }, accent: { en: Calculated, hi: Calculated }, tone: do, line: 1 }
+              - { icon: lightbulb, text: { en: "Estimate or Forecast: not measured, or not happened yet", hi: "Estimate या Forecast: मापा नहीं गया, या अभी हुआ नहीं" }, tone: do, line: 2 }
+              - { icon: search, text: { en: "Stand-in: not the number you asked for", hi: "Stand-in: वह आँकड़ा नहीं जो आपने माँगा था" }, tone: do, line: 3 }
+              - { icon: circle-pause, text: { en: "Unavailable: missing, with a reason", hi: "Unavailable: ग़ायब, वजह के साथ" }, accent: { en: Unavailable, hi: Unavailable }, tone: do, line: 4 }
+            source: "AutoGrow X, Results"
+        say:
+          - en: That label is the kind of number. Measured is read straight from an account.
+            hi: वह लेबल बताता है कि आँकड़ा किस क़िस्म का है। Measured सीधे अकाउंट से पढ़ा गया है।
+            speak: { hi: "वह लेबल बताता है कि आँकड़ा किस क़िस्म का है। मेज़र्ड सीधे अकाउंट से पढ़ा गया है।" }
+            say_as: { read: past }
+          - en: Calculated is worked out in code, with a fixed formula, never by an AI.
+            hi: Calculated तय फ़ॉर्मूले से, कोड में निकाला गया है, AI से कभी नहीं।
+            speak: { hi: "कैलकुलेटेड तय फ़ॉर्मूले से, कोड में निकाला गया है, ए आई से कभी नहीं।" }
+          - en: An Estimate or a Forecast is a best guess.
+            hi: Estimate या Forecast एक अंदाज़ा है।
+            speak: { hi: "एस्टिमेट या फ़ोरकास्ट एक अंदाज़ा है।" }
+            say_as: { estimate: noun }
+          - en: A Stand-in is a substitute for what you really wanted to know.
+            hi: Stand-in उस आँकड़े की जगह रखा गया कोई और आँकड़ा है, जो आप असल में जानना चाहते थे।
+            speak: { hi: "स्टैंड इन उस आँकड़े की जगह रखा गया कोई और आँकड़ा है, जो आप असल में जानना चाहते थे।" }
+          - en: And Unavailable means missing, with a reason.
+            hi: और Unavailable का मतलब है ग़ायब, वजह के साथ।
+            speak: { hi: "और अनअवेलेबल का मतलब है ग़ायब, वजह के साथ।" }
+
+  - id: evaluate
+    title: { en: "Before you trust an answer", hi: "जवाब पर भरोसा करने से पहले" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Make the AI show its gaps", hi: "AI से उसकी कमियाँ दिखवाइए" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“How are bookings going?”", hi: "“बुकिंग कैसी चल रही है?”" }
+              note: { en: "An answer, but standing on what?", hi: "जवाब मिलेगा, पर टिका किस पर है?" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ }
+              text: { en: "“How are bookings going? For each number: what kind it is, whether it may still change, and what is unavailable, and why. Never treat missing as zero.”", hi: "“बुकिंग कैसी चल रही है? हर आँकड़े के लिए: वह किस क़िस्म का है, क्या अभी बदल सकता है, और क्या उपलब्ध नहीं है, और क्यों। ग़ायब को शून्य कभी मत मानो।”" }
+              accent: { en: Never treat missing as zero, hi: ग़ायब को शून्य कभी मत मानो }
+              line: 1
+            verdict: { text: { en: "Kind, freshness, gaps", hi: "क़िस्म, ताज़गी, कमियाँ" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: So brief your AI team the same way. How are bookings going, gets an answer. But what does it stand on?
+            hi: अपनी AI टीम को भी इसी तरह ब्रीफ़ कीजिए। बुकिंग कैसी चल रही है, पूछेंगे तो जवाब मिल जाएगा। पर वह टिका किस पर है?
+            speak: { hi: "अपनी ए आई टीम को भी इसी तरह ब्रीफ़ कीजिए। बुकिंग कैसी चल रही है, पूछेंगे तो जवाब मिल जाएगा। पर वह टिका किस पर है?" }
+          - en: Add one line. For each number, what kind it is, whether it may still change, and what is unavailable, and why.
+            hi: एक लाइन जोड़िए। हर आँकड़े के लिए, वह किस क़िस्म का है, क्या अभी बदल सकता है, और क्या उपलब्ध नहीं है, और क्यों।
+          - en: Now the answer has to show its gaps.
+            hi: अब जवाब को अपनी कमियाँ भी दिखानी होंगी।
+      - id: stale
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“Sunrise Holidays ads has not synced within the freshness target, so this value may be out of date.”", hi: "“Sunrise Holidays ads has not synced within the freshness target, so this value may be out of date.”" }
+            accent: { en: may be out of date, hi: may be out of date }
+            who: AutoGrow X
+            role: { en: "Results, under “Data may be out of date”", hi: "Results, “Data may be out of date” के नीचे" }
+            source: "AutoGrow X, Results; the account name is an example"
+            line: 0
+        say:
+          - en: And when an account goes stale, the warning travels with the number. This value may be out of date.
+            hi: और जब कोई अकाउंट पुराना पड़ जाए, तो चेतावनी आँकड़े के साथ चलती है। This value may be out of date, यानी यह आँकड़ा पुराना हो सकता है।
+            speak: { hi: "और जब कोई अकाउंट पुराना पड़ जाए, तो चेतावनी आँकड़े के साथ चलती है। दिस वैल्यू मे बी आउट ऑफ़ डेट, यानी यह आँकड़ा पुराना हो सकता है।" }
+          - en: See that, and do not decide on that number yet. Fix the sync first. Then ask again.
+            hi: यह दिखे, तो उस आँकड़े पर अभी फ़ैसला मत कीजिए। पहले सिंक ठीक कीजिए। फिर दोबारा पूछिए।
+      - id: monday
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The two-minute Monday check", hi: "सोमवार की दो मिनट की जाँच" }
+            steps:
+              - { icon: plug, title: { en: Connected accounts, hi: Connected accounts }, note: { en: "Is everything Fresh?", hi: "क्या सब Fresh है?" }, line: 0 }
+              - { icon: chart-column, title: { en: Results, hi: Results }, note: { en: "Any dash? Read its reason", hi: "कहीं डैश? वजह पढ़िए" }, line: 1 }
+              - { icon: history, title: { en: Newest days, hi: सबसे ताज़ा दिन }, note: { en: "May still change", hi: "May still change" }, line: 2 }
+              - { icon: badge-check, title: { en: Then decide, hi: फिर फ़ैसला }, note: { en: "On numbers that are whole", hi: "उन आँकड़ों पर जो पूरे हैं" }, best: true, line: 2 }
+            source: "AutoGrow X"
+        say:
+          - en: Make it a two minute habit, every Monday. Connected accounts. Is everything Fresh?
+            hi: इसे हर सोमवार की दो मिनट की आदत बना लीजिए। Connected accounts। क्या सब Fresh है?
+            speak: { hi: "इसे हर सोमवार की दो मिनट की आदत बना लीजिए। कनेक्टेड अकाउंट्स। क्या सब फ़्रेश है?" }
+            say_as: { minute: time }
+          - en: Results. Any dash? Read its reason.
+            hi: Results। कहीं डैश है? उसकी वजह पढ़िए।
+            speak: { hi: "रिज़ल्ट्स। कहीं डैश है? उसकी वजह पढ़िए।" }
+            say_as: { read: present }
+          - en: And treat the newest days as unfinished. Then decide.
+            hi: और सबसे ताज़ा दिनों को अधूरा मानिए। फिर फ़ैसला कीजिए।
+
+  - id: apply
+    title: { en: "You finished the course", hi: "आपने कोर्स पूरा किया" }
+    scenes:
+      - id: can-do
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What you can do now", hi: "अब आप क्या कर सकते हैं" }
+            items:
+              - { icon: compass, text: { en: "Set a goal and a budget your AI team works inside", hi: "ऐसा लक्ष्य और बजट, जिसके अंदर AI टीम काम करे" }, tone: do, line: 0 }
+              - { icon: notebook-pen, text: { en: "Brief a helper so the first draft lands close", hi: "ऐसा ब्रीफ़ कि पहला ड्राफ़्ट ही लगभग सही निकले" }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "Check claims, proof and numbers before your yes", hi: "हाँ से पहले दावे, सबूत और आँकड़े जाँचना" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Decide what the AI does alone, and when to pause", hi: "AI अकेले क्या करे, और कब रुके, यह तय करना" }, tone: do, line: 3 }
+              - { icon: plug, text: { en: "Know when the data is too thin to decide", hi: "पहचानना कि डेटा कब फ़ैसले के लिए कम है" }, accent: { en: too thin to decide, hi: फ़ैसले के लिए कम }, tone: do, line: 4 }
+        say:
+          - en: And that was the last lesson. Look at what you can do now. Set a goal and a budget your AI team works inside.
+            hi: और यह था आख़िरी पाठ। देखिए, अब आप क्या-क्या कर सकते हैं। ऐसा लक्ष्य और बजट तय करना, जिसके अंदर आपकी AI टीम काम करे।
+            speak: { hi: "और यह था आख़िरी पाठ। देखिए, अब आप क्या-क्या कर सकते हैं। ऐसा लक्ष्य और बजट तय करना, जिसके अंदर आपकी ए आई टीम काम करे।" }
+          - en: Brief a helper so the first draft lands close.
+            hi: हेल्पर को ऐसा ब्रीफ़ देना कि पहला ड्राफ़्ट ही लगभग सही निकले।
+            say_as: { close: near }
+          - en: Check claims, proof and numbers before you say yes.
+            hi: हाँ कहने से पहले दावे, सबूत और आँकड़े जाँचना।
+          - en: Decide what the AI may do alone, and when to pause it.
+            hi: यह तय करना कि AI अकेले क्या करे, और उसे कब रोकना है।
+            speak: { hi: "यह तय करना कि ए आई अकेले क्या करे, और उसे कब रोकना है।" }
+          - en: And know when the data is too thin to decide.
+            hi: और यह पहचानना कि डेटा कब फ़ैसले के लिए कम है।
+      - id: send-off
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "48 of 48 · Course complete", hi: "48 में से 48 · कोर्स पूरा" }
+            lines:
+              - { text: { en: "48 lessons. Finished.", hi: "48 पाठ। पूरे।" }, accent: { en: "48 lessons", hi: "48 पाठ" }, line: 0 }
+              - { text: { en: "Ask. Check. Then say yes.", hi: "पूछिए। जाँचिए। फिर हाँ कहिए।" }, line: 1 }
+              - { text: { en: "You are the director now.", hi: "अब डायरेक्टर आप हैं।" }, small: true, line: 2 }
+        say:
+          - en: Forty eight lessons, finished. That is a whole course in directing a marketing team, and you saw it through.
+            hi: अड़तालीस पाठ, पूरे। यह मार्केटिंग टीम को दिशा देने का पूरा कोर्स था, और आपने इसे पूरा कर दिखाया।
+          - en: You do not need every detail of every channel. You know what to ask, what to check, and when to say yes.
+            hi: आपको हर चैनल की हर बारीकी जानने की ज़रूरत नहीं। आप जानते हैं कि क्या पूछना है, क्या जाँचना है, और हाँ कब कहना है।
+          - en: Sunrise Holidays has thirty bookings to win. Your business has its own goal. Go and direct it!
+            hi: Sunrise Holidays को तीस बुकिंग पानी हैं। आपके कारोबार का अपना लक्ष्य है। जाइए, और कमान सँभालिए!
+            speak: { hi: "सनराइज़ हॉलिडेज़ को तीस बुकिंग पानी हैं। आपके कारोबार का अपना लक्ष्य है। जाइए, और कमान सँभालिए!" }

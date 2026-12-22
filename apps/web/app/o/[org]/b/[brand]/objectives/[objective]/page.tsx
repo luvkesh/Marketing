@@ -1,4 +1,5 @@
 import {
+  CurrencyPicker,
   Badge,
   Button,
   Card,
@@ -340,12 +341,7 @@ export default async function ObjectiveDetail({
                   label="Currency"
                   hint={`For money only, e.g. ${organization.default_currency}, your usual currency. Leave it empty for other numbers.`}
                 >
-                  <Input
-                    id="currency"
-                    name="currency"
-                    maxLength={3}
-                    placeholder={organization.default_currency}
-                  />
+                  <CurrencyPicker id="currency" name="currency" emptyLabel="Not money" describedBy="currency-hint" />
                 </Field>
               </div>
               <Field

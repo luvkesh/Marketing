@@ -84,9 +84,10 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
   const brief = writer.locator("form").filter({ has: writer.getByLabel("Calendar entry") });
   await writer.getByRole("button", { name: "Start brief" }).click();
-  // On CI the brief sometimes never opens here, and the cause is not known (five pull requests
-  // and main, 2026-12-22). It opens in about 2 s, so after 45 s say what the form shows instead
-  // of waiting for the test to end with nothing to go on.
+  // On CI the brief sometimes never opened here (five pull requests and main, 2026-12-22). The
+  // likely cause: the panel was still opening and slid the button away from under the press
+  // (panel-press.spec.ts). It opens in about 2 s, so if it ever fails again, say after 45 s what
+  // the form shows instead of waiting for the test to end with nothing to go on.
   await writer.waitForURL(/\/studio\/briefs\//, { timeout: 45_000 }).catch(async (error: unknown) => {
     throw new Error(`"Start brief" did not open the brief. ${await pageSays(writer, brief)}`, { cause: error });
   });

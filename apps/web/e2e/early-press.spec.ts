@@ -93,3 +93,19 @@ test("early press: a new company is created by a press before the page is ready"
   await page.waitForURL("**/setup", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("Early Start Co").first()).toBeVisible();
 });
+
+test("early press: Add competitor in setup saves on the first press", async ({ browser }) => {
+  const page = await onboard(browser, `early-rival-${Date.now()}@example.test`, "Early Rival Co", "Main");
+  const competitors = page.url().replace(/\/home$/, "/setup?step=competitors");
+  const add = page.getByRole("button", { name: "Add competitor" });
+
+  await holdScripts(page);
+  await page.goto(competitors, { waitUntil: "domcontentloaded" });
+  expect(await ready(add)).toBe(false);
+  await page.getByLabel("Name", { exact: true }).fill("Rival Early");
+  await page.getByLabel("Website (optional)").fill("rival-early.example");
+  await add.click();
+  await expect(page.getByText("Rival Early added. Add another, or continue.")).toBeVisible();
+  expect(page.url()).toBe(new URL(competitors, page.url()).href);
+  await expect(page.getByRole("list", { name: "Your competitors" }).getByText("Rival Early")).toBeVisible();
+});

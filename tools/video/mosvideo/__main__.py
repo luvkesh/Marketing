@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from mosvideo import WEB
 from mosvideo.script import check
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,24 +19,60 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("paths", nargs="*", type=Path)
     r = sub.add_parser("record", help="only record the app for one script (checks its steps)")
     r.add_argument("id")
-    r.add_argument("--web", default="http://localhost:3000")
+    r.add_argument("--web", default=WEB)
     b = sub.add_parser("build", help="record, voice, mix and encode")
     b.add_argument("ids", nargs="*")
     b.add_argument("--out", type=Path, default=ROOT / "out")
     b.add_argument("--languages", default="", help="comma-separated subset, e.g. en")
-    b.add_argument("--web", default="http://localhost:3000")
+    b.add_argument("--web", default=WEB)
     b.add_argument("--api", default="http://localhost:8000")
     b.add_argument("--force", action="store_true", help="draw again even if nothing changed")
     b.add_argument("--skip-record", action="store_true", help="reuse the last recording")
     b.add_argument("--shard", default="", help="k/n: build every n-th script, starting at k")
     b.add_argument(
+        "--formats",
+        default="",
+        help="extra files to make: uhd, vertical, square (default: what each script asks for), or none",
+    )
+    b.add_argument(
         "--remote",
         action="store_true",
         help="the last build's files are in the bucket, not in --out: trust the manifest",
     )
+    b.add_argument(
+        "--part",
+        action="store_true",
+        help="write only these videos, to manifest-part.json (for `merge`)",
+    )
+    td = sub.add_parser("todo", help="record, and list the scripts whose films must be drawn again")
+    td.add_argument("ids", nargs="*")
+    td.add_argument("--out", type=Path, default=ROOT / "out")
+    td.add_argument("--languages", default="")
+    td.add_argument("--web", default=WEB)
+    td.add_argument("--force", action="store_true", help="list every script, even if nothing changed")
+    td.add_argument("--shard", default="", help="k/n: every n-th script, starting at k")
+    td.add_argument("--formats", default="")
+    td.add_argument("--remote", action="store_true")
+    td.set_defaults(skip_record=False)
+    vo = sub.add_parser("voices", help="speak every line of the scripts now, before any drawing")
+    vo.add_argument("ids", nargs="*")
+    vo.add_argument("--languages", default="")
+    vo.add_argument(
+        "--keep", type=Path, default=None, help="also copy each script's takes to <keep>/<id>/<lang>/"
+    )
+    vo.set_defaults(shard="")
+    bt = sub.add_parser("batches", help="share the todo lists out between drawing jobs (a workflow matrix)")
+    bt.add_argument("parts", nargs="*", type=Path)
+    bt.add_argument("--minutes", type=int, default=110, help="about how long one job may take")
     st = sub.add_parser("stills", help="one still of each motion scene at its end, to look at the layout")
     st.add_argument("ids", nargs="+")
     st.add_argument("--languages", default="en,hi")
+    st.add_argument("--shapes", default="", help="wide, tall, square; default: what the script asks for")
+    rh = sub.add_parser("rehearse", help="everything a build refuses, without drawing the film")
+    rh.add_argument("ids", nargs="+")
+    rh.add_argument("--languages", default="en,hi")
+    rh.add_argument("--web", default=WEB)
+    rh.add_argument("--skip-record", action="store_true", help="reuse the last recording")
     m = sub.add_parser("merge", help="one manifest from the shards' manifests")
     m.add_argument("parts", nargs="+", type=Path)
     m.add_argument("--out", type=Path, required=True)
@@ -57,7 +94,27 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "stills":
         from mosvideo.build import stills
 
-        return stills(args.ids, args.languages.split(","))
+        return stills(args.ids, args.languages.split(","), [x for x in args.shapes.split(",") if x] or None)
+
+    if args.command == "rehearse":
+        from mosvideo.build import rehearse
+
+        return rehearse(args.ids, args.languages.split(","), args.web, args.skip_record)
+
+    if args.command == "todo":
+        from mosvideo.build import todo
+
+        return todo(args)
+
+    if args.command == "voices":
+        from mosvideo.build import voices
+
+        return voices(args)
+
+    if args.command == "batches":
+        from mosvideo.build import batches
+
+        return batches(args.parts, args.minutes)
 
     if args.command == "record":
         from mosvideo.build import record_only

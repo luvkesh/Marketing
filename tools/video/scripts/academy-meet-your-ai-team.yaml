@@ -1,0 +1,290 @@
+format: 1
+id: academy-meet-your-ai-team
+kind: academy
+title:
+  en: "Meet your AI team, and the rule it never breaks"
+  hi: "अपनी AI टीम से मिलिए, और उस नियम से जो वह कभी नहीं तोड़ती"
+title_speak:
+  hi: "अपनी ए आई टीम से मिलिए, और उस नियम से जो वह कभी नहीं तोड़ती"
+summary:
+  en: "Your AI copywriter sat a test before it wrote a word for you. How a real marketing department splits the work, how to read each AI helper's job description and test record in AutoGrow X, and why the one who makes the work never gives it the final yes."
+  hi: "आपके AI कॉपीराइटर ने आपके लिए एक शब्द लिखने से पहले टेस्ट दिया। असली मार्केटिंग विभाग काम कैसे बाँटता है, AutoGrow X में हर AI हेल्पर का काम और उसके टेस्ट का नतीजा कैसे पढ़ें, और बनाने वाला अपने काम को आख़िरी हाँ क्यों नहीं देता।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: demo-business
+music: bright
+narrator: michael
+icon: ai-team
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "An Inquiry into the Nature and Causes of the Wealth of Nations, Book I, Chapter I: Of the Division of Labour (Adam Smith, 1776; Cannan edition, Econlib, read 22 Dec 2026)", url: "https://www.econlib.org/library/Smith/smWN.html?chapter_num=4" }
+
+chapters:
+  - id: challenge
+    title: { en: "A department that sat a test", hi: "एक विभाग जिसने टेस्ट दिया" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "How AutoGrow X hires its AI", hi: "AutoGrow X अपने AI को काम कैसे देता है" }
+            lines:
+              - { text: { en: "Your AI copywriter sat a test.", hi: "आपके AI कॉपीराइटर ने टेस्ट दिया।" }, accent: { en: sat a test, hi: टेस्ट दिया }, line: 0 }
+              - { text: { en: "Pass mark: 80%.", hi: "पास होने के लिए: 80%।" }, accent: { en: "80%", hi: "80%" }, line: 1 }
+              - { text: { en: "No pass, no job.", hi: "पास नहीं, तो काम नहीं।" }, small: true, line: 1 }
+        say:
+          - en: Before the AI Copywriter on your team wrote one word for you, it sat a test. A set of questions, one of them tricky on purpose.
+            hi: आपकी टीम के AI Copywriter ने आपके लिए एक शब्द लिखने से पहले, एक टेस्ट दिया। सवालों का एक सेट, जिनमें से एक जान-बूझकर पेचीदा।
+            speak: { hi: "आपकी टीम के ए आई कॉपीराइटर ने आपके लिए एक शब्द लिखने से पहले, एक टेस्ट दिया। सवालों का एक सेट, जिनमें से एक जान-बूझकर पेचीदा।" }
+          - en: The pass mark is eighty percent. And a new version that scores lower than the one before is not used.
+            hi: पास होने के लिए अस्सी प्रतिशत चाहिए। और जो नया वर्ज़न पिछले से कम अंक लाए, वह इस्तेमाल नहीं होता।
+            say_as: { used: verb }
+          - en: That is how this team gets its jobs. So let us meet it, and learn what to hand over!
+            hi: इस टीम में काम ऐसे ही मिलता है। तो चलिए, इससे मिलते हैं, और सीखते हैं कि इसे क्या सौंपना है!
+      - id: team-page
+        type: app
+        route: /workforce
+        caption: { en: "AI team: your marketing department, switched on", hi: "AI team: आपका मार्केटिंग विभाग, चालू" }
+        say:
+          - en: Sunrise Holidays is two people. You, and Priya, your marketer. Neither of you has run a marketing department. Now you have one.
+            hi: Sunrise Holidays में दो लोग हैं। आप, और आपकी मार्केटर प्रिया। आप दोनों ने कभी मार्केटिंग विभाग नहीं चलाया। अब आपके पास एक है।
+            speak: { en: "Sunrise Holidays is two people. You, and [Priya](/pɹˈiə/), your marketer. Neither of you has run a marketing department. Now you have one.", hi: "सनराइज़ हॉलिडेज़ में दो लोग हैं। आप, और आपकी मार्केटर प्रिया। आप दोनों ने कभी मार्केटिंग विभाग नहीं चलाया। अब आपके पास एक है।" }
+          - en: Open AI team, under AI controls. It counts the helpers switched on for you, their runs, and what they cost.
+            hi: AI controls में AI team खोलिए। यहाँ गिनती है कि आपके लिए कितने हेल्पर चालू हैं, उन्होंने कितनी बार काम किया, और ख़र्च कितना आया।
+            speak: { hi: "ए आई कंट्रोल्स में ए आई टीम खोलिए। यहाँ गिनती है कि आपके लिए कितने हेल्पर चालू हैं, उन्होंने कितनी बार काम किया, और ख़र्च कितना आया।" }
+          - en: Each card is one helper, with its job in one sentence.
+            hi: हर कार्ड एक हेल्पर है, और उसका काम एक वाक्य में।
+        steps:
+          - { do: zoom, target: { text: "Your marketing department, switched on." }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "Your marketing department, switched on." }, line: 0 }
+          - { do: zoom, target: { text: AI helpers in use }, scale: 1.6, line: 1 }
+          - { do: ring, target: { css: "dl[aria-label='Summary'] > div:has(dt:text-is('AI helpers in use'))" }, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: scroll, target: { css: "li[aria-label='Copywriter']" }, line: 2 }
+          - { do: zoom, target: { css: "li[aria-label='Copywriter']" }, scale: 1.6, line: 2 }
+
+  - id: concept
+    title: { en: "How a department splits the work", hi: "विभाग काम कैसे बाँटता है" }
+    scenes:
+      - id: pins
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Pins made in a day, by each worker", hi: "एक दिन में बनी पिनें, हर कारीगर के हिस्से" }
+            kind: bar
+            points:
+              - { x: { en: "Working alone", hi: "अकेले काम करके" }, y: 20, label: { en: "under 20", hi: "20 से कम" } }
+              - { x: { en: "Ten, splitting the job", hi: "दस लोग, काम बाँटकर" }, y: 4800, label: { en: "4,800", hi: "4,800" } }
+            highlight: { index: 1, text: { en: "240 times more", hi: "240 गुना ज़्यादा" }, line: 1 }
+            source: "Adam Smith, The Wealth of Nations, 1776"
+            line: 0
+        say:
+          - en: Back in seventeen seventy-six, the economist Adam Smith described a small pin factory. Working alone, he wrote, a man could not make twenty pins in a day.
+            hi: सन सत्रह सौ छिहत्तर में अर्थशास्त्री एडम स्मिथ ने पिन बनाने के एक छोटे कारख़ाने के बारे में लिखा। उनके मुताबिक़, अकेला कारीगर दिन भर में बीस पिनें भी नहीं बना सकता था।
+          - en: Ten men who split the job into steps made forty-eight thousand. Four thousand eight hundred each!
+            hi: पर दस कारीगरों ने काम को हिस्सों में बाँटा, तो एक दिन में अड़तालीस हज़ार पिनें बनीं। यानी हर एक के हिस्से चार हज़ार आठ सौ!
+          - en: A good marketing department works the same way. It splits one job into five.
+            hi: अच्छा मार्केटिंग विभाग भी यही करता है। एक काम को पाँच हिस्सों में बाँटता है।
+      - id: work-flows
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One post, five pairs of hands", hi: "एक पोस्ट, पाँच जोड़ी हाथ" }
+            steps:
+              - { icon: compass, title: { en: AI CMO, hi: AI CMO }, note: { en: "Turns goals into work", hi: "लक्ष्यों को काम में बदलता है" }, line: 0 }
+              - { icon: binoculars, title: { en: Research, hi: रिसर्च }, note: { en: "Finds what is worth saying", hi: "कहने लायक बात ढूँढती है" }, line: 1 }
+              - { icon: notebook-pen, title: { en: Content creation, hi: कंटेंट बनाना }, note: { en: "Writes and reshapes", hi: "लिखना और ढालना" }, line: 2 }
+              - { icon: shield-check, title: { en: Quality checks, hi: क्वालिटी जाँच }, note: { en: "Reads every draft", hi: "हर ड्राफ़्ट पढ़ती है" }, line: 3 }
+              - { icon: badge-check, title: { en: You, hi: आप }, note: { en: "The final yes", hi: "आख़िरी हाँ" }, best: true, line: 4 }
+        say:
+          - en: Someone plans. Here, the AI CMO turns your goals into work for the team.
+            hi: कोई योजना बनाता है। यहाँ AI CMO आपके लक्ष्यों को टीम के काम में बदलता है।
+            speak: { hi: "कोई योजना बनाता है। यहाँ ए आई सी एम ओ आपके लक्ष्यों को टीम के काम में बदलता है।" }
+          - en: Research finds what is worth saying. What customers search for, and what is coming up.
+            hi: रिसर्च ढूँढती है कि कहने लायक क्या है। ग्राहक क्या खोजते हैं, और आगे क्या आने वाला है।
+          - en: Content creation writes it, then reshapes it for each channel.
+            hi: कंटेंट टीम उसे लिखती है, फिर हर चैनल के हिसाब से ढालती है।
+            say_as: { content: noun }
+          - en: Quality checks read every draft against your brand.
+            hi: क्वालिटी जाँच हर ड्राफ़्ट को आपके ब्रांड से मिलाकर पढ़ती है।
+            say_as: { read: present }
+          - en: And a person gives the final yes. That is you.
+            hi: और आख़िरी हाँ एक इंसान देता है। यानी आप।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The rule good teams follow", hi: "अच्छी टीमों का नियम" }
+            lines:
+              - { text: { en: "The maker is never the final judge.", hi: "बनाने वाला कभी आख़िरी जज नहीं होता।" }, accent: { en: never, hi: कभी }, line: 0 }
+              - { text: { en: "Hand over the making. Keep the judging.", hi: "बनाना सौंपिए। परखना अपने पास रखिए।" }, small: true, line: 2 }
+        say:
+          - en: Notice who is missing from that last step. The maker. A writer never approves their own work, human or AI.
+            hi: ध्यान दीजिए, आख़िरी कदम में कौन नहीं है। बनाने वाला। लिखने वाला अपना काम ख़ुद मंज़ूर नहीं करता, इंसान हो या AI।
+            speak: { hi: "ध्यान दीजिए, आख़िरी कदम में कौन नहीं है। बनाने वाला। लिखने वाला अपना काम ख़ुद मंज़ूर नहीं करता, इंसान हो या ए आई।" }
+          - en: Good teams have always worked this way. A second pair of eyes catches what the first pair cannot see.
+            hi: अच्छी टीमें हमेशा से ऐसे ही काम करती आई हैं। जो बात पहली नज़र से छूट जाती है, उसे दूसरी नज़र पकड़ लेती है।
+          - en: Priya writes, you approve. The Copywriter writes, the Brand guardian checks, and a person approves. Hand over the making. Keep the judging!
+            hi: प्रिया लिखती हैं, मंज़ूरी आप देते हैं। Copywriter लिखता है, Brand guardian जाँचता है, और मंज़ूरी एक इंसान देता है। बनाना सौंपिए। परखना अपने पास रखिए!
+            speak: { en: "[Priya](/pɹˈiə/) writes, you approve. The Copywriter writes, the Brand guardian checks, and a person approves. Hand over the making. Keep the judging!", hi: "प्रिया लिखती हैं, मंज़ूरी आप देते हैं। कॉपीराइटर लिखता है, ब्रैंड गार्डियन जाँचता है, और मंज़ूरी एक इंसान देता है। बनाना सौंपिए। परखना अपने पास रखिए!" }
+
+  - id: direct
+    title: { en: "Read a helper like a job description", hi: "हेल्पर को जॉब डिस्क्रिप्शन की तरह पढ़िए" }
+    scenes:
+      - id: job-card
+        type: app
+        caption: { en: "Copywriter: what it does, and what it never asks for", hi: "Copywriter: क्या करता है, और क्या कभी नहीं माँगता" }
+        say:
+          - en: Now click a helper, and open What it does. Read it like a job description.
+            hi: अब किसी हेल्पर पर क्लिक कीजिए, और What it does खोलिए। इसे जॉब डिस्क्रिप्शन की तरह पढ़िए।
+            speak: { hi: "अब किसी हेल्पर पर क्लिक कीजिए, और व्हॉट इट डज़ खोलिए। इसे जॉब डिस्क्रिप्शन की तरह पढ़िए।" }
+            say_as: { read: present }
+          - en: Its responsibilities are spelled out. For any figure, price or promise, the Copywriter may use only the claims in your brief and your confirmed facts.
+            hi: इसकी ज़िम्मेदारियाँ साफ़ लिखी हैं। किसी भी आँकड़े, दाम या वादे के लिए Copywriter सिर्फ़ आपके ब्रीफ़ के दावे और आपके पक्के तथ्य इस्तेमाल कर सकता है।
+            speak: { hi: "इसकी ज़िम्मेदारियाँ साफ़ लिखी हैं। किसी भी आँकड़े, दाम या वादे के लिए कॉपीराइटर सिर्फ़ आपके ब्रीफ़ के दावे और आपके पक्के तथ्य इस्तेमाल कर सकता है।" }
+            say_as: { use: verb }
+          - en: Look at Never asks for. Every action. It can write, but it cannot publish, send or spend.
+            hi: Never asks for देखिए। Every action। यानी यह लिख सकता है, पर पब्लिश नहीं कर सकता, भेज नहीं सकता, ख़र्च नहीं कर सकता।
+            speak: { hi: "नेवर आस्क्स फ़ॉर देखिए। एवरी ऐक्शन। यानी यह लिख सकता है, पर पब्लिश नहीं कर सकता, भेज नहीं सकता, ख़र्च नहीं कर सकता।" }
+          - en: And when it is unsure, it hands over to a person.
+            hi: और जब इसे पक्का न हो, तो काम किसी इंसान को सौंप देता है।
+        steps:
+          - { do: click, target: { role: link, name: Copywriter, exact: true }, line: 0 }
+          - { do: click, target: { role: tab, name: What it does }, line: 0 }
+          - { do: zoom, target: { text: "Use only the claims the brief gives" }, scale: 1.5, line: 1 }
+          - { do: hover, target: { text: "Use only the claims the brief gives" }, line: 1 }
+          - { do: hover, target: { text: "Every action", exact: true }, line: 2 }
+          - { do: hover, target: { text: "Unsure:" }, line: 3 }
+      - id: delegate-well
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Hand over an outcome, not a chore", hi: "छोटा काम नहीं, नतीजा सौंपिए" }
+            left:
+              label: { en: A chore, hi: एक छोटा काम }
+              text: { en: "“Write a post about Goa.”", hi: "“गोवा पर एक पोस्ट लिखो।”" }
+              note: { en: "You get a post. Maybe the wrong one.", hi: "पोस्ट मिलेगी। शायद ग़लत वाली।" }
+              line: 0
+            right:
+              label: { en: An outcome, hi: एक नतीजा }
+              text: { en: "“Fill our May Goa trip for families. 12 seats left. Our promise: no hidden costs.”", hi: "“परिवारों के लिए मई की गोवा ट्रिप भरनी है। 12 सीटें बाक़ी। हमारा वादा: कोई छिपा ख़र्च नहीं।”" }
+              accent: { en: 12 seats left, hi: 12 सीटें बाक़ी }
+              note: { en: "The team plans, writes and checks toward it", hi: "टीम उसी के लिए योजना, लेखन और जाँच करती है" }
+              line: 1
+            verdict: { text: { en: "The goal travels through the whole team", hi: "लक्ष्य पूरी टीम तक पहुँचता है" }, line: 2 }
+            source: "Example brief, example number"
+        say:
+          - en: So what do you hand over? Not a chore. Ask for a post about Goa, and you get a post. Maybe not the one you need.
+            hi: तो आप सौंपें क्या? छोटा-मोटा काम नहीं। गोवा पर पोस्ट माँगेंगे, तो पोस्ट मिल जाएगी। शायद वह नहीं जो आपको चाहिए।
+          - en: Hand over an outcome. Fill the May Goa trip for families. Twelve seats left, as an example. And the promise, no hidden costs.
+            hi: नतीजा सौंपिए। परिवारों के लिए मई की गोवा ट्रिप भरनी है। उदाहरण के लिए, बारह सीटें बाक़ी हैं। और वादा, कोई छिपा ख़र्च नहीं।
+          - en: Now the planner, the writers and the checkers all pull toward the same result.
+            hi: अब प्लानर, लिखने वाले और जाँचने वाले, सब एक ही नतीजे की ओर खिंचते हैं।
+          - en: An outcome also tells every helper when the job is done. A chore never does.
+            hi: नतीजा हर हेल्पर को यह भी बताता है कि काम कब पूरा हुआ। छोटा-सा काम यह कभी नहीं बताता।
+
+  - id: evaluate
+    title: { en: "Check its record, and its gaps", hi: "इसका रिकॉर्ड जाँचिए, और कमियाँ भी" }
+    scenes:
+      - id: tests
+        type: app
+        caption: { en: "Versions and tests: the helper's test record", hi: "Versions and tests: हेल्पर के टेस्ट का रिकॉर्ड" }
+        say:
+          - en: One more tab, Versions and tests. Here is the test from the start. A version is used only after scoring at least eighty percent.
+            hi: एक और टैब, Versions and tests। यह रहा शुरुआत वाला टेस्ट। कोई भी वर्ज़न तभी इस्तेमाल होता है जब वह कम से कम अस्सी प्रतिशत लाए।
+            speak: { hi: "एक और टैब, वर्ज़न्स ऐंड टेस्ट्स। यह रहा शुरुआत वाला टेस्ट। कोई भी वर्ज़न तभी इस्तेमाल होता है जब वह कम से कम अस्सी प्रतिशत लाए।" }
+            say_as: { used: verb }
+          - en: This Copywriter passed. If a helper's page says Not evaluated yet, check its work with extra care.
+            hi: यह Copywriter पास है। अगर किसी हेल्पर के पेज पर Not evaluated yet लिखा हो, तो उसका काम ज़्यादा ध्यान से जाँचिए।
+            speak: { hi: "यह कॉपीराइटर पास है। अगर किसी हेल्पर के पेज पर नॉट इवैल्युएटेड येट लिखा हो, तो उसका काम ज़्यादा ध्यान से जाँचिए।" }
+        steps:
+          - { do: click, target: { role: tab, name: Versions and tests }, line: 0 }
+          - { do: zoom, target: { text: "A version is used only after scoring at least 80%" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: "A version is used only after scoring at least 80%" }, line: 0 }
+          - { do: ring, target: { css: "li:has(:text-is('Passed its tests'))" }, line: 1 }
+      - id: honest
+        type: app
+        route: /workforce
+        caption: { en: "What the AI team does not do yet", hi: "AI टीम अभी क्या नहीं करती" }
+        say:
+          - en: Back on AI team, the page is honest about its gaps. A helper marked Draft, like the Media buyer, is not switched on yet.
+            hi: वापस AI team पर। यह पेज अपनी कमियाँ भी साफ़ बताता है। जिस हेल्पर पर Draft लिखा है, जैसे Media buyer, वह अभी चालू नहीं है।
+            speak: { hi: "वापस ए आई टीम पर। यह पेज अपनी कमियाँ भी साफ़ बताता है। जिस हेल्पर पर ड्राफ़्ट लिखा है, जैसे मीडिया बायर, वह अभी चालू नहीं है।" }
+          - en: And at the bottom, Still done by people. Social posts, tests and controls. No AI helpers there yet.
+            hi: और सबसे नीचे, Still done by people। सोशल पोस्ट, टेस्ट और कंट्रोल। यहाँ अभी कोई AI हेल्पर नहीं है।
+            speak: { hi: "और सबसे नीचे, स्टिल डन बाय पीपल। सोशल पोस्ट, टेस्ट और कंट्रोल। यहाँ अभी कोई ए आई हेल्पर नहीं है।" }
+        steps:
+          - { do: scroll, target: { css: "li[aria-label='Media buyer']" } }
+          - { do: zoom, target: { css: "li[aria-label='Media buyer'] >> text=Draft" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { css: "li[aria-label='Media buyer'] >> text=Draft" }, line: 0 }
+          - { do: scroll, target: { text: Still done by people }, line: 1 }
+          - { do: zoom, target: { text: Still done by people }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: Still done by people }, line: 1 }
+      - id: gate
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“They read, plan and draft. Nothing goes out until it passes your pauses, AI permissions and rules.”", hi: "“वे पढ़ते हैं, योजना बनाते हैं और ड्राफ़्ट करते हैं। आपके पॉज़, AI अनुमतियों और नियमों से गुज़रे बिना कुछ बाहर नहीं जाता।”" }
+            accent: { en: Nothing goes out, hi: कुछ बाहर नहीं जाता }
+            who: AutoGrow X
+            role: { en: "The AI team page", hi: "AI team पेज" }
+            source: "AutoGrow X, AI team page"
+            line: 0
+        say:
+          - en: And here is the one thing no helper may do. Send anything out on its own say-so.
+            hi: और यह रहा वह एक काम जो कोई हेल्पर नहीं कर सकता। अपनी मर्ज़ी से कुछ भी बाहर भेजना।
+          - en: The page puts it plainly. Nothing goes out until it passes your pauses, AI permissions and rules.
+            hi: पेज साफ़ कहता है। आपके पॉज़, AI अनुमतियों और नियमों से गुज़रे बिना कुछ बाहर नहीं जाता।
+            speak: { hi: "पेज साफ़ कहता है। आपके पॉज़, ए आई अनुमतियों और नियमों से गुज़रे बिना कुछ बाहर नहीं जाता।" }
+          - en: So if a draft surprises you, nothing is lost. It was never going anywhere without you.
+            hi: इसलिए अगर कोई ड्राफ़्ट आपको चौंका दे, तो कुछ बिगड़ा नहीं। आपके बिना वह कहीं जाने वाला था ही नहीं।
+
+  - id: apply
+    title: { en: "Your first hand-over", hi: "पहली बार काम सौंपना" }
+    scenes:
+      - id: handover
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Delegate like a director", hi: "डायरेक्टर की तरह सौंपिए" }
+            steps:
+              - { icon: target, title: { en: Name the outcome, hi: नतीजा बताइए }, note: { en: "And the date", hi: "और तारीख़" }, line: 0 }
+              - { icon: key, title: { en: Give the facts, hi: तथ्य दीजिए }, note: { en: "Prices, seats, promises", hi: "दाम, सीटें, वादे" }, line: 0 }
+              - { icon: list-checks, title: { en: Read the checks, hi: जाँच पढ़िए }, note: { en: "Before you approve", hi: "मंज़ूरी से पहले" }, line: 1 }
+              - { icon: trending-up, title: { en: Judge by results, hi: नतीजों से परखिए }, note: { en: "Not by volume", hi: "मात्रा से नहीं" }, best: true, line: 2 }
+        say:
+          - en: So, your first hand-over. Name the outcome and its date. Give the facts the writers may use. Prices, seats, promises.
+            hi: तो, पहली बार काम सौंपिए। नतीजा और उसकी तारीख़ बताइए। वे तथ्य दीजिए जो लिखने वाले इस्तेमाल कर सकें। दाम, सीटें, वादे।
+            say_as: { use: verb }
+          - en: Read what the quality checks found before you approve. They save your time. They do not replace your judgement.
+            hi: मंज़ूरी देने से पहले पढ़िए कि क्वालिटी जाँच में क्या मिला। वे आपका समय बचाती हैं। आपकी परख की जगह नहीं लेतीं।
+            say_as: { read: present }
+          - en: And judge the team by results against your goal, never by how much it made.
+            hi: और टीम को अपने लक्ष्य के सामने नतीजों से परखिए, इस बात से नहीं कि उसने कितना बनाया।
+          - en: Do that, and two hours a week is enough to direct a whole department.
+            hi: इतना कीजिए, तो पूरे विभाग को दिशा देने के लिए हफ़्ते के दो घंटे काफ़ी हैं।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Read any helper in three looks", hi: "किसी भी हेल्पर को तीन नज़रों में पढ़िए" }
+            lines:
+              - { text: { en: "What it does.", hi: "क्या करता है।" }, line: 0 }
+              - { text: { en: "What it never asks for.", hi: "क्या कभी नहीं माँगता।" }, accent: { en: never, hi: कभी नहीं }, line: 0 }
+              - { text: { en: "How it scored.", hi: "टेस्ट में कैसा रहा।" }, line: 0 }
+              - { text: { en: "Next: your first question to the team.", hi: "आगे: टीम से आपका पहला सवाल।" }, small: true, line: 1 }
+        say:
+          - en: You can now read any helper in three looks. What it does, what it never asks for, and how it scored.
+            hi: अब आप किसी भी हेल्पर को तीन नज़रों में पढ़ सकते हैं। वह क्या करता है, क्या कभी नहीं माँगता, और टेस्ट में कैसा रहा।
+            say_as: { read: present }
+          - en: Next, your first conversation with the team. Why, how do I get more bookings, is the wrong question. And what to ask instead.
+            hi: आगे, टीम से आपकी पहली बातचीत। ज़्यादा बुकिंग कैसे मिलें, यह सवाल ग़लत क्यों है। और उसकी जगह क्या पूछें।

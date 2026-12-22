@@ -189,6 +189,25 @@ export function domainOf(value: string): string | null {
   return host;
 }
 
+/**
+ * Where a company's own logo is likely to be, tried in this order by `SiteLogo`: the logo its home
+ * page declares (`declared`: for a saved competitor, `competitorLogoPath`), the icon a site gives
+ * phones (180 px, sharp on a tile), then the tab icon every browser asks for. A bare
+ * domain that lives on www. redirects there, and pictures follow redirects. Read straight
+ * from the company's own website, never from a third-party icon service, so the list of
+ * competitors goes nowhere else. Nothing for a value that is not a domain.
+ */
+export function logoSourcesOf(website: string | null | undefined, declared?: string): string[] {
+  const domain = website ? domainOf(website) : null;
+  if (!domain) return [];
+  return [...(declared ? [declared] : []), `https://${domain}/apple-touch-icon.png`, `https://${domain}/favicon.ico`];
+}
+
+/** This app's address that redirects to the logo a saved competitor's home page declares. */
+export function competitorLogoPath(org: string, brand: string, competitor: string): string {
+  return `/o/${encodeURIComponent(org)}/b/${encodeURIComponent(brand)}/competitors/${encodeURIComponent(competitor)}/logo`;
+}
+
 /** "@acme.travel", "instagram.com/acme.travel/" → "acme.travel"; null if not a username. */
 export function instagramHandleOf(value: string): string | null {
   let handle = value.trim();
@@ -202,20 +221,66 @@ export function instagramHandleOf(value: string): string | null {
 
 export type AdPlatform = "meta_ads" | "google_ads";
 
-export const AD_PLATFORMS: readonly { key: AdPlatform; label: string; account: string; manager: string }[] = [
+/** What each ad platform calls its IDs, and where a person finds them. One platform's words never show on the other's form. */
+export type AdPlatformForm = {
+  key: AdPlatform;
+  label: string;
+  /** The picture tile. */
+  tile: string;
+  tileHint: string;
+  glow: "blue" | "gold";
+  account: { label: string; placeholder: string; hint: string };
+  manager: { label: string; placeholder: string; hint: string };
+  nameHint: string;
+  currencyHint: string;
+  connects: string;
+};
+
+export const AD_PLATFORMS: readonly AdPlatformForm[] = [
   {
     key: "meta_ads",
     label: "Meta (Facebook and Instagram ads)",
-    account: "Meta: the number next to the account's name in Ads Manager.",
-    manager: "Meta: your business portfolio ID, in Business Settings.",
+    tile: "Facebook and Instagram",
+    tileHint: "Meta ads",
+    glow: "blue",
+    account: {
+      label: "Meta ad account ID",
+      placeholder: "e.g. 1234567890123456",
+      hint: "In Meta Ads Manager, the number next to the ad account's name. You can leave out \"act_\".",
+    },
+    manager: {
+      label: "Business portfolio ID (optional)",
+      placeholder: "e.g. 1234567890",
+      hint: "In Meta Business Settings, under Business info.",
+    },
+    nameHint: "What you call it, e.g. Instagram ads.",
+    currencyHint: "The currency set on the ad account in Meta Ads Manager.",
+    connects: "This account connects through Meta's own sign-in (Facebook Login) once this app's Meta ads access is approved.",
   },
   {
     key: "google_ads",
     label: "Google Ads",
-    account: "Google: the 10-digit customer ID at the top of Google Ads.",
-    manager: "Google: the manager account ID, if an agency looks after it.",
+    tile: "Google",
+    tileHint: "Google Ads",
+    glow: "gold",
+    account: {
+      label: "Google Ads customer ID",
+      placeholder: "e.g. 123-456-7890",
+      hint: "The 10-digit number at the top of Google Ads, next to the account's name.",
+    },
+    manager: {
+      label: "Manager account ID (optional)",
+      placeholder: "e.g. 987-654-3210",
+      hint: "Only if an agency or a manager account looks after this one. It has 10 digits too.",
+    },
+    nameHint: "What you call it, e.g. Search ads.",
+    currencyHint: "The currency set on the account in Google Ads.",
+    connects: "This account connects through Google's own sign-in once this app's Google Ads access is approved.",
   },
 ];
+
+export const adPlatformForm = (key: string): AdPlatformForm =>
+  AD_PLATFORMS.find((p) => p.key === key) ?? AD_PLATFORMS[0]!;
 
 export const adPlatformLabel = (key: string): string =>
   key === "meta_ads" ? "Meta ads" : key === "google_ads" ? "Google Ads" : key;

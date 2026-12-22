@@ -83,8 +83,7 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   const weights = page.getByRole("region", { name: "What counts in the score" });
   await weights.getByRole("button", { name: "Change the weights" }).click();
   await expect(weights.getByText("Using the defaults")).toBeVisible();
-  // The page now holds an edit form per idea and hydrates later. On CI the preview once showed
-  // other numbers, as when the weight is typed before React owns the form: wait for it.
+  // The page holds an edit form per idea and hydrates later: wait until React owns this one.
   await hydrated(weights.getByRole("button", { name: "Preview ranking" }));
   await weights.getByLabel("Fits your goals importance").fill("100");
   await weights.getByRole("button", { name: "Preview ranking" }).click();

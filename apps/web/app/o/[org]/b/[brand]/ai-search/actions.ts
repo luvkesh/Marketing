@@ -65,7 +65,7 @@ export async function startCheck(
       return { error: "No AI assistant is connected yet. Try it with test data meanwhile." };
     }
     if (code === "no_questions") return { error: "Add a question first." };
-    if (code === "checked_today") return { error: "Today's check is done. The next one is tomorrow." };
+    if (code === "checked_today") return { error: "Today's check is done. You can check again tomorrow." };
     return problemState(result.error);
   }
   revalidatePath(root(org, brand));
@@ -85,6 +85,14 @@ export async function checkWeekly(
   _form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
+  // A weekly check with no assistant to ask would never get an answer.
+  const assistants = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/assistants", {
+    params: { path: path(org, brand), query: { realm: "live" } },
+  });
+  if (assistants.error) return problemState(assistants.error);
+  if (!assistants.data.some((a) => a.available)) {
+    return { error: "No AI assistant is connected yet, so there is nothing to check each week." };
+  }
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", {
     params: { path: path(org, brand) },
     body: { kind: "ai_search_check", cadence: "weekly", weekday: 1, time_of_day: "09:00", params: {} },

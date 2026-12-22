@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { waitingLabel } from "@/components/app-shell";
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import { groupOf, NAV, NAV_GROUPS, segmentOf, visibleNav } from "@/lib/nav";
 import { cookieValue, isOpen, parseChoices } from "@/lib/nav-state";
 
@@ -42,9 +43,16 @@ describe("navigation", () => {
   });
 
   it("shows pages by role", () => {
-    expect(visibleNav("viewer").map((i) => i.segment)).not.toContain("contacts");
-    expect(visibleNav("owner").map((i) => i.segment)).toContain("export");
-    expect(visibleNav("marketer").map((i) => i.segment)).not.toContain("audit");
+    expect(visibleNav(ROLE_PERMISSIONS["viewer"]!).map((i) => i.segment)).not.toContain("contacts");
+    expect(visibleNav(ROLE_PERMISSIONS["owner"]!).map((i) => i.segment)).toContain("export");
+    expect(visibleNav(ROLE_PERMISSIONS["marketer"]!).map((i) => i.segment)).not.toContain("audit");
+    expect(visibleNav(ROLE_PERMISSIONS["approver"]!).map((i) => i.segment)).toContain("audit");
+  });
+
+  it("shows an own role the pages its rights open, and no others", () => {
+    const segments = visibleNav(new Set(["org.read", "brand.read", "audit.read", "contacts.read"])).map((i) => i.segment);
+    expect(segments).toEqual(expect.arrayContaining(["audit", "contacts", "leads"]));
+    expect(segments).not.toContain("export");
   });
 
   it("finds the page and group of a path", () => {

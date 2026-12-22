@@ -4,7 +4,7 @@ import { DocumentUpload } from "@/components/document-upload";
 import { KnowledgeTabs } from "@/components/knowledge-tabs";
 import { api, data } from "@/lib/api";
 import { formatBytes, passages, reasonLabel, SCAN_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/knowledge";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { completeUpload, documentStatus, refreshKnowledge, startUpload } from "./actions";
 
@@ -26,7 +26,7 @@ export default async function KnowledgeDocuments({
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "knowledge.write");
+  const canWrite = can(rightsIn(me, org), "knowledge.write");
   return (
     <>
       <PageHeader

@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,6 +13,8 @@ import {
   durationLabel,
   escalationLabel,
   findingText,
+  OBJECTIVE_LABEL,
+  objectiveLabel,
   handovers,
   issues,
   paragraphs,
@@ -140,5 +145,28 @@ describe("an agent run", () => {
       { code: "", severity: "", path: "", detail: "" },
     ]);
     expect(issues({ version: 1 })).toEqual([]);
+  });
+});
+
+describe("what a helper is judged on", () => {
+  it("names every objective in the agent definitions in plain words", () => {
+    const root = join(__dirname, "../../api/src/mos/agents/definitions");
+    const files = readdirSync(root).flatMap((d) =>
+      statSync(join(root, d)).isDirectory() ? readdirSync(join(root, d)).map((f) => join(root, d, f)) : [],
+    );
+    const keys = new Set<string>();
+    for (const f of files.filter((f) => f.endsWith(".yaml"))) {
+      const text = readFileSync(f, "utf8");
+      const inline = /performance_objectives:\s*\[([^\]]*)\]/.exec(text)?.[1];
+      const block = /performance_objectives:\s*\n((?:\s+- .*\n)+)/.exec(text)?.[1];
+      for (const k of (inline ?? block ?? "").split(/[,\n]/)) {
+        const key = k.replace(/^\s*-?\s*/, "").trim();
+        if (key) keys.add(key);
+      }
+    }
+    expect(keys.size).toBeGreaterThan(10);
+    expect([...keys].filter((k) => !(k in OBJECTIVE_LABEL))).toEqual([]);
+    expect(objectiveLabel("qa_first_pass_rate")).toBe("passes quality checks first time");
+    expect(objectiveLabel("approved_without_changes_rate")).toBe("approved without changes");
   });
 });

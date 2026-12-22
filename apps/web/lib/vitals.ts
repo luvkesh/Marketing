@@ -36,11 +36,6 @@ export interface SiteVitals {
 }
 export type Metric = "lcp" | "inp" | "cls" | "tbt";
 
-/** Who may connect the account that reads a site's speed (`integrations.manage`). */
-export const CONNECT_ROLES: readonly string[] = ["owner", "admin"];
-/** Who may choose the pages it tracks and ask for a lab run (`data.manage`). */
-export const DATA_ROLES: readonly string[] = ["owner", "admin", "analyst"];
-
 export const FORM_FACTOR_LABEL: Record<FormFactor, string> = { phone: "Phones", desktop: "Desktops" };
 
 export const METRIC_LABEL: Record<Metric, string> = {

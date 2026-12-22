@@ -31,7 +31,7 @@ import {
 } from "@/lib/inspirations";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 import { isWorkingFile } from "@/lib/video-maker";
 
@@ -115,9 +115,9 @@ export default async function Studio({
   // already scheduled or out says so instead of "Ready to schedule".
   const posted = postMarks(publications);
   // People who only read or approve see what is being made, without the forms that make it.
-  const canWrite = can(roleIn(me, org), "creative.write");
+  const canWrite = can(rightsIn(me, org), "creative.write");
   // A new post is planned on the calendar first, which is for roles that plan.
-  const canPlan = canWrite && can(roleIn(me, org), "planning.write");
+  const canPlan = canWrite && can(rightsIn(me, org), "planning.write");
   const briefs = byAttention(allBriefs);
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));

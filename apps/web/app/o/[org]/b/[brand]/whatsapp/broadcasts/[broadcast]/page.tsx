@@ -9,7 +9,6 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
-import { CONTACT_ROLES } from "@/lib/contacts";
 import { formatMinor } from "@/lib/money";
 import {
   broadcastStatus,
@@ -18,11 +17,11 @@ import {
   deliveryParts,
   IN_FLIGHT,
   outcomeOf,
-  SENDER_ROLES,
 } from "@/lib/whatsapp-broadcasts";
 
 import { cancelBroadcast, sendBroadcast } from "../../actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -56,9 +55,9 @@ export default async function BroadcastPage({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}", { params: { path } })
       .then((r) => data(r, here)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const people = CONTACT_ROLES.includes(role);
-  const sender = SENDER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const people = can(rights, "contacts.read");
+  const sender = can(rights, "actions.execute");
   const [preflight, recipients] = people
     ? await Promise.all([
         row.status === "draft"

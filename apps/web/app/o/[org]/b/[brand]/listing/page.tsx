@@ -20,7 +20,6 @@ import { api, data } from "@/lib/api";
 import {
   BUTTONS,
   DAYS,
-  LISTING_ROLES,
   PHOTO_CATEGORIES,
   TILES,
   type TileKey,
@@ -33,6 +32,7 @@ import {
   updateLine,
 } from "@/lib/listing";
 import { inZone } from "@/lib/publishing";
+import { can, rightsIn } from "@/lib/roles";
 
 import {
   addPhoto,
@@ -86,9 +86,8 @@ export default async function Listing({
       })
       .then(data),
   ]);
-  const role =
-    me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = LISTING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const pictures = assets.filter(
     (a) =>

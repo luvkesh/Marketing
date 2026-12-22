@@ -8,7 +8,6 @@ import {
   budgetLine,
   CAMPAIGN_STATUS,
   creativeLabel,
-  MANAGER_ROLES,
   namesByRef,
   overCampaigns,
   spendCheckLine,
@@ -20,6 +19,7 @@ import { defaultCurrency } from "@/lib/preferences-server";
 import { formatDay } from "@/lib/budgets";
 import { platformLabel } from "@/lib/integrations";
 import { todayIn } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { acknowledgeSpendCheck, draftCampaign } from "./actions";
 import { DraftFields } from "./draft-fields";
@@ -57,8 +57,8 @@ export default async function Ads({
     brandTimeZone(org, brand),
   ]);
   const brandName = brandRow?.name ?? "Your brand";
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const manager = MANAGER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const manager = can(rights, "ads.manage");
   const [connectors, adaptations] = manager
     ? await Promise.all([
         client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),

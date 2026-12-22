@@ -18,7 +18,6 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { defaultCurrency } from "@/lib/preferences-server";
 import {
-  BUDGET_OWNER_ROLES,
   channelOptions,
   demoCountedMinor,
   demoLine,
@@ -32,6 +31,7 @@ import {
   windowLabel,
 } from "@/lib/budgets";
 import { isOpen } from "@/lib/campaigns";
+import { can, rightsIn } from "@/lib/roles";
 import { zoneName } from "@/lib/when";
 
 import { createBudget } from "./actions";
@@ -94,9 +94,8 @@ export default async function Budgets({
         ),
       )
     : new Map<string, number>();
-  const role =
-    me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canCreate = BUDGET_OWNER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canCreate = can(rights, "budget.manage");
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const campaignName = (id: string) => campaigns.find((c) => c.id === id)?.name;
   const here = brandName(brand) ?? "this brand";
@@ -105,7 +104,7 @@ export default async function Budgets({
     <>
       <PageHeader
         title="Budgets"
-        description="Your spending limits. Money is set aside before anything runs, and nothing new starts once a hard limit is reached. What an ad platform reports it spent always counts, so a budget can show over its limit; its campaigns are then paused. Only owners create, raise or retire a budget; owners and admins can lower one."
+        description="Your spending limits. Money is set aside before anything runs, and nothing new starts once a hard limit is reached. What an ad platform reports it spent always counts, so a budget can show over its limit; its campaigns are then paused. Only your Super Admin creates, raises or retires a budget; your Super Admin and admins can lower one."
       />
       <div className="flex max-w-4xl flex-col gap-4">
         <Card
@@ -301,7 +300,7 @@ export default async function Budgets({
             </ActionForm>
           </Card>
         ) : (
-          <p className="text-[13px] text-fg-muted">Only owners make budgets.</p>
+          <p className="text-[13px] text-fg-muted">Only your Super Admin makes budgets.</p>
         )}
         {retired.length > 0 ? (
           <Card

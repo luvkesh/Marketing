@@ -17,6 +17,7 @@ import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
+import { can, rightsIn } from "@/lib/roles";
 import { changeLines, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -121,7 +122,7 @@ export default async function BrandHome({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r)),
   ]);
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const [waiting, recent, team, siteReads, scan] = await Promise.all([
+  const [waiting, recent, team, siteReads, scan, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -144,6 +145,11 @@ export default async function BrandHome({
       .catch(() => []),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path)
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    // Only to offer "Connect …" in the flow to those who may connect accounts.
+    client
+      .GET("/api/v1/me")
       .then((r) => r.data ?? null)
       .catch(() => null),
   ]);
@@ -276,6 +282,15 @@ export default async function BrandHome({
                 ? "Your AI team is at work, inside the permissions and rules you set."
                 : "Nothing new starts where it is paused, whether the AI or a person asks."}
             </p>
+            {pauses.pauses.some((p) => p.scope_type === "org") ? null : (
+              <p className="mt-2 text-[13px] text-fg-muted">
+                Something going wrong?{" "}
+                <Link className="text-accent hover:underline" href={`/o/${org}/stop`}>
+                  Emergency stop
+                </Link>
+                : anyone in the team can stop everything at once.
+              </p>
+            )}
           </Tile>
           <Tile
             region="Setup"
@@ -342,7 +357,12 @@ export default async function BrandHome({
               <h2 className="font-medium">How it works</h2>
               <More href={`${base}/how-it-works`}>Every channel</More>
             </div>
-            <FlowMap rows={homeRows(flowRows(accounts), FLOW_SHOWN)} base={base} bare />
+            <FlowMap
+              rows={homeRows(flowRows(accounts), FLOW_SHOWN)}
+              base={base}
+              bare
+              canConnect={me ? can(rightsIn(me, org), "integrations.manage") : false}
+            />
           </Card>
         </FadeIn>
 

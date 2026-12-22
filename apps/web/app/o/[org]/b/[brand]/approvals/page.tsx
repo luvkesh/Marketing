@@ -14,7 +14,6 @@ import {
   askedBy,
   contentEntries,
   decidedMessage,
-  DECIDING_ROLES,
   OUTCOME_LABEL,
   outcomeLink,
   outcomeText,
@@ -36,6 +35,7 @@ import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
 import { dateTime } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { approveTogether, decideApproval, emailMeDaily, removeMyNumber, saveMyNumber, whatsappMeDaily } from "./actions";
 
@@ -71,8 +71,8 @@ export default async function Approvals({
       .then((r) => r.data ?? [])
       .catch(() => []),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = DECIDING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canDecide = can(rights, "approvals.decide");
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);
@@ -348,7 +348,7 @@ export default async function Approvals({
                 </dl>
               </Disclosure>
               {a.status === "pending" && !canDecide ? (
-                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+                <p className="text-[13px] text-fg-muted">Your Super Admin, admins and approvers decide these.</p>
               ) : a.status === "pending" && mine(a) && a.you_may_self_approve ? (
                 <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id={`self-${a.id}`} />
               ) : a.status === "pending" && mine(a) ? (

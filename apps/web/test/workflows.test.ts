@@ -5,6 +5,8 @@ import {
   executionLabel,
   heldMessage,
   layers,
+  RUN_EMPTY_TITLE,
+  RUN_STATUSES,
   runLabel,
   runStatusFrom,
   type RunTask,
@@ -94,5 +96,16 @@ describe("workflow run helpers", () => {
     expect(executionLabel(task("a", "analyse", 1, [], { executions: 1, last_execution_status: "succeeded" }))).toBe(
       "1 run, last succeeded",
     );
+  });
+});
+
+describe("empty run lists", () => {
+  it("say plainly that nothing is there under each filter", () => {
+    expect(RUN_STATUSES.map((s) => RUN_EMPTY_TITLE[s])).toEqual([
+      "Nothing running yet",
+      "Nothing running right now",
+      "Nothing paused or blocked",
+      "Nothing finished yet",
+    ]);
   });
 });

@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.assistant import api as assistant
 from mos.assistant.models import AssistantConversation, AssistantMessage
+from mos.core.config import get_settings
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
 from mos.tenancy.models import Brand
@@ -102,6 +103,10 @@ class MessageOut(BaseModel):
 
 class ConversationDetailOut(ConversationOut):
     messages: list[MessageOut]
+    ai_ready: bool = Field(
+        default=True,
+        description="False: this deployment has no AI model set up, so messages are refused.",
+    )
 
 
 class MessageIn(BaseModel):
@@ -164,11 +169,16 @@ async def list_conversations(
 
 @router.get("/conversations/{conversation_id}", response_model=ConversationDetailOut)
 async def get_conversation(conversation_id: UUID, s: Member, maker: Maker) -> ConversationDetailOut:
+    """A reply that waited longer than ``STALE_TURN`` without a turn taking it up is failed
+    here (``turn_not_started``), so the person may write again."""
     async with tenant_session(s.ctx, maker) as session:
         row = await assistant.get(session, s.ctx, s.brand_id, conversation_id)
+        await assistant.release_stale(session, s.ctx, row, now=datetime.now(UTC))
         found = await assistant.messages(session, s.ctx, row)
         return ConversationDetailOut(
-            **_conversation(row).model_dump(), messages=[_message(m) for m in found]
+            **_conversation(row).model_dump(),
+            messages=[_message(m) for m in found],
+            ai_ready=assistant.ai_ready(get_settings()),
         )
 
 
@@ -176,8 +186,9 @@ async def get_conversation(conversation_id: UUID, s: Member, maker: Maker) -> Co
 async def post_message(
     conversation_id: UUID, body: MessageIn, s: Member, maker: Maker
 ) -> PostedOut:
-    """409 ``turn_in_progress`` while the last message waits for its answer, 409
-    ``conversation_full``, 429 ``daily_limit``."""
+    """409 ``ai_not_set_up`` when no AI model is set up here, 409 ``turn_in_progress``
+    while the last message waits for its answer (one waiting longer than ``STALE_TURN`` is
+    failed first), 409 ``conversation_full``, 429 ``daily_limit``."""
     async with tenant_session(s.ctx, maker) as session:
         posted = await assistant.post(
             session,
@@ -187,6 +198,7 @@ async def post_message(
             text=body.text,
             page=body.page,
             now=datetime.now(UTC),
+            ready=assistant.ai_ready(get_settings()),
         )
         await session.refresh(posted.message)
         await session.refresh(posted.reply)

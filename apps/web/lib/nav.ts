@@ -40,8 +40,8 @@ export interface NavItem {
   icon?: NavIcon;
   /** Other words for the page: its earlier name, the platforms' terms. Search matches them. */
   aliases?: readonly string[];
-  /** Roles that can open the page; undefined means every member. */
-  roles?: readonly string[];
+  /** The permission the page needs (`mos.iam.permissions`); undefined means every member. */
+  permission?: string;
   /** Set per organization: the plan that includes this page when theirs leaves it out. */
   needsPlan?: string;
 }
@@ -142,8 +142,8 @@ export const NAV: readonly NavItem[] = [
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
   { segment: "creators", label: "Creators", group: "reach", aliases: ["influencers", "influencer finder", "collaborations"] },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
-  { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], roles: ["owner", "admin", "marketer"] },
-  { segment: "leads", label: "Leads", group: "reach", aliases: ["lead scoring", "hot leads", "likely buyers"], roles: ["owner", "admin", "marketer"] },
+  { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], permission: "contacts.read" },
+  { segment: "leads", label: "Leads", group: "reach", aliases: ["lead scoring", "hot leads", "likely buyers"], permission: "contacts.read" },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
   {
@@ -175,7 +175,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
 
   { segment: "company", label: "Company profile", group: "business", aliases: ["about", "brand profile"] },
-  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "competitor list"] },
+  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog"] },
   {
     segment: "languages",
     label: "Languages and markets",
@@ -202,18 +202,19 @@ export const NAV: readonly NavItem[] = [
     aliases: ["theme", "dark mode", "light mode", "appearance", "language", "hindi", "currency"],
   },
   { segment: "plan", label: "Plan & usage", group: "settings", aliases: ["plan", "limits", "seats", "billing", "usage"] },
-  { segment: "export", label: "Export & delete", group: "settings", roles: ["owner"], aliases: ["download", "delete organization"] },
+  { segment: "export", label: "Export & delete", group: "settings", permission: "org.export", aliases: ["download", "delete organization"] },
   {
     segment: "audit",
     label: "Activity history",
     group: "settings",
-    roles: ["owner", "admin", "approver", "analyst"],
+    permission: "audit.read",
     aliases: ["audit log", "audit", "history"],
   },
 ];
 
-export function visibleNav(role: string): NavItem[] {
-  return NAV.filter((item) => !item.roles || item.roles.includes(role));
+/** The pages this member may open: an item with a `permission` shows only to those who hold it. */
+export function visibleNav(rights: ReadonlySet<string>): NavItem[] {
+  return NAV.filter((item) => !item.permission || rights.has(item.permission));
 }
 
 /** The group a page sits in, by its first path segment under the brand. */

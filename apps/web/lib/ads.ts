@@ -37,9 +37,6 @@ type Outcome = Schemas["OutcomeIn"];
 type Account = Pick<Schemas["AccountOut"], "id" | "platform" | "status" | "display_name">;
 type Connector = Pick<Schemas["ConnectorOut"], "platform" | "actions">;
 
-/** `ads.manage`: draft, launch and decide. */
-export const MANAGER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 export const CAMPAIGN_STATUS: Record<AdCampaign["status"], { label: string; tone: Tone }> = {
   draft: { label: "Draft", tone: "neutral" },
   launching: { label: "Launching", tone: "info" },

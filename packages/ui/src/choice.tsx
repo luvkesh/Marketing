@@ -192,7 +192,7 @@ export function OptionTiles({ multiple = false, ...props }: ChoiceProps & { mult
   );
 }
 
-/** A pill switcher for a short either/or choice; each option may carry a small picture. */
+/** A pill switcher for a short either/or choice; each option may carry a small picture and a short hint. */
 export function Segmented(props: ChoiceProps) {
   const { legend, hideLegend, options, className } = props;
   const id = useId();
@@ -224,6 +224,7 @@ export function Segmented(props: ChoiceProps) {
             <input
               {...inputProps(props, option, false)}
               aria-labelledby={`${id}-${i}-label`}
+              aria-describedby={option.hint ? `${id}-${i}-hint` : undefined}
               className="pointer-events-none absolute inset-0 size-full rounded-full opacity-0"
             />
             {option.icon ? (
@@ -234,6 +235,12 @@ export function Segmented(props: ChoiceProps) {
             <span id={`${id}-${i}-label`}>
               {option.label}
             </span>
+            {/* A hint rides beside its own option's label, so it never reads as the other one's. */}
+            {option.hint ? (
+              <span id={`${id}-${i}-hint`} className="text-[12px] font-normal text-fg-muted">
+                {option.hint}
+              </span>
+            ) : null}
           </label>
         ))}
       </div>

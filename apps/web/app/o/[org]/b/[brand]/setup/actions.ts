@@ -97,7 +97,7 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
     }
     if (read.error && !running) {
       if (isProblem(read.error) && read.error.code === "forbidden") {
-        return { error: "Saved. Only the account's owner can ask us to read the website." };
+        return { error: "Saved. Only your Super Admin can ask us to read the website." };
       }
       return problemState(read.error, "Saved, but your website could not be read just now.");
     }
@@ -267,7 +267,7 @@ export async function readWebsite(org: string, brand: string, back: string, _pre
   if (read.error) {
     if (isProblem(read.error) && read.error.code === "site_read_in_progress") return { ok: "We're already reading your website." };
     if (isProblem(read.error) && read.error.code === "forbidden") {
-      return { error: "Only the account's owner can ask us to read the website." };
+      return { error: "Only your Super Admin can ask us to read the website." };
     }
     return problemState(read.error, "Your website could not be read just now.");
   }

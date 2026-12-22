@@ -43,9 +43,9 @@ import { VoiceGuide } from "@/components/voice-guide";
 import { pageArtUrl } from "@/lib/art";
 import { initial } from "@/lib/names";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
+import type { PaletteLabels } from "@/lib/palette";
 import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
 import { useCoarsePointer } from "@/lib/pointer";
-import { can } from "@/lib/roles";
 import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
@@ -83,6 +83,21 @@ export function switchTargets(
   return out;
 }
 
+/** The account menu's words, in the person's language. */
+export interface AccountLabels {
+  yourAccount: string;
+  /** "Role", before the person's role in this business. */
+  role: string;
+  switchBusiness: string;
+  noBusinesses: string;
+  signedOut: string;
+  addAccount: string;
+  allBusinesses: string;
+  signOut: string;
+  signOutOne: string;
+  signOutAll: string;
+}
+
 /** "Waiting: 3" for the approvals button; more than the page shows reads "99+". */
 export function waitingLabel(count: number | null): string | null {
   if (count === null || count === 0) return null;
@@ -107,7 +122,8 @@ export function AppShell({
   pause,
   waiting,
   email,
-  role,
+  roleName,
+  mayAddBrand,
   accounts = [],
   accountSlot = null,
   canAddAccount = false,
@@ -128,7 +144,10 @@ export function AppShell({
   /** Approvals waiting on this brand, or null when they could not be read. */
   waiting: number | null;
   email: string;
-  role: string;
+  /** The member's role in words ("Super Admin", or the business's own role's name). */
+  roleName: string;
+  /** Whether they may add a brand (`brand.manage`). */
+  mayAddBrand: boolean;
   /** Every account signed in on this browser (Google-style switching, at most five). */
   accounts?: readonly ShellAccount[];
   /** Which of them this page is opened with. */
@@ -140,7 +159,17 @@ export function AppShell({
   /** The menu cookies the server rendered with, so hydration does not redraw the menu. */
   savedNav: SavedNav;
   /** Account-menu words in the person's language. */
-  labels: { theme: ThemeLabels; preferences: string; search: string; ask: string; askClose: string; pauseStatus: string };
+  labels: {
+    theme: ThemeLabels;
+    preferences: string;
+    search: string;
+    ask: string;
+    askClose: string;
+    pauseStatus: string;
+    palette: PaletteLabels;
+    menu: { narrow: string; widen: string };
+    account: AccountLabels;
+  };
   /** A short-lived link to the business's logo, shown on the account button; null for none. */
   logo?: string | null;
   children: ReactNode;
@@ -181,7 +210,6 @@ export function AppShell({
   const signedOutAccounts = accounts.filter((a) => a.signedOut);
   const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
   const others = brands.filter((b) => b.id !== brand.id);
-  const mayAddBrand = can(role, "brand.manage");
   const waitingText = waitingLabel(waiting);
   // The page's 3D picture, shown beside its title and in its empty states (packages/ui/src/css/app.css).
   const pageArt = pageArtUrl(segmentOf(pathname, base));
@@ -213,6 +241,11 @@ export function AppShell({
                     <Link href={`${org}/b/${b.id}/home`}>{b.name}</Link>
                   </DropdownMenuItem>
                 ))}
+                {others.length ? (
+                  <DropdownMenuItem asChild>
+                    <Link href={`${org}/brands`}>All brands</Link>
+                  </DropdownMenuItem>
+                ) : null}
                 {mayAddBrand ? (
                   <>
                     {others.length ? <DropdownMenuSeparator /> : null}
@@ -270,11 +303,11 @@ export function AppShell({
               variant="ghost"
               size="sm"
               className={cn("w-full text-fg-muted", compact ? "justify-center px-0" : "justify-start")}
-              aria-label={compact ? "Widen the menu" : undefined}
+              aria-label={compact ? labels.menu.widen : undefined}
               onClick={() => setCompact(!compact)}
             >
               {compact ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
-              {compact ? null : "Narrow the menu"}
+              {compact ? null : labels.menu.narrow}
             </Button>
           </div>
         </aside>
@@ -311,7 +344,7 @@ export function AppShell({
               </SheetContent>
             </Sheet>
             <div className="w-full min-w-0 max-w-sm">
-              <CommandPalette base={base} items={items} label={labels.search} />
+              <CommandPalette base={base} items={items} label={labels.search} labels={labels.palette} />
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
               <AssistantDrawer base={base} demo={demo} label={labels.ask} closeLabel={labels.askClose} />
@@ -338,7 +371,7 @@ export function AppShell({
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label="Your account">
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={labels.account.yourAccount}>
                     {logo && !logoFailed ? (
                       // eslint-disable-next-line @next/next/no-img-element -- a short-lived link to the business's own logo
                       <img src={logo} alt="" className="mos-account-logo" onError={() => setLogoFailed(true)} />
@@ -352,7 +385,9 @@ export function AppShell({
                     <span className="block truncate text-fg" title={email}>
                       {email}
                     </span>
-                    <span className="block">Role: {role}</span>
+                    <span className="block">
+                      {labels.account.role}: {roleName}
+                    </span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{labels.theme.label}</DropdownMenuLabel>
@@ -375,6 +410,8 @@ export function AppShell({
                       </DropdownMenuItem>
                     );
                   })}
+                  {/* A page, not a fourth theme: set apart from the theme choices. */}
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href={`${base}/preferences`}>
                       <Settings2 aria-hidden="true" />
@@ -384,7 +421,7 @@ export function AppShell({
                   <DropdownMenuSeparator />
                   {switchTo.length > 0 ? (
                     <>
-                      <DropdownMenuLabel>Switch business</DropdownMenuLabel>
+                      <DropdownMenuLabel>{labels.account.switchBusiness}</DropdownMenuLabel>
                       {switchTo.map(({ business, email: owner }) => (
                         <DropdownMenuItem key={business.id} asChild>
                           <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
@@ -407,7 +444,7 @@ export function AppShell({
                         <Link href="/o">
                           <span className="min-w-0 flex-1">
                             <span className="block truncate">{a.email}</span>
-                            <span className="block text-[11px] text-fg-muted">No businesses yet</span>
+                            <span className="block text-[11px] text-fg-muted">{labels.account.noBusinesses}</span>
                           </span>
                         </Link>
                       </DropdownMenuItem>
@@ -419,7 +456,7 @@ export function AppShell({
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{a.email}</span>
-                          <span className="block text-[11px] text-fg-muted">Signed out · sign in again</span>
+                          <span className="block text-[11px] text-fg-muted">{labels.account.signedOut}</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>
@@ -435,28 +472,28 @@ export function AppShell({
                       <Link href={addAccount}>
                         <UserPlus aria-hidden="true" />
                         <span className="min-w-0 flex-1">
-                          <span className="block">Add another account</span>
+                          <span className="block">{labels.account.addAccount}</span>
                           <span className="block text-[11px] text-fg-muted">Sign in with a different email</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
-                    <Link href="/o">All businesses and accounts</Link>
+                    <Link href="/o">{labels.account.allBusinesses}</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   {severalLive && accountSlot !== null ? (
                     <DropdownMenuItem asChild>
                       <button type="submit" form="sign-out-one">
                         <LogOut aria-hidden="true" />
-                        Sign out of this account
+                        {labels.account.signOutOne}
                       </button>
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
                     <button type="submit" form="sign-out">
                       <LogOut aria-hidden="true" />
-                      {severalLive ? "Sign out of all accounts" : "Sign out"}
+                      {severalLive ? labels.account.signOutAll : labels.account.signOut}
                     </button>
                   </DropdownMenuItem>
                 </DropdownMenuContent>

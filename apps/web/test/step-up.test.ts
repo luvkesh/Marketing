@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readConfig } from "@/lib/config";
 import { problemState } from "@/lib/form";
 import { minorToDecimal } from "@/lib/money";
-import { DEV_CODE, parseMaxAge, stepUpHref, stepUpMaxAge } from "@/lib/step-up";
+import { DEV_CODE, parseMaxAge, stepUpHref, stepUpMaxAge, stepUpMessage } from "@/lib/step-up";
 
 const challenge = (detail: unknown) => ({
   type: "about:blank",
@@ -16,12 +16,18 @@ const challenge = (detail: unknown) => ({
 describe("MFA step-up", () => {
   it("turns the API's challenge into a prompt to confirm, keeping its max_age", () => {
     expect(problemState(challenge({ action: "model.quota_raise", max_age: 120, acr_values: [] }))).toEqual({
-      error: "Confirm it's you with your second factor, then save again. Nothing was changed.",
+      error: "Confirm it's you with your sign-in code, then try again. Nothing was changed.",
       stepUp: { maxAge: 120 },
     });
     expect(problemState(challenge(null)).stepUp).toEqual({ maxAge: 300 });
     expect(stepUpMaxAge({ max_age: -1 })).toBe(300);
     expect(problemState({ type: "about:blank", status: 403, code: "forbidden", title: "no" }).stepUp).toBeUndefined();
+  });
+
+  it("names the button to press again after the sign-in code", () => {
+    expect(stepUpMessage("Stop everything")).toBe(
+      "Confirm it's you with your sign-in code, then press “Stop everything” again. Nothing was changed.",
+    );
   });
 
   it("signs in again and comes back to the same page", () => {

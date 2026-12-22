@@ -5,7 +5,7 @@ import { KnowledgeTabs } from "@/components/knowledge-tabs";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { showValue } from "@/lib/knowledge";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { dateOnly } from "@/lib/when";
 
 import { confirmFact, decideFact, retractFact } from "../actions";
@@ -22,7 +22,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
     brandTimeZone(org, brand),
   ]);
   // Confirming, accepting and removing facts is for the roles that confirm facts.
-  const canConfirm = can(roleIn(me, org), "facts.confirm");
+  const canConfirm = can(rightsIn(me, org), "facts.confirm");
   return (
     <>
       <PageHeader

@@ -17,7 +17,7 @@ import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { changeLines, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -361,7 +361,7 @@ export default async function BrandHome({
               rows={homeRows(flowRows(accounts), FLOW_SHOWN)}
               base={base}
               bare
-              canConnect={me ? can(roleIn(me, org), "integrations.manage") : false}
+              canConnect={me ? can(rightsIn(me, org), "integrations.manage") : false}
             />
           </Card>
         </FadeIn>

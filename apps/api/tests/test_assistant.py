@@ -16,6 +16,7 @@ from httpx import AsyncClient, Response
 from sqlalchemy import func, select
 from sqlalchemy import text as sql
 
+from mos.iam.permissions import ROLE_PERMISSIONS
 from mos.agent_context import workspace
 from mos.agents import evaluation, registry
 from mos.agents.contracts import (
@@ -57,8 +58,11 @@ def _nav() -> dict[str, list[str] | None]:
     source = (WEB / "lib" / "nav.ts").read_text()
     found: dict[str, list[str] | None] = {}
     for match in re.finditer(r'\{\s*segment: "([a-z-]+)"([^}]*)\}', source):
-        roles = re.search(r"roles: \[([^\]]*)\]", match[2])
-        found[match[1]] = re.findall(r'"([a-z]+)"', roles[1]) if roles else None
+        # A page that needs a right opens for the built-in roles that hold it.
+        permission = re.search(r'permission: "([a-z_.]+)"', match[2])
+        found[match[1]] = (
+            [r for r, perms in ROLE_PERMISSIONS.items() if permission[1] in perms] if permission else None
+        )
     return found
 
 
@@ -75,7 +79,7 @@ def test_every_brand_page_is_a_destination_with_its_roles() -> None:
         if segment in NOT_DESTINATIONS:
             continue
         found = destinations.DESTINATIONS[segment]
-        assert found.roles == (tuple(roles) if roles else None), segment
+        assert (set(found.roles) if found.roles else None) == (set(roles) if roles else None), segment
     pages = WEB / "app" / "o" / "[org]" / "b" / "[brand]"
     for d in destinations.DESTINATIONS.values():
         # Every key and record path is a page of the app.

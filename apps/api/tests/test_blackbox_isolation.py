@@ -293,6 +293,8 @@ UNSCOPED = {
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
+    # Operator only: the published price list customers pick from (mos.plans.price_list), no tenant data.
+    "GET /admin/v1/price-list",
     # Operator only (admin-audience tokens); tested in tests/test_platform_events.py.
     "GET /admin/v1/events",
     "POST /admin/v1/events/{event_id}/redeliver",

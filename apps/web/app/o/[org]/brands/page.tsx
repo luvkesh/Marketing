@@ -8,7 +8,7 @@ import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { api, data } from "@/lib/api";
 import { initial } from "@/lib/names";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "Brands", robots: { index: false, follow: false } };
 
@@ -25,7 +25,7 @@ export default async function Brands({ params }: { params: Promise<{ org: string
   ]);
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!membership) notFound();
-  const mayAdd = can(roleIn(me, org), "brand.manage");
+  const mayAdd = can(rightsIn(me, org), "brand.manage");
   const sorted = [...brands].sort(
     (a, b) => Number(a.status !== "active") - Number(b.status !== "active") || a.name.localeCompare(b.name),
   );

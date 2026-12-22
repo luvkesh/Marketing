@@ -92,7 +92,7 @@ async def test_agent_calls_are_attributed_and_every_grouping_adds_up(
         assert (usd["currency"], usd["cost_nanos"]) == ("USD", total), group_by
         assert sum(line["cost_nanos"] for line in found["lines"]) == total, group_by
         assert sum(line["attempts"] for line in found["lines"]) == usd["attempts"] == 2
-        assert (found["classification"], found["source"]) == ("measured", "model_usage")
+        assert (found["classification"], found["source"]) == ("calculated", "model_usage")
 
     by_department = {line["key"]: line for line in (await report(client, org))["lines"]}
     assert set(by_department) == {"analytics", None}

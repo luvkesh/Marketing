@@ -307,6 +307,8 @@ export function CreateBox({
         onValueChange={(v) => {
           // A new kind picks that kind's usual model.
           setMake(v as Make);
+          setDone(null);
+          setError(null);
           setModel(modelsFor(models, v as Make).first);
         }}
       />

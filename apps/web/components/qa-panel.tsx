@@ -5,6 +5,7 @@ import { askQaTeam, fixQaFindings } from "@/app/o/[org]/b/[brand]/studio/actions
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { checkArt } from "@/lib/art";
+import { checkBadge, failedWithoutFindings, reviewBadge, reviewBy, scoreNote, teamRunNote, withoutRepeats } from "@/lib/qa-words";
 import { CONTENT_CRITIC, LENS_LABEL, checkFieldLabel, checkLabel, currentReviews, scoreWords } from "@/lib/studio";
 import { dateTime } from "@/lib/when";
 
@@ -54,27 +55,25 @@ function FindingRow({ finding }: { finding: Finding }) {
 
 function CheckRow({ check }: { check: Check }) {
   const critic = check.check === CONTENT_CRITIC;
+  const badge = checkBadge(check);
+  const why = failedWithoutFindings(check);
   return (
     <li className="flex flex-col gap-1" data-testid="qa-check">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2.5">
           <Art name={checkArt(check)} size={28} className="shrink-0" />
-          <span>{checkLabel(check)}</span>
+          <span className="text-[13px]">{checkLabel(check)}</span>
         </span>
-        <Badge tone={check.outcome === "passed" ? "success" : "danger"}>
-          {critic && check.score != null
-            ? `${check.score} / 100`
-            : check.verdict
-              ? `${check.verdict}${check.confidence ? `, ${check.confidence} confidence` : ""}`
-              : check.outcome === "passed"
-                ? "Passed"
-                : "Failed"}
-        </Badge>
+        <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
       {critic && check.score != null ? (
         <p className="ml-[37px] text-[12px] text-fg-muted" data-testid="qa-score">
-          {scoreWords(check.score)} ·{" "}
-          {check.strictness === "strict" ? "held to a strict standard: your AI team made it" : "a fair review of your own work"}
+          {scoreNote(check, scoreWords(check.score))}
+        </p>
+      ) : null}
+      {why ? (
+        <p className="ml-[37px] text-[13px]" data-testid="qa-why">
+          {why}
         </p>
       ) : null}
       {check.strengths?.length ? (
@@ -128,27 +127,32 @@ function ReviewBlock({
   title,
   timeZone,
   where,
+  names,
 }: {
   review: Review;
   title: string;
   timeZone: string;
   where?: QaWhere;
+  names?: Readonly<Record<string, string>>;
 }) {
+  const badge = reviewBadge(review);
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-[13px] font-medium">{title}</h3>
-        <Badge tone={review.outcome === "passed" ? "success" : "danger"}>{review.outcome === "passed" ? "Passed" : "Did not pass"}</Badge>
+        <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
       <p className="text-[12px] text-fg-muted">
-        {dateTime(review.created_at, timeZone)} · {review.requested_by_type === "agent" ? "by your AI team" : "by a person"}
+        {dateTime(review.created_at, timeZone)} · {reviewBy(review, names)}
       </p>
       <ul className="flex flex-col gap-2">
         {review.checks.map((c) => (
           <CheckRow key={`${c.check}@${c.version}`} check={c} />
         ))}
       </ul>
-      {where && review.stage === "final" ? <Fixes review={review} where={where} /> : null}
+      {/* The QA team's findings and the rule checks' (a figure not in an approved statement,
+          say) are fixed in a click; a brief's checks are fixed in its form. */}
+      {where && (review.stage === "final" || review.stage === "draft") ? <Fixes review={review} where={where} /> : null}
     </section>
   );
 }
@@ -161,8 +165,10 @@ function TeamStatus({ run, where, teamOn }: { run?: TeamRun; where: QaWhere; tea
         <InlineAlert tone="info" title="Your QA team is reviewing this version now">
           Refresh in a minute to see what they found.
         </InlineAlert>
-      ) : run?.reason ? (
-        <p className="text-[12px] text-fg-muted">Last review by your QA team: {run.reason}.</p>
+      ) : run && teamRunNote(run) ? (
+        <p className="text-[12px] text-fg-muted" data-testid="qa-team-note">
+          {teamRunNote(run)}
+        </p>
       ) : null}
       {teamOn && where.open && where.canAsk && !busy ? (
         <span className="inline-flex items-center gap-2" title="Your brand reviewer and content critic read it again and say how to make it better.">
@@ -191,21 +197,26 @@ export function QaPanel({
   where,
   run,
   teamOn = false,
+  names,
 }: {
   reviews: Review[];
   timeZone: string;
   where?: QaWhere;
   run?: TeamRun;
   teamOn?: boolean;
+  /** People's names by user id, to say whose step ran the checks. */
+  names?: Readonly<Record<string, string>>;
 }) {
-  const { checks, team, older } = currentReviews(reviews);
+  const current = currentReviews(reviews);
+  const { checks, team } = current;
+  const older = withoutRepeats(current.older, checks);
   return (
     <Card className="flex flex-col gap-4" data-testid="qa-panel">
       <h2 className="font-medium">Quality checks</h2>
       {!checks && !team.length ? (
         <p className="text-[13px] text-fg-muted">Not checked yet. Sending it for checks runs them.</p>
       ) : null}
-      {checks ? <ReviewBlock review={checks} title="Rule checks" timeZone={timeZone} /> : null}
+      {checks ? <ReviewBlock review={checks} title="Rule checks" timeZone={timeZone} where={where} names={names} /> : null}
       {team.map((r) => (
         <ReviewBlock
           key={r.id}
@@ -217,11 +228,17 @@ export function QaPanel({
       ))}
       {where ? <TeamStatus run={run} where={where} teamOn={teamOn} /> : null}
       {older.length ? (
-        <details className="text-[13px]">
-          <summary className="cursor-pointer text-fg-muted">Earlier reviews ({older.length})</summary>
+        <details>
+          <summary className="cursor-pointer text-[13px] text-fg-muted">Earlier reviews ({older.length})</summary>
           <div className="mt-3 flex flex-col gap-4">
             {older.map((r) => (
-              <ReviewBlock key={r.id} review={r} title={r.stage === "final" ? "AI review" : "Rule checks"} timeZone={timeZone} />
+              <ReviewBlock
+                key={r.id}
+                review={r}
+                title={r.stage === "final" ? (r.checks[0]?.check === CONTENT_CRITIC ? "Content review" : "AI review") : "Rule checks"}
+                timeZone={timeZone}
+                names={names}
+              />
             ))}
           </div>
         </details>

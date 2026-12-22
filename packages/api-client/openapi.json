@@ -38886,6 +38886,12 @@
       },
       "QaCheckOut": {
         "properties": {
+          "applied": {
+            "default": true,
+            "description": "False when the version gave the check nothing to look at (no pictures, no named claims...); it then passed without checking anything.",
+            "title": "Applied",
+            "type": "boolean"
+          },
           "check": {
             "description": "A check's key, or the reviewing agent's id (AI review).",
             "title": "Check",
@@ -97581,7 +97587,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews/{review_id}/fixes": {
       "post": {
-        "description": "Turns findings of an AI review into notes on the version, in the asking person's name\n(``creative.write`` or ``content.approve``): a suggested change where the exact words\nare known, else a comment. With ``ai`` (``creative.write``), the version goes back to\ndraft when it is in QA and the AI note editor handles every open note; its new version\nis reviewed by the QA team again. 422 ``not_a_team_review`` or ``no_findings``; 409\n``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.",
+        "description": "Turns findings of an AI review or of the rule checks into notes on the version, in the\nasking person's name (``creative.write`` or ``content.approve``): a suggested change\nwhere the exact words are known, else a comment. With ``ai`` (``creative.write``), the\nversion goes back to draft when it is in QA and the AI note editor handles every open\nnote; its new version is reviewed by the QA team again. 422 ``not_a_team_review`` or\n``no_findings``; 409 ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.",
         "operationId": "fix_qa_findings_api_v1_orgs__org_id__brands__brand_id__qa_reviews__review_id__fixes_post",
         "parameters": [
           {

@@ -79,7 +79,12 @@ const words = (key: string) => {
 };
 export const channelLabel = (key: string) => CHANNEL_LABEL[key] ?? words(key);
 export const formatLabel = (key: string) => FORMAT_LABEL[key] ?? words(key);
-export const placement = (e: { channel: string; format: string }) => `${channelLabel(e.channel)} ${formatLabel(e.format).toLowerCase()}`;
+export const placement = (e: { channel: string; format: string }) => {
+  const format = formatLabel(e.format);
+  // "Campaign email", not "Email campaign email".
+  if (format.toLowerCase().split(" ").includes(channelLabel(e.channel).toLowerCase())) return format;
+  return `${channelLabel(e.channel)} ${format.toLowerCase()}`;
+};
 
 /** Channels with a colour of their own on the calendar (packages/ui/src/css/calendar.css); the rest share one. */
 const CHANNEL_COLOURS = new Set(Object.keys(CHANNEL_LABEL));

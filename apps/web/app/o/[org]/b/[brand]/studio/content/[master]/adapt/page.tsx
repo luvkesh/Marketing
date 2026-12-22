@@ -1,9 +1,9 @@
-import { Button, Card, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
+import { Button, Card, Disclosure, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
 import { AdaptationEditor, type AssetChoice } from "@/components/adaptation-editor";
 import { api, data } from "@/lib/api";
-import { editable, fieldsOf, placementKey, startingCopy } from "@/lib/adaptation";
+import { DEFAULT_MODE, editable, fieldsOf, formatSummary, placementKey, startingCopy } from "@/lib/adaptation";
 import { LICENCE_LABEL, LICENCE_TONE, VIEWABLE, dimensions } from "@/lib/assets";
 import { channelLabel, placement } from "@/lib/calendar";
 import { isWorkingFile } from "@/lib/video-maker";
@@ -89,6 +89,7 @@ export default async function AdaptPage({
   }
 
   const fields = fieldsOf(limits);
+  const summary = formatSummary(limits);
   const initial = from
     ? Object.fromEntries(fields.map((f) => [f, editable(from.copy[f] as string | string[] | undefined)]))
     : startingCopy(fields, master);
@@ -144,28 +145,44 @@ export default async function AdaptPage({
             limits={limits}
             fields={fields}
             initial={initial}
-            mode={from?.mode ?? "convert"}
+            mode={from?.mode ?? DEFAULT_MODE}
             assets={assets}
             selected={selected}
           />
         </Card>
-        <Card className="flex flex-col gap-2 text-[13px]">
+        <Card className="flex flex-col gap-2 text-[13px]" data-testid="about-format">
           <h2 className="font-medium">About this format</h2>
-          {limits.no_limits ? <p>{limits.no_limits}</p> : null}
-          {(limits.notes ?? []).map((n, i) => (
-            <p key={i}>{n}</p>
-          ))}
-          {(limits.sources ?? []).length ? (
+          {summary.length ? (
             <ul className="flex flex-col gap-1">
-              {(limits.sources ?? []).map((s) => (
-                <li key={s.url}>
-                  <a className="text-accent hover:underline" href={s.url} target="_blank" rel="noreferrer">
-                    {s.title}
-                  </a>
-                  {s.checked ? <span className="text-fg-muted"> (checked {s.checked})</span> : null}
-                </li>
+              {summary.map((line) => (
+                <li key={line}>{line}</li>
               ))}
             </ul>
+          ) : (
+            <p>{channelLabel(limits.channel)} sets no limits on length or pictures here.</p>
+          )}
+          {/* The platforms' own notes and documents, as recorded with the limits: for those
+              who want to know where the numbers come from. */}
+          {limits.no_limits || (limits.notes ?? []).length || (limits.sources ?? []).length ? (
+            <Disclosure label="Where these limits come from" openLabel="Hide where they come from">
+              <div className="mt-2 flex flex-col gap-2 text-fg-muted">
+                {limits.no_limits ? <p>{limits.no_limits}</p> : null}
+                {(limits.notes ?? []).map((n, i) => (
+                  <p key={i}>{n}</p>
+                ))}
+                {(limits.sources ?? []).length ? (
+                  <ul className="flex flex-col gap-1">
+                    {(limits.sources ?? []).map((s) => (
+                      <li key={s.url}>
+                        <a className="text-accent hover:underline" href={s.url} target="_blank" rel="noreferrer">
+                          {s.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            </Disclosure>
           ) : null}
         </Card>
       </div>

@@ -80,8 +80,8 @@ def test_a_licence_must_hold_on_the_day_it_goes_out() -> None:
     )
     assert found(material, "licences_valid") == [
         ("asset_version_ids[2]", "No licence recorded for the asset"),
-        ("asset_version_ids[3]", "Licence expired before the day it goes out (2026-12-31)"),
-        ("asset_version_ids[5]", "Licence not started by the day it goes out (2027-02-01)"),
+        ("asset_version_ids[3]", "Licence expired before the day it goes out (31 Dec 2026)"),
+        ("asset_version_ids[5]", "Licence not started by the day it goes out (1 Feb 2027)"),
     ]
 
 
@@ -186,13 +186,13 @@ async def test_an_asset_shown_needs_a_licence_on_the_day_it_goes_out(
     ends = await qa(basis="owned", expires_on="2026-12-31")
     assert ends == {
         "licences_valid": [
-            ("asset_version_ids[0]", "Licence expired before the day it goes out (2026-12-31)")
+            ("asset_version_ids[0]", "Licence expired before the day it goes out (31 Dec 2026)")
         ]
     }
     starts = await qa(basis="owned", starts_on="2027-02-01")
     assert starts == {
         "licences_valid": [
-            ("asset_version_ids[0]", "Licence not started by the day it goes out (2027-02-01)")
+            ("asset_version_ids[0]", "Licence not started by the day it goes out (1 Feb 2027)")
         ]
     }
     assert await qa(basis="owned", expires_on="2027-01-20") == {}

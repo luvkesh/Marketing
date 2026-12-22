@@ -142,13 +142,13 @@ def test_media_are_checked_for_count_kind_type_size_ratio_and_measures() -> None
         ("media[0]", "File larger than 8 MB"),
         ("media[0]", "Aspect ratio 1000:2000 outside 4:5 to 1.91:1"),
     ]
-    assert rules(breaches(post, {}, [])) == [("media", "Needs at least 1 media (0)")]
+    assert rules(breaches(post, {}, [])) == [("media", "Needs at least 1 picture or video (has 0)")]
 
     carousel = LIMITS[("instagram", "carousel")]
     mix = [image(1080, 1080), Media("video", "video/mp4", MB, 1080, 1350, 20, 30)]
     assert breaches(carousel, {}, mix) == []
     assert rules(breaches(carousel, {}, [image(1080, 1080)] * 11)) == [
-        ("media", "At most 10 media (11)")
+        ("media", "At most 10 pictures or videos (has 11)")
     ]
 
     x_post = LIMITS[("x", "post")]

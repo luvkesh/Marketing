@@ -23,6 +23,20 @@ export const MODES = [
   { value: "original", label: "Made for the channel" },
 ] as const;
 
+/** What each choice means, under the choice, in the editor (the checks hold "reuse" and
+ * "minor" to it: mos.creative.checks adaptation_mode). */
+export const MODE_HINT: Record<string, string> = {
+  reuse: "Uses the main version's words exactly as written: you may leave parts out, but not change a word. The checks confirm it.",
+  minor: "Mostly the main version's words: cut what you like, and change or add up to a quarter of the words in each part. The checks confirm it.",
+  convert: "The same message in another form, such as a thread, a carousel or a script. Any words.",
+  redevelop: "The same idea, written again for this channel and its readers. Any words.",
+  original: "Something new for this channel, not taken from the main version. Any words.",
+};
+
+/** The choice a new channel version starts with: its text starts as the main version's own
+ * words, cut to fit, which is "Small edits". */
+export const DEFAULT_MODE = "minor";
+
 /** The same choices as a finished piece describes itself: "Converted to another form". */
 export const MODE_DONE: Record<string, string> = {
   reuse: "The main version, reused as is",
@@ -92,6 +106,15 @@ export interface Usage {
   over: boolean;
   /** Characters the format does not allow, found in the text. */
   forbidden: string[];
+  /** What is over, in words ("one is too long", "too many"), when something is. */
+  problem?: string;
+}
+
+function problemOf(tooLong: boolean, tooMany: boolean, each: boolean): string | undefined {
+  if (tooLong && tooMany) return each ? "one is too long, and there are too many" : "too long, and too many";
+  if (tooLong) return each ? "one is too long" : "too long";
+  if (tooMany) return "too many";
+  return undefined;
 }
 
 function counted(limit: TextLimit, value: string | string[]): number {
@@ -109,18 +132,22 @@ export function usage(limits: Limits, field: string, raw: string): Usage {
   if (limit.counting === "youtube_tags" || !limit.each) {
     const used = counted(limit, list ? values : raw);
     const tooMany = limit.max_items != null && list && values.length > limit.max_items;
+    const tooLong = used > limit.max_length;
     return {
       label: `${used} / ${limit.max_length} ${unit}${limit.max_items != null && list ? `, ${values.length} / ${limit.max_items} items` : ""}`,
-      over: used > limit.max_length || tooMany,
+      over: tooLong || tooMany,
       forbidden,
+      problem: problemOf(tooLong, tooMany, false),
     };
   }
   const longest = values.reduce((m, v) => Math.max(m, counted(limit, v)), 0);
   const tooMany = limit.max_items != null && values.length > limit.max_items;
+  const tooLong = longest > limit.max_length;
   return {
     label: `longest ${longest} / ${limit.max_length} ${unit} each${limit.max_items != null ? `, ${values.length} / ${limit.max_items} items` : ""}`,
-    over: longest > limit.max_length || tooMany,
+    over: tooLong || tooMany,
     forbidden,
+    problem: problemOf(tooLong, tooMany, true),
   };
 }
 
@@ -163,7 +190,10 @@ export const editable = (value: string | string[] | undefined): string =>
 
 /** A first draft from master content, for a new adaptation: the person edits it to fit. */
 export function startingCopy(fields: readonly string[], master: Pick<Master, "headline" | "core_message" | "body" | "cta">): Record<string, string> {
-  const main = [master.headline, master.body, master.cta].filter(Boolean).join("\n\n");
+  // A message with a header of its own (WhatsApp) shows the headline there, so its text
+  // does not start with the same line again.
+  const headed = fields.includes("header");
+  const main = [headed ? "" : master.headline, master.body, master.cta].filter(Boolean).join("\n\n");
   const by: Record<string, string> = {
     text: main,
     title: master.headline,
@@ -197,4 +227,35 @@ export function mediaRule(limits: Limits): string {
     ? `; images as ${names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0]}`
     : "";
   return `${count} ${kinds.join(" or ")}${types}.`;
+}
+
+/** A field that holds one short line (a header, a subject): a one-line box in the editor. */
+export function oneLine(limits: Limits, field: string): boolean {
+  if (LIST_FIELDS.has(field)) return false;
+  if (["subject", "preheader", "title", "header", "footer"].includes(field)) return true;
+  const limit = (limits.texts ?? []).find((t) => t.field === field);
+  return limit != null && !limit.each && limit.max_length <= 150;
+}
+
+const n = (value: number) => value.toLocaleString("en-GB");
+
+/**
+ * The format's limits in plain words, for the "About this format" panel: how long each part
+ * may be, how many pictures and tags it takes. Where the numbers come from (the platforms'
+ * own documentation) is shown apart, for those who want it.
+ */
+export function formatSummary(limits: Limits): string[] {
+  const out: string[] = [];
+  for (const t of limits.texts ?? []) {
+    const name = fieldLabel(t.field);
+    const how = t.counting === "x_weighted" ? " (as X counts them)" : t.counting === "youtube_tags" ? " in all" : "";
+    const items = t.max_items != null && (t.each || LIST_FIELDS.has(t.field)) ? `, at most ${n(t.max_items)}` : "";
+    out.push(`${name}: up to ${n(t.max_length)} characters${t.each ? " each" : ""}${how}${items}.`);
+  }
+  const free = (limits.unlimited_fields ?? []).filter((f) => !(limits.texts ?? []).some((t) => t.field === f));
+  if (free.length) out.push(`${free.map(fieldLabel).join(", ")}: no set length.`);
+  if (limits.images || limits.videos || limits.documents) out.push(`Pictures: ${mediaRule(limits)}`);
+  if (limits.max_hashtags != null) out.push(`At most ${n(limits.max_hashtags)} hashtags.`);
+  if (limits.max_mentions != null) out.push(`At most ${n(limits.max_mentions)} mentions.`);
+  return out;
 }

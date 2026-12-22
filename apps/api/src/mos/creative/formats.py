@@ -837,12 +837,17 @@ def _ratio(
     return []
 
 
+def _media(n: int) -> str:
+    """A number of pictures or videos, in words ("1 picture or video")."""
+    return f"{n} picture or video" if n == 1 else f"{n} pictures or videos"
+
+
 def _media_breaches(f: FormatLimits, media: Sequence[Media]) -> list[Breach]:
     found: list[Breach] = []
     if len(media) < f.min_media:
-        found.append(Breach("media", f"Needs at least {f.min_media} media ({len(media)})"))
+        found.append(Breach("media", f"Needs at least {_media(f.min_media)} (has {len(media)})"))
     if f.max_media is not None and len(media) > f.max_media:
-        found.append(Breach("media", f"At most {f.max_media} media ({len(media)})"))
+        found.append(Breach("media", f"At most {_media(f.max_media)} (has {len(media)})"))
     kinds = {m.kind for m in media}
     if len(kinds) > 1 and not f.mixed:
         found.append(Breach("media", "Media kinds cannot be mixed in this format"))

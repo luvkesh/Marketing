@@ -78,7 +78,6 @@ export async function planPost(
       channel: place.channel,
       format: place.format,
       objective_id: request.objectiveId,
-      kpi_key: "er_impressions",
     },
   });
   if (result.error) return { ok: false, error: problemState(result.error).error ?? "That did not work. Try again." };

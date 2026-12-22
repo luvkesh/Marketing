@@ -47,9 +47,9 @@ def test_reuse_keeps_the_master_s_words_as_written() -> None:
     # Tags and buttons are not the master's prose.
     assert found("reuse", {"text": "Beat the heat in the hills", "tags": ["monsoon"]}) == []
     changed = found("reuse", {"title": "Beat the heat", "description": "Beat the heat in hills"})
-    assert changed == [("description", 'Mode "reuse" changed the master content\'s text')]
+    assert changed == [("description", checks.REUSE_CHANGED)]
     cased = found("reuse", {"posts": ["beat the heat in the hills"]})
-    assert cased == [("posts[0]", 'Mode "reuse" changed the master content\'s text')]
+    assert cased == [("posts[0]", checks.REUSE_CHANGED)]
 
 
 def test_minor_keeps_most_of_the_master_s_words() -> None:
@@ -61,7 +61,9 @@ def test_minor_keeps_most_of_the_master_s_words() -> None:
     assert found("minor", rewritten) == [
         (
             "text",
-            'Mode "minor" changed 80% of the words (at most 25%): choose convert or redevelop',
+            '"Small edits" changed 80% of the main version\'s words here, and allows at most 25%. '
+            'Pick "Convert to another form" or "Rewritten for the channel", or keep closer to the '
+            "main version",
         )
     ]
     for free in ("convert", "redevelop", "original"):
@@ -103,7 +105,7 @@ async def test_a_reuse_that_changed_the_text_fails_qa_naming_the_field(t: Team) 
 
     assert await qa("reuse", "Beat the heat in the hills") == {}
     assert await qa("reuse", "Beat the heat in the mountains") == {
-        "adaptation_mode": [("text", 'Mode "reuse" changed the master content\'s text')]
+        "adaptation_mode": [("text", checks.REUSE_CHANGED)]
     }
     assert (
         await qa("minor", "Beat the heat in the hills: hill stations are a short flight away.")

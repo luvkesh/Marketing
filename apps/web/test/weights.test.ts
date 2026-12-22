@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { shareShown } from "@/components/weight-allocator";
 import { previewPercentages } from "@/lib/weights";
 
 describe("previewPercentages", () => {
@@ -24,5 +25,13 @@ describe("previewPercentages", () => {
   it("returns null when nothing has weight", () => {
     expect(previewPercentages({ a: 0, b: 0 })).toBeNull();
     expect(previewPercentages({})).toBeNull();
+  });
+});
+
+describe("shareShown (bug sweep T1-15)", () => {
+  it("shows equal values with the same share", () => {
+    const total = 50 * 4 + 80;
+    expect(new Set([50, 50, 50, 50].map((v) => shareShown(v, total)))).toEqual(new Set(["17.9"]));
+    expect(shareShown(80, total)).toBe("28.6");
   });
 });

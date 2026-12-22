@@ -1,4 +1,4 @@
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, SiteLogo } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, SiteLogo } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
@@ -8,6 +8,7 @@ import { competitorLogoPath, logoSourcesOf } from "@/lib/onboarding";
 import { can, rightsIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 import { api, data } from "@/lib/api";
+import { formatMinor } from "@/lib/money";
 
 import {
   addCompetitor,
@@ -18,6 +19,7 @@ import {
   removeCompetitor,
   setWatchStatus,
 } from "./actions";
+import { WatchTarget } from "./watch-target";
 
 const KIND_LABEL: Record<string, string> = {
   page: "Web page",
@@ -74,6 +76,22 @@ export default async function Competitors({
     return at ? `Last read ${dateTime(at, zone)}` : "Not read yet";
   };
   const fresh = changes.filter((c) => c.status === "new");
+  const kept = changes.filter((c) => c.status === "kept");
+  // What the newest reading found, so the first reading is not invisible: the page's title
+  // and a few prices, or the account's counts.
+  const reading = (w: (typeof watches)[number]): string | null => {
+    const snap = latest.get(w.id) ?? null;
+    if (!snap || snap.status !== "read") return null;
+    const parts: string[] = [];
+    if (snap.title) parts.push(snap.title);
+    if (snap.prices.length) {
+      const shown = snap.prices.slice(0, 3).map((p) => formatMinor(p.amount_minor, p.currency));
+      parts.push(`prices ${shown.join(", ")}${snap.prices.length > 3 ? ` and ${snap.prices.length - 3} more` : ""}`);
+    }
+    const counts = Object.entries(snap.counts).map(([k, v]) => `${v.toLocaleString("en-IN")} ${k.replaceAll("_", " ")}`);
+    if (counts.length) parts.push(counts.join(", "));
+    return parts.length ? `Last reading: ${parts.join(" · ")}` : null;
+  };
   const byWatch = new Map(watches.map((w) => [w.id, w]));
   const nameOf = new Map(competitors.map((c) => [c.id, c.name]));
 
@@ -126,6 +144,28 @@ export default async function Competitors({
             })}
           </div>
         )}
+        {kept.length > 0 ? (
+          <Disclosure label={`Changes you kept (${kept.length})`} openLabel="Hide the changes you kept" className="mt-3">
+            <ul className="flex flex-col gap-2 pt-2" data-testid="kept-changes">
+              {kept.map((c) => {
+                const w = byWatch.get(c.watch_id);
+                return (
+                  <li key={c.id} className="text-[13px]">
+                    <span className="wrap-anywhere">{c.summary}</span>
+                    <span className="text-fg-muted">
+                      {" · "}
+                      {w ? `${nameOf.get(w.competitor_id) ?? "Competitor"} · ` : null}
+                      {dateTime(c.created_at, zone)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </Disclosure>
+        ) : null}
+        <p className="mt-2 text-[12px] text-fg-muted">
+          Keep a change to keep it listed here; dismiss it to drop it.
+        </p>
       </section>
 
       <section aria-label="What you watch" className="mb-8">
@@ -170,6 +210,9 @@ export default async function Competitors({
                           {w.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
                           {w.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
                           <span className="text-fg-muted">{readState(w)}</span>
+                          {reading(w) ? (
+                            <span className="w-full min-w-0 text-[12px] text-fg-muted wrap-anywhere">{reading(w)}</span>
+                          ) : null}
                           {canWrite && w.kind !== "ad_link" && w.status === "active" ? (
                             <ActionForm
                               action={checkNow.bind(null, org, brand, w.id)}
@@ -256,14 +299,17 @@ export default async function Competitors({
             action={addCompetitor.bind(null, org, brand)}
             submitLabel="Add competitor"
             resetOnSuccess
-            className="grid gap-3 sm:grid-cols-2"
           >
-            <Field id="competitor-name" label="Name">
-              <Input id="competitor-name" name="name" required maxLength={200} />
-            </Field>
-            <Field id="competitor-domains" label="Websites (comma separated)">
-              <Input id="competitor-domains" name="domains" placeholder="example.com" />
-            </Field>
+            {/* The fields have a grid of their own: a refusal the form shows stays above them,
+                not in a grid cell that pushes the fields around. */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="competitor-name" label="Name">
+                <Input id="competitor-name" name="name" required maxLength={200} />
+              </Field>
+              <Field id="competitor-domains" label="Websites (comma separated)">
+                <Input id="competitor-domains" name="domains" placeholder="example.com" />
+              </Field>
+            </div>
           </ActionForm>
         </Card>
       </section>
@@ -280,41 +326,16 @@ export default async function Competitors({
               resetOnSuccess
               className="flex flex-col gap-3"
             >
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field id="competitor_id" label="Competitor">
-                  <Select id="competitor_id" name="competitor_id" defaultValue={competitors[0]!.id}>
-                    {competitors.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field id="kind" label="What to watch">
-                  <Select id="kind" name="kind" defaultValue="page">
-                    <option value="page">A page on their website (prices, offers)</option>
-                    <option value="instagram">Their Instagram account</option>
-                    <option value="ad_link">An ad I found in an ad library</option>
-                  </Select>
-                </Field>
-              </div>
-              <Field id="target" label="Link or Instagram username">
-                <Input id="target" name="target" placeholder="https://… or @username" required />
-              </Field>
+              <WatchTarget competitors={competitors.map((c) => ({ id: c.id, name: c.name, domains: c.domains }))} />
               <Disclosure label="More options" openLabel="Fewer options" keepMounted>
                 <div className="flex flex-col gap-3 pt-2">
                   <Field id="label" label="Name it (optional)">
-                    <Input id="label" name="label" placeholder="Goa fares page" />
+                    <Input id="label" name="label" placeholder="e.g. Their offers page" />
                   </Field>
                   <label className="flex items-center gap-2 text-[13px]">
                     <input type="checkbox" name="demo" /> Use test data (nothing is read from the
                     internet)
                   </label>
-                  <p className="text-[12px] text-fg-muted">
-                    Meta&apos;s Ad Library shows most ads that ran only in India on its website,
-                    not through its API, so paste the ad&apos;s link. Google&apos;s Ads
-                    Transparency Center has no API either.
-                  </p>
                 </div>
               </Disclosure>
             </ActionForm>

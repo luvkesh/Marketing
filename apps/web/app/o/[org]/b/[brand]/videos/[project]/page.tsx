@@ -65,7 +65,8 @@ export default async function VideoProjectPage({
           ) : null}
           {p.error_kind === "director_failed" && p.status === "draft" ? (
             <InlineAlert tone="warning" title="The AI could not plan this video.">
-              {p.error_detail ?? "Something went wrong while planning it."} Write the plan below, starting from your idea.
+              {p.error_detail ?? "Something went wrong while planning it."} Write the plan below, starting from your idea:
+              the words on screen are left empty for you, and nothing is made until you write them.
             </InlineAlert>
           ) : null}
           {busy ? (

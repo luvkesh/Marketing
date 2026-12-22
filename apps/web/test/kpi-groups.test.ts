@@ -21,6 +21,10 @@ describe("groupKpis", () => {
     const groups = groupKpis([kpi("New thing", "brand_new"), kpi("Revenue", "revenue")]);
     expect(groups.map((g) => g.label)).toEqual(["Sales and money", "Other"]);
   });
+  it("names a registry number by its plain name, as everywhere else", () => {
+    const [group] = groupKpis([{ key: "cac", name: "Customer acquisition cost", category: "efficiency" }]);
+    expect(group?.items[0]?.name).toBe("Cost to win a customer");
+  });
   it("leaves out empty groups", () => {
     expect(groupKpis([])).toEqual([]);
   });

@@ -13,6 +13,7 @@ import {
   totalSeconds,
   voiceLabel,
   voicesFor,
+  wordsOnScreen,
 } from "@/lib/video-maker";
 
 function form(entries: Record<string, string | string[]>): FormData {
@@ -153,8 +154,37 @@ describe("video maker plan form", () => {
       file("Sitar loop", "audio", ["stock"]),
       file("Voice-over for Diwali", "audio", ["video-maker", "voice-over"]),
     ] as unknown as Assets;
-    expect(choicesOf(files, "image").map((c) => c.title)).toEqual(["Jar", "Jar (cut-out)"]);
+    expect(choicesOf(files, "image").map((c) => c.title)).toEqual(["Jar", "Jar, product on its own"]);
     expect(choicesOf(files, "audio")).toEqual([{ versionId: "v-Sitar loop", title: "Sitar loop" }]);
+  });
+
+  it("tells two product pictures with the same name apart (t5 B17)", () => {
+    type Assets = Parameters<typeof choicesOf>[0];
+    const file = (id: string, created_at: string) => ({
+      title: "Tomato jar · Clean white",
+      kind: "image",
+      tags: ["studio-picture"],
+      status: "active",
+      licence_state: "valid",
+      created_at,
+      current_version: { id, status: "stored" },
+    });
+    const titles = (files: unknown[]) => choicesOf(files as Assets, "image").map((c) => c.title);
+    expect(titles([file("a", "2026-12-20T10:00:00Z"), file("b", "2026-12-22T10:00:00Z")])).toEqual([
+      "Tomato jar · Clean white · added 20 Dec 2026",
+      "Tomato jar · Clean white · added 22 Dec 2026",
+    ]);
+    expect(titles([file("a", "2026-12-22T09:00:00Z"), file("b", "2026-12-22T10:00:00Z")])).toEqual([
+      "Tomato jar · Clean white · added 22 Dec 2026 (1)",
+      "Tomato jar · Clean white · added 22 Dec 2026 (2)",
+    ]);
+  });
+
+  it("leaves a plan's unwritten words empty to write (t5 B13)", () => {
+    expect(wordsOnScreen("Planned by the AI")).toBe("");
+    expect(wordsOnScreen(" Planned by the AI ")).toBe("");
+    expect(wordsOnScreen("Ready for summer?")).toBe("Ready for summer?");
+    expect(wordsOnScreen(null)).toBe("");
   });
 
   it("starts empty scene rows on different cameras, so a plan is not stopped for sameness", () => {

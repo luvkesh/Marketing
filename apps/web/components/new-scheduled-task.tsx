@@ -40,6 +40,7 @@ import {
   WEEKDAYS,
   zoneChoices,
 } from "@/lib/scheduled-tasks";
+import { categoryName } from "@/lib/kpi-names";
 
 import { type ArtName, CADENCE_ART } from "@/lib/art";
 
@@ -516,9 +517,9 @@ function ReportOptions({
         </p>
         <div className="flex max-h-72 flex-col gap-3 overflow-y-auto rounded-md border border-border p-3">
           {categories.map((category) => (
-            <div key={category} role="group" aria-label={category.replaceAll("_", " ")} className="flex flex-col gap-1.5">
-              <p aria-hidden="true" className="text-[12px] font-medium tracking-wide text-fg-muted uppercase">
-                {category.replaceAll("_", " ")}
+            <div key={category} role="group" aria-label={categoryName(category)} className="flex flex-col gap-1.5">
+              <p aria-hidden="true" className="text-[12px] font-medium text-fg-muted">
+                {categoryName(category)}
               </p>
               {kpis
                 .filter((k) => k.category === category)

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { entryFields, type EntryStatus } from "@/lib/calendar";
+import { pastNote } from "@/lib/calendar-past";
 import { dayLabel } from "@/lib/periods";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 
@@ -19,7 +20,7 @@ export async function planEntry(org: string, brand: string, _prev: FormState, fo
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");
-  return { ok: `"${result.data.topic}" ${status === "idea" ? "added as an idea" : "planned"}.` };
+  return { ok: `"${result.data.topic}" ${status === "idea" ? "added as an idea" : "planned"}.${pastNote(result.data)}` };
 }
 
 export async function editEntry(
@@ -37,7 +38,9 @@ export async function editEntry(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");
-  return { ok: result.data.version === version ? "Nothing changed." : `Saved as version ${result.data.version}.` };
+  return {
+    ok: result.data.version === version ? "Nothing changed." : `Saved as version ${result.data.version}.${pastNote(result.data)}`,
+  };
 }
 
 /** Moves an entry to another day at the same time (dragged on the month view). The reason is
@@ -58,7 +61,7 @@ export async function rescheduleEntry(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");
-  return { ok: `"${result.data.topic}" moved to ${dayLabel(plannedLocal.slice(0, 10))}.` };
+  return { ok: `"${result.data.topic}" moved to ${dayLabel(plannedLocal.slice(0, 10))}.${pastNote(result.data)}` };
 }
 
 const MOVED: Record<EntryStatus, string> = {

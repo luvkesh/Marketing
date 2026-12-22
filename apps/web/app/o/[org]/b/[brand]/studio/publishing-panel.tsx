@@ -15,6 +15,7 @@ import {
   changeBadge,
   changeText,
   destinations,
+  freeDestinations,
   inZone,
   localInput,
   postCopy,
@@ -235,7 +236,8 @@ export function PublishingPanel({
   timeZone: string;
   canPublish: boolean;
 }) {
-  const choices = destinations(accounts, adaptation.channel, adaptation.format);
+  // Only places it is not already going out to; with none left, the form gives way to a line.
+  const choices = freeDestinations(destinations(accounts, adaptation.channel, adaptation.format), publications);
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
   const replaced = supersededIds(publications);
   return (
@@ -357,7 +359,12 @@ export function PublishingPanel({
           );
         })}
       </ul>
-      {canPublish && adaptation.status === "approved" ? (
+      {canPublish && adaptation.status === "approved" && choices.length === 0 ? (
+        <p className="border-t border-border pt-3 text-[13px] text-fg-muted" data-testid="schedule-taken">
+          Already scheduled everywhere it can go. Cancel one above to schedule it again.
+        </p>
+      ) : null}
+      {canPublish && adaptation.status === "approved" && choices.length > 0 ? (
         <ActionForm
           action={schedulePublication.bind(null, org, brand, adaptation.id, timeZone)}
           submitLabel="Schedule"

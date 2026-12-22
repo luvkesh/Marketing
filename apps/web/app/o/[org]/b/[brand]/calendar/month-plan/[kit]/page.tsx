@@ -20,17 +20,13 @@ import {
   STEP_STATUS,
   usableItems,
 } from "@/lib/month-kits";
+import { dayTile, issueLines } from "@/lib/calendar-month-plan";
 import { monthLabel } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 
 import { autoStage } from "@/lib/inspirations";
 
 import { decideMonth, makeAllPosts } from "../actions";
-
-const weekday = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "UTC",
-  weekday: "short",
-});
 
 export default async function MonthPlan({
   params,
@@ -242,8 +238,8 @@ export default async function MonthPlan({
                 aria-label={`Post: ${p.topic}`}
               >
                 <span className="mp-day" title={dayLabel(p.day)}>
-                  <b>{Number(p.day.slice(8, 10))}</b>
-                  <span>{weekday.format(new Date(`${p.day}T00:00:00Z`))}</span>
+                  <b>{dayTile(p.day, k.month).number}</b>
+                  <span>{dayTile(p.day, k.month).under}</span>
                 </span>
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-1.5 font-medium">
@@ -271,9 +267,11 @@ export default async function MonthPlan({
                       : ""}
                   </span>
                   {p.issues.length > 0 ? (
-                    <span className="block text-[13px] text-danger">
-                      {p.issues.map((i) => i.message).join(" ")}
-                    </span>
+                    <ul className="list-disc pl-4 text-[13px] text-danger">
+                      {issueLines(p.issues).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
                   ) : null}
                   {p.entry_id && making.has(p.entry_id) ? (
                     <MadeBy post={making.get(p.entry_id)!} studio={studio} assets={`${base}/assets`} />

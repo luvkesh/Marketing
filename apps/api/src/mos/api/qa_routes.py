@@ -61,6 +61,11 @@ class QaCheckOut(BaseModel):
         description="Content critic only: strict on the AI team's work, moderate on a person's.",
     )
     made_by: Literal["ai_team", "person"] | None = None
+    applied: bool = Field(
+        default=True,
+        description="False when the version gave the check nothing to look at (no pictures,"
+        " no named claims...); it then passed without checking anything.",
+    )
     strengths: list[str] = Field(default_factory=list, description="Content critic only.")
 
 
@@ -243,12 +248,12 @@ async def list_qa_team_runs(
 
 @router.post("/qa-reviews/{review_id}/fixes", response_model=FixesOut, status_code=201)
 async def fix_qa_findings(review_id: UUID, body: FixesIn, s: Read, maker: Maker) -> FixesOut:
-    """Turns findings of an AI review into notes on the version, in the asking person's name
-    (``creative.write`` or ``content.approve``): a suggested change where the exact words
-    are known, else a comment. With ``ai`` (``creative.write``), the version goes back to
-    draft when it is in QA and the AI note editor handles every open note; its new version
-    is reviewed by the QA team again. 422 ``not_a_team_review`` or ``no_findings``; 409
-    ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``."""
+    """Turns findings of an AI review or of the rule checks into notes on the version, in the
+    asking person's name (``creative.write`` or ``content.approve``): a suggested change
+    where the exact words are known, else a comment. With ``ai`` (``creative.write``), the
+    version goes back to draft when it is in QA and the AI note editor handles every open
+    note; its new version is reviewed by the QA team again. 422 ``not_a_team_review`` or
+    ``no_findings``; 409 ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``."""
     async with tenant_session(s.ctx, maker) as session:
         version, notes, run = await qa_team.fixes(
             session,

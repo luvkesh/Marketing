@@ -1,6 +1,7 @@
 import {
   CurrencyPicker,
   Badge,
+  Button,
   Card,
   Disclosure,
   EmptyState,
@@ -19,21 +20,25 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { lastFullMonth, progress } from "@/lib/goal-progress";
+import { lastFullMonth, monthForGoal, progress } from "@/lib/goal-progress";
 import { groupKpis } from "@/lib/kpi-groups";
+import { kpiName } from "@/lib/kpi-names";
 import {
   CATEGORIES,
   CONSTRAINT_KINDS,
   goalDateBounds,
+  goalKpis,
   human,
   OBJECTIVE_STATUS_HINT,
   OBJECTIVE_STATUSES,
+  SUGGESTED_KPIS,
   targetValue,
 } from "@/lib/objectives";
-import { dateRange } from "@/lib/periods";
+import { dateRange, dayLabel } from "@/lib/periods";
 import { todayIn } from "@/lib/when";
 
-import { saveObjective, saveTarget } from "../actions";
+import { removeTarget, saveObjective, saveTarget } from "../actions";
+import { KpiPicker, type PickerGroup } from "./kpi-picker";
 
 export default async function ObjectiveDetail({
   params,
@@ -54,7 +59,8 @@ export default async function ObjectiveDetail({
   ]);
   const o = objectives.find((x) => x.id === objective);
   if (!o) notFound();
-  const kpiName = new Map(kpis.map((k) => [k.key, k]));
+  // Every number by its plain name, the same as on the calendar and in scheduled reports.
+  const kpiByKey = new Map(kpis.map((k) => [k.key, { ...k, name: kpiName(k.key, k.name) }]));
   // Where each tracked number stands: measurement's value for the last whole month, in the
   // organization's realm (demo numbers never stand in for live ones). A number that cannot
   // be worked out shows as unavailable with its reason, never as zero.
@@ -64,12 +70,15 @@ export default async function ObjectiveDetail({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   const canWrite = can(rightsIn(me, org), "objectives.write");
-  const month = lastFullMonth(todayIn(timeZone));
+  // The last whole month, or the goal's last whole month once it has ended. A goal that has
+  // not started yet has no month to show (`month` null).
+  const month = monthForGoal(lastFullMonth(todayIn(timeZone)), o.timeframe_start, o.timeframe_end, todayIn(timeZone));
   const bounds = goalDateBounds(todayIn(timeZone));
   const realm = organization.data_realm === "demo" ? "demo" : "live";
   const latest = new Map(
     await Promise.all(
       (o.targets ?? []).map(async (t) => {
+        if (!month) return [t.id, null] as const;
         const result = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/series", {
           params: {
             path: { org_id: org, brand_id: brand },
@@ -81,6 +90,19 @@ export default async function ObjectiveDetail({
     ),
   );
 
+  // The goal's suggested numbers first, then every other number by group; the team's own
+  // work numbers (approvals, AI cost) are left out of a business goal.
+  const tracked = (o.targets ?? []).map((t) => t.kpi_key);
+  const offered = goalKpis([...kpiByKey.values()], tracked);
+  const suggested = SUGGESTED_KPIS[o.category as keyof typeof SUGGESTED_KPIS] ?? [];
+  const pickerGroups: PickerGroup[] = [
+    {
+      label: `Suggested for ${human(o.category).toLowerCase()}`,
+      items: suggested.flatMap((key) => offered.filter((k) => k.key === key)),
+    },
+    ...groupKpis(offered.filter((k) => !suggested.includes(k.key))),
+  ].filter((g) => g.items.length > 0);
+
   return (
     <>
       <Link href={base} className="text-[13px] text-fg-muted hover:text-fg">
@@ -91,12 +113,9 @@ export default async function ObjectiveDetail({
           o.status !== "active" ? (
             <Badge>{human(o.status)}</Badge>
           ) : (
-            <Link
-              href={`/o/${org}/b/${brand}/calendar/month-plan?goal=${o.id}`}
-              className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg hover:opacity-90"
-            >
-              Plan a month for this goal
-            </Link>
+            <Button asChild>
+              <Link href={`/o/${org}/b/${brand}/calendar/month-plan?goal=${o.id}`}>Plan a month for this goal</Link>
+            </Button>
           )
         }
         title={o.name}
@@ -111,7 +130,7 @@ export default async function ObjectiveDetail({
           </p>
           {(o.targets ?? []).length === 0 ? (
             <EmptyState title="No targets yet">
-              Set one with the form, for example bookings per month.
+              Set one with the form, for example revenue from your own records.
             </EmptyState>
           ) : (
             <div className="overflow-x-auto">
@@ -126,13 +145,14 @@ export default async function ObjectiveDetail({
                   <th className="py-1 pe-3 font-medium">
                     <GlossaryTerm id="floor" />
                   </th>
+                  {canWrite ? <th className="py-1 font-medium"><span className="sr-only">Remove</span></th> : null}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {(o.targets ?? []).map((t) => (
                   <tr key={t.id}>
                     <td className="py-2">
-                      {kpiName.get(t.kpi_key)?.name ?? t.kpi_key}{" "}
+                      {kpiByKey.get(t.kpi_key)?.name ?? t.kpi_key}{" "}
                       {t.is_primary ? (
                         <Badge tone="accent">Main number</Badge>
                       ) : null}
@@ -142,7 +162,7 @@ export default async function ObjectiveDetail({
                       t.baseline_value !== undefined ? (
                         targetValue(
                           t.baseline_value,
-                          kpiName.get(t.kpi_key)?.unit,
+                          kpiByKey.get(t.kpi_key)?.unit,
                           t.currency,
                         )
                       ) : (
@@ -162,7 +182,7 @@ export default async function ObjectiveDetail({
                     <td className="py-2 pe-3 tabular-nums">
                       {targetValue(
                         t.target_value,
-                        kpiName.get(t.kpi_key)?.unit,
+                        kpiByKey.get(t.kpi_key)?.unit,
                         t.currency,
                       )}
                     </td>
@@ -170,11 +190,21 @@ export default async function ObjectiveDetail({
                       {t.floor_value
                         ? targetValue(
                             t.floor_value,
-                            kpiName.get(t.kpi_key)?.unit,
+                            kpiByKey.get(t.kpi_key)?.unit,
                             t.currency,
                           )
                         : "—"}
                     </td>
+                    {canWrite ? (
+                      <td className="py-2">
+                        <ActionForm
+                          action={removeTarget.bind(null, org, brand, objective, t.kpi_key)}
+                          submitLabel="Remove"
+                          variant="danger-quiet"
+                          submitAriaLabel={`Remove the target for ${kpiByKey.get(t.kpi_key)?.name ?? t.kpi_key}`}
+                        />
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
@@ -186,12 +216,21 @@ export default async function ObjectiveDetail({
               <h3 id="progress" className="mb-1 text-sm font-medium">
                 Where it stands
               </h3>
+              {month ? (
               <p className="mb-3 text-[13px] text-fg-muted">
-                Each number for {month.label}, the last whole month, from your connected accounts.
+                Each number for {month.label},{" "}
+                {month.last ? "the goal's last whole month" : month.before ? "the last whole month, before this goal started" : "the last whole month"},
+                from your connected accounts.
               </p>
+              ) : (
+                <p className="text-[13px] text-fg-muted">
+                  This goal starts on {dayLabel(o.timeframe_start)}. Its numbers show here from its first whole month.
+                </p>
+              )}
+              {month ? (
               <ul className="flex flex-col gap-4">
                 {(o.targets ?? []).map((t) => {
-                  const kpi = kpiName.get(t.kpi_key);
+                  const kpi = kpiByKey.get(t.kpi_key);
                   const value = latest.get(t.id) ?? null;
                   const known = value && value.status === "ok" && value.value !== null && value.value !== undefined;
                   const bar = known ? progress(t.baseline_value, t.target_value, value.value) : null;
@@ -244,6 +283,7 @@ export default async function ObjectiveDetail({
                   );
                 })}
               </ul>
+              ) : null}
             </section>
           ) : null}
           {o.constraints.length > 0 ? (
@@ -269,20 +309,11 @@ export default async function ObjectiveDetail({
               action={saveTarget.bind(null, org, brand, objective)}
               submitLabel="Save target"
             >
-              <Field id="kpi_key" label="Number to track">
-                <Select id="kpi_key" name="kpi_key">
-                  {groupKpis(kpis).map((g) => (
-                    <optgroup key={g.label} label={g.label}>
-                      {g.items.map((k) => (
-                        <option key={k.key} value={k.key}>
-                          {k.name} ({k.direction.replaceAll("_", " ")})
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </Select>
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
+              <KpiPicker groups={pickerGroups} />
+              <p className="-mt-2 text-[12px] text-fg-muted">
+                To change a target, set it again for the same number; Remove in the list takes it away.
+              </p>
+              <div className="grid grid-cols-2 items-start gap-3">
                 <Field id="baseline_value" label="Starting point">
                   <Input
                     id="baseline_value"
@@ -298,7 +329,7 @@ export default async function ObjectiveDetail({
                     required
                   />
                 </Field>
-                <Field id="floor_value" label="Lowest acceptable (optional)">
+                <Field id="floor_value" label="Lowest acceptable" hint="Optional.">
                   <Input
                     id="floor_value"
                     name="floor_value"
@@ -434,7 +465,7 @@ export default async function ObjectiveDetail({
                   </p>
                   {[...o.constraints, { kind: "budget", description: "" }].map(
                     (c, i) => (
-                      <div key={i} className="grid grid-cols-[8rem_1fr] gap-2">
+                      <div key={i} className="flex flex-col gap-1.5">
                         <Select
                           aria-label={`Kind of limit ${i + 1}`}
                           name="constraint_kind"
@@ -446,9 +477,10 @@ export default async function ObjectiveDetail({
                             </option>
                           ))}
                         </Select>
-                        <Input
+                        <Textarea
                           aria-label={`Limit ${i + 1}`}
                           name="constraint"
+                          rows={2}
                           maxLength={1000}
                           defaultValue={String(c.description)}
                           placeholder={

@@ -51,6 +51,31 @@ NO_CREDITS: Final = "There are not enough credits left for this work."
 REJECTED: Final = "The model provider rejected the request; check the input or the definition."
 UNAVAILABLE: Final = "The model stayed unavailable on every attempt; resume to try again."
 
+# Why an agent handed its work to a person, in plain words. The machine-readable codes stay on
+# the agent execution (``reason``, ``escalated_to``) and in its audit event.
+ESCALATION_WHY: Final[Mapping[str, str]] = {
+    "validation_failed": "Its draft did not pass the app's checks",
+    "invalid_output": "Its answer was not in a form the app can use",
+    "refused": "The AI would not write this one",
+    "over_budget": "Finishing it would have cost more than this task is allowed",
+    "step_limit": "It ran out of steps before it finished",
+}
+ESCALATION_WHO: Final[Mapping[str, str]] = {
+    "human.marketer": "a marketer on your team",
+    "human.approver": "an approver on your team",
+    "human.analyst": "an analyst on your team",
+    "human.owner": "the business owner",
+}
+
+
+def escalation_text(reason: str | None, target: str | None) -> str:
+    """Why a task waits for a person, in words people read: no role ids or reason codes.
+
+    For example: Its draft did not pass the app's checks, so it needs a marketer on your team."""
+    why = ESCALATION_WHY.get(reason or "", "The AI could not finish it")
+    who = ESCALATION_WHO.get(target or "", "a person on your team")
+    return f"{why}, so it needs {who}."
+
 
 @dataclass(frozen=True)
 class AgentServices:
@@ -180,7 +205,7 @@ async def run(
         return TaskRun(task.state, execution, retry=True)
     match execution.status, execution.reason:
         case "escalated", reason:
-            why = f"Escalated to {execution.escalated_to} ({reason})."
+            why = escalation_text(reason, execution.escalated_to)
         case "blocked", _:
             why = QUOTA_USED
         case "failed", "rejected":

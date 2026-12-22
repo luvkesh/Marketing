@@ -4,7 +4,7 @@ import Link from "next/link";
 import { api, data } from "@/lib/api";
 import { usablePhotos } from "@/lib/photo-shoot";
 
-import { assetVersionStatus, completeAssetUpload, startAssetUpload } from "../../assets/actions";
+import { assetVersionStatus, completeAssetUpload, keptVersion, startAssetUpload } from "../../assets/actions";
 import { makePicture, makeVideo, ownPhoto, planPost } from "./actions";
 import { PhotoShoot } from "./photo-shoot";
 
@@ -55,6 +55,7 @@ export default async function SnapAPhoto({ params }: { params: Promise<{ org: st
             start: startAssetUpload.bind(null, org, brand, null),
             complete: completeAssetUpload.bind(null, org, brand),
             status: assetVersionStatus.bind(null, org, brand),
+            kept: keptVersion.bind(null, org, brand),
             own: ownPhoto.bind(null, org, brand),
             make: makePicture.bind(null, org, brand),
             plan: planPost.bind(null, org, brand),

@@ -169,6 +169,16 @@ export function needingAttention<T extends Supersedable>(rows: readonly T[]): T[
   return rows.filter((r) => NEEDS_ATTENTION.has(r.status) && !(r.id && replaced.has(r.id)));
 }
 
+/** The places a channel version can still be scheduled: not one where it is already going
+ * out or live (the API refuses a second one, `already_scheduled`). "" is "by hand". */
+export function freeDestinations(
+  choices: readonly Destination[],
+  publications: readonly { integration_account_id?: string | null; status: string }[],
+): Destination[] {
+  const taken = new Set(publications.filter((p) => LIVE.has(p.status)).map((p) => p.integration_account_id ?? ""));
+  return choices.filter((c) => !taken.has(c.value));
+}
+
 /** Statuses a person should look at first: something stopped or waits on someone. */
 export const NEEDS_ATTENTION = new Set(["held", "failed", "unknown", "awaiting_person", "awaiting_approval"]);
 

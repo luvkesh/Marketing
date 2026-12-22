@@ -1,5 +1,7 @@
 import type { components } from "@mos/api-client";
 
+import { dayLabel } from "./assets";
+
 export type Storyboard = components["schemas"]["Storyboard"];
 export type VideoProject = components["schemas"]["VideoProjectOut"];
 export type TrendingSounds = components["schemas"]["TrendingSoundsOut"];
@@ -275,16 +277,33 @@ export function isWorkingFile(tags: readonly string[]): boolean {
   return tags.some((t) => WORKING_TAGS.has(t));
 }
 
-/** Checked, licensed files of one kind, as choices for a plan (product pictures, music). */
+/** Checked, licensed files of one kind, as choices for a plan (product pictures, music). Two
+ * files with the same name are told apart by the day each was added (and a number when that
+ * is the same too); a cut-out is named as the product on its own. */
 export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { versionId: string; title: string }[] {
-  return assets
-    .filter(
-      (a) =>
-        a.kind === kind &&
-        a.status === "active" &&
-        a.current_version?.status === "stored" &&
-        (a.licence_state === "valid" || a.licence_state === "expiring") &&
-        !isWorkingFile(a.tags),
-    )
-    .map((a) => ({ versionId: a.current_version?.id ?? "", title: a.title }));
+  const kept = assets.filter(
+    (a) =>
+      a.kind === kind &&
+      a.status === "active" &&
+      a.current_version?.status === "stored" &&
+      (a.licence_state === "valid" || a.licence_state === "expiring") &&
+      !isWorkingFile(a.tags),
+  );
+  const named = kept.map((a) => {
+    // The product Snap a photo cut out of a photo, named for what it is.
+    const title = a.tags.includes("cut-out") ? `${a.title.replace(/ \(cut-out\)$/, "")}, product on its own` : a.title;
+    const twin = kept.some((b) => b !== a && b.title === a.title);
+    return { versionId: a.current_version?.id ?? "", title: twin && a.created_at ? `${title} · added ${dayLabel(a.created_at.slice(0, 10))}` : title };
+  });
+  return named.map((c) => {
+    const same = named.filter((d) => d.title === c.title);
+    return same.length > 1 ? { ...c, title: `${c.title} (${same.indexOf(c) + 1})` } : c;
+  });
+}
+
+/** The words of a hook or an ending as a field shows them: the placeholder a plan the AI did
+ * not write holds (mos.creative.video_plan.UNWRITTEN) is left empty, to be written. */
+export const UNWRITTEN = "Planned by the AI";
+export function wordsOnScreen(words: string | null | undefined): string {
+  return !words || words.trim() === UNWRITTEN ? "" : words;
 }

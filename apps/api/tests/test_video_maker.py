@@ -22,7 +22,8 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
-from mos.creative import assets, video_cut, video_inspect
+from mos.creative import assets, generations, video_cut, video_inspect
+from mos.creative.models import AssetVersion
 from mos.creative.video_maker import cut_failure
 from mos.creative.video_maker_models import VideoCut, VideoProject
 from mos.creative.video_models import VideoJob
@@ -426,6 +427,64 @@ async def kept_picture(
             {"sha": uuid7().hex * 2, "size": len(data), "w": width, "h": height, "id": version_id},
         )
     return version_id
+
+
+@pytest.mark.integration
+async def test_the_library_lists_no_empty_cut_and_no_raw_clips(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t5 B21: a size that is still being cut is listed; one that failed leaves nothing in
+    the library, and the clips a video is cut from are part of it, not a file of their own."""
+    created = await t.call(
+        "marketer",
+        "POST",
+        "/video-projects",
+        {"title": "Jar", "target_seconds": 7, "formats": ["reel"], "storyboard": SHORT},
+    )
+    assert created.status_code == 201, created.text
+    project = UUID(created.json()["id"])
+    clips_version = await kept_picture(t, test_db, s3_store, _png((10, 20, 30)))
+    ctx = system(t)
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        cut_asset = await generations.target(
+            s, ctx, UUID(t.brand), None, "Jar (Instagram Reel)", ["video-maker", "reel"],
+            kind="video",
+        )  # fmt: skip
+        cut = VideoCut(
+            id=uuid7(),
+            organization_id=UUID(t.org),
+            brand_id=UUID(t.brand),
+            project_id=project,
+            format="reel",
+            status="queued",
+            asset_id=cut_asset.id,
+        )
+        s.add(cut)
+        clips = await s.get(AssetVersion, UUID(clips_version))
+        assert clips is not None
+        row = await s.get(VideoProject, project)
+        assert row is not None
+        row.shots = {"_clips_asset": str(clips.asset_id)}
+
+    async def listed() -> set[str]:
+        r = await t.call("viewer", "GET", "/assets")
+        assert r.status_code == 200, r.text
+        return {a["title"] for a in r.json()}
+
+    assert "Jar (Instagram Reel)" in await listed()
+    assert "Photo" not in await listed()
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        await s.execute(
+            text(
+                "UPDATE video_cut SET status = 'failed', error_kind = 'clip_unreadable',"
+                " error_detail = 'The clip could not be read.' WHERE id = :id"
+            ),
+            {"id": cut.id},
+        )
+    assert "Jar (Instagram Reel)" not in await listed()
+    # Its own page still opens and says why it is empty.
+    page = await t.call("viewer", "GET", f"/assets/{cut_asset.id}")
+    assert (page.status_code, page.json()["versions"]) == (200, [])
 
 
 @pytest.mark.integration

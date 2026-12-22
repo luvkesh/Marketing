@@ -6,6 +6,7 @@ import { data } from "@/lib/api";
 import type { BestTime } from "@/lib/best-time";
 import { parentLabel } from "@/lib/campaigns";
 import { groupKpis } from "@/lib/kpi-groups";
+import { kpiName } from "@/lib/kpi-names";
 import { dateRange } from "@/lib/periods";
 
 import type { EntryChoices } from "./entry-fields";
@@ -66,7 +67,7 @@ export async function loadChoices(
     },
     names: {
       objective: new Map(objectives.map((o) => [o.id, o.name])),
-      kpi: new Map(kpis.map((k) => [k.key, k.name])),
+      kpi: new Map(kpis.map((k) => [k.key, kpiName(k.key, k.name)])),
       campaign: new Map(campaigns.map((c) => [c.id, c.name])),
       pillar: pillars,
       audience: new Map(audiences.map((a) => [a.id, a.name])),

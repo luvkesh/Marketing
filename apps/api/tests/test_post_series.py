@@ -242,7 +242,10 @@ async def test_the_creator_plans_a_campaign_and_every_post(
     first_day = date.fromisoformat(second["posts"][0]["planned_at"][:10])
     assert first_day == date.fromisoformat(fridays[-1][:10]) + timedelta(days=1)
     assert more["campaign"]["end_date"] == str(first_day + timedelta(days=12))
-    assert more["left_out"][-1].startswith("The campaign now ends on")
+    # The end day moving is a note of its own, not something "left out".
+    assert not any("now ends on" in line for line in more["left_out"])
+    end = first_day + timedelta(days=12)
+    assert more["notes"] == [f"The campaign now ends on {end.day} {end:%b %Y}, with its last post."]
 
     ctx = OrgContext(UUID(t.org), "system", None)
     async with tenant_session(ctx, test_db.app_maker) as session:

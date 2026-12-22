@@ -248,7 +248,7 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
         master["headline"],
         True,
     )
-    assert now["waiting"].startswith("Pick or make the picture")
+    assert now["waiting"].startswith("Pick the pictures")
     go = f"/auto-posts/{post['id']}/proceed"
     assert problem(await t.call("marketer", "POST", go)) == (422, "picture_needed")
     pictures = [await stored_image(t, test_db, 1080, 1080) for _ in range(2)]
@@ -290,8 +290,8 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
     again = await shown(t, post)
     assert again["stage"] == "post_to_write"
     assert again["waiting"] == (
-        "Your AI team could not finish the channel post last time. "
-        "Pick or make the picture for this post: your AI team then writes it."
+        "Your AI team could not finish the channel post last time. Pick the pictures and ask "
+        "again, or make the channel version yourself from the main version."
     )
 
 

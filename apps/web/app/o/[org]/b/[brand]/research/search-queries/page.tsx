@@ -26,6 +26,8 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
   // Anyone who reads results can make a report; the search terms are for data managers.
   const canManage = can(rightsIn(me, org), "data.manage");
   const consoles = sources.filter((s) => s.connector === "search_console");
+  // A report reads one realm: offer only the realms a Google search account brings.
+  const realms = ["live", "demo"].filter((r) => consoles.some((s) => (s.data_realm === "live" ? "live" : "demo") === r));
   const period = defaultPeriod(new Date());
 
   return (
@@ -90,6 +92,14 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
             <h2 id="make" className="mb-3 font-medium">
               Make a report
             </h2>
+            {consoles.length === 0 ? (
+              <EmptyState title="Connect Google Search Console first">
+                A report reads the searches Google Search Console sends.{" "}
+                <Link href={`${base}/integrations`} className="text-accent hover:underline">
+                  Connected accounts
+                </Link>
+              </EmptyState>
+            ) : (
             <ActionForm action={makeReport.bind(null, org, brand)} submitLabel="Make the report">
               <div className="grid grid-cols-2 gap-3">
                 <Field id="period_start" label="From">
@@ -99,12 +109,16 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                   <Input id="period_end" name="period_end" type="date" defaultValue={period.end} required />
                 </Field>
               </div>
-              <Field id="realm" label="Data" hint="Demo data is never combined with live data.">
-                <Select id="realm" name="realm" defaultValue="live">
-                  <option value="live">Live</option>
-                  <option value="demo">Demo</option>
-                </Select>
-              </Field>
+              {realms.length > 1 ? (
+                <Field id="realm" label="Data" hint="Demo data is never combined with live data.">
+                  <Select id="realm" name="realm" defaultValue="live">
+                    <option value="live">Live</option>
+                    <option value="demo">Demo</option>
+                  </Select>
+                </Field>
+              ) : (
+                <input type="hidden" name="realm" value={realms[0] ?? "live"} />
+              )}
               {consoles.length > 1 ? (
                 <Field id="data_source_id" label="Google account" hint="Pick one when two connected Google accounts report the same searches.">
                   <Select id="data_source_id" name="data_source_id" defaultValue="">
@@ -118,6 +132,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                 </Field>
               ) : null}
             </ActionForm>
+            )}
           </Card>
 
           <Card role="region" aria-labelledby="terms">

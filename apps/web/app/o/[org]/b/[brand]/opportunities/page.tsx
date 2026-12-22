@@ -1,13 +1,18 @@
 import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import { Lightbulb } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { todayIn } from "@/lib/calendar";
+import { goalEnded } from "@/lib/objectives";
 import {
+  effectiveWeights,
   type Factor,
   MOVES,
   type Opportunity,
@@ -15,6 +20,7 @@ import {
   RATING_LABEL,
   RATINGS,
   reasonText,
+  rulesVersion,
   share,
   STATUS,
   VIEW_LABEL,
@@ -32,24 +38,42 @@ function RealmBadge({ realm }: { realm: string }) {
   return <Badge tone="warning">{realm === "demo" ? "Demo data" : "Test data"}</Badge>;
 }
 
-function RatingSelect({ name, id, value }: { name: (typeof RATINGS)[number]; id: string; value?: number | null }) {
+function RatingSelect({
+  name,
+  id,
+  value,
+  blocked,
+}: {
+  name: (typeof RATINGS)[number];
+  id: string;
+  value?: number | null;
+  /** Why it cannot be rated here (fit needs a customer group); the select is then off. */
+  blocked?: ReactNode;
+}) {
   const { label, low, high } = RATING_LABEL[name];
+  const off = Boolean(blocked) && !value;
   return (
-    <Field id={id} label={label} hint={`1 (${low}) to 5 (${high})`}>
-      <Select id={id} name={name} defaultValue={value ? String(value) : ""}>
-        <option value="">Not assessed</option>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <option key={n} value={n}>
-            {n}
-          </option>
-        ))}
-      </Select>
-    </Field>
+    <div className="flex flex-col gap-1.5">
+      <Field id={id} label={label} hint={off ? undefined : `1 (${low}) to 5 (${high})`}>
+        <Select id={id} name={name} defaultValue={value ? String(value) : ""} disabled={off}>
+          <option value="">Not assessed</option>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {off ? <p className="text-[13px] text-fg-muted">{blocked}</p> : null}
+    </div>
   );
 }
 
-function Breakdown({ factors, scored }: { factors: Factor[]; scored: boolean }) {
+function Breakdown({ factors, scored, goalsHref }: { factors: Factor[]; scored: boolean; goalsHref: string }) {
+  const { known, counts } = effectiveWeights(factors);
+  const scaled = scored && known > 0 && known < 0.9995;
   return (
+    <div className="flex flex-col gap-1.5">
     <table className="w-full text-[13px]">
       <caption className="sr-only">Score breakdown</caption>
       <thead className="text-left text-fg-muted">
@@ -57,6 +81,7 @@ function Breakdown({ factors, scored }: { factors: Factor[]; scored: boolean }) 
           <th className="py-1 pr-2 font-medium">Factor</th>
           <th className="py-1 pr-2 text-right font-medium">Value</th>
           <th className="py-1 pr-2 text-right font-medium">Weight</th>
+          {scaled ? <th className="py-1 pr-2 text-right font-medium">Counts for</th> : null}
           <th className="py-1 text-right font-medium">Points</th>
         </tr>
       </thead>
@@ -70,17 +95,35 @@ function Breakdown({ factors, scored }: { factors: Factor[]; scored: boolean }) 
               <>
                 <td className="py-1 pr-2 text-right tabular-nums">{share(f.value)}</td>
                 <td className="py-1 pr-2 text-right tabular-nums text-fg-muted">{share(f.weight)}</td>
+                {scaled ? (
+                  <td className="py-1 pr-2 text-right tabular-nums">{share(String(counts[f.factor] ?? 0))}</td>
+                ) : null}
                 <td className="py-1 text-right tabular-nums">{scored ? points(f.contribution) : "-"}</td>
               </>
             ) : (
-              <td colSpan={3} className="py-1 text-right text-fg-muted">
+              <td colSpan={scaled ? 4 : 3} className="py-1 text-right text-fg-muted">
                 Unavailable: {reasonText(f.reason)}
+                {f.reason === "objective_weights_not_set" ? (
+                  <>
+                    {" "}
+                    <Link href={goalsHref} className="text-accent hover:underline">
+                      Go to Goals
+                    </Link>
+                  </>
+                ) : null}
               </td>
             )}
           </tr>
         ))}
       </tbody>
     </table>
+    {scaled ? (
+      <p className="text-[12px] text-fg-muted">
+        Only the factors with a value count. Their weights add up to {share(String(known))}, so each is scaled up to
+        make 100%: it counts for its weight ÷ {share(String(known))}. Points are the value × what it counts for.
+      </p>
+    ) : null}
+    </div>
   );
 }
 
@@ -117,7 +160,9 @@ export default async function Opportunities({
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const audienceName = new Map(audiences.map((a) => [a.id, a.name]));
   const findingById = new Map(findings.map((f) => [f.id, f]));
-  const activeObjectives = objectives.filter((o) => o.status === "active");
+  // A goal that has already ended is not offered for new links (one already linked stays).
+  const today = todayIn(await brandTimeZone(org, brand));
+  const activeObjectives = objectives.filter((o) => o.status === "active" && !goalEnded(o.timeframe_end, today));
   const liveAudiences = audiences.filter((a) => a.status !== "archived");
   const activeFindings = findings.filter((f) => f.status === "active");
   const stale = opportunities.filter((o) => o.score.stale).length;
@@ -149,10 +194,13 @@ export default async function Opportunities({
           <Disclosure label="How the score works" openLabel="Hide how the score works">
             <p className="max-w-prose text-[13px] text-fg-muted">
               Each idea gets <GlossaryTerm id="opportunity_score">points out of 100</GlossaryTerm> from the factors below,
-              each counted by its weight. Scored with {weights.methodology}, factor weights{" "}
+              each counted by its weight. Scored with {rulesVersion(weights.methodology)}, factor weights{" "}
               {weights.version === 0 ? "at their defaults" : `version ${weights.version}`}. A factor nobody has assessed is
-              left out, never counted as zero; <GlossaryTerm id="coverage">how much is known</GlossaryTerm> says how much of
-              the weight has information behind it, and under {share(weights.min_coverage)} there is no score.
+              left out, never counted as zero, and the known factors are scaled up to make the whole score. So the score is
+              an average of what is known: rating or linking something that scores below the others lowers it.{" "}
+              <GlossaryTerm id="coverage">How much is known</GlossaryTerm> says how much of the weight that can be known has
+              information behind it (search demand is not measured yet, so it is left out), and under{" "}
+              {share(weights.min_coverage)} there is no score.
             </p>
           </Disclosure>
           {canWrite && stale > 0 ? (
@@ -183,6 +231,8 @@ export default async function Opportunities({
               org={org}
               brand={brand}
               names={{ objective: objectiveName, audience: audienceName }}
+              audiencesHref={`${base}/audiences`}
+              goalsHref={`${base}/objectives`}
               findingById={findingById}
               canWrite={canWrite}
               choices={{
@@ -222,7 +272,21 @@ export default async function Opportunities({
                     <Textarea id="risks" name="risks" maxLength={3100} />
                   </Field>
                   {RATINGS.map((r) => (
-                    <RatingSelect key={r} name={r} id={`new-${r}`} />
+                    <RatingSelect
+                      key={r}
+                      name={r}
+                      id={`new-${r}`}
+                      blocked={
+                        r === "audience_fit" && liveAudiences.length === 0 ? (
+                          <>
+                            Add a customer group first, then rate the fit.{" "}
+                            <Link href={`${base}/audiences`} className="text-accent hover:underline">
+                              Customer groups
+                            </Link>
+                          </>
+                        ) : undefined
+                      }
+                    />
                   ))}
                 </div>
               </Disclosure>
@@ -279,8 +343,8 @@ function Choices({
       <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
         {children.map((c) => (
           <label key={c.id} className="flex items-start gap-2 text-[13px]">
-            <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5" />
-            <span>{c.label}</span>
+            <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5 shrink-0" />
+            <span className="min-w-0 wrap-anywhere">{c.label}</span>
           </label>
         ))}
       </div>
@@ -294,10 +358,14 @@ function OpportunityCard({
   org,
   brand,
   names,
+  audiencesHref,
+  goalsHref,
   findingById,
   canWrite,
   choices,
 }: {
+  audiencesHref: string;
+  goalsHref: string;
   o: Opportunity;
   rank: number | null;
   org: string;
@@ -352,7 +420,7 @@ function OpportunityCard({
       {!score && o.score.reason ? <p className="text-[13px] text-fg-muted">{reasonText(o.score.reason)}</p> : null}
       <Disclosure>
         <div className="flex flex-col gap-3">
-          <Breakdown factors={o.score.factors} scored={score !== null} />
+          <Breakdown factors={o.score.factors} scored={score !== null} goalsHref={goalsHref} />
           <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
             <dt className="text-fg-muted">Goals</dt>
             <dd>{o.objective_ids.map((id) => names.objective.get(id) ?? "Unknown").join(", ") || "None"}</dd>
@@ -397,7 +465,7 @@ function OpportunityCard({
       <div className="flex flex-wrap items-start gap-3">
         {MOVES[o.status].map((m) =>
           m.to === "rejected" ? (
-            <Disclosure key={m.to} label="Reject…" openLabel="Reject…" className="w-full">
+            <Disclosure key={m.to} label="Reject…" openLabel="Don't reject" className="w-full">
               <ActionForm action={move.bind(null, org, brand, o.id, "rejected")} submitLabel="Reject" variant="secondary">
                 <Field id={`reason-${o.id}`} label="Why it is not pursued">
                   <Input id={`reason-${o.id}`} name="reason" required minLength={3} maxLength={500} />
@@ -444,7 +512,26 @@ function OpportunityCard({
         <Disclosure label="Rate it" openLabel="Hide the ratings">
           <ActionForm action={rate.bind(null, org, brand, o.id)} submitLabel="Save ratings" variant="secondary">
             {RATINGS.map((r) => (
-              <RatingSelect key={r} name={r} id={`${o.id}-${r}`} value={o[r]} />
+              <RatingSelect
+                key={r}
+                name={r}
+                id={`${o.id}-${r}`}
+                value={o[r]}
+                blocked={
+                  r === "audience_fit" && o.audience_segment_ids.length === 0 ? (
+                    choices.segment.length === 0 ? (
+                      <>
+                        Add a customer group first, then rate the fit.{" "}
+                        <Link href={audiencesHref} className="text-accent hover:underline">
+                          Customer groups
+                        </Link>
+                      </>
+                    ) : (
+                      "Tick its customer groups under Edit the idea first, then rate the fit."
+                    )
+                  ) : undefined
+                }
+              />
             ))}
           </ActionForm>
         </Disclosure>

@@ -285,6 +285,23 @@
 .cal-chip[data-layout="cell"] .cal-tile {
   border-radius: 5px;
 }
+/* A month day: the topic gets two lines, so posts that start alike ("Match day: …") can be
+   told apart; the full topic is in the chip's title. */
+.cal-chip[data-layout="cell"] {
+  align-items: flex-start;
+}
+.cal-chip[data-layout="cell"] .cal-chip-topic {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Planned for a time that has passed without going out: a warning edge, said in words in the
+   chip's name and title. */
+.cal-chip[data-overdue="true"] {
+  box-shadow: inset 0 0 0 1px var(--mos-warning);
+}
 
 /* Phone: a day shows the tiles of what goes out on it. */
 .cal-dot {

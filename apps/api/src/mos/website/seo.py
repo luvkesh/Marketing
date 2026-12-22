@@ -106,7 +106,7 @@ PLAIN_NAMES: Final = {
     "page_clicks": "Clicks from Google to a page",
     "page_impressions": "Times a page was shown in Google",
     "page_ctr": "Click rate from Google to a page",
-    "page_search_position": "A page's place in Google results",
+    "page_search_position": "Place in Google, one page",
     "landing_sessions": "Visits to landing pages",
     "landing_key_events": "Key actions from landing pages",
     "landing_key_event_rate": "Key actions per visit to a landing page",

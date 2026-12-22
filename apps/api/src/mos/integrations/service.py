@@ -434,6 +434,11 @@ async def _release_credential(
     )
 
 
+# Why a sign-in stopped connecting accounts: its last account was disconnected, so its
+# tokens were deleted (or handed to the worker to withdraw at the provider).
+SIGN_IN_ENDED = "accounts_disconnected"
+
+
 async def _drop_if_unused(
     session: AsyncSession,
     ctx: OrgContext,
@@ -453,6 +458,16 @@ async def _drop_if_unused(
     )
     if still_used is not None:
         return "kept"
+    # A sign-in still open for connecting ends here: without its tokens it cannot connect
+    # anything more, and the person signs in again instead.
+    await session.execute(
+        update(IntegrationSignIn)
+        .where(
+            IntegrationSignIn.credential_id == credential_id,
+            IntegrationSignIn.status == "signed_in",
+        )
+        .values(status="expired", error=SIGN_IN_ENDED)
+    )
     # A sign-in record keeps pointing at it for traceability; detach it first.
     await session.execute(
         update(IntegrationSignIn)

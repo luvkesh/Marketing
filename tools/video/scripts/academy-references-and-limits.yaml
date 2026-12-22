@@ -39,10 +39,25 @@ chapters:
         say:
           - en: Eight photos. One point two million dollars. That is what a New York jury ordered two famous media companies to pay one photographer.
             hi: आठ फ़ोटो। एक दशमलव दो मिलियन डॉलर, यानी बारह लाख डॉलर। न्यूयॉर्क की एक जूरी ने दो मशहूर मीडिया कंपनियों को एक फ़ोटोग्राफ़र को इतना चुकाने का आदेश दिया।
-          - en: He had posted his pictures of the Haiti earthquake on Twitter. The companies used them. One argued that Twitter's terms allowed it. The court did not agree.
+      - id: court
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The Haiti earthquake photos", hi: "हैती भूकंप की तस्वीरें" }
+            lines:
+              - { text: { en: "He posted them on Twitter.", hi: "उसने तस्वीरें Twitter पर डालीं।" }, line: 0 }
+              - { text: { en: "One said the terms allowed it.", hi: "एक ने कहा: शर्तें इजाज़त देती हैं।" }, line: 1 }
+              - { text: { en: "The court said no.", hi: "अदालत ने कहा: नहीं।" }, accent: { en: "no", hi: "नहीं" }, line: 1 }
+              - { text: { en: "Online does not mean free.", hi: "इंटरनेट पर है। मुफ़्त नहीं है।" }, accent: { en: "not mean free", hi: "मुफ़्त नहीं है" }, line: 2 }
+        say:
+          - en: He had posted his pictures of the Haiti earthquake on Twitter. The companies used them.
             say_as: { used: verb }
-            hi: उसने हैती के भूकंप की अपनी तस्वीरें Twitter पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया। एक ने दलील दी कि Twitter की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।
-            speak: { hi: "उसने हैती के भूकंप की अपनी तस्वीरें ट्विटर पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया। एक ने दलील दी कि ट्विटर की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।" }
+            hi: उसने हैती के भूकंप की अपनी तस्वीरें Twitter पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया।
+            speak: { hi: "उसने हैती के भूकंप की अपनी तस्वीरें ट्विटर पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया।" }
+          - en: One argued that Twitter's terms allowed it. The court did not agree.
+            hi: एक ने दलील दी कि Twitter की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।
+            speak: { hi: "एक ने दलील दी कि ट्विटर की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।" }
           - en: Online does not mean free! So how do you show your AI a picture you love, without taking it?
             hi: इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने AI को कैसे दिखाएँ?
             speak: { hi: "इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने ए आई को कैसे दिखाएँ?" }

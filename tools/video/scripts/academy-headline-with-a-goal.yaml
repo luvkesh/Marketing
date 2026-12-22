@@ -107,7 +107,9 @@ chapters:
             hi: See what it wrote पर जाइए। हेडलाइन, आइडिया, मुख्य संदेश और टेक्स्ट। और सबसे ऊपर, Checks passed, waiting for approval।
             speak: { hi: "सी व्हाट इट रोट पर जाइए। हेडलाइन, आइडिया, मुख्य संदेश और टेक्स्ट। और सबसे ऊपर, चेक्स पास्ड, वेटिंग फ़ॉर अप्रूवल।" }
         steps:
-          - { do: ring, target: { role: heading, name: Made by your AI team }, line: 0 }
+          # The waiting post, not the heading over it: the heading's box is as wide as the page,
+          # and the phone films' camera would travel along its empty half.
+          - { do: ring, target: { css: 'section[aria-labelledby="made-by-ai"] >> text="Five hill stations for a cool weekend"' }, line: 0 }
           - { do: zoom, target: { text: Post to approve, exact: true }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: Post to approve, exact: true }, line: 1 }
           - { do: ring, target: { text: "Your cool weekend is closer than you think", exact: true }, line: 1 }

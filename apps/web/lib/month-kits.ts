@@ -138,3 +138,24 @@ export function ideaNote(
     ? "Left out: it breaks a rule"
     : "Left out: needs a closer look";
 }
+
+/** The months a goal runs in, of the months offered ("YYYY-MM" values): those that overlap
+ * its dates (`start`, `end` as YYYY-MM-DD). */
+export function goalMonths<T extends { value: string }>(months: readonly T[], start: string, end: string): T[] {
+  return months.filter((m) => m.value >= start.slice(0, 7) && m.value <= end.slice(0, 7));
+}
+
+/** The button that asks the AI team to make the posts still without a brief. */
+export function makeAllLabel(n: number): string {
+  return n === 1 ? "Have your AI team make the last post" : `Have your AI team make all ${n} posts`;
+}
+
+/** What asking the AI team to make the posts did: `started` briefs drafted, `skipped` posts
+ * that already had a brief (or were being made). */
+export function madeAllLine(started: number, skipped: number): string {
+  const kept = skipped
+    ? ` ${count(skipped, "post", "posts")} already had a brief and ${skipped === 1 ? "was" : "were"} left as ${skipped === 1 ? "it is" : "they are"}.`
+    : "";
+  if (started === 0) return `Nothing new was drafted.${kept}`;
+  return `Your AI team drafted ${count(started, "brief", "briefs")} and sent ${started === 1 ? "it" : "them"} for approval.${kept} Approve each one and it writes the post.`;
+}

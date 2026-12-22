@@ -28,7 +28,7 @@ chapters:
             kicker: { en: "YouTube Shorts, every single day", hi: "यूट्यूब शॉर्ट्स, हर एक दिन" }
             title: { en: "Making a video is the easy part", hi: "वीडियो बनाना तो आसान काम है" }
             value: 200
-            suffix: { en: " billion", hi: " अरब" }
+            suffix: { en: "\u00A0billion", hi: "\u00A0अरब" }
             label: { en: "daily views, on average", hi: "रोज़ के व्यूज़, औसतन" }
             accent: { en: daily views, hi: रोज़ के व्यूज़ }
             source: "Neal Mohan, CEO of YouTube, YouTube blog, 18 June 2025"
@@ -86,6 +86,7 @@ chapters:
           data:
             kicker: { en: "And how long?", hi: "और कितना लंबा?" }
             lines:
+              - { text: { en: "The job sets the length.", hi: "लंबाई भी काम से तय होती है।" }, line: 0 }
               - { text: { en: "The less they know you,", hi: "लोग आपको जितना कम जानते हैं," }, line: 1 }
               - { text: { en: "the shorter the video.", hi: "वीडियो उतना ही छोटा।" }, accent: { en: shorter, hi: छोटा }, line: 1 }
         say:
@@ -227,45 +228,46 @@ chapters:
         route: /videos/new
         setup:
           - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May" }
+          - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs" }
           - { do: click, target: { role: checkbox, name: YouTube Shorts } }
           - { do: click, target: { role: checkbox, name: Instagram post } }
-          - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs" }
-          - { do: click, target: { text: "Said outright", exact: true } }
           - { do: type, target: { css: "#hook_words" }, text: "Goa with kids. The real price?" }
-          - { do: type, target: { css: "#hook_visual" }, text: "A family walks onto an empty Goa beach at sunrise, seen from behind" }
+          - { do: type, target: { css: "#hook_visual" }, text: "A family of four walks onto an empty Goa beach at sunrise, seen from behind" }
           - { do: type, target: { css: "#scene1_visual" }, text: "Two children run into the shallow waves, their parents laughing behind them" }
           - { do: type, target: { css: "#scene1_words" }, text: "Flights, hotel, breakfast" }
-          - { do: select, target: { css: "#scene1_camera" }, option: Handheld }
+          - { do: click, target: { role: button, name: Add a scene } }
           - { do: type, target: { css: "#scene2_visual" }, text: "A hotel breakfast table by the pool, a child reaching for fruit" }
           - { do: type, target: { css: "#scene2_words" }, text: "One price for everything" }
-          - { do: select, target: { css: "#scene2_camera" }, option: From above }
+          - { do: click, target: { role: button, name: Add a scene } }
           - { do: type, target: { css: "#scene3_visual" }, text: "The family watches the sunset from the beach, a kite in the sky" }
-          - { do: type, target: { css: "#scene3_words" }, text: "No hidden costs" }
-          - { do: select, target: { css: "#scene3_camera" }, option: Pull back }
+          - { do: type, target: { css: "#scene3_words" }, text: "No surprises on the bill" }
           - { do: type, target: { css: "#ending_words" }, text: "Message us for May dates" }
           - { do: click, target: { role: button, name: Save and check the plan } }
           - { do: wait, target: { text: "shots to film" } }
+          - { do: goto, route: /videos/new }
         caption: { en: "Video maker: the format goes in first", hi: "Video maker: सबसे पहले फ़ॉर्मैट" }
         say:
-          - en: Now open Video maker, and Plan a video. The format goes in first. The length in seconds, anywhere from six to sixty.
-            hi: अब Video maker खोलिए, और Plan a video। सबसे पहले फ़ॉर्मैट भरा जाता है। सेकंड में लंबाई, छह से साठ के बीच कुछ भी।
-            speak: { hi: "अब वीडियो मेकर खोलिए, और प्लान अ वीडियो। सबसे पहले फ़ॉर्मैट भरा जाता है। सेकंड में लंबाई, छह से साठ के बीच कुछ भी।" }
-          - en: Then the sizes. Tick only where you will post. For Sunrise, that is YouTube Shorts and Instagram Reel, both tall. The video is made once, and cut to each.
-            hi: फिर साइज़। सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करेंगे। Sunrise के लिए YouTube Shorts और Instagram Reel, दोनों खड़े। वीडियो एक बार बनता है, और हर साइज़ में कटता है।
-            speak: { hi: "फिर साइज़। सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करेंगे। सनराइज़ के लिए यूट्यूब शॉर्ट्स और इंस्टाग्राम रील, दोनों खड़े। वीडियो एक बार बनता है, और हर साइज़ में कटता है।" }
-          - en: A saved plan waits here, marked Plan, with its length and sizes. Nothing is made until you ask for it.
-            hi: सेव की हुई योजना यहाँ रुकी रहती है, Plan के निशान के साथ, अपनी लंबाई और साइज़ समेत। जब तक आप न कहें, कुछ नहीं बनता।
-            speak: { hi: "सेव की हुई योजना यहाँ रुकी रहती है, प्लान के निशान के साथ, अपनी लंबाई और साइज़ समेत। जब तक आप न कहें, कुछ नहीं बनता।" }
+          - en: Now open Video maker, and Plan a video. The first card is your format. Give the video a name, and the one idea people should leave with.
+            hi: अब Video maker खोलिए, और Plan a video। पहला कार्ड ही आपका फ़ॉर्मैट है। वीडियो को एक नाम दीजिए, और वह एक आइडिया लिखिए जो लोग साथ लेकर जाएँ।
+            speak: { hi: "अब वीडियो मेकर खोलिए, और प्लान अ वीडियो। पहला कार्ड ही आपका फ़ॉर्मैट है। वीडियो को एक नाम दीजिए, और वह एक आइडिया लिखिए जो लोग साथ लेकर जाएँ।" }
+          - en: Then the sizes. Tick only where you will post. For Sunrise, that is YouTube Shorts and Instagram Reel, both tall.
+            hi: फिर साइज़। सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करेंगे। Sunrise के लिए YouTube Shorts और Instagram Reel, दोनों खड़े।
+            speak: { hi: "फिर साइज़। सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करेंगे। सनराइज़ के लिए यूट्यूब शॉर्ट्स और इंस्टाग्राम रील, दोनों खड़े।" }
+          - en: And the length, in seconds. Fifteen here. The page takes anything from six to sixty.
+            hi: और लंबाई, सेकंड में। यहाँ पंद्रह। पेज छह से साठ सेकंड के बीच कुछ भी ले लेता है।
+          - en: Once the rest of the plan is written and saved, it waits in Video maker, marked Plan, with its length and sizes. Nothing is made until you ask for it.
+            hi: बाक़ी योजना लिखकर सेव कर दीजिए, तो वह Video maker में आपका इंतज़ार करती है। उस पर Plan लिखा होता है, साथ में उसकी लंबाई और साइज़। जब तक आप न कहें, कुछ नहीं बनता।
+            speak: { hi: "बाक़ी योजना लिखकर सेव कर दीजिए, तो वह वीडियो मेकर में आपका इंतज़ार करती है। उस पर प्लान लिखा होता है, साथ में उसकी लंबाई और साइज़। जब तक आप न कहें, कुछ नहीं बनता।" }
         steps:
-          - { do: zoom, target: { label: Length in seconds }, scale: 1.35, line: 0 }
+          - { do: zoom, target: { css: "#title" }, scale: 1.25, line: 0 }
           - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May", line: 0 }
-          - { do: ring, target: { label: Length in seconds }, line: 0 }
+          - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs", line: 0 }
           - { do: click, target: { role: checkbox, name: YouTube Shorts }, line: 1 }
           - { do: click, target: { role: checkbox, name: Instagram post }, line: 1 }
-          - { do: ring, target: { text: "The video is made once and cut to each size" }, line: 1 }
-          - { do: goto, route: /videos, line: 2 }
-          - { do: zoom, target: { testid: video-projects }, scale: 1.4, line: 2 }
-          - { do: ring, target: { text: "15 s · YouTube Shorts, Instagram Reel" }, line: 2 }
+          - { do: ring, target: { label: Length in seconds }, line: 2 }
+          - { do: goto, route: /videos, line: 3 }
+          - { do: zoom, target: { testid: video-projects }, scale: 1.4, line: 3 }
+          - { do: ring, target: { text: "15 s · YouTube Shorts, Instagram Reel" }, line: 3 }
       - id: measure
         type: motion
         motion:

@@ -93,7 +93,7 @@ chapters:
             kicker: { en: "Instagram's own rulebook", hi: "इंस्टाग्राम की अपनी नियम-पुस्तिका" }
             title: { en: "One caption can hold at most", hi: "एक कैप्शन में ज़्यादा से ज़्यादा" }
             value: 2200
-            suffix: { en: " characters", hi: " अक्षर" }
+            suffix: { en: "\u00A0characters", hi: "\u00A0अक्षर" }
             label: { en: "30 hashtags and 20 @ tags. The facts never change.", hi: "30 हैशटैग और 20 @ टैग। तथ्य कभी नहीं बदलते।" }
             accent: { en: "The facts never change", hi: "तथ्य कभी नहीं बदलते" }
             source: "Meta for Developers, IG User Media reference"
@@ -137,15 +137,22 @@ chapters:
         route: /studio
         caption: { en: "Studio: hand the post to your AI team", hi: "Studio: पोस्ट अपनी AI टीम को सौंपिए" }
         say:
-          - en: In AutoGrow X, open Studio. Make a post for me hands a post from your calendar to your AI team. It drafts the brief, writes the post and checks it. You approve.
-            hi: AutoGrow X में Studio खोलिए। Make a post for me आपके कैलेंडर की एक पोस्ट आपकी AI टीम को सौंप देता है। टीम ब्रीफ़ का ड्राफ़्ट बनाती है, पोस्ट लिखती है और उसे जाँचती है। मंज़ूरी आप देते हैं।
-            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। मेक अ पोस्ट फ़ॉर मी आपके कैलेंडर की एक पोस्ट आपकी ए आई टीम को सौंप देता है। टीम ब्रीफ़ का ड्राफ़्ट बनाती है, पोस्ट लिखती है और उसे जाँचती है। मंज़ूरी आप देते हैं।" }
-          - en: Direct it in one line. The message, and the one next step. We only type here. Nothing is sent to the team.
-            hi: एक पंक्ति में निर्देश दीजिए। संदेश, और वह एक अगला क़दम। यहाँ हम सिर्फ़ टाइप कर रहे हैं। टीम को कुछ नहीं भेजा जा रहा।
+          - en: In AutoGrow X, open Studio. One box takes the whole job. A post, a picture or a video. Say what you want, and your AI team makes it. You approve.
+            hi: AutoGrow X में Studio खोलिए। यहाँ एक ही बॉक्स पूरा काम सँभालता है। पोस्ट, तस्वीर या वीडियो। बताइए कि आपको क्या चाहिए, और आपकी AI टीम उसे बना देती है। मंज़ूरी आप देते हैं।
+            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। यहाँ एक ही बॉक्स पूरा काम सँभालता है। पोस्ट, तस्वीर या वीडियो। बताइए कि आपको क्या चाहिए, और आपकी ए आई टीम उसे बना देती है। मंज़ूरी आप देते हैं।" }
+          - en: Direct it in one line. The message, and the one next step.
+            hi: एक पंक्ति में निर्देश दीजिए। संदेश, और वह एक अगला क़दम।
+          - en: Under Where and when, you pick the first channel, and the goal the post serves. We only type here. Nothing is sent to the team.
+            hi: Where and when के नीचे आप पहला चैनल चुनते हैं, और वह लक्ष्य जिसके लिए पोस्ट काम करेगी। यहाँ हम सिर्फ़ टाइप कर रहे हैं। टीम को कुछ नहीं भेजा जा रहा।
+            speak: { hi: "वेयर ऐंड वेन के नीचे आप पहला चैनल चुनते हैं, और वह लक्ष्य जिसके लिए पोस्ट काम करेगी। यहाँ हम सिर्फ़ टाइप कर रहे हैं। टीम को कुछ नहीं भेजा जा रहा।" }
         steps:
-          - { do: ring, target: { text: "Your AI team drafts the brief, writes the post and checks it. You approve." }, line: 0 }
-          - { do: zoom, target: { css: "#auto-say" }, scale: 1.5, line: 1 }
-          - { do: type, target: { css: "#auto-say" }, text: "One clear price, no hidden costs. Next step: message us on WhatsApp.", line: 1 }
+          - { do: ring, target: { text: "say what you want, and your AI team makes it" }, line: 0 }
+          - { do: zoom, target: { css: "#create-words" }, scale: 1.4, line: 1 }
+          - { do: type, target: { css: "#create-words" }, text: "Munnar with the kids, one clear price, no hidden costs. Next step: message us on WhatsApp.", line: 1 }
+          - { do: click, target: { text: "Where and when" }, line: 2 }
+          - { do: scroll, y: 300, line: 2 }
+          - { do: ring, target: { css: "#create-placement" }, line: 2 }
+          - { do: ring, target: { css: "#create-goal" }, line: 2 }
 
   - id: evaluate
     title: { en: "Two versions, one truth", hi: "दो वर्शन, एक सच" }
@@ -166,9 +173,12 @@ chapters:
           - en: And below it, a version for each channel. Instagram, approved. Facebook, being checked.
             hi: और उसके नीचे, हर चैनल का अपना वर्शन। इंस्टाग्राम वाला मंज़ूर हो चुका है। फ़ेसबुक वाले की जाँच चल रही है।
         steps:
+          - { do: zoom, target: { text: "Next step: message us on WhatsApp" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Next step: message us on WhatsApp" }, line: 0 }
           - { do: click, target: { role: link, name: "Version 1: Munnar with the kids, one clear price" }, line: 1 }
+          - { do: zoom, target: { text: "Main message" }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "Main message" }, line: 1 }
+          - { do: zoom, target: { testid: adaptations }, scale: 1.6, line: 2 }
           - { do: ring, target: { testid: adaptations }, line: 2 }
       - id: counted
         type: app
@@ -184,8 +194,10 @@ chapters:
           - { do: click, target: { role: button, name: Continue }, line: 0 }
           - { do: wait, target: { text: "/ 2200 characters" } }
           - { do: click, target: { label: "Use Misty hill road at sunrise" }, line: 0 }
+          - { do: zoom, target: { text: "/ 2200 characters" }, scale: 1.7, line: 1 }
           - { do: ring, target: { text: "/ 2200 characters" }, line: 1 }
           - { do: ring, target: { text: "/ 30 hashtags" }, line: 1 }
+          - { do: zoom, target: { role: link, name: "Instagram Platform: IG User Media" }, scale: 1.5, line: 1 }
           - { do: ring, target: { role: link, name: "Instagram Platform: IG User Media" }, line: 1 }
       - id: two-tellings
         type: motion

@@ -150,6 +150,7 @@ chapters:
             hi: सवाल वैसे टाइप कीजिए जैसे किसी एक्सपर्ट से पूछते। पेज, सर्च, तीनों पड़ाव, और सबूत।
         steps:
           - { do: ring, target: { text: "Ask anything, find any page, or hand your AI team a job." }, line: 0 }
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Our May family trips page went up three weeks ago. It does not show for 'goa family holiday in may'. Go stage by stage: crawl, index, serve. What could stop it at each, and what evidence would prove it?", line: 1 }
 
   - id: evaluate

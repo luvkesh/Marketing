@@ -29,7 +29,7 @@ chapters:
             title: { en: "It quit social media in one day", hi: "एक ही दिन में सोशल मीडिया छोड़ दिया" }
             value: 900
             prefix: { en: "almost ", hi: "क़रीब " }
-            suffix: { en: " pubs", hi: " पब" }
+            suffix: { en: "\u00A0pubs", hi: "\u00A0पब" }
             label: { en: "Every Facebook, Instagram and Twitter account, closed", hi: "हर फ़ेसबुक, इंस्टाग्राम और ट्विटर अकाउंट बंद" }
             accent: { en: closed, hi: बंद }
             source: "AFP in Business Standard, 16 April 2018"
@@ -157,6 +157,7 @@ chapters:
             hi: इसे वैसे लिखिए जैसे एक डायरेक्टर लिखता। ग्राहक, लक्ष्य, समय, एक सीमा, और छोड़ने की सूची।
         steps:
           - { do: ring, target: { text: "pass requests to the AI team" }, line: 0 }
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Customers: parents in Pune and Mumbai. Goal: 30 family bookings for May trips. I have 2 hours a week. Pick at most 4 channels, give the job of each, and tell me which to skip and why.", line: 1 }
 
   - id: evaluate
@@ -228,7 +229,9 @@ chapters:
             hi: इसे पढ़िए। अगर यह आपके फ़ैसले से मेल खाती है, तो Approve दबाइए। उसके बाद वह वर्शन कभी नहीं बदलता।
             speak: { hi: "इसे पढ़िए। अगर यह आपके फ़ैसले से मेल खाती है, तो अप्रूव दबाइए। उसके बाद वह वर्शन कभी नहीं बदलता।" }
         steps:
+          - { do: zoom, target: { text: "Instagram and Facebook, to be discovered" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Instagram and Facebook, to be discovered" }, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
           - { do: ring, target: { text: "Someone other than its writer approves each version" }, line: 1 }
           - { do: scroll, y: 280, line: 2 }
           - { do: ring, target: { role: button, name: Approve }, line: 2 }

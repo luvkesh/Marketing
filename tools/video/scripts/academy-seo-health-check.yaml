@@ -67,8 +67,7 @@ chapters:
             kicker: { en: "The AutoGrow X health check", hi: "AutoGrow X का Health check" }
             title: { en: "On every page it reads, it looks for", hi: "जो भी पेज यह पढ़ता है, उसमें ढूँढता है" }
             value: 15
-            suffix: { en: " kinds", hi: " तरह" }
-            label: { en: "of problem. Checked by code, the same way every time.", hi: "की दिक़्क़तें। जाँच कोड से, हर बार एक ही तरह।" }
+            label: { en: "kinds of problem. Checked by code, the same way every time.", hi: "तरह की दिक़्क़तें। जाँच कोड से, हर बार एक ही तरह।" }
             accent: { en: "by code", hi: "कोड से" }
             source: "AutoGrow X, Website health check"
             line: 0
@@ -115,25 +114,25 @@ chapters:
         route: /research/website
         caption: { en: "Research, Our website: each read runs the check", hi: "Research, Our website: हर बार पढ़ने पर जाँच चलती है" }
         say:
-          - en: The check runs each time your site is read. Open Research, then Our website. Only pages your site's own reading rules allow are read, and nothing on your site changes.
-            hi: जब भी आपकी साइट पढ़ी जाती है, जाँच चलती है। Research खोलिए, फिर Our website। सिर्फ़ वही पेज पढ़े जाते हैं जिनकी इजाज़त आपकी साइट के अपने नियम देते हैं, और आपकी साइट पर कुछ नहीं बदलता।
+          - en: The check runs each time your site is read. Open Research, then Our website.
+            hi: जब भी आपकी साइट पढ़ी जाती है, जाँच चलती है। Research खोलिए, फिर Our website।
             say_as: { read: past }
-            speak: { hi: "जब भी आपकी साइट पढ़ी जाती है, जाँच चलती है। रिसर्च खोलिए, फिर आवर वेबसाइट। सिर्फ़ वही पेज पढ़े जाते हैं जिनकी इजाज़त आपकी साइट के अपने नियम देते हैं, और आपकी साइट पर कुछ नहीं बदलता।" }
-          - en: Type your domain, choose how many pages, up to fifty, and confirm that the site is yours. We stop here, because this practice site has been read already.
-            hi: अपना डोमेन टाइप कीजिए, चुनिए कि कितने पेज पढ़ने हैं, ज़्यादा से ज़्यादा पचास, और पुष्टि कीजिए कि साइट आपकी है। हम यहीं रुकते हैं, क्योंकि यह अभ्यास साइट पहले ही पढ़ी जा चुकी है।
-            say_as: { read: past }
-          - en: Below is that read. Three pages listed. Two captured. One refused, because it answered an error.
-            hi: नीचे वही नतीजा है। तीन पेज सूची में। दो पढ़ लिए गए। एक नहीं पढ़ा गया, क्योंकि उसने एरर दिया।
+            speak: { hi: "जब भी आपकी साइट पढ़ी जाती है, जाँच चलती है। रिसर्च खोलिए, फिर आवर वेबसाइट।" }
+          - en: Type your domain, choose how many pages, up to fifty, and confirm that the site is yours.
+            hi: अपना डोमेन टाइप कीजिए, चुनिए कि कितने पेज पढ़ने हैं, ज़्यादा से ज़्यादा पचास, और पुष्टि कीजिए कि साइट आपकी है।
+          - en: It starts with the home page, then the pages closest to it, and it opens only the pages your site's own reading rules allow. Nothing on your site changes.
+            hi: यह होम पेज से शुरू करता है, फिर उसके सबसे पास वाले पेज लेता है, और सिर्फ़ वही पेज खोलता है जिनकी इजाज़त आपकी साइट के अपने नियम देते हैं। आपकी साइट पर कुछ नहीं बदलता।
+          - en: We stop here, because this practice site has been read already. Press the button only for a site that is yours.
+            hi: हम यहीं रुकते हैं, क्योंकि यह अभ्यास साइट पहले ही पढ़ी जा चुकी है। बटन सिर्फ़ उसी साइट के लिए दबाइए जो आपकी अपनी हो।
             say_as: { read: past }
         steps:
-          - { do: ring, target: { text: "Only pages your site's reading rules (robots.txt) allow are read" }, line: 0 }
-          - { do: zoom, target: { role: region, name: Read our website }, scale: 1.9, line: 1 }
-          - { do: type, target: { css: "#domain" }, text: "sunriseholidays.wordpress.simulated.invalid", line: 1 }
-          - { do: ring, target: { text: "This is the brand" }, line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
-          - { do: scroll, target: { text: "Pages of the latest read" }, line: 2 }
-          - { do: ring, target: { text: "2 pages read" }, line: 2 }
-          - { do: ring, target: { text: "The site answered with an error (status 404)." }, line: 2 }
+          - { do: ring, target: { role: heading, name: Our website }, line: 0 }
+          - { do: zoom, target: { role: region, name: Read our website }, scale: 2.3, line: 0 }
+          - { do: type, target: { css: "#domain" }, text: "sunriseholidays.example", line: 1 }
+          - { do: ring, target: { label: Most pages }, line: 1 }
+          - { do: click, target: { label: "This is the brand" }, line: 1 }
+          - { do: ring, target: { text: "The home page first, then the shallowest pages" }, line: 2 }
+          - { do: ring, target: { role: button, name: Read the website }, line: 3 }
 
   - id: evaluate
     title: { en: "Read the findings like a director", hi: "नतीजों को डायरेक्टर की तरह पढ़िए" }

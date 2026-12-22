@@ -269,6 +269,17 @@ fewer words on a line: a long title or label is the usual cause, and shorter wor
 cure. `rehearse` checks every shape the script asks for. A script with `card` scenes cannot
 ask for the narrow shapes; use motion scenes.
 
+## Lessons of a course
+
+An Academy lesson that has a `ref` in the app's course file
+(`apps/api/src/mos/academy/course.yaml`, its number in the plan, such as `"07.02"`) says where
+it stands: "Chapter 7 · Lesson 2" over the title on its title card, and "Next" with the
+following lesson's title on its end card. Nothing is written in the script for it. The
+number is the plan's, so it stays the same when lessons are added to the course later; the
+next lesson is the one after it in the course file. A change to either draws the film again.
+The words of the two lines are in `mosvideo/series.py`, per language; a language without
+them gets no lines.
+
 ## Writing the lines
 
 Follow the voice recipe (`voice/README.md` in the project files): whole spoken sentences,

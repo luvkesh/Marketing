@@ -94,6 +94,7 @@ async def request(
     language: str = "en-IN",
     voice: str | None = None,
     voice_over: bool = False,
+    platform_sound: video_plan.PlatformSound | None = None,
     presenter_id: UUID | None = None,
     product_version_id: UUID | None = None,
     music_version_id: UUID | None = None,
@@ -106,6 +107,7 @@ async def request(
         raise ProblemError(409, "director_unavailable", "the AI director is not switched on yet")
     board = placeholder(idea, inception, pace, target_seconds, hook_words, ending_words, language)
     board.narration.voice = voice
+    board.platform_sound = platform_sound
     row = await video_maker.create_project(
         session,
         ctx,
@@ -241,6 +243,7 @@ def storyboard_from(
             }
         ),
         narration=before.narration,
+        platform_sound=before.platform_sound,
         why=plan.why,
     )
 

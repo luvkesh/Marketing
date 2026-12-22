@@ -80,7 +80,8 @@ describe("integration problems", () => {
     const state = problemState({
       status: 422,
       code: "connection_failed",
-      title: "Unprocessable Entity",
+      // The API's own shape (integrations/service.py): a fixed title, the platform's reason in the detail.
+      title: "the platform did not accept the connection",
       detail: "email sending isn't set up for this app yet",
     });
     expect(state).toEqual({ error: "The platform did not accept the connection.", details: ["Email sending isn't set up for this app yet."] });

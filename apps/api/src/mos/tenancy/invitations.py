@@ -75,14 +75,16 @@ async def check_brands(
     if brand_ids is None:
         if ctx.brand_ids is not None:
             raise ProblemError(
-                403, "forbidden", "you can only give access to the brands you work on"
+                403, "exceeds_own_brands", "you can only give access to the brands you work on"
             )
         return None
     unique = sorted(set(brand_ids))
     if not unique:
         raise ProblemError(422, "validation_failed", "choose at least one brand, or all brands")
     if ctx.brand_ids is not None and not set(unique) <= ctx.brand_ids:
-        raise ProblemError(403, "forbidden", "you can only give access to the brands you work on")
+        raise ProblemError(
+            403, "exceeds_own_brands", "you can only give access to the brands you work on"
+        )
     found = set(
         await session.scalars(
             select(Brand.id).where(Brand.organization_id == ctx.org_id, Brand.id.in_(unique))
@@ -91,6 +93,26 @@ async def check_brands(
     if found != set(unique):
         raise ProblemError(422, "unknown_brand", "a chosen brand is not in this organization")
     return unique
+
+
+def check_may_withdraw(ctx: OrgContext, invitation: Invitation) -> None:
+    """The same rules as for changing a member: only owners withdraw an owner invitation,
+    nobody withdraws one that gives more than they hold, and a manager limited to some brands
+    withdraws only invitations to brands among theirs (never to every brand)."""
+    if invitation.role == "owner" and ctx.role != "owner":
+        raise ProblemError(403, "forbidden", "only owners can withdraw an owner invitation")
+    if not permissions_for(invitation.role) <= ctx.permissions:
+        raise ProblemError(
+            403,
+            "exceeds_own_permissions",
+            "this invitation gives permissions you do not hold",
+        )
+    if ctx.brand_ids is not None and (
+        invitation.brand_ids is None or not set(invitation.brand_ids) <= ctx.brand_ids
+    ):
+        raise ProblemError(
+            403, "exceeds_own_brands", "this invitation is for brands you do not work on"
+        )
 
 
 async def _is_member(session: AsyncSession, org_id: UUID, email: str) -> bool:
@@ -147,6 +169,8 @@ async def create_invitation(
         )
         .with_for_update()
     ):
+        # Replacing withdraws the old link: allowed only to someone who could withdraw it.
+        check_may_withdraw(ctx, old)
         old.status, old.revoked_at = "revoked", now
         replaced = True
         await session.flush()
@@ -203,8 +227,7 @@ async def revoke_invitation(
     invitation = await session.get(Invitation, invitation_id, with_for_update=True)
     if invitation is None or invitation.organization_id != ctx.org_id:
         raise not_found("invitation")
-    if invitation.role == "owner" and ctx.role != "owner":
-        raise ProblemError(403, "forbidden", "only owners can withdraw an owner invitation")
+    check_may_withdraw(ctx, invitation)
     if invitation.status != "pending":
         raise ProblemError(409, f"invitation_{invitation.status}", "the invitation is closed")
     invitation.status, invitation.revoked_at = "revoked", now
@@ -255,6 +278,15 @@ async def _open(
     if invitation.expires_at <= now:
         raise ProblemError(
             409, "invitation_expired", "this invitation has expired; ask for a new one"
+        )
+    # Suspended by the platform operator: nobody joins until it is resumed, as nobody in it
+    # reads or changes anything (``mos.api.deps``).
+    org_status = await session.scalar(select(Organization.status).where(Organization.id == org_id))
+    if org_status == "suspended":
+        raise ProblemError(
+            409,
+            "organization_suspended",
+            "this organization is suspended; nobody can join it until it is resumed",
         )
     return invitation
 
@@ -360,6 +392,8 @@ async def accept(
             # Someone removed earlier and invited again.
             before = {"role": membership.role, "status": membership.status}
             membership.role = invitation.role
+            # Invitations give built-in roles: an own role held before goes.
+            membership.custom_role_id = None
             membership.brand_ids = invitation.brand_ids
             membership.status = "active"
             await session.flush()

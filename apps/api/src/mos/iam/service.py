@@ -243,6 +243,21 @@ async def update_membership(
             lacking,
         )
     new_role = CUSTOM if custom_role_id is not None else role
+    restoring = status == "active" and membership.status != "active"
+    if restoring and new_role is None and membership.role == CUSTOM:
+        # Restored into their own role only while it is in use: a retired role gives no
+        # rights, so they would be a member who can open nothing.
+        kept = (
+            await custom_roles.active_role(session, ctx.org_id, membership.custom_role_id)
+            if membership.custom_role_id is not None
+            else None
+        )
+        if kept is None:
+            raise ProblemError(
+                409,
+                "role_archived",
+                "their own role was retired; choose another role for them to restore them",
+            )
     losing_owner = membership.role == "owner" and (
         (new_role is not None and new_role != "owner") or status == "revoked"
     )

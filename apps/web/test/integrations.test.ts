@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
 import {
+  connectOffers,
   directlyConnectable,
+  platformBrings,
   platformLabel,
   platformLogo,
   providerLabel,
   signInMessage,
   signInOpen,
+  signInPick,
   statusLabel,
   statusTone,
   syncSummary,
@@ -123,5 +126,33 @@ describe("platform sign-ins", () => {
     expect(platformLogo("whatsapp_cloud")).toBe("whatsapp");
     expect(platformLogo("search_console")).toBe("search_console");
     expect(platformLogo("amazon_ses")).toBe("amazon_ses");
+  });
+});
+
+describe("connect tiles", () => {
+  const c = (platform: string, connectable: boolean, sign_in: string | null, token = false) => ({
+    platform,
+    connectable,
+    sign_in,
+    token_sign_in: token ? { fields: [], how_to: "https://example.test" } : null,
+  });
+
+  it("offers sign-in and token platforms, open ones first, best known first", () => {
+    const offers = connectOffers([
+      c("simulated_social", true, null),
+      c("ga4", true, "google"),
+      c("facebook_pages", false, "meta"),
+      c("telegram", true, null, true),
+      c("instagram", false, "meta"),
+      c("amazon_ses", true, null),
+    ]);
+    expect(offers.map((o) => o.platform)).toEqual(["ga4", "telegram", "instagram", "facebook_pages"]);
+  });
+
+  it("says what each platform brings and what a sign-in picks", () => {
+    expect(platformBrings("ga4")).toBe("Visits, sign-ups and sales on your website.");
+    expect(platformBrings("something_new")).toBe("Numbers and posts for this platform.");
+    expect(signInPick("facebook_pages")).toBe("Page");
+    expect(signInPick("instagram")).toBe("account");
   });
 });

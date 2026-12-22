@@ -4559,6 +4559,58 @@
         "title": "ArmOut",
         "type": "object"
       },
+      "AskedPlanOut": {
+        "properties": {
+          "billing": {
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "title": "Billing",
+            "type": "string"
+          },
+          "catalogue_key": {
+            "description": "The plan to set: the newest price list's version.",
+            "title": "Catalogue Key",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "plan": {
+            "description": "The price list's plan key (growth).",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "name",
+          "catalogue_key",
+          "billing",
+          "note",
+          "created_at"
+        ],
+        "title": "AskedPlanOut",
+        "type": "object"
+      },
       "AspectRatio": {
         "properties": {
           "height": {
@@ -33349,7 +33401,7 @@
         "type": "object"
       },
       "PaceOut": {
-        "description": "A straight-line forecast from what is used so far: never a measured number.",
+        "description": "A straight-line forecast from what is used so far: never a measured number. Money set\naside for days still to come (a running campaign's reservation up to its last day) is\ncounted once and not carried forward as a daily rate.",
         "properties": {
           "classification": {
             "const": "forecast",
@@ -33366,7 +33418,7 @@
                 "type": "null"
               }
             ],
-            "description": "Used so far for each day gone.",
+            "description": "Used so far for each day gone, without money set aside for days still to come. Null when there is no rate: nothing is used, or all of it is set aside for later days.",
             "title": "Daily Rate Minor"
           },
           "days_elapsed": {
@@ -35450,6 +35502,137 @@
         "title": "PlanAssignment",
         "type": "object"
       },
+      "PlanChoiceOut": {
+        "properties": {
+          "autopilot": {
+            "description": "False: work runs only when asked, never on a schedule.",
+            "title": "Autopilot",
+            "type": "boolean"
+          },
+          "brands": {
+            "title": "Brands",
+            "type": "integer"
+          },
+          "credits_month": {
+            "title": "Credits Month",
+            "type": "integer"
+          },
+          "current": {
+            "description": "The organization is on this plan now.",
+            "title": "Current",
+            "type": "boolean"
+          },
+          "features": {
+            "description": "What it adds: campaigns, ads, insights, team_tools.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "key": {
+            "description": "The price list's plan key (payg, starter, growth, scale).",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "posts_month": {
+            "title": "Posts Month",
+            "type": "integer"
+          },
+          "price_month_minor": {
+            "description": "Before GST, in minor units of `currency`.",
+            "title": "Price Month Minor",
+            "type": "integer"
+          },
+          "price_month_with_gst_minor": {
+            "title": "Price Month With Gst Minor",
+            "type": "integer"
+          },
+          "price_year_minor": {
+            "description": "Paying yearly, before GST (`yearly_months_charged` months for twelve).",
+            "title": "Price Year Minor",
+            "type": "integer"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "price_month_minor",
+          "price_month_with_gst_minor",
+          "price_year_minor",
+          "credits_month",
+          "seats",
+          "brands",
+          "posts_month",
+          "autopilot",
+          "features",
+          "current"
+        ],
+        "title": "PlanChoiceOut",
+        "type": "object"
+      },
+      "PlanChoicesOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "gst_basis_points": {
+            "title": "Gst Basis Points",
+            "type": "integer"
+          },
+          "pay_online": {
+            "description": "False: paying online is not built yet; an ask goes to the provider, who sets the plan up.",
+            "title": "Pay Online",
+            "type": "boolean"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanChoiceOut"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "price_list_version": {
+            "title": "Price List Version",
+            "type": "integer"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanRequestOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The open ask for another plan, if any."
+          },
+          "yearly_months_charged": {
+            "title": "Yearly Months Charged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "gst_basis_points",
+          "yearly_months_charged",
+          "price_list_version",
+          "plans",
+          "request",
+          "pay_online"
+        ],
+        "title": "PlanChoicesOut",
+        "type": "object"
+      },
       "PlanIssueOut": {
         "properties": {
           "code": {
@@ -35466,6 +35649,103 @@
           "message"
         ],
         "title": "PlanIssueOut",
+        "type": "object"
+      },
+      "PlanRequestIn": {
+        "properties": {
+          "billing": {
+            "default": "monthly",
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "title": "Billing",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "plan": {
+            "pattern": "^[a-z][a-z0-9_]{1,30}$",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "PlanRequestIn",
+        "type": "object"
+      },
+      "PlanRequestOut": {
+        "properties": {
+          "billing": {
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "title": "Billing",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "done",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plan",
+          "billing",
+          "note",
+          "status",
+          "requested_by",
+          "created_at"
+        ],
+        "title": "PlanRequestOut",
         "type": "object"
       },
       "PlanReviewOut": {
@@ -51669,6 +51949,17 @@
             ],
             "description": "Its plan (the default plan when none was assigned).",
             "title": "Plan Key"
+          },
+          "plan_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskedPlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The plan the business asked for on Plan & usage, if open."
           },
           "purge_after": {
             "anyOf": [
@@ -114884,6 +115175,154 @@
           }
         ],
         "summary": "Get Plan",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/plan/choices": {
+      "get": {
+        "description": "The plans the organization can move to, from the newest price list, with the one it\nis on marked, and its open ask for another plan.",
+        "operationId": "plan_choices_api_v1_orgs__org_id__plan_choices_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanChoicesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Choices",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/plan/request": {
+      "delete": {
+        "description": "Take back the open ask (404 when there is none).",
+        "operationId": "withdraw_plan_request_api_v1_orgs__org_id__plan_request_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Plan Request",
+        "tags": [
+          "plan"
+        ]
+      },
+      "put": {
+        "description": "Ask the provider to move the organization to a plan from the price list (``org.update``:\nthe Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the\nprice list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.",
+        "operationId": "ask_for_plan_api_v1_orgs__org_id__plan_request_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask For Plan",
         "tags": [
           "plan"
         ]

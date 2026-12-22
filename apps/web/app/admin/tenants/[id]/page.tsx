@@ -9,6 +9,7 @@ import { ChannelLogo } from "@/components/channel-logo";
 import { ADMIN_SIGN_IN, adminApi } from "@/lib/admin";
 import { type ArtName, pageArtStyle } from "@/lib/art";
 import { LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
+import { catalogueKeyFor } from "@/lib/plan-choices";
 import {
   TENANT_STATUS,
   TENANT_VIEWS,
@@ -184,6 +185,7 @@ async function Overview({
 }) {
   const t = detail.tenant;
   const { data: plans } = await client.GET("/admin/v1/plans");
+  const askedKey = t.plan_request ? catalogueKeyFor(t.plan_request, plans ?? []) : null;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Section title="Details" art="clipboard-list">
@@ -259,6 +261,20 @@ async function Overview({
             );
           })}
         </ul>
+        {t.plan_request ? (
+          <InlineAlert
+            tone="info"
+            title={`Asked for ${t.plan_request.name} (${t.plan_request.billing}) on ${day(t.plan_request.created_at)}`}
+          >
+            {t.plan_request.note ? <p>&ldquo;{t.plan_request.note}&rdquo;</p> : null}
+            <p>Set up the bill with them, then change the plan below. Changing the plan closes the request.</p>
+            {askedKey === null ? (
+              <p>
+                {t.plan_request.name} is not in the plan catalogue yet: run <code>mos.cli plans-sync</code> first.
+              </p>
+            ) : null}
+          </InlineAlert>
+        ) : null}
         {change ? (
           <ActionForm
             resetOnSuccess
@@ -269,7 +285,11 @@ async function Overview({
             className="mt-2 flex flex-col gap-3 border-t border-border pt-4"
           >
             <Field id="plan-key" label="New plan">
-              <Select id="plan-key" name="plan_key" defaultValue={detail.plan.key}>
+              <Select
+                id="plan-key"
+                name="plan_key"
+                defaultValue={askedKey ?? detail.plan.key}
+              >
                 {(plans ?? []).map((p) => (
                   <option key={p.key} value={p.key}>
                     {p.name}
@@ -278,7 +298,14 @@ async function Overview({
               </Select>
             </Field>
             <Field id="plan-reason" label="Reason for the change" hint="Kept in its audit log.">
-              <Input id="plan-reason" name="reason" minLength={3} maxLength={500} required />
+              <Input
+                id="plan-reason"
+                name="reason"
+                minLength={3}
+                maxLength={500}
+                required
+                defaultValue={t.plan_request ? "Asked for it on Plan & usage" : undefined}
+              />
             </Field>
           </ActionForm>
         ) : null}

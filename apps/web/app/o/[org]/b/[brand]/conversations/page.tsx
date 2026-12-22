@@ -5,8 +5,10 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { engagementLine, matchLine, missingNote, threadView } from "@/lib/conversations";
+import { engagementLine, matchLine, notYetLine, threadView } from "@/lib/conversations";
+import { bodyAfterTitle } from "@/lib/inbox";
 import { inZone } from "@/lib/publishing";
+import { zoneLabel } from "@/lib/when";
 
 import {
   addSource,
@@ -121,7 +123,7 @@ export default async function Conversations({
     <>
       <PageHeader
         title="Community threads"
-        description={`Where people talk about what you sell, beyond your own accounts: Reddit, Discord, Stack Exchange, Hacker News and the web. Every reply says it comes from your brand, follows that community's rules, and is approved by someone other than its writer. Where a platform does not let apps post, you post it yourself and paste the link. Times are in ${zone}.`}
+        description={`Where people talk about what you sell, beyond your own accounts: Reddit, Discord, Stack Exchange, Hacker News and the web. Every reply says it comes from your brand, follows that community's rules, and is approved by someone other than its writer. Where a platform does not let apps post, you post it yourself and paste the link. Times are in ${zoneLabel(zone)}.`}
       />
       <section aria-labelledby="sources" className="mb-6 flex flex-col gap-3">
         <h2 id="sources" className="text-[15px] font-semibold">
@@ -188,7 +190,7 @@ export default async function Conversations({
           <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" aria-label="Not connected yet">
             {missing.map((p) => (
               <li key={p.platform}>
-                {PLATFORM[p.platform] ?? p.platform}: {p.missing ? `not connected yet. It needs ${missingNote(p.missing)}` : "not available yet"}.
+                {notYetLine(PLATFORM[p.platform] ?? p.platform)}
               </li>
             ))}
           </ul>
@@ -328,7 +330,7 @@ function ThreadItem({
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {t.title ? <p className="font-medium">{t.title}</p> : null}
-        <p className="whitespace-pre-wrap wrap-anywhere text-[13px]">{t.text}</p>
+        {bodyAfterTitle(t.title, t.text) ? <p className="whitespace-pre-wrap wrap-anywhere text-[13px]">{t.text}</p> : null}
         <div className="flex flex-wrap gap-x-4 text-[13px] text-fg-muted">
           <span>Why: {matchLine(t.matched)}</span>
           <a className="text-accent hover:underline" href={t.url} target="_blank" rel="noreferrer">

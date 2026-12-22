@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  bodyAfterTitle,
   canReplyNow,
   channelName,
   inboxHref,
   isNotSent,
   kindCount,
   kindFilter,
+  lastNotSent,
   needsPersonCount,
+  personReason,
   ownPage,
   progressLabel,
   replyLimit,
@@ -96,5 +99,33 @@ describe("one inbox", () => {
     expect(replyLimit("review", "google_play")).toBe(350);
     expect(replyLimit("message", "whatsapp")).toBe(4096);
     expect(replyLimit("comment", "instagram")).toBeUndefined();
+  });
+
+  it("prints a thread's body only when it adds to the title", () => {
+    const t = "flights came up again at work today. Half the team has a story about it.";
+    expect(bodyAfterTitle(t, t)).toBe("");
+    expect(bodyAfterTitle(t, `  ${t}\n`)).toBe("");
+    expect(bodyAfterTitle("Refund help", "Refund help. I waited 3 weeks.")).toBe("Refund help. I waited 3 weeks.");
+    expect(bodyAfterTitle(null, "hello")).toBe("hello");
+  });
+
+  it("says why a person only while the item needs one", () => {
+    expect(personReason("needs_person", "escalation_terms@1: refund or compensation (refund)")).toBe(
+      "refund or compensation (refund)",
+    );
+    expect(personReason("other", "escalation_terms@1: refund or compensation (refund)")).toBeNull();
+    expect(personReason("needs_person", null)).toBeNull();
+  });
+
+  it("gives back a refused reply's words and reason", () => {
+    expect(
+      lastNotSent([
+        { status: "failed", text: "Sorry, we will call you", reason: "The platform refused it: simulated rejection" },
+        { status: "sent", text: "older", reason: null },
+      ]),
+    ).toEqual({ text: "Sorry, we will call you", reason: "The platform refused it: simulated rejection" });
+    expect(lastNotSent([{ status: "sent", text: "x", reason: null }])).toBeNull();
+    expect(lastNotSent([{ status: "failed", text: "x", reason: " " }])).toEqual({ text: "x", reason: null });
+    expect(lastNotSent([])).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { engagementLine, matchLine, matchReason, missingNote, readLine, threadView } from "@/lib/conversations";
+import { engagementLine, matchLine, matchReason, notYetLine, readLine, threadView } from "@/lib/conversations";
 import { visibleNav } from "@/lib/nav";
 
 describe("conversations", () => {
@@ -27,9 +27,9 @@ describe("community threads in plain words", () => {
     expect(engagementLine({})).toBe("");
   });
 
-  it("leaves internal decision numbers out of what a platform still needs", () => {
-    expect(missingNote("a web search API and its key (open decision OD-04)")).toBe("a web search API and its key");
-    expect(missingNote("no reader built yet")).toBe("no reader built yet");
+  it("says a platform is not ready without the operator's set-up needs", () => {
+    expect(notYetLine("Reddit")).toBe("Not available yet: AutoGrow X is finishing its link with Reddit.");
+    expect(notYetLine("Reddit")).not.toMatch(/secret|key|approve/i);
   });
 });
 

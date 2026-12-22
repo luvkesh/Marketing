@@ -18,6 +18,7 @@ import {
   lookPrice,
   mostItCosts,
 } from "@/lib/photo-shoot";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import type { PictureResult } from "./actions";
 import { type Goal, type PlanPost, PostFromPicture } from "./post-from-picture";
@@ -157,6 +158,7 @@ export function PhotoShoot({
   const [shape, setShape] = useState<Shape>(shapes[0] ?? "1:1");
   const [colour, setColour] = useState("#0f766e");
   const [step, setStep] = useState<string | null>(null);
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [pictures, setPictures] = useState<Picture[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
@@ -258,7 +260,7 @@ export function PhotoShoot({
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[26rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
       <form
         className="flex flex-col gap-6"
         onSubmit={(e) => {
@@ -414,7 +416,11 @@ export function PhotoShoot({
           </p>
           {error ? <InlineAlert tone="danger" title={error} /> : null}
           <div className="flex items-center gap-3">
-            <Button type="submit" disabled={step !== null || chosen.size === 0} className="rounded-full px-6 py-2.5 text-[15px]">
+            <Button
+              type="submit"
+              disabled={!hydrated || step !== null || chosen.size === 0}
+              aria-busy={!hydrated || step !== null}
+              className="rounded-full px-6 py-2.5 text-[15px]">
               <Sparkles aria-hidden="true" className="mr-1.5 size-4" />
               {step ? "Working…" : "Make pictures"}
             </Button>

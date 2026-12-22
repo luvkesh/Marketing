@@ -79,14 +79,14 @@ export function WeightAllocator({
       </div>
       <ul className="flex flex-col gap-4">
         {objectives.map((o, i) => (
-          <li key={o.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1">
-            <label htmlFor={`range-${o.id}`} className="flex items-center gap-2 text-sm font-medium">
+          <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
+            <label htmlFor={`range-${o.id}`} className="flex min-w-0 items-center gap-2 text-sm font-medium">
               <span
                 aria-hidden
-                className="inline-block size-2.5 rounded-full"
+                className="inline-block size-2.5 shrink-0 rounded-full"
                 style={{ background: PALETTE[i % PALETTE.length] }}
               />
-              {o.name}
+              <span className="min-w-0 wrap-anywhere">{o.name}</span>
             </label>
             <span className="text-right text-sm tabular-nums text-fg-muted">
               {preview ? `${(preview[o.id] ?? 0).toFixed(1)}%` : "-"}
@@ -111,7 +111,7 @@ export function WeightAllocator({
               max={100}
               value={raw[o.id] ?? 0}
               onChange={(e) => set(o.id, Number(e.target.value))}
-              className="h-8 w-20 rounded-md border border-border bg-surface px-2 text-right text-sm tabular-nums"
+              className="h-8 w-20 rounded-md border border-border bg-surface px-2 text-right text-[16px] tabular-nums sm:pointer-fine:text-sm"
             />
           </li>
         ))}

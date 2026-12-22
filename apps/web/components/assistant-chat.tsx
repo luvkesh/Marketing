@@ -63,6 +63,16 @@ function tickClock() {
 const clockNow = () => (ticking === undefined ? null : clock);
 const noClock = () => null;
 
+// Phones and tablets: their keyboards have no Shift + Enter, so Enter adds a line there and
+// the Send button sends. False on the server and before hydration (Enter sends).
+function subscribeCoarse(listener: () => void) {
+  const query = window.matchMedia("(pointer: coarse)");
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+const coarseNow = () => window.matchMedia("(pointer: coarse)").matches;
+const notCoarse = () => false;
+
 function readingMotion(): ScrollBehavior {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
@@ -117,6 +127,7 @@ export function AssistantChat({
   const fieldId = inputId ?? `${ownId}-message`;
   const hintId = `${ownId}-hint`;
   const now = useSyncExternalStore(subscribeClock, clockNow, noClock);
+  const coarse = useSyncExternalStore(subscribeCoarse, coarseNow, notCoarse);
   const messages = conversation?.messages ?? [];
   const id = conversation?.id ?? null;
   const waiting = isWaiting(messages);
@@ -524,7 +535,7 @@ export function AssistantChat({
             ) : null}
           </ol>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-4 py-6 text-center">
+          <div className="flex min-h-full flex-col items-center justify-center-safe gap-4 py-6 text-center">
             <span className="flex size-10 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
               <Sparkles aria-hidden="true" className="size-5" />
             </span>
@@ -577,10 +588,10 @@ export function AssistantChat({
             maxLength={MAX_TEXT}
             aria-describedby={hintId}
             placeholder="Ask a question, or say what you need…"
-            className="max-h-40 min-h-6 flex-1 resize-none bg-transparent py-0.5 text-sm outline-none [field-sizing:content] placeholder:text-fg-muted"
+            className="max-h-40 min-h-6 flex-1 resize-none bg-transparent py-0.5 text-[16px] outline-none sm:pointer-fine:text-sm [field-sizing:content] placeholder:text-fg-muted"
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && !coarse) {
                 event.preventDefault();
                 void send(draft, true);
               }
@@ -596,7 +607,11 @@ export function AssistantChat({
           </Button>
         </div>
         <p id={hintId} className="mt-1.5 text-[12px] text-fg-muted">
-          {waiting ? "Waiting for the reply. You can type your next message." : "Enter sends · Shift + Enter adds a line"}
+          {waiting
+            ? "Waiting for the reply. You can type your next message."
+            : coarse
+              ? "Tap the arrow to send"
+              : "Enter sends · Shift + Enter adds a line"}
         </p>
       </form>
       <p role="status" aria-live="polite" className="sr-only">

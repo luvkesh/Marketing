@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Step = "idle" | "uploading" | "checking";
 
@@ -45,6 +46,7 @@ const RESULT: Record<string, string> = {
 export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: Actions; maxBytes: number; newAsset?: boolean }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("idle");
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
@@ -156,7 +158,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
         <Input id="upload-file" name="file" type="file" accept={IMAGE_TYPES.join(",")} required className="py-1.5" />
       </Field>
       <div>
-        <Button type="submit" disabled={step !== "idle"}>
+        <Button type="submit" disabled={!hydrated || step !== "idle"} aria-busy={!hydrated || step !== "idle"}>
           {step === "uploading" ? "Uploading…" : step === "checking" ? "Checking…" : newAsset ? "Upload" : "Upload new version"}
         </Button>
       </div>

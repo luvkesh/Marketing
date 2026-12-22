@@ -233,6 +233,15 @@ export function ActionForm({
     const form = ref.current;
     if (form && baseline.current !== null) dirty.current = snapshot(form) !== baseline.current;
   };
+  // The message shows above the fields. After a press at the bottom of a long form (a phone)
+  // it was off screen and the press seemed to do nothing: bring it into view when it is not.
+  useEffect(() => {
+    if (!state.error && !state.ok && !state.stepUp) return;
+    const message = ref.current?.querySelector<HTMLElement>(':scope > [data-slot="alert"]');
+    if (!message) return;
+    const box = message.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) message.scrollIntoView({ block: "center" });
+  }, [state]);
   // Save asked for a fresh sign-in: go there now, and save again on the way back.
   const stepUpTo = confirmOnSave && !alike && state.stepUp ? stepUpHref(here, state.stepUp.maxAge) : null;
   const [notKept, setNotKept] = useState(false);

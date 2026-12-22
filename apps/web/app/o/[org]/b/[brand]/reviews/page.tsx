@@ -217,21 +217,23 @@ function ReviewItem({
           </ul>
         ) : null}
         {canAct && !pending ? (
-          <ActionForm action={replyToReview.bind(null, org, brand, r.id, randomUUID())} submitLabel="Send reply" resetOnSuccess>
-            <Field
-              id={`reply-${r.id}`}
-              label={r.reply_text ? "Change your reply" : "Reply"}
-              hint={
-                r.flags.includes("complaint")
-                  ? "A reply to a complaint always waits for approval. Check what you promise."
-                  : limit
-                    ? `Sent as you once your rules allow it (Google Play allows at most ${limit} characters).`
-                    : "Sent as you, once your rules allow it."
-              }
-            >
-              <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit} required />
-            </Field>
-          </ActionForm>
+          <Disclosure label={r.reply_text ? "Change your reply" : "Write a reply"} openLabel="Hide the reply" keepMounted>
+            <ActionForm action={replyToReview.bind(null, org, brand, r.id, randomUUID())} submitLabel="Send reply" resetOnSuccess className="mt-2 flex flex-col gap-4">
+              <Field
+                id={`reply-${r.id}`}
+                label={r.reply_text ? "Change your reply" : "Reply"}
+                hint={
+                  r.flags.includes("complaint")
+                    ? "A reply to a complaint always waits for approval. Check what you promise."
+                    : limit
+                      ? `Sent as you once your rules allow it (Google Play allows at most ${limit} characters).`
+                      : "Sent as you, once your rules allow it."
+                }
+              >
+                <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit} required />
+              </Field>
+            </ActionForm>
+          </Disclosure>
         ) : null}
         {canAct ? (
           <div className="flex flex-wrap gap-2 border-t border-border pt-2">

@@ -3,7 +3,7 @@
  * small card (with its picture when there is one), and an AI tool with its state in words.
  * Colours come from the --mos-* tokens, so dark mode follows.
  */
-.mos-drop {
+.mos-dropzone {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -22,20 +22,20 @@
     border-color 160ms ease,
     background-color 160ms ease;
 }
-.mos-drop strong {
+.mos-dropzone strong {
   font-size: 1rem;
   color: var(--mos-text);
 }
-.mos-drop[data-over="true"] {
+.mos-dropzone[data-over="true"] {
   border-color: var(--mos-accent);
   background: var(--mos-accent-soft);
 }
-.mos-drop:focus-within {
+.mos-dropzone:focus-within {
   outline: 2px solid var(--mos-focus);
   outline-offset: 3px;
 }
 /* The file input covers the zone, so a click or a tap opens the picker too. */
-.mos-drop input[type="file"] {
+.mos-dropzone input[type="file"] {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -48,10 +48,10 @@
  * buttons: choose another, or take it out. The covering input is put away then, so the buttons
  * can be pressed and the browser's "No file chosen" tip no longer shows over a chosen picture.
  */
-.mos-drop[data-chosen="true"] {
+.mos-dropzone[data-chosen="true"] {
   border-style: solid;
 }
-.mos-drop[data-chosen="true"] input[type="file"] {
+.mos-dropzone[data-chosen="true"] input[type="file"] {
   display: none;
 }
 .mos-drop-thumb {

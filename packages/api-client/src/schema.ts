@@ -47,6 +47,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/guide-videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Guide Videos */
+        get: operations["list_guide_videos_admin_v1_guide_videos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/guide-videos/{video_id}/{language}/{shape}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Guide Video Link
+         * @description A link that downloads one file. Only files the manifest lists: the path is never built
+         *     from the address.
+         */
+        get: operations["guide_video_link_admin_v1_guide_videos__video_id___language___shape__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/plans": {
         parameters: {
             query?: never;
@@ -13249,6 +13287,72 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** AdminVideoFileOut */
+        AdminVideoFileOut: {
+            /** Bytes */
+            bytes: number;
+            /**
+             * Format
+             * @description app (1080p, the one the Academy plays), uhd (the 4K 16:9 master), vertical (9:16) or square (1:1).
+             * @enum {string}
+             */
+            format: "app" | "uhd" | "vertical" | "square";
+            /** Height */
+            height: number;
+            /** Language */
+            language: string;
+            /** Language Name */
+            language_name: string;
+            /** Width */
+            width: number;
+        };
+        /** AdminVideoLinkOut */
+        AdminVideoLinkOut: {
+            /** File Name */
+            file_name: string;
+            /**
+             * Url
+             * @description Downloads the file; works for a few hours.
+             */
+            url: string;
+        };
+        /** AdminVideoOut */
+        AdminVideoOut: {
+            /** Built At */
+            built_at: string | null;
+            /** Chapter */
+            chapter: number | null;
+            /** Chapter Title */
+            chapter_title: string | null;
+            /** Course */
+            course: string | null;
+            /**
+             * Files
+             * @description Empty while the video is not made yet.
+             */
+            files: components["schemas"]["AdminVideoFileOut"][];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "academy" | "explainer";
+            /**
+             * Lesson
+             * @description Counted within the chapter.
+             */
+            lesson: number | null;
+            /** Title */
+            title: string;
+        };
+        /** AdminVideosOut */
+        AdminVideosOut: {
+            /** Unavailable */
+            unavailable: string | null;
+            /** Videos */
+            videos: components["schemas"]["AdminVideoOut"][];
         };
         /** AdvertisementOut */
         AdvertisementOut: {
@@ -37010,6 +37114,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_guide_videos_admin_v1_guide_videos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideosOut"];
+                };
+            };
+        };
+    };
+    guide_video_link_admin_v1_guide_videos__video_id___language___shape__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+                language: string;
+                shape: "app" | "uhd" | "vertical" | "square";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideoLinkOut"];
                 };
             };
             /** @description Validation Error */

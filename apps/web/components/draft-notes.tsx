@@ -41,7 +41,11 @@ export function NoteTarget({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const open = notes.filter((n) => n.field === field && n.status === "open");
-  const picked = () => {
+  // When the last touch on the text was: a mouseup that follows a touch is the browser's own,
+  // and a selection made by touch is followed through selectionchange (its handles fire no
+  // touch events).
+  const touched = useRef(0);
+  const picked = (focus: boolean) => {
     if (!enabled) return;
     const selection = window.getSelection();
     const node = ref.current;
@@ -49,10 +53,44 @@ export function NoteTarget({
     if (!node.contains(selection.anchorNode) || !node.contains(selection.focusNode)) return;
     const quote = selection.toString();
     if (!quote.trim()) return;
-    window.dispatchEvent(new CustomEvent<NoteQuote>(NOTE_EVENT, { detail: { field, quote } }));
+    window.dispatchEvent(new CustomEvent<NoteQuote>(NOTE_EVENT, { detail: { field, quote, focus } }));
   };
+  const byTouch = () => Date.now() - touched.current < 60_000;
+  const latest = useRef(picked);
+  useEffect(() => {
+    latest.current = picked;
+  });
+  useEffect(() => {
+    if (!enabled) return;
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    const changed = () => {
+      if (Date.now() - touched.current >= 60_000) return;
+      clearTimeout(wait);
+      wait = setTimeout(() => latest.current(false), 400);
+    };
+    document.addEventListener("selectionchange", changed);
+    return () => {
+      clearTimeout(wait);
+      document.removeEventListener("selectionchange", changed);
+    };
+  }, [enabled]);
   return (
-    <span ref={ref} className="whitespace-pre-line" data-note-field={field} onMouseUp={picked} onKeyUp={picked} onTouchEnd={picked}>
+    <span
+      ref={ref}
+      className="whitespace-pre-line wrap-anywhere"
+      data-note-field={field}
+      onMouseUp={() => {
+        if (!byTouch()) picked(true);
+      }}
+      onKeyUp={() => picked(true)}
+      onTouchStart={() => {
+        touched.current = Date.now();
+      }}
+      onTouchEnd={() => {
+        touched.current = Date.now();
+        picked(false);
+      }}
+    >
       {segments(text, open).map((s, i) =>
         s.noteId ? (
           <mark key={i} className="rounded bg-warning/20 px-0.5 text-inherit" title="There is a note on these words">
@@ -212,13 +250,15 @@ export function DraftNotesPanel({
   useEffect(() => {
     if (!noting) return;
     const picked = (event: Event) => {
-      const { field: where, quote: words } = (event as CustomEvent<NoteQuote>).detail;
+      const { field: where, quote: words, focus } = (event as CustomEvent<NoteQuote>).detail;
       setAdding(true);
       setField(where);
       setQuote(words);
       setReplacement(words);
       // The form may only just have opened: wait for it to be drawn.
       requestAnimationFrame(() => {
+        // Not for touch: scrolling away would leave the selection's handles off screen.
+        if (!focus) return;
         form.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
         document.getElementById("note-replacement")?.focus();
       });

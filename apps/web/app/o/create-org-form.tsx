@@ -7,8 +7,19 @@ import { RESUMED_AFTER_UPDATE, useResilientAction } from "@/lib/use-resilient-ac
 
 import { createOrganization, type FormState } from "./actions";
 
-/** With several accounts signed in, `accounts` lists them so the person picks the owner. */
-export function CreateOrganizationForm({ accounts = [] }: { accounts?: { slot: number; email: string }[] }) {
+/**
+ * With several accounts signed in, `accounts` lists them so the person picks the owner.
+ * `defaultSlot` is the one picked to start with: the page passes an account that has no
+ * business yet (usually the one just added), so a new business does not land on the first.
+ */
+export function CreateOrganizationForm({
+  accounts = [],
+  defaultSlot,
+}: {
+  accounts?: { slot: number; email: string }[];
+  defaultSlot?: number | undefined;
+}) {
+  const initialSlot = accounts.some((a) => a.slot === defaultSlot) ? defaultSlot : accounts[0]?.slot;
   const formRef = useRef<HTMLFormElement>(null);
   // A page left open across an app update reloads into the new one and keeps the names typed.
   const { state, formProps, pending, resumed } = useResilientAction<FormState>(createOrganization, {}, formRef);
@@ -25,7 +36,7 @@ export function CreateOrganizationForm({ accounts = [] }: { accounts?: { slot: n
       {state.error ? <InlineAlert tone="danger" title={state.error} /> : null}
       {accounts.length > 1 ? (
         <Field id="account" label="Owned by" hint="The signed-in account that becomes its owner.">
-          <Select id="account" name="account" defaultValue={String(accounts[0]?.slot ?? 0)}>
+          <Select id="account" name="account" defaultValue={String(initialSlot ?? 0)}>
             {accounts.map((a) => (
               <option key={a.slot} value={String(a.slot)}>
                 {a.email}

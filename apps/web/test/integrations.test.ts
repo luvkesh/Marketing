@@ -47,6 +47,15 @@ describe("integrations helpers", () => {
     expect(defaultWindow(new Date("2026-03-01T00:10:00Z"), 7)).toEqual({ start: "2026-02-22", end: "2026-02-28" });
   });
 
+  it("counts days in the business's time zone, as Money does", () => {
+    // 19:45 UTC on 22 Dec is 1:15 am on 23 Dec in Kolkata: 22 Dec is the last full day there.
+    const now = new Date("2026-12-22T19:45:00Z");
+    expect(defaultWindow(now, 30, "Asia/Kolkata")).toEqual({ start: "2026-11-23", end: "2026-12-22" });
+    expect(defaultWindow(now, 30)).toEqual({ start: "2026-11-22", end: "2026-12-21" });
+    // Behind UTC: 2:00 UTC on 1 Mar is still 28 Feb in New York.
+    expect(defaultWindow(new Date("2026-03-01T02:00:00Z"), 7, "America/New_York")).toEqual({ start: "2026-02-21", end: "2026-02-27" });
+  });
+
   it("summarises sync runs", () => {
     expect(syncSummary({ created: true, written: 300, unchanged: 0 })).toBe("Synced: stored 300 new or changed numbers.");
     expect(syncSummary({ created: true, written: 0, unchanged: 0 }, "message_templates")).toBe(

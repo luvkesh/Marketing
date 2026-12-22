@@ -93,7 +93,8 @@ async def test_a_picture_becomes_a_post_through_every_approval(t: Team, test_db:
         "instagram",
         "post",
         "er_impressions",
-        "planned",
+        # Its brief was started, so the calendar shows it is being made.
+        "in_production",
     )
     brief = await t.made("viewer", "GET", f"/briefs/{post['brief_id']}", None)
     assert brief["key_messages"] == ["Shows Mango pickle, 500 g jar"]

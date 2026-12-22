@@ -30,6 +30,7 @@ from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import posts as post_numbers
 from mos.outbox import service as outbox
+from mos.planning import api as planning
 from mos.planning import calendar
 from mos.planning.models import CalendarEntry
 from mos.plans import service as plans
@@ -315,6 +316,15 @@ async def schedule(
         data,
         brand_id=brand_id,
     )
+    await planning.work_moved_on(
+        session,
+        ctx,
+        row.calendar_entry_id,
+        "made",
+        channel=row.channel,
+        reason="Its post was scheduled.",
+    )
+    await _entry_follows(session, ctx, row, "Its post was scheduled for this time.")
     return Scheduled(row, created=True)
 
 
@@ -349,7 +359,25 @@ async def reschedule(
         data,
         brand_id=brand_id,
     )
+    await _entry_follows(session, ctx, row, "Its post was moved to this time.")
     return row
+
+
+async def _entry_follows(
+    session: AsyncSession, ctx: OrgContext, row: Publication, reason: str
+) -> None:
+    """The calendar entry moves to its post's time when all its posts on the entry's channel
+    go out at one time (``planning.api.post_time_set``)."""
+    times = await session.scalars(
+        select(Publication.scheduled_at).where(
+            Publication.calendar_entry_id == row.calendar_entry_id,
+            Publication.channel == row.channel,
+            Publication.status.in_(LIVE),
+        )
+    )
+    await planning.post_time_set(
+        session, ctx, row.calendar_entry_id, channel=row.channel, times=list(times), reason=reason
+    )
 
 
 async def cancel(
@@ -456,6 +484,14 @@ async def posted(
         row.id,
         data,
         brand_id=brand_id,
+    )
+    await planning.work_moved_on(
+        session,
+        ctx,
+        row.calendar_entry_id,
+        "made",
+        channel=row.channel,
+        reason="Its post was posted by hand.",
     )
     return row
 

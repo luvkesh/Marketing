@@ -3,8 +3,10 @@ import { Disclosure, Field, Input, Select } from "@mos/ui";
 import { PromptBox } from "@/components/prompt-box";
 import type { BestTime } from "@/lib/best-time";
 import { channelLabel, type Entry, formatLabel } from "@/lib/calendar";
+import type { ThemeOption } from "@/lib/calendar-work";
 
 import { BestTimeHint } from "./best-time-hint";
+import { ThemeSelect } from "./theme-select";
 
 export interface Option {
   id: string;
@@ -17,7 +19,8 @@ export interface EntryChoices {
   kpis: { label: string; options: Option[] }[];
   channels: { channel: string; formats: string[] }[];
   campaigns: Option[];
-  pillars: Option[];
+  /** Each approved strategy's themes, with the days it covers: the form offers those of the day. */
+  pillars: ThemeOption[];
   audiences: Option[];
   opportunities: Option[];
   /** Per channel, the time of day the business's own posts did best at (or why none). */
@@ -132,13 +135,13 @@ export function EntryFields({
             e?.campaign_id,
             "The day must be inside its dates.",
           )}
-          {optional(
-            "pillar_key",
-            "Main theme",
-            withCurrent(choices.pillars, e?.pillar_key, e?.pillar_key ?? ""),
-            e?.pillar_key,
-            "From the approved strategy covering the day.",
-          )}
+          <ThemeSelect
+            id={id("pillar_key")}
+            dateId={id("date")}
+            options={choices.pillars}
+            value={e?.pillar_key}
+            currentLabel={choices.pillars.find((p) => p.id === e?.pillar_key)?.label}
+          />
           {optional(
             "audience_segment_id",
             "Customer group",

@@ -20,8 +20,7 @@ async function fakeGoogle(page: Page): Promise<() => URL> {
 
 async function startGa4SignIn(page: Page, integrations: string, authorize: () => URL): Promise<URL> {
   await page.goto(integrations);
-  const ga4 = page.getByRole("listitem").filter({ hasText: "Google Analytics 4" });
-  await ga4.getByRole("button", { name: "Sign in with Google" }).click();
+  await page.getByRole("button", { name: "Connect Google Analytics 4" }).click();
   await expect(page.getByRole("heading", { name: "Google sign-in (test)" })).toBeVisible();
   return authorize();
 }
@@ -86,11 +85,14 @@ test("platform sign-in: choose properties to connect from one Google sign-in", a
   const main = page.getByRole("region", { name: "Main site choice" });
   const blog = page.getByRole("region", { name: "Blog choice" });
   await expect(main.getByText("Account: E2E Travel · properties/2001")).toBeVisible();
+  // Several accounts: one press can connect them all; this test picks one instead.
+  await expect(page.getByRole("button", { name: "Connect all 2" })).toBeVisible();
   await main.getByRole("button", { name: "Connect" }).click();
   // Once connected, the choice shows it instead of the button.
   await expect(main.getByText("Connected", { exact: true })).toBeVisible();
   await expect(main.getByRole("button", { name: "Connect" })).toHaveCount(0);
   await expect(blog.getByRole("button", { name: "Connect" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Connect all/ })).toHaveCount(0);
 
   // On Integrations it is a live account that the worker reads on its schedule.
   await page.getByRole("link", { name: "Back to connected accounts" }).click();

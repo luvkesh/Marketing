@@ -25,6 +25,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
+import { ConnectTiles } from "@/components/connect-tiles";
 import { Art } from "@/components/art";
 import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -32,7 +33,7 @@ import { WebsiteScanReview } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
 import { GOAL_ART, STEP_ART, type ArtName } from "@/lib/art";
 import { brandTimeZone } from "@/lib/brand-time";
-import { platformLabel, platformLogo, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
+import { platformLabel, platformLogo, statusLabel, statusTone } from "@/lib/integrations";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   AD_PLATFORMS,
@@ -65,7 +66,6 @@ import {
 } from "@/lib/setup-prefill";
 import { readFailure, readProgress, scanState } from "@/lib/website-scan";
 
-import { startSignIn } from "../integrations/actions";
 import { addAdAccount, addCompetitor, removeAdAccount, removeCompetitor, saveBusiness, saveGoals, startSetup } from "./actions";
 
 type Params = { org: string; brand: string };
@@ -728,34 +728,21 @@ export default async function Setup({
               ))}
             </ul>
           ) : null}
-          <ul className="flex flex-col divide-y divide-border" aria-label="Platforms to connect">
-            {connectors
-              .filter((c) => c.sign_in)
-              .map((c) => (
-                <li key={c.platform} className="flex flex-wrap items-center gap-3 py-3">
-                  <PlatformPicture platform={c.platform} size={40} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">{platformLabel(c.platform)}</p>
-                    <p className="text-[13px] text-fg-muted">
-                      {c.connectable
-                        ? `Sign in with ${providerLabel(c.sign_in!)}, then pick the accounts to connect.`
-                        : `Not available yet: whoever runs this app has to set up ${providerLabel(c.sign_in!)} sign-in first.`}
-                    </p>
-                  </div>
-                  {c.connectable ? (
-                    <ActionForm
-                      action={startSignIn.bind(null, org, brand, c.platform)}
-                      submitLabel="Connect"
-                      pendingLabel="Opening sign-in…"
-                      variant="secondary"
-                      className="flex items-center gap-2"
-                    />
-                  ) : (
-                    <Badge>Not set up</Badge>
-                  )}
-                </li>
-              ))}
-          </ul>
+          <ConnectTiles
+            org={org}
+            brand={brand}
+            connectors={connectors}
+            connected={
+              new Map(
+                Object.entries(
+                  accounts.reduce<Record<string, number>>((n, a) => {
+                    if (a.status === "connected") n[a.platform] = (n[a.platform] ?? 0) + 1;
+                    return n;
+                  }, {}),
+                ),
+              )
+            }
+          />
           <p className="text-[13px] text-fg-muted">
             Email sending, practice accounts and platforms connected by an account ID are on the{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/integrations`}>

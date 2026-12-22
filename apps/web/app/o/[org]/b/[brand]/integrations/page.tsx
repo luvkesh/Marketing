@@ -3,21 +3,22 @@ import { Plug } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
+import { ConnectTiles } from "@/components/connect-tiles";
 import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
+  connectOffers,
   directlyConnectable,
   platformLabel,
   platformLogo,
   providerLabel,
   statusLabel,
   statusTone,
-  tokenConnectable,
 } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
-import { connectAccount, connectWithToken, revokeAccount, startSignIn, syncAccount } from "./actions";
+import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -42,22 +43,34 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
   const window = defaultWindow(new Date());
-  const withSignIn = connectors.filter((c) => c.sign_in);
-  const withToken = tokenConnectable(connectors);
+  const offers = connectOffers(connectors);
+  const connectedCount = new Map<string, number>();
+  for (const a of accounts) {
+    if (a.status === "connected") connectedCount.set(a.platform, (connectedCount.get(a.platform) ?? 0) + 1);
+  }
   const others = connectors.filter((c) => !c.sign_in && !c.token_sign_in);
 
   return (
     <>
       <PageHeader
         title="Connected accounts"
-        description="The accounts you post from and read numbers from. Only a person connects or disconnects one, and it is kept in the activity history. Demo accounts are badged and never mixed with real numbers."
+        description="Press Connect, sign in on the platform's own page and pick your account. That's all. Only a person connects or disconnects one, and it is kept in the activity history. Practice accounts are badged and never mixed with real numbers."
       />
+      {canManage && offers.length ? (
+        <section aria-labelledby="add-account" className="mb-8 flex flex-col gap-3">
+          <h2 id="add-account" className="text-lg font-semibold">
+            Add an account
+          </h2>
+          <ConnectTiles org={org} brand={brand} connectors={connectors} connected={connectedCount} />
+        </section>
+      ) : null}
+      {accounts.length ? <h2 className="mb-3 text-lg font-semibold">Your accounts</h2> : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-3">
           {accounts.length === 0 ? (
             <Card>
               <EmptyState icon={Plug} title="No accounts connected">
-                Connect an account, and your AI team can read its numbers and, only with your permission, post to it.
+                Connect one above, and your AI team can read its numbers and, only with your permission, post to it.
               </EmptyState>
             </Card>
           ) : null}
@@ -71,7 +84,8 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
             return (
               <Card key={a.id} role="region" className="flex flex-col gap-3" aria-label={`${a.display_name} account`}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-medium">{a.display_name}</h2>
+                  <ChannelTile channel={platformLogo(a.platform)} size={28} />
+                  <h3 className="font-medium">{a.display_name}</h3>
                   <Badge tone={statusTone(a.status)}>{statusLabel(a.status)}</Badge>
                   {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   {a.status === "connected" && freshness ? (
@@ -182,102 +196,11 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           {!canManage ? (
             <p className="text-[13px] text-fg-muted">Owners and admins connect and disconnect accounts.</p>
           ) : null}
-          {canManage && withSignIn.length ? (
-            <Card role="region" aria-label="Sign in to connect">
-              <h2 className="mb-1 font-medium">Sign in to connect</h2>
-              <p className="mb-3 text-[13px] text-fg-muted">
-                You sign in on the platform&apos;s own page, then choose which accounts to connect.
-              </p>
-              <ul className="flex flex-col gap-3 text-sm">
-                {withSignIn.map((c) => (
-                  <li key={c.platform} className="flex flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <ChannelTile channel={platformLogo(c.platform)} size={24} />
-                      <span className="font-medium">{platformLabel(c.platform)}</span>
-                      {c.sign_in && !c.connectable ? <Badge>Sign-in not set up</Badge> : null}
-                    </div>
-                    {c.sign_in && c.connectable ? (
-                      <ActionForm
-                        action={startSignIn.bind(null, org, brand, c.platform)}
-                        submitLabel={`Sign in with ${providerLabel(c.sign_in)}`}
-                        pendingLabel="Opening sign-in…"
-                        variant="secondary"
-                        className="mt-1 flex flex-col gap-2"
-                      />
-                    ) : null}
-                    {c.sign_in && !c.connectable ? (
-                      <p className="text-[13px] text-fg-muted">
-                        Whoever runs this app needs to set up {providerLabel(c.sign_in)} sign-in first.
-                      </p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ) : null}
-          {canManage && withToken.length ? (
-            <Card role="region" aria-label="Paste a token to connect">
-              <h2 className="mb-1 font-medium">Paste a token to connect</h2>
-              <p className="mb-3 text-[13px] text-fg-muted">
-                You make the token in the platform&apos;s own settings. It is checked with the platform, then locked
-                away: nobody can see it again, and your AI team never gets it.
-              </p>
-              <ul className="flex flex-col gap-4 text-sm">
-                {withToken.map((c) => {
-                  const spec = c.token_sign_in!;
-                  return (
-                    <li key={c.platform} className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
-                        <ChannelTile channel={platformLogo(c.platform)} size={24} />
-                        <span className="font-medium">{platformLabel(c.platform)}</span>
-                      </div>
-                      <a
-                        href={spec.how_to}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[13px] text-accent underline-offset-2 hover:underline"
-                      >
-                        How to make it, on {platformLabel(c.platform)}&apos;s help pages
-                      </a>
-                      <ActionForm
-                        action={connectWithToken.bind(
-                          null,
-                          org,
-                          brand,
-                          c.platform,
-                          spec.fields.map((f) => ({ key: f.key, label: f.label })),
-                        )}
-                        submitLabel={`Connect ${platformLabel(c.platform)}`}
-                        pendingLabel="Checking with the platform…"
-                        variant="secondary"
-                        resetOnSuccess
-                        className="mt-1 flex flex-col gap-2"
-                      >
-                        {spec.fields.map((f) => (
-                          <Field key={f.key} id={`${c.platform}-${f.key}`} label={f.label} hint={f.help}>
-                            <Input
-                              id={`${c.platform}-${f.key}`}
-                              name={f.key}
-                              type={f.secret ? "password" : "text"}
-                              autoComplete="off"
-                              spellCheck={false}
-                              required
-                              maxLength={2000}
-                            />
-                          </Field>
-                        ))}
-                      </ActionForm>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Card>
-          ) : null}
           {canManage ? (
           <Card>
             <h2 className="mb-1 font-medium">Connect an account by its ID</h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              For platforms without a sign-in here.{" "}
+              For email sending and practice accounts.{" "}
               <Term
                 term="Simulated platform"
                 explanation="A practice account that makes demo numbers, so you can try things safely."

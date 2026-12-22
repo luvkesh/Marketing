@@ -36,7 +36,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { ImageOff, Inbox } from "lucide-react";
+import { CircleCheck, ImageOff, Inbox } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -123,6 +123,7 @@ const SECTIONS = [
   ["sign-in", "Sign-in"],
   ["business-mark", "Business mark"],
   ["channel-tiles", "Channel tiles"],
+  ["connect-tiles", "Connect tiles"],
   ["calendar", "Calendar entries"],
   ["frame", "Frame"],
   ["videos", "Videos"],
@@ -734,6 +735,55 @@ export default function CssLibrary() {
             mos-brand-tile (sets its colour from --mos-tile) · mos-brand-tile-edge · mos-brand-tile-web, mos-brand-tile-mail, mos-brand-tile-ads, mos-brand-tile-more. Parts: ChannelLogo with tile, PlainTile from components/channel-logo.tsx
           </p>
           <Code>{`<ChannelLogo channel="instagram" size={48} tile />\n<PlainTile kind="web" size={48} />\n<ChannelTile channel={entry.channel} size={20} /> // either one, picked by channel`}</Code>
+        </Section>
+
+        <Section id="connect-tiles" title="Connect tiles" intro="One tile per platform on Connected accounts and in setup: its logo, what it brings, and one Connect button lined up at the bottom. data-state is ready (one press connects), on (already connected, green) or soon (not open yet, logo greyed, words at full contrast).">
+          <ul className="mos-connect-grid" aria-label="Connect tiles example">
+            <li className="mos-connect-tile" data-state="ready">
+              <div className="mos-connect-head">
+                <ChannelLogo channel="instagram" size={40} tile />
+                <p className="mos-connect-name">Instagram</p>
+              </div>
+              <p className="mos-connect-what">Your account&apos;s reach, read every few hours.</p>
+              <div className="mos-connect-foot">
+                <Button>Connect</Button>
+                <p className="mos-connect-how">Sign in with Facebook, then pick your account.</p>
+              </div>
+            </li>
+            <li className="mos-connect-tile" data-state="on">
+              <div className="mos-connect-head">
+                <ChannelLogo channel="google_analytics" size={40} tile />
+                <div>
+                  <p className="mos-connect-name">Google Analytics 4</p>
+                  <span className="mos-connect-done">
+                    <CircleCheck aria-hidden="true" />
+                    Connected
+                  </span>
+                </div>
+              </div>
+              <p className="mos-connect-what">Visits, sign-ups and sales on your website.</p>
+              <div className="mos-connect-foot">
+                <Button variant="secondary">Connect another</Button>
+              </div>
+            </li>
+            <li className="mos-connect-tile" data-state="soon">
+              <div className="mos-connect-head">
+                <ChannelLogo channel="facebook" size={40} tile />
+                <div>
+                  <p className="mos-connect-name">Facebook Pages</p>
+                  <Badge>Coming soon</Badge>
+                </div>
+              </div>
+              <p className="mos-connect-what">Your Page&apos;s reach and post numbers.</p>
+              <div className="mos-connect-foot">
+                <p className="mos-connect-how">Not open yet: {SITE_NAME} is finishing its link with Facebook.</p>
+              </div>
+            </li>
+          </ul>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            mos-connect-grid · mos-connect-tile data-state=&quot;ready|on|soon&quot; · mos-connect-head · mos-connect-name · mos-connect-what · mos-connect-foot · mos-connect-how · mos-connect-done. Part: ConnectTiles from components/connect-tiles.tsx
+          </p>
+          <Code>{`<ConnectTiles org={org} brand={brand} connectors={connectors} connected={countsByPlatform} />`}</Code>
         </Section>
 
         <Section id="calendar" title="Calendar entries" intro="The calendar's parts: an entry as a chip tinted in its channel's colour with its tile, as a week card, and the filter pills with a picture and a count. The month and week grids are one mos-liquid panel (cal-month) with flat days inside; today is an emerald disc with a gold rim.">

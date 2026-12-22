@@ -13,6 +13,8 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.waitForURL("**/o");
   await page.getByLabel("Company name").fill(`Setup ${run}`);
   await page.getByLabel("First brand").fill("Setup Travels");
+  // Tests expect rupees and India time; the form guesses from the browser otherwise.
+  await page.getByLabel("Where is your business?").selectOption("IN");
   await page.getByRole("button", { name: "Create business" }).click();
   await page.waitForURL("**/setup");
   await expect(page.getByRole("heading", { name: "Set up your business" })).toBeVisible();

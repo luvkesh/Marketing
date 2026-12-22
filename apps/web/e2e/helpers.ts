@@ -34,6 +34,8 @@ export async function onboard(browser: Browser, email: string, org: string, bran
   await page.waitForURL("**/o");
   await page.getByLabel("Company name").fill(org);
   await page.getByLabel("First brand").fill(brand);
+  // Tests expect rupees and India time; the form guesses from the browser otherwise.
+  await page.getByLabel("Where is your business?").selectOption("IN");
   await page.getByRole("button", { name: "Create business" }).click();
   // A new organization opens the guided setup; these tests go straight on to Home.
   await page.waitForURL("**/setup");

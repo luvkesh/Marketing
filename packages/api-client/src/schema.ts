@@ -12862,6 +12862,12 @@ export interface components {
             calendar_entry_id: string;
             /** Channel */
             channel: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Copy */
             copy: {
                 [key: string]: string | string[];
@@ -15600,6 +15606,12 @@ export interface components {
             calendar_entry_id: string;
             /** Channel */
             channel: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Claim Ids */
             claim_ids: string[];
             /**
@@ -23387,6 +23399,12 @@ export interface components {
              * Format: uuid
              */
             calendar_entry_id: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Claim Ids */
             claim_ids: string[];
             /** Claims */

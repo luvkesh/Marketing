@@ -3,8 +3,9 @@
 (``mos.creative.master.MOVES``): deciding needs ``content.approve``, a person who neither
 wrote the version nor sent it to QA, and a passing QA review of that version."""
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -15,7 +16,7 @@ from mos.api.brief_routes import BriefClaimOut
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext, tenant_session
-from mos.creative import auto_posts, claims, draft_notes, own_work, photo_posts, qa_team
+from mos.creative import auto_posts, claims, draft_notes, own_work, photo_posts, qa, qa_team
 from mos.creative import master as svc
 from mos.creative.models import MAX_MASTER_CLAIMS, MasterContent
 from mos.website import trend_flow
@@ -100,6 +101,11 @@ class MasterContentOut(BaseModel):
         description="Waiting, yours, and nobody else who can see the brand may approve"
         " content: approve it yourself with self_approve (ADR-030). Checked in code.",
     )
+    checks_passed: bool = Field(
+        default=False,
+        description="Waiting for a decision and its newest QA checks and AI reviews passed,"
+        " so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+    )
 
 
 def _out(master: MasterContent, claims: dict[UUID, ApprovedClaim]) -> MasterContentOut:
@@ -112,7 +118,7 @@ def _out(master: MasterContent, claims: dict[UUID, ApprovedClaim]) -> MasterCont
     )
 
 
-_SHOWN = {"claims", "self_approved", "you_may_self_approve"}
+_SHOWN = {"claims", "self_approved", "you_may_self_approve", "checks_passed"}
 
 
 async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool:
@@ -121,7 +127,9 @@ async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool
     )
 
 
-def _own(out: MasterContentOut, ctx: OrgContext, alone: bool) -> MasterContentOut:
+def _own(
+    out: MasterContentOut, ctx: OrgContext, alone: bool, passed: bool = False
+) -> MasterContentOut:
     """Whether it was self-approved, and whether the caller may self-approve it (ADR-030)."""
     people = (out.author_user_id, out.submitted_by_id)
     return out.model_copy(
@@ -130,8 +138,18 @@ def _own(out: MasterContentOut, ctx: OrgContext, alone: bool) -> MasterContentOu
             "you_may_self_approve": own_work.may_self_approve(
                 ctx, alone=alone, status=out.status, waiting="in_qa", people=people
             ),
+            "checks_passed": out.status == "in_qa" and passed,
         }
     )
+
+
+async def _passed(session: AsyncSession, rows: Sequence[Any]) -> set[UUID]:
+    """The waiting versions whose newest QA reviews passed, so a person may decide them."""
+    return {
+        r.id
+        for r in rows
+        if r.status == "in_qa" and await qa.passed(session, "master_content", r.id)
+    }
 
 
 @router.get("/master-content", response_model=list[MasterContentOut])
@@ -155,7 +173,8 @@ async def list_master_content(
         )
         named = await claims.by_id(session, {i for m in rows for i in m.claim_ids})
         alone = await _alone(session, s.ctx, s.brand_id)
-        return [_own(_out(m, named), s.ctx, alone) for m in rows]
+        passed = await _passed(session, rows)
+        return [_own(_out(m, named), s.ctx, alone, m.id in passed) for m in rows]
 
 
 @router.post("/master-content", response_model=MasterContentOut, status_code=201)
@@ -187,7 +206,9 @@ async def get_master_content(master_id: UUID, s: Read, maker: Maker) -> MasterCo
     async with tenant_session(s.ctx, maker) as session:
         master = await svc.get(session, s.brand_id, master_id)
         alone = await _alone(session, s.ctx, s.brand_id)
-        return _own(_out(master, await claims.by_id(session, set(master.claim_ids))), s.ctx, alone)
+        passed = master.id in await _passed(session, [master])
+        named = await claims.by_id(session, set(master.claim_ids))
+        return _own(_out(master, named), s.ctx, alone, passed)
 
 
 @router.post("/master-content/{master_id}/status", response_model=MasterContentOut)

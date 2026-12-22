@@ -140,18 +140,21 @@ export function nextThings(input: NextThingsInput): NextThing[] {
   ];
 }
 
-/** What waits for a person: approvals of what the AI or a teammate asked to do, and
- * statements sent for approval (a separate review on the Approved statements page). */
+/** What waits for a person: approvals of what the AI or a teammate asked to do, statements
+ * sent for approval (a separate review on the Approved statements page), and Studio drafts
+ * waiting for their review (lib/studio-review.ts, already only those they may decide). */
 export function waitingCounts(
   approvals: readonly unknown[] | null,
   claims: readonly { status: string; you_may_decide: boolean }[] | null,
-): { approvals: number | null; statements: number | null; total: number } {
+  drafts: readonly unknown[] | null = [],
+): { approvals: number | null; statements: number | null; drafts: number | null; total: number } {
   // Only statements this person may decide: never one they wrote, changed or sent (rule 12).
   const statements = claims ? claims.filter((c) => c.status === "pending_approval" && c.you_may_decide).length : null;
   return {
     approvals: approvals ? approvals.length : null,
     statements,
-    total: (approvals?.length ?? 0) + (statements ?? 0),
+    drafts: drafts ? drafts.length : null,
+    total: (approvals?.length ?? 0) + (statements ?? 0) + (drafts?.length ?? 0),
   };
 }
 

@@ -1747,6 +1747,12 @@
             "title": "Channel",
             "type": "string"
           },
+          "checks_passed": {
+            "default": false,
+            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
           "copy": {
             "additionalProperties": {
               "anyOf": [
@@ -8406,6 +8412,12 @@
           "channel": {
             "title": "Channel",
             "type": "string"
+          },
+          "checks_passed": {
+            "default": false,
+            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+            "title": "Checks Passed",
+            "type": "boolean"
           },
           "claim_ids": {
             "items": {
@@ -28234,6 +28246,12 @@
             "format": "uuid",
             "title": "Calendar Entry Id",
             "type": "string"
+          },
+          "checks_passed": {
+            "default": false,
+            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+            "title": "Checks Passed",
+            "type": "boolean"
           },
           "claim_ids": {
             "items": {

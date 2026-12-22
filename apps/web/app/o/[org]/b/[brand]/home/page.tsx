@@ -24,6 +24,8 @@ import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
+import { roleIn } from "@/lib/roles";
+import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -132,7 +134,10 @@ export default async function BrandHome({
     client.GET("/api/v1/orgs/{org_id}/connectors", orgPath).then((r) => data(r)),
   ]);
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const [waiting, claims, recent, team, siteReads, scan] = await Promise.all([
+  const studio = <S extends "in_review" | "in_qa">(status: S) => ({
+    params: { ...path.params, query: { status, limit: STUDIO_WAITING_LIMIT } },
+  });
+  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -161,6 +166,23 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path)
       .then((r) => r.data ?? null)
       .catch(() => null),
+    client
+      .GET("/api/v1/me")
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    // Studio drafts that wait for this person's review (lib/studio-review.ts).
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", studio("in_review"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", studio("in_qa"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
   const lastRead = siteReads[0] ?? null;
   const site = scanState(lastRead, scan);
@@ -170,7 +192,9 @@ export default async function BrandHome({
   const attention = attentionItems(publications, accounts, base, comments, spend, stops);
   // The guided setup's own steps and rules (lib/onboarding.ts), so Home counts what it counts.
   const setup = guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }));
-  const pending = waitingCounts(waiting, claims);
+  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, roleIn(me, org), base) : null;
+  const pending = waitingCounts(waiting, claims, drafts);
+  const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
   const things = nextThings({
     profile,
     guidelines,
@@ -258,14 +282,16 @@ export default async function BrandHome({
             label="Waiting for you"
             art="inbox"
             footer={
-              pending.total > 0 && !pending.approvals ? (
+              pending.total > 0 && !pending.approvals && !pending.drafts ? (
                 <More href={`${base}/claims`}>Review statements</More>
+              ) : pending.drafts && !pending.approvals ? (
+                <More href={`${base}/approvals`}>See what waits for you</More>
               ) : (
                 <More href={`${base}/approvals`}>{pending.approvals ? "Review approvals" : "Open approvals"}</More>
               )
             }
           >
-            {pending.total === 0 && (waiting === null || claims === null) ? (
+            {pending.total === 0 && (waiting === null || claims === null || drafts === null) ? (
               <p className="text-sm text-fg-muted">What is waiting for you could not be read just now.</p>
             ) : pending.total === 0 ? (
               <p className="flex items-center gap-2 text-sm">
@@ -275,7 +301,7 @@ export default async function BrandHome({
             ) : (
               <>
                 <p className="text-3xl font-semibold tabular-nums">
-                  {(waiting?.length ?? 0) >= WAITING_LIMIT ? `${WAITING_LIMIT - 1 + (pending.statements ?? 0)}+` : pending.total}
+                  {(waiting?.length ?? 0) >= WAITING_LIMIT ? `${WAITING_LIMIT - 1 + (pending.statements ?? 0) + (pending.drafts ?? 0)}+` : pending.total}
                 </p>
                 <p className="text-[13px] text-fg-muted">{pending.total === 1 ? "thing waits" : "things wait"} for a person</p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
@@ -284,6 +310,20 @@ export default async function BrandHome({
                       {actionName(a.action_request.action_type)}
                     </li>
                   ))}
+                  {(drafts ?? []).slice(0, 3).map((d) => (
+                    <li key={d.id} className="truncate">
+                      <Link className="text-accent hover:underline" href={d.href}>
+                        {studioWaitingLine(d)}
+                      </Link>
+                    </li>
+                  ))}
+                  {moreDrafts > 0 ? (
+                    <li>
+                      <Link className="text-accent hover:underline" href={`${base}/approvals`}>
+                        {`${moreDrafts} more Studio ${moreDrafts === 1 ? "draft" : "drafts"} waiting for your review`}
+                      </Link>
+                    </li>
+                  ) : null}
                   {pending.statements ? (
                     <li>
                       <Link className="text-accent hover:underline" href={`${base}/claims`}>

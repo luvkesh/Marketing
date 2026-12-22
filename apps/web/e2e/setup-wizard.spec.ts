@@ -10,7 +10,7 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("link", { name: "Continue with email" }).click();
   await page.getByLabel("Email").fill(`owner-setup-${run}@example.test`);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/o");
+  await page.waitForURL((url) => url.pathname === "/o");
   await page.getByLabel("Company name").fill(`Setup ${run}`);
   await page.getByLabel("First brand").fill("Setup Travels");
   // Tests expect rupees and India time; the form guesses from the browser otherwise.

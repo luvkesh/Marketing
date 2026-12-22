@@ -31,7 +31,7 @@ export async function onboard(browser: Browser, email: string, org: string, bran
   await page.getByRole("link", { name: "Continue with email" }).click();
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/o");
+  await page.waitForURL((url) => url.pathname === "/o");
   await page.getByLabel("Company name").fill(org);
   await page.getByLabel("First brand").fill(brand);
   // Tests expect rupees and India time; the form guesses from the browser otherwise.

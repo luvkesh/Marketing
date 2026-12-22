@@ -178,6 +178,13 @@ main :is(p, li) > a.text-accent {
     padding: 2px;
     object-fit: contain;
   }
+  /* The middle size: the business list (/o) and the sidebar's business tile. */
+  .mos-business-mark-md {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 11px;
+    font-size: 15px;
+  }
   /* The large size, a brand's picture on a choice tile (Team: which brands someone works on). */
   .mos-business-mark-lg {
     width: 2.75rem;

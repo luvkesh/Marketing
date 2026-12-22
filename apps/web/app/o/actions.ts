@@ -23,8 +23,10 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   const client = chosen ? createApiClient(config().apiUrl, chosen.accessToken) : await api("/o");
   // Two businesses with one name can't be told apart in "Open a business".
   const me = await client.GET("/api/v1/me");
-  if (sameName(name, (me.data?.memberships ?? []).map((m) => m.organization_name))) {
-    return { error: `You already have a business called ${name}. Give this one a name you can tell apart.` };
+  const existing = (me.data?.memberships ?? []).map((m) => m.organization_name).find((n) => sameName(name, [n]));
+  if (existing !== undefined) {
+    // The name as it is saved, not as typed ("kerala TOURS" for "Kerala Tours").
+    return { error: `You already have a business called ${existing}. Give this one a name you can tell apart.` };
   }
   // Where the business is sets its currency and the first brand's clock: the browser's own
   // time zone when it is one of that country's, else the country's main one.

@@ -44,12 +44,11 @@ import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-pick
 import { VoiceGuide } from "@/components/voice-guide";
 import { pageArtUrl } from "@/lib/art";
 import { tooWideForRound } from "@/lib/assets";
-import { initial } from "@/lib/names";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import type { PaletteLabels } from "@/lib/palette";
-import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
+import { LAST_BRAND_COOKIE, rememberBrand, samePage } from "@/lib/last-brand";
 import { useCoarsePointer } from "@/lib/pointer";
-import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
+import { compactSnapshot, cookieValue, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
 export interface ShellBrand {
@@ -199,12 +198,13 @@ export function AppShell({
   // button (wider than twice its height), gives way to the plain account icon.
   const [logoFailed, setLogoFailed] = useState(false);
 
-  // Opening this business again returns to this brand (app/o/[org]/page.tsx).
-  useEffect(() => {
-    writeCookie(LAST_BRAND_COOKIE, brand.id);
-  }, [brand.id]);
-
   const orgId = base.split("/")[2] ?? "";
+  // Opening this business again returns to this brand, and a returning visit opens this
+  // business (app/o/[org]/page.tsx, app/o/opening.ts): one remembered brand per business.
+  useEffect(() => {
+    writeCookie(LAST_BRAND_COOKIE, rememberBrand(cookieValue(document.cookie, LAST_BRAND_COOKIE), orgId, brand.id));
+  }, [orgId, brand.id]);
+
   const org = `/o/${orgId}`;
   const several = accounts.length > 1;
   // Sign-out choices count only accounts still signed in: with every other one already
@@ -217,24 +217,23 @@ export function AppShell({
   const waitingText = waitingLabel(waiting);
   // The page's 3D picture, shown beside its title and in its empty states (packages/ui/src/css/app.css).
   const pageArt = pageArtUrl(segmentOf(pathname, base));
+  // Switching brand or business keeps the same kind of page (Competitors stays Competitors).
+  const page = samePage(segmentOf(pathname, base));
 
   const brandBlock = (narrow: boolean) => (
     <div className={cn("flex items-center gap-2.5", narrow && "justify-center")}>
-      <span
-        aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#10a36f] via-[#07704d] to-[#c9962b] text-[15px] font-semibold text-white shadow-sm"
-      >
-        {initial(brand.name)}
-      </span>
+      <BusinessMark id={orgId} name={orgName} size="md" />
       {narrow ? null : (
         <div className="min-w-0 flex-1">
-          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1">
+          <Link href="/o" title={orgName} className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1">
             {orgName}
           </Link>
           {others.length || mayAddBrand ? (
             <DropdownMenu>
               <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
-                <span className="truncate">{brand.name}</span>
+                <span className="truncate" title={brand.name}>
+                  {brand.name}
+                </span>
                 <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
                 <span className="sr-only">: switch brand</span>
               </DropdownMenuTrigger>
@@ -242,7 +241,7 @@ export function AppShell({
                 {others.length ? <DropdownMenuLabel>Switch to another brand</DropdownMenuLabel> : null}
                 {others.map((b) => (
                   <DropdownMenuItem key={b.id} asChild>
-                    <Link href={`${org}/b/${b.id}/home`}>{b.name}</Link>
+                    <Link href={`${org}/b/${b.id}/${page}`}>{b.name}</Link>
                   </DropdownMenuItem>
                 ))}
                 {others.length ? (
@@ -264,7 +263,9 @@ export function AppShell({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <p className="truncate text-sm font-semibold">{brand.name}</p>
+            <p className="truncate text-sm font-semibold" title={brand.name}>
+              {brand.name}
+            </p>
           )}
         </div>
       )}
@@ -456,7 +457,7 @@ export function AppShell({
                       <DropdownMenuLabel>{labels.account.switchBusiness}</DropdownMenuLabel>
                       {switchTo.map(({ business, email: owner }) => (
                         <DropdownMenuItem key={business.id} asChild>
-                          <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
+                          <Link href={`/o/${business.id}?page=${page}`} className="flex items-center gap-2.5" title={business.name}>
                             <BusinessMark id={business.id} name={business.name} logo={`/o/${business.id}/logo`} />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate">{business.name}</span>
@@ -494,7 +495,7 @@ export function AppShell({
                     </DropdownMenuItem>
                   ))}
                   <DropdownMenuItem asChild>
-                    <Link href="/o#new-business">
+                    <Link href={accountSlot === null ? "/o#new-business" : `/o?owner=${accountSlot}#new-business`}>
                       <Plus aria-hidden="true" />
                       Add another business
                     </Link>

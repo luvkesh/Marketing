@@ -19,6 +19,7 @@ from mos.brand.models import (
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
+from mos.iam import service as iam
 
 
 async def _lock_brand(session: AsyncSession, brand_id: UUID) -> None:
@@ -373,6 +374,32 @@ async def update_claim(
     return claim
 
 
+# What makes a person a statement's writer: they made it, changed it or sent it for approval.
+_CLAIM_WRITING = ("claim.created", "claim.updated", "claim.submit")
+
+
+async def _not_own_claim(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, claim_id: UUID
+) -> None:
+    """Creator is not the final reviewer (CLAUDE.md rule 12). Approved statements keep the
+    strict rule: ADR-030's one-person exception covers action requests and content only, so
+    a writer never approves or rejects their own statement, even alone. Who wrote it is read
+    from the audit log, which records every create, edit and send."""
+    if ctx.user_id is None:
+        return
+    writers = await audit.people_who(session, "approved_claim", claim_id, _CLAIM_WRITING)
+    if ctx.user_id in writers:
+        alone = not await iam.someone_else_holds(
+            session, ctx.org_id, brand_id, "claims.approve", besides=ctx.user_id
+        )
+        raise ProblemError(
+            403,
+            "creator_cannot_approve",
+            "the person who wrote or sent this statement cannot approve or reject it",
+            {"only_approver": alone},
+        )
+
+
 async def transition_claim(
     session: AsyncSession,
     ctx: OrgContext,
@@ -385,14 +412,21 @@ async def transition_claim(
     allowed_from, target = _CLAIM_TRANSITIONS[action]
     if claim.status not in allowed_from:
         raise ProblemError(409, "invalid_transition", f"cannot {action} a {claim.status} claim")
+    if (
+        action in ("submit", "approve")
+        and not claim.evidence
+        and not claim.no_evidence_acknowledged
+    ):
+        # Checked when it is sent too: a statement waiting for approval cannot be edited, so
+        # one sent without evidence could only be rejected to be fixed.
+        raise ProblemError(
+            422,
+            "evidence_required",
+            "add supporting evidence or explicitly acknowledge that none exists",
+        )
     if action in ("approve", "reject"):
         _require_human(ctx)
-        if action == "approve" and not claim.evidence and not claim.no_evidence_acknowledged:
-            raise ProblemError(
-                422,
-                "evidence_required",
-                "add supporting evidence or explicitly acknowledge that none exists",
-            )
+        await _not_own_claim(session, ctx, brand_id, claim.id)
         claim.decided_by, claim.decided_at, claim.decision_note = (
             ctx.user_id,
             datetime.now(UTC),

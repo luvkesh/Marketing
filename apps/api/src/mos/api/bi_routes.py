@@ -4,7 +4,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api import crud
@@ -83,15 +83,23 @@ async def get_profile(s: Read, maker: Maker) -> Any:
         return await brand_svc.current_profile(session, s.brand_id)
 
 
+# Profile fields a save keeps when its body leaves them out (put_profile).
+_PROFILE_KEPT = frozenset({"brand_style", "website", "instagram"})
+
+
 @router.put("/profile", response_model=ProfileVersionOut, tags=["company"])
 async def put_profile(body: CompanyProfileContent, s: WriteCompany, maker: Maker) -> Any:
-    """Saves a new version. A body without ``brand_style`` keeps the current brand style
-    (it is set on its own, with PUT /style)."""
+    """Saves a new version. Fields set elsewhere keep their current value when the body
+    leaves them out: ``brand_style`` (set on its own, with PUT /style), and the website and
+    Instagram name given at the start of setup, which the Company profile form does not show.
+    Sending one, even as null, changes it."""
     content = body.model_dump(mode="json")
     async with tenant_session(s.ctx, maker) as session:
-        if "brand_style" not in body.model_fields_set:
+        kept = _PROFILE_KEPT - body.model_fields_set
+        if kept:
             previous = await brand_svc.current_profile(session, s.brand_id)
-            content["brand_style"] = (previous.content if previous else {}).get("brand_style")
+            for field in kept:
+                content[field] = (previous.content if previous else {}).get(field)
         return await brand_svc.save_profile(session, s.ctx, s.brand_id, content)
 
 
@@ -473,6 +481,21 @@ def _guard(body: AudienceIn) -> None:
         ) from exc
 
 
+async def _name_free(
+    session: AsyncSession, brand_id: UUID, name: str, besides: UUID | None = None
+) -> None:
+    """Group names are one per brand whatever their case or spaces: "Students" and
+    "students " are the same group to a person (the unique index only sees exact names)."""
+    query = select(AudienceSegment.id).where(
+        AudienceSegment.brand_id == brand_id,
+        func.lower(func.trim(AudienceSegment.name)) == name.strip().lower(),
+    )
+    if besides is not None:
+        query = query.where(AudienceSegment.id != besides)
+    if await session.scalar(query.limit(1)) is not None:
+        raise ProblemError(409, "conflict", "a customer group with this name exists")
+
+
 @router.get("/audiences", response_model=list[AudienceOut], tags=["audiences"])
 async def list_audiences(s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
@@ -484,6 +507,7 @@ async def create_audience(body: AudienceIn, s: WriteAudience, maker: Maker) -> A
     _guard(body)
     async with tenant_session(s.ctx, maker) as session:
         await _brand_exists(session, s.brand_id)
+        await _name_free(session, s.brand_id, body.name)
         return await crud.create_row(
             session,
             s.ctx,
@@ -497,6 +521,7 @@ async def create_audience(body: AudienceIn, s: WriteAudience, maker: Maker) -> A
 async def put_audience(audience_id: UUID, body: AudienceIn, s: WriteAudience, maker: Maker) -> Any:
     _guard(body)
     async with tenant_session(s.ctx, maker) as session:
+        await _name_free(session, s.brand_id, body.name, besides=audience_id)
         return await crud.update_row(
             session, s.ctx, AudienceSegment, s.brand_id, audience_id, body.model_dump()
         )

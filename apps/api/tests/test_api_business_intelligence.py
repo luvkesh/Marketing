@@ -54,6 +54,33 @@ async def test_profile_versioning(client: AsyncClient, setup: tuple[str, str, st
     assert bad.status_code == 422
 
 
+async def test_profile_save_keeps_fields_it_leaves_out(
+    client: AsyncClient, setup: tuple[str, str, str]
+) -> None:
+    """The Company profile form does not show the website and Instagram name given at the
+    start of setup: a save without them keeps them, and one that sends them changes them."""
+    owner, _, base = setup
+    h = auth(owner)
+    start = {"website": "alpha.example", "instagram": "alpha.travels"}
+    assert (await client.put(f"{base}/profile", json=start, headers=h)).status_code == 200
+    saved = (await client.put(f"{base}/profile", json={"industry": "Travel"}, headers=h)).json()
+    assert saved["version"] == 2
+    assert (saved["content"]["website"], saved["content"]["instagram"]) == (
+        "alpha.example",
+        "alpha.travels",
+    )
+    assert saved["content"]["industry"] == "Travel"
+    cleared = (
+        await client.put(
+            f"{base}/profile", json={"industry": "Travel", "instagram": None}, headers=h
+        )
+    ).json()
+    assert (cleared["content"]["website"], cleared["content"]["instagram"]) == (
+        "alpha.example",
+        None,
+    )
+
+
 async def test_guidelines_confirmed_vs_proposed(
     client: AsyncClient, setup: tuple[str, str, str], test_db: DbHandles
 ) -> None:
@@ -151,16 +178,20 @@ async def test_claim_lifecycle(
         f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(approver)
     )
     assert early.status_code == 409
-    await client.post(f"{base}/claims/{cid}/submit", headers=auth(marketer))
+    # Sent without evidence or the "none" tick, it would wait where nobody can edit it and
+    # nobody can approve it, so it is not sent.
+    no_evidence = await client.post(f"{base}/claims/{cid}/submit", headers=auth(marketer))
+    assert no_evidence.status_code == 422
+    assert no_evidence.json()["code"] == "evidence_required"
+    await client.patch(
+        f"{base}/claims/{cid}", json={"no_evidence_acknowledged": True}, headers=auth(marketer)
+    )
+    sent = await client.post(f"{base}/claims/{cid}/submit", headers=auth(marketer))
+    assert sent.status_code == 200, sent.text
     forbidden = await client.post(
         f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(marketer)
     )
     assert forbidden.status_code == 403
-    no_evidence = await client.post(
-        f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(approver)
-    )
-    assert no_evidence.status_code == 422
-    assert no_evidence.json()["code"] == "evidence_required"
     locked = await client.patch(
         f"{base}/claims/{cid}", json={"claim_text": "x y z"}, headers=auth(marketer)
     )
@@ -179,6 +210,54 @@ async def test_claim_lifecycle(
     assert approved.status_code == 200
     assert approved.json()["status"] == "approved"
     assert approved.json()["decided_by"] is not None
+
+
+async def test_a_statement_is_never_decided_by_its_writer(
+    client: AsyncClient, setup: tuple[str, str, str], test_db: DbHandles
+) -> None:
+    """Rule 12 keeps its strict form for statements: ADR-030's one-person exception covers
+    action requests and content only, so even a lone owner cannot decide their own."""
+    owner, org_id, base = setup
+    h = auth(owner)
+    made = await client.post(
+        f"{base}/claims",
+        json={"claim_text": "24x7 support", "no_evidence_acknowledged": True},
+        headers=h,
+    )
+    cid = made.json()["id"]
+    assert (await client.post(f"{base}/claims/{cid}/submit", headers=h)).status_code == 200
+    for action in ("approve", "reject"):
+        own = await client.post(f"{base}/claims/{cid}/decision", json={"action": action}, headers=h)
+        assert own.status_code == 403, own.text
+        assert own.json()["code"] == "creator_cannot_approve"
+        assert own.json()["detail"] == {"only_approver": True}
+    assert (await client.get(f"{base}/claims", headers=h)).json()[0]["status"] == (
+        "pending_approval"
+    )
+
+    # Someone who only sent it for approval is one of its writers too.
+    owner_id = await user_id_of(client, owner)
+    admin, _ = await add_member(test_db, UUID(org_id), owner_id, "admin")
+    other = await client.post(
+        f"{base}/claims",
+        json={"claim_text": "Free date change", "no_evidence_acknowledged": True},
+        headers=h,
+    )
+    oid = other.json()["id"]
+    assert (
+        await client.post(f"{base}/claims/{oid}/submit", headers=auth(admin))
+    ).status_code == 200
+    sender = await client.post(
+        f"{base}/claims/{oid}/decision", json={"action": "approve"}, headers=auth(admin)
+    )
+    assert (sender.status_code, sender.json()["code"]) == (403, "creator_cannot_approve")
+    assert sender.json()["detail"] == {"only_approver": False}
+
+    # Another person decides it, and the owner's first one too.
+    decided = await client.post(
+        f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(admin)
+    )
+    assert (decided.status_code, decided.json()["status"]) == (200, "approved")
 
 
 async def test_claim_validity_dates_are_kept(
@@ -338,6 +417,19 @@ async def test_markets_competitors_audiences(
         headers=h,
     )
     assert good.status_code == 201
+    # A name that differs only in case or spaces is the same group.
+    twin = await client.post(f"{base}/audiences", json={"name": "weekend Travellers "}, headers=h)
+    assert (twin.status_code, twin.json()["code"]) == (409, "conflict")
+    other = await client.post(f"{base}/audiences", json={"name": " Students "}, headers=h)
+    assert (other.status_code, other.json()["name"]) == (201, "Students")
+    renamed = await client.put(
+        f"{base}/audiences/{other.json()['id']}", json={"name": "WEEKEND TRAVELLERS"}, headers=h
+    )
+    assert (renamed.status_code, renamed.json()["code"]) == (409, "conflict")
+    same = await client.put(
+        f"{base}/audiences/{good.json()['id']}", json={"name": "Weekend Travellers"}, headers=h
+    )
+    assert same.status_code == 200, same.text
 
 
 async def test_cross_org_and_brand_scope(

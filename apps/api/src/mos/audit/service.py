@@ -8,6 +8,7 @@ on ``audit_event``.
 
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -84,6 +85,24 @@ async def record(
     session.add(event)
     await session.flush()
     return event
+
+
+async def people_who(
+    session: AsyncSession, entity_type: str, entity_id: UUID, actions: Iterable[str]
+) -> set[UUID]:
+    """The people (users, not agents or the app) recorded doing any of ``actions`` to one
+    entity: who wrote or sent it, for a rule that the writer is not its reviewer. Read in the
+    caller's tenant session, so only its own organization's log is seen."""
+    rows = await session.scalars(
+        select(AuditEvent.actor_id).where(
+            AuditEvent.entity_type == entity_type,
+            AuditEvent.entity_id == entity_id,
+            AuditEvent.action.in_(list(actions)),
+            AuditEvent.actor_type == "user",
+            AuditEvent.actor_id.is_not(None),
+        )
+    )
+    return {r for r in rows if r is not None}
 
 
 def visible_to(ctx: OrgContext) -> list[ColumnElement[bool]]:

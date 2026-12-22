@@ -5,7 +5,14 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from mos.brand.schemas import BrandStyle, CompanyProfileContent
 from mos.core import places
@@ -310,7 +317,8 @@ JourneyStage = Literal["awareness", "consideration", "conversion", "retention", 
 
 
 class AudienceIn(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    # Kept without the spaces around it, so "students " is not a second group.
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
     description: str | None = None
     definition: dict[str, Any] = {}
     journey_stage: JourneyStage | None = None

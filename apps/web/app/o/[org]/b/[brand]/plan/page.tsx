@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 
-import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
+import { Badge, Button, Card, InlineAlert, PageHeader } from "@mos/ui";
 
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
+import { can, roleIn } from "@/lib/roles";
 
 import { UsedMeter } from "../budgets/used-meter";
+import { PlanChoices } from "./plan-choices";
 import { count } from "@/lib/numbers";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" });
@@ -26,8 +28,15 @@ function Tile({ label, art, children }: { label: string; art: ArtName; children:
   );
 }
 
-export default async function PlanPage({ params }: { params: Promise<{ org: string; brand: string }> }) {
+export default async function PlanPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ choose?: string }>;
+}) {
   const { org, brand } = await params;
+  const { choose } = await searchParams;
   const base = `/o/${org}/b/${brand}/plan`;
   const client = await api(base);
   const plan = await client
@@ -38,6 +47,16 @@ export default async function PlanPage({ params }: { params: Promise<{ org: stri
     .GET("/api/v1/orgs/{org_id}/credits", { params: { path: { org_id: org } } })
     .then((r) => r.data ?? null)
     .catch(() => null);
+  // The plans to move to are an extra too: without them the page still shows the plan.
+  const choices = await client
+    .GET("/api/v1/orgs/{org_id}/plan/choices", { params: { path: { org_id: org } } })
+    .then((r) => r.data ?? null)
+    .catch(() => null);
+  const me = await client
+    .GET("/api/v1/me")
+    .then((r) => r.data ?? null)
+    .catch(() => null);
+  const canAsk = me ? can(roleIn(me, org), "org.update") : false;
   const left = credits ? leftShare(credits.grants) : null;
   const reached = plan.limits.filter((l) => l.reached);
   const since = plan.since ? new Date(plan.since).toLocaleDateString("en-IN", { dateStyle: "medium" }) : null;
@@ -49,12 +68,19 @@ export default async function PlanPage({ params }: { params: Promise<{ org: stri
         description="What your plan allows and how much you use now. Limits apply to new work only; nothing you already have is removed."
       />
       <div className="flex max-w-3xl flex-col gap-4">
-        <Card role="region" aria-label="Your plan">
-          <h2 className="font-medium">{plan.name}</h2>
-          <p className="text-[13px] text-fg-muted">
-            {since ? `Since ${since}.` : "The standard plan, until your provider sets another."} To change plans,
-            contact your provider.
-          </p>
+        <Card role="region" aria-label="Your plan" className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-medium">{plan.name}</h2>
+            <p className="text-[13px] text-fg-muted">
+              {since ? `Since ${since}.` : "The standard plan, until you choose another."}{" "}
+              {choices ? "To change it, pick a plan below." : "To change plans, contact your provider."}
+            </p>
+          </div>
+          {choices ? (
+            <Button asChild>
+              <a href="#change-plan">{canAsk ? "Upgrade plan" : "See plans"}</a>
+            </Button>
+          ) : null}
         </Card>
         {credits?.metered ? (
           <>
@@ -161,6 +187,7 @@ export default async function PlanPage({ params }: { params: Promise<{ org: stri
           Monthly limits start again on {new Date(plan.month_resets_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{" "}
           (UTC). Counts are measured from what the app has recorded.
         </p>
+        {choices ? <PlanChoices org={org} brand={brand} choices={choices} canAsk={canAsk} choose={choose} /> : null}
       </div>
     </>
   );

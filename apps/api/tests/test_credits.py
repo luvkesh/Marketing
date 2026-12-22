@@ -224,11 +224,18 @@ async def test_only_the_operator_grants_and_a_key_grants_once(client: AsyncClien
     assert again.json()["credits"] == 500
     assert first.json()["created_by"]
     assert (await read(client, ctx, owner))["balance"] == 500
-    for bad in ({"credits": 0}, {"source": "plan"}, {"expires_at": "2027-01-01T00:00:00"}):
+    for bad in (
+        {"credits": 0},
+        {"source": "plan"},
+        {"expires_at": "2027-01-01T00:00:00"},
+        # Ended before it was given: it would be listed as +500 and never count.
+        {"expires_at": "2026-12-01T00:00:00Z"},
+    ):
         r = await client.post(
             url, json={**body, "key": "order-8", **bad}, headers=admin_auth(ADMIN)
         )
         assert r.status_code == 422, r.text
+    assert (await read(client, ctx, owner))["balance"] == 500
 
 
 async def test_one_organization_never_sees_or_spends_another_s_credits(

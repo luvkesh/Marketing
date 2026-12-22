@@ -53,7 +53,7 @@ from sqlalchemy import and_, case, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.budget import periods
-from mos.budget.exposure import Exposure, stored
+from mos.budget.exposure import Exposure, days_touched, stored
 from mos.budget.models import Budget, BudgetReservation, SpendRecord
 from mos.core.db import OrgContext
 from mos.core.money import format_minor
@@ -145,9 +145,13 @@ async def enclosing(
 
 def _windows(b: Budget, exposure: Exposure) -> list[tuple[periods.Window, int]]:
     """The budget's windows the spend may cost something in, with the most it may cost."""
-    slack = timedelta(days=1 if b.time_zone != exposure.time_zone else 0)
-    start = exposure.first_day - slack
-    end = exposure.last_day + timedelta(days=1) + slack
+    # The budget's days the spend's days share a moment with (the real zone offset).
+    start, end = days_touched(
+        exposure.first_day,
+        exposure.last_day + timedelta(days=1),
+        exposure.time_zone,
+        b.time_zone,
+    )
     out = []
     for w in periods.overlapping(b.period, b.starts_on, b.ends_on, start, end):
         most = exposure.most_in(w, b.time_zone)
@@ -487,13 +491,17 @@ def refused_text(
     window's days with its last day (a window's ``end`` is the day after it)."""
     last = window.end - timedelta(days=1)
     days = _day(window.start) if last == window.start else f"{_day(window.start)} to {_day(last)}"
-    left = format_minor(max(b.limit_minor - used_minor, 0), b.currency)
     limit = format_minor(b.limit_minor, b.currency)
     could = format_minor(needed_minor, b.currency)
-    return (
-        f"the hard budget “{b.name}” has {left} of {limit} left for {days}; "
-        f"this could spend {could}{' more' if more else ''}"
-    )
+    if used_minor > b.limit_minor:
+        # Lowered below what was already used, or spent past it on the platform: say by how
+        # much, as the budget page does, not "nothing left".
+        over = format_minor(used_minor - b.limit_minor, b.currency)
+        state = f"is already {over} over its limit of {limit} for {days}"
+    else:
+        left = format_minor(b.limit_minor - used_minor, b.currency)
+        state = f"has {left} of {limit} left for {days}"
+    return f"the hard budget “{b.name}” {state}; this could spend {could}{' more' if more else ''}"
 
 
 async def hold(

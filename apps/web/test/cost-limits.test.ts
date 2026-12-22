@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { limitClash, quotaState } from "@/lib/cost-limits";
+import { limitClash, limitSetMessage, quotaNote, quotaState } from "@/lib/cost-limits";
 
 describe("limitClash", () => {
   it("refuses a monthly limit below the daily one", () => {
@@ -37,5 +37,28 @@ describe("quotaState", () => {
       line: "$5.10 of $5.00",
     });
     expect(quotaState({ period: "day", limit_minor: 500, exceeded: false, currency: "USD" }, "$1.00").badge).toBeNull();
+  });
+});
+
+describe("quotaNote and limitSetMessage", () => {
+  const day = { period: "day" as const, limit_minor: 3000, currency: "USD", source: "organization" as const };
+  const month = { period: "month" as const, limit_minor: 1100, currency: "USD", source: "plan" as const };
+
+  it("flags a daily limit the plan's monthly limit makes unreachable", () => {
+    expect(quotaNote(day, [day, month])).toBe(" (above your plan’s monthly limit of $11.00, which stops the AI first)");
+    expect(quotaNote(month, [day, month])).toBe(" (your plan’s limit)");
+    const own = { ...month, limit_minor: 5000, source: "organization" as const };
+    expect(quotaNote(day, [day, own])).toBe("");
+    expect(quotaNote({ ...day, source: "default" }, [day, own])).toBe(" (platform default)");
+    // A monthly limit of 0 is the AI off, not a limit the day is above.
+    expect(quotaNote(day, [day, { ...own, limit_minor: 0 }])).toBe("");
+  });
+
+  it("says the plan caps a monthly limit set above it, and how to go higher", () => {
+    expect(limitSetMessage("month", 5000, month)).toBe(
+      "Your plan allows at most $11.00 of AI spend a month, so the monthly limit is $11.00. To go higher, choose a bigger plan on Plan and usage.",
+    );
+    expect(limitSetMessage("month", 1000, { ...month, limit_minor: 1000, source: "organization" })).toBe("Monthly limit set to $10.00.");
+    expect(limitSetMessage("day", 3000, day)).toBe("Daily limit set to $30.00.");
   });
 });

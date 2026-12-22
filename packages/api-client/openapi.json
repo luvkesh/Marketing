@@ -17300,8 +17300,9 @@
             "title": "Brand Id"
           },
           "classification": {
-            "const": "measured",
-            "default": "measured",
+            "const": "calculated",
+            "default": "calculated",
+            "description": "Each call's tokens or pictures priced by its stored price version, the same as usage.ai_cost (rule 7): a calculation, not a reading.",
             "title": "Classification",
             "type": "string"
           },

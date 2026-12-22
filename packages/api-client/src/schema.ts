@@ -19172,10 +19172,11 @@ export interface components {
             brand_id: string | null;
             /**
              * Classification
-             * @default measured
+             * @description Each call's tokens or pictures priced by its stored price version, the same as usage.ai_cost (rule 7): a calculation, not a reading.
+             * @default calculated
              * @constant
              */
-            classification: "measured";
+            classification: "calculated";
             /**
              * End
              * Format: date

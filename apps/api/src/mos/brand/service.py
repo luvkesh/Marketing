@@ -378,40 +378,83 @@ async def update_claim(
 _CLAIM_WRITING = ("claim.created", "claim.updated", "claim.submit")
 
 
-async def _not_own_claim(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, claim_id: UUID
-) -> None:
-    """Creator is not the final reviewer (CLAUDE.md rule 12). Approved statements keep the
-    strict rule: ADR-030's one-person exception covers action requests and content only, so
-    a writer never approves or rejects their own statement, even alone. Who wrote it is read
-    from the audit log, which records every create, edit and send."""
+# The permission that approves statements.
+_APPROVE_CLAIMS = "claims.approve"
+
+
+async def _nobody_else_approves(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool:
+    """Whether no other active member who can see the brand may approve statements."""
+    return ctx.user_id is not None and not await iam.someone_else_holds(
+        session, ctx.org_id, brand_id, _APPROVE_CLAIMS, besides=ctx.user_id
+    )
+
+
+async def _check_own_claim(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    claim_id: UUID,
+    action: str,
+    *,
+    self_approve: bool,
+) -> bool:
+    """Creator is not the final reviewer (CLAUDE.md rule 12), with ADR-030's one-person
+    exception as for posts and action requests: a writer may approve their own statement
+    only when no other active member who can see the brand may approve statements, and only
+    with the tick (``self_approve``). Rejecting one's own stays with someone else. Who wrote
+    it is read from the audit log, which records every create, edit and send. True when the
+    decision is a self-approval (to be recorded as one). Agents never reach here
+    (``_require_human``)."""
     if ctx.user_id is None:
-        return
+        return False
     writers = await audit.people_who(session, "approved_claim", claim_id, _CLAIM_WRITING)
-    if ctx.user_id in writers:
-        alone = not await iam.someone_else_holds(
-            session, ctx.org_id, brand_id, "claims.approve", besides=ctx.user_id
-        )
+    if ctx.user_id not in writers:
+        return False
+    alone = await _nobody_else_approves(session, ctx, brand_id)
+    if action != "approve" or not self_approve:
         raise ProblemError(
             403,
             "creator_cannot_approve",
             "the person who wrote or sent this statement cannot approve or reject it",
             {"only_approver": alone},
         )
+    if not alone:
+        raise ProblemError(
+            403,
+            "other_approver_exists",
+            "someone else on the team can approve this, so they decide it",
+        )
+    return True
 
 
-async def claims_you_may_decide(
-    session: AsyncSession, ctx: OrgContext, claims: list[ApprovedClaim]
-) -> dict[UUID, bool]:
-    """Whether the signed-in person may approve or reject each statement: a person (not an
-    agent or the app) who holds ``claims.approve`` and did not write, change or send it. The
-    same rule ``transition_claim`` enforces, so a page can leave out buttons that would fail."""
-    if ctx.actor_type != "user" or ctx.user_id is None or "claims.approve" not in ctx.permissions:
-        return {c.id: False for c in claims}
+async def claim_decisions(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, claims: list[ApprovedClaim]
+) -> dict[UUID, tuple[bool, bool, bool]]:
+    """For each statement: whether the signed-in person may approve or reject it (a person,
+    not an agent or the app, who holds ``claims.approve`` and did not write, change or send
+    it), whether they may approve it as their own under ADR-030 (alone, with the tick), and
+    whether it was self-approved (decided by one of its writers, which only the exception
+    allows; derived, not stored). The same rules ``transition_claim`` enforces, so a page can
+    leave out buttons that would fail."""
     writers = await audit.people_who_each(
         session, "approved_claim", [c.id for c in claims], _CLAIM_WRITING
     )
-    return {c.id: ctx.user_id not in writers.get(c.id, set()) for c in claims}
+    person = (
+        ctx.actor_type == "user" and ctx.user_id is not None and _APPROVE_CLAIMS in ctx.permissions
+    )
+    alone = person and await _nobody_else_approves(session, ctx, brand_id)
+    out: dict[UUID, tuple[bool, bool, bool]] = {}
+    for c in claims:
+        wrote = writers.get(c.id, set())
+        own = ctx.user_id in wrote
+        decided = c.status in ("approved", "retired") and c.decided_by is not None
+        self_approved = decided and c.decided_by in wrote
+        out[c.id] = (
+            person and not own,
+            alone and own and c.status == "pending_approval",
+            self_approved,
+        )
+    return out
 
 
 async def transition_claim(
@@ -421,6 +464,8 @@ async def transition_claim(
     claim_id: UUID,
     action: str,
     note: str | None = None,
+    *,
+    self_approve: bool = False,
 ) -> ApprovedClaim:
     claim = await get_claim(session, brand_id, claim_id)
     allowed_from, target = _CLAIM_TRANSITIONS[action]
@@ -440,22 +485,22 @@ async def transition_claim(
         )
     if action in ("approve", "reject"):
         _require_human(ctx)
-        await _not_own_claim(session, ctx, brand_id, claim.id)
+        own = await _check_own_claim(
+            session, ctx, brand_id, claim.id, action, self_approve=self_approve
+        )
         claim.decided_by, claim.decided_at, claim.decision_note = (
             ctx.user_id,
             datetime.now(UTC),
             note,
         )
+    else:
+        own = False
     claim.status = target
     await session.flush()
-    await audit.record(
-        session,
-        ctx,
-        f"claim.{action}",
-        "approved_claim",
-        claim.id,
-        {"status": target, "note": note},
-    )
+    data: dict[str, Any] = {"status": target, "note": note}
+    if own:
+        data["self_approved"] = True
+    await audit.record(session, ctx, f"claim.{action}", "approved_claim", claim.id, data)
     return claim
 
 

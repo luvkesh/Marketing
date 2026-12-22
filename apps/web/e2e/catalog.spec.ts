@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { onboard, openPage } from "./helpers";
 
-test("claims: evidence is required before sending, and the writer never approves", async ({ browser }) => {
+test("claims: evidence is required before sending, and a lone writer approves only with the tick", async ({ browser }) => {
   const page = await onboard(browser, `claims-${Date.now()}@example.test`, "Claims Co", "Main");
   await openPage(page, "Approved statements");
   await page.getByLabel("Statement", { exact: true }).fill("India's most trusted travel app");
@@ -22,12 +22,15 @@ test("claims: evidence is required before sending, and the writer never approves
   await claim.getByRole("button", { name: "Save changes" }).click();
   await expect(claim.getByText("Countries: IN")).toBeVisible();
   await claim.getByRole("button", { name: "Send for approval" }).click();
-  await expect(page.getByText("Sent for approval. Someone else on your team approves it.")).toBeVisible();
+  await expect(page.getByText("Sent for approval.", { exact: true })).toBeVisible();
   await expect(claim.getByText("Waiting for approval")).toBeVisible();
-  // The person who wrote it is not its reviewer, even in a team of one (rule 12): no Approve to press.
-  await expect(claim.getByText("Someone else on your team needs to approve this one.")).toBeVisible();
-  await expect(claim.getByRole("button", { name: "Approve" })).toHaveCount(0);
   await expect(claim.getByText("Traveller survey 2026")).toBeVisible();
+  // The writer is the only approver in this team of one (ADR-030): Approve behind the tick, no Reject.
+  await expect(claim.getByRole("button", { name: "Reject" })).toHaveCount(0);
+  await claim.getByLabel("I wrote this myself and I'm the only approver").check();
+  await claim.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Statement approved. Your content may use it now.")).toBeVisible();
+  await expect(claim.getByText("Self-approved")).toBeVisible();
 });
 
 test("products: exact money, margins and CSV import", async ({ browser }) => {

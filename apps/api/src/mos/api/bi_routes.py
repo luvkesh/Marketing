@@ -45,7 +45,7 @@ from mos.catalog import service as catalog
 from mos.catalog.models import AdAccountDetail, Competitor, Market, Product
 from mos.competitors import logos as competitor_logos
 from mos.core.config import get_settings
-from mos.core.db import tenant_session
+from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.creative import brand_card
 from mos.languages import service as languages
@@ -222,11 +222,28 @@ async def list_claims(s: Read, maker: Maker) -> Any:
         claims = list(
             await crud.list_rows(session, ApprovedClaim, s.brand_id, ApprovedClaim.created_at)
         )
-        may = await brand_svc.claims_you_may_decide(session, s.ctx, claims)
-        return [
-            ClaimOut.model_validate(c).model_copy(update={"you_may_decide": may[c.id]})
-            for c in claims
-        ]
+        return await _claims_out(session, s.ctx, s.brand_id, claims)
+
+
+async def _claims_out(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, claims: list[ApprovedClaim]
+) -> list[ClaimOut]:
+    """Statements with what the signed-in person may do with each, and whether each was
+    self-approved (brand.service.claim_decisions)."""
+    rules = await brand_svc.claim_decisions(session, ctx, brand_id, claims)
+    out = []
+    for c in claims:
+        may, may_self, self_approved = rules[c.id]
+        out.append(
+            ClaimOut.model_validate(c).model_copy(
+                update={
+                    "you_may_decide": may,
+                    "you_may_self_approve": may_self,
+                    "self_approved": self_approved,
+                }
+            )
+        )
+    return out
 
 
 def _claim_fields(body: ClaimIn | ClaimPatch, *, exclude_unset: bool = False) -> dict[str, Any]:
@@ -257,7 +274,8 @@ async def patch_claim(claim_id: UUID, body: ClaimPatch, s: WriteGuidelines, make
 @router.post("/claims/{claim_id}/submit", response_model=ClaimOut, tags=["claims"])
 async def submit_claim(claim_id: UUID, s: WriteGuidelines, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await brand_svc.transition_claim(session, s.ctx, s.brand_id, claim_id, "submit")
+        claim = await brand_svc.transition_claim(session, s.ctx, s.brand_id, claim_id, "submit")
+        return (await _claims_out(session, s.ctx, s.brand_id, [claim]))[0]
 
 
 @router.post("/claims/{claim_id}/decision", response_model=ClaimOut, tags=["claims"])
@@ -265,9 +283,16 @@ async def decide_claim(claim_id: UUID, body: ClaimAction, s: ApproveClaims, make
     if body.action == "submit":
         raise ProblemError(422, "validation_failed", "use /submit")
     async with tenant_session(s.ctx, maker) as session:
-        return await brand_svc.transition_claim(
-            session, s.ctx, s.brand_id, claim_id, body.action, body.note
+        claim = await brand_svc.transition_claim(
+            session,
+            s.ctx,
+            s.brand_id,
+            claim_id,
+            body.action,
+            body.note,
+            self_approve=body.self_approve,
         )
+        return (await _claims_out(session, s.ctx, s.brand_id, [claim]))[0]
 
 
 # --- products -------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CLAIM_DONE, CLAIM_STATUS_LABEL, claimProblem, ownClaimMessage, parseEvidence } from "@/lib/claims";
+import { CLAIM_DONE, CLAIM_STATUS_LABEL, claimDecision, claimProblem, ownClaimMessage, parseEvidence } from "@/lib/claims";
 import { PROFILE_FIELD_SOURCE, languageNames, profileFromForm, unique } from "@/lib/company-profile";
 import { doneNotice } from "@/lib/done-notice";
 import { languageCodesOf } from "@/lib/languages";
@@ -64,11 +64,21 @@ describe("Company profile save (T4-01, T4-06, T4-12)", () => {
 
 describe("Approved statements (T4-02, T4-09, T4-20)", () => {
   it("says plainly why the writer cannot decide their own statement", () => {
-    expect(ownClaimMessage("creator_cannot_approve", { only_approver: true })).toMatch(/Invite a teammate/);
+    expect(ownClaimMessage("creator_cannot_approve", { only_approver: true })).toMatch(/tick that you're the only approver/);
+    expect(ownClaimMessage("creator_cannot_approve", { only_approver: true })).toMatch(/invite a teammate/i);
     expect(ownClaimMessage("creator_cannot_approve", { only_approver: false })).toBe(
       "You wrote or sent this statement, so someone else on your team must approve or reject it.",
     );
     expect(ownClaimMessage("evidence_required", null)).toBeNull();
+  });
+
+  it("offers a lone writer Approve behind the tick, never Reject (ADR-030)", () => {
+    const waiting = { status: "pending_approval", you_may_decide: false, you_may_self_approve: false };
+    expect(claimDecision({ ...waiting, you_may_self_approve: true }, true)).toBe("self_approve");
+    expect(claimDecision({ ...waiting, you_may_decide: true }, true)).toBe("decide");
+    expect(claimDecision({ ...waiting, you_may_decide: true }, false)).toBeNull();
+    expect(claimDecision(waiting, true)).toBe("someone_else");
+    expect(claimDecision({ ...waiting, status: "approved", you_may_self_approve: true }, true)).toBeNull();
   });
 
   it("checks the statement and its countries in the form's own words", () => {

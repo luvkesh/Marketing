@@ -17403,6 +17403,11 @@ export interface components {
             action: "submit" | "approve" | "reject" | "retire";
             /** Note */
             note?: string | null;
+            /**
+             * Self Approve
+             * @default false
+             */
+            self_approve: boolean;
         };
         /** ClaimIn */
         ClaimIn: {
@@ -17455,6 +17460,11 @@ export interface components {
             markets: string[];
             /** No Evidence Acknowledged */
             no_evidence_acknowledged: boolean;
+            /**
+             * Self Approved
+             * @default false
+             */
+            self_approved: boolean;
             /** Status */
             status: string;
             /** Valid From */
@@ -17466,6 +17476,11 @@ export interface components {
              * @default false
              */
             you_may_decide: boolean;
+            /**
+             * You May Self Approve
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** ClaimPatch */
         ClaimPatch: {

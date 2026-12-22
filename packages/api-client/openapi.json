@@ -13255,6 +13255,11 @@
               }
             ],
             "title": "Note"
+          },
+          "self_approve": {
+            "default": false,
+            "title": "Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -13411,6 +13416,11 @@
             "title": "No Evidence Acknowledged",
             "type": "boolean"
           },
+          "self_approved": {
+            "default": false,
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -13442,6 +13452,11 @@
           "you_may_decide": {
             "default": false,
             "title": "You May Decide",
+            "type": "boolean"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "title": "You May Self Approve",
             "type": "boolean"
           }
         },

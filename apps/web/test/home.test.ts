@@ -67,6 +67,14 @@ describe("Home", () => {
     expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 1, drafts: 0, total: 1 });
     expect(waitingCounts([], [claims[0]!])).toEqual({ approvals: 0, statements: 0, drafts: 0, total: 0 });
   });
+
+  it("counts a statement the only approver wrote and may approve themselves (ADR-030)", () => {
+    const claims = [
+      { status: "pending_approval", you_may_decide: false, you_may_self_approve: true },
+      { status: "approved", you_may_decide: false, you_may_self_approve: false },
+    ];
+    expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 1, drafts: 0, total: 1 });
+  });
 });
 
 describe("Home's Try again after a failed read (V1-N1)", () => {

@@ -152,13 +152,20 @@ class ClaimOut(Orm):
     decided_at: datetime | None
     decision_note: str | None
     # The signed-in person may approve or reject it: they hold claims.approve and did not
-    # write, change or send it (brand.service.claims_you_may_decide). Filled in by the list.
+    # write, change or send it (brand.service.claim_decisions).
     you_may_decide: bool = False
+    # They wrote or sent it and nobody else who can see the brand may approve statements, so
+    # they may approve it themselves with the tick (ADR-030).
+    you_may_self_approve: bool = False
+    # Approved by one of its writers under ADR-030 (derived from the audit log, not stored).
+    self_approved: bool = False
 
 
 class ClaimAction(BaseModel):
     action: Literal["submit", "approve", "reject", "retire"]
     note: str | None = Field(default=None, max_length=2000)
+    # The writer's tick to approve their own statement when nobody else can (ADR-030).
+    self_approve: bool = False
 
 
 Availability = Literal[

@@ -18,7 +18,7 @@ export const CLAIM_STATUS_LABEL: Record<string, string> = {
 
 /** The page's notes after an action that moves the statement out of its form. */
 export const CLAIM_DONE = {
-  sent: "Sent for approval. Someone else on your team approves it.",
+  sent: "Sent for approval.",
   approved: "Statement approved. Your content may use it now.",
   rejected: "Statement rejected. Its writer can change it and send it again.",
   retired: "Statement retired. Content no longer uses it.",
@@ -45,8 +45,28 @@ export function ownClaimMessage(code: string, detail: unknown): string | null {
   if (code !== "creator_cannot_approve") return null;
   const alone = Boolean(detail && typeof detail === "object" && (detail as Record<string, unknown>).only_approver);
   return alone
-    ? "You wrote or sent this statement, so someone else must approve or reject it. Invite a teammate who can approve statements under Team."
+    ? "You wrote or sent this statement. To approve it yourself, tick that you're the only approver. Only someone else can reject it: invite a teammate who can approve statements under Team."
     : "You wrote or sent this statement, so someone else on your team must approve or reject it.";
+}
+
+/** Shown above the self-approval tick on a statement (ADR-030). */
+export const CLAIM_SELF_APPROVE_NOTE =
+  "You wrote or sent this statement, and nobody else on your team can approve statements. You can approve it yourself: it is marked as self-approved in the history.";
+
+/**
+ * What a waiting statement offers the signed-in person: Approve and Reject when they may
+ * decide it, Approve behind the self-approval tick when they wrote it and nobody else can
+ * approve it (ADR-030), otherwise a note that someone else decides it. Null when it is not
+ * waiting, or the person may not approve statements and did not write it.
+ */
+export function claimDecision(
+  claim: { status: string; you_may_decide: boolean; you_may_self_approve: boolean },
+  canApprove: boolean,
+): "decide" | "self_approve" | "someone_else" | null {
+  if (claim.status !== "pending_approval") return null;
+  if (claim.you_may_self_approve) return "self_approve";
+  if (claim.you_may_decide) return canApprove ? "decide" : null;
+  return "someone_else";
 }
 
 export const CLAIM_STATUS_TONE: Record<string, Tone> = {

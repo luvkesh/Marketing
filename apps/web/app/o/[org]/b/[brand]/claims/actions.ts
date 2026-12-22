@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { selfApproveTicked } from "@/lib/approvals";
 import { claimProblem, ownClaimMessage, parseEvidence } from "@/lib/claims";
 import { type FormState, csv, optional, problemState, text } from "@/lib/form";
 
@@ -83,7 +84,7 @@ export async function decideClaim(
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/claims/{claim_id}/decision", {
     params: { path: { org_id: org, brand_id: brand, claim_id: claim } },
-    body: { action, note: optional(form, "note") },
+    body: { action, note: optional(form, "note"), self_approve: action === "approve" && selfApproveTicked(form) },
   });
   if (result.error) {
     const own = isProblem(result.error) ? ownClaimMessage(result.error.code, result.error.detail) : null;

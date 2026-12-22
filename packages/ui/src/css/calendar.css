@@ -124,7 +124,7 @@
   line-height: 1.35;
   background: color-mix(in oklab, var(--cal-c) 13%, var(--mos-surface));
   color: color-mix(in oklab, var(--cal-c) 42%, var(--mos-text));
-  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--cal-c) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cal-c) 11%, transparent);
   transition:
     background-color 150ms,
     box-shadow 150ms,
@@ -134,7 +134,7 @@
 .cal-chip:hover {
   background: color-mix(in oklab, var(--cal-c) 22%, var(--mos-surface));
   box-shadow:
-    inset 0 0 0 0.5px color-mix(in oklab, var(--cal-c) 35%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--cal-c) 18%, transparent),
     0 4px 12px -6px color-mix(in oklab, var(--cal-c) 60%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -316,7 +316,7 @@
   background: var(--mos-liquid-fill);
   box-shadow:
     var(--mos-liquid-shine),
-    0 0 0 0.5px var(--mos-liquid-edge),
+    0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
     0 2px 8px -4px rgb(0 0 0 / 0.18);
   transition:
     background-color 150ms,

@@ -35,7 +35,7 @@
     backdrop-filter: saturate(190%) blur(26px);
     box-shadow:
       var(--mos-liquid-shine),
-      0 0 0 0.5px var(--mos-liquid-edge),
+      0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
       0 24px 64px -16px rgb(0 0 0 / 0.35);
   }
   /* The inside of a dialog that holds a form (not the sign-in panel, which pads itself):

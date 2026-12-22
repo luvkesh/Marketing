@@ -39,6 +39,12 @@ describe("safeReturnTo", () => {
     ["https://evil.example", "/o"],
     ["//evil.example", "/o"],
     ["/\\evil.example", "/o"],
+    // Browsers drop tabs and line breaks from an address: "/\t/evil" would become "//evil".
+    ["/\t/evil.example/x", "/o"],
+    ["/\n/evil.example", "/o"],
+    ["/\r\n/evil.example", "/o"],
+    ["/ /evil.example", "/o"],
+    ["/o/1/b/2/calendar?view=week", "/o/1/b/2/calendar?view=week"],
     ["", "/o"],
     [null, "/o"],
   ])("%s -> %s", (input, expected) => {

@@ -98,6 +98,13 @@ export function safeReturnTo(value: string | null | undefined): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return "/o";
   }
+  if (/[\u0000-\u0020\u007f]/.test(value)) return "/o";
+  const base = "http://same.invalid";
+  try {
+    if (new URL(value, base).origin !== base) return "/o";
+  } catch {
+    return "/o";
+  }
   return resolveShortLink(value);
 }
 

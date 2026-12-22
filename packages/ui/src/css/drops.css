@@ -44,7 +44,8 @@
     align-items: center;
     gap: 0.875rem;
     padding: 0.75rem 0.5rem;
-    border-radius: 14px;
+    /* A plain row with a line under it: square corners, so the line runs straight to the ends. */
+    border-radius: 0;
     border-bottom: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
     color: var(--mos-text);
     transition: background-color 0.2s ease;

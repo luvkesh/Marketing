@@ -51,6 +51,8 @@
      page's coloured backdrop shows through the tint. */
   --mos-info-strong: #0058b0;
   --mos-danger-strong: #b5000f;
+  --mos-success-strong: #0d5c28;
+  --mos-warning-strong: #7f4500;
   --mos-focus: #0066cc;
   /* The single-series chart line; checked for contrast and CVD in light and dark. */
   --mos-chart-1: #2f5bea;
@@ -125,6 +127,8 @@
   --mos-info: #64b2ff;
   --mos-info-strong: #64b2ff;
   --mos-danger-strong: #ff8a80;
+  --mos-success-strong: #30d158;
+  --mos-warning-strong: #ffb340;
   --mos-focus: #4fabff;
   --mos-chart-1: #6b8cff;
   --mos-glass: rgb(28 28 30 / 0.55);
@@ -179,6 +183,8 @@
     --mos-info: #64b2ff;
     --mos-info-strong: #64b2ff;
     --mos-danger-strong: #ff8a80;
+    --mos-success-strong: #30d158;
+    --mos-warning-strong: #ffb340;
     --mos-focus: #4fabff;
     --mos-chart-1: #6b8cff;
     --mos-glass: rgb(28 28 30 / 0.55);
@@ -234,6 +240,8 @@
   --color-info: var(--mos-info);
   --color-info-strong: var(--mos-info-strong);
   --color-danger-strong: var(--mos-danger-strong);
+  --color-success-strong: var(--mos-success-strong);
+  --color-warning-strong: var(--mos-warning-strong);
   --color-focus: var(--mos-focus);
   --color-chart-1: var(--mos-chart-1);
   --font-sans: "Sora Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;

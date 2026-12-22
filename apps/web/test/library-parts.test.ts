@@ -25,6 +25,9 @@ describe("library parts", () => {
     const tsx = read("choice.tsx");
     const segmented = tsx.slice(tsx.indexOf("export function Segmented"));
     expect(segmented).toMatch(/data-slot="segmented-option"[\s\S]*?shrink-0[^"]*whitespace-nowrap/);
+    // Its track scrolls, so whole pills never spill out of the card.
+    expect(segmented).toContain("mos-scroll-x");
+    expect(strip(read("styles.css"))).toMatch(/\.mos-scroll-x \{[^}]*overflow-x: auto;/);
   });
 
   it("draws a FieldGroup inside a card or glass flat (no box in a box)", () => {
@@ -70,13 +73,15 @@ describe("library parts", () => {
     expect(read("setup.tsx")).toContain("data-count={options.length}");
   });
 
-  it("darkens the words on info and danger tints, in light and both dark blocks", () => {
+  it("darkens the words on every tone's tint, in light and both dark blocks", () => {
     const css = read("styles.css");
-    for (const name of ["--mos-info-strong", "--mos-danger-strong"]) {
+    for (const name of ["--mos-info-strong", "--mos-danger-strong", "--mos-success-strong", "--mos-warning-strong"]) {
       expect(css.match(new RegExp(`${name}:`, "g")), name).toHaveLength(3);
     }
     const display = read("display.tsx");
     expect(display).toContain("bg-info/10 text-info-strong");
     expect(display).toContain("bg-danger/10 text-danger-strong");
+    expect(display).toContain("bg-success/10 text-success-strong");
+    expect(display).toContain("bg-warning/10 text-warning-strong");
   });
 });

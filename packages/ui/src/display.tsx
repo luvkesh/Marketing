@@ -50,8 +50,8 @@ const tones = {
   neutral: "border-border bg-surface-muted text-fg-muted",
   info: "border-info/25 bg-info/10 text-info-strong",
   accent: "border-accent/25 bg-accent/10 text-accent-strong",
-  success: "border-success/25 bg-success/10 text-success",
-  warning: "border-warning/25 bg-warning/10 text-warning",
+  success: "border-success/25 bg-success/10 text-success-strong",
+  warning: "border-warning/25 bg-warning/10 text-warning-strong",
   danger: "border-danger/25 bg-danger/10 text-danger-strong",
 } as const;
 

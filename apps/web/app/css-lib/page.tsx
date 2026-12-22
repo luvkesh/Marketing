@@ -401,7 +401,7 @@ export default function CssLibrary() {
               <FieldGroup title="FieldGroup in a card" description="The card's parts still read as parts." icon={<Art name="target" size={48} />}>
                 <Segmented
                   name="lib-when"
-                  legend="Segmented with long labels: the pills stay whole and the track scrolls"
+                  legend="Segmented with long labels: the pills stay whole and the track (mos-scroll-x) scrolls"
                   defaultValue="week"
                   options={[
                     { value: "week", label: "Days of the week" },

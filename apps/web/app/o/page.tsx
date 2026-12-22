@@ -214,6 +214,8 @@ function BusinessRow({ business: m }: { business: AccountBusiness }) {
     <Link
       className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-150 hover:bg-fg/5"
       href={`/o/${m.id}`}
+      // The whole name on hover, where a long one is cut short.
+      title={m.name}
     >
       <span aria-hidden="true" className="welcome-initial">
         {initial(m.name)}

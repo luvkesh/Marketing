@@ -122,6 +122,7 @@ export async function leaveBusiness(
   org: string,
   brand: string,
   membership: string,
+  name: string | null,
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
@@ -131,5 +132,5 @@ export async function leaveBusiness(
     body: { status: "revoked" },
   });
   if (result.error) return problemState(result.error);
-  redirect("/o");
+  redirect(`/o?${new URLSearchParams({ notice: "left", ...(name ? { business: name } : {}) }).toString()}`);
 }

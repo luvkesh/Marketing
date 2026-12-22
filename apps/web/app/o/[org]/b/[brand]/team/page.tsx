@@ -13,6 +13,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { BrandAccess } from "@/components/brand-access";
+import { ConfirmAction } from "@/components/confirm-action";
 import { BusinessMark } from "@/components/business-mark";
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
@@ -74,7 +75,9 @@ export default async function Team({
     label: b.name,
     icon: <BusinessMark id={b.id} name={b.name} logo={logos.get(b.id) ?? null} size="lg" />,
   });
-  const myRole = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const myMembership = me.memberships.find((m) => m.organization_id === org);
+  const myRole = myMembership?.role ?? "viewer";
+  const businessName = myMembership?.organization_name ?? null;
   const mine = members.find((m) => m.user_id === me.id);
   // Rights, not role names, decide what shows: a business's own role may hold members.manage.
   const rights = myRights(roleList, mine);
@@ -175,12 +178,13 @@ export default async function Team({
                       <td className="px-4 py-2">
                         {self ? (
                           canLeave ? (
-                            <ActionForm
-                              action={leaveBusiness.bind(null, org, brand, m.id)}
-                              submitLabel="Leave this business"
-                              variant="danger-quiet"
-                              size="sm"
-                              resumeKey={`leave-${m.id}`}
+                            <ConfirmAction
+                              action={leaveBusiness.bind(null, org, brand, m.id, businessName)}
+                              label="Leave this business"
+                              question={`Leave ${businessName ?? "this business"}? You lose access at once; only an admin here can add you back.`}
+                              confirmLabel="Yes, leave"
+                              cancelLabel="Stay"
+                              pendingLabel="Leaving…"
                             />
                           ) : null
                         ) : !canChange(m.role, memberRights(m)) || !withinMyBrands(m.brand_ids) ? null : m.status === "active" ? (
@@ -312,7 +316,8 @@ export default async function Team({
                     {brandSummary(i.brand_ids, brandName)} · invited by {inviter(i.invited_by_email)} ·{" "}
                     {i.status === "expired" ? "expired" : "expires"} {when(i.expires_at)}
                   </p>
-                  {canChange(i.role) ? (
+                  {canChange(i.role, roleList.built_in.find((b) => b.name === i.role)?.permissions ?? []) &&
+                  withinMyBrands(i.brand_ids) ? (
                     // Both forms lay their buttons into this row (`contents`); what they answer
                     // (a message, the new link) goes on its own full-width line under the buttons.
                     <div className="flex flex-wrap items-start gap-2 [&>form>*:not(:last-child)]:order-last [&>form>*:not(:last-child)]:basis-full">

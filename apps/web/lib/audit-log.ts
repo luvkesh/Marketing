@@ -211,13 +211,16 @@ export function auditChange(
       const before = obj(d.before);
       const after = obj(d.after);
       if (before.status !== after.status && after.status === "revoked") return `${who} removed from the team`;
-      if (before.status !== after.status && after.status === "active") return `${who} restored to the team`;
       const parts: string[] = [];
       if (before.role !== after.role || before.custom_role_id !== after.custom_role_id) {
         parts.push(`${role(before.role, before.custom_role_id)} → ${role(after.role, after.custom_role_id)}`);
       }
       if (JSON.stringify(before.brand_ids ?? null) !== JSON.stringify(after.brand_ids ?? null)) {
         parts.push(`brands ${brands(before.brand_ids ?? null)} → ${brands(after.brand_ids ?? null)}`);
+      }
+      // Restored with another role (theirs was retired): the history says that too.
+      if (before.status !== after.status && after.status === "active") {
+        return `${who} restored to the team${parts.length > 0 ? `: ${parts.join(", ")}` : ""}`;
       }
       return parts.length > 0 ? `${who}: ${parts.join(", ")}` : `${who}: rights saved, nothing changed`;
     }

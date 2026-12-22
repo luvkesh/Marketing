@@ -78,6 +78,25 @@ describe("activity history in plain words", () => {
     expect(auditChange(invited, members, [], brandName)).toBe("new@example.test invited as Marketer, Second");
   });
 
+  it("says the new role of a member restored with another one (v1-N06)", () => {
+    const roleName = (id: string) => ({ r2: "Temp role", r3: "Writer" })[id];
+    const restored = ev(
+      "membership.updated",
+      {
+        before: { role: "custom", custom_role_id: "r2", status: "revoked", brand_ids: null },
+        after: { role: "custom", custom_role_id: "r3", status: "active", brand_ids: null },
+      },
+      "m2",
+    );
+    expect(auditChange(restored, members, [], undefined, roleName)).toBe("Ravi restored to the team: Temp role → Writer");
+    const plain = ev(
+      "membership.updated",
+      { before: { role: "viewer", status: "revoked", brand_ids: null }, after: { role: "viewer", status: "active", brand_ids: null } },
+      "m2",
+    );
+    expect(auditChange(plain, members)).toBe("Ravi restored to the team");
+  });
+
   it("names a withdrawn invitation from the entry that made it", () => {
     const made = ev("invitation.created", { email: "new@example.test", role: "viewer", brand_ids: null }, "i1");
     const gone = ev("invitation.revoked", {}, "i1");

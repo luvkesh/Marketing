@@ -18,9 +18,9 @@ export const metadata: Metadata = { title: "Your businesses" };
 export default async function Organizations({
   searchParams,
 }: {
-  searchParams: Promise<{ notice?: string }>;
+  searchParams: Promise<{ notice?: string; business?: string }>;
 }) {
-  const { notice } = await searchParams;
+  const { notice, business } = await searchParams;
   const directory = await accountDirectory();
   const live = directory.filter((a) => !a.signedOut);
   // Nobody signed in (or every account's sign-in ended): sign in and come back.
@@ -87,6 +87,13 @@ export default async function Organizations({
                 sign in with a different email. With Google, Microsoft or Apple, choose a different login on their
                 screen. To add a business to this account, use Add another business below.
               </p>
+            </InlineAlert>
+          </div>
+        ) : null}
+        {notice === "left" ? (
+          <div className="mb-6">
+            <InlineAlert tone="success" title={business ? `You left ${business.slice(0, 200)}` : "You left the business"}>
+              <p>You no longer have access to it. An admin there can add you back.</p>
             </InlineAlert>
           </div>
         ) : null}

@@ -4,6 +4,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 
+import { plainReason } from "./comparisons";
 import { formatMetric } from "./metrics";
 
 export type PageAccount = Schemas["PageAccountOut"];
@@ -62,7 +63,21 @@ export function windowValue(v: Value): { text: string; available: boolean } {
     const text = formatMetric(v.value, v.unit, v.currency ?? null);
     return { text: v.provisional ? `${text} (may still change)` : text, available: true };
   }
-  return { text: v.reason ?? "Not available.", available: false };
+  return { text: missingText(v.reason), available: false };
+}
+
+/**
+ * Why a window has no number, in plain words: the measurement engine's reasons name its
+ * inputs ("missing input: page_clicks (1 of 28 rows)"), and a person never sees those keys.
+ */
+export function missingText(reason: string | null | undefined): string {
+  const m = reason?.match(/^missing input: \S+ \((\d+) of (\d+) rows\)$/);
+  if (m) {
+    const [, missing, all] = m;
+    return `Not enough data yet: ${missing} of these ${all} days ${missing === "1" ? "has" : "have"} no numbers.`;
+  }
+  if (!reason) return "Not available.";
+  return /\b[a-z]+_[a-z0-9_]+\b/.test(reason) ? "Not available for these days." : plainReason(reason);
 }
 
 /** "Reads 3 of 25 pages." */

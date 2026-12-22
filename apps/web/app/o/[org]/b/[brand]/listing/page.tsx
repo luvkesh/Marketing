@@ -514,20 +514,23 @@ function Account({
                     />
                   </Field>
                 </div>
-                <label className="flex items-center gap-2 text-[13px]">
-                  <input type="checkbox" name="closed" /> Closed that day
-                </label>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field id={`special-open-${id}`} label="Opens">
-                    <Input id={`special-open-${id}`} name="open" type="time" />
-                  </Field>
-                  <Field id={`special-close-${id}`} label="Closes">
-                    <Input
-                      id={`special-close-${id}`}
-                      name="close"
-                      type="time"
-                    />
-                  </Field>
+                {/* Ticking Closed hides the times, which are then not used. */}
+                <div className="group/closed flex flex-col gap-3">
+                  <label className="flex items-center gap-2 text-[13px]">
+                    <input type="checkbox" name="closed" /> Closed that day
+                  </label>
+                  <div className="grid gap-3 group-has-checked/closed:hidden sm:grid-cols-2">
+                    <Field id={`special-open-${id}`} label="Opens">
+                      <Input id={`special-open-${id}`} name="open" type="time" />
+                    </Field>
+                    <Field id={`special-close-${id}`} label="Closes">
+                      <Input
+                        id={`special-close-${id}`}
+                        name="close"
+                        type="time"
+                      />
+                    </Field>
+                  </div>
                 </div>
               </ActionForm>
             </>

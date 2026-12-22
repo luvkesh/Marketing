@@ -13,6 +13,14 @@ import { DAYS } from "@/lib/listing";
 type Body = components["schemas"]["ListingUpdateIn"];
 type Change = Body["change"];
 
+/** What the forms call the API's fields, for their error messages. */
+const LABELS = {
+  redeem_url: "Link to use the offer",
+  coupon_code: "Coupon code",
+  starts_on: "First day",
+  ends_on: "Last day",
+};
+
 const QUEUED = "Queued: it goes to Google as you once your controls allow it, and shows Live once Google confirms it.";
 
 async function ask(org: string, brand: string, account: string, change: Change): Promise<FormState> {
@@ -22,7 +30,7 @@ async function ask(org: string, brand: string, account: string, change: Change):
     params: { path: { org_id: org, brand_id: brand } },
     body: { integration_account_id: account, change, idempotency_key: `listing-${randomUUID()}` },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, LABELS);
   revalidatePath(root);
   return { ok: QUEUED };
 }
@@ -32,12 +40,16 @@ export async function postOffer(org: string, brand: string, account: string, _pr
   const ends = text(form, "ends_on");
   if (!text(form, "title") || !text(form, "summary")) return { error: "Give the offer a title and say what it is." };
   if (!starts || !ends) return { error: "Say the offer's first and last day." };
+  const link = text(form, "redeem_url");
+  if (link && !/^https:\/\/\S+$/i.test(link)) {
+    return { error: "The link to use the offer must start with https://." };
+  }
   return ask(org, brand, account, {
     kind: "offer",
     title: text(form, "title"),
     summary: text(form, "summary"),
     coupon_code: text(form, "coupon_code") || null,
-    redeem_url: text(form, "redeem_url") || null,
+    redeem_url: link || null,
     terms: text(form, "terms") || null,
     starts_on: starts,
     ends_on: ends,

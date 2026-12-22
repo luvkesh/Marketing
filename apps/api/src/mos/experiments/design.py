@@ -97,11 +97,11 @@ def plan(kpi: KpiDefinition, inputs: Inputs) -> Plan:
     """The sample each arm needs and the interim boundaries, or ``DesignError``."""
     comparison = comparison_of(kpi)
     if inputs.minimum_detectable_effect <= 0:
-        raise DesignError("validation_failed", "the minimum detectable effect must be positive")
+        raise DesignError("validation_failed", "the smallest change worth finding must be above 0")
     if not (Decimal(0) < inputs.alpha < Decimal("0.5")):
-        raise DesignError("validation_failed", "alpha must be between 0 and 0.5")
+        raise DesignError("validation_failed", "the chance of a false winner must be above 0 and below 0.5")
     if not (Decimal("0.5") <= inputs.power < Decimal(1)):
-        raise DesignError("validation_failed", "power must be at least 0.5 and below 1")
+        raise DesignError("validation_failed", "the chance to find a real change must be at least 0.5 and below 1")
     comparisons = max(1, inputs.arms - 1)
     alpha = float(inputs.alpha) / comparisons
     better = 1 if kpi.direction == "higher_is_better" else -1
@@ -116,8 +116,8 @@ def plan(kpi: KpiDefinition, inputs: Inputs) -> Plan:
             if not (Decimal(0) < rate_a < Decimal(1)) or not (Decimal(0) < rate_b < Decimal(1)):
                 raise DesignError(
                     "effect_out_of_range",
-                    "the baseline and the baseline moved by the effect must both be between"
-                    " 0 and 100 percent",
+                    "the rate now, and the rate after the smallest change worth finding,"
+                    " must both be above 0 and below 100 in 100",
                 )
             size = stats.sample_size_two_proportions(
                 rate_a, rate_b, alpha=alpha, power=inputs.power

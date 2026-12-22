@@ -39,6 +39,23 @@ describe("page numbers", () => {
     ).toEqual({ text: "Read for 14 of 28 days.", available: false });
   });
 
+  it("never shows the engine's input keys for a missing number", () => {
+    const missing = (reason: string | null) => windowValue(value({ status: "unavailable", value: null, reason }));
+    expect(missing("missing input: page_clicks (1 of 28 rows)")).toEqual({
+      text: "Not enough data yet: 1 of these 28 days has no numbers.",
+      available: false,
+    });
+    expect(missing("missing input: page_position_impressions (3 of 28 rows)").text).toBe(
+      "Not enough data yet: 3 of these 28 days have no numbers.",
+    );
+    expect(missing("page_ctr is not additive across periods or entities; use the source's total")).toEqual({
+      text: "Not available for these days.",
+      available: false,
+    });
+    expect(missing("no data for this scope and period").text).toBe("No readings for these days.");
+    expect(missing(null).text).toBe("Not available.");
+  });
+
   it("counts the pages an account reads", () => {
     expect(trackedText(account("a", ["https://x.example/"]))).toBe("Reads 1 of 25 pages.");
   });

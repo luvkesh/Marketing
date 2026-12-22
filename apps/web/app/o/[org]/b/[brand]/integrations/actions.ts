@@ -66,6 +66,38 @@ export async function connectFromSignIn(
 }
 
 /**
+ * Connects every account a sign-in listed that is not connected yet, one after the other, so
+ * a person with one Page and one Instagram account presses once. Each still passes the
+ * action gateway on its own; the first refusal stops the rest and says how far it got.
+ */
+export async function connectAllFromSignIn(
+  org: string,
+  brand: string,
+  signIn: string,
+  accountRefs: string[],
+  _prev: FormState,
+): Promise<FormState> {
+  const client = await api(signInPage(org, brand, signIn));
+  const names: string[] = [];
+  for (const accountRef of accountRefs) {
+    const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/connect", {
+      params: { path: { org_id: org, brand_id: brand, sign_in_id: signIn } },
+      body: { account_ref: accountRef },
+    });
+    if (result.error) {
+      revalidatePath(signInPage(org, brand, signIn));
+      revalidatePath(base(org, brand));
+      const state = problemState(result.error);
+      return names.length && state.error ? { ...state, error: `Connected ${names.join(", ")}, then stopped: ${state.error}` } : state;
+    }
+    names.push(`"${result.data.display_name}"`);
+  }
+  revalidatePath(signInPage(org, brand, signIn));
+  revalidatePath(base(org, brand));
+  return { ok: names.length === 1 ? `Connected ${names[0]}.` : `Connected ${names.length} accounts: ${names.join(", ")}.` };
+}
+
+/**
  * Connects an account with what the person pasted from the platform's own settings (a
  * Mastodon access token, a Discord webhook link). The API checks it with the platform and
  * seals it; it is never sent back or shown again.

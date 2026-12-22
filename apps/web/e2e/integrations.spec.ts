@@ -20,13 +20,16 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   const page = await onboard(browser, `int-${stamp}@example.test`, "Signal Labs", "Main");
   await openPage(page, "Connected accounts");
   await expect(page.getByText("No accounts connected")).toBeVisible();
-  // Platforms reached with a sign-in offer it; the ID form offers only the others.
-  const ga4 = page.getByRole("listitem").filter({ hasText: "Google Analytics 4" });
-  await expect(ga4.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
-  // No Meta app is configured in this environment, so Facebook says what is missing.
-  const facebook = page.getByRole("listitem").filter({ hasText: "Facebook Pages" });
-  await expect(facebook.getByText("Sign-in not set up")).toBeVisible();
-  await expect(facebook.getByText("Whoever runs this app needs to set up Facebook sign-in first.")).toBeVisible();
+  // Platforms reached with a sign-in offer one Connect press; the ID form offers only the others.
+  const tiles = page.getByRole("list", { name: "Platforms to connect" });
+  const ga4 = tiles.getByRole("listitem").filter({ hasText: "Google Analytics 4" });
+  await expect(ga4.getByRole("button", { name: "Connect Google Analytics 4" })).toBeVisible();
+  await expect(ga4.getByText("Sign in with Google, then pick your website.")).toBeVisible();
+  // No Meta app is configured in this environment: Facebook is not open yet, with no setup talk.
+  const facebook = tiles.getByRole("listitem").filter({ hasText: "Facebook Pages" });
+  await expect(facebook.getByText("Coming soon")).toBeVisible();
+  await expect(facebook.getByRole("button")).toHaveCount(0);
+  await expect(page.getByText(/Whoever runs this app/)).toHaveCount(0);
   await expect(page.getByLabel("Platform").locator("option")).toHaveText([
     "Simulated social",
     "Amazon SES",

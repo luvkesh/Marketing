@@ -385,8 +385,13 @@ async def cancel(
     return row
 
 
-# What a link to a post looks like on each channel (assisted mode). Email and the website
-# take any https address.
+# What a link to a post looks like on each channel (assisted mode), from each platform's
+# own link forms: Discord's message link (discord.com/channels/<server>/<channel>/<message>),
+# Telegram's message links (t.me/<channel>/<id>, t.me/c/<id>/<id>; core.telegram.org/api/
+# links), Bluesky's post address (bsky.app/profile/<handle>/post/<id>) and a Mastodon
+# status's url on its server (<server>/@<user>/<id>; docs.joinmastodon.org, Status). Email,
+# the website, Viber and LINE have no public link form for a post: any https address
+# (a "view in browser" page, the page itself).
 POST_LINKS: dict[str, re.Pattern[str]] = {
     "instagram": re.compile(
         r"^https://(www\.)?instagram\.com/(p|reel|reels|stories/[\w.]+)/[\w-]+/?(\?.*)?$"
@@ -400,6 +405,14 @@ POST_LINKS: dict[str, re.Pattern[str]] = {
         r"^https://((www\.|m\.)?youtube\.com/(watch\?v=|shorts/|live/)|youtu\.be/)[\w-]{6,}.*$"
     ),
     "whatsapp": re.compile(r"^https://(www\.)?whatsapp\.com/channel/[\w-]+.*$"),
+    "discord": re.compile(
+        r"^https://((ptb|canary)\.)?discord(app)?\.com/channels/\d+/\d+/\d+/?(\?.*)?$"
+    ),
+    "telegram": re.compile(r"^https://(t\.me|telegram\.me)/(c/\d+|\w{4,32})/\d+/?(\?.*)?$"),
+    "bluesky": re.compile(r"^https://bsky\.app/profile/[\w.:-]+/post/\w+/?(\?.*)?$"),
+    "mastodon": re.compile(
+        r"^https://[^\s/]+\.[^\s/]+/(@[\w.-]+(@[^\s/]+)?/\d+|users/[\w.-]+/statuses/\d+)/?(\?.*)?$"
+    ),
 }
 ANY_LINK = re.compile(r"^https://[^\s/]+\.[^\s/]+(/[^\s]*)?$")
 

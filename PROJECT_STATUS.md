@@ -2378,6 +2378,10 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
   - "Couldn't copy" now says why in plain words, and a picture refused for robots.txt or because its site was down can be ticked again.
   - Tests: `tests/test_research_fetch.py` (the exception, and that private addresses stay refused), `tests/test_brand_scan.py` (copied and noted; an earlier refusal ticked again; a site that is down), `test/website-scan.test.ts` (the reasons).
   - Verified locally in the app with a stand-in page showing the owner's 24 real photos: all 24 ticked, all 24 copied from their real hosts into the media library, against the hosts' real robots.txt. Not tried on the live app.
+- In the same PR: "A panel that is still opening no longer slides its buttons away from a press" (2026-12-22; found from a browser test that failed on PR 521 and, that morning, on main).
+  - A show/hide panel (`Disclosure`, and the menu's groups) opens by growing. While it was `overflow: hidden` the browser could still scroll it: bringing a button into view scrolled the part-open panel, its content slid back as it grew, and the press landed beside the button. Nothing happened and nothing said so. Now `overflow-clip`, which cannot be scrolled.
+  - The browser tests that lost a press this way on busy runners: "Preview ranking" and "Save weights" (Ideas), "Start brief" (Studio), "Reject plan" and "Reject" (monthly plan, suggested ideas) and a version link (Rules), each inside a panel opened just before. That these were all this cause is my reading: the lost press was reproduced on Ideas only.
+  - Tests: `e2e/panel-press.spec.ts` (fails without the change: the half-open panel is slid 510 px).
 
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).

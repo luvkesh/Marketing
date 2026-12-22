@@ -5,7 +5,7 @@ import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-he
 
 test("languages and markets: regional languages and a state market", async ({ browser }) => {
   const page = await onboard(browser, `languages-${Date.now()}@example.test`, "Local Co", "Main");
-  await openPage(page, "Languages and markets");
+  await openPage(page, "Languages & markets");
   await expect(page.getByRole("heading", { name: "Languages and markets" })).toBeVisible();
 
   const languages = page.getByRole("complementary");
@@ -41,7 +41,7 @@ test("other languages: a Tamil version is checked, written by one person and app
   test.setTimeout(240_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `tamil-owner-${stamp}@example.test`, "Tamil Co", "Main");
-  await openPage(owner, "Languages and markets");
+  await openPage(owner, "Languages & markets");
   const languages = owner.getByRole("complementary");
   await languages.getByLabel("Tamil (தமிழ்)").check();
   await languages.getByRole("button", { name: "Save languages" }).click();

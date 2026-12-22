@@ -35,7 +35,7 @@ import {
   usageValue,
 } from "@/lib/tenants";
 
-import { changeTenant, setPlan } from "../../actions";
+import { changeTenant, declinePlanRequest, setPlan } from "../../actions";
 import { AdminRefused } from "../../refused";
 
 export const dynamic = "force-dynamic";
@@ -185,7 +185,16 @@ async function Overview({
 }) {
   const t = detail.tenant;
   const { data: plans } = await client.GET("/admin/v1/plans");
-  const askedKey = t.plan_request ? catalogueKeyFor(t.plan_request, plans ?? []) : null;
+  const { data: listed } = await client.GET("/admin/v1/price-list");
+  // The catalogue's plans, then the price list's plans a business can ask for that are not in
+  // it yet (setting one adds it, as plans-sync would).
+  const choices = [
+    ...(plans ?? []).map((p) => ({ key: p.key, name: p.name })),
+    ...(listed ?? [])
+      .filter((l) => !(plans ?? []).some((p) => p.key === l.catalogue_key))
+      .map((l) => ({ key: l.catalogue_key, name: `${l.name} (from the price list)` })),
+  ];
+  const askedKey = t.plan_request ? catalogueKeyFor(t.plan_request, choices) : null;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Section title="Details" art="clipboard-list">
@@ -264,15 +273,14 @@ async function Overview({
         {t.plan_request ? (
           <InlineAlert
             tone="info"
-            title={`Asked for ${t.plan_request.name} (${t.plan_request.billing}) on ${day(t.plan_request.created_at)}`}
+            title={`Asked for ${t.plan_request.name}${t.plan_request.has_fee === false ? "" : ` (${t.plan_request.billing})`} on ${day(t.plan_request.created_at)}`}
           >
             {t.plan_request.note ? <p>&ldquo;{t.plan_request.note}&rdquo;</p> : null}
-            <p>Set up the bill with them, then change the plan below. Changing the plan closes the request.</p>
-            {askedKey === null ? (
-              <p>
-                {t.plan_request.name} is not in the plan catalogue yet: run <code>mos.cli plans-sync</code> first.
-              </p>
-            ) : null}
+            <p>
+              Set up the bill with them, then change the plan below. Changing the plan closes the request; so does
+              declining it.
+            </p>
+            {askedKey === null ? <p>{t.plan_request.name} is not a plan that can be set. Decline the request instead.</p> : null}
           </InlineAlert>
         ) : null}
         {change ? (
@@ -290,7 +298,7 @@ async function Overview({
                 name="plan_key"
                 defaultValue={askedKey ?? detail.plan.key}
               >
-                {(plans ?? []).map((p) => (
+                {choices.map((p) => (
                   <option key={p.key} value={p.key}>
                     {p.name}
                   </option>
@@ -306,6 +314,24 @@ async function Overview({
                 required
                 defaultValue={t.plan_request ? "Asked for it on Plan & usage" : undefined}
               />
+            </Field>
+          </ActionForm>
+        ) : null}
+        {change && t.plan_request ? (
+          // Closes the request without changing the plan (they stay, or it cannot be offered).
+          <ActionForm
+            action={declinePlanRequest.bind(null, t.id)}
+            submitLabel="Decline the request"
+            pendingLabel="Declining…"
+            variant="danger-quiet"
+            className="mt-2 flex flex-col gap-3 border-t border-border pt-4"
+          >
+            <Field
+              id="decline-reason"
+              label="Why it is declined"
+              hint="Kept in its audit log. The business sees the request is no longer open."
+            >
+              <Input id="decline-reason" name="reason" minLength={3} maxLength={500} required />
             </Field>
           </ActionForm>
         ) : null}

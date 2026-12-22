@@ -1,17 +1,28 @@
 import Link from "next/link";
 
 import type { Schemas } from "@mos/api-client";
-import { Badge, Button, Card, Field, InlineAlert, Segmented, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Field, InlineAlert, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { count } from "@/lib/numbers";
-import { BILLING_LABEL, lineArt, planButton, planLimits, planStory, type PlanChoice } from "@/lib/plan-choices";
+import {
+  BILLING_LABEL,
+  lineArt,
+  overLimits,
+  planButton,
+  planLimits,
+  planStory,
+  requestTitle,
+  type PlanChoice,
+} from "@/lib/plan-choices";
 import { ENTERPRISE, contactEmail, rupees } from "@/lib/site-pricing";
 
 import { askForPlan, withdrawPlanRequest } from "./actions";
+import { BillingChoice } from "./billing-choice";
 
 type Choices = Schemas["PlanChoicesOut"];
+type Usage = readonly { limit: string; used: number }[];
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium" });
 const gst = (bp: number) => `${bp / 100}%`;
@@ -104,14 +115,20 @@ function ChooseForm({
   base,
   plan,
   choices,
+  usage,
+  replaces,
 }: {
   org: string;
   brand: string;
   base: string;
   plan: PlanChoice;
   choices: Choices;
+  usage: Usage;
+  /** The plan of the open request this one would replace. */
+  replaces: string | null;
 }) {
   const paid = plan.price_month_minor > 0;
+  const over = overLimits(plan, usage);
   return (
     <Card
       id="choose-plan"
@@ -126,7 +143,18 @@ function ChooseForm({
       <p className="text-[13px] text-fg-muted">
         Paying online is opening soon. Send this request and we set up {plan.name} with you and send the bill. Your plan
         stays as it is until then.
+        {replaces ? ` This replaces your request for ${replaces}.` : ""}
       </p>
+      {over.length > 0 ? (
+        <InlineAlert tone="warning" title={`You already use more than ${plan.name} allows`}>
+          <ul className="list-disc pl-5">
+            {over.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <p>Nothing you have is removed.</p>
+        </InlineAlert>
+      ) : null}
       <ActionForm
         action={askForPlan.bind(null, org, brand)}
         submitLabel="Send request"
@@ -135,34 +163,20 @@ function ChooseForm({
       >
         <input type="hidden" name="plan" value={plan.key} />
         {paid ? (
-          <Segmented
-            name="billing"
-            legend="How you'd like to pay"
-            defaultValue="monthly"
-            options={[
-              {
-                value: "monthly",
-                label: `${BILLING_LABEL.monthly}: ${rupees(plan.price_month_minor)} a month`,
-                icon: <Art name="calendar" size={24} small />,
-              },
-              {
-                value: "yearly",
-                label: `${BILLING_LABEL.yearly}: ${rupees(plan.price_year_minor)} a year`,
-                hint: `Pay for ${choices.yearly_months_charged} months, get 12`,
-                icon: <Art name="gift" size={24} small />,
-              },
-            ]}
+          <BillingChoice
+            monthly={`${BILLING_LABEL.monthly}: ${rupees(plan.price_month_minor)} a month`}
+            yearly={`${BILLING_LABEL.yearly}: ${rupees(plan.price_year_minor)} a year`}
+            yearlyHint={`Pay for ${choices.yearly_months_charged} months, get 12`}
+            monthlyIcon={<Art name="calendar" size={24} small />}
+            yearlyIcon={<Art name="gift" size={24} small />}
+            gst={gst(choices.gst_basis_points)}
+            monthlyWithGst={rupees(plan.price_month_with_gst_minor)}
+            yearlyWithGst={rupees(plan.price_year_with_gst_minor)}
           />
         ) : null}
         <Field id="plan-note" label="Anything we should know? (optional)">
           <Textarea id="plan-note" name="note" maxLength={500} rows={2} />
         </Field>
-        {paid ? (
-          <p className="text-[13px] text-fg-muted">
-            Prices are before {gst(choices.gst_basis_points)} GST: {rupees(plan.price_month_with_gst_minor)} a month
-            with GST.
-          </p>
-        ) : null}
       </ActionForm>
       <Link href={base} scroll={false} className="text-[13px] text-fg-muted underline-offset-4 hover:underline">
         Not now
@@ -183,16 +197,20 @@ export function PlanChoices({
   choices,
   canAsk,
   choose,
+  usage,
 }: {
   org: string;
   brand: string;
   choices: Choices;
   canAsk: boolean;
   choose: string | undefined;
+  /** What the business uses now (GET /plan's limits), to warn before a smaller plan. */
+  usage: Usage;
 }) {
   const base = `/o/${org}/b/${brand}/plan`;
   const request = choices.request;
-  const asking = canAsk && !request ? choices.plans.find((p) => p.key === choose && !p.current) : undefined;
+  // Asking again replaces the open request (the API keeps one), so Choose works while one is open.
+  const asking = canAsk ? choices.plans.find((p) => p.key === choose && !p.current && p.key !== request?.plan) : undefined;
   const askedFor = request ? choices.plans.find((p) => p.key === request.plan) : undefined;
   const contact = contactEmail();
   return (
@@ -212,9 +230,12 @@ export function PlanChoices({
       {request ? (
         <InlineAlert
           tone="info"
-          title={`You asked for ${askedFor?.name ?? request.plan} (${BILLING_LABEL[request.billing].toLowerCase()}) on ${day(request.created_at)}`}
+          title={requestTitle(request, askedFor, day(request.created_at))}
         >
-          <p>We&apos;ll get in touch to set it up. Your plan stays as it is until then.</p>
+          <p>
+            We&apos;ll get in touch to set it up. Your plan stays as it is until then.
+            {canAsk ? " Choosing another plan below replaces this request." : ""}
+          </p>
           {canAsk ? (
             <div className="mt-2">
               <ActionForm
@@ -227,7 +248,17 @@ export function PlanChoices({
           ) : null}
         </InlineAlert>
       ) : null}
-      {asking ? <ChooseForm org={org} brand={brand} base={base} plan={asking} choices={choices} /> : null}
+      {asking ? (
+        <ChooseForm
+          org={org}
+          brand={brand}
+          base={base}
+          plan={asking}
+          choices={choices}
+          usage={usage}
+          replaces={request ? (askedFor?.name ?? request.plan) : null}
+        />
+      ) : null}
       <div className="grid gap-4 md:grid-cols-2">
         {choices.plans.map((p) => (
           <PlanCard

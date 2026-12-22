@@ -60,6 +60,22 @@ export async function setPlan(orgId: string, _state: FormState, form: FormData):
   return { ok: "Plan changed. New limits apply from now; nothing already in use is removed." };
 }
 
+/** Closes a business's open plan request without changing its plan, with the reason kept in its audit log. */
+export async function declinePlanRequest(orgId: string, _state: FormState, form: FormData): Promise<FormState> {
+  const reason = text(form, "reason");
+  if (reason.length < 3) return { error: ADMIN_MESSAGES.validation_failed };
+  const client = await adminApi();
+  const { error, response } = await client.POST("/admin/v1/tenants/{org_id}/plan-request/decline", {
+    params: { path: { org_id: orgId } },
+    body: { reason },
+  });
+  if (response.status === 401) redirect(ADMIN_SIGN_IN);
+  if (error !== undefined) return refused(error, { not_found: "That request is no longer open. Refresh the page." });
+  revalidatePath("/admin");
+  revalidatePath(`/admin/tenants/${orgId}`);
+  return { ok: "Request declined. Its plan stays as it is." };
+}
+
 export async function signOutAdmin(): Promise<void> {
   await clearAdminSession();
   redirect("/");

@@ -25,6 +25,8 @@ Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
 
 ImageType = Literal["image/png", "image/jpeg", "image/webp"]
+# A video is uploaded as an MP4 (kind "video"); a picture or a logo as an image.
+UploadType = Literal["image/png", "image/jpeg", "image/webp", "video/mp4"]
 assert set(IMAGE_TYPES) == {"image/png", "image/jpeg", "image/webp"}  # noqa: S101
 Tag = Annotated[str, Field(min_length=1, max_length=50)]
 
@@ -36,17 +38,17 @@ Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 class AssetUploadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: Title
-    kind: Literal["image", "logo"] = "image"
+    kind: Literal["image", "logo", "video"] = "image"
     tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
     filename: str = Field(min_length=1, max_length=255)
-    content_type: ImageType
+    content_type: UploadType = Field(description="An MP4 for a video, else PNG, JPEG or WebP.")
     size_bytes: int = Field(gt=0)
 
 
 class AssetVersionUploadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     filename: str = Field(min_length=1, max_length=255)
-    content_type: ImageType
+    content_type: UploadType
     size_bytes: int = Field(gt=0)
 
 

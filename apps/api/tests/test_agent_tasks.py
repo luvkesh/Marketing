@@ -164,7 +164,14 @@ async def test_problems_block_the_task_with_a_reason(test_db: DbHandles, org: Or
     outcome = await run(test_db, org, invalid, services(Scripted(done("{}"), done("{}"))))
     assert outcome.task_state == "blocked"
     task = await load(test_db, org, invalid)
-    assert task.state_reason == "Escalated to human.analyst (invalid_output)."
+    assert task.state_reason == (
+        "Its answer was not in a form the app can use, so it needs an analyst on your team."
+    )
+    assert outcome.execution is not None
+    assert (outcome.execution.reason, outcome.execution.escalated_to) == (
+        "invalid_output",
+        "human.analyst",
+    )
     assert task.held_from == "in_progress"
 
     rejected = await new_task(test_db, org)

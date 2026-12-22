@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { campaignFields, campaignView, CAMPAIGN_MOVES, indent, parentLabel, type Campaign } from "@/lib/campaigns";
+import { campaignFields, campaignView, CAMPAIGN_MOVES, indent, parentLabel, selfAndBelow, type Campaign } from "@/lib/campaigns";
 import { visibleNav } from "@/lib/nav";
 import { dateRange, dayLabel } from "@/lib/periods";
 import { byPeriod, diff, lineDiff, overlaps, pillarKey, pillarsFrom, pillarsFromRows, pillarsText, type Strategy, unchanged } from "@/lib/strategy";
@@ -179,7 +179,20 @@ describe("campaigns", () => {
 
   it("shows the tree", () => {
     expect(parentLabel({ name: "Kerala flight", depth: 2 } as Campaign)).toBe("— — Kerala flight");
+    // A select cannot wrap: a very long name is cut.
+    const long = parentLabel({ name: "X".repeat(200), depth: 0 } as Campaign);
+    expect(long).toHaveLength(80);
+    expect(long.endsWith("…")).toBe(true);
     expect([0, 1, 3, 7].map(indent)).toEqual(["", "ml-6", "ml-18", "ml-18"]);
+    // A campaign cannot go under itself or any campaign below it.
+    const tree = [
+      { id: "a", parent_id: null },
+      { id: "b", parent_id: "a" },
+      { id: "c", parent_id: "b" },
+      { id: "d", parent_id: null },
+    ];
+    expect([...selfAndBelow("a", tree)].sort()).toEqual(["a", "b", "c"]);
+    expect([...selfAndBelow("d", tree)]).toEqual(["d"]);
     expect(campaignView("finished")).toBe("finished");
     expect(campaignView("nonsense")).toBe("running");
     expect(campaignView(undefined)).toBe("running");

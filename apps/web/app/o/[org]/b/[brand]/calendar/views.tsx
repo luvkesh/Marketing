@@ -78,7 +78,8 @@ export function ListView({
               <td className="py-1.5 pr-3 tabular-nums whitespace-nowrap">
                 {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)}
               </td>
-              <th scope="row" className="py-1.5 pr-3 text-left font-normal">
+              {/* A long topic wraps (even a word with no spaces) and leaves room for the columns after it. */}
+              <th scope="row" className="max-w-[22rem] py-1.5 pr-3 text-left font-normal [overflow-wrap:anywhere]">
                 <Link href={href(e.id)} className="text-accent hover:underline">
                   {e.topic}
                 </Link>{" "}
@@ -121,9 +122,10 @@ export function Board({
   canPlan: boolean;
 }) {
   return (
-    // Each column is at least 13rem wide, so a card's buttons fit; a narrow screen scrolls the
-    // board sideways inside itself. The columns are not shaded boxes: the cards are the only layer.
-    <div className="grid gap-3 lg:grid-cols-[repeat(5,minmax(13rem,1fr))] lg:overflow-x-auto lg:pb-1">
+    // Each column is at least 11rem wide (a card's buttons wrap), so all five fit the page; a
+    // narrower screen scrolls the board sideways inside itself. The columns are not shaded
+    // boxes: the cards are the only layer.
+    <div className="grid gap-3 lg:grid-cols-[repeat(5,minmax(11rem,1fr))] lg:overflow-x-auto lg:pb-1">
       {COLUMNS.map((status) => {
         const list = entries.filter((e) => e.status === status);
         const Icon = STATUS_ICON[status];

@@ -17,15 +17,14 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { todayIn } from "@/lib/calendar";
 import {
-  attemptsLabel,
   IN_PROGRESS,
   monthLabel,
   monthRange,
   nextMonth,
   type Plan,
   PLAN_STATUS,
+  planCardLine,
   PLANNER,
-  validItems,
 } from "@/lib/monthly-plans";
 
 import { askForPlan } from "./actions";
@@ -72,7 +71,7 @@ export default async function MonthlyPlans({
       </p>
       <PageHeader
         title="Monthly plans"
-        description="A month of posts, drafted by your AI planner from your goals, strategy and research. Checked against your rules, then approved by you, unless you let it act alone (level 5)."
+        description="A month of posts, drafted by your AI planner from your goals, strategy and research. Checked against your rules, then approved by you, unless you let the AI act on its own."
       />
       {busy ? <PollRefresh seconds={5} /> : null}
       <Link
@@ -173,7 +172,6 @@ export default async function MonthlyPlans({
 function PlanCard({ p, href }: { p: Plan; href: string }) {
   const status = PLAN_STATUS[p.status];
   const month = monthLabel(p.month);
-  const items = p.items.length;
   return (
     <article
       aria-label={`Plan for ${month}`}
@@ -191,10 +189,7 @@ function PlanCard({ p, href }: { p: Plan; href: string }) {
         ) : null}
       </div>
       <p className="mt-1 text-fg-muted">
-        {p.entries_wanted} entries wanted · {attemptsLabel(p.attempts)}
-        {items > 0
-          ? ` · ${items} items, ${validItems(p).length} without issues`
-          : ""}
+        {planCardLine(p)}
       </p>
       {p.summary ? <p className="mt-1 max-w-prose">{p.summary}</p> : null}
       {p.reason ? <p className="mt-1 text-fg-muted">{p.reason}</p> : null}

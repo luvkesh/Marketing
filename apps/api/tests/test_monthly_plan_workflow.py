@@ -311,7 +311,7 @@ async def test_a_plan_that_still_breaks_the_rules_goes_to_a_person(
 
     assert provider.seen == ["MonthlyPlan", "MonthlyPlan"]
     assert (report.status, report.attempts) == ("escalated", 2)
-    assert report.reason == "1 of 2 items still break the calendar's rules after a retry"
+    assert report.reason == "1 of 2 items still breaks the calendar's rules after a retry."
     _, instance = await run_of(test_db, d, asked["id"])
     assert instance.state == "qa_review"
     found = await tasks(test_db, d, instance.id)

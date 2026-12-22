@@ -178,6 +178,11 @@ describe("calendar", () => {
     expect(actorLabel(rev({}))).toBe("a person");
     expect(actorLabel(rev({ proposal_id: "p" }))).toBe("a person, accepting the AI's suggestion");
     expect(actorLabel(rev({ actor_type: "agent", proposal_id: "p" }))).toBe("the AI, on its own");
+    // With the team list, the person is named.
+    const named = (id: string) => (id === "u1" ? "Asha Rao" : undefined);
+    expect(actorLabel(rev({ user_id: "u1" }), named)).toBe("Asha Rao");
+    expect(actorLabel(rev({ user_id: "u1", proposal_id: "p" }), named)).toBe("Asha Rao, accepting the AI's suggestion");
+    expect(actorLabel(rev({ user_id: "u2" }), named)).toBe("a person");
   });
 
   it("gives each channel a colour, fits a day into its cell and moves an entry to another day", () => {

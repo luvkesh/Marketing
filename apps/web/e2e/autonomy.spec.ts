@@ -29,19 +29,13 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   await expect(publish.getByText("More freedom")).toBeVisible();
   await expect(preview.getByText("Send a WhatsApp broadcast")).toBeVisible();
 
-  // The box must be ticked; then MFA step-up before anything is saved.
+  // The box must be ticked; then Save itself asks for the second factor (MFA step-up)
+  // before anything is saved, and saves on the way back with what was typed.
   await preview.getByLabel("Why the change?").fill("Pilot with approvals");
   await preview.getByRole("checkbox").check();
   await preview.getByRole("button", { name: "Save: Ask first" }).click();
-  await expect(preview.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
-  await preview.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
-  // Back on the same preview.
-  await expect(preview.getByText("Publish content")).toBeVisible();
-  await preview.getByLabel("Why the change?").fill("Pilot with approvals");
-  await preview.getByRole("checkbox").check();
-  await preview.getByRole("button", { name: "Save: Ask first" }).click();
   await expect(page.getByText("Saved: Ask first.")).toBeVisible();
   const current = page.getByRole("region", { name: "Current levels" });
   await expect(current.getByRole("listitem").filter({ hasText: "All brands · Social posts" })).toContainText("Ask first");

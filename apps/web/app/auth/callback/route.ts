@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 
 import { adminExpiry, writeAdminSession } from "@/lib/admin";
-import { AccountsFull, writeSession } from "@/lib/auth";
+import { AccountsFull, writeAddedSession, writeSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { oidcConfiguration } from "@/lib/oidc";
 import { signedIn, visitor, writePending } from "@/lib/own-sign-in";
@@ -39,6 +39,7 @@ export async function GET(request: NextRequest) {
       idToken: tokens.id_token,
       ...(typeof claims?.sub === "string" ? { subject: claims.sub } : {}),
     };
+    let next = transaction.returnTo;
     if (transaction.admin) {
       // The operator's own cookie; the product session is left as it is.
       const signedInAt = typeof claims?.auth_time === "number" ? claims.auth_time : now;
@@ -46,17 +47,20 @@ export async function GET(request: NextRequest) {
         ...session,
         expiresAt: adminExpiry(session.expiresAt, signedInAt, cfg.adminSessionSeconds),
       });
+    } else if (transaction.add) {
+      // "Add another account": open the account just added, like Google's switcher.
+      next = await writeAddedSession(session);
     } else {
       await writeSession(session);
     }
+    const response = NextResponse.redirect(new URL(next, cfg.webUrl));
+    response.cookies.delete({ name: LOGIN_COOKIE, path: "/auth" });
+    return response;
   } catch (error) {
     // Five other accounts are signed in here: one has to sign out before another is added.
     if (error instanceof AccountsFull) return NextResponse.redirect(new URL("/o?notice=accounts_full", cfg.webUrl));
     return failed();
   }
-  const response = NextResponse.redirect(new URL(transaction.returnTo, cfg.webUrl));
-  response.cookies.delete({ name: LOGIN_COOKIE, path: "/auth" });
-  return response;
 }
 
 /**

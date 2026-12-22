@@ -1,0 +1,331 @@
+format: 1
+id: academy-creator-shortlist
+kind: academy
+title_say_as: { perfect: adjective }
+title:
+  en: "A perfect 100, 20 points unchecked: shortlist creators on proof"
+  hi: "पूरे 100, पर 20 पॉइंट किसी ने नहीं जाँचे: क्रिएटर की शॉर्टलिस्ट सबूत पर बनाइए"
+summary:
+  en: "A fit score can read 100 while part of it could not be checked. Learn to read the proof behind each creator on the Creators page in AutoGrow X, write a shortlist rule, ask AI what proof to request, and shortlist only what is checked or proven."
+  hi: "फ़िट स्कोर 100 दिख सकता है, जबकि उसका एक हिस्सा जाँचा ही नहीं जा सका। AutoGrow X के Creators पेज पर हर क्रिएटर के पीछे का सबूत पढ़ना सीखिए, शॉर्टलिस्ट का नियम लिखिए, AI से पूछिए कि कौन-सा सबूत माँगें, और वही शॉर्टलिस्ट कीजिए जो जाँचा या साबित हो चुका है।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-creators
+music: bright
+narrator: fenrir
+icon: list-checks
+sources:
+  - { title: "Report: Brands are falling for fake Instagram influencers (Digiday, 10 Aug 2017, on the Mediakix experiment; read 22 Dec 2026)", url: "https://digiday.com/marketing/report-brands-falling-fake-instagram-influencers/" }
+  - { title: "AutoGrow X, Creators page: How creators are found and scored, and Why this fit (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "A perfect score with small print", hi: "पूरा स्कोर, पर छोटे अक्षरों में एक बात" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "On the Creators page", hi: "Creators पेज पर" }
+            lines:
+              - { text: { en: "Fit 100 of 100.", hi: "फ़िट 100 में से 100।" }, accent: { en: "100 of 100", hi: "100 में से 100" }, line: 0 }
+              - { text: { en: "Only 80 points could be checked.", hi: "जाँचे जा सके सिर्फ़ 80 पॉइंट।" }, accent: { en: "Only 80", hi: "सिर्फ़ 80" }, line: 1 }
+              - { text: { en: "Which 20 are missing?", hi: "कौन-से 20 ग़ायब हैं?" }, small: true, line: 2 }
+        say:
+          - en: A creator scores a perfect hundred out of a hundred. The easiest yes of your week.
+            hi: एक क्रिएटर का स्कोर है सौ में से पूरे सौ। इस हफ़्ते की सबसे आसान हाँ।
+            say_as: { perfect: adjective }
+          - en: Then you read the small print. Only eighty of those hundred points could be checked.
+            hi: फिर आप साथ में छोटे अक्षरों में लिखी बात पढ़ते हैं। उन सौ में से सिर्फ़ अस्सी पॉइंट ही जाँचे जा सके।
+            say_as: { read: present }
+          - en: So which twenty are missing? The ones that say where the followers are!
+            hi: तो कौन-से बीस ग़ायब हैं? वही, जो बताते हैं कि फ़ॉलोअर कहाँ हैं!
+      - id: the-card
+        type: app
+        route: /creators
+        caption: { en: "Creators: a 100 with 20 points left out", hi: "Creators: 100 का स्कोर, जिसमें 20 पॉइंट छूटे हैं" }
+        say:
+          - en: Here it is on the Creators page, in practice data. Little Footprints Vlogs, on YouTube. Three lakh forty two thousand followers, and that perfect score.
+            hi: यह रहा Creators पेज पर, अभ्यास के डेटा में। Little Footprints Vlogs, YouTube पर। तीन लाख बयालीस हज़ार फ़ॉलोअर, और वही पूरा स्कोर।
+            say_as: { perfect: adjective }
+            speak: { hi: "यह रहा क्रिएटर्स पेज पर, अभ्यास के डेटा में। लिटिल फ़ुटप्रिंट्स व्लॉग्स, यूट्यूब पर। तीन लाख बयालीस हज़ार फ़ॉलोअर, और वही पूरा स्कोर।" }
+          - en: Open Why this fit. Topics, fifty of fifty. Engagement, thirty of thirty. Followers in your markets, left out. The platform reports no audience country.
+            hi: Why this fit खोलिए। विषय, पचास में से पचास। एंगेजमेंट, तीस में से तीस। आपके बाज़ारों में फ़ॉलोअर, यह हिस्सा छोड़ दिया गया। प्लैटफ़ॉर्म दर्शकों का देश बताता ही नहीं।
+            speak: { hi: "व्हाई दिस फ़िट खोलिए। विषय, पचास में से पचास। एंगेजमेंट, तीस में से तीस। आपके बाज़ारों में फ़ॉलोअर, यह हिस्सा छोड़ दिया गया। प्लैटफ़ॉर्म दर्शकों का देश बताता ही नहीं।" }
+          - en: Priya wants to take the top three scores and move on. But ten thousand rupees of your budget rides on this. Not yet.
+            hi: प्रिया चाहती है कि सबसे ऊँचे तीन स्कोर लेकर आगे बढ़ें। पर इसी फ़ैसले पर आपके बजट के दस हज़ार रुपये दाँव पर हैं। अभी नहीं।
+            speak: { en: "[Priya](/pɹˈiə/) wants to take the top three scores and move on. But ten thousand rupees of your budget rides on this. Not yet." }
+        steps:
+          # Scrolls to the card below, so the first card sits high and its reasons open in view.
+          - { do: scroll, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, line: 0 }
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs')" }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "only 80 of 100 points could be checked", exact: false }, line: 0 }
+          - { do: click, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=Why this fit" }, line: 1 }
+          - { do: ring, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=left out" }, line: 1 }
+          # The button Priya wants pressed, while the line says not yet.
+          - { do: ring, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> role=button[name='Shortlist']" }, line: 2 }
+
+  - id: concept
+    title: { en: "Missing is not zero, and not full marks", hi: "ग़ायब का मतलब शून्य नहीं, और पूरे अंक भी नहीं" }
+    scenes:
+      - id: two-hundreds
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two hundreds that are not equal", hi: "दो सौ, जो बराबर नहीं हैं" }
+            left:
+              label: { en: "Little Footprints Vlogs", hi: "Little Footprints Vlogs" }
+              text: { en: "80 of the 80 points that could be checked. Where the followers are: unknown.", hi: "जाँचे जा सके 80 में से 80 पॉइंट। फ़ॉलोअर कहाँ हैं: पता नहीं।" }
+              accent: { en: "unknown", hi: "पता नहीं" }
+              note: { en: "Fit 100 of 100 (only 80 checked)", hi: "फ़िट 100 में से 100 (जाँचे सिर्फ़ 80)" }
+              line: 0
+            right:
+              label: { en: "Slow Miles With Kids", hi: "Slow Miles With Kids" }
+              text: { en: "100 of 100 points checked. Followers mostly in India.", hi: "100 में से 100 पॉइंट जाँचे गए। फ़ॉलोअर ज़्यादातर भारत में।" }
+              accent: { en: "Followers mostly in India", hi: "फ़ॉलोअर ज़्यादातर भारत में" }
+              note: { en: "Fit 100 of 100", hi: "फ़िट 100 में से 100" }
+              line: 1
+            verdict: { text: { en: "Same score, different proof", hi: "स्कोर एक, सबूत अलग" }, line: 2 }
+            source: "AutoGrow X, Creators page (practice data)"
+        say:
+          - en: Here is what happened. AutoGrow X never counts a missing part as zero. It leaves that part out, and scores the rest. Eighty out of eighty shows as a hundred.
+            hi: हुआ यह है। AutoGrow X ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, और बाक़ी पर स्कोर देता है। अस्सी में से अस्सी, सौ दिखता है।
+            speak: { hi: "हुआ यह है। ऑटोग्रो एक्स ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, और बाक़ी पर स्कोर देता है। अस्सी में से अस्सी, सौ दिखता है।" }
+          - en: Slow Miles With Kids also shows a hundred. But every point was checked, and the followers are mostly in India.
+            hi: Slow Miles With Kids का स्कोर भी सौ है। पर उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।
+            speak: { hi: "स्लो माइल्स विद किड्स का स्कोर भी सौ है। पर उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।" }
+          - en: Same score, different proof. Missing is not zero. And it is not full marks either!
+            hi: स्कोर एक, सबूत अलग। ग़ायब का मतलब शून्य नहीं। और पूरे अंक भी नहीं!
+      - id: fake-star
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "2017: a travel influencer who never existed", hi: "2017: एक ट्रैवल इन्फ़्लुएंसर, जो कभी थी ही नहीं" }
+            steps:
+              - { icon: images, title: { en: "Stock photos", hi: "स्टॉक फ़ोटो" }, note: { en: "Every picture", hi: "हर तस्वीर" }, line: 0 }
+              - { icon: coins, title: { en: "Bought followers", hi: "ख़रीदे हुए फ़ॉलोअर" }, note: { en: "$3 to $8 per 1,000", hi: "हर 1,000 पर $3 से $8" }, line: 1 }
+              - { icon: users, title: { en: "30,000 followers", hi: "30,000 फ़ॉलोअर" }, note: { en: "In two months", hi: "दो महीने में" }, line: 2 }
+              - { icon: handshake, title: { en: "Paid brand deals", hi: "ब्रांड की पेड डील" }, note: { en: "4, for the agency's two fake accounts", hi: "4, एजेंसी के दो नक़ली अकाउंट को" }, best: true, line: 3 }
+            source: "Digiday, 10 Aug 2017, on an experiment by the agency Mediakix"
+        say:
+          - en: Why insist on proof? In twenty seventeen, a marketing agency invented a travel influencer. Every picture was a stock photo.
+            hi: सबूत पर इतना ज़ोर क्यों? साल दो हज़ार सत्रह में, एक मार्केटिंग एजेंसी ने एक ट्रैवल इन्फ़्लुएंसर गढ़ी। उसकी हर तस्वीर स्टॉक फ़ोटो थी।
+          - en: Then it bought her followers, for three to eight dollars a thousand.
+            hi: फिर एजेंसी ने उसके लिए फ़ॉलोअर ख़रीदे, हज़ार फ़ॉलोअर तीन से आठ डॉलर में।
+          - en: Thirty thousand followers in two months.
+            hi: दो महीने में तीस हज़ार फ़ॉलोअर।
+          - en: And real brands offered paid deals. A follower count is the cheapest thing on the internet to fake!
+            hi: और असली ब्रांड पैसे वाली डील लेकर आ गए। इंटरनेट पर फ़ॉलोअर की गिनती से सस्ता झूठ कोई नहीं!
+      - id: proof
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What counts as proof", hi: "सबूत किसे मानें" }
+            items:
+              - { icon: chart-column, text: { en: "Counts from the platform itself", hi: "गिनती सीधे प्लैटफ़ॉर्म से" }, accent: { en: "the platform itself", hi: "सीधे प्लैटफ़ॉर्म से" }, tone: do, line: 0 }
+              - { icon: message-circle, text: { en: "Likes and comments per 100 followers", hi: "हर 100 फ़ॉलोअर पर लाइक और कमेंट" }, tone: do, line: 1 }
+              - { icon: globe, text: { en: "Where the followers are, when the platform shares it", hi: "फ़ॉलोअर कहाँ हैं, जब प्लैटफ़ॉर्म बताए" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "A missing part taken as a yes", hi: "ग़ायब हिस्से को हाँ मान लेना" }, tone: dont, line: 3 }
+        say:
+          - en: So what counts as proof? First, counts that come from the platform itself, Instagram or YouTube. Never from a slide the creator sent you.
+            hi: तो सबूत किसे मानें? पहला, वह गिनती जो सीधे प्लैटफ़ॉर्म से आती है, Instagram या YouTube से। क्रिएटर की भेजी किसी स्लाइड से कभी नहीं।
+            speak: { hi: "तो सबूत किसे मानें? पहला, वह गिनती जो सीधे प्लैटफ़ॉर्म से आती है, इंस्टाग्राम या यूट्यूब से। क्रिएटर की भेजी किसी स्लाइड से कभी नहीं।" }
+          - en: Second, engagement. Likes and comments on a post, for every hundred followers.
+            hi: दूसरा, एंगेजमेंट। हर सौ फ़ॉलोअर पर, एक पोस्ट के लाइक और कमेंट।
+          - en: Third, where the followers are, but only when the platform shares it.
+            hi: तीसरा, फ़ॉलोअर कहाँ हैं, पर तभी जब प्लैटफ़ॉर्म यह बताए।
+          - en: And the mistake to avoid. Never take a missing part as a yes.
+            hi: और एक ग़लती से बचिए। ग़ायब हिस्से को कभी हाँ मत मानिए।
+
+  - id: direct
+    title: { en: "Write the rule, then ask AI for the proof list", hi: "नियम लिखिए, फिर AI से सबूत की सूची माँगिए" }
+    scenes:
+      - id: rule
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to build a shortlist", hi: "शॉर्टलिस्ट बनाने के दो तरीक़े" }
+            left:
+              label: { en: "Vague", hi: "गोलमोल" }
+              text: { en: "“Take the top three scores.”", hi: "“सबसे ऊँचे तीन स्कोर ले लो।”" }
+              note: { en: "Rewards missing data", hi: "ग़ायब डेटा को इनाम देता है" }
+              line: 0
+            right:
+              label: { en: "Directed", hi: "साफ़ दिशा" }
+              text: { en: "“Shortlist only when every point is checked, or the creator sends proof for the missing part. Followers in India. Say why each one made it.”", hi: "“शॉर्टलिस्ट तभी, जब हर पॉइंट जाँचा हो, या क्रिएटर ग़ायब हिस्से का सबूत भेजे। फ़ॉलोअर भारत में हों। हर नाम की वजह बताओ।”" }
+              accent: { en: "or the creator sends proof", hi: "या क्रिएटर ग़ायब हिस्से का सबूत भेजे" }
+              line: 1
+            verdict: { text: { en: "Full check, place, reason", hi: "पूरी जाँच, जगह, वजह" }, line: 2 }
+            source: "Example rule"
+        say:
+          - en: Take the top three scores sounds sensible. But it rewards the creator whose missing data made them look perfect.
+            hi: सबसे ऊँचे तीन स्कोर ले लो, सुनने में ठीक लगता है। पर इससे उसी क्रिएटर को इनाम मिलता है जिसका ग़ायब डेटा उसे बेहतरीन दिखा रहा है।
+            say_as: { perfect: adjective }
+          - en: A director writes a rule instead. Shortlist only when every point is checked, or when the creator sends proof for the missing part.
+            hi: डायरेक्टर इसके बजाय एक नियम लिखता है। शॉर्टलिस्ट तभी, जब हर पॉइंट जाँचा हो, या क्रिएटर ग़ायब हिस्से का सबूत भेजे।
+          - en: Followers in India. And a reason for each pick.
+            hi: फ़ॉलोअर भारत में हों। और हर नाम की एक वजह हो।
+          - en: Write it once, and every creator is judged the same way.
+            hi: इसे एक बार लिख लीजिए, और हर क्रिएटर एक ही तरह से परखा जाएगा।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: what proof should a creator send?", hi: "Ask: क्रिएटर से कौन-सा सबूत माँगें?" }
+        say:
+          - en: Now use AI for what it is good at. Open Ask, and ask what proof to request before you pay.
+            hi: अब AI से वह काम लीजिए जिसमें वह अच्छा है। Ask खोलिए, और पूछिए कि पैसे देने से पहले कौन-सा सबूत माँगना चाहिए।
+            speak: { hi: "अब ए आई से वह काम लीजिए जिसमें वह अच्छा है। आस्क खोलिए, और पूछिए कि पैसे देने से पहले कौन-सा सबूत माँगना चाहिए।" }
+            say_as: { use: verb }
+        steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
+          - { do: type, target: { label: "Message the assistant" }, text: "Before I pay a creator, what proof should I ask them for? My customers are parents in Pune and Mumbai." }
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "A proof list, then back to you", hi: "सबूत की सूची, फिर फ़ैसला आपका" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Before I pay a creator, what proof should I ask them for?", hi: "क्रिएटर को पैसे देने से पहले मैं उससे कौन-सा सबूत माँगूँ?" }, time: "11:40", line: 0 }
+              - { from: them, text: { en: "Ask for three things: a screenshot of where their followers are, by country and city; the results of one past paid post; and their price in writing. Your shortlist is on the Creators page.", hi: "तीन चीज़ें माँगिए: एक स्क्रीनशॉट कि उनके फ़ॉलोअर किस देश और शहर में हैं; किसी पुरानी पेड पोस्ट के नतीजे; और उनकी क़ीमत लिखित में। आपकी शॉर्टलिस्ट Creators पेज पर है।" }, button: { en: "Go to Creators", hi: "Go to Creators" }, time: "11:40", line: 0 }
+            callouts:
+              - { icon: images, text: { en: "Proof you can see", hi: "सबूत जो दिखे" }, line: 0 }
+              - { icon: compass, text: { en: "It points to the page. You pick.", hi: "यह पेज दिखाता है। चुनते आप हैं।" }, accent: { en: "You pick.", hi: "चुनते आप हैं।" }, line: 1 }
+            source: "Example chat"
+        say:
+          - en: Here is an example answer. Three things to ask for. A screenshot of where the followers are, by country and city. The results of one past paid post. And the price in writing.
+            hi: यह रहा जवाब का एक उदाहरण। तीन चीज़ें माँगनी हैं। एक स्क्रीनशॉट, कि फ़ॉलोअर किस देश और शहर में हैं। किसी पुरानी पेड पोस्ट के नतीजे। और क़ीमत, लिखित में।
+          - en: Then it points you back to Creators. The assistant never picks for you.
+            hi: फिर वह आपको वापस Creators पर भेजता है। असिस्टेंट आपके लिए कभी नहीं चुनता।
+            speak: { hi: "फिर वह आपको वापस क्रिएटर्स पर भेजता है। असिस्टेंट आपके लिए कभी नहीं चुनता।" }
+
+  - id: evaluate
+    title: { en: "Read each card like a director", hi: "हर कार्ड को डायरेक्टर की तरह पढ़िए" }
+    scenes:
+      - id: read-cards
+        type: app
+        route: /creators
+        caption: { en: "Creators: a checked 65 and a huge 45", hi: "Creators: जाँचा हुआ 65, और बहुत बड़ा 45" }
+        say:
+          - en: Back on Creators, read two more cards. Global Kids Diaries. Fit sixty five, every point checked. The topics match, but the followers are mostly in the United Kingdom. Parents in London will not book your May trips. A clear no.
+            hi: वापस Creators पर, दो और कार्ड पढ़िए। Global Kids Diaries। फ़िट पैंसठ, हर पॉइंट जाँचा हुआ। विषय मिलते हैं, पर फ़ॉलोअर ज़्यादातर ब्रिटेन में हैं। लंदन के माता-पिता आपकी मई की ट्रिप बुक नहीं करेंगे। साफ़ ना।
+            say_as: { read: present }
+            speak: { hi: "वापस क्रिएटर्स पर, दो और कार्ड पढ़िए। ग्लोबल किड्स डायरीज़। फ़िट पैंसठ, हर पॉइंट जाँचा हुआ। विषय मिलते हैं, पर फ़ॉलोअर ज़्यादातर ब्रिटेन में हैं। लंदन के माता-पिता आपकी मई की ट्रिप बुक नहीं करेंगे। साफ़ ना।" }
+          - en: Pune Mums. Four lakh thirty four thousand followers, mostly in India. Tempting. But for every hundred followers, fewer than one reacts. Fit, forty five.
+            hi: Pune Mums। चार लाख चौंतीस हज़ार फ़ॉलोअर, ज़्यादातर भारत में। मन ललचाता है। पर हर सौ फ़ॉलोअर में से एक भी लाइक या कमेंट नहीं करता। फ़िट, पैंतालीस।
+            speak: { hi: "पुणे मम्स। चार लाख चौंतीस हज़ार फ़ॉलोअर, ज़्यादातर भारत में। मन ललचाता है। पर हर सौ फ़ॉलोअर में से एक भी लाइक या कमेंट नहीं करता। फ़िट, पैंतालीस।" }
+        steps:
+          - { do: scroll, target: { css: "[data-testid=creator]:has-text('Global Kids Diaries')" }, line: 0 }
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Global Kids Diaries')" }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "Followers mostly in United Kingdom" }, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
+          - { do: scroll, target: { css: "[data-testid=creator]:has-text('Pune Mums')" }, line: 1 }
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Pune Mums')" }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "Fit 45 of 100" }, line: 1 }
+      - id: flags
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Stop and look again when you see", hi: "ये दिखें, तो रुककर दोबारा देखिए" }
+            items:
+              - { icon: circle-pause, text: { en: "“only 80 of 100 points could be checked”", hi: "“only 80 of 100 points could be checked”" }, accent: { en: "only 80", hi: "only 80" }, tone: dont, line: 0 }
+              - { icon: globe, text: { en: "Followers mostly in another country", hi: "फ़ॉलोअर ज़्यादातर किसी और देश में" }, tone: dont, line: 1 }
+              - { icon: message-circle, text: { en: "Under one reaction per 100 followers", hi: "हर 100 फ़ॉलोअर पर एक से कम लाइक-कमेंट" }, tone: dont, line: 2 }
+              - { icon: shield-check, text: { en: "Demo data: practice only, never a real pick", hi: "Demo data: सिर्फ़ अभ्यास, असली चुनाव कभी नहीं" }, tone: do, line: 3 }
+        say:
+          - en: So three signs mean stop and look again. A score where not every point could be checked.
+            hi: तो तीन संकेत कहते हैं, रुकिए और दोबारा देखिए। ऐसा स्कोर जिसका हर पॉइंट जाँचा नहीं जा सका।
+          - en: Followers mostly in a country you do not sell in.
+            hi: फ़ॉलोअर ज़्यादातर ऐसे देश में, जहाँ आप बेचते ही नहीं।
+          - en: And engagement so thin that almost nobody reacts to a post.
+            hi: और एंगेजमेंट इतना कम, कि पोस्ट पर लगभग कोई लाइक या कमेंट ही नहीं करता।
+          - en: One more thing. A Demo data badge means practice. Never pay a creator you only met in test data.
+            hi: एक बात और। Demo data का बैज मतलब अभ्यास। ऐसे क्रिएटर को कभी पैसे मत दीजिए जिससे आप सिर्फ़ टेस्ट डेटा में मिले हों।
+            speak: { hi: "एक बात और। डेमो डेटा का बैज मतलब अभ्यास। ऐसे क्रिएटर को कभी पैसे मत दीजिए जिससे आप सिर्फ़ टेस्ट डेटा में मिले हों।" }
+
+  - id: apply
+    title: { en: "Two names, each with a reason", hi: "दो नाम, हर एक की वजह" }
+    scenes:
+      - id: shortlist
+        type: app
+        route: /creators
+        setup:
+          - { do: click, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids') >> role=button[name='Shortlist']" } }
+          - { do: wait, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids') >> text=Shortlisted" } }
+          - { do: click, target: { css: "[data-testid=creator]:has-text('Kerala Travels With Kids') >> role=button[name='Shortlist']" } }
+          - { do: wait, target: { css: "[data-testid=creator]:has-text('Kerala Travels With Kids') >> text=Shortlisted" } }
+          - { do: click, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids') >> role=button[name='Write a message']" } }
+          - { do: wait, target: { label: "Message for you to send" } }
+        caption: { en: "Shortlisted: checked picks, and a draft you send yourself", hi: "Shortlisted: जाँचे हुए नाम, और एक ड्राफ़्ट जो आप ख़ुद भेजते हैं" }
+        say:
+          - en: Here is the shortlist. Slow Miles With Kids, and Kerala Travels With Kids. Every point checked, followers mostly in India.
+            hi: यह रही शॉर्टलिस्ट। Slow Miles With Kids, और Kerala Travels With Kids। हर पॉइंट जाँचा हुआ, फ़ॉलोअर ज़्यादातर भारत में।
+            speak: { hi: "यह रही शॉर्टलिस्ट। स्लो माइल्स विद किड्स, और केरला ट्रैवल्स विद किड्स। हर पॉइंट जाँचा हुआ, फ़ॉलोअर ज़्यादातर भारत में।" }
+          - en: Little Footprints waits. You ask for the audience screenshot first. Proof, then shortlist.
+            hi: Little Footprints अभी इंतज़ार करेगा। पहले आप दर्शकों का स्क्रीनशॉट माँगेंगे। पहले सबूत, फिर शॉर्टलिस्ट।
+            speak: { hi: "लिटिल फ़ुटप्रिंट्स अभी इंतज़ार करेगा। पहले आप दर्शकों का स्क्रीनशॉट माँगेंगे। पहले सबूत, फिर शॉर्टलिस्ट।" }
+          - en: And when you write to a creator, AutoGrow X drafts the first message. It already says that a paid post needs a clear label.
+            hi: और जब आप किसी क्रिएटर को लिखते हैं, तो AutoGrow X पहला मैसेज ड्राफ़्ट कर देता है। उसमें पहले से लिखा होता है कि पेड पोस्ट पर साफ़ लेबल लगाना होगा।
+            speak: { hi: "और जब आप किसी क्रिएटर को लिखते हैं, तो ऑटोग्रो एक्स पहला मैसेज ड्राफ़्ट कर देता है। उसमें पहले से लिखा होता है कि पेड पोस्ट पर साफ़ लेबल लगाना होगा।" }
+          - en: You copy it and send it yourself. It never sends for you.
+            hi: आप उसे कॉपी करके ख़ुद भेजते हैं। वह आपकी जगह कभी नहीं भेजता।
+        steps:
+          - { do: click, target: { role: link, name: "Shortlisted" }, line: 0 }
+          # A pause, so the page as clicked shows before it scrolls.
+          - { do: zoom, scale: 1, line: 0 }
+          - { do: scroll, target: { text: "Fit 75 of 100" }, line: 0 }
+          # The whole card first, so a phone film shows each name beside its score.
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: "Fit 100 of 100", exact: true }, line: 0 }
+          - { do: ring, target: { text: "Fit 75 of 100" }, line: 0 }
+          - { do: zoom, target: { label: "Message for you to send" }, scale: 1.4, line: 2 }
+          - { do: ring, target: { label: "Message for you to send" }, line: 2 }
+          - { do: ring, target: { text: "Copy it into the platform and send it yourself." }, line: 3 }
+      - id: measure
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "How you know the shortlist is good", hi: "कैसे पता चले कि शॉर्टलिस्ट अच्छी है" }
+            title: { en: "Picks that are fully checked, or proven", hi: "नाम जो पूरी तरह जाँचे, या साबित हैं" }
+            value: 2
+            suffix: { en: "/2", hi: "/2" }
+            label: { en: "No pick rests on missing data", hi: "कोई नाम ग़ायब डेटा पर नहीं टिका" }
+            accent: { en: "missing data", hi: "ग़ायब डेटा" }
+            source: "AutoGrow X, Creators page (practice data)"
+            line: 0
+            bars:
+              - { label: { en: "Slow Miles With Kids", hi: "Slow Miles With Kids" }, value: 100, text: { en: "Fit 100. All 100 points checked", hi: "फ़िट 100। पूरे 100 पॉइंट जाँचे गए" }, best: true, line: 0 }
+              - { label: { en: "Kerala Travels With Kids", hi: "Kerala Travels With Kids" }, value: 100, text: { en: "Fit 75. All 100 points checked", hi: "फ़िट 75। पूरे 100 पॉइंट जाँचे गए" }, best: true, line: 0 }
+              - { label: { en: "Little Footprints Vlogs", hi: "Little Footprints Vlogs" }, value: 80, text: { en: "Fit 100. Only 80 checked: waits for proof", hi: "फ़िट 100। जाँचे सिर्फ़ 80: सबूत का इंतज़ार" }, line: 1 }
+        say:
+          - en: Here is your measure. Every pick has every point checked, or proof in hand. Two out of two.
+            hi: यह रहा आपका पैमाना। हर नाम का हर पॉइंट जाँचा हुआ है, या सबूत आपके हाथ में है। दो में से दो।
+          - en: And once the posts go out, count the enquiries that name the creator, against your ten thousand rupees.
+            hi: और जब पोस्ट आ जाएँ, तो वे पूछताछ गिनिए जिनमें क्रिएटर का नाम आए, और उन्हें अपने दस हज़ार रुपये के सामने रखकर देखिए।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Proof before payment", hi: "पैसे से पहले सबूत" }
+            lines:
+              - { text: { en: "A full check beats a high score.", hi: "पूरी जाँच, ऊँचे स्कोर से बड़ी है।" }, accent: { en: "full check", hi: "पूरी जाँच" }, line: 0 }
+              - { text: { en: "Next: one sentence that picks your whole Google campaign", hi: "आगे: एक वाक्य, जो आपका पूरा गूगल कैंपेन तय करता है" }, small: true, line: 1 }
+        say:
+          - en: A full check beats a high score. That is how a director spends creator money.
+            hi: पूरी जाँच, ऊँचे स्कोर से बड़ी है। डायरेक्टर क्रिएटर पर पैसा ऐसे ही लगाता है।
+          - en: Next, Google Ads. One sentence about your goal decides the whole kind of campaign you should run.
+            hi: अगले पाठ में, Google Ads। आपके लक्ष्य के बारे में एक वाक्य तय करता है कि आपको किस तरह का कैंपेन चलाना चाहिए।
+            speak: { hi: "अगले पाठ में, गूगल ऐड्स। आपके लक्ष्य के बारे में एक वाक्य तय करता है कि आपको किस तरह का कैंपेन चलाना चाहिए।" }

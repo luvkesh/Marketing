@@ -1,0 +1,339 @@
+format: 1
+id: academy-first-permission-email
+kind: academy
+title:
+  en: "1,200 addresses, 380 yeses: brief AI for your first permission email"
+  hi: "1,200 पते, 380 हाँ: अपने पहले इजाज़त वाले ईमेल के लिए AI को ब्रीफ़ कीजिए"
+summary:
+  en: "Who you may email is decided by what they agreed to. Meet the two gatekeepers, India's data protection law and the inbox itself, brief AI for a first campaign to the people who said yes, and check the draft before you approve it."
+  hi: "आप किसे ईमेल भेज सकते हैं, यह इससे तय होता है कि उन्होंने किस बात के लिए हाँ कहा। दो पहरेदारों से मिलिए, भारत का डेटा प्रोटेक्शन क़ानून और ख़ुद इनबॉक्स, हाँ कहने वालों के लिए पहले कैंपेन का ब्रीफ़ AI को दीजिए, और मंज़ूरी से पहले ड्राफ़्ट जाँचिए।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-email
+music: bright
+narrator: bella
+icon: shield-check
+sources:
+  - { title: "Digital Personal Data Protection Act 2023, section 6: consent must be free, specific, informed, unconditional and unambiguous with a clear affirmative action; where consent is questioned, the business must prove notice was given and consent obtained (dpdpa.com, read 22 Dec 2026)", url: "https://dpdpa.com/dpdpa2023/chapter-2/section6.html" }
+  - { title: "DPDP Rules, 2025 Notified: notified on 14 November 2025, eighteen months for phased compliance, a separate consent notice stating the specific purpose (Press Information Bureau, Government of India, 17 Nov 2025, read 22 Dec 2026)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=2190655" }
+  - { title: "Email sender guidelines: recipients opt in, spam rate never 0.30% or higher, no Re: or Fwd: subjects unless real replies (Gmail Help, Google, read 22 Dec 2026)", url: "https://support.google.com/mail/answer/81126?hl=en" }
+
+chapters:
+  - id: challenge
+    title: { en: "A big list, a small yes", hi: "बड़ी लिस्ट, छोटी हाँ" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Sunrise Holidays (example)", hi: "Sunrise Holidays (उदाहरण)" }
+            title: { en: "Email addresses on file", hi: "रिकॉर्ड में ईमेल पते" }
+            value: 1200
+            label: { en: "addresses. You may email 380 of them.", hi: "पते। ईमेल आप इनमें से 380 को भेज सकते हैं।" }
+            accent: { en: "380", hi: "380" }
+            line: 0
+            bars:
+              - { label: { en: "Said yes to trip ideas and offers", hi: "ट्रिप आइडिया और ऑफ़र के लिए हाँ कहा" }, value: 380, text: { en: "380", hi: "380" }, best: true, line: 1 }
+              - { label: { en: "Never asked", hi: "कभी पूछा ही नहीं गया" }, value: 820, text: { en: "820", hi: "820" }, line: 2 }
+            source: "Example numbers"
+        say:
+          - en: You have twelve hundred email addresses. From bookings, from enquiries, from a stall at a travel fair.
+            hi: आपके पास बारह सौ ईमेल पते हैं। बुकिंग से, पूछताछ से, ट्रैवल मेले के एक स्टॉल से।
+          - en: You may email three hundred and eighty of them.
+            hi: ईमेल आप इनमें से तीन सौ अस्सी को भेज सकते हैं।
+          - en: The other eight hundred and twenty were never asked. These are example numbers, and the rule is real. Email them all, and two gatekeepers are waiting.
+            hi: बाक़ी आठ सौ बीस से कभी पूछा ही नहीं गया। आँकड़े उदाहरण के हैं, पर नियम असली है। सबको ईमेल भेज दीजिए, तो आगे दो पहरेदार खड़े हैं।
+      - id: law
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "…free, specific, informed, unconditional and unambiguous with a clear affirmative action…", hi: "…स्वतंत्र, विशिष्ट, सूचित, बिना शर्त और स्पष्ट, एक साफ़ सकारात्मक क़दम के साथ…" }
+            accent: { en: specific, hi: विशिष्ट }
+            who: "Digital Personal Data Protection Act, 2023"
+            role: { en: "Section 6(1), on consent", hi: "धारा 6(1), सहमति पर" }
+            source: "DPDP Act 2023, section 6(1)"
+            line: 0
+        say:
+          - en: The first gatekeeper is the law. India's Digital Personal Data Protection Act says consent must be free, specific, informed, unconditional and unambiguous, with a clear affirmative action.
+            hi: पहला पहरेदार है क़ानून। भारत का डिजिटल पर्सनल डेटा प्रोटेक्शन एक्ट कहता है कि सहमति स्वतंत्र, विशिष्ट, सूचित, बिना शर्त और स्पष्ट हो, और एक साफ़ क़दम से दी गई हो।
+      - id: specific
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The word to remember: specific", hi: "याद रखने वाला शब्द: विशिष्ट" }
+            lines:
+              - { text: { en: "A yes to one thing", hi: "एक बात की हाँ," }, accent: { en: one thing, hi: एक बात }, line: 0 }
+              - { text: { en: "is not a yes to everything.", hi: "हर बात की हाँ नहीं।" }, line: 0 }
+        say:
+          - en: Remember the word specific. A yes to one thing is not a yes to everything.
+            hi: शब्द याद रखिए, विशिष्ट। यानी एक बात की हाँ, हर बात की हाँ नहीं।
+      - id: deadline
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The clock is already running", hi: "समय शुरू हो चुका है" }
+            steps:
+              - { icon: scroll-text, title: { en: "November 2025", hi: "नवंबर 2025" }, note: { en: "The Rules are notified", hi: "नियम जारी हुए" }, line: 0 }
+              - { icon: hourglass, title: { en: "Eighteen months", hi: "अठारह महीने" }, note: { en: "To comply, in phases", hi: "चरणों में लागू करने के लिए" }, line: 1 }
+              - { icon: alarm-clock, title: { en: "May 2027", hi: "मई 2027" }, note: { en: "The time runs out", hi: "समय पूरा" }, best: true, line: 2 }
+            source: "Press Information Bureau, Government of India, 17 November 2025"
+        say:
+          - en: The Act's Rules were notified in November 2025.
+            hi: इस क़ानून के नियम नवंबर 2025 में जारी हुए।
+          - en: Businesses got eighteen months to comply, in phases.
+            hi: इन्हें पूरी तरह लागू करने के लिए अठारह महीने मिले।
+          - en: That runs out in May 2027.
+            hi: यह समय मई 2027 में पूरा होता है।
+      - id: inbox-gate
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "The second gatekeeper: the inbox", hi: "दूसरा पहरेदार: इनबॉक्स" }
+            title: { en: "Gmail's line for senders", hi: "भेजने वालों के लिए Gmail की सीमा" }
+            value: 0.3
+            decimals: 1
+            suffix: { en: "%", hi: "%" }
+            label: { en: "spam rate to never reach: three complaints in a thousand", hi: "स्पैम रेट, जहाँ तक कभी न पहुँचें: हज़ार में तीन शिकायतें" }
+            accent: { en: three complaints in a thousand, hi: हज़ार में तीन शिकायतें }
+            source: "Google, Email sender guidelines (Gmail Help)"
+            line: 0
+        say:
+          - en: The second gatekeeper is the inbox. Gmail tells senders to avoid ever reaching a spam rate of zero point three percent. That is three complaints in a thousand emails!
+            speak: { en: "The second gatekeeper is the inbox. [Gmail](/ʤˈimˌAl/) tells senders to avoid ever reaching a spam rate of zero point three percent. That is three complaints in a thousand emails!", hi: "दूसरा पहरेदार है इनबॉक्स। जीमेल भेजने वालों से कहता है कि स्पैम रेट कभी ज़ीरो पॉइंट तीन प्रतिशत तक न पहुँचे। यानी हज़ार ईमेल में तीन शिकायतें!" }
+            hi: दूसरा पहरेदार है इनबॉक्स। Gmail भेजने वालों से कहता है कि स्पैम रेट कभी ज़ीरो पॉइंट तीन प्रतिशत तक न पहुँचे। यानी हज़ार ईमेल में तीन शिकायतें!
+      - id: inbox-advice
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "What the inbox wants from you", hi: "इनबॉक्स आपसे क्या चाहता है" }
+            left:
+              label: { en: Requirements missed, hi: शर्तें पूरी नहीं }
+              text: { en: "Your email might be marked as spam", hi: "आपका ईमेल स्पैम में जा सकता है" }
+              line: 0
+            right:
+              label: { en: "Google's advice", hi: "Google की सलाह" }
+              text: { en: "Make sure recipients opt in", hi: "पक्का कीजिए कि पाने वालों ने ख़ुद हाँ कहा हो" }
+              accent: { en: opt in, hi: ख़ुद हाँ }
+              line: 1
+            source: "Google, Email sender guidelines (Gmail Help)"
+        say:
+          - en: If you miss its requirements, your email might be marked as spam.
+            hi: उसकी शर्तें पूरी न हों, तो आपका ईमेल स्पैम में जा सकता है।
+          - en: And its advice is simple. Make sure recipients opt in.
+            hi: और उसकी सलाह सीधी है। पक्का कीजिए कि पाने वालों ने ख़ुद हाँ कहा हो।
+
+  - id: concept
+    title: { en: "Who is a yes?", hi: "हाँ किसकी मानी जाए?" }
+    scenes:
+      - id: who-is-in
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Who is on the first list?", hi: "पहली लिस्ट में कौन है?" }
+            items:
+              - { icon: badge-check, text: { en: "Ticked “Send me trip ideas and offers”", hi: "“मुझे ट्रिप आइडिया और ऑफ़र भेजें” पर टिक किया" }, tone: do, line: 0 }
+              - { icon: receipt, text: { en: "Booked once, never asked", hi: "एक बार बुकिंग की, पर पूछा नहीं गया" }, tone: dont, line: 1 }
+              - { icon: message-circle, text: { en: "Asked a question by email", hi: "ईमेल से एक सवाल पूछा" }, tone: dont, line: 2 }
+              - { icon: users, text: { en: "Left a card at the travel fair", hi: "ट्रैवल मेले में कार्ड छोड़ गया" }, tone: dont, line: 3 }
+        say:
+          - en: So who is in? The person who ticked, send me trip ideas and offers. That yes names this purpose.
+            hi: तो लिस्ट में कौन है? वह, जिसने टिक किया कि मुझे ट्रिप आइडिया और ऑफ़र भेजें। यह हाँ इसी काम के लिए है।
+          - en: The customer who booked once gave an email address for the booking, not for offers.
+            say_as: { address: noun }
+            hi: जिस ग्राहक ने एक बार बुकिंग की, उसने ईमेल पता बुकिंग के लिए दिया था, ऑफ़र के लिए नहीं।
+          - en: Someone who asked a question wanted an answer, not a newsletter.
+            hi: जिसने सवाल पूछा, उसे जवाब चाहिए था, न्यूज़लेटर नहीं।
+          - en: And a card left at a fair is not a yes. Ask first, then wait for the answer.
+            hi: और मेले में छोड़ा गया कार्ड हाँ नहीं है। पहले पूछिए, फिर जवाब का इंतज़ार कीजिए।
+      - id: proof
+        type: app
+        route: /contacts
+        caption: { en: "Contacts: every yes is kept with its proof", hi: "Contacts: हर हाँ अपने सबूत के साथ" }
+        say:
+          - en: In AutoGrow X, every yes is kept with the person. On Contacts, the count that matters is Can be emailed.
+            speak: { hi: "ऑटोग्रो एक्स में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। कॉन्टैक्ट्स पर असली गिनती वह है जिसके ऊपर कैन बी ईमेल्ड लिखा है।" }
+            hi: AutoGrow X में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। Contacts पर असली गिनती वह है जिसके ऊपर Can be emailed लिखा है।
+          - en: Open Add a contact. Under How they agreed, you record the method, how you know, and the notice they saw.
+            say_as: { record: verb }
+            speak: { hi: "ऐड अ कॉन्टैक्ट खोलिए। हाउ दे अग्रीड में आप दर्ज करते हैं कि हाँ कैसे मिली, आपको कैसे पता, और उन्होंने कौन-सा नोटिस देखा।" }
+            hi: Add a contact खोलिए। How they agreed में आप दर्ज करते हैं कि हाँ कैसे मिली, आपको कैसे पता, और उन्होंने कौन-सा नोटिस देखा।
+          - en: That record is your proof. Under the Act, if consent is ever questioned, it is the business that must prove it.
+            say_as: { record: noun }
+            hi: यही रिकॉर्ड आपका सबूत है। क़ानून के मुताबिक़, अगर सहमति पर कभी सवाल उठे, तो उसे साबित करना बिज़नेस का काम है।
+        steps:
+          - { do: zoom, target: { text: Can be emailed, exact: true }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: Can be emailed, exact: true }, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
+          - { do: click, target: { role: button, name: Add a contact }, line: 1 }
+          - { do: click, target: { role: button, name: How they agreed }, line: 1 }
+          - { do: zoom, target: { label: How we know }, scale: 1.6, line: 1 }
+          - { do: type, target: { label: How we know }, text: "Trip ideas box, website footer", line: 1 }
+          - { do: ring, target: { label: Notice they saw }, line: 2 }
+
+  - id: direct
+    title: { en: "Brief the AI for the yeses", hi: "हाँ कहने वालों के लिए AI को ब्रीफ़" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two briefs for the first campaign", hi: "पहले कैंपेन के दो ब्रीफ़" }
+            left:
+              label: { en: Risky, hi: जोखिम भरा }
+              text: { en: "“Email our whole list about the Goa trip.”", hi: "“हमारी पूरी लिस्ट को गोवा ट्रिप का ईमेल भेजो।”" }
+              note: { en: "Whole list, no purpose, no reminder", hi: "पूरी लिस्ट, न मक़सद, न याद दिलाना" }
+              line: 0
+            right:
+              label: { en: Permission first, hi: पहले इजाज़त }
+              text: { en: "“Only people who agreed to trip ideas and offers. Open by reminding them why they get this. One offer, one button. Only promises from our approved claims. Draft the subject, preheader and text.”", hi: "“सिर्फ़ वे लोग जिन्होंने ट्रिप आइडिया और ऑफ़र के लिए हाँ कहा। शुरू में याद दिलाओ कि उन्हें यह क्यों मिल रहा है। एक ऑफ़र, एक बटन। सिर्फ़ हमारे मंज़ूर दावों वाले वादे। सब्जेक्ट, प्रीहेडर और टेक्स्ट का ड्राफ़्ट बनाओ।”" }
+              accent: { en: reminding them why they get this, hi: याद दिलाओ कि उन्हें यह क्यों मिल रहा है }
+              line: 1
+            verdict: { text: { en: "Audience, purpose, reminder, offer, claims", hi: "पाठक, मक़सद, याद, ऑफ़र, दावे" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Email our whole list. That brief gets businesses into trouble. It ignores who agreed, and to what.
+            hi: हमारी पूरी लिस्ट को ईमेल भेजो। यही ब्रीफ़ बिज़नेस को मुसीबत में डालता है। इसमें न यह देखा गया कि हाँ किसने कही, न यह कि किस बात के लिए।
+          - en: The better brief names the people and the purpose they agreed to. It asks for one line that reminds them why they get this, one offer, and only approved claims.
+            hi: बेहतर ब्रीफ़ बताता है कि लोग कौन हैं और उन्होंने किस मक़सद के लिए हाँ कही। वह एक लाइन माँगता है जो याद दिलाए कि उन्हें यह क्यों मिल रहा है, एक ऑफ़र, और सिर्फ़ मंज़ूर दावे।
+          - en: And it asks for what an email is made of here. A subject, a preheader and the text.
+            speak: { en: "And it asks for what an email is made of here. A subject, a [preheader](/pɹˈihˌɛdəɹ/) and the text." }
+            say_as: { subject: noun }
+            hi: और वह वही माँगता है जिससे यहाँ ईमेल बनता है। सब्जेक्ट, प्रीहेडर और टेक्स्ट।
+      - id: guard
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "What AutoGrow X does anyway", hi: "जो AutoGrow X ख़ुद करता है" }
+            steps:
+              - { icon: users, title: { en: Only the yeses, hi: सिर्फ़ हाँ वाले }, note: { en: "Agreed to email", hi: "ईमेल के लिए हाँ" }, line: 0 }
+              - { icon: shield-check, title: { en: Checked again, hi: दोबारा जाँच }, note: { en: "Every batch", hi: "हर बैच में" }, line: 1 }
+              - { icon: mail, title: { en: Unsubscribe link, hi: अनसब्सक्राइब लिंक }, note: { en: "In every email", hi: "हर ईमेल में" }, line: 1 }
+              - { icon: circle-pause, title: { en: A stop is for good, hi: "मना, यानी हमेशा के लिए" }, note: { en: "Do-not-contact list", hi: "Do-not-contact list" }, best: true, line: 2 }
+        say:
+          - en: Your brief sets the intent. AutoGrow X adds guard rails of its own. A campaign goes only to people who agreed to get email.
+            speak: { hi: "आपका ब्रीफ़ इरादा तय करता है। ऑटोग्रो एक्स अपनी तरफ़ से भी रोक लगाता है। कैंपेन सिर्फ़ उन्हीं को जाता है जिन्होंने ईमेल के लिए हाँ कहा।" }
+            hi: आपका ब्रीफ़ इरादा तय करता है। AutoGrow X अपनी तरफ़ से भी रोक लगाता है। कैंपेन सिर्फ़ उन्हीं को जाता है जिन्होंने ईमेल के लिए हाँ कहा।
+          - en: Every batch checks permission again, and every email carries its own unsubscribe link.
+            hi: हर बैच इजाज़त दोबारा जाँचता है, और हर ईमेल में उसका अपना अनसब्सक्राइब लिंक होता है।
+          - en: And a stop is for good. The do-not-contact list keeps that person out.
+            speak: { hi: "और जिसने मना किया, वह हमेशा के लिए बाहर। डू नॉट कॉन्टैक्ट लिस्ट उसे बाहर ही रखती है।" }
+            hi: और जिसने मना किया, वह हमेशा के लिए बाहर। Do-not-contact list उसे बाहर ही रखती है।
+
+  - id: evaluate
+    title: { en: "Read the draft as the customer", hi: "ड्राफ़्ट ग्राहक बनकर पढ़िए" }
+    scenes:
+      - id: draft
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: google
+            format: inbox
+            side: left
+            kicker: { en: Example draft, hi: उदाहरण ड्राफ़्ट }
+            title: { en: "How it lands in the inbox", hi: "इनबॉक्स में यह कैसा दिखेगा" }
+            emails:
+              - { from: "Sunrise Holidays", subject: { en: "Goa in May for your family: 12 seats left", hi: "आपके परिवार के लिए मई में गोवा: 12 सीटें बची हैं" }, preview: { en: "You asked us for trip ideas, so here is one for May. One price, no hidden costs…", hi: "आपने हमसे ट्रिप आइडिया माँगे थे, तो मई के लिए एक यह रहा। एक दाम, कोई छिपा ख़र्च नहीं…" }, accent: { en: "You asked us for trip ideas", hi: "आपने हमसे ट्रिप आइडिया माँगे थे" }, best: true, line: 0 }
+              - { from: "Bank alerts", subject: { en: "Your statement is ready", hi: "आपका स्टेटमेंट तैयार है" }, preview: { en: "View your account summary", hi: "अपने खाते का सारांश देखें" } }
+            callouts:
+              - { icon: users, text: { en: "A sender name they know", hi: "भेजने वाले का जाना-पहचाना नाम" }, line: 0 }
+              - { icon: lightbulb, text: { en: "Reminds them why", hi: "याद दिलाता है कि क्यों" }, accent: { en: why, hi: क्यों }, line: 1 }
+              - { icon: shield-check, text: { en: "Promises from your approved claims", hi: "वादे आपके मंज़ूर दावों से" }, line: 2 }
+            source: "Example draft"
+        say:
+          - en: Now see the draft as the customer will. First, a sender name they know. Sunrise Holidays, not a stranger.
+            speak: { hi: "अब ड्राफ़्ट को वैसे देखिए जैसे ग्राहक देखेगा। पहले, भेजने वाले का जाना-पहचाना नाम। सनराइज़ हॉलिडेज़, कोई अजनबी नहीं।" }
+            hi: अब ड्राफ़्ट को वैसे देखिए जैसे ग्राहक देखेगा। पहले, भेजने वाले का जाना-पहचाना नाम। Sunrise Holidays, कोई अजनबी नहीं।
+          - en: Then the reminder. You asked us for trip ideas. One line, and it stops feeling like spam.
+            hi: फिर याद दिलाना। आपने हमसे ट्रिप आइडिया माँगे थे। एक लाइन, और ईमेल स्पैम जैसा लगना बंद।
+          - en: And check every promise against your approved claims. No hidden costs is yours. A discount above ten percent is not.
+            hi: और हर वादे को अपने मंज़ूर दावों से मिलाइए। कोई छिपा ख़र्च नहीं, यह आपका वादा है। दस प्रतिशत से ज़्यादा छूट, आपका नहीं।
+      - id: send-back
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Send the draft back if…", hi: "ड्राफ़्ट वापस भेजिए अगर…" }
+            items:
+              - { icon: users, text: { en: "It talks to people outside the yes", hi: "यह हाँ से बाहर वालों से बात करे" }, tone: dont, line: 0 }
+              - { icon: hourglass, text: { en: "A “last chance” that is not true", hi: "ऐसा “आख़िरी मौक़ा” जो सच नहीं" }, accent: { en: not true, hi: सच नहीं }, tone: dont, line: 1 }
+              - { icon: message-quote, text: { en: "A subject starting “Re:” that is no reply", hi: "“Re:” से शुरू सब्जेक्ट, जो जवाब है ही नहीं" }, tone: dont, line: 2 }
+        say:
+          - en: Send it back if it speaks to anyone outside the yes. A line like, as our valued customer, means the AI was thinking of the whole list.
+            speak: { hi: "वापस भेजिए अगर यह हाँ से बाहर किसी से बात करे। हमारे ख़ास ग्राहक होने के नाते, ऐसी लाइन बताती है कि ए आई पूरी लिस्ट के बारे में सोच रहा था।" }
+            hi: वापस भेजिए अगर यह हाँ से बाहर किसी से बात करे। हमारे ख़ास ग्राहक होने के नाते, ऐसी लाइन बताती है कि AI पूरी लिस्ट के बारे में सोच रहा था।
+          - en: Send it back for a last chance that is not true. Gmail's own rule is that content must not mislead.
+            say_as: { content: noun }
+            speak: { en: "Send it back for a last chance that is not true. [Gmail](/ʤˈimˌAl/)'s own rule is that content must not mislead.", hi: "वापस भेजिए अगर उसमें ऐसा आख़िरी मौक़ा हो जो सच नहीं। जीमेल का अपना नियम है कि ईमेल गुमराह न करे।" }
+            hi: वापस भेजिए अगर उसमें ऐसा आख़िरी मौक़ा हो जो सच नहीं। Gmail का अपना नियम है कि ईमेल गुमराह न करे।
+          - en: And send it back for a subject that starts with R E, when it is not a reply. Gmail names that one too.
+            say_as: { subject: noun }
+            speak: { en: "And send it back for a subject that starts with R E, when it is not a reply. [Gmail](/ʤˈimˌAl/) names that one too.", hi: "और वापस भेजिए अगर सब्जेक्ट आर ई से शुरू हो, जबकि वह किसी का जवाब नहीं। जीमेल ने इसका भी नाम लेकर मना किया है।" }
+            hi: और वापस भेजिए अगर सब्जेक्ट Re से शुरू हो, जबकि वह किसी का जवाब नहीं। Gmail ने इसका भी नाम लेकर मना किया है।
+
+  - id: apply
+    title: { en: "Send small, watch closely", hi: "छोटा भेजिए, ध्यान से देखिए" }
+    scenes:
+      - id: email-page
+        type: app
+        route: /email
+        caption: { en: "Email: who gets it is counted for you", hi: "Email: किसे जाएगा, गिनती सामने है" }
+        say:
+          - en: When Priya's draft is approved, open the Email page. Under Write a campaign, it says who gets it. Everyone who agreed to get email, with the count.
+            speak: { hi: "जब प्रिया का ड्राफ़्ट मंज़ूर हो जाए, तो ईमेल पेज खोलिए। राइट अ कैंपेन के नीचे लिखा है कि यह किसे जाएगा। जिन्होंने ईमेल के लिए हाँ कहा, और साथ में गिनती।" }
+            hi: जब प्रिया का ड्राफ़्ट मंज़ूर हो जाए, तो Email पेज खोलिए। Write a campaign के नीचे लिखा है कि यह किसे जाएगा। जिन्होंने ईमेल के लिए हाँ कहा, और साथ में गिनती।
+          - en: Open Sender and who gets it. You can narrow the list by tag, to the people who asked about Goa in May.
+            speak: { hi: "सेंडर ऐंड हू गेट्स इट खोलिए। यहाँ आप टैग से लिस्ट और छोटी कर सकते हैं, बस उन लोगों तक जिन्होंने मई में गोवा के बारे में पूछा था।" }
+            hi: Sender and who gets it खोलिए। यहाँ आप टैग से लिस्ट और छोटी कर सकते हैं, बस उन लोगों तक जिन्होंने मई में गोवा के बारे में पूछा था।
+        steps:
+          - { do: scroll, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
+          - { do: zoom, target: { text: "It goes to everyone who agreed to get email" }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
+          - { do: hover, target: { text: Sender and who gets it, exact: true }, line: 0 }
+          - { do: click, target: { text: Sender and who gets it, exact: true }, line: 1 }
+          - { do: zoom, target: { label: Only contacts tagged (optional) }, scale: 1.4, line: 1 }
+          - { do: type, target: { label: Only contacts tagged (optional) }, text: "goa-may", line: 1 }
+      - id: measure
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "How to tell it worked", hi: "कैसे पता चले कि काम हुआ" }
+            steps:
+              - { icon: mail, title: { en: "Emails delivered", hi: "Emails delivered" }, note: { en: "Did it arrive?", hi: "पहुँचा या नहीं?" }, line: 0 }
+              - { icon: circle-pause, title: { en: "Emails marked as spam", hi: "Emails marked as spam" }, note: { en: "Far below 0.3%", hi: "0.3% से बहुत नीचे" }, line: 1 }
+              - { icon: target, title: { en: "Your goal's number", hi: "आपके लक्ष्य का आँकड़ा" }, note: { en: "Enquiries, bookings", hi: "पूछताछ, बुकिंग" }, best: true, line: 2 }
+        say:
+          - en: To tell it worked, open Results. First, Emails delivered. Did it arrive at all?
+            speak: { hi: "काम हुआ या नहीं, यह रिज़ल्ट्स में दिखेगा। पहले, ईमेल्स डिलीवर्ड। ईमेल पहुँचा भी या नहीं?" }
+            hi: काम हुआ या नहीं, यह Results में दिखेगा। पहले, Emails delivered। ईमेल पहुँचा भी या नहीं?
+          - en: Then Emails marked as spam. With a list of real yeses, it stays far below Gmail's line.
+            speak: { en: "Then Emails marked as spam. With a list of real yeses, it stays far below [Gmail](/ʤˈimˌAl/)'s line.", hi: "फिर ईमेल्स मार्क्ड ऐज़ स्पैम। सच्ची हाँ वाली लिस्ट में यह जीमेल की सीमा से बहुत नीचे रहता है।" }
+            hi: फिर Emails marked as spam। सच्ची हाँ वाली लिस्ट में यह Gmail की सीमा से बहुत नीचे रहता है।
+          - en: Then the number your goal named. A clean list of three hundred and eighty can beat a careless list of twelve hundred.
+            hi: फिर वह आँकड़ा जो आपके लक्ष्य ने तय किया था। तीन सौ अस्सी की साफ़ लिस्ट, बारह सौ की लापरवाह लिस्ट को हरा सकती है।
+      - id: teaser
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "A yes is specific.", hi: "हाँ हमेशा किसी एक बात की होती है।" }, accent: { en: specific, hi: किसी एक बात की }, line: 0 }
+              - { text: { en: "Email the yes, not the list.", hi: "ईमेल हाँ को भेजिए, लिस्ट को नहीं।" }, line: 0 }
+              - { text: { en: "Next: forty messages by 9 a.m., one of them urgent", hi: "आगे: सुबह 9 बजे तक चालीस मैसेज, एक बेहद ज़रूरी" }, small: true, line: 1 }
+        say:
+          - en: A yes is specific. So email the yes, not the list. Now you can brief any AI for a campaign people asked to get.
+            speak: { hi: "हाँ हमेशा किसी एक बात की होती है। तो ईमेल हाँ को भेजिए, लिस्ट को नहीं। अब आप किसी भी ए आई को ऐसे कैंपेन का ब्रीफ़ दे सकते हैं जो लोगों ने ख़ुद माँगा हो।" }
+            hi: हाँ हमेशा किसी एक बात की होती है। तो ईमेल हाँ को भेजिए, लिस्ट को नहीं। अब आप किसी भी AI को ऐसे कैंपेन का ब्रीफ़ दे सकते हैं जो लोगों ने ख़ुद माँगा हो।
+          - en: Next, the replies start coming. Forty messages by nine in the morning, and one of them cannot wait.
+            hi: आगे, जवाब आने लगते हैं। सुबह नौ बजे तक चालीस मैसेज, और उनमें से एक इंतज़ार नहीं कर सकता।

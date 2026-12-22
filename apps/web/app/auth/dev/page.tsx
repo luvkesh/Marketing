@@ -62,6 +62,7 @@ export default async function DevSignIn({
         <form action={admin ? devAdminSignIn : devSignIn} className="flex flex-col gap-4">
           {admin ? null : <input type="hidden" name="returnTo" value={returnPath} />}
           {stepUp && !admin ? <input type="hidden" name="step_up" value="1" /> : null}
+          {add === "1" && !admin ? <input type="hidden" name="add" value="1" /> : null}
           <Field id="email" label="Email" error={error === "email" ? "Enter a valid email address" : undefined}>
             <Input id="email" name="email" type="email" required autoComplete="email" defaultValue={email} />
           </Field>

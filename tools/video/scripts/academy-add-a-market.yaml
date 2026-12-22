@@ -1,0 +1,356 @@
+format: 1
+id: academy-add-a-market
+kind: academy
+title:
+  en: "Open a new market: its place, language and currency"
+  hi: "नया बाज़ार खोलिए: उसकी जगह, भाषा और करेंसी"
+summary:
+  en: "Three enquiries arrive from Dubai, asking for a price in dirhams. What a market is in AutoGrow X, the three facts your AI team is told about it, and why the dirham price must come from a statement you approved, never from a conversion."
+  hi: "दुबई से तीन पूछताछ आती हैं, और तीनों दिरहम में दाम पूछती हैं। AutoGrow X में बाज़ार क्या होता है, आपकी AI टीम को उसके बारे में कौन-से तीन तथ्य बताए जाते हैं, और दिरहम का दाम आपके मंज़ूर बयान से ही क्यों आना चाहिए, किसी हिसाब से नहीं।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-markets
+music: upbeat
+narrator: bella
+icon: globe
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "Survey of 8,709 consumers in 29 countries finds that 76% prefer purchasing products with information in their own language (CSA Research, Can't Read, Won't Buy, 7 Jul 2020, read 22 Dec 2026)", url: "https://csa-research.com/Blogs-Events/CSA-in-the-Media/Press-Releases/Consumers-Prefer-their-Own-Language" }
+
+chapters:
+  - id: challenge
+    title: { en: "Three enquiries from Dubai", hi: "दुबई से तीन पूछताछ" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Tuesday morning · Example", hi: "मंगलवार की सुबह · उदाहरण" }
+            lines:
+              - { text: { en: "Three new enquiries.", hi: "तीन नई पूछताछ।" }, line: 0 }
+              - { text: { en: "All from Dubai.", hi: "तीनों दुबई से।" }, accent: { en: Dubai, hi: दुबई }, line: 1 }
+              - { text: { en: "“What is the price in dirhams?”", hi: "“दिरहम में दाम क्या है?”" }, small: true, line: 2 }
+              - { text: { en: "Your price is in rupees.", hi: "आपका दाम रुपये में है।" }, accent: { en: rupees, hi: रुपये }, small: true, line: 3 }
+        say:
+          - en: Tuesday morning. Three new enquiries for Kerala in May.
+            hi: मंगलवार की सुबह। मई में केरल के लिए तीन नई पूछताछ।
+          - en: Then you look closer. All three are from Dubai. Indian families, flying home for the school holidays.
+            hi: फिर आप ग़ौर से देखते हैं। तीनों दुबई से हैं। भारतीय परिवार, जो स्कूल की छुट्टियों में घर आ रहे हैं।
+          - en: And all three ask one thing. What is the price in dirhams?
+            hi: और तीनों एक ही बात पूछते हैं। दिरहम में दाम क्या है?
+          - en: This is an example. But your posts are in English, and your price is in rupees.
+            hi: यह एक उदाहरण है। पर आपकी पोस्ट अंग्रेज़ी में हैं, और दाम रुपये में।
+      - id: cant-read
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "CSA Research · 8,709 people · 29 countries", hi: "CSA Research · 8,709 लोग · 29 देश" }
+            title: { en: "Can't read, won't buy", hi: "पढ़ नहीं सकते, तो ख़रीदेंगे नहीं" }
+            value: 76
+            suffix: { en: "%", hi: "%" }
+            label: { en: "prefer to buy when the information is in their own language", hi: "तब ख़रीदना पसंद करते हैं जब जानकारी उनकी अपनी भाषा में हो" }
+            accent: { en: their own language, hi: अपनी भाषा }
+            line: 1
+            bars:
+              - { label: { en: "Prefer information in their own language", hi: "अपनी भाषा में जानकारी पसंद" }, value: 76, text: { en: "76%", hi: "76%" }, best: true, line: 2 }
+              - { label: { en: "Never buy from websites in other languages", hi: "दूसरी भाषा की वेबसाइट से कभी नहीं ख़रीदते" }, value: 40, text: { en: "40%", hi: "40%" }, line: 3 }
+            source: "CSA Research, Can't Read, Won't Buy, July 2020"
+        say:
+          - en: Does language really decide a sale?
+            hi: क्या भाषा सच में बिक्री तय करती है?
+          - en: In one large survey, seventy six percent preferred to buy when the information was in their own language.
+            hi: एक बड़े सर्वे में, छिहत्तर प्रतिशत लोगों ने कहा कि वे तब ख़रीदना पसंद करते हैं जब जानकारी उनकी अपनी भाषा में हो।
+          - en: CSA Research asked more than eight thousand seven hundred people, in twenty nine countries.
+            hi: CSA Research ने उनतीस देशों के आठ हज़ार सात सौ से ज़्यादा लोगों से पूछा था।
+            speak: { en: "C.S.A. Research asked more than eight thousand seven hundred people, in twenty nine countries.", hi: "सी एस ए रिसर्च ने उनतीस देशों के आठ हज़ार सात सौ से ज़्यादा लोगों से पूछा था।" }
+          - en: And forty percent said they will never buy from a website in another language.
+            hi: और चालीस प्रतिशत ने कहा कि वे दूसरी भाषा की वेबसाइट से कभी नहीं ख़रीदेंगे।
+          - en: The study has a blunt name. Can't read, won't buy!
+            hi: इस स्टडी का नाम भी सीधा है। पढ़ नहीं सकते, तो ख़रीदेंगे नहीं!
+            say_as: { read: present }
+
+  - id: concept
+    title: { en: "What a market really is", hi: "बाज़ार असल में क्या है" }
+    scenes:
+      - id: home-market
+        type: app
+        route: /languages
+        caption: { en: "Languages and markets: where you sell", hi: "Languages and markets: आप कहाँ बेचते हैं" }
+        say:
+          - en: In AutoGrow X, a place you sell is called a market. Open Languages and markets, under Your business.
+            hi: AutoGrow X में, जहाँ आप बेचते हैं उस जगह को बाज़ार, यानी market कहते हैं। Your business में Languages and markets खोलिए।
+            speak: { hi: "ऑटोग्रो एक्स में, जहाँ आप बेचते हैं उस जगह को बाज़ार, यानी मार्केट कहते हैं। योर बिज़नेस में लैंग्वेजेज़ ऐंड मार्केट्स खोलिए।" }
+          - en: The page defines it in one line. A place you sell, the languages its posts are in, and its currency.
+            hi: पेज इसे एक लाइन में बताता है। एक जगह जहाँ आप बेचते हैं, उसकी पोस्ट की भाषाएँ, और उसकी करेंसी।
+          - en: Sunrise Holidays already has its first market. It covers Pune and Mumbai, in English and Hindi.
+            hi: Sunrise Holidays के पास एक बाज़ार पहले से है। पुणे और मुंबई, अंग्रेज़ी और हिंदी में।
+            speak: { hi: "सनराइज़ हॉलिडेज़ के पास एक बाज़ार पहले से है। पुणे और मुंबई, अंग्रेज़ी और हिंदी में।" }
+          - en: And its prices are in rupees.
+            hi: और इसके दाम रुपये में हैं।
+        steps:
+          - { do: ring, target: { css: "nav a:has-text('Languages and markets')" }, line: 0 }
+          - { do: zoom, target: { text: "Each market is a place you sell" }, scale: 1.8, line: 1 }
+          - { do: ring, target: { text: "Each market is a place you sell" }, line: 1 }
+          - { do: zoom, target: { text: "Pune and Mumbai, India" }, scale: 1.6, line: 2 }
+          - { do: hover, target: { text: "Mumbai, Maharashtra, Pune, Maharashtra" }, line: 2 }
+          - { do: ring, target: { text: INR, exact: true }, line: 3 }
+      - id: three-facts
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "What the AI translator is handed", hi: "AI अनुवादक को क्या दिया जाता है" }
+            steps:
+              - { icon: globe, title: { en: The place, hi: जगह }, note: { en: "Market name and country", hi: "बाज़ार का नाम और देश" }, line: 0 }
+              - { icon: message-circle, title: { en: The language, hi: भाषा }, note: { en: "The one this version is in", hi: "जिसमें यह वर्ज़न है" }, line: 1 }
+              - { icon: coins, title: { en: The currency, hi: करेंसी }, note: { en: "Such as AED", hi: "जैसे AED" }, line: 1 }
+              - { icon: badge-check, title: { en: Words kept, hi: न बदलने वाले शब्द }, note: { en: "Never translated", hi: "जिनका अनुवाद नहीं होता" }, line: 3 }
+              - { icon: shield-check, title: { en: Approved statements, hi: मंज़ूर बयान }, note: { en: "Its only source for a new-currency price", hi: "नई करेंसी के दाम का अकेला स्रोत" }, best: true, line: 4 }
+            source: "AutoGrow X, the AI translator's instructions"
+        say:
+          - en: Here is the new way of working. You do not explain Dubai to the AI in a long chat.
+            hi: काम का नया तरीक़ा यह है। आप AI को लंबी चैट में दुबई नहीं समझाते।
+            speak: { hi: "काम का नया तरीक़ा यह है। आप ए आई को लंबी चैट में दुबई नहीं समझाते।" }
+          - en: You set three facts once. The place, the languages, the currency.
+            hi: आप तीन तथ्य एक बार तय करते हैं। जगह, भाषाएँ, करेंसी।
+          - en: The AI translator is handed them with every version it writes for that market.
+            hi: AI अनुवादक उस बाज़ार के लिए जो भी वर्ज़न लिखे, ये तीनों हर बार उसके सामने रखे जाते हैं।
+            speak: { hi: "ए आई अनुवादक उस बाज़ार के लिए जो भी वर्ज़न लिखे, ये तीनों हर बार उसके सामने रखे जाते हैं।" }
+          - en: Plus two guard rails. The words it must never translate.
+            hi: साथ में दो पहरे भी। वे शब्द जिनका अनुवाद कभी नहीं होगा।
+          - en: And your approved statements, its only source for a price in a new currency.
+            hi: और आपके मंज़ूर बयान, जो नई करेंसी के दाम का अकेला स्रोत हैं।
+
+  - id: direct
+    title: { en: "Set up Dubai in one minute", hi: "एक मिनट में दुबई सेट कीजिए" }
+    scenes:
+      - id: add-dubai
+        type: app
+        caption: { en: "Add a market: Dubai", hi: "Add a market: दुबई" }
+        say:
+          - en: So add Dubai. Choose the country, United Arab Emirates, and name the market Dubai. The name tells the AI who it is writing for.
+            hi: तो दुबई जोड़िए। देश चुनिए, United Arab Emirates, और बाज़ार का नाम रखिए Dubai। नाम से AI को पता चलता है कि वह किसके लिए लिख रहा है।
+            speak: { hi: "तो दुबई जोड़िए। देश चुनिए, यूनाइटेड अरब एमिरेट्स, और बाज़ार का नाम रखिए दुबई। नाम से ए आई को पता चलता है कि वह किसके लिए लिख रहा है।" }
+          - en: Leave Currency empty, and it takes the country's own.
+            hi: Currency ख़ाली छोड़िए, तो देश की अपनी करेंसी लग जाती है।
+            speak: { hi: "करेंसी ख़ाली छोड़िए, तो देश की अपनी करेंसी लग जाती है।" }
+          - en: The page says so itself. Such as AED for Dubai.
+            hi: पेज पर ख़ुद यही लिखा है। जैसे दुबई के लिए AED।
+            speak: { en: "The page says so itself. Such as A.E.D. for Dubai.", hi: "पेज पर ख़ुद यही लिखा है। जैसे दुबई के लिए ए ई डी।" }
+          - en: Then tick the languages its posts are written in. These families chat in English and Hindi, so tick both.
+            hi: फिर वे भाषाएँ चुनिए जिनमें इसकी पोस्ट लिखी जाएँगी। ये परिवार अंग्रेज़ी और हिंदी में बात करते हैं, तो दोनों चुनिए।
+          - en: Then press Add market.
+            hi: फिर Add market दबाइए।
+            speak: { hi: "फिर ऐड मार्केट दबाइए।" }
+        steps:
+          - { do: zoom, target: { css: "#country-new" }, scale: 1.5, line: 0 }
+          - { do: select, target: { css: "#country-new" }, option: United Arab Emirates, line: 0 }
+          - { do: type, target: { css: "#region-new" }, text: "Dubai", line: 0 }
+          - { do: ring, target: { css: "#currency-new" }, line: 1 }
+          - { do: ring, target: { text: "such as AED for Dubai" }, line: 2 }
+          - { do: click, target: { css: "form:has(#country-new) label:has(input[value='en-IN'])" }, line: 3 }
+          - { do: click, target: { css: "form:has(#country-new) label:has(input[value='hi-IN'])" }, line: 3 }
+          - { do: ring, target: { role: button, name: Add market }, line: 4 }
+      - id: two-markets
+        type: app
+        route: /languages
+        setup:
+          - { do: select, target: { css: "#country-new" }, option: United Arab Emirates }
+          - { do: type, target: { css: "#region-new" }, text: "Dubai" }
+          - { do: click, target: { css: "form:has(#country-new) label:has(input[value='en-IN'])" } }
+          - { do: click, target: { css: "form:has(#country-new) label:has(input[value='hi-IN'])" } }
+          - { do: click, target: { role: button, name: Add market } }
+          - { do: wait, target: { text: "Market added." } }
+        caption: { en: "Two markets, two currencies", hi: "दो बाज़ार, दो करेंसी" }
+        say:
+          - en: Now Sunrise Holidays sells in two markets. Pune and Mumbai in rupees.
+            hi: अब Sunrise Holidays दो बाज़ारों में बेचता है। पुणे और मुंबई रुपये में।
+            speak: { hi: "अब सनराइज़ हॉलिडेज़ दो बाज़ारों में बेचता है। पुणे और मुंबई रुपये में।" }
+          - en: The Dubai market gets dirhams, filled in from the country you chose.
+            hi: और दुबई दिरहम में, जो आपके चुने देश से अपने आप आ गई।
+          - en: One more field protects you in every language. Words never translated.
+            hi: एक और फ़ील्ड हर भाषा में आपकी हिफ़ाज़त करता है। Words never translated।
+            speak: { hi: "एक और फ़ील्ड हर भाषा में आपकी हिफ़ाज़त करता है। वर्ड्स नेवर ट्रांसलेटेड।" }
+          - en: Type your brand name, and no version will ever change it.
+            hi: अपने ब्रांड का नाम लिखिए, और कोई भी वर्ज़न उसे कभी नहीं बदलेगा।
+        steps:
+          - { do: zoom, target: { text: "Dubai, United Arab Emirates" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: INR, exact: true }, line: 0 }
+          - { do: ring, target: { text: AED, exact: true }, line: 1 }
+          - { do: zoom, target: { label: Words never translated }, scale: 1.5, line: 2 }
+          - { do: type, target: { label: Words never translated }, text: "Sunrise Holidays - our name", line: 3 }
+      - id: in-a-blink
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "In a blink · Example", hi: "पलक झपकते · उदाहरण" }
+            lines:
+              - { text: { en: "₹40,000", hi: "₹40,000" }, line: 0 }
+              - { text: { en: "becomes “about AED 1,750”.", hi: "बन गया “क़रीब AED 1,750”।" }, accent: { en: "about AED 1,750", hi: "क़रीब AED 1,750" }, line: 1 }
+              - { text: { en: "Approved by: nobody.", hi: "किसने मंज़ूर किया? किसी ने नहीं।" }, small: true, accent: { en: nobody, hi: किसी ने नहीं }, line: 2 }
+        say:
+          - en: Now the dangerous part. The price. Take forty thousand rupees.
+            hi: अब ख़तरे वाली बात। दाम। मान लीजिए, चालीस हज़ार रुपये।
+          - en: In a blink, a model can turn it into about seventeen hundred and fifty dirhams.
+            hi: कोई भी AI पलक झपकते इसे क़रीब साढ़े सत्रह सौ दिरहम बना सकता है।
+            speak: { hi: "कोई भी ए आई पलक झपकते इसे क़रीब साढ़े सत्रह सौ दिरहम बना सकता है।" }
+          - en: And nobody approved that number.
+            hi: और वह दाम किसी ने मंज़ूर नहीं किया।
+      - id: price-rule
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "The price rule", hi: "दाम का नियम" }
+            left:
+              label: { en: Converted, hi: हिसाब लगाया }
+              text: { en: "₹40,000 becomes “about AED 1,750”", hi: "₹40,000 बन जाता है “क़रीब AED 1,750”" }
+              note: { en: "A price nobody approved", hi: "ऐसा दाम जिसे किसी ने मंज़ूर नहीं किया" }
+              line: 0
+            right:
+              label: { en: Approved, hi: मंज़ूर }
+              text: { en: "“From AED 1,799 for a family of four”, from a statement you approved", hi: "“चार लोगों के परिवार के लिए AED 1,799 से”, आपके मंज़ूर बयान से" }
+              accent: { en: a statement you approved, hi: आपके मंज़ूर बयान से }
+              line: 1
+            verdict: { text: { en: "The AI translator never converts a price itself", hi: "AI अनुवादक कभी ख़ुद दाम नहीं बदलता" }, line: 2 }
+            source: "Example prices"
+        say:
+          - en: A converted price is a guess, with your name on it.
+            hi: हिसाब लगाकर बना दाम एक अंदाज़ा है, जिस पर नाम आपका लिखा है।
+          - en: AutoGrow X shuts that door. Its AI translator uses a dirham price only when a statement you approved gives one.
+            hi: AutoGrow X यह दरवाज़ा बंद कर देता है। इसका AI अनुवादक दिरहम का दाम तभी लिखता है जब आपका कोई मंज़ूर बयान वह दाम देता है।
+            speak: { hi: "ऑटोग्रो एक्स यह दरवाज़ा बंद कर देता है। इसका ए आई अनुवादक दिरहम का दाम तभी लिखता है जब आपका कोई मंज़ूर बयान वह दाम देता है।" }
+            say_as: { uses: verb }
+          - en: If none does, it leaves the rupee price alone, and tells you which price needs a person. It never converts a price itself!
+            hi: अगर कोई बयान नहीं देता, तो वह रुपये का दाम वैसा ही छोड़ देता है, और बताता है कि कौन-सा दाम किसी इंसान को लिखना है। वह कभी ख़ुद दाम नहीं बदलता!
+      - id: statements-page
+        type: app
+        route: /claims
+        caption: { en: "Approved statements: the Dubai price", hi: "Approved statements: दुबई का दाम" }
+        say:
+          - en: So the dirham price comes from you. Open Approved statements.
+            hi: तो दिरहम का दाम आपसे आता है। Approved statements खोलिए।
+            speak: { hi: "तो दिरहम का दाम आपसे आता है। अप्रूव्ड स्टेटमेंट्स खोलिए।" }
+          - en: The rupee price is here already, written by Priya and approved by you.
+            hi: रुपये का दाम यहाँ पहले से है, प्रिया ने लिखा और आपने मंज़ूरी दी।
+            speak: { en: "The rupee price is here already, written by [Priya](/pɹˈiə/) and approved by you." }
+          - en: The Dubai price needs its own statement. Type it exactly as it may appear in a post.
+            hi: दुबई के दाम को अपना अलग बयान चाहिए। उसे ठीक वैसे लिखिए जैसे वह पोस्ट में दिख सकता है।
+          - en: And add the evidence, here the Dubai price list.
+            hi: और सबूत जोड़िए, यहाँ दुबई की प्राइस लिस्ट।
+          - en: Save the draft, and it goes for approval like every promise you make.
+            hi: ड्राफ़्ट सेव कीजिए, और यह आपके हर वादे की तरह मंज़ूरी के लिए जाता है।
+        steps:
+          - { do: zoom, target: { text: "from ₹40,000 for a family of four" }, scale: 1.7, line: 1 }
+          - { do: ring, target: { text: "from ₹40,000 for a family of four" }, line: 1 }
+          - { do: zoom, target: { label: Statement, exact: true }, scale: 1.5, line: 2 }
+          - { do: type, target: { label: Statement, exact: true }, text: "Kerala family holiday, 5 days: from AED 1,799 for a family of four.", line: 2 }
+          - { do: zoom, target: { label: Evidence, exact: true }, scale: 2.4, line: 3 }
+          - { do: type, target: { label: Evidence, exact: true }, text: "document: Sunrise Holidays Dubai price list — Kerala, May trips", line: 3 }
+          - { do: zoom, target: { role: button, name: Save draft }, scale: 2.4, line: 4 }
+          - { do: ring, target: { role: button, name: Save draft }, line: 4 }
+
+  - id: evaluate
+    title: { en: "Check before Dubai sees it", hi: "दुबई देखे, उससे पहले जाँचिए" }
+    scenes:
+      - id: ask-check
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: left
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Ask what the AI will work from", hi: "पूछिए, AI किस पर काम करेगा" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "List our approved statements that state a price, word for word, with the currency of each.", hi: "हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।" }, time: "10:05", line: 1 }
+              - { from: us, text: { en: "Which brand guideline sections are confirmed?", hi: "ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?" }, time: "10:05", line: 2 }
+              - { from: them, text: { en: "One price: “from ₹40,000 for a family of four”, in INR. None is in AED.", hi: "एक मंज़ूर बयान में दाम है: “from ₹40,000 for a family of four”, INR में। AED में कोई नहीं।" }, time: "10:05", line: 3 }
+              - { from: them, text: { en: "Brand guidelines: no section is confirmed yet. Tone of voice is not written.", hi: "ब्रांड गाइडलाइन: अभी कोई सेक्शन कन्फ़र्म नहीं है। Tone of voice लिखा नहीं गया है।" }, time: "10:05", line: 4 }
+            callouts:
+              - { icon: search, text: { en: "Ask for facts, not “are we ready?”", hi: "तथ्य माँगिए, “क्या हम तैयार हैं?” नहीं" }, line: 0 }
+              - { icon: coins, text: { en: "The gap: no AED price yet", hi: "कमी: अभी AED में कोई दाम नहीं" }, accent: { en: no AED price yet, hi: AED में कोई दाम नहीं }, line: 3 }
+            source: "Example chat on Ask"
+        say:
+          - en: Before the first Dubai post, ask the AI for facts.
+            hi: दुबई की पहली पोस्ट से पहले AI से तथ्य माँगिए।
+            speak: { hi: "दुबई की पहली पोस्ट से पहले ए आई से तथ्य माँगिए।" }
+          - en: On Ask, type this. List our approved statements that state a price, word for word, with the currency of each.
+            hi: Ask पर यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।
+            speak: { hi: "आस्क पर यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।" }
+          - en: And which brand guideline sections are confirmed?
+            hi: और ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?
+          - en: In this example answer, the gap is plain. There is one price, in rupees, and none in dirhams.
+            hi: इस उदाहरण वाले जवाब में कमी साफ़ है। एक दाम, रुपये में। दिरहम में कोई नहीं।
+          - en: And no guideline confirmed. Now you know what to fix first.
+            hi: और कोई गाइडलाइन कन्फ़र्म नहीं। अब आपको पता है कि पहले क्या ठीक करना है।
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before Dubai sees a post", hi: "दुबई कोई पोस्ट देखे, उससे पहले" }
+            items:
+              - { icon: globe, text: { en: "Right country, and a clear name", hi: "सही देश, और साफ़ नाम" }, tone: do, line: 0 }
+              - { icon: message-circle, text: { en: "Languages they use at home", hi: "वे भाषाएँ जो वे घर पर बोलते हैं" }, tone: do, line: 1 }
+              - { icon: badge-check, text: { en: "Every price from an approved statement", hi: "हर दाम किसी मंज़ूर बयान से" }, accent: { en: approved statement, hi: मंज़ूर बयान }, tone: do, line: 2 }
+              - { icon: coins, text: { en: "A price nobody approved", hi: "ऐसा दाम जिसे किसी ने मंज़ूर नहीं किया" }, tone: dont, line: 3 }
+        say:
+          - en: So before Dubai sees a single post, run four checks. The market has the right country and a clear name.
+            hi: तो दुबई एक भी पोस्ट देखे, उससे पहले चार जाँचें कीजिए। बाज़ार में सही देश है, और नाम साफ़ है।
+          - en: Its languages are the ones those families really use at home.
+            hi: उसकी भाषाएँ वही हैं जो वे परिवार सच में घर पर बोलते हैं।
+            say_as: { use: verb }
+          - en: Every price comes from a statement you approved.
+            hi: हर दाम आपके मंज़ूर किए बयान से आता है।
+          - en: And if you spot a price nobody approved, send it back. A wrong price is the mistake customers remember.
+            hi: और अगर ऐसा दाम दिखे जिसे किसी ने मंज़ूर नहीं किया, तो उसे वापस भेजिए। ग़लत दाम वह ग़लती है जो ग्राहक याद रखते हैं।
+
+  - id: apply
+    title: { en: "Test small", hi: "छोटा टेस्ट कीजिए" }
+    scenes:
+      - id: small-test
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "A small, safe test", hi: "एक छोटा, सुरक्षित टेस्ट" }
+            steps:
+              - { icon: target, title: { en: Keep the goal, hi: लक्ष्य वही }, note: { en: "₹60,000 stays on Pune and Mumbai", hi: "₹60,000 पुणे और मुंबई पर ही" }, line: 0 }
+              - { icon: badge-check, title: { en: One AED price, hi: एक AED दाम }, note: { en: "Approved as a statement", hi: "बयान के रूप में मंज़ूर" }, line: 1 }
+              - { icon: notebook-pen, title: { en: One Dubai version, hi: एक दुबई वर्ज़न }, note: { en: "Of a post you already approved", hi: "पहले से मंज़ूर पोस्ट का" }, line: 2 }
+              - { icon: trending-up, title: { en: Its own link, hi: उसका अपना लिंक }, note: { en: "Count clicks and enquiries", hi: "क्लिक और पूछताछ गिनिए" }, best: true, line: 4 }
+            source: "Example plan"
+        say:
+          - en: Then test small. The sixty thousand rupees stay on Pune and Mumbai, where your thirty bookings are.
+            hi: फिर छोटा टेस्ट कीजिए। साठ हज़ार रुपये पुणे और मुंबई पर ही रहते हैं, जहाँ आपकी तीस बुकिंग हैं।
+          - en: For Dubai, first approve one price in dirhams, as a statement.
+            hi: दुबई के लिए, पहले दिरहम का एक दाम बयान के रूप में मंज़ूर कीजिए।
+          - en: Then make a Dubai version of one post you already approved.
+            hi: फिर किसी एक पहले से मंज़ूर पोस्ट का दुबई वर्ज़न बनाइए।
+          - en: AutoGrow X has no report per market yet.
+            hi: AutoGrow X में अभी हर बाज़ार की अलग रिपोर्ट नहीं है।
+            speak: { hi: "ऑटोग्रो एक्स में अभी हर बाज़ार की अलग रिपोर्ट नहीं है।" }
+          - en: So give that post its own link, on Links and bio page, and count the clicks and enquiries.
+            hi: तो उस पोस्ट को Links and bio page पर उसका अपना लिंक दीजिए, और क्लिक और पूछताछ गिनिए।
+            speak: { hi: "तो उस पोस्ट को लिंक्स ऐंड बायो पेज पर उसका अपना लिंक दीजिए, और क्लिक और पूछताछ गिनिए।" }
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "“This package is a steal.”", hi: "“This package is a steal.”" }, line: 0 }
+              - { text: { en: "“यह पैकेज चोरी है।”", hi: "“यह पैकेज चोरी है।”" }, accent: { en: चोरी, hi: चोरी }, line: 1 }
+              - { text: { en: "Word for word goes wrong.", hi: "शब्दशः अनुवाद गड़बड़ करता है।" }, small: true, line: 1 }
+        say:
+          - en: The market is ready. The words are not.
+            hi: बाज़ार तैयार है। शब्द अभी नहीं।
+          - en: Next, how to adapt one approved post into another language, and why word for word can turn a great offer into a joke.
+            hi: आगे, एक मंज़ूर पोस्ट को दूसरी भाषा में कैसे ढालें, और शब्दशः अनुवाद एक बढ़िया ऑफ़र को मज़ाक़ क्यों बना सकता है।

@@ -1,0 +1,324 @@
+format: 1
+id: academy-campaign-health
+kind: academy
+title:
+  en: "“100% optimised” is not health: four questions that are"
+  hi: "“100% ऑप्टिमाइज़्ड” सेहत नहीं है: चार सवाल, जो सेहत बताते हैं"
+summary:
+  en: "Google's optimization score can reach 100% by dismissing every recommendation, so it cannot tell you if a campaign is healthy. Learn the four questions that can, how to ask AI for a diagnosis that admits its gaps, and where AutoGrow X shows settling in, final and estimated spend, your yardstick and spend checks."
+  hi: "गूगल का ऑप्टिमाइज़ेशन स्कोर हर सुझाव ठुकराकर भी 100% हो सकता है, इसलिए वह नहीं बता सकता कि कैंपेन सेहतमंद है या नहीं। वे चार सवाल सीखिए जो यह बताते हैं, AI से ऐसी जाँच कैसे माँगें जो अपनी कमियाँ भी माने, और AutoGrow X कहाँ दिखाता है सेटलिंग इन, पक्का और अनुमानित ख़र्च, आपका पैमाना और स्पेंड चेक।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-paid-ads
+music: bright
+narrator: michael
+icon: flask-conical
+sources:
+  - { title: "About optimization score (Google Ads Help, read 22 Dec 2026)", url: "https://support.google.com/google-ads/answer/9061546?hl=en" }
+  - { title: "AutoGrow X, a campaign's page and Spend checks on the Ads page (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "A perfect score that proves nothing", hi: "पूरा स्कोर, जो कुछ साबित नहीं करता" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Day six of your Google campaign", hi: "आपके गूगल कैंपेन का छठा दिन" }
+            lines:
+              - { text: { en: "Optimization score: 100%.", hi: "ऑप्टिमाइज़ेशन स्कोर: 100%।" }, accent: { en: "100%", hi: "100%" }, line: 0 }
+              - { text: { en: "Reached by dismissing every tip.", hi: "हर सुझाव ठुकराकर भी मिल जाता है।" }, accent: { en: "dismissing every tip", hi: "हर सुझाव ठुकराकर" }, line: 1 }
+              - { text: { en: "So is the campaign healthy?", hi: "तो क्या कैंपेन सेहतमंद है?" }, small: true, line: 2 }
+        say:
+          - en: Priya has good news. Google says your ad account is one hundred percent optimised.
+            hi: प्रिया अच्छी ख़बर लाई है। गूगल कहता है कि आपका ऐड अकाउंट सौ प्रतिशत ऑप्टिमाइज़्ड है।
+            speak: { en: "[Priya](/pɹˈiə/) has good news. Google says your ad account is one hundred percent optimised." }
+          - en: Here is the catch. You can reach one hundred percent by dismissing every single recommendation!
+            hi: पर एक पेच है। सौ प्रतिशत तक आप हर एक सुझाव ठुकराकर भी पहुँच सकते हैं!
+          - en: So is your campaign healthy? A score cannot tell you. Four questions can.
+            hi: तो क्या आपका कैंपेन सेहतमंद है? यह कोई स्कोर नहीं बता सकता। चार सवाल बता सकते हैं।
+      - id: google-score
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google_ads
+            text: { en: "“Your account can reach an optimization score of 100% by applying or dismissing all recommendations.”", hi: "“सभी सुझावों को लागू करके या ख़ारिज करके आपका अकाउंट 100% ऑप्टिमाइज़ेशन स्कोर तक पहुँच सकता है।”" }
+            accent: { en: "or dismissing", hi: "या ख़ारिज करके" }
+            who: Google Ads Help
+            role: { en: "About optimization score", hi: "ऑप्टिमाइज़ेशन स्कोर के बारे में" }
+            source: "Google Ads Help, About optimization score"
+            line: 0
+        say:
+          - en: That is not a rumour. It is Google's own help page. Your account can reach an optimization score of one hundred percent by applying or dismissing all recommendations.
+            hi: यह कोई अफ़वाह नहीं है। यह गूगल का अपना हेल्प पेज है। सभी सुझावों को लागू करके या ख़ारिज करके आपका अकाउंट सौ प्रतिशत ऑप्टिमाइज़ेशन स्कोर तक पहुँच सकता है।
+      # What the score measures against what the owner needs (was one long line under the quote).
+      - id: score-says
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "What the score can tell you", hi: "स्कोर आपको क्या बता सकता है" }
+            left:
+              label: { en: "The score says", hi: "स्कोर बताता है" }
+              text: { en: "How well your account is set to perform", hi: "अकाउंट अच्छा चलने के लिए कितना तैयार है" }
+              note: { en: "Google's own word for it: an estimate", hi: "गूगल का अपना शब्द: अनुमान" }
+              line: 0
+            right:
+              label: { en: "You need to know", hi: "आपको जानना है" }
+              text: { en: "Am I getting the bookings I paid for?", hi: "जिन बुकिंग के पैसे दिए, वे मिल रही हैं?" }
+              note: { en: "The score does not say", hi: "यह स्कोर नहीं बताता" }
+              line: 1
+            verdict: { text: { en: "Settings are not bookings.", hi: "सेटिंग, बुकिंग नहीं होतीं।" }, line: 1 }
+            source: "Google Ads Help, About optimization score"
+        say:
+          - en: Google calls the score an estimate of how well your account is set to perform.
+            hi: गूगल इस स्कोर को एक अनुमान कहता है, कि आपका अकाउंट अच्छा चलने के लिए कितना तैयार है।
+            say_as: { estimate: noun }
+          - en: It does not say whether you are getting the bookings you paid for.
+            hi: यह नहीं बताता कि आपको वे बुकिंग मिल रही हैं या नहीं, जिनके लिए आपने पैसे दिए।
+
+  - id: concept
+    title: { en: "Health means on track for your goal", hi: "सेहत यानी लक्ष्य की राह पर होना" }
+    scenes:
+      - id: four-questions
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Four questions of campaign health", hi: "कैंपेन की सेहत के चार सवाल" }
+            items:
+              - { icon: hourglass, text: { en: "Is it still settling in after launch?", hi: "क्या यह लॉन्च के बाद अभी जम ही रहा है?" }, accent: { en: "settling in", hi: "जम ही रहा है" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "Is your yardstick on track?", hi: "क्या आपका पैमाना पटरी पर है?" }, tone: do, line: 1 }
+              - { icon: search, text: { en: "Which days are final, which are estimates?", hi: "कौन-से दिन पक्के हैं, कौन-से अनुमान?" }, tone: do, line: 2 }
+              - { icon: shield-check, text: { en: "Did any day spend past its limit?", hi: "क्या किसी दिन सीमा से ज़्यादा ख़र्च हुआ?" }, tone: do, line: 3 }
+        say:
+          - en: A healthy campaign answers four questions. One. Is it still settling in after launch?
+            hi: एक सेहतमंद कैंपेन चार सवालों के जवाब देता है। पहला। क्या यह लॉन्च के बाद अभी जम ही रहा है?
+          - en: Two. Is the yardstick you chose on track?
+            hi: दूसरा। क्या आपका चुना हुआ पैमाना पटरी पर है?
+          - en: Three. Which days are final, and which are still estimates? A missing day is never a zero.
+            hi: तीसरा। कौन-से दिन पक्के हैं, और कौन-से अभी अनुमान हैं? जो दिन ग़ायब है, वह कभी शून्य नहीं होता।
+            say_as: { estimates: noun }
+          - en: Four. Did any day spend more than it was allowed?
+            hi: चौथा। क्या किसी दिन तय सीमा से ज़्यादा ख़र्च हुआ?
+      - id: first-week
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Cost per click in the first week (example)", hi: "पहले हफ़्ते में हर क्लिक की क़ीमत (उदाहरण)" }
+            kind: line
+            unit: { en: "₹ per click", hi: "₹ प्रति क्लिक" }
+            points:
+              - { x: { en: "Day 1", hi: "दिन 1" }, y: 38, label: { en: "₹38", hi: "₹38" } }
+              - { x: { en: "Day 2", hi: "दिन 2" }, y: 33, label: { en: "₹33", hi: "₹33" } }
+              - { x: { en: "Day 3", hi: "दिन 3" }, y: 29, label: { en: "₹29", hi: "₹29" } }
+              - { x: { en: "Day 4", hi: "दिन 4" }, y: 27, label: { en: "₹27", hi: "₹27" } }
+              - { x: { en: "Day 5", hi: "दिन 5" }, y: 24, label: { en: "₹24", hi: "₹24" } }
+              - { x: { en: "Day 6", hi: "दिन 6" }, y: 23, label: { en: "₹23", hi: "₹23" } }
+            highlight: { index: 4, text: { en: "Under your ₹25 ceiling", hi: "आपकी ₹25 की सीमा से नीचे" }, line: 1 }
+            source: "Example numbers"
+            line: 0
+        say:
+          - en: Here is why settling in comes first. In this example, the first clicks cost thirty eight rupees.
+            hi: जमने वाला सवाल सबसे पहले क्यों आता है, यह देखिए। इस उदाहरण में, शुरुआती क्लिक अड़तीस रुपये के पड़े।
+          - en: By day five, they are under your ceiling of twenty five.
+            hi: पाँचवें दिन तक वे आपकी पच्चीस रुपये की सीमा से नीचे आ गए।
+          - en: Judge it on day two, and you would have stopped a campaign that was only finding its feet.
+            hi: दूसरे दिन ही फ़ैसला करते, तो आप ऐसा कैंपेन रोक देते जो अभी बस अपने पैर जमा रहा था।
+
+  - id: direct
+    title: { en: "Ask for a diagnosis, not a feeling", hi: "एहसास नहीं, जाँच माँगिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask about health", hi: "सेहत के बारे में पूछने के दो तरीक़े" }
+            left:
+              label: { en: "Vague", hi: "गोलमोल" }
+              text: { en: "“How is my campaign doing?”", hi: "“मेरा कैंपेन कैसा चल रहा है?”" }
+              note: { en: "You get a feeling", hi: "जवाब में बस एक एहसास" }
+              line: 0
+            right:
+              label: { en: "Directed", hi: "साफ़ दिशा" }
+              text: { en: "“What is our cost per click on Google this week, against last week? Which days are still estimates? Say what you cannot see.”", hi: "“इस हफ़्ते गूगल पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के मुक़ाबले? कौन-से दिन अभी अनुमान हैं? जो तुम नहीं देख सकते, वह भी बताओ।”" }
+              accent: { en: "Say what you cannot see", hi: "जो तुम नहीं देख सकते, वह भी बताओ" }
+              line: 1
+            verdict: { text: { en: "Yardstick, two periods, estimates, gaps", hi: "पैमाना, दो अवधि, अनुमान, कमियाँ" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Now ask AI. How is my campaign doing, gets you a feeling. Good, or not so good.
+            hi: अब AI से पूछिए। मेरा कैंपेन कैसा चल रहा है, पूछेंगे तो बस एक एहसास मिलेगा। अच्छा, या कुछ ख़ास नहीं।
+            speak: { hi: "अब ए आई से पूछिए। मेरा कैंपेन कैसा चल रहा है, पूछेंगे तो बस एक एहसास मिलेगा। अच्छा, या कुछ ख़ास नहीं।" }
+          - en: A director asks for a diagnosis. The yardstick, this week against last week, which days are still estimates, and what the AI cannot see.
+            hi: डायरेक्टर जाँच माँगता है। पैमाना, यह हफ़्ता पिछले हफ़्ते के मुक़ाबले, कौन-से दिन अभी अनुमान हैं, और AI क्या नहीं देख सकता।
+            speak: { hi: "डायरेक्टर जाँच माँगता है। पैमाना, यह हफ़्ता पिछले हफ़्ते के मुक़ाबले, कौन-से दिन अभी अनुमान हैं, और ए आई क्या नहीं देख सकता।" }
+            say_as: { estimates: noun }
+          - en: Now the answer has to show its numbers, and admit its gaps.
+            hi: अब जवाब को अपने आँकड़े दिखाने होंगे, और अपनी कमियाँ माननी होंगी।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: a diagnosis, in your own words", hi: "Ask: जाँच, आपके अपने शब्दों में" }
+        say:
+          - en: In AutoGrow X, type it on Ask. The assistant reads your numbers. It cannot change your ads.
+            hi: AutoGrow X में इसे Ask पर लिखिए। असिस्टेंट आपके आँकड़े पढ़ता है। वह आपके विज्ञापन बदल नहीं सकता।
+            speak: { hi: "ऑटोग्रो एक्स में इसे आस्क पर लिखिए। असिस्टेंट आपके आँकड़े पढ़ता है। वह आपके विज्ञापन बदल नहीं सकता।" }
+        steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
+          - { do: type, target: { label: "Message the assistant" }, text: "What is our cost per click on Google this week, against last week? Which days are still estimates? Say what you cannot see." }
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "A diagnosis that admits its gaps", hi: "ऐसी जाँच, जो अपनी कमियाँ मानती है" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "What is our cost per click on Google this week, against last week?", hi: "इस हफ़्ते गूगल पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के मुक़ाबले?" }, time: "09:05", line: 0 }
+              - { from: them, text: { en: "Cost per click (what you pay, on average, each time someone clicks) is ₹23.40 so far this week. Two of these days are still the platform's estimate, so it may change. There is no number for last week, so I cannot compare yet.", hi: "Cost per click (हर क्लिक पर औसतन आप जो देते हैं) इस हफ़्ते अब तक ₹23.40 है। इनमें से दो दिन अभी प्लैटफ़ॉर्म का अनुमान हैं, इसलिए यह बदल सकता है। पिछले हफ़्ते का कोई आँकड़ा नहीं है, इसलिए अभी तुलना नहीं कर सकता।" }, time: "09:05", line: 0 }
+            callouts:
+              - { icon: search, text: { en: "Estimates, said out loud", hi: "अनुमान, साफ़ बताए गए" }, line: 1 }
+              - { icon: shield-check, text: { en: "No number is not zero", hi: "आँकड़ा नहीं, मतलब शून्य नहीं" }, accent: { en: "not zero", hi: "शून्य नहीं" }, line: 2 }
+            source: "Example chat, example numbers"
+        say:
+          - en: Here is an example answer, with example numbers. Cost per click so far this week, with the term explained in brackets.
+            hi: यह रहा जवाब का एक उदाहरण, उदाहरण के आँकड़ों के साथ। इस हफ़्ते अब तक हर क्लिक की क़ीमत, और उस शब्द का मतलब ब्रैकेट में।
+          - en: It says two days are still estimates, so the number may change.
+            hi: वह बताता है कि दो दिन अभी अनुमान हैं, इसलिए आँकड़ा बदल सकता है।
+            say_as: { estimates: noun }
+          - en: And it says there is no number for last week, so it cannot compare. No number is not zero. That is an answer you can trust!
+            hi: और वह बताता है कि पिछले हफ़्ते का कोई आँकड़ा नहीं है, इसलिए तुलना नहीं हो सकती। आँकड़ा न होना, शून्य होना नहीं है। ऐसे जवाब पर आप भरोसा कर सकते हैं!
+
+  - id: evaluate
+    title: { en: "Check the four answers yourself", hi: "चारों जवाब ख़ुद जाँचिए" }
+    scenes:
+      - id: settling-in
+        type: app
+        route: /ads
+        caption: { en: "The campaign's page: still settling in", hi: "कैंपेन का पेज: अभी जम रहा है" }
+        say:
+          - en: Now check for yourself. On Ads, open the search campaign. It is our practice campaign, badged Demo data.
+            hi: अब ख़ुद जाँचिए। Ads पर सर्च कैंपेन खोलिए। यह हमारा अभ्यास का कैंपेन है, जिस पर Demo data का बैज है।
+            speak: { hi: "अब ख़ुद जाँचिए। ऐड्स पर सर्च कैंपेन खोलिए। यह हमारा अभ्यास का कैंपेन है, जिस पर डेमो डेटा का बैज है।" }
+          - en: Question one. The badge says, Settling in, with the date it ends. Until then, AutoGrow X lets only a pause change the campaign.
+            hi: पहला सवाल। बैज कहता है, Settling in, और साथ में वह तारीख़ जब यह ख़त्म होगा। तब तक AutoGrow X कैंपेन में सिर्फ़ एक बदलाव होने देता है, उसे रोकना।
+            speak: { hi: "पहला सवाल। बैज कहता है, सेटलिंग इन, और साथ में वह तारीख़ जब यह ख़त्म होगा। तब तक ऑटोग्रो एक्स कैंपेन में सिर्फ़ एक बदलाव होने देता है, उसे रोकना।" }
+        steps:
+          - { do: click, target: { role: link, name: "May family holidays: search" }, line: 0 }
+          - { do: ring, target: { text: "Demo data: simulated ad platform", nth: 0 }, line: 0 }
+          - { do: zoom, target: { testid: "ad-campaign-status" }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "Settling in", exact: true }, line: 1 }
+      - id: yardstick
+        type: app
+        caption: { en: "Decisions: what you expected, written at launch", hi: "Decisions: आपकी उम्मीद, लॉन्च के समय लिखी हुई" }
+        say:
+          - en: Question two, the yardstick. At launch, you wrote down what you expected. Cost per click, at most twenty five, within seven days.
+            hi: दूसरा सवाल, पैमाना। लॉन्च के समय आपने लिखा था कि आपको क्या उम्मीद है। हर क्लिक की क़ीमत, ज़्यादा से ज़्यादा पच्चीस, सात दिन के अंदर।
+          - en: AutoGrow X judges that from the numbers after the date shown. Not from a feeling on day two.
+            hi: AutoGrow X इसे दिखाई गई तारीख़ के बाद के आँकड़ों से परखता है। दूसरे दिन के एहसास से नहीं।
+            speak: { hi: "ऑटोग्रो एक्स इसे दिखाई गई तारीख़ के बाद के आँकड़ों से परखता है। दूसरे दिन के एहसास से नहीं।" }
+        steps:
+          - { do: scroll, target: { text: "is at most 25 within 7 days", exact: false }, line: 0 }
+          - { do: zoom, target: { text: "is at most 25 within 7 days", exact: false }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "is at most 25 within 7 days", exact: false }, line: 0 }
+          - { do: ring, target: { text: "Judged from the numbers after", exact: false }, line: 1 }
+      - id: spend-days
+        type: app
+        caption: { en: "Spend: final days and estimated days", hi: "Spend: पक्के दिन और अनुमान वाले दिन" }
+        say:
+          - en: Question three, the money. Spend shows how much is final, and how much is still an estimate.
+            hi: तीसरा सवाल, पैसा। Spend दिखाता है कि कितना ख़र्च पक्का है, और कितना अभी अनुमान है।
+            speak: { hi: "तीसरा सवाल, पैसा। स्पेंड दिखाता है कि कितना ख़र्च पक्का है, और कितना अभी अनुमान है।" }
+            say_as: { estimate: noun }
+          - en: Open the days. A day stays an estimate while the platform may still correct it. So never judge the last few days alone.
+            hi: दिन खोलिए। कोई दिन तब तक अनुमान रहता है, जब तक प्लैटफ़ॉर्म उसे सुधार सकता है। इसलिए सिर्फ़ आख़िरी कुछ दिन देखकर कभी फ़ैसला मत कीजिए।
+            say_as: { estimate: noun }
+        steps:
+          - { do: scroll, target: { text: "still an estimate", exact: false }, line: 0 }
+          - { do: zoom, target: { text: "still an estimate", exact: false }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "still an estimate", exact: false }, line: 0 }
+          - { do: click, target: { text: "Show spend by day" }, line: 1 }
+          - { do: ring, target: { text: "A day stays an estimate while the platform may still correct it.", exact: false }, line: 1 }
+
+  - id: apply
+    title: { en: "Ten minutes a week", hi: "हफ़्ते में दस मिनट" }
+    scenes:
+      - id: spend-checks
+        type: app
+        route: /ads
+        caption: { en: "Ads: spend checks on every day", hi: "Ads: हर दिन के ख़र्च की जाँच" }
+        say:
+          - en: Question four, back on Ads. Spend checks compare every day with the most your campaigns were allowed to spend. Today it says, no day has spent past what was reserved.
+            hi: चौथा सवाल, वापस Ads पर। Spend checks हर दिन के ख़र्च को उस रक़म से मिलाता है, जो आपके कैंपेन ज़्यादा से ज़्यादा ख़र्च कर सकते थे। आज यह कहता है, किसी दिन तय रक़म से ज़्यादा ख़र्च नहीं हुआ।
+            speak: { hi: "चौथा सवाल, वापस ऐड्स पर। स्पेंड चेक्स हर दिन के ख़र्च को उस रक़म से मिलाता है, जो आपके कैंपेन ज़्यादा से ज़्यादा ख़र्च कर सकते थे। आज यह कहता है, किसी दिन तय रक़म से ज़्यादा ख़र्च नहीं हुआ।" }
+          - en: And a campaign made on Google directly, outside this app, is allowed nothing. So its spending is flagged here.
+            hi: और जो कैंपेन सीधे गूगल पर, इस ऐप के बाहर बनाया गया हो, उसे कुछ भी ख़र्च करने की छूट नहीं है। इसलिए उसका ख़र्च यहाँ पकड़ा जाता है।
+        steps:
+          - { do: zoom, target: { role: region, name: "Spend checks" }, scale: 1.4, line: 0 }
+          - { do: click, target: { text: "How spend checks work", exact: true }, line: 0 }
+          - { do: ring, target: { text: "No day has spent past what was reserved." }, line: 0 }
+          - { do: ring, target: { text: "outside this app, is allowed nothing", exact: false }, line: 1 }
+      - id: routine
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your weekly health check", hi: "आपकी हफ़्तेवार सेहत जाँच" }
+            steps:
+              - { icon: hourglass, title: { en: "Settling in?", hi: "जम रहा है?" }, note: { en: "Then only a pause", hi: "तो सिर्फ़ रोकना" }, line: 0 }
+              - { icon: chart-column, title: { en: "Yardstick", hi: "पैमाना" }, note: { en: "Against what you expected", hi: "आपकी उम्मीद के मुक़ाबले" }, line: 0 }
+              - { icon: search, title: { en: "Final or estimate", hi: "पक्का या अनुमान" }, note: { en: "Day by day", hi: "दिन-दर-दिन" }, line: 0 }
+              - { icon: shield-check, title: { en: "Spend checks", hi: "Spend checks" }, note: { en: "No day past its limit", hi: "कोई दिन सीमा के पार नहीं" }, line: 0 }
+              - { icon: badge-check, title: { en: "One decision", hi: "एक फ़ैसला" }, note: { en: "Keep, or pause", hi: "चलने दें, या रोकें" }, best: true, line: 1 }
+        say:
+          - en: So once a week, spend ten minutes on four questions. Settling in, yardstick, estimates, spend checks.
+            hi: तो हफ़्ते में एक बार, चार सवालों पर दस मिनट दीजिए। जमना, पैमाना, अनुमान, स्पेंड चेक।
+            say_as: { estimates: noun }
+          - en: Then make one decision. Keep it running, or pause. For Sunrise, healthy means clicks under twenty five rupees, and bookings moving toward thirty.
+            hi: फिर एक फ़ैसला कीजिए। चलने दें, या रोकें। Sunrise के लिए सेहतमंद का मतलब है, क्लिक पच्चीस रुपये से कम, और बुकिंग तीस की ओर बढ़ती हुई।
+            speak: { hi: "फिर एक फ़ैसला कीजिए। चलने दें, या रोकें। सनराइज़ के लिए सेहतमंद का मतलब है, क्लिक पच्चीस रुपये से कम, और बुकिंग तीस की ओर बढ़ती हुई।" }
+      # Who decides, one line at a time (the flow before it would stand still for this line).
+      - id: your-call
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Who makes the call", hi: "फ़ैसला किसका" }
+            items:
+              - { icon: bot, text: { en: "An AI makes it for you", hi: "AI आपके लिए फ़ैसला करे" }, accent: { en: "An AI", hi: "AI" }, tone: dont, line: 0 }
+              - { icon: search, text: { en: "The pages give you the evidence", hi: "पेज आपको सबूत देते हैं" }, accent: { en: "the evidence", hi: "सबूत" }, tone: do, line: 1 }
+              - { icon: notebook-pen, text: { en: "You decide, and you write down why", hi: "फ़ैसला आप करते हैं, और वजह लिखते हैं" }, accent: { en: "You decide", hi: "फ़ैसला आप करते हैं" }, tone: do, line: 2 }
+            source: "AutoGrow X today, Ads page: Decide"
+        say:
+          - en: Today, no AI in AutoGrow X makes this call for you.
+            hi: आज AutoGrow X में कोई AI यह फ़ैसला आपके लिए नहीं करता।
+            speak: { hi: "आज ऑटोग्रो एक्स में कोई ए आई यह फ़ैसला आपके लिए नहीं करता।" }
+          - en: The pages give you the evidence.
+            hi: पेज आपको सबूत देते हैं।
+          - en: You decide, and you write down why.
+            hi: फ़ैसला आप करते हैं, और उसकी वजह लिखते हैं।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Health, not a score", hi: "स्कोर नहीं, सेहत" }
+            lines:
+              - { text: { en: "A score is an opinion about your settings.", hi: "स्कोर आपकी सेटिंग के बारे में एक राय है।" }, line: 0 }
+              - { text: { en: "Health is your goal, on track.", hi: "सेहत यानी आप लक्ष्य की राह पर हैं।" }, accent: { en: "on track", hi: "राह पर" }, line: 0 }
+              - { text: { en: "Next: the one question Meta asks first", hi: "आगे: वह एक सवाल, जो मेटा सबसे पहले पूछता है" }, small: true, line: 1 }
+        say:
+          - en: A score is an opinion about your settings. Health is your goal, on track.
+            hi: स्कोर आपकी सेटिंग के बारे में बस एक राय है। सेहत का मतलब है, आप अपने लक्ष्य की राह पर हैं।
+          - en: Next, Meta. It asks you one question before anything else. Answer it carelessly, and it finds you the wrong people, very efficiently.
+            hi: अगले पाठ में, मेटा। वह किसी भी चीज़ से पहले आपसे एक सवाल पूछता है। लापरवाही से जवाब दिया, तो वह बड़ी सफ़ाई से आपके लिए ग़लत लोग ढूँढ लाएगा।

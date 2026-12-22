@@ -1,0 +1,318 @@
+format: 1
+id: academy-sum-up-reviews
+kind: academy
+title:
+  en: "Two hundred reviews in one minute, and the average that lies"
+  hi: "एक मिनट में दो सौ रिव्यू, और वह औसत जो झूठ बोलता है"
+title_say_as: { minute: time }
+summary:
+  en: "Ask AI to sum up your reviews from every source, and catch the number that fools most owners: an average of averages. Learn why an average needs its count, see how AutoGrow X shows each source on its own line, and what to read yourself."
+  hi: "AI से अपने हर स्रोत के रिव्यू का सार बनवाइए, और वह आँकड़ा पकड़िए जो ज़्यादातर मालिकों को धोखा देता है: औसतों का औसत। जानिए कि औसत को अपनी गिनती क्यों चाहिए, देखिए कि AutoGrow X हर स्रोत को उसकी अपनी लाइन में कैसे दिखाता है, और क्या आपको ख़ुद पढ़ना चाहिए।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-inbox
+music: bright
+narrator: aoede
+icon: star
+sources:
+  - { title: "Local Consumer Review Survey 2026 (BrightLocal, published 11 Feb 2026, 1,002 US adult consumers, read 22 Dec 2026): 'Seven in ten (68%) will only use a business with four or more stars, up from 55% in 2025.'", url: "https://www.brightlocal.com/research/local-consumer-review-survey/" }
+  - { title: "AutoGrow X product behaviour: Reviews page (Last 28 days per source, How reviews arrive and are sorted, Complaints filter); each source's average rating is that source's stars divided by its number of reviews, worked out in code (mos/reputation/service.py)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "About four, or not?", hi: "क़रीब चार, या नहीं?" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "A quick sum (example)", hi: "झटपट हिसाब (उदाहरण)" }
+            lines:
+              - { text: { en: "Google listing: 4.8 stars", hi: "गूगल लिस्टिंग: 4.8 स्टार" }, line: 0 }
+              - { text: { en: "Booking app: 3.1 stars", hi: "बुकिंग ऐप: 3.1 स्टार" }, line: 1 }
+              - { text: { en: "“So we are about four.”", hi: "“तो हम क़रीब चार पर हैं।”" }, line: 2 }
+              - { text: { en: "Wrong, by over half a star.", hi: "ग़लत, आधे स्टार से ज़्यादा।" }, accent: { en: Wrong, hi: ग़लत }, line: 3 }
+        say:
+          - en: Quick sum. Your Google listing shows four point eight stars.
+            hi: झटपट हिसाब लगाइए। आपकी गूगल लिस्टिंग पर चार पॉइंट आठ स्टार हैं।
+          - en: Your booking app shows three point one. So what is your rating?
+            hi: आपके बुकिंग ऐप पर तीन पॉइंट एक। तो आपकी रेटिंग क्या हुई?
+          - en: About four, says the owner of Sunrise Holidays. And an AI summary can say the same.
+            speak: { hi: "क़रीब चार, सनराइज़ हॉलिडेज़ के मालिक ने कहा। और ए आई का बनाया सार भी यही कह सकता है।" }
+            hi: क़रीब चार, Sunrise Holidays के मालिक ने कहा। और AI का बनाया सार भी यही कह सकता है।
+          - en: Both are wrong, by more than half a star. These are example numbers. The mistake is real.
+            hi: दोनों ग़लत हैं, आधे स्टार से भी ज़्यादा। आँकड़े उदाहरण के हैं। ग़लती असली है।
+      - id: stakes
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Why half a star matters", hi: "आधा स्टार क्यों मायने रखता है" }
+            title: { en: "The four-star line", hi: "चार स्टार की लकीर" }
+            value: 68
+            suffix: { en: "%", hi: "%" }
+            label: { en: "of US consumers will only use a business with four or more stars", hi: "अमेरिकी ग्राहक सिर्फ़ चार या ज़्यादा स्टार वाला बिज़नेस चुनते हैं" }
+            accent: { en: four or more stars, hi: चार या ज़्यादा स्टार }
+            line: 0
+            bars:
+              - { label: { en: "2026", hi: "2026" }, value: 68, text: { en: "68%", hi: "68%" }, best: true, line: 0 }
+              - { label: { en: "A year earlier", hi: "एक साल पहले" }, value: 55, text: { en: "55%", hi: "55%" }, line: 1 }
+            source: "BrightLocal, Local Consumer Review Survey 2026 (1,002 US adults)"
+        say:
+          - en: Why does half a star matter? In a 2026 survey in the United States, sixty-eight percent said they will only use a business with four or more stars.
+            say_as: { use: verb }
+            hi: आधा स्टार क्यों मायने रखता है? अमेरिका के 2026 के एक सर्वे में अड़सठ प्रतिशत लोगों ने कहा कि वे सिर्फ़ चार या ज़्यादा स्टार वाला बिज़नेस ही चुनेंगे।
+          - en: A year earlier, it was fifty-five. The bar is rising.
+            hi: एक साल पहले यह आँकड़ा पचपन था। लोगों की उम्मीद बढ़ रही है।
+      - id: which-side
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Which side of four are you on?", hi: "आप चार के किस तरफ़ हैं?" }
+            left:
+              label: { en: Below four, hi: चार से नीचे }
+              text: { en: "“3.4 stars? Next.”", hi: "“3.4 स्टार? आगे देखो।”" }
+              note: { en: "No call", hi: "कॉल नहीं आती" }
+              line: 0
+            right:
+              label: { en: Above four, hi: चार से ऊपर }
+              text: { en: "“4.3 stars. Call them.”", hi: "“4.3 स्टार। इन्हें कॉल करो।”" }
+              note: { en: "A chance to win the booking", hi: "बुकिंग जीतने का मौक़ा" }
+              accent: { en: Call them, hi: कॉल करो }
+              line: 1
+            source: "Example"
+        say:
+          - en: That survey is American. But think how you pick a hotel yourself.
+            hi: वह सर्वे अमेरिका का है। पर सोचिए, आप ख़ुद होटल कैसे चुनते हैं।
+          - en: Which side of four you are on can decide whether a family even calls you.
+            hi: आप चार के किस तरफ़ हैं, इसी से तय हो सकता है कि कोई परिवार आपको कॉल करेगा भी या नहीं।
+
+  - id: concept
+    title: { en: "An average needs its count", hi: "औसत को अपनी गिनती चाहिए" }
+    scenes:
+      - id: trap
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to combine the stars", hi: "स्टार जोड़ने के दो तरीक़े" }
+            left:
+              label: { en: Average of averages, hi: औसतों का औसत }
+              text: { en: "(4.8 + 3.1) ÷ 2 = 3.95", hi: "(4.8 + 3.1) ÷ 2 = 3.95" }
+              note: { en: "40 reviews count as much as 160", hi: "40 रिव्यू का वज़न 160 जितना" }
+              line: 0
+            right:
+              label: { en: Every review counted once, hi: हर रिव्यू एक बार }
+              text: { en: "(4.8 × 40 + 3.1 × 160) ÷ 200 = 3.44", hi: "(4.8 × 40 + 3.1 × 160) ÷ 200 = 3.44" }
+              accent: { en: "3.44", hi: "3.44" }
+              line: 1
+            verdict: { text: { en: "Below the four-star line, by a long way", hi: "चार स्टार की लकीर से काफ़ी नीचे" }, line: 2 }
+            source: "Example numbers, worked out"
+        say:
+          - en: Here is the slip. Add the two averages and halve them. Three point nine five. Nearly four.
+            hi: ग़लती यहाँ है। दोनों औसत जोड़िए और आधा कर दीजिए। तीन पॉइंट नौ पाँच। लगभग चार।
+          - en: But the listing has forty reviews, and the app has a hundred and sixty. Count every review once, and you get three point four four!
+            hi: पर लिस्टिंग पर चालीस रिव्यू हैं, और ऐप पर एक सौ साठ। हर रिव्यू को एक बार गिनिए, तो आता है तीन पॉइंट चार चार!
+          - en: Same reviews, same customers. The friendly number was hiding a problem in the app.
+            hi: वही रिव्यू, वही ग्राहक। अच्छा दिखने वाला आँकड़ा ऐप की दिक़्क़त छिपा रहा था।
+      - id: rule
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "All the stars, divided by all the reviews", hi: "सारे स्टार, भाग सारे रिव्यू" }
+            steps:
+              - { icon: star, title: { en: "Google listing", hi: "गूगल लिस्टिंग" }, value: "192", note: { en: "4.8 × 40 reviews", hi: "4.8 × 40 रिव्यू" }, line: 0 }
+              - { icon: smartphone, title: { en: "Booking app", hi: "बुकिंग ऐप" }, value: "496", note: { en: "3.1 × 160 reviews", hi: "3.1 × 160 रिव्यू" }, line: 0 }
+              - { icon: list-checks, title: { en: "All the stars", hi: "सारे स्टार" }, value: "688", note: { en: "192 + 496", hi: "192 + 496" }, line: 1 }
+              - { icon: chart-column, title: { en: "Real rating", hi: "असली रेटिंग" }, value: "3.44", note: { en: "688 ÷ 200 reviews", hi: "688 ÷ 200 रिव्यू" }, best: true, line: 2 }
+            source: "Example numbers, worked out"
+        say:
+          - en: The rule is simple. An average is only half a number. It needs its count.
+            hi: नियम सीधा है। अकेला औसत अधूरा आँकड़ा है। उसे अपनी गिनती चाहिए।
+          - en: Add up all the stars.
+            hi: सारे स्टार जोड़िए।
+          - en: Then divide by all the reviews.
+            hi: फिर सारे रिव्यू की संख्या से भाग दीजिए।
+      - id: in-code
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "AutoGrow X, on its Reviews page", hi: "AutoGrow X, अपने Reviews पेज पर" }
+            lines:
+              - { text: { en: "Each source: stars ÷ reviews.", hi: "हर स्रोत: स्टार ÷ रिव्यू।" }, line: 0 }
+              - { text: { en: "No AI does the sum.", hi: "यह हिसाब AI नहीं करता।" }, accent: { en: No AI, hi: AI नहीं }, line: 1 }
+        say:
+          - en: On its Reviews page, AutoGrow X works out each source's average exactly this way, in code.
+            speak: { hi: "ऑटोग्रो एक्स अपने रिव्यूज़ पेज पर हर स्रोत का औसत ठीक इसी तरह निकालता है, कोड में।" }
+            hi: AutoGrow X अपने Reviews पेज पर हर स्रोत का औसत ठीक इसी तरह निकालता है, कोड में।
+          - en: That source's stars, divided by that source's reviews. No AI does the sum.
+            speak: { hi: "उस स्रोत के स्टार, भाग उस स्रोत के रिव्यू। यह हिसाब ए आई नहीं करता।" }
+            hi: उस स्रोत के स्टार, भाग उस स्रोत के रिव्यू। यह हिसाब AI नहीं करता।
+
+  - id: direct
+    title: { en: "Ask for a summary you can trust", hi: "भरोसे लायक़ सार माँगिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask", hi: "पूछने के दो तरीक़े" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“How are our reviews?”", hi: "“हमारे रिव्यू कैसे हैं?”" }
+              note: { en: "No period, no split, no proof", hi: "न अवधि, न बँटवारा, न सबूत" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“For the last 28 days, per source: number of reviews, average rating and share of complaints. Then one overall rating, counting every review once. Say which sources are missing.”", hi: "“पिछले 28 दिनों के लिए, हर स्रोत का: रिव्यू की गिनती, औसत रेटिंग और शिकायतों का हिस्सा। फिर एक कुल रेटिंग, हर रिव्यू को एक बार गिनकर। बताओ कौन-से स्रोत छूट गए हैं।”" }
+              accent: { en: counting every review once, hi: हर रिव्यू को एक बार गिनकर }
+              line: 1
+            verdict: { text: { en: "Period, per source, counted once, gaps", hi: "अवधि, हर स्रोत, एक बार गिनती, कमियाँ" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Now direct the AI. How are our reviews, invites a cheerful paragraph. No period, no split, no proof.
+            speak: { hi: "अब ए आई को दिशा दीजिए। हमारे रिव्यू कैसे हैं, यह पूछेंगे तो एक ख़ुशनुमा पैराग्राफ़ मिलेगा। न अवधि, न बँटवारा, न सबूत।" }
+            hi: अब AI को दिशा दीजिए। हमारे रिव्यू कैसे हैं, यह पूछेंगे तो एक ख़ुशनुमा पैराग्राफ़ मिलेगा। न अवधि, न बँटवारा, न सबूत।
+          - en: The directed brief asks for the last twenty-eight days, each source on its own line, with its number of reviews, its average and its share of complaints.
+            hi: साफ़ दिशा वाला ब्रीफ़ पिछले अट्ठाईस दिन माँगता है, हर स्रोत अपनी लाइन में, उसके रिव्यू की गिनती, उसका औसत और शिकायतों का हिस्सा।
+          - en: Then one overall rating that counts every review once. And it asks which sources are missing. A source that is not connected is not a source with no complaints.
+            hi: फिर एक कुल रेटिंग, जिसमें हर रिव्यू एक बार गिना जाए। और वह पूछता है कि कौन-से स्रोत छूट गए हैं। जो स्रोत जुड़ा ही नहीं, उसका मतलब यह नहीं कि वहाँ शिकायतें नहीं हैं।
+      - id: reviews-page
+        type: app
+        route: /reviews
+        caption: { en: "Reviews: each source on its own line", hi: "Reviews: हर स्रोत अपनी लाइन में" }
+        say:
+          - en: On Reviews, the Last 28 days card is that brief, already answered. One line for each source.
+            speak: { hi: "रिव्यूज़ पर लास्ट ट्वेंटी एट डेज़ वाला कार्ड इसी ब्रीफ़ का तैयार जवाब है। हर स्रोत की अपनी लाइन।" }
+            hi: Reviews पर Last 28 days वाला कार्ड इसी ब्रीफ़ का तैयार जवाब है। हर स्रोत की अपनी लाइन।
+          - en: Look at the order. The number of reviews comes first, then the average, then the share of complaints. The count sits right beside the average.
+            hi: क्रम देखिए। पहले रिव्यू की गिनती, फिर औसत, फिर शिकायतों का हिस्सा। गिनती ठीक औसत के बगल में है।
+          - en: Open How reviews arrive and are sorted. One or two stars, or a review that complains, is marked Complaint. That is a rule in code, not a model's mood.
+            speak: { hi: "हाउ रिव्यूज़ अराइव ऐंड आर सॉर्टेड खोलिए। एक या दो स्टार, या शिकायत करने वाला रिव्यू, कंप्लेंट कहलाता है। यह कोड का नियम है, किसी मॉडल का मूड नहीं।" }
+            hi: How reviews arrive and are sorted खोलिए। एक या दो स्टार, या शिकायत करने वाला रिव्यू, Complaint कहलाता है। यह कोड का नियम है, किसी मॉडल का मूड नहीं।
+        steps:
+          - { do: zoom, target: { text: Last 28 days, exact: true }, scale: 1.3, line: 0 }
+          - { do: ring, target: { text: Last 28 days, exact: true }, line: 0 }
+          - { do: hover, target: { text: Waiting for a reply, exact: true, nth: 0 }, line: 0 }
+          - { do: ring, target: { text: "Average rating:", nth: 0 }, line: 1 }
+          - { do: ring, target: { text: "Average rating:", nth: 1 }, line: 1 }
+          - { do: click, target: { text: How reviews arrive and are sorted, exact: true }, line: 2 }
+          - { do: zoom, target: { text: "A review of 1 or 2 stars, or one that complains, is marked" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { text: "A review of 1 or 2 stars, or one that complains, is marked" }, line: 2 }
+
+  - id: evaluate
+    title: { en: "What the summary cannot tell you", hi: "सार क्या नहीं बता सकता" }
+    scenes:
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "A summary worth reading", hi: "पढ़ने लायक़ सार" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "How did our review rating do last month?", hi: "पिछले महीने हमारी रिव्यू रेटिंग कैसी रही?" }, time: "10:12", line: 0 }
+              - { from: them, text: { en: "Your average review rating last month was 3.44, from the reviews in your connected accounts. Open Reviews to see each source.", hi: "पिछले महीने आपकी average review rating 3.44 रही, आपके जुड़े खातों के रिव्यू से। हर स्रोत देखने के लिए Reviews खोलिए।" }, time: "10:12", line: 1 }
+            callouts:
+              - { icon: chart-column, text: { en: "One number, with its period", hi: "एक आँकड़ा, अपनी अवधि के साथ" }, line: 1 }
+              - { icon: search, text: { en: "Sends you to the split by source", hi: "स्रोत के बँटवारे तक भेजता है" }, accent: { en: split by source, hi: बँटवारे }, line: 2 }
+            source: "Example chat, example number"
+        say:
+          - en: On Ask, for example, ask how your review rating did last month.
+            speak: { hi: "जैसे आस्क पर पूछिए कि पिछले महीने आपकी रिव्यू रेटिंग कैसी रही।" }
+            hi: जैसे Ask पर पूछिए कि पिछले महीने आपकी रिव्यू रेटिंग कैसी रही।
+          - en: A good answer gives one number, with its period, and says where it comes from.
+            hi: अच्छा जवाब एक आँकड़ा देता है, उसकी अवधि के साथ, और बताता है कि वह कहाँ से आया।
+          - en: And it sends you to Reviews for the split by source. That is where the app problem shows.
+            speak: { hi: "और वह आपको स्रोत के बँटवारे के लिए रिव्यूज़ पर भेजता है। ऐप की दिक़्क़त वहीं दिखती है।" }
+            hi: और वह आपको स्रोत के बँटवारे के लिए Reviews पर भेजता है। ऐप की दिक़्क़त वहीं दिखती है।
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you act on a review summary", hi: "रिव्यू के सार पर काम करने से पहले" }
+            items:
+              - { icon: list-checks, text: { en: "Each source on its own line", hi: "हर स्रोत अपनी लाइन में" }, tone: do, line: 0 }
+              - { icon: calendar, text: { en: "Recent: the last weeks, not all time", hi: "ताज़ा: पिछले कुछ हफ़्ते, शुरू से अब तक नहीं" }, accent: { en: Recent, hi: ताज़ा }, tone: do, line: 1 }
+              - { icon: search, text: { en: "Read every one- and two-star review yourself", hi: "एक और दो स्टार वाला हर रिव्यू ख़ुद पढ़िए" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "One number for every source together", hi: "सब स्रोतों के लिए बस एक आँकड़ा" }, tone: dont, line: 3 }
+        say:
+          - en: Before you act on any review summary, four checks. Each source on its own line. The trouble is usually in one place.
+            hi: रिव्यू के किसी भी सार पर काम करने से पहले, चार जाँच। हर स्रोत अपनी लाइन में। गड़बड़ अक्सर एक ही जगह होती है।
+          - en: Recent, not all time. Old praise does not protect you.
+            hi: ताज़ा, शुरू से अब तक का नहीं। पुरानी तारीफ़ आपको नहीं बचाती।
+          - en: Read every one and two star review yourself. A summary tells you how many. Only the reviews tell you why.
+            say_as: { read: present }
+            hi: एक और दो स्टार वाला हर रिव्यू ख़ुद पढ़िए। सार बताता है कितने। क्यों, यह सिर्फ़ रिव्यू बताते हैं।
+          - en: And distrust one number for everything. That is how three point four four became almost four.
+            hi: और उस एक आँकड़े पर शक कीजिए जो सब कुछ समेट ले। इसी तरह तीन पॉइंट चार चार, लगभग चार बन गया था।
+      - id: complaints
+        type: app
+        route: /reviews
+        caption: { en: "Reviews: read the complaints yourself", hi: "Reviews: शिकायतें ख़ुद पढ़िए" }
+        say:
+          - en: So open the Complaints filter, and read them. Here is the why, in the customer's own words.
+            say_as: { read: present }
+            speak: { hi: "तो कंप्लेंट्स वाला फ़िल्टर खोलिए, और उन्हें पढ़िए। यह रही वजह, ग्राहक के अपने शब्दों में।" }
+            hi: तो Complaints वाला फ़िल्टर खोलिए, और उन्हें पढ़िए। यह रही वजह, ग्राहक के अपने शब्दों में।
+          - en: And a reply to a complaint always waits for approval. Nothing an AI drafts here can go out on its own.
+            speak: { hi: "और शिकायत का जवाब हमेशा मंज़ूरी का इंतज़ार करता है। यहाँ ए आई का कोई भी ड्राफ़्ट अपने आप नहीं जा सकता।" }
+            hi: और शिकायत का जवाब हमेशा मंज़ूरी का इंतज़ार करता है। यहाँ AI का कोई भी ड्राफ़्ट अपने आप नहीं जा सकता।
+        steps:
+          - { do: click, target: { role: link, name: Complaints, exact: true }, line: 0 }
+          - { do: scroll, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, line: 1 }
+          - { do: zoom, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, line: 1 }
+
+  - id: apply
+    title: { en: "Fix the source, then watch it", hi: "स्रोत ठीक कीजिए, फिर नज़र रखिए" }
+    scenes:
+      - id: next-steps
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your monthly review check", hi: "आपकी हर महीने की रिव्यू जाँच" }
+            steps:
+              - { icon: plug, title: { en: "Connect every source", hi: "हर स्रोत जोड़िए" }, note: { en: "Connected accounts", hi: "Connected accounts" }, line: 0 }
+              - { icon: star, title: { en: "Last 28 days", hi: "Last 28 days" }, note: { en: "Source by source", hi: "हर स्रोत अलग" }, line: 1 }
+              - { icon: search, title: { en: "Read the complaints", hi: "शिकायतें पढ़िए" }, note: { en: "The filter on Reviews", hi: "Reviews का फ़िल्टर" }, line: 1 }
+              - { icon: trending-up, title: { en: "Watch the weak source", hi: "कमज़ोर स्रोत देखिए" }, note: { en: "Is its rating climbing?", hi: "क्या रेटिंग चढ़ रही है?" }, best: true, line: 2 }
+        say:
+          - en: So here is your monthly check. Connect every review source under Connected accounts, so none is missing from the count.
+            speak: { hi: "तो यह रही आपकी हर महीने की जाँच। कनेक्टेड अकाउंट्स में रिव्यू का हर स्रोत जोड़िए, ताकि गिनती से कोई छूटे नहीं।" }
+            hi: तो यह रही आपकी हर महीने की जाँच। Connected accounts में रिव्यू का हर स्रोत जोड़िए, ताकि गिनती से कोई छूटे नहीं।
+          - en: Read Last 28 days, source by source. Then read the complaints.
+            say_as: { read: present }
+            speak: { hi: "लास्ट ट्वेंटी एट डेज़ को हर स्रोत के लिए अलग पढ़िए। फिर शिकायतें पढ़िए।" }
+            hi: Last 28 days को हर स्रोत के लिए अलग पढ़िए। फिर शिकायतें पढ़िए।
+          - en: And to know your fixes worked, watch the weak source. For Sunrise, success is the app's rating climbing, not the listing's.
+            speak: { hi: "और सुधार काम आया या नहीं, यह जानने के लिए कमज़ोर स्रोत पर नज़र रखिए। सनराइज़ के लिए कामयाबी है ऐप की रेटिंग का चढ़ना, लिस्टिंग की नहीं।" }
+            hi: और सुधार काम आया या नहीं, यह जानने के लिए कमज़ोर स्रोत पर नज़र रखिए। Sunrise के लिए कामयाबी है ऐप की रेटिंग का चढ़ना, लिस्टिंग की नहीं।
+      - id: teaser
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "Count every review once.", hi: "हर रिव्यू एक बार गिनिए।" }, accent: { en: once, hi: एक बार }, line: 0 }
+              - { text: { en: "Read the low ones yourself.", hi: "कम स्टार वाले ख़ुद पढ़िए।" }, line: 0 }
+              - { text: { en: "Next: the AI says “price”. The reviews say something else", hi: "आगे: AI कहता है “दाम”। रिव्यू कुछ और कहते हैं" }, small: true, line: 1 }
+        say:
+          - en: Count every review once, source by source. And read the low ones yourself. Now no average can fool you.
+            say_as: { read: present }
+            hi: हर रिव्यू एक बार गिनिए, हर स्रोत के लिए अलग। और कम स्टार वाले ख़ुद पढ़िए। अब कोई औसत आपको धोखा नहीं दे सकता।
+          - en: Next, the question behind three point four four. What are customers really complaining about? The AI has a confident answer. The reviews have a different one.
+            speak: { hi: "आगे, तीन पॉइंट चार चार के पीछे का सवाल। ग्राहक असल में किस बात की शिकायत कर रहे हैं? ए आई पूरे यक़ीन से एक जवाब देता है। रिव्यू कुछ और कहते हैं।" }
+            hi: आगे, तीन पॉइंट चार चार के पीछे का सवाल। ग्राहक असल में किस बात की शिकायत कर रहे हैं? AI पूरे यक़ीन से एक जवाब देता है। रिव्यू कुछ और कहते हैं।

@@ -13,10 +13,11 @@ const dayName = (day: string) =>
 const monthName = (day: string) =>
   new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${day}T00:00:00Z`));
 
-/** Confirms with the dev second factor, which returns to the page that asked. */
-async function confirmItsYou(page: Page, scope: ReturnType<Page["getByRole"]>) {
-  await expect(scope.getByText("Confirm it's you with your second factor, then save again.", { exact: false })).toBeVisible();
-  await scope.getByRole("link", { name: "Confirm it's you" }).click();
+/**
+ * The save went straight on to the dev second factor; confirming returns to the page that
+ * asked, which saves again by itself with what was typed.
+ */
+async function confirmItsYou(page: Page) {
   await page.getByLabel("Authentication code").fill("123456");
   await page.getByRole("button", { name: "Confirm" }).click();
 }
@@ -118,11 +119,8 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await invite.getByLabel("Email").fill(approverEmail);
   await invite.getByLabel("Role").selectOption("approver");
   await invite.getByRole("button", { name: "Create invitation" }).click();
-  await confirmItsYou(page, invite);
+  await confirmItsYou(page);
   await page.waitForURL(/\/team$/);
-  await invite.getByLabel("Email").fill(approverEmail);
-  await invite.getByLabel("Role").selectOption("approver");
-  await invite.getByRole("button", { name: "Create invitation" }).click();
   await expect(invite.getByText(`Invitation for ${approverEmail} created.`)).toBeVisible();
   const link = await invite.getByLabel("Invitation link").inputValue();
   const approver = await (await browser.newContext()).newPage();

@@ -1,0 +1,312 @@
+format: 1
+id: academy-outcomes-that-matter
+kind: academy
+title:
+  en: "Tell the AI what winning means"
+  hi: "AI को बताइए, जीत का मतलब क्या है"
+summary:
+  en: "A bank's staff opened accounts nobody asked for, to hit a sales target. AI is brilliant at hitting targets too, even the wrong ones. Name outcomes only a customer can create, give each a number the app measures and a limit, then split how much each goal matters, and check that the AI's plan follows your split."
+  hi: "एक बैंक के कर्मचारियों ने बिक्री का टारगेट पूरा करने के लिए ऐसे खाते खोल दिए, जो किसी ने माँगे ही नहीं थे। AI भी निशाने साधने में कमाल है, ग़लत निशाने भी। ऐसे नतीजे लिखिए जो सिर्फ़ ग्राहक दे सकता है, हर एक को ऐसा आँकड़ा दीजिए जिसे ऐप मापता है और एक सीमा, फिर बाँटिए कि कौन-सा लक्ष्य कितना ज़रूरी है, और जाँचिए कि AI की योजना उसी बँटवारे पर चलती है।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-three-goals
+music: bright
+narrator: bella
+icon: target
+sources:
+  - { title: "Consumer Financial Protection Bureau fines Wells Fargo $100 million for widespread illegal practice of secretly opening unauthorized accounts (CFPB press release, 8 Sep 2016, read 22 Dec 2026)", url: "https://www.consumerfinance.gov/archive/newsroom/consumer-financial-protection-bureau-fines-wells-fargo-100-million-widespread-illegal-practice-secretly-opening-unauthorized-accounts/" }
+  - { title: "Goodhart's law (Wikipedia, read 22 Dec 2026)", url: "https://en.wikipedia.org/wiki/Goodhart%27s_law" }
+
+chapters:
+  - id: challenge
+    title: { en: "The target was hit. That was the problem.", hi: "टारगेट पूरा हुआ। गड़बड़ वहीं थी।" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "A true story · US regulator, 2016", hi: "एक सच्ची कहानी · अमेरिकी उपभोक्ता नियामक, 2016" }
+            lines:
+              - { text: { en: "A bank set sales targets.", hi: "एक बैंक ने बिक्री के टारगेट दिए।" }, line: 0 }
+              - { text: { en: "Staff secretly opened accounts to hit them.", hi: "कर्मचारियों ने चुपके से खाते खोल दिए।" }, accent: { en: secretly opened accounts, hi: चुपके से खाते खोल दिए }, line: 1 }
+              - { text: { en: "Penalties: $185 million.", hi: "जुर्माना: 18.5 करोड़ डॉलर।" }, accent: { en: $185 million, hi: 18.5 करोड़ डॉलर }, line: 2 }
+        say:
+          - en: In twenty sixteen, a big American bank, Wells Fargo, was caught out. Its staff had sales targets to hit.
+            hi: साल दो हज़ार सोलह में अमेरिका का एक बड़ा बैंक, वेल्स फ़ार्गो, पकड़ा गया। उसके कर्मचारियों को बिक्री के टारगेट पूरे करने थे।
+          - en: So they secretly opened accounts that customers had never asked for. More than two million accounts may have been opened that way, the regulator said.
+            hi: तो उन्होंने चुपके से ऐसे खाते खोल दिए, जो ग्राहकों ने कभी माँगे ही नहीं थे। नियामक के मुताबिक़, ऐसे खाते बीस लाख से ज़्यादा हो सकते हैं।
+          - en: The bank paid one hundred and eighty-five million dollars in penalties. The target was hit. It was the wrong target!
+            hi: बैंक को साढ़े अठारह करोड़ डॉलर का जुर्माना भरना पड़ा। टारगेट पूरा हुआ। पर टारगेट ही ग़लत था!
+      - id: goodhart
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "“When a measure becomes a target, it ceases to be a good measure.”", hi: "“जब कोई पैमाना ही निशाना बन जाता है, तो वह अच्छा पैमाना नहीं रहता।”" }
+            accent: { en: it ceases to be a good measure, hi: वह अच्छा पैमाना नहीं रहता }
+            who: { en: "Goodhart's law", hi: "गुडहार्ट का नियम" }
+            role: { en: "Named after economist Charles Goodhart · this wording: Marilyn Strathern, 1997", hi: "अर्थशास्त्री चार्ल्स गुडहार्ट के नाम पर · ये शब्द: मैरिलिन स्ट्रैदर्न, 1997" }
+            source: "Wikipedia, Goodhart's law"
+            line: 0
+        say:
+          - en: Economists have a name for this trap. Goodhart's law.
+            hi: अर्थशास्त्रियों ने इस जाल को एक नाम दिया है। गुडहार्ट का नियम।
+            speak: { en: "Economists have a name for this trap. [Goodhart's](/ɡˈʊdhɑɹts/) law." }
+          - en: When a measure becomes a target, it ceases to be a good measure.
+            hi: जब कोई पैमाना ही निशाना बन जाता है, तो वह अच्छा पैमाना नहीं रहता।
+          - en: In marketing, the easy target is views. Chase views, and you get views that mean nothing.
+            hi: मार्केटिंग में सबसे आसान निशाना है व्यू। व्यू के पीछे भागिए, तो ऐसे व्यू मिलेंगे जिनका कोई मतलब नहीं।
+      - id: ai-speed
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Why it matters more with AI", hi: "AI के साथ यह और ज़रूरी क्यों" }
+            lines:
+              - { text: { en: "AI does exactly what you count.", hi: "AI वही करता है जो आप गिनते हैं।" }, line: 0 }
+              - { text: { en: "Faster than any team before it.", hi: "किसी भी टीम से ज़्यादा तेज़।" }, line: 1 }
+              - { text: { en: "So you say what winning means.", hi: "इसलिए जीत का मतलब आप बताइए।" }, accent: { en: what winning means, hi: जीत का मतलब }, line: 2 }
+        say:
+          - en: With AI, this trap closes faster. A human team drifts toward the wrong number over months.
+            hi: AI के साथ यह जाल और जल्दी कसता है। इंसानों की टीम महीनों में धीरे-धीरे ग़लत आँकड़े की तरफ़ खिसकती है।
+            speak: { hi: "ए आई के साथ यह जाल और जल्दी कसता है। इंसानों की टीम महीनों में धीरे-धीरे ग़लत आँकड़े की तरफ़ खिसकती है।" }
+            say_as: { closes: to-close }
+          - en: An AI team can draft a month of posts in an afternoon, all aimed at whatever you asked it to count.
+            hi: AI टीम एक दोपहर में महीने भर की पोस्ट का ड्राफ़्ट बना सकती है, और सब उसी चीज़ पर टिकी होंगी जिसे गिनने को आपने कहा।
+            speak: { hi: "ए आई टीम एक दोपहर में महीने भर की पोस्ट का ड्राफ़्ट बना सकती है, और सब उसी चीज़ पर टिकी होंगी जिसे गिनने को आपने कहा।" }
+          - en: So your first job as director is to say what winning means.
+            hi: इसलिए डायरेक्टर के तौर पर आपका पहला काम है, यह बताना कि जीत का मतलब क्या है।
+
+  - id: concept
+    title: { en: "Outcomes, not outputs", hi: "नतीजे, सिर्फ़ काम नहीं" }
+    scenes:
+      - id: output-outcome
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "What you count decides what you get", hi: "जो गिनेंगे, वही मिलेगा" }
+            left:
+              label: { en: Outputs, hi: सिर्फ़ काम }
+              text: { en: "Posts made. Likes. Views.", hi: "बनी पोस्ट। लाइक। व्यू।" }
+              note: { en: "Easy to raise, easy to fake", hi: "बढ़ाना आसान, दिखावा भी आसान" }
+              line: 0
+            right:
+              label: { en: Outcomes, hi: नतीजे }
+              text: { en: "Enquiries. Bookings. Money in the bank.", hi: "पूछताछ। बुकिंग। खाते में आया पैसा।" }
+              accent: { en: Bookings, hi: बुकिंग }
+              note: { en: "Only a customer can create them", hi: "ये सिर्फ़ ग्राहक दे सकता है" }
+              line: 1
+            verdict: { text: { en: "Give the AI an outcome. It finds the outputs.", hi: "AI को नतीजा दीजिए। काम वह ख़ुद ढूँढ लेगा।" }, line: 2 }
+        say:
+          - en: Outputs are things your team makes. Posts, likes, views. Easy to raise, and easy to fake.
+            hi: एक तरफ़ वह काम है जो आपकी टीम करती है। पोस्ट, लाइक, व्यू। इन्हें बढ़ाना आसान है, और इनका दिखावा करना भी।
+          - en: Outcomes are things only a customer can create. An enquiry. A booking. Money in the bank.
+            hi: दूसरी तरफ़ नतीजे हैं, जो सिर्फ़ ग्राहक दे सकता है। एक पूछताछ। एक बुकिंग। खाते में आया पैसा।
+          - en: Give the AI an outcome, and let it work out the outputs.
+            hi: AI को नतीजा दीजिए, काम वह ख़ुद तय कर लेगा।
+            speak: { hi: "ए आई को नतीजा दीजिए, काम वह ख़ुद तय कर लेगा।" }
+      - id: sunrise-wishes
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "This season at Sunrise Holidays", hi: "इस सीज़न Sunrise Holidays में" }
+            steps:
+              - { icon: users, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की यात्राएँ, 15 अप्रैल तक" }, best: true, line: 0 }
+              - { icon: star, title: { en: "More Google reviews", hi: "ज़्यादा Google रिव्यू" }, note: { en: "Trust for later", hi: "आगे के भरोसे के लिए" }, line: 0 }
+              - { icon: mail, title: { en: "Newsletter readers", hi: "न्यूज़लेटर के पाठक" }, note: { en: "For next season", hi: "अगले सीज़न के लिए" }, line: 0 }
+              - { icon: hourglass, title: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, note: { en: "The owner's time for all three", hi: "तीनों के लिए मालिक का समय" }, line: 1 }
+            source: "Example business, example numbers"
+        say:
+          - en: Back to this season. Sunrise wants thirty family bookings for May trips by the fifteenth of April. It also wants more Google reviews, and more newsletter readers.
+            hi: अब इस सीज़न पर लौटते हैं। Sunrise को पंद्रह अप्रैल तक मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग चाहिए। साथ में ज़्यादा Google रिव्यू भी, और न्यूज़लेटर के ज़्यादा पाठक भी।
+            speak: { hi: "अब इस सीज़न पर लौटते हैं। सनराइज़ को पंद्रह अप्रैल तक मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग चाहिए। साथ में ज़्यादा गूगल रिव्यू भी, और न्यूज़लेटर के ज़्यादा पाठक भी।" }
+          - en: And you, the owner, have two hours a week. The AI team cannot chase all three equally. Someone has to say which matters most.
+            hi: और आपके पास, यानी मालिक के पास, हफ़्ते में दो घंटे हैं। AI टीम तीनों के पीछे बराबर नहीं भाग सकती। किसी को बताना होगा कि सबसे ज़रूरी क्या है।
+            speak: { hi: "और आपके पास, यानी मालिक के पास, हफ़्ते में दो घंटे हैं। ए आई टीम तीनों के पीछे बराबर नहीं भाग सकती। किसी को बताना होगा कि सबसे ज़रूरी क्या है।" }
+
+  - id: direct
+    title: { en: "Write the goal down", hi: "लक्ष्य लिखिए" }
+    scenes:
+      - id: goals-page
+        type: app
+        route: /objectives
+        caption: { en: "Goals: what winning looks like", hi: "Goals: जीत कैसी दिखती है" }
+        say:
+          - en: In AutoGrow X, that someone is you, on Goals. What you want marketing to achieve, the number that proves it, and which goal matters most.
+            hi: AutoGrow X में यह बताने वाले आप हैं, Goals पेज पर। मार्केटिंग से आप क्या चाहते हैं, उसे साबित करने वाला आँकड़ा, और कौन-सा लक्ष्य सबसे ज़रूरी है।
+            speak: { hi: "ऑटोग्रो एक्स में यह बताने वाले आप हैं, गोल्स पेज पर। मार्केटिंग से आप क्या चाहते हैं, उसे साबित करने वाला आँकड़ा, और कौन-सा लक्ष्य सबसे ज़रूरी है।" }
+          - en: Here is the season's goal, written as an outcome. Thirty family bookings for May trips. Its kind is Sales, and it ends on the fifteenth of April.
+            hi: यह रहा इस सीज़न का लक्ष्य, नतीजे की शक्ल में लिखा हुआ। मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग। इसका प्रकार Sales है, और आख़िरी तारीख़ पंद्रह अप्रैल।
+            speak: { hi: "यह रहा इस सीज़न का लक्ष्य, नतीजे की शक्ल में लिखा हुआ। मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग। इसका प्रकार सेल्स है, और आख़िरी तारीख़ पंद्रह अप्रैल।" }
+          - en: The labels show what is still missing. Needs a target. Needs limits. A goal without a limit is a blank cheque.
+            hi: ये लेबल बताते हैं कि अभी क्या बाक़ी है। Needs a target. Needs limits. बिना सीमा का लक्ष्य, बिना रक़म भरे चेक जैसा है।
+            speak: { hi: "ये लेबल बताते हैं कि अभी क्या बाक़ी है। नीड्स अ टारगेट. नीड्स लिमिट्स. बिना सीमा का लक्ष्य, बिना रक़म भरे चेक जैसा है।" }
+        steps:
+          - { do: zoom, target: { text: "What you want marketing to achieve, the number that proves it, and which goal matters most." }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "What you want marketing to achieve, the number that proves it, and which goal matters most." }, line: 0 }
+          - { do: zoom, target: { css: "li:has(a:text-is('30 family bookings for May trips'))" }, scale: 1.6, line: 1 }
+          - { do: ring, target: { css: "li:has(a:text-is('30 family bookings for May trips'))" }, line: 1 }
+          - { do: ring, target: { text: "Needs a target", exact: true }, line: 2 }
+          - { do: hover, target: { text: "Needs limits", exact: true, nth: 0 }, line: 2 }
+      - id: target
+        type: app
+        caption: { en: "A goal: the number that proves it", hi: "एक लक्ष्य: उसे साबित करने वाला आँकड़ा" }
+        say:
+          - en: Open the goal. Its limit is already here. Spend at most sixty thousand rupees.
+            hi: लक्ष्य खोलिए। इसकी सीमा पहले से लिखी है। ज़्यादा से ज़्यादा साठ हज़ार रुपये का ख़र्च।
+          - en: "Now the number that proves it. Pick the one closest to a booking that the app can measure. For Sunrise, that is Qualified leads: enquiries that pass your own test of a serious buyer."
+            hi: "अब वह आँकड़ा चुनिए जो इसे साबित करे। ऐसा, जो बुकिंग के सबसे क़रीब हो और जिसे ऐप माप सके। Sunrise के लिए वह है Qualified leads, यानी वे पूछताछ जो आपकी अपनी कसौटी पर पक्के ग्राहक की लगें।"
+            speak: { hi: "अब वह आँकड़ा चुनिए जो इसे साबित करे। ऐसा, जो बुकिंग के सबसे क़रीब हो और जिसे ऐप माप सके। सनराइज़ के लिए वह है क्वालिफ़ाइड लीड्स, यानी वे पूछताछ जो आपकी अपनी कसौटी पर पक्के ग्राहक की लगें।" }
+            say_as: { leads: to-lead }
+        steps:
+          - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
+          - { do: zoom, target: { text: "Budget: Spend at most INR 60,000 on this campaign" }, scale: 1.5, line: 0 }
+          - { do: zoom, target: { label: Number to track }, scale: 1.5, line: 1 }
+          - { do: select, target: { label: Number to track }, option: "Qualified leads (higher is better)", line: 1 }
+          - { do: ring, target: { label: Number to track }, line: 1 }
+      - id: starting-point
+        type: app
+        caption: { en: "A goal: where you start, where you want to be", hi: "एक लक्ष्य: कहाँ से शुरू, कहाँ पहुँचना है" }
+        say:
+          - en: Give it a starting point and a target. Twenty-seven serious enquiries so far, and ninety by the fifteenth of April, as an example.
+            hi: इसे एक शुरुआती बिंदु और एक टारगेट दीजिए। उदाहरण के लिए, अब तक सत्ताईस पक्की पूछताछ, और पंद्रह अप्रैल तक नब्बे।
+          - en: No starting point? The app asks you to say why. A missing number is never treated as zero!
+            hi: शुरुआती बिंदु नहीं है? तो ऐप पूछता है, क्यों नहीं। जो आँकड़ा है ही नहीं, उसे कभी शून्य नहीं माना जाता!
+        steps:
+          - { do: zoom, target: { label: Starting point, exact: true }, scale: 1.5, line: 0 }
+          - { do: type, target: { label: Starting point, exact: true }, text: "27", line: 0 }
+          - { do: type, target: { label: Target, exact: true }, text: "90", line: 0 }
+          - { do: click, target: { label: "No starting point? Say why" }, line: 1 }
+          - { do: ring, target: { css: "div:has(> label:has-text('No starting point? Say why'))" }, line: 1 }
+      - id: funnel-math
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Example · work backwards", hi: "उदाहरण · नतीजे से पीछे की तरफ़ गिनिए" }
+            title: { en: "Why ninety?", hi: "नब्बे क्यों?" }
+            value: 90
+            label: { en: "serious enquiries for 30 bookings, if 1 in 3 books", hi: "पक्की पूछताछ, 30 बुकिंग के लिए, अगर 3 में से 1 बुक करे" }
+            accent: { en: 30 bookings, hi: 30 बुकिंग }
+            line: 1
+            bars:
+              - { label: { en: "Serious enquiries", hi: "पक्की पूछताछ" }, value: 90, text: { en: "90", hi: "90" }, line: 1 }
+              - { label: { en: "Bookings", hi: "बुकिंग" }, value: 30, text: { en: "30", hi: "30" }, best: true, line: 0 }
+            source: "Example: one booking for every three qualified leads"
+        say:
+          - en: Why ninety? Work backwards from the outcome. Thirty bookings.
+            hi: नब्बे क्यों? नतीजे से पीछे की तरफ़ गिनिए। तीस बुकिंग।
+          - en: If one serious enquiry in three becomes a booking, that takes ninety enquiries.
+            hi: अगर हर तीन पक्की पूछताछ में से एक बुकिंग बनती है, तो इसके लिए नब्बे पूछताछ चाहिए।
+          - en: One in three is only an example. Use your own rate from last season. Now the AI has a number it can chase every week.
+            hi: तीन में से एक, यह सिर्फ़ उदाहरण है। अपना अनुपात पिछले सीज़न से निकालिए। अब AI के पास ऐसा आँकड़ा है जिसके पीछे वह हर हफ़्ते भाग सके।
+            speak: { hi: "तीन में से एक, यह सिर्फ़ उदाहरण है। अपना अनुपात पिछले सीज़न से निकालिए। अब ए आई के पास ऐसा आँकड़ा है जिसके पीछे वह हर हफ़्ते भाग सके।" }
+            say_as: { use: verb }
+      - id: weights
+        type: app
+        caption: { en: "Goals: how much each goal matters", hi: "Goals: कौन-सा लक्ष्य कितना ज़रूरी" }
+        setup:
+          # Nothing is saved: the two smaller goals are set with the keyboard, and the season's
+          # goal is left at 50 with the keyboard on its slider, ready to be raised on screen.
+          - { do: goto, route: /objectives }
+          - { do: click, target: { role: slider, name: "More Google reviews from happy families" } }
+          - { do: press, key: Home }
+          - { do: press, key: PageUp }
+          - { do: click, target: { role: slider, name: "More newsletter readers for next season" } }
+          - { do: press, key: Home }
+          - { do: press, key: PageUp }
+          - { do: press, key: PageUp }
+          - { do: click, target: { role: slider, name: "30 family bookings for May trips" } }
+          - { do: press, key: Home }
+          - { do: press, key: PageUp }
+          - { do: press, key: PageUp }
+          - { do: press, key: PageUp }
+          - { do: press, key: PageUp }
+          - { do: press, key: PageUp }
+        say:
+          - en: Back on Goals, here is the part that directs the AI. How much each goal matters.
+            hi: वापस Goals पर। यही वह हिस्सा है जो AI को दिशा देता है। How much each goal matters.
+            speak: { hi: "वापस गोल्स पर। यही वह हिस्सा है जो ए आई को दिशा देता है। हाउ मच ईच गोल मैटर्स." }
+          - en: Give May bookings seventy. Reviews, ten. The newsletter, twenty.
+            hi: मई की बुकिंग को सत्तर दीजिए। रिव्यू को दस। न्यूज़लेटर को बीस।
+          - en: The app turns your numbers into shares of a hundred percent. Raise one goal, and every other share shrinks. Just like your two hours a week.
+            hi: ऐप आपके आँकड़ों को सौ प्रतिशत के हिस्सों में बदल देता है। एक लक्ष्य बढ़ाइए, तो बाक़ी सबका हिस्सा घटता है। ठीक आपके हफ़्ते के दो घंटों की तरह।
+          - en: And the AI uses the split to choose what to work on first.
+            hi: और AI इसी बँटवारे से तय करता है कि पहले किस पर काम करना है।
+            speak: { hi: "और ए आई इसी बँटवारे से तय करता है कि पहले किस पर काम करना है।" }
+            say_as: { uses: verb }
+        steps:
+          - { do: scroll, target: { role: button, name: Save weights } }
+          - { do: zoom, target: { role: img, name: "Share of 100%" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { css: "li:has(input[aria-label='30 family bookings for May trips importance'])" }, line: 1 }
+          - { do: press, key: PageUp, line: 1 }
+          - { do: press, key: PageUp, line: 1 }
+          - { do: ring, target: { text: "they are scaled to make 100%" }, line: 2 }
+          - { do: ring, target: { role: img, name: "Share of 100%" }, line: 3 }
+
+  - id: evaluate
+    title: { en: "Does the plan follow your split?", hi: "क्या योजना आपके बँटवारे पर चलती है?" }
+    scenes:
+      - id: plan-mix
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Example: a month's entries, by the goal each serves", hi: "उदाहरण: महीने की एंट्री, हर एक किस लक्ष्य के लिए" }
+            kind: bar
+            unit: { en: entries, hi: एंट्री }
+            points:
+              - { x: { en: "May bookings", hi: "मई की बुकिंग" }, y: 14, label: { en: "14", hi: "14" } }
+              - { x: { en: "Newsletter", hi: "न्यूज़लेटर" }, y: 4, label: { en: "4", hi: "4" } }
+              - { x: { en: "Reviews", hi: "रिव्यू" }, y: 2, label: { en: "2", hi: "2" } }
+            highlight: { index: 0, text: { en: "70% weight: 14 of 20", hi: "70% वज़न, 20 में से 14 एंट्री" }, line: 1 }
+            source: "Example plan"
+            line: 0
+        say:
+          - en: Then check the AI against your split. The AI planner is told to give more entries to goals with more weight. And every entry names the goal it serves, and the number that will judge it.
+            hi: फिर AI के काम को अपने बँटवारे से मिलाइए। AI प्लानर को यही कहा गया है कि जिस लक्ष्य का वज़न ज़्यादा हो, उसे ज़्यादा एंट्री दे। और हर एंट्री बताती है कि वह किस लक्ष्य के लिए है, और कौन-सा आँकड़ा उसे परखेगा।
+            speak: { hi: "फिर ए आई के काम को अपने बँटवारे से मिलाइए। ए आई प्लानर को यही कहा गया है कि जिस लक्ष्य का वज़न ज़्यादा हो, उसे ज़्यादा एंट्री दे। और हर एंट्री बताती है कि वह किस लक्ष्य के लिए है, और कौन-सा आँकड़ा उसे परखेगा।" }
+          - en: In this example month, fourteen entries serve bookings, four the newsletter, two reviews. That plan listened. If reviews had half the month, send it back.
+            hi: इस उदाहरण वाले महीने में चौदह एंट्री बुकिंग के लिए हैं, चार न्यूज़लेटर के लिए, दो रिव्यू के लिए। इस योजना ने आपकी बात सुनी। अगर आधा महीना रिव्यू को मिलता, तो इसे लौटा दीजिए।
+      - id: goal-checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "A goal the AI can aim at", hi: "ऐसा लक्ष्य जिस पर AI निशाना साध सके" }
+            items:
+              - { icon: users, text: { en: "Only a customer can create it", hi: "इसे सिर्फ़ ग्राहक बना सकता है" }, tone: do, line: 0 }
+              - { icon: calendar, text: { en: "It has dates: from and to", hi: "इसमें तारीख़ें हैं: कब से कब तक" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "A number to track, with a starting point", hi: "ट्रैक करने का आँकड़ा, शुरुआती बिंदु के साथ" }, accent: { en: starting point, hi: शुरुआती बिंदु }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "A limit to respect", hi: "एक सीमा, जिसे मानना है" }, tone: do, line: 1 }
+              - { icon: circle-pause, text: { en: "Likes, views or posts as the goal", hi: "लाइक, व्यू या पोस्ट को लक्ष्य बनाना" }, tone: dont, line: 2 }
+        say:
+          - en: Before you trust any goal, check it. Can only a customer create it? Does it have dates?
+            hi: किसी भी लक्ष्य पर भरोसा करने से पहले उसे जाँचिए। क्या इसे सिर्फ़ ग्राहक बना सकता है? क्या इसमें तारीख़ें हैं?
+          - en: Does it have a number to track, a starting point, and a limit?
+            hi: क्या इसमें ट्रैक करने का आँकड़ा, शुरुआती बिंदु और एक सीमा है?
+          - en: And never make likes, views or posts the goal itself. They are signs along the road, not the finish line.
+            hi: और लाइक, व्यू या पोस्ट को कभी लक्ष्य मत बनाइए। वे रास्ते के निशान हैं, मंज़िल नहीं।
+
+  - id: apply
+    title: { en: "Your turn", hi: "अब आपकी बारी" }
+    scenes:
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "You can now", hi: "अब आप कर सकते हैं" }
+            lines:
+              - { text: { en: "Say what winning means.", hi: "बताना कि जीत का मतलब क्या है।" }, accent: { en: winning, hi: जीत }, line: 0 }
+              - { text: { en: "In a number the AI can chase.", hi: "ऐसे आँकड़े में, जिसके पीछे AI भाग सके।" }, line: 0 }
+              - { text: { en: "Next: same goal, opposite plans.", hi: "आगे: लक्ष्य एक, योजनाएँ उलटी।" }, small: true, line: 1 }
+        say:
+          - en: You can now tell your AI team what winning means, in a number it can chase and a limit it must keep. Do that for your own business today.
+            hi: अब आप अपनी AI टीम को बता सकते हैं कि जीत का मतलब क्या है। ऐसे आँकड़े में जिसके पीछे वह भागे, और ऐसी सीमा के साथ जो वह न तोड़े। आज ही अपने बिज़नेस के लिए यह कीजिए।
+            speak: { hi: "अब आप अपनी ए आई टीम को बता सकते हैं कि जीत का मतलब क्या है। ऐसे आँकड़े में जिसके पीछे वह भागे, और ऐसी सीमा के साथ जो वह न तोड़े। आज ही अपने बिज़नेस के लिए यह कीजिए।" }
+          - en: Next, a brand-new agency and a twenty-year-old one share the same goal, and need opposite plans. Which one are you?
+            hi: आगे, एक बिल्कुल नई एजेंसी और एक बीस साल पुरानी एजेंसी। लक्ष्य एक ही, पर योजनाएँ बिल्कुल उलटी। आप किस तरफ़ हैं?

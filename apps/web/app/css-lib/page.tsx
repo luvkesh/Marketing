@@ -217,7 +217,7 @@ export default function CssLibrary() {
           </div>
         </Section>
 
-        <Section id="glass" title="Glass" intro="Liquid glass: see-through, frosted, with a bright rim and a shine on top. It needs the wallpaper behind it to show.">
+        <Section id="glass" title="Glass" intro="Liquid glass: see-through, frosted, with a bright rim and a shine on top. It needs the wallpaper behind it to show. Its shadow (--mos-lift) is short on purpose: it fades out before the next card, so stacked cards never cut it.">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
             <div className="mos-liquid rounded-[22px] p-5">
               <p className="font-semibold">mos-liquid</p>
@@ -250,6 +250,12 @@ export default function CssLibrary() {
               <p className="glass-stat-value">₹0</p>
             </div>
           </div>
+          <div className="mt-4 flex max-w-md flex-col gap-3" data-testid="lib-stacked-glass">
+            <div className="mos-glass p-4 text-sm">Two panels, 12px apart.</div>
+            <div className="mos-glass p-4 text-sm text-fg-muted">
+              The shadow of the first fades out before this one starts.
+            </div>
+          </div>
         </Section>
 
         <Section id="buttons" title="Buttons" intro="Pills. The main action is emerald with a gold rim and shine; there is one per screen.">
@@ -272,7 +278,7 @@ export default function CssLibrary() {
           </Card>
         </Section>
 
-        <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below.">
+        <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below. A dropdown (mos-select) draws its own arrow, with room between it and the rounded end.">
           <Card className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field id="lib-name" label="Company name" hint="The name your customers know you by.">
               <Input id="lib-name" placeholder="Sunrise Holidays" />
@@ -403,6 +409,11 @@ export default function CssLibrary() {
               <Badge tone="warning">Waiting for you</Badge>
               <Badge tone="success">Live</Badge>
               <Badge tone="danger">Failed</Badge>
+            </div>
+            <div className="flex max-w-xs flex-wrap gap-2" data-testid="lib-badge-wrap">
+              <Badge tone="info" wrap>
+                Someone&apos;s own words, such as a long idea or https://example.com/a-very-long-link-that-would-run-out-of-its-card, wrap instead
+              </Badge>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="css-lib-compact-alert">
               <Button variant="secondary">Check now</Button>
@@ -1052,6 +1063,20 @@ export default function CssLibrary() {
           <div className="mos-drop" data-over="false">
             <strong>Drop a picture here</strong>
             <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+          </div>
+          <div className="mos-drop mt-4" data-over="false" data-chosen="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
+            <img src="/icon-192.png" alt="" className="mos-drop-thumb" />
+            <strong className="mos-drop-file">their-diwali-reel.png</strong>
+            <span>data-chosen=&quot;true&quot; with a picture chosen: mos-drop-thumb · mos-drop-file · mos-drop-buttons</span>
+            <div className="mos-drop-buttons">
+              <Button type="button" variant="secondary" size="sm">
+                Choose another
+              </Button>
+              <Button type="button" variant="secondary" size="sm">
+                Remove the picture
+              </Button>
+            </div>
           </div>
           <ul className="mos-inspos mt-4">
             <li className="mos-inspo">

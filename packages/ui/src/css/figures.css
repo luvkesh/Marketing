@@ -61,8 +61,7 @@
     background: var(--mos-hero-fill);
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.6) inset,
-      0 20px 50px -20px rgb(0 0 0 / 0.25),
-      0 2px 6px rgb(0 0 0 / 0.04);
+      var(--mos-shadow-md);
   }
   .mos-card-hero::before {
     content: "";

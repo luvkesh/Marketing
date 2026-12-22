@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
-import { autoStage } from "@/lib/inspirations";
+import { autoStage, dayAfter, isBareLink, topicFrom } from "@/lib/inspirations";
 import { postMarks } from "@/lib/publishing";
 import { plainZone } from "@/lib/sites";
 import { plainFieldNames, qaStanding, versionBadge, versionListBadge } from "@/lib/studio";
@@ -101,5 +101,25 @@ describe("the open version in the list of versions", () => {
     expect(versionListBadge("in_qa", "failed")).toEqual({ label: "Did not pass", tone: "danger" });
     expect(versionListBadge("in_qa", "pending").label).toBe("Being checked");
     expect(versionListBadge("approved", "passed").label).toBe(versionBadge("approved", "passed").label);
+  });
+});
+
+describe("a post made from an inspiration", () => {
+  it("tells a pasted link from an idea in words", () => {
+    expect(isBareLink("https://www.instagram.com/reels/DgNN33vhvXY/")).toBe(true);
+    expect(isBareLink("  www.example.com/a-post ")).toBe(true);
+    expect(isBareLink("A GTA 6 style meme")).toBe(false);
+    expect(isBareLink("Like https://example.com but ours")).toBe(false);
+  });
+  it("starts from the inspiration's words, never from a link", () => {
+    expect(topicFrom({ title: "A christmas themed video", note: "the snow" })).toBe("A christmas themed video");
+    expect(topicFrom({ title: "https://www.instagram.com/reels/DgNN33vhvXY/", note: "christmas theme" })).toBe("christmas theme");
+    expect(topicFrom({ title: "https://www.instagram.com/reels/DgNN33vhvXY/", note: null })).toBe("");
+    expect(topicFrom({ title: "x".repeat(400) })).toHaveLength(300);
+  });
+  it("plans it for the day after today, across a month and a year end", () => {
+    expect(dayAfter("2026-12-22")).toBe("2026-12-23");
+    expect(dayAfter("2026-12-31")).toBe("2027-01-01");
+    expect(dayAfter("2028-02-28")).toBe("2028-02-29");
   });
 });

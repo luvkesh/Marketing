@@ -122,7 +122,8 @@ export default async function WorkflowRun({
               <p className="text-sm text-fg-muted">This run has no tasks yet.</p>
             </Card>
           ) : (
-            <div className="flex gap-4 overflow-x-auto pb-2">
+            <div className="-mx-2 flex gap-4 overflow-x-auto px-2 pb-3 pt-1">
+              {/* A sideways scroller clips: the room around it keeps the cards' shadows whole. */}
               {columns.map((column, i) => (
                 <div key={column[0]?.depth ?? i} className="flex min-w-64 flex-col gap-2">
                   <h3 id={`step-${i + 1}`} className="text-[12px] uppercase tracking-wide text-fg-muted">

@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pytest
 
+from mos.objectives.weights import normalize
 from mos.opportunities import scoring
 from mos.opportunities.scoring import Inputs
 
@@ -146,7 +147,7 @@ def test_the_never_measured_factor_does_not_count_against_coverage() -> None:
     weights = scoring.default_weights()
     result = scoring.score(inputs(finding_grades=[], effort=None, risk=None), weights)
     assert (result.status, result.coverage) == ("ok", Decimal("0.5294"))
-    heavy_demand = scoring.normalize(
+    heavy_demand = normalize(
         {"objective_alignment": 10, "audience_fit": 10, "evidence_strength": 10,
          "demand_signal": 60, "effort": 5, "risk": 5}
     )  # fmt: skip

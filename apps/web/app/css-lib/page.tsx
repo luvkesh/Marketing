@@ -1132,7 +1132,8 @@ export default function CssLibrary() {
             <li className="mos-inspo">
               <span className="mos-inspo-kind">Something trending</span>
               <span className="mos-inspo-title">A GTA 6 style meme</span>
-              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
+              <span className="mos-inspo-note">A long note shows four lines at most; the whole note is in the tooltip.</span>
+              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title · mos-inspo-note</span>
             </li>
           </ul>
           <div className="mos-scout mt-4">
@@ -1191,6 +1192,7 @@ export default function CssLibrary() {
               </li>
             </ul>
             <span className="text-[13px] text-fg-muted">
+              mos-create-effort (the box&apos;s effort tiles: they share the row, one fact to a line) ·
               mos-create-files · mos-create-file (data-state sending or failed) · mos-create-file-video · mos-create-file-name ·
               mos-create-file-remove: the files in the Studio&apos;s one creation box (components/create-box.tsx), next to mos-drop,
               mos-chips for its links, Segmented for what to make and OptionTiles for the effort.

@@ -16,6 +16,8 @@ import { withOffset } from "@/lib/publishing";
 import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS } from "@/lib/assets";
 import {
   allLinks,
+  type BoxState,
+  earlyFields,
   inspirationCount,
   isMake,
   MAX_INSPIRATIONS,
@@ -708,7 +710,7 @@ export async function fixQaFindings(
  * a video starts from the first picture; a post covers the words, the links and the pictures
  * as inspirations, and goes on the calendar for the day chosen.
  */
-export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<BoxState> {
   const make = text(form, "make");
   if (!isMake(make)) return { error: "Choose what to make." };
   const words = text(form, "words");
@@ -750,6 +752,7 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
     if (result.error) return problemState(result.error);
     revalidatePath(`/o/${org}/b/${brand}`, "layout");
     return {
+      made: { href: `/o/${org}/b/${brand}/assets/${result.data.asset.id}`, label: "See the picture" },
       ok: result.data.reused
         ? `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`
         : `Made "${result.data.asset.title}". It is in your media library once its checks finish.`,
@@ -778,11 +781,14 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
     });
     if (result.error) return problemState(result.error);
     revalidatePath(`/o/${org}/b/${brand}`, "layout");
+    const made = { href: `/o/${org}/b/${brand}/assets/${result.data.asset.id}`, label: "See the video" };
     if (result.data.version)
       return {
+        made,
         ok: `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`,
       };
     return {
+      made,
       ok: result.data.reused
         ? `"${result.data.asset.title}" is already being made from the same words.`
         : `Started "${result.data.asset.title}". A video takes a few minutes; it shows in your media library once it is made and checked.`,
@@ -866,6 +872,18 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
   return {
     ok: "It is on your calendar, and your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post.",
   };
+}
+
+/**
+ * The creation box pressed before the page's scripts were ready: the browser posts the form by
+ * itself (no files can be in it yet), and this does the same as the page's own submit. On a
+ * problem the words come back, so nothing typed is lost when the page is shown again.
+ */
+export async function makeFromBoxEarly(org: string, brand: string, _prev: BoxState, form: FormData): Promise<BoxState> {
+  const fields = earlyFields(form);
+  const result = await makeFromBox(org, brand, {}, fields);
+  if (result.ok) return result;
+  return { ...result, words: text(fields, "words"), make: text(fields, "make") };
 }
 
 /** A file put in the creation box is the brand's own to post: its licence says so. */

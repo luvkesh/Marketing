@@ -523,6 +523,15 @@ def sku_of(product: dict[str, Any]) -> str:
     return f"web-{base or 'product'}"[:100]
 
 
+# A picture refused for these may be ticked again: robots.txt no longer stops a picture a
+# person ticked (ADR-040), and a site that was down may be back. Every other outcome stands.
+ASK_AGAIN: Final = frozenset({"robots_txt", "unavailable"})
+
+
+def _may_ask_again(line: dict[str, Any]) -> bool:
+    return line.get("status") == "refused" and line.get("reason") in ASK_AGAIN
+
+
 async def keep(
     session: AsyncSession,
     ctx: OrgContext,
@@ -620,7 +629,7 @@ async def keep(
             key = LISTS[kind]
             previous = [str(v) for v in kept.get(kind) or []]
             kept[kind] = previous + [str(x[key]) for x in items if str(x[key]) not in previous]
-    asked = {str(m.get("url")) for m in kept.get("media") or []}
+    asked = {str(m.get("url")) for m in kept.get("media") or [] if not _may_ask_again(m)}
     media = [
         {"url": x["url"], "kind": kind, "alt": x.get("alt"), "owned": picks.pictures_owned}
         for kind, items in (("logo", logos), ("image", images))
@@ -630,7 +639,12 @@ async def keep(
     for m in media:
         m["status"] = "requested"
     if media:
-        kept["media"] = [*(kept.get("media") or []), *media]
+        again = {str(m["url"]) for m in media}
+        # A picture asked for again replaces its earlier, refused line.
+        kept["media"] = [
+            *(m for m in kept.get("media") or [] if str(m.get("url")) not in again),
+            *media,
+        ]
     row.applied = kept
     row.applied_by = ctx.user_id or ctx.actor_id
     row.applied_at = datetime.now(UTC)

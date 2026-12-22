@@ -138,7 +138,10 @@ _polly: Any = None
 
 
 def polly_ready() -> bool:
-    """Whether AWS credentials are at hand for Polly."""
+    """Whether AWS credentials are at hand for Polly. MOSVIDEO_POLLY=off says no (a machine
+    whose AWS keys are for something else: the stand-in voice speaks, and the build says so)."""
+    if os.environ.get("MOSVIDEO_POLLY", "").lower() == "off":
+        return False
     try:
         import boto3
 

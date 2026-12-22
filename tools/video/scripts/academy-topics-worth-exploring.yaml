@@ -1,0 +1,287 @@
+format: 1
+id: academy-topics-worth-exploring
+kind: academy
+title:
+  en: "Catch a rising topic before everyone else"
+  hi: "बढ़ता हुआ विषय, सबसे पहले पकड़िए"
+summary:
+  en: "AutoGrow X catches topics two ways: searches measured rising on your own site, and big moments your AI team knows are coming. Learn to tell a signal from a guess, and keep only the topics that fit what you sell and the campaign you are running."
+  hi: "AutoGrow X विषय दो तरह से पकड़ता है: आपकी अपनी साइट पर नापी गई बढ़ती खोजें, और वे बड़े मौक़े जो आपकी AI टीम जानती है कि आने वाले हैं। सबूत और अंदाज़े का फ़र्क़ पहचानिए, और सिर्फ़ वही विषय रखिए जो आपके काम और आपके कैंपेन से मेल खाते हों।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-rising-searches
+music: upbeat
+narrator: aoede
+icon: flame
+sources:
+  - { title: "Amul girl (Wikipedia; the campaign was conceived in 1967 and comments on events of national importance; a 2011 hoarding was pulled down in Pune; read 22 Dec 2026)", url: "https://en.wikipedia.org/wiki/Amul_girl" }
+  - { title: "AutoGrow X Trends: how rising searches are found (the app's own rule, search-trend@1)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "Early is everything", hi: "जो पहले पहुँचा, वही दिखा" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The Amul girl", hi: "अमूल गर्ल" }
+            lines:
+              - { text: { en: "India starts talking.", hi: "देश में बात शुरू होती है।" }, line: 0 }
+              - { text: { en: "She is already on the hoarding.", hi: "वह पहले से होर्डिंग पर है।" }, accent: { en: already, hi: पहले से }, line: 0 }
+              - { text: { en: "Come late, and nobody notices.", hi: "देर से पहुँचे, तो कोई नहीं देखता।" }, line: 1 }
+              - { text: { en: "How do you get there that early?", hi: "इतनी जल्दी आप कैसे पहुँचें?" }, small: true, line: 2 }
+        say:
+          - en: Think of the Amul girl. Since the nineteen sixties, when India starts talking about something, she is already on a hoarding with a line about it.
+            hi: अमूल गर्ल को याद कीजिए। उन्नीस सौ साठ के दशक से, देश में जब भी किसी बात की चर्चा शुरू होती है, वह उस पर एक लाइन के साथ पहले से होर्डिंग पर होती है।
+            speak: { en: "Think of the [Amul](/əmˈul/) girl. Since the nineteen sixties, when India starts talking about something, she is already on a hoarding with a line about it." }
+          - en: That is the power of being early. Once every brand is posting about a topic, nobody stands out.
+            hi: यही है जल्दी पहुँचने की ताक़त। जब हर ब्रांड उसी विषय पर पोस्ट करने लगे, तब कोई अलग नहीं दिखता।
+          - en: Amul has an ad agency for this. You have two hours a week. So how do you get there that early?
+            hi: अमूल के पास इसके लिए एक विज्ञापन एजेंसी है। आपके पास हफ़्ते में दो घंटे हैं। तो इतनी जल्दी आप कैसे पहुँचें?
+            speak: { en: "[Amul](/əmˈul/) has an ad agency for this. You have two hours a week. So how do you get there that early?" }
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays, this season", hi: "Sunrise Holidays, इस सीज़न" }
+            steps:
+              - { icon: target, title: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, note: { en: "Posts planned weeks ahead", hi: "पोस्ट हफ़्तों पहले तय" }, line: 0 }
+              - { icon: flame, title: { en: "Topics move in days", hi: "विषय दिनों में बदलते हैं" }, note: { en: "Nobody can watch all day", hi: "दिन भर नज़र कौन रखे" }, line: 1 }
+              - { icon: ai-team, title: { en: "The AI team watches", hi: "नज़र AI टीम रखती है" }, note: { en: "You choose", hi: "चुनते आप हैं" }, best: true, line: 2 }
+            source: "Example business"
+        say:
+          - en: Sunrise Holidays has a summer campaign to fill. Thirty family bookings by the fifteenth of April, with posts planned weeks ahead.
+            hi: Sunrise Holidays का गर्मियों का कैंपेन चल रहा है। पंद्रह अप्रैल तक तीस फ़ैमिली बुकिंग चाहिए, और पोस्ट हफ़्तों पहले से तय हैं।
+            speak: { hi: "सनराइज़ हॉलिडेज़ का गर्मियों का कैंपेन चल रहा है। पंद्रह अप्रैल तक तीस फ़ैमिली बुकिंग चाहिए, और पोस्ट हफ़्तों पहले से तय हैं।" }
+          - en: But topics move in days. And nobody at Sunrise can watch the internet all day.
+            hi: पर विषय तो दिनों में बदल जाते हैं। और Sunrise में दिन भर इंटरनेट पर नज़र रखने का समय किसी के पास नहीं।
+            speak: { hi: "पर विषय तो दिनों में बदल जाते हैं। और सनराइज़ में दिन भर इंटरनेट पर नज़र रखने का समय किसी के पास नहीं।" }
+          - en: So the AI team does the watching. The owner does what it cannot. Deciding which topic is worth a post.
+            hi: इसलिए नज़र AI टीम रखती है। मालिक के हिस्से वह काम आता है जो AI टीम नहीं कर सकती। यह तय करना कि कौन-सा विषय पोस्ट के लायक़ है।
+            speak: { hi: "इसलिए नज़र ए आई टीम रखती है। मालिक के हिस्से वह काम आता है जो ए आई टीम नहीं कर सकती। यह तय करना कि कौन-सा विषय पोस्ट के लायक़ है।" }
+
+  - id: concept
+    title: { en: "A signal, or a guess?", hi: "सबूत, या अंदाज़ा?" }
+    scenes:
+      - id: two-kinds
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways AutoGrow\u00A0X catches a topic", hi: "AutoGrow\u00A0X विषय दो तरह से पकड़ता है" }
+            left:
+              label: { en: A guess, hi: अंदाज़ा }
+              text: { en: "Spotted by your AI team: launches, films, matches, viral formats it knows are coming", hi: "आपकी AI टीम की नज़र में: लॉन्च, फ़िल्में, मैच, वायरल फ़ॉर्मैट, जो उसे पता है कि आने वाले हैं" }
+              note: { en: "From what it knows. No data behind it", hi: "उसकी जानकारी से। पीछे कोई डेटा नहीं" }
+              line: 0
+            right:
+              label: { en: A signal, hi: सबूत }
+              text: { en: "Rising in your searches: counted on your own site, from Search Console", hi: "आपकी खोजों में बढ़त: आपकी अपनी साइट पर गिनी हुई, Search Console से" }
+              accent: { en: "counted on your own site", hi: "आपकी अपनी साइट पर गिनी हुई" }
+              note: { en: "Worked out in code, not by a model", hi: "कोड से निकला, किसी मॉडल से नहीं" }
+              line: 1
+            verdict: { text: { en: "Both are useful. Only one is proof.", hi: "दोनों काम के हैं। सबूत सिर्फ़ एक है।" }, line: 2 }
+            source: "How AutoGrow X works"
+        say:
+          - en: AutoGrow X catches topics in two ways, and you should know which is which. The first is a guess. Your AI team names big moments coming up, from what it knows, with no data behind it.
+            hi: AutoGrow X विषय दो तरह से पकड़ता है, और आपको दोनों का फ़र्क़ पता होना चाहिए। पहला अंदाज़ा है। आपकी AI टीम आने वाले बड़े मौक़े बताती है, अपनी जानकारी से, जिसके पीछे कोई डेटा नहीं।
+            speak: { hi: "ऑटोग्रो एक्स विषय दो तरह से पकड़ता है, और आपको दोनों का फ़र्क़ पता होना चाहिए। पहला अंदाज़ा है। आपकी ए आई टीम आने वाले बड़े मौक़े बताती है, अपनी जानकारी से, जिसके पीछे कोई डेटा नहीं।" }
+          - en: The second is a signal. Trends counts the searches rising on your own site, from your Search Console data. Worked out in code, not by a model.
+            hi: दूसरा सबूत है। Trends आपकी अपनी साइट पर बढ़ती खोजें गिनता है, आपके Search Console डेटा से। यह हिसाब कोड करता है, कोई मॉडल नहीं।
+            speak: { hi: "दूसरा सबूत है। ट्रेंड्स आपकी अपनी साइट पर बढ़ती खोजें गिनता है, आपके सर्च कंसोल डेटा से। यह हिसाब कोड करता है, कोई मॉडल नहीं।" }
+          - en: Both are useful. Only one is proof.
+            hi: दोनों काम के हैं। सबूत सिर्फ़ एक है।
+      - id: rule
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "How Trends decides", hi: "Trends कैसे तय करता है" }
+            items:
+              - { icon: calendar, text: { en: "Listed on all 7 days, with 100 impressions or more that week", hi: "सातों दिन लिस्ट में, और उस हफ़्ते 100 या ज़्यादा इम्प्रेशन" }, accent: { en: all 7 days, hi: सातों दिन }, tone: do, line: 0 }
+              - { icon: trending-up, text: { en: "Rising: up 50% or more on the week before", hi: "Rising: पिछले हफ़्ते से 50% या ज़्यादा बढ़त" }, accent: { en: Rising, hi: Rising }, tone: do, line: 1 }
+              - { icon: sparkles, text: { en: "New this week: not listed at all the week before", hi: "New this week: पिछले हफ़्ते लिस्ट में था ही नहीं" }, accent: { en: New this week, hi: New this week }, tone: do, line: 2 }
+            source: "AutoGrow X Trends rule (search-trend@1)"
+        say:
+          - en: Here is the rule Trends follows. A search must be listed on all of the last seven days, with at least a hundred impressions in that week.
+            hi: Trends इस नियम पर चलता है। खोज पिछले सातों दिन लिस्ट में होनी चाहिए, और उस हफ़्ते में उसके कम से कम सौ इम्प्रेशन होने चाहिए।
+            speak: { hi: "ट्रेंड्स इस नियम पर चलता है। खोज पिछले सातों दिन लिस्ट में होनी चाहिए, और उस हफ़्ते में उसके कम से कम सौ इम्प्रेशन होने चाहिए।" }
+          - en: If it grew by half or more on the week before, it is marked Rising.
+            hi: अगर वह पिछले हफ़्ते के मुक़ाबले डेढ़ गुना या उससे ज़्यादा हो गई, तो उस पर Rising लिखा आता है।
+            speak: { hi: "अगर वह पिछले हफ़्ते के मुक़ाबले डेढ़ गुना या उससे ज़्यादा हो गई, तो उस पर राइज़िंग लिखा आता है।" }
+          - en: And if it was not listed at all the week before, it is marked New this week. Not listed is not zero, so the app never invents a growth number.
+            hi: और अगर पिछले हफ़्ते वह लिस्ट में थी ही नहीं, तो उस पर New this week लिखा आता है। लिस्ट में न होने का मतलब शून्य नहीं है, इसलिए ऐप बढ़त का कोई आँकड़ा अपनी तरफ़ से नहीं बनाता।
+            speak: { hi: "और अगर पिछले हफ़्ते वह लिस्ट में थी ही नहीं, तो उस पर न्यू दिस वीक लिखा आता है। लिस्ट में न होने का मतलब शून्य नहीं है, इसलिए ऐप बढ़त का कोई आँकड़ा अपनी तरफ़ से नहीं बनाता।" }
+
+  - id: direct
+    title: { en: "Tell it what to watch", hi: "बताइए कि नज़र किस पर रखनी है" }
+    scenes:
+      - id: context
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "No prompt. You direct it by setup.", hi: "प्रॉम्प्ट नहीं। दिशा सेटअप से मिलती है।" }
+            steps:
+              - { icon: building, title: { en: What you sell, hi: आप क्या बेचते हैं }, note: { en: "And where you sell it", hi: "और कहाँ बेचते हैं" }, line: 0 }
+              - { icon: search, title: { en: Your own name, hi: आपका अपना नाम }, note: { en: "Under Search terms", hi: "Search terms में" }, line: 1 }
+              - { icon: party-popper, title: { en: Your festivals, hi: आपके त्योहार }, note: { en: "And seasons ahead", hi: "और आने वाले सीज़न" }, line: 2 }
+              - { icon: binoculars, title: { en: Your competitors, hi: आपके कॉम्पिटिटर }, note: { en: "The ones you watch", hi: "जिन पर आप नज़र रखते हैं" }, line: 2 }
+        say:
+          - en: You do not type a prompt for trends. You direct the AI through what it knows about you. What you sell, and where you sell it.
+            hi: ट्रेंड के लिए आप कोई प्रॉम्प्ट नहीं लिखते। AI को दिशा उसी से मिलती है जो वह आपके बारे में जानता है। आप क्या बेचते हैं, और कहाँ बेचते हैं।
+            speak: { hi: "ट्रेंड के लिए आप कोई प्रॉम्प्ट नहीं लिखते। ए आई को दिशा उसी से मिलती है जो वह आपके बारे में जानता है। आप क्या बेचते हैं, और कहाँ बेचते हैं।" }
+          - en: Your own name goes under Search terms, so searches for you are left out of Trends.
+            hi: आपका अपना नाम Search terms में जाता है, ताकि आपके नाम की खोजें Trends में न गिनी जाएँ।
+            speak: { hi: "आपका अपना नाम सर्च टर्म्स में जाता है, ताकि आपके नाम की खोजें ट्रेंड्स में न गिनी जाएँ।" }
+          - en: Then your festivals, and the competitors you watch. Sharper setup, sharper topics.
+            hi: फिर आपके त्योहार, और वे कॉम्पिटिटर जिन पर आप नज़र रखते हैं। सेटअप जितना साफ़, विषय उतने सटीक।
+      - id: trends-page
+        type: app
+        route: /trends
+        caption: { en: "Trends, with sample searches", hi: "Trends, सैंपल खोजों के साथ" }
+        say:
+          - en: This is Trends, with this demo's sample searches.
+            hi: यह Trends है, इस डेमो की सैंपल खोजों के साथ।
+            speak: { hi: "यह ट्रेंड्स है, इस डेमो की सैंपल खोजों के साथ।" }
+          - en: Goa monsoon packages, marked Rising.
+            hi: Goa monsoon packages, जिस पर Rising लिखा है।
+            speak: { hi: "गोवा मानसून पैकेजेज़, जिस पर राइज़िंग लिखा है।" }
+          - en: And the proof is written out. A hundred and forty impressions one week, three hundred and fifty the next. Up a hundred and fifty percent.
+            hi: और सबूत सामने लिखा है। एक हफ़्ते में एक सौ चालीस इम्प्रेशन, अगले में साढ़े तीन सौ। यानी डेढ़ सौ प्रतिशत की बढ़त।
+          - en: Below it, kedarnath helicopter booking, New this week.
+            hi: उसके नीचे, kedarnath helicopter booking, New this week।
+            speak: { en: "Below it, [kedarnath](/kˌAdɑɹnˈɑθ/) helicopter booking, New this week.", hi: "उसके नीचे, केदारनाथ हेलिकॉप्टर बुकिंग, न्यू दिस वीक।" }
+          - en: And the week before says not listed. Never zero.
+            hi: और पिछले हफ़्ते के आगे लिखा है, not listed। शून्य कभी नहीं।
+            speak: { hi: "और पिछले हफ़्ते के आगे लिखा है, नॉट लिस्टेड। शून्य कभी नहीं।" }
+        steps:
+          - { do: zoom, target: { role: heading, name: goa monsoon packages }, scale: 1.2, line: 0 }
+          - { do: ring, target: { text: Rising, exact: true }, line: 1 }
+          # The whole card: a ring round the sentence alone cuts through the lines above and below it.
+          # The two numbers, not the whole card: on a phone the camera would travel to its empty side.
+          - { do: ring, target: { css: '[data-testid="trend"] >> text="140"' }, line: 2 }
+          - { do: ring, target: { css: '[data-testid="trend"] >> text="350"' }, line: 2 }
+          - { do: ring, target: { text: New this week, exact: true }, line: 3 }
+          - { do: ring, target: { text: not listed, exact: true }, line: 4 }
+
+  - id: evaluate
+    title: { en: "Worth a post, or just noise?", hi: "पोस्ट के लायक़, या बस शोर?" }
+    scenes:
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you keep a topic", hi: "कोई विषय रखने से पहले" }
+            items:
+              - { icon: shopping-bag, text: { en: "It fits what you sell", hi: "आपके काम से मेल खाता है" }, tone: do, line: 0 }
+              - { icon: calendar, text: { en: "It fits this campaign's dates", hi: "इस कैंपेन की तारीख़ों में फ़िट बैठता है" }, accent: { en: this campaign, hi: इस कैंपेन }, tone: do, line: 1 }
+              - { icon: search, text: { en: "You checked the AI's date yourself", hi: "AI की बताई तारीख़ आपने ख़ुद जाँची" }, tone: do, line: 2 }
+              - { icon: shield-check, text: { en: "A tragedy, a controversy, or someone's logo", hi: "कोई हादसा, विवाद, या किसी और का लोगो" }, tone: dont, line: 3 }
+            source: "Amul hoarding, Pune, 2011: Wikipedia, Amul girl"
+        say:
+          - en: Rising is not the same as right for you. So, four checks. Does it fit what you sell? Goa packages, yes. Helicopter bookings to Kedarnath, no.
+            hi: बढ़ता हुआ विषय, आपके लिए सही विषय हो, यह ज़रूरी नहीं। इसलिए चार बातें जाँचिए। क्या यह आपके काम से मेल खाता है? गोवा पैकेज, हाँ। केदारनाथ की हेलिकॉप्टर बुकिंग, नहीं।
+            speak: { en: "Rising is not the same as right for you. So, four checks. Does it fit what you sell? Goa packages, yes. Helicopter bookings to [Kedarnath](/kˌAdɑɹnˈɑθ/), no." }
+          - en: Does it fit this campaign? Monsoon comes after May. So keep it as an idea for later.
+            hi: क्या यह इस कैंपेन में फ़िट बैठता है? मानसून तो मई के बाद आता है। इसलिए इसे आगे के लिए आइडिया बनाकर रखिए।
+          - en: If your AI team spotted it, the tile says, AI's suggestion, check it. So check the date yourself.
+            hi: अगर विषय आपकी AI टीम ने पकड़ा है, तो उस पर लिखा होता है, AI's suggestion, check it। यानी तारीख़ आप ख़ुद जाँचिए।
+            speak: { hi: "अगर विषय आपकी ए आई टीम ने पकड़ा है, तो उस पर लिखा होता है, ए आईज़ सजेशन, चेक इट। यानी तारीख़ आप ख़ुद जाँचिए।" }
+          - en: And stay away from tragedies, controversies and other people's logos. Even Amul had a hoarding pulled down in Pune, over a political joke.
+            hi: और हादसों, विवादों और दूसरों के लोगो से दूर रहिए। पुणे में अमूल का भी एक होर्डिंग उतार दिया गया था, एक राजनीतिक मज़ाक़ की वजह से।
+            speak: { en: "And stay away from tragedies, controversies and other people's logos. Even [Amul](/əmˈul/) had a hoarding pulled down in Pune, over a political joke." }
+      - id: rate
+        type: app
+        caption: { en: "Rate it, then make it an idea", hi: "रेट कीजिए, फिर आइडिया बनाइए" }
+        say:
+          - en: Back on Trends, you rate each search. How relevant is it to the brand? Very, somewhat, or a little.
+            hi: वापस Trends पर, हर खोज को आप रेट करते हैं। ब्रांड के लिए यह कितनी काम की है? बहुत, कुछ हद तक, या थोड़ी-सी।
+            speak: { hi: "वापस ट्रेंड्स पर, हर खोज को आप रेट करते हैं। ब्रांड के लिए यह कितनी काम की है? बहुत, कुछ हद तक, या थोड़ी-सी।" }
+          - en: Helicopter bookings? For Sunrise, a little. Goa was different. Sunrise rated it very relevant, and pressed Make it an idea.
+            hi: हेलिकॉप्टर बुकिंग? Sunrise के लिए, थोड़ी-सी। गोवा की बात अलग थी। Sunrise ने उसे बहुत काम की माना, और Make it an idea दबा दिया।
+            speak: { hi: "हेलिकॉप्टर बुकिंग? सनराइज़ के लिए, थोड़ी-सी। गोवा की बात अलग थी। सनराइज़ ने उसे बहुत काम की माना, और मेक इट ऐन आइडिया दबा दिया।" }
+          - en: So it joined their ideas, and a page was planned from it.
+            hi: तो वह उनके आइडिया में जुड़ गई, और उससे एक पेज प्लान हुआ।
+            speak: { hi: "तो वह उनके आइडिया में जुड़ गई, और उससे एक पेज प्लान हुआ।" }
+          - en: Brief drafted. That page goes live only after its checks and approvals.
+            hi: Brief drafted, यानी ब्रीफ़ तैयार है। यह पेज जाँच और मंज़ूरी के बाद ही लाइव होगा।
+            speak: { hi: "ब्रीफ़ ड्राफ़्टेड, यानी ब्रीफ़ तैयार है। यह पेज जाँच और मंज़ूरी के बाद ही लाइव होगा।" }
+            say_as: { live: on-air }
+        steps:
+          - { do: zoom, target: { label: "How relevant is it to the brand?" }, scale: 1.2, line: 0 }
+          - { do: select, target: { label: "How relevant is it to the brand?" }, option: A little relevant, line: 1 }
+          - { do: ring, target: { role: heading, name: goa monsoon packages }, line: 1 }
+          - { do: ring, target: { testid: trend-page }, line: 2 }
+          - { do: ring, target: { text: Brief drafted, exact: true }, line: 3 }
+      - id: caught
+        type: app
+        setup:
+          - { do: goto, route: /studio }
+          - { do: scroll, target: { role: heading, name: Caught for you } }
+          - { do: scroll, y: 270 }
+        caption: { en: "Studio › Caught for you", hi: "Studio › Caught for you" }
+        say:
+          - en: In Studio, Caught for you gathers what your AI team noticed by itself.
+            hi: Studio में, Caught for you वह सब दिखाता है जो आपकी AI टीम ने ख़ुद पकड़ा।
+            speak: { hi: "स्टूडियो में, कॉट फ़ॉर यू वह सब दिखाता है जो आपकी ए आई टीम ने ख़ुद पकड़ा।" }
+          - en: Here, festivals ahead. Holi is one of them.
+            hi: यहाँ, आने वाले त्योहार हैं। होली उनमें से एक है।
+          - en: Ask what's coming up, and it names big launches, films, sporting events and viral trends for you. Those are the guesses.
+            hi: Ask what's coming up दबाइए, तो वह आपके लिए बड़े लॉन्च, फ़िल्में, खेल के इवेंट और वायरल ट्रेंड बताती है। ये हुए अंदाज़े।
+            speak: { hi: "आस्क व्हाट्स कमिंग अप दबाइए, तो वह आपके लिए बड़े लॉन्च, फ़िल्में, खेल के इवेंट और वायरल ट्रेंड बताती है। ये हुए अंदाज़े।" }
+          - en: When one fits, use it as an inspiration. Your AI team is told to cover it, and the post still waits for your approval.
+            hi: जब कोई विषय जम जाए, तो उसे इंस्पिरेशन बना लीजिए। आपकी AI टीम को उसे पोस्ट में लेने को कहा जाता है, और वह पोस्ट फिर भी आपकी मंज़ूरी का इंतज़ार करती है।
+            speak: { hi: "जब कोई विषय जम जाए, तो उसे इंस्पिरेशन बना लीजिए। आपकी ए आई टीम को उसे पोस्ट में लेने को कहा जाता है, और वह पोस्ट फिर भी आपकी मंज़ूरी का इंतज़ार करती है।" }
+            say_as: { use: verb }
+        steps:
+          # The whole tile, when Holi is said: a ring round the name alone cuts through the date under it.
+          - { do: zoom, target: { css: '[data-testid="caught"]:has-text("Holi")' }, scale: 1.2, line: 0 }
+          - { do: ring, target: { css: '[data-testid="caught"]:has-text("Holi")' }, line: 1 }
+          - { do: hover, target: { role: button, name: "Ask what's coming up" }, line: 2 }
+          - { do: ring, target: { role: button, name: Use as inspiration, nth: 2 }, line: 3 }
+
+  - id: apply
+    title: { en: "Keep one, make one", hi: "एक रखिए, एक बनाइए" }
+    scenes:
+      - id: next-steps
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "This week", hi: "इस हफ़्ते" }
+            steps:
+              - { icon: flame, title: { en: Open Trends, hi: Trends खोलिए }, note: { en: "Rate what is rising", hi: "बढ़ती खोजों को रेट कीजिए" }, line: 0 }
+              - { icon: sparkles, title: { en: Ask what's coming up, hi: Ask what's coming up }, note: { en: "Check every date", hi: "हर तारीख़ जाँचिए" }, line: 1 }
+              - { icon: target, title: { en: Judge by the goal, hi: लक्ष्य से परखिए }, note: { en: "Enquiries for May", hi: "मई के लिए पूछताछ" }, best: true, line: 2 }
+        say:
+          - en: So, this week. Open Trends, rate what is rising, and make one idea.
+            hi: तो इस हफ़्ते। Trends खोलिए, बढ़ती खोजों को रेट कीजिए, और एक आइडिया बनाइए।
+            speak: { hi: "तो इस हफ़्ते। ट्रेंड्स खोलिए, बढ़ती खोजों को रेट कीजिए, और एक आइडिया बनाइए।" }
+          - en: In Studio, ask what's coming up, and check every date before you use one.
+            hi: Studio में Ask what's coming up दबाइए, और कोई भी विषय लेने से पहले उसकी तारीख़ जाँचिए।
+            speak: { hi: "स्टूडियो में आस्क व्हाट्स कमिंग अप दबाइए, और कोई भी विषय लेने से पहले उसकी तारीख़ जाँचिए।" }
+            say_as: { use: verb }
+          - en: Then judge the post by its goal. Did it bring enquiries for May? Not, did it feel trendy.
+            hi: फिर पोस्ट को उसके लक्ष्य से परखिए। क्या उससे मई के लिए पूछताछ आई? यह नहीं कि वह कितनी ट्रेंडी लगी।
+      - id: teaser
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "The AI watches.", hi: "नज़र AI रखता है।" }, line: 0 }
+              - { text: { en: "You choose.", hi: "चुनते आप हैं।" }, accent: { en: You choose, hi: चुनते आप हैं }, line: 0 }
+              - { text: { en: "Next: make AI sound like you.", hi: "आगे: AI बोले, तो आप जैसा।" }, small: true, line: 1 }
+        say:
+          - en: The AI watches. You choose. And a signal you can measure beats a guess you cannot.
+            hi: नज़र AI रखता है। चुनते आप हैं। और जिस सबूत को नापा जा सके, वह हर अंदाज़े से भारी है।
+            speak: { hi: "नज़र ए आई रखता है। चुनते आप हैं। और जिस सबूत को नापा जा सके, वह हर अंदाज़े से भारी है।" }
+          - en: Next. A topic is only half a post. How do you make your AI sound like you, and not like every other brand?
+            hi: आगे। विषय तो पोस्ट का बस आधा हिस्सा है। AI को ऐसा कैसे बनाएँ कि वह आपकी तरह बोले, हर दूसरे ब्रांड की तरह नहीं?
+            speak: { hi: "आगे। विषय तो पोस्ट का बस आधा हिस्सा है। ए आई को ऐसा कैसे बनाएँ कि वह आपकी तरह बोले, हर दूसरे ब्रांड की तरह नहीं?" }

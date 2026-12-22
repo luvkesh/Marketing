@@ -1,0 +1,330 @@
+format: 1
+id: academy-what-buyers-search
+kind: academy
+title:
+  en: "Ask AI what buyers search for before they book"
+  hi: "बुकिंग से पहले ग्राहक क्या खोजते हैं, AI से पूछिए"
+title_speak: { hi: "बुकिंग से पहले ग्राहक क्या खोजते हैं, ए आई से पूछिए" }
+summary:
+  en: "Shoppers search many times before they buy, and every search says what they want. Learn the four kinds of search intent, ask AutoGrow X's AI keyword analyst a question it can answer, and judge each topic it finds before you accept it."
+  hi: "ख़रीदने से पहले ग्राहक कई बार खोजते हैं, और हर खोज बताती है कि उन्हें क्या चाहिए। सर्च इंटेंट के चार प्रकार समझिए, AutoGrow X के AI कीवर्ड एनालिस्ट से ऐसा सवाल पूछिए जिसका जवाब मिल सके, और उसके हर विषय को मानने से पहले परखिए।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: demo-business
+music: bright
+narrator: michael
+icon: search
+sources:
+  - { title: "Google India Team: Decoding India's two-speed festive shopper (blog.google, 8 Oct 2026; Google-commissioned Ipsos Shopping Moments Study, India, Sept-Nov 2025, n=2450; read 22 Dec 2026)", url: "https://blog.google/intl/en-in/products/google-companies/decoding-indias-two-speed-festive-shopper-how-ai-search-and-youtube-drive-the-cart/" }
+
+chapters:
+  - id: challenge
+    title: { en: "Eight searches before one booking", hi: "एक बुकिंग से पहले आठ खोजें" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "India's festive shoppers", hi: "भारत के त्योहारी ख़रीदार" }
+            title: { en: "Before they buy, they search", hi: "ख़रीदने से पहले, खोज" }
+            value: 8
+            suffix: { en: "+", hi: "+" }
+            label: { en: "online searches on average, and nearly eight videos", hi: "औसतन ऑनलाइन खोजें, और क़रीब आठ वीडियो" }
+            accent: { en: "nearly eight videos", hi: "क़रीब आठ वीडियो" }
+            source: "Ipsos Shopping Moments Study for Google, India, Sept-Nov 2025 (shoppers who explore before buying)"
+            line: 0
+            bars:
+              - { label: { en: "Online searches", hi: "ऑनलाइन खोजें" }, value: 8, text: { en: "over 8", hi: "8 से ज़्यादा" }, best: true, line: 0 }
+              - { label: { en: "Videos watched", hi: "देखे गए वीडियो" }, value: 8, text: { en: "nearly 8", hi: "क़रीब 8" }, line: 0 }
+        say:
+          - en: In India, festive shoppers who explore before they buy, average over eight online searches, and nearly eight videos. Ipsos counted, in a study for Google.
+            hi: भारत में त्योहारों पर जो लोग ख़रीदने से पहले छानबीन करते हैं, वे औसतन आठ से ज़्यादा बार ऑनलाइन खोजते हैं, और क़रीब आठ वीडियो देखते हैं। यह गिनती Ipsos ने Google के लिए की।
+            speak: { en: "In India, festive shoppers who explore before they buy, average over eight online searches, and nearly eight videos. [Ipsos](/ˈɪpsɒs/) counted, in a study for Google.", hi: "भारत में त्योहारों पर जो लोग ख़रीदने से पहले छानबीन करते हैं, वे औसतन आठ से ज़्यादा बार ऑनलाइन खोजते हैं, और क़रीब आठ वीडियो देखते हैं। यह गिनती इप्सोस ने गूगल के लिए की।" }
+      - id: listen
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Every search", hi: "हर खोज" }
+            lines:
+              - { text: { en: "A customer, saying", hi: "ग्राहक बता रहा है," }, line: 0 }
+              - { text: { en: "what they want.", hi: "उसे क्या चाहिए।" }, accent: { en: what they want, hi: उसे क्या चाहिए }, line: 0 }
+              - { text: { en: "Have you ever read yours?", hi: "क्या आपने कभी अपनी पढ़ी हैं?" }, line: 1 }
+        say:
+          - en: Every one of those searches is a customer telling you, in their own words, what they want.
+            hi: उनकी हर खोज में ग्राहक अपने ही शब्दों में बता रहा है कि उसे क्या चाहिए।
+          - en: So tell me, have you ever read the searches your own customers type?
+            hi: तो बताइए, क्या आपने कभी अपने ग्राहकों की खोजें पढ़ी हैं?
+            say_as: { read: past }
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays, this season", hi: "Sunrise Holidays, इस सीज़न" }
+            steps:
+              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, best: true, line: 0 }
+              - { icon: search, title: { en: "Parents are searching", hi: "माता-पिता खोज रहे हैं" }, note: { en: "In Pune and Mumbai, right now", hi: "पुणे और मुंबई में, इसी वक़्त" }, line: 1 }
+              - { icon: ai-team, title: { en: "AI keyword analyst", hi: "AI कीवर्ड एनालिस्ट" }, note: { en: "Reads the searches for you", hi: "आपके लिए खोजें पढ़ता है" }, line: 2 }
+            source: "Example business"
+        say:
+          - en: You know your customer groups now. Sunrise Holidays needs thirty family bookings for May trips, by the fifteenth of April.
+            hi: अपने ग्राहक समूह अब आप जानते हैं। Sunrise Holidays को पंद्रह अप्रैल तक, मई की ट्रिप के लिए तीस फ़ैमिली बुकिंग चाहिए।
+            speak: { hi: "अपने ग्राहक समूह अब आप जानते हैं। सनराइज़ हॉलिडेज़ को पंद्रह अप्रैल तक, मई की ट्रिप के लिए तीस फ़ैमिली बुकिंग चाहिए।" }
+          - en: Right now, parents in Pune and Mumbai are typing their holiday questions into Google. And the owner has two hours a week for marketing.
+            hi: इस वक़्त पुणे और मुंबई के माता-पिता छुट्टियों के अपने सवाल Google में टाइप कर रहे हैं। और मालिक के पास मार्केटिंग के लिए हफ़्ते में बस दो घंटे हैं।
+            speak: { hi: "इस वक़्त पुणे और मुंबई के माता-पिता छुट्टियों के अपने सवाल गूगल में टाइप कर रहे हैं। और मालिक के पास मार्केटिंग के लिए हफ़्ते में बस दो घंटे हैं।" }
+          - en: So the AI keyword analyst does the reading. The owner keeps one job. Ask a sharp question, and judge the answer.
+            hi: इसलिए पढ़ने का काम AI कीवर्ड एनालिस्ट करता है। मालिक के पास एक ही काम रहता है। सही सवाल पूछना, और जवाब को परखना।
+            speak: { hi: "इसलिए पढ़ने का काम ए आई कीवर्ड एनालिस्ट करता है। मालिक के पास एक ही काम रहता है। सही सवाल पूछना, और जवाब को परखना।" }
+
+  - id: concept
+    title: { en: "Every search has a reason", hi: "हर खोज के पीछे एक वजह" }
+    scenes:
+      - id: four-intents
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Four reasons people search", hi: "लोग खोजते क्यों हैं, चार वजहें" }
+            items:
+              - { icon: lightbulb, text: { en: "Informational: “best time to visit Munnar”", hi: "Informational: “मुन्नार जाने का सबसे अच्छा समय”" }, accent: { en: Informational, hi: Informational }, tone: do, line: 0 }
+              - { icon: list-checks, text: { en: "Commercial: “Munnar family package price”", hi: "Commercial: “मुन्नार फ़ैमिली पैकेज का दाम”" }, accent: { en: Commercial, hi: Commercial }, tone: do, line: 1 }
+              - { icon: shopping-bag, text: { en: "Transactional: “book Munnar trip 3 days”", hi: "Transactional: “मुन्नार ट्रिप 3 दिन बुक”" }, accent: { en: Transactional, hi: Transactional }, tone: do, line: 2 }
+              - { icon: compass, text: { en: "Navigational: “Sunrise Holidays Pune”", hi: "Navigational: “Sunrise Holidays पुणे”" }, accent: { en: Navigational, hi: Navigational }, tone: do, line: 3 }
+            source: "Example searches. The four names are the ones AutoGrow X shows."
+        say:
+          - en: The reason behind a search is called its intent, and there are four kinds. Informational. Someone is learning. Best time to visit Munnar.
+            hi: खोज के पीछे की वजह को इंटेंट कहते हैं, और यह चार तरह का होता है। Informational। कोई जानकारी ले रहा है। मुन्नार जाने का सबसे अच्छा समय।
+            speak: { hi: "खोज के पीछे की वजह को इंटेंट कहते हैं, और यह चार तरह का होता है। इन्फ़र्मेशनल। कोई जानकारी ले रहा है। मुन्नार जाने का सबसे अच्छा समय।" }
+          - en: Commercial. Someone is comparing. Munnar family package price.
+            hi: Commercial। कोई तुलना कर रहा है। मुन्नार फ़ैमिली पैकेज का दाम।
+            speak: { hi: "कमर्शियल। कोई तुलना कर रहा है। मुन्नार फ़ैमिली पैकेज का दाम।" }
+          - en: Transactional. Someone is ready to book. Book a three day Munnar trip.
+            hi: Transactional। कोई बुक करने को तैयार है। तीन दिन की मुन्नार ट्रिप बुक करनी है।
+            speak: { hi: "ट्रांज़ैक्शनल। कोई बुक करने को तैयार है। तीन दिन की मुन्नार ट्रिप बुक करनी है।" }
+          - en: And navigational. Someone is looking for you by name. They already know you, so that is not new demand.
+            hi: और Navigational। कोई आपको नाम से ढूँढ रहा है। वह आपको पहले से जानता है, इसलिए यह नई माँग नहीं है।
+            speak: { hi: "और नैविगेशनल। कोई आपको नाम से ढूँढ रहा है। वह आपको पहले से जानता है, इसलिए यह नई माँग नहीं है।" }
+      - id: the-gap
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: "Example search", hi: "उदाहरण खोज" }
+            title: { en: "Who answers this parent?", hi: "इन माता-पिता को जवाब कौन देता है?" }
+            platform: google
+            format: search
+            query: { en: munnar family package price, hi: munnar family package price }
+            results:
+              - { url: "bigtripportal.example › munnar", title: { en: "Munnar family packages: prices for 4", hi: "मुन्नार फ़ैमिली पैकेज: 4 लोगों के दाम" }, snippet: { en: "3 nights, 2 adults and 2 kids. Compare stays and cabs…", hi: "3 रातें, 2 बड़े और 2 बच्चे। ठहरने और कैब की तुलना…" }, line: 1 }
+              - { url: "hillstays.example › packages", title: { en: "Munnar with kids: full price list", hi: "बच्चों के साथ मुन्नार: पूरी प्राइस लिस्ट" }, snippet: { en: "What is included, what costs extra, updated weekly…", hi: "क्या शामिल है, क्या अलग से, हर हफ़्ते अपडेट…" }, line: 1 }
+              - { url: "tripcompare.example › kerala", title: { en: "Kerala family trip cost, added up", hi: "केरल फ़ैमिली ट्रिप का पूरा ख़र्च" }, snippet: { en: "Stay, cab, meals and tickets in one table…", hi: "ठहरना, कैब, खाना और टिकट, एक ही टेबल में…" }, line: 1 }
+            callouts:
+              - { icon: list-checks, text: { en: "Commercial: a family comparing prices", hi: "Commercial: दाम की तुलना करता परिवार" }, accent: { en: Commercial, hi: Commercial }, line: 0 }
+              - { icon: search, text: { en: "Three sites answer. Sunrise is not one", hi: "तीन साइटें जवाब देती हैं। Sunrise नहीं" }, accent: { en: Sunrise is not one, hi: Sunrise नहीं }, line: 1 }
+              - { icon: target, text: { en: "A gap you can fill", hi: "एक कमी, जो आप भर सकते हैं" }, line: 2 }
+            source: "Example search, made-up sites"
+        say:
+          - en: Why does intent matter? Take one commercial search. Munnar family package price. That parent is comparing, and close to booking.
+            hi: इंटेंट से फ़र्क़ क्या पड़ता है? एक Commercial खोज लीजिए। मुन्नार फ़ैमिली पैकेज का दाम। ये माता-पिता तुलना कर रहे हैं, और बुकिंग के क़रीब हैं।
+            speak: { hi: "इंटेंट से फ़र्क़ क्या पड़ता है? एक कमर्शियल खोज लीजिए। मुन्नार फ़ैमिली पैकेज का दाम। ये माता-पिता तुलना कर रहे हैं, और बुकिंग के क़रीब हैं।" }
+            say_as: { close: near }
+          - en: Now look who answers. Three other sites, each with a price list. Sunrise has no page like that, so it is not even in the race.
+            hi: अब देखिए जवाब कौन दे रहा है। तीन दूसरी साइटें, हर एक पर प्राइस लिस्ट है। Sunrise के पास ऐसा कोई पेज नहीं, इसलिए वह दौड़ में है ही नहीं।
+            speak: { hi: "अब देखिए जवाब कौन दे रहा है। तीन दूसरी साइटें, हर एक पर प्राइस लिस्ट है। सनराइज़ के पास ऐसा कोई पेज नहीं, इसलिए वह दौड़ में है ही नहीं।" }
+          - en: That is the one idea to hold on to. Do not count searches. Find the need behind them, and the gap you can fill.
+            hi: बस यही एक बात गाँठ बाँध लीजिए। खोजें गिनिए मत। उनके पीछे की ज़रूरत ढूँढिए, और वह कमी जो आप भर सकते हैं।
+
+  - id: direct
+    title: { en: "Ask a question it can answer", hi: "ऐसा सवाल पूछिए जिसका जवाब मिल सके" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two questions for the keyword analyst", hi: "कीवर्ड एनालिस्ट से दो सवाल" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“What are our best keywords?”", hi: "“हमारे सबसे अच्छे कीवर्ड कौन-से हैं?”" }
+              note: { en: "Best for what?", hi: "अच्छे किस काम के लिए?" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“Which searches show families comparing holiday packages, and which have no page of ours to land on?”", hi: "“कौन-सी खोजें दिखाती हैं कि परिवार हॉलिडे पैकेज की तुलना कर रहे हैं, और किनके लिए हमारा कोई पेज नहीं है?”" }
+              accent: { en: "no page of ours", hi: "हमारा कोई पेज नहीं" }
+              line: 1
+            verdict: { text: { en: "Who, what stage, what gap", hi: "कौन, किस मोड़ पर, कौन-सी कमी" }, line: 2 }
+            source: "Example question"
+        say:
+          - en: Now direct the AI. Ask it, what are our best keywords, and you get a list. Best for what?
+            hi: अब AI को दिशा दीजिए। उससे पूछिए, हमारे सबसे अच्छे कीवर्ड कौन-से हैं, तो बस एक लिस्ट मिलेगी। अच्छे किस काम के लिए?
+            speak: { hi: "अब ए आई को दिशा दीजिए। उससे पूछिए, हमारे सबसे अच्छे कीवर्ड कौन-से हैं, तो बस एक लिस्ट मिलेगी। अच्छे किस काम के लिए?" }
+          - en: A directed question names the customer, the stage, and the gap. Families. Comparing packages. No page of ours.
+            hi: सही सवाल में तीन बातें होती हैं। ग्राहक कौन है, वह किस मोड़ पर है, और कमी कहाँ है। परिवार। पैकेज की तुलना करते हुए। और हमारा कोई पेज नहीं।
+          - en: Who, what stage, what gap. Now the analyst has something real to look for.
+            hi: कौन, किस मोड़ पर, कौन-सी कमी। अब एनालिस्ट को पता है कि ढूँढना क्या है।
+      - id: search-queries-page
+        type: app
+        route: /research/search-queries
+        # A sample of Search Console searches, as a sync stores them, then one report made and
+        # cited through the page's own forms (not shown in the film).
+        setup:
+          - { do: py, script: tests/e2e_search_queries.py, args: [seed, "{org}", "{brand}", Sunrise Holidays] }
+          - { do: type, target: { label: Your name as people search it }, text: Sunrise Holidays }
+          - { do: click, target: { role: button, name: Add name } }
+          - { do: wait, target: { text: "Search term \"sunrise holidays\" added." } }
+          - { do: type, target: { label: From }, text: "2026-10-01" }
+          - { do: type, target: { label: To, exact: true }, text: "2026-10-03" }
+          - { do: click, target: { role: button, name: Make the report } }
+          - { do: wait, target: { role: button, name: Use in research } }
+          - { do: click, target: { role: button, name: Use in research } }
+          - { do: wait, target: { text: Cited in research, exact: true } }
+        caption: { en: "Research › Search queries", hi: "Research › Search queries" }
+        say:
+          - en: In AutoGrow X, open Research, then Search queries.
+            hi: AutoGrow X में Research खोलिए, फिर Search queries।
+            speak: { hi: "ऑटोग्रो एक्स में रिसर्च खोलिए, फिर सर्च क्वेरीज़।" }
+          - en: This is what people typed into Google before they found you.
+            hi: यहाँ वह सब है जो लोगों ने आप तक पहुँचने से पहले Google में टाइप किया।
+            speak: { hi: "यहाँ वह सब है जो लोगों ने आप तक पहुँचने से पहले गूगल में टाइप किया।" }
+          - en: It arrives from Google Search Console, once you connect it. This demo business has one small sample report, three days of searches.
+            hi: यह Google Search Console से आता है, जब आप उसे जोड़ देते हैं। इस डेमो बिज़नेस में एक छोटी सैंपल रिपोर्ट है, तीन दिन की खोजों की।
+            speak: { hi: "यह गूगल सर्च कंसोल से आता है, जब आप उसे जोड़ देते हैं। इस डेमो बिज़नेस में एक छोटी सैंपल रिपोर्ट है, तीन दिन की खोजों की।" }
+          - en: And under Search terms goes your own name. Then searches for Sunrise Holidays are counted apart from new demand.
+            hi: और Search terms में आपका अपना नाम जाता है। तब Sunrise Holidays नाम की खोजें नई माँग से अलग गिनी जाती हैं।
+            speak: { hi: "और सर्च टर्म्स में आपका अपना नाम जाता है। तब सनराइज़ हॉलिडेज़ नाम की खोजें नई माँग से अलग गिनी जाती हैं।" }
+        steps:
+          - { do: ring, target: { text: "What people typed into Google before they found you", exact: false }, line: 1 }
+          - { do: zoom, target: { role: link, name: "2026-10-01 to 2026-10-03" }, scale: 1.7, line: 2 }
+          - { do: ring, target: { role: link, name: "2026-10-01 to 2026-10-03" }, line: 2 }
+          - { do: zoom, target: { role: heading, name: Search terms }, scale: 2, line: 3 }
+          - { do: ring, target: { text: sunrise holidays, exact: true }, line: 3 }
+      - id: ask-analyst
+        type: app
+        setup:
+          - { do: click, target: { role: link, name: "2026-10-01 to 2026-10-03" } }
+          - { do: wait, target: { role: heading, name: Ask the AI keyword analyst } }
+        caption: { en: "Ask the AI keyword analyst", hi: "Ask the AI keyword analyst" }
+        say:
+          - en: Open the report, and choose Use in research. Now you can ask the AI keyword analyst.
+            hi: रिपोर्ट खोलिए, और Use in research चुनिए। अब आप AI कीवर्ड एनालिस्ट से सवाल पूछ सकते हैं।
+            speak: { hi: "रिपोर्ट खोलिए, और यूज़ इन रिसर्च चुनिए। अब आप ए आई कीवर्ड एनालिस्ट से सवाल पूछ सकते हैं।" }
+            say_as: { use: verb }
+          - en: Type your question. Who, what stage, what gap.
+            hi: अपना सवाल लिखिए। कौन, किस मोड़ पर, कौन-सी कमी।
+        steps:
+          - { do: zoom, target: { role: region, name: Ask the AI keyword analyst }, scale: 2.4, line: 0 }
+          - { do: type, target: { label: Question }, text: "Which searches show families comparing holiday packages, and which have no page of ours to land on?", line: 1 }
+
+  - id: evaluate
+    title: { en: "Check the analyst's homework", hi: "एनालिस्ट का होमवर्क जाँचिए" }
+    scenes:
+      - id: answer
+        type: app
+        # The answer of the e2e helper's scripted analyst (the real one runs a model): the page,
+        # the numbers and the accept and reject controls are the app's own.
+        setup:
+          - { do: py, script: tests/e2e_search_queries.py, args: [ask, "{org}", "{brand}", "{id}", "Which searches show families comparing holiday packages, and which have no page of ours to land on?"] }
+          - { do: goto, route: /research/questions }
+          - { do: click, target: { role: link, name: Which searches show families } }
+          - { do: wait, target: { role: heading, name: Proposed findings } }
+        caption: { en: "A demo answer", hi: "एक डेमो जवाब" }
+        say:
+          - en: Here is a demo answer, on the real page. One topic it found.
+            hi: यह एक डेमो जवाब है, असली पेज पर। उसे एक विषय मिला।
+            speak: { hi: "यह एक डेमो जवाब है, असली पेज पर। उसे एक विषय मिला।" }
+          - en: Cheap flights to Goa, marked Commercial. People comparing.
+            hi: Cheap flights to Goa, जिस पर Commercial लिखा है। यानी लोग तुलना कर रहे हैं।
+            speak: { hi: "चीप फ़्लाइट्स टू गोवा, जिस पर कमर्शियल लिखा है। यानी लोग तुलना कर रहे हैं।" }
+          - en: Under it, the real searches, copied exactly from the report. And the clicks and impressions are added by the app itself. The AI does not work them out.
+            hi: उसके नीचे असली खोजें हैं, रिपोर्ट से जस की तस ली हुई। और क्लिक और इम्प्रेशन के आँकड़े ऐप ख़ुद जोड़ता है। उन्हें AI नहीं निकालता।
+            speak: { hi: "उसके नीचे असली खोजें हैं, रिपोर्ट से जस की तस ली हुई। और क्लिक और इम्प्रेशन के आँकड़े ऐप ख़ुद जोड़ता है। उन्हें ए आई नहीं निकालता।" }
+          - en: It also says what it could not answer. Rare searches are not listed.
+            hi: वह यह भी बताता है कि किस बात का जवाब उसे नहीं मिला। जो खोजें बहुत कम लोग करते हैं, वे लिस्ट में आती ही नहीं।
+        steps:
+          - { do: zoom, target: { role: heading, name: Cheap flights to Goa }, scale: 1.6, line: 0 }
+          - { do: ring, target: { role: heading, name: Cheap flights to Goa }, line: 1 }
+          - { do: ring, target: { text: Commercial, exact: true }, line: 1 }
+          - { do: ring, target: { role: list, name: Search queries in this topic }, line: 2 }
+          - { do: ring, target: { text: "40 clicks, 1090 impressions", exact: false }, line: 2 }
+          - { do: ring, target: { text: Rare queries are not listed., exact: true }, line: 3 }
+      - id: judge
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you accept a topic", hi: "किसी विषय को मानने से पहले" }
+            items:
+              - { icon: search, text: { en: "Read its searches yourself", hi: "उसकी खोजें ख़ुद पढ़िए" }, tone: do, line: 0 }
+              - { icon: list-checks, text: { en: "The intent fits the words", hi: "इंटेंट शब्दों से मेल खाता है" }, tone: do, line: 1 }
+              - { icon: lightbulb, text: { en: "It ends in something you can make", hi: "कुछ बनाने लायक़ निकलता है" }, accent: { en: you can make, hi: बनाने लायक़ }, tone: do, line: 2 }
+              - { icon: compass, text: { en: "A topic built on your own name", hi: "अपने ही नाम की खोजों से बना विषय" }, tone: dont, line: 3 }
+        say:
+          - en: Now judge it. First, read the searches yourself. Cheap flights, Delhi to Goa. But Sunrise sells family holidays from Pune and Mumbai, not flights.
+            hi: अब इसे परखिए। पहले, खोजें ख़ुद पढ़िए। दिल्ली से गोवा की सस्ती फ़्लाइट। पर Sunrise तो पुणे और मुंबई के परिवारों को हॉलिडे बेचता है, फ़्लाइट नहीं।
+            speak: { hi: "अब इसे परखिए। पहले, खोजें ख़ुद पढ़िए। दिल्ली से गोवा की सस्ती फ़्लाइट। पर सनराइज़ तो पुणे और मुंबई के परिवारों को हॉलिडे बेचता है, फ़्लाइट नहीं।" }
+            say_as: { read: present }
+          - en: Second, does the intent fit the words? Cheap, and packages. That does sound like comparing. So yes.
+            hi: दूसरा, क्या इंटेंट शब्दों से मेल खाता है? सस्ती, और पैकेज। ये तुलना वाले ही शब्द हैं। तो हाँ।
+          - en: Third, does it end in something you can make? Goa monsoon packages does. A page with a real price on it.
+            hi: तीसरा, क्या इससे कुछ ऐसा निकलता है जो आप बना सकें? गोवा मानसून पैकेज से निकलता है। एक पेज, जिस पर असली दाम लिखा हो।
+          - en: And be wary of any topic built on your own name. Those people already know you.
+            hi: और जो विषय आपके अपने नाम की खोजों से बना हो, उससे सावधान रहिए। वे लोग आपको पहले से जानते हैं।
+      - id: decide
+        type: app
+        setup:
+          - { do: scroll, y: 195 }
+        caption: { en: "Accept it, or reject it and say why", hi: "मानिए, या वजह लिखकर नकारिए" }
+        say:
+          - en: So half of this topic is yours. And nothing counts until a person decides. Accept as a finding, and it joins your research.
+            hi: तो इस विषय का आधा हिस्सा आपके काम का है। और जब तक कोई इंसान फ़ैसला न करे, कुछ भी गिना नहीं जाता। Accept as a finding दबाइए, तो यह आपकी रिसर्च में जुड़ जाता है।
+            speak: { hi: "तो इस विषय का आधा हिस्सा आपके काम का है। और जब तक कोई इंसान फ़ैसला न करे, कुछ भी गिना नहीं जाता। एक्सेप्ट ऐज़ अ फ़ाइंडिंग दबाइए, तो यह आपकी रिसर्च में जुड़ जाता है।" }
+          - en: Or open Reject, and say why. Flights are not what we sell. Then ask again, about packages only.
+            hi: या Reject खोलिए, और वजह लिखिए। फ़्लाइट हम बेचते ही नहीं। फिर दोबारा पूछिए, सिर्फ़ पैकेज के बारे में।
+            speak: { hi: "या रिजेक्ट खोलिए, और वजह लिखिए। फ़्लाइट हम बेचते ही नहीं। फिर दोबारा पूछिए, सिर्फ़ पैकेज के बारे में।" }
+        steps:
+          - { do: zoom, target: { role: button, name: Accept as a finding }, scale: 1.6, line: 0 }
+          - { do: ring, target: { role: button, name: Accept as a finding }, line: 0 }
+          - { do: click, target: { text: "Reject…", exact: true }, line: 1 }
+          - { do: type, target: { label: Why (optional) }, text: "Not what we sell.", line: 1 }
+
+  - id: apply
+    title: { en: "From search to booking", hi: "खोज से बुकिंग तक" }
+    scenes:
+      - id: next-steps
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your next steps", hi: "आपके अगले क़दम" }
+            steps:
+              - { icon: plug, title: { en: Connect and report, hi: "जोड़िए, रिपोर्ट बनाइए" }, note: { en: "Google Search Console", hi: "Google Search Console" }, line: 0 }
+              - { icon: search, title: { en: Ask and judge, hi: पूछिए और परखिए }, note: { en: "Who, stage, gap", hi: "कौन, मोड़, कमी" }, line: 1 }
+              - { icon: lightbulb, title: { en: Fill one gap, hi: एक कमी भरिए }, note: { en: "A page or a post", hi: "एक पेज या पोस्ट" }, best: true, line: 2 }
+              - { icon: trending-up, title: { en: Report again, hi: फिर रिपोर्ट बनाइए }, note: { en: "Did the clicks go up?", hi: "क्लिक बढ़े या नहीं?" }, line: 2 }
+        say:
+          - en: So, this week. Connect Google Search Console under Connected accounts, and make your first report.
+            hi: तो इस हफ़्ते। Connected accounts में Google Search Console जोड़िए, और अपनी पहली रिपोर्ट बनाइए।
+            speak: { hi: "तो इस हफ़्ते। कनेक्टेड अकाउंट्स में गूगल सर्च कंसोल जोड़िए, और अपनी पहली रिपोर्ट बनाइए।" }
+          - en: Ask your who, stage and gap question. Accept only the topics that fit what you sell.
+            hi: कौन, किस मोड़ पर, कौन-सी कमी, यह सवाल पूछिए। और सिर्फ़ वही विषय मानिए जो आपके काम से मेल खाते हों।
+          - en: Fill one gap, with a page or a post. Then make next month's report. If clicks on those searches went up, it worked.
+            hi: एक कमी भरिए, किसी पेज या पोस्ट से। फिर अगले महीने की रिपोर्ट बनाइए। अगर उन खोजों पर क्लिक बढ़े हैं, तो तरीक़ा काम कर गया।
+      - id: teaser
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "Every search is a customer talking.", hi: "हर खोज, ग्राहक की आवाज़ है।" }, accent: { en: a customer talking, hi: ग्राहक की आवाज़ }, line: 0 }
+              - { text: { en: "Next: catch a topic before everyone else.", hi: "आगे: विषय को सबसे पहले पकड़िए।" }, small: true, line: 1 }
+        say:
+          - en: Every search is a customer talking. Now you know how to listen, and what to ask.
+            hi: हर खोज, ग्राहक की आवाज़ है। अब आप जानते हैं कि इसे कैसे सुनना है, और क्या पूछना है।
+          - en: Next. Some searches are tiny today, and twice as big next week. How do you catch a topic before everyone else?
+            hi: आगे। कुछ खोजें आज छोटी हैं, और अगले हफ़्ते दोगुनी। ऐसा विषय सबसे पहले कैसे पकड़ें?

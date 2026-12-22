@@ -5,6 +5,7 @@ paused as the budget itself (verified on the platform, which then spends nothing
 and a campaign under it is not resumed until the budget is raised. A soft budget only
 counts; campaigns outside the budget keep running."""
 
+import re
 from collections.abc import AsyncIterator
 from datetime import date, timedelta
 from typing import Any
@@ -135,6 +136,10 @@ async def test_overdelivery_reaching_a_hard_budget_pauses_its_campaign_until_it_
     out = await shown(t, c)
     assert out["status"] == "paused"
     assert out["reason"].startswith("Paused: the hard budget Paid media is spent until")
+    # Read by people: the day and amounts as the web writes them, not ISO or "INR 1,000.00".
+    assert re.search(
+        r"until \d{1,2} [A-Z][a-z]{2} \d{4} \(₹[\d,]+\.\d\d of ₹[\d,]+\.\d\d\)$", out["reason"]
+    )
     assert await status_on_platform(test_db, t, account, ref) == "paused"
     [asked] = [r for r in await requests_of(test_db, t, c) if r.action_type == "ads.pause"]
     assert (asked.requester_type, asked.requester_ref) == ("budget", str(b.id))
@@ -273,3 +278,10 @@ def test_a_campaign_is_under_a_budget_by_its_scope_and_days() -> None:
 def _fields(c: AdCampaign) -> dict[str, Any]:
     keys = ("currency", "brand_id", "channel", "campaign_id", "first_day", "last_day")
     return {k: getattr(c, k) for k in keys}
+
+
+def test_messages_write_days_and_amounts_as_people_read_them() -> None:
+    assert budget_stops.day_text(date(2027, 2, 5)) == "5 Feb 2027"
+    assert budget_stops._money(5_682_008, "INR") == "₹56,820.08"
+    assert budget_stops._money(12_345_678_900, "INR") == "₹12,34,56,789.00"
+    assert budget_stops._money(150, "AED") == "AED 1.50"

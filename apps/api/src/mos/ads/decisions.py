@@ -613,7 +613,7 @@ async def _ready(
         raise ProblemError(
             409,
             "budget_reached",
-            f"the hard budget {held.budget.name} is spent until {last.isoformat()}:"
+            f"the hard budget {held.budget.name} is spent until {budget_stops.day_text(last)}:"
             " it is raised before the campaign resumes",
         )
     if await _in_flight(session, c) is not None:
@@ -904,7 +904,7 @@ async def attempt(
                 c,
                 d,
                 "failed",
-                f"The hard budget {held.budget.name} is spent until {last.isoformat()}: "
+                f"The hard budget {held.budget.name} is spent until {budget_stops.day_text(last)}: "
                 "raise it, then decide again.",
             )
             return state_of(d)

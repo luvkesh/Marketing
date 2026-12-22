@@ -40,7 +40,7 @@ from mos.budget import usage
 from mos.budget.models import Budget, BudgetReservation, SpendRecord
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.db import OrgContext
-from mos.core.money import to_decimal
+from mos.core.money import format_minor
 from mos.core.storage import ObjectStore
 from mos.governance.gateway import Requester
 from mos.integrations.models import IntegrationAccount
@@ -54,7 +54,13 @@ SLACK: Final = timedelta(days=1)
 
 
 def _money(minor: int, currency: str) -> str:
-    return f"{currency} {to_decimal(minor, currency):,}"
+    """An amount such as "₹56,820.08", as the web shows the same amount (lib/money.ts formatMinor)."""
+    return format_minor(minor, currency)
+
+
+def day_text(d: date) -> str:
+    """A day such as "20 Feb 2027", as the web shows it, for messages people read."""
+    return f"{d.day} {d:%b %Y}"
 
 
 def in_force(stop: BudgetStop, b: Budget) -> bool:
@@ -202,7 +208,7 @@ async def check(
 def asker(stop: BudgetStop, b: Budget) -> pausing.Asker:
     spent = _money(stop.spent_minor, stop.currency)
     limit = _money(stop.limit_minor, stop.currency)
-    last = (stop.window_end - timedelta(days=1)).isoformat()
+    last = day_text(stop.window_end - timedelta(days=1))
     return pausing.Asker(
         requester=Requester("budget", str(b.id)),
         prefix=f"budget-stop:{stop.id}",

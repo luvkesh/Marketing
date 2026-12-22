@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { departmentName } from "@/lib/names";
-import { CHANNEL_PATTERN, forBrand, pauseMessage, PAUSING_ROLES, scopeLabel } from "@/lib/pauses";
+import { CHANNEL_PATTERN, forBrand, pauseBadge, pauseMessage, PAUSING_ROLES, scopeLabel } from "@/lib/pauses";
 
 import { activatePause, releasePause } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -26,12 +26,13 @@ export default async function PauseSwitches({
   const base = `/o/${org}/b/${brand}/pauses`;
   const client = await api(base);
   const orgPath = { params: { path: { org_id: org } } };
-  const [me, view, brands, members, actionTypes] = await Promise.all([
+  const [me, view, brands, members, actionTypes, deletion] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/members", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/governance/action-types", orgPath).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/deletion", orgPath).then((r) => data(r, base)),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canPause = PAUSING_ROLES.includes(role);
@@ -101,13 +102,14 @@ export default async function PauseSwitches({
             <ul className="flex flex-col divide-y divide-border">
               {[...covering, ...elsewhere].map((p) => {
                 const label = scopeLabel(p, brandName);
+                const badge = pauseBadge(p, brand);
+                // A scheduled deletion keeps the whole organization paused; the API refuses to lift it.
+                const heldByDeletion = deletion !== null && p.scope_type === "org";
                 return (
                   <li key={p.id} aria-label={label} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{label}</span>
-                      <Badge tone={covering.includes(p) ? "danger" : "neutral"}>
-                        {covering.includes(p) ? "Stops this brand" : "Other brand"}
-                      </Badge>
+                      <Badge tone={badge.tone}>{badge.label}</Badge>
                     </div>
                     <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[8rem_1fr]">
                       <dt className="text-fg-muted">Reason</dt>
@@ -119,7 +121,12 @@ export default async function PauseSwitches({
                       <dt className="text-fg-muted">Ad campaigns</dt>
                       <dd>{p.pause_platform ? "Also paused on the ad platforms" : "Not paused on the ad platforms"}</dd>
                     </dl>
-                    {canPause ? (
+                    {heldByDeletion ? (
+                      <p className="text-[13px] text-fg-muted">
+                        This organization is set to be deleted, so this pause ends only when the deletion is cancelled.
+                        Your Super Admin can cancel it on Export &amp; delete.
+                      </p>
+                    ) : canPause ? (
                       <ActionForm
                         action={releasePause.bind(null, org, brand, p.id)}
                         submitLabel="Lift this pause"

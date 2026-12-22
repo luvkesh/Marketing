@@ -299,7 +299,7 @@ export function AppShell({
           ) : null}
           {/* Only the pages scroll: with a group open on a short screen (1440x900) the button
               below was pushed half off the bottom. The padding keeps focus rings unclipped. */}
-          <div data-slot="menu-scroll" className="-mx-3 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1">
+          <div data-slot="menu-scroll" className="-mx-3 -my-2 min-h-0 flex-1 scroll-py-2 overflow-y-auto overscroll-contain px-3 py-2">
             <SidebarNav
               base={base}
               items={items}

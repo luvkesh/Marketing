@@ -165,7 +165,9 @@ export function SidebarNav({
                       className="size-3.5 shrink-0 text-fg-muted transition-transform duration-200 ease-soft group-data-[state=open]:rotate-90"
                     />
                   </Collapsible.Trigger>
-                  <Collapsible.Content className="flow-root overflow-clip data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+                  {/* Room past the list for the focus ring (the clip is for the open and close
+                      motion); the negative margin gives it back. */}
+                  <Collapsible.Content className="-mr-1.5 -mb-1.5 flow-root overflow-clip pr-1.5 pb-1.5 data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
                     <ul className="ml-[1.0625rem] flex flex-col gap-0.5 border-l border-border py-0.5 pl-2">
                       {pages.map((item) => (
                         <li key={item.segment}>{link(item)}</li>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clipLength, sourceNote, sourcesFor, stockKind, stockPage } from "../lib/stock";
+import { clipLength, noLibraryAnswered, sourceNote, sourcesFor, stockKind, stockPage } from "../lib/stock";
 
 describe("free libraries page", () => {
   it("reads the kind and page from the address, with safe defaults", () => {
@@ -34,5 +34,19 @@ describe("free libraries page", () => {
       { name: "freesound", label: "Freesound", kinds: ["sound"] as ("photo" | "video" | "sound")[], home_url: "" },
     ];
     expect(sourcesFor(sources, "sound").map((s) => s.name)).toEqual(["freesound"]);
+  });
+
+  it("tells an empty answer from libraries that could not be reached", () => {
+    const state = (st: "ok" | "busy" | "unavailable" | "refused") => ({
+      source: st,
+      label: st,
+      state: st,
+      has_more: false,
+      retry_after_seconds: null,
+    });
+    expect(noLibraryAnswered([state("busy"), state("unavailable")])).toBe(true);
+    expect(noLibraryAnswered([state("refused")])).toBe(true);
+    expect(noLibraryAnswered([state("ok"), state("unavailable")])).toBe(false);
+    expect(noLibraryAnswered([])).toBe(false);
   });
 });

@@ -34,6 +34,7 @@ from mosvideo.film import COLOUR, FPS, SHAPES, Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.plan import sync_problems
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
+from mosvideo.series import series
 from mosvideo.voice import RATE, narrator_for, polly_ready, speak, take_path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -72,6 +73,9 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
     h = hashlib.sha256()
     h.update(f"pipeline {PIPELINE_VERSION}\n".encode())
     h.update(script.model_dump_json(by_alias=True).encode())
+    if place := series(script.id, list(script.languages)):
+        # Its place in the course is on its cards, and not in the script.
+        h.update(json.dumps(place, sort_keys=True, ensure_ascii=False).encode())
     for name in (
         "overlays.mjs",
         "art.mjs",
@@ -204,6 +208,7 @@ def web_for(script: Script, web: str) -> str:
 
 
 def _overlay_spec(script: Script, lang: str, shape: str = "wide", px: int = 1) -> dict[str, Any]:
+    place = series(script.id, [lang]).get(lang, {})  # a lesson of a numbered course
     items: list[dict[str, Any]] = [
         {
             "key": "title",
@@ -211,8 +216,9 @@ def _overlay_spec(script: Script, lang: str, shape: str = "wide", px: int = 1) -
             "title": script.title[lang],
             "summary": script.summary[lang],
             "icon": script.icon,
+            "kicker": place.get("kicker"),
         },
-        {"key": "end", "kind": "end", "title": script.title[lang]},
+        {"key": "end", "kind": "end", "title": script.title[lang], "next": place.get("next")},
     ]
     for ci, chapter in enumerate(script.chapters):
         items.append(

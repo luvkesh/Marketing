@@ -8,6 +8,7 @@ import {
   type FormatId,
   HOOK_LABEL,
   type Presenter,
+  SCENE_CAMERAS,
   SCENE_ROWS,
   type Storyboard,
   type VideoOptions,
@@ -200,7 +201,7 @@ export function PlanFields({
                   />
                 </Field>
                 <Field id={`scene${n}_camera`} label="Camera">
-                  <Select id={`scene${n}_camera`} name={`scene${n}_camera`} defaultValue={scene?.camera ?? "static"}>
+                  <Select id={`scene${n}_camera`} name={`scene${n}_camera`} defaultValue={scene?.camera ?? SCENE_CAMERAS[i % SCENE_CAMERAS.length]}>
                     {cameras.map(([v, l]) => (
                       <option key={v} value={v}>
                         {l}

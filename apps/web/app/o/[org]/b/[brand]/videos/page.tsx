@@ -44,7 +44,7 @@ export default async function VideoMaker({ params }: { params: Promise<{ org: st
                     {p.title}
                   </Link>
                   <span className="text-[13px] text-fg-muted">
-                    {p.target_seconds} s · {p.formats.map((f) => FORMAT_LABEL[f]).join(", ")}
+                    {p.seconds} s · {p.formats.map((f) => FORMAT_LABEL[f]).join(", ")}
                   </span>
                 </span>
                 <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>

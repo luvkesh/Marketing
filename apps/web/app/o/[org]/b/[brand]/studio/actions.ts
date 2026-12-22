@@ -10,9 +10,10 @@ import type { components } from "@mos/api-client";
 import { copyOf } from "@/lib/adaptation";
 import { api } from "@/lib/api";
 import { selfApproveTicked } from "@/lib/approvals";
+import { entryFields } from "@/lib/calendar";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { withOffset } from "@/lib/publishing";
-import { isSource } from "@/lib/inspirations";
+import { isBareLink, isSource, NEW_POST_KPI } from "@/lib/inspirations";
 import { plainFieldNames } from "@/lib/studio";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/studio`;
@@ -162,6 +163,42 @@ export async function moveMaster(
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
+}
+
+/** The note on a version sent back to draft because it did not pass its checks. */
+const FAILED_NOTE = "It did not pass the checks. A new version is being written with the changes.";
+
+/**
+ * "Edit as a new version" on a main version that did not pass its checks. A new version can
+ * only start from a draft (the API answers `content_in_progress` for one still in QA), so the
+ * failed version goes back to draft first, then the editor opens on it.
+ */
+export async function reviseFailedMaster(org: string, brand: string, master: string, brief: string): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status", {
+    params: { path: { ...path(org, brand), master_id: master } },
+    body: { status: "draft", note: FAILED_NOTE, self_approve: false },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  redirect(`${root(org, brand)}/briefs/${brief}/write?from=${master}`);
+}
+
+/** The same for a channel version that did not pass its checks. */
+export async function reviseFailedAdaptation(
+  org: string,
+  brand: string,
+  adaptation: string,
+  master: string,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { status: "draft", note: FAILED_NOTE, self_approve: false },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  redirect(`${root(org, brand)}/content/${master}/adapt?from=${adaptation}`);
 }
 
 type NewAdaptation = components["schemas"]["AdaptationIn"];
@@ -445,6 +482,48 @@ export async function startAutoPost(org: string, brand: string, _prev: FormState
   return { ok: "Your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post." };
 }
 
+/**
+ * A post that is not on the calendar yet, made from an inspiration or an idea. Every post has
+ * a place on the calendar, so it is planned there first, then the AI team is asked to make it.
+ */
+export async function startNewAutoPost(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const fields = entryFields(form);
+  if (!fields.topic) return { error: "Say what the post is about." };
+  if (!fields.channel || !fields.format) return { error: "Choose where the post goes." };
+  if (!text(form, "date")) return { error: "Choose the day it goes out." };
+  if (!fields.objective_id) return { error: "Choose the goal it is for." };
+  const chosen = form.getAll("inspiration_ids").map(String);
+  if (chosen.length > 5) return { error: "Pick up to five inspirations." };
+  const client = await api(root(org, brand));
+  const planned = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+    params: { path: path(org, brand) },
+    body: {
+      topic: fields.topic,
+      objective_id: fields.objective_id,
+      kpi_key: NEW_POST_KPI,
+      channel: fields.channel,
+      format: fields.format,
+      planned_local: fields.planned_local,
+      status: "planned",
+    },
+  });
+  if (planned.error) return problemState(planned.error);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
+    params: { path: path(org, brand) },
+    body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen, say: optional(form, "say") },
+  });
+  revalidatePath(`/o/${org}/b/${brand}`, "layout");
+  if (result.error) {
+    const why = problemState(result.error).error ?? "Try again.";
+    return {
+      error: `The post is on your calendar now, but your AI team could not start on it. ${why} Open the Studio again and pick it under "Which post".`,
+    };
+  }
+  return {
+    ok: "It is on your calendar, and your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post.",
+  };
+}
+
 /** The next step of a post the AI team makes, with the pictures ticked for the channel post. */
 export async function proceedAutoPost(
   org: string,
@@ -468,10 +547,13 @@ export async function addInspiration(org: string, brand: string, _prev: FormStat
   const source = text(form, "source");
   if (!isSource(source)) return { error: "Say what kind of inspiration it is." };
   const url = optional(form, "url");
+  const title = text(form, "title");
+  // The idea is said in words: a link on its own names nothing a post can be about.
+  if (isBareLink(title)) return { error: "Say the idea in a few words, and put the link in the Link field." };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
     params: { path: path(org, brand) },
-    body: { kind: url ? "link" : "note", source, title: text(form, "title"), note: optional(form, "note"), url },
+    body: { kind: url ? "link" : "note", source, title, note: optional(form, "note"), url },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");

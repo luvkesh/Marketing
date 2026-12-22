@@ -62,6 +62,29 @@ export const AUTO_STAGE: Record<string, { label: string; tone: Tone; step: numbe
 };
 export const AUTO_STEPS = 5;
 
+/** A version waiting for a yes that did not pass its checks: it is changed, not approved. */
+const NEEDS_A_CHANGE: Record<string, string> = {
+  brief_review: "Brief needs a change",
+  content_review: "Post needs a change",
+  post_review: "Channel post needs a change",
+};
+
+/**
+ * A post's stage in words; `checksFailed` says its waiting version did not pass the checks,
+ * and `posted` is what Publishing says about an approved post once it is scheduled or out
+ * (`postMarks` in lib/publishing), so a scheduled post no longer reads "Ready to schedule".
+ */
+export function autoStage(
+  stage: string,
+  checksFailed = false,
+  posted?: { label: string; tone: Tone },
+): { label: string; tone: Tone; step: number } {
+  const known = AUTO_STAGE[stage] ?? { label: stage, tone: "neutral" as const, step: 0 };
+  if (stage === "ready" && posted) return { ...known, ...posted };
+  const change = checksFailed ? NEEDS_A_CHANGE[stage] : undefined;
+  return change ? { ...known, label: change, tone: "danger" } : known;
+}
+
 /** Stages where the AI team is at work, so the page refreshes by itself. */
 export const AUTO_BUSY = new Set(["content_writing", "post_writing"]);
 
@@ -77,3 +100,26 @@ export const TOOL_KIND: Record<string, string> = {
   video: "Video",
   stock: "Free stock library",
 };
+
+/** Text that is only a pasted link, with no words of its own. */
+export const isBareLink = (text: string): boolean => /^(?:https?:\/\/|www\.)\S+$/i.test(text.trim());
+
+/**
+ * What a new post made from an inspiration starts as being about: the inspiration's own words,
+ * or what to take from it when its title is only a link (a link says nothing a post can be about).
+ */
+export function topicFrom(inspiration: { title: string; note?: string | null }): string {
+  const words = isBareLink(inspiration.title) ? (inspiration.note ?? "") : inspiration.title;
+  return words.trim().slice(0, 300);
+}
+
+/** The day after a YYYY-MM-DD day: the day a new post is planned for unless another is chosen. */
+export function dayAfter(day: string): string {
+  const next = new Date(`${day}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+}
+
+/** The number a post made straight from the Studio is judged by, as posts from a photo are. */
+export const NEW_POST_KPI = "er_impressions";
+

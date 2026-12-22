@@ -43,6 +43,35 @@
   opacity: 0;
   cursor: pointer;
 }
+/*
+ * With a picture chosen (data-chosen="true") the zone shows it, small, with its name and two
+ * buttons: choose another, or take it out. The covering input is put away then, so the buttons
+ * can be pressed and the browser's "No file chosen" tip no longer shows over a chosen picture.
+ */
+.mos-drop[data-chosen="true"] {
+  border-style: solid;
+}
+.mos-drop[data-chosen="true"] input[type="file"] {
+  display: none;
+}
+.mos-drop-thumb {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background: var(--mos-surface-raised);
+}
+.mos-drop-file {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.mos-drop-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
 
 .mos-inspos {
   display: grid;
@@ -61,6 +90,9 @@
   box-shadow: var(--mos-shadow-xs);
   font-size: 0.8125rem;
   color: var(--mos-text-muted);
+  /* A pasted link has no spaces to break at: it wraps inside the card instead of running out. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .mos-inspo-title {
   font-size: 0.9375rem;

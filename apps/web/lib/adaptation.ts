@@ -55,6 +55,30 @@ export function fieldsOf(limits: Limits): string[] {
 
 export const placementKey = (l: { channel: string; format: string }): string => `${l.channel}/${l.format}`;
 
+/**
+ * The pictures a post in one placement can take: a file type the channel refuses (a PNG on an
+ * Instagram post) is left out, with what was left out in words. No list of types means the
+ * channel names none, so every picture stays.
+ */
+export function picturesFor<T extends { current_version?: { detected_type?: string | null } | null }>(
+  pictures: readonly T[],
+  types: readonly string[] | null | undefined,
+): { usable: T[]; leftOut: string | null } {
+  if (!types || types.length === 0) return { usable: [...pictures], leftOut: null };
+  const usable = pictures.filter((p) => {
+    const type = p.current_version?.detected_type;
+    return !type || types.includes(type);
+  });
+  const out = pictures.length - usable.length;
+  if (out === 0) return { usable, leftOut: null };
+  const names = types.map((t) => t.replace("image/", "").toUpperCase());
+  const taken = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
+  return {
+    usable,
+    leftOut: `${out === 1 ? "1 picture is" : `${out} pictures are`} left out: this kind of post takes ${taken} files only.`,
+  };
+}
+
 /** The items of a list field as typed: one per line, blank lines dropped. */
 export const items = (value: string): string[] =>
   value

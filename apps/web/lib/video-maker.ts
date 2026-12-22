@@ -15,6 +15,12 @@ type FontId = NonNullable<NonNullable<Storyboard["cues"]>["font"]>;
 
 /** Scene rows the plan form offers; empty rows are left out. */
 export const SCENE_ROWS = 6;
+/**
+ * The camera an empty scene row starts on. Three shots in a row on the same camera stop a
+ * plan ("same_camera"), so a plan written without touching the camera lists must not start
+ * with every scene on a still camera.
+ */
+export const SCENE_CAMERAS = ["static", "pan", "slow_push_in", "handheld", "pull_back", "top_down"] as const;
 
 export const FORMAT_LABEL: Record<FormatId, string> = {
   shorts: "YouTube Shorts",
@@ -227,6 +233,18 @@ export function blankPlan(cues: VideoOptions["starting_cues"]): Storyboard {
 
 type Asset = components["schemas"]["AssetOut"];
 
+/**
+ * Files the video maker keeps for itself: a person's portrait, the shots and clips of a
+ * video and its voice-over. They are in the Media library, but none is a product picture
+ * or music to choose for another video.
+ */
+const WORKING_TAGS = new Set(["presenter", "video-maker", "voice-over"]);
+
+/** Whether a file with these tags is one the video maker keeps for itself, not one to post. */
+export function isWorkingFile(tags: readonly string[]): boolean {
+  return tags.some((t) => WORKING_TAGS.has(t));
+}
+
 /** Checked, licensed files of one kind, as choices for a plan (product pictures, music). */
 export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { versionId: string; title: string }[] {
   return assets
@@ -235,7 +253,8 @@ export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { 
         a.kind === kind &&
         a.status === "active" &&
         a.current_version?.status === "stored" &&
-        (a.licence_state === "valid" || a.licence_state === "expiring"),
+        (a.licence_state === "valid" || a.licence_state === "expiring") &&
+        !isWorkingFile(a.tags),
     )
     .map((a) => ({ versionId: a.current_version?.id ?? "", title: a.title }));
 }

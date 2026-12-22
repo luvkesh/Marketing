@@ -191,9 +191,23 @@ export function versionBadge(status: string, standing: "pending" | "passed" | "f
   return { label: STATUS_LABEL[status] ?? status, tone: CONTENT_TONE[status] ?? "neutral" };
 }
 
+/** The same in the short list of versions, for the version whose checks the page has read. */
+export function versionListBadge(
+  status: string,
+  standing: "pending" | "passed" | "failed",
+): { label: string; tone: Tone } {
+  if (status === "in_qa" && standing === "failed") return { label: "Did not pass", tone: "danger" };
+  if (status === "in_qa" && standing === "passed") return { label: "Checks passed", tone: "info" };
+  return { label: STATUS_LABEL[status] ?? status, tone: CONTENT_TONE[status] ?? "neutral" };
+}
+
 /** What the Decision card says on a version that did not pass its checks. */
 export const FAILED_CHECKS_NOTE =
   "It did not pass the checks, so it cannot be approved. See what the checks found, then make a new version with the changes.";
+
+/** The same on a brief, which is sent back to draft and changed (no new version is needed). */
+export const BRIEF_FAILED_CHECKS_NOTE =
+  "It did not pass the checks, so it cannot be approved. See what the checks found below, send it back to draft, change it and send it again. A price, a discount or another number can only be used once it is one of your approved statements, ticked in the brief.";
 
 /**
  * A refusal with the format's limits (`over_format_limit`), its fields named in plain words

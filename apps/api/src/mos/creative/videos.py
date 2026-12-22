@@ -375,6 +375,10 @@ async def finish(
     if made.mime != "video/mp4":
         raise ProblemError(502, "unexpected_media", f"the provider returned {made.mime}")
     request = _video_request(job, None)
+    # The video maker asks for every shot's clip as a version of one asset, and their
+    # jobs finish at the same time: the asset's row is locked first so two of them never
+    # take the same version number (uq_asset_version_asset_id_version).
+    await session.get(CreativeAsset, job.asset_id, with_for_update=True)
     last = await session.scalar(
         select(func.max(AssetVersion.version)).where(AssetVersion.asset_id == job.asset_id)
     )

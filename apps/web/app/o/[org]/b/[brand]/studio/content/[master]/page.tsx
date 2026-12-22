@@ -13,9 +13,9 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
 import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
-import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge } from "@/lib/studio";
+import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge, versionListBadge } from "@/lib/studio";
 
-import { moveMaster } from "../../actions";
+import { moveMaster, reviseFailedMaster } from "../../actions";
 
 export default async function MasterContentPage({
   params,
@@ -82,6 +82,7 @@ export default async function MasterContentPage({
   const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
   const standing = qaStanding(reviews);
   const badge = versionBadge(master.status, standing);
+  const listBadge = versionListBadge(master.status, standing);
   const failed = master.status === "in_qa" && standing === "failed";
   // Writing actions for those who write (`creative.write`), deciding for those who approve
   // (`content.approve`); a viewer reads only (the API refuses the rest anyway).
@@ -204,9 +205,12 @@ export default async function MasterContentPage({
             ) : null}
             {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
             {failed && canWrite ? (
-              <Button asChild variant="secondary">
-                <Link href={revise}>Edit as a new version</Link>
-              </Button>
+              <ActionForm
+                action={reviseFailedMaster.bind(null, org, brand, master.id, master.brief_id)}
+                submitLabel="Edit as a new version"
+                pendingLabel="Opening…"
+                variant="secondary"
+              />
             ) : null}
             {master.status === "in_qa" && (canWrite || canApprove) ? (
               <>
@@ -281,7 +285,11 @@ export default async function MasterContentPage({
                         Version {v.version}
                       </Link>
                     )}
-                    <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>
+                    {v.id === master.id ? (
+                      <Badge tone={listBadge.tone}>{listBadge.label}</Badge>
+                    ) : (
+                      <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>
+                    )}
                   </li>
                 ))}
               </ul>

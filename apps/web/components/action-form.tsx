@@ -1,10 +1,11 @@
 "use client";
 
 import { Button, InlineAlert, StepBar } from "@mos/ui";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useRef, useTransition, type ReactNode } from "react";
+import { unstable_isUnrecognizedActionError, usePathname, useSearchParams } from "next/navigation";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
 import type { FormState } from "@/lib/form";
+import { formIdentity, isOldPageError, saveResume, takeResume, typedFields, type ResumeReason } from "@/lib/form-resume";
 import { stepUpHref } from "@/lib/step-up";
 
 import { CopyField } from "./copy-field";
@@ -27,6 +28,7 @@ export function ActionForm({
   id,
   also,
   wrapLabel = false,
+  confirmOnSave = false,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -48,15 +50,53 @@ export function ActionForm({
   also?: { label: string; name: string; value: string; variant?: "primary" | "secondary" | "danger" }[];
   /** A long button label wraps onto a second line on a narrow screen instead of running off it. */
   wrapLabel?: boolean;
+  /**
+   * When the API asks for a fresh sign-in (MFA step-up), Save goes straight to "Confirm it's
+   * you" and, back on the page, saves again by itself with what was typed, instead of showing
+   * a link to press and asking for the form again.
+   */
+  confirmOnSave?: boolean;
 }) {
   const wrap = wrapLabel ? "h-auto min-h-10 max-w-full whitespace-normal py-2" : undefined;
-  const [state, formAction, pending] = useActionState(action, {});
-  const [, startTransition] = useTransition();
   const ref = useRef<HTMLFormElement>(null);
+  const lastSubmitter = useRef<[string, string] | undefined>(undefined);
   const pathname = usePathname();
   const search = useSearchParams().toString();
   // After signing in again the person returns to this exact page, query included.
   const here = search ? `${pathname}?${search}` : pathname;
+  const [restored, setRestored] = useState<ResumeReason | null>(null);
+  // Saved again by itself after confirming: if the API still asks, the link is shown instead
+  // of going round again.
+  const [confirmedOnce, setConfirmedOnce] = useState(false);
+  /** Keeps what was typed, to put back after the page is left and opened again. */
+  const keep = (reason: ResumeReason) => {
+    const form = ref.current;
+    if (!form) return;
+    const hidden = hiddenOf(form);
+    saveResume(window.sessionStorage, {
+      reason,
+      path: pathname,
+      identity: formIdentity(submitLabel, hidden),
+      fields: typedFields(new FormData(form).entries(), new Set(hidden.map(([n]) => n))),
+      ...(lastSubmitter.current ? { submitter: lastSubmitter.current } : {}),
+      at: Date.now(),
+    });
+  };
+  const [state, formAction, pending] = useActionState(async (prev: FormState, data: FormData): Promise<FormState> => {
+    try {
+      return await action(prev, data);
+    } catch (error) {
+      // A new version of the app went live while this page was open: its save is gone from
+      // the server. Reload into the new version and put back what was typed.
+      if (unstable_isUnrecognizedActionError(error) || isOldPageError(error)) {
+        keep("update");
+        window.location.reload();
+        return { error: "The app was just updated. Reloading the page…" };
+      }
+      throw error;
+    }
+  }, {});
+  const [, startTransition] = useTransition();
   const succeeded = useRef(onSuccess);
   useEffect(() => {
     succeeded.current = onSuccess;
@@ -65,6 +105,33 @@ export function ActionForm({
     if (resetOnSuccess && state.ok) ref.current?.reset();
     if (state.ok) succeeded.current?.(state);
   }, [state, resetOnSuccess]);
+  // Save asked for a fresh sign-in: go there now, and save again on the way back.
+  const stepUpTo = confirmOnSave && state.stepUp ? stepUpHref(here, state.stepUp.maxAge) : null;
+  useEffect(() => {
+    if (!stepUpTo || confirmedOnce) return;
+    keep("step_up");
+    window.location.assign(stepUpTo);
+    // `keep` reads the form as it is now; it is not a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepUpTo, confirmedOnce]);
+  // Back on the page after confirming, or after an update reloaded it: put back what was typed.
+  useEffect(() => {
+    const form = ref.current;
+    if (!form) return;
+    const entry = takeResume(window.sessionStorage, pathname, formIdentity(submitLabel, hiddenOf(form)));
+    if (!entry) return;
+    putBack(form, entry.fields);
+    setRestored(entry.reason);
+    if (entry.reason === "step_up") {
+      setConfirmedOnce(true);
+      const button = entry.submitter
+        ? [...form.querySelectorAll("button")].find((b) => b.name === entry.submitter![0] && b.value === entry.submitter![1])
+        : undefined;
+      form.requestSubmit(button ?? null);
+    }
+    // Once, when the form first shows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // A form that is only a button (Pause, Check now) sits in a row with other things: its result
   // goes beside the button as one short line, so the row keeps its shape.
   const lone = !children && !bar && !also && className === undefined && !state.stepUp && !state.reveal && !state.details?.length;
@@ -76,7 +143,10 @@ export function ActionForm({
         event.preventDefault();
         // The button pressed adds its own name and value (one of `also`).
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
-        const data = new FormData(event.currentTarget, submitter instanceof HTMLButtonElement ? submitter : null);
+        const button = submitter instanceof HTMLButtonElement ? submitter : null;
+        lastSubmitter.current = button?.name ? [button.name, button.value] : undefined;
+        setRestored(null);
+        const data = new FormData(event.currentTarget, button);
         startTransition(() => formAction(data));
       }}
       className={className ?? (lone ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-4")}
@@ -88,10 +158,22 @@ export function ActionForm({
           </Button>
           {state.error ? <InlineAlert compact tone="danger" title={state.error} /> : null}
           {state.ok ? <InlineAlert compact tone="success" title={state.ok} /> : null}
+          {restored === "update" && !state.error && !state.ok ? (
+            <InlineAlert compact tone="info" title="The app was just updated. Press it again." />
+          ) : null}
         </>
       ) : (
         <>
-          {state.stepUp ? (
+          {restored === "update" && !state.error && !state.ok ? (
+            <InlineAlert tone="info" title="The app was just updated, so the page reloaded. What you typed is back: press the button again." />
+          ) : null}
+          {stepUpTo && !confirmedOnce ? (
+            <InlineAlert tone="warning" title="Taking you to confirm it's you. You come back here and it saves.">
+              <a className="font-medium underline" href={stepUpTo}>
+                Confirm it&apos;s you
+              </a>
+            </InlineAlert>
+          ) : state.stepUp ? (
             <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
               <a className="font-medium underline" href={stepUpHref(here, state.stepUp.maxAge)}>
                 Confirm it&apos;s you
@@ -150,4 +232,31 @@ export function ActionForm({
       )}
     </form>
   );
+}
+
+/** The fields the server filled in, which tell this form apart from others on the page. */
+function hiddenOf(form: HTMLFormElement): [string, string][] {
+  return [...form.querySelectorAll<HTMLInputElement>('input[type="hidden"][name]')].map((i) => [i.name, i.value]);
+}
+
+/** Puts typed values back into the form's own fields (not the hidden ones the server set). */
+function putBack(form: HTMLFormElement, fields: readonly [string, string][]): void {
+  for (const element of [...form.elements]) {
+    if (!(element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement)) continue;
+    if (!element.name) continue;
+    if (element instanceof HTMLInputElement) {
+      if (element.type === "hidden" || element.type === "file") continue;
+      if (element.type === "checkbox" || element.type === "radio") {
+        // An unticked box is not sent at all, so missing from what was kept means unticked.
+        element.checked = fields.some(([n, v]) => n === element.name && v === element.value);
+        continue;
+      }
+    }
+    if (element instanceof HTMLSelectElement && element.multiple) {
+      for (const option of element.options) option.selected = fields.some(([n, v]) => n === element.name && v === option.value);
+      continue;
+    }
+    const value = fields.find(([n]) => n === element.name)?.[1];
+    if (value !== undefined) element.value = value;
+  }
 }

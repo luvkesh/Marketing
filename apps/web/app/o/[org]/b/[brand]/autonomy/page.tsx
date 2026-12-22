@@ -205,6 +205,7 @@ export default async function Autonomy({
                   <ActionForm
                     action={saveLevel.bind(null, org, brand)}
                     submitLabel={`Save: ${levelLabel(scope.level)}`}
+                    confirmOnSave
                   >
                     <input type="hidden" name="level" value={scope.level} />
                     <input type="hidden" name="brand_id" value={scope.brand_id ?? ""} />
@@ -220,7 +221,7 @@ export default async function Autonomy({
                       <label className="flex items-start gap-2 text-sm">
                         <input type="checkbox" name="acknowledge" className="mt-1" required />
                         <span>
-                          I understand: less checking by a person. I&apos;ll confirm with my sign-in code.
+                          I understand: less checking by a person. Save may ask for my sign-in code.
                         </span>
                       </label>
                     ) : null}

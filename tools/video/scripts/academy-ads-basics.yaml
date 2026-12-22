@@ -232,8 +232,10 @@ chapters:
           - en: In AutoGrow X, your ceiling becomes a budget. Nothing can be spent, not an ad and not a paid message, until a budget covers it.
             hi: AutoGrow X में आपकी सीमा एक बजट बन जाती है। जब तक कोई बजट उसे कवर न करे, कुछ भी ख़र्च नहीं हो सकता, न विज्ञापन, न पेड मैसेज।
             speak: { hi: "ऑटोग्रो एक्स में आपकी सीमा एक बजट बन जाती है। जब तक कोई बजट उसे कवर न करे, कुछ भी ख़र्च नहीं हो सकता, न विज्ञापन, न पेड मैसेज।" }
-          - en: Choose a hard limit that is never passed, or a soft one, where going over needs someone to approve. Only owners make a budget.
-            hi: एक पक्की सीमा चुनिए जो कभी पार नहीं होती, या एक नरम सीमा, जिसे पार करने के लिए किसी की मंज़ूरी चाहिए। बजट सिर्फ़ मालिक बनाते हैं।
+          # Not "never passed": what an ad platform reports it spent always counts. A hard limit
+          # stops anything new from starting once it is reached.
+          - en: Choose a hard limit, where nothing new starts once it's reached, or a soft one, where going over needs someone to approve. Only owners make a budget.
+            hi: एक पक्की सीमा चुनिए, जिसके पूरा होते ही कुछ भी नया शुरू नहीं होता, या एक नरम सीमा, जिसे पार करने के लिए किसी की मंज़ूरी चाहिए। बजट सिर्फ़ मालिक बनाते हैं।
         steps:
           - { do: ring, target: { text: No budgets yet }, line: 0 }
           - { do: zoom, target: { role: heading, name: Make a budget }, scale: 1.5, line: 1 }

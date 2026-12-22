@@ -1,13 +1,23 @@
 /**
- * The Academy (owner, 2026-12-20): a crash course in digital marketing, channel by channel,
- * and the explainer videos on using AutoGrow X. The videos are made by tools/video from the
- * real app and rebuilt on every change to it; the API hands out short-lived links to them.
+ * The Academy (owner, 2026-12-20): courses in digital marketing and the explainer videos on
+ * using AutoGrow X. A course is chapters in order and a chapter is lessons in order (owner,
+ * 2026-12-22: "it should feel like a complete course", finished "in 1 go"): the API gives
+ * every lesson its place, each course its progress and the lesson to continue with. The
+ * videos are made by tools/video from the real app and rebuilt on every change to it; the
+ * API hands out short-lived links to them.
  */
 import type { components } from "@mos/api-client";
 
 import { ART, type ArtName } from "@/lib/art";
 
 export type Academy = components["schemas"]["AcademyOut"];
+export type Course = components["schemas"]["CourseOut"];
+export type Chapter = components["schemas"]["CourseChapterOut"];
+export type Lesson = components["schemas"]["LessonOut"];
+export type LessonRef = components["schemas"]["LessonRef"];
+export type LessonPage = components["schemas"]["LessonPageOut"];
+export type Workbook = components["schemas"]["WorkbookOut"];
+export type Tag = components["schemas"]["TagOut"];
 export type VideoSummary = components["schemas"]["VideoSummary"];
 export type Video = components["schemas"]["VideoOut"];
 
@@ -72,24 +82,89 @@ export function share(finished: number, total: number): number {
   return total > 0 ? Math.min(1, finished / total) : 0;
 }
 
-/** The course's lesson that plays this video, and the next lesson after it. */
-export function lessonOf(academy: Academy, videoId: string) {
-  const lessons = academy.modules.flatMap((m) =>
-    m.lessons.map((lesson) => ({ module: m, lesson })),
-  );
-  const at = lessons.findIndex(
-    ({ lesson }) => `academy-${lesson.id}` === videoId,
-  );
-  if (at < 0) return null;
-  return {
-    ...lessons[at]!,
-    next:
-      lessons.slice(at + 1).find(({ lesson }) => lesson.video)?.lesson ?? null,
-  };
+/** The lesson a video id belongs to: "academy-brand-voice" is the lesson "brand-voice". */
+export function lessonIdOf(videoId: string): string | null {
+  return videoId.startsWith("academy-") ? videoId.slice(8) : null;
 }
 
-export type Lesson = Academy["modules"][number]["lessons"][number];
-export type Tag = Academy["tags"][number];
+/** A lesson's page: the same address as its video's, so links made before still open it. */
+export function lessonHref(base: string, lessonId: string, lang?: string): string {
+  return videoHref(base, `academy-${lessonId}`, lang);
+}
+
+/** Every lesson of the Academy in order, each with its course and chapter. */
+export function allLessons(academy: Academy) {
+  return academy.courses.flatMap((course) =>
+    course.chapters.flatMap((chapter) => chapter.lessons.map((lesson) => ({ course, chapter, lesson }))),
+  );
+}
+
+/**
+ * Whether a lesson has a page worth opening: its video, or a class to work through while the
+ * video is being made. A lesson with neither is shown as coming soon and is not a link.
+ */
+export function canOpen(lesson: Pick<Lesson, "video" | "has_workbook">): boolean {
+  return Boolean(lesson.video) || lesson.has_workbook;
+}
+
+/** Where a lesson is on the learner's path: finished, the one to open next, open, or not ready. */
+export type LessonState = "done" | "next" | "open" | "soon";
+
+export function lessonState(lesson: Lesson, next: LessonRef | null | undefined): LessonState {
+  if (lesson.finished_at) return "done";
+  if (!canOpen(lesson)) return "soon";
+  return next?.id === lesson.id ? "next" : "open";
+}
+
+/** A chapter on the path: all of it finished, the one being worked on, or still ahead. */
+export type ChapterState = "done" | "current" | "ahead";
+
+export function chapterState(chapter: Chapter, next: LessonRef | null | undefined): ChapterState {
+  if (chapter.lessons.length > 0 && chapter.lessons.every((l) => l.finished_at)) return "done";
+  return next?.chapter === chapter.number ? "current" : "ahead";
+}
+
+/** What the button that opens a course's next lesson says; null when there is nothing to open. */
+export function continueLabel(course: Pick<Course, "finished" | "next_lesson">): string | null {
+  if (!course.next_lesson) return null;
+  return course.finished > 0 ? "Continue learning" : "Start the course";
+}
+
+/** "Lesson 7 of 48". */
+export function lessonOfTotal(position: number, total: number): string {
+  return `Lesson ${position} of ${total}`;
+}
+
+/**
+ * How much watching is left in a course, in seconds, in the given language: the lengths of
+ * the unfinished lessons' videos. Null unless every unfinished lesson has its video, because
+ * a total that leaves lessons out would promise too little.
+ */
+export function secondsLeft(course: Course, lang: string): number | null {
+  let total = 0;
+  for (const chapter of course.chapters)
+    for (const lesson of chapter.lessons) {
+      if (lesson.finished_at) continue;
+      const seconds = lesson.video?.seconds[lang] ?? lesson.video?.seconds.en;
+      if (!seconds) return null;
+      total += seconds;
+    }
+  return total;
+}
+
+/** A length of watching in plain words: "about 3 h 40 min", "about 25 min". */
+export function about(seconds: number): string {
+  const minutesAll = Math.max(1, Math.round(seconds / 60));
+  if (minutesAll < 60) return `about ${minutesAll} min`;
+  // Past an hour, five minutes more or less is noise.
+  const rounded = Math.round(minutesAll / 5) * 5;
+  const h = Math.floor(rounded / 60);
+  const m = rounded % 60;
+  return m ? `about ${h} h ${m} min` : `about ${h} h`;
+}
+
+/** How long the next lesson waits after a video ends before it opens by itself. */
+export const UP_NEXT_SECONDS = 8;
 
 /** What the Academy page is filtered by: words, a level, and tags (any of them). */
 export interface LessonFilter {

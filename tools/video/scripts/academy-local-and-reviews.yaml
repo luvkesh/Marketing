@@ -4,6 +4,8 @@ kind: academy
 title:
   en: "Google Maps: the rules that decide who shows up"
   hi: "गूगल मैप्स: वे नियम जो तय करते हैं कि कौन दिखेगा"
+# The voice swallowed "who" ("decide who" was heard as "deciding"): "who" is spelled out.
+title_speak: { en: "Google Maps: the rules that decide [who](/hˈu/) shows up." }
 summary:
   en: The three things Google says local results rank on, the profile mistakes that get businesses suspended, the review tactics Google removes, and the 292 million reviews it blocked or took down in 2025.
   hi: वे तीन चीज़ें जिन पर गूगल कहता है कि लोकल रिज़ल्ट रैंक होते हैं, प्रोफ़ाइल की वे ग़लतियाँ जिनसे बिज़नेस सस्पेंड होते हैं, रिव्यू की वे चालें जिन्हें गूगल हटाता है, और वे 29.2 करोड़ रिव्यू जो उसने 2025 में रोके या हटाए।

@@ -13,6 +13,9 @@ export async function fixture(ctx) {
   await page.getByLabel("Email", { exact: true }).fill(OWNER_EMAIL);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/o");
+  // The form saves through its page script: pressed before the script has loaded, the
+  // browser sends it as a plain GET and nothing is created.
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Company name").fill("Sunrise Holidays");
   await page.getByLabel("First brand").fill("Sunrise Holidays");
   await page.getByRole("button", { name: "Create organization" }).click();

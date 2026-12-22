@@ -10,7 +10,10 @@
 - robots.txt is read for each origin first (RFC 9309): a page it disallows for our agent is
   refused with the reason. A robots.txt that cannot be reached (5xx, network) means
   "disallow everything" until it can, so the capture is retried and then fails; a missing
-  one (4xx) allows everything.
+  one (4xx) allows everything. One exception (ADR-040): a single file a signed-in person
+  asked for by picking it (``waive_robots``) is fetched whatever robots.txt says, and the
+  page says so (``robots_waived``). robots.txt is still read first, every other rule here
+  still holds, and nothing that reads pages on its own may use it.
 - At most 2 MB of body after decompression, and only HTML or plain text.
 - No proxy from the environment, no connection reuse (a TLS connection opened for one
   name is never reused for another name on the same address), no cookies carried over.
@@ -29,7 +32,7 @@ import ipaddress
 import re
 import socket
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
 import httpx
@@ -108,6 +111,9 @@ class Page:
     body: bytes
     fetched_at: datetime
     address: str
+    # robots.txt disallowed this address and it was fetched for a person who picked it
+    # (ADR-040).
+    robots_waived: bool = False
 
 
 @dataclass(frozen=True)
@@ -189,24 +195,40 @@ class PageFetcher:
         now: Callable[[], datetime] | None = None,
         *,
         types: dict[str, str] = TYPES,
+        waive_robots: bool = False,
     ) -> Page:
-        """``types`` are the media types kept (``XML_TYPES`` for a sitemap)."""
+        """``types`` are the media types kept (``XML_TYPES`` for a sitemap).
+
+        ``waive_robots`` is only for one file that a signed-in person asked for by picking
+        it (ADR-040): where robots.txt disallows it, or cannot be reached (which means the
+        same), it is fetched all the same and the page comes back with ``robots_waived``.
+        Never set it for anything read on our own initiative (scans, audits, research)."""
         current = target(url)
         rules: dict[str, Protego | None] = {}
         accept = HTML_ACCEPT if types is TYPES else ",".join(types)
+        waived = False
         async with self._client() as client:
             for _ in range(MAX_REDIRECTS + 1):
                 if current.origin not in rules:
-                    rules[current.origin] = await self._robots(client, current)
+                    try:
+                        rules[current.origin] = await self._robots(client, current)
+                    except FetchUnavailableError:
+                        if not waive_robots:
+                            raise
+                        rules[current.origin] = None
+                        waived = True
                 allowed = rules[current.origin]
                 if allowed is not None and not allowed.can_fetch(current.url, AGENT):
-                    raise FetchRefusedError("robots_txt", f"{current.origin}/robots.txt")
+                    if not waive_robots:
+                        raise FetchRefusedError("robots_txt", f"{current.origin}/robots.txt")
+                    waived = True
                 address = await self._address(current)
                 response = await self._get(client, current, address, self._max_bytes, accept=accept)
                 if response.status in REDIRECTS and response.location:
                     current = target(str(httpx.URL(current.url).join(response.location)))
                     continue
-                return self._page(current, address, response, now, types)
+                page = self._page(current, address, response, now, types)
+                return replace(page, robots_waived=True) if waived else page
         raise FetchRefusedError("too_many_redirects", str(MAX_REDIRECTS))
 
     async def robots(self, url: str) -> Protego | None:

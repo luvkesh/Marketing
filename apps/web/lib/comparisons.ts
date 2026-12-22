@@ -259,7 +259,7 @@ function summaryLines(s: MoneySummary, model: string, fallback = "INR"): string[
     out.push(csvLine(["ai_use", "AI cost", "", "", "unavailable", s.data_realm === "demo" ? "Sample numbers count no AI use." : "No AI use was recorded in these days.", data]));
   }
   for (const a of s.ai_cost) {
-    out.push(csvLine(["ai_use", "AI cost", a.currency, minorToDecimal(a.cost_minor, a.currency), "measured", "", data]));
+    out.push(csvLine(["ai_use", "AI cost", a.currency, minorToDecimal(a.cost_minor, a.currency), "calculated", "", data]));
     out.push(csvLine(["ai_use", "AI requests", "", String(a.calls), "measured", "", data]));
   }
   const c = s.customers;

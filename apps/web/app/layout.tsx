@@ -42,7 +42,9 @@ export function generateMetadata(): Metadata {
 // The browser bar follows the theme the person chose (the `mos.theme` cookie), not only the device.
 export async function generateViewport(): Promise<Viewport> {
   const { theme } = await preferences();
-  return { width: "device-width", initialScale: 1, themeColor: themeColors(theme) };
+  // On Android the on-screen keyboard shrinks the page instead of covering it, so a field
+  // near the bottom (a reply box, a chat) stays in view while typing.
+  return { width: "device-width", initialScale: 1, interactiveWidget: "resizes-content", themeColor: themeColors(theme) };
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

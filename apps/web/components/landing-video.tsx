@@ -168,8 +168,9 @@ export function LandingVideo() {
 
   return (
     <figure>
-      {/* One rounded box from the library; its ring is drawn over the picture's own edge. */}
-      <div className="mos-frame sg-video">
+      {/* One rounded box from the library; its ring is drawn over the picture's own edge. On a
+          phone held sideways it is narrowed so the whole 16:10 picture fits under the header. */}
+      <div className="mos-frame sg-video [@media(orientation:landscape)_and_(max-height:500px)]:mx-auto [@media(orientation:landscape)_and_(max-height:500px)]:max-w-[calc((100svh_-_5rem)*1.6)]">
         <Image
           src={VIDEO_TOUR.poster}
           alt="AutoGrow X guided setup on a demo business: choosing marketing goals such as more sales, more website visitors and showing up in Google search"

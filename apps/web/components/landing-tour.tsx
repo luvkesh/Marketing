@@ -204,14 +204,14 @@ export function LandingTour() {
             <span style={{ width: `${((index + 1) / TOUR.length) * 100}%` }} />
           </div>
           {showWords ? (
-            <p className="sg-tour-words" aria-live="polite">
+            <p className="sg-tour-words [@media(max-height:420px)]:max-h-[4.65em] [@media(max-height:420px)]:overflow-y-auto" aria-live="polite">
               {step.say}
             </p>
           ) : null}
           {failed ? <p className="sg-dim mb-2 text-xs">The sound could not play here, so the words are shown.</p> : null}
           <div className="flex items-center gap-1">
             <div className="min-w-0 flex-1 text-left">
-              <p className="sg-eyebrow truncate">
+              <p className="sg-eyebrow block truncate">
                 {step.label} · {index + 1} of {TOUR.length}
               </p>
               <p className="sg-dim truncate text-xs" aria-live="polite">

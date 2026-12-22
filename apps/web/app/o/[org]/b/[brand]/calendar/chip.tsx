@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { Button, Input } from "@mos/ui";
+import { CalendarArrowUp, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { type DragEvent, useOptimistic, useState, useTransition } from "react";
 
@@ -9,6 +10,7 @@ import { channelColour, type Entry, ENTRY_STATUS, onDay, placement, timeOf } fro
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import type { FormState } from "@/lib/form";
 import type { PostMark } from "@/lib/publishing";
+import { useHydrated } from "@/lib/use-hydrated";
 
 export type Marks = Readonly<Record<string, PostMark>>;
 export type Reschedule = (entry: string, version: number, plannedLocal: string) => Promise<FormState>;
@@ -163,11 +165,23 @@ export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
         ? "Moving…"
         : result.error
           ? `Not moved: ${[result.error, ...(result.details ?? [])].join(" ")}`
-          : (result.ok ?? <span className="hidden sm:inline">Drag an entry to another day to move it. It keeps its time.</span>)}
+          : (result.ok ??
+            (reschedule ? (
+              <>
+                <span className="cal-hint-drag hidden sm:inline">Drag an entry to another day to move it. It keeps its time.</span>
+                <span className="cal-hint-tap">Tap Move under an entry, or open it, to change its day. It keeps its time.</span>
+              </>
+            ) : null))}
     </p>
   );
 
-  return { shown, dragProps, dropProps, line };
+  /** Moving without dragging (touch screens, the Move button): the same move as a drop. */
+  const moveTo = (id: string, day: string) => {
+    setResult({});
+    drop(day, id);
+  };
+
+  return { shown, dragProps, dropProps, line, moveTo };
 }
 
 /** "Plan an entry" is on the same page: the day goes into its form. */
@@ -178,4 +192,46 @@ export function planOn(day: string) {
   const topic = document.getElementById("new-topic");
   (topic ?? field).scrollIntoView({ block: "center", behavior: "smooth" });
   topic?.focus({ preventScroll: true });
+}
+
+/**
+ * Moving an entry with taps, for touch screens where a chip cannot be dragged: "Move" opens a
+ * day field, and the move is the same as a drop (it keeps the entry's time and is kept in its
+ * history). A cancelled entry stays where it is.
+ */
+export function MoveTo({ e, onMove, className = "" }: { e: Entry; onMove: (id: string, day: string) => void; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const hydrated = useHydrated();
+  if (e.status === "cancelled") return null;
+  const id = `move-${e.id}`;
+  if (!open) {
+    return (
+      <div className={className}>
+        <button type="button" className="cal-move" disabled={!hydrated} onClick={() => setOpen(true)} aria-label={`Move ${e.topic} to another day`}>
+          <CalendarArrowUp aria-hidden="true" className="size-4" /> Move
+        </button>
+      </div>
+    );
+  }
+  const submit = (data: FormData) => {
+    const day = data.get("day");
+    if (typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
+      onMove(e.id, day);
+      setOpen(false);
+    }
+  };
+  return (
+    <form className={`cal-move-form ${className}`} action={submit} aria-label={`Move ${e.topic}`}>
+      <label htmlFor={id} className="sr-only">
+        New day for {e.topic}
+      </label>
+      <Input id={id} name="day" type="date" required defaultValue={e.planned_local.slice(0, 10)} className="w-auto min-w-0 flex-1 basis-40" />
+      <Button type="submit" size="sm">
+        Move
+      </Button>
+      <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
+        Cancel
+      </Button>
+    </form>
+  );
 }

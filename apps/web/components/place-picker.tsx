@@ -91,13 +91,13 @@ export function PlacePicker({
         {codes.length === 0 ? <li className="text-[13px] text-fg-muted">No places yet.</li> : null}
       </ul>
       <div className="flex flex-wrap items-end gap-2">
-        <Select aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto">
+        <Select aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto max-w-full min-w-0">
           {kinds.includes("country") ? <option value="country">A country</option> : null}
           {kinds.includes("region") ? <option value="region">A state in India</option> : null}
           {kinds.includes("city") ? <option value="city">A city in India</option> : null}
         </Select>
         {kind === "country" ? (
-          <Select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} className="w-auto">
+          <Select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} className="w-auto max-w-full min-w-0">
             {countries.map(([c, n]) => (
               <option key={c} value={c}>
                 {n}
@@ -105,7 +105,7 @@ export function PlacePicker({
             ))}
           </Select>
         ) : (
-          <Select aria-label="State" value={region} onChange={(e) => setRegion(e.target.value)} className="w-auto">
+          <Select aria-label="State" value={region} onChange={(e) => setRegion(e.target.value)} className="w-auto max-w-full min-w-0">
             {regions.map(([c, n]) => (
               <option key={c} value={c}>
                 {n}

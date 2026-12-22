@@ -35,6 +35,9 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await expect(sources.getByTestId("sales-coverage")).toContainText(/\d+ of \d+ orders .* have a visit we can trace/);
   await expect(sources.getByTestId("sales-sources")).toContainText("credited, from");
   await sources.getByRole("link", { name: "Shared equally" }).click();
+  // The link's own words are in the region already: wait for the new view itself, or the next
+  // press lands while the page is still changing and its answer is thrown away with it.
+  await page.waitForURL(/[?&]model=/);
   await expect(page.getByRole("region", { name: "Where sales came from" }).getByText("Shared equally")).toBeVisible();
 
   const keys = page.getByRole("region", { name: "Send orders from your systems" });

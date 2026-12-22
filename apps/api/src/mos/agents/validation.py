@@ -54,6 +54,10 @@ site's). A percentage, multiplier or price in a new value that the page does not
 state blocks the proposal (the page would make a claim nobody checked); any other number in
 a value or the rationale that neither the page nor the evidence contains is flagged.
 
+The prompt guard (backlog S.8): the prompt writer's instruction fits the text box's limit,
+names only links the person gave (in the links or their words) and holds no percentage,
+multiplier or price that their words do not; any of these blocks it.
+
 The assistant's numbers guard (``assistant.reply@1``): every number in the reply's text must
 be one the tools showed the agent in the same execution (the runtime passes what they said
 as ``said``; formatting aside, "1,250" equals "1250.00"), one in the catalogue text of the
@@ -106,6 +110,8 @@ from mos.agents.contracts import (
     NotesRequest,
     OpportunityCandidates,
     OpportunityRequest,
+    PromptRequest,
+    PromptRewrite,
     ResearchFindings,
     ResearchRequest,
     SalesAnswer,
@@ -1123,6 +1129,31 @@ def _trend_scout(output: BaseModel, given: BaseModel, read: frozenset[str]) -> l
     return issues
 
 
+_LINK: Final = re.compile(r"https?://[^\s)\]>\"']+", re.I)
+
+
+def _prompt_rewrite(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """The instruction fits the text box, names only links the person gave, and adds no
+    percentage, multiplier or price the person's words do not have (a picture or a post
+    would then show a promise nobody made)."""
+    del read
+    assert isinstance(output, PromptRewrite)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, PromptRequest)  # noqa: S101
+    issues: list[Issue] = []
+    if len(output.prompt) > given.max_length:
+        issues.append(
+            Issue("too_long", "block", "prompt", f"{len(output.prompt)} > {given.max_length}")
+        )
+    known = {link.rstrip("/.,").casefold() for link in given.links}
+    known |= {m[0].rstrip("/.,").casefold() for m in _LINK.finditer(given.text)}
+    for m in _LINK.finditer(output.prompt):
+        if m[0].rstrip("/.,").casefold() not in known:
+            issues.append(Issue("unknown_link", "block", "prompt", m[0]))
+    for _, start, end in unapproved_figures(output.prompt, [given.text]):
+        issues.append(Issue("unsupported_figure", "block", "prompt", output.prompt[start:end]))
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
@@ -1136,6 +1167,7 @@ CHECKS: Final[dict[str, Check]] = {
     "brand_profile.proposals@1": _profile,
     "business_profile.proposal@1": _business_profile,
     "trend_scout.findings@1": _trend_scout,
+    "prompt.rewrite@1": _prompt_rewrite,
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,
     "creative.note_answers@1": _note_answers,

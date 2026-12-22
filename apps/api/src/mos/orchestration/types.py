@@ -448,6 +448,19 @@ class TrendScoutRunRequest(BaseModel):
         return f"trend-scout:{self.scout_id}"
 
 
+class PromptRefinementRunRequest(BaseModel):
+    """Have the prompt writer rewrite a person's words (``PromptRefinement``); its steps and
+    report have the profile draft's shapes."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    refinement_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"prompt-refinement:{self.refinement_id}"
+
+
 class ProfileDraftStep(BaseModel):
     """What runs next: the brand profiler's task, or nothing."""
 

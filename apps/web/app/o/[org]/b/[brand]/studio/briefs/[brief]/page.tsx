@@ -2,6 +2,7 @@ import { Badge, Button, Card, Disclosure, Field, Input, PageHeader, Textarea } f
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { PromptBox } from "@/components/prompt-box";
 import { SelfApproveTick } from "@/components/self-approve-form";
 import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { can, roleIn } from "@/lib/roles";
@@ -195,9 +196,15 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                     <Field id="due-on" label="Due on" hint="On or before the planned day.">
                       <Input id="due-on" name="due_on" type="date" defaultValue={brief.due_on ?? ""} />
                     </Field>
-                    <Field id="notes" label="Notes">
-                      <Textarea id="notes" name="notes" rows={3} defaultValue={brief.notes ?? ""} maxLength={4000} />
-                    </Field>
+                    <PromptBox
+                      purpose="post"
+                      id="notes"
+                      name="notes"
+                      label="Notes for the AI writer"
+                      rows={3}
+                      defaultValue={brief.notes ?? ""}
+                      maxLength={4000}
+                    />
                   </div>
                 </Disclosure>
               </ActionForm>

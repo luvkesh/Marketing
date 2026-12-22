@@ -129,7 +129,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
 
   const add = page.getByRole("region", { name: "New campaign" });
   async function addCampaign(name: string, type: string, start: string, end: string, parent?: string) {
-    await add.getByLabel("Name").fill(name);
+    await add.getByLabel("Name", { exact: true }).fill(name);
     await add.getByLabel("Type").selectOption({ label: type });
     await add.getByLabel("Starts").fill(start);
     await add.getByLabel("Ends (included)").fill(end);
@@ -137,7 +137,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   }
   await addCampaign("Year of travel", "Always on", "2027-01-01", "2027-12-31");
   await add.getByRole("button", { name: "Description, goals, numbers and strategy" }).click();
-  await add.getByRole("checkbox", { name: "Sales for each unit spent on ads" }).check();
+  await add.getByRole("checkbox", { name: "Sales for each unit spent on ads", exact: true }).check();
   await add.getByRole("button", { name: "Add campaign" }).click();
   await expect(add.getByText('Campaign "Year of travel" added.')).toBeVisible();
 
@@ -189,7 +189,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   await expect(page.getByRole("article")).toHaveCount(2);
 
   await monsoon.getByText("Edit").click();
-  await monsoon.getByLabel("Name").fill("Monsoon getaways 2027");
+  await monsoon.getByLabel("Name", { exact: true }).fill("Monsoon getaways 2027");
   await monsoon.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("article", { name: "Monsoon getaways 2027" })).toBeVisible();
 

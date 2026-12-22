@@ -100,7 +100,8 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await writer.goto(adaptationUrl);
   await panel.getByLabel("Where").selectOption({ label: "Company page (demo): publish automatically" });
   await panel.getByRole("button", { name: "Schedule" }).click();
-  await expect(panel.getByText("Scheduled.", { exact: true })).toBeVisible();
+  // Its only place is now taken, so the form gives way to the line that says so.
+  await expect(panel.getByText("Already scheduled everywhere it can go. Cancel one above to schedule it again.")).toBeVisible();
   expect(Object.values(publishDue(writer))).toEqual(["published"]);
   await writer.reload();
   const live = panel.getByTestId("publication").filter({ hasText: "published" });

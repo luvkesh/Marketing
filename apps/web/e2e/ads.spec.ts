@@ -42,7 +42,7 @@ async function adsOrg(browser: Browser, stamp: number, name: string): Promise<Pa
   await openPage(owner, "Budgets");
   const make = owner.getByRole("region", { name: "Make a budget" });
   const fill = async () => {
-    await make.getByLabel("Name").fill("Paid media");
+    await make.getByLabel("Name", { exact: true }).fill("Paid media");
     await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
     await make.getByLabel("First day").fill(today);
     await make.getByLabel("Last day (optional)").fill(dayFromNow(60));

@@ -17,7 +17,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await openPage(page, "Campaigns");
   await page.waitForURL(/\/campaigns$/);
   const campaign = page.getByRole("region", { name: "New campaign" });
-  await campaign.getByLabel("Name").fill("Monsoon");
+  await campaign.getByLabel("Name", { exact: true }).fill("Monsoon");
   await campaign.getByLabel("Starts").fill("2027-01-01");
   await campaign.getByLabel("Ends (included)").fill("2027-01-31");
   await campaign.getByRole("button", { name: "Add campaign" }).click();

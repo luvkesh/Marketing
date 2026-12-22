@@ -70,7 +70,7 @@ test("a new business is walked through setup and its answers are saved", async (
   await expect(page.getByLabel("Manager account ID (optional)")).toBeVisible();
   await page.getByLabel("Google Ads customer ID").fill("123 456 78");
   await page.getByRole("button", { name: "Add ad account" }).click();
-  await expect(page.getByText("Some fields are not valid.")).toBeVisible();
+  await expect(page.getByText("That number doesn't look right.")).toBeVisible();
   await page.getByLabel("Google Ads customer ID").fill("123-456-7890");
   await page.getByRole("button", { name: "Add ad account" }).click();
   const ads = page.getByRole("list", { name: "Your ad accounts" });

@@ -19,6 +19,7 @@ import {
   nextStep,
   nextTwelveMonths,
   spendAnswer,
+  adPlatformForm,
 } from "@/lib/onboarding";
 
 type Language = Schemas["LanguagesIn"]["main_language"];
@@ -279,19 +280,28 @@ export async function removeCompetitor(org: string, brand: string, competitor: s
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: "Removed." };
+  // The row goes; so does the add form's "… added" note, which named it (the page keys the form on this).
+  redirect(`${at(org, brand, "competitors")}&removed=${encodeURIComponent(competitor)}`);
 }
 
 /** Adds one of the brand's ad accounts by its IDs; the step stays open for the next. */
 export async function addAdAccount(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const platform = text(form, "platform") === "google_ads" ? "google_ads" : "meta_ads";
+  const fields = adPlatformForm(platform);
+  // Errors name the fields as the form does ("Google Ads customer ID"), not as the API does.
+  const labels = { account_ref: fields.account.label, manager_ref: fields.manager.label.replace(/ \(optional\)$/, "") };
+  const digits = (v: string) => v.replace(/\D/g, "");
+  const manager = optional(form, "manager_ref");
+  if (manager && digits(manager) && digits(manager) === digits(text(form, "account_ref"))) {
+    return { error: `The ${labels.manager_ref} is the account itself. Leave it empty unless another account looks after this one.` };
+  }
   const client = await api(at(org, brand, "ads"));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", {
     params: { path: { org_id: org, brand_id: brand } },
     body: {
       platform,
       account_ref: text(form, "account_ref"),
-      manager_ref: optional(form, "manager_ref"),
+      manager_ref: manager,
       display_name: optional(form, "display_name"),
       currency: optional(form, "currency"),
       notes: null,
@@ -299,7 +309,8 @@ export async function addAdAccount(org: string, brand: string, _prev: FormState,
   });
   if (result.error) {
     if (isProblem(result.error) && result.error.code === "conflict") return { error: "That ad account is already on your list." };
-    return problemState(result.error);
+    const refused = problemState(result.error, undefined, labels);
+    return isProblem(result.error) && result.error.code === "validation_failed" ? { ...refused, error: "That number doesn't look right." } : refused;
   }
   revalidatePath(base(org, brand));
   return { ok: "Ad account saved. Add another, or continue." };

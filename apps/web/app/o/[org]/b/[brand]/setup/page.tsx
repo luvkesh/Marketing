@@ -29,6 +29,7 @@ import { AdAccountFields } from "@/components/ad-account-fields";
 import { ConnectTiles } from "@/components/connect-tiles";
 import { Art } from "@/components/art";
 import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
+import { LeaveLink, UnsavedGuard } from "@/components/leave-link";
 import { PollRefresh } from "@/components/poll-refresh";
 import { WebsiteScanReview } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
@@ -37,6 +38,7 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { languageNames } from "@/lib/company-profile";
 import { platformLabel, platformLogo, statusLabel, statusTone } from "@/lib/integrations";
 import { notWrittenNotice } from "@/lib/languages";
+import { SITE_NAME } from "@/lib/site";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   BUSINESS_MODELS,
@@ -101,10 +103,10 @@ function PlatformPicture({ platform, size }: { platform: string; size: number })
 function BackLink({ base, step }: { base: string; step: StepKey }) {
   const back = previousStep(step);
   return back ? (
-    <Link href={`${base}?step=${back}`} className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
+    <LeaveLink href={`${base}?step=${back}`} className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
       <ArrowLeft aria-hidden="true" className="size-4" />
       Back
-    </Link>
+    </LeaveLink>
   ) : (
     <span />
   );
@@ -112,9 +114,9 @@ function BackLink({ base, step }: { base: string; step: StepKey }) {
 
 function SkipLink({ base, step }: { base: string; step: StepKey }) {
   return (
-    <Link href={`${base}?step=${nextStep(step)}`} className="text-sm font-medium text-accent hover:underline">
+    <LeaveLink href={`${base}?step=${nextStep(step)}`} className="text-sm font-medium text-accent hover:underline">
       Skip for now
-    </Link>
+    </LeaveLink>
   );
 }
 
@@ -150,7 +152,7 @@ export default async function Setup({
   searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ step?: string; reading?: string; edit?: string; not_added?: string | string[] }>;
+  searchParams: Promise<{ step?: string; reading?: string; edit?: string; removed?: string; not_added?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -159,7 +161,7 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting, organization] = await Promise.all([
+  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting, organization, brands] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
@@ -174,7 +176,10 @@ export default async function Setup({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/business-drafts/latest", path).then((r) => r.data ?? null),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", path).then((r) => r.data ?? null),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } }).then((r) => r.data ?? []),
   ]);
+  // A business with several brands sets each one up by its own name.
+  const thisBrand = brands.length > 1 ? brands.find((b) => b.id === brand) : undefined;
   const read = reads[0] ?? null;
   const state = scanState(read, scan);
   // The AI team writing the answers from this read (never waited on for more than a few minutes).
@@ -391,7 +396,19 @@ export default async function Setup({
           ),
         }}
       >
-        {found ? null : (
+        {found ? null : site && state === "reading" ? (
+          <InlineAlert tone="info" title={`Still reading ${site}`}>
+            Answer below yourself, or come back in a few minutes and we&apos;ll have filled in what we found.
+          </InlineAlert>
+        ) : site && (state === "failed" || state === "unreadable") ? (
+          <InlineAlert tone="info" title={`We couldn't read ${site}`}>
+            Answer below yourself. It takes a couple of minutes. You can{" "}
+            <Link className="font-medium underline" href={`${base}?step=start&edit=1`}>
+              try another address
+            </Link>{" "}
+            any time.
+          </InlineAlert>
+        ) : site ? null : (
           <InlineAlert tone="info" title="Nothing read from a website yet">
             Give us your website on{" "}
             <Link className="font-medium underline" href={`${base}?step=start`}>
@@ -710,7 +727,13 @@ export default async function Setup({
           ) : (
             <p className="text-sm text-fg-muted">No competitors yet. Most businesses name two or three, and that&apos;s plenty.</p>
           )}
-          <ActionForm action={addCompetitor.bind(null, org, brand)} submitLabel="Add competitor" resetOnSuccess variant="secondary">
+          <ActionForm
+            key={query.removed ?? ""}
+            action={addCompetitor.bind(null, org, brand)}
+            submitLabel="Add competitor"
+            resetOnSuccess
+            variant="secondary"
+          >
             <div className="grid gap-4 md:grid-cols-3">
               <Field id="competitor_name" label="Name">
                 <Input id="competitor_name" name="name" required maxLength={200} />
@@ -772,7 +795,8 @@ export default async function Setup({
             />
           </ActionForm>
           <p className="text-[13px] text-fg-muted">
-            Approving this app&apos;s ads access is a one-time setup by whoever runs this app, not something you do. Spending limits are set on the{" "}
+            These accounts connect once Meta and Google have approved {SITE_NAME}&apos;s ads access. You don&apos;t need to do
+            anything for that. Spending limits are set on the{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/budgets`}>
               Budgets
             </Link>{" "}
@@ -895,7 +919,7 @@ export default async function Setup({
       <div className="min-w-0 max-lg:-order-1">
         <header className="flex flex-col gap-2">
           <h1 className="mos-premium text-[2.4rem] leading-tight text-fg sm:text-5xl">
-            Set up your business <span className="mos-hand">in 3 minutes</span>
+            {thisBrand ? `Set up ${thisBrand.name}` : "Set up your business"} <span className="mos-hand">in 3 minutes</span>
           </h1>
           <p className="text-[15px] text-fg-muted">
             {left === 0
@@ -910,6 +934,8 @@ export default async function Setup({
         ) : null}
       </div>
       <div className="min-w-0">{body}</div>
+      {/* Back, Skip and leaving the page ask first when this step has answers not saved yet. */}
+      <UnsavedGuard key={`${step}${editing ? "-edit" : ""}`} />
     </div>
   );
 }

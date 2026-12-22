@@ -1,5 +1,6 @@
 import { Field, InlineAlert, Input } from "@mos/ui";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -7,6 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { api, data } from "@/lib/api";
+import { LAST_BRAND_COOKIE, openingBrand } from "@/lib/last-brand";
 import { can, rightsIn } from "@/lib/roles";
 
 import { addBrand } from "./actions";
@@ -25,6 +27,8 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
   const allowed = can(rightsIn(me, org), "brand.manage");
   // A new brand starts in the same time zone and language as the business's first brand.
   const like = brands.find((b) => b.status === "active") ?? brands[0];
+  // Back goes to the brand the person was working in (the one the shell remembers), not the first.
+  const from = openingBrand(brands, (await cookies()).get(LAST_BRAND_COOKIE)?.value);
   return (
     <WelcomeFrame>
       <div className="w-full max-w-[34rem]">
@@ -53,7 +57,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
           )}
         </div>
         <p className="mt-6 text-center text-[13px]">
-          <Link href={like ? `/o/${org}/b/${like.id}/home` : "/o"} className="text-fg-muted underline hover:text-fg">
+          <Link href={from ? `/o/${org}/b/${from.id}/home` : "/o"} className="text-fg-muted underline hover:text-fg">
             Back
           </Link>
         </p>

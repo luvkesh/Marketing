@@ -86,3 +86,9 @@ export function initial(name: string): string {
   const first = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)[Symbol.iterator]().next().value;
   return first ? first.segment.toUpperCase() : "?";
 }
+
+/** Whether `name` is already one of `names`, ignoring case and extra spaces ("T2B Co" and "t2b  co"). */
+export function sameName(name: string, names: readonly string[]): boolean {
+  const key = (n: string) => n.trim().replace(/\s+/g, " ").toLowerCase();
+  return names.some((n) => key(n) === key(name));
+}

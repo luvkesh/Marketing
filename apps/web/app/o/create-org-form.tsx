@@ -44,7 +44,7 @@ export function CreateOrganizationForm({ accounts = [] }: { accounts?: { slot: n
       </Field>
       <p className="text-[13px] text-fg-muted">Starts in Indian rupees and India time. You can change both in Settings.</p>
       <Button type="submit" size="lg" className="mt-1 w-full" disabled={pending}>
-        {pending ? "Creating…" : "Create organization"}
+        {pending ? "Creating…" : "Create business"}
       </Button>
     </form>
   );

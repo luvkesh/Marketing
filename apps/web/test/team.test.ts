@@ -111,6 +111,7 @@ describe("team wording from the roles list", () => {
   const custom = (id: string, name: string, permissions: string[], status: "active" | "archived" = "active") => ({
     id,
     name,
+    editable: true,
     version: 1,
     permissions,
     status,

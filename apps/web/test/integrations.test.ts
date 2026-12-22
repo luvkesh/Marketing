@@ -73,7 +73,32 @@ describe("integration problems", () => {
       title: "Forbidden",
       detail: { action_request_id: "r1", reasons: [{ step: "pause", code: "paused", message: "Paused for this brand" }] },
     });
-    expect(state).toEqual({ error: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.", details: ["Paused for this brand"] });
+    expect(state).toEqual({
+      error: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
+      details: ["Paused: nothing new starts here until the pause is lifted."],
+    });
+    const ruled = problemState({
+      status: 403,
+      code: "action_not_allowed",
+      title: "Forbidden",
+      detail: { reasons: [{ step: "policy", code: "rule:accounts", message: "No new accounts" }] },
+    });
+    expect(ruled.details).toEqual(["One of your rules: No new accounts"]);
+    expect(problemState({ status: 409, code: "paused", title: "actions are paused at brand scope" }).error).toBe(
+      "Paused: nothing new starts here until the pause is lifted.",
+    );
+  });
+
+  it("says a request a rule sent for approval waits on Approvals (t5-02)", () => {
+    const state = problemState({
+      status: 409,
+      code: "approval_requested",
+      title: "sent for approval; it waits on Approvals",
+      detail: { reasons: [{ step: "policy", code: "rule:accounts", message: "Connecting needs a yes" }] },
+    });
+    expect(state.error).toMatch(/^Sent for approval/);
+    expect(state.error).toMatch(/press the same button again/);
+    expect(state.details).toEqual(["One of your rules asks for a yes: Connecting needs a yes"]);
   });
 
   it("gives the platform's own reason when it refused a connection", () => {

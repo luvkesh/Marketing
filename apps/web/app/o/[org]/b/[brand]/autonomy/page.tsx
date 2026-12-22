@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelLogo } from "@/components/channel-logo";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { LEVEL_ART, actionArt, actionBrand } from "@/lib/art";
 import {
   BEHAVIOUR_LABEL,
@@ -25,7 +25,7 @@ import { problemState } from "@/lib/form";
 import { actionName, departmentName } from "@/lib/names";
 import { channelChoices } from "@/lib/policies";
 import { dateOnly } from "@/lib/when";
-import { can, myBrands, rightsIn, whoCan } from "@/lib/roles";
+import { can, myBrands, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { removeLevel, saveLevel } from "./actions";
 
@@ -144,6 +144,8 @@ export default async function Autonomy({
   const canManage = can(rights, "autonomy.manage");
   // Someone limited to some brands sets and removes only those brands' levels (t5-06).
   const onEveryBrand = myBrands(me, org) === null;
+  // Only for the "who changes these" line, which names the business's own roles too.
+  const roles = canManage ? [] : await ownRoles(client, org);
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const delegable = actionTypes.filter((a) => !a.always_human);
   // Only kinds of work where some action can be left to the AI (Controls is people's alone).
@@ -391,7 +393,7 @@ export default async function Autonomy({
           </section>
         ) : (
           <p className="text-[13px] text-fg-muted" data-testid="autonomy-who-changes">
-            {whoCan("autonomy.manage")} change these permissions.
+            {whoCan("autonomy.manage", { roles, reader: roleIn(me, org) })} change these permissions.
           </p>
         )}
 
@@ -406,7 +408,13 @@ export default async function Autonomy({
                     <span className="flex min-w-0 flex-col">
                       <span className="font-medium">{scopeLabel(s, brandName)}</span>
                       <span className="text-[13px] text-fg-muted">
-                        {[s.reason, `since ${when(s.created_at)}`].filter(Boolean).join(" · ")}
+                        {[
+                          s.set_by_type === "system" ? "Lowered automatically after an incident" : null,
+                          s.reason,
+                          `since ${when(s.created_at)}`,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                     </span>
                   </span>

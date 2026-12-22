@@ -3,7 +3,7 @@ import type { Tone } from "@mos/ui";
 
 import { channelName } from "./inbox";
 import { words } from "./names";
-import { whoCan } from "./roles";
+import { can, type Rights, whoCan, type WhoCanContext } from "./roles";
 import { agentName } from "./workforce";
 
 export type Approval = components["schemas"]["ApprovalOut"];
@@ -149,14 +149,52 @@ export function reasonText(reason: { code: string; message: string }): string {
       return "The first spend on a new ad account or WhatsApp number is approved by a person.";
     case "over_soft_budget":
       return "It goes past one of your soft budget limits, so a person approves it.";
+    case "paused":
+      return "Paused: nothing new starts here until the pause is lifted.";
+    case "organization_suspended":
+      return "The platform operator has suspended this organization, so nothing new starts.";
+    case "missing_permission":
+      return "Your role does not allow this.";
+    case "integration_not_connected":
+      return "The account it needs is not connected.";
+    case "integration_token_expired":
+      return "The account it needs must be signed in again.";
+    case "integration_scope_missing":
+      return "The connected account does not allow this. Connect it again with the needed rights.";
     default:
       return reason.message.charAt(0).toUpperCase() + reason.message.slice(1);
   }
 }
 
-/** "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that hold it. */
-export function whoMayDecide(permission: string): string {
-  return whoCan(permission);
+/**
+ * "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that hold
+ * it and the business's own roles that do (lib/roles.ts `whoCan`).
+ */
+export function whoMayDecide(permission: string, context: WhoCanContext = {}): string {
+  return whoCan(permission, context);
+}
+
+/** A waiting request as far as deciding it goes. */
+type Decidable = {
+  required_permission: string;
+  you_may_self_approve?: boolean;
+  action_request: { requester_type: string; requester_ref: string };
+};
+
+/**
+ * The waiting requests this person may decide: those whose permission they hold, not their
+ * own (creator is not the final reviewer) unless the API says they may approve it themselves
+ * as the only approver (ADR-030). The top bar and Home count these, so both say the same.
+ */
+export function decidableBy<T extends Decidable>(approvals: readonly T[], meId: string, rights: Rights): T[] {
+  return approvals.filter((a) =>
+    ownRequest(a.action_request, meId) ? a.you_may_self_approve === true : can(rights, a.required_permission),
+  );
+}
+
+/** Whether a person may decide anything that waits: requests, statements or Studio drafts. */
+export function decidesAnything(rights: Rights): boolean {
+  return ["approvals.decide", "claims.approve", "content.approve"].some((p) => can(rights, p));
 }
 
 /** A team member as the API lists them, for naming who asked. */
@@ -175,10 +213,29 @@ export function askedBy(
   return requesterLabel(request.requester_type, request.requester_ref, meId);
 }
 
+/**
+ * How a pause bears on what was just approved (lib/pauses `pauseState`): "all" when the brand
+ * or more is paused, "some" when only parts of it are, "none" when nothing is.
+ */
+export type PauseCover = "none" | "some" | "all";
+
+/** `pauseState(...)` → what an approval message must say about pauses. */
+export function pauseCover(state: { key: string }): PauseCover {
+  if (state.key === "pause.on") return "none";
+  return state.key.startsWith("pause.partly") ? "some" : "all";
+}
+
 /** The confirmation after a decision (the action redirects with ?decided=). */
-export function decidedMessage(value: string | string[] | undefined): string | null {
+export function decidedMessage(value: string | string[] | undefined, pause: PauseCover = "none"): string | null {
   const v = Array.isArray(value) ? value[0] : value;
-  if (v === "approved") return "Approved. It can now go ahead exactly as shown.";
+  // Approved while paused: it does not go ahead now, whatever the approval says.
+  const goes = (many: boolean) =>
+    pause === "all"
+      ? `${many ? "Each goes" : "It goes"} ahead once the pause is lifted.`
+      : pause === "some"
+        ? `${many ? "Each can" : "It can"} now go ahead exactly as shown, unless a pause covers it: then once that pause is lifted.`
+        : `${many ? "Each can" : "It can"} now go ahead exactly as shown.`;
+  if (v === "approved") return `Approved. ${goes(false)}`;
   if (v === "rejected") return "Rejected. It will not go ahead.";
   if (v === "digest-on") return "Done. You will get an email on each day that something waits for you.";
   if (v === "whatsapp-on") return "Done. You will get a WhatsApp message on each day that something waits for you.";
@@ -187,9 +244,7 @@ export function decidedMessage(value: string | string[] | undefined): string | n
   const together = /^together-(\d{1,2})$/.exec(v ?? "");
   if (together) {
     const n = Number(together[1]);
-    return n === 1
-      ? "Approved. It can now go ahead exactly as shown."
-      : `${n} requests approved. Each can now go ahead exactly as shown.`;
+    return n === 1 ? `Approved. ${goes(false)}` : `${n} requests approved. ${goes(true)}`;
   }
   return null;
 }
@@ -209,10 +264,19 @@ export const OUTCOME_LABEL: Record<Outcome["state"], string> = {
  * What became of an approved request, in a sentence. "Done" is said only when the platform
  * confirmed it; sent-but-unconfirmed and not-yet-carried-out are said as such.
  */
-export function outcomeText(outcome: Outcome, when: (iso: string) => string): { text: string; tone: Tone } {
+export function outcomeText(
+  outcome: Outcome,
+  when: (iso: string) => string,
+  actionType?: string,
+): { text: string; tone: Tone } {
   const at = outcome.finished_at ? ` on ${when(outcome.finished_at)}` : "";
   switch (outcome.state) {
     case "waiting":
+      // Connecting and disconnecting are carried out when the button is pressed again.
+      if (actionType === "integration.connect")
+        return { text: "Not carried out yet. Press Connect again on Connected accounts to connect it.", tone: "neutral" };
+      if (actionType === "integration.revoke")
+        return { text: "Not carried out yet. Press Disconnect again on Connected accounts to disconnect it.", tone: "neutral" };
       return { text: "Not carried out yet. It goes ahead at its planned time.", tone: "neutral" };
     case "running":
       return { text: "Being carried out now.", tone: "info" };

@@ -3,14 +3,14 @@ import { CirclePause } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { departmentName } from "@/lib/names";
 import { CHANNEL_PATTERN, forBrand, mayLift, pauseBadge, pauseMessage, scopeLabel } from "@/lib/pauses";
 
 import { activatePause, releasePause } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
-import { can, myBrands, rightsIn } from "@/lib/roles";
+import { can, myBrands, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 
 export default async function PauseSwitches({
@@ -216,7 +216,8 @@ export default async function PauseSwitches({
           </>
         ) : (
           <p className="text-[13px] text-fg-muted">
-            Only your Super Admin and admins can pause or lift a pause here. Anyone can use the emergency stop.
+            {whoCan("governance.manage", { roles: await ownRoles(client, org), reader: roleIn(me, org) })} pause or lift
+            a pause here. Anyone can use the emergency stop.
           </p>
         )}
       </div>

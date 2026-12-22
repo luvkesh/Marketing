@@ -127,7 +127,8 @@ export default async function Roles({
             <ul className="flex flex-col gap-3">
               {active.map((r) => {
                 const count = holders(r.id);
-                const editable = canManage && canGive(r.permissions, rights);
+                // The API says whether this person may change it: a brand-limited manager may not change a role held on other brands (t2-07).
+                const editable = canManage && r.editable && canGive(r.permissions, rights);
                 return (
                   <li key={r.id} aria-label={r.name} className="flex flex-col gap-2 rounded-md border border-border p-3">
                     <div className="flex flex-wrap items-center gap-2">

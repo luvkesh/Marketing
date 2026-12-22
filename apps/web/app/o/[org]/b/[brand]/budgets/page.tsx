@@ -14,7 +14,7 @@ import Link from "next/link";
 import { BudgetPace } from "@/components/budget-pace";
 import { ActionForm } from "@/components/action-form";
 import { MoreFields } from "@/components/more-fields";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { defaultCurrency } from "@/lib/preferences-server";
 import {
@@ -28,7 +28,7 @@ import {
   windowLabel,
 } from "@/lib/budgets";
 import { isOpen } from "@/lib/campaigns";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { createBudget } from "./actions";
 import { UsedMeter } from "./used-meter";
@@ -70,6 +70,10 @@ export default async function Budgets({
   ]);
   const rights = rightsIn(me, org);
   const canCreate = can(rights, "budget.manage");
+  // Who may lower a budget (governance.manage), the business's own roles included, and
+  // never "your Super Admin" to the Super Admin.
+  const lowerers = whoCan("governance.manage", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
+  const lowerersInText = lowerers.charAt(0).toLowerCase() + lowerers.slice(1);
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const campaignName = (id: string) => campaigns.find((c) => c.id === id)?.name;
   const here = brandName(brand) ?? "this brand";
@@ -78,7 +82,7 @@ export default async function Budgets({
     <>
       <PageHeader
         title="Budgets"
-        description="Your spending limits. Money is set aside before anything runs, and nothing new starts once a hard limit is reached. What an ad platform reports it spent always counts, so a budget can show over its limit; its campaigns are then paused. Only your Super Admin creates, raises or retires a budget; your Super Admin and admins can lower one."
+        description={`Your spending limits. Money is set aside before anything runs, and nothing new starts once a hard limit is reached. What an ad platform reports it spent always counts, so a budget can show over its limit; its campaigns are then paused. ${canCreate ? "Only you create, raise or retire a budget" : "Only your Super Admin creates, raises or retires a budget"}; ${lowerersInText} can lower one.`}
       />
       <div className="flex max-w-4xl flex-col gap-4">
         <Card

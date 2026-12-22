@@ -161,5 +161,5 @@ export const hi: Record<MessageKey, string> = {
   "academy.class.practice": "ऐप में अभ्यास कीजिए",
   "academy.class.try": "{page} खोलिए",
   "academy.class.try.hint": "इससे सिर्फ़ पेज खुलता है। जब तक आप ख़ुद न करें, कुछ भेजा, पोस्ट या बदला नहीं जाता।",
-  "academy.class.try.no_access": "{page} आपके मेन्यू में नहीं है। बिज़नेस के मालिक या एडमिन से कहिए कि वे इसे आपके साथ देखें।",
+  "academy.class.try.no_access": "{page} आपके मेन्यू में नहीं है। अपने सुपर एडमिन या किसी एडमिन से कहिए कि वे इसे आपके साथ देखें।",
 };

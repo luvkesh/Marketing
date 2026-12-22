@@ -49,10 +49,10 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.governance import budget_alerts, demotion, execution
+from mos.governance import approvals, budget_alerts, demotion, execution
 from mos.governance import service as gateway
 from mos.governance.gateway import IntegrationState
-from mos.governance.models import ActionRequest
+from mos.governance.models import ActionExecution, ActionRequest
 from mos.integrations.credentials import CredentialAccess, access_token, call_prover
 from mos.integrations.models import IntegrationAccount, IntegrationSignIn
 from mos.measurement import anomalies, fatigue
@@ -145,6 +145,15 @@ def account_for(row: IntegrationAccount) -> Account:
 
 
 def _refused(request: ActionRequest) -> ProblemError:
+    if request.decision == "needs_approval":
+        # Not a refusal: the request waits on Approvals, and once approved the same connect
+        # or disconnect carries it out (``_asked_earlier``).
+        return ProblemError(
+            409,
+            "approval_requested",
+            "sent for approval; it waits on Approvals",
+            {"action_request_id": str(request.id), "reasons": request.reasons},
+        )
     status = 403 if request.decision == "deny" else 409
     return ProblemError(
         status,
@@ -154,12 +163,57 @@ def _refused(request: ActionRequest) -> ProblemError:
     )
 
 
+async def _asked_earlier(
+    session: AsyncSession, req: gateway.ActionRequestIn
+) -> ActionRequest | None:
+    """An earlier request for exactly this connect or disconnect that a rule sent for
+    approval and that has not been carried out yet: an approved one first, else one still
+    waiting. Pressing Connect or Disconnect again carries out the approved one once (the
+    execution's unique index keeps it once), or points at the waiting one, rather than
+    asking for another approval that would wait in the same way."""
+    candidates = await session.scalars(
+        select(ActionRequest)
+        .where(
+            ActionRequest.brand_id == req.brand_id,
+            ActionRequest.action_type == req.action_type,
+            ActionRequest.payload_hash == gateway.payload_hash(req),
+            ActionRequest.decision == "needs_approval",
+            ~select(ActionExecution.id)
+            .where(ActionExecution.action_request_id == ActionRequest.id)
+            .exists(),
+        )
+        .order_by(ActionRequest.created_at.desc())
+        .limit(20)
+    )
+    waiting: ActionRequest | None = None
+    for request in candidates:
+        approval = await approvals.for_request(session, request.id)
+        status = approvals.effective_status(approval) if approval is not None else None
+        if status == "approved":
+            return request
+        if status == "pending" and waiting is None:
+            waiting = request
+    return waiting
+
+
 async def _decide_and_redeem(
     session: AsyncSession,
     ctx: OrgContext,
     tokens: TokenConfig,
     req: gateway.ActionRequestIn,
 ) -> execution.Redeemed | ProblemError:
+    earlier = await _asked_earlier(session, req)
+    if earlier is not None:
+        approval = await approvals.for_request(session, earlier.id)
+        if approval is not None and approvals.effective_status(approval) == "pending":
+            return _refused(earlier)
+        authorized = await approvals.authorize(session, ctx, earlier.id, gateway.payload_hash(req))
+        if isinstance(authorized, ProblemError):
+            return authorized
+        token = execution.issue(
+            tokens.key, ctx, authorized.request, tokens.ttl_seconds, authorized.approval
+        )
+        return await execution.redeem(session, ctx, tokens.key, token)
     submitted = await gateway.submit(
         session, ctx, req, gateway.user_requester(ctx), integrations=AccountIntegrations()
     )

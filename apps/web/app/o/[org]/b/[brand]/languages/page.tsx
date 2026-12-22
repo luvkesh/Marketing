@@ -28,7 +28,7 @@ type Market = {
 };
 
 /** A market's fields, for adding one or changing it. */
-function MarketFields({ market, languages }: { market?: Market; languages: string[] }) {
+function MarketFields({ market, languages, main }: { market?: Market; languages: string[]; main?: string }) {
   const country = market?.country ?? "IN";
   // A language the business stopped writing in stays shown, ticked, while the market still
   // has it, so saving the market never drops it without the person seeing it.
@@ -85,7 +85,7 @@ function MarketFields({ market, languages }: { market?: Market; languages: strin
             <div className="mos-chips">
               {offered.map((code) => (
                 <label key={code} className="mos-chip">
-                  <input type="checkbox" name="languages" value={code} defaultChecked={market?.languages.includes(code) ?? false} />
+                  <input type="checkbox" name="languages" value={code} defaultChecked={market ? market.languages.includes(code) : code === main} />
                   {languageLabel(code)}
                 </label>
               ))}
@@ -182,7 +182,8 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
               <Card className="flex flex-col gap-3 p-4">
                 <h3 className="text-[15px] font-semibold">Add a market</h3>
                 <ActionForm action={addMarket.bind(null, org, brand)} submitLabel="Add market" resetOnSuccess className="flex flex-col gap-3">
-                  <MarketFields languages={chosen} />
+                  {/* A new market starts in the main language; it needs at least one. */}
+                  <MarketFields languages={chosen} main={chosen.includes(main) ? main : chosen[0]} />
                 </ActionForm>
               </Card>
             ) : null}

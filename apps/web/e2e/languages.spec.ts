@@ -26,6 +26,8 @@ test("languages and markets: regional languages and a state market", async ({ br
   await picker.getByLabel("City", { exact: true }).fill("Chennai");
   await picker.getByRole("button", { name: "Add place" }).click();
   await expect(picker.getByRole("alert")).toHaveText("Chennai, Tamil Nadu is inside Tamil Nadu. Keep one of them.");
+  // A new market starts in the main language.
+  await expect(add.getByLabel("English", { exact: true })).toBeChecked();
   await add.getByLabel("Tamil (தமிழ்)").check();
   await page.getByRole("button", { name: "Add market" }).click();
   await expect(page.getByText("Market added.")).toBeVisible();

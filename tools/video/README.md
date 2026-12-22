@@ -60,8 +60,11 @@ uv run python -m mosvideo build         # every script
 `--formats none` makes only the film the app plays (`--formats uhd` only the master beside it),
 which is several times quicker than all four files; a later build without it adds the files
 that are missing and leaves the film that stands. `rehearse <id>` runs everything a build
-refuses without drawing the film, and `stills <id>` draws each motion scene's last frame in
+refuses without drawing the film (its recording is as sharp as the build's, so the build can
+take it with `--skip-record`), and `stills <id>` draws each motion scene's last frame in
 every shape, to look at the layout.
+The stack prints the product's address on tracked links and pay pages
+(`MOS_PAYMENT_PAGE_URL` in `stack.sh`), so no film shows `localhost`.
 Each build starts from a new business, so use a fresh database (or accept that the demo
 owner has more than one business in it).
 

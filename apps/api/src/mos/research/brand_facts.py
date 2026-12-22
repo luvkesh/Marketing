@@ -19,7 +19,9 @@ Open Graph tags, links to the brand's social profiles, WhatsApp and app store pa
 languages the page declares (``<html lang>``, ``hreflang``), the schema.org types of the
 business (JSON-LD ``@type``, minus types that only describe the page) and the countries its
 JSON-LD address or ``areaServed`` names as two-letter codes. From a style sheet (mode
-``css``) it reads the colours and font families only.
+``css``) it reads the colours and font families only. An address written in the page is read
+the way a browser reads it (``mos.core.page_refs``), so a picture written with escaped
+slashes or backslashes gets the address a visitor's browser loads.
 
 Sources: schema.org Product, Offer and Organization (read 2026-12-19,
 https://schema.org/Product, https://schema.org/Offer, https://schema.org/Organization,
@@ -40,6 +42,8 @@ from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import parse_qs, urldefrag, urljoin, urlsplit
+
+from mos.core import page_refs
 
 MAX_TEXT = 500
 MAX_URL = 2000
@@ -408,8 +412,8 @@ class _Facts(HTMLParser):
                 self.countries.append(code)
 
     def _resolve(self, href: str) -> str | None:
-        href = href.strip()
-        if not href or href.startswith("data:"):
+        href = page_refs.tidy(href)
+        if not href or href.lower().startswith("data:"):
             return None
         try:
             resolved, _ = urldefrag(urljoin(self.base, href))

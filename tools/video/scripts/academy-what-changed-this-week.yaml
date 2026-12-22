@@ -32,9 +32,9 @@ chapters:
               - { text: { en: "Wait. Sunday isn't counted yet.", hi: "रुकिए। रविवार अभी गिना ही नहीं गया।" }, accent: { en: "isn't counted yet", hi: "गिना ही नहीं गया" }, small: true, line: 2 }
         say:
           - en: Monday, nine a.m. In this example, you open your report, and website visits are down forty one percent.
-            hi: सोमवार, सुबह नौ बजे। इस उदाहरण में, आप अपनी रिपोर्ट खोलते हैं, और वेबसाइट विज़िट इकतालीस प्रतिशत कम दिखती हैं।
+            hi: सोमवार, सुबह नौ बजे। मान लीजिए, आप अपनी रिपोर्ट खोलते हैं, और वेबसाइट विज़िट इकतालीस प्रतिशत कम दिख रही हैं।
           - en: Your May campaign is running on real money. Do you stop the ads?
-            hi: आपका मई का कैंपेन असली पैसों पर चल रहा है। क्या विज्ञापन रोक दें?
+            hi: आपके मई के कैंपेन में असली पैसा लग रहा है। तो क्या विज्ञापन रोक दें?
           - en: Wait! Look at the days in that report. Sunday is still being counted.
             hi: रुकिए! उस रिपोर्ट के दिन देखिए। रविवार की गिनती अभी चल ही रही है।
       - id: the-cliff
@@ -58,7 +58,7 @@ chapters:
             line: 0
         say:
           - en: Here is that week, day by day. Six ordinary days, and then Sunday falls off a cliff.
-            hi: यह रहा वही हफ़्ता, दिन-ब-दिन। छह आम दिन, और फिर रविवार सीधा खाई में।
+            hi: यह रहा वही हफ़्ता, एक-एक दिन करके। छह दिन ठीक-ठाक, और फिर रविवार सीधा खाई में।
           - en: Nothing went wrong on Sunday. The counting just isn't finished.
             hi: रविवार को कुछ बिगड़ा नहीं। बस गिनती अभी पूरी नहीं हुई।
       - id: data-freshness
@@ -79,7 +79,7 @@ chapters:
           - en: Google Analytics says so itself. Data processing can take twenty four to forty eight hours.
             hi: गूगल एनालिटिक्स ख़ुद यह कहता है। डेटा प्रोसेस होने में चौबीस से अड़तालीस घंटे लग सकते हैं।
           - en: And during that time, the data in your reports may change. So the newest days almost always look like a drop!
-            hi: और तब तक आपकी रिपोर्ट का डेटा बदल सकता है। इसीलिए सबसे नए दिन लगभग हमेशा गिरावट जैसे दिखते हैं!
+            hi: और तब तक आपकी रिपोर्ट का डेटा बदल सकता है। इसीलिए सबसे ताज़ा दिन लगभग हमेशा गिरावट जैसे दिखते हैं!
 
   - id: concept
     title: { en: "Compared with what?", hi: "किसके मुक़ाबले?" }
@@ -114,18 +114,22 @@ chapters:
         route: /analytics?days=7&sample=1
         caption: { en: "Results: seven full days against the seven before", hi: "Results: पूरे सात दिन, उनसे पहले के सात दिनों के सामने" }
         say:
-          - en: AutoGrow X does this for you. On Results, your key numbers set the last seven days against the seven before. Full days only.
-            hi: AutoGrow X यह काम ख़ुद करता है। Results पर आपके मुख्य आँकड़े पिछले सात दिनों को उनसे पहले के सात दिनों के सामने रखते हैं। सिर्फ़ पूरे दिन।
-            speak: { hi: "ऑटोग्रो एक्स यह काम ख़ुद करता है। रिज़ल्ट्स पर आपके मुख्य आँकड़े पिछले सात दिनों को उनसे पहले के सात दिनों के सामने रखते हैं। सिर्फ़ पूरे दिन।" }
+          - en: AutoGrow X does this for you. On Results, your key numbers set the last seven days against the seven before.
+            hi: AutoGrow X यह काम ख़ुद करता है। Results पर आपके मुख्य आँकड़े पिछले सात दिनों को उनसे पहले के सात दिनों के सामने रखते हैं।
+            speak: { hi: "ऑटोग्रो एक्स यह काम ख़ुद करता है। रिज़ल्ट्स पर आपके मुख्य आँकड़े पिछले सात दिनों को उनसे पहले के सात दिनों के सामने रखते हैं।" }
+          - en: Full days only.
+            hi: सिर्फ़ पूरे दिन।
           - en: These are sample numbers. Each one shows its change, and where it stood the week before.
             hi: ये सैंपल आँकड़े हैं। हर आँकड़ा अपना बदलाव दिखाता है, और यह भी कि पिछले हफ़्ते वह कहाँ था।
-          - en: And see the small note, May still change. The platform has not finished counting the last few days.
-            hi: और यह छोटा नोट देखिए, May still change। प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।
-            speak: { hi: "और यह छोटा नोट देखिए, मे स्टिल चेंज। प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।" }
+          - en: And see the small note, May still change.
+            hi: और यह छोटा नोट देखिए, May still change, यानी यह अभी बदल सकता है।
+            speak: { hi: "और यह छोटा नोट देखिए, मे स्टिल चेंज, यानी यह अभी बदल सकता है।" }
+          - en: The platform has not finished counting the last few days.
+            hi: प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।
         steps:
-          - { do: ring, target: { text: "Full days only" }, line: 0 }
-          - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 1 }
-          - { do: ring, target: { text: "May still change", nth: 0 }, line: 2 }
+          - { do: ring, target: { text: "Full days only" }, line: 1 }
+          - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { text: "May still change", nth: 0 }, line: 3 }
 
   - id: direct
     title: { en: "Ask for the change, and the proof", hi: "बदलाव पूछिए, और सबूत भी" }
@@ -165,14 +169,18 @@ chapters:
             hi: Ask खोलिए। वहाँ एक तैयार सवाल है, How did we do last week।
             speak: { hi: "आस्क खोलिए। वहाँ एक तैयार सवाल है, हाउ डिड वी डू लास्ट वीक।" }
           - en: Better still, type your own brief, with the period and the proof you want.
-            hi: उससे भी अच्छा, अपना ब्रीफ़ लिखिए, अवधि और जो सबूत चाहिए, उसके साथ।
-          - en: Ask answers from your brand's own numbers. And as the page says, nothing happens until you confirm.
-            hi: Ask आपके ब्रांड के अपने आँकड़ों से जवाब देता है। और जैसा पेज कहता है, आपके Confirm किए बिना कुछ नहीं होता।
-            speak: { hi: "आस्क आपके ब्रांड के अपने आँकड़ों से जवाब देता है। और जैसा पेज कहता है, आपके कन्फ़र्म किए बिना कुछ नहीं होता।" }
+            hi: उससे भी अच्छा, अपना ब्रीफ़ ख़ुद लिखिए, जिसमें अवधि भी हो, और वह सबूत भी जो आपको चाहिए।
+          - en: Ask answers from your brand's own numbers.
+            hi: Ask आपके ब्रांड के अपने आँकड़ों से जवाब देता है।
+            speak: { hi: "आस्क आपके ब्रांड के अपने आँकड़ों से जवाब देता है।" }
+          - en: And as the page says, nothing happens until you confirm.
+            hi: और जैसा पेज पर लिखा है, जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।
         steps:
           - { do: ring, target: { text: "How did we do last week?", exact: true }, line: 0 }
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Compare last week, Monday to Sunday, with the week before: times shown, click rate, cost per click. Which may still change? What is unavailable, and why?", line: 1 }
-          - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 2 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 3 }
 
   - id: evaluate
     title: { en: "Read the answer like a director", hi: "जवाब को डायरेक्टर की तरह पढ़िए" }
@@ -214,25 +222,31 @@ chapters:
         route: /analytics/drops/ctr?days=7&sample=1
         caption: { en: "Fix a drop: where it fell, and where to start", hi: "Fix a drop: कहाँ गिरा, और कहाँ से शुरू करें" }
         say:
-          - en: For the why, open that number from Results. Fix a drop shows it against the week before, and whether the readings are complete.
-            hi: क्यों का जवाब पाने के लिए Results से वही आँकड़ा खोलिए। Fix a drop उसे पिछले हफ़्ते के सामने दिखाता है, और यह भी कि रीडिंग पूरी हैं या नहीं।
-            speak: { hi: "क्यों का जवाब पाने के लिए रिज़ल्ट्स से वही आँकड़ा खोलिए। फ़िक्स अ ड्रॉप उसे पिछले हफ़्ते के सामने दिखाता है, और यह भी कि रीडिंग पूरी हैं या नहीं।" }
+          - en: For the why, open that number from Results.
+            hi: क्यों का जवाब पाने के लिए Results से वही आँकड़ा खोलिए।
+            speak: { hi: "क्यों का जवाब पाने के लिए रिज़ल्ट्स से वही आँकड़ा खोलिए।" }
+          - en: Fix a drop shows it against the week before, and whether the readings are complete.
+            hi: Fix a drop उसे पिछले हफ़्ते के सामने दिखाता है, और यह भी कि रीडिंग पूरी हैं या नहीं।
+            speak: { hi: "फ़िक्स अ ड्रॉप उसे पिछले हफ़्ते के सामने दिखाता है, और यह भी कि रीडिंग पूरी हैं या नहीं।" }
           - en: Then where it moved, channel by channel, and what you can do.
-            hi: फिर यह कि वह कहाँ हिला, चैनल-दर-चैनल, और आप क्या कर सकते हैं।
-          - en: Read the small print. Places to start, not a found cause. An honest lead beats a story that sounds good.
-            hi: छोटे अक्षर ज़रूर पढ़िए। Places to start, not a found cause. यानी शुरू करने की जगहें, पक्की वजह नहीं। ईमानदार सुराग़, अच्छी लगने वाली कहानी से बेहतर है।
-            speak: { hi: "छोटे अक्षर ज़रूर पढ़िए। प्लेसेज़ टू स्टार्ट, नॉट अ फ़ाउंड कॉज़। यानी शुरू करने की जगहें, पक्की वजह नहीं। ईमानदार सुराग़, अच्छी लगने वाली कहानी से बेहतर है।" }
-            say_as: { read: present, lead: to-lead }
+            hi: फिर यह कि वह किस चैनल पर कितना हिला, और आप क्या कर सकते हैं।
+          - en: Read the small print. Places to start, not a found cause.
+            hi: छोटे अक्षर ज़रूर पढ़िए। Places to start, not a found cause. यानी शुरू करने की जगहें, पक्की वजह नहीं।
+            speak: { hi: "छोटे अक्षर ज़रूर पढ़िए। प्लेसेज़ टू स्टार्ट, नॉट अ फ़ाउंड कॉज़। यानी शुरू करने की जगहें, पक्की वजह नहीं।" }
+            say_as: { read: present }
+          - en: An honest lead beats a story that sounds good.
+            hi: ईमानदार सुराग़, अच्छी लगने वाली कहानी से बेहतर है।
+            say_as: { lead: to-lead }
         steps:
-          - { do: ring, target: { testid: drop-hero }, line: 0 }
-          - { do: ring, target: { testid: channels }, line: 1 }
-          - { do: ring, target: { text: "Places to start, not a found cause" }, line: 2 }
+          - { do: ring, target: { testid: drop-hero }, line: 1 }
+          - { do: ring, target: { testid: channels }, line: 2 }
+          - { do: ring, target: { text: "Places to start, not a found cause" }, line: 3 }
       - id: before-you-act
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "Four checks before you act", hi: "कदम उठाने से पहले चार जाँच" }
+            title: { en: "Four checks before you act", hi: "कदम उठाने से पहले चार जाँचें" }
             items:
               - { icon: history, text: { en: "Whole weeks, same length?", hi: "पूरे हफ़्ते, बराबर दिन?" }, tone: do, line: 0 }
               - { icon: hourglass, text: { en: "Final, or may it still change?", hi: "पक्का, या अभी बदल सकता है?" }, accent: { en: still change, hi: बदल सकता है }, tone: do, line: 1 }
@@ -240,7 +254,7 @@ chapters:
               - { icon: circle-pause, text: { en: "Acting on one day's dip", hi: "एक दिन की गिरावट पर कदम उठाना" }, tone: dont, line: 3 }
         say:
           - en: So before you act on any change, run four checks. Were the weeks whole, and the same length?
-            hi: तो किसी भी बदलाव पर कदम उठाने से पहले चार जाँच कीजिए। क्या हफ़्ते पूरे थे, और बराबर दिनों के?
+            hi: तो किसी भी बदलाव पर कदम उठाने से पहले चार बातें जाँचिए। क्या हफ़्ते पूरे थे, और बराबर दिनों के?
           - en: Is the number final, or may it still change?
             hi: आँकड़ा पक्का है, या अभी बदल सकता है?
           - en: Do you know where it fell, and where to start looking?
@@ -252,24 +266,32 @@ chapters:
     title: { en: "Make Monday a habit", hi: "सोमवार को आदत बनाइए" }
     scenes:
       - id: monday-summary
-        type: motion
-        motion:
-          template: quote
-          data:
-            brand: autogrowx
-            text: { en: "“A results summary every Monday morning is a good one to start with.”", hi: "“A results summary every Monday morning is a good one to start with.”" }
-            accent: { en: every Monday morning, hi: every Monday morning }
-            who: AutoGrow X
-            role: { en: "Scheduled tasks", hi: "Scheduled tasks" }
-            source: "AutoGrow X, Scheduled tasks"
-            line: 0
+        type: app
+        route: /schedules
+        caption: { en: "Scheduled tasks: a results summary every Monday", hi: "Scheduled tasks: हर सोमवार नतीजों का सार" }
         say:
-          - en: Now make it a habit. The Scheduled tasks page says it in its own words. A results summary every Monday morning is a good one to start with.
-            hi: अब इसे आदत बनाइए। Scheduled tasks पेज ख़ुद यही कहता है। हर सोमवार सुबह नतीजों का एक सार, शुरुआत के लिए अच्छा काम है।
-            speak: { hi: "अब इसे आदत बनाइए। शेड्यूल्ड टास्क्स पेज ख़ुद यही कहता है। हर सोमवार सुबह नतीजों का एक सार, शुरुआत के लिए अच्छा काम है।" }
-          - en: It saves your main numbers for the last whole week under Saved reports, ready when you sit down.
-            hi: वह पिछले पूरे हफ़्ते के आपके मुख्य आँकड़े Saved reports में रख देता है, आपके बैठने से पहले तैयार।
-            speak: { hi: "वह पिछले पूरे हफ़्ते के आपके मुख्य आँकड़े सेव्ड रिपोर्ट्स में रख देता है, आपके बैठने से पहले तैयार।" }
+          - en: Now make it a habit. Open Scheduled tasks, under Plan.
+            hi: अब इसे आदत बनाइए। Plan में Scheduled tasks खोलिए।
+            speak: { hi: "अब इसे आदत बनाइए। प्लान में शेड्यूल्ड टास्क्स खोलिए।" }
+          - en: The page says it in its own words. A results summary every Monday morning is a good one to start with.
+            hi: पेज पर ख़ुद यही लिखा है। हर सोमवार सुबह नतीजों का सार, शुरुआत के लिए अच्छा है।
+          - en: Press New scheduled task, and choose Get a results summary.
+            hi: New scheduled task दबाइए, और Get a results summary चुनिए।
+            speak: { hi: "न्यू शेड्यूल्ड टास्क दबाइए, और गेट अ रिज़ल्ट्स समरी चुनिए।" }
+          - en: It is already set to every Monday at nine.
+            hi: यह पहले से हर सोमवार सुबह नौ बजे पर सेट है।
+          - en: Schedule it, and each Monday your main numbers for the last whole week are saved under Saved reports, ready when you sit down.
+            hi: Schedule it दबाते ही, हर सोमवार पिछले पूरे हफ़्ते के आपके मुख्य आँकड़े Saved reports में तैयार मिलेंगे।
+            speak: { hi: "शेड्यूल इट दबाते ही, हर सोमवार पिछले पूरे हफ़्ते के आपके मुख्य आँकड़े सेव्ड रिपोर्ट्स में तैयार मिलेंगे।" }
+          - en: A missing number says why, instead of showing zero.
+            hi: और जो आँकड़ा ग़ायब हो, उसकी वजह लिखी होगी, शून्य नहीं।
+        steps:
+          - { do: ring, target: { text: "A results summary every Monday morning is a good one to start with" }, line: 1 }
+          - { do: click, target: { role: button, name: New scheduled task }, line: 2 }
+          - { do: click, target: { text: "Get a results summary", exact: true }, line: 2 }
+          - { do: ring, target: { text: "It will run every Monday at 09:00" }, line: 3 }
+          - { do: ring, target: { role: button, name: Schedule it }, line: 4 }
+          - { do: ring, target: { text: "a missing one says why instead of showing zero" }, line: 5 }
       - id: monday-loop
         type: motion
         motion:
@@ -278,17 +300,21 @@ chapters:
             title: { en: "Your 15-minute Monday", hi: "आपका 15 मिनट का सोमवार" }
             steps:
               - { icon: history, title: { en: Whole week, hi: पूरा हफ़्ता }, note: { en: "Against the one before", hi: "पिछले वाले के सामने" }, line: 0 }
-              - { icon: chart-column, title: { en: Three numbers, hi: तीन आँकड़े }, note: { en: "Final or still changing", hi: "पक्के या अभी बदलते" }, line: 0 }
-              - { icon: search, title: { en: Ask why once, hi: एक बार पूछिए क्यों }, note: { en: "On the biggest change", hi: "सबसे बड़े बदलाव पर" }, line: 1 }
-              - { icon: target, title: { en: One decision, hi: एक फ़ैसला }, note: { en: "Check it next Monday", hi: "अगले सोमवार जाँचिए" }, best: true, line: 2 }
+              - { icon: chart-column, title: { en: Three numbers, hi: तीन आँकड़े }, note: { en: "Final or still changing", hi: "पक्के या अभी बदलते" }, line: 1 }
+              - { icon: search, title: { en: Ask why once, hi: एक बार पूछिए क्यों }, note: { en: "On the biggest change", hi: "सबसे बड़े बदलाव पर" }, line: 2 }
+              - { icon: target, title: { en: One decision, hi: एक फ़ैसला }, note: { en: "Check it next Monday", hi: "अगले सोमवार जाँचिए" }, best: true, line: 3 }
         say:
-          - en: So here is your fifteen minute Monday. One whole week against the one before, and three numbers you trust.
-            hi: तो यह रहा आपका पंद्रह मिनट का सोमवार। एक पूरा हफ़्ता, उससे पहले वाले के सामने, और तीन आँकड़े जिन पर आपको भरोसा है।
+          - en: So here is your fifteen minute Monday. One whole week against the one before.
+            hi: तो यह रहा आपका पंद्रह मिनट का सोमवार। एक पूरा हफ़्ता, उससे पहले वाले के सामने।
             say_as: { minute: time }
+          - en: Then three numbers you trust, each one final, or still changing.
+            hi: फिर तीन आँकड़े जिन पर आपको भरोसा है, हर एक पक्का, या अभी बदलता हुआ।
           - en: Ask why once, on the biggest change.
             hi: सबसे बड़े बदलाव पर एक बार पूछिए, क्यों।
-          - en: Then make one decision, and next Monday, check whether that number moved. A scary Monday can never rush you again!
-            hi: फिर एक फ़ैसला लीजिए, और अगले सोमवार देखिए कि वह आँकड़ा हिला या नहीं। अब कोई डरावना सोमवार आपसे जल्दबाज़ी नहीं करवा पाएगा!
+          - en: Then make one decision, and next Monday, check whether that number moved.
+            hi: फिर एक फ़ैसला लीजिए, और अगले सोमवार देखिए कि वह आँकड़ा हिला या नहीं।
+          - en: A scary Monday can never rush you again!
+            hi: अब कोई डरावना सोमवार आपसे जल्दबाज़ी नहीं करवा पाएगा!
       - id: next
         type: motion
         motion:

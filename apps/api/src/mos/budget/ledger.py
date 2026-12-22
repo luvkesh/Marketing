@@ -103,6 +103,11 @@ class Use:
     estimated_minor: int = 0
     confirmed_minor: int = 0
     used_minor: int = 0
+    # The part of ``used_minor`` set aside for days of the window still to come: a running
+    # campaign's reservation is the most it can spend up to its last day, not what it has
+    # spent. The gateway does not read it; a forecast leaves it out of the daily rate
+    # (``mos.budget.pacing``).
+    ahead_minor: int = 0
 
 
 def counting(now: datetime) -> Any:
@@ -192,6 +197,19 @@ class Reserved:
     counted_minor: int = 0
     held_minor: int = 0
     committed_minor: int = 0
+    # Of ``counted_minor``, what is for days of the window after ``today``.
+    ahead_minor: int = 0
+
+
+def _ahead(r: Entry, cut: date | None, window: periods.Window, today: date | None) -> bool:
+    """Whether what ``r`` counts in the window is for days still to come: its spend, kept
+    to the days before ``cut`` as ``_part`` keeps it, runs past ``today`` in the window."""
+    if today is None or r.exposure is None:
+        return False
+    last = r.exposure.last_day
+    if cut is not None and not r.in_doubt:
+        last = min(last, cut - timedelta(days=1))
+    return min(last, window.end - timedelta(days=1)) > today
 
 
 def _part(r: Entry, cut: date | None, window: periods.Window, time_zone: str) -> int:
@@ -209,11 +227,12 @@ def _weigh(
     time_zone: str,
     *,
     every: bool = False,
+    today: date | None = None,
 ) -> Reserved:
     """One campaign's reservations (oldest first) when the changes in doubt numbered in
     ``ran`` ran and the others did not; with ``every``, those others count and cut
-    nothing."""
-    held = committed = 0
+    nothing. With ``today``, also how much of it is for days still to come."""
+    held = committed = ahead = 0
     cut: date | None = None
     for i in reversed(range(len(rows))):
         r = rows[i]
@@ -225,19 +244,23 @@ def _weigh(
             held += amount
         else:
             committed += amount
+        if _ahead(r, cut, window, today):
+            ahead += amount
         if runs and r.replaces_from is not None:
             cut = r.replaces_from if cut is None else min(cut, r.replaces_from)
-    return Reserved(held + committed, held, committed)
+    return Reserved(held + committed, held, committed, ahead)
 
 
-def weigh(rows: Sequence[Entry], window: periods.Window, time_zone: str) -> Reserved:
+def weigh(
+    rows: Sequence[Entry], window: periods.Window, time_zone: str, today: date | None = None
+) -> Reserved:
     """The most one campaign's reservations may come to in a window, whichever way the
     changes in doubt go."""
     doubt = [i for i, r in enumerate(rows) if r.in_doubt]
     if len(doubt) > MAX_IN_DOUBT:
-        return _weigh(rows, (), window, time_zone, every=True)
+        return _weigh(rows, (), window, time_zone, every=True, today=today)
     ways = (
-        _weigh(rows, ran, window, time_zone)
+        _weigh(rows, ran, window, time_zone, today=today)
         for n in range(len(doubt) + 1)
         for ran in itertools.combinations(doubt, n)
     )
@@ -301,6 +324,7 @@ async def reserved(
                         pending.exposure.replaces_from,
                     )
                 )
+    today = now.astimezone(ZoneInfo(b.time_zone)).date()
     out: dict[date, dict[str | None, Reserved]] = {}
     for w in windows:
         out[w.start] = {}
@@ -308,9 +332,10 @@ async def reserved(
             if ref is None:
                 held = sum(r.amount for r in rows if r.status == "held")
                 committed = sum(r.amount for r in rows if r.status != "held")
-                out[w.start][ref] = Reserved(held + committed, held, committed)
+                ahead = sum(r.amount for r in rows if _ahead(r, None, w, today))
+                out[w.start][ref] = Reserved(held + committed, held, committed, ahead)
             else:
-                out[w.start][ref] = weigh(rows, w, b.time_zone)
+                out[w.start][ref] = weigh(rows, w, b.time_zone, today)
     return out
 
 
@@ -364,6 +389,7 @@ async def use(
             estimated_minor=sum(v.get("estimated", 0) for v in sp.values()),
             confirmed_minor=sum(v.get("confirmed", 0) for v in sp.values()),
             used_minor=used,
+            ahead_minor=sum(v.ahead_minor for v in res.values()),
         )
     return out
 

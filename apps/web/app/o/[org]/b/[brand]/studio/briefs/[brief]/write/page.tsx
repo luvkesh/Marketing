@@ -68,7 +68,9 @@ export default async function WriteMasterPage({
       ) : (
         <Card className="max-w-3xl">
           {start?.status === "draft" ? (
-            <p className="mb-4 text-[13px] text-fg-muted">Saving replaces draft version {start.version} with this one.</p>
+            <p className="mb-4 text-[13px] text-fg-muted">
+              This starts from version {start.version}. Saving keeps your changes as the new version, in place of version {start.version}.
+            </p>
           ) : null}
           <ActionForm action={writeMaster.bind(null, org, brand, brief.id, start?.id ?? null)} submitLabel="Save version">
             <Field id="concept" label="The idea" hint="The idea behind the piece, in a few sentences.">

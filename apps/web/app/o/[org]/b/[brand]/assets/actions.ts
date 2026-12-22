@@ -193,3 +193,18 @@ export async function keptVersion(org: string, brand: string, versionId: string)
   if (found?.status === "duplicate" && found.duplicate_of_id) found = (await get(found.duplicate_of_id)).data;
   return found && found.status === "stored" ? { assetId: found.asset_id, versionId: found.id } : null;
 }
+
+/** An upload the person said is the business's own photo or logo: its right to use it. */
+export async function markOwnUpload(org: string, brand: string, assetId: string): Promise<string | null> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", {
+    params: { path: { ...path(org, brand), asset_id: assetId } },
+    body: {
+      basis: "owned",
+      scope: "Uploaded to the Media library by a member who said it is the business's own.",
+    },
+  });
+  if (result.error) return problemState(result.error).error ?? "Could not record that it is yours.";
+  revalidatePath(root(org, brand), "layout");
+  return null;
+}

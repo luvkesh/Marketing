@@ -27,6 +27,9 @@ function moveTask(org: string, run: string, key: string, target: string): void {
 }
 
 test("workflows: a run shows its task graph and can be paused and resumed", async ({ browser }) => {
+  // Sign-up and a seeded run (a fresh `uv run`): about 15 s alone. On a busy CI runner the
+  // default 60 s ran out while it opened the run (2026-12-22).
+  test.setTimeout(120_000);
   const page = await onboard(browser, `workflows-${Date.now()}@example.test`, "Steady Co", "Main");
   await openPage(page, "Review steps");
   await expect(page.getByRole("heading", { name: "Review steps", exact: true })).toBeVisible();
@@ -73,6 +76,9 @@ test("workflows: a run shows its task graph and can be paused and resumed", asyn
 });
 
 test("workflows: the pages update without a reload when a task moves", async ({ browser }) => {
+  // Sign-up, a seeded run and three Python helpers (each a fresh `uv run`): about 18 s alone.
+  // On a busy CI runner it ran out of the default 60 s (2026-12-22).
+  test.setTimeout(120_000);
   const page = await onboard(browser, `workflows-live-${Date.now()}@example.test`, "Lively Co", "Main");
   await openPage(page, "Review steps");
   const { org, run } = seedRun(page);

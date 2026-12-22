@@ -57,3 +57,15 @@ export const CHECK_WORDS: Record<string, string> = {
 export function marketName(m: { country: string; region: string }, countryName: (c: string) => string): string {
   return m.region ? `${m.region}, ${countryName(m.country)}` : countryName(m.country);
 }
+
+/**
+ * Language names as setup's chips post them ("English", "hindi") as the codes Languages and
+ * markets keeps ("en-IN", "hi-IN"), each once. Names the app cannot write in are left out.
+ */
+export function languageCodesOf(names: readonly string[]): string[] {
+  const codes = names
+    .map((n) => n.trim().toLocaleLowerCase())
+    .map((n) => BRAND_LANGUAGES.find((l) => l.name.toLocaleLowerCase() === n || l.own.toLocaleLowerCase() === n)?.code)
+    .filter((c): c is string => Boolean(c));
+  return [...new Set(codes)];
+}

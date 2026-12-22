@@ -36,6 +36,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative import claims, inspirations, own_work, qa
 from mos.creative.models import MAX_BRIEF_CLAIMS, MAX_KEY_MESSAGES, ContentBrief
+from mos.planning import api as planning
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
 
@@ -282,6 +283,9 @@ async def create(
             "version": brief.version,
             "based_on_id": str(based_on_id) if based_on_id else None,
         },
+    )
+    await planning.work_moved_on(
+        session, ctx, entry.id, "started", reason="Its brief was started in the Studio."
     )
     return brief
 

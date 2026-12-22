@@ -20,7 +20,13 @@ async function setTarget(page, { number, start = "", target, currency = "", why 
   await page.getByLabel("Number to track").selectOption({ label: number });
   await page.getByLabel("Starting point", { exact: true }).fill(start);
   await page.getByLabel("Target", { exact: true }).fill(target);
-  await page.getByLabel("Currency").fill(currency);
+  // The picker opens a side panel; Enter takes the first match. Left alone, the field means "Not money".
+  if (currency) {
+    await page.getByLabel("Currency", { exact: true }).click();
+    await page.getByRole("combobox", { name: "Search currencies" }).fill(currency);
+    await page.keyboard.press("Enter");
+    await page.getByLabel("Currency", { exact: true }).filter({ hasText: currency }).waitFor();
+  }
   await page.getByLabel("No starting point? Say why").fill(why);
   await page.getByLabel("The main number for this goal").setChecked(main);
   await page.getByRole("button", { name: "Save target" }).click();

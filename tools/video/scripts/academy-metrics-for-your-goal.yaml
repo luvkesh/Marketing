@@ -274,8 +274,11 @@ chapters:
             hi: अब पहरेदार जोड़िए। Number to track में Cost per lead चुनिए।
             speak: { hi: "अब पहरेदार जोड़िए। नंबर टू ट्रैक में कॉस्ट पर लीड चुनिए।" }
             say_as: { lead: to-lead }
-          - en: Set the target, five hundred. And the currency, rupees.
-            hi: टारगेट रखिए, पाँच सौ। और करेंसी, रुपये।
+          - en: Set the target, five hundred.
+            hi: टारगेट रखिए, पाँच सौ।
+          - en: Then press Currency, search for rupee, and pick Indian Rupee.
+            hi: फिर Currency दबाइए, rupee खोजिए, और Indian Rupee चुनिए।
+            speak: { hi: "फिर करेंसी दबाइए, रुपी खोजिए, और इंडियन रुपी चुनिए।" }
           - en: There is no starting point yet, so you say why, in your own words.
             hi: शुरुआती स्थिति अभी नहीं है, तो उसकी वजह अपने शब्दों में लिखिए।
           - en: And the page promises, a missing starting point is never treated as zero.
@@ -284,9 +287,11 @@ chapters:
           - { do: zoom, target: { label: Number to track }, scale: 1.5, line: 0 }
           - { do: select, target: { label: Number to track }, option: "Cost per lead (lower is better)", line: 0 }
           - { do: type, target: { label: Target, exact: true }, text: "500", line: 1 }
-          - { do: type, target: { label: Currency }, text: "INR", line: 1 }
-          - { do: type, target: { label: "No starting point? Say why" }, text: "First campaign: no enquiries from ads yet", line: 2 }
-          - { do: ring, target: { text: "A missing starting point is never treated as zero.", exact: true }, line: 3 }
+          - { do: click, target: { label: Currency, exact: true }, line: 2 }
+          - { do: type, target: { role: combobox, name: Search currencies }, text: "rupee", line: 2 }
+          - { do: click, target: { css: "[role=option]:has-text('Indian Rupee')" }, line: 2 }
+          - { do: type, target: { label: "No starting point? Say why" }, text: "First campaign: no enquiries from ads yet", line: 3 }
+          - { do: ring, target: { text: "A missing starting point is never treated as zero.", exact: true }, line: 4 }
       - id: results-page
         type: app
         route: /analytics?days=7&sample=1

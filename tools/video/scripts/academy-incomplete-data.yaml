@@ -68,11 +68,11 @@ chapters:
           data:
             kicker: { en: "The real danger", hi: "असली ख़तरा" }
             lines:
-              - { text: { en: "The most dangerous thing data can do?", hi: "डेटा की सबसे ख़तरनाक हरकत?" }, line: 0 }
+              - { text: { en: "The worst thing data can do?", hi: "डेटा की सबसे बुरी हरकत?" }, line: 0 }
               - { text: { en: "Look complete.", hi: "पूरा दिखना।" }, accent: { en: Look complete, hi: पूरा दिखना }, line: 1 }
         say:
-          - en: And that is the most dangerous thing data can do.
-            hi: और डेटा की सबसे ख़तरनाक हरकत यही है।
+          - en: And that is the worst thing data can do.
+            hi: और डेटा की सबसे बुरी हरकत यही है।
           - en: Look complete, when it is not!
             hi: पूरा दिखना, जबकि वह पूरा नहीं है!
       - id: fake-zero
@@ -218,7 +218,7 @@ chapters:
         steps:
           - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
           - { do: ring, target: { css: "[aria-label='Your result'] div:has(> h2)" }, line: 0 }
-          - { do: ring, target: { text: May still change, exact: true }, line: 1 }
+          - { do: ring, target: { css: "[aria-label='Your result'] [data-slot=badge]:has-text('May still change')" }, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { role: button, name: How it was worked out }, line: 2 }
           - { do: hover, target: { text: "clicks / impressions * 100" }, line: 3 }
@@ -310,12 +310,12 @@ chapters:
             kicker: { en: "When you see that warning", hi: "यह चेतावनी दिखे, तो" }
             lines:
               - { text: { en: "Do not decide yet.", hi: "अभी फ़ैसला नहीं।" }, accent: { en: Do not decide, hi: फ़ैसला नहीं }, line: 0 }
-              - { text: { en: "Fix the sync first.", hi: "पहले सिंक ठीक कीजिए।" }, line: 1 }
+              - { text: { en: "Bring it up to date.", hi: "पहले सिंक ठीक कीजिए।" }, line: 1 }
               - { text: { en: "Then ask again.", hi: "फिर दोबारा पूछिए।" }, small: true, line: 2 }
         say:
           - en: See that, and do not decide on that number yet.
             hi: यह दिखे, तो उस आँकड़े पर अभी फ़ैसला मत कीजिए।
-          - en: Fix the sync first.
+          - en: First, bring that account up to date.
             hi: पहले सिंक ठीक कीजिए।
           - en: Then ask again.
             hi: फिर दोबारा पूछिए।

@@ -5,40 +5,38 @@ title:
   en: "Tell the AI what winning means"
   hi: "AI को बताइए, जीत का मतलब क्या है"
 summary:
-  en: "AI is brilliant at hitting targets, even the wrong ones. Name outcomes only a customer can create, give each a number the app measures and a limit, then split how much each goal matters, and check that the AI's plan follows your split."
-  hi: "AI निशाने साधने में कमाल है, ग़लत निशाने भी। ऐसे नतीजे लिखिए जो सिर्फ़ ग्राहक दे सकता है, हर एक को ऐसा आँकड़ा दीजिए जिसे ऐप मापता है और एक सीमा, फिर बाँटिए कि कौन-सा लक्ष्य कितना ज़रूरी है, और जाँचिए कि AI की योजना उसी बँटवारे पर चलती है।"
+  en: "A bank's staff opened accounts nobody asked for, to hit a sales target. AI is brilliant at hitting targets too, even the wrong ones. Name outcomes only a customer can create, give each a number the app measures and a limit, then split how much each goal matters, and check that the AI's plan follows your split."
+  hi: "एक बैंक के कर्मचारियों ने बिक्री का टारगेट पूरा करने के लिए ऐसे खाते खोल दिए, जो किसी ने माँगे ही नहीं थे। AI भी निशाने साधने में कमाल है, ग़लत निशाने भी। ऐसे नतीजे लिखिए जो सिर्फ़ ग्राहक दे सकता है, हर एक को ऐसा आँकड़ा दीजिए जिसे ऐप मापता है और एक सीमा, फिर बाँटिए कि कौन-सा लक्ष्य कितना ज़रूरी है, और जाँचिए कि AI की योजना उसी बँटवारे पर चलती है।"
 languages: [en, hi]
 fixture: academy-three-goals
 music: bright
 narrator: bella
 icon: target
 sources:
+  - { title: "Consumer Financial Protection Bureau fines Wells Fargo $100 million for widespread illegal practice of secretly opening unauthorized accounts (CFPB press release, 8 Sep 2016, read 22 Dec 2026)", url: "https://www.consumerfinance.gov/archive/newsroom/consumer-financial-protection-bureau-fines-wells-fargo-100-million-widespread-illegal-practice-secretly-opening-unauthorized-accounts/" }
   - { title: "Goodhart's law (Wikipedia, read 22 Dec 2026)", url: "https://en.wikipedia.org/wiki/Goodhart%27s_law" }
 
 chapters:
   - id: challenge
-    title: { en: "48,000 views, zero bookings", hi: "48,000 व्यू, बुकिंग शून्य" }
+    title: { en: "The target was hit. That was the problem.", hi: "टारगेट पूरा हुआ। गड़बड़ वहीं थी।" }
     scenes:
       - id: hook
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "Example · last summer at Sunrise Holidays", hi: "उदाहरण · पिछली गर्मियों में Sunrise Holidays" }
+            kicker: { en: "A true story · US consumer regulator, 2016", hi: "एक सच्ची कहानी · अमेरिकी उपभोक्ता नियामक, 2016" }
             lines:
-              - { text: { en: "One Reel. 48,000 views.", hi: "एक रील। 48,000 व्यू।" }, line: 0 }
-              - { text: { en: "3,100 likes.", hi: "3,100 लाइक।" }, line: 0 }
-              - { text: { en: "Bookings from it: zero.", hi: "उससे बुकिंग: शून्य।" }, accent: { en: zero, hi: शून्य }, line: 1 }
-              - { text: { en: "AI hits the target you give it. Even the wrong one.", hi: "AI वही निशाना साधता है जो आप देते हैं। ग़लत हो, तब भी।" }, small: true, line: 2 }
+              - { text: { en: "A bank set sales targets.", hi: "एक बैंक ने बिक्री के टारगेट दिए।" }, line: 0 }
+              - { text: { en: "Staff secretly opened accounts to hit them.", hi: "कर्मचारियों ने चुपके से खाते खोल दिए।" }, accent: { en: secretly opened accounts, hi: चुपके से खाते खोल दिए }, line: 1 }
+              - { text: { en: "Penalties: $185 million.", hi: "जुर्माना: 18.5 करोड़ डॉलर।" }, accent: { en: $185 million, hi: 18.5 करोड़ डॉलर }, line: 2 }
         say:
-          - en: Last summer, one Sunrise Holidays Reel got forty-eight thousand views. The whole team was thrilled.
-            hi: पिछली गर्मियों में Sunrise Holidays की एक रील को अड़तालीस हज़ार व्यू मिले। पूरी टीम ख़ुश थी।
-            speak: { hi: "पिछली गर्मियों में सनराइज़ हॉलिडेज़ की एक रील को अड़तालीस हज़ार व्यू मिले। पूरी टीम ख़ुश थी।" }
-          - en: Bookings from it? Zero. These are example numbers, but the trap is real.
-            hi: उससे बुकिंग कितनी आईं? शून्य। ये उदाहरण के आँकड़े हैं, पर जाल असली है।
-          - en: AI is brilliant at hitting the target you give it. Even the wrong one!
-            hi: आप AI को जो निशाना देंगे, उसे साधने में वह कमाल है। चाहे निशाना ग़लत ही क्यों न हो!
-            speak: { hi: "आप ए आई को जो निशाना देंगे, उसे साधने में वह कमाल है। चाहे निशाना ग़लत ही क्यों न हो!" }
+          - en: In twenty sixteen, a big American bank, Wells Fargo, was caught out. Its staff had sales targets to hit.
+            hi: साल दो हज़ार सोलह में अमेरिका का एक बड़ा बैंक, वेल्स फ़ार्गो, पकड़ा गया। उसके कर्मचारियों को बिक्री के टारगेट पूरे करने थे।
+          - en: So they secretly opened accounts that customers had never asked for. More than two million accounts may have been opened that way, the regulator said.
+            hi: तो उन्होंने चुपके से ऐसे खाते खोल दिए, जो ग्राहकों ने कभी माँगे ही नहीं थे। नियामक के मुताबिक़, ऐसे खाते बीस लाख से ज़्यादा हो सकते हैं।
+          - en: The bank paid one hundred and eighty-five million dollars in penalties. The target was hit. It was the wrong target!
+            hi: बैंक को साढ़े अठारह करोड़ डॉलर का जुर्माना भरना पड़ा। टारगेट पूरा हुआ। पर टारगेट ही ग़लत था!
       - id: goodhart
         type: motion
         motion:
@@ -56,8 +54,8 @@ chapters:
             speak: { en: "Economists have a name for this trap. [Goodhart's](/ɡˈʊdhɑɹts/) law." }
           - en: When a measure becomes a target, it ceases to be a good measure.
             hi: जब कोई पैमाना ही निशाना बन जाता है, तो वह अच्छा पैमाना नहीं रहता।
-          - en: Views once told Sunrise that people cared. Chase views, and you get views that mean nothing.
-            hi: पहले व्यू बताते थे कि लोगों को आपकी बात पसंद आई। व्यू के पीछे भागिए, तो ऐसे व्यू मिलेंगे जिनका कोई मतलब नहीं।
+          - en: In marketing, the easy target is views. Chase views, and you get views that mean nothing.
+            hi: मार्केटिंग में सबसे आसान निशाना है व्यू। व्यू के पीछे भागिए, तो ऐसे व्यू मिलेंगे जिनका कोई मतलब नहीं।
       - id: ai-speed
         type: motion
         motion:
@@ -146,9 +144,10 @@ chapters:
             hi: ये लेबल बताते हैं कि अभी क्या बाक़ी है। Needs a target. Needs limits. बिना सीमा का लक्ष्य, बिना रक़म भरे चेक जैसा है।
             speak: { hi: "ये लेबल बताते हैं कि अभी क्या बाक़ी है। नीड्स अ टारगेट. नीड्स लिमिट्स. बिना सीमा का लक्ष्य, बिना रक़म भरे चेक जैसा है।" }
         steps:
+          - { do: zoom, target: { text: "What you want marketing to achieve, the number that proves it, and which goal matters most." }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "What you want marketing to achieve, the number that proves it, and which goal matters most." }, line: 0 }
-          - { do: ring, target: { role: link, name: "30 family bookings for May trips" }, line: 1 }
-          - { do: ring, target: { text: "Sales · priority 1" }, line: 1 }
+          - { do: zoom, target: { css: "li:has(a:text-is('30 family bookings for May trips'))" }, scale: 1.6, line: 1 }
+          - { do: ring, target: { css: "li:has(a:text-is('30 family bookings for May trips'))" }, line: 1 }
           - { do: ring, target: { text: "Needs a target", exact: true }, line: 2 }
           - { do: ring, target: { text: "Needs limits", exact: true }, line: 2 }
       - id: target
@@ -163,21 +162,23 @@ chapters:
             say_as: { leads: to-lead }
         steps:
           - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
-          - { do: ring, target: { text: "Budget: Spend at most INR 60,000 on this campaign" }, line: 0 }
+          - { do: zoom, target: { text: "Budget: Spend at most INR 60,000 on this campaign" }, scale: 1.5, line: 0 }
+          - { do: zoom, target: { label: Number to track }, scale: 1.5, line: 1 }
           - { do: select, target: { label: Number to track }, option: "Qualified leads (higher is better)", line: 1 }
           - { do: ring, target: { label: Number to track }, line: 1 }
       - id: starting-point
         type: app
         caption: { en: "A goal: where you start, where you want to be", hi: "एक लक्ष्य: कहाँ से शुरू, कहाँ पहुँचना है" }
         say:
-          - en: Give it a starting point and a target. Twenty-seven a month today, ninety by April, as an example.
-            hi: इसे एक शुरुआती बिंदु और एक टारगेट दीजिए। उदाहरण के लिए, आज महीने की सत्ताईस, और अप्रैल तक नब्बे।
+          - en: Give it a starting point and a target. Twenty-seven serious enquiries so far, and ninety by the fifteenth of April, as an example.
+            hi: इसे एक शुरुआती बिंदु और एक टारगेट दीजिए। उदाहरण के लिए, अब तक सत्ताईस पक्की पूछताछ, और पंद्रह अप्रैल तक नब्बे।
           - en: No starting point? The app asks you to say why. A missing number is never treated as zero!
             hi: शुरुआती बिंदु नहीं है? तो ऐप पूछता है, क्यों नहीं। जो आँकड़ा है ही नहीं, उसे कभी शून्य नहीं माना जाता!
         steps:
+          - { do: zoom, target: { label: Starting point, exact: true }, scale: 1.5, line: 0 }
           - { do: type, target: { label: Starting point, exact: true }, text: "27", line: 0 }
           - { do: type, target: { label: Target, exact: true }, text: "90", line: 0 }
-          - { do: ring, target: { label: "No starting point? Say why" }, line: 1 }
+          - { do: click, target: { label: "No starting point? Say why" }, line: 1 }
           - { do: ring, target: { text: "A missing starting point is never treated as zero." }, line: 1 }
       - id: funnel-math
         type: motion
@@ -236,12 +237,12 @@ chapters:
             say_as: { uses: verb }
         steps:
           - { do: scroll, target: { role: button, name: Save weights } }
-          - { do: ring, target: { text: "How much each goal matters", exact: true }, line: 0 }
-          - { do: ring, target: { role: slider, name: "30 family bookings for May trips" }, line: 1 }
+          - { do: zoom, target: { role: img, name: "Share of 100%" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { css: "li:has(input[aria-label='30 family bookings for May trips importance'])" }, line: 1 }
           - { do: press, key: PageUp, line: 1 }
           - { do: press, key: PageUp, line: 1 }
           - { do: ring, target: { text: "they are scaled to make 100%" }, line: 2 }
-          - { do: ring, target: { text: "The AI uses the split to choose what to work on first." }, line: 3 }
+          - { do: ring, target: { role: img, name: "Share of 100%" }, line: 3 }
 
   - id: evaluate
     title: { en: "Does the plan follow your split?", hi: "क्या योजना आपके बँटवारे पर चलती है?" }

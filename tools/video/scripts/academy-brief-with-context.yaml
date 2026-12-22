@@ -8,7 +8,7 @@ summary:
   en: "The most successful AI prompts average around 21 words; people usually type fewer than nine. Add the five parts every good brief has: context, goal, limits, the output you want and the proof you expect. Then check that the request AutoGrow X writes from it really carries your words."
   hi: "सबसे कामयाब AI प्रॉम्प्ट औसतन क़रीब 21 शब्दों के होते हैं; लोग आमतौर पर नौ से कम लिखते हैं। हर अच्छे ब्रीफ़ के पाँच हिस्से जोड़िए: संदर्भ, लक्ष्य, सीमाएँ, नतीजे का रूप और सबूत। फिर जाँचिए कि AutoGrow X उससे जो रिक्वेस्ट बनाता है, उसमें सच में आपकी बात है।"
 languages: [en, hi]
-fixture: demo-business
+fixture: academy-research-sources
 music: upbeat
 narrator: aoede
 icon: notebook-pen
@@ -170,9 +170,10 @@ chapters:
             hi: और जब तक आप Confirm न करें, कुछ नहीं होता।
             speak: { hi: "और जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।" }
         steps:
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 0 }
           - { do: type, target: { label: Message the assistant }, text: "We are a family travel agency in Pune. We want 12 more bookings for our May Goa trip by 15 April. What worries parents most about a May beach trip? Use only our sources. Give three findings, each with its source.", line: 0 }
           - { do: ring, target: { label: Message the assistant }, line: 1 }
-          - { do: ring, target: { text: "pass requests to the AI team" }, line: 2 }
+          - { do: ring, target: { css: "div.max-w-sm:has-text('Ask anything about your marketing')" }, line: 2 }
           - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 3 }
 
   - id: evaluate
@@ -208,6 +209,32 @@ chapters:
           - en: Did part of your brief fall out on the way? Then do not confirm. Press Not now, say what is missing, and ask again.
             hi: क्या आपके ब्रीफ़ का कोई हिस्सा रास्ते में छूट गया? तो Confirm मत कीजिए। Not now दबाइए, बताइए क्या छूटा, और दोबारा पूछिए।
             speak: { hi: "क्या आपके ब्रीफ़ का कोई हिस्सा रास्ते में छूट गया? तो कन्फ़र्म मत कीजिए। नॉट नाउ दबाइए, बताइए क्या छूटा, और दोबारा पूछिए।" }
+      - id: request-card
+        type: app
+        route: /ask
+        caption: { en: "Ask: a request waits for your Confirm", hi: "Ask: रिक्वेस्ट आपके Confirm का इंतज़ार करती है" }
+        setup:
+          - { do: type, target: { label: Message the assistant }, text: "What is on the calendar, and how is monsoon travel demand changing?" }
+          - { do: press, key: Enter }
+          - { do: wait, ms: 2500 }
+          - { do: py, script: tests/e2e_assistant_turn.py, args: ["{org}", "{brand}", answer] }
+          - { do: wait, target: { text: "For you to confirm" } }
+        say:
+          - en: Here is the real page, with an earlier question about monsoon trips. Ask answered, and offered a job for the research helper.
+            hi: यह रहा असली पेज, मानसून की यात्राओं पर पूछे गए एक पुराने सवाल के साथ। Ask ने जवाब दिया, और रिसर्च हेल्पर के लिए एक काम सुझाया।
+            speak: { hi: "यह रहा असली पेज, मानसून की यात्राओं पर पूछे गए एक पुराने सवाल के साथ। आस्क ने जवाब दिया, और रिसर्च हेल्पर के लिए एक काम सुझाया।" }
+          - en: The request sits in its own card, marked For you to confirm, with the exact question the researcher will get.
+            hi: रिक्वेस्ट अपने अलग कार्ड में है। उस पर लिखा है For you to confirm, और वही सवाल जो रिसर्चर तक जाएगा।
+            speak: { hi: "रिक्वेस्ट अपने अलग कार्ड में है। उस पर लिखा है फ़ॉर यू टु कन्फ़र्म, और वही सवाल जो रिसर्चर तक जाएगा।" }
+          - en: Confirm sends it. Not now drops it. Until you choose, nothing runs.
+            hi: Confirm दबाते ही वह चली जाती है। Not now दबाने पर हट जाती है। जब तक आप न चुनें, कुछ नहीं चलता।
+            speak: { hi: "कन्फ़र्म दबाते ही वह चली जाती है। नॉट नाउ दबाने पर हट जाती है। जब तक आप न चुनें, कुछ नहीं चलता।" }
+        steps:
+          - { do: click, target: { role: link, name: "What is on the calendar" }, line: 0 }
+          - { do: zoom, target: { text: "For you to confirm" }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: article, name: "Request: Ask the research agent" }, line: 1 }
+          - { do: hover, target: { role: button, name: Confirm, exact: true }, line: 2 }
+          - { do: hover, target: { role: button, name: Not now, exact: true }, line: 2 }
       - id: review
         type: motion
         motion:

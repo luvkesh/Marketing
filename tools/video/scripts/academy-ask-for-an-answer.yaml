@@ -5,14 +5,15 @@ title:
   en: "Ask a question that ends in a decision"
   hi: "ऐसा सवाल पूछिए जो एक फ़ैसले पर ख़त्म हो"
 summary:
-  en: "AutoGrow X would rather hold a reply back than show you a number it cannot check. Turn a business worry into one question that asks for a decision, then read the reply like a director: the numbers behind it, what it cannot see, and the request that waits for your Confirm."
-  hi: "AutoGrow X ऐसा आँकड़ा दिखाने के बजाय पूरा जवाब रोक लेता है जिसे वह जाँच न सके। अपनी चिंता को ऐसे एक सवाल में बदलिए जो फ़ैसला माँगे, फिर जवाब डायरेक्टर की तरह पढ़िए: उसके पीछे के आँकड़े, उसे क्या नहीं दिखता, और वह रिक्वेस्ट जो आपके Confirm का इंतज़ार करती है।"
+  en: "ChatGPT once invented six court cases, and the lawyers who trusted it were fined. AutoGrow X holds a reply back rather than show you a number it cannot check. Turn a business worry into one question that asks for a decision, then read the reply like a director: its numbers, its gaps, and the request that waits for your Confirm."
+  hi: "ChatGPT ने एक बार छह अदालती फ़ैसले गढ़ दिए, और उस पर भरोसा करने वाले वकीलों पर जुर्माना लगा। AutoGrow X ऐसा आँकड़ा दिखाने के बजाय पूरा जवाब रोक लेता है जिसे वह जाँच न सके। अपनी चिंता को ऐसे एक सवाल में बदलिए जो फ़ैसला माँगे, फिर जवाब डायरेक्टर की तरह पढ़िए: उसके आँकड़े, उसकी कमियाँ, और वह रिक्वेस्ट जो आपके Confirm का इंतज़ार करती है।"
 languages: [en, hi]
 fixture: demo-business
 music: bright
 narrator: fenrir
 icon: message-circle
 sources:
+  - { title: "New York lawyers sanctioned for using fake ChatGPT cases in legal brief (Sara Merken, Reuters, 22 Jun 2023, read 22 Dec 2026)", url: "https://malaysia.news.yahoo.com/york-lawyers-sanctioned-using-fake-220310213.html" }
   - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
@@ -24,16 +25,20 @@ chapters:
         motion:
           template: kinetic
           data:
-            kicker: { en: "Inside AutoGrow X", hi: "AutoGrow X के अंदर" }
+            kicker: { en: "A true story · Reuters, June 2023", hi: "एक सच्ची कहानी · Reuters, जून 2023" }
             lines:
-              - { text: { en: "An AI wrote an answer.", hi: "एक AI ने जवाब लिखा।" }, line: 0 }
-              - { text: { en: "Then the app refused to show it.", hi: "फिर ऐप ने उसे दिखाने से मना कर दिया।" }, accent: { en: refused to show it, hi: दिखाने से मना कर दिया }, line: 1 }
+              - { text: { en: "Two lawyers cited six court cases.", hi: "दो वकीलों ने छह अदालती फ़ैसलों का हवाला दिया।" }, line: 0 }
+              - { text: { en: "ChatGPT had invented all six.", hi: "छहों ChatGPT ने गढ़े थे।" }, accent: { en: invented all six, hi: गढ़े थे }, line: 1 }
+              - { text: { en: "The fine: $5,000.", hi: "जुर्माना: $5,000।" }, accent: { en: "$5,000", hi: "$5,000" }, line: 2 }
         say:
-          - en: An AI wrote an answer for a business owner.
-            hi: एक AI ने एक बिज़नेस के मालिक के लिए जवाब लिखा।
-            speak: { hi: "एक ए आई ने एक बिज़नेस के मालिक के लिए जवाब लिखा।" }
-          - en: Then the app checked the numbers in it, and refused to show the answer!
-            hi: फिर ऐप ने उसके आँकड़े जाँचे, और जवाब दिखाने से ही मना कर दिया!
+          - en: In twenty twenty-three, two New York lawyers handed a judge a brief that cited six court cases.
+            hi: साल दो हज़ार तेईस में न्यूयॉर्क के दो वकीलों ने जज के सामने एक दलील रखी, जिसमें छह अदालती फ़ैसलों का हवाला था।
+          - en: ChatGPT had made up all six. They sounded real. Not one of them existed.
+            hi: छहों फ़ैसले ChatGPT ने गढ़े थे। सुनने में बिल्कुल असली। असल में एक भी नहीं।
+            speak: { hi: "छहों फ़ैसले चैट जी पी टी ने गढ़े थे। सुनने में बिल्कुल असली। असल में एक भी नहीं।" }
+          - en: The judge fined the lawyers and their firm five thousand dollars! Most AI tools would rather sound sure than say, I do not know.
+            hi: जज ने वकीलों और उनकी फ़र्म पर पाँच हज़ार डॉलर का जुर्माना लगाया! ज़्यादातर AI टूल यह कहने के बजाय कि मुझे नहीं पता, पूरे भरोसे से बोलना पसंद करते हैं।
+            speak: { hi: "जज ने वकीलों और उनकी फ़र्म पर पाँच हज़ार डॉलर का जुर्माना लगाया! ज़्यादातर ए आई टूल यह कहने के बजाय कि मुझे नहीं पता, पूरे भरोसे से बोलना पसंद करते हैं।" }
       - id: held
         type: app
         route: /ask
@@ -45,15 +50,16 @@ chapters:
           - { do: wait, target: { text: "Held back", exact: true } }
         caption: { en: "Ask: a reply the app held back", hi: "Ask: वह जवाब जो ऐप ने रोक लिया" }
         say:
-          - en: Here it is, on Ask. The owner of Sunrise Holidays asked how many enquiries came in.
-            hi: यह रहा, Ask पर। Sunrise Holidays के मालिक ने पूछा था कि कितनी पूछताछ आई।
-            speak: { hi: "यह रहा, आस्क पर। सनराइज़ हॉलिडेज़ के मालिक ने पूछा था कि कितनी पूछताछ आई।" }
+          - en: AutoGrow X is built the other way. Here, on Ask, the owner of Sunrise Holidays asked how many enquiries came in.
+            hi: AutoGrow X ठीक उलटे ढंग से बना है। यहाँ Ask पर, Sunrise Holidays के मालिक ने पूछा था कि कितनी पूछताछ आई।
+            speak: { hi: "ऑटोग्रो एक्स ठीक उलटे ढंग से बना है। यहाँ आस्क पर, सनराइज़ हॉलिडेज़ के मालिक ने पूछा था कि कितनी पूछताछ आई।" }
           - en: The reply had a number the app could not check against the business's own data. So it held the whole reply back, and said so.
             hi: जवाब में एक ऐसा आँकड़ा था जिसे ऐप बिज़नेस के अपने डेटा से जाँच नहीं सका। तो उसने पूरा जवाब रोक लिया, और साफ़ बता भी दिया।
           - en: No guess dressed up as a fact. That is the kind of assistant you can direct.
             hi: अंदाज़े को तथ्य बनाकर नहीं दिखाया। ऐसे ही असिस्टेंट को आप भरोसे के साथ दिशा दे सकते हैं।
         steps:
           - { do: click, target: { role: link, name: "How many enquiries did we get for May trips last month?" }, line: 0 }
+          - { do: zoom, target: { text: "My answer had a number I could not check against your data" }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "Held back", exact: true }, line: 1 }
           - { do: ring, target: { text: "My answer had a number I could not check against your data" }, line: 1 }
       - id: tips
@@ -61,15 +67,15 @@ chapters:
         motion:
           template: kinetic
           data:
-            kicker: { en: "Most AI tools", hi: "ज़्यादातर AI टूल" }
+            kicker: { en: "Ask a vague question", hi: "धुँधला सवाल पूछिए, तो" }
             lines:
               - { text: { en: "“How do I get more bookings?”", hi: "“ज़्यादा बुकिंग कैसे मिलें?”" }, line: 0 }
               - { text: { en: "A confident list. Zero decisions.", hi: "एक लंबी लिस्ट। फ़ैसला एक भी नहीं।" }, accent: { en: Zero decisions, hi: फ़ैसला एक भी नहीं }, line: 1 }
               - { text: { en: "The fix is a sharper question.", hi: "इलाज है ज़्यादा पैना सवाल।" }, small: true, line: 2 }
         say:
-          - en: Most AI tools would rather sound sure. Ask how to get more bookings, and you get a confident list. Post more. Try Reels. Run a discount.
-            hi: ज़्यादातर AI टूल भरोसे से बोलना पसंद करते हैं। पूछिए कि ज़्यादा बुकिंग कैसे मिलें, तो एक लंबी लिस्ट मिल जाती है। ज़्यादा पोस्ट कीजिए। रील्स आज़माइए। डिस्काउंट दीजिए।
-            speak: { hi: "ज़्यादातर ए आई टूल भरोसे से बोलना पसंद करते हैं। पूछिए कि ज़्यादा बुकिंग कैसे मिलें, तो एक लंबी लिस्ट मिल जाती है। ज़्यादा पोस्ट कीजिए। रील्स आज़माइए। डिस्काउंट दीजिए।" }
+          - en: But even a careful AI needs a good question. Ask how to get more bookings, and you get a confident list. Post more. Try Reels. Run a discount.
+            hi: पर सावधान AI को भी एक अच्छा सवाल चाहिए। पूछिए कि ज़्यादा बुकिंग कैसे मिलें, तो एक लंबी लिस्ट मिल जाती है। ज़्यादा पोस्ट कीजिए। रील्स आज़माइए। डिस्काउंट दीजिए।
+            speak: { hi: "पर सावधान ए आई को भी एक अच्छा सवाल चाहिए। पूछिए कि ज़्यादा बुकिंग कैसे मिलें, तो एक लंबी लिस्ट मिल जाती है। ज़्यादा पोस्ट कीजिए। रील्स आज़माइए। डिस्काउंट दीजिए।" }
           - en: None of it tells you what to do on Monday morning.
             hi: पर इनमें से कोई नहीं बताता कि सोमवार सुबह करना क्या है।
           - en: The fix is not a smarter AI. It is a sharper question. One that ends in a decision.
@@ -171,10 +177,13 @@ chapters:
             hi: Enter दबाते ही यह चला जाता है। अपने बिज़नेस में यही आपका अगला कदम है।
             speak: { hi: "एंटर दबाते ही यह चला जाता है। अपने बिज़नेस में यही आपका अगला कदम है।" }
         steps:
+          - { do: zoom, target: { text: "Nothing happens until you confirm" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 0 }
-          - { do: ring, target: { text: "Ask anything about your marketing", exact: true }, line: 1 }
+          - { do: zoom, target: { text: "Ask anything about your marketing", exact: true }, scale: 1.4, line: 1 }
+          - { do: ring, target: { css: "div.max-w-sm:has-text('Ask anything about your marketing')" }, line: 1 }
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 2 }
           - { do: type, target: { label: Message the assistant }, text: "Enquiries for May trips fell this month. Using our results, what is the one thing to check first this week, and where?", line: 2 }
-          - { do: ring, target: { text: "Enter sends · Shift + Enter adds a line", exact: true }, line: 3 }
+          - { do: hover, target: { role: button, name: Send, exact: true }, line: 3 }
 
   - id: evaluate
     title: { en: "Read the reply like a director", hi: "जवाब डायरेक्टर की तरह पढ़िए" }
@@ -205,7 +214,7 @@ chapters:
           - en: The numbers come from your own results, with a button to the page that shows them.
             hi: आँकड़े आपके अपने नतीजों से हैं, और साथ में उस पेज का बटन है जहाँ वे दिखते हैं।
           - en: It admits what it cannot see. A gap said out loud beats a confident guess.
-            hi: जो उसे नहीं दिखता, वह मान लेता है। खुलकर बताई गई कमी, भरोसे से बोले गए अंदाज़े से बेहतर है।
+            hi: जो उसे नहीं दिखता, वह साफ़ बता देता है। खुलकर बताई गई कमी, भरोसे से बोले गए अंदाज़े से बेहतर है।
           - en: And the next step is a request for the research helper. Nothing runs until you press Confirm.
             hi: और अगला कदम रिसर्च हेल्पर के लिए एक रिक्वेस्ट है। जब तक आप Confirm न दबाएँ, कुछ नहीं चलता।
             speak: { hi: "और अगला कदम रिसर्च हेल्पर के लिए एक रिक्वेस्ट है। जब तक आप कन्फ़र्म न दबाएँ, कुछ नहीं चलता।" }

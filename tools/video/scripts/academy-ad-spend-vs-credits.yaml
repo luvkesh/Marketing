@@ -104,14 +104,20 @@ chapters:
             kicker: { en: "Sunrise's plan: Growth", hi: "Sunrise का प्लान: Growth" }
             title: { en: "Credits each month", hi: "हर महीने के क्रेडिट" }
             value: 6500
-            label: { en: "for ₹5,999 a month before GST: under ₹1 a credit", hi: "GST से पहले ₹5,999 महीने में: एक क्रेडिट ₹1 से भी कम का" }
-            accent: { en: "under ₹1 a credit", hi: "₹1 से भी कम का" }
+            label: { en: "for ₹5,999 a month before GST", hi: "GST से पहले ₹5,999 महीने में" }
+            accent: { en: "₹5,999", hi: "₹5,999" }
             source: "AutoGrow X pricing page. ₹5,999 ÷ 6,500 = ₹0.92"
             line: 0
+            # One credit against one rupee, as the second line says it.
+            bars:
+              - { label: { en: "One rupee", hi: "एक रुपया" }, value: 100, text: { en: "100 paise", hi: "100 पैसे" }, line: 1 }
+              - { label: { en: "One credit", hi: "एक क्रेडिट" }, value: 92, text: { en: "about 92 paise", hi: "क़रीब 92 पैसे" }, best: true, line: 1 }
         say:
-          - en: Sunrise Holidays is on the Growth plan. Six thousand five hundred credits a month, for about six thousand rupees before GST. So one credit costs under a rupee.
-            hi: Sunrise Holidays Growth प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, GST से पहले क़रीब छह हज़ार रुपये में। यानी एक क्रेडिट एक रुपये से भी कम का।
-            speak: { hi: "सनराइज़ हॉलिडेज़ ग्रोथ प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, जी एस टी से पहले क़रीब छह हज़ार रुपये में। यानी एक क्रेडिट एक रुपये से भी कम का।" }
+          - en: Sunrise Holidays is on the Growth plan. Six thousand five hundred credits a month, for about six thousand rupees before GST.
+            hi: Sunrise Holidays Growth प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, GST से पहले क़रीब छह हज़ार रुपये में।
+            speak: { hi: "सनराइज़ हॉलिडेज़ ग्रोथ प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, जी एस टी से पहले क़रीब छह हज़ार रुपये में।" }
+          - en: So one credit costs under a rupee.
+            hi: यानी एक क्रेडिट एक रुपये से भी कम का।
       # What the credits buy, in its own scene so it also fits the vertical film.
       - id: what-costs
         type: motion
@@ -226,6 +232,8 @@ chapters:
           - { do: ring, target: { text: "Enough for about", exact: false }, line: 0 }
           - { do: ring, target: { text: "This month's plan credits", exact: true, nth: 0 }, line: 1 }
           - { do: ring, target: { text: "Use by", exact: false }, line: 1 }
+          - { do: ring, target: { text: "What things cost", exact: true }, line: 2 }
+          - { do: ring, target: { text: "Latest activity", exact: true }, line: 2 }
           - { do: ring, target: { text: "Limits apply to new work only", exact: false }, line: 3 }
       - id: costs-limits
         type: app
@@ -242,7 +250,8 @@ chapters:
           - en: Lowering a limit applies at once. Raising one asks you to confirm it is really you.
             hi: सीमा घटाना तुरंत लागू हो जाता है। बढ़ाने के लिए आपको साबित करना होता है कि यह सच में आप ही हैं।
         steps:
-          - { do: zoom, target: { text: "Spend limits", exact: true }, scale: 2.6, line: 0 }
+          # On the card's second row, so the filter's Show button above the card stays out of the picture.
+          - { do: zoom, target: { text: "This month (UTC)", exact: false }, scale: 2.6, line: 0 }
           - { do: ring, target: { text: "Today (UTC)", exact: false }, line: 0 }
           - { do: ring, target: { text: "This month (UTC)", exact: false }, line: 0 }
           - { do: ring, target: { text: "The AI stops once one is reached", exact: false }, line: 1 }

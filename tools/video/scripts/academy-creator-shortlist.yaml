@@ -63,6 +63,8 @@ chapters:
           - { do: ring, target: { text: "only 80 of 100 points could be checked", exact: false }, line: 0 }
           - { do: click, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=Why this fit" }, line: 1 }
           - { do: ring, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=left out" }, line: 1 }
+          # The button Priya wants pressed, while the line says not yet.
+          - { do: ring, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> role=button[name='Shortlist']" }, line: 2 }
 
   - id: concept
     title: { en: "Missing is not zero, and not full marks", hi: "ग़ायब का मतलब शून्य नहीं, और पूरे अंक भी नहीं" }

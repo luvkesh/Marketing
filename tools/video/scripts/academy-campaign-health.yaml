@@ -119,12 +119,14 @@ chapters:
               - { x: { en: "Day 4", hi: "दिन 4" }, y: 27, label: { en: "₹27", hi: "₹27" } }
               - { x: { en: "Day 5", hi: "दिन 5" }, y: 24, label: { en: "₹24", hi: "₹24" } }
               - { x: { en: "Day 6", hi: "दिन 6" }, y: 23, label: { en: "₹23", hi: "₹23" } }
-            highlight: { index: 4, text: { en: "Under your ₹25 ceiling", hi: "आपकी ₹25 की सीमा से नीचे" }, line: 0 }
+            highlight: { index: 4, text: { en: "Under your ₹25 ceiling", hi: "आपकी ₹25 की सीमा से नीचे" }, line: 1 }
             source: "Example numbers"
             line: 0
         say:
-          - en: Here is why settling in comes first. In this example, the first clicks cost thirty eight rupees. By day five, they are under your ceiling of twenty five.
-            hi: जमने वाला सवाल सबसे पहले क्यों आता है, यह देखिए। इस उदाहरण में, शुरुआती क्लिक अड़तीस रुपये के पड़े। पाँचवें दिन तक वे आपकी पच्चीस रुपये की सीमा से नीचे आ गए।
+          - en: Here is why settling in comes first. In this example, the first clicks cost thirty eight rupees.
+            hi: जमने वाला सवाल सबसे पहले क्यों आता है, यह देखिए। इस उदाहरण में, शुरुआती क्लिक अड़तीस रुपये के पड़े।
+          - en: By day five, they are under your ceiling of twenty five.
+            hi: पाँचवें दिन तक वे आपकी पच्चीस रुपये की सीमा से नीचे आ गए।
           - en: Judge it on day two, and you would have stopped a campaign that was only finding its feet.
             hi: दूसरे दिन ही फ़ैसला करते, तो आप ऐसा कैंपेन रोक देते जो अभी बस अपने पैर जमा रहा था।
 
@@ -283,9 +285,26 @@ chapters:
           - en: Then make one decision. Keep it running, or pause. For Sunrise, healthy means clicks under twenty five rupees, and bookings moving toward thirty.
             hi: फिर एक फ़ैसला कीजिए। चलने दें, या रोकें। Sunrise के लिए सेहतमंद का मतलब है, क्लिक पच्चीस रुपये से कम, और बुकिंग तीस की ओर बढ़ती हुई।
             speak: { hi: "फिर एक फ़ैसला कीजिए। चलने दें, या रोकें। सनराइज़ के लिए सेहतमंद का मतलब है, क्लिक पच्चीस रुपये से कम, और बुकिंग तीस की ओर बढ़ती हुई।" }
-          - en: Today, no AI in AutoGrow X makes this call for you. The pages give you the evidence. You decide, and you write down why.
-            hi: आज AutoGrow X में कोई AI यह फ़ैसला आपके लिए नहीं करता। पेज आपको सबूत देते हैं। फ़ैसला आप करते हैं, और उसकी वजह लिखते हैं।
-            speak: { hi: "आज ऑटोग्रो एक्स में कोई ए आई यह फ़ैसला आपके लिए नहीं करता। पेज आपको सबूत देते हैं। फ़ैसला आप करते हैं, और उसकी वजह लिखते हैं।" }
+      # Who decides, one line at a time (the flow before it would stand still for this line).
+      - id: your-call
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Who makes the call", hi: "फ़ैसला किसका" }
+            items:
+              - { icon: bot, text: { en: "An AI makes it for you", hi: "AI आपके लिए फ़ैसला करे" }, accent: { en: "An AI", hi: "AI" }, tone: dont, line: 0 }
+              - { icon: search, text: { en: "The pages give you the evidence", hi: "पेज आपको सबूत देते हैं" }, accent: { en: "the evidence", hi: "सबूत" }, tone: do, line: 1 }
+              - { icon: notebook-pen, text: { en: "You decide, and you write down why", hi: "फ़ैसला आप करते हैं, और वजह लिखते हैं" }, accent: { en: "You decide", hi: "फ़ैसला आप करते हैं" }, tone: do, line: 2 }
+            source: "AutoGrow X today, Ads page: Decide"
+        say:
+          - en: Today, no AI in AutoGrow X makes this call for you.
+            hi: आज AutoGrow X में कोई AI यह फ़ैसला आपके लिए नहीं करता।
+            speak: { hi: "आज ऑटोग्रो एक्स में कोई ए आई यह फ़ैसला आपके लिए नहीं करता।" }
+          - en: The pages give you the evidence.
+            hi: पेज आपको सबूत देते हैं।
+          - en: You decide, and you write down why.
+            hi: फ़ैसला आप करते हैं, और उसकी वजह लिखते हैं।
       - id: next
         type: motion
         motion:

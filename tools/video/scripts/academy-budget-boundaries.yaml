@@ -126,9 +126,9 @@ chapters:
           - en: AutoGrow X asks you that third question in plain words. Hard, nothing passes it. Or soft, going over needs someone to approve.
             hi: AutoGrow X यह तीसरा सवाल सीधे शब्दों में पूछता है। Hard, यानी इसे कुछ भी पार नहीं करता। या Soft, यानी ऊपर जाने के लिए किसी की मंज़ूरी चाहिए।
             speak: { hi: "ऑटोग्रो एक्स यह तीसरा सवाल सीधे शब्दों में पूछता है। हार्ड, यानी इसे कुछ भी पार नहीं करता। या सॉफ़्ट, यानी ऊपर जाने के लिए किसी की मंज़ूरी चाहिए।" }
-          - en: For a hard limit, its Budgets page makes a promise. Money is set aside before anything runs, and a hard limit is never passed.
-            hi: पक्की सीमा के लिए उसका Budgets पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, और पक्की सीमा कभी पार नहीं होती।
-            speak: { hi: "पक्की सीमा के लिए उसका बजट्स पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, और पक्की सीमा कभी पार नहीं होती।" }
+          - en: For a hard limit, its Budgets page makes a promise. Money is set aside before anything runs, so nothing new starts past a hard limit.
+            hi: पक्की सीमा के लिए उसका Budgets पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, इसलिए पक्की सीमा पर पहुँचते ही कुछ नया शुरू नहीं होता।
+            speak: { hi: "पक्की सीमा के लिए उसका बजट्स पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, इसलिए पक्की सीमा पर पहुँचते ही कुछ नया शुरू नहीं होता।" }
           - en: And that check is done by code, every time. Never by the AI.
             hi: और यह जाँच हर बार कोड करता है। AI कभी नहीं।
             speak: { hi: "और यह जाँच हर बार कोड करता है। ए आई कभी नहीं।" }
@@ -146,11 +146,13 @@ chapters:
             line: 0
             bars:
               - { label: { en: "Whole campaign", hi: "पूरा कैंपेन" }, value: 60000, text: { en: "₹60,000", hi: "₹60,000" }, best: true, line: 0 }
-              - { label: { en: "Meta ads", hi: "मेटा विज्ञापन" }, value: 35000, text: { en: "₹35,000", hi: "₹35,000" }, line: 0 }
-              - { label: { en: "Google ads", hi: "गूगल विज्ञापन" }, value: 15000, text: { en: "₹15,000", hi: "₹15,000" }, line: 0 }
+              - { label: { en: "Meta ads", hi: "मेटा विज्ञापन" }, value: 35000, text: { en: "₹35,000", hi: "₹35,000" }, line: 1 }
+              - { label: { en: "Google ads", hi: "गूगल विज्ञापन" }, value: 15000, text: { en: "₹15,000", hi: "₹15,000" }, line: 1 }
         say:
-          - en: Now split the sixty thousand. Thirty five for Meta, fifteen for Google, ten kept for creators. That split is our example.
-            hi: अब साठ हज़ार को बाँटिए। पैंतीस मेटा के लिए, पंद्रह गूगल के लिए, दस क्रिएटर के लिए बचाकर। यह बँटवारा हमारा उदाहरण है।
+          - en: Now split the sixty thousand.
+            hi: अब साठ हज़ार को बाँटिए।
+          - en: Thirty five for Meta, fifteen for Google, ten kept for creators. That split is our example.
+            hi: पैंतीस मेटा के लिए, पंद्रह गूगल के लिए, दस क्रिएटर के लिए बचाकर। यह बँटवारा हमारा उदाहरण है।
           - en: Each channel gets its own hard limit, inside the big one. And a spend must fit inside every budget that covers it.
             hi: हर चैनल को बड़ी सीमा के अंदर अपनी पक्की सीमा मिलती है। और हर ख़र्च को उस पर लागू हर बजट के अंदर आना होता है।
 
@@ -209,9 +211,11 @@ chapters:
           - en: Fifty thousand of the sixty is already used, days after launch. That is not money gone. It is money set aside. The most each campaign can cost.
             hi: साठ में से पचास हज़ार पहले ही इस्तेमाल दिख रहे हैं, लॉन्च के कुछ ही दिन बाद। यह ख़र्च हुआ पैसा नहीं है। यह अलग रखा गया पैसा है। हर कैंपेन ज़्यादा से ज़्यादा जितना ख़र्च कर सकता है।
             say_as: { used: verb }
-          - en: So Meta and Google both say, limit reached. Fully set aside, so nothing more can launch there. And the forecast line draws a straight line from day one. This early, ignore it.
-            hi: इसलिए मेटा और गूगल दोनों पर लिखा है, Limit reached। पूरा पैसा अलग रखा जा चुका है, इसलिए वहाँ और कुछ लॉन्च नहीं हो सकता। और forecast वाली लाइन पहले दिन से खींची गई सीधी रेखा है। इतनी जल्दी उस पर ध्यान मत दीजिए।
-            speak: { hi: "इसलिए मेटा और गूगल दोनों पर लिखा है, लिमिट रीच्ड। पूरा पैसा अलग रखा जा चुका है, इसलिए वहाँ और कुछ लॉन्च नहीं हो सकता। और फ़ोरकास्ट वाली लाइन पहले दिन से खींची गई सीधी रेखा है। इतनी जल्दी उस पर ध्यान मत दीजिए।" }
+          - en: So Meta and Google both say, limit reached. Fully set aside, so nothing more can launch there.
+            hi: इसलिए मेटा और गूगल दोनों पर लिखा है, Limit reached। पूरा पैसा अलग रखा जा चुका है, इसलिए वहाँ और कुछ लॉन्च नहीं हो सकता।
+            speak: { hi: "इसलिए मेटा और गूगल दोनों पर लिखा है, लिमिट रीच्ड। पूरा पैसा अलग रखा जा चुका है, इसलिए वहाँ और कुछ लॉन्च नहीं हो सकता।" }
+          - en: Only the first budget, for the whole campaign, has room. Ten thousand rupees, for anything new.
+            hi: सिर्फ़ पहले बजट में, जो पूरे कैंपेन का है, जगह बची है। दस हज़ार रुपये, किसी भी नए काम के लिए।
         steps:
           - { do: ring, target: { text: "Money is set aside before anything runs", exact: false }, line: 0 }
           - { do: ring, target: { text: "Hard", exact: true, nth: 0 }, line: 0 }
@@ -220,7 +224,9 @@ chapters:
           - { do: zoom, scale: 1, line: 2 }
           - { do: ring, target: { text: "Limit reached", exact: true, nth: 0 }, line: 2 }
           - { do: ring, target: { text: "Limit reached", exact: true, nth: 1 }, line: 2 }
-          - { do: ring, target: { text: "At this rate", exact: false }, line: 2 }
+          # The words on this line of the page stay the same when the pace line under it changes.
+          - { do: zoom, target: { text: "₹10,000.00 left", exact: false }, scale: 1.4, line: 3 }
+          - { do: ring, target: { text: "₹10,000.00 left", exact: false }, line: 3 }
       - id: most
         type: app
         route: /ads

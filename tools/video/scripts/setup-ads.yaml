@@ -44,9 +44,9 @@ chapters:
         route: /integrations
         caption: { en: A practice Meta ad account, hi: एक अभ्यास Meta विज्ञापन खाता }
         say:
-          - en: Open Connected accounts. Your real Google and Meta ad accounts connect here too.
-            hi: “जुड़े हुए खाते” खोलें। आपके असली Google और Meta विज्ञापन खाते भी यहीं जुड़ते हैं।
-            speak: { hi: "“जुड़े हुए खाते” खोलें। आपके असली गूगल और मेटा विज्ञापन खाते भी यहीं जुड़ते हैं।" }
+          # No platform by name: the Google Ads tile on this page says "Coming soon" for now.
+          - en: Open Connected accounts. This is where your ad accounts connect.
+            hi: “जुड़े हुए खाते” खोलें। आपके विज्ञापन खाते यहीं जुड़ते हैं।
           - en: To practise, choose Simulated Meta Ads. It behaves like the real thing, but it never spends real money.
             hi: अभ्यास के लिए, “सिम्युलेटेड Meta Ads” चुनें। यह असली की तरह काम करता है, पर कभी असली पैसा ख़र्च नहीं करता।
             speak: { hi: "अभ्यास के लिए, “सिम्युलेटेड मेटा ऐड्स” चुनें। यह असली की तरह काम करता है, पर कभी असली पैसा ख़र्च नहीं करता।" }

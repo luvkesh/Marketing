@@ -128,12 +128,6 @@ export function HubSection() {
       </div>
       <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-5xl">
         <div className="sgs-hub-ring sgm-ring">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
-            {LIVE.map((h, i) => {
-              const [x, y] = hubLineEnd(i, LIVE.length);
-              return <line key={h.name} x1="50" y1="50" x2={x} y2={y} className="sgs-hub-line" />;
-            })}
-          </svg>
           <ul aria-label="Works today" className="sgs-hub-live">
           {LIVE.map((h, i) => {
             const [x, y] = hubPoint(i, LIVE.length, INNER);
@@ -204,19 +198,6 @@ const SOON = HUB.filter((h) => h.soon);
 const INNER: [number, number] = [21, 28];
 const OUTER: [number, number] = [34.5, 46];
 
-/**
- * Where a line to channel `i` stops: short of the logo, so the line meets its edge and does not
- * run through it. The stage is 16 by 12 (landing-story.css); the logo's half-width plus a small
- * gap is about 4.5% of the stage's width.
- */
-function hubLineEnd(i: number, n: number): [number, number] {
-  const [x, y] = hubPoint(i, n, INNER);
-  const dx = (x - 50) * 16;
-  const dy = (y - 50) * 12;
-  const length = Math.hypot(dx, dy);
-  const keep = Math.max(0, (length - 4.5 * 16) / length);
-  return [Math.round((50 + (x - 50) * keep) * 10) / 10, Math.round((50 + (y - 50) * keep) * 10) / 10];
-}
 
 /** Points on an ellipse around the centre, starting at the top, in percent of the stage. */
 function hubPoint(i: number, n: number, [rx, ry]: [number, number]): [number, number] {

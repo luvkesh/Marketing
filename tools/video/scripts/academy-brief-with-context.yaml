@@ -1,0 +1,302 @@
+format: 1
+id: academy-brief-with-context
+kind: academy
+title:
+  en: "Twenty words that change the answer"
+  hi: "बीस शब्द, जो जवाब बदल दें"
+summary:
+  en: "The most successful AI prompts average around 21 words; people usually type fewer than nine. Add the five parts every good brief has: context, goal, limits, the output you want and the proof you expect. Then check that the request AutoGrow X writes from it really carries your words."
+  hi: "सबसे कामयाब AI प्रॉम्प्ट औसतन क़रीब 21 शब्दों के होते हैं; लोग आमतौर पर नौ से कम लिखते हैं। हर अच्छे ब्रीफ़ के पाँच हिस्से जोड़िए: संदर्भ, लक्ष्य, सीमाएँ, नतीजे का रूप और सबूत। फिर जाँचिए कि AutoGrow X उससे जो रिक्वेस्ट बनाता है, उसमें सच में आपकी बात है।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-research-sources
+music: upbeat
+narrator: aoede
+icon: notebook-pen
+sources:
+  - { title: "Prompting guide 101: a quick-start handbook for effective prompts (Google, Gemini for Google Workspace, April 2024 edition, read 22 Dec 2026)", url: "https://services.google.com/fh/files/misc/gemini-for-google-workspace-prompting-guide-101.pdf" }
+
+chapters:
+  - id: challenge
+    title: { en: "Nine words, or twenty-one", hi: "नौ शब्द, या इक्कीस" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "From Google's prompting guide", hi: "गूगल की प्रॉम्प्टिंग गाइड से" }
+            title: { en: "How long the best prompts are", hi: "सबसे अच्छे प्रॉम्प्ट कितने लंबे होते हैं" }
+            value: 21
+            prefix: { en: "~", hi: "~" }
+            label: { en: "words, on average, in the most successful prompts", hi: "शब्द, औसतन, सबसे कामयाब प्रॉम्प्ट में" }
+            accent: { en: most successful, hi: सबसे कामयाब }
+            line: 0
+            bars:
+              - { label: { en: "The most successful prompts", hi: "सबसे कामयाब प्रॉम्प्ट" }, value: 21, text: { en: "~21 words", hi: "~21 शब्द" }, best: true, line: 0 }
+              - { label: { en: "What people usually type", hi: "लोग आमतौर पर जो लिखते हैं" }, value: 9, text: { en: "under 9", hi: "9 से कम" }, line: 1 }
+            source: "Google, Prompting guide 101 (Gemini for Google Workspace), April 2024"
+        say:
+          - en: Google's guide to prompting its AI at work says something simple. The most successful prompts average around twenty-one words.
+            hi: ऑफ़िस के काम में AI को प्रॉम्प्ट देने पर गूगल की गाइड एक सीधी-सी बात कहती है। सबसे कामयाब प्रॉम्प्ट औसतन क़रीब इक्कीस शब्दों के होते हैं।
+            speak: { hi: "ऑफ़िस के काम में ए आई को प्रॉम्प्ट देने पर गूगल की गाइड एक सीधी-सी बात कहती है। सबसे कामयाब प्रॉम्प्ट औसतन क़रीब इक्कीस शब्दों के होते हैं।" }
+          - en: And what do people usually type? Fewer than nine. We hand the AI half a sentence, then blame it for guessing!
+            hi: और लोग आमतौर पर कितना लिखते हैं? नौ से भी कम शब्द। हम AI को आधा वाक्य थमाते हैं, फिर अंदाज़ा लगाने का दोष उसी पर डालते हैं!
+            speak: { hi: "और लोग आमतौर पर कितना लिखते हैं? नौ से भी कम शब्द। हम ए आई को आधा वाक्य थमाते हैं, फिर अंदाज़ा लगाने का दोष उसी पर डालते हैं!" }
+          - en: The missing words are not fancy ones. They are the things only you know about your business.
+            hi: जो शब्द छूट जाते हैं, वे कोई भारी-भरकम शब्द नहीं हैं। वे वही बातें हैं जो आपके बिज़नेस के बारे में सिर्फ़ आप जानते हैं।
+      - id: sunrise-goa
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: whatsapp
+            format: chat
+            side: right
+            kicker: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
+            title: { en: "They ask. Then they go quiet.", hi: "वे पूछते हैं। फिर चुप हो जाते हैं।" }
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "Hi, is the May Goa family trip still open?", hi: "नमस्ते, क्या मई वाली फ़ैमिली गोवा ट्रिप अभी खुली है?" }, time: "11:02", line: 0 }
+              - { from: us, text: { en: "Yes! 12 seats left. Four nights, one price, no hidden costs.", hi: "जी हाँ! 12 सीटें बाक़ी हैं। चार रातें, एक दाम, कोई छिपा ख़र्च नहीं।" }, time: "11:05", line: 0 }
+              - { from: them, text: { en: "Okay. Will check at home and tell you.", hi: "ठीक है। घर पर पूछकर बताती हूँ।" }, time: "11:09", line: 1 }
+            callouts:
+              - { icon: package, text: { en: "12 seats left on the May Goa trip", hi: "मई की गोवा ट्रिप में 12 सीटें बाक़ी" }, accent: { en: 12 seats left, hi: 12 सीटें बाक़ी }, line: 0 }
+              - { icon: hourglass, text: { en: "Three days later: still no reply", hi: "तीन दिन बाद: अब भी कोई जवाब नहीं" }, accent: { en: no reply, hi: कोई जवाब नहीं }, line: 1 }
+            source: "Example chat, example numbers"
+        say:
+          - en: At Sunrise Holidays, the May Goa trip has twelve seats left. That is an example figure. Parents message, and ask a question or two.
+            hi: Sunrise Holidays की मई वाली गोवा ट्रिप में बारह सीटें बाक़ी हैं। यह उदाहरण का आँकड़ा है। माता-पिता मैसेज करते हैं, एक-दो सवाल पूछते हैं।
+            speak: { hi: "सनराइज़ हॉलिडेज़ की मई वाली गोवा ट्रिप में बारह सीटें बाक़ी हैं। यह उदाहरण का आँकड़ा है। माता-पिता मैसेज करते हैं, एक-दो सवाल पूछते हैं।" }
+          - en: Then they go quiet. You want the AI team to find out why.
+            hi: फिर चुप हो जाते हैं। आप चाहते हैं कि AI टीम पता लगाए, क्यों।
+            speak: { hi: "फिर चुप हो जाते हैं। आप चाहते हैं कि ए आई टीम पता लगाए, क्यों।" }
+          - en: You could type, why do parents go quiet? A short question gets a short, general answer. So how do you brief it properly?
+            hi: आप बस इतना लिख सकते हैं, माता-पिता चुप क्यों हो जाते हैं? पर छोटे सवाल का जवाब भी छोटा और आम-सा मिलता है। तो ठीक से ब्रीफ़ कैसे दें?
+
+  - id: concept
+    title: { en: "The five parts of a brief", hi: "ब्रीफ़ के पाँच हिस्से" }
+    scenes:
+      - id: five-parts
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "What a good brief always says", hi: "अच्छा ब्रीफ़ हमेशा क्या बताता है" }
+            steps:
+              - { icon: building, title: { en: Context, hi: संदर्भ }, note: { en: "Who we are, what happened", hi: "हम कौन हैं, क्या हुआ" }, line: 0 }
+              - { icon: target, title: { en: Goal, hi: लक्ष्य }, note: { en: "The outcome, with a date", hi: "नतीजा, तारीख़ के साथ" }, best: true, line: 1 }
+              - { icon: shield-check, title: { en: Limits, hi: सीमाएँ }, note: { en: "What it must not do or use", hi: "क्या नहीं करना या लेना है" }, line: 2 }
+              - { icon: clipboard-list, title: { en: Output, hi: नतीजे का रूप }, note: { en: "How many, what shape", hi: "कितने, किस रूप में" }, line: 3 }
+              - { icon: search, title: { en: Proof, hi: सबूत }, note: { en: "A source for every claim", hi: "हर दावे का स्रोत" }, line: 4 }
+        say:
+          - en: A good brief, to a person or to an AI, answers five questions. Context. Who are we, and what just happened?
+            hi: अच्छा ब्रीफ़, इंसान के लिए हो या AI के लिए, पाँच सवालों के जवाब देता है। संदर्भ। हम कौन हैं, और अभी क्या हुआ?
+            speak: { hi: "अच्छा ब्रीफ़, इंसान के लिए हो या ए आई के लिए, पाँच सवालों के जवाब देता है। संदर्भ। हम कौन हैं, और अभी क्या हुआ?" }
+          - en: The goal. The outcome you want, and by when.
+            hi: लक्ष्य। आपको कौन-सा नतीजा चाहिए, और कब तक।
+          - en: The limits. What it must not do, promise or use.
+            hi: सीमाएँ। उसे क्या नहीं करना है, कौन-सा वादा नहीं करना है, क्या इस्तेमाल नहीं करना है।
+            say_as: { use: verb }
+          - en: The output. Three findings, a short list, one page. Name the shape you want back.
+            hi: नतीजे का रूप। तीन बातें, एक छोटी लिस्ट, एक पेज। बताइए कि जवाब किस रूप में चाहिए।
+          - en: And the proof. A source for every claim. That last part is how you will check the work later.
+            hi: और सबूत। हर दावे का एक स्रोत। इसी आख़िरी हिस्से से आप बाद में काम जाँच पाएँगे।
+      - id: guide-quote
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google
+            text: { en: "“Use natural language. Write as if you're speaking to another person.”", hi: "“आम बोलचाल की भाषा लिखिए। ऐसे लिखिए जैसे किसी इंसान से बात कर रहे हों।”" }
+            accent: { en: speaking to another person, hi: किसी इंसान से बात कर रहे हों }
+            who: Google
+            role: { en: "Prompting guide 101, quick tips", hi: "Prompting guide 101, छोटे सुझाव" }
+            source: "Google, Prompting guide 101 (Gemini for Google Workspace), April 2024"
+            line: 0
+        say:
+          - en: You need no special words for any of this. Google's guide says, write as if you are speaking to another person.
+            hi: इसके लिए किसी ख़ास शब्द की ज़रूरत नहीं। गूगल की गाइड कहती है, ऐसे लिखिए जैसे किसी इंसान से बात कर रहे हों।
+          - en: AI already knows marketing in general. It knows nothing about your Goa trip until you say it.
+            hi: मार्केटिंग की आम बातें AI पहले से जानता है। आपकी गोवा ट्रिप के बारे में वह तब तक कुछ नहीं जानता, जब तक आप न बताएँ।
+            speak: { hi: "मार्केटिंग की आम बातें ए आई पहले से जानता है। आपकी गोवा ट्रिप के बारे में वह तब तक कुछ नहीं जानता, जब तक आप न बताएँ।" }
+          - en: So no essay. One honest sentence for each part, and stop. Short, but complete.
+            hi: तो निबंध नहीं। हर हिस्से के लिए एक सच्चा वाक्य, और बस। छोटा, पर पूरा।
+
+  - id: direct
+    title: { en: "Write the brief", hi: "ब्रीफ़ लिखिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Five words, or a brief", hi: "छोटा सवाल, या एक ब्रीफ़" }
+            left:
+              label: { en: Five words, hi: छोटा सवाल }
+              text: { en: "“Why aren't parents booking Goa?”", hi: "“माता-पिता गोवा बुक क्यों नहीं कर रहे?”" }
+              note: { en: "Which parents? Which trip? Says who?", hi: "कौन-से माता-पिता? कौन-सी ट्रिप? किसके हिसाब से?" }
+              line: 0
+            right:
+              label: { en: A brief, hi: एक ब्रीफ़ }
+              text: { en: "“We are a family travel agency in Pune. We want 12 more bookings for our May Goa trip by 15 April. What worries parents most about a May beach trip? Use only our sources. Give three findings, each with its source.”", hi: "“हम पुणे की एक फ़ैमिली ट्रैवल एजेंसी हैं। 15 अप्रैल तक मई की गोवा ट्रिप के लिए 12 और बुकिंग चाहिए। मई की बीच ट्रिप को लेकर माता-पिता को सबसे ज़्यादा किस बात की चिंता होती है? सिर्फ़ हमारे स्रोत लीजिए। तीन बातें बताइए, हर एक का स्रोत भी।”" }
+              accent: { en: "each with its source", hi: "हर एक का स्रोत भी" }
+              line: 1
+            verdict: { text: { en: "Context, goal, limit, output, proof", hi: "संदर्भ, लक्ष्य, सीमा, नतीजे का रूप, सबूत" }, line: 3 }
+            source: "Example brief, example number"
+        say:
+          - en: Here is the five-word version. Why aren't parents booking Goa? The AI must guess which parents, which trip, and on whose word.
+            hi: यह रहा छोटा-सा सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? AI को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।
+            speak: { hi: "यह रहा छोटा-सा सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? ए आई को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।" }
+          - en: Now the brief. Who we are. Twelve more bookings by the fifteenth of April. And the real question, what worries parents.
+            hi: अब ब्रीफ़। हम कौन हैं। पंद्रह अप्रैल तक बारह और बुकिंग। और असली सवाल, माता-पिता को किस बात की चिंता है।
+          - en: Then the limit, only our sources. And the output, three findings, each with its source.
+            hi: फिर सीमा, सिर्फ़ हमारे स्रोत। और नतीजे का रूप, तीन बातें, हर एक का स्रोत भी।
+          - en: About forty words. Five parts. Nothing left to guess.
+            hi: क़रीब पचास शब्द। पाँच हिस्से। अंदाज़े के लिए कुछ नहीं बचा।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: write the brief in one go", hi: "Ask: पूरा ब्रीफ़ एक बार में लिखिए" }
+        say:
+          - en: On Ask, write the brief in the message box, as one plain paragraph.
+            hi: Ask पर मैसेज बॉक्स में पूरा ब्रीफ़ लिखिए, एक सीधे पैराग्राफ़ में।
+            speak: { hi: "आस्क पर मैसेज बॉक्स में पूरा ब्रीफ़ लिखिए, एक सीधे पैराग्राफ़ में।" }
+          - en: Before you send, try one test. Would a new team member know what to do with this?
+            hi: भेजने से पहले एक छोटा टेस्ट कीजिए। क्या टीम का कोई नया साथी इसे पढ़कर समझ जाएगा कि करना क्या है?
+          - en: Ask can pass a job like this to the AI researcher, which reads only the sources your brand has added.
+            hi: Ask ऐसा काम AI रिसर्चर को दे सकता है, जो सिर्फ़ वही स्रोत पढ़ता है जो आपके ब्रांड ने जोड़े हैं।
+            speak: { hi: "आस्क ऐसा काम ए आई रिसर्चर को दे सकता है, जो सिर्फ़ वही स्रोत पढ़ता है जो आपके ब्रांड ने जोड़े हैं।" }
+          - en: And nothing is done until you confirm it.
+            hi: और जब तक आप Confirm न करें, कुछ नहीं होता।
+            speak: { hi: "और जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।" }
+        steps:
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 0 }
+          - { do: type, target: { label: Message the assistant }, text: "We are a family travel agency in Pune. We want 12 more bookings for our May Goa trip by 15 April. What worries parents most about a May beach trip? Use only our sources. Give three findings, each with its source.", line: 0 }
+          - { do: ring, target: { label: Message the assistant }, line: 1 }
+          - { do: ring, target: { css: "div.max-w-sm:has-text('Ask anything about your marketing')" }, line: 2 }
+          - { do: ring, target: { css: "div.max-w-sm:has-text('Ask anything about your marketing')" }, line: 3 }
+
+  - id: evaluate
+    title: { en: "Check what it heard", hi: "जाँचिए, उसने क्या सुना" }
+    scenes:
+      - id: reply
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Your brief, turned into a request", hi: "आपका ब्रीफ़, एक रिक्वेस्ट बनकर" }
+            handle: AutoGrow X
+            messages:
+              - { from: them, text: { en: "I can pass this to the research agent. It reads only your research sources, and each finding waits for you to accept it.", hi: "मैं यह रिसर्च एजेंट को दे सकता हूँ। वह सिर्फ़ आपके रिसर्च स्रोत पढ़ता है, और हर बात आपके मानने तक रुकी रहती है।" }, time: "10:31", line: 0 }
+              - { from: them, text: { en: "For you to confirm. Ask the research agent: “What worries parents most about a May beach trip? Three findings, each with its source.”", hi: "For you to confirm. Ask the research agent: “मई की बीच ट्रिप को लेकर माता-पिता को सबसे ज़्यादा किस बात की चिंता है? तीन बातें, हर एक का स्रोत भी।”" }, button: { en: Confirm, hi: Confirm }, time: "10:31", line: 1 }
+            callouts:
+              - { icon: binoculars, text: { en: "The right helper for the job", hi: "काम के लिए सही हेल्पर" }, line: 0 }
+              - { icon: search, text: { en: "Read the request, word by word", hi: "रिक्वेस्ट को शब्द-दर-शब्द पढ़िए" }, accent: { en: word by word, hi: शब्द-दर-शब्द }, line: 1 }
+              - { icon: lightbulb, text: { en: "A part is missing? Not now, and ask again", hi: "कोई हिस्सा छूटा? Not now, और फिर पूछिए" }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: For example, Ask can offer to pass your brief to the AI researcher, and tell you how that works.
+            hi: उदाहरण के लिए, Ask आपका ब्रीफ़ AI रिसर्चर को देने की पेशकश कर सकता है, और बता सकता है कि यह कैसे काम करता है।
+            speak: { hi: "उदाहरण के लिए, आस्क आपका ब्रीफ़ ए आई रिसर्चर को देने की पेशकश कर सकता है, और बता सकता है कि यह कैसे काम करता है।" }
+          - en: Under it sits the request, waiting for your Confirm. Read it word by word. This is what the researcher will really get.
+            hi: उसके नीचे रिक्वेस्ट है, जो आपके Confirm का इंतज़ार कर रही है। इसे शब्द-दर-शब्द पढ़िए। रिसर्चर को असल में यही मिलेगा।
+            speak: { hi: "उसके नीचे रिक्वेस्ट है, जो आपके कन्फ़र्म का इंतज़ार कर रही है। इसे शब्द-दर-शब्द पढ़िए। रिसर्चर को असल में यही मिलेगा।" }
+            say_as: { read: present }
+          - en: Did part of your brief fall out on the way? Then do not confirm. Press Not now, say what is missing, and ask again.
+            hi: क्या आपके ब्रीफ़ का कोई हिस्सा रास्ते में छूट गया? तो Confirm मत कीजिए। Not now दबाइए, बताइए क्या छूटा, और दोबारा पूछिए।
+            speak: { hi: "क्या आपके ब्रीफ़ का कोई हिस्सा रास्ते में छूट गया? तो कन्फ़र्म मत कीजिए। नॉट नाउ दबाइए, बताइए क्या छूटा, और दोबारा पूछिए।" }
+      - id: request-card
+        type: app
+        route: /ask
+        caption: { en: "Ask: a request waits for your Confirm", hi: "Ask: रिक्वेस्ट आपके Confirm का इंतज़ार करती है" }
+        setup:
+          - { do: type, target: { label: Message the assistant }, text: "What is on the calendar, and how is monsoon travel demand changing?" }
+          - { do: press, key: Enter }
+          - { do: wait, ms: 2500 }
+          - { do: py, script: tests/e2e_assistant_turn.py, args: ["{org}", "{brand}", answer] }
+          - { do: wait, target: { text: "For you to confirm" } }
+        say:
+          - en: Here is the real page, with an earlier question about monsoon trips. Ask answered, and offered a job for the research helper.
+            hi: यह रहा असली पेज, मानसून की यात्राओं पर पूछे गए एक पुराने सवाल के साथ। Ask ने जवाब दिया, और रिसर्च हेल्पर के लिए एक काम सुझाया।
+            speak: { hi: "यह रहा असली पेज, मानसून की यात्राओं पर पूछे गए एक पुराने सवाल के साथ। आस्क ने जवाब दिया, और रिसर्च हेल्पर के लिए एक काम सुझाया।" }
+          - en: The request sits in its own card, marked For you to confirm, with the exact question the researcher will get.
+            hi: रिक्वेस्ट अपने अलग कार्ड में है। उस पर लिखा है For you to confirm, और वही सवाल जो रिसर्चर तक जाएगा।
+            speak: { hi: "रिक्वेस्ट अपने अलग कार्ड में है। उस पर लिखा है फ़ॉर यू टु कन्फ़र्म, और वही सवाल जो रिसर्चर तक जाएगा।" }
+          - en: Confirm sends it. Not now drops it. Until you choose, nothing runs.
+            hi: Confirm दबाते ही वह चली जाती है। Not now दबाने पर हट जाती है। जब तक आप न चुनें, कुछ नहीं चलता।
+            speak: { hi: "कन्फ़र्म दबाते ही वह चली जाती है। नॉट नाउ दबाने पर हट जाती है। जब तक आप न चुनें, कुछ नहीं चलता।" }
+        steps:
+          - { do: click, target: { role: link, name: "What is on the calendar" }, line: 0 }
+          - { do: zoom, target: { text: "For you to confirm" }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: article, name: "Request: Ask the research agent" }, line: 1 }
+          - { do: hover, target: { role: button, name: Confirm, exact: true }, line: 2 }
+          - { do: hover, target: { role: button, name: Not now, exact: true }, line: 2 }
+      - id: review
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Hold the findings against your brief", hi: "जो बातें लौटें, उन्हें ब्रीफ़ से मिलाइए" }
+            items:
+              - { icon: building, text: { en: "About your business, not travel in general", hi: "आपके बिज़नेस के बारे में, आम ट्रैवल पर नहीं" }, tone: do, line: 0 }
+              - { icon: target, text: { en: "Serves your goal and date", hi: "आपके लक्ष्य और तारीख़ के काम की" }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "Kept your limits", hi: "आपकी सीमाएँ मानीं" }, tone: do, line: 1 }
+              - { icon: search, text: { en: "Every finding cites a source you can open", hi: "हर बात का स्रोत है, जिसे आप खोल सकें" }, accent: { en: a source you can open, hi: स्रोत }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Accepting a finding you cannot trace", hi: "ऐसी बात मानना जिसका स्रोत न मिले" }, tone: dont, line: 3 }
+        say:
+          - en: When findings come back, hold them against your brief. Are they about your business, or about travel in general?
+            hi: जब बातें लौटकर आएँ, तो उन्हें अपने ब्रीफ़ से मिलाइए। वे आपके बिज़नेस के बारे में हैं, या आम ट्रैवल के बारे में?
+          - en: Do they serve your goal and date, and keep your limits?
+            hi: क्या वे आपके लक्ष्य और तारीख़ के काम की हैं, और आपकी सीमाएँ मानती हैं?
+          - en: Does every finding cite a source you can open? In AutoGrow X, a finding is never graded stronger than its sources allow.
+            hi: क्या हर बात का ऐसा स्रोत है जिसे आप खोल सकें? AutoGrow X में किसी बात को उसके स्रोतों से ज़्यादा मज़बूत ग्रेड कभी नहीं मिलता।
+            speak: { hi: "क्या हर बात का ऐसा स्रोत है जिसे आप खोल सकें? ऑटोग्रो एक्स में किसी बात को उसके स्रोतों से ज़्यादा मज़बूत ग्रेड कभी नहीं मिलता।" }
+          - en: A finding you cannot trace is only an opinion. Leave it unaccepted.
+            hi: जिस बात का स्रोत न मिले, वह सिर्फ़ एक राय है। उसे मत मानिए।
+
+  - id: apply
+    title: { en: "A brief you can reuse", hi: "एक ब्रीफ़ जो बार-बार काम आए" }
+    scenes:
+      - id: template
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Copy this, fill the blanks", hi: "इसे कॉपी कीजिए, ख़ाली जगह भरिए" }
+            steps:
+              - { icon: building, title: { en: "We are…", hi: "हम… हैं" }, note: { en: "and this just happened…", hi: "और अभी यह हुआ…" }, line: 0 }
+              - { icon: target, title: { en: "We want…", hi: "हमें… चाहिए" }, note: { en: "by this date…", hi: "इस तारीख़ तक…" }, line: 0 }
+              - { icon: shield-check, title: { en: "Do not…", hi: "… मत कीजिए" }, note: { en: "Use only…", hi: "सिर्फ़ … लीजिए" }, line: 1 }
+              - { icon: clipboard-list, title: { en: "Give me…", hi: "मुझे… दीजिए" }, note: { en: "with a source for each", hi: "हर एक के स्रोत के साथ" }, best: true, line: 1 }
+        say:
+          - en: Here is a brief you can reuse for anything. We are, and this just happened. We want this, by this date.
+            hi: यह रहा एक ब्रीफ़ जो हर काम में चलेगा। हम यह हैं, और अभी यह हुआ। हमें यह चाहिए, इस तारीख़ तक।
+          - en: Do not do this, use only that. And give me this, with a source for each.
+            hi: यह मत कीजिए, सिर्फ़ वह लीजिए। और मुझे यह दीजिए, हर एक के स्रोत के साथ।
+            say_as: { use: verb }
+          - en: You will know the brief worked when the first reply needs no follow-up question from you.
+            hi: ब्रीफ़ ने काम किया या नहीं, यह तब पता चलेगा जब पहले ही जवाब के बाद आपको कुछ और पूछना न पड़े।
+          - en: Save that brief. Next month, change the trip and the date, and it is ready to go again.
+            hi: यह ब्रीफ़ सँभालकर रखिए। अगले महीने बस ट्रिप और तारीख़ बदलिए, और यह फिर से तैयार है।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "You can now", hi: "अब आप यह कर सकते हैं" }
+            lines:
+              - { text: { en: "Brief the AI in five short parts.", hi: "AI को पाँच छोटे हिस्सों में ब्रीफ़ देना।" }, accent: { en: five short parts, hi: पाँच छोटे हिस्सों }, line: 0 }
+              - { text: { en: "Check it heard all five.", hi: "जाँचना कि उसने पाँचों सुने।" }, line: 0 }
+              - { text: { en: "Next: AI hits targets. Even the wrong ones.", hi: "आगे: AI निशाना लगा देता है। ग़लत वाला भी।" }, small: true, line: 1 }
+        say:
+          - en: You can now brief the AI team in five short parts, and check that it heard all five. A few more words. A very different answer.
+            hi: अब आप AI टीम को पाँच छोटे हिस्सों में ब्रीफ़ दे सकते हैं, और जाँच सकते हैं कि उसने पाँचों सुने। बस कुछ और शब्द। और जवाब बिल्कुल अलग।
+            speak: { hi: "अब आप ए आई टीम को पाँच छोटे हिस्सों में ब्रीफ़ दे सकते हैं, और जाँच सकते हैं कि उसने पाँचों सुने। बस कुछ और शब्द। और जवाब बिल्कुल अलग।" }
+          - en: Next, a warning. AI is brilliant at hitting targets. Even the wrong ones. So which outcomes should you ask for?
+            hi: आगे, एक चेतावनी। AI निशाना लगाने में कमाल है। ग़लत निशाना भी। तो आपको कौन-से नतीजे माँगने चाहिए?
+            speak: { hi: "आगे, एक चेतावनी। ए आई निशाना लगाने में कमाल है। ग़लत निशाना भी। तो आपको कौन-से नतीजे माँगने चाहिए?" }

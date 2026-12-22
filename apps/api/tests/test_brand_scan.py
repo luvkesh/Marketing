@@ -10,6 +10,7 @@ import os
 from typing import Any
 from uuid import UUID
 
+import httpx
 import pytest
 from httpx import AsyncClient
 from PIL import Image
@@ -39,6 +40,7 @@ from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
 from mos.research import brand_facts, scan_pictures
 from mos.research import brand_scan as scans
+from mos.research.fetch import FetchUnavailableError
 from mos.research.models import BrandScan, BrandScanPicture
 from tests.conftest import DbHandles
 from tests.doubles import ScriptedScanner
@@ -764,6 +766,127 @@ async def test_an_earlier_scan_shows_and_keeps_pictures_written_with_escaped_sla
     assert [x["url"] for x in again.found["images"]] == [x["url"] for x in shown["found"]["images"]]
     assert again.previous_scan_id == made.id
     assert "images" not in (again.changes or {})
+
+
+async def media_of(test_db: DbHandles, b: dict[str, str], scan_id: UUID) -> dict[str, Any]:
+    """The scan's lines for the pictures asked for, by address."""
+    ctx = OrgContext(UUID(b["org"]), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        row = await session.get(BrandScan, scan_id)
+        assert row is not None
+        return {m["url"]: dict(m) for m in row.applied["media"]}
+
+
+async def test_a_picture_a_person_ticks_is_copied_whatever_robots_txt_says(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """ADR-040. Many sites keep robots out of the folder their pictures are served from."""
+    b = await brand(client)
+    org = UUID(b["org"])
+    ctx = OrgContext(org, "system", None)
+    beach = f"https://{HOST}/img/beach.jpg"
+    written = b'<img src="https://cdn.example.test/api/static/1/team.jpg" alt="Our team">'
+    web = site(home().replace(b"<h1>", written + b"<h1>"))
+    web.site("cdn.example.test", robots="User-agent: *\nDisallow: /api/\nDisallow: /static/\n")
+    web.text("cdn.example.test", "/api/static/1/team.jpg", png((9, 9, 9)), "image/png")
+    web.text(HOST, "/img/beach.jpg", png((0, 82, 155)), "image/png")
+    made = await scan_of(client, test_db, s3_store, b, web)
+    # The scan itself, which nobody asked a picture of, never went past robots.txt.
+    assert "cdn.example.test/api/static/1/team.jpg" not in web.paths()
+
+    kept = await keep(client, b, made.id, {"images": [TEAM, beach]})
+    assert kept.json()["pictures"] == 2
+    done = await site_media.fetch(test_db.app_maker, s3_store, web.fetcher(), org, made.id)
+    assert (len(done.version_ids), done.refused) == (2, 0)
+    media = await media_of(test_db, b, made.id)
+    assert {m["status"] for m in media.values()} == {"copied"}
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        created = {
+            e.data["from_url"]: e.data.get("robots_txt")
+            for e in await session.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.action == "creative_asset.created")
+                .order_by(AuditEvent.seq)
+            )
+        }
+        # The record says for which picture robots.txt was set aside.
+        assert created == {TEAM: "set_aside_for_person", beach: None}
+        # Nobody said the pictures are the business's own, so none has a licence: quality
+        # checks keep them out of posts until one is recorded.
+        assert list(await session.scalars(select(AssetLicense.id))) == []
+    # Once copied it is settled: ticking it once more asks for nothing.
+    assert (await keep(client, b, made.id, {"images": [TEAM]})).json()["pictures"] == 0
+
+
+async def test_a_picture_refused_for_robots_txt_earlier_can_be_ticked_again(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    org = UUID(b["org"])
+    beach, share = f"https://{HOST}/img/beach.jpg", f"https://{HOST}/share.jpg"
+    web = site(home())
+    web.text(HOST, "/img/beach.jpg", png((0, 82, 155)), "image/png")
+    made = await scan_of(client, test_db, s3_store, b, web)
+    assert (await keep(client, b, made.id, {"images": [beach, share]})).status_code == 200
+    # As the lines were written before ADR-040.
+    async with tenant_session(OrgContext(org, "system", None), test_db.app_maker) as session:
+        row = await session.get(BrandScan, made.id)
+        assert row is not None
+        reasons = {beach: "robots_txt", share: "too_large"}
+        row.applied = {
+            **row.applied,
+            "media": [
+                {**m, "status": "refused", "reason": reasons[m["url"]]}
+                for m in row.applied["media"]
+            ],
+        }
+    again = await keep(client, b, made.id, {"images": [beach, share], "pictures_owned": True})
+    assert again.json()["pictures"] == 1  # only the one that can work this time
+    media = await media_of(test_db, b, made.id)
+    assert len(media) == 2
+    assert media[beach] == {
+        "url": beach,
+        "kind": "image",
+        "alt": "A beach",
+        "owned": True,
+        "status": "requested",
+    }
+    assert (media[share]["status"], media[share]["reason"]) == ("refused", "too_large")
+
+
+async def test_a_picture_whose_site_is_down_does_not_hold_up_the_others(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    org = UUID(b["org"])
+    beach, share = f"https://{HOST}/img/beach.jpg", f"https://{HOST}/share.jpg"
+    web = site(home())
+    web.text(HOST, "/img/beach.jpg", png((0, 82, 155)), "image/png")
+    web.answer(HOST, "/share.jpg", lambda _r: httpx.Response(503))
+    made = await scan_of(client, test_db, s3_store, b, web)
+    assert (await keep(client, b, made.id, {"images": [share, beach]})).status_code == 200
+
+    # The first picture's site is down: the second is copied, and the run is tried again.
+    with pytest.raises(FetchUnavailableError):
+        await site_media.fetch(test_db.app_maker, s3_store, web.fetcher(), org, made.id)
+    media = await media_of(test_db, b, made.id)
+    assert (media[share]["status"], media[beach]["status"]) == ("requested", "copied")
+
+    # The last try gives up on it with a reason, and still hands over the copy an earlier
+    # try made, so that it is checked and not left waiting for ever.
+    done = await site_media.fetch(
+        test_db.app_maker, s3_store, web.fetcher(), org, made.id, last_try=True
+    )
+    media = await media_of(test_db, b, made.id)
+    assert (media[share]["status"], media[share]["reason"]) == ("refused", "unavailable")
+    assert [str(v) for v in done.version_ids] == [media[beach]["version_id"]]
+    assert done.refused == 1
+
+    # The site is back: ticking the picture again copies it.
+    web.text(HOST, "/share.jpg", png((7, 7, 7)), "image/png")
+    assert (await keep(client, b, made.id, {"images": [share]})).json()["pictures"] == 1
+    await site_media.fetch(test_db.app_maker, s3_store, web.fetcher(), org, made.id)
+    assert (await media_of(test_db, b, made.id))[share]["status"] == "copied"
 
 
 def test_only_real_pictures_are_kept() -> None:

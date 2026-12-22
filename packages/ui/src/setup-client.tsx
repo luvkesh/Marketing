@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageOff, Plus, X } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "./cn";
 
@@ -208,5 +208,45 @@ export function SitePicture({
       referrerPolicy="no-referrer"
       onError={() => setMissing(true)}
     />
+  );
+}
+
+// A picture narrower than this is a placeholder, not a logo.
+const MIN_LOGO_PX = 16;
+
+/**
+ * A company's own logo, read from its website (`logoSourcesOf` in the web app lists where), on
+ * a small white tile: competitors and the AI team's ideas in setup. Tries each address
+ * in `sources` in turn and shows `fallback` once none can be loaded (the site has none, blocks
+ * other pages from showing it, or answers with something that is not a picture). Decorative:
+ * the company's name always stands beside it. No referrer is sent.
+ */
+export function SiteLogo({ sources, fallback }: { sources: readonly string[]; fallback: ReactNode }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [at, setAt] = useState(0);
+  const src = sources[at];
+  const next = () => setAt((n) => n + 1);
+  // A picture that loaded or failed before the page came alive fires no event again: check it once.
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth < MIN_LOGO_PX) next();
+  }, [src]);
+  if (!src) return <>{fallback}</>;
+  return (
+    <span className="mos-site-logo" aria-hidden="true">
+      <img
+        key={src}
+        ref={ref}
+        src={src}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={next}
+        // Some sites answer with a one-pixel placeholder: too small to be a logo.
+        onLoad={(e) => {
+          if (e.currentTarget.naturalWidth < MIN_LOGO_PX) next();
+        }}
+      />
+    </span>
   );
 }

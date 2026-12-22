@@ -318,7 +318,7 @@ export default async function BudgetDetail({
             <p className="text-[13px] text-fg-muted">
               Lowering the limit, making it hard or protecting it applies at once.{" "}
               {isOwner
-                ? "Raising the limit, making it soft or taking its protection off asks you to confirm a second factor."
+                ? "Raising the limit, making it soft or taking its protection off asks you to confirm a second factor, unless you confirmed one in the last 5 minutes."
                 : "Only your Super Admin can raise the limit, make it soft or take its protection off."}
             </p>
             <ActionForm

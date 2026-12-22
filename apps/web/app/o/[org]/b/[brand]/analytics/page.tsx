@@ -26,14 +26,17 @@ import {
   bucketLabel,
   GRANULARITIES,
   GRANULARITY_LABEL,
+  keptParams,
   partialNote,
+  returnSearch,
+  TREND_FIELDS,
   type TrendQuery,
   trendQuery,
   trendSearch,
 } from "@/lib/trends";
 
 import { citeCalculation } from "../research/actions";
-import { calculate, inspectPoint } from "./actions";
+import { calculate } from "./actions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHOWN_OBSERVATIONS = 200;
@@ -120,6 +123,9 @@ export default async function Analytics({
   const sampleRealm = query.sample === "1" ? "demo" : "live";
   // The brand's channels, from its sources, so nobody types an internal key.
   const channels = [...new Set(sources.map((s) => s.channel).filter((c): c is string => Boolean(c)))].sort();
+  // Where "Calculate" and "See details" come back to: the address as it is, so the key numbers
+  // keep their Real/Sample switch and period, and the trend stays in view.
+  const back = returnSearch(query, trend);
 
   return (
     <>
@@ -219,7 +225,7 @@ export default async function Analytics({
           <h2 id="calculate-heading" className="mb-4 font-medium">
             Check a number
           </h2>
-          <ActionForm action={calculate.bind(null, org, brand)} submitLabel="Calculate">
+          <ActionForm action={calculate.bind(null, org, brand, back)} submitLabel="Calculate">
             <Field id="kpi" label="Number">
               <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={checkable} categories={categories} />
             </Field>
@@ -232,7 +238,13 @@ export default async function Analytics({
               </Field>
             </div>
             <Field id="realm" label="Data" hint="Demo numbers come from simulated accounts and are never added to real ones.">
-              <Select id="realm" name="realm" defaultValue={calc ? (calc.data_realm === "demo" ? "demo" : "live") : sampleRealm}>
+              {/* Keyed so it follows the address when the Real/Sample switch moves without a reload. */}
+              <Select
+                key={calc ? `calc-${calc.id}` : sampleRealm}
+                id="realm"
+                name="realm"
+                defaultValue={calc ? (calc.data_realm === "demo" ? "demo" : "live") : sampleRealm}
+              >
                 <option value="live">Live</option>
                 <option value="demo">Demo</option>
               </Select>
@@ -279,11 +291,12 @@ export default async function Analytics({
       <Trend
         org={org}
         brand={brand}
-        calculation={calculation && UUID.test(calculation) ? calculation : null}
         trend={trend}
         series={series}
         window={window}
         sampleRealm={sampleRealm}
+        kept={keptParams(query, TREND_FIELDS)}
+        back={back}
         channels={channels}
         kpis={checkable}
         categories={categories}
@@ -360,11 +373,12 @@ type Source = Schemas["SourceOut"];
 function Trend({
   org,
   brand,
-  calculation,
   trend,
   series,
   window,
   sampleRealm,
+  kept,
+  back,
   channels,
   kpis,
   categories,
@@ -372,11 +386,14 @@ function Trend({
 }: {
   org: string;
   brand: string;
-  calculation: string | null;
   trend: TrendQuery | null;
   series: TrendResult | null;
   window: { start: string; end: string };
   sampleRealm: "live" | "demo";
+  /** The address's other parameters (`sample`, `days`, `calculation`…), sent along unchanged. */
+  kept: [string, string][];
+  /** Where "See details" comes back to, from `returnSearch`. */
+  back: string;
   channels: string[];
   kpis: Kpi[];
   categories: string[];
@@ -399,14 +416,23 @@ function Trend({
     daysWithData: p.days_with_data,
   }));
   const available = points.filter((p) => p.value !== null).length;
-  const back = trend ? trendSearch(trend) : "";
   return (
     <section aria-labelledby="trend-heading" className="mt-8 flex flex-col gap-3">
       <h2 id="trend-heading" className="font-medium">
         Over time
       </h2>
-      <form method="get" role="search" aria-label="Trend filters" className="flex flex-wrap items-end gap-3">
-        {calculation ? <input type="hidden" name="calculation" value={calculation} /> : null}
+      {/* Keyed on the trend and the switch: the fields show what is on screen after a link or the
+          Real/Sample switch changes the address without a reload (uncontrolled fields would not). */}
+      <form
+        key={`${trend ? trendSearch(trend) : "none"}|${sampleRealm}`}
+        method="get"
+        role="search"
+        aria-label="Trend filters"
+        className="flex flex-wrap items-end gap-3"
+      >
+        {kept.map(([k, v], i) => (
+          <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
+        ))}
         <Field id="trend_kpi" label="Number to follow">
           <KpiOptions id="trend_kpi" name="trend" defaultValue={trend?.kpi ?? "ctr"} kpis={kpis} categories={categories} />
         </Field>
@@ -533,7 +559,7 @@ function Trend({
                       <td className="py-1">
                         {p.value.status === "ok" ? (
                           <ActionForm
-                            action={inspectPoint.bind(null, org, brand, back)}
+                            action={calculate.bind(null, org, brand, back)}
                             submitLabel="See details"
                             pendingLabel="Opening…"
                             variant="secondary"

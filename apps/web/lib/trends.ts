@@ -49,6 +49,40 @@ export function trendSearch(q: TrendQuery): string {
   return search.toString();
 }
 
+/** The fields of the trend form; it sends them itself, so they are not carried along. */
+export const TREND_FIELDS = ["trend", "by", "from", "to", "data", "channel"] as const;
+
+/**
+ * The address's parameters other than `omit`, in order, as pairs: the Results page's forms
+ * carry them along so the Real/Sample switch (`sample`) and the period (`days`) of the key
+ * numbers stay as they were after "Calculate" or "Show trend".
+ */
+export function keptParams(
+  query: Record<string, string | string[] | undefined>,
+  omit: readonly string[],
+): [string, string][] {
+  return Object.entries(query).flatMap(([k, v]) =>
+    omit.includes(k) || v === undefined ? [] : (Array.isArray(v) ? v : [v]).map((x): [string, string] => [k, x]),
+  );
+}
+
+/**
+ * The query string to come back to after storing a calculation (which then adds its own
+ * `calculation`): the address as it is, with the trend on screen written out in full.
+ */
+export function returnSearch(query: Record<string, string | string[] | undefined>, trend: TrendQuery | null): string {
+  const search = new URLSearchParams(keptParams(query, trend ? [...TREND_FIELDS, "calculation"] : ["calculation"]));
+  if (trend) for (const [k, v] of new URLSearchParams(trendSearch(trend))) search.append(k, v);
+  return search.toString();
+}
+
+/** The query string to open after storing calculation `id`, from `returnSearch`. */
+export function withCalculation(back: string, id: string): string {
+  const search = new URLSearchParams(back);
+  search.set("calculation", id);
+  return search.toString();
+}
+
 const dayFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
 const shortDay = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
 const monthFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "short", year: "numeric" });

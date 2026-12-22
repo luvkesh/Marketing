@@ -8,6 +8,8 @@
  * server action (it changes the words the server renders). The currency is not a personal
  * choice: it is the organization's default currency, stored by the API.
  */
+import { currencyInfo } from "@mos/ui/currencies";
+
 import { asLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 
 import { cookieValue, writeCookie } from "./nav-state";
@@ -69,19 +71,13 @@ export function setTheme(theme: Theme): void {
   writeCookie(THEME_COOKIE, theme === "auto" ? null : theme);
 }
 
-/** Currencies offered as the organization's default; any ISO 4217 code saved earlier stays shown. */
-export const CURRENCIES = ["INR", "USD", "EUR", "GBP", "AED", "SAR", "SGD", "AUD", "CAD", "JPY"] as const;
-
-export function currencyChoices(current: string): string[] {
-  const all: string[] = [...CURRENCIES];
-  return all.includes(current) ? all : [current, ...all];
-}
-
-/** "US Dollar (USD)" in the person's language. */
+/** "US Dollar ($ USD)" in the person's language: its name, its sign and its code. */
 export function currencyName(code: string, locale: Locale): string {
+  const { symbol } = currencyInfo(code);
+  const short = symbol && symbol !== code ? `${symbol} ${code}` : code;
   try {
     const name = new Intl.DisplayNames([locale], { type: "currency" }).of(code);
-    return name && name !== code ? `${name} (${code})` : code;
+    return name && name !== code ? `${name} (${short})` : short;
   } catch {
     return code;
   }

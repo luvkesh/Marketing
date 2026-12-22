@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { type BrandScan, type SiteRead, changeLines, pageLabel, priceShown, readFailure, readProgress, pictureSrc, pictureState, scanState, wasKept } from "@/lib/website-scan";
+import {
+  type BrandScan,
+  type SiteRead,
+  changeLines,
+  copyRefusal,
+  pageLabel,
+  priceShown,
+  readFailure,
+  readProgress,
+  pictureSrc,
+  pictureState,
+  scanState,
+  wasKept,
+} from "@/lib/website-scan";
 
 const read = (status: SiteRead["status"], id = "r1"): SiteRead =>
   ({
@@ -98,5 +111,33 @@ describe("website scan", () => {
     expect(pictureState(kept, "https://example.com/b.jpg")).toBe("refused");
     expect(pictureState(kept, "https://example.com/c.jpg")).toBeNull();
     expect(pictureState(scan(), "https://example.com/a.jpg")).toBeNull();
+  });
+
+  it("says why a picture could not be copied, and when ticking it again can help", () => {
+    const kept = scan({
+      applied: {
+        media: [
+          { url: "https://cdn.example.com/a.jpg", status: "refused", reason: "robots_txt", owned: false },
+          { url: "https://example.com/down.jpg", status: "refused", reason: "unavailable", owned: true },
+          { url: "https://example.com/c.jpg", status: "refused", reason: "too_large", owned: true },
+          { url: "https://example.com/d.gif", status: "refused", reason: "unsupported_type" },
+          { url: "https://example.com/e.jpg", status: "refused", reason: "something_new" },
+          { url: "https://example.com/f.jpg", status: "copied" },
+        ],
+      },
+    });
+    // Refused for robots.txt before a tick was enough: ticking it again copies it.
+    const robots = copyRefusal(kept, "https://cdn.example.com/a.jpg");
+    expect(robots?.again).toBe(true);
+    expect(robots?.why).toMatch(/asks robots to stay out.*Tick it again/);
+    expect(copyRefusal(kept, "https://example.com/down.jpg")).toEqual({ why: expect.stringMatching(/did not answer/), again: true });
+    expect(copyRefusal(kept, "https://example.com/c.jpg")).toEqual({ why: expect.stringMatching(/2 MB/), again: false });
+    expect(copyRefusal(kept, "https://example.com/d.gif")?.why).toMatch(/PNG, JPEG or WebP/);
+    // A reason this screen does not know still gets a plain sentence, never the raw code.
+    const unknown = copyRefusal(kept, "https://example.com/e.jpg");
+    expect(unknown?.again).toBe(false);
+    expect(unknown?.why).not.toMatch(/something_new/);
+    expect(copyRefusal(kept, "https://example.com/f.jpg")).toBeNull();
+    expect(copyRefusal(kept, "https://example.com/never-asked.jpg")).toBeNull();
   });
 });

@@ -72,6 +72,24 @@ export default async function Organizations({
             </InlineAlert>
           </div>
         ) : null}
+        {notice === "account_added" ? (
+          <div className="mb-6">
+            <InlineAlert tone="success" title="Account added">
+              <p>It has no businesses yet. Add one below and choose it under Owned by.</p>
+            </InlineAlert>
+          </div>
+        ) : null}
+        {notice === "same_account" ? (
+          <div className="mb-6">
+            <InlineAlert tone="info" title="That account is already signed in here">
+              <p>
+                The sign-in went to an account that is already here, so nothing was added. To add another account,
+                sign in with a different email. With Google, Microsoft or Apple, choose a different login on their
+                screen. To add a business to this account, use Add another business below.
+              </p>
+            </InlineAlert>
+          </div>
+        ) : null}
         {notice === "suspended" ? (
           <div className="mb-6">
             <InlineAlert tone="warning" title="That organization is suspended">

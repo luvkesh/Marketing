@@ -61,9 +61,10 @@ chapters:
         type: app
         caption: { en: "You sign in on Google's or Facebook's own page", hi: "आप Google या Facebook के अपने पेज पर साइन इन करते हैं" }
         say:
-          - en: For Google Analytics, press Connect on its tile. Search Console and Google Ads work the same way.
-            hi: Google Analytics के लिए, उसकी टाइल पर “Connect” दबाएँ। Search Console और Google Ads भी ऐसे ही जुड़ते हैं।
-            speak: { hi: "गूगल ऐनालिटिक्स के लिए, उसकी टाइल पर “कनेक्ट” दबाएँ। सर्च कंसोल और गूगल ऐड्स भी ऐसे ही जुड़ते हैं।" }
+          # Google Ads is left out: its tile says "Coming soon" until that sign-in opens.
+          - en: For Google Analytics, press Connect on its tile. Search Console works the same way.
+            hi: Google Analytics के लिए, उसकी टाइल पर “Connect” दबाएँ। Search Console भी ऐसे ही जुड़ता है।
+            speak: { hi: "गूगल ऐनालिटिक्स के लिए, उसकी टाइल पर “कनेक्ट” दबाएँ। सर्च कंसोल भी ऐसे ही जुड़ता है।" }
           - en: For your Facebook page and your Instagram account, press Connect on their tiles.
             hi: अपने Facebook पेज और अपने Instagram खाते के लिए, उनकी टाइल पर “Connect” दबाएँ।
             speak: { hi: "अपने फ़ेसबुक पेज और अपने इंस्टाग्राम खाते के लिए, उनकी टाइल पर “कनेक्ट” दबाएँ।" }
@@ -74,6 +75,8 @@ chapters:
             hi: फिर आप यहाँ लौटते हैं और अपने पेज और खाते चुनते हैं। कई मिले? “Connect all” उन्हें एक ही बार में जोड़ देता है।
             speak: { hi: "फिर आप यहाँ लौटते हैं और अपने पेज और खाते चुनते हैं। कई मिले? “कनेक्ट ऑल” उन्हें एक ही बार में जोड़ देता है।" }
         steps:
+          # From the top of the page, or the tiles' names sit under the bar.
+          - { do: scroll, y: -3000 }
           - { do: zoom, target: { role: list, name: Accounts you can connect }, scale: 1.3, line: 0 }
           - { do: hover, target: { role: button, name: Connect Google Analytics 4 }, line: 0 }
           - { do: hover, target: { role: button, name: Connect Facebook Pages }, line: 1 }

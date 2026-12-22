@@ -1,4 +1,4 @@
-import { Button, Card, Field, Input, PageHeader, Select } from "@mos/ui";
+import { CurrencyPicker, Button, Card, Field, Input, PageHeader, Select } from "@mos/ui";
 import { cookies } from "next/headers";
 
 import { ActionForm } from "@/components/action-form";
@@ -11,7 +11,7 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { callingCode, countryChoices, countryName } from "@/lib/countries";
 import { formatDay, LOCALES, translator } from "@/lib/i18n";
 import { count } from "@/lib/numbers";
-import { PENDING_CODE_COOKIE, currencyChoices, currencyName } from "@/lib/preferences";
+import { PENDING_CODE_COOKIE, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -253,13 +253,7 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
               variant="secondary"
             >
               <Field id="currency" label={t("prefs.currency.field")}>
-                <Select id="currency" name="currency" defaultValue={currency} className="max-w-xs">
-                  {currencyChoices(currency).map((code) => (
-                    <option key={code} value={code}>
-                      {currencyName(code, locale)}
-                    </option>
-                  ))}
-                </Select>
+                <CurrencyPicker id="currency" name="currency" defaultValue={currency} className="max-w-sm" title={t("prefs.currency.field")} />
               </Field>
             </ActionForm>
           ) : (

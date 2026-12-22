@@ -1,4 +1,5 @@
 import {
+  CurrencyPicker,
   Badge,
   Card,
   EmptyState,
@@ -242,14 +243,7 @@ export default async function Budgets({
                     />
                   </Field>
                   <Field id="currency" label="Currency">
-                    <Input
-                      id="currency"
-                      name="currency"
-                      defaultValue={currency}
-                      pattern="[A-Za-z]{3}"
-                      maxLength={3}
-                      required
-                    />
+                    <CurrencyPicker id="currency" name="currency" defaultValue={currency} />
                   </Field>
                   <label className="flex items-start gap-2 text-sm">
                     <input type="checkbox" name="protected" className="mt-1" />

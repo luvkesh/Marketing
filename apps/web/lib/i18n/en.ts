@@ -134,6 +134,21 @@ export const en = {
   "prefs.country.readonly": "{org} works from {country}. Your Super Admin and admins can change it.",
   "locale.en-IN": "English (India)",
   "locale.hi-IN": "हिन्दी (Hindi), preview",
+  // A lesson's class in the Academy: shown in the language the lesson is read in.
+  "academy.class.title": "Your turn: do it with AI",
+  "academy.class.intro": "Four steps to do what the lesson showed, in your own business.",
+  "academy.class.challenge": "The challenge",
+  "academy.class.brief": "Give the AI this brief",
+  "academy.class.brief.hint": "Copy it, then change the details to fit your business.",
+  "academy.class.copy": "Copy the brief",
+  "academy.class.copied": "Copied",
+  "academy.class.copy.failed": "Could not copy. Select the words and copy them yourself.",
+  "academy.class.review": "Check the AI's answer",
+  "academy.class.review.hint": "Accept it only when every line is true.",
+  "academy.class.practice": "Practise in the app",
+  "academy.class.try": "Open {page}",
+  "academy.class.try.hint": "This only opens the page. Nothing is sent, posted or changed until you do it yourself.",
+  "academy.class.try.no_access": "{page} is not in your menu. Ask an owner or admin of the business to go through it with you.",
 } as const;
 
 export type MessageKey = keyof typeof en;

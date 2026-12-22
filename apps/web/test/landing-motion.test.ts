@@ -50,9 +50,8 @@ describe("landing page motion", () => {
         "clip-path",
         "color",
         "background",
-        // Paint only, never layout: the shine on gradient words and the hub's flowing dashes.
+        // Paint only, never layout: the shine on gradient words.
         "background-position",
-        "stroke-dashoffset",
       ]),
     );
   });

@@ -3,11 +3,17 @@
 A person keeps photos and logos a website scan found (``mos.research.brand_scan.keep``);
 each is listed on the scan (``applied["media"]``) as ``requested``. The ``BrandScanMedia``
 workflow then fetches each one once on the connectors pool (``fetch``: the same fetcher as
-any page, so robots.txt, public addresses only, at most 2 MB, PNG, JPEG or WebP only) and
+any page: public addresses only, at most 2 MB, PNG, JPEG or WebP only) and
 keeps it as the first version of a new asset (kind ``image`` or ``logo``, origin
 ``uploaded``, in the person's name, tagged ``website``), which then goes through the same
 checks as an upload (type, malware, hash, size, similar images) on the agents pool. A
 picture that cannot be fetched is listed as ``refused`` with the reason.
+
+robots.txt (ADR-040, the owner's choice): many sites keep robots out of the folder their
+pictures are served from. A picture a person ticked is fetched whatever robots.txt says,
+because one file a person asked for is not crawling; the audit event of the asset says so
+(``robots_txt: set_aside_for_person``). A scan that shows pictures before anyone picks one
+(``mos.research.scan_pictures``) still obeys robots.txt.
 
 A website's pictures are not always the business's to reuse (stock photos are often
 licensed for the site only), so a licence is recorded only when the person said the
@@ -21,6 +27,7 @@ from typing import Any, Final
 from urllib.parse import urlsplit
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
@@ -32,7 +39,7 @@ from mos.creative import assets, licences
 from mos.creative.inspect import IMAGE_TYPES
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.iam import service as iam
-from mos.research.fetch import FetchRefusedError, PageFetcher
+from mos.research.fetch import FetchRefusedError, FetchUnavailableError, PageFetcher
 from mos.research.models import BrandScan
 
 IMAGE_FETCH_TYPES: Final = {t: t for t in IMAGE_TYPES}
@@ -42,7 +49,7 @@ TAG: Final = "website"
 
 @dataclass(frozen=True)
 class Fetched:
-    """The versions made (to check), and how many pictures could not be fetched."""
+    """The versions still to check, and how many pictures could not be fetched."""
 
     version_ids: list[UUID]
     refused: int
@@ -71,6 +78,24 @@ async def _waiting(
         return scan.brand_id, scan.applied_by, [m for m in media if m.get("status") == "requested"]
 
 
+async def _unchecked(
+    maker: async_sessionmaker[AsyncSession], org_id: UUID, scan_id: UUID
+) -> list[UUID]:
+    """The copies still to check, those an earlier try of the same run made included."""
+    async with tenant_session(_system(org_id), maker) as session:
+        scan = await session.get(BrandScan, scan_id)
+        media = (scan.applied.get("media") or []) if scan else []
+        copied = [UUID(str(m["version_id"])) for m in media if m.get("version_id")]
+        waiting = set(
+            await session.scalars(
+                select(AssetVersion.id).where(
+                    AssetVersion.id.in_(copied), AssetVersion.status == "verifying"
+                )
+            )
+        )
+        return [v for v in copied if v in waiting]
+
+
 async def _record(session: AsyncSession, scan_id: UUID, url: str, fields: dict[str, Any]) -> None:
     scan = await session.get(BrandScan, scan_id, with_for_update=True)
     if scan is None:
@@ -90,24 +115,39 @@ async def fetch(
     fetcher: PageFetcher,
     org_id: UUID,
     scan_id: UUID,
+    *,
+    last_try: bool = False,
 ) -> Fetched:
     """Fetches each picture still ``requested`` on the scan and keeps it as a new asset,
-    ``verifying``. Run again, it fetches only what is still requested."""
+    ``verifying``. Run again, it fetches only what is still requested.
+
+    A picture whose site is down for now does not hold up the others: they are copied, and
+    then ``FetchUnavailableError`` is raised so the caller tries again. On the ``last_try``
+    it is listed as ``refused`` (``unavailable``) instead, and can be ticked again."""
     brand_id, person, waiting = await _waiting(maker, org_id, scan_id)
     if person is None:
         return Fetched([], 0)
     async with tenant_session(_system(org_id), maker) as session:
         ctx = await iam.context_for(session, org_id, person)
-    made: list[UUID] = []
     refused = 0
+    down: FetchUnavailableError | None = None
     for item in waiting:
         url = str(item["url"])
         try:
-            page = await fetcher.fetch(url, types=IMAGE_FETCH_TYPES)
+            # Every line here is a picture a person ticked, never one we chose (ADR-040).
+            page = await fetcher.fetch(url, types=IMAGE_FETCH_TYPES, waive_robots=True)
         except FetchRefusedError as err:
             refused += 1
             async with tenant_session(ctx, maker) as session:
                 await _record(session, scan_id, url, {"status": "refused", "reason": err.code})
+            continue
+        except FetchUnavailableError as err:
+            if not last_try:
+                down = down or err
+                continue
+            refused += 1
+            async with tenant_session(ctx, maker) as session:
+                await _record(session, scan_id, url, {"status": "refused", "reason": "unavailable"})
             continue
         async with tenant_session(ctx, maker) as session:
             asset = CreativeAsset(
@@ -151,7 +191,12 @@ async def fetch(
                 "creative_asset.created",
                 "creative_asset",
                 asset.id,
-                {"brand_id": str(brand_id), "kind": asset.kind, "from_url": page.url[:500]},
+                {
+                    "brand_id": str(brand_id),
+                    "kind": asset.kind,
+                    "from_url": page.url[:500],
+                    **({"robots_txt": "set_aside_for_person"} if page.robots_waived else {}),
+                },
             )
             if item.get("owned"):
                 await licences.record(
@@ -171,5 +216,6 @@ async def fetch(
                 url,
                 {"status": "copied", "asset_id": str(asset.id), "version_id": str(version_id)},
             )
-            made.append(version_id)
-    return Fetched(made, refused)
+    if down is not None:
+        raise down
+    return Fetched(await _unchecked(maker, org_id, scan_id), refused)

@@ -9,6 +9,7 @@ import {
   buttonVariants,
   ChipChoice,
   ChipInput,
+  SiteLogo,
   SitePicture,
   HintBubble,
   Orbit,
@@ -20,6 +21,7 @@ import {
   StepRail,
   Card,
   Carousel,
+  CurrencyPicker,
   EmptyState,
   Field,
   FieldGroup,
@@ -35,7 +37,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { CircleCheck, ImageOff, Inbox } from "lucide-react";
+import { Check, CircleCheck, ImageOff, Inbox } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -126,6 +128,7 @@ const SECTIONS = [
   ["calendar", "Calendar entries"],
   ["frame", "Frame"],
   ["videos", "Videos"],
+  ["course", "Course"],
   ["numbers", "Numbers"],
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
@@ -284,7 +287,7 @@ export default function CssLibrary() {
           </Card>
         </Section>
 
-        <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below. A dropdown (mos-select) draws its own arrow, with room between it and the rounded end.">
+        <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below. A dropdown (mos-select) draws its own arrow, with room between it and the rounded end. A currency is picked with CurrencyPicker (mos-currency-*): the field shows the sign, code and name, and opens a side panel where you type a sign, code or name.">
           <Card className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field id="lib-name" label="Company name" hint="The name your customers know you by.">
               <Input id="lib-name" placeholder="Sunrise Holidays" />
@@ -294,6 +297,12 @@ export default function CssLibrary() {
                 <option value="sales">Sales</option>
                 <option value="leads">More enquiries</option>
               </Select>
+            </Field>
+            <Field id="lib-currency" label="Currency (CurrencyPicker)" hint="mos-currency-field, mos-currency-sign, mos-currency-code, mos-currency-name, mos-currency-chevron; the panel: mos-currency-panel, mos-currency-search, mos-currency-list, mos-currency-option, mos-currency-text, mos-currency-none.">
+              <CurrencyPicker id="lib-currency" name="lib_currency" defaultValue="INR" describedBy="lib-currency-hint" />
+            </Field>
+            <Field id="lib-currency-empty" label="Currency that may be left empty" hint="emptyLabel adds the empty choice at the top of the list.">
+              <CurrencyPicker id="lib-currency-empty" name="lib_currency_empty" emptyLabel="Not money" describedBy="lib-currency-empty-hint" />
             </Field>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />
@@ -566,7 +575,7 @@ export default function CssLibrary() {
                   ]}
                 />
               </QuestionCard>
-              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-site-logo (SiteLogo); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
                 <div className="flex flex-wrap gap-2">
                   <label className="mos-chip">
                     <input type="checkbox" name="lib_yes_off" />
@@ -586,6 +595,11 @@ export default function CssLibrary() {
                     <span>Can&apos;t show this one</span>
                   </span>
                   <span className="text-[13px] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SiteLogo sources={["/icon-192.png"]} fallback={<Art name="binoculars" size={40} />} />
+                  <SiteLogo sources={[]} fallback={<Art name="binoculars" size={40} />} />
+                  <span className="text-[13px] text-fg-muted">SiteLogo (mos-site-logo): a company&apos;s logo from its own site, its stand-in picture when it has none</span>
                 </div>
                 <ChipChoice
                   name="lib_countries"
@@ -899,6 +913,134 @@ export default function CssLibrary() {
             </Card>
           </div>
           <Code>{`<div className="mos-meter" style={{ "--at": 0.4 }} />\n<span className="mos-cover"><img …/><span className="mos-cover-time">4:12</span></span>\n<ol className="mos-chapters"><li><button className="mos-chapter" aria-current="true">…</button></li></ol>`}</Code>
+        </Section>
+
+        <Section
+          id="course"
+          title="Course"
+          intro="A course you follow from start to end: its chapters as a path with what is done and what is next, a lesson as a row, the parts of a lesson's class, and what a video offers when it ends."
+        >
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card className="flex flex-col gap-4">
+              <p className="font-semibold">mos-path, mos-node, mos-lesson</p>
+              <ol className="mos-path">
+                <li className="mos-path-step" data-state="done">
+                  <span className="mos-node" data-state="done" aria-hidden="true">
+                    <Check className="size-4" strokeWidth={3} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-medium text-fg-muted">Chapter 1 · 1 of 1 finished</p>
+                    <p className="text-[17px] font-semibold">A chapter that is finished</p>
+                  </div>
+                  <div className="mos-path-wide">
+                    <div className="tile mos-lesson" data-state="done">
+                      <span className="mos-cover mos-lesson-cover">
+                        <span className="mos-cover-art">
+                          <Art name="compass" size={40} />
+                        </span>
+                      </span>
+                      <span className="mos-lesson-words">
+                        <span className="mos-lesson-kicker">
+                          <span>Lesson 1</span>
+                          <span>6 min</span>
+                          <span className="mos-lesson-done">
+                            <Check aria-hidden="true" className="size-3" strokeWidth={3} />
+                            Finished
+                          </span>
+                        </span>
+                        <span className="mos-lesson-title">You are the marketing director now</span>
+                        <span className="mos-lesson-summary">The four decisions a director keeps.</span>
+                      </span>
+                    </div>
+                  </div>
+                </li>
+                <li className="mos-path-step" data-state="current">
+                  <span className="mos-node" data-state="current" aria-hidden="true">
+                    2
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-medium text-fg-muted">Chapter 2</p>
+                    <p className="text-[17px] font-semibold">The chapter being worked on</p>
+                  </div>
+                  <div className="mos-path-wide">
+                    <div className="tile mos-lesson" data-state="next">
+                      <span className="mos-cover mos-lesson-cover">
+                        <span className="mos-cover-art">
+                          <Art name="message-quote" size={40} />
+                        </span>
+                      </span>
+                      <span className="mos-lesson-words">
+                        <span className="mos-lesson-kicker">
+                          <span>Lesson 2</span>
+                          <span className="mos-lesson-next">Up next</span>
+                        </span>
+                        <span className="mos-lesson-title">Ask a question that ends in a decision</span>
+                        <span className="mos-lesson-summary">The lesson to open next has a ring.</span>
+                      </span>
+                    </div>
+                  </div>
+                </li>
+                <li className="mos-path-step">
+                  <span className="mos-node" aria-hidden="true">
+                    3
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-medium text-fg-muted">Chapter 3</p>
+                    <p className="text-[17px] font-semibold">A chapter still ahead</p>
+                  </div>
+                </li>
+              </ol>
+              <p className="text-[13px] text-fg-muted">
+                data-state on mos-path-step and mos-node: done, current, or none. mos-path-wide holds the lessons (full
+                width on a phone). mos-lesson goes on a tile; data-state=&quot;next&quot; rings it. mos-node-sm is the small
+                number beside a heading.
+              </p>
+            </Card>
+            <div className="flex flex-col gap-4">
+              <Card className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="mos-node mos-node-sm" aria-hidden="true">
+                    2
+                  </span>
+                  <p className="font-semibold">mos-brief</p>
+                </div>
+                <blockquote className="mos-brief">
+                  We are a family travel agency in Pune. What is the first step I should take, and on which page?
+                </blockquote>
+                <p className="text-[13px] text-fg-muted">Words to copy and give to the AI. Line breaks are kept.</p>
+              </Card>
+              <Card className="flex flex-col gap-3">
+                <p className="font-semibold">mos-checks</p>
+                <ul className="mos-checks">
+                  <li>It serves the goal you set, by its date.</li>
+                  <li>Every number says where it came from.</li>
+                </ul>
+              </Card>
+              <Card className="flex flex-col gap-3">
+                <p className="font-semibold">mos-upnext</p>
+                <div className="mos-frame aspect-video">
+                  <div className="mos-upnext">
+                    <span className="mos-upnext-count" style={{ "--at": 0.625 } as CSSProperties} aria-hidden="true">
+                      5
+                    </span>
+                    <p className="mos-upnext-kicker">Up next · Lesson 8 of 48</p>
+                    <p className="mos-upnext-title">Find the groups hiding in your customers</p>
+                    <div className="mos-upnext-actions">
+                      <Button type="button">Play now</Button>
+                      <Button type="button" variant="secondary">
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[13px] text-fg-muted">
+                  Over a video that has ended, inside mos-frame. Set --at on mos-upnext-count from 1 down to 0 as the
+                  seconds run out.
+                </p>
+              </Card>
+            </div>
+          </div>
+          <Code>{`<ol className="mos-path">\n  <li className="mos-path-step" data-state="current">\n    <span className="mos-node" data-state="current">2</span>\n    <div>…chapter…</div>\n    <ul className="mos-path-wide"><li><a className="tile tile-link mos-lesson" data-state="next">\n      <span className="mos-cover mos-lesson-cover">…</span>\n      <span className="mos-lesson-words"><span className="mos-lesson-kicker">Lesson 2 <span className="mos-lesson-next">Up next</span></span>\n        <span className="mos-lesson-title">…</span><span className="mos-lesson-summary">…</span></span>\n    </a></li></ul>\n  </li>\n</ol>\n<blockquote className="mos-brief">…</blockquote>\n<ul className="mos-checks"><li>…</li></ul>\n<div className="mos-frame"><video …/><div className="mos-upnext"><span className="mos-upnext-count" style={{ "--at": 0.6 }}>5</span>\n  <p className="mos-upnext-kicker">…</p><p className="mos-upnext-title">…</p><div className="mos-upnext-actions">…</div></div></div>`}</Code>
         </Section>
 
         <Section
@@ -1245,7 +1387,7 @@ export default function CssLibrary() {
             sgd-slide-end · sgd-slide-fill · sgd-slide-pano · sgd-slide-start · sgd-slide-word · sgd-week · sgd-week-day ·
             sgd-week-drop · sgd-week-name · sgd-week-over · sgd-week-post · sgs-badge · sgs-badge-name · sgs-badge-role ·
             sgs-chip · sgs-cloud · sgs-demand · sgs-demands · sgs-fig · sgs-hub · sgs-hub-check · sgs-hub-check-key ·
-            sgs-hub-core · sgs-hub-key · sgs-hub-line · sgs-hub-lines · sgs-hub-logo · sgs-hub-mark · sgs-hub-name ·
+            sgs-hub-core · sgs-hub-key · sgs-hub-logo · sgs-hub-mark · sgs-hub-name ·
             sgs-hub-node · sgs-hub-node-soon · sgs-hub-ring · sgs-hub-soon · sgs-hub-soon-title · sgs-hub-upright · sgs-mark ·
             sgs-mark-initial · sgs-mark-more · sgs-mark-web · sgs-proof · sgs-proof-head · sgs-proof-says · sgs-proof-source
           </code>

@@ -1,0 +1,315 @@
+format: 1
+id: academy-ad-spend-vs-credits
+kind: academy
+title:
+  en: "Ad spend and AI credits: mix the two meters and your numbers lie"
+  hi: "विज्ञापन का ख़र्च और AI के क्रेडिट: दोनों मीटर मिलाए, तो आँकड़े झूठ बोलेंगे"
+summary:
+  en: "Your ad money goes to Google and Meta; AutoGrow X adds nothing to it. Your credits pay for work: posts, pictures, plans and answers. Learn what each meter buys, ask AI for two lists instead of one total, and see where each is counted: Budgets and Money for ad spend, Plan & usage for credits, and the safety limits on what the AI itself may cost."
+  hi: "आपका विज्ञापन का पैसा गूगल और मेटा को जाता है; AutoGrow X उसमें कुछ नहीं जोड़ता। आपके क्रेडिट काम के लिए हैं: पोस्ट, तस्वीरें, योजनाएँ और जवाब। सीखिए कि हर मीटर क्या ख़रीदता है, AI से एक जोड़ की जगह दो लिस्ट माँगिए, और देखिए कि हर एक कहाँ गिना जाता है: विज्ञापन का ख़र्च Budgets और Money पर, क्रेडिट Plan & usage पर, और AI के अपने ख़र्च की सुरक्षा सीमाएँ।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-paid-ads
+music: bright
+narrator: aoede
+icon: coins
+sources:
+  - { title: "AutoGrow X pricing: plans, what credits buy, and the note on ad spend (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "AutoGrow X, the Plan & usage, Costs, Budgets and Money pages (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "One number, two bills", hi: "एक आँकड़ा, दो बिल" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "From AutoGrow X's pricing page", hi: "AutoGrow X के प्राइसिंग पेज से" }
+            title: { en: "Of every ₹100 you spend on ads, AutoGrow X takes", hi: "विज्ञापन पर लगे हर ₹100 में से AutoGrow X लेता है" }
+            value: 0
+            prefix: { en: "₹", hi: "₹" }
+            label: { en: "“paid by you to Google and Meta directly, with nothing added by us”", hi: "“आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते”" }
+            accent: { en: "nothing added by us", hi: "हम उसमें कुछ नहीं जोड़ते" }
+            source: "AutoGrow X pricing page (shown in English)"
+            line: 0
+            # The two meters, drawn as the lines name them (equal bars: no amounts claimed).
+            bars:
+              - { label: { en: "Meter one: ad spend", hi: "पहला मीटर: विज्ञापन का ख़र्च" }, value: 1, text: { en: "rupees, to Google and Meta", hi: "रुपये, गूगल और मेटा को" }, line: 1 }
+              - { label: { en: "Meter two: credits", hi: "दूसरा मीटर: क्रेडिट" }, value: 1, text: { en: "work, done in AutoGrow X", hi: "काम, AutoGrow X में" }, best: true, line: 2 }
+        say:
+          - en: You put a hundred rupees into ads. How much of it does AutoGrow X take? Zero.
+            hi: आप विज्ञापन में सौ रुपये लगाते हैं। उसमें से AutoGrow X कितना लेता है? एक पैसा भी नहीं।
+            speak: { hi: "आप विज्ञापन में सौ रुपये लगाते हैं। उसमें से ऑटोग्रो एक्स कितना लेता है? एक पैसा भी नहीं।" }
+          - en: Its pricing page says, ad spend is paid by you to Google and Meta directly, with nothing added by us.
+            hi: उसका प्राइसिंग पेज कहता है, विज्ञापन का ख़र्च आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते।
+            speak: { hi: "उसका प्राइसिंग पेज कहता है, विज्ञापन का ख़र्च आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते।" }
+          - en: So what do you pay AutoGrow X for? Work. And work is counted in credits. Two meters. Mix them up, and your numbers lie!
+            hi: तो आप AutoGrow X को किस चीज़ के पैसे देते हैं? काम के। और काम क्रेडिट में गिना जाता है। दो मीटर। इन्हें मिला दिया, तो आपके आँकड़े झूठ बोलेंगे!
+            speak: { hi: "तो आप ऑटोग्रो एक्स को किस चीज़ के पैसे देते हैं? काम के। और काम क्रेडिट में गिना जाता है। दो मीटर। इन्हें मिला दिया, तो आपके आँकड़े झूठ बोलेंगे!" }
+      - id: priya
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: whatsapp
+            format: chat
+            side: right
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "One tidy number. Two different bills", hi: "एक साफ़-सुथरा आँकड़ा। दो अलग बिल" }
+            handle: Priya
+            messages:
+              - { from: them, text: { en: "Monthly note: marketing cost this month, ₹55,999. All in.", hi: "महीने का नोट: इस महीने मार्केटिंग का ख़र्च, ₹55,999। सब मिलाकर।" }, time: "18:40", line: 0 }
+              - { from: us, text: { en: "How much of that went to Google and Meta? And what did the rest buy?", hi: "इसमें से गूगल और मेटा को कितना गया? और बाक़ी से क्या ख़रीदा?" }, time: "18:42", line: 1 }
+            callouts:
+              - { icon: megaphone, text: { en: "₹50,000: ads, paid to Google and Meta", hi: "₹50,000: विज्ञापन, गूगल और मेटा को" }, line: 2 }
+              - { icon: sparkles, text: { en: "₹5,999: the AutoGrow X plan, for work", hi: "₹5,999: AutoGrow X का प्लान, काम के लिए" }, accent: { en: "for work", hi: "काम के लिए" }, line: 2 }
+            source: "Example chat, example numbers"
+        say:
+          - en: Priya sends her monthly note. It has one number for marketing cost. An example number. Inside it, ads and the AutoGrow X plan are added together.
+            hi: प्रिया महीने का नोट भेजती है। उसमें मार्केटिंग के ख़र्च का एक ही आँकड़ा है। यह उदाहरण का आँकड़ा है। उसके अंदर विज्ञापन और AutoGrow X का प्लान, दोनों जुड़े हुए हैं।
+            speak: { en: "[Priya](/pɹˈiə/) sends her monthly note. It has one number for marketing cost. An example number. Inside it, ads and the AutoGrow X plan are added together.", hi: "प्रिया महीने का नोट भेजती है। उसमें मार्केटिंग के ख़र्च का एक ही आँकड़ा है। यह उदाहरण का आँकड़ा है। उसके अंदर विज्ञापन और ऑटोग्रो एक्स का प्लान, दोनों जुड़े हुए हैं।" }
+          - en: It looks tidy. But look again. How much went to Google and Meta? And what did the rest buy? The note cannot tell you.
+            hi: देखने में साफ़-सुथरा है। पर दोबारा देखिए। गूगल और मेटा को कितना गया? और बाक़ी से क्या ख़रीदा गया? नोट यह नहीं बता सकता।
+          - en: The two bills go to different companies, buy different things, and stop in different ways.
+            hi: ये दोनों बिल अलग कंपनियों को जाते हैं, अलग चीज़ें ख़रीदते हैं, और अलग तरीक़ों से रुकते हैं।
+  - id: concept
+    title: { en: "What each meter buys", hi: "हर मीटर क्या ख़रीदता है" }
+    scenes:
+      - id: two-meters
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Two meters, two pages", hi: "दो मीटर, दो पेज" }
+            items:
+              - { icon: megaphone, text: { en: "Ad spend: rupees, paid to Google and Meta", hi: "विज्ञापन का ख़र्च: रुपये, गूगल और मेटा को" }, accent: { en: "Ad spend", hi: "विज्ञापन का ख़र्च" }, tone: do, line: 0 }
+              - { icon: sparkles, text: { en: "Credits: they come with your AutoGrow X plan", hi: "क्रेडिट: AutoGrow X के प्लान के साथ आते हैं" }, accent: { en: "Credits", hi: "क्रेडिट" }, tone: do, line: 1 }
+              - { icon: target, text: { en: "Buys attention: views and clicks", hi: "लोगों का ध्यान ख़रीदता है: व्यू और क्लिक" }, tone: do, line: 0 }
+              - { icon: images, text: { en: "Pay for work: posts, pictures, plans, answers", hi: "काम के लिए: पोस्ट, तस्वीरें, योजनाएँ, जवाब" }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "Guarded on Budgets", hi: "Budgets पर इसकी रखवाली" }, tone: do, line: 2 }
+              - { icon: coins, text: { en: "Counted on Plan & usage", hi: "Plan & usage पर गिनती" }, tone: do, line: 2 }
+        say:
+          - en: Meter one, ad spend. Rupees you pay to Google and Meta. It buys attention. Views and clicks.
+            hi: पहला मीटर, विज्ञापन का ख़र्च। रुपये, जो आप गूगल और मेटा को देते हैं। इससे लोगों का ध्यान ख़रीदा जाता है। व्यू और क्लिक।
+          - en: Meter two, credits. They come with your AutoGrow X plan, and they pay for work. Posts, pictures, plans, answers.
+            hi: दूसरा मीटर, क्रेडिट। ये आपके AutoGrow X प्लान के साथ आते हैं, और काम के लिए होते हैं। पोस्ट, तस्वीरें, योजनाएँ, जवाब।
+            speak: { hi: "दूसरा मीटर, क्रेडिट। ये आपके ऑटोग्रो एक्स प्लान के साथ आते हैं, और काम के लिए होते हैं। पोस्ट, तस्वीरें, योजनाएँ, जवाब।" }
+          - en: Ad spend is guarded on Budgets. Credits are counted on Plan and usage. Two meters, two pages.
+            hi: विज्ञापन के ख़र्च की रखवाली Budgets पर होती है। क्रेडिट Plan & usage पर गिने जाते हैं। दो मीटर, दो पेज।
+            speak: { hi: "विज्ञापन के ख़र्च की रखवाली बजट्स पर होती है। क्रेडिट प्लान ऐंड यूसेज पर गिने जाते हैं। दो मीटर, दो पेज।" }
+      - id: credits-buy
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Sunrise's plan: Growth", hi: "Sunrise का प्लान: Growth" }
+            title: { en: "Credits each month", hi: "हर महीने के क्रेडिट" }
+            value: 6500
+            label: { en: "for ₹5,999 a month before GST", hi: "GST से पहले ₹5,999 महीने में" }
+            accent: { en: "₹5,999", hi: "₹5,999" }
+            source: "AutoGrow X pricing page. ₹5,999 ÷ 6,500 = ₹0.92"
+            line: 0
+            # One credit against one rupee, as the second line says it.
+            bars:
+              - { label: { en: "One rupee", hi: "एक रुपया" }, value: 100, text: { en: "100 paise", hi: "100 पैसे" }, line: 1 }
+              - { label: { en: "One credit", hi: "एक क्रेडिट" }, value: 92, text: { en: "about 92 paise", hi: "क़रीब 92 पैसे" }, best: true, line: 1 }
+        say:
+          - en: Sunrise Holidays is on the Growth plan. Six thousand five hundred credits a month, for about six thousand rupees before GST.
+            hi: Sunrise Holidays Growth प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, GST से पहले क़रीब छह हज़ार रुपये में।
+            speak: { hi: "सनराइज़ हॉलिडेज़ ग्रोथ प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, जी एस टी से पहले क़रीब छह हज़ार रुपये में।" }
+          - en: So one credit costs under a rupee.
+            hi: यानी एक क्रेडिट एक रुपये से भी कम का।
+      # What the credits buy, in its own scene so it also fits the vertical film.
+      - id: what-costs
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "On the Growth plan", hi: "Growth प्लान पर" }
+            title: { en: "A finished post costs", hi: "एक तैयार पोस्ट की क़ीमत" }
+            value: 60
+            label: { en: "credits, about ₹55", hi: "क्रेडिट, यानी क़रीब ₹55" }
+            accent: { en: "about ₹55", hi: "क़रीब ₹55" }
+            source: "AutoGrow X pricing page. ₹55 = ₹5,999 ÷ 6,500 × 60"
+            line: 0
+            bars:
+              - { label: { en: "A picture", hi: "एक तस्वीर" }, value: 20, text: { en: "20 credits", hi: "20 क्रेडिट" } }
+              - { label: { en: "A question to the assistant", hi: "असिस्टेंट से एक सवाल" }, value: 10, text: { en: "10 credits", hi: "10 क्रेडिट" } }
+              - { label: { en: "Publishing, reading results", hi: "पब्लिश करना, नतीजे पढ़ना" }, value: 0, text: { en: "free", hi: "मुफ़्त" }, line: 1 }
+        say:
+          - en: A finished post costs sixty credits, about fifty five rupees. A picture, twenty credits. A question to the assistant, ten.
+            hi: एक तैयार पोस्ट साठ क्रेडिट की है, यानी क़रीब पचपन रुपये। एक तस्वीर, बीस क्रेडिट। असिस्टेंट से एक सवाल, दस।
+          - en: Publishing, and reading your results, are free. And work that fails gives its credits back.
+            hi: पब्लिश करना, और अपने नतीजे पढ़ना, मुफ़्त है। और जो काम पूरा न हो पाए, उसके क्रेडिट वापस मिल जाते हैं।
+
+  - id: direct
+    title: { en: "Ask for two lists, not one total", hi: "एक जोड़ नहीं, दो लिस्ट माँगिए" }
+    scenes:
+      - id: two-lists
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Ask for two lists, never one total", hi: "दो लिस्ट माँगिए, एक जोड़ कभी नहीं" }
+            items:
+              - { icon: megaphone, text: { en: "Paid to ad platforms, in rupees", hi: "विज्ञापन प्लैटफ़ॉर्म को दिया, रुपयों में" }, tone: do, line: 0 }
+              - { icon: sparkles, text: { en: "Credits used, and the work they bought", hi: "लगे क्रेडिट, और उनसे हुआ काम" }, tone: do, line: 1 }
+              - { icon: compass, text: { en: "The page that shows each one", hi: "हर एक किस पेज पर दिखता है" }, tone: do, line: 2 }
+              - { icon: coins, text: { en: "One total with both inside, unlabelled", hi: "दोनों को मिलाकर एक जोड़, बिना बताए" }, accent: { en: "unlabelled", hi: "बिना बताए" }, tone: dont, line: 3 }
+        say:
+          - en: So never ask an AI, what did marketing cost? Ask for two lists. First, money paid to ad platforms, in rupees.
+            hi: तो AI से कभी यह मत पूछिए, मार्केटिंग पर कितना ख़र्च हुआ? दो लिस्ट माँगिए। पहली, विज्ञापन प्लैटफ़ॉर्म को दिया पैसा, रुपयों में।
+            speak: { hi: "तो ए आई से कभी यह मत पूछिए, मार्केटिंग पर कितना ख़र्च हुआ? दो लिस्ट माँगिए। पहली, विज्ञापन प्लैटफ़ॉर्म को दिया पैसा, रुपयों में।" }
+          - en: Second, credits used, and the work they bought.
+            hi: दूसरी, लगे हुए क्रेडिट, और उनसे हुआ काम।
+            say_as: { used: verb }
+          - en: For each one, the page that shows it.
+            hi: हर एक के लिए, वह पेज जहाँ वह दिखता है।
+          - en: And one rule. Never add the two into one total without saying so.
+            hi: और एक नियम। बिना बताए दोनों को एक जोड़ में कभी मत मिलाइए।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: two lists, and the page for each", hi: "Ask: दो लिस्ट, और हर एक का पेज" }
+        say:
+          - en: On Ask, type it in your own words.
+            hi: Ask पर इसे अपने शब्दों में लिखिए।
+            speak: { hi: "आस्क पर इसे अपने शब्दों में लिखिए।" }
+        steps:
+          - { do: type, target: { label: "Message the assistant" }, text: "Give me two lists for this month. One: what we paid ad platforms, in rupees. Two: AutoGrow X credits used. Do not add them together. Tell me which page shows each." }
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: left
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "One meter read, one gap admitted", hi: "एक मीटर पढ़ा, एक कमी मानी" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Two lists for this month: money paid to ad platforms, and credits used.", hi: "इस महीने की दो लिस्ट: विज्ञापन प्लैटफ़ॉर्म को दिया पैसा, और लगे क्रेडिट।" }, time: "18:50", line: 0 }
+              - { from: them, text: { en: "Ad spend this month is ₹8,420.00 so far. Three days are still estimates. See it on Money, and its limits on Budgets.", hi: "इस महीने अब तक विज्ञापन का ख़र्च ₹8,420.00 है। तीन दिन अभी अनुमान हैं। इसे Money पर देखिए, और इसकी सीमाएँ Budgets पर।" }, time: "18:50", line: 0 }
+              - { from: them, text: { en: "I cannot see your credits from this chat. They are on Plan & usage.", hi: "मैं इस चैट से आपके क्रेडिट नहीं देख सकता। वे Plan & usage पर हैं।" }, button: { en: "Go to Plan & usage", hi: "Go to Plan & usage" }, time: "18:50", line: 1 }
+            callouts:
+              - { icon: megaphone, text: { en: "Ad spend, with estimates named", hi: "विज्ञापन का ख़र्च, अनुमान बताकर" }, line: 0 }
+              - { icon: shield-check, text: { en: "Credits: a gap, not a guess", hi: "क्रेडिट: कमी मानी, अंदाज़ा नहीं" }, accent: { en: "not a guess", hi: "अंदाज़ा नहीं" }, line: 1 }
+            source: "Example chat, example numbers"
+        say:
+          - en: Here is an example answer, with example numbers. Ad spend so far, with its estimates named, and the pages that show it.
+            hi: यह रहा जवाब का एक उदाहरण, उदाहरण के आँकड़ों के साथ। अब तक का विज्ञापन का ख़र्च, उसके अनुमान बताकर, और वे पेज जहाँ वह दिखता है।
+            say_as: { estimates: noun }
+          - en: And an honest gap. Today the assistant cannot see your credits from the chat. So it sends you to Plan and usage.
+            hi: और एक सच्ची कमी। आज असिस्टेंट चैट से आपके क्रेडिट नहीं देख सकता। इसलिए वह आपको Plan & usage पर भेजता है।
+            speak: { hi: "और एक सच्ची कमी। आज असिस्टेंट चैट से आपके क्रेडिट नहीं देख सकता। इसलिए वह आपको प्लान ऐंड यूसेज पर भेजता है।" }
+
+  - id: evaluate
+    title: { en: "Read each meter on its own page", hi: "हर मीटर उसके अपने पेज पर पढ़िए" }
+    scenes:
+      - id: plan-page
+        type: app
+        route: /plan
+        setup:
+          - { do: py, script: tests/e2e_seed_costs.py, args: ["{org}", "{brand}"] }
+          - { do: goto, route: /plan }
+        caption: { en: "Plan & usage: the credits meter", hi: "Plan & usage: क्रेडिट का मीटर" }
+        say:
+          - en: Open Plan and usage. This is the credits meter. Credits left, and what they are enough for, in posts or pictures.
+            hi: Plan & usage खोलिए। यह क्रेडिट का मीटर है। कितने क्रेडिट बचे हैं, और वे कितनी पोस्ट या तस्वीरों के लिए काफ़ी हैं।
+            speak: { hi: "प्लान ऐंड यूसेज खोलिए। यह क्रेडिट का मीटर है। कितने क्रेडिट बचे हैं, और वे कितनी पोस्ट या तस्वीरों के लिए काफ़ी हैं।" }
+          - en: Where they come from shows this month's plan credits, and the date they must be spent by.
+            hi: Where they come from इस महीने के प्लान के क्रेडिट दिखाता है, और वह तारीख़ जिस तक इन्हें ख़र्च करना है।
+            speak: { hi: "व्हेयर दे कम फ़्रॉम इस महीने के प्लान के क्रेडिट दिखाता है, और वह तारीख़ जिस तक इन्हें ख़र्च करना है।" }
+          - en: What things cost is the price list. And under Latest activity, one weekly review ran in our practice business. Sixty credits.
+            hi: What things cost रेट लिस्ट है। और Latest activity के नीचे, हमारे अभ्यास के बिज़नेस में एक वीकली रिव्यू चला। साठ क्रेडिट।
+            speak: { hi: "व्हाट थिंग्स कॉस्ट रेट लिस्ट है। और लेटेस्ट ऐक्टिविटी के नीचे, हमारे अभ्यास के बिज़नेस में एक वीकली रिव्यू चला। साठ क्रेडिट।" }
+          - en: And the top of the page makes a promise. Limits apply to new work only. Nothing you already have is removed.
+            hi: और पेज के ऊपर एक वादा लिखा है। सीमाएँ सिर्फ़ नए काम पर लागू होती हैं। जो आपके पास पहले से है, उसमें से कुछ नहीं हटता।
+        steps:
+          - { do: zoom, target: { text: "Credits left", exact: true }, scale: 1.3, line: 0 }
+          - { do: ring, target: { text: "Enough for about", exact: false }, line: 0 }
+          - { do: ring, target: { text: "This month's plan credits", exact: true, nth: 0 }, line: 1 }
+          - { do: ring, target: { text: "Use by", exact: false }, line: 1 }
+          - { do: ring, target: { text: "What things cost", exact: true }, line: 2 }
+          - { do: ring, target: { text: "Latest activity", exact: true }, line: 2 }
+          - { do: ring, target: { text: "Limits apply to new work only", exact: false }, line: 3 }
+      - id: costs-limits
+        type: app
+        route: /costs
+        caption: { en: "Costs: a safety stop on what the AI itself may cost", hi: "Costs: AI के अपने ख़र्च पर सुरक्षा की रोक" }
+        say:
+          - en: One more safety stop lives on Costs. A daily and a monthly limit on what the AI itself may cost, in US dollars. Our practice AI costs nothing, so it reads zero.
+            hi: सुरक्षा की एक और रोक Costs पर है। AI का अपना ख़र्च कितना हो सकता है, इसकी रोज़ की और महीने की सीमा, अमेरिकी डॉलर में। हमारा अभ्यास वाला AI मुफ़्त है, इसलिए यहाँ शून्य दिखता है।
+            say_as: { lives: to-live }
+            speak: { hi: "सुरक्षा की एक और रोक कॉस्ट्स पर है। ए आई का अपना ख़र्च कितना हो सकता है, इसकी रोज़ की और महीने की सीमा, अमेरिकी डॉलर में। हमारा अभ्यास वाला ए आई मुफ़्त है, इसलिए यहाँ शून्य दिखता है।" }
+          - en: The page says, the limits cover the whole organization. The AI stops once one is reached.
+            hi: पेज कहता है, ये सीमाएँ आपकी पूरी कंपनी पर लागू हैं। किसी एक तक पहुँचते ही AI रुक जाता है।
+            speak: { hi: "पेज कहता है, ये सीमाएँ आपकी पूरी कंपनी पर लागू हैं। किसी एक तक पहुँचते ही ए आई रुक जाता है।" }
+          - en: Lowering a limit applies at once. Raising one asks you to confirm it is really you.
+            hi: सीमा घटाना तुरंत लागू हो जाता है। बढ़ाने के लिए आपको साबित करना होता है कि यह सच में आप ही हैं।
+        steps:
+          # On the card's second row, so the filter's Show button above the card stays out of the picture.
+          - { do: zoom, target: { text: "This month (UTC)", exact: false }, scale: 2.6, line: 0 }
+          - { do: ring, target: { text: "Today (UTC)", exact: false }, line: 0 }
+          - { do: ring, target: { text: "This month (UTC)", exact: false }, line: 0 }
+          - { do: ring, target: { text: "The AI stops once one is reached", exact: false }, line: 1 }
+          - { do: scroll, target: { text: "Change the daily limit", exact: true }, line: 2 }
+          - { do: zoom, target: { text: "Change the daily limit", exact: true }, scale: 2, line: 2 }
+          - { do: ring, target: { text: "Raising asks you to confirm", exact: false, nth: 0 }, line: 2 }
+  - id: apply
+    title: { en: "A cost note you can trust", hi: "ख़र्च का नोट, जिस पर भरोसा हो" }
+    scenes:
+      - id: ad-meter
+        type: app
+        route: /budgets
+        caption: { en: "Budgets and Money: the ad spend meter", hi: "Budgets और Money: विज्ञापन के ख़र्च का मीटर" }
+        say:
+          - en: Now the other meter. Budgets guards your ad money, in rupees. Three hard limits, and what is used of each.
+            hi: अब दूसरा मीटर। Budgets आपके विज्ञापन के पैसे की रखवाली करता है, रुपयों में। तीन पक्की सीमाएँ, और हर एक में से कितना इस्तेमाल हुआ।
+            speak: { hi: "अब दूसरा मीटर। बजट्स आपके विज्ञापन के पैसे की रखवाली करता है, रुपयों में। तीन पक्की सीमाएँ, और हर एक में से कितना इस्तेमाल हुआ।" }
+            say_as: { used: verb }
+          - en: And Money, here with sample numbers, tells you what is inside its totals. Marketing cost here is ad spend only. AI, people, agencies, tools and message fees are not counted.
+            hi: और Money, यहाँ अभ्यास के आँकड़ों के साथ, बताता है कि उसके जोड़ में क्या-क्या है। यहाँ मार्केटिंग का ख़र्च सिर्फ़ विज्ञापन का ख़र्च है। AI, लोग, एजेंसियाँ, टूल और मैसेज की फ़ीस नहीं गिनी गई।
+            speak: { hi: "और मनी, यहाँ अभ्यास के आँकड़ों के साथ, बताता है कि उसके जोड़ में क्या-क्या है। यहाँ मार्केटिंग का ख़र्च सिर्फ़ विज्ञापन का ख़र्च है। ए आई, लोग, एजेंसियाँ, टूल और मैसेज की फ़ीस नहीं गिनी गई।" }
+        steps:
+          - { do: ring, target: { text: "used of ₹60,000.00", exact: false }, line: 0 }
+          - { do: goto, route: "/money?data=demo", line: 1 }
+          - { do: scroll, target: { text: "Marketing cost here is ad spend only", exact: false }, line: 1 }
+          - { do: zoom, target: { text: "Marketing cost here is ad spend only", exact: false }, scale: 1.2, line: 1 }
+          - { do: ring, target: { text: "Marketing cost here is ad spend only", exact: false }, line: 1 }
+      - id: note
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Priya's note, rewritten", hi: "प्रिया का नोट, नए सिरे से" }
+            steps:
+              - { icon: megaphone, title: { en: "Ad spend", hi: "विज्ञापन का ख़र्च" }, note: { en: "In rupees, to Google and Meta", hi: "रुपयों में, गूगल और मेटा को" }, line: 0 }
+              - { icon: sparkles, title: { en: "Credits used", hi: "लगे क्रेडिट" }, note: { en: "And the work they bought", hi: "और उनसे हुआ काम" }, line: 1 }
+              - { icon: list-checks, title: { en: "Any total", hi: "कोई भी जोड़" }, note: { en: "Says what is inside it", hi: "बताता है कि उसमें क्या है" }, best: true, line: 2 }
+        say:
+          - en: So Priya rewrites her note. Line one, ad spend, in rupees, paid to Google and Meta.
+            hi: तो प्रिया अपना नोट दोबारा लिखती है। पहली लाइन, विज्ञापन का ख़र्च, रुपयों में, गूगल और मेटा को दिया गया।
+            speak: { en: "So [Priya](/pɹˈiə/) rewrites her note. Line one, ad spend, in rupees, paid to Google and Meta." }
+          - en: Line two, credits used, and the work they bought.
+            hi: दूसरी लाइन, लगे हुए क्रेडिट, और उनसे हुआ काम।
+            say_as: { used: verb }
+          - en: And any total says what is inside it. Now every number means one thing.
+            hi: और हर जोड़ बताता है कि उसमें क्या-क्या है। अब हर आँकड़े का एक ही मतलब है।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Two meters, two pages", hi: "दो मीटर, दो पेज" }
+            lines:
+              - { text: { en: "Know what is inside every total.", hi: "हर जोड़ के अंदर क्या है, यह जानिए।" }, accent: { en: "inside", hi: "अंदर" }, line: 0 }
+              - { text: { en: "Next: Monday morning. What changed this week?", hi: "आगे: सोमवार की सुबह। इस हफ़्ते क्या बदला?" }, small: true, line: 1 }
+        say:
+          - en: Two meters, each on its own page, and a note you can trust. Your money is locked, and your costs are clear.
+            hi: दो मीटर, हर एक अपने पेज पर, और एक ऐसा नोट जिस पर भरोसा किया जा सके। आपके पैसे पर ताला है, और आपके ख़र्च साफ़ हैं।
+          - en: Next, it is Monday morning, and you have two hours. One question tells you what changed in your marketing this week.
+            hi: अगले पाठ में, सोमवार की सुबह है, और आपके पास दो घंटे हैं। एक सवाल बता देता है कि इस हफ़्ते आपकी मार्केटिंग में क्या बदला।

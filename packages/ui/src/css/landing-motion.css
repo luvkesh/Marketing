@@ -119,10 +119,7 @@
       animation: sgm-turn 200s linear infinite;
     }
   }
-  /* The hub's lines flow out from the post to each channel, and the post pulses. */
-  .sgs-hub-line {
-    animation: sgm-flow 1.1s linear infinite;
-  }
+  /* The hub's post pulses. */
   .sgs-hub-core::after {
     content: "";
     position: absolute;
@@ -207,7 +204,7 @@
       transform-origin: 50% 0;
       animation: sgm-stage linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 32%;
+      animation-range: entry 1% cover 32%;
     }
     /* 3D icons drift at different speeds from the words: depth. */
     .sgm-par {
@@ -221,13 +218,17 @@
     .sgm-head {
       animation: sgm-head linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 28%;
+      animation-range: entry 1% cover 28%;
     }
+    /* Every range here starts at 1%, not 0%: the build shortens "entry 0% cover 32%" to
+       "entry cover 32%", and on the owner's screen the items written that way stayed half
+       faded while their neighbours with a non-zero start finished (owner, 2026-12-22: "why is
+       always working disabled?"). 1% looks the same. */
     /* Big headlines rise out from behind a mask, like Apple's chapter titles. */
     .sgm-zoom {
       animation: sgm-zoom linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 32%;
+      animation-range: entry 1% cover 32%;
     }
     /* The page's one suspense moment: after the problem, the answer comes into focus. */
     .sgm-reveal {
@@ -241,7 +242,7 @@
       transform-origin: 50% 100%;
       animation: sgm-tilt linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 90%;
+      animation-range: entry 1% entry 90%;
     }
 
     /* Cards in a row arrive one after the other. */
@@ -269,7 +270,7 @@
     .sgm-from-left {
       animation: sgm-from-left linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 30%;
+      animation-range: entry 1% cover 30%;
     }
     .sgm-from-right {
       animation: sgm-from-right linear both;
@@ -281,7 +282,7 @@
     .sgm-expand {
       animation: sgm-expand linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 50%;
+      animation-range: entry 1% cover 50%;
     }
 
     /* ----- Pinned: "Marketing is a full-time job." -----
@@ -305,7 +306,7 @@
     .sgm-pin-title {
       animation: sgm-pin-title linear both;
       animation-timeline: --sgm-pains;
-      animation-range: contain 0% contain 14%;
+      animation-range: contain 1% contain 14%;
     }
     .sgm-pin-item {
       animation: sgm-pin-item linear both;
@@ -360,7 +361,7 @@
     .sgm-p2-title {
       animation: sgm-slam linear both;
       animation-timeline: --sgm-every;
-      animation-range: contain 0% contain 12%;
+      animation-range: contain 1% contain 12%;
     }
     .sgm-p2-chip {
       animation: sgm-chip-in linear both;
@@ -404,17 +405,12 @@
       }
     }
 
-    /* ----- The hub: lines fade in, each channel pops in and gets its tick ----- */
+    /* ----- The hub: each channel pops in and gets its tick ----- */
     .sgm-hub {
       view-timeline: --sgm-hub block;
     }
     /* Everything is in place, at full strength, before the hub reaches the middle of the
        screen (owner, 2026-12-20: "fully loaded by the time it reaches the centre"). */
-    .sgm-hub .sgs-hub-lines {
-      animation: sgm-fade linear both;
-      animation-timeline: --sgm-hub;
-      animation-range: entry 10% cover 30%;
-    }
     .sgm-hub-node {
       animation: sgm-node linear both;
       animation-timeline: --sgm-hub;
@@ -645,11 +641,6 @@
     transform: translate3d(3%, 2%, 0) scale(1.15) rotate(4deg);
   }
 }
-@keyframes sgm-flow {
-  to {
-    stroke-dashoffset: -2.8;
-  }
-}
 @keyframes sgm-ping {
   0% {
     opacity: 0.7;
@@ -673,14 +664,6 @@
 @keyframes sgm-say {
   from {
     opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes sgm-fade {
-  from {
-    opacity: 0;
   }
   to {
     opacity: 1;

@@ -4,6 +4,10 @@ For each script: record the app (record.mjs), fingerprint the pictures, and stop
 the fingerprint equals the one in the last manifest (nothing on screen or in the words
 changed). Otherwise, for each language: speak the lines, plan the timing, draw the text
 overlays (overlays.mjs), mix the sound, draw and encode the film, write the subtitles.
+
+A script may ask for more files than the film the app plays (`formats:`): a 4K UHD master
+of the same 16:9 film, and a vertical (9:16) and a square (1:1) film for social media, each
+laid out for its own shape. With a master, the app's film is the master made smaller.
 """
 
 from __future__ import annotations
@@ -11,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -23,21 +28,37 @@ from typing import Any
 import cv2
 import numpy as np
 
-from mosvideo import PIPELINE_VERSION, hear, motion
+from mosvideo import PIPELINE_VERSION, WEB, hear, motion
 from mosvideo.audio import mix, vtt
-from mosvideo.film import FPS, Film
+from mosvideo.film import COLOUR, FPS, SHAPES, Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.plan import sync_problems
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
-from mosvideo.voice import RATE, narrator_for, speak, take_path
+from mosvideo.series import series
+from mosvideo.voice import RATE, narrator_for, polly_ready, speak, take_path
 
 HERE = Path(__file__).resolve().parents[1]
 MB_PER_MINUTE = 4.0
 # Motion graphics (dark gradients, glows, moving type) band at the app videos' bitrate, so a
 # video with motion scenes may use twice as much (owner, 2026-12-21: premium videos only).
 MB_PER_MINUTE_MOTION = 8.0
-CRF = (26, 29, 32)
-CRF_MOTION = (22, 24, 26)
+# The crf a film is first encoded with, and the highest it may need to get under the cap.
+CRF = (26, 32)
+CRF_MOTION = (22, 26)
+# The files a script's `formats:` may ask for: the film's shape, its device pixels per layout
+# pixel, the file's name after the language, and how it is encoded. They are files to download
+# and post, not to stream, so they have no size cap; the master is encoded lightly and fast.
+FORMATS: dict[str, tuple[str, int, str, int, str]] = {
+    "uhd": ("wide", 2, "4k", 17, "faster"),
+    "vertical": ("tall", 1, "9x16", 21, "slow"),
+    "square": ("square", 1, "1x1", 21, "slow"),
+}
+# Where the recorder finds the app (`stack.sh`): the web server with the dev sign-in, and the
+# same app with its own sign-in screens switched on, for a script that films them.
+WEB_OWN = os.environ.get("MOSVIDEO_WEB_OWN", "http://localhost:3001")
+# The recorder's device pixels per window pixel: 2 fills the 1080p film even when zoomed in,
+# and the 4K master needs 3.
+DSF, DSF_MASTER = 2, 3
 
 
 def log(msg: str) -> None:
@@ -52,6 +73,9 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
     h = hashlib.sha256()
     h.update(f"pipeline {PIPELINE_VERSION}\n".encode())
     h.update(script.model_dump_json(by_alias=True).encode())
+    if place := series(script.id, list(script.languages)):
+        # Its place in the course is on its cards, and not in the script.
+        h.update(json.dumps(place, sort_keys=True, ensure_ascii=False).encode())
     for name in (
         "overlays.mjs",
         "art.mjs",
@@ -59,6 +83,7 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
         "motion/motion.js",
         "motion/motion.css",
         "assets/autogrowx-logo.svg",
+        "assets/autogrowx-icon.svg",
     ):
         h.update((HERE / name).read_bytes())
     for scene in script.scenes():
@@ -83,9 +108,10 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
     return h.hexdigest()[:24]
 
 
-def film_motion(p: Any, lang: str, out: Path) -> list[str]:
-    """Films the plan's motion scenes (motion.mjs) at their own line times; returns what does
-    not fit on screen."""
+def film_motion(p: Any, lang: str, out: Path, shape: str = "wide", px: int = 1) -> list[str]:
+    """Films the plan's motion scenes (motion.mjs) at their own line times, laid out for the
+    film's shape and at px device pixels per layout pixel; returns what does not fit on
+    screen."""
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -98,7 +124,9 @@ def film_motion(p: Any, lang: str, out: Path) -> list[str]:
             {
                 "out": str(out / f"{sp.scene.id}.mp4"),
                 "fps": FPS,
+                "px": px,
                 "spec": {
+                    "shape": shape,
                     "template": m.template,
                     "data": motion.localize(m.data, lang),
                     "at": [round(c.start - sp.start, 3) for c in sp.lines],
@@ -118,10 +146,15 @@ def film_motion(p: Any, lang: str, out: Path) -> list[str]:
     return seen
 
 
-def stills(ids: list[str], langs: list[str]) -> int:
-    """A still of every motion scene at its end, per language, with the line times guessed
-    from the words (no voice, no recording): a quick look at layout and fit. Returns the
-    number of scenes whose text does not fit."""
+def stills_dir(work: Path, lang: str, shape: str) -> Path:
+    return work / lang / ("stills" if shape == "wide" else f"stills-{shape}")
+
+
+def stills(ids: list[str], langs: list[str], shapes: list[str] | None = None) -> int:
+    """A still of every motion scene at its end, per language and film shape, with the line
+    times guessed from the words (no voice, no recording): a quick look at layout and fit.
+    Without `shapes`, the wide film and the shapes the script asks for. Returns 1 when a
+    scene's text does not fit."""
     bad = 0
     for sid in ids:
         script = load(HERE / "scripts" / f"{sid}.yaml")
@@ -130,16 +163,17 @@ def stills(ids: list[str], langs: list[str]) -> int:
                 s.id: [0.4 + len(line.texts()[lang]) / 15 for line in s.say] for s in script.scenes()
             }
             p = make_plan(script, lang, durations, 2.0, None)
-            out = HERE / "work" / sid / lang / "stills"
-            os.environ["MOSVIDEO_MOTION_STILL"] = "end"
-            try:
-                seen = film_motion(p, lang, out)
-            finally:
-                del os.environ["MOSVIDEO_MOTION_STILL"]
-            for m in seen:
-                log(f"{sid}/{lang}: {m}")
-            bad += len(seen)
-            log(f"{sid}/{lang}: stills in {out}")
+            for shape in shapes or script.shapes():
+                out = stills_dir(HERE / "work" / sid, lang, shape)
+                os.environ["MOSVIDEO_MOTION_STILL"] = "end"
+                try:
+                    seen = film_motion(p, lang, out, shape)
+                finally:
+                    del os.environ["MOSVIDEO_MOTION_STILL"]
+                for m in seen:
+                    log(f"{sid}/{lang}/{shape}: {m}")
+                bad += len(seen)
+                log(f"{sid}/{lang}/{shape}: stills in {out}")
     return 1 if bad else 0
 
 
@@ -168,7 +202,14 @@ def _shape(rec: dict[str, Any]) -> Any:
     return out
 
 
-def _overlay_spec(script: Script, lang: str) -> dict[str, Any]:
+def web_for(script: Script, web: str) -> str:
+    """The web server a script is recorded on: the one asked for, or, for a script that
+    films the app's own sign-in screens, the stack's server that shows them."""
+    return WEB_OWN if script.sign_in == "own" and web == WEB else web
+
+
+def _overlay_spec(script: Script, lang: str, shape: str = "wide", px: int = 1) -> dict[str, Any]:
+    place = series(script.id, [lang]).get(lang, {})  # a lesson of a numbered course
     items: list[dict[str, Any]] = [
         {
             "key": "title",
@@ -176,8 +217,9 @@ def _overlay_spec(script: Script, lang: str) -> dict[str, Any]:
             "title": script.title[lang],
             "summary": script.summary[lang],
             "icon": script.icon,
+            "kicker": place.get("kicker"),
         },
-        {"key": "end", "kind": "end", "title": script.title[lang]},
+        {"key": "end", "kind": "end", "title": script.title[lang], "next": place.get("next")},
     ]
     for ci, chapter in enumerate(script.chapters):
         items.append(
@@ -196,12 +238,134 @@ def _overlay_spec(script: Script, lang: str) -> dict[str, Any]:
                         "icon": scene.card.icon,
                     }
                 )
-    return {"lang": lang, "items": items}
+    form = SHAPES[shape]
+    if form.band is not None:
+        items.append({"key": "backdrop", "kind": "backdrop"})  # what the app's picture stands on
+    return {
+        "lang": lang,
+        "shape": shape,
+        "px": px,
+        "view": list(form.view),
+        "radius": form.radius,
+        "items": items,
+    }
 
 
-def build_one(
-    script: Script, args: argparse.Namespace, previous: dict[str, Any] | None
-) -> dict[str, Any] | None:
+def wanted_formats(script: Script, asked: str) -> list[str]:
+    """The extra files to make: the script's own `formats`, or what --formats names of them
+    (`none` for only the film the app plays)."""
+    if not asked:
+        return list(script.formats)
+    names = [] if asked == "none" else asked.split(",")
+    unknown = [n for n in names if n not in FORMATS]
+    if unknown:
+        raise ValueError(f"--formats: no format {', '.join(unknown)} (uhd, vertical, square, or none)")
+    # Only what the script asks for: a shape it does not list was never looked at in that
+    # shape, and a master it does not list was not recorded finely enough for one.
+    return [n for n in names if n in script.formats]
+
+
+def _tag(shape: str, px: int) -> str:
+    """What a film's working folders are called after: nothing for the film the app plays."""
+    return "" if (shape, px) == ("wide", 1) else f"-{shape}" + (f"-{px}x" if px > 1 else "")
+
+
+def _overlays(script: Script, lang: str, lw: Path, shape: str = "wide", px: int = 1) -> dict[str, Any]:
+    """Draws a film's title card, end card, captions and chapter marks (overlays.mjs) into
+    <lw>/ov<tag>; returns where each sits, and under `problems` what does not fit."""
+    tag = _tag(shape, px)
+    lw.mkdir(parents=True, exist_ok=True)
+    spec = lw / f"overlays{tag}.json"
+    spec.write_text(json.dumps(_overlay_spec(script, lang, shape, px), ensure_ascii=False))
+    _node("overlays.mjs", str(spec), str(lw / f"ov{tag}"))
+    layout: dict[str, Any] = json.loads((lw / f"ov{tag}" / "layout.json").read_text())
+    return layout
+
+
+def _film(
+    script: Script,
+    lang: str,
+    lw: Path,
+    p: Any,
+    rec: dict[str, Any] | None,
+    rec_dir: Path | None,
+    shape: str = "wide",
+    px: int = 1,
+) -> Film:
+    """One film ready to draw: its overlays, its motion scenes filmed, and every step's
+    target on screen as it happens."""
+    tag = _tag(shape, px)
+    what = f"{script.id}/{lang}" + (f" ({shape}, {px}x)" if tag else "")
+    layout = _overlays(script, lang, lw, shape, px)
+    if layout["problems"]:
+        raise RuntimeError(f"{what}: " + "; ".join(layout["problems"]))
+    motion_dir = lw / f"motion{tag}"
+    if any(sp.scene.type == "motion" for sp in p.scenes):
+        log(f"{what}: motion scenes")
+        if seen := film_motion(p, lang, motion_dir, shape, px):
+            raise RuntimeError(f"{what}: " + "; ".join(seen))
+    film = Film(p, rec_dir, lw / f"ov{tag}", layout, float(rec["dsf"]) if rec else 2.0, motion_dir, shape, px)
+    if seen := [m for app in film.apps.values() for m in app.framing_problems()]:
+        raise RuntimeError(f"{what}: " + "; ".join(seen))
+    return film
+
+
+def next_crf(crf: int, over: float, highest: int) -> int:
+    """The crf to try after one that came out `over` times the size cap: x264 halves a
+    film's size about every six steps, so no further up than the size asks for (a film a few
+    per cent over goes up one step, not three), and never past `highest`."""
+    steps = math.ceil(math.log(over) / math.log(2 ** (1 / 6)))
+    return min(highest, crf + max(1, steps))
+
+
+def _also(name: str, film: Film, wav: Path, file: Path, path: str, what: str) -> dict[str, Any]:
+    """Draws one of the extra files; returns its line for the manifest (`path` is the
+    folder it is published in, which stays its own when the app's film moves on)."""
+    crf, preset = FORMATS[name][3:]
+    log(f"{what}: drawing and encoding the {name} film (crf {crf})")
+    film.render(file, wav, crf, preset)
+    size = file.stat().st_size
+    log(f"{what}: {file.name}, {size / 1e6:.1f} MB")
+    return {"file": file.name, "path": path, "bytes": size, "width": film.size[0], "height": film.size[1]}
+
+
+def _smaller(master: Path, wav: Path, out: Path, crf: int) -> None:
+    """The film the app plays, from the 4K master: every pixel the mean of four, with the
+    sound taken from the mix again (not from the master's own encoded sound)."""
+    w, h = SHAPES["wide"].w, SHAPES["wide"].h
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-i",
+        str(master),
+        "-i",
+        str(wav),
+        "-map",
+        "0:v",
+        "-map",
+        "1:a",
+    ]
+    cmd += ["-vf", f"scale={w}:{h}:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", str(crf)]
+    cmd += ["-g", str(FPS * 10), "-pix_fmt", "yuv420p", "-profile:v", "high", *COLOUR]
+    cmd += ["-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-movflags", "+faststart", "-shortest", str(out)]
+    subprocess.run(cmd, check=True)
+
+
+def _dsf(script: Script) -> str:
+    """How sharp the script's screens are recorded. By what the script asks for, not by what
+    one run makes: the films of one state of the app come from one recording, whichever
+    build draws them, and a rehearsal's recording is the one its build can take."""
+    return str(DSF_MASTER if "uhd" in script.formats else DSF)
+
+
+def _recorded(
+    script: Script, args: argparse.Namespace, wanted: list[str]
+) -> tuple[Path | None, dict[str, Any] | None, str]:
+    """Records the script's app scenes (or takes the last recording, with --skip-record),
+    refuses a screen that shows a bug, and fingerprints what the films are made from:
+    the recording's folder, the recording, the fingerprint."""
     work = HERE / "work" / script.id
     work.mkdir(parents=True, exist_ok=True)
     (work / "script.json").write_text(script.model_dump_json(by_alias=True))
@@ -211,52 +375,156 @@ def build_one(
         if rec_dir.exists():
             shutil.rmtree(rec_dir)
         log(f"{script.id}: recording")
-        _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", args.web)
+        web = web_for(script, args.web)
+        _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", web, "--dsf", _dsf(script))
     rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
+    if rec is not None and "uhd" in wanted and float(rec["dsf"]) < DSF_MASTER:
+        log(f"{script.id}: the recording is {rec['dsf']}x; record again for a sharp 4K master")
     if rec is not None and rec_dir is not None and (seen := screen_problems(rec, rec_dir)):
         raise RuntimeError(f"{script.id}: the screen shows a bug: " + "; ".join(seen))
-    fp = fingerprint(script, rec_dir)
-    langs = [lang for lang in script.languages if not args.languages or lang in args.languages.split(",")]
-    out = args.out / script.id / fp
-    if (
+    return rec_dir, rec, fingerprint(script, rec_dir)
+
+
+def _languages(script: Script, args: argparse.Namespace) -> list[str]:
+    return [lang for lang in script.languages if not args.languages or lang in args.languages.split(",")]
+
+
+def _stands(
+    script: Script, args: argparse.Namespace, previous: dict[str, Any] | None, fp: str, lang: str
+) -> bool:
+    """Whether the last build's film for the app, in this language, was made from this very
+    state of the pictures, the words and the code (and is at hand)."""
+    return bool(
         previous
         and previous.get("fingerprint") == fp
         and not args.force
-        and (args.remote or all((out / f"{lang}.mp4").exists() for lang in langs))
-    ):
+        and lang in previous.get("languages", [])
+        and (args.remote or (args.out / script.id / fp / f"{lang}.mp4").exists())
+    )
+
+
+def _has(
+    script: Script, args: argparse.Namespace, previous: dict[str, Any] | None, fp: str, lang: str, name: str
+) -> bool:
+    """Whether the last build's entry lists this extra file, made from this very state. One
+    carried over from an earlier state is still there to download, and is made again when
+    the file is asked for."""
+    got = (previous or {}).get("formats", {}).get(lang, {}).get(name)
+    return bool(got) and not args.force and got.get("path") == f"{script.id}/{fp}"
+
+
+def _kept(
+    script: Script, args: argparse.Namespace, previous: dict[str, Any] | None, fp: str, wanted: list[str]
+) -> bool:
+    """Whether the last build still stands: every file this build would make is there, made
+    from the same pictures, words and code."""
+    return all(
+        _stands(script, args, previous, fp, lang)
+        and all(_has(script, args, previous, fp, lang, name) for name in wanted)
+        for lang in _languages(script, args)
+    )
+
+
+def _title_said(script: Script, lang: str) -> str:
+    """The title as the voice says it."""
+    said = script.spoken_title(lang) if lang == "en" else script.title[lang]
+    return said + "." if lang == "en" and said[-1:] not in ".!?" else said
+
+
+def _said(script: Script, lang: str) -> tuple[str, np.ndarray, dict[str, list[np.ndarray]]]:
+    """Speaks the title and every line in one language (a take is kept by its words, so a
+    line is spoken once): the title as it is said, its take, and each scene's takes."""
+    who = narrator_for(script.id, script.narrator)
+    title_said = _title_said(script, lang)
+    title_audio = speak(title_said, lang, who, script.music)
+    lines = {
+        s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say] for s in script.scenes()
+    }
+    return title_said, title_audio, lines
+
+
+def voices(args: argparse.Namespace) -> int:
+    """Speaks every line of the scripts, in every language, before any film is drawn. A job
+    that draws for hours does this first: its sign-in for the Hindi voice lasts one hour, and
+    a line spoken now is not asked for again. With --keep, each script's takes (and what was
+    heard in them) are also copied to <keep>/<id>/<lang>/, to store for the next run."""
+    for path in _paths(args):
+        script = load(path)
+        who = narrator_for(script.id, script.narrator)
+        for lang in _languages(script, args):
+            log(f"{script.id}/{lang}: voice")
+            _said(script, lang)
+            if args.keep is None:
+                continue
+            said = [_title_said(script, lang)] + [
+                line.spoken(lang) for s in script.scenes() for line in s.say
+            ]
+            to = args.keep / script.id / lang
+            to.mkdir(parents=True, exist_ok=True)
+            for text in said:
+                take = take_path(text, lang, who, script.music)
+                for file in (take, take.with_suffix(".heard.json")):
+                    if file.exists():
+                        shutil.copy2(file, to / file.name)
+    return 0
+
+
+def build_one(
+    script: Script, args: argparse.Namespace, previous: dict[str, Any] | None
+) -> dict[str, Any] | None:
+    work = HERE / "work" / script.id
+    wanted = wanted_formats(script, getattr(args, "formats", ""))
+    rec_dir, rec, fp = _recorded(script, args, wanted)
+    langs = _languages(script, args)
+    out = args.out / script.id / fp
+    path = f"{script.id}/{fp}"
+    if _kept(script, args, previous, fp, wanted):
         log(f"{script.id}: nothing changed ({fp}); kept")
         return previous
 
-    entry: dict[str, Any] = {
-        "id": script.id,
-        "kind": script.kind,
-        "title": script.title,
-        "summary": script.summary,
-        "icon": script.icon,
-        "languages": [],
-        "seconds": {},
-        "bytes": {},
-        "chapters": [{"id": c.id, "title": c.title, "start": {}} for c in script.chapters],
-        "path": f"{script.id}/{fp}",
-        "fingerprint": fp,
-        "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "commit": os.environ.get("GITHUB_SHA", ""),
-    }
+    if previous and previous.get("fingerprint") == fp and not args.force:
+        # The same state as the last build: this one adds what is missing (a language, the
+        # extra shapes) and leaves what stands, never writing a finished file again.
+        entry: dict[str, Any] = json.loads(json.dumps(previous))
+    else:
+        entry = {
+            "id": script.id,
+            "kind": script.kind,
+            "title": script.title,
+            "summary": script.summary,
+            "icon": script.icon,
+            "languages": [],
+            "seconds": {},
+            "bytes": {},
+            "chapters": [{"id": c.id, "title": c.title, "start": {}} for c in script.chapters],
+            "path": path,
+            "fingerprint": fp,
+        }
+        # The extra shapes of an earlier state stay listed, each under the path it was made
+        # in: a film already posted does not change when the app does. They are made again
+        # when they are asked for.
+        carried = {
+            lang: files
+            for lang, files in (previous or {}).get("formats", {}).items()
+            if lang in script.languages
+        }
+        if carried:
+            entry["formats"] = json.loads(json.dumps(carried))
+    entry["built_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    entry["commit"] = os.environ.get("GITHUB_SHA", "")
     out.mkdir(parents=True, exist_ok=True)
     for lang in langs:
+        stands = _stands(script, args, previous, fp, lang)
+        need = [name for name in wanted if not _has(script, args, previous, fp, lang, name)]
+        if stands and not need:
+            continue
         t0 = time.time()
+        what = f"{script.id}/{lang}"
         lw = work / lang
         lw.mkdir(exist_ok=True)
-        log(f"{script.id}/{lang}: voice")
+        log(f"{what}: voice")
         who = narrator_for(script.id, script.narrator)
-        title_said = script.spoken_title(lang) if lang == "en" else script.title[lang]
-        if lang == "en" and title_said[-1:] not in ".!?":
-            title_said += "."
-        title_audio = speak(title_said, lang, who, script.music)
-        lines = {
-            s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say]
-            for s in script.scenes()
-        }
+        title_said, title_audio, lines = _said(script, lang)
         if lang == "en":
             # Every take listened to: it must say its line (mosvideo/hear.py).
             misheard = [
@@ -268,50 +536,63 @@ def build_one(
             if m := heard_wrong(title_said, title_audio, who, script.music):
                 misheard.insert(0, f"title: {m}")
             if misheard:
-                raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(misheard))
+                raise RuntimeError(f"{what}: " + "; ".join(misheard))
         durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
         p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
-        log(f"{script.id}/{lang}: {p.total:.1f} s; overlays")
-        (lw / "overlays.json").write_text(json.dumps(_overlay_spec(script, lang), ensure_ascii=False))
-        _node("overlays.mjs", str(lw / "overlays.json"), str(lw / "ov"))
-        layout = json.loads((lw / "ov" / "layout.json").read_text())
+        log(f"{what}: {p.total:.1f} s; overlays")
+        # Words in step with the pictures.
+        if problems := sync_problems(p):
+            raise RuntimeError(f"{what}: " + "; ".join(problems))
         seed = int(hashlib.sha256(script.id.encode()).hexdigest()[:8], 16)
         wav = mix(p, lines, title_audio, script.music, seed, lw)
-        motion_dir = lw / "motion"
-        if any(sp.scene.type == "motion" for sp in p.scenes):
-            log(f"{script.id}/{lang}: motion scenes")
-            motion_problems = film_motion(p, lang, motion_dir)
-            if motion_problems:
-                raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(motion_problems))
-        film = Film(p, rec_dir, lw / "ov", layout, float(rec["dsf"]) if rec else 2.0, motion_dir)
-        # Words in step with the pictures, and every step's target on screen as it happens.
-        problems = sync_problems(p) + [m for app in film.apps.values() for m in app.framing_problems()]
-        if problems:
-            raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(problems))
+        extra: dict[str, dict[str, Any]] = {}
         mp4 = out / f"{lang}.mp4"
-        has_motion = any(sc.type == "motion" for c in script.chapters for sc in c.scenes)
-        cap, crfs = (MB_PER_MINUTE_MOTION, CRF_MOTION) if has_motion else (MB_PER_MINUTE, CRF)
-        for crf in crfs:
-            log(f"{script.id}/{lang}: drawing and encoding (crf {crf})")
-            film.render(mp4, wav, crf)
-            per_minute = mp4.stat().st_size / 1e6 / (p.total / 60)
-            if per_minute <= cap:
-                break
-            log(f"{script.id}/{lang}: {per_minute:.2f} MB a minute is over {cap}; again")
-        else:
-            raise RuntimeError(f"{script.id}/{lang}: over {cap} MB a minute even at crf {crfs[-1]}")
-        subs, chapters = vtt(p, [c.title[lang] for c in script.chapters])
-        (out / f"{lang}.vtt").write_text(subs, encoding="utf-8")
-        (out / f"{lang}.chapters.vtt").write_text(chapters, encoding="utf-8")
-        if lang == "en" or not (out / "poster.jpg").exists():
-            _poster(film, p, out / "poster.jpg")
-        entry["languages"].append(lang)
-        entry["seconds"][lang] = round(p.total, 2)
-        entry["bytes"][lang] = mp4.stat().st_size
-        starts = [sp.start for sp in p.scenes if sp.first_in_chapter]
-        for c, s in zip(entry["chapters"], starts, strict=True):
-            c["start"][lang] = round(s, 2)
-        log(f"{script.id}/{lang}: done in {time.time() - t0:.0f} s, {mp4.stat().st_size / 1e6:.1f} MB")
+        master: Path | None = None
+        film: Film | None = None
+        if "uhd" in need:
+            shape, px = FORMATS["uhd"][:2]
+            film = _film(script, lang, lw, p, rec, rec_dir, shape, px)
+            master = out / f"{lang}.{FORMATS['uhd'][2]}.mp4"
+            extra["uhd"] = _also("uhd", film, wav, master, path, what)
+        if not stands:
+            film = film or _film(script, lang, lw, p, rec, rec_dir)
+            has_motion = any(sc.type == "motion" for c in script.chapters for sc in c.scenes)
+            cap, (crf, highest) = (MB_PER_MINUTE_MOTION, CRF_MOTION) if has_motion else (MB_PER_MINUTE, CRF)
+            while True:
+                if master is not None:
+                    log(f"{what}: the app's film from the master (crf {crf})")
+                    _smaller(master, wav, mp4, crf)
+                else:
+                    log(f"{what}: drawing and encoding (crf {crf})")
+                    film.render(mp4, wav, crf)
+                per_minute = mp4.stat().st_size / 1e6 / (p.total / 60)
+                if per_minute <= cap:
+                    break
+                if crf >= highest:
+                    raise RuntimeError(f"{what}: over {cap} MB a minute even at crf {highest}")
+                log(f"{what}: {per_minute:.2f} MB a minute is over {cap}; again")
+                crf = next_crf(crf, per_minute / cap, highest)
+            subs, chapters = vtt(p, [c.title[lang] for c in script.chapters])
+            (out / f"{lang}.vtt").write_text(subs, encoding="utf-8")
+            (out / f"{lang}.chapters.vtt").write_text(chapters, encoding="utf-8")
+            if lang == "en" or not (out / "poster.jpg").exists():
+                _poster(film, p, out / "poster.jpg")
+            if lang not in entry["languages"]:
+                entry["languages"].append(lang)
+            entry["seconds"][lang] = round(p.total, 2)
+            entry["bytes"][lang] = mp4.stat().st_size
+            starts = [sp.start for sp in p.scenes if sp.first_in_chapter]
+            for c, s in zip(entry["chapters"], starts, strict=True):
+                c["start"][lang] = round(s, 2)
+            log(f"{what}: the app's film, {mp4.stat().st_size / 1e6:.1f} MB")
+        for name in ("vertical", "square"):
+            if name in need:
+                shape, px, suffix = FORMATS[name][:3]
+                narrow = _film(script, lang, lw, p, rec, rec_dir, shape, px)
+                extra[name] = _also(name, narrow, wav, out / f"{lang}.{suffix}.mp4", path, what)
+        if extra:
+            entry.setdefault("formats", {}).setdefault(lang, {}).update(extra)
+        log(f"{what}: done in {time.time() - t0:.0f} s")
     return entry
 
 
@@ -346,7 +627,7 @@ def record_only(script_id: str, web: str) -> int:
     work = HERE / "work" / script.id
     work.mkdir(parents=True, exist_ok=True)
     (work / "script.json").write_text(script.model_dump_json(by_alias=True))
-    _node("record.mjs", str(work / "script.json"), str(work / "rec"), "--web", web)
+    _node("record.mjs", str(work / "script.json"), str(work / "rec"), "--web", web_for(script, web))
     print(f"recorded: {work / 'rec'}")
     seen = screen_problems(json.loads((work / "rec" / "rec.json").read_text()), work / "rec")
     for what in seen:
@@ -354,11 +635,109 @@ def record_only(script_id: str, web: str) -> int:
     return 1 if seen else 0
 
 
+def _plan_problems(
+    script: Script, p: Any, lang: str, rec: dict[str, Any] | None, rec_dir: Path | None, work: Path
+) -> list[str]:
+    """Steps out of step with their lines, and in every film shape the script is drawn in,
+    targets the camera cuts off, a title card that does not fit and motion text that does
+    not fit, for one language's plan."""
+    from mosvideo.film import AppScene
+
+    seen = sync_problems(p)
+    for shape in script.shapes():
+        where = lang if shape == "wide" else f"{lang} ({shape})"
+        seen += [f"{where}: {x}" for x in _overlays(script, lang, work / lang, shape)["problems"]]
+        if rec is not None and rec_dir is not None:
+            for sp in p.scenes:
+                if sp.scene.type == "app" and sp.rec is not None:
+                    app = AppScene(sp, rec_dir, float(rec["dsf"]), SHAPES[shape])
+                    seen += [f"{where} {x}" if shape != "wide" else x for x in app.framing_problems()]
+        if any(sp.scene.type == "motion" for sp in p.scenes):
+            os.environ["MOSVIDEO_MOTION_STILL"] = "end"
+            try:
+                out = stills_dir(work, lang, shape)
+                seen += [f"{where} {x}" for x in film_motion(p, lang, out, shape)]
+            finally:
+                del os.environ["MOSVIDEO_MOTION_STILL"]
+    return seen
+
+
+def rehearse(ids: list[str], langs: list[str], web: str, skip_record: bool) -> int:
+    """Everything a build refuses, without drawing the film: the script's check, bugs on the
+    recorded screens, every English take listened to, steps out of step with their lines,
+    targets the camera cuts off and motion scenes whose text does not fit, at the real line
+    times. Minutes instead of the build's tens of minutes; the takes it speaks are cached for
+    the build. Returns 1 when anything is wrong."""
+    bad = 0
+    for sid in ids:
+        path = HERE / "scripts" / f"{sid}.yaml"
+        problems = check(path, HERE / "fixtures")
+        if problems:
+            print("\n".join(problems))
+            bad += len(problems)
+            continue
+        script = load(path)
+        work = HERE / "work" / script.id
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "script.json").write_text(script.model_dump_json(by_alias=True))
+        has_app = any(s.type == "app" for s in script.scenes())
+        rec_dir = work / "rec" if has_app else None
+        if rec_dir is not None and not (skip_record and (rec_dir / "rec.json").exists()):
+            if rec_dir.exists():
+                shutil.rmtree(rec_dir)
+            log(f"{script.id}: recording")
+            where = web_for(script, web)
+            _node(
+                "record.mjs", str(work / "script.json"), str(rec_dir), "--web", where, "--dsf", _dsf(script)
+            )
+        rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
+        seen = screen_problems(rec, rec_dir) if rec is not None and rec_dir is not None else []
+        who = narrator_for(script.id, script.narrator)
+        for lang in [x for x in script.languages if x in langs]:
+            title_said = script.spoken_title(lang) if lang == "en" else script.title[lang]
+            if lang == "en" and title_said[-1:] not in ".!?":
+                title_said += "."
+            if lang != "en" and not polly_ready():
+                # The stand-in voice's timings are not the real voice's either: guess them
+                # from the words, as `stills` does, and save the minutes of speaking.
+                guessed = {
+                    s.id: [0.4 + len(line.texts()[lang]) / 15 for line in s.say] for s in script.scenes()
+                }
+                p = make_plan(script, lang, guessed, 2.0, rec)
+                seen += _plan_problems(script, p, lang, rec, rec_dir, work)
+                log(f"{script.id}/{lang}: about {p.total:.0f} s (timings guessed from the words)")
+                continue
+            title_audio = speak(title_said, lang, who, script.music)
+            lines = {
+                s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say]
+                for s in script.scenes()
+            }
+            if lang == "en":
+                seen += [
+                    f"{s.id} line {i}: {m}"
+                    for s in script.scenes()
+                    for i, line in enumerate(s.say)
+                    if (m := heard_wrong(line.spoken(lang), lines[s.id][i], who, script.music))
+                ]
+                if m := heard_wrong(title_said, title_audio, who, script.music):
+                    seen.append(f"title: {m}")
+            durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
+            p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
+            seen += _plan_problems(script, p, lang, rec, rec_dir, work)
+            longest = max((sp.end - sp.start, sp.scene.id) for sp in p.scenes)
+            log(f"{script.id}/{lang}: {p.total:.0f} s, longest scene {longest[1]} {longest[0]:.0f} s")
+        for what in seen:
+            log(f"{script.id}: PROBLEM: {what}")
+        log(f"{script.id}: {'rehearsal clean' if not seen else f'{len(seen)} problems'}")
+        bad += len(seen)
+    return 1 if bad else 0
+
+
 def _poster(film: Film, p: Any, path: Path) -> None:
     apps = [sp for sp in p.scenes if sp.scene.type == "app"]
     t = (apps[0].start + apps[0].end) / 2 if apps else p.intro_end / 2
     film.last = None
-    frame = film.still(t)
+    frame = film.still(t)  # the wide film's, at whatever size it was drawn
     cv2.imwrite(
         str(path),
         cv2.resize(frame, (1280, 720), interpolation=cv2.INTER_AREA),
@@ -366,7 +745,13 @@ def _poster(film: Film, p: Any, path: Path) -> None:
     )
 
 
-def build(args: argparse.Namespace) -> int:
+# About how long one language of a script takes to draw on a four-core machine, in minutes,
+# with the extra shapes and without: for sharing the work out between jobs, nothing else.
+MINUTES_ALL, MINUTES_STREAM = 50, 20
+
+
+def _paths(args: argparse.Namespace) -> list[Path]:
+    """The scripts a command is for: the ones named, or all, or every n-th of them (--shard)."""
     scripts_dir = HERE / "scripts"
     paths = [scripts_dir / f"{i}.yaml" if not i.endswith(".yaml") else Path(i) for i in args.ids] or sorted(
         scripts_dir.glob("*.yaml")
@@ -374,6 +759,79 @@ def build(args: argparse.Namespace) -> int:
     if args.shard:
         k, n = (int(x) for x in args.shard.split("/"))
         paths = [p for i, p in enumerate(paths) if i % n == k - 1]
+    return paths
+
+
+def todo(args: argparse.Namespace) -> int:
+    """The first half of a build, for a machine that runs the app (the Videos workflow's
+    record jobs): records every script and lists in out/todo.json those whose films must be
+    drawn again, with about how long that takes. Their recordings stay in work/<id>/rec for
+    the machines that draw (`build --skip-record`); the others' are removed."""
+    paths = _paths(args)
+    problems = [p for path in paths for p in check(path, HERE / "fixtures")]
+    if problems:
+        print("\n".join(problems))
+        return 1
+    args.out.mkdir(parents=True, exist_ok=True)
+    manifest_path = args.out / "manifest.json"
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"videos": []}
+    by_id = {v["id"]: v for v in manifest.get("videos", [])}
+    jobs: list[dict[str, Any]] = []
+    failed: list[str] = []
+    for path in paths:
+        script = load(path)
+        wanted = wanted_formats(script, args.formats)
+        try:
+            rec_dir, _, fp = _recorded(script, args, wanted)
+        except Exception as exc:  # noqa: BLE001 - one broken recording must not stop the others
+            log(f"{script.id}: FAILED: {exc}")
+            failed.append(script.id)
+            continue
+        if _kept(script, args, by_id.get(script.id), fp, wanted):
+            log(f"{script.id}: nothing changed ({fp}); kept")
+            if rec_dir is not None:
+                shutil.rmtree(rec_dir)
+            continue
+        minutes = len(_languages(script, args)) * (MINUTES_ALL if wanted else MINUTES_STREAM)
+        jobs.append({"id": script.id, "fingerprint": fp, "minutes": minutes})
+        log(f"{script.id}: to draw ({fp}), about {minutes} minutes")
+    shard = args.shard.split("/")[0] if args.shard else "1"
+    (args.out / "todo.json").write_text(
+        json.dumps({"shard": shard, "build": jobs, "failed": failed}, indent=1)
+    )
+    log(f"todo.json: {len(jobs)} to draw; failed: {', '.join(failed) or 'none'}")
+    return 1 if failed else 0
+
+
+def batches(parts: list[Path], minutes: int) -> int:
+    """Shares the scripts of the record jobs' todo lists out between drawing jobs of about
+    `minutes` each, and prints them as the workflow's matrix: {"include": [{name, shard,
+    ids}]}. A job draws scripts of one record job only, so it fetches one set of recordings."""
+    include: list[dict[str, str]] = []
+    for part in sorted(parts):
+        data = json.loads(part.read_text())
+        group: list[str] = []
+        total = 0
+        groups: list[list[str]] = []
+        for job in data.get("build", []):
+            if group and total + job["minutes"] > minutes:
+                groups.append(group)
+                group, total = [], 0
+            group.append(job["id"])
+            total += job["minutes"]
+        if group:
+            groups.append(group)
+        include += [
+            {"name": f"{data['shard']}-{i + 1}", "shard": str(data["shard"]), "ids": " ".join(ids)}
+            for i, ids in enumerate(groups)
+        ]
+    print(json.dumps({"include": include}))
+    return 0
+
+
+def build(args: argparse.Namespace) -> int:
+    scripts_dir = HERE / "scripts"
+    paths = _paths(args)
     problems = [p for path in paths for p in check(path, HERE / "fixtures")]
     if problems:
         print("\n".join(problems))
@@ -394,9 +852,10 @@ def build(args: argparse.Namespace) -> int:
             continue
         if entry:
             by_id[script.id] = entry
+    part = bool(args.shard or getattr(args, "part", False))
     known = (
         {p.stem for p in paths}
-        if args.shard
+        if part
         else ({load(p).id for p in sorted(scripts_dir.glob("*.yaml"))} | {load(p).id for p in paths})
     )
     manifest = {
@@ -405,8 +864,8 @@ def build(args: argparse.Namespace) -> int:
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "videos": [by_id[k] for k in sorted(by_id) if k in known],
     }
-    # A shard writes only its own videos, to a part that `merge` puts together.
-    target = args.out / "manifest-part.json" if args.shard else manifest_path
+    # A shard (or --part) writes only its own videos, to a part that `merge` puts together.
+    target = args.out / "manifest-part.json" if part else manifest_path
     target.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
     log(f"{target.name}: {len(manifest['videos'])} videos; failed: {', '.join(failed) or 'none'}")
     return 1 if failed else 0

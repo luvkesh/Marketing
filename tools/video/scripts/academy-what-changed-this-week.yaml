@@ -140,8 +140,10 @@ chapters:
           - en: The platform has not finished counting the last few days.
             hi: प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।
         steps:
+          - { do: zoom, target: { css: "div:has(> p:text('Full days only'))" }, scale: 1.8, line: 1 }
           - { do: ring, target: { css: "div:has(> p:text('Full days only'))" }, line: 1 }
           - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { css: "[data-testid=overview] li:first-child article > .mos-figure-foot" }, line: 2 }
           - { do: ring, target: { text: "May still change", nth: 0 }, line: 3 }
 
   - id: direct
@@ -189,10 +191,11 @@ chapters:
           - en: And as the page says, nothing happens until you confirm.
             hi: और जैसा पेज पर लिखा है, जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।
         steps:
+          - { do: zoom, target: { text: "How did we do last week?", exact: true }, scale: 1.7, line: 0 }
           - { do: ring, target: { text: "How did we do last week?", exact: true }, line: 0 }
           - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Compare last week, Monday to Sunday, with the week before: times shown, click rate, cost per click. Which may still change? What is unavailable, and why?", line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
+          - { do: zoom, target: { text: "Nothing happens until you confirm" }, scale: 1.8, line: 2 }
           - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 3 }
 
   - id: evaluate
@@ -303,6 +306,7 @@ chapters:
           - en: A missing number says why, instead of showing zero.
             hi: और जो आँकड़ा ग़ायब हो, उसकी वजह लिखी होगी, शून्य नहीं।
         steps:
+          - { do: zoom, target: { text: "A results summary every Monday morning is a good one to start with" }, scale: 1.7, line: 1 }
           - { do: ring, target: { text: "A results summary every Monday morning is a good one to start with" }, line: 1 }
           - { do: click, target: { role: button, name: New scheduled task }, line: 2 }
           - { do: click, target: { text: "Get a results summary", exact: true }, line: 2 }

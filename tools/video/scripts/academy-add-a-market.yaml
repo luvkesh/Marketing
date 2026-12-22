@@ -91,8 +91,9 @@ chapters:
             hi: और इसके दाम रुपये में हैं।
         steps:
           - { do: ring, target: { css: "nav a:has-text('Languages and markets')" }, line: 0 }
-          - { do: zoom, target: { text: "Pune and Mumbai, India" }, scale: 1.5, line: 1 }
+          - { do: zoom, target: { text: "Each market is a place you sell" }, scale: 1.8, line: 1 }
           - { do: ring, target: { text: "Each market is a place you sell" }, line: 1 }
+          - { do: zoom, target: { text: "Pune and Mumbai, India" }, scale: 1.6, line: 2 }
           - { do: hover, target: { text: "Mumbai, Maharashtra, Pune, Maharashtra" }, line: 2 }
           - { do: ring, target: { text: INR, exact: true }, line: 3 }
       - id: three-facts
@@ -243,10 +244,13 @@ chapters:
           - en: Save the draft, and it goes for approval like every promise you make.
             hi: ड्राफ़्ट सेव कीजिए, और यह आपके हर वादे की तरह मंज़ूरी के लिए जाता है।
         steps:
+          - { do: zoom, target: { text: "from ₹40,000 for a family of four" }, scale: 1.7, line: 1 }
           - { do: ring, target: { text: "from ₹40,000 for a family of four" }, line: 1 }
           - { do: zoom, target: { label: Statement, exact: true }, scale: 1.5, line: 2 }
           - { do: type, target: { label: Statement, exact: true }, text: "Kerala family holiday, 5 days: from AED 1,799 for a family of four.", line: 2 }
+          - { do: zoom, target: { label: Evidence, exact: true }, scale: 2.4, line: 3 }
           - { do: type, target: { label: Evidence, exact: true }, text: "document: Sunrise Holidays Dubai price list — Kerala, May trips", line: 3 }
+          - { do: zoom, target: { role: button, name: Save draft }, scale: 2.4, line: 4 }
           - { do: ring, target: { role: button, name: Save draft }, line: 4 }
 
   - id: evaluate
@@ -273,9 +277,9 @@ chapters:
               - { icon: coins, text: { en: "The gap: no AED price yet", hi: "कमी: अभी AED में कोई दाम नहीं" }, accent: { en: no AED price yet, hi: AED में कोई दाम नहीं }, line: 3 }
             source: "Example chat on Ask"
         say:
-          - en: Before the first Dubai post, ask the AI for facts. Not, are we ready?
-            hi: दुबई की पहली पोस्ट से पहले AI से तथ्य माँगिए। यह मत पूछिए कि क्या हम तैयार हैं।
-            speak: { hi: "दुबई की पहली पोस्ट से पहले ए आई से तथ्य माँगिए। यह मत पूछिए कि क्या हम तैयार हैं।" }
+          - en: Before the first Dubai post, ask the AI for facts.
+            hi: दुबई की पहली पोस्ट से पहले AI से तथ्य माँगिए।
+            speak: { hi: "दुबई की पहली पोस्ट से पहले ए आई से तथ्य माँगिए।" }
           - en: On Ask, type this. List our approved statements that state a price, word for word, with the currency of each.
             hi: Ask पर यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।
             speak: { hi: "आस्क पर यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।" }

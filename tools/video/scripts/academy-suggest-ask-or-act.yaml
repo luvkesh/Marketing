@@ -90,9 +90,8 @@ chapters:
               - { icon: shield-check, title: { en: Act within limits, hi: Act within limits }, note: { en: "Inside your rules and budgets", hi: "आपके नियमों और बजट के अंदर" }, line: 5 }
             source: "AutoGrow X, AI permissions"
         say:
-          - en: Between asleep and reckless, AutoGrow X gives you five levels.
-            hi: सोए रहने और लापरवाही के बीच, AutoGrow X आपको पाँच लेवल देता है।
-            speak: { hi: "सोए रहने और लापरवाही के बीच, ऑटोग्रो एक्स आपको पाँच लेवल देता है।" }
+          - en: Between asleep and reckless, there are five levels.
+            hi: सोए रहने और लापरवाही के बीच, पाँच लेवल हैं।
           - en: Every new business starts at the first. Suggest only. Your AI team suggests, and you do the rest.
             hi: हर नया बिज़नेस पहले लेवल से शुरू होता है। Suggest only। आपकी AI टीम सुझाव देती है, और बाक़ी आप करते हैं।
             speak: { hi: "हर नया बिज़नेस पहले लेवल से शुरू होता है। सजेस्ट ओनली। आपकी ए आई टीम सुझाव देती है, और बाक़ी आप करते हैं।" }
@@ -131,7 +130,7 @@ chapters:
         steps:
           - { do: zoom, target: { css: "[data-testid=sales-assistant]" }, scale: 1.25, line: 0 }
           - { do: ring, target: { text: "Answers customers who write to your WhatsApp number" }, line: 1 }
-          - { do: ring, target: { css: "[data-slot=alert]:has-text('On, drafting only')" }, line: 2 }
+          - { do: ring, target: { text: "On, drafting only. It writes an answer for each new message and you send it." }, line: 2 }
           - { do: click, target: { role: button, name: What the assistant may say and do }, line: 4 }
           - { do: ring, target: { text: "never promises a" }, line: 5 }
       - id: routine-or-not
@@ -144,21 +143,21 @@ chapters:
               label: { en: Always comes to you, hi: हमेशा आपके पास आता है }
               text: { en: "“I want to book.” “I am unhappy.” A refund. Anything it is not sure about.", hi: "“मुझे बुक करना है।” “मैं नाख़ुश हूँ।” रिफ़ंड। जो भी बात उसे पक्की न लगे।" }
               note: { en: "Handed to a person, at every level", hi: "हर लेवल पर, किसी इंसान को सौंपा जाता है" }
-              line: 1
+              line: 0
             right:
               label: { en: Routine, hi: रोज़ का काम }
               text: { en: "A question your products answer: the price, what is included", hi: "ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में है: दाम, क्या-क्या शामिल है" }
               accent: { en: your products answer, hi: आपके प्रोडक्ट में है }
               note: { en: "Can go out alone at Routine work alone", hi: "Routine work alone पर अकेले जा सकता है" }
-              line: 0
+              line: 1
             verdict: { text: { en: "Fixed rules in code decide what is routine, not the AI", hi: "रोज़ का काम क्या है, यह कोड के पक्के नियम तय करते हैं, AI नहीं" }, accent: { en: not the AI, hi: AI नहीं }, line: 2 }
             source: "AutoGrow X, WhatsApp sales assistant"
         say:
-          - en: So what is routine? A question your products already answer, like the price for four. At Routine work alone, that reply goes out by itself.
-            hi: तो रोज़ का काम क्या है? ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में पहले से है, जैसे चार लोगों का दाम। Routine work alone पर यह जवाब अपने आप चला जाता है।
-            speak: { hi: "तो रोज़ का काम क्या है? ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में पहले से है, जैसे चार लोगों का दाम। रूटीन वर्क अलोन पर यह जवाब अपने आप चला जाता है।" }
-          - en: What is never routine? A booking. An unhappy customer. A refund. Anything it is not sure about. Those come to you, at every level.
-            hi: और क्या कभी रोज़ का काम नहीं? बुकिंग। नाख़ुश ग्राहक। रिफ़ंड। जो भी बात उसे पक्की न लगे। ये हर लेवल पर आपके पास आते हैं।
+          - en: So what always comes to you? A booking. An unhappy customer. A refund. Anything it is not sure about.
+            hi: तो आपके पास हमेशा क्या आता है? बुकिंग। नाख़ुश ग्राहक। रिफ़ंड। जो भी बात उसे पक्की न लगे।
+          - en: And what is routine? A question your products already answer, like the price for four. At Routine work alone, that reply goes out by itself.
+            hi: और रोज़ का काम क्या है? ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में पहले से है, जैसे चार लोगों का दाम। Routine work alone पर यह जवाब अपने आप चला जाता है।
+            speak: { hi: "और रोज़ का काम क्या है? ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में पहले से है, जैसे चार लोगों का दाम। रूटीन वर्क अलोन पर यह जवाब अपने आप चला जाता है।" }
           - en: And the part to trust. Fixed rules in code decide which is which. Not the AI's own judgement.
             hi: और भरोसे वाली बात। कौन-सा काम किस तरफ़ है, यह कोड में लिखे पक्के नियम तय करते हैं। AI की अपनी समझ नहीं।
             speak: { hi: "और भरोसे वाली बात। कौन-सा काम किस तरफ़ है, यह कोड में लिखे पक्के नियम तय करते हैं। ए आई की अपनी समझ नहीं।" }
@@ -187,12 +186,12 @@ chapters:
               - { icon: shield-check, text: { en: "Ask reads your settings. It never changes them.", hi: "Ask आपकी सेटिंग पढ़ता है। बदलता कभी नहीं।" }, accent: { en: never changes them, hi: बदलता कभी नहीं }, line: 4 }
             source: "Example chat on Ask"
         say:
-          - en: Before you raise anything, do not ask, can the AI do more? That gets you a pep talk.
-            hi: कुछ भी बढ़ाने से पहले यह मत पूछिए कि क्या AI और कर सकता है। उस पर बस मीठी-मीठी बातें मिलेंगी।
-            speak: { hi: "कुछ भी बढ़ाने से पहले यह मत पूछिए कि क्या ए आई और कर सकता है। उस पर बस मीठी-मीठी बातें मिलेंगी।" }
-          - en: Ask where you stand. On Ask, type this. Show my AI permission level for each kind of work.
-            hi: पूछिए कि अभी स्थिति क्या है। Ask पर यह लिखिए। हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ।
-            speak: { hi: "पूछिए कि अभी स्थिति क्या है। आस्क पर यह लिखिए। हर तरह के काम के लिए मेरा ए आई परमिशन लेवल दिखाओ।" }
+          - en: Do not ask, can the AI do more? Ask where you stand.
+            hi: यह मत पूछिए कि क्या AI और कर सकता है। पूछिए कि अभी स्थिति क्या है।
+            speak: { hi: "यह मत पूछिए कि क्या ए आई और कर सकता है। पूछिए कि अभी स्थिति क्या है।" }
+          - en: On Ask, type this. Show my AI permission level for each kind of work.
+            hi: Ask पर यह लिखिए। हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ।
+            speak: { hi: "आस्क पर यह लिखिए। हर तरह के काम के लिए मेरा ए आई परमिशन लेवल दिखाओ।" }
           - en: What is waiting for my approval, and since when? Change nothing, and give me the link.
             hi: मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत, और मुझे लिंक दो।
           - en: In this example, the answer is plain. Suggest only, everywhere.
@@ -227,6 +226,7 @@ chapters:
             hi: फिर See what changes दबाइए। अभी कुछ सेव नहीं हुआ है।
             speak: { hi: "फिर सी व्हॉट चेंजेज़ दबाइए। अभी कुछ सेव नहीं हुआ है।" }
         steps:
+          - { do: zoom, target: { role: list, name: Always asks you first }, scale: 1.6, line: 0 }
           - { do: ring, target: { role: list, name: Always asks you first }, line: 1 }
           - { do: click, target: { text: Routine work alone, exact: true }, line: 2 }
           - { do: click, target: { role: button, name: "Only for some work (optional)" }, line: 3 }
@@ -255,7 +255,7 @@ chapters:
           - en: And you confirm with your sign-in code.
             hi: और अपने साइन-इन कोड से कन्फ़र्म करते हैं।
         steps:
-          - { do: zoom, target: { text: More freedom, exact: true }, scale: 1.4, line: 1 }
+          - { do: zoom, target: { text: More freedom, exact: true }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: More freedom, exact: true }, line: 2 }
           - { do: type, target: { label: "Why the change?" }, text: "WhatsApp only: a month of drafts, 9 in 10 sent unchanged", line: 3 }
           - { do: ring, target: { css: "label:has-text('I understand: less checking by a person')" }, line: 4 }
@@ -274,22 +274,20 @@ chapters:
               label: { en: Up, hi: ऊपर }
               text: { en: "Only you. A preview, a reason, a tick and your sign-in code.", hi: "सिर्फ़ आप। प्रीव्यू, वजह, सही का निशान और आपका साइन-इन कोड।" }
               note: { en: "The AI cannot ask for it", hi: "AI इसे माँग नहीं सकता" }
-              line: 2
+              line: 0
             right:
               label: { en: Down, hi: नीचे }
               text: { en: "Automatic. One level, after an incident, such as an AI asking for what your rules forbid.", hi: "अपने आप। किसी गड़बड़ी के बाद एक लेवल, जैसे AI वह माँगे जो आपके नियम मना करते हैं।" }
               accent: { en: Automatic, hi: अपने आप }
               line: 1
-            verdict: { text: { en: "Trust is earned slowly and lost at once", hi: "भरोसा धीरे-धीरे बनता है, और एक पल में टूटता है" }, line: 3 }
+            verdict: { text: { en: "Trust is earned slowly and lost at once", hi: "भरोसा धीरे-धीरे बनता है, और एक पल में टूटता है" }, line: 2 }
             source: "AutoGrow X, how AI permissions work"
         say:
-          - en: Now a rule you will like.
-            hi: अब एक नियम जो आपको पसंद आएगा।
-          - en: If an AI helper asks for something your rules forbid, AutoGrow X drops that work one level, by itself.
-            hi: अगर कोई AI हेल्पर वह माँगे जो आपके नियम मना करते हैं, तो AutoGrow X उस काम का लेवल अपने आप एक दर्जा नीचे कर देता है।
-            speak: { hi: "अगर कोई ए आई हेल्पर वह माँगे जो आपके नियम मना करते हैं, तो ऑटोग्रो एक्स उस काम का लेवल अपने आप एक दर्जा नीचे कर देता है।" }
-          - en: But up? Never by itself. Only you can raise a level.
-            hi: पर ऊपर? अपने आप कभी नहीं। लेवल सिर्फ़ आप बढ़ा सकते हैं।
+          - en: Now a rule you will like. Up is never automatic. Only you can raise a level.
+            hi: अब एक नियम जो आपको पसंद आएगा। ऊपर कुछ भी अपने आप नहीं जाता। लेवल सिर्फ़ आप बढ़ा सकते हैं।
+          - en: But down? If an AI helper asks for something your rules forbid, AutoGrow X drops that work one level, by itself.
+            hi: पर नीचे? अगर कोई AI हेल्पर वह माँगे जो आपके नियम मना करते हैं, तो AutoGrow X उस काम का लेवल अपने आप एक दर्जा नीचे कर देता है।
+            speak: { hi: "पर नीचे? अगर कोई ए आई हेल्पर वह माँगे जो आपके नियम मना करते हैं, तो ऑटोग्रो एक्स उस काम का लेवल अपने आप एक दर्जा नीचे कर देता है।" }
           - en: Trust is earned slowly, and lost at once. Exactly as it should be!
             hi: भरोसा धीरे-धीरे बनता है, और एक पल में टूटता है। ठीक वैसे, जैसे होना चाहिए!
       - id: earned

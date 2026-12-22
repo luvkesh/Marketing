@@ -266,6 +266,38 @@ export default async function AdaptationPage({
               </ol>
             </Card>
           ) : null}
+          {/* The checks and other languages are wide: in the main column, so it is not left
+              empty beside a tall side column. */}
+          <QaPanel
+            names={people.names}
+            reviews={reviews}
+            timeZone={brandRow.timezone}
+            run={qaTeam.run}
+            teamOn={qaTeam.teamOn}
+            where={{
+              org,
+              brand,
+              subject: "channel_adaptation",
+              version: adaptation.id,
+              open: adaptation.status === "draft" || adaptation.status === "in_qa",
+              canWrite,
+              canAsk: canWrite || canApprove,
+            }}
+          />
+          {adaptation.status === "approved" ? (
+            <TranslationsPanel
+              org={org}
+              brand={brand}
+              adaptation={{ id: adaptation.id, copy: adaptation.copy as Record<string, string | string[]> }}
+              translations={translations}
+              languages={brandLanguages?.languages ?? []}
+              mainLanguage={brandLanguages?.main_language ?? null}
+              markets={markets}
+              aiDrafts={aiDrafts}
+              canWrite={canWrite}
+              canApprove={canApprove}
+            />
+          ) : null}
         </div>
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
@@ -378,36 +410,6 @@ export default async function AdaptationPage({
               canSubmit={can(rights, "actions.execute")}
             />
           ) : null}
-          {adaptation.status === "approved" ? (
-            <TranslationsPanel
-              org={org}
-              brand={brand}
-              adaptation={{ id: adaptation.id, copy: adaptation.copy as Record<string, string | string[]> }}
-              translations={translations}
-              languages={brandLanguages?.languages ?? []}
-              mainLanguage={brandLanguages?.main_language ?? null}
-              markets={markets}
-              aiDrafts={aiDrafts}
-              canWrite={canWrite}
-              canApprove={canApprove}
-            />
-          ) : null}
-          <QaPanel
-            names={people.names}
-            reviews={reviews}
-            timeZone={brandRow.timezone}
-            run={qaTeam.run}
-            teamOn={qaTeam.teamOn}
-            where={{
-              org,
-              brand,
-              subject: "channel_adaptation",
-              version: adaptation.id,
-              open: adaptation.status === "draft" || adaptation.status === "in_qa",
-              canWrite,
-              canAsk: canWrite || canApprove,
-            }}
-          />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

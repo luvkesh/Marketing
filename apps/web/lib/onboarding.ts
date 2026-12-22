@@ -189,6 +189,25 @@ export function domainOf(value: string): string | null {
   return host;
 }
 
+/**
+ * Where a company's own logo is likely to be, tried in this order by `SiteLogo`: the logo its home
+ * page declares (`declared`: for a saved competitor, `competitorLogoPath`), the icon a site gives
+ * phones (180 px, sharp on a tile), then the tab icon every browser asks for. A bare
+ * domain that lives on www. redirects there, and pictures follow redirects. Read straight
+ * from the company's own website, never from a third-party icon service, so the list of
+ * competitors goes nowhere else. Nothing for a value that is not a domain.
+ */
+export function logoSourcesOf(website: string | null | undefined, declared?: string): string[] {
+  const domain = website ? domainOf(website) : null;
+  if (!domain) return [];
+  return [...(declared ? [declared] : []), `https://${domain}/apple-touch-icon.png`, `https://${domain}/favicon.ico`];
+}
+
+/** This app's address that redirects to the logo a saved competitor's home page declares. */
+export function competitorLogoPath(org: string, brand: string, competitor: string): string {
+  return `/o/${encodeURIComponent(org)}/b/${encodeURIComponent(brand)}/competitors/${encodeURIComponent(competitor)}/logo`;
+}
+
 /** "@acme.travel", "instagram.com/acme.travel/" → "acme.travel"; null if not a username. */
 export function instagramHandleOf(value: string): string | null {
   let handle = value.trim();

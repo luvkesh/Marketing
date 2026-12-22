@@ -54,6 +54,7 @@ async def after_use(
             end=u.window.end,
             limit_minor=u.limit_minor,
             used_minor=u.used_minor,
+            ahead_minor=u.ahead_minor,
             today=usage.today(b.time_zone, now),
         )
         if p.threshold is None:

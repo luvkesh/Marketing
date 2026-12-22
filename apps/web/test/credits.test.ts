@@ -1,6 +1,22 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
-import { affordable, creditsText, entryLine, leftShare, priceRows } from "@/lib/credits";
+import { ACTION_LABEL, affordable, creditsText, entryLine, leftShare, priceRows } from "@/lib/credits";
+
+/** The actions a price list charges credits for: the keys under its `actions:` line. */
+function pricedActions(yaml: string): string[] {
+  const lines = yaml.split("\n");
+  const start = lines.indexOf("actions:");
+  const actions: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    const priced = /^ {2}([a-z0-9_]+): \d+\s*$/.exec(line);
+    if (priced?.[1]) actions.push(priced[1]);
+    else if (line.trim() && !line.startsWith("  ")) break;
+  }
+  return start < 0 ? [] : actions;
+}
 
 describe("credits on Plan and usage", () => {
   it("writes credits in words, in the Indian number style", () => {
@@ -13,6 +29,21 @@ describe("credits on Plan and usage", () => {
     expect(rows.map((r) => r.action)).toEqual(["post", "image", "video_5s_540p", "new_thing"]);
     expect(rows[0]).toEqual({ action: "post", label: "A finished post", credits: 60 });
     expect(rows[3]?.label).toBe("new_thing");
+  });
+
+  it("has a plain name for everything a price list charges for", () => {
+    const plans = join(__dirname, "../../api/src/mos/plans");
+    const lists = readdirSync(plans).filter((f) => /^price_list\.v\d+\.yaml$/.test(f));
+    expect(lists.length).toBeGreaterThanOrEqual(2);
+    for (const file of lists) {
+      const actions = pricedActions(readFileSync(join(plans, file), "utf8"));
+      expect(actions, file).toContain("post");
+      expect(actions.filter((a) => !(a in ACTION_LABEL)), file).toEqual([]);
+    }
+    const rows = priceRows({ image_best: 35, image_fast: 10, video_5s_kling: 150, image: 20 });
+    expect(rows.map((r) => r.label)).toEqual(["A picture, Fast", "A picture", "A picture, Best", "5 seconds of video, Best"]);
+    // No name reads like a key.
+    expect(Object.values(ACTION_LABEL).filter((label) => /_|^[a-z]/.test(label))).toEqual([]);
   });
 
   it("shows how much is left, and nothing when there are no credits at all", () => {

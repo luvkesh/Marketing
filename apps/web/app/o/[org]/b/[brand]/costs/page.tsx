@@ -1,5 +1,5 @@
 import type { Schemas } from "@mos/api-client";
-import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Button, Card, cn, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
@@ -58,7 +58,16 @@ export default async function Costs({
         title="Costs"
         description="What the AI cost you, by team, AI team member and task. Every try is counted, so every view adds up to the same total."
       />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      {/* On a wide screen: the table, and under it the owner's limit forms, beside one narrow
+          column with the filter and the limits. The forms used to sit in that narrow column
+          too, which made it several times as long as the table and left most of the screen
+          empty beside it. On a narrow screen everything keeps its order in one column. */}
+      <div
+        className={cn(
+          "grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]",
+          owner && "xl:grid-rows-[auto_1fr]",
+        )}
+      >
         {/* min-w-0: a grid column is as wide as its widest child unless told it may shrink,
             and the table then pushed the whole page wider than a phone. */}
         <div className="flex min-w-0 flex-col gap-4">
@@ -122,7 +131,7 @@ export default async function Costs({
             retries and fallbacks to the backup provider, and each attempt is billed.
           </p>
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <Card>
             <h2 className="mb-4 font-medium">Show costs</h2>
             <form method="get" action={base} className="flex flex-col gap-3">
@@ -172,31 +181,33 @@ export default async function Costs({
               The limits cover the whole organization. The AI stops once one is reached.
             </p>
           </Card>
-          {owner
-            ? quotas.map((q) => (
-                <Card key={q.period} role="region" aria-label={`Change the ${LIMIT_NAME[q.period]} limit`}>
-                  <h2 className="mb-1 font-medium">Change the {LIMIT_NAME[q.period]} limit</h2>
-                  <p className="mb-3 text-[13px] text-fg-muted">
-                    Lowering applies at once. Raising asks you to confirm it&apos;s you with your second factor.
-                  </p>
-                  <ActionForm action={setLimit.bind(null, org, brand, q.period)} submitLabel="Save limit">
-                    <Field id={`limit-${q.period}`} label="Limit (USD)" hint="0 turns the AI off.">
-                      <Input
-                        id={`limit-${q.period}`}
-                        name="limit"
-                        inputMode="decimal"
-                        defaultValue={minorToDecimal(q.limit_minor, q.currency)}
-                        required
-                      />
-                    </Field>
-                    <Field id={`reason-${q.period}`} label="Reason">
-                      <Input id={`reason-${q.period}`} name="reason" required minLength={3} maxLength={500} />
-                    </Field>
-                  </ActionForm>
-                </Card>
-              ))
-            : null}
         </div>
+        {owner ? (
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-2 xl:col-start-1">
+            {quotas.map((q) => (
+              <Card key={q.period} role="region" aria-label={`Change the ${LIMIT_NAME[q.period]} limit`}>
+                <h2 className="mb-1 font-medium">Change the {LIMIT_NAME[q.period]} limit</h2>
+                <p className="mb-3 text-[13px] text-fg-muted">
+                  Lowering applies at once. Raising asks you to confirm it&apos;s you with your second factor.
+                </p>
+                <ActionForm action={setLimit.bind(null, org, brand, q.period)} submitLabel="Save limit">
+                  <Field id={`limit-${q.period}`} label="Limit (USD)" hint="0 turns the AI off.">
+                    <Input
+                      id={`limit-${q.period}`}
+                      name="limit"
+                      inputMode="decimal"
+                      defaultValue={minorToDecimal(q.limit_minor, q.currency)}
+                      required
+                    />
+                  </Field>
+                  <Field id={`reason-${q.period}`} label="Reason">
+                    <Input id={`reason-${q.period}`} name="reason" required minLength={3} maxLength={500} />
+                  </Field>
+                </ActionForm>
+              </Card>
+            ))}
+          </div>
+        ) : null}
       </div>
     </>
   );

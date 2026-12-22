@@ -127,13 +127,12 @@ def test_a_plan_keeps_the_length_reading_and_idea_rules() -> None:
     assert ("cannot_be_read", "ending.on_screen") in codes(fast, request(max_words=10))
 
 
-def test_the_definition_reads_nothing_is_free_and_the_eval_set_fits() -> None:
-    # A draft until its live eval passes: the video maker does not offer it yet.
-    assert registry.registry().get(DIRECTOR) is None
-    assert not video_director.director_active()
+def test_the_definition_reads_nothing_is_free_active_and_the_eval_set_fits() -> None:
+    # Active since its live eval of 2026-12-22 (6 of 6).
+    assert video_director.director_active()
     drafted = registry.registry().get(DIRECTOR, 1)
     assert drafted is not None
-    assert drafted.status == "draft"
+    assert drafted.status == "active"
     assert drafted.tools_allowed == ()
     assert drafted.actions_prohibited == ("*",)
     assert DIRECTOR in CREDIT_FREE

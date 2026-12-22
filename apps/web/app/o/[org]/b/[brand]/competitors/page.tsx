@@ -1,8 +1,10 @@
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, SiteLogo } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { ConfirmAction } from "@/components/confirm-action";
 import { brandTimeZone } from "@/lib/brand-time";
+import { competitorLogoPath, logoSourcesOf } from "@/lib/onboarding";
 import { can, roleIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 import { api, data } from "@/lib/api";
@@ -140,10 +142,15 @@ export default async function Competitors({
               const mine = watches.filter((w) => w.competitor_id === comp.id);
               return (
                 <Card key={comp.id} data-testid="competitor">
-                  <h3 className="font-medium">{comp.name}</h3>
-                  <p className="text-[13px] text-fg-muted">
-                    {comp.domains.length ? comp.domains.join(", ") : "No website added"}
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <SiteLogo sources={logoSourcesOf(comp.domains[0], competitorLogoPath(org, brand, comp.id))} fallback={<Art name="binoculars" size={40} />} />
+                    <div className="min-w-0">
+                      <h3 className="font-medium">{comp.name}</h3>
+                      <p className="text-[13px] text-fg-muted">
+                        {comp.domains.length ? comp.domains.join(", ") : "No website added"}
+                      </p>
+                    </div>
+                  </div>
                   {mine.length === 0 ? (
                     <p className="mt-2 text-[13px] text-fg-muted">Nothing watched yet.</p>
                   ) : (

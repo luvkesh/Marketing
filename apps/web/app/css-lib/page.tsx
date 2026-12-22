@@ -9,6 +9,7 @@ import {
   buttonVariants,
   ChipChoice,
   ChipInput,
+  SiteLogo,
   SitePicture,
   HintBubble,
   Orbit,
@@ -553,7 +554,7 @@ export default function CssLibrary() {
                   ]}
                 />
               </QuestionCard>
-              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-site-logo (SiteLogo); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
                 <div className="flex flex-wrap gap-2">
                   <label className="mos-chip">
                     <input type="checkbox" name="lib_yes_off" />
@@ -573,6 +574,11 @@ export default function CssLibrary() {
                     <span>Can&apos;t show this one</span>
                   </span>
                   <span className="text-[13px] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SiteLogo sources={["/icon-192.png"]} fallback={<Art name="binoculars" size={40} />} />
+                  <SiteLogo sources={[]} fallback={<Art name="binoculars" size={40} />} />
+                  <span className="text-[13px] text-fg-muted">SiteLogo (mos-site-logo): a company&apos;s logo from its own site, its stand-in picture when it has none</span>
                 </div>
                 <ChipChoice
                   name="lib_countries"

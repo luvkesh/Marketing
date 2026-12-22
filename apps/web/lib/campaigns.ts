@@ -5,7 +5,7 @@ import { isProblem } from "@mos/api-client";
 
 import type { ArtName } from "./art";
 import { type FormState, optional, problemState, text } from "./form";
-import { dateRange } from "./periods";
+import { dateRange, dayLabel } from "./periods";
 import { ticked } from "./opportunities";
 
 export type Campaign = Schemas["CampaignOut"];
@@ -171,7 +171,8 @@ export function campaignProblem(error: unknown): FormState {
   if (typeof d.start_date !== "string") return state;
   const end = typeof d.end_date === "string" && d.end_date !== "None" ? d.end_date : null;
   const name = typeof d.name === "string" && d.name ? `, the dates of ${d.name}` : ", its parent's dates";
-  return { ...state, error: `A sub-campaign must run inside ${dateRange(d.start_date, end).replace(/^From/, "from")}${name}.` };
+  if (!end) return { ...state, error: `A sub-campaign must start on or after ${dayLabel(d.start_date)}${name}.` };
+  return { ...state, error: `A sub-campaign must run inside ${dateRange(d.start_date, end)}${name}.` };
 }
 
 const add = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);

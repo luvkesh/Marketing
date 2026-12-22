@@ -147,7 +147,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
 
   await addCampaign("Late flight", "Promotion", "2027-09-01", "2027-10-15", "— Monsoon getaways");
   await add.getByRole("button", { name: "Add campaign" }).click();
-  await expect(add.getByText("A sub-campaign must run inside its parent's dates.")).toBeVisible();
+  await expect(add.getByText("A sub-campaign must run inside 1 Jun 2027 to 30 Sept 2027, the dates of Monsoon getaways.")).toBeVisible();
   await add.getByLabel("Ends (included)").fill("2027-09-30");
   await add.getByRole("button", { name: "Add campaign" }).click();
   await expect(add.getByText('Campaign "Late flight" added.')).toBeVisible();
@@ -166,9 +166,9 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   await monsoon.getByRole("button", { name: "Start" }).click();
   await expect(monsoon.getByText("Start the parent campaign first.")).toBeVisible();
   await year.getByRole("button", { name: "Start" }).click();
-  await expect(year.getByText("Active", { exact: true })).toBeVisible();
+  await expect(year.getByText("Running", { exact: true })).toBeVisible();
   await monsoon.getByRole("button", { name: "Start" }).click();
-  await expect(monsoon.getByText("Active", { exact: true })).toBeVisible();
+  await expect(monsoon.getByText("Running", { exact: true })).toBeVisible();
 
   // On hold needs a reason; finished bottom-up.
   await monsoon.getByText("Put on hold…").click();
@@ -178,12 +178,12 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   await expect(monsoon.getByText("Why: Waiting for the new fares")).toBeVisible();
   await year.getByText("Cancel…").click();
   await year.getByLabel("Why it is cancelled").fill("Budget moved");
-  await year.getByRole("button", { name: "Cancel", exact: true }).click();
+  await year.getByRole("button", { name: "Cancel campaign", exact: true }).click();
   await expect(year.getByText("Finish or cancel its sub-campaigns first.")).toBeVisible();
 
   await flight.getByText("Cancel…").click();
   await flight.getByLabel("Why it is cancelled").fill("Folded into the monsoon flight");
-  await flight.getByRole("button", { name: "Cancel", exact: true }).click();
+  await flight.getByRole("button", { name: "Cancel campaign", exact: true }).click();
   await expect(page.getByRole("article")).toHaveCount(2);
 
   await monsoon.getByText("Edit").click();

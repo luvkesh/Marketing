@@ -301,7 +301,6 @@ export default async function AssetLibrary({
               Counts toward your AI spending limit. Asking again with the same words gives back the picture already
               made, at no cost; change the variation number for another take.
             </p>
-            <Disclosure label="Describe the image" openLabel="Close" keepMounted>
             <ActionForm action={generateImage.bind(null, org, brand)} submitLabel="Generate" pendingLabel="Generating…">
               <Field id="gen-title" label="Title">
                 <Input id="gen-title" name="title" maxLength={200} required />
@@ -340,7 +339,6 @@ export default async function AssetLibrary({
                 <Input id="gen-tags" name="tags" maxLength={500} />
               </Field>
             </ActionForm>
-            </Disclosure>
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Make a short video</h2>
@@ -348,7 +346,6 @@ export default async function AssetLibrary({
               A 5 or 9 second clip, made in a few minutes and checked like an upload. It is charged per second only once
               it is made, and counts toward your AI spending limit.
             </p>
-            <Disclosure label="Describe the video" openLabel="Close" keepMounted>
             <ActionForm action={generateVideo.bind(null, org, brand)} submitLabel="Make video" pendingLabel="Starting…">
               <Field id="vid-title" label="Title">
                 <Input id="vid-title" name="title" maxLength={200} required />
@@ -409,7 +406,6 @@ export default async function AssetLibrary({
                 resolution="720p"
               />
             </ActionForm>
-            </Disclosure>
           </Card>
           </>
           ) : (

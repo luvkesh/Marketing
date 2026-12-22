@@ -33,9 +33,11 @@ export const MODE_HINT: Record<string, string> = {
   original: "Something new for this channel, not taken from the main version. Any words.",
 };
 
-/** The choice a new channel version starts with: its text starts as the main version's own
- * words, cut to fit, which is "Small edits". */
-export const DEFAULT_MODE = "minor";
+/** The choice a new channel version starts with. Its text starts as the main version's own
+ * words, cut to fit, but a post for a channel is usually rewritten to suit it, and "Small edits"
+ * fails the checks once more than a quarter of the words change. "Convert to another form"
+ * allows that, and its hint says so; a person who only trims picks "Small edits". */
+export const DEFAULT_MODE = "convert";
 
 /** The same choices as a finished piece describes itself: "Converted to another form". */
 export const MODE_DONE: Record<string, string> = {

@@ -72,7 +72,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await expect(text).toHaveValue(/Escape to the hills/);
   await hydrated(text);
   await text.fill("x".repeat(3001));
-  await expect(writer.getByTestId("count-text")).toHaveText("3001 / 3000 characters (over the limit)");
+  await expect(writer.getByTestId("count-text")).toHaveText("3001 / 3000 characters (too long)");
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await expect(writer.getByText("This breaks the format's limits.", { exact: false })).toBeVisible();
   await expect(writer.getByText("Text: Over 3,000 characters (3,001)")).toBeVisible();

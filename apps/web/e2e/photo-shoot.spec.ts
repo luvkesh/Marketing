@@ -96,10 +96,10 @@ test("snap a photo: one product photo becomes studio pictures, paid for once", a
   await openPage(page, "Media library");
   const files = page.getByTestId("asset");
   await expect(files.filter({ hasText: "Mango pickle jar (cut-out)" })).toContainText(
-    "Product cut out of your photo by fake (fake-cutout-1), $0.07",
+    "Product cut out of your photo with Practice pictures, $0.07",
   );
   await expect(files.filter({ hasText: "Mango pickle jar · Marble counter" })).toContainText(
-    "Studio picture from your photo, marble look, shape 1:1, background by fake (fake-inpaint-1), $0.07",
+    "Studio picture from your photo, marble look, shape 1:1, background made with Practice pictures, $0.07",
   );
   await expect(files.filter({ hasText: "Mango pickle jar · Warm cream" })).toContainText("drawn here at no cost");
 

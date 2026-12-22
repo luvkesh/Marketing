@@ -36,7 +36,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "Instagram carousel" });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByRole("button", { name: "Brief, campaign, theme, customer group and idea" }).click();
   await plan.getByLabel("Campaign").selectOption({ label: "Monsoon (1 Jan 2027 to 31 Jan 2027)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
@@ -48,7 +48,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await plan.getByLabel("Time").fill("18:30");
   await plan.getByLabel("Channel and format").selectOption({ label: "YouTube short" });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByLabel("Campaign").selectOption({ label: "Monsoon (1 Jan 2027 to 31 Jan 2027)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText("The day is outside the campaign's dates.")).toBeVisible();
@@ -122,7 +122,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await expect(change.getByText("Saved as version 3.")).toBeVisible();
   await page.getByRole("button", { name: /^Show every change/ }).click();
   const v3 = page.getByRole("listitem", { name: "Version 3" });
-  await expect(v3).toContainText("Changed time · by a person");
+  await expect(v3).toContainText("Changed time · by you");
   await expect(v3).toContainText("Why: Evening reach is higher");
   await expect(v3).toContainText("Time: 5 Jan 2027, 10:00 → 5 Jan 2027, 18:00");
   await expect(page.getByRole("listitem", { name: "Version 2" })).toContainText("Moved from Planned to In production");

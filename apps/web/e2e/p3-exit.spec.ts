@@ -173,6 +173,6 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await page.getByRole("button", { name: /^Show every change/ }).click();
   await expect(page.getByRole("listitem", { name: "Version 1" })).toContainText(`Why: From the monthly plan for ${plan.month}`);
   const v2 = page.getByRole("listitem", { name: "Version 2" });
-  await expect(v2).toContainText("Changed topic · by a person");
+  await expect(v2).toContainText("Changed topic · by you");
   await expect(v2).toContainText("Why: Name the weekend");
 });

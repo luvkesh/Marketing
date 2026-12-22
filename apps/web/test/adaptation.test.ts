@@ -144,10 +144,10 @@ describe("the pictures a post in one placement can take", () => {
     expect(picturesFor([picture(null)], ["image/jpeg"])).toEqual({ usable: [picture(null)], leftOut: null });
   });
 
-  it("explains each way of adapting, and starts from small edits", () => {
+  it("explains each way of adapting, and starts from Convert to another form", () => {
     for (const m of MODES) expect(MODE_HINT[m.value]).toBeTruthy();
     expect(new Set(MODES.map((m) => MODE_HINT[m.value])).size).toBe(MODES.length);
-    expect(DEFAULT_MODE).toBe("minor");
+    expect(DEFAULT_MODE).toBe("convert");
   });
 
   it("says which limit a list breaks", () => {

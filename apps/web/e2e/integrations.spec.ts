@@ -21,7 +21,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await openPage(page, "Connected accounts");
   await expect(page.getByText("No accounts connected")).toBeVisible();
   // Platforms reached with a sign-in offer one Connect press; the ID form offers only the others.
-  const tiles = page.getByRole("list", { name: "Platforms to connect" });
+  const tiles = page.getByRole("list", { name: "Accounts you can connect" });
   const ga4 = tiles.getByRole("listitem").filter({ hasText: "Google Analytics 4" });
   await expect(ga4.getByRole("button", { name: "Connect Google Analytics 4" })).toBeVisible();
   await expect(ga4.getByText("Sign in with Google, then pick your website.")).toBeVisible();

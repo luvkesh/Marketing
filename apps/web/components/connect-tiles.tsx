@@ -37,7 +37,7 @@ export function ConnectTiles({
   brand,
   connectors,
   connected,
-  label = "Platforms to connect",
+  label = "Accounts you can connect",
 }: {
   org: string;
   brand: string;

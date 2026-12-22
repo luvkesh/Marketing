@@ -169,6 +169,7 @@ chapters:
             hi: सवाल वैसे लिखिए जैसे एक डायरेक्टर लिखता। लक्ष्य, दर्शक, अगला क़दम, और क्यों।
         steps:
           - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 0 }
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Goal: 30 family bookings for May, by 15 April. Viewers: parents in Pune and Mumbai who have never heard of us. Next step: message us. Which one video should we make first, and why?", line: 1 }
 
   - id: evaluate
@@ -267,7 +268,7 @@ chapters:
           - { do: ring, target: { label: Length in seconds }, line: 2 }
           - { do: goto, route: /videos, line: 3 }
           - { do: zoom, target: { testid: video-projects }, scale: 1.4, line: 3 }
-          - { do: ring, target: { text: "15 s · YouTube Shorts, Instagram Reel" }, line: 3 }
+          - { do: ring, target: { testid: video-projects }, line: 3 }
       - id: measure
         type: motion
         motion:

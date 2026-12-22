@@ -199,6 +199,10 @@ export function destinations(accounts: readonly AccountFormats[], channel: strin
       reason: f.reason,
     });
   }
+  // Working accounts that post automatically first, then those a person posts on, and last
+  // those with a reason (an expired sign-in…), so the default is the first working one (r2-N4).
+  const rank = (d: Destination) => (d.mode === "api" ? 0 : d.reason ? 2 : 1);
+  out.sort((a, b) => rank(a) - rank(b));
   out.push({ value: "", name: "No account", label: "A person posts it: no account", mode: "assisted", reason: "" });
   return out;
 }
@@ -241,11 +245,34 @@ export function supersededIds(rows: readonly Supersedable[]): Set<string> {
   return out;
 }
 
-/** The publications that still need a person: held, failed (and not scheduled again),
- * unknown, waiting for a person or for an approval. */
+/** Statuses a person must act on: held, failed, or waiting to be posted by hand. An unknown
+ * outcome is being checked by the system and an awaiting approval waits on the approver,
+ * so neither is counted here (t4-8). */
+export const PERSON_MUST_ACT = new Set(["held", "failed", "awaiting_person"]);
+
+/** The publications a person must act on: held, failed (and not scheduled again) or
+ * waiting to be posted by hand. */
 export function needingAttention<T extends Supersedable>(rows: readonly T[]): T[] {
   const replaced = supersededIds(rows);
-  return rows.filter((r) => NEEDS_ATTENTION.has(r.status) && !(r.id && replaced.has(r.id)));
+  return rows.filter((r) => PERSON_MUST_ACT.has(r.status) && !(r.id && replaced.has(r.id)));
+}
+
+/** The Publishing page's headline: how many publications a person must act on, then, apart,
+ * those waiting on an approval or being checked by the system. Null when there is none. */
+export function attentionHeadline(rows: readonly Supersedable[]): string | null {
+  const act = needingAttention(rows).length;
+  const approval = rows.filter((r) => r.status === "awaiting_approval").length;
+  const checking = rows.filter((r) => r.status === "unknown").length;
+  const parts: string[] = [];
+  if (act) parts.push(act === 1 ? "1 publication needs a person." : `${act} publications need a person.`);
+  if (approval) parts.push(approval === 1 ? "1 waits for an approval." : `${approval} wait for an approval.`);
+  if (checking)
+    parts.push(
+      checking === 1
+        ? "1 is being checked: we are finding out whether it went out."
+        : `${checking} are being checked: we are finding out whether they went out.`,
+    );
+  return parts.length ? parts.join(" ") : null;
 }
 
 /** Statuses a person should look at first: something stopped or waits on someone. */

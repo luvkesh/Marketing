@@ -29,6 +29,7 @@ import {
   placeLabel,
   topicFrom,
 } from "@/lib/inspirations";
+import { cardPictures } from "@/lib/assets";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
 import { can, rightsIn } from "@/lib/roles";
@@ -134,6 +135,8 @@ export default async function Studio({
   const pictureOf = new Map(
     inspirationPictures.filter((a) => a.current_version).map((a) => [a.id, a.current_version!.id]),
   );
+  // The pictures looked up by themselves (most were attached in the box), by asset.
+  const boxAssets = new Map<string, (typeof pictures)[number]>();
   const unseen = [...new Set(inspirations.map((i) => i.asset_id).filter((id): id is string => !!id && !pictureOf.has(id)))].slice(0, 60);
   for (const a of await Promise.all(
     unseen.map((id) =>
@@ -142,7 +145,10 @@ export default async function Studio({
         .then((r) => r.data ?? null),
     ),
   )) {
-    if (a?.current_version) pictureOf.set(a.id, a.current_version.id);
+    if (a?.current_version) {
+      pictureOf.set(a.id, a.current_version.id);
+      boxAssets.set(a.id, a);
+    }
   }
   const usable = pictures.filter(
     (a) =>
@@ -289,6 +295,18 @@ export default async function Studio({
                 const most = [limits?.max_media, limits?.images?.max_count].filter((n): n is number => n != null);
                 const takes = most.length ? Math.min(...most) : null;
                 const fileTypes = (limits?.images?.types ?? []).map((t) => t.replace("image/", "").toUpperCase());
+                // The pictures attached in the box come first, ticked already (r1-N4).
+                const attached = picturesFor(
+                  p.inspirations
+                    .map((i) => (i.asset_id ? (boxAssets.get(i.asset_id) ?? pictures.find((a) => a.id === i.asset_id)) : undefined))
+                    // Another's picture caught as an inspiration is never posted.
+                    .filter(
+                      (a): a is (typeof pictures)[number] =>
+                        !!a && a.current_version?.status === "stored" && !a.tags.includes(INSPIRATION_TAG) && !isWorkingFile(a.tags),
+                    ),
+                  limits?.images?.types,
+                ).usable;
+                const picks = cardPictures(offered.usable, attached, takes, (v) => `${assetsBase}/versions/${v}/file`);
                 const stage = autoStage(p.stage, p.checks_failed, inPublishing);
                 return (
                   <li key={p.id}>
@@ -349,7 +367,7 @@ export default async function Studio({
                         ) : null}
                         {p.master_content_id ? (
                           <Link className="text-accent hover:underline" href={`${base}/content/${p.master_content_id}`}>
-                            {p.adaptation_id ? "Main version" : "See what it wrote"}
+                            {p.adaptation_id ? "Main version" : p.stage === "content_draft" ? "Open the draft" : "See what it wrote"}
                           </Link>
                         ) : null}
                         {p.brief_id ? (
@@ -361,7 +379,7 @@ export default async function Studio({
                       {!canWrite ? null : p.next_step && p.stage === "post_to_write" && p.needs_picture ? (
                         <Disclosure label="Pick the pictures" openLabel="Pick the pictures">
                           {offered.leftOut ? <p className="text-[13px] text-fg-muted">{offered.leftOut}</p> : null}
-                          {offered.usable.length === 0 ? (
+                          {picks.pictures.length === 0 ? (
                             <p className="text-[13px] text-fg-muted">
                               No pictures you may use yet
                               {fileTypes.length ? ` as ${fileTypes.join(" or ")} files` : ""}.{" "}
@@ -377,15 +395,7 @@ export default async function Studio({
                                   ? "This kind of post takes 1 picture: tick the one to use."
                                   : `The pictures go into the post in the order you tick them: the first one you tick comes first.${takes ? ` It takes up to ${takes}.` : ""}`}
                               </p>
-                              <PicksInOrder
-                                max={takes}
-                                name="asset_version_ids"
-                                pictures={offered.usable.map((a) => ({
-                                  id: a.current_version!.id,
-                                  title: a.title,
-                                  src: `${assetsBase}/versions/${a.current_version!.id}/file`,
-                                }))}
-                              />
+                              <PicksInOrder max={takes} name="asset_version_ids" pictures={picks.pictures} initial={picks.initial} />
                             </ActionForm>
                           )}
                         </Disclosure>

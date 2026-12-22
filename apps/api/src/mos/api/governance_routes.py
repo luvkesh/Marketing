@@ -719,6 +719,10 @@ async def list_action_requests(
     s: BrandRead,
     maker: Maker,
     decision: Literal["allow", "needs_approval", "deny"] | None = None,
+    requester_type: Annotated[
+        Literal["user", "agent", "pause", "budget"] | None,
+        Query(description="Only requests of this kind of requester (the AI's: agent)."),
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
@@ -730,6 +734,8 @@ async def list_action_requests(
         )
         if decision is not None:
             query = query.where(ActionRequest.decision == decision)
+        if requester_type is not None:
+            query = query.where(ActionRequest.requester_type == requester_type)
         return (await session.scalars(query)).all()
 
 

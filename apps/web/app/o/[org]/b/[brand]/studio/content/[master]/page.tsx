@@ -15,7 +15,7 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
-import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge, versionListBadge } from "@/lib/studio";
+import { CONTENT_TONE, FAILED_CHECKS_NOTE, latestVersionId, qaStanding, STATUS_LABEL, versionBadge, versionListBadge } from "@/lib/studio";
 import { can, rightsIn } from "@/lib/roles";
 import { listBadgeOf, standingsOf } from "@/lib/studio-standings";
 
@@ -289,8 +289,8 @@ export default async function MasterContentPage({
               </div>
             ) : null}
             {master.status === "superseded" && master.superseded_by_id ? (
-              <Link className="text-[13px] text-accent hover:underline" href={`${base}/content/${master.superseded_by_id}`}>
-                Open the newer version
+              <Link className="text-[13px] text-accent hover:underline" href={`${base}/content/${latestVersionId(versions, master.superseded_by_id)}`}>
+                Open the latest version
               </Link>
             ) : null}
           </Card>

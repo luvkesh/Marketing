@@ -38973,6 +38973,8 @@ export interface operations {
         parameters: {
             query?: {
                 decision?: ("allow" | "needs_approval" | "deny") | null;
+                /** @description Only requests of this kind of requester (the AI's: agent). */
+                requester_type?: ("user" | "agent" | "pause" | "budget") | null;
                 limit?: number;
             };
             header?: never;

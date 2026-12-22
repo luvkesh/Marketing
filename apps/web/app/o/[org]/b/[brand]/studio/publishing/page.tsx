@@ -7,7 +7,7 @@ import {
   attemptsText,
   byUrgency,
   inZone,
-  needingAttention,
+  attentionHeadline,
   postHeadline,
   postLinkText,
   publicationStatus,
@@ -27,7 +27,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
   ]);
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
   const rows = byUrgency(publications);
-  const attention = needingAttention(rows).length;
+  const attention = attentionHeadline(rows);
   const replaced = supersededIds(rows);
   return (
     <>
@@ -42,7 +42,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
       </p>
       {attention ? (
         <p className="mb-4 text-[13px]" data-testid="attention">
-          {attention === 1 ? "1 publication needs a person." : `${attention} publications need a person.`}
+          {attention}
         </p>
       ) : null}
       <Card className="overflow-x-auto p-0">

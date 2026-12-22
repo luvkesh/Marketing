@@ -226,3 +226,11 @@ export function plainFieldNames<E>(error: E): E {
   );
   return { ...problem, detail } as E;
 }
+
+/** The newest version of a set (brief, main or channel versions): a replaced version links
+ * to it, not to the one just after it, which may be replaced too (r1-N7). */
+export function latestVersionId(versions: readonly { id: string; version: number }[], fallback: string): string {
+  let best: { id: string; version: number } | null = null;
+  for (const v of versions) if (!best || v.version > best.version) best = v;
+  return best?.id ?? fallback;
+}

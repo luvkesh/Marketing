@@ -26,6 +26,8 @@ export interface AssetChoice {
   type: string | null;
   size: string | null;
   licence: { tone: Tone; label: string };
+  /** Why it cannot be ticked (no right to use it is recorded…); null when it can. */
+  blocked?: string | null;
 }
 
 function Counter({ label, over, under, problem }: { label: string; over: boolean; under?: string; problem?: string }) {
@@ -171,18 +173,20 @@ export function AdaptationEditor({
               {assets.map((a) => {
                 const position = chosen.indexOf(a.versionId);
                 const wrongType = types.length > 0 && a.type !== null && !types.includes(a.type);
+                const shut = wrongType || full || Boolean(a.blocked);
                 return (
                   <li key={a.versionId}>
                     <label
-                      className={`flex flex-col gap-1 rounded-md border p-2 text-[12px] ${(wrongType || full) && position < 0 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${position >= 0 ? "border-accent" : "border-border"}`}
+                      className={`flex flex-col gap-1 rounded-md border p-2 text-[12px] ${shut && position < 0 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${position >= 0 ? "border-accent" : "border-border"}`}
                     >
                       <span className="flex items-center gap-2">
                         <input
                           type="checkbox"
                           checked={position >= 0}
-                          // A type the format does not take cannot be ticked (it can still be
-                          // unticked when an earlier version used it).
-                          disabled={(wrongType || full) && position < 0}
+                          // A type the format does not take, or a file without a right to use,
+                          // cannot be ticked (it can still be unticked when an earlier version
+                          // used it).
+                          disabled={shut && position < 0}
                           onChange={() => toggle(a.versionId)}
                           aria-label={`Use ${a.title}`}
                           className="shrink-0"
@@ -197,6 +201,7 @@ export function AdaptationEditor({
                         <Badge tone={a.licence.tone}>{a.licence.label}</Badge>
                         {a.size ? <span className="text-fg-muted">{a.size}</span> : null}
                       </span>
+                      {a.blocked ? <span className="text-fg-muted">{a.blocked}</span> : null}
                       {wrongType ? (
                         <span className="text-danger">
                           {a.type?.replace("image/", "").toUpperCase()} is not accepted here

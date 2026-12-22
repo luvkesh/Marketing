@@ -95,6 +95,13 @@ REFUSED = "The platform refused it. Check the post and the account, then schedul
 NO_ANSWER = "The platform did not answer in time. We check whether it went out before trying again."
 # A post found by that check: it went out on the send whose answer was lost.
 FOUND = "The platform's answer was lost; our check found the post, so it was not sent again."
+# A request asked again after a lost answer that the account's read did not find (r2-N3): on
+# the request (target_ref "resend"), and on the post while it waits for the approval.
+RESEND_LOST = "lost_answer_not_found"
+RESEND_WAITING = (
+    "Asked again: the first try's answer was lost and our check did not find the post on the "
+    "account, so it goes out only once this new request is approved."
+)
 
 
 async def _set(
@@ -229,12 +236,14 @@ async def _approval(session: AsyncSession, request: ActionRequest) -> _Cleared:
 
 
 async def _request(
-    session: AsyncSession, row: Publication, account: IntegrationAccount
+    session: AsyncSession, row: Publication, account: IntegrationAccount, *, resend: bool = False
 ) -> ActionRequest | ProblemError:
     """The gateway request for this attempt: the newest one while it has not been executed
     or refused (a rate limit before sending leaves it usable), otherwise a new one asked as
     the person
-    who scheduled the publication, with their permissions as they are now."""
+    who scheduled the publication, with their permissions as they are now. The new one names
+    the time it is asked for, and, when it follows a send whose answer was lost and that the
+    account's read did not find (``resend``), says so (r2-N2, r2-N3)."""
     if row.action_request_id is not None:
         current = await session.get(ActionRequest, row.action_request_id)
         used = await session.scalar(
@@ -270,6 +279,8 @@ async def _request(
                 "publication_id": str(row.id),
                 "integration_account_id": str(account.id),
                 "platform": account.platform,
+                "scheduled_at": row.scheduled_at.astimezone(UTC).isoformat(),
+                **({"resend": RESEND_LOST} if resend else {}),
             },
         ),
         gateway.user_requester(person),
@@ -481,7 +492,7 @@ async def attempt(
             )
             return _final(row)
 
-    request = await _request(session, row, account)
+    request = await _request(session, row, account, resend=lost is not None)
     if isinstance(request, ProblemError):
         await _set(session, ctx, row, "held", request.title)
         return _final(row)
@@ -491,7 +502,8 @@ async def attempt(
         return _final(row)
     cleared = await _approval(session, request)
     if cleared.state == "waiting":
-        await _set(session, ctx, row, "awaiting_approval")
+        resent = request.target_ref.get("resend") == RESEND_LOST
+        await _set(session, ctx, row, "awaiting_approval", RESEND_WAITING if resent else None)
         return Attempt(row.status, row.scheduled_at)
     if cleared.state == "refused":
         await _set(session, ctx, row, "held", f"The approval was {cleared.status}.")

@@ -4,7 +4,7 @@ import { problemState } from "@/lib/form";
 import { AUTO_STAGE, autoStage, goalKpi, NEW_POST_KPI, repeatsInspiration } from "@/lib/inspirations";
 import { kpiName } from "@/lib/kpi-names";
 import { decisionNoteLabel, decisionNoteText, scoreWordsFor } from "@/lib/qa-words";
-import { checkLabel } from "@/lib/studio";
+import { checkLabel, latestVersionId } from "@/lib/studio";
 
 describe("score words follow the review's outcome", () => {
   it("never says Ready to publish for a review that did not pass", () => {
@@ -78,5 +78,17 @@ describe("plain words", () => {
     });
     expect(state.error).not.toMatch(/assets|writer|formats/);
     expect(state.details).toEqual(["Pictures: At most 1 image (has 2)", "Picture 2: No right to use this picture is recorded"]);
+  });
+});
+
+describe("latestVersionId (r1-N7)", () => {
+  it("links a replaced version to the newest one, not the next", () => {
+    const versions = [
+      { id: "v1", version: 1 },
+      { id: "v3", version: 3 },
+      { id: "v2", version: 2 },
+    ];
+    expect(latestVersionId(versions, "v2")).toBe("v3");
+    expect(latestVersionId([], "v2")).toBe("v2");
   });
 });

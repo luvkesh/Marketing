@@ -304,20 +304,23 @@ chapters:
           - { do: wait, target: { text: See what your AI team is told } }
         caption: { en: "Brand guidelines › Your brand's style", hi: "Brand guidelines › Your brand's style" }
         say:
-          - en: One last step makes every future picture better. In Brand guidelines, your brand's style has a field called, How pictures and videos should look.
-            hi: एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है। Brand guidelines में, Your brand's style के अंदर एक फ़ील्ड है, How pictures and videos should look।
-            speak: { hi: "एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है। ब्रांड गाइडलाइन्स में, योर ब्रांड्स स्टाइल के अंदर एक फ़ील्ड है, हाउ पिक्चर्स ऐंड वीडियोज़ शुड लुक।" }
+          - en: One last step makes every future picture better.
+            hi: एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है।
+            speak: { hi: "एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है।" }
+          - en: In Brand guidelines, your brand's style has a field called, How pictures and videos should look.
+            hi: Brand guidelines में, Your brand's style के अंदर एक फ़ील्ड है, How pictures and videos should look।
+            speak: { hi: "ब्रांड गाइडलाइन्स में, योर ब्रांड्स स्टाइल के अंदर एक फ़ील्ड है, हाउ पिक्चर्स ऐंड वीडियोज़ शुड लुक।" }
           - en: Write your look once. Real places, morning light, no posed stock smiles. Save it, and every picture your AI team makes follows it.
             hi: अपना लुक एक बार लिख दीजिए। असली जगहें, सुबह की रोशनी, बनावटी मुस्कानें नहीं। इसे सेव कीजिए, और आपकी AI टीम की हर तस्वीर इसी पर चलती है।
             speak: { hi: "अपना लुक एक बार लिख दीजिए। असली जगहें, सुबह की रोशनी, बनावटी मुस्कानें नहीं। इसे सेव कीजिए, और आपकी ए आई टीम की हर तस्वीर इसी पर चलती है।" }
         steps:
           # Down just far enough to show the style from its heading to its Save button.
-          - { do: scroll, y: 330, line: 0 }
+          - { do: scroll, y: 330, line: 1 }
           # The field's name, not the field: it is as wide as the page, and the phone films'
           # camera would travel along its empty half.
-          - { do: ring, target: { text: How pictures and videos should look, exact: true }, line: 0 }
-          - { do: type, target: { label: How pictures and videos should look }, text: "Real places, morning light, no posed stock smiles", line: 1 }
-          - { do: hover, target: { role: button, name: Save the style }, line: 1 }
+          - { do: ring, target: { text: How pictures and videos should look, exact: true }, line: 1 }
+          - { do: type, target: { label: How pictures and videos should look }, text: "Real places, morning light, no posed stock smiles", line: 2 }
+          - { do: hover, target: { role: button, name: Save the style }, line: 2 }
       - id: next-steps
         type: motion
         motion:

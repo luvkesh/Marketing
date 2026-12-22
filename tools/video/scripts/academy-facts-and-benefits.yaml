@@ -204,21 +204,24 @@ chapters:
           - { do: wait, target: { text: "airport_pickup confirmed", exact: false } }
         caption: { en: "Knowledge › Facts", hi: "Knowledge › Facts" }
         say:
-          - en: In AutoGrow X, your facts have a home. Knowledge, then Facts. Checked facts about your business. And the AI uses only confirmed ones.
+          - en: In AutoGrow X, your facts have a home. Knowledge, then Facts. Checked facts about your business.
+            hi: AutoGrow X में आपके तथ्यों का अपना ठिकाना है। Knowledge, फिर Facts। आपके कारोबार के जाँचे हुए तथ्य।
+            speak: { hi: "ऑटोग्रो एक्स में आपके तथ्यों का अपना ठिकाना है। नॉलेज, फिर फ़ैक्ट्स। आपके कारोबार के जाँचे हुए तथ्य।" }
+          - en: And the AI uses only confirmed ones.
             say_as: { uses: verb }
-            hi: AutoGrow X में आपके तथ्यों का अपना ठिकाना है। Knowledge, फिर Facts। आपके कारोबार के जाँचे हुए तथ्य। और AI सिर्फ़ पक्के किए हुए तथ्य ही लेता है।
-            speak: { hi: "ऑटोग्रो एक्स में आपके तथ्यों का अपना ठिकाना है। नॉलेज, फिर फ़ैक्ट्स। आपके कारोबार के जाँचे हुए तथ्य। और ए आई सिर्फ़ पक्के किए हुए तथ्य ही लेता है।" }
+            hi: और AI सिर्फ़ पक्के किए हुए तथ्य ही लेता है।
+            speak: { hi: "और ए आई सिर्फ़ पक्के किए हुए तथ्य ही लेता है।" }
           - en: Sunrise has confirmed four. Airport pickup. The Munnar stay. The price promise. Each with its source, so the next person can check it too.
             hi: Sunrise ने चार तथ्य पक्के किए हैं। एयरपोर्ट पिकअप। मुन्नार का स्टे। दाम का वादा। हर एक अपने स्रोत के साथ, ताकि कोई और भी उसे जाँच सके।
             speak: { hi: "सनराइज़ ने चार तथ्य पक्के किए हैं। एयरपोर्ट पिकअप। मुन्नार का स्टे। दाम का वादा। हर एक अपने स्रोत के साथ, ताकि कोई और भी उसे जाँच सके।" }
         steps:
-          - { do: ring, target: { text: "The AI uses only confirmed ones", exact: false }, line: 0 }
-          - { do: zoom, target: { text: airport_pickup, exact: true }, scale: 1.6, line: 1 }
-          - { do: ring, target: { text: airport_pickup, exact: true }, line: 1 }
-          - { do: ring, target: { text: kerala_stay, exact: true }, line: 1 }
-          - { do: ring, target: { text: price_promise, exact: true }, line: 1 }
+          - { do: ring, target: { text: "The AI uses only confirmed ones", exact: false }, line: 1 }
+          - { do: zoom, target: { text: airport_pickup, exact: true }, scale: 1.6, line: 2 }
+          - { do: ring, target: { text: airport_pickup, exact: true }, line: 2 }
+          - { do: ring, target: { text: kerala_stay, exact: true }, line: 2 }
+          - { do: ring, target: { text: price_promise, exact: true }, line: 2 }
           # The whole cell, value and source: a ring on the small source line alone cuts through the value.
-          - { do: ring, target: { css: 'tr:has-text("airport_pickup") td:nth-child(2)' }, line: 1 }
+          - { do: ring, target: { css: 'tr:has-text("airport_pickup") td:nth-child(2)' }, line: 2 }
 
   - id: evaluate
     title: { en: "What the AI may state", hi: "AI क्या कह सकता है" }

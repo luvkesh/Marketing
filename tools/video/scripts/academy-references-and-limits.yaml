@@ -155,20 +155,23 @@ chapters:
           - { do: wait, target: { text: "Tick it when you ask your AI team for a post.", exact: false } }
         caption: { en: "Studio › Inspirations", hi: "Studio › Inspirations" }
         say:
-          - en: AutoGrow X has a place for this. Inspirations, in Studio. Your AI team is told to cover each one you tick, in your own voice, and without copying anyone.
-            hi: AutoGrow X में इसके लिए एक जगह है। Studio में Inspirations। आप जिस पर टिक लगाते हैं, आपकी AI टीम को उसे शामिल करने को कहा जाता है, आपकी अपनी आवाज़ में, और किसी की नक़ल किए बिना।
-            speak: { hi: "ऑटोग्रो एक्स में इसके लिए एक जगह है। स्टूडियो में इंस्पिरेशन्स। आप जिस पर टिक लगाते हैं, आपकी ए आई टीम को उसे शामिल करने को कहा जाता है, आपकी अपनी आवाज़ में, और किसी की नक़ल किए बिना।" }
+          - en: AutoGrow X has a place for this. Inspirations, in Studio.
+            hi: AutoGrow X में इसके लिए एक जगह है। Studio में Inspirations।
+            speak: { hi: "ऑटोग्रो एक्स में इसके लिए एक जगह है। स्टूडियो में इंस्पिरेशन्स।" }
+          - en: Your AI team is told to cover each one you tick, in your own voice, and without copying anyone.
+            hi: आप जिस पर टिक लगाते हैं, आपकी AI टीम को उसे शामिल करने को कहा जाता है, आपकी अपनी आवाज़ में, और किसी की नक़ल किए बिना।
+            speak: { hi: "आप जिस पर टिक लगाते हैं, आपकी ए आई टीम को उसे शामिल करने को कहा जाता है, आपकी अपनी आवाज़ में, और किसी की नक़ल किए बिना।" }
           - en: Priya dropped the rival's photo here, and wrote what to take from it. Only the idea. An empty road at sunrise. Not the photo.
             hi: प्रिया ने उस एजेंसी की फ़ोटो यहाँ डाली, और लिखा कि इससे क्या लेना है। सिर्फ़ आइडिया। सूर्योदय के समय एक ख़ाली सड़क। फ़ोटो नहीं।
             speak: { en: "[Priya](/pɹˈiə/) dropped the rival's photo here, and wrote what to take from it. Only the idea. An empty road at sunrise. Not the photo." }
         steps:
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 0 }
-          - { do: ring, target: { text: "without copying anyone", exact: false }, line: 0 }
+          - { do: ring, target: { text: "without copying anyone", exact: false }, line: 1 }
           # Up to the tiles, then close: the note is small print at full size. The ring goes round
           # the whole tile (a ring on the note alone cuts through the title above it).
-          - { do: scroll, target: { role: button, name: Remove, nth: 0 }, line: 1 }
-          - { do: zoom, target: { testid: inspiration, nth: 0 }, scale: 1.6, line: 1 }
-          - { do: ring, target: { testid: inspiration, nth: 0 }, line: 1 }
+          - { do: scroll, target: { role: button, name: Remove, nth: 0 }, line: 2 }
+          - { do: zoom, target: { testid: inspiration, nth: 0 }, scale: 1.6, line: 2 }
+          - { do: ring, target: { testid: inspiration, nth: 0 }, line: 2 }
       - id: add-idea
         type: app
         caption: { en: "Inspirations › What to take from it", hi: "Inspirations › What to take from it" }
@@ -257,10 +260,13 @@ chapters:
           - { do: wait, target: { text: 'Made "Balcony chai at dawn".', exact: false } }
         caption: { en: "Create › Media library", hi: "Create › Media library" }
         say:
-          - en: Now the proof that the photo stays a reference. Open the Media library. Every file needs a recorded right to use, before content can show it.
+          - en: Now the proof that the photo stays a reference. Open the Media library.
+            hi: अब इसका सबूत कि फ़ोटो सिर्फ़ रेफ़रेंस रहती है। Media library खोलिए।
+            speak: { hi: "अब इसका सबूत कि फ़ोटो सिर्फ़ रेफ़रेंस रहती है। मीडिया लाइब्रेरी खोलिए।" }
+          - en: Every file needs a recorded right to use, before content can show it.
             say_as: { use: noun, content: noun }
-            hi: अब इसका सबूत कि फ़ोटो सिर्फ़ रेफ़रेंस रहती है। Media library खोलिए। कंटेंट में दिखने से पहले, हर फ़ाइल के लिए right to use दर्ज होना ज़रूरी है।
-            speak: { hi: "अब इसका सबूत कि फ़ोटो सिर्फ़ रेफ़रेंस रहती है। मीडिया लाइब्रेरी खोलिए। कंटेंट में दिखने से पहले, हर फ़ाइल के लिए राइट टू यूज़ दर्ज होना ज़रूरी है।" }
+            hi: कंटेंट में दिखने से पहले, हर फ़ाइल के लिए right to use दर्ज होना ज़रूरी है।
+            speak: { hi: "कंटेंट में दिखने से पहले, हर फ़ाइल के लिए राइट टू यूज़ दर्ज होना ज़रूरी है।" }
           - en: The demo pictures Sunrise made say, OK to use. The rival's photo says, No right to use. So the checks refuse it in a post.
             say_as: { use: verb, refuse: verb }
             hi: Sunrise की बनाई डेमो तस्वीरों पर लिखा है, OK to use। उस एजेंसी की फ़ोटो पर लिखा है, No right to use। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।
@@ -270,15 +276,15 @@ chapters:
             hi: असली फ़ोटो चाहिए? Search free libraries पर जाइए। वहाँ सिर्फ़ वही फ़ाइलें दिखती हैं जिन्हें आप विज्ञापनों में लगा सकते हैं और बदल सकते हैं, और हर फ़ाइल के साथ उसका क्रेडिट सेव होता है।
             speak: { hi: "असली फ़ोटो चाहिए? सर्च फ़्री लाइब्रेरीज़ पर जाइए। वहाँ सिर्फ़ वही फ़ाइलें दिखती हैं जिन्हें आप विज्ञापनों में लगा सकते हैं और बदल सकते हैं, और हर फ़ाइल के साथ उसका क्रेडिट सेव होता है।" }
         steps:
-          - { do: ring, target: { text: "needs a recorded right to use before content can show it", exact: false }, line: 0 }
+          - { do: ring, target: { text: "needs a recorded right to use before content can show it", exact: false }, line: 1 }
           # The badges on the tiles (the filter's list holds the same words).
-          - { do: zoom, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="OK to use"' }, scale: 1.6, line: 1 }
-          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Balcony chai at dawn") >> text="OK to use"' }, line: 1 }
-          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="OK to use"' }, line: 1 }
-          - { do: ring, target: { css: '[data-testid="asset"] >> text="No right to use"' }, line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
-          - { do: scroll, y: 200, line: 2 }
-          - { do: ring, target: { text: "Only files you may use in ads and change are shown", exact: false }, line: 2 }
+          - { do: zoom, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="OK to use"' }, scale: 1.6, line: 2 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Balcony chai at dawn") >> text="OK to use"' }, line: 2 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="OK to use"' }, line: 2 }
+          - { do: ring, target: { css: '[data-testid="asset"] >> text="No right to use"' }, line: 2 }
+          - { do: zoom, scale: 1, line: 3 }
+          - { do: scroll, y: 200, line: 3 }
+          - { do: ring, target: { text: "Only files you may use in ads and change are shown", exact: false }, line: 3 }
       - id: judge
         type: motion
         motion:

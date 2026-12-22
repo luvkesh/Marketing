@@ -285,10 +285,13 @@ chapters:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
               - { text: { en: "Choices, not compliments.", hi: "तारीफ़ नहीं, चुनाव।" }, accent: { en: Choices, hi: चुनाव }, line: 0 }
-              - { text: { en: "Next: the one sentence your AI must never write.", hi: "आगे: वह एक वाक्य, जो AI कभी न लिखे।" }, small: true, line: 1 }
+              - { text: { en: "“World's No. 1”? The ads had to stop.", hi: "“दुनिया का No. 1”? विज्ञापन रोकने पड़े।" }, accent: { en: had to stop, hi: रोकने पड़े }, line: 1 }
+              - { text: { en: "Next: the one sentence your AI must never write.", hi: "आगे: वह एक वाक्य, जो AI कभी न लिखे।" }, small: true, line: 2 }
         say:
           - en: Choices, not compliments. And one real example beats ten nice adjectives.
             hi: तारीफ़ नहीं, चुनाव। और एक असली उदाहरण, दस अच्छे विशेषणों पर भारी पड़ता है।
-          - en: Next. A toothpaste called itself the world's number one. Its maker had to stop the ads, and pay ten lakh rupees. So what is the one sentence your AI must never write?
-            hi: आगे। एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर वन बताया। कंपनी को विज्ञापन रोकने पड़े, और दस लाख रुपये का जुर्माना भरना पड़ा। तो वह कौन-सा वाक्य है, जो आपके AI को कभी नहीं लिखना चाहिए?
-            speak: { hi: "आगे। एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर वन बताया। कंपनी को विज्ञापन रोकने पड़े, और दस लाख रुपये का जुर्माना भरना पड़ा। तो वह कौन-सा वाक्य है, जो आपके ए आई को कभी नहीं लिखना चाहिए?" }
+          - en: Next. A toothpaste called itself the world's number one. Its maker had to stop the ads, and pay ten lakh rupees.
+            hi: आगे। एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर वन बताया। कंपनी को विज्ञापन रोकने पड़े, और दस लाख रुपये का जुर्माना भरना पड़ा।
+          - en: So what is the one sentence your AI must never write?
+            hi: तो वह कौन-सा वाक्य है, जो आपके AI को कभी नहीं लिखना चाहिए?
+            speak: { hi: "तो वह कौन-सा वाक्य है, जो आपके ए आई को कभी नहीं लिखना चाहिए?" }

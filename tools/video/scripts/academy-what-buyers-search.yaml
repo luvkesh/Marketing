@@ -185,9 +185,12 @@ chapters:
           - { do: wait, target: { text: Cited in research, exact: true } }
         caption: { en: "Research › Search queries", hi: "Research › Search queries" }
         say:
-          - en: In AutoGrow X, open Research, then Search queries. This is what people typed into Google before they found you.
-            hi: AutoGrow X में Research खोलिए, फिर Search queries। यहाँ वह सब है जो लोगों ने आप तक पहुँचने से पहले Google में टाइप किया।
-            speak: { hi: "ऑटोग्रो एक्स में रिसर्च खोलिए, फिर सर्च क्वेरीज़। यहाँ वह सब है जो लोगों ने आप तक पहुँचने से पहले गूगल में टाइप किया।" }
+          - en: In AutoGrow X, open Research, then Search queries.
+            hi: AutoGrow X में Research खोलिए, फिर Search queries।
+            speak: { hi: "ऑटोग्रो एक्स में रिसर्च खोलिए, फिर सर्च क्वेरीज़।" }
+          - en: This is what people typed into Google before they found you.
+            hi: यहाँ वह सब है जो लोगों ने आप तक पहुँचने से पहले Google में टाइप किया।
+            speak: { hi: "यहाँ वह सब है जो लोगों ने आप तक पहुँचने से पहले गूगल में टाइप किया।" }
           - en: It arrives from Google Search Console, once you connect it. This demo business has one small sample report, three days of searches.
             hi: यह Google Search Console से आता है, जब आप उसे जोड़ देते हैं। इस डेमो बिज़नेस में एक छोटी सैंपल रिपोर्ट है, तीन दिन की खोजों की।
             speak: { hi: "यह गूगल सर्च कंसोल से आता है, जब आप उसे जोड़ देते हैं। इस डेमो बिज़नेस में एक छोटी सैंपल रिपोर्ट है, तीन दिन की खोजों की।" }
@@ -195,11 +198,11 @@ chapters:
             hi: और Search terms में आपका अपना नाम जाता है। तब Sunrise Holidays नाम की खोजें नई माँग से अलग गिनी जाती हैं।
             speak: { hi: "और सर्च टर्म्स में आपका अपना नाम जाता है। तब सनराइज़ हॉलिडेज़ नाम की खोजें नई माँग से अलग गिनी जाती हैं।" }
         steps:
-          - { do: ring, target: { text: "What people typed into Google before they found you", exact: false }, line: 0 }
-          - { do: zoom, target: { role: link, name: "2026-10-01 to 2026-10-03" }, scale: 1.7, line: 1 }
-          - { do: ring, target: { role: link, name: "2026-10-01 to 2026-10-03" }, line: 1 }
-          - { do: zoom, target: { role: heading, name: Search terms }, scale: 2, line: 2 }
-          - { do: ring, target: { text: sunrise holidays, exact: true }, line: 2 }
+          - { do: ring, target: { text: "What people typed into Google before they found you", exact: false }, line: 1 }
+          - { do: zoom, target: { role: link, name: "2026-10-01 to 2026-10-03" }, scale: 1.7, line: 2 }
+          - { do: ring, target: { role: link, name: "2026-10-01 to 2026-10-03" }, line: 2 }
+          - { do: zoom, target: { role: heading, name: Search terms }, scale: 2, line: 3 }
+          - { do: ring, target: { text: sunrise holidays, exact: true }, line: 3 }
       - id: ask-analyst
         type: app
         setup:
@@ -231,9 +234,12 @@ chapters:
           - { do: wait, target: { role: heading, name: Proposed findings } }
         caption: { en: "A demo answer", hi: "एक डेमो जवाब" }
         say:
-          - en: Here is a demo answer, on the real page. One topic it found. Cheap flights to Goa, marked Commercial. People comparing.
-            hi: यह एक डेमो जवाब है, असली पेज पर। उसे एक विषय मिला। Cheap flights to Goa, जिस पर Commercial लिखा है। यानी लोग तुलना कर रहे हैं।
-            speak: { hi: "यह एक डेमो जवाब है, असली पेज पर। उसे एक विषय मिला। चीप फ़्लाइट्स टू गोवा, जिस पर कमर्शियल लिखा है। यानी लोग तुलना कर रहे हैं।" }
+          - en: Here is a demo answer, on the real page. One topic it found.
+            hi: यह एक डेमो जवाब है, असली पेज पर। उसे एक विषय मिला।
+            speak: { hi: "यह एक डेमो जवाब है, असली पेज पर। उसे एक विषय मिला।" }
+          - en: Cheap flights to Goa, marked Commercial. People comparing.
+            hi: Cheap flights to Goa, जिस पर Commercial लिखा है। यानी लोग तुलना कर रहे हैं।
+            speak: { hi: "चीप फ़्लाइट्स टू गोवा, जिस पर कमर्शियल लिखा है। यानी लोग तुलना कर रहे हैं।" }
           - en: Under it, the real searches, copied exactly from the report. And the clicks and impressions are added by the app itself. The AI does not work them out.
             hi: उसके नीचे असली खोजें हैं, रिपोर्ट से जस की तस ली हुई। और क्लिक और इम्प्रेशन के आँकड़े ऐप ख़ुद जोड़ता है। उन्हें AI नहीं निकालता।
             speak: { hi: "उसके नीचे असली खोजें हैं, रिपोर्ट से जस की तस ली हुई। और क्लिक और इम्प्रेशन के आँकड़े ऐप ख़ुद जोड़ता है। उन्हें ए आई नहीं निकालता।" }
@@ -241,11 +247,11 @@ chapters:
             hi: वह यह भी बताता है कि किस बात का जवाब उसे नहीं मिला। जो खोजें बहुत कम लोग करते हैं, वे लिस्ट में आती ही नहीं।
         steps:
           - { do: zoom, target: { role: heading, name: Cheap flights to Goa }, scale: 1.6, line: 0 }
-          - { do: ring, target: { role: heading, name: Cheap flights to Goa }, line: 0 }
-          - { do: ring, target: { text: Commercial, exact: true }, line: 0 }
-          - { do: ring, target: { role: list, name: Search queries in this topic }, line: 1 }
-          - { do: ring, target: { text: "40 clicks, 1090 impressions", exact: false }, line: 1 }
-          - { do: ring, target: { text: Rare queries are not listed., exact: true }, line: 2 }
+          - { do: ring, target: { role: heading, name: Cheap flights to Goa }, line: 1 }
+          - { do: ring, target: { text: Commercial, exact: true }, line: 1 }
+          - { do: ring, target: { role: list, name: Search queries in this topic }, line: 2 }
+          - { do: ring, target: { text: "40 clicks, 1090 impressions", exact: false }, line: 2 }
+          - { do: ring, target: { text: Rare queries are not listed., exact: true }, line: 3 }
       - id: judge
         type: motion
         motion:

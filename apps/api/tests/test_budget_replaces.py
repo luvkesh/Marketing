@@ -300,7 +300,9 @@ async def test_a_raise_holds_only_what_the_new_budget_adds(
     assert raise_.request.decision == "allow"
     assert await used(test_db, org, b) == 4_050
     refused = await submit(test_db, org, ads(org, "r-4", spend(total=51)))
-    assert "has 50 of 4100" in refused.request.reasons[0]["message"]
+    assert refused.request.reasons[0]["message"].startswith(
+        "the hard budget “Paid media” has ₹0.50 of ₹41.00 left for 1 Jan 2027 to 31 Jan 2027;"
+    )
 
     # A second raise of the same campaign is weighed the same way: what it adds.
     again = await submit(
@@ -308,7 +310,7 @@ async def test_a_raise_holds_only_what_the_new_budget_adds(
     )
     # Both in doubt, either may run after the other: both count in full.
     assert codes(again) == ["budget_exceeded"]
-    assert again.request.reasons[0]["message"].endswith("could spend 2720 more")
+    assert again.request.reasons[0]["message"].endswith("could spend ₹27.20 more")
 
     # The reservations say what replaces what, and when it ran.
     await run(test_db, org, s3_store, raise_.request)

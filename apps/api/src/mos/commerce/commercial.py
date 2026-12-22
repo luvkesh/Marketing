@@ -404,6 +404,9 @@ async def summary(
             cac.notes.append(
                 f"Ad spend only: AI is billed in {billed}, shown on its own and not converted."
             )
+        elif realm == "demo":
+            # Sample numbers leave AI out (it is real money), not because there was none.
+            cac.notes.append("Sample numbers count no AI use: it is real money.")
         else:
             cac.notes.append("No AI use was recorded for this brand in these days.")
         cac = _finish(cac, win, realm, provisional)
@@ -457,9 +460,8 @@ async def summary(
             method=found.method,
         )
         coverage = None if found.coverage_percent is None else str(found.coverage_percent)
-        blocked = why or (
-            None if found.status == "ok" else f"{(found.reason or 'unavailable').capitalize()}."
-        )
+        reason = (found.reason or "Unavailable").rstrip(".")
+        blocked = why or (None if found.status == "ok" else f"{reason[:1].upper()}{reason[1:]}.")
         if blocked is not None:
             value = _none("first_party_roas", blocked, win, realm, context)
             roas.append(Roas(model, found.method, found.lookback_days, value, [], coverage))

@@ -359,7 +359,6 @@ const MESSAGES: Record<string, string> = {
   link_archived: "This link is archived.",
 };
 
-/** Turns an API problem into a message a person can act on. */
 /**
  * The API's own words for a refusal with no message here, as a sentence: its titles are
  * written for logs ("a theme with this name exists"), and a form should not show one bare.
@@ -372,23 +371,25 @@ export function sentence(title: string): string {
 }
 
 /**
- * What a form calls the API's fields ({ alpha: "Chance of a false winner" }), so a reason
- * names the field the person sees rather than the API's name for it.
+ * The form's own labels for the API's field names, e.g. `{ add: "Tag names" }` when the form
+ * sends what was typed in "Tag names" as `add`. A reason that names a field ("add can be at
+ * most 40 characters", "ordered_at is in the future") then names the field the person sees.
  */
 export type FieldLabels = Readonly<Record<string, string>>;
 
-export function problemState(
-  error: unknown,
-  fallback = "That did not work. Try again.",
-  labels: FieldLabels = {},
-): FormState {
+/**
+ * Turns an API problem into a message a person can act on.
+ * @param labels the form's labels for the API's field names (see `FieldLabels`); fields not
+ * listed are named from the API's name in plain words ("ordered_at" → "Ordered at").
+ */
+export function problemState(error: unknown, fallback = "That did not work. Try again.", labels?: FieldLabels): FormState {
   if (!isProblem(error)) return { error: fallback };
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
   }
   if (error.code === "percent_out_of_range") return { error: percentMessage(error.detail) };
   return {
-    error: MESSAGES[error.code] ?? (error.title ? sentence(relabel(error.title, labels)) : fallback),
+    error: MESSAGES[error.code] ?? (error.title ? plainReason(error.title, labels) : fallback),
     details: problemDetails(error.code, error.detail, error.title, labels),
   };
 }
@@ -425,9 +426,29 @@ function words(text: string): string {
   return text.replace(/\b([a-z]+(?:_[a-z0-9]+)+)\b/g, (m) => m.replaceAll("_", " ").replace(/ minor\b/, ""));
 }
 
-/** A service's own reason as a sentence a person reads. */
-export function plainReason(text: string): string {
-  return sentence(words(text.replace(/^Value error, /, "")));
+/**
+ * API field names in a reason replaced by the form's labels for them: a snake_case name
+ * anywhere ("ordered_at"), a one-word name ("text") only where it opens the reason, so
+ * ordinary words in it ("the text is too long") stay as they are.
+ */
+function labelled(text: string, labels?: FieldLabels): string {
+  if (!labels) return text;
+  return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)*\b/g, (m, at: number) =>
+    (m.includes("_") || at === 0) && Object.hasOwn(labels, m) ? (labels[m] ?? m) : m,
+  );
+}
+
+/** A service's reasons that read oddly to a person, reworded ("x is in the future"). */
+const REWORDED: [RegExp, string][] = [
+  [/^(.+) is in the future$/, "$1 can't be in the future"],
+  [/^(.+) needs a time zone \(for example [^)]*\)$/, "$1 needs a time zone"],
+];
+
+/** A service's own reason as a sentence a person reads, naming fields by the form's labels. */
+export function plainReason(text: string, labels?: FieldLabels): string {
+  let reason = text.replace(/^Value error, /, "").trim();
+  for (const [pattern, say] of REWORDED) reason = reason.replace(pattern, say);
+  return sentence(words(labelled(reason, labels)));
 }
 
 /**
@@ -455,27 +476,23 @@ const PYDANTIC: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Extra inputs are not permitted$/, () => "is not expected here"],
 ];
 
-function fieldReason(loc: unknown[], msg: string, labels: FieldLabels = {}): string {
+function fieldReason(loc: unknown[], msg: string, labels?: FieldLabels): string {
   const reason = msg.replace(/^Value error, /, "");
   const path = loc.filter((p) => p !== "body" && p !== "query" && p !== "path" && typeof p === "string") as string[];
   const field = path.at(-1);
-  if (!field) return plainReason(relabel(reason, labels));
-  const name = words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
-  const label = labels[field] ?? name.charAt(0).toUpperCase() + name.slice(1);
+  if (!field) return plainReason(reason, labels);
+  const own = labels?.[field];
+  const name = own ?? words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
+  const label = name.charAt(0).toUpperCase() + name.slice(1);
   for (const [pattern, say] of PYDANTIC) {
     const m = reason.match(pattern);
     if (m) return `${label} ${say(m)}.`;
   }
-  return `${label}: ${plainReason(reason)}`;
+  return `${label}: ${plainReason(reason, labels)}`;
 }
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
-function problemDetails(
-  code: string,
-  detail: unknown,
-  title?: string,
-  labels: FieldLabels = {},
-): string[] | undefined {
+function problemDetails(code: string, detail: unknown, title?: string, labels?: FieldLabels): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
@@ -497,10 +514,8 @@ function problemDetails(
   }
   const checked = code === "validation_failed" || code === "invalid_params";
   // A check of the service's own: its reason is plain text in the detail or the title.
-  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(relabel(detail, labels))];
-  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) {
-    return [plainReason(relabel(title, labels))];
-  }
+  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(detail, labels)];
+  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) return [plainReason(title, labels)];
   if (!Array.isArray(detail)) return undefined;
   const items = detail as Record<string, unknown>[];
   if (checked) {

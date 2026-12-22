@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 from pydantic import SecretStr
@@ -54,6 +55,20 @@ def test_an_address_that_is_not_plain_is_refused(given: str) -> None:
         ("919876543210", "91", "+919876543210"),
         ("0044 20 7946 0958", "91", "+442079460958"),
         ("(415) 555-2671", "1", "+14155552671"),
+        # The trunk 0 after the country code is dropped where the national plan uses one.
+        ("+44 020 7946 0958", "91", "+442079460958"),
+        ("+44 (0)20 7946 0958", "91", "+442079460958"),
+        ("+44 20 7946 0958", "91", "+442079460958"),
+        ("0044 (0)20 7946 0958", "91", "+442079460958"),
+        ("+49 (0)30 123456", "91", "+4930123456"),
+        ("+91 098765 43210", "91", "+919876543210"),
+        ("+61 (0)2 9374 4000", "91", "+61293744000"),
+        # Italy, San Marino and Côte d'Ivoire keep the 0: it is part of the number there.
+        ("+39 06 6982 1234", "91", "+390669821234"),
+        ("+378 0549 882 555", "91", "+3780549882555"),
+        ("+225 07 1234 5678", "91", "+2250712345678"),
+        # A country without a trunk 0 keeps what was written.
+        ("+1 415 555 2671", "91", "+14155552671"),
     ],
 )
 def test_a_phone_number_is_kept_in_e164(given: str, code: str, kept: str) -> None:
@@ -85,10 +100,17 @@ def test_hashes_are_keyed_by_organization_and_kind() -> None:
     assert "asha" not in one
 
 
-def test_import_dates_without_a_zone_are_utc() -> None:
+def test_import_dates_without_a_zone_are_read_in_the_given_zone() -> None:
     assert _when("2026-03-01") == datetime(2026, 3, 1, tzinfo=UTC)
     assert _when("2026-03-01T10:30:00") == datetime(2026, 3, 1, 10, 30, tzinfo=UTC)
     assert _when("2026-03-01T10:30:00+05:30") == datetime(2026, 3, 1, 5, 0, tzinfo=UTC)
+    # The brand's day: 1 March in New York starts at 05:00 UTC, in Kolkata at 18:30 the day before.
+    new_york, kolkata = ZoneInfo("America/New_York"), ZoneInfo("Asia/Kolkata")
+    assert _when("2026-03-01", new_york) == datetime(2026, 3, 1, 5, 0, tzinfo=UTC)
+    assert _when("2026-03-01", kolkata) == datetime(2026, 2, 28, 18, 30, tzinfo=UTC)
+    assert _when("2026-03-01T10:30:00", kolkata) == datetime(2026, 3, 1, 5, 0, tzinfo=UTC)
+    # A time with its own zone keeps it, whatever the brand's.
+    assert _when("2026-03-01T10:30:00Z", kolkata) == datetime(2026, 3, 1, 10, 30, tzinfo=UTC)
     with pytest.raises(addresses.AddressError):
         _when("1st March")
 

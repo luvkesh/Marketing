@@ -208,7 +208,7 @@ async def test_a_spend_is_held_in_every_enclosing_budget_and_window(
     more = spend(first=date(2027, 2, 1), total=200)
     refused = await submit(test_db, org, ads(org, "a-4", more))
     assert (refused.request.decision, codes(refused)) == ("deny", ["budget_exceeded"])
-    assert "has 100 of 500" in refused.request.reasons[0]["message"]
+    assert "has ₹1.00 of ₹5.00 left for 1 Feb 2027" in refused.request.reasons[0]["message"]
     assert await holds(test_db, org, refused.request.id) == []
     # 100 fits.
     fits = await submit(test_db, org, ads(org, "a-5", spend(first=date(2027, 2, 1), total=100)))

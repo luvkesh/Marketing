@@ -222,6 +222,7 @@ export function ActionForm({
         </>
       ) : (
         <>
+          {children}
           {restored === "update" && !state.error && !state.ok ? (
             <InlineAlert tone="info" title="The app was just updated, so the page reloaded. What you typed is back: press the button again." />
           ) : null}
@@ -261,7 +262,6 @@ export function ActionForm({
             </InlineAlert>
           ) : null}
           {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
-          {children}
           {(() => {
             const button = (
               <Button type="submit" variant={variant} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>

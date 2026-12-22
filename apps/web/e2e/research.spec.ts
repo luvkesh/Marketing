@@ -81,7 +81,7 @@ test("research: a demo KPI cited from Analytics supports grade A and stays badge
   const form = page.getByRole("region", { name: "Check a number" });
   await form.getByLabel("Number", { exact: true }).selectOption({ value: "ctr" });
   await form.getByLabel("From").fill("2026-11-01");
-  await form.getByLabel("To").fill("2026-11-30");
+  await form.getByLabel("To", { exact: true }).fill("2026-11-30");
   await form.getByLabel("Data", { exact: true }).selectOption({ value: "demo" });
   await form.getByRole("button", { name: "Calculate" }).click();
   await page.waitForURL(/calculation=/);

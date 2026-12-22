@@ -162,7 +162,7 @@ async def test_a_raise_past_a_hard_budget_is_refused_and_a_cut_frees_room_once_i
 
     raised = (await decide(t, c, kind="budget_change", budget_minor=300_000)).json()
     assert raised["status"] == "rejected"
-    assert raised["reason"].startswith("Your controls stopped it: budget 'Paid media' has")
+    assert raised["reason"].startswith("Your controls stopped it: the hard budget “Paid media” has")
     assert (await shown(t, c))["budget_minor"] == 200_000
     assert await used(t, test_db) == 3_500_000
 

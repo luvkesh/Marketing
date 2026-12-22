@@ -11,7 +11,7 @@ import type { Tone } from "@mos/ui";
 
 import { text } from "./form";
 import { kpiName } from "./kpi-names";
-import { formatMinor, toMinor } from "./money";
+import { exponent, formatMinor, toMinor } from "./money";
 import { placeLabel, placesProblem } from "./places";
 
 export type AdCampaign = Schemas["AdCampaignOut"];
@@ -201,9 +201,8 @@ export function decisionBody(form: FormData, currency: string): DecisionBody | {
   if ("error" in why) return why;
   const body: DecisionBody = { kind, version: Number(text(form, "version")), ...why };
   if (kind === "budget_change") {
-    const minor = toMinor(text(form, "budget"), currency);
-    if (minor === null || minor <= 0) return { error: `Write the new budget as an amount in ${currency}, such as 2500.` };
-    if (minor > MAX_BUDGET_MINOR) return { error: `The most a budget can be is ${formatMinor(MAX_BUDGET_MINOR, currency)}.` };
+    const minor = budgetAmount(text(form, "budget"), currency, `Write the new budget as an amount in ${currency}, such as 2500.`);
+    if (typeof minor !== "number") return minor;
     body.budget_minor = minor;
   }
   if (kind === "creative_swap") {
@@ -222,6 +221,27 @@ export function decisionBody(form: FormData, currency: string): DecisionBody | {
 
 /** The most a campaign's budget, or a budget, may hold (mos.ads.models.MAX_BUDGET_MINOR). */
 export const MAX_BUDGET_MINOR = 10 ** 15;
+
+const tooLarge = (currency: string) => ({
+  error: `That is more than any budget can hold (${formatMinor(MAX_BUDGET_MINOR, currency)}). Write a smaller amount.`,
+});
+
+/**
+ * A budget amount in minor units, or what is wrong with it: `notAmount` when it is not an
+ * amount, and "too large" for a number past what any budget holds (toMinor gives null
+ * for those too, so they are told apart here).
+ */
+export function budgetAmount(raw: string, currency: string, notAmount: string): number | { error: string } {
+  const minor = toMinor(raw, currency);
+  if (minor === null) {
+    const whole = /^\+?(\d+)(?:\.\d*)?$/.exec(raw.trim().replaceAll(",", ""))?.[1];
+    if (whole && BigInt(whole) * 10n ** BigInt(exponent(currency)) > BigInt(MAX_BUDGET_MINOR)) return tooLarge(currency);
+    return { error: notAmount };
+  }
+  if (minor <= 0) return { error: notAmount };
+  if (minor > MAX_BUDGET_MINOR) return tooLarge(currency);
+  return minor;
+}
 /** What is wrong with an audience, in plain words, before the API answers in field codes. */
 export function audienceProblem(a: AudienceIn): string | null {
   if (a.age_min > a.age_max) return "The youngest age must be at most the oldest.";
@@ -250,9 +270,8 @@ export function changeBody(form: FormData, currency: string): ChangeBody | { err
   }
   const amount = text(form, "budget").trim();
   if (amount) {
-    const minor = toMinor(amount, currency);
-    if (minor === null || minor <= 0) return { error: `Write the budget as an amount in ${currency}, such as 2000.` };
-    if (minor > MAX_BUDGET_MINOR) return { error: `The most a budget can be is ${formatMinor(MAX_BUDGET_MINOR, currency)}.` };
+    const minor = budgetAmount(amount, currency, `Write the budget as an amount in ${currency}, such as 2000.`);
+    if (typeof minor !== "number") return minor;
     body.budget_minor = minor;
   }
   const first = text(form, "first_day");
@@ -266,8 +285,8 @@ export function changeBody(form: FormData, currency: string): ChangeBody | { err
 /** A draft from the draft form. */
 export function draftBody(form: FormData): DraftBody | { error: string } {
   const currency = text(form, "currency").trim().toUpperCase();
-  const minor = toMinor(text(form, "budget"), currency);
-  if (minor === null || minor <= 0) return { error: `Write the budget as an amount in ${currency}, such as 2000.` };
+  const minor = budgetAmount(text(form, "budget"), currency, `Write the budget as an amount in ${currency}, such as 2000.`);
+  if (typeof minor !== "number") return minor;
   const kind = text(form, "budget_kind") === "lifetime" ? "lifetime" : "daily";
   const days = daysBetween(text(form, "first_day"), text(form, "last_day"));
   const most = kind === "daily" && days !== null && days > 0 ? minor * days : minor;
@@ -473,13 +492,29 @@ export function spendCheckLine(c: Pick<SpendCheck, "reported_minor" | "allowed_m
   return `${money(c.reported_minor)} reported, ${money(c.allowed_minor)} allowed: ${money(c.over_minor)} over`;
 }
 
+/** Our campaigns' names by the platform's id for them (`platform_ref`), to name a ref. */
+export function namesByRef(campaigns: readonly Pick<AdCampaign, "platform_ref" | "name">[]): Map<string, string> {
+  return new Map(campaigns.flatMap((c) => (c.platform_ref ? [[c.platform_ref, c.name] as [string, string]] : [])));
+}
+
+/**
+ * A platform campaign as people read it: our campaign's name when it was made here, else
+ * "campaign no. 20059666201", the trailing number of the platform's id
+ * ("customers/5231822284/campaigns/20059666201" for Google).
+ */
+export function campaignRefName(ref: string, names: ReadonlyMap<string, string>): string {
+  return names.get(ref) ?? `campaign no. ${ref.split("/").filter(Boolean).pop() ?? ref}`;
+}
+
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** The campaigns that spent past what they were allowed, and whether the product reserved for them. */
-export function overCampaigns(c: Pick<SpendCheck, "campaigns" | "currency">): string[] {
+export function overCampaigns(c: Pick<SpendCheck, "campaigns" | "currency">, names: ReadonlyMap<string, string> = new Map()): string[] {
   return c.campaigns
     .filter((x) => x.over_minor > 0)
     .map(
       (x) =>
-        `${x.campaign_ref}: ${formatMinor(x.over_minor, c.currency)} over${x.reserved ? "" : " (made on the platform itself, so nothing was set aside for it here)"}`,
+        `${capital(campaignRefName(x.campaign_ref, names))}: ${formatMinor(x.over_minor, c.currency)} over${x.reserved ? "" : " (made on the platform itself, so nothing was set aside for it here)"}`,
     );
 }
 
@@ -572,4 +607,16 @@ export function adGaps(creative: { text: string; images: readonly string[] } | u
   if (creative.images.length === 0) out.push("The post has no picture: an ad here shows one.");
   if (!linkHost(link)) out.push("Add where the ad links to: an https:// address.");
   return out;
+}
+
+/**
+ * A 422 `audience_not_offered` names what of the audience the platform does not take
+ * (`detail.refused`, such as "Google Ads ad groups take no languages here"): said as one
+ * sentence, or null when the detail has no such list.
+ */
+export function audienceRefused(detail: unknown): string | null {
+  const refused = typeof detail === "object" && detail !== null ? (detail as { refused?: unknown }).refused : undefined;
+  const parts = Array.isArray(refused) ? refused.filter((x): x is string => typeof x === "string" && x.trim() !== "") : [];
+  if (!parts.length) return null;
+  return `The platform does not take that audience: ${parts.join("; ")}.`;
 }

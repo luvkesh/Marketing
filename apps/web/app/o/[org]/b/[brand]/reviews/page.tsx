@@ -12,7 +12,9 @@ import {
   REVIEW_ROLES,
   channelLabel,
   flagLabel,
+  MAX_REPLY,
   maxReply,
+  shownFlags,
   reviewReplyStatus,
   reviewStatus,
   stars,
@@ -182,7 +184,7 @@ function ReviewItem({
           <span className="text-fg-muted">
             on {channelLabel(r.channel)} · {inZone(r.reviewed_at, zone)}
           </span>
-          {r.flags.map((f) => {
+          {shownFlags(r.flags, r.status).map((f) => {
             const l = flagLabel(f);
             return (
               <Badge key={f} tone={l.tone}>
@@ -229,7 +231,7 @@ function ReviewItem({
                     : "Sent as you, once your rules allow it."
               }
             >
-              <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit} required />
+              <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit ?? MAX_REPLY} required />
             </Field>
           </ActionForm>
         ) : null}

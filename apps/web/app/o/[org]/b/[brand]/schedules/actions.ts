@@ -60,7 +60,8 @@ export async function pauseTask(
   });
   if (result.error) return problemState(result.error);
   refresh(org, brand);
-  return { ok: "Paused. It will not run until someone resumes it." };
+  // The card says it at once ("Paused, so it does not run on its schedule"): no second sentence.
+  return {};
 }
 
 export async function resumeTask(org: string, brand: string, task: string): Promise<FormState> {

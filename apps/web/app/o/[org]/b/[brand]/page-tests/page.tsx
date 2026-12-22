@@ -99,7 +99,7 @@ export default async function PageTests({ params }: { params: Promise<{ org: str
               ? "Make one above to try a new version of a page."
               : canWrite
                 ? "Connect your website first; then you can try a new version of one of its pages here."
-                : "A test appears here once an owner, admin or marketer makes one."}
+                : "A test appears here once your Super Admin, an admin or a marketer makes one."}
           </EmptyState>
         </Card>
       ) : (

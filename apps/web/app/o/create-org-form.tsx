@@ -26,7 +26,7 @@ export function CreateOrganizationForm({ accounts = [] }: { accounts?: { slot: n
     >
       {state.error ? <InlineAlert tone="danger" title={state.error} /> : null}
       {accounts.length > 1 ? (
-        <Field id="account" label="Owned by" hint="The signed-in account that becomes its owner.">
+        <Field id="account" label="Owned by" hint="The signed-in account that becomes its Super Admin.">
           <Select id="account" name="account" defaultValue={String(accounts[0]?.slot ?? 0)}>
             {accounts.map((a) => (
               <option key={a.slot} value={String(a.slot)}>

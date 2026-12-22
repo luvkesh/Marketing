@@ -56,7 +56,11 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
     <>
       <PageHeader
         title="Connected accounts"
-        description="Press Connect, sign in on the platform's own page and pick your account. That's all. Only a person connects or disconnects one, and it is kept in the activity history. Practice accounts are badged and never mixed with real numbers."
+        description={`${
+          canManage
+            ? "Press Connect, sign in on the platform's own page and pick your account. That's all."
+            : "The accounts your AI team reads and posts through. Your Super Admin or an admin connects them."
+        } Only a person connects or disconnects one, and it is kept in the activity history. Practice accounts are badged and never mixed with real numbers.`}
       />
       {canManage && offers.length ? (
         <section aria-labelledby="add-account" className="mb-8 flex flex-col gap-3">

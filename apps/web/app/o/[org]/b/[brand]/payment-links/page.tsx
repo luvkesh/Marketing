@@ -186,7 +186,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
           <li>In Razorpay, open Account &amp; Settings, then Webhooks, and add a webhook with the address below.</li>
           <li>
-            {canSetPayee ? "Make a secret here and paste it as the webhook's Secret." : "An owner makes a secret here and pastes it as the webhook's Secret."}
+            {canSetPayee ? "Make a secret here and paste it as the webhook's Secret." : "Your Super Admin makes a secret here and pastes it as the webhook's Secret."}
           </li>
           <li>
             Tick the event <span className="font-medium">{provider.events.join(", ")}</span> and save.

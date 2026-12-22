@@ -7,6 +7,7 @@ import { Art } from "@/components/art";
 import { CONDITION_ART } from "@/lib/art";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
+import { channelName } from "@/lib/inbox";
 import { actionName, departmentName } from "@/lib/names";
 import {
   channelChoices,
@@ -228,7 +229,7 @@ export default async function PolicyRules({
                         <span className="font-medium text-fg">{actionName(d.action_type)}</span>
                         <span>
                           {departmentName(d.department)}
-                          {d.channel ? ` · ${d.channel}` : ""}
+                          {d.channel ? ` · ${channelName(d.channel)}` : ""}
                         </span>
                         <span>Decided: {DECISION_WORDS[d.decision] ?? d.decision}</span>
                       </div>

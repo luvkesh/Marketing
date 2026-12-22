@@ -295,7 +295,7 @@ export function pageLinkLabel(channel: Pick<FlowChannel, "name" | "page">): stri
 }
 
 /** What someone who may not connect accounts sees in place of "Connect …". */
-export const ASK_TO_CONNECT = "Ask an owner or admin to connect it under Connected accounts.";
+export const ASK_TO_CONNECT = "Ask your Super Admin or an admin to connect it under Connected accounts.";
 
 /** Channels with no flow in the app yet. */
 export const NOT_YET = ["Threads", "Pinterest", "Snapchat"] as const;

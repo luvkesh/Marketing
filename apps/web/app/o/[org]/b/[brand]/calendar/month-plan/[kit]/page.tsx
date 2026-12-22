@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, whoCan } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -307,7 +307,7 @@ export default async function MonthPlan({
                   ? `${does.join(" · ")}.`
                   : "Nothing here can be used. Reject it and plan the month again."}
                 {k.needs_strategy_approval
-                  ? " Approving a strategy is the owner's call."
+                  ? ` Approving it also approves the strategy, which ${whoCan("strategy.approve").replace(/^Your/, "your")} do.`
                   : ""}
               </p>
             </div>

@@ -9,7 +9,6 @@ import { api, data } from "@/lib/api";
 import { LEVEL_ART, actionArt, actionBrand } from "@/lib/art";
 import {
   BEHAVIOUR_LABEL,
-  CHANNEL_SUGGESTIONS,
   LEVELS,
   type Behaviour,
   changingGroups,
@@ -23,8 +22,8 @@ import {
 } from "@/lib/autonomy";
 import { brandTimeZone } from "@/lib/brand-time";
 import { problemState } from "@/lib/form";
-import { channelName } from "@/lib/inbox";
 import { actionName, departmentName } from "@/lib/names";
+import { channelChoices } from "@/lib/policies";
 import { dateOnly } from "@/lib/when";
 import { can, rightsIn, whoCan } from "@/lib/roles";
 
@@ -352,14 +351,15 @@ export default async function Autonomy({
                     </Select>
                   </Field>
                   <Field id="channel" label="Channel">
-                    <Input id="channel" name="channel" list="channel-list" placeholder="Every channel" defaultValue={scope?.channel ?? ""} />
-                    <datalist id="channel-list">
-                      {CHANNEL_SUGGESTIONS.map((c) => (
-                        <option key={c} value={c}>
-                          {channelName(c)}
+                    {/* A choice of the channels Rules offers too: a typed name could miss every channel. */}
+                    <Select id="channel" name="channel" defaultValue={scope?.channel ?? ""}>
+                      <option value="">Every channel</option>
+                      {channelChoices(scope?.channel ? [scope.channel] : []).map((c) => (
+                        <option key={c.value} value={c.value}>
+                          {c.label}
                         </option>
                       ))}
-                    </datalist>
+                    </Select>
                   </Field>
                   <Field id="action_type" label="One action">
                     <Select id="action_type" name="action_type" defaultValue={scope?.action_type ?? ""}>

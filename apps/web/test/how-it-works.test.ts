@@ -93,6 +93,6 @@ describe("how it works: links say where they go", () => {
     expect(pageLinkLabel({ name: "Email", page: "email" })).toBe("Open Email");
   });
   it("tells someone who may not connect accounts who can", () => {
-    expect(ASK_TO_CONNECT).toMatch(/owner or admin/);
+    expect(ASK_TO_CONNECT).toMatch(/your Super Admin or an admin/);
   });
 });

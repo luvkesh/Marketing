@@ -249,7 +249,9 @@ export default async function Team({
                     {i.status === "expired" ? "expired" : "expires"} {when(i.expires_at)}
                   </p>
                   {canChange(i.role) ? (
-                    <div className="flex flex-wrap items-start gap-2">
+                    // Both forms lay their buttons into this row (`contents`); what they answer
+                    // (a message, the new link) goes on its own full-width line under the buttons.
+                    <div className="flex flex-wrap items-start gap-2 [&>form>*:not(:last-child)]:order-last [&>form>*:not(:last-child)]:basis-full">
                       {/* The link is shown only once; a new one replaces the invitation, same role and brands. */}
                       <ActionForm
                         action={invite.bind(null, org, brand)}
@@ -257,7 +259,7 @@ export default async function Team({
                         submitAriaLabel={`New link for ${i.email}`}
                         pendingLabel="Making a link…"
                         variant="secondary"
-                        className="flex min-w-0 flex-col gap-2"
+                        className="contents"
                       >
                         <input type="hidden" name="renew" value="1" />
                         <input type="hidden" name="email" value={i.email} />
@@ -271,7 +273,7 @@ export default async function Team({
                         action={withdrawInvitation.bind(null, org, brand, i.id)}
                         submitLabel="Withdraw"
                         variant="secondary"
-                        className="flex"
+                        className="contents"
                       />
                     </div>
                   ) : null}
@@ -286,7 +288,7 @@ export default async function Team({
             <h2 className="font-medium">Invite someone</h2>
             <p className="text-[13px] text-fg-muted">
               You get a link to send them; no email is sent from here yet. They sign in with this email address to
-              accept. Inviting a Super Admin, admin or approver asks you to confirm it&apos;s you with your second factor. To
+              accept. Inviting a Super Admin, admin or approver asks you to confirm it&apos;s you with your sign-in code. To
               give someone one of your own roles, invite them as a viewer, then change their rights here once they join.
             </p>
             <ActionForm action={invite.bind(null, org, brand)} submitLabel="Create invitation" resetOnSuccess>

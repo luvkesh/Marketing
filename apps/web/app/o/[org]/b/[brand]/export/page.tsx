@@ -193,7 +193,7 @@ export default async function DataExportPage({
             <>
               <p className="text-sm">
                 Every brand, its content, connections, numbers and history are deleted 30 days after you ask, and the
-                members lose access. Until then the whole organization is paused and your Super Admin can cancel. Export
+                members lose access. Until then the whole organization is paused, and you can cancel the deletion here. Export
                 first if you need a copy. The activity history is kept, as the law and our retention policy require.
               </p>
               <ActionForm

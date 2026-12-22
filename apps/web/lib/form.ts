@@ -347,7 +347,7 @@ const MESSAGES: Record<string, string> = {
   task_removed: "This task was removed. Refresh the page.",
   run_exists: "This task is already running. Wait a moment and refresh the page.",
   brand_archived: "This brand is archived, so nothing in it can change.",
-  payee_required: "An owner must first say which UPI ID the business is paid on.",
+  payee_required: "Your Super Admin must first say which UPI ID the business is paid on.",
   invalid_upi_id: "A UPI ID looks like name@bank.",
   invalid_payee_name: "Give the name payers will see (up to 99 characters).",
   reference_taken: "A payment with this reference number is already counted.",

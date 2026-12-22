@@ -80,7 +80,7 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
     <>
       <PageHeader
         title="Scheduled tasks"
-        description="Routine work that runs itself: a results summary, a check for rising searches, a research question. Each runs with its owner's permissions and changes nothing outside the app."
+        description="Routine work that runs itself: a results summary, a check for rising searches, a research question. Each runs with the permissions of the person who set it up and changes nothing outside the app."
         actions={
           allowed.length ? (
             <NewScheduledTask

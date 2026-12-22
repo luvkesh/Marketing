@@ -51,6 +51,7 @@ import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
 import { useCoarsePointer } from "@/lib/pointer";
 import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
+import { count } from "@/lib/numbers";
 
 export interface ShellBrand {
   id: string;
@@ -106,6 +107,9 @@ export interface AccountLabels {
   role: string;
   switchBusiness: string;
   noBusinesses: string;
+  /** "1 more business" and "{count} more businesses", under the first few in the account menu. */
+  moreBusiness: string;
+  moreBusinesses: string;
   signedOut: string;
   addAccount: string;
   allBusinesses: string;
@@ -487,7 +491,9 @@ export function AppShell({
                         <DropdownMenuItem asChild>
                           <Link href="/o">
                             <Building2 aria-hidden="true" />
-                            {switchList.more === 1 ? "1 more business" : `${switchList.more} more businesses`}
+                            {switchList.more === 1
+                              ? labels.account.moreBusiness
+                              : labels.account.moreBusinesses.replace("{count}", count(switchList.more))}
                           </Link>
                         </DropdownMenuItem>
                       ) : null}

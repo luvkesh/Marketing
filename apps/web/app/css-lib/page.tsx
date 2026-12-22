@@ -359,7 +359,7 @@ export default function CssLibrary() {
               />
               <Segmented
                 name="lib-theme"
-                legend="Segmented"
+                legend="Segmented (one line; mos-scroll-x lets it scroll sideways when the options don't fit, and options with a hint wrap)"
                 defaultValue="auto"
                 options={[
                   { value: "auto", label: "System" },
@@ -665,19 +665,25 @@ export default function CssLibrary() {
                 <Button type="button">Continue</Button>
               </StepBar>
               <div>
-                {/* Sticky only within its own box here, so the example stays in place. */}
-                <div className="mos-ticked-bar" data-ticked="">
+                <div className="mos-ticked-bar">
                   <p className="mos-ticked-count">3 contacts ticked</p>
                   <p className="text-sm text-fg-muted">
                     Ticked bar (mos-ticked-bar, mos-ticked-count; TickedBar in apps/web): the actions for the rows ticked in a long
-                    list. It sits at the end of the list and, once a row is ticked (data-ticked), floats at the bottom of the screen
-                    with the count.
+                    list, at the end of the list. Once a row is ticked and this is out of view, the one-line mos-ticked-float
+                    below floats at the bottom of the screen with the count and a button that goes here.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="secondary">
                       Apply
                     </Button>
                   </div>
+                </div>
+                {/* Shown in place here; in a page it is fixed to the bottom of the screen. */}
+                <div className="mos-ticked-float relative! left-0! bottom-0! mt-3 transform-none!">
+                  <span className="mos-ticked-count">3 contacts ticked</span>
+                  <Button type="button" size="sm">
+                    Tag them
+                  </Button>
                 </div>
               </div>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">

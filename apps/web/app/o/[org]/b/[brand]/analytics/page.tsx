@@ -499,7 +499,8 @@ function Trend({
             </Disclosure>
             <Disclosure label="Show as a table" openLabel="Hide the table">
               <div className="mos-table-scroll">
-                <table className="w-full text-[13px]">
+                {/* In a narrow column each period is a short list, so See details stays in view. */}
+                <table className="mos-table-stack w-full text-[13px]">
                   <caption className="sr-only">{name} by {shown.granularity}</caption>
                   <thead>
                     <tr className="text-left text-fg-muted">
@@ -520,7 +521,7 @@ function Trend({
                         <th scope="row" className="py-2 pr-3 text-left font-normal">
                           {bucketLabel(p.period_start, trend.by)}
                         </th>
-                        <td className="py-2 pr-3">
+                        <td data-label="Value" className="py-2 pr-3">
                           <MetricValue
                             value={p.value.value}
                             status={p.value.status}

@@ -78,6 +78,21 @@ function scrollersOf(el: HTMLElement): HTMLElement[] {
   return found;
 }
 
+/**
+ * The top and bottom of the days a chip can be dropped on, on screen now: the page scrolls
+ * while dragging only as far as these days go, not on into the forms under the calendar.
+ */
+function daysSpan(): { top: number; bottom: number } | null {
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (const cell of document.querySelectorAll<HTMLElement>("[data-drop-day]")) {
+    const r = cell.getBoundingClientRect();
+    top = Math.min(top, r.top);
+    bottom = Math.max(bottom, r.bottom);
+  }
+  return Number.isFinite(top) ? { top, bottom } : null;
+}
+
 /** Where the page's sticky top bar ends: the finger scrolls up once it is near or over the bar. */
 function topInset(): number {
   const bar = document.querySelector<HTMLElement>("body header");
@@ -277,7 +292,10 @@ export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
         box.scrollBy(dx, dy);
         if (box.scrollLeft !== before[0] || box.scrollTop !== before[1]) moved = true;
       }
-      const dy = edgeStep(finger.y, top, window.innerHeight);
+      const span = daysSpan();
+      let dy = edgeStep(finger.y, top, window.innerHeight);
+      // Not past the last day (or above the first): nothing below them takes a drop.
+      if (span && ((dy > 0 && span.bottom <= window.innerHeight) || (dy < 0 && span.top >= top))) dy = 0;
       if (dy !== 0) {
         const before = window.scrollY;
         window.scrollBy(0, dy);

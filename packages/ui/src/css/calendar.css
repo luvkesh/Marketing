@@ -275,7 +275,7 @@ th.cal-weekday {
   z-index: 60;
   margin: 0;
   pointer-events: none;
-  opacity: 0.95;
+  opacity: 1;
   transition: none;
   box-shadow:
     0 0 0 2px var(--mos-accent),
@@ -406,9 +406,14 @@ th.cal-weekday {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A month day's one-line chip keeps room for its topic beside a tag. */
+/* A month day's chip keeps room for its topic: tags that don't fit beside it go to a line of
+   their own under it, instead of squeezing the topic to nothing. */
+.cal-chip[data-layout="cell"] {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
 .cal-chip[data-layout="cell"] .cal-chip-tag {
-  max-width: 55%;
+  max-width: 100%;
 }
 .cal-chip-tag[data-tone="success"] {
   --tag: var(--mos-success);
@@ -437,8 +442,12 @@ th.cal-weekday {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  flex: 1 1 3.5rem;
+  min-width: min(3.5rem, 100%);
   white-space: normal;
-  overflow-wrap: anywhere;
+  /* Whole words where they fit; only a word longer than the chip breaks. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 /* Planned for a time that has passed without going out: a warning edge, said in words in the
    chip's name and title. */

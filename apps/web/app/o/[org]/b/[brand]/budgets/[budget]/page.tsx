@@ -230,7 +230,7 @@ export default async function BudgetDetail({
                         </span>
                       </td>
                       <td data-label="Used" className="px-4 py-2 text-right tabular-nums">{money(w.used_minor)}</td>
-                      <td data-label="Left" className="px-4 py-2 text-right tabular-nums">{leftLine(w, b.currency)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{leftLine(w, b.currency)}</td>
                     </tr>
                   ))}
                 </tbody>

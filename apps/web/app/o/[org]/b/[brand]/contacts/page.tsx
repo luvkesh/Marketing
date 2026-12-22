@@ -336,7 +336,7 @@ export default async function Contacts({
             ) : null}
             {/* The ticks above join this form by its id. Once one is ticked the bar floats at the
                 bottom of the screen with the count, so a phone need not scroll past every row. */}
-            <TickedBar form={BULK} name="ids" one="contact" many="contacts">
+            <TickedBar form={BULK} name="ids" one="contact" many="contacts" go="Tag them">
               <ActionForm
                 id={BULK}
                 action={retagContacts.bind(null, org, brand)}

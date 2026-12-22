@@ -328,6 +328,14 @@ export default function CssLibrary() {
             <Field id="lib-date" label="Date that may be left empty (DateInput)" hint="Leave empty for no limit. mos-date with data-empty: Safari's painted-in date is hidden until focus.">
               <DateInput id="lib-date" name="lib_date" />
             </Field>
+            <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3">
+              <Field id="lib-currency-narrow" label="Narrow" hint="Under 12rem the name steps out.">
+                <CurrencyPicker id="lib-currency-narrow" name="lib_currency_narrow" defaultValue="INR" describedBy="lib-currency-narrow-hint" />
+              </Field>
+              <Field id="lib-price" label="Price">
+                <Input id="lib-price" inputMode="decimal" placeholder="1299" />
+              </Field>
+            </div>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />
             </Field>

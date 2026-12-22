@@ -225,10 +225,12 @@ async def test_holds_and_failures_say_why(
     async with tenant_session(ctx, test_db.app_maker) as s:
         waits = list(
             await s.scalars(
-                select(AuditEvent.data).where(
+                select(AuditEvent.data)
+                .where(
                     AuditEvent.entity_id == UUID(pub["id"]),
                     AuditEvent.action == engine.RATE_LIMITED_EVENT,
                 )
+                .order_by(AuditEvent.seq)
             )
         )
     assert [w["waits"] for w in waits] == list(range(1, MAX_ATTEMPTS))

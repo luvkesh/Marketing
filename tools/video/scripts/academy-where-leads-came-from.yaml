@@ -281,6 +281,7 @@ chapters:
         steps:
           - { do: zoom, target: { label: Name }, scale: 1.4, line: 0 }
           - { do: type, target: { label: Name }, text: "Goa family trip (school parents group)", line: 0 }
+          - { do: select, target: { label: "Where will you use it?" }, option: "WhatsApp message", line: 1 }
           - { do: ring, target: { label: "Where will you use it?" }, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { text: "23 clicks" }, line: 2 }

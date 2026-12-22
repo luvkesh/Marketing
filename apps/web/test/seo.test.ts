@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
+
+import { KPI_WORDS } from "@/lib/kpi-names";
 
 import { EVIDENCE_LABEL, before, evidenceByRef, fieldLabel, proposalSummary, type SeoProposal, type SeoSuggestion } from "@/lib/seo";
 
@@ -74,5 +79,16 @@ describe("the evidence's labels", () => {
     // The kind covers Search Console and Analytics accounts alike; the text names which.
     expect(EVIDENCE_LABEL.search).toBe("Page numbers");
     expect(EVIDENCE_LABEL.query).toBe("Google search");
+  });
+});
+
+describe("the page numbers an SEO request is given", () => {
+  it("use the names the change page shows", () => {
+    const source = readFileSync(join(__dirname, "../../api/src/mos/website/seo.py"), "utf8");
+    const start = source.indexOf("PLAIN_NAMES: Final");
+    const block = source.slice(start, source.indexOf("}", start));
+    const pairs = [...block.matchAll(/"([a-z_]+)": "([^"]+)"/g)];
+    expect(pairs.length).toBe(7);
+    for (const [, key = "", name] of pairs) expect(name).toBe(KPI_WORDS[key]?.plain);
   });
 });

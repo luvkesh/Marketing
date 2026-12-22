@@ -395,7 +395,7 @@ async def test_proposals_answer_the_evidence_and_become_site_change_drafts(
     )
     numbers = goa["evidence"][2]["text"]
     assert numbers.startswith(f"Numbers from {site['domain']}, 28 days from ")
-    assert "Page search click-through rate: " in numbers
+    assert "Click rate from Google to a page: " in numbers
     # Days as words, as the page shows them, and one full stop at the end.
     assert re.search(
         r"28 days from \d{1,2} [A-Z][a-z]{2} \d{4} to \d{1,2} [A-Z][a-z]{2} \d{4}: ", numbers

@@ -2798,6 +2798,27 @@ export interface paths {
         patch: operations["edit_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaign Entries
+         * @description Every calendar entry linked to the campaign, whatever its day or status, in time order
+         *     (at most 1,000): what cancelling the campaign must look at.
+         */
+        get: operations["list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
         parameters: {
             query?: never;
@@ -16698,6 +16719,36 @@ export interface components {
              */
             reserved: boolean;
         };
+        /**
+         * CampaignEntryOut
+         * @description A calendar entry linked to the campaign, with what it takes to change its status.
+         */
+        CampaignEntryOut: {
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Planned At
+             * Format: date-time
+             */
+            planned_at: string;
+            /** Series Id */
+            series_id: string | null;
+            /** Status */
+            status: string;
+            /** Timezone */
+            timezone: string;
+            /** Topic */
+            topic: string;
+            /** Version */
+            version: number;
+        };
         /** CampaignMessageOut */
         CampaignMessageOut: {
             /** Batch */
@@ -24041,6 +24092,13 @@ export interface components {
             objective_name: string | null;
             /** @description What the decision did. */
             outcome: components["schemas"]["KitOutcomeOut"] | null;
+            /**
+             * Pillar Names
+             * @description Theme key to name: the kit's own strategy and the approved strategies over the month.
+             */
+            pillar_names?: {
+                [key: string]: string;
+            };
             plan: components["schemas"]["KitPlanOut"] | null;
             /**
              * Reason
@@ -42721,6 +42779,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignEntryOut"][];
                 };
             };
             /** @description Validation Error */

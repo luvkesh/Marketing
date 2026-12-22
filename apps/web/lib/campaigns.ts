@@ -188,6 +188,7 @@ export function campaignTime(c: Pick<Campaign, "start_date" | "end_date" | "stat
     if (c.status === "active") return { label: `Started early · first day ${shortDay(c.start_date)}`, percent: c.end_date ? 0 : null };
     return { label: `Starts in ${count(start - now)}`, percent: c.end_date ? 0 : null };
   }
+  if (c.status === "planned" && now === start) return { label: "Starts today: press Start to run it", percent: c.end_date ? 0 : null };
   if (c.status === "planned") {
     const ended = c.end_date !== null && c.end_date !== undefined && now > days(c.end_date);
     return { label: ended ? "Its dates have passed and it was never started" : "Its start day has passed: press Start to run it", percent: null };
@@ -205,6 +206,11 @@ export function campaignTime(c: Pick<Campaign, "start_date" | "end_date" | "stat
  */
 export function campaignProblem(error: unknown): FormState {
   const state = problemState(error);
+  if (isProblem(error) && error.code === "posts_outside_dates" && Array.isArray(error.detail)) {
+    // Each post the new dates would leave out, by its day: the person moves or cancels them.
+    const posts = (error.detail as Record<string, unknown>[]).filter((p) => typeof p.day === "string");
+    return { ...state, details: posts.map((p) => `${dayLabel(String(p.day))}: ${String(p.topic ?? "a post")}`) };
+  }
   if (!isProblem(error) || error.code !== "outside_parent_dates") return state;
   const d = (error.detail ?? {}) as Record<string, unknown>;
   if (typeof d.start_date !== "string") return state;

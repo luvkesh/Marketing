@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 
 import { Art } from "@/components/art";
 import { CAMPAIGN_TYPES, type CampaignType } from "@/lib/campaigns";
+import { dayLabel } from "@/lib/periods";
 import {
   blankPart,
   MAX_PARTS,
@@ -39,6 +40,7 @@ interface FollowUp {
   hasGoal: boolean;
   series: string[];
   theme: string;
+  startDate: string;
 }
 
 export function Creator({ org, brand, choices, followUp }: { org: string; brand: string; choices: CreatorChoices; followUp: FollowUp | null }) {
@@ -85,6 +87,22 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
     setParts(s.parts.map((p) => ({ ...p })));
     setPreview(null);
     setMade(null);
+  };
+  // A series named after the campaign (as the weekly example is) follows the campaign's new
+  // name, and so does a theme that is the campaign's name: "Foodie Friday" never stays on a
+  // campaign the person named differently.
+  const rename = (next: string) => {
+    const old = name.trim();
+    setName(next);
+    if (!old) return;
+    setParts((ps) =>
+      ps.map((p) => ({
+        ...p,
+        name: p.name.trim() === old ? next : p.name,
+        theme: p.theme.trim() === old ? next : p.theme,
+      })),
+    );
+    setPreview(null);
   };
   const change = (i: number, over: Partial<PartDraft>) => {
     setParts((ps) => ps.map((p, k) => (k === i ? { ...p, ...over } : p)));
@@ -206,7 +224,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
           <FieldGroup title="The campaign" description="Its dates come from its posts." icon={<Art name="rocket" size={48} />}>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="series-name" label="Name">
-                <Input id="series-name" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
+                <Input id="series-name" value={name} maxLength={200} onChange={(e) => rename(e.target.value)} />
               </Field>
               <Field id="series-type" label="Type">
                 <Select id="series-type" value={type} onChange={(e) => setType(e.target.value as CampaignType)}>
@@ -273,7 +291,8 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
             i={i}
             p={p}
             total={parts.length}
-            followsOn={i > 0 || Boolean(followUp)}
+            followsOn={i > 0 || Boolean(followUp?.series.length)}
+            campaignStart={i === 0 && followUp && !followUp.series.length ? followUp.startDate : null}
             channels={choices.channels}
             onChange={(over) => change(i, over)}
             onRemove={() => {
@@ -360,7 +379,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
                     {part.posts.map((x) => (
                       <li key={x.number} className="camp-post">
                         <span className="camp-post-number">{x.number}</span>
-                        <span className="camp-post-when">{wallClock(x.planned_local)}</span>
+                        <span className="camp-post-when">{wallClock(x.planned_local, new Date().getFullYear())}</span>
                         <span className="camp-post-topic">{x.topic}</span>
                         <details>
                           <summary>What the AI writer is told</summary>
@@ -390,6 +409,7 @@ function PartForm({
   p,
   total,
   followsOn,
+  campaignStart,
   channels,
   onChange,
   onRemove,
@@ -398,6 +418,7 @@ function PartForm({
   p: PartDraft;
   total: number;
   followsOn: boolean;
+  campaignStart: string | null;
   channels: CreatorChoices["channels"];
   onChange: (over: Partial<PartDraft>) => void;
   onRemove: () => void;
@@ -468,7 +489,13 @@ function PartForm({
 
       {repeating ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={id("start")} label="First day" hint={followsOn ? "Empty: the day after the series before." : "Empty: from today."}>
+          <Field id={id("start")} label="First day" hint={
+              followsOn
+                ? "Empty: the day after the series before."
+                : campaignStart
+                  ? `Empty: from the campaign's first day, ${dayLabel(campaignStart)} (or today, once that has passed).`
+                  : "Empty: from today."
+            }>
             <Input id={id("start")} type="date" value={p.start} onChange={(e) => onChange({ start: e.target.value })} />
           </Field>
           {p.kind === "weekly" ? (

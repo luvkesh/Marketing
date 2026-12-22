@@ -197,6 +197,21 @@ def test_a_caption_stays_away_while_the_narrator_talks_about_what_it_would_cover
     assert app.caption_room(second.start + second.dur - 0.5) == 1
 
 
+def test_a_caption_comes_back_after_the_ring_and_not_for_a_moment(tmp_path: Path) -> None:
+    low, high = [320, 820, 300, 40], [320, 200, 300, 40]
+    first = {"step": 0, "do": "ring", "line": 0, "box": low}
+    app = _app([first, {"step": 1, "do": "ring", "line": 1, "box": high}], "wide", tmp_path, seconds=1.8)
+    ring, line = app.sp.events[0], app.sp.lines[0]
+    assert ring.t + RING > line.start + line.dur  # the ring outlasts the words about it
+    assert app.caption_room(ring.t + RING - 0.05) == 0
+    # A step at the end of a scene: the caption does not come back only to leave again.
+    app = _app([{"step": 0, "do": "ring", "line": 1, "box": low}], "wide", tmp_path, seconds=1.8)
+    ring = app.sp.events[0]
+    assert app.sp.end - (ring.t + RING) < 2.0
+    seen = [app.caption_room(ring.t + s / 10) for s in range(int((app.sp.end - ring.t) * 10))]
+    assert max(seen) == 0
+
+
 def _clip(path: Path, levels: list[int], kept: list[int] | None) -> None:
     out = cv2.VideoWriter(str(path), cv2.VideoWriter.fourcc(*"mp4v"), FPS, (64, 36))
     for level in levels:

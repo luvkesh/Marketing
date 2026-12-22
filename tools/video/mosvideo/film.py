@@ -182,6 +182,8 @@ RING_GAP = 5
 # screen readers are one pixel square).
 RING_LEAST = 8
 LATE = 0.9
+# How long a caption takes to go or come back, and the least time it is worth showing.
+CAPTION_FADE, CAPTION_LEAST = 0.35, 2.0
 # How fast a narrow film's camera travels along a target too wide to show whole (window
 # pixels a second), and the least and most time it takes.
 PAN_SPEED, PAN_LEAST, PAN_MOST = 110.0, 1.2, 3.5
@@ -517,7 +519,8 @@ class AppScene:
 
     def caption_room(self, t: float) -> float:
         """1, or less while a step works near the bottom of the screen, where the caption sits,
-        and for as long as the narrator is still on that step's line."""
+        for as long as the narrator is still on that step's line or its ring is shown. A
+        caption that would come back only to leave with the scene stays away."""
         rect = self.camera(t)
         room = 1.0
         if self.leave is not None and t > self.leave - 0.3:
@@ -534,9 +537,13 @@ class AppScene:
                 spoken = self.sp.lines[n].start + self.sp.lines[n].dur
                 then = steps[i + 1].t if i + 1 < len(steps) else spoken
                 until = max(until, min(spoken, then))
+            if cue.ev["do"] == "ring":
+                until = max(until, self.ring_end(cue.t) + CAPTION_FADE)
+            if until > self.sp.end - CAPTION_LEAST:
+                until = self.sp.end + CAPTION_FADE
             _, bottom = self._to_view((box[0], box[1] + box[3]), rect)
             if bottom > (self.shape.h - 170) * self.px and since < t < until:
-                room = min(room, 1 - ease(min(t - since, until - t) / 0.35))
+                room = min(room, 1 - ease(min(t - since, until - t) / CAPTION_FADE))
         return room
 
     def camera(self, t: float) -> Rect:

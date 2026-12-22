@@ -53,13 +53,20 @@ const tones = {
 
 export type Tone = keyof typeof tones;
 
-/** Status chip. Always carries text, never colour alone (WCAG 1.4.1). */
-export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
+/**
+ * Status chip. Always carries text, never colour alone (WCAG 1.4.1).
+ *
+ * A status is a word or two and stays on one line. `wrap` is for a chip that
+ * holds someone's own words (a title, an idea, a link): it may run onto more
+ * lines instead of running out of its card.
+ */
+export function Badge({ tone = "neutral", wrap = false, children }: { tone?: Tone; wrap?: boolean; children: ReactNode }) {
   return (
     <span
       data-slot="badge"
       className={cn(
         "inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium whitespace-nowrap",
+        wrap && "max-w-full rounded-[12px] whitespace-normal wrap-anywhere",
         tones[tone],
       )}
     >

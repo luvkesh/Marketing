@@ -70,10 +70,20 @@
   --mos-knob-sheen: rgb(255 255 255 / 0.6);
   --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.28), 0 2px 5px rgb(0 0 0 / 0.12);
   --mos-field: rgb(255 255 255 / 0.7);
-  /* Elevation: three soft levels (cards, popovers, panels). */
+  /* The arrow of a dropdown (mos-select), in the muted text colour of the theme. */
+  --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%2366666b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /*
+   * Elevation: three soft levels (cards, popovers, panels), and the lift under a card.
+   * Cards, tiles and panels stack with as little as 12px between them, and the next one
+   * (frosted, drawn later) hides whatever shadow reaches it. A shadow longer than the gap
+   * showed as a grey band cut off at the next card's edge (owner, 2026-12-22: "shadows are
+   * breaking"). So the lift, and every level a stacked surface uses (xs, sm, md), fades to
+   * nothing within 12px. Only lg, for what floats above the page (menus, dialogs), is long.
+   */
+  --mos-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 5px 12px -5px rgb(0 0 0 / 0.12);
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 10px rgb(0 0 0 / 0.04);
-  --mos-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.05), 0 4px 16px rgb(0 0 0 / 0.06);
-  --mos-shadow-md: 0 2px 6px rgb(0 0 0 / 0.04), 0 12px 32px -6px rgb(0 0 0 / 0.1);
+  --mos-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.05), 0 4px 12px -2px rgb(0 0 0 / 0.07);
+  --mos-shadow-md: 0 2px 6px rgb(0 0 0 / 0.05), 0 6px 14px -6px rgb(0 0 0 / 0.14);
   --mos-shadow-lg: 0 4px 12px rgb(0 0 0 / 0.06), 0 24px 56px -12px rgb(0 0 0 / 0.2);
 }
 
@@ -122,9 +132,11 @@
   --mos-knob-sheen: rgb(255 255 255 / 0.22);
   --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.7), 0 2px 5px rgb(0 0 0 / 0.5);
   --mos-field: rgb(255 255 255 / 0.06);
+  --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --mos-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 5px 12px -5px rgb(0 0 0 / 0.12);
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
   --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
-  --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 12px 32px -6px rgb(0 0 0 / 0.5);
+  --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 6px 14px -6px rgb(0 0 0 / 0.5);
   --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.75), 0 6px 12px -6px rgb(0 0 0 / 0.6);
 }
 
@@ -169,9 +181,11 @@
     --mos-knob-sheen: rgb(255 255 255 / 0.22);
     --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.7), 0 2px 5px rgb(0 0 0 / 0.5);
     --mos-field: rgb(255 255 255 / 0.06);
+    --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --mos-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 5px 12px -5px rgb(0 0 0 / 0.12);
     --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
     --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
-    --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 12px 32px -6px rgb(0 0 0 / 0.5);
+    --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 6px 14px -6px rgb(0 0 0 / 0.5);
     --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.75), 0 6px 12px -6px rgb(0 0 0 / 0.6);
   }
 }
@@ -339,7 +353,7 @@ em.mos-premium {
     box-shadow:
       var(--mos-liquid-shine),
       0 0 0 0.5px var(--mos-liquid-edge),
-      0 8px 32px -8px rgb(0 0 0 / 0.14);
+      var(--mos-lift);
   }
   /*
    * The shine: light caught in the top-left corner of the glass. Almost none in dark mode
@@ -375,7 +389,7 @@ em.mos-premium {
   box-shadow:
     var(--mos-liquid-shine),
     0 0 0 0.5px var(--mos-liquid-edge),
-    0 12px 40px -10px rgb(0 0 0 / 0.18);
+    var(--mos-lift);
 }
 .mos-glass-stat {
   min-width: 9.5rem;
@@ -429,7 +443,8 @@ em.mos-premium {
 .mos-segmented > [aria-current="page"] {
   color: var(--mos-text);
   background: var(--mos-liquid-fill);
-  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), 0 2px 8px rgb(0 0 0 / 0.12);
+  /* The track scrolls sideways, so it clips: the pill's shadow fits inside its 4px padding. */
+  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
 /* A strong chosen state for toggle pills and tabs inside a mos-segmented track
@@ -464,7 +479,7 @@ em.mos-premium {
   box-shadow:
     inset 0 0 0 1.5px #e8b54a,
     inset 0 1px 0 rgb(255 255 255 / 0.25),
-    0 2px 8px rgb(7 112 77 / 0.3);
+    0 1px 3px rgb(7 112 77 / 0.3);
 }
 .mos-segmented > [aria-pressed="true"]::after,
 .mos-segmented > [aria-selected="true"]::after {
@@ -502,6 +517,32 @@ em.mos-premium {
 .mos-segmented-even > a {
   justify-content: center;
   padding-inline: 0.375rem;
+}
+
+/*
+ * A dropdown (Select in @mos/ui). The browser's own arrow sits hard against the rounded end of
+ * the field and ignores its padding (owner, 2026-12-22: "dropdowns are broken"), so the field
+ * draws its own arrow with room on its right, and a long choice ends in "…" before the arrow.
+ * A list box (multiple or size) has no arrow. Where the system forces its own colours the
+ * browser's arrow comes back, because a background picture is not drawn there.
+ */
+.mos-select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem;
+  background-image: var(--mos-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1rem;
+  text-overflow: ellipsis;
+}
+@media (forced-colors: active) {
+  .mos-select:not([multiple]):not([size]) {
+    appearance: auto;
+    -webkit-appearance: auto;
+    padding-right: 0.875rem;
+    background-image: none;
+  }
 }
 
 /* A liquid glass range slider: a slim emerald track and a clear glass pill knob that the
@@ -714,8 +755,8 @@ input[type="radio"] {
     inset 0 1px 0 rgb(255 236 170 / 0.75),
     inset 0 -1px 0 rgb(0 0 0 / 0.2),
     0 0 0 1px rgb(212 167 58 / 0.25),
-    0 6px 18px -6px rgb(5 92 64 / 0.6),
-    0 2px 10px -4px rgb(212 167 58 / 0.5);
+    0 4px 10px -4px rgb(5 92 64 / 0.5),
+    0 2px 6px -3px rgb(212 167 58 / 0.5);
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
 }
 [data-slot="button"].bg-accent-fill:hover {
@@ -753,15 +794,19 @@ input[type="radio"] {
   box-shadow:
     var(--mos-liquid-shine),
     0 0 0 0.5px var(--mos-liquid-edge),
-    0 8px 32px -8px rgb(0 0 0 / 0.14);
+    var(--mos-lift);
   transition:
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.25s ease;
 }
+/* A raised tile sits among its neighbours, so its shadow stays short too (see --mos-lift). */
 .tile-link:hover,
 .tile-link:focus-within {
   transform: translateY(-3px);
-  box-shadow: var(--mos-shadow-lg);
+  box-shadow:
+    var(--mos-liquid-shine),
+    0 0 0 0.5px var(--mos-liquid-edge),
+    var(--mos-shadow-md);
 }
 .tile-lead {
   background:

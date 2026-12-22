@@ -53,7 +53,7 @@ chapters:
         steps:
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true } }
           - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 0 }
-          - { do: type, target: { label: A link or an idea }, text: A GTA 6 style meme, line: 1 }
+          - { do: type, target: { label: Your idea }, text: A GTA 6 style meme, line: 1 }
           - { do: type, target: { label: What to take from it (optional) }, text: The bold caption over a game-style scene, line: 2 }
           - { do: click, target: { role: button, name: Add it }, line: 3 }
           - { do: wait, target: { testid: inspiration } }

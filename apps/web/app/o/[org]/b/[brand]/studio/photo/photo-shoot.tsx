@@ -245,7 +245,7 @@ export function PhotoShoot({
         <Card className="flex flex-col gap-4 rounded-[22px]">
           <StepTitle n={1}>Your photo</StepTitle>
           {photos.length ? (
-            <div role="radiogroup" aria-label="Photo" className="flex gap-3 overflow-x-auto pb-1">
+            <div role="radiogroup" aria-label="Photo" className="-mx-2 -mt-2 flex gap-3 overflow-x-auto px-2 pb-2 pt-2">
               <PhotoChoice name="A new photo" checked={picked === ""} onChoose={() => setPicked("")}>
                 <span className="grid h-full place-items-center bg-accent/10 text-accent">
                   <Plus aria-hidden="true" className="size-6" />

@@ -1,8 +1,9 @@
 "use client";
 
 import { Button, Field, InlineAlert, Input, Select } from "@mos/ui";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
 import { INSPIRATION_TAG, SOURCES } from "@/lib/inspirations";
@@ -37,14 +38,33 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  // The chosen picture, shown small in the zone so it is plain which one is about to be added.
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
 
   function pick(f: File | undefined | null) {
     setDone(null);
+    // The picture is kept here, not in the input, so the same file can be chosen again later.
+    if (input.current) input.current.value = "";
     if (!f) return;
     if (!imageType(f)) return setError("Use a PNG, JPEG or WebP picture.");
     if (f.size > maxBytes) return setError("The picture is larger than the upload limit.");
     setError(null);
     setFile(f);
+  }
+
+  /** Takes the chosen picture out again, before anything is uploaded. */
+  function remove() {
+    setFile(null);
+    setError(null);
+    setDone(null);
+    if (input.current) input.current.value = "";
   }
 
   function dropped(e: DragEvent<HTMLDivElement>) {
@@ -112,6 +132,7 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
       <div
         className="mos-drop"
         data-over={over ? "true" : "false"}
+        data-chosen={file ? "true" : "false"}
         data-testid="inspiration-drop"
         onDragOver={(e) => {
           e.preventDefault();
@@ -120,13 +141,33 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
         onDragLeave={() => setOver(false)}
         onDrop={dropped}
       >
-        <strong>{file ? file.name : "Drop a picture here"}</strong>
-        <span>{file ? "Say what it is below, then add it." : "A competitor's post, an ad you liked, a meme going round. Or tap to choose one."}</span>
+        {file && preview ? (
+          <>
+            <Image src={preview} alt="" width={88} height={88} unoptimized className="mos-drop-thumb" />
+            <strong className="mos-drop-file">{file.name}</strong>
+            <span>Say what it is below, then add it.</span>
+            <div className="mos-drop-buttons">
+              <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => input.current?.click()}>
+                Choose another
+              </Button>
+              <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={remove}>
+                Remove the picture
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <strong>Drop a picture here</strong>
+            <span>A competitor&apos;s post, an ad you liked, a meme going round. Or tap to choose one.</span>
+          </>
+        )}
+        {/* The title replaces the browser's own "No file chosen" tip. */}
         <input
+          ref={input}
           type="file"
-          name="file"
           accept={IMAGE_TYPES.join(",")}
           aria-label="Choose a picture"
+          title="Choose a picture"
           onChange={(e) => pick(e.currentTarget.files?.[0])}
         />
       </div>

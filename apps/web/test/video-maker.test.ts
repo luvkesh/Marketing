@@ -6,7 +6,9 @@ import {
   findingPlace,
   formatsFrom,
   placeOf,
+  platformSoundFrom,
   SCENE_CAMERAS,
+  soundValue,
   storyboardFrom,
   totalSeconds,
   voiceLabel,
@@ -70,6 +72,17 @@ describe("video maker plan form", () => {
     expect([board.ending.logo_reveal, board.ending.logo_place, board.ending.logo_size]).toEqual([true, "upper", "large"]);
     const none = storyboardFrom(form({ logo_end: "none", logo_size: "huge" })).ending;
     expect([none.logo_reveal, none.logo_place, none.logo_size]).toEqual([false, "with_words", "medium"]);
+  });
+
+  it("names a trending Instagram sound only when the picker's value is one", () => {
+    const value = soundValue({ audio_id: "1234567890", title: "Monsoon Nights", artist: "Arijit Example" });
+    expect(storyboardFrom(form({ platform_sound: value })).platform_sound).toEqual({
+      platform: "instagram",
+      audio_id: "1234567890",
+      title: "Monsoon Nights",
+      artist: "Arijit Example",
+    });
+    expect([platformSoundFrom(""), platformSoundFrom("{"), platformSoundFrom('{"audio_id":"x1","title":"A"}')]).toEqual([null, null, null]);
   });
 
   it("keeps the lines said aloud and the voice-over's language and voice", () => {

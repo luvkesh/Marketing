@@ -40,6 +40,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from mos.audit import service as audit
 from mos.brand import service as brand_service
 from mos.catalog.models import Product
+from mos.core import page_refs
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.money import to_minor
@@ -272,6 +273,23 @@ def compare(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
     return changes
 
 
+def found_of(scan: BrandScan) -> dict[str, Any]:
+    """What a scan found, with each logo and photo at the address a browser loads. Scans
+    made before 2026-12-22 read a picture written with escaped slashes
+    (``\\/\\/cdn.example.com/a.png``) as a path of the site itself, an address that answers
+    with a web page; setup then showed "Can't show this one". Such a stored address is read
+    again here (``page_refs.reread``), so those scans show and keep their pictures without
+    a new scan. Everything else comes back as stored."""
+    found = dict(scan.found or {})
+    for kind in ("logos", "images"):
+        seen: dict[str, dict[str, Any]] = {}
+        for item in found.get(kind) or []:
+            url = page_refs.reread(str(item["url"]))
+            seen.setdefault(url, {**item, "url": url})
+        found[kind] = list(seen.values())
+    return found
+
+
 # --- the scan -------------------------------------------------------------------------------
 
 
@@ -369,7 +387,7 @@ async def scan(
             pages_scanned=len(pages),
             found=found,
             previous_scan_id=previous.id if previous is not None and pages else None,
-            changes=compare(previous.found, found) if previous is not None and pages else None,
+            changes=compare(found_of(previous), found) if previous is not None and pages else None,
             applied={},
             data_realm=await svc.org_realm(session, ctx),
         )
@@ -527,7 +545,7 @@ async def keep(
         raise not_found("brand scan")
     if row.status != "scanned":
         raise ProblemError(409, "scan_failed", "this scan found nothing to keep")
-    found = row.found
+    found = found_of(row)
     colors = _picked(found, "colors", picks.colors)
     fonts = _picked(found, "fonts", picks.fonts)
     logos = _picked(found, "logos", picks.logos)

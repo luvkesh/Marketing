@@ -16,7 +16,9 @@ import sys
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import urldefrag, urljoin, urlsplit
+from urllib.parse import urldefrag, urlsplit
+
+from mos.core import page_refs
 
 MAX_TEXT = 1000
 MAX_URL = 2000
@@ -118,7 +120,7 @@ class _Facts(HTMLParser):
 
     def _resolve(self, href: str) -> str | None:
         try:
-            resolved, _ = urldefrag(urljoin(self.base, href.strip()))
+            resolved, _ = urldefrag(page_refs.join(self.base, href))
             scheme = urlsplit(resolved).scheme.lower()
         except ValueError:
             return None

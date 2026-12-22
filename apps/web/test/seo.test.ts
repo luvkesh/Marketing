@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { before, evidenceByRef, fieldLabel, proposalSummary, type SeoProposal, type SeoSuggestion } from "@/lib/seo";
+import { EVIDENCE_LABEL, before, evidenceByRef, fieldLabel, proposalSummary, type SeoProposal, type SeoSuggestion } from "@/lib/seo";
 
 function proposal(status: SeoProposal["status"]): SeoProposal {
   return {
@@ -66,5 +66,13 @@ describe("SEO proposals", () => {
     expect(fieldLabel("other")).toBe("other");
     expect(before("  ")).toBe("(empty)");
     expect(before("Home")).toBe("Home");
+  });
+});
+
+describe("the evidence's labels", () => {
+  it("do not call an Analytics account's numbers Google search numbers", () => {
+    // The kind covers Search Console and Analytics accounts alike; the text names which.
+    expect(EVIDENCE_LABEL.search).toBe("Page numbers");
+    expect(EVIDENCE_LABEL.query).toBe("Google search");
   });
 });

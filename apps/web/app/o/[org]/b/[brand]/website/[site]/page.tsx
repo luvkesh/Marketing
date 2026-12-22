@@ -6,6 +6,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
 import { platformLabel } from "@/lib/integrations";
+import { cannotRead } from "@/lib/page-numbers";
 import { inZone } from "@/lib/publishing";
 import { day } from "@/lib/research";
 import { proposalSummary, SEO_STATUS } from "@/lib/seo";
@@ -35,7 +36,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
   const base = `/o/${org}/b/${brand}/website`;
   const client = await api(`${base}/${siteId}`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
-  const [brandRow, me, site, changes, vitals, connectors, pageAccounts, audits, openIssues, fixedIssues, seo] = await Promise.all([
+  const [brandRow, me, site, changes, vitals, connectors, pageAccounts, audits, openIssues, fixedIssues, seo, brandAccounts] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } }).then(data),
@@ -55,6 +56,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
       })
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
   ]);
   const vitalsPlatforms = connectors
     .filter((c) => c.web_vitals && c.connectable)
@@ -198,6 +200,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         brand={brand}
         siteId={siteId}
         found={pageAccounts}
+        unreadable={cannotRead(pageAccounts, brandAccounts, connectors, site)}
         role={role}
         active={site.status === "active"}
       />

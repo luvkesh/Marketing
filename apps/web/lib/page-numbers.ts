@@ -94,3 +94,31 @@ export function offered(found: SitePageAccounts): { account: PageAccount; linked
     ...found.choices.filter((c) => !linked.has(c.id)).map((account) => ({ account, linked: false })),
   ];
 }
+
+/**
+ * The brand's page numbers accounts that are not offered for a site, each with why: the API
+ * offers only those whose property is the site's address (a Search Console property of
+ * another site, or an ID that is not an address, reads none of its pages).
+ */
+export function cannotRead(
+  found: SitePageAccounts,
+  accounts: readonly { id: string; platform: string; display_name: string; account_ref: string; status: string; data_realm: string }[],
+  connectors: readonly { platform: string; page_numbers?: boolean }[],
+  site: { domain: string; data_realm: string },
+): { id: string; display_name: string; platform: string; reason: string }[] {
+  const readers = new Set(connectors.filter((c) => c.page_numbers).map((c) => c.platform));
+  const shown = new Set([...found.accounts, ...found.choices].map((a) => a.id));
+  return accounts
+    .filter((a) => readers.has(a.platform) && a.status !== "revoked" && !shown.has(a.id))
+    .map((a) => ({
+      id: a.id,
+      display_name: a.display_name,
+      platform: a.platform,
+      reason:
+        a.data_realm !== site.data_realm
+          ? a.data_realm === "demo"
+            ? "It has demo numbers, and this site is real."
+            : "It has real numbers, and this site is a demo."
+          : `It reads “${a.account_ref}”, not this site's address (${site.domain}).`,
+    }));
+}

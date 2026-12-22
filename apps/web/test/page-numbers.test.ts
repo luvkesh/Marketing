@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dayLabel, offered, trackedText, windowLabel, windowValue } from "@/lib/page-numbers";
+import { cannotRead, dayLabel, offered, trackedText, windowLabel, windowValue } from "@/lib/page-numbers";
 
 const value = (over: Partial<Parameters<typeof windowValue>[0]> = {}) => ({
   status: "ok" as const,
@@ -67,6 +67,30 @@ describe("page numbers", () => {
     expect(offered(found).map((o) => [o.account.id, o.linked])).toEqual([
       ["linked", true],
       ["other", false],
+    ]);
+  });
+});
+
+describe("accounts that cannot read a site", () => {
+  it("are listed with why, and the offered ones are not", () => {
+    const offeredOne = account("ga");
+    const found = { site_id: "s", accounts: [], choices: [offeredOne], max_accounts: 4 };
+    const brandAccounts = [
+      { id: "ga", platform: "simulated_analytics", display_name: "Main analytics", account_ref: "x", status: "connected", data_realm: "demo" },
+      { id: "sc", platform: "simulated_search_console", display_name: "SC", account_ref: "sc-t5", status: "connected", data_realm: "demo" },
+      { id: "wp", platform: "simulated_wordpress", display_name: "Main site", account_ref: "wp", status: "connected", data_realm: "demo" },
+      { id: "old", platform: "simulated_search_console", display_name: "Old", account_ref: "a.example", status: "revoked", data_realm: "demo" },
+      { id: "real", platform: "search_console", display_name: "Real", account_ref: "sc-domain:x.example", status: "connected", data_realm: "live" },
+    ];
+    const connectors = [
+      { platform: "simulated_analytics", page_numbers: true },
+      { platform: "simulated_search_console", page_numbers: true },
+      { platform: "search_console", page_numbers: true },
+      { platform: "simulated_wordpress", page_numbers: false },
+    ];
+    expect(cannotRead(found, brandAccounts, connectors, { domain: "hill.example", data_realm: "demo" })).toEqual([
+      { id: "sc", display_name: "SC", platform: "simulated_search_console", reason: "It reads “sc-t5”, not this site's address (hill.example)." },
+      { id: "real", display_name: "Real", platform: "search_console", reason: "It has real numbers, and this site is a demo." },
     ]);
   });
 });

@@ -153,7 +153,7 @@ export function PowersGrid() {
           trends and analytics.
         </p>
       </div>
-      <div className="sg-marquee sg-montage mx-auto mt-14 max-w-6xl">
+      <div className="sg-marquee sg-montage mx-auto max-w-6xl">
         <ul className="sg-marquee-track">
           {[...POWERS, ...POWERS].map((p, i) => (
             <li key={`${p.title}-${i}`} aria-hidden={i >= POWERS.length ? true : undefined} className="sg-montage-tile">

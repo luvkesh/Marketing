@@ -2314,8 +2314,8 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 
 - PR "Browser tests that failed by chance on a busy CI runner" (2026-12-22; tests only, no app code).
   - `e2e/sales.spec.ts` failed on PR 505 and, the day before, on an unrelated dependency PR, at the step that opens the sample sales. Cause, reproduced locally: the test clicked "Show sample sales", waited 3 s for the address to change and clicked again; a second click on the link starts the page load over, so whenever the sample page took more than 3 s it never opened (page load held to 5 s: 14 clicks in 40 s and never open; one click: open in 5.2 s). Each click now gets 15 s; the retry stays for the dropped-click case it was written for.
-  - `e2e/whatsapp.spec.ts` and the second test of `e2e/workflows.spec.ts` ran out of the default 60 s (whatsapp on two branches the same morning, both while waiting for a new brief to open). They take about 25 s and 18 s alone and now have 120 s, like the other long specs.
-  - Verified: the sales and workflows tests pass locally; lint clean. The whatsapp test could not be run to its end locally (the local stack runs workers the CI job does not), so only its time limit changed.
+  - The second test of `e2e/workflows.spec.ts` ran out of the default 60 s on this PR's first run. It takes about 18 s alone and now has 120 s, like the other long specs. (`e2e/whatsapp.spec.ts` failed the same way on two branches that morning; PR 501 gave it 120 s first, and this PR keeps that line as it is.)
+  - Verified: the sales and workflows tests pass locally; lint clean.
   - Not done, cause not found: in the run where whatsapp.spec failed, the web server logged one `fetch failed` / `ECONNRESET` from a Studio server action just before, so the API dropped that connection. Ruled out locally: Node's fetch reusing a connection uvicorn had closed after its 5 s keep-alive (stalling the process across that window still gave a clean request). `website-content.spec.ts` timed out once on another PR although it already has 120 s; not looked into.
 
 ## Outstanding

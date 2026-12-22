@@ -14,6 +14,7 @@ from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.money import CurrencyCode
+from mos.core.names import VisibleName
 from mos.measurement.registry import registry
 from mos.objectives import service as svc
 from mos.objectives.models import CATEGORIES, BusinessObjective
@@ -37,7 +38,7 @@ GOAL_YEARS = 10
 
 
 class ObjectiveIn(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: VisibleName = Field(min_length=1, max_length=200)
     category: Category
     # As long as the form allows: the goal goes into agent context.
     description: str | None = Field(default=None, max_length=2000)

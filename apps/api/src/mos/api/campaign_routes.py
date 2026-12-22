@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.core.names import VisibleName
 from mos.planning import campaigns as svc
 from mos.planning import repeat as repeats
 from mos.planning import series as series_svc
@@ -33,7 +34,7 @@ KpiKey = Annotated[str, Field(min_length=1, max_length=60)]
 
 class CampaignIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    name: str = Field(min_length=1, max_length=200)
+    name: VisibleName = Field(min_length=1, max_length=200)
     campaign_type: CampaignType
     description: str | None = Field(default=None, max_length=5000)
     start_date: date
@@ -223,7 +224,7 @@ MAX = series_svc.MAX_POSTS
 
 class PostSeriesEventIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    name: str = Field(min_length=1, max_length=120, examples=["Mumbai Indians vs Chennai"])
+    name: VisibleName = Field(min_length=1, max_length=120, examples=["Mumbai Indians vs Chennai"])
     starts_at: datetime = Field(description="Wall-clock start in the brand's time zone.")
 
 
@@ -269,7 +270,7 @@ class PostSeriesPartIn(BaseModel):
 
 class CampaignSeriesIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    name: str = Field(min_length=1, max_length=200)
+    name: VisibleName = Field(min_length=1, max_length=200)
     campaign_type: CampaignType = "other"
     description: str | None = Field(default=None, max_length=5000)
     objective_id: UUID = Field(description="The goal every post serves.")

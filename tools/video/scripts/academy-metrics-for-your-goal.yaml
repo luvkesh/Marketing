@@ -276,9 +276,12 @@ chapters:
             say_as: { lead: to-lead }
           - en: Set the target, five hundred.
             hi: टारगेट रखिए, पाँच सौ।
-          - en: Then press Currency, search for rupee, and pick Indian Rupee.
-            hi: फिर Currency दबाइए, rupee खोजिए, और Indian Rupee चुनिए।
-            speak: { hi: "फिर करेंसी दबाइए, रुपी खोजिए, और इंडियन रुपी चुनिए।" }
+          - en: Then press Currency, and search for rupee.
+            hi: फिर Currency दबाइए, और rupee खोजिए।
+            speak: { hi: "फिर करेंसी दबाइए, और रुपी खोजिए।" }
+          - en: Choose INR, the Indian Rupee.
+            hi: INR, यानी Indian Rupee, चुनिए।
+            speak: { en: "Choose I.N.R., the Indian Rupee.", hi: "आई एन आर, यानी इंडियन रुपी, चुनिए।" }
           - en: There is no starting point yet, so you say why, in your own words.
             hi: शुरुआती स्थिति अभी नहीं है, तो उसकी वजह अपने शब्दों में लिखिए।
           - en: And the page promises, a missing starting point is never treated as zero.
@@ -289,9 +292,9 @@ chapters:
           - { do: type, target: { label: Target, exact: true }, text: "500", line: 1 }
           - { do: click, target: { label: Currency, exact: true }, line: 2 }
           - { do: type, target: { role: combobox, name: Search currencies }, text: "rupee", line: 2 }
-          - { do: click, target: { css: "[role=option]:has-text('Indian Rupee')" }, line: 2 }
-          - { do: type, target: { label: "No starting point? Say why" }, text: "First campaign: no enquiries from ads yet", line: 3 }
-          - { do: ring, target: { text: "A missing starting point is never treated as zero.", exact: true }, line: 4 }
+          - { do: click, target: { css: "[role=option]:has-text('Indian Rupee')" }, line: 3 }
+          - { do: type, target: { label: "No starting point? Say why" }, text: "First campaign: no enquiries from ads yet", line: 4 }
+          - { do: ring, target: { text: "A missing starting point is never treated as zero.", exact: true }, line: 5 }
       - id: results-page
         type: app
         route: /analytics?days=7&sample=1

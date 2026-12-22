@@ -224,23 +224,31 @@ chapters:
         route: /creators
         caption: { en: "Creators: the fit score, not the follower count", hi: "Creators: फ़ॉलोअर की गिनती नहीं, फ़िट स्कोर" }
         say:
-          - en: Now turn the profile into topics, and open Creators. These are practice creators, badged Demo data, scored on two topics. Family trips, and beaches.
-            hi: अब प्रोफ़ाइल को विषयों में बदलिए, और Creators खोलिए। ये अभ्यास के क्रिएटर हैं, जिन पर Demo data लिखा है, और स्कोर दो विषयों पर है। फ़ैमिली ट्रिप, और बीच।
-            speak: { hi: "अब प्रोफ़ाइल को विषयों में बदलिए, और क्रिएटर्स खोलिए। ये अभ्यास के क्रिएटर हैं, जिन पर डेमो डेटा लिखा है, और स्कोर दो विषयों पर है। फ़ैमिली ट्रिप, और बीच।" }
+          - en: Now open Creators, and turn the profile into topics.
+            hi: अब Creators खोलिए, और प्रोफ़ाइल को विषयों में बदलिए।
+            speak: { hi: "अब क्रिएटर्स खोलिए, और प्रोफ़ाइल को विषयों में बदलिए।" }
+          - en: These are practice creators, badged Demo data, scored on two topics. Family trips, and beaches.
+            hi: ये अभ्यास के क्रिएटर हैं, जिन पर Demo data लिखा है, और स्कोर दो विषयों पर है। फ़ैमिली ट्रिप, और बीच।
+            speak: { hi: "ये अभ्यास के क्रिएटर हैं, जिन पर डेमो डेटा लिखा है, और स्कोर दो विषयों पर है। फ़ैमिली ट्रिप, और बीच।" }
           - en: Here is a star with four lakh fifty four thousand followers. Fit, zero out of a hundred.
             hi: यह रहा एक स्टार, चार लाख चौवन हज़ार फ़ॉलोअर वाला। फ़िट, सौ में से शून्य।
           - en: And here is Slow Miles With Kids. Thirty one thousand followers. Fit, a hundred out of a hundred!
             hi: और यह है Slow Miles With Kids। इकतीस हज़ार फ़ॉलोअर। फ़िट, सौ में से सौ!
             speak: { hi: "और यह है स्लो माइल्स विद किड्स। इकतीस हज़ार फ़ॉलोअर। फ़िट, सौ में से सौ!" }
         steps:
-          - { do: ring, target: { text: "Demo data", nth: 0 }, line: 0 }
-          - { do: scroll, target: { css: "[data-testid=creator]:has-text('Jetset Explorer Official')" }, line: 1 }
-          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Jetset Explorer Official')" }, scale: 1.5, line: 1 }
-          - { do: ring, target: { text: "Fit 0 of 100" }, line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
-          - { do: scroll, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, line: 2 }
-          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, scale: 1.5, line: 2 }
-          - { do: ring, target: { text: "Fit 100 of 100", exact: true }, line: 2 }
+          - { do: ring, target: { label: "Topics" }, line: 0 }
+          - { do: scroll, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, line: 1 }
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs')" }, scale: 1.5, line: 1 }
+          # The badge beside the numbers: a phone film shows it together with the creator's name.
+          - { do: ring, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=Demo data", nth: 1 }, line: 1 }
+          - { do: ring, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids') >> text=Posts about family trips, beaches." }, line: 1 }
+          - { do: scroll, target: { css: "[data-testid=creator]:has-text('Jetset Explorer Official')" }, line: 2 }
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Jetset Explorer Official')" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { text: "Fit 0 of 100" }, line: 2 }
+          - { do: zoom, scale: 1, line: 3 }
+          - { do: scroll, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, line: 3 }
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, scale: 1.5, line: 3 }
+          - { do: ring, target: { text: "Fit 100 of 100", exact: true }, line: 3 }
       - id: why-fit
         type: app
         caption: { en: "Why this fit: every point shows its reason", hi: "Why this fit: हर पॉइंट की वजह सामने" }

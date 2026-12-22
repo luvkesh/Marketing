@@ -22,7 +22,12 @@ export const STATUS: Record<ExportStatus, { label: string; tone: Tone }> = {
 
 /** While one is queued or being made, the page refreshes itself to show when it is ready. */
 export function inProgress(exports: readonly DataExport[]): boolean {
-  return exports.some((e) => e.status === "queued" || e.status === "running");
+  return exports.some((e) => (e.status === "queued" || e.status === "running") && !e.stalled);
+}
+
+/** An export queued or being made far longer than usual (the API says so): asking again stops it. */
+export function stalled(exports: readonly DataExport[]): boolean {
+  return exports.some((e) => (e.status === "queued" || e.status === "running") && e.stalled);
 }
 
 /** "812 bytes", "4.2 KB", "13.0 MB" (1 KB = 1,024 bytes). */

@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { DownloadButton } from "@/components/download-button";
 import { api, data } from "@/lib/api";
-import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
+import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCount, stalled, STATUS } from "@/lib/exports";
 
 import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -52,7 +52,10 @@ export default async function DataExportPage({
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/deletion", orgPath).then((r) => data(r, base)),
   ]);
+  // A stuck export (queued or being made far longer than usual) stops the polling and lets
+  // the owner start again, which stops it.
   const busy = inProgress(exports);
+  const stuck = stalled(exports);
 
   return (
     <>
@@ -85,6 +88,13 @@ export default async function DataExportPage({
           </Disclosure>
           {busy ? (
             <p className="text-sm">An export is being made. You can ask for another once it is finished.</p>
+          ) : stuck ? (
+            <>
+              <InlineAlert tone="warning" title="This export is taking longer than usual">
+                It may have stopped. You can start again: the stuck export is stopped and a new one is made.
+              </InlineAlert>
+              <ActionForm action={requestExport.bind(null, org, brand)} submitLabel="Start again" pendingLabel="Asking…" />
+            </>
           ) : (
             <ActionForm action={requestExport.bind(null, org, brand)} submitLabel="Export all data" pendingLabel="Asking…" />
           )}
@@ -114,6 +124,7 @@ export default async function DataExportPage({
                     <td className="px-4 py-2">
                       <Badge tone={STATUS[e.status].tone}>{STATUS[e.status].label}</Badge>
                       {e.status === "failed" && e.error ? <p className="mt-1 text-[13px] text-danger">{e.error}</p> : null}
+                      {e.stalled ? <p className="mt-1 text-[13px] text-fg-muted">Taking longer than usual</p> : null}
                     </td>
                     <td className="px-4 py-2 text-fg-muted">
                       {e.size_bytes !== null ? (

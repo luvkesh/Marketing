@@ -12,6 +12,11 @@ in full, and only the rest is carried forward: spending the platforms report bey
 was set aside, and money set aside for days already gone. When all that is used is set
 aside for later days there is no rate at all, and what is used now is what is used on the
 window's last day.
+
+Nor is money held for an action that has not reported spending (``spent_minor``, what the
+platforms reported in the window): a hold for one day's spend, spread over the days gone,
+read as a daily rate it never was. Only reported spend is carried forward; held money
+beyond it counts once.
 """
 
 from dataclasses import dataclass
@@ -43,15 +48,27 @@ class Pace:
 
 
 def pace(
-    *, start: date, end: date, limit_minor: int, used_minor: int, today: date, ahead_minor: int = 0
+    *,
+    start: date,
+    end: date,
+    limit_minor: int,
+    used_minor: int,
+    today: date,
+    ahead_minor: int = 0,
+    spent_minor: int | None = None,
 ) -> Pace:
     """``end`` is excluded, as in a budget window. ``ahead_minor`` is the part of
-    ``used_minor`` set aside for days still to come."""
+    ``used_minor`` set aside for days still to come; ``spent_minor``, when given, what the
+    platforms reported spending in the window: no more than that is read as a rate."""
     days_total = (end - start).days
     days_elapsed = min(max((today - start).days + 1, 0), days_total)
     used = max(used_minor, 0)
     ahead = min(max(ahead_minor, 0), used)
     gone = used - ahead
+    if spent_minor is not None:
+        # Held money nobody has reported spending is counted once, like ``ahead``.
+        gone = min(gone, max(spent_minor, 0))
+        ahead = used - gone
     percent = used * 100 // limit_minor if limit_minor > 0 else (100 if used else 0)
     threshold = next((t for t in THRESHOLDS if percent >= t), None)
 

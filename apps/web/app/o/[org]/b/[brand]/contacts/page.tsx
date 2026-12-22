@@ -161,7 +161,7 @@ export default async function Contacts({
                 </SheetHeader>
                 <div className="flex flex-col gap-4 px-5 pb-6">
                   <ActionForm action={importContacts.bind(null, org, brand)} submitLabel="Import" pendingLabel="Importing…">
-                    <CsvFileField id="file" label="CSV file (up to 2 MB)" />
+                    <CsvFileField id="file" label="CSV file" />
                     <Field id="import-tags" label="Tags for everyone (optional)">
                       <Input id="import-tags" name="tags" maxLength={400} />
                     </Field>

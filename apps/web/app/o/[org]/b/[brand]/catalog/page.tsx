@@ -215,7 +215,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
               price, unit_cost, availability. Rows with a product code already here are updated. Any error rejects the whole file.
             </p>
             <ActionForm action={importProducts.bind(null, org, brand)} submitLabel="Import" variant="secondary" resetOnSuccess>
-              <CsvFileField id="csv" label="CSV file (up to 2 MB)" required className="py-1.5" />
+              <CsvFileField id="csv" label="CSV file" required className="py-1.5" />
             </ActionForm>
           </Card>
         </div>

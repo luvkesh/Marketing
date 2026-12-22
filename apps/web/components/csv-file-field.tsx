@@ -3,7 +3,7 @@
 import { Field, Input } from "@mos/ui";
 import { useState } from "react";
 
-import { csvTooBig } from "@/lib/csv-file";
+import { CSV_MAX_BYTES, csvTooBig, megabytes } from "@/lib/csv-file";
 
 /**
  * A CSV file field for an import. A file too big is said beside the field as soon as it is
@@ -12,7 +12,7 @@ import { csvTooBig } from "@/lib/csv-file";
 export function CsvFileField({ id, label, required, className }: { id: string; label: string; required?: boolean; className?: string }) {
   const [error, setError] = useState<string | undefined>(undefined);
   return (
-    <Field id={id} label={label} error={error}>
+    <Field id={id} label={label} hint={`Up to ${megabytes(CSV_MAX_BYTES)}.`} error={error}>
       <Input
         id={id}
         name="file"

@@ -267,7 +267,7 @@ export default async function Sales({
                   <option value="conversions">Leads and sign-ups</option>
                 </Select>
               </Field>
-              <CsvFileField id="file" label="CSV file (up to 2 MB)" />
+              <CsvFileField id="file" label="CSV file" />
             </ActionForm>
           </Card>
           <Card role="region" aria-labelledby="sales-sample" className="flex flex-col gap-3">

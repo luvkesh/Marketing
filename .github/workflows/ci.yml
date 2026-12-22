@@ -337,7 +337,11 @@ jobs:
       - name: Python dependency audit
         run: |
           uv export --all-packages --frozen --no-hashes --no-emit-workspace -o /tmp/requirements.txt
-          uvx pip-audit -r /tmp/requirements.txt --strict
+          # TEMPORARY (owner's choice, 2026-12-22): skip one Pillow notice, a crash in ImageMath,
+          # which the app never uses, published with no fixed release. Remove both --ignore-vuln
+          # flags in the PR that bumps Pillow in uv.lock to the first release that fixes it.
+          uvx pip-audit -r /tmp/requirements.txt --strict \
+            --ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:

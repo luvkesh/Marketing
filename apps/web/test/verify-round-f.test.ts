@@ -39,7 +39,10 @@ describe("verifier's second pass", () => {
   });
 
   it("tells only people who may ask to pick a plan below", () => {
-    expect(read(`${brand}/plan/page.tsx`)).toMatch(/canAsk\s*\?\s*"To change it, pick a plan below\."\s*:[\s\S]*?"Your Super Admin or an admin can ask to change it\."/);
+    const page = read(`${brand}/plan/page.tsx`);
+    expect(page).toMatch(/canAsk\s*\?\s*"To change it, pick a plan below\."\s*:\s*notAsking/);
+    // Who asks is named from the rights, own roles too (v1-N07).
+    expect(page).toContain('whoCan("org.update"');
   });
 
   it("tells the Super Admin they can cancel a deletion themselves", () => {

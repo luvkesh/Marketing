@@ -87,12 +87,24 @@ function listed(items: readonly string[], last = "and"): string {
  * "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that
  * hold a permission, from the matrix above so the sentence cannot drift from the rights, and
  * the business's own active roles that hold it ("people with the “Writer” role"). To the
- * Super Admin the first part reads "You".
+ * Super Admin the first part reads "You"; to an admin (any built-in role that holds it) it
+ * reads "You, your Super Admin, other admins …".
  */
 export function whoCan(permission: string, context: WhoCanContext = {}): string {
-  const roles = Object.entries(ROLE_PERMISSIONS)
+  const holders = Object.entries(ROLE_PERMISSIONS)
     .filter(([, rights]) => rights.has(permission))
-    .map(([role]) => (role === "owner" && context.reader === "owner" ? "you" : (ROLE_PLURAL[role] ?? role)));
+    .map(([role]) => role);
+  // A reader whose own built-in role holds it is named first, and the rest of their role
+  // are "other admins": an admin is never told that "admins" do what they do themself.
+  const reader = context.reader && context.reader !== "owner" && holders.includes(context.reader) ? context.reader : null;
+  const roles = holders.map((role) =>
+    role === "owner" && context.reader === "owner"
+      ? "you"
+      : role === reader
+        ? `other ${ROLE_PLURAL[role] ?? role}`
+        : (ROLE_PLURAL[role] ?? role),
+  );
+  if (reader) roles.unshift("you");
   const own = (context.roles ?? [])
     .filter((r) => (r.status ?? "active") === "active" && r.permissions.includes(permission))
     .map((r) => `“${r.name}”`);

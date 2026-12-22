@@ -3,10 +3,10 @@ import Link from "next/link";
 import { Fragment } from "react";
 
 import { ActionForm } from "@/components/action-form";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 const CREATED_BY: Record<string, string> = { user: "saved by a person", agent: "written by the AI", system: "made by the app" };
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { languageLabel } from "@/lib/languages";
 import { human } from "@/lib/objectives";
 import { BUSINESS_MODEL_LABEL, BUSINESS_MODELS } from "@/lib/onboarding";
@@ -51,11 +51,12 @@ export default async function CompanyProfile({
   const base = `/o/${org}/b/${brand}/company`;
   const client = await api(base);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [current, versions, me, languages] = await Promise.all([
+  const [current, versions, me, languages, roles] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile/versions", path).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", path).then((r) => r.data ?? null),
+    ownRoles(client, org),
   ]);
   // Everyone reads the profile; only roles that may change it get working fields.
   const canWrite = can(rightsIn(me, org), "company.write");
@@ -83,7 +84,9 @@ export default async function CompanyProfile({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="min-w-0">
           {!canWrite ? (
-            <p className="mb-4 text-[13px] text-fg-muted">Your Super Admin, admins and marketers change the profile.</p>
+            <p className="mb-4 text-[13px] text-fg-muted">
+              {whoCan("company.write", { roles, reader: roleIn(me, org) })} change the profile.
+            </p>
           ) : null}
           <fieldset disabled={!canWrite} className="contents">
           <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save profile">

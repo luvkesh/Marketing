@@ -199,6 +199,7 @@ export function PlanChoices({
   brand,
   choices,
   canAsk,
+  notAsking,
   choose,
   usage,
 }: {
@@ -206,6 +207,8 @@ export function PlanChoices({
   brand: string;
   choices: Choices;
   canAsk: boolean;
+  /** For someone who may not ask: who does (from the rights), or why not here. */
+  notAsking: string;
   choose: string | undefined;
   /** What the business uses now (GET /plan's limits), to warn before a smaller plan. */
   usage: Usage;
@@ -236,7 +239,7 @@ export function PlanChoices({
           Prices are in rupees, before {gst(choices.gst_basis_points)} GST.{" "}
           {canAsk
             ? "Pick a plan to send a request; we set it up with you."
-            : "Only your Super Admin or an admin can ask to change the plan."}
+            : notAsking}
         </p>
       </div>
       {request ? (

@@ -12050,6 +12050,28 @@
         "title": "CampaignSeriesIn",
         "type": "object"
       },
+      "CampaignSeriesListOut": {
+        "properties": {
+          "campaign_id": {
+            "format": "uuid",
+            "title": "Campaign Id",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesOut"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "series"
+        ],
+        "title": "CampaignSeriesListOut",
+        "type": "object"
+      },
       "CampaignSeriesOut": {
         "properties": {
           "campaign": {
@@ -74098,6 +74120,82 @@
       }
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series": {
+      "get": {
+        "description": "The series of up to 100 campaigns at once, in the order asked, so a list of\ncampaigns reads them in one call (not one per campaign). Campaigns without series, or\nnot of this brand, come back with none.",
+        "operationId": "list_series_of_campaigns_api_v1_orgs__org_id__brands__brand_id__campaign_series_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "title": "Campaign Id",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignSeriesListOut"
+                  },
+                  "title": "Response List Series Of Campaigns Api V1 Orgs  Org Id  Brands  Brand Id  Campaign Series Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Series Of Campaigns",
+        "tags": [
+          "campaigns"
+        ]
+      },
       "post": {
         "description": "A new planned campaign of post series, every post a planned calendar entry with notes\nfor the AI writer. Nothing is written, published or sent.",
         "operationId": "create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post",
@@ -74237,7 +74335,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
       "get": {
-        "description": "Tree order: each campaign, then its sub-campaigns, by start date.",
+        "description": "Tree order: each campaign, then its sub-campaigns, by start date. ``limit`` and\n``offset`` read one page of that order (all of it by default).",
         "operationId": "list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get",
         "parameters": [
           {
@@ -74284,6 +74382,36 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           }
         ],

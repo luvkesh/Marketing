@@ -123,10 +123,14 @@ async def list_campaigns(
     s: Read,
     maker: Maker,
     status: Annotated[list[Status] | None, Query()] = None,
+    limit: Annotated[int | None, Query(ge=1, le=1000)] = None,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> list[CampaignOut]:
-    """Tree order: each campaign, then its sub-campaigns, by start date."""
+    """Tree order: each campaign, then its sub-campaigns, by start date. ``limit`` and
+    ``offset`` read one page of that order (all of it by default)."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await svc.tree(session, s.brand_id, status)
+        rows = rows[offset : None if limit is None else offset + limit]
         return [
             CampaignOut.model_validate(c).model_copy(update={"depth": depth}) for c, depth in rows
         ]
@@ -470,6 +474,34 @@ async def list_campaign_series(campaign_id: UUID, s: Read, maker: Maker) -> list
     async with tenant_session(s.ctx, maker) as session:
         rows = await series_svc.of_campaign(session, s.brand_id, campaign_id)
         return [_series_out(x, entries) for x, entries in rows]
+
+
+# The most campaigns one batch read of series takes (a page of the campaigns list).
+SERIES_BATCH_MAX = 100
+
+
+class CampaignSeriesListOut(BaseModel):
+    campaign_id: UUID
+    series: list[PostSeriesOut]
+
+
+@router.get("/campaign-series", response_model=list[CampaignSeriesListOut])
+async def list_series_of_campaigns(
+    s: Read,
+    maker: Maker,
+    campaign_id: Annotated[list[UUID], Query(min_length=1, max_length=SERIES_BATCH_MAX)],
+) -> list[CampaignSeriesListOut]:
+    """The series of up to 100 campaigns at once, in the order asked, so a list of
+    campaigns reads them in one call (not one per campaign). Campaigns without series, or
+    not of this brand, come back with none."""
+    async with tenant_session(s.ctx, maker) as session:
+        found = await series_svc.of_campaigns(session, s.brand_id, campaign_id)
+    return [
+        CampaignSeriesListOut(
+            campaign_id=c, series=[_series_out(x, entries) for x, entries in found.get(c, [])]
+        )
+        for c in dict.fromkeys(campaign_id)
+    ]
 
 
 @router.post("/campaigns/{campaign_id}/series/preview", response_model=PostSeriesPreviewOut)

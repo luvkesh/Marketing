@@ -2741,7 +2741,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Series Of Campaigns
+         * @description The series of up to 100 campaigns at once, in the order asked, so a list of
+         *     campaigns reads them in one call (not one per campaign). Campaigns without series, or
+         *     not of this brand, come back with none.
+         */
+        get: operations["list_series_of_campaigns_api_v1_orgs__org_id__brands__brand_id__campaign_series_get"];
         put?: never;
         /**
          * Create Campaign Series
@@ -2784,7 +2790,8 @@ export interface paths {
         };
         /**
          * List Campaigns
-         * @description Tree order: each campaign, then its sub-campaigns, by start date.
+         * @description Tree order: each campaign, then its sub-campaigns, by start date. ``limit`` and
+         *     ``offset`` read one page of that order (all of it by default).
          */
         get: operations["list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get"];
         put?: never;
@@ -16963,6 +16970,16 @@ export interface components {
             objective_id: string;
             /** Parts */
             parts: components["schemas"]["PostSeriesPartIn"][];
+        };
+        /** CampaignSeriesListOut */
+        CampaignSeriesListOut: {
+            /**
+             * Campaign Id
+             * Format: uuid
+             */
+            campaign_id: string;
+            /** Series */
+            series: components["schemas"]["PostSeriesOut"][];
         };
         /** CampaignSeriesOut */
         CampaignSeriesOut: {
@@ -42520,6 +42537,40 @@ export interface operations {
             };
         };
     };
+    list_series_of_campaigns_api_v1_orgs__org_id__brands__brand_id__campaign_series_get: {
+        parameters: {
+            query: {
+                campaign_id: string[];
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSeriesListOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post: {
         parameters: {
             query?: never;
@@ -42596,6 +42647,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: ("planned" | "active" | "on_hold" | "completed" | "cancelled")[] | null;
+                limit?: number | null;
+                offset?: number;
             };
             header?: never;
             path: {

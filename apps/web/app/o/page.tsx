@@ -31,13 +31,13 @@ export default async function Organizations({
   const account = (
     <form action="/auth/logout" method="post" className="flex min-w-0 items-center gap-3 text-[13px] text-fg-muted">
       <span className="hidden truncate sm:inline">
-        {several ? `${live.length} accounts signed in` : `Signed in as ${live[0]?.email ?? ""}`}
+        {live.length > 1 ? `${live.length} accounts signed in` : `Signed in as ${live[0]?.email ?? ""}`}
       </span>
       <button
         className="rounded-full px-3 py-1.5 font-medium text-fg transition-colors duration-150 hover:bg-fg/5"
         type="submit"
       >
-        {several ? "Sign out of all" : "Sign out"}
+        {live.length > 1 ? "Sign out of all" : "Sign out"}
       </button>
     </form>
   );

@@ -8,6 +8,7 @@ import {
   changeKindLabel,
   changeStatusText,
   checkLabel,
+  checksSummary,
   diffFields,
   findingField,
   patternWords,
@@ -143,5 +144,21 @@ describe("accounts a site can be changed through", () => {
       { id: "d", platform: "simulated_wordpress", status: "revoked" as const },
     ];
     expect(editorAccounts(accounts, connectors).map((a) => a.id)).toEqual(["a"]);
+  });
+});
+
+describe("the checks' overall result", () => {
+  const qa = (outcome: string, ...checks: string[]) => ({ outcome, checks: checks.map((o) => ({ outcome: o })) });
+  it("says a warning, in the warning colour, and opens the list", () => {
+    expect(checksSummary(qa("passed", "passed", "warned"))).toEqual({
+      label: "Passed with 1 warning",
+      tone: "warning",
+      open: true,
+    });
+    expect(checksSummary(qa("passed", "warned", "warned")).label).toBe("Passed with 2 warnings");
+  });
+  it("keeps a clean pass closed and a failure open", () => {
+    expect(checksSummary(qa("passed", "passed"))).toEqual({ label: "Passed", tone: "success", open: false });
+    expect(checksSummary(qa("failed", "failed", "warned"))).toEqual({ label: "Failed", tone: "danger", open: true });
   });
 });

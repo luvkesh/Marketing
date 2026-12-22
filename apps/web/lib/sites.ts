@@ -111,6 +111,22 @@ export const checkLabel = (check: string): string => {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 };
 
+/**
+ * The checks' overall result: a warning does not stop approval, so the API's result is
+ * "passed", but the badge says so and the list opens to show it.
+ */
+export function checksSummary(qa: { outcome: string; checks: readonly { outcome: string }[] }): {
+  label: string;
+  tone: Tone;
+  open: boolean;
+} {
+  if (qa.outcome === "failed") return { label: "Failed", tone: "danger", open: true };
+  if (qa.outcome !== "passed") return { label: qa.outcome, tone: "danger", open: true };
+  const warned = qa.checks.filter((c) => c.outcome === "warned").length;
+  if (warned === 0) return { label: "Passed", tone: "success", open: false };
+  return { label: `Passed with ${warned} warning${warned === 1 ? "" : "s"}`, tone: "warning", open: true };
+}
+
 /** The part of the page a finding is about: "Body (HTML)", "Image description", "Claim 2". */
 export function findingField(field: string): string {
   if (field in FIELD_LABEL) return FIELD_LABEL[field as FieldName];

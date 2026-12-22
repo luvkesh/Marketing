@@ -16,6 +16,7 @@ import {
   changeKindLabel,
   changeStatusText,
   checkLabel,
+  checksSummary,
   diffFields,
   findingField,
   previewDocument,
@@ -118,7 +119,13 @@ export default async function ChangePage({
               </ActionForm>
             </div>
           ) : ownReview ? (
-            <p className="text-[13px] text-fg-muted">You wrote it, so someone else approves or rejects it.</p>
+            <p className="text-[13px] text-fg-muted">
+              You wrote it, so someone else approves or rejects it. Working on your own?{" "}
+              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/team`}>
+                Invite a teammate on Team
+              </Link>{" "}
+              to approve it.
+            </p>
           ) : null}
           {can.publish ? (
             <ActionForm action={step("publish")} submitLabel="Publish">
@@ -180,7 +187,7 @@ export default async function ChangePage({
             title="Preview of the page"
             sandbox=""
             srcDoc={previewDocument(change.fields)}
-            className="h-96 w-full"
+            className="mos-preview"
           />
         </Card>
       )}
@@ -217,13 +224,14 @@ const OUTCOME: Record<string, { label: string; tone: Tone }> = {
 };
 const outcome = (o: string) => OUTCOME[o] ?? { label: o, tone: "danger" as const };
 
-/** The checks: the overall result first, each check behind a disclosure (open when one failed). */
+/** The checks: the overall result first, each check behind a disclosure (open when one failed or warned). */
 function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string }) {
+  const overall = checksSummary(qa);
   return (
     <Card className="flex flex-col gap-2" data-testid="checks">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-medium">Checks</h2>
-        <Badge tone={outcome(qa.outcome).tone}>{outcome(qa.outcome).label}</Badge>
+        <Badge tone={overall.tone}>{overall.label}</Badge>
       </div>
       <p className="text-[12px] text-fg-muted">
         {qa.stage === "pre_publish" ? "Run again before publishing" : "Run when sent for review"}, {inZone(qa.at, zone)}
@@ -231,7 +239,7 @@ function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string 
       {qa.outcome === "failed" ? (
         <InlineAlert tone="danger" title="A check failed, so it cannot be approved or published. Draft the page again." />
       ) : null}
-      <Disclosure label="Show each check" openLabel="Hide each check" defaultOpen={qa.outcome !== "passed"}>
+      <Disclosure label="Show each check" openLabel="Hide each check" defaultOpen={overall.open}>
       <ul className="flex flex-col gap-2 text-[13px]">
         {qa.checks.map((c) => (
           <li key={c.check} className="flex flex-col gap-1" data-testid="check">

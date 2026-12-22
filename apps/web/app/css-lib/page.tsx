@@ -51,10 +51,13 @@ import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { HubSection, ProofSection } from "@/components/landing-story";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
+import { previewDocument } from "@/lib/sites";
 
 export const metadata: Metadata = { title: "Design library" };
 
 /** Every colour token, with what it is for. Values come from the theme, so the swatches follow light and dark. */
+const PREVIEW_EXAMPLE = previewDocument({ title: "Family trips to Shimla", body: "<p>Three days in the hills, with a guide who knows them.</p>" });
+
 const COLOURS = [
   ["--mos-surface-muted", "Page"],
   ["--mos-surface-raised", "Cards"],
@@ -125,6 +128,7 @@ const SECTIONS = [
   ["connect-tiles", "Connect tiles"],
   ["calendar", "Calendar entries"],
   ["frame", "Frame"],
+  ["preview", "Page preview"],
   ["videos", "Videos"],
   ["numbers", "Numbers"],
   ["drops", "Drops and fixes"],
@@ -845,6 +849,12 @@ export default function CssLibrary() {
             mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
+        </Section>
+
+        <Section id="preview" title="Page preview" intro="A page shown in a sandboxed frame, with a thin edge and room inside, the same in light and dark.">
+          <iframe title="Example page preview" sandbox="" srcDoc={PREVIEW_EXAMPLE} className="mos-preview" />
+          <p className="mt-3 text-[13px] text-fg-muted">mos-preview: put it on the iframe. The frame&apos;s page should be see-through (background: transparent).</p>
+          <Code>{`<iframe title="…" sandbox="" srcDoc={html} className="mos-preview" />`}</Code>
         </Section>
 
         <Section id="videos" title="Videos" intro="The Academy's parts: how far along someone is, a video's cover in a tile, and the chapter list beside the player.">

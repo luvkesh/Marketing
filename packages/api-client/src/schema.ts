@@ -1637,7 +1637,9 @@ export interface paths {
         put?: never;
         /**
          * Decide Approval
-         * @description 403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says
+         * @description Needs the request's permission (``approvals.decide``), except that the person who
+         *     asked may always turn their own request down (withdraw it). 403
+         *     ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says
          *     whether you may approve it yourself with ``self_approve``); 403
          *     ``other_approver_exists`` when you tick ``self_approve`` but someone else can decide.
          */

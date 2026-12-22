@@ -20,7 +20,7 @@ from pydantic import SecretStr
 from sqlalchemy import select
 
 from mos.connectors import oauth, registry
-from mos.connectors.instagram import Instagram, parse
+from mos.connectors.instagram import TRENDING_AUDIO, Instagram, parse, sounds
 from mos.connectors.sdk import (
     Account,
     AuthExpiredError,
@@ -45,6 +45,7 @@ from tests.test_meta_pages import GRAPH, LONG, SETTINGS, SHORT, proof, take_proo
 IG = "17841405822304914"
 SCOPES = (
     "instagram_basic",
+    "instagram_content_publish",
     "instagram_manage_insights",
     "pages_show_list",
     "pages_read_engagement",
@@ -90,6 +91,7 @@ class Meta:
     """Meta's login, Graph and Instagram insights endpoints, as each test wants them."""
 
     insights: dict[str, Any] = field(default_factory=lambda: DEFAULT_INSIGHTS)
+    audio: dict[str, Any] | None = None
     error: tuple[int, int] | None = None
     requests: list[httpx.Request] = field(default_factory=list)
     signed: list[tuple[str, bool]] = field(default_factory=list)
@@ -168,6 +170,8 @@ class Meta:
             return httpx.Response(200, json={"id": IG})
         if path == f"{IG}/insights":
             return httpx.Response(200, json=self.insights)
+        if path == "ig_audio" and self.audio is not None:
+            return httpx.Response(200, json=self.audio)
         return httpx.Response(404, json={"error": {"code": 803}})
 
     def insight_calls(self) -> list[httpx.Request]:
@@ -427,3 +431,96 @@ async def test_an_account_is_connected_with_a_meta_sign_in_and_synced_by_the_wor
             )
         )
         assert [(None if o.value is None else int(o.value)) for o in reach] == [410, None, 0]
+
+    # Before the sounds are read the video maker says so; then it lists them.
+    sounds_url = f"{org.base}/brands/{org.brand_id}/video-maker/sounds"
+    before = (await client.get(sounds_url, headers=auth(org.owner))).json()
+    assert (before["sounds"], before["reason"]) == (
+        [],
+        "The trending sounds are read with the Instagram account's next sync.",
+    )
+    meta.audio = AUDIO
+    report = await worker.sync(
+        SyncRequest(
+            org_id=org.org_id,
+            brand_id=org.brand_id,
+            account_id=account_id,
+            resource=TRENDING_AUDIO,
+            window_start=WINDOW.start,
+            window_end=WINDOW.end,
+        )
+    )
+    assert (report.created, report.written) == (True, 0)
+    listed = (await client.get(sounds_url, headers=auth(org.owner))).json()
+    assert [x["title"] for x in listed["sounds"]] == ["Monsoon Nights", "Quiet Piano"]
+    assert listed["reason"] is None
+    assert listed["account"] == "@main"
+    # Another business sees none of them.
+    other = await make_org(client)
+    theirs = (
+        await client.get(
+            f"{other.base}/brands/{other.brand_id}/video-maker/sounds", headers=auth(other.owner)
+        )
+    ).json()
+    assert theirs["sounds"] == []
+    assert theirs["reason"].startswith("Connect the brand's Instagram")
+
+
+# The Audio API's answer (developers.facebook.com/docs/instagram-platform/content-publishing/
+# audio-api, read 2026-12-22): no search words, so what is trending.
+AUDIO = {
+    "audio": [
+        {
+            "audio_id": "1234567890",
+            "title": "Monsoon Nights",
+            "display_artist": "Arijit Example",
+            "duration_in_ms": 31500,
+            "cover_artwork_thumbnail_uri": "https://scontent.cdninstagram.com/cover.jpg",
+            "download_url": "https://scontent.cdninstagram.com/song.m4a?oh=signed",
+            "on_platform_audio_preview_link": "https://www.instagram.com/reels/audio/1234567890/",
+            "is_ads_eligible": True,
+            "ig_username": "arijit",
+            "audio_type": "music",
+        },
+        {"audio_id": "1234567890", "title": "The same one again"},
+        {"audio_id": "x1", "title": "Not an id"},
+        {"audio_id": "222", "title": "  Quiet Piano ", "cover_artwork_thumbnail_uri": "http://x"},
+    ]
+}
+
+
+async def test_trending_sounds_are_kept_without_their_download_links() -> None:
+    meta = Meta(audio=AUDIO)
+    result = await instagram(meta).sync(account(), TRENDING_AUDIO, WINDOW)
+    assert result.observations == ()
+    (call,) = [r for r in meta.requests if r.url.path.endswith("/ig_audio")]
+    assert dict(call.url.params) == {
+        "audio_type": "music",
+        "user_id": IG,
+        "access_token": LONG,
+    }
+    text = result.raw.decode()
+    assert LONG not in text
+    assert "download_url" not in text
+    assert "song.m4a" not in text
+    refused, found = sounds(result.raw)
+    assert refused is None
+    assert [(x.audio_id, x.title, x.artist, x.seconds) for x in found] == [
+        ("1234567890", "Monsoon Nights", "Arijit Example", 31.5),
+        ("222", "Quiet Piano", None, None),
+    ]
+    assert found[0].ads_eligible
+    assert not found[1].ads_eligible
+    assert found[0].preview == "https://www.instagram.com/reels/audio/1234567890/"
+    assert found[1].cover is None  # only https links are shown
+
+
+async def test_a_refused_sound_list_keeps_the_account_syncing() -> None:
+    # No permission yet (code 10): kept as unavailable, not an expired sign-in.
+    result = await instagram(Meta(error=(400, 10))).sync(account(), TRENDING_AUDIO, WINDOW)
+    refused, found = sounds(result.raw)
+    assert found == []
+    assert refused is not None
+    assert "code 10" in refused
+    assert LONG not in result.raw.decode()
+    assert "bad" not in refused

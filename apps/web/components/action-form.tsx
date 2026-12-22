@@ -5,6 +5,7 @@ import { unstable_isUnrecognizedActionError, usePathname, useSearchParams } from
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
 import type { FormState } from "@/lib/form";
+import { fieldsOf, ownFields } from "@/lib/form-fields";
 import { formIdentity, isOldPageError, saveResume, takeResume, typedFields, type ResumeReason } from "@/lib/form-resume";
 import { stepUpHref } from "@/lib/step-up";
 
@@ -12,8 +13,20 @@ import { CopyField } from "./copy-field";
 
 /**
  * A form bound to a server action, with pending state and the action's message.
- * Submits through a transition instead of `<form action>`, so a failed save keeps what the
- * person typed (React resets uncontrolled forms after an action by default).
+ * Once the page is ready it submits through a transition (`onSubmit`), so a failed save keeps
+ * what the person typed (React resets uncontrolled forms after an action by default).
+ *
+ * The form also names the action as its `action`, for a press made before the page is ready
+ * (a slow phone, or "Approve" pressed straight from a link). React then renders a form the
+ * browser can post by itself, and the action runs on the server with the page shown again
+ * afterwards, its message included. Without it that press sent the form as a plain GET: the
+ * page reloaded with the fields in its address and nothing was saved. React leaves the
+ * `action` alone whenever `onSubmit` has handled the press, so nothing is sent twice.
+ *
+ * Presses once the page is ready go through a second action state that wraps the action, so
+ * a page left open across an app update reloads instead of failing (`lib/form-resume.ts`).
+ * The form's own `action` stays the server action itself: only that one can be posted by the
+ * browser before the page is ready.
  */
 export function ActionForm({
   action,
@@ -87,12 +100,15 @@ export function ActionForm({
       reason,
       path: pathname,
       identity: formIdentity(mark, hidden),
-      fields: typedFields(new FormData(form).entries(), new Set(hidden.map(([n]) => n))),
+      fields: typedFields(ownFields(new FormData(form)).entries(), new Set(hidden.map(([n]) => n))),
       ...(lastSubmitter.current ? { submitter: lastSubmitter.current } : {}),
       at: Date.now(),
     });
   };
-  const [state, formAction, pending] = useActionState(async (prev: FormState, data: FormData): Promise<FormState> => {
+  // A press before the page was ready: the server answered with this form's result.
+  const [posted, postedAction] = useActionState(action, {});
+  const [submitted, setSubmitted] = useState(false);
+  const [sent, formAction, pending] = useActionState(async (prev: FormState, data: FormData): Promise<FormState> => {
     try {
       return await action(prev, data);
     } catch (error) {
@@ -106,6 +122,7 @@ export function ActionForm({
       throw error;
     }
   }, {});
+  const state = submitted ? sent : posted;
   const [, startTransition] = useTransition();
   const succeeded = useRef(onSuccess);
   useEffect(() => {
@@ -159,6 +176,7 @@ export function ActionForm({
       id={id}
       ref={ref}
       data-action-form={mark}
+      action={postedAction}
       onSubmit={(event) => {
         event.preventDefault();
         // The button pressed adds its own name and value (one of `also`).
@@ -166,7 +184,8 @@ export function ActionForm({
         const button = submitter instanceof HTMLButtonElement ? submitter : null;
         lastSubmitter.current = button?.name ? [button.name, button.value] : undefined;
         setRestored(null);
-        const data = new FormData(event.currentTarget, button);
+        setSubmitted(true);
+        const data = fieldsOf(event.currentTarget, button);
         startTransition(() => formAction(data));
       }}
       className={className ?? (lone ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-4")}
@@ -256,7 +275,10 @@ export function ActionForm({
 
 /** The fields the server filled in, which tell this form apart from others on the page. */
 function hiddenOf(form: HTMLFormElement): [string, string][] {
-  return [...form.querySelectorAll<HTMLInputElement>('input[type="hidden"][name]')].map((i) => [i.name, i.value]);
+  // React's own fields ($ACTION…) name the build's action ids, which change with an update.
+  return [...form.querySelectorAll<HTMLInputElement>('input[type="hidden"][name]')]
+    .filter((i) => !i.name.startsWith("$ACTION"))
+    .map((i) => [i.name, i.value]);
 }
 
 /** Puts typed values back into the form's own fields (not the hidden ones the server set). */

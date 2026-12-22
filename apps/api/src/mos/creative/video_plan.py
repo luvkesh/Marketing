@@ -308,8 +308,9 @@ class Shot:
 
     @property
     def clip_seconds(self) -> int:
-        """The clip it is cut from: the shortest made length that holds it."""
-        return next(s for s in CLIP_SECONDS if s >= self.seconds - 1e-9)
+        """The clip it is cut from: the shortest made length that holds it (the longest for a
+        shot longer than any, which the plan's checks refuse to make)."""
+        return next((s for s in CLIP_SECONDS if s >= self.seconds - 1e-9), CLIP_SECONDS[-1])
 
 
 def shots(board: Storyboard) -> list[Shot]:
@@ -387,6 +388,11 @@ def _key(word: str) -> str:
     """One word as ``key_words`` keeps it ("" for filler and short words)."""
     low = word.lower()
     return _stem(low) if len(low) >= 4 and low not in _STOP else ""
+
+
+def carries_idea(word: str) -> bool:
+    """Whether a word of the idea carries its meaning (as ``key_words`` keeps them)."""
+    return bool(_key(word))
 
 
 def place_name(where: str) -> str:

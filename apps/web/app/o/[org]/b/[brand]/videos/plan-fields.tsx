@@ -1,12 +1,4 @@
-import {
-  Disclosure,
-  Field,
-  FieldGroup,
-  Input,
-  Segmented,
-  Select,
-  Textarea,
-} from "@mos/ui";
+import { Disclosure, Field, FieldGroup, Input, Segmented, Select, Textarea } from "@mos/ui";
 
 import {
   CAMERA_LABEL,
@@ -63,20 +55,14 @@ export function PlanFields({
   const hookMax = options.hook_seconds[1] ?? 5;
   const cues = board.cues ?? options.starting_cues;
   const cameras = Object.entries(CAMERA_LABEL);
-  const rows = Array.from(
-    { length: SCENE_ROWS },
-    (_, i) => board.scenes[i] ?? null,
-  );
+  const rows = Array.from({ length: SCENE_ROWS }, (_, i) => board.scenes[i] ?? null);
   const speaks = options.voice_overs;
   const narration = board.narration ?? { language: "en-IN", voice: null };
   const shown = Math.max(1, board.scenes.length);
   const sceneRows = rows.map((scene, i) => {
     const n = i + 1;
     return (
-      <fieldset
-        key={n}
-        className="flex flex-col gap-3 border-t border-border/60 pt-4"
-      >
+      <fieldset key={n} className="flex flex-col gap-3 border-t border-border/60 pt-4">
         <legend className="text-[13px] font-medium text-fg">Scene {n}</legend>
         <Field
           id={`scene${n}_visual`}
@@ -93,12 +79,7 @@ export function PlanFields({
           />
         </Field>
         <Field id={`scene${n}_words`} label="Words on screen (optional)">
-          <Input
-            id={`scene${n}_words`}
-            name={`scene${n}_words`}
-            defaultValue={scene?.on_screen ?? ""}
-            maxLength={120}
-          />
+          <Input id={`scene${n}_words`} name={`scene${n}_words`} defaultValue={scene?.on_screen ?? ""} maxLength={120} />
         </Field>
         <Disclosure label="Fine-tune this scene" openLabel="Hide" keepMounted>
           <div className="flex flex-col gap-3 pt-3">
@@ -118,9 +99,7 @@ export function PlanFields({
                 <Select
                   id={`scene${n}_camera`}
                   name={`scene${n}_camera`}
-                  defaultValue={
-                    scene?.camera ?? SCENE_CAMERAS[i % SCENE_CAMERAS.length]
-                  }
+                  defaultValue={scene?.camera ?? SCENE_CAMERAS[i % SCENE_CAMERAS.length]}
                 >
                   {cameras.map(([v, l]) => (
                     <option key={v} value={v}>
@@ -130,138 +109,40 @@ export function PlanFields({
                 </Select>
               </Field>
               <Field id={`scene${n}_place`} label="Words sit">
-                <Select
-                  id={`scene${n}_place`}
-                  name={`scene${n}_place`}
-                  defaultValue={scene?.text_place ?? "lower"}
-                >
+                <Select id={`scene${n}_place`} name={`scene${n}_place`} defaultValue={scene?.text_place ?? "lower"}>
                   <option value="upper">Near the top</option>
                   <option value="middle">In the middle</option>
                   <option value="lower">Near the bottom</option>
                 </Select>
               </Field>
             </div>
-            {speaks ? (
-              <SaidAloud id={`scene${n}_voice`} value={scene?.voice} />
-            ) : null}
-            <ShotTicks
-              prefix={`scene${n}`}
-              presenter={scene?.presenter}
-              product={scene?.use_product_picture}
-              logo={scene?.logo_in_scene}
-            />
+            {speaks ? <SaidAloud id={`scene${n}_voice`} value={scene?.voice} /> : null}
+            <ShotTicks prefix={`scene${n}`} presenter={scene?.presenter} product={scene?.use_product_picture} logo={scene?.logo_in_scene} />
           </div>
         </Disclosure>
       </fieldset>
     );
   });
-  const logoEnd =
-    board.ending.logo_reveal === false
-      ? "none"
-      : (board.ending.logo_place ?? "with_words");
+  const logoEnd = board.ending.logo_reveal === false ? "none" : (board.ending.logo_place ?? "with_words");
   return (
     <div className="flex flex-col gap-5">
-      <FieldGroup
-        title="Your video"
-        description="What it is about and where it goes. That is all a plan needs to start."
-      >
-        <Field id="title" label="Name">
-          <Input
-            id="title"
-            name="title"
-            defaultValue={title}
-            maxLength={200}
-            required
-          />
-        </Field>
-        <Field
-          id="idea"
-          label="The one idea people should leave with"
-          hint="For example: Christmas in Europe feels like a fairy tale."
-        >
-          <Input
-            id="idea"
-            name="idea"
-            defaultValue={board.idea}
-            maxLength={200}
-            required
-          />
-        </Field>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-[13px] font-medium text-fg">Sizes</legend>
-          <div className="flex flex-wrap gap-4">
-            {FORMATS.map((f) => (
-              <label key={f} className="flex items-start gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name="formats"
-                  value={f}
-                  defaultChecked={formats.includes(f)}
-                  className="mt-1"
-                />
-                <span>
-                  {FORMAT_LABEL[f]}
-                  <span className="block text-[13px] text-fg-muted">
-                    {FORMAT_HINT[f]}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <Field
-          id="target_seconds"
-          label="Length in seconds"
-          hint={`${options.min_seconds} to ${options.max_seconds} seconds.`}
-        >
-          <Input
-            id="target_seconds"
-            name="target_seconds"
-            type="number"
-            min={options.min_seconds}
-            max={options.max_seconds}
-            defaultValue={target}
-            required
-          />
-        </Field>
-      </FieldGroup>
+      <VideoBasics options={options} title={title} idea={board.idea} target={target} formats={formats} />
 
       <FieldGroup
         title="The hook"
         description={`The first ${hookMin}–${hookMax} seconds decide whether people stay. Its words are on screen from the very first frame.`}
       >
-        <Field
-          id="hook_words"
-          label="Words on screen"
-          hint="A few words that make people stay."
-        >
-          <Input
-            id="hook_words"
-            name="hook_words"
-            defaultValue={board.hook.on_screen}
-            maxLength={80}
-            required
-          />
+        <Field id="hook_words" label="Words on screen" hint="A few words that make people stay.">
+          <Input id="hook_words" name="hook_words" defaultValue={board.hook.on_screen} maxLength={80} required />
         </Field>
         <Field id="hook_visual" label="What people see">
-          <Textarea
-            id="hook_visual"
-            name="hook_visual"
-            defaultValue={board.hook.visual}
-            maxLength={800}
-            rows={2}
-            required
-          />
+          <Textarea id="hook_visual" name="hook_visual" defaultValue={board.hook.visual} maxLength={800} rows={2} required />
         </Field>
         <Disclosure label="Fine-tune the hook" openLabel="Hide" keepMounted>
           <div className="flex flex-col gap-3 pt-3">
             <div className="grid gap-4 sm:grid-cols-3">
               <Field id="hook_kind" label="Kind of hook">
-                <Select
-                  id="hook_kind"
-                  name="hook_kind"
-                  defaultValue={board.hook.kind}
-                >
+                <Select id="hook_kind" name="hook_kind" defaultValue={board.hook.kind}>
                   {options.hook_kinds.map((k) => (
                     <option key={k} value={k}>
                       {HOOK_LABEL[k as keyof typeof HOOK_LABEL] ?? k}
@@ -270,22 +151,10 @@ export function PlanFields({
                 </Select>
               </Field>
               <Field id="hook_seconds" label="Seconds">
-                <Input
-                  id="hook_seconds"
-                  name="hook_seconds"
-                  type="number"
-                  step="0.5"
-                  min={1}
-                  max={9}
-                  defaultValue={board.hook.seconds}
-                />
+                <Input id="hook_seconds" name="hook_seconds" type="number" step="0.5" min={1} max={9} defaultValue={board.hook.seconds} />
               </Field>
               <Field id="hook_camera" label="Camera">
-                <Select
-                  id="hook_camera"
-                  name="hook_camera"
-                  defaultValue={board.hook.camera ?? "slow_push_in"}
-                >
+                <Select id="hook_camera" name="hook_camera" defaultValue={board.hook.camera ?? "slow_push_in"}>
                   {cameras.map(([v, l]) => (
                     <option key={v} value={v}>
                       {l}
@@ -294,9 +163,7 @@ export function PlanFields({
                 </Select>
               </Field>
             </div>
-            {speaks ? (
-              <SaidAloud id="hook_voice" value={board.hook.voice} />
-            ) : null}
+            {speaks ? <SaidAloud id="hook_voice" value={board.hook.voice} /> : null}
             <ShotTicks
               prefix="hook"
               presenter={board.hook.presenter}
@@ -307,35 +174,15 @@ export function PlanFields({
         </Disclosure>
       </FieldGroup>
 
-      <FieldGroup
-        title="Scenes"
-        description="Start with one. Add more when the idea needs them."
-      >
+      <FieldGroup title="Scenes" description="Start with one. Add more when the idea needs them.">
         <SceneRows rows={sceneRows} shown={shown} />
       </FieldGroup>
 
-      <FieldGroup
-        title="The ending"
-        description="What people should do next. Your logo appears with it, as part of the frame."
-      >
-        <Field
-          id="ending_words"
-          label="Words on screen"
-          hint="For example: Book your Christmas trip."
-        >
-          <Input
-            id="ending_words"
-            name="ending_words"
-            defaultValue={board.ending.on_screen}
-            maxLength={80}
-            required
-          />
+      <FieldGroup title="The ending" description="What people should do next. Your logo appears with it, as part of the frame.">
+        <Field id="ending_words" label="Words on screen" hint="For example: Book your Christmas trip.">
+          <Input id="ending_words" name="ending_words" defaultValue={board.ending.on_screen} maxLength={80} required />
         </Field>
-        <Disclosure
-          label="Fine-tune the ending and the logo"
-          openLabel="Hide"
-          keepMounted
-        >
+        <Disclosure label="Fine-tune the ending and the logo" openLabel="Hide" keepMounted>
           <div className="flex flex-col gap-3 pt-3">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="logo_end" label="Logo at the end">
@@ -348,11 +195,7 @@ export function PlanFields({
                 </Select>
               </Field>
               <Field id="logo_size" label="Logo size">
-                <Select
-                  id="logo_size"
-                  name="logo_size"
-                  defaultValue={board.ending.logo_size ?? "medium"}
-                >
+                <Select id="logo_size" name="logo_size" defaultValue={board.ending.logo_size ?? "medium"}>
                   <option value="small">Small</option>
                   <option value="medium">Medium</option>
                   <option value="large">Large</option>
@@ -360,21 +203,10 @@ export function PlanFields({
               </Field>
             </div>
             <p className="text-[13px] text-fg-muted">
-              To show the logo inside a scene, on a sign, a cup or a package,
-              open that scene&apos;s fine-tune and tick it.
+              To show the logo inside a scene, on a sign, a cup or a package, open that scene&apos;s fine-tune and tick it.
             </p>
-            <Field
-              id="ending_visual"
-              label="What people see (optional)"
-              hint="Leave empty to hold the last scene."
-            >
-              <Textarea
-                id="ending_visual"
-                name="ending_visual"
-                defaultValue={board.ending.visual ?? ""}
-                maxLength={800}
-                rows={2}
-              />
+            <Field id="ending_visual" label="What people see (optional)" hint="Leave empty to hold the last scene.">
+              <Textarea id="ending_visual" name="ending_visual" defaultValue={board.ending.visual ?? ""} maxLength={800} rows={2} />
             </Field>
             <Field id="ending_seconds" label="Seconds">
               <Input
@@ -387,26 +219,15 @@ export function PlanFields({
                 defaultValue={board.ending.seconds}
               />
             </Field>
-            {speaks ? (
-              <SaidAloud id="ending_voice" value={board.ending.voice} />
-            ) : null}
+            {speaks ? <SaidAloud id="ending_voice" value={board.ending.voice} /> : null}
             <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="ending_presenter"
-                defaultChecked={board.ending.presenter ?? false}
-              />{" "}
-              The person is in it
+              <input type="checkbox" name="ending_presenter" defaultChecked={board.ending.presenter ?? false} /> The person is in it
             </label>
           </div>
         </Disclosure>
       </FieldGroup>
 
-      <Disclosure
-        label="Fine-tune the style, voice and music"
-        openLabel="Hide the style, voice and music"
-        keepMounted
-      >
+      <Disclosure label="Fine-tune the style, voice and music" openLabel="Hide the style, voice and music" keepMounted>
         <div className="flex flex-col gap-5 pt-3">
           <FieldGroup
             title="How the idea comes across"
@@ -429,17 +250,8 @@ export function PlanFields({
                 },
               ]}
             />
-            <Field
-              id="feeling"
-              label="The feeling"
-              hint="For example: calm and assured, or excited."
-            >
-              <Input
-                id="feeling"
-                name="feeling"
-                defaultValue={board.feeling ?? ""}
-                maxLength={120}
-              />
+            <Field id="feeling" label="The feeling" hint="For example: calm and assured, or excited.">
+              <Input id="feeling" name="feeling" defaultValue={board.feeling ?? ""} maxLength={120} />
             </Field>
             <Segmented
               name="pace"
@@ -461,11 +273,7 @@ export function PlanFields({
               }))}
             />
             <Field id="font" label="Typeface">
-              <Select
-                id="font"
-                name="font"
-                defaultValue={cues.font ?? "clean_sans"}
-              >
+              <Select id="font" name="font" defaultValue={cues.font ?? "clean_sans"}>
                 {options.fonts.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.label}
@@ -473,29 +281,11 @@ export function PlanFields({
                 ))}
               </Select>
             </Field>
-            <Field
-              id="palette"
-              label="Text colours"
-              hint="Up to four colour codes, like #F5F1EA."
-            >
-              <Input
-                id="palette"
-                name="palette"
-                defaultValue={(cues.palette ?? []).join(" ")}
-                maxLength={40}
-              />
+            <Field id="palette" label="Text colours" hint="Up to four colour codes, like #F5F1EA.">
+              <Input id="palette" name="palette" defaultValue={(cues.palette ?? []).join(" ")} maxLength={40} />
             </Field>
-            <Field
-              id="tonality"
-              label="Tone of the words"
-              hint="For example: quiet, assured, few words."
-            >
-              <Input
-                id="tonality"
-                name="tonality"
-                defaultValue={cues.tonality ?? ""}
-                maxLength={200}
-              />
+            <Field id="tonality" label="Tone of the words" hint="For example: quiet, assured, few words.">
+              <Input id="tonality" name="tonality" defaultValue={cues.tonality ?? ""} maxLength={200} />
             </Field>
           </FieldGroup>
 
@@ -513,16 +303,9 @@ export function PlanFields({
             </FieldGroup>
           ) : null}
 
-          <FieldGroup
-            title="People, product and music"
-            description="All optional."
-          >
+          <FieldGroup title="People, product and music" description="All optional.">
             <Field id="presenter_id" label="Person in the video">
-              <Select
-                id="presenter_id"
-                name="presenter_id"
-                defaultValue={presenterId ?? ""}
-              >
+              <Select id="presenter_id" name="presenter_id" defaultValue={presenterId ?? ""}>
                 <option value="">No person</option>
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -532,16 +315,8 @@ export function PlanFields({
                 ))}
               </Select>
             </Field>
-            <Field
-              id="product_version_id"
-              label="Product picture"
-              hint="Shots ticked “Show the product” start from it."
-            >
-              <Select
-                id="product_version_id"
-                name="product_version_id"
-                defaultValue={productId ?? ""}
-              >
+            <Field id="product_version_id" label="Product picture" hint="Shots ticked “Show the product” start from it.">
+              <Select id="product_version_id" name="product_version_id" defaultValue={productId ?? ""}>
                 <option value="">No product picture</option>
                 {products.map((p) => (
                   <option key={p.versionId} value={p.versionId}>
@@ -550,28 +325,11 @@ export function PlanFields({
                 ))}
               </Select>
             </Field>
-            <Field
-              id="music_mood"
-              label="Music mood"
-              hint="For example: soft piano, slow."
-            >
-              <Input
-                id="music_mood"
-                name="music_mood"
-                defaultValue={cues.music_mood ?? ""}
-                maxLength={120}
-              />
+            <Field id="music_mood" label="Music mood" hint="For example: soft piano, slow.">
+              <Input id="music_mood" name="music_mood" defaultValue={cues.music_mood ?? ""} maxLength={120} />
             </Field>
-            <Field
-              id="music_version_id"
-              label="Music"
-              hint="A licensed sound from your Media library or the free libraries."
-            >
-              <Select
-                id="music_version_id"
-                name="music_version_id"
-                defaultValue={musicId ?? ""}
-              >
+            <Field id="music_version_id" label="Music" hint="A licensed sound from your Media library or the free libraries.">
+              <Select id="music_version_id" name="music_version_id" defaultValue={musicId ?? ""}>
                 <option value="">No music</option>
                 {sounds.map((p) => (
                   <option key={p.versionId} value={p.versionId}>
@@ -587,13 +345,65 @@ export function PlanFields({
   );
 }
 
+/** The name, the idea, the sizes and the length: all a plan needs to start. `prefix` keeps
+ * the ids apart when two forms on one page ask for them. */
+export function VideoBasics({
+  options,
+  title,
+  idea,
+  target,
+  formats,
+  prefix = "",
+  description = "What it is about and where it goes. That is all a plan needs to start.",
+}: {
+  options: Pick<VideoOptions, "min_seconds" | "max_seconds">;
+  title: string;
+  idea: string;
+  target: number;
+  formats: FormatId[];
+  prefix?: string;
+  description?: string;
+}) {
+  return (
+    <FieldGroup title="Your video" description={description}>
+      <Field id={`${prefix}title`} label="Name">
+        <Input id={`${prefix}title`} name="title" defaultValue={title} maxLength={200} required />
+      </Field>
+      <Field id={`${prefix}idea`} label="The one idea people should leave with" hint="For example: Christmas in Europe feels like a fairy tale.">
+        <Input id={`${prefix}idea`} name="idea" defaultValue={idea} maxLength={200} minLength={3} required />
+      </Field>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-[13px] font-medium text-fg">Sizes</legend>
+        <div className="flex flex-wrap gap-4">
+          {FORMATS.map((f) => (
+            <label key={f} className="flex items-start gap-2 text-sm">
+              <input type="checkbox" name="formats" value={f} defaultChecked={formats.includes(f)} className="mt-1" />
+              <span>
+                {FORMAT_LABEL[f]}
+                <span className="block text-[13px] text-fg-muted">{FORMAT_HINT[f]}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Field id={`${prefix}target_seconds`} label="Length in seconds" hint={`${options.min_seconds} to ${options.max_seconds} seconds.`}>
+        <Input
+          id={`${prefix}target_seconds`}
+          name="target_seconds"
+          type="number"
+          min={options.min_seconds}
+          max={options.max_seconds}
+          defaultValue={target}
+          required
+        />
+      </Field>
+    </FieldGroup>
+  );
+}
+
 function SaidAloud({ id, value }: { id: string; value?: string | null }) {
   return (
-    <Field
-      id={id}
-      label="Said aloud (optional)"
-      hint="A short line the voice-over reads in this shot."
-    >
+    <Field id={id} label="Said aloud (optional)" hint="A short line the voice-over reads in this shot.">
       <Input id={id} name={id} defaultValue={value ?? ""} maxLength={300} />
     </Field>
   );
@@ -613,28 +423,13 @@ function ShotTicks({
   return (
     <div className="flex flex-wrap gap-4 text-sm">
       <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          name={`${prefix}_presenter`}
-          defaultChecked={presenter ?? false}
-        />{" "}
-        The person is in it
+        <input type="checkbox" name={`${prefix}_presenter`} defaultChecked={presenter ?? false} /> The person is in it
       </label>
       <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          name={`${prefix}_product`}
-          defaultChecked={product ?? false}
-        />{" "}
-        Show the product
+        <input type="checkbox" name={`${prefix}_product`} defaultChecked={product ?? false} /> Show the product
       </label>
       <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          name={`${prefix}_logo`}
-          defaultChecked={logo ?? false}
-        />{" "}
-        Logo inside the scene (on a sign or package)
+        <input type="checkbox" name={`${prefix}_logo`} defaultChecked={logo ?? false} /> Logo inside the scene (on a sign or package)
       </label>
     </div>
   );

@@ -75,6 +75,7 @@ with workflow.unsafe.imports_passed_through():
         SyncActivities,
         TranslationDraftActivities,
         TrendScoutActivities,
+        VideoDirectorActivities,
         WhatsAppBroadcastActivities,
         WhatsAppBroadcastCheckActivities,
         WhatsAppTemplateActivities,
@@ -207,6 +208,7 @@ with workflow.unsafe.imports_passed_through():
         TranslationDraftRequest,
         TranslationDraftStep,
         TrendScoutRunRequest,
+        VideoDirectorRunRequest,
         WebCaptureReport,
         WebCaptureRequest,
         WhatsAppBroadcastRequest,
@@ -1504,6 +1506,44 @@ class TrendScoutWorkflow:
                 retry_policy=DB_RETRY,
             )
         return ProfileDraftReport(draft_id=request.scout_id, status=step.status, reason=step.reason)
+
+
+VIDEO_DIRECTOR_FAILED = "The AI director could not plan the video; write the plan or ask again."
+
+
+@workflow.defn(name="VideoDirector")
+class VideoDirectorWorkflow:
+    """Asks the AI director to plan a video (video_director.py), started by the outbox relay
+    under ``request.workflow_id``. A step that fails leaves the placeholder plan and says
+    why, so the person can write the plan or ask again."""
+
+    @workflow.run
+    async def run(self, request: VideoDirectorRunRequest) -> ProfileDraftReport:
+        try:
+            step: ProfileDraftStep = await workflow.execute_activity_method(
+                VideoDirectorActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "draft" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    VideoDirectorActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                VideoDirectorActivities.fail,
+                args=[request, VIDEO_DIRECTOR_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return ProfileDraftReport(
+            draft_id=request.project_id, status=step.status, reason=step.reason
+        )
 
 
 # A purge reads and deletes every table once; a crashed worker is noticed by its heartbeats.

@@ -408,6 +408,8 @@ async def update_project(
     """Changes the plan, title, length, sizes, person, product picture or music while the
     video is not being made."""
     row = await get_project(session, brand_id, project_id)
+    if row.status == "drafting":
+        raise ProblemError(409, "being_planned", "wait until the AI has planned the video")
     if row.status in OPEN_PROJECT:
         raise ProblemError(409, "being_made", "wait until the video is made to change it")
     links = {
@@ -602,6 +604,8 @@ async def make(
         raise not_found("video project")
     if row.status in OPEN_PROJECT:
         return row
+    if row.status == "drafting":
+        raise ProblemError(409, "being_planned", "wait until the AI has planned the video")
     found = await review(session, media, row)
     if video_plan.spoken_lines(board_of(row)) and not media.speech_routes:
         raise ProblemError(

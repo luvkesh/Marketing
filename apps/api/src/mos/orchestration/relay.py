@@ -21,6 +21,8 @@ turned into Temporal calls:
   profiler write a new business's setup answers from its site.
 - ``research.trend_scout_requested`` starts ``TrendScout``, which has the trend scout name the
   big events and viral trends ahead, with no source read.
+- ``creative.video_plan_requested`` starts ``VideoDirector``, which has the AI director plan
+  a video's hook, scenes and ending from a person's idea.
 - ``research.profile_draft_requested`` starts ``ProfileDraft``, which has the brand profiler
   propose guideline sections from a site read once (they then wait for people);
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
@@ -195,6 +197,7 @@ from mos.orchestration.types import (
     SyncRequest,
     TranslationDraftRequest,
     TrendScoutRunRequest,
+    VideoDirectorRunRequest,
     WebCaptureRequest,
     WhatsAppBroadcastRequest,
     WhatsAppTemplateRequest,
@@ -244,6 +247,7 @@ from mos.orchestration.workflows import (
     TaskGraphWorkflow,
     TranslationDraftWorkflow,
     TrendScoutWorkflow,
+    VideoDirectorWorkflow,
     WebCaptureWorkflow,
     WhatsAppBroadcastWorkflow,
     WhatsAppTemplateWorkflow,
@@ -287,6 +291,7 @@ class Relay:
             "research.profile_draft_requested": self._start_profile_draft,
             "research.business_draft_requested": self._start_business_draft,
             "research.trend_scout_requested": self._start_trend_scout,
+            "creative.video_plan_requested": self._start_video_director,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "planning.month_kit_requested": self._start_month_kit,
             "creative.production_requested": self._start_content_production,
@@ -476,6 +481,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # started once already
             await self._client.start_workflow(
                 TrendScoutWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_video_director(self, event: OutboxEvent) -> None:
+        request = VideoDirectorRunRequest(org_id=event.organization_id, project_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # asked once already
+            await self._client.start_workflow(
+                VideoDirectorWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

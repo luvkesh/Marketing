@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
 from mos.core.db import tenant_session
-from mos.creative import assets, video_maker, video_plan, voices
+from mos.creative import assets, video_director, video_maker, video_plan, voices
 from mos.creative.video_maker_models import MAX_PHOTOS, Presenter, VideoCut, VideoProject
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["video maker"])
@@ -82,6 +82,7 @@ class VideoOptionsOut(BaseModel):
     voice_overs: bool = Field(description="Whether voice lines can be read aloud here.")
     languages: list[VideoLanguageOut]
     voices: list[VideoVoiceOut]
+    director: bool = Field(description="Whether the AI can plan a video from an idea here.")
 
 
 @router.get("/video-maker/options", response_model=VideoOptionsOut)
@@ -136,6 +137,7 @@ async def options(s: Read, maker: Maker, media: Media) -> VideoOptionsOut:
             VideoVoiceOut(id=v.id, name=v.name, gender=v.gender, languages=list(v.languages))
             for v in voices.VOICES
         ],
+        director=video_director.director_active(),
     )
 
 
@@ -257,7 +259,7 @@ class VideoCutOut(BaseModel):
 class VideoProjectOut(BaseModel):
     id: UUID
     title: str
-    status: Literal["draft", "making", "cutting", "ready", "failed"]
+    status: Literal["draft", "drafting", "making", "cutting", "ready", "failed"]
     target_seconds: int
     formats: list[FormatId]
     storyboard: video_plan.Storyboard
@@ -291,7 +293,7 @@ class VideoProjectSummaryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     title: str
-    status: Literal["draft", "making", "cutting", "ready", "failed"]
+    status: Literal["draft", "drafting", "making", "cutting", "ready", "failed"]
     target_seconds: int
     seconds: float = Field(description="What the shots add up to.")
     formats: list[FormatId]
@@ -355,6 +357,26 @@ class VideoProjectIn(BaseModel):
     music_version_id: UUID | None = None
 
 
+class VideoPlanForMeIn(BaseModel):
+    """A new video the AI plans from the idea: the hook, the scenes and the ending."""
+
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=200)
+    idea: str = Field(min_length=3, max_length=200)
+    target_seconds: int = Field(ge=video_plan.MIN_SECONDS, le=video_plan.MAX_SECONDS)
+    formats: list[FormatId] = Field(min_length=1, max_length=4)
+    inception: video_plan.Inception = "indirect"
+    pace: video_plan.Pace = "comfortable"
+    hook_words: str | None = Field(default=None, max_length=80)
+    ending_words: str | None = Field(default=None, max_length=80)
+    language: str = Field(default="en-IN", max_length=10)
+    voice: str | None = Field(default=None, max_length=40)
+    voice_over: bool = Field(default=False, description="Write lines to be said aloud.")
+    presenter_id: UUID | None = None
+    product_version_id: UUID | None = None
+    music_version_id: UUID | None = None
+
+
 class VideoProjectPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str | None = Field(default=None, min_length=1, max_length=200)
@@ -403,6 +425,26 @@ async def create_project(
             formats=list(body.formats), storyboard=body.storyboard,
             presenter_id=body.presenter_id, product_version_id=body.product_version_id,
             music_version_id=body.music_version_id,
+        )  # fmt: skip
+        return await _out(session, media, row)
+
+
+@router.post("/video-projects/plan", response_model=VideoProjectOut, status_code=202)
+async def plan_project(
+    body: VideoPlanForMeIn, s: Write, maker: Maker, media: Media
+) -> VideoProjectOut:
+    """A new video the AI plans from the idea. It is saved at once as ``drafting``; the
+    plan arrives in a minute or so, for the person to adjust before making it. 409
+    ``director_unavailable`` (no active AI director); 403 ``person_required``."""
+    speaks = body.voice_over and bool(media is not None and media.speech_routes)
+    async with tenant_session(s.ctx, maker) as session:
+        row = await video_director.request(
+            session, s.ctx, s.brand_id, title=body.title, idea=body.idea,
+            target_seconds=body.target_seconds, formats=list(body.formats),
+            inception=body.inception, pace=body.pace, hook_words=body.hook_words or None,
+            ending_words=body.ending_words or None, language=body.language, voice=body.voice,
+            voice_over=speaks, presenter_id=body.presenter_id,
+            product_version_id=body.product_version_id, music_version_id=body.music_version_id,
         )  # fmt: skip
         return await _out(session, media, row)
 

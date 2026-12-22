@@ -145,6 +145,7 @@ CREDIT_FREE: Final = frozenset(
         "d4.note_editor",
         "d4.social_writer",
         "d4.translator",
+        "d4.video_director",
         "d5.brand_guardian",
         "d5.content_critic",
         "d9.community_manager",

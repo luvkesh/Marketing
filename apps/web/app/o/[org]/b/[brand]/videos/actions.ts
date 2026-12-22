@@ -42,6 +42,34 @@ export async function createVideo(org: string, brand: string, _prev: FormState, 
   redirect(`${base(org, brand)}/${result.data.id}`);
 }
 
+/** Asks the AI to plan a new video from the idea; the project page shows the plan when it is written. */
+export async function planVideo(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const formats = formatsFrom(form);
+  if (formats.length === 0) return { error: "Choose at least one size." };
+  const client = await api(`${base(org, brand)}/new`);
+  const pace = text(form, "pace");
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/plan", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      title: text(form, "title"),
+      idea: text(form, "idea"),
+      target_seconds: seconds(form),
+      formats,
+      inception: text(form, "inception") === "direct" ? "direct" : "indirect",
+      pace: pace === "slow" || pace === "fast" ? pace : "comfortable",
+      hook_words: text(form, "hook_words") || null,
+      ending_words: text(form, "ending_words") || null,
+      language: text(form, "language") || "en-IN",
+      voice: text(form, "voice") || null,
+      voice_over: form.get("voice_over") === "on",
+      ...links(form),
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  redirect(`${base(org, brand)}/${result.data.id}`);
+}
+
 /** Saves changes to a plan that is not being made. */
 export async function updateVideo(
   org: string,

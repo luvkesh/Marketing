@@ -10226,6 +10226,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Project
+         * @description A new video the AI plans from the idea. It is saved at once as ``drafting``; the
+         *     plan arrives in a minute or so, for the person to adjust before making it. 409
+         *     ``director_unavailable`` (no active AI director); 403 ``person_required``.
+         */
+        post: operations["plan_project_api_v1_orgs__org_id__brands__brand_id__video_projects_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}": {
         parameters: {
             query?: never;
@@ -33737,6 +33759,11 @@ export interface components {
             cameras: string[];
             /** Consent Text */
             consent_text: string;
+            /**
+             * Director
+             * @description Whether the AI can plan a video from an idea here.
+             */
+            director: boolean;
             /** Fonts */
             fonts: components["schemas"]["VideoFontOut"][];
             /** Formats */
@@ -33793,6 +33820,55 @@ export interface components {
             min_shot: number;
             /** Words Per Second */
             words_per_second: number;
+        };
+        /**
+         * VideoPlanForMeIn
+         * @description A new video the AI plans from the idea: the hook, the scenes and the ending.
+         */
+        VideoPlanForMeIn: {
+            /** Ending Words */
+            ending_words?: string | null;
+            /** Formats */
+            formats: ("shorts" | "reel" | "post" | "square")[];
+            /** Hook Words */
+            hook_words?: string | null;
+            /** Idea */
+            idea: string;
+            /**
+             * Inception
+             * @default indirect
+             * @enum {string}
+             */
+            inception: "direct" | "indirect";
+            /**
+             * Language
+             * @default en-IN
+             */
+            language: string;
+            /** Music Version Id */
+            music_version_id?: string | null;
+            /**
+             * Pace
+             * @default comfortable
+             * @enum {string}
+             */
+            pace: "slow" | "comfortable" | "fast";
+            /** Presenter Id */
+            presenter_id?: string | null;
+            /** Product Version Id */
+            product_version_id?: string | null;
+            /** Target Seconds */
+            target_seconds: number;
+            /** Title */
+            title: string;
+            /** Voice */
+            voice?: string | null;
+            /**
+             * Voice Over
+             * @description Write lines to be said aloud.
+             * @default false
+             */
+            voice_over: boolean;
         };
         /** VideoPlanOut */
         VideoPlanOut: {
@@ -33905,7 +33981,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "draft" | "making" | "cutting" | "ready" | "failed";
+            status: "draft" | "drafting" | "making" | "cutting" | "ready" | "failed";
             storyboard: components["schemas"]["Storyboard"];
             /** Target Seconds */
             target_seconds: number;
@@ -33958,7 +34034,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "draft" | "making" | "cutting" | "ready" | "failed";
+            status: "draft" | "drafting" | "making" | "cutting" | "ready" | "failed";
             /** Target Seconds */
             target_seconds: number;
             /** Title */
@@ -57938,6 +58014,42 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_project_api_v1_orgs__org_id__brands__brand_id__video_projects_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoPlanForMeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

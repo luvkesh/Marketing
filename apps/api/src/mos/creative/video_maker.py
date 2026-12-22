@@ -966,7 +966,11 @@ async def clips(
         except ProblemError as problem:
             where = video_plan.place_name(shot.where)
             return await fail(
-                session, ctx, row.id, problem.code, f"{where[:1].upper()}{where[1:]}: {problem.title}"
+                session,
+                ctx,
+                row.id,
+                problem.code,
+                f"{where[:1].upper()}{where[1:]}: {problem.title}",
             )
         plan["_clips_asset"] = str(asked.asset.id)
         entry["job_id"] = str(asked.job.id) if asked.job else None

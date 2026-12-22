@@ -148,6 +148,16 @@ chapters:
           - { do: type, target: { label: Avoid (optional) }, text: "text, logos, people" }
           - { do: click, target: { role: button, name: Generate, exact: true } }
           - { do: wait, target: { text: 'Made "Balcony chai at dawn".', exact: false } }
+          # A stack without provider keys signs its pictures "fake (fake-image-1), not for
+          # publication", beside an "OK to use" badge. The page's own form records what it is.
+          - { do: goto, route: /assets }
+          - { do: click, target: { role: link, name: Balcony chai at dawn } }
+          - { do: click, target: { text: Record the right to use, exact: true } }
+          - { do: select, target: { label: How you have the right }, option: Made with AI }
+          - { do: type, target: { label: Who gave the right }, text: "A practice picture maker" }
+          - { do: type, target: { label: Terms, exact: true }, text: "Demo picture for this lesson" }
+          - { do: click, target: { role: button, name: Save right to use } }
+          - { do: wait, target: { text: A practice picture maker, exact: true } }
         caption: { en: "Create › Media library", hi: "Create › Media library" }
         say:
           - en: In AutoGrow X, open the Media library. These two pictures were each made from a paragraph of words. Demo pictures from a practice picture maker, on the real page.

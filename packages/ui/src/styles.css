@@ -58,6 +58,8 @@
   --mos-liquid-fill: linear-gradient(160deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.56));
   --mos-liquid-rim: rgb(255 255 255 / 0.85);
   --mos-liquid-edge: rgb(0 0 0 / 0.06);
+  /* The outline of a switcher's track: the white rim alone vanishes on a white page (owner, 2026-12-22: "tabs are not visible"). */
+  --mos-track-edge: rgb(0 0 0 / 0.1);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.35);
   /* The light caught in a glass card's corners (mos-liquid, mos-glass). */
   --mos-liquid-glow: rgb(255 255 255 / 0.35);
@@ -122,6 +124,7 @@
   --mos-liquid-fill: linear-gradient(160deg, rgb(34 34 38 / 0.6), rgb(24 24 28 / 0.55));
   --mos-liquid-rim: rgb(255 255 255 / 0.09);
   --mos-liquid-edge: rgb(0 0 0 / 0.5);
+  --mos-track-edge: rgb(255 255 255 / 0.12);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
   --mos-liquid-glow: rgb(255 255 255 / 0.015);
   --mos-liquid-glow-soft: rgb(255 255 255 / 0);
@@ -171,6 +174,7 @@
     --mos-liquid-fill: linear-gradient(160deg, rgb(34 34 38 / 0.6), rgb(24 24 28 / 0.55));
     --mos-liquid-rim: rgb(255 255 255 / 0.09);
     --mos-liquid-edge: rgb(0 0 0 / 0.5);
+    --mos-track-edge: rgb(255 255 255 / 0.12);
     --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
     --mos-liquid-glow: rgb(255 255 255 / 0.015);
     --mos-liquid-glow-soft: rgb(255 255 255 / 0);
@@ -413,7 +417,10 @@ em.mos-premium {
   background: var(--mos-glass);
   -webkit-backdrop-filter: saturate(190%) blur(20px);
   backdrop-filter: saturate(190%) blur(20px);
-  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge);
+  box-shadow:
+    var(--mos-liquid-shine),
+    0 0 0 1px var(--mos-track-edge),
+    0 1px 2px rgb(0 0 0 / 0.04);
 }
 .mos-segmented {
   display: inline-flex;

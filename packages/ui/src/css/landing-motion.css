@@ -522,7 +522,9 @@
   }
   to {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
+    /* Past the box on every side: the last line's descenders (the g of "get?") and italic
+       overhangs reach outside a tight line-height (owner, 2026-12-22: "text getting cut"). */
+    clip-path: inset(-0.35em -0.15em -0.35em -0.15em);
     transform: none;
   }
 }
@@ -579,12 +581,13 @@
   }
 }
 @keyframes sgm-pin-title {
+  /* Wipes in from the left; top and bottom stay open past the box for descenders (see sgm-zoom). */
   from {
-    clip-path: inset(0 100% 0 0);
+    clip-path: inset(-0.35em 100% -0.35em 0);
     transform: translateX(-24px);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(-0.35em -0.15em -0.35em -0.15em);
     transform: none;
   }
 }

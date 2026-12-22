@@ -28,7 +28,8 @@ export function ActionForm({
   id,
   also,
   wrapLabel = false,
-  confirmOnSave = false,
+  confirmOnSave = true,
+  resumeKey,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -52,10 +53,16 @@ export function ActionForm({
   wrapLabel?: boolean;
   /**
    * When the API asks for a fresh sign-in (MFA step-up), Save goes straight to "Confirm it's
-   * you" and, back on the page, saves again by itself with what was typed, instead of showing
-   * a link to press and asking for the form again.
+   * you" and, back on the page, saves again by itself with what was typed (owner, 2026-12-22:
+   * "the re-auth process should be on the Save button"). Off shows the link to press instead.
    */
   confirmOnSave?: boolean;
+  /**
+   * Tells this form apart from others with the same button on the page when nothing hidden
+   * does (a list of "Lift this pause"), so it is this form that saves again after confirming.
+   * Without it, Save goes on by itself only when no other form on the page looks the same.
+   */
+  resumeKey?: string;
 }) {
   const wrap = wrapLabel ? "h-auto min-h-10 max-w-full whitespace-normal py-2" : undefined;
   const ref = useRef<HTMLFormElement>(null);
@@ -65,6 +72,9 @@ export function ActionForm({
   // After signing in again the person returns to this exact page, query included.
   const here = search ? `${pathname}?${search}` : pathname;
   const [restored, setRestored] = useState<ResumeReason | null>(null);
+  const mark = `${submitLabel}|${resumeKey ?? id ?? ""}`;
+  // Whether a save can go on to "Confirm it's you" and come back to this very form.
+  const [alike, setAlike] = useState(false);
   // Saved again by itself after confirming: if the API still asks, the link is shown instead
   // of going round again.
   const [confirmedOnce, setConfirmedOnce] = useState(false);
@@ -76,7 +86,7 @@ export function ActionForm({
     saveResume(window.sessionStorage, {
       reason,
       path: pathname,
-      identity: formIdentity(submitLabel, hidden),
+      identity: formIdentity(mark, hidden),
       fields: typedFields(new FormData(form).entries(), new Set(hidden.map(([n]) => n))),
       ...(lastSubmitter.current ? { submitter: lastSubmitter.current } : {}),
       at: Date.now(),
@@ -106,7 +116,7 @@ export function ActionForm({
     if (state.ok) succeeded.current?.(state);
   }, [state, resetOnSuccess]);
   // Save asked for a fresh sign-in: go there now, and save again on the way back.
-  const stepUpTo = confirmOnSave && state.stepUp ? stepUpHref(here, state.stepUp.maxAge) : null;
+  const stepUpTo = confirmOnSave && !alike && state.stepUp ? stepUpHref(here, state.stepUp.maxAge) : null;
   useEffect(() => {
     if (!stepUpTo || confirmedOnce) return;
     keep("step_up");
@@ -118,7 +128,16 @@ export function ActionForm({
   useEffect(() => {
     const form = ref.current;
     if (!form) return;
-    const entry = takeResume(window.sessionStorage, pathname, formIdentity(submitLabel, hiddenOf(form)));
+    const identity = formIdentity(mark, hiddenOf(form));
+    const twins = [...document.querySelectorAll<HTMLFormElement>("form[data-action-form]")].filter(
+      (f) => f !== form && formIdentity(f.dataset.actionForm ?? "", hiddenOf(f)) === identity,
+    );
+    if (twins.length) {
+      // Another form here looks the same: never guess which one to save again.
+      setAlike(true);
+      return;
+    }
+    const entry = takeResume(window.sessionStorage, pathname, identity);
     if (!entry) return;
     putBack(form, entry.fields);
     setRestored(entry.reason);
@@ -139,6 +158,7 @@ export function ActionForm({
     <form
       id={id}
       ref={ref}
+      data-action-form={mark}
       onSubmit={(event) => {
         event.preventDefault();
         // The button pressed adds its own name and value (one of `also`).

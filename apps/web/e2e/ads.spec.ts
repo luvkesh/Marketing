@@ -49,13 +49,11 @@ async function adsOrg(browser: Browser, stamp: number, name: string): Promise<Pa
     await make.getByLabel("Limit", { exact: true }).fill("50000");
   };
   await fill();
+  // Make budget goes straight on to the second factor, and makes it on the way back.
   await make.getByRole("button", { name: "Make budget" }).click();
-  await make.getByRole("link", { name: "Confirm it's you" }).click();
   await owner.getByLabel("Authentication code").fill("246810");
   await owner.getByRole("button", { name: "Confirm" }).click();
   await owner.waitForURL(/\/budgets$/);
-  await fill();
-  await make.getByRole("button", { name: "Make budget" }).click();
   await expect(owner.getByText("Budget made. Spends in its currency and scope are held against it from now on.")).toBeVisible();
 
   return owner;

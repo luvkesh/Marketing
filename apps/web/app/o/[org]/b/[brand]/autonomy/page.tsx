@@ -205,7 +205,6 @@ export default async function Autonomy({
                   <ActionForm
                     action={saveLevel.bind(null, org, brand)}
                     submitLabel={`Save: ${levelLabel(scope.level)}`}
-                    confirmOnSave
                   >
                     <input type="hidden" name="level" value={scope.level} />
                     <input type="hidden" name="brand_id" value={scope.brand_id ?? ""} />

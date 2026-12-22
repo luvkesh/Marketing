@@ -7,6 +7,7 @@
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 import { count } from "./numbers";
+import { searchText } from "./search-text";
 
 export type Contact = Schemas["ContactOut"];
 export type ContactDetail = Schemas["ContactDetailOut"];
@@ -115,7 +116,7 @@ export function filterOf(query: { q?: Param; tag?: Param; reach?: Param; page?: 
   const raw = first(query.page);
   const page = /^\d{1,4}$/.test(raw) ? Math.min(LAST_PAGE, Math.max(1, Number(raw))) : 1;
   return {
-    q: first(query.q).trim().slice(0, 320),
+    q: searchText(first(query.q), 320),
     tag: first(query.tag).trim().toLowerCase().slice(0, 40),
     reach: REACH_CHOICES.some((c) => c.value === reach) ? reach : "",
     page,

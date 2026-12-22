@@ -342,6 +342,7 @@ export default async function ObjectiveDetail({
                 action={saveObjective.bind(null, org, brand, objective)}
                 submitLabel="Save goal"
               >
+                <input type="hidden" name="expected_updated_at" value={o.updated_at} />
                 <Field id="edit-name" label="Name">
                   <Input
                     id="edit-name"

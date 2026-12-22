@@ -15,10 +15,11 @@ export interface ActionPanel {
 
 /**
  * A campaign's actions as one row of pills. Actions that need nothing more (Start) are
- * passed as `children`; the others open one panel at a time under the row.
+ * passed as `children`; the others open one panel at a time under the row (`initial` opens
+ * one from the start, e.g. the edit form a link asked for).
  */
-export function CampaignActions({ panels, children }: { panels: ActionPanel[]; children?: ReactNode }) {
-  const [open, setOpen] = useState<string | null>(null);
+export function CampaignActions({ panels, children, initial }: { panels: ActionPanel[]; children?: ReactNode; initial?: string }) {
+  const [open, setOpen] = useState<string | null>(initial ?? null);
   const id = useId();
   return (
     <>

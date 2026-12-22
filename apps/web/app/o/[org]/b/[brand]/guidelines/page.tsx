@@ -75,6 +75,7 @@ export default async function Guidelines({
                   {canWrite ? (
                     <ActionForm action={confirmSection.bind(null, org, brand, section)} submitLabel="Confirm section" resumeKey={section}>
                       {current ? <input type="hidden" name="current" value={body(current.content)} /> : null}
+                      <input type="hidden" name="expected_version" value={current?.version ?? 0} />
                       <Textarea
                         aria-label={`${human(section)} guideline`}
                         name="text"

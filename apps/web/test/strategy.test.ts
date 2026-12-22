@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { campaignFields, campaignView, CAMPAIGN_MOVES, indent, parentLabel, type Campaign } from "@/lib/campaigns";
+import {
+  campaignFields,
+  campaignPage,
+  campaignPageOf,
+  campaignsHref,
+  campaignView,
+  CAMPAIGN_MOVES,
+  indent,
+  parentLabel,
+  type Campaign,
+} from "@/lib/campaigns";
 import { visibleNav } from "@/lib/nav";
 import { dateRange, dayLabel } from "@/lib/periods";
 import { byPeriod, diff, lineDiff, pillarKey, pillarsFrom, pillarsText, type Strategy, unchanged } from "@/lib/strategy";
@@ -181,5 +191,23 @@ describe("campaigns", () => {
     expect(campaignView("finished")).toBe("finished");
     expect(campaignView("nonsense")).toBe("running");
     expect(campaignView(undefined)).toBe("running");
+  });
+});
+
+describe("campaign list pages (t5-7)", () => {
+  it("shows fifty campaigns a page, with the pages either side", () => {
+    expect(campaignPageOf(30, 1)).toEqual({ page: 1, start: 0, end: 30, line: "", previous: null, next: null });
+    expect(campaignPageOf(500, 2)).toEqual({ page: 2, start: 50, end: 100, line: "Campaigns 51 to 100 of 500.", previous: 1, next: 3 });
+    // Past the end: the last page.
+    expect(campaignPageOf(120, 9)).toMatchObject({ page: 3, start: 100, end: 120, next: null, previous: 2 });
+  });
+
+  it("reads the page from the address and links to a campaign's edit form", () => {
+    expect(campaignPage("3")).toBe(3);
+    expect(campaignPage("0")).toBe(1);
+    expect(campaignPage("x")).toBe(1);
+    expect(campaignPage(undefined)).toBe(1);
+    expect(campaignsHref("/o/a/b/c", "running")).toBe("/o/a/b/c/campaigns");
+    expect(campaignsHref("/o/a/b/c", "all", 2, "id1")).toBe("/o/a/b/c/campaigns?view=all&page=2&edit=id1#campaign-id1");
   });
 });

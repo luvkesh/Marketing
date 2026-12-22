@@ -390,6 +390,17 @@ async def test_search_archive_and_restore(client: AsyncClient, brand: dict[str, 
     assert await listed(q="monsoon") == ["Hill station banner"]
     assert await listed(tag="Monsoon") == ["Hill station banner"]
     assert await listed(q="100%_") == []
+    # Bug t5-9: the next page, and how many there are in all with the same filters.
+    assert await listed(limit="1", offset="1") == ["Hill station banner"]
+
+    async def counted(**query: str) -> int:
+        r = await client.get(f"{b['base']}/assets/count", params=query, headers=auth(b["owner"]))
+        assert r.status_code == 200, r.text
+        return int(r.json()["total"])
+
+    assert await counted() == 2
+    assert await counted(kind="logo") == 1
+    assert await counted(q="nothing like it") == 0
 
     archived = await client.post(
         f"{b['base']}/assets/{logo['id']}/status",
@@ -447,6 +458,8 @@ async def test_viewers_read_marketers_upload_and_other_brands_see_nothing(
         hidden = await client.get(f"{other}{path}", headers=auth(other_owner))
         assert hidden.status_code == 404, path
     assert (await client.get(f"{other}/assets", headers=auth(other_owner))).json() == []
+    counted = await client.get(f"{other}/assets/count", headers=auth(other_owner))
+    assert counted.json() == {"total": 0}
 
 
 async def test_the_database_keeps_versions_consistent(

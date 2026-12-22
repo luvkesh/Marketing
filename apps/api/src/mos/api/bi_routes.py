@@ -64,6 +64,17 @@ WriteAudience = Annotated[BrandScope, Depends(brand_scope("audience.write"))]
 # Version numbers are INTEGER columns: a larger number was a server error in the query.
 ProfileVersion = Annotated[int, Query(ge=1, le=2_147_483_647)]
 VersionPath = Annotated[int, Path(ge=1, le=2_147_483_647)]
+# The version the person's form was loaded with (0: there was none yet). A save made after
+# someone else saved a newer one is refused with 409 version_conflict.
+ExpectedVersion = Annotated[
+    int | None,
+    Query(
+        ge=0,
+        le=2_147_483_647,
+        description="The version the form was loaded with (0: none yet); 409 version_conflict "
+        "when another was saved since.",
+    ),
+]
 
 
 async def _brand_exists(session: AsyncSession, brand_id: UUID) -> Brand:
@@ -84,7 +95,12 @@ async def get_profile(s: Read, maker: Maker) -> Any:
 
 
 @router.put("/profile", response_model=ProfileVersionOut, tags=["company"])
-async def put_profile(body: CompanyProfileContent, s: WriteCompany, maker: Maker) -> Any:
+async def put_profile(
+    body: CompanyProfileContent,
+    s: WriteCompany,
+    maker: Maker,
+    expected_version: ExpectedVersion = None,
+) -> Any:
     """Saves a new version. A body without ``brand_style`` keeps the current brand style
     (it is set on its own, with PUT /style)."""
     content = body.model_dump(mode="json")
@@ -92,7 +108,9 @@ async def put_profile(body: CompanyProfileContent, s: WriteCompany, maker: Maker
         if "brand_style" not in body.model_fields_set:
             previous = await brand_svc.current_profile(session, s.brand_id)
             content["brand_style"] = (previous.content if previous else {}).get("brand_style")
-        return await brand_svc.save_profile(session, s.ctx, s.brand_id, content)
+        return await brand_svc.save_profile(
+            session, s.ctx, s.brand_id, content, expected_version=expected_version
+        )
 
 
 @router.get("/profile/versions", response_model=list[ProfileVersionOut], tags=["company"])
@@ -150,7 +168,12 @@ async def get_style(s: Read, maker: Maker) -> BrandStyleOut:
 
 
 @router.put("/style", response_model=BrandStyleOut, tags=["guidelines"])
-async def put_style(body: BrandStyle, s: WriteGuidelines, maker: Maker) -> BrandStyleOut:
+async def put_style(
+    body: BrandStyle,
+    s: WriteGuidelines,
+    maker: Maker,
+    expected_version: ExpectedVersion = None,
+) -> BrandStyleOut:
     """Saves the style as a new company profile version (nothing else changes)."""
     async with tenant_session(s.ctx, maker) as session:
         await _brand_exists(session, s.brand_id)
@@ -161,7 +184,14 @@ async def put_style(body: BrandStyle, s: WriteGuidelines, maker: Maker) -> Brand
             else CompanyProfileContent().model_dump(mode="json")
         )
         content["brand_style"] = body.model_dump(mode="json")
-        await brand_svc.save_profile(session, s.ctx, s.brand_id, content)
+        await brand_svc.save_profile(
+            session,
+            s.ctx,
+            s.brand_id,
+            content,
+            expected_version=expected_version,
+            what="brand style",
+        )
         return await _style_out(session, s.brand_id)
 
 
@@ -182,9 +212,17 @@ async def get_guidelines(s: Read, maker: Maker) -> GuidelinesOverview:
 
 
 @router.put("/guidelines/{section}", response_model=GuidelineOut, tags=["guidelines"])
-async def put_guideline(section: str, body: GuidelineIn, s: WriteGuidelines, maker: Maker) -> Any:
+async def put_guideline(
+    section: str,
+    body: GuidelineIn,
+    s: WriteGuidelines,
+    maker: Maker,
+    expected_version: ExpectedVersion = None,
+) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await brand_svc.confirm_section(session, s.ctx, s.brand_id, section, body.content)
+        return await brand_svc.confirm_section(
+            session, s.ctx, s.brand_id, section, body.content, expected_version=expected_version
+        )
 
 
 @router.get("/guidelines/{section}/history", response_model=list[GuidelineOut], tags=["guidelines"])

@@ -84,6 +84,7 @@ export default async function CompanyProfile({
           ) : null}
           <fieldset disabled={!canWrite} className="contents">
           <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save profile">
+            <input type="hidden" name="expected_version" value={current?.version ?? 0} />
             <div className="grid gap-4 md:grid-cols-2">
               <Field id="legal_identity" label="Registered company name">
                 <Input id="legal_identity" name="legal_identity" defaultValue={p?.legal_identity ?? ""} maxLength={300} />

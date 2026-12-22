@@ -31,8 +31,8 @@ chapters:
               - { text: { en: "You were watching the wrong number.", hi: "आपकी नज़र ग़लत आँकड़े पर थी।" }, accent: { en: wrong number, hi: ग़लत आँकड़े }, small: true, line: 2 }
         say:
           - en: Last Diwali, in this example, your campaign for Sunrise Holidays won nine hundred new followers. You celebrated.
-            hi: पिछली दिवाली, इस उदाहरण में, Sunrise Holidays के आपके कैंपेन ने नौ सौ नए फ़ॉलोअर जोड़े। आपने जश्न मनाया।
-            speak: { hi: "पिछली दिवाली, इस उदाहरण में, सनराइज़ हॉलिडेज़ के आपके कैंपेन ने नौ सौ नए फ़ॉलोअर जोड़े। आपने जश्न मनाया।" }
+            hi: मान लीजिए, पिछली दिवाली पर Sunrise Holidays के आपके कैंपेन ने नौ सौ नए फ़ॉलोअर जोड़े। आपने जश्न मनाया।
+            speak: { hi: "मान लीजिए, पिछली दिवाली पर सनराइज़ हॉलिडेज़ के आपके कैंपेन ने नौ सौ नए फ़ॉलोअर जोड़े। आपने जश्न मनाया।" }
           - en: Then you counted the bookings. Four.
             hi: फिर आपने बुकिंग गिनीं। चार।
           - en: The campaign did not fail quietly. You were watching the wrong number!
@@ -112,13 +112,13 @@ chapters:
               - { icon: wallet, title: { en: Budget, hi: बजट }, value: "₹60,000", note: { en: "For the campaign", hi: "पूरे कैंपेन के लिए" }, line: 0 }
               - { icon: message-circle, title: { en: Enquiries, hi: पूछताछ }, value: "120", note: { en: "₹500 each, at most", hi: "हर एक ज़्यादा से ज़्यादा ₹500" }, line: 0 }
               - { icon: badge-check, title: { en: Bookings, hi: बुकिंग }, value: "30", note: { en: "If 1 in 4 books", hi: "अगर 4 में से 1 बुक करे" }, line: 0 }
-              - { icon: banknote-arrow-up, title: { en: Revenue, hi: कमाई }, value: "₹12,00,000", note: { en: "At ₹40,000 a booking", hi: "₹40,000 प्रति बुकिंग पर" }, best: true, line: 1 }
+              - { icon: banknote-arrow-up, title: { en: Revenue, hi: कमाई }, value: "₹13,50,000", note: { en: "At ₹45,000 a booking", hi: "₹45,000 प्रति बुकिंग पर" }, best: true, line: 1 }
             source: "Example rate and price"
         say:
           - en: Now put numbers on them. If one enquiry in four books, an example rate, thirty bookings need a hundred and twenty enquiries. On sixty thousand rupees, each one can cost five hundred.
-            hi: अब इन पर आँकड़े लगाइए। अगर चार में से एक पूछताछ बुकिंग बनती है, यह उदाहरण की दर है, तो तीस बुकिंग के लिए एक सौ बीस पूछताछ चाहिए। साठ हज़ार रुपये में, हर पूछताछ पाँच सौ की पड़ सकती है।
-          - en: And thirty bookings at about forty thousand rupees each, an example price, is twelve lakh rupees.
-            hi: और तीस बुकिंग, क़रीब चालीस हज़ार रुपये प्रति बुकिंग, यह उदाहरण का दाम है, यानी बारह लाख रुपये।
+            hi: अब इनमें आँकड़े भरिए। मान लीजिए, चार में से एक पूछताछ बुकिंग बनती है। तो तीस बुकिंग के लिए एक सौ बीस पूछताछ चाहिए। साठ हज़ार रुपये में, हर पूछताछ ज़्यादा से ज़्यादा पाँच सौ की पड़ सकती है।
+          - en: And thirty bookings at about forty five thousand rupees each, an example price, is thirteen and a half lakh rupees.
+            hi: और तीस बुकिंग, क़रीब पैंतालीस हज़ार रुपये की एक, यह भी उदाहरण का दाम है, यानी साढ़े तेरह लाख रुपये।
 
   - id: direct
     title: { en: "Let the AI shortlist, you decide", hi: "AI छाँटे, फ़ैसला आप करें" }
@@ -146,7 +146,7 @@ chapters:
             hi: अब छाँटने का काम AI को दीजिए। पूछेंगे, किन आँकड़ों पर नज़र रखूँ, तो बीस की सूची मिलेगी, और सब ज़रूरी लगेंगे।
             speak: { hi: "अब छाँटने का काम ए आई को दीजिए। पूछेंगे, किन आँकड़ों पर नज़र रखूँ, तो बीस की सूची मिलेगी, और सब ज़रूरी लगेंगे।" }
           - en: Instead, give it your goal and the shape of the answer. One main number, two early signals, one cost guard. Ask why, and which ones are unavailable today.
-            hi: इसकी जगह, उसे अपना लक्ष्य दीजिए, और जवाब का ढाँचा भी। एक मुख्य आँकड़ा, दो शुरुआती संकेत, ख़र्च का एक पहरेदार। वजह पूछिए, और यह भी कि कौन-से आज उपलब्ध नहीं हैं।
+            hi: इसके बजाय, उसे अपना लक्ष्य बताइए, और जवाब का ढाँचा भी। एक मुख्य आँकड़ा, दो शुरुआती संकेत, ख़र्च का एक पहरेदार। वजह पूछिए, और यह भी कि कौन-से आज उपलब्ध नहीं हैं।
           - en: Goal, shape, reasons, gaps. Now it has to choose, not list.
             hi: लक्ष्य, ढाँचा, वजहें, कमियाँ। अब उसे सूची नहीं बनानी, चुनना है।
 
@@ -173,7 +173,7 @@ chapters:
               - { icon: lightbulb, text: { en: "Push back with why", hi: "क्यों पूछकर परखिए" }, line: 2 }
             source: "Example chat, the app's own number names"
         say:
-          - en: Here is an example shortlist, in the app's own names. The main number is Revenue, first-party, the money from your own orders. Goals tracks sales in money, not as a count of bookings. And the answer admits it is unavailable today.
+          - en: Here is an example shortlist, in the app's own names. The main number is Revenue, first-party, the money from your own orders. Goals counts sales in money, not bookings. And the answer admits it is unavailable today.
             hi: छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में। मुख्य आँकड़ा है Revenue, first-party, यानी आपके अपने ऑर्डर का पैसा। Goals पर बिक्री पैसों में गिनी जाती है, बुकिंग की गिनती में नहीं। और जवाब मानता है कि यह आज उपलब्ध नहीं है।
             speak: { hi: "छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में। मुख्य आँकड़ा है रेवेन्यू, फ़र्स्ट पार्टी, यानी आपके अपने ऑर्डर का पैसा। गोल्स पर बिक्री पैसों में गिनी जाती है, बुकिंग की गिनती में नहीं। और जवाब मानता है कि यह आज उपलब्ध नहीं है।" }
           - en: Two early signals, Qualified leads and Conversion rate. And Cost per lead as the guard.
@@ -181,8 +181,8 @@ chapters:
             speak: { hi: "दो शुरुआती संकेत, क्वालिफ़ाइड लीड्स और कन्वर्ज़न रेट। और पहरेदार के तौर पर कॉस्ट पर लीड।" }
             say_as: { leads: to-lead, lead: to-lead }
           - en: Now push back. Why qualified leads, and not all leads? A good answer says a pile of weak enquiries looks like success, and fills no seats.
-            hi: अब परखिए। सारी लीड क्यों नहीं, सिर्फ़ qualified leads क्यों? अच्छा जवाब कहेगा कि कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।
-            speak: { hi: "अब परखिए। सारी लीड क्यों नहीं, सिर्फ़ क्वालिफ़ाइड लीड्स क्यों? अच्छा जवाब कहेगा कि कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।" }
+            hi: अब पलटकर सवाल कीजिए। सारी लीड क्यों नहीं, सिर्फ़ qualified leads क्यों? अच्छा जवाब कहेगा कि कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।
+            speak: { hi: "अब पलटकर सवाल कीजिए। सारी लीड क्यों नहीं, सिर्फ़ क्वालिफ़ाइड लीड्स क्यों? अच्छा जवाब कहेगा कि कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।" }
             say_as: { leads: to-lead }
       - id: review
         type: motion
@@ -236,7 +236,7 @@ chapters:
           - en: The target is five hundred rupees.
             hi: टारगेट है पाँच सौ रुपये।
           - en: There is no starting point yet, so you say why, in your own words. And the page promises, a missing starting point is never treated as zero.
-            hi: शुरुआती स्थिति अभी नहीं है, तो उसकी वजह अपने शब्दों में लिखिए। और पेज का वादा है, न दी गई शुरुआती स्थिति को कभी शून्य नहीं माना जाता।
+            hi: शुरुआती स्थिति अभी नहीं है, तो उसकी वजह अपने शब्दों में लिखिए। और पेज का वादा है, जो शुरुआती स्थिति दी ही नहीं गई, उसे कभी शून्य नहीं माना जाता।
         steps:
           - { do: select, target: { label: Number to track }, option: "Cost per lead (lower is better)", line: 0 }
           - { do: type, target: { label: Target, exact: true }, text: "500", line: 1 }
@@ -248,8 +248,8 @@ chapters:
         caption: { en: "Results: your goal's numbers come first", hi: "Results: आपके लक्ष्य के आँकड़े सबसे पहले" }
         say:
           - en: Back on Results, shown here with sample numbers, the numbers your goal tracks come first, each marked Your goal.
-            hi: Results पर वापस, जो यहाँ सैंपल आँकड़ों के साथ दिख रहा है, आपके लक्ष्य के आँकड़े सबसे पहले आते हैं, और हर एक पर Your goal लिखा है।
-            speak: { hi: "रिज़ल्ट्स पर वापस, जो यहाँ सैंपल आँकड़ों के साथ दिख रहा है, आपके लक्ष्य के आँकड़े सबसे पहले आते हैं, और हर एक पर योर गोल लिखा है।" }
+            hi: अब वापस Results पर, जहाँ अभी सैंपल आँकड़े दिख रहे हैं। आपके लक्ष्य के आँकड़े सबसे पहले आते हैं, और हर एक पर Your goal लिखा है।
+            speak: { hi: "अब वापस रिज़ल्ट्स पर, जहाँ अभी सैंपल आँकड़े दिख रहे हैं। आपके लक्ष्य के आँकड़े सबसे पहले आते हैं, और हर एक पर योर गोल लिखा है।" }
           - en: Until the account that feeds one is connected, you get a dash and the reason. Never a zero.
             hi: जब तक उसे आँकड़े देने वाला अकाउंट नहीं जुड़ता, आपको एक डैश और वजह दिखती है। शून्य कभी नहीं।
         steps:
@@ -286,5 +286,5 @@ chapters:
           - en: One more thing in this week's numbers. In our example, three enquiries came from Dubai.
             hi: इस हफ़्ते के आँकड़ों में एक और बात है। हमारे उदाहरण में, तीन पूछताछ दुबई से आईं।
           - en: Next, what to tell the AI about a new market, its language and its currency, before it writes a single word.
-            hi: आगे, एक नए बाज़ार, उसकी भाषा और उसकी करेंसी के बारे में AI को क्या बताना है, इससे पहले कि वह एक भी शब्द लिखे।
-            speak: { hi: "आगे, एक नए बाज़ार, उसकी भाषा और उसकी करेंसी के बारे में ए आई को क्या बताना है, इससे पहले कि वह एक भी शब्द लिखे।" }
+            hi: आगे, AI के एक भी शब्द लिखने से पहले, उसे नए बाज़ार, उसकी भाषा और उसकी करेंसी के बारे में क्या बताना है।
+            speak: { hi: "आगे, ए आई के एक भी शब्द लिखने से पहले, उसे नए बाज़ार, उसकी भाषा और उसकी करेंसी के बारे में क्या बताना है।" }

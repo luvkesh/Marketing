@@ -38,7 +38,7 @@ export async function fixture(ctx) {
 
   await page.getByRole("link", { name: GOAL }).click();
   await page.waitForURL(/\/objectives\/[0-9a-f-]+$/);
-  await setTarget(page, { number: "Revenue (first-party) (higher is better)", target: "1200000", currency: "INR", why: "A new campaign: no May bookings yet", main: true });
+  await setTarget(page, { number: "Revenue (first-party) (higher is better)", target: "1350000", currency: "INR", why: "A new campaign: no May bookings yet", main: true });
   await setTarget(page, { number: "Qualified leads (higher is better)", target: "120", why: "The enquiry form is not connected yet" });
   await setTarget(page, { number: "Conversion rate (higher is better)", target: "2", why: "The website's numbers are not connected yet" });
 

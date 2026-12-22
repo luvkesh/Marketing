@@ -32,9 +32,9 @@ chapters:
               - { text: { en: "Wait. Sunday isn't counted yet.", hi: "रुकिए। रविवार अभी गिना ही नहीं गया।" }, accent: { en: "isn't counted yet", hi: "गिना ही नहीं गया" }, small: true, line: 2 }
         say:
           - en: Monday, nine a.m. In this example, you open your report, and website visits are down forty one percent.
-            hi: सोमवार, सुबह नौ बजे। इस उदाहरण में, आप अपनी रिपोर्ट खोलते हैं, और वेबसाइट विज़िट इकतालीस प्रतिशत कम दिखती हैं।
+            hi: सोमवार, सुबह नौ बजे। मान लीजिए, आप अपनी रिपोर्ट खोलते हैं, और वेबसाइट विज़िट इकतालीस प्रतिशत कम दिख रही हैं।
           - en: Your May campaign is running on real money. Do you stop the ads?
-            hi: आपका मई का कैंपेन असली पैसों पर चल रहा है। क्या विज्ञापन रोक दें?
+            hi: आपके मई के कैंपेन में असली पैसा लग रहा है। तो क्या विज्ञापन रोक दें?
           - en: Wait! Look at the days in that report. Sunday is still being counted.
             hi: रुकिए! उस रिपोर्ट के दिन देखिए। रविवार की गिनती अभी चल ही रही है।
       - id: the-cliff
@@ -58,7 +58,7 @@ chapters:
             line: 0
         say:
           - en: Here is that week, day by day. Six ordinary days, and then Sunday falls off a cliff.
-            hi: यह रहा वही हफ़्ता, दिन-ब-दिन। छह आम दिन, और फिर रविवार सीधा खाई में।
+            hi: यह रहा वही हफ़्ता, एक-एक दिन करके। छह दिन ठीक-ठाक, और फिर रविवार सीधा खाई में।
           - en: Nothing went wrong on Sunday. The counting just isn't finished.
             hi: रविवार को कुछ बिगड़ा नहीं। बस गिनती अभी पूरी नहीं हुई।
       - id: data-freshness
@@ -79,7 +79,7 @@ chapters:
           - en: Google Analytics says so itself. Data processing can take twenty four to forty eight hours.
             hi: गूगल एनालिटिक्स ख़ुद यह कहता है। डेटा प्रोसेस होने में चौबीस से अड़तालीस घंटे लग सकते हैं।
           - en: And during that time, the data in your reports may change. So the newest days almost always look like a drop!
-            hi: और तब तक आपकी रिपोर्ट का डेटा बदल सकता है। इसीलिए सबसे नए दिन लगभग हमेशा गिरावट जैसे दिखते हैं!
+            hi: और तब तक आपकी रिपोर्ट का डेटा बदल सकता है। इसीलिए सबसे ताज़ा दिन लगभग हमेशा गिरावट जैसे दिखते हैं!
 
   - id: concept
     title: { en: "Compared with what?", hi: "किसके मुक़ाबले?" }
@@ -120,8 +120,8 @@ chapters:
           - en: These are sample numbers. Each one shows its change, and where it stood the week before.
             hi: ये सैंपल आँकड़े हैं। हर आँकड़ा अपना बदलाव दिखाता है, और यह भी कि पिछले हफ़्ते वह कहाँ था।
           - en: And see the small note, May still change. The platform has not finished counting the last few days.
-            hi: और यह छोटा नोट देखिए, May still change। प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।
-            speak: { hi: "और यह छोटा नोट देखिए, मे स्टिल चेंज। प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।" }
+            hi: और यह छोटा नोट देखिए, May still change, यानी यह अभी बदल सकता है। प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।
+            speak: { hi: "और यह छोटा नोट देखिए, मे स्टिल चेंज, यानी यह अभी बदल सकता है। प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।" }
         steps:
           - { do: ring, target: { text: "Full days only" }, line: 0 }
           - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 1 }
@@ -165,10 +165,10 @@ chapters:
             hi: Ask खोलिए। वहाँ एक तैयार सवाल है, How did we do last week।
             speak: { hi: "आस्क खोलिए। वहाँ एक तैयार सवाल है, हाउ डिड वी डू लास्ट वीक।" }
           - en: Better still, type your own brief, with the period and the proof you want.
-            hi: उससे भी अच्छा, अपना ब्रीफ़ लिखिए, अवधि और जो सबूत चाहिए, उसके साथ।
+            hi: उससे भी अच्छा, अपना ब्रीफ़ ख़ुद लिखिए, जिसमें अवधि भी हो, और वह सबूत भी जो आपको चाहिए।
           - en: Ask answers from your brand's own numbers. And as the page says, nothing happens until you confirm.
-            hi: Ask आपके ब्रांड के अपने आँकड़ों से जवाब देता है। और जैसा पेज कहता है, आपके Confirm किए बिना कुछ नहीं होता।
-            speak: { hi: "आस्क आपके ब्रांड के अपने आँकड़ों से जवाब देता है। और जैसा पेज कहता है, आपके कन्फ़र्म किए बिना कुछ नहीं होता।" }
+            hi: Ask आपके ब्रांड के अपने आँकड़ों से जवाब देता है। और जैसा पेज पर लिखा है, जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।
+            speak: { hi: "आस्क आपके ब्रांड के अपने आँकड़ों से जवाब देता है। और जैसा पेज पर लिखा है, जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।" }
         steps:
           - { do: ring, target: { text: "How did we do last week?", exact: true }, line: 0 }
           - { do: type, target: { label: Message the assistant }, text: "Compare last week, Monday to Sunday, with the week before: times shown, click rate, cost per click. Which may still change? What is unavailable, and why?", line: 1 }
@@ -218,7 +218,7 @@ chapters:
             hi: क्यों का जवाब पाने के लिए Results से वही आँकड़ा खोलिए। Fix a drop उसे पिछले हफ़्ते के सामने दिखाता है, और यह भी कि रीडिंग पूरी हैं या नहीं।
             speak: { hi: "क्यों का जवाब पाने के लिए रिज़ल्ट्स से वही आँकड़ा खोलिए। फ़िक्स अ ड्रॉप उसे पिछले हफ़्ते के सामने दिखाता है, और यह भी कि रीडिंग पूरी हैं या नहीं।" }
           - en: Then where it moved, channel by channel, and what you can do.
-            hi: फिर यह कि वह कहाँ हिला, चैनल-दर-चैनल, और आप क्या कर सकते हैं।
+            hi: फिर यह कि वह किस चैनल पर कितना हिला, और आप क्या कर सकते हैं।
           - en: Read the small print. Places to start, not a found cause. An honest lead beats a story that sounds good.
             hi: छोटे अक्षर ज़रूर पढ़िए। Places to start, not a found cause. यानी शुरू करने की जगहें, पक्की वजह नहीं। ईमानदार सुराग़, अच्छी लगने वाली कहानी से बेहतर है।
             speak: { hi: "छोटे अक्षर ज़रूर पढ़िए। प्लेसेज़ टू स्टार्ट, नॉट अ फ़ाउंड कॉज़। यानी शुरू करने की जगहें, पक्की वजह नहीं। ईमानदार सुराग़, अच्छी लगने वाली कहानी से बेहतर है।" }
@@ -232,7 +232,7 @@ chapters:
         motion:
           template: checklist
           data:
-            title: { en: "Four checks before you act", hi: "कदम उठाने से पहले चार जाँच" }
+            title: { en: "Four checks before you act", hi: "कदम उठाने से पहले चार जाँचें" }
             items:
               - { icon: history, text: { en: "Whole weeks, same length?", hi: "पूरे हफ़्ते, बराबर दिन?" }, tone: do, line: 0 }
               - { icon: hourglass, text: { en: "Final, or may it still change?", hi: "पक्का, या अभी बदल सकता है?" }, accent: { en: still change, hi: बदल सकता है }, tone: do, line: 1 }
@@ -240,7 +240,7 @@ chapters:
               - { icon: circle-pause, text: { en: "Acting on one day's dip", hi: "एक दिन की गिरावट पर कदम उठाना" }, tone: dont, line: 3 }
         say:
           - en: So before you act on any change, run four checks. Were the weeks whole, and the same length?
-            hi: तो किसी भी बदलाव पर कदम उठाने से पहले चार जाँच कीजिए। क्या हफ़्ते पूरे थे, और बराबर दिनों के?
+            hi: तो किसी भी बदलाव पर कदम उठाने से पहले चार बातें जाँचिए। क्या हफ़्ते पूरे थे, और बराबर दिनों के?
           - en: Is the number final, or may it still change?
             hi: आँकड़ा पक्का है, या अभी बदल सकता है?
           - en: Do you know where it fell, and where to start looking?
@@ -265,8 +265,8 @@ chapters:
             line: 0
         say:
           - en: Now make it a habit. The Scheduled tasks page says it in its own words. A results summary every Monday morning is a good one to start with.
-            hi: अब इसे आदत बनाइए। Scheduled tasks पेज ख़ुद यही कहता है। हर सोमवार सुबह नतीजों का एक सार, शुरुआत के लिए अच्छा काम है।
-            speak: { hi: "अब इसे आदत बनाइए। शेड्यूल्ड टास्क्स पेज ख़ुद यही कहता है। हर सोमवार सुबह नतीजों का एक सार, शुरुआत के लिए अच्छा काम है।" }
+            hi: अब इसे आदत बनाइए। Scheduled tasks पेज पर ख़ुद यही लिखा है। हर सोमवार सुबह नतीजों का सार, शुरुआत के लिए अच्छा है।
+            speak: { hi: "अब इसे आदत बनाइए। शेड्यूल्ड टास्क्स पेज पर ख़ुद यही लिखा है। हर सोमवार सुबह नतीजों का सार, शुरुआत के लिए अच्छा है।" }
           - en: It saves your main numbers for the last whole week under Saved reports, ready when you sit down.
             hi: वह पिछले पूरे हफ़्ते के आपके मुख्य आँकड़े Saved reports में रख देता है, आपके बैठने से पहले तैयार।
             speak: { hi: "वह पिछले पूरे हफ़्ते के आपके मुख्य आँकड़े सेव्ड रिपोर्ट्स में रख देता है, आपके बैठने से पहले तैयार।" }

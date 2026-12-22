@@ -2,8 +2,8 @@ format: 1
 id: academy-suggest-ask-or-act
 kind: academy
 title:
-  en: "Suggest only, Ask first or Routine work alone?"
-  hi: "Suggest only, Ask first या Routine work alone?"
+  en: "Asleep, or reckless? How much may your AI team do alone?"
+  hi: "सोए हुए, या लापरवाह? आपकी AI टीम अकेले कितना करे?"
 summary:
   en: "A customer asks a price at 10:40 pm and you are asleep. The five levels of AI permissions in AutoGrow X, shown on one real helper, the WhatsApp sales assistant: what counts as routine, what always comes to you, and how to raise one level for one kind of work."
   hi: "रात 10:40 पर एक ग्राहक दाम पूछता है, और आप सो रहे हैं। AutoGrow X की AI permissions के पाँच लेवल, एक असली हेल्पर, WhatsApp sales assistant पर: रोज़ का काम क्या है, क्या हमेशा आपके पास आता है, और सिर्फ़ एक तरह के काम के लिए एक लेवल कैसे बढ़ाएँ।"
@@ -29,15 +29,15 @@ chapters:
             lines:
               - { text: { en: "“Kerala in May. Price for four?”", hi: "“मई में केरल। चार लोगों का दाम?”" }, line: 0 }
               - { text: { en: "You are asleep.", hi: "आप सो रहे हैं।" }, small: true, line: 1 }
-              - { text: { en: "By morning, she has booked elsewhere.", hi: "सुबह तक, वह कहीं और बुक कर चुकी है।" }, accent: { en: booked elsewhere, hi: कहीं और बुक }, line: 2 }
+              - { text: { en: "By morning, she has booked elsewhere.", hi: "सुबह तक, वे कहीं और बुक कर चुकी हैं।" }, accent: { en: booked elsewhere, hi: कहीं और बुक }, line: 2 }
         say:
           - en: Ten forty at night. A mother in Pune messages your WhatsApp. Kerala in May. What is the price for four?
-            hi: रात के दस चालीस। पुणे की एक माँ आपके WhatsApp पर लिखती है। मई में केरल। चार लोगों का दाम क्या है?
-            speak: { hi: "रात के दस चालीस। पुणे की एक माँ आपके व्हाट्सऐप पर लिखती है। मई में केरल। चार लोगों का दाम क्या है?" }
+            hi: रात के दस चालीस। पुणे की एक माँ आपके WhatsApp पर लिखती हैं। मई में केरल। चार लोगों का दाम क्या है?
+            speak: { hi: "रात के दस चालीस। पुणे की एक माँ आपके व्हाट्सऐप पर लिखती हैं। मई में केरल। चार लोगों का दाम क्या है?" }
           - en: You are asleep.
             hi: आप सो रहे हैं।
           - en: By morning, she has booked with someone who answered. It is an example. And it is one of your thirty bookings, gone.
-            hi: सुबह तक, वह उसके पास बुक कर चुकी है जिसने जवाब दिया। यह एक उदाहरण है। और आपकी तीस बुकिंग में से एक, हाथ से गई।
+            hi: सुबह तक, वे उसके पास बुक कर चुकी हैं जिसने जवाब दिया। यह एक उदाहरण है। पर आपकी तीस बुकिंग में से एक, हाथ से गई।
       - id: runaway
         type: motion
         motion:
@@ -54,6 +54,8 @@ chapters:
               - { from: us, text: { en: "So sorry! We will refund you in full today.", hi: "माफ़ कीजिए! हम आज ही पूरा पैसा लौटा देंगे।" }, time: "11:02 pm", line: 2 }
             callouts:
               - { icon: circle-pause, text: { en: "A refund nobody approved", hi: "ऐसा रिफ़ंड जिसे किसी ने मंज़ूर नहीं किया" }, accent: { en: nobody approved, hi: किसी ने मंज़ूर नहीं किया }, line: 2 }
+              - { icon: hourglass, text: { en: "Asleep: the booking is gone", hi: "सोए रहे: बुकिंग गई" }, accent: { en: Asleep, hi: सोए रहे }, line: 3 }
+              - { icon: coins, text: { en: "Reckless: your money is gone", hi: "लापरवाह हुए: पैसा गया" }, accent: { en: Reckless, hi: लापरवाह हुए }, line: 3 }
             source: "Example chat: what you must never allow"
         say:
           - en: So let the AI answer everything, on its own? Picture the other extreme.
@@ -61,9 +63,11 @@ chapters:
             speak: { hi: "तो क्या ए आई को हर जवाब अपने आप देने दें? अब दूसरा छोर सोचिए।" }
           - en: A customer writes, the hotel was dirty. I want my money back.
             hi: एक ग्राहक लिखता है, होटल गंदा था। मुझे मेरे पैसे वापस चाहिए।
-          - en: And in seconds, the AI promises a full refund. Nobody approved it. Asleep loses the booking. Reckless loses your money!
-            hi: और कुछ ही सेकंड में, AI पूरा पैसा लौटाने का वादा कर देता है। किसी ने मंज़ूरी नहीं दी। सोए रहे, तो बुकिंग गई। लापरवाह हुए, तो पैसा गया!
-            speak: { hi: "और कुछ ही सेकंड में, ए आई पूरा पैसा लौटाने का वादा कर देता है। किसी ने मंज़ूरी नहीं दी। सोए रहे, तो बुकिंग गई। लापरवाह हुए, तो पैसा गया!" }
+          - en: And in seconds, the AI promises a full refund. Nobody approved it.
+            hi: और कुछ ही सेकंड में, AI पूरा पैसा लौटाने का वादा कर देता है। किसी ने मंज़ूरी नहीं दी।
+            speak: { hi: "और कुछ ही सेकंड में, ए आई पूरा पैसा लौटाने का वादा कर देता है। किसी ने मंज़ूरी नहीं दी।" }
+          - en: Asleep loses the booking. Reckless loses your money!
+            hi: सोए रहे, तो बुकिंग गई। लापरवाह हुए, तो पैसा गया!
 
   - id: concept
     title: { en: "Five levels of trust", hi: "भरोसे के पाँच लेवल" }
@@ -78,7 +82,7 @@ chapters:
               - { icon: lightbulb, title: { en: Suggest only, hi: Suggest only }, note: { en: "It suggests. You do the rest.", hi: "वह सुझाता है। बाक़ी आप करते हैं।" }, line: 1 }
               - { icon: clipboard-list, title: { en: Prepare for you, hi: Prepare for you }, note: { en: "Gets it ready. You start it.", hi: "तैयार करता है। आप शुरू करते हैं।" }, line: 2 }
               - { icon: badge-check, title: { en: Ask first, hi: Ask first }, note: { en: "Goes ahead once someone says yes", hi: "किसी के हाँ कहने पर आगे बढ़ता है" }, line: 2 }
-              - { icon: history, title: { en: Routine work alone, hi: Routine work alone }, note: { en: "Anything unusual asks first", hi: "कुछ भी असामान्य हो, तो पहले पूछता है" }, best: true, line: 3 }
+              - { icon: history, title: { en: Routine work alone, hi: Routine work alone }, note: { en: "Anything unusual asks first", hi: "कुछ भी हटकर हो, तो पहले पूछता है" }, best: true, line: 3 }
               - { icon: shield-check, title: { en: Act within limits, hi: Act within limits }, note: { en: "Inside your rules and budgets", hi: "आपके नियमों और बजट के अंदर" }, line: 3 }
             source: "AutoGrow X, AI permissions"
         say:
@@ -92,8 +96,8 @@ chapters:
             hi: फिर Prepare for you, जहाँ वह हर काम तैयार करती है और आप शुरू करते हैं। और Ask first, जहाँ आपकी टीम में कोई हाँ कहे, तो वह आगे बढ़ती है।
             speak: { hi: "फिर प्रिपेयर फ़ॉर यू, जहाँ वह हर काम तैयार करती है और आप शुरू करते हैं। और आस्क फ़र्स्ट, जहाँ आपकी टीम में कोई हाँ कहे, तो वह आगे बढ़ती है।" }
           - en: At Routine work alone, everyday work runs by itself, and anything unusual still asks first. Act within limits is the top.
-            hi: Routine work alone पर रोज़ का काम अपने आप चलता है, और कुछ भी असामान्य हो, तो अब भी पहले पूछती है। सबसे ऊपर है Act within limits।
-            speak: { hi: "रूटीन वर्क अलोन पर रोज़ का काम अपने आप चलता है, और कुछ भी असामान्य हो, तो अब भी पहले पूछती है। सबसे ऊपर है ऐक्ट विदिन लिमिट्स।" }
+            hi: Routine work alone पर रोज़ का काम अपने आप चलता है, और कुछ भी हटकर हो, तो अब भी पहले पूछती है। सबसे ऊपर है Act within limits।
+            speak: { hi: "रूटीन वर्क अलोन पर रोज़ का काम अपने आप चलता है, और कुछ भी हटकर हो, तो अब भी पहले पूछती है। सबसे ऊपर है ऐक्ट विदिन लिमिट्स।" }
       - id: the-assistant
         type: app
         route: /community
@@ -103,8 +107,8 @@ chapters:
             hi: इसे एक असली हेल्पर पर देखिए। Comments and messages खोलिए। WhatsApp sales assistant ग्राहकों को सिर्फ़ आपके प्रोडक्ट से जवाब देता है, और कहीं से नहीं।
             speak: { hi: "इसे एक असली हेल्पर पर देखिए। कमेंट्स ऐंड मैसेजेज़ खोलिए। व्हाट्सऐप सेल्स असिस्टेंट ग्राहकों को सिर्फ़ आपके प्रोडक्ट से जवाब देता है, और कहीं से नहीं।" }
           - en: Sunrise Holidays is at Suggest only, so the card says, On, drafting only. It writes each answer, and you send it.
-            hi: Sunrise Holidays अभी Suggest only पर है, इसलिए कार्ड कहता है, On, drafting only। वह हर जवाब लिखता है, और भेजते आप हैं।
-            speak: { hi: "सनराइज़ हॉलिडेज़ अभी सजेस्ट ओनली पर है, इसलिए कार्ड कहता है, ऑन, ड्राफ़्टिंग ओनली। वह हर जवाब लिखता है, और भेजते आप हैं।" }
+            hi: Sunrise Holidays अभी Suggest only पर है, इसलिए कार्ड पर लिखा है, On, drafting only। वह हर जवाब लिखता है, और भेजते आप हैं।
+            speak: { hi: "सनराइज़ हॉलिडेज़ अभी सजेस्ट ओनली पर है, इसलिए कार्ड पर लिखा है, ऑन, ड्राफ़्टिंग ओनली। वह हर जवाब लिखता है, और भेजते आप हैं।" }
           - en: And open what it may say and do. It never promises a discount, a refund or a date.
             hi: और खोलकर देखिए कि वह क्या कह और कर सकता है। वह कभी डिस्काउंट, रिफ़ंड या तारीख़ का वादा नहीं करता।
         steps:
@@ -130,7 +134,7 @@ chapters:
               accent: { en: your products answer, hi: आपके प्रोडक्ट में है }
               note: { en: "Can go out alone at Routine work alone", hi: "Routine work alone पर अकेले जा सकता है" }
               line: 0
-            verdict: { text: { en: "Fixed rules in code decide what is routine, not the AI", hi: "रोज़ का काम क्या है, यह कोड के तय नियम तय करते हैं, AI नहीं" }, accent: { en: not the AI, hi: AI नहीं }, line: 2 }
+            verdict: { text: { en: "Fixed rules in code decide what is routine, not the AI", hi: "रोज़ का काम क्या है, यह कोड के पक्के नियम तय करते हैं, AI नहीं" }, accent: { en: not the AI, hi: AI नहीं }, line: 2 }
             source: "AutoGrow X, WhatsApp sales assistant"
         say:
           - en: So what is routine? A question your products already answer. The price for four. What is included. At Routine work alone, that answer goes out by itself, day and night.
@@ -139,8 +143,8 @@ chapters:
           - en: What is never routine? Someone who wants to book. Someone unhappy. A refund. Anything it is not sure about. Those come to you, at every level.
             hi: और क्या कभी रोज़ का काम नहीं? जो बुक करना चाहता है। जो नाख़ुश है। रिफ़ंड। जो भी बात उसे पक्की न लगे। ये हर लेवल पर आपके पास आते हैं।
           - en: And the part to trust. Fixed rules in code decide which is which. Not the AI's own judgement.
-            hi: और भरोसे वाली बात। कौन-सा काम किस तरफ़ है, यह कोड के तय नियम तय करते हैं। AI की अपनी समझ नहीं।
-            speak: { hi: "और भरोसे वाली बात। कौन-सा काम किस तरफ़ है, यह कोड के तय नियम तय करते हैं। ए आई की अपनी समझ नहीं।" }
+            hi: और भरोसे वाली बात। कौन-सा काम किस तरफ़ है, यह कोड में लिखे पक्के नियम तय करते हैं। AI की अपनी समझ नहीं।
+            speak: { hi: "और भरोसे वाली बात। कौन-सा काम किस तरफ़ है, यह कोड में लिखे पक्के नियम तय करते हैं। ए आई की अपनी समझ नहीं।" }
 
   - id: direct
     title: { en: "Ask, then set the level", hi: "पूछिए, फिर लेवल तय कीजिए" }
@@ -166,22 +170,22 @@ chapters:
             source: "Example chat on Ask"
         say:
           - en: Before you raise anything, ask where you stand. Not, can the AI do more? That gets you a pep talk.
-            hi: कुछ भी बढ़ाने से पहले पूछिए कि अभी स्थिति क्या है। यह नहीं कि क्या AI और कर सकता है। उससे बस हौसला-अफ़ज़ाई मिलेगी।
-            speak: { hi: "कुछ भी बढ़ाने से पहले पूछिए कि अभी स्थिति क्या है। यह नहीं कि क्या ए आई और कर सकता है। उससे बस हौसला-अफ़ज़ाई मिलेगी।" }
+            hi: कुछ भी बढ़ाने से पहले पूछिए कि अभी स्थिति क्या है। यह नहीं कि क्या AI और कर सकता है। उस पर बस मीठी-मीठी बातें मिलेंगी।
+            speak: { hi: "कुछ भी बढ़ाने से पहले पूछिए कि अभी स्थिति क्या है। यह नहीं कि क्या ए आई और कर सकता है। उस पर बस मीठी-मीठी बातें मिलेंगी।" }
           - en: On Ask, type this. Show my AI permission level for each kind of work. What is waiting for my approval, and since when? Change nothing, and give me the link.
             hi: Ask पर यह लिखिए। हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ। मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत, और मुझे लिंक दो।
             speak: { hi: "आस्क पर यह लिखिए। हर तरह के काम के लिए मेरा ए आई परमिशन लेवल दिखाओ। मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत, और मुझे लिंक दो।" }
           - en: In this example, the answer is plain. Suggest only, everywhere. And Ask cannot change a level. That change is yours alone.
-            hi: इस उदाहरण में जवाब साफ़ है। हर जगह Suggest only। और Ask लेवल नहीं बदल सकता। वह बदलाव सिर्फ़ आपका है।
-            speak: { hi: "इस उदाहरण में जवाब साफ़ है। हर जगह सजेस्ट ओनली। और आस्क लेवल नहीं बदल सकता। वह बदलाव सिर्फ़ आपका है।" }
+            hi: इस उदाहरण में जवाब साफ़ है। हर जगह Suggest only। और Ask लेवल नहीं बदल सकता। वह बदलाव सिर्फ़ आप कर सकते हैं।
+            speak: { hi: "इस उदाहरण में जवाब साफ़ है। हर जगह सजेस्ट ओनली। और आस्क लेवल नहीं बदल सकता। वह बदलाव सिर्फ़ आप कर सकते हैं।" }
       - id: change-it
         type: app
         route: /autonomy
         caption: { en: "AI permissions: one level, for one kind of work", hi: "AI permissions: एक लेवल, एक तरह के काम के लिए" }
         say:
           - en: Open AI permissions, under AI controls. At the top, where you stand, and what always asks you first, whatever the level.
-            hi: AI controls में AI permissions खोलिए। सबसे ऊपर, आपकी अभी की स्थिति, और वह सूची जो लेवल कुछ भी हो, हमेशा पहले आपसे पूछती है।
-            speak: { hi: "ए आई कंट्रोल्स में ए आई परमिशन्स खोलिए। सबसे ऊपर, आपकी अभी की स्थिति, और वह सूची जो लेवल कुछ भी हो, हमेशा पहले आपसे पूछती है।" }
+            hi: AI controls में AI permissions खोलिए। सबसे ऊपर, आपकी अभी की स्थिति, और उन कामों की सूची, जो लेवल कुछ भी हो, हमेशा पहले आपसे पूछते हैं।
+            speak: { hi: "ए आई कंट्रोल्स में ए आई परमिशन्स खोलिए। सबसे ऊपर, आपकी अभी की स्थिति, और उन कामों की सूची, जो लेवल कुछ भी हो, हमेशा पहले आपसे पूछते हैं।" }
           - en: Under Change it, pick Routine work alone. Then open Only for some work, and narrow it. Comments and reviews. WhatsApp. Reply on WhatsApp.
             hi: Change it में Routine work alone चुनिए। फिर Only for some work खोलिए, और दायरा छोटा कीजिए। Comments and reviews। WhatsApp। Reply on WhatsApp।
             speak: { hi: "चेंज इट में रूटीन वर्क अलोन चुनिए। फिर ओनली फ़ॉर सम वर्क खोलिए, और दायरा छोटा कीजिए। कमेंट्स ऐंड रिव्यूज़। व्हाट्सऐप। रिप्लाई ऑन व्हाट्सऐप।" }
@@ -201,11 +205,11 @@ chapters:
         caption: { en: "Check, then save", hi: "Check, then save: पहले देखिए, फिर सेव" }
         say:
           - en: Now read the preview like a contract. One action changes. Reply on WhatsApp goes from Suggest only to Do routine ones alone, marked More freedom.
-            hi: अब इस प्रीव्यू को किसी अनुबंध की तरह पढ़िए। एक ही काम बदलता है। Reply on WhatsApp, Suggest only से Do routine ones alone पर जाता है, और उस पर लिखा है More freedom।
-            speak: { hi: "अब इस प्रीव्यू को किसी अनुबंध की तरह पढ़िए। एक ही काम बदलता है। रिप्लाई ऑन व्हाट्सऐप, सजेस्ट ओनली से डू रूटीन वन्स अलोन पर जाता है, और उस पर लिखा है मोर फ़्रीडम।" }
+            hi: अब इस प्रीव्यू को किसी कॉन्ट्रैक्ट की तरह ध्यान से पढ़िए। एक ही काम बदलता है। Reply on WhatsApp, Suggest only से Do routine ones alone पर जाता है, और उस पर लिखा है More freedom।
+            speak: { hi: "अब इस प्रीव्यू को किसी कॉन्ट्रैक्ट की तरह ध्यान से पढ़िए। एक ही काम बदलता है। रिप्लाई ऑन व्हाट्सऐप, सजेस्ट ओनली से डू रूटीन वन्स अलोन पर जाता है, और उस पर लिखा है मोर फ़्रीडम।" }
             say_as: { read: present, contract: noun }
           - en: To save, you write why, tick that you understand there is less checking by a person, and confirm with your sign-in code.
-            hi: सेव करने के लिए आप वजह लिखते हैं, सही का निशान लगाते हैं कि आप समझते हैं कि इंसान की जाँच कम होगी, और अपने साइन-इन कोड से पुष्टि करते हैं।
+            hi: सेव करने के लिए आप वजह लिखते हैं, टिक लगाते हैं कि आप समझते हैं कि अब इंसान की जाँच कम होगी, और अपने साइन-इन कोड से कन्फ़र्म करते हैं।
         steps:
           - { do: ring, target: { text: More freedom, exact: true }, line: 0 }
           - { do: type, target: { label: "Why the change?" }, text: "WhatsApp only: a month of drafts, 9 in 10 sent unchanged", line: 1 }
@@ -251,7 +255,7 @@ chapters:
               - { icon: history, text: { en: "You read weeks of its drafts", hi: "आपने उसके हफ़्तों के ड्राफ़्ट पढ़े" }, tone: do, line: 0 }
               - { icon: badge-check, text: { en: "You sent almost all of them unchanged", hi: "लगभग सब बिना बदले भेजे" }, accent: { en: unchanged, hi: बिना बदले }, tone: do, line: 1 }
               - { icon: coins, text: { en: "Your products and prices are up to date", hi: "आपके प्रोडक्ट और दाम ताज़ा हैं" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Raising it because you are busy", hi: "इसलिए बढ़ाना क्योंकि आप व्यस्त हैं" }, tone: dont, line: 3 }
+              - { icon: circle-pause, text: { en: "Raising it because you are busy", hi: "इसलिए बढ़ाना कि आप बिज़ी हैं" }, tone: dont, line: 3 }
         say:
           - en: So when has it earned the next level? A rule of thumb. After weeks of its drafts, read by you.
             hi: तो उसने अगला लेवल कब कमाया? एक मोटा नियम। जब उसके हफ़्तों के ड्राफ़्ट आपने ख़ुद पढ़े हों।
@@ -261,7 +265,7 @@ chapters:
           - en: When your products and prices are up to date, because it answers from them.
             hi: जब आपके प्रोडक्ट और दाम ताज़ा हों, क्योंकि वह जवाब उन्हीं से देता है।
           - en: And never because you are busy. Busy is how mistakes go out at scale.
-            hi: और सिर्फ़ इसलिए कभी नहीं कि आप व्यस्त हैं। व्यस्तता में ही ग़लतियाँ बड़े पैमाने पर बाहर जाती हैं।
+            hi: और सिर्फ़ इसलिए कभी नहीं कि आप बिज़ी हैं। भागदौड़ में ही ग़लतियाँ बड़े पैमाने पर बाहर जाती हैं।
 
   - id: apply
     title: { en: "One step up, then watch", hi: "एक कदम ऊपर, फिर नज़र" }

@@ -99,8 +99,8 @@ chapters:
             hi: काम का नया तरीक़ा यह है। आप AI को लंबी चैट में दुबई नहीं समझाते।
             speak: { hi: "काम का नया तरीक़ा यह है। आप ए आई को लंबी चैट में दुबई नहीं समझाते।" }
           - en: You set three facts once. The place, the languages, the currency. The AI translator is handed them with every version it writes for that market.
-            hi: आप तीन तथ्य एक बार तय करते हैं। जगह, भाषाएँ, करेंसी। AI अनुवादक उस बाज़ार के लिए जो भी वर्ज़न लिखता है, उसके साथ ये उसे दिए जाते हैं।
-            speak: { hi: "आप तीन तथ्य एक बार तय करते हैं। जगह, भाषाएँ, करेंसी। ए आई अनुवादक उस बाज़ार के लिए जो भी वर्ज़न लिखता है, उसके साथ ये उसे दिए जाते हैं।" }
+            hi: आप तीन तथ्य एक बार तय करते हैं। जगह, भाषाएँ, करेंसी। AI अनुवादक उस बाज़ार के लिए जो भी वर्ज़न लिखे, ये तीनों हर बार उसके सामने रखे जाते हैं।
+            speak: { hi: "आप तीन तथ्य एक बार तय करते हैं। जगह, भाषाएँ, करेंसी। ए आई अनुवादक उस बाज़ार के लिए जो भी वर्ज़न लिखे, ये तीनों हर बार उसके सामने रखे जाते हैं।" }
           - en: Plus two guard rails. The words it must never translate, and your approved statements, its only source for a price in a new currency.
             hi: साथ में दो पहरे भी। वे शब्द जिनका अनुवाद कभी नहीं होगा, और आपके मंज़ूर बयान, जो नई करेंसी के दाम का अकेला स्रोत हैं।
 
@@ -115,8 +115,8 @@ chapters:
             hi: तो दुबई जोड़िए। देश चुनिए, United Arab Emirates, और बाज़ार का नाम रखिए Dubai। नाम से AI को पता चलता है कि वह किसके लिए लिख रहा है।
             speak: { hi: "तो दुबई जोड़िए। देश चुनिए, यूनाइटेड अरब एमिरेट्स, और बाज़ार का नाम रखिए दुबई। नाम से ए आई को पता चलता है कि वह किसके लिए लिख रहा है।" }
           - en: Leave Currency empty, and it takes the country's own. The page says so itself. Such as AED for Dubai.
-            hi: Currency ख़ाली छोड़िए, तो देश की अपनी करेंसी लग जाती है। पेज ख़ुद यही कहता है। जैसे दुबई के लिए AED।
-            speak: { en: "Leave Currency empty, and it takes the country's own. The page says so itself. Such as A.E.D. for Dubai.", hi: "करेंसी ख़ाली छोड़िए, तो देश की अपनी करेंसी लग जाती है। पेज ख़ुद यही कहता है। जैसे दुबई के लिए ए ई डी।" }
+            hi: Currency ख़ाली छोड़िए, तो देश की अपनी करेंसी लग जाती है। पेज पर ख़ुद यही लिखा है। जैसे दुबई के लिए AED।
+            speak: { en: "Leave Currency empty, and it takes the country's own. The page says so itself. Such as A.E.D. for Dubai.", hi: "करेंसी ख़ाली छोड़िए, तो देश की अपनी करेंसी लग जाती है। पेज पर ख़ुद यही लिखा है। जैसे दुबई के लिए ए ई डी।" }
           - en: Then tick the languages its posts are written in. These families chat in English and Hindi, so tick both, and press Add market.
             hi: फिर वे भाषाएँ चुनिए जिनमें इसकी पोस्ट लिखी जाएँगी। ये परिवार अंग्रेज़ी और हिंदी में बात करते हैं, तो दोनों चुनिए, और Add market दबाइए।
             speak: { hi: "फिर वे भाषाएँ चुनिए जिनमें इसकी पोस्ट लिखी जाएँगी। ये परिवार अंग्रेज़ी और हिंदी में बात करते हैं, तो दोनों चुनिए, और ऐड मार्केट दबाइए।" }
@@ -168,7 +168,8 @@ chapters:
             source: "Example prices"
         say:
           - en: Now the dangerous part. The price. In a blink, a model can turn forty thousand rupees into about seventeen hundred and fifty dirhams, an example. And nobody approved that number.
-            hi: अब ख़तरे वाली बात। दाम। कोई मॉडल पलक झपकते चालीस हज़ार रुपये को क़रीब साढ़े सत्रह सौ दिरहम बना सकता है, यह एक उदाहरण है। और वह आँकड़ा किसी ने मंज़ूर नहीं किया।
+            hi: अब ख़तरे वाली बात। दाम। कोई भी AI पलक झपकते चालीस हज़ार रुपये को क़रीब साढ़े सत्रह सौ दिरहम बना सकता है, यह बस एक उदाहरण है। और वह दाम किसी ने मंज़ूर नहीं किया।
+            speak: { hi: "अब ख़तरे वाली बात। दाम। कोई भी ए आई पलक झपकते चालीस हज़ार रुपये को क़रीब साढ़े सत्रह सौ दिरहम बना सकता है, यह बस एक उदाहरण है। और वह दाम किसी ने मंज़ूर नहीं किया।" }
           - en: AutoGrow X shuts that door. Its AI translator uses a dirham price only when a statement you approved gives one.
             hi: AutoGrow X यह दरवाज़ा बंद कर देता है। इसका AI अनुवादक दिरहम का दाम तभी लिखता है जब आपका कोई मंज़ूर बयान वह दाम देता है।
             speak: { hi: "ऑटोग्रो एक्स यह दरवाज़ा बंद कर देता है। इसका ए आई अनुवादक दिरहम का दाम तभी लिखता है जब आपका कोई मंज़ूर बयान वह दाम देता है।" }
@@ -208,7 +209,7 @@ chapters:
             title: { en: "Ask what the AI will work from", hi: "पूछिए, AI किस पर काम करेगा" }
             handle: AutoGrow X
             messages:
-              - { from: us, text: { en: "List our approved statements that state a price, word for word, with the currency of each. Which brand guideline sections are confirmed?", hi: "हमारे वे मंज़ूर बयान शब्दशः बताओ जिनमें कोई दाम है, और हर एक की करेंसी। ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?" }, time: "10:05", line: 1 }
+              - { from: us, text: { en: "List our approved statements that state a price, word for word, with the currency of each. Which brand guideline sections are confirmed?", hi: "हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी। ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?" }, time: "10:05", line: 1 }
               - { from: them, text: { en: "One approved statement states a price: “from ₹40,000 for a family of four”, in INR. None is in AED.", hi: "एक मंज़ूर बयान में दाम है: “from ₹40,000 for a family of four”, INR में। AED में कोई नहीं।" }, time: "10:05", line: 2 }
               - { from: them, text: { en: "Brand guidelines: no section is confirmed yet. Tone of voice is not written.", hi: "ब्रांड गाइडलाइन: अभी कोई सेक्शन कन्फ़र्म नहीं है। Tone of voice लिखा नहीं गया है।" }, time: "10:05", line: 2 }
             callouts:
@@ -217,11 +218,11 @@ chapters:
             source: "Example chat on Ask"
         say:
           - en: Before the first Dubai post, check what the AI will work from. Ask for facts, not, are we ready?
-            hi: दुबई की पहली पोस्ट से पहले जाँचिए कि AI किस पर काम करेगा। तथ्य माँगिए, यह नहीं कि क्या हम तैयार हैं।
-            speak: { hi: "दुबई की पहली पोस्ट से पहले जाँचिए कि ए आई किस पर काम करेगा। तथ्य माँगिए, यह नहीं कि क्या हम तैयार हैं।" }
+            hi: दुबई की पहली पोस्ट से पहले जाँचिए कि AI किस आधार पर काम करेगा। तथ्य माँगिए, यह मत पूछिए कि क्या हम तैयार हैं।
+            speak: { hi: "दुबई की पहली पोस्ट से पहले जाँचिए कि ए आई किस आधार पर काम करेगा। तथ्य माँगिए, यह मत पूछिए कि क्या हम तैयार हैं।" }
           - en: On Ask, type this. List our approved statements that state a price, word for word, with the currency of each. And which brand guideline sections are confirmed?
-            hi: Ask पर यह लिखिए। हमारे वे मंज़ूर बयान शब्दशः बताओ जिनमें कोई दाम है, और हर एक की करेंसी। और ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?
-            speak: { hi: "आस्क पर यह लिखिए। हमारे वे मंज़ूर बयान शब्दशः बताओ जिनमें कोई दाम है, और हर एक की करेंसी। और ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?" }
+            hi: Ask पर यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी। और ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?
+            speak: { hi: "आस्क पर यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी। और ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?" }
           - en: In this example answer, the gap is plain. One price, in rupees. None in dirhams. No guideline confirmed. Now you know what to fix first.
             hi: इस उदाहरण वाले जवाब में कमी साफ़ है। एक दाम, रुपये में। दिरहम में कोई नहीं। कोई गाइडलाइन कन्फ़र्म नहीं। अब आपको पता है कि पहले क्या ठीक करना है।
       - id: checks

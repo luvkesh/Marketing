@@ -17,6 +17,7 @@ from mos.api.ad_review_routes import router as ad_review_router
 from mos.api.adaptation_production_routes import router as adaptation_production_router
 from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
+from mos.api.admin_video_routes import router as admin_video_router
 from mos.api.ads_routes import router as ads_router
 from mos.api.agent_routes import router as agent_router
 from mos.api.ai_search_routes import router as ai_search_router
@@ -348,6 +349,7 @@ def create_app(
     app.include_router(second_step_sign_in_router)
     app.include_router(data_rights_router)
     app.include_router(admin_router)
+    app.include_router(admin_video_router)
     app.include_router(plan_router)
     app.include_router(search_router)
     app.include_router(agent_router)

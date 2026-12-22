@@ -175,7 +175,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
 
   { segment: "company", label: "Company profile", group: "business", aliases: ["about", "brand profile"] },
-  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "competitor list"] },
+  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog"] },
   {
     segment: "languages",
     label: "Languages and markets",

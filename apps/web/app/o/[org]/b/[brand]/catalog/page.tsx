@@ -36,7 +36,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
   return (
     <>
       <PageHeader
-        title="Products and services"
+        title="Products"
         description="What you sell, with prices and costs. Profit is worked out, never guessed: a missing cost shows as not available, not zero."
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">

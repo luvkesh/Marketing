@@ -69,16 +69,36 @@ const ROLE_PLURAL: Record<string, string> = {
   viewer: "viewers",
 };
 
+/** A role the business made (`GET /orgs/{org}/roles` → `custom`). */
+export type OwnRole = { name: string; permissions: readonly string[]; status?: string };
+
+/**
+ * Who reads the sentence and which roles the business made. `reader` is the reader's role
+ * name (`roleIn`): the Super Admin is never told about "your Super Admin" as someone else.
+ */
+export type WhoCanContext = { roles?: readonly OwnRole[] | null; reader?: string };
+
+/** "A", "A and B", "A, B and C". */
+function listed(items: readonly string[], last = "and"): string {
+  return items.length === 1 ? items[0]! : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)!}`;
+}
+
 /**
  * "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that
- * hold a permission, from the matrix above so the sentence cannot drift from the rights.
+ * hold a permission, from the matrix above so the sentence cannot drift from the rights, and
+ * the business's own active roles that hold it ("people with the “Writer” role"). To the
+ * Super Admin the first part reads "You".
  */
-export function whoCan(permission: string): string {
+export function whoCan(permission: string, context: WhoCanContext = {}): string {
   const roles = Object.entries(ROLE_PERMISSIONS)
     .filter(([, rights]) => rights.has(permission))
-    .map(([role]) => ROLE_PLURAL[role] ?? role);
+    .map(([role]) => (role === "owner" && context.reader === "owner" ? "you" : (ROLE_PLURAL[role] ?? role)));
+  const own = (context.roles ?? [])
+    .filter((r) => (r.status ?? "active") === "active" && r.permissions.includes(permission))
+    .map((r) => `“${r.name}”`);
+  if (own.length) roles.push(`people with the ${listed(own, "or")} role`);
   if (roles.length === 0) return "People whose role allows it";
-  const text = roles.length === 1 ? roles[0]! : `${roles.slice(0, -1).join(", ")} and ${roles.at(-1)!}`;
+  const text = listed(roles);
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 

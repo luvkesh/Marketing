@@ -4,7 +4,10 @@ import {
   actionLabel,
   askedBy,
   contentEntries,
+  decidableBy,
   decidedMessage,
+  decidesAnything,
+  pauseCover,
   reasonText,
   referenceEntries,
   requesterLabel,
@@ -14,6 +17,7 @@ import {
   whoMayDecide,
 } from "@/lib/approvals";
 import { problemState } from "@/lib/form";
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 
 describe("approvals helpers", () => {
   it("reads the ticked requests once each and confirms how many were approved", () => {
@@ -143,5 +147,44 @@ describe("approving your own request when nobody else can (ADR-030)", () => {
   it("explains the refusal when someone else can approve", () => {
     const refused = problemState({ status: 403, code: "other_approver_exists", title: "Forbidden" });
     expect(refused.error).toBe("Someone else on your team can approve this now, so they decide it.");
+  });
+
+  it("names the business's own roles and never tells the Super Admin about their Super Admin", () => {
+    const roles = [
+      { name: "Everything allowed", permissions: ["approvals.decide", "audit.read"], status: "active" },
+      { name: "Writer", permissions: ["creative.write"], status: "active" },
+      { name: "Old", permissions: ["approvals.decide"], status: "archived" },
+    ];
+    expect(whoMayDecide("approvals.decide", { roles })).toBe(
+      "Your Super Admin, admins, approvers and people with the “Everything allowed” role",
+    );
+    expect(whoMayDecide("approvals.decide", { reader: "owner" })).toBe("You, admins and approvers");
+    expect(whoMayDecide("org.export", { reader: "owner" })).toBe("You");
+    expect(whoMayDecide("org.export", { roles })).toBe("Your Super Admin");
+  });
+
+  it("counts only the requests this person may decide", () => {
+    const req = (ref: string, permission = "approvals.decide", self = false) => ({
+      required_permission: permission,
+      you_may_self_approve: self,
+      action_request: { requester_type: ref.startsWith("d") ? "agent" : "user", requester_ref: ref },
+    });
+    const waiting = [req("d6.channel_specialist@1"), req("u-1"), req("u-1", "approvals.decide", true), req("u-2")];
+    expect(decidableBy(waiting, "u-1", ROLE_PERMISSIONS.approver!)).toHaveLength(3);
+    expect(decidableBy(waiting, "u-1", ROLE_PERMISSIONS.viewer!)).toEqual([waiting[2]]);
+    expect(decidableBy(waiting, "u-9", ROLE_PERMISSIONS.marketer!)).toEqual([]);
+    expect(decidesAnything(ROLE_PERMISSIONS.viewer!)).toBe(false);
+    expect(decidesAnything(ROLE_PERMISSIONS.marketer!)).toBe(false);
+    expect(decidesAnything(new Set(["content.approve"]))).toBe(true);
+  });
+
+  it("does not say an approval goes ahead now while a pause holds it back", () => {
+    expect(pauseCover({ key: "pause.on" })).toBe("none");
+    expect(pauseCover({ key: "pause.org" })).toBe("all");
+    expect(pauseCover({ key: "pause.partly.one" })).toBe("some");
+    expect(decidedMessage("approved", "all")).toBe("Approved. It goes ahead once the pause is lifted.");
+    expect(decidedMessage("together-2", "all")).toBe("2 requests approved. Each goes ahead once the pause is lifted.");
+    expect(decidedMessage("approved", "some")).toMatch(/unless a pause covers it/);
+    expect(decidedMessage("approved")).toBe("Approved. It can now go ahead exactly as shown.");
   });
 });

@@ -1,7 +1,7 @@
 import { Badge, Button, Card, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { SELF_APPROVED_LABEL } from "@/lib/approvals";
 import { auditActionLabel, auditChange, auditPerson } from "@/lib/audit-log";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -33,7 +33,7 @@ export default async function AuditLog({
     return (
       <>
         <PageHeader title="Activity history" />
-        <InlineAlert tone="info" title={`${whoCan("audit.read")} see the activity history.`} />
+        <InlineAlert tone="info" title={`${whoCan("audit.read", { roles: await ownRoles(client, org) })} see the activity history.`} />
       </>
     );
   }

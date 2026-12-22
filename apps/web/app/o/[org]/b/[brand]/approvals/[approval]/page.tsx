@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { SelfApproveForm } from "@/components/self-approve-form";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import {
   askedBy as askedByLabel,
   contentEntries,
@@ -17,12 +17,13 @@ import {
   STATUS_LABEL,
   STATUS_TONE,
   timeLeft,
+  whoMayDecide,
 } from "@/lib/approvals";
 import { brandTimeZone } from "@/lib/brand-time";
 import { formatMinor } from "@/lib/money";
 import { actionName } from "@/lib/names";
 import { dateTime } from "@/lib/when";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn } from "@/lib/roles";
 
 import { decideApproval } from "../actions";
 
@@ -42,7 +43,7 @@ export default async function ApprovalRequest({
   const list = `/o/${org}/b/${brand}/approvals`;
   const here = `${list}/${approval}`;
   const client = await api(here);
-  const [timeZone, me, a, members] = await Promise.all([
+  const [timeZone, me, a, members, roles] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client
@@ -55,6 +56,8 @@ export default async function ApprovalRequest({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
+    // "Who decides" names the business's own roles too.
+    ownRoles(client, org),
   ]);
   const when = (iso: string) => dateTime(iso, timeZone);
   const rights = rightsIn(me, org);
@@ -138,7 +141,9 @@ export default async function ApprovalRequest({
           </dl>
           {/* A heading and spacing, not a second box inside the card (owner rule). */}
           <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">What you are approving</h2>
+            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">
+              {pending && canDecide && !ownRequest(request, me.id) ? "What you are approving" : "What it asks to do"}
+            </h2>
             {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
             <dl className="flex flex-col gap-2 text-sm">
               {content.map(([k, v], i) => (
@@ -152,7 +157,9 @@ export default async function ApprovalRequest({
           {a.status !== "pending" ? (
             <InlineAlert tone="info" title={`This request is ${STATUS_LABEL[a.status].toLowerCase()}. There is nothing left to decide.`} />
           ) : !canDecide ? (
-            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and approvers decide these.</p>
+            <p className="text-[13px] text-fg-muted">
+              {whoMayDecide(a.required_permission, { roles, reader: roleIn(me, org) })} decide this.
+            </p>
           ) : ownRequest(request, me.id) && a.you_may_self_approve ? (
             <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id="self-approve" />
           ) : ownRequest(request, me.id) ? (

@@ -66,3 +66,19 @@ export function data<T>(
     : { title: "Unexpected API response", status, code: "unexpected" };
   throw new ApiError(problem);
 }
+
+/**
+ * The roles this business made, for "who can" sentences (lib/roles.ts `whoCan`). Read with
+ * the person's own rights (members.read): a failure leaves them out rather than failing the page.
+ */
+export async function ownRoles(
+  client: ApiClient,
+  org: string,
+): Promise<{ name: string; permissions: string[]; status: string }[]> {
+  try {
+    const r = await client.GET("/api/v1/orgs/{org_id}/roles", { params: { path: { org_id: org } } });
+    return r.data?.custom ?? [];
+  } catch {
+    return [];
+  }
+}

@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { api, data } from "@/lib/api";
-import { can, rightsIn } from "@/lib/roles";
+import { api, data, ownRoles } from "@/lib/api";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
 import { stopEverything } from "./actions";
@@ -39,7 +39,10 @@ export default async function EmergencyStop({
   const when = (iso: string) => dateTime(iso, zone);
   const whole = view.pauses.find((p) => p.scope_type === "org");
   // Lifting happens on a brand's Pause page; any brand's shows the organization's pauses.
-  const pausePage = can(rightsIn(me, org), "governance.manage") && brands[0] ? `/o/${org}/b/${brands[0].id}/pauses` : null;
+  const mayLift = can(rightsIn(me, org), "governance.manage");
+  const pausePage = mayLift && brands[0] ? `/o/${org}/b/${brands[0].id}/pauses` : null;
+  // Who lifts a pause: built-in roles and the business's own roles with the right.
+  const lifters = whoCan("governance.manage", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
   const openPause = pausePage ? (
     <Link className="font-medium text-accent hover:underline" href={pausePage}>
       Open Pause
@@ -53,14 +56,15 @@ export default async function EmergencyStop({
         <h1 className="text-2xl font-semibold">Emergency stop</h1>
         <p className="mt-2 text-sm text-fg-muted">
           Stops everything in {organization.name}: neither the AI nor a person can start anything new that reaches the
-          outside world (posts, replies, messages, ads, budget changes) until your Super Admin or an admin lifts the pause. Anyone
-          in the team can use this. You confirm it&apos;s you with your sign-in code, and the stop is kept in the
+          outside world (posts, replies, messages, ads, budget changes) until the pause is lifted. {lifters} lift
+          pauses. Anyone in the team can use this. You confirm it&apos;s you with your sign-in code, and the stop is kept in the
           activity history.
         </p>
       </div>
       {stopped ? (
         <InlineAlert tone="success" title={`Everything in ${organization.name} is paused.`}>
-          Your Super Admin or an admin lifts it on the Pause page once it is safe. {openPause}
+          {mayLift ? "Lift it on the Pause page once it is safe." : `${lifters} lift it on the Pause page once it is safe.`}{" "}
+          {openPause}
         </InlineAlert>
       ) : null}
       {whole ? (

@@ -9,6 +9,12 @@ import { fixture as sampleNumbers } from "./academy-sample-numbers.mjs";
 
 export const GOAL = "30 family bookings for May trips";
 
+/** The next 15 April, as a date field wants it: the course's goal is "by 15 April". */
+function nextFifteenthOfApril(today = new Date()) {
+  const past = today.getMonth() > 3 || (today.getMonth() === 3 && today.getDate() >= 15);
+  return `${today.getFullYear() + (past ? 1 : 0)}-04-15`;
+}
+
 /** Fills and saves the goal page's "Set a target" form; every field is set, so nothing is left from the last one. */
 async function setTarget(page, { number, start = "", target, currency = "", why = "", main = false }) {
   await page.getByLabel("Number to track").selectOption({ label: number });
@@ -29,6 +35,7 @@ export async function fixture(ctx) {
   await page.goto(`${base}/objectives`);
   await page.getByLabel("Name", { exact: true }).fill(GOAL);
   await page.getByLabel("Kind of goal").selectOption({ label: "Sales" });
+  await page.locator("#timeframe_end").fill(nextFifteenthOfApril());
   await page.getByText("More options").click();
   await page.getByLabel("Priority").selectOption("1");
   await page.getByLabel("A limit to respect").selectOption("budget");

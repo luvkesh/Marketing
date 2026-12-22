@@ -28,12 +28,15 @@ chapters:
           data:
             kicker: { en: "England · October 2020", hi: "इंग्लैंड · अक्टूबर 2020" }
             lines:
-              - { text: { en: "15,841 cases.", hi: "15,841 मामले।" }, accent: { en: "15,841", hi: "15,841" }, line: 0 }
-              - { text: { en: "Missing from the count.", hi: "गिनती से ग़ायब।" }, line: 0 }
-              - { text: { en: "Nobody hid them.", hi: "किसी ने छिपाए नहीं थे।" }, small: true, line: 1 }
+              - { text: { en: "For a week, the daily count was wrong.", hi: "एक हफ़्ते तक, रोज़ की गिनती ग़लत थी।" }, small: true, line: 0 }
+              - { text: { en: "15,841 cases.", hi: "15,841 मामले।" }, accent: { en: "15,841", hi: "15,841" }, line: 1 }
+              - { text: { en: "Missing from the count.", hi: "गिनती से ग़ायब।" }, line: 1 }
+              - { text: { en: "Nobody hid them.", hi: "किसी ने छिपाए नहीं थे।" }, small: true, line: 2 }
         say:
-          - en: For one week in twenty twenty, England's daily virus figures were wrong. Fifteen thousand, eight hundred and forty one cases were missing from the count.
-            hi: दो हज़ार बीस में एक हफ़्ते तक, इंग्लैंड के कोरोना के रोज़ के आँकड़े ग़लत थे। पंद्रह हज़ार आठ सौ इकतालीस मामले गिनती में थे ही नहीं।
+          - en: For one week in twenty twenty, England's daily virus figures were wrong.
+            hi: दो हज़ार बीस में एक हफ़्ते तक, इंग्लैंड के कोरोना के रोज़ के आँकड़े ग़लत थे।
+          - en: Fifteen thousand, eight hundred and forty one cases were missing from the count.
+            hi: पंद्रह हज़ार आठ सौ इकतालीस मामले गिनती में थे ही नहीं।
           - en: Nobody hid them. An old spreadsheet format ran out of rows, and everything after the last row was left out.
             hi: किसी ने उन्हें छिपाया नहीं था। एक पुराने स्प्रेडशीट फ़ॉर्मैट में लाइनें ख़त्म हो गईं, और आख़िरी लाइन के बाद का सब कुछ छूट गया।
             say_as: { row: line }
@@ -49,12 +52,14 @@ chapters:
             accent: { en: all an old .XLS sheet can hold, hi: बस इतनी ही आती हैं }
             line: 0
             bars:
-              - { label: { en: "Cases left out of the daily figures", hi: "रोज़ के आँकड़ों से छूटे मामले" }, value: 15841, text: { en: "15,841", hi: "15,841" }, best: true, line: 0 }
+              - { label: { en: "Cases left out of the daily figures", hi: "रोज़ के आँकड़ों से छूटे मामले" }, value: 15841, text: { en: "15,841", hi: "15,841" }, best: true, line: 1 }
             source: "The Register, 5 October 2020"
         say:
-          - en: Sixty five thousand, five hundred and thirty six. That is every row the old Excel format can hold. The daily figures did not say, data missing. They just came out lower.
-            hi: पैंसठ हज़ार पाँच सौ छत्तीस। पुराने एक्सेल फ़ॉर्मैट की एक शीट में बस इतनी ही लाइनें आती हैं। रोज़ के आँकड़ों ने यह नहीं कहा कि डेटा अधूरा है। वे बस कम निकले।
+          - en: Sixty five thousand, five hundred and thirty six. That is every row the old Excel format can hold.
+            hi: पैंसठ हज़ार पाँच सौ छत्तीस। पुराने एक्सेल फ़ॉर्मैट की एक शीट में बस इतनी ही लाइनें आती हैं।
             say_as: { row: line }
+          - en: The daily figures did not say, data missing. They just came out lower.
+            hi: रोज़ के आँकड़ों ने यह नहीं कहा कि डेटा अधूरा है। वे बस कम निकले।
           - en: That is the most dangerous thing data can do. Look complete, when it is not!
             hi: डेटा की सबसे ख़तरनाक हरकत यही है। पूरा दिखना, जबकि वह पूरा नहीं है!
       - id: fake-zero
@@ -112,23 +117,36 @@ chapters:
         route: /integrations
         caption: { en: "Connected accounts: every account wears a label", hi: "Connected accounts: हर अकाउंट पर एक लेबल" }
         say:
-          - en: Start where the data comes in. Open Connected accounts, under Settings. Every account wears a label.
-            hi: वहीं से शुरू कीजिए जहाँ से डेटा आता है। Settings में Connected accounts खोलिए। हर अकाउंट पर एक लेबल है।
-            speak: { hi: "वहीं से शुरू कीजिए जहाँ से डेटा आता है। सेटिंग्स में कनेक्टेड अकाउंट्स खोलिए। हर अकाउंट पर एक लेबल है।" }
-          - en: The ads account says Fresh. It should sync at least every thirty six hours, and it has.
-            hi: विज्ञापन वाले अकाउंट पर Fresh लिखा है। इसे कम से कम हर छत्तीस घंटे में सिंक होना चाहिए, और यह हुआ है।
-            speak: { hi: "विज्ञापन वाले अकाउंट पर फ़्रेश लिखा है। इसे कम से कम हर छत्तीस घंटे में सिंक होना चाहिए, और यह हुआ है।" }
-          - en: The website account says Never synced. So every website number will be missing. Both carry a Demo data badge. Sample numbers never mix with real ones.
-            hi: वेबसाइट वाले अकाउंट पर Never synced लिखा है। यानी वेबसाइट का हर आँकड़ा ग़ायब रहेगा। दोनों पर Demo data का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।
-            speak: { hi: "वेबसाइट वाले अकाउंट पर नेवर सिंक्ड लिखा है। यानी वेबसाइट का हर आँकड़ा ग़ायब रहेगा। दोनों पर डेमो डेटा का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।" }
+          - en: Start where the data comes in. Open Connected accounts, under Settings.
+            hi: वहीं से शुरू कीजिए जहाँ से डेटा आता है। Settings में Connected accounts खोलिए।
+            speak: { hi: "वहीं से शुरू कीजिए जहाँ से डेटा आता है। सेटिंग्स में कनेक्टेड अकाउंट्स खोलिए।" }
+          - en: Every account wears a label.
+            hi: हर अकाउंट पर एक लेबल है।
+          - en: The ads account says Fresh.
+            hi: विज्ञापन वाले अकाउंट पर Fresh लिखा है।
+            speak: { hi: "विज्ञापन वाले अकाउंट पर फ़्रेश लिखा है।" }
+          - en: It should sync at least every thirty six hours, and it has.
+            hi: इसे कम से कम हर छत्तीस घंटे में सिंक होना चाहिए, और यह हुआ है।
+          - en: The website account says Never synced.
+            hi: वेबसाइट वाले अकाउंट पर Never synced लिखा है।
+            speak: { hi: "वेबसाइट वाले अकाउंट पर नेवर सिंक्ड लिखा है।" }
+          - en: No successful sync yet. So every website number will be missing.
+            hi: No successful sync yet, यानी अब तक एक भी सिंक पूरा नहीं हुआ। इसलिए वेबसाइट का हर आँकड़ा ग़ायब रहेगा।
+            speak: { hi: "नो सक्सेसफ़ुल सिंक येट, यानी अब तक एक भी सिंक पूरा नहीं हुआ। इसलिए वेबसाइट का हर आँकड़ा ग़ायब रहेगा।" }
+          - en: Both carry a Demo data badge. Sample numbers never mix with real ones.
+            hi: दोनों पर Demo data का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।
+            speak: { hi: "दोनों पर डेमो डेटा का बैज है। सैंपल आँकड़े असली आँकड़ों में कभी नहीं मिलाए जाते।" }
         steps:
-          - { do: ring, target: { role: region, name: Sunrise Holidays ads account }, line: 0 }
-          - { do: ring, target: { role: region, name: Sunrise Holidays website account }, line: 0 }
-          - { do: ring, target: { text: Fresh, exact: true }, line: 1 }
-          - { do: ring, target: { text: "it should sync at least every 36 hours" }, line: 1 }
-          - { do: ring, target: { text: Never synced, exact: true }, line: 2 }
-          - { do: ring, target: { text: "No successful sync yet." }, line: 2 }
-          - { do: ring, target: { text: Demo data, exact: true, nth: 1 }, line: 2 }
+          - { do: ring, target: { role: region, name: Sunrise Holidays ads account }, line: 1 }
+          - { do: ring, target: { role: region, name: Sunrise Holidays website account }, line: 1 }
+          - { do: ring, target: { text: Fresh, exact: true }, line: 2 }
+          - { do: zoom, target: { role: region, name: Sunrise Holidays ads account }, scale: 1.4, line: 2 }
+          - { do: ring, target: { text: "it should sync at least every 36 hours" }, line: 3 }
+          - { do: ring, target: { text: Never synced, exact: true }, line: 4 }
+          - { do: ring, target: { text: "No successful sync yet." }, line: 5 }
+          - { do: zoom, scale: 1, line: 6 }
+          - { do: ring, target: { text: Demo data, exact: true, nth: 0 }, line: 6 }
+          - { do: ring, target: { text: Demo data, exact: true, nth: 1 }, line: 6 }
 
   - id: direct
     title: { en: "Make the number show its working", hi: "आँकड़े से उसका हिसाब दिखवाइए" }
@@ -147,12 +165,16 @@ chapters:
           - en: Now open Results, and check a number. Website visits, last thirty days.
             hi: अब Results खोलिए, और एक आँकड़ा जाँचिए। Website visits, पिछले तीस दिन।
             speak: { hi: "अब रिज़ल्ट्स खोलिए, और एक आँकड़ा जाँचिए। वेबसाइट विज़िट्स, पिछले तीस दिन।" }
-          - en: No zero. A dash, and the words, Unavailable, not zero. No readings for these days. That is the never synced account, shown honestly.
-            hi: शून्य नहीं। एक डैश, और ये शब्द, Unavailable, not zero। इन दिनों की कोई रीडिंग नहीं। यह वही अकाउंट है जो कभी सिंक नहीं हुआ, ईमानदारी से दिखाया गया।
-            speak: { hi: "शून्य नहीं। एक डैश, और ये शब्द, अनअवेलेबल, नॉट ज़ीरो। इन दिनों की कोई रीडिंग नहीं। यह वही अकाउंट है जो कभी सिंक नहीं हुआ, ईमानदारी से दिखाया गया।" }
+          - en: There is no zero here. Just a dash.
+            hi: यहाँ शून्य नहीं है। बस एक डैश।
+          - en: And the words, Unavailable, not zero. No readings for these days.
+            hi: और ये शब्द, Unavailable, not zero। इन दिनों की कोई रीडिंग नहीं।
+            speak: { hi: "और ये शब्द, अनअवेलेबल, नॉट ज़ीरो। इन दिनों की कोई रीडिंग नहीं।" }
+          - en: That is the never synced account, shown honestly.
+            hi: यह वही अकाउंट है जो कभी सिंक नहीं हुआ, ईमानदारी से दिखाया गया।
         steps:
           - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
-          - { do: ring, target: { text: "Unavailable, not zero", exact: true }, line: 1 }
+          - { do: ring, target: { text: "Unavailable, not zero", exact: true }, line: 2 }
       - id: worked-out
         type: app
         setup:
@@ -164,25 +186,32 @@ chapters:
           - { do: scroll, target: { role: region, name: Your result } }
         caption: { en: "How it was worked out: formula, readings, accounts", hi: "How it was worked out: फ़ॉर्मूला, रीडिंग, अकाउंट" }
         say:
-          - en: Try click rate. It has a value, and a label, Calculated. And a note, May still change.
-            hi: अब Click rate देखिए। यहाँ एक आँकड़ा है, और एक लेबल, Calculated। साथ में एक नोट, May still change।
-            speak: { hi: "अब क्लिक रेट देखिए। यहाँ एक आँकड़ा है, और एक लेबल, कैलकुलेटेड। साथ में एक नोट, मे स्टिल चेंज।" }
-          - en: Press How it was worked out. The formula. The numbers it used. And every reading, with the account it came from.
-            hi: How it was worked out दबाइए। फ़ॉर्मूला। जिन आँकड़ों से यह बना। और हर रीडिंग, उस अकाउंट के नाम के साथ जहाँ से वह आई।
-            speak: { hi: "हाउ इट वॉज़ वर्क्ड आउट दबाइए। फ़ॉर्मूला। जिन आँकड़ों से यह बना। और हर रीडिंग, उस अकाउंट के नाम के साथ जहाँ से वह आई।" }
+          - en: Try click rate. It has a value, and a label, Calculated.
+            hi: अब Click rate देखिए। यहाँ एक आँकड़ा है, और एक लेबल, Calculated।
+            speak: { hi: "अब क्लिक रेट देखिए। यहाँ एक आँकड़ा है, और एक लेबल, कैलकुलेटेड।" }
+          - en: And a note, May still change.
+            hi: साथ में एक नोट, May still change।
+            speak: { hi: "साथ में एक नोट, मे स्टिल चेंज।" }
+          - en: Press How it was worked out.
+            hi: How it was worked out दबाइए।
+            speak: { hi: "हाउ इट वॉज़ वर्क्ड आउट दबाइए।" }
+          - en: The formula. The numbers it used.
+            hi: फ़ॉर्मूला। और जिन आँकड़ों से यह बना।
             say_as: { used: verb }
+          - en: And every reading, with the account it came from.
+            hi: और हर रीडिंग, उस अकाउंट के नाम के साथ जहाँ से वह आई।
           - en: Any number here can show its working. Make it.
             hi: यहाँ हर आँकड़ा अपना हिसाब दिखा सकता है। दिखवाइए।
         steps:
           - { do: zoom, target: { role: region, name: Your result }, scale: 1.3, line: 0 }
           - { do: ring, target: { css: "[aria-label='Your result'] h2 + p" }, line: 0 }
-          - { do: ring, target: { text: May still change, exact: true }, line: 0 }
-          - { do: zoom, scale: 1, line: 1 }
-          - { do: click, target: { role: button, name: How it was worked out }, line: 1 }
-          - { do: ring, target: { text: "clicks / impressions * 100" }, line: 1 }
-          - { do: ring, target: { text: Numbers it used, exact: true }, line: 1 }
-          - { do: ring, target: { text: "Readings from your accounts" }, line: 1 }
-          - { do: ring, target: { text: "Sunrise Holidays ads (simulated_meta_ads)", nth: 0 }, line: 2 }
+          - { do: ring, target: { text: May still change, exact: true }, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: click, target: { role: button, name: How it was worked out }, line: 2 }
+          - { do: ring, target: { text: "clicks / impressions * 100" }, line: 3 }
+          - { do: ring, target: { text: Numbers it used, exact: true }, line: 3 }
+          - { do: ring, target: { text: "Readings from your accounts" }, line: 4 }
+          - { do: ring, target: { text: "Sunrise Holidays ads (simulated_meta_ads)", nth: 0 }, line: 4 }
       - id: kinds
         type: motion
         motion:
@@ -191,20 +220,26 @@ chapters:
             title: { en: "Every number says what kind it is", hi: "हर आँकड़ा बताता है कि वह किस क़िस्म का है" }
             items:
               - { icon: chart-column, text: { en: "Measured: reported by the platform or your own records", hi: "Measured: प्लेटफ़ॉर्म या आपके अपने रिकॉर्ड से" }, accent: { en: Measured, hi: Measured }, tone: do, line: 0 }
-              - { icon: list-checks, text: { en: "Calculated: from measured numbers, with a fixed formula", hi: "Calculated: मापे गए आँकड़ों से, तय फ़ॉर्मूले से" }, accent: { en: Calculated, hi: Calculated }, tone: do, line: 0 }
-              - { icon: lightbulb, text: { en: "Estimate or Forecast: not measured, or not happened yet", hi: "Estimate या Forecast: मापा नहीं गया, या अभी हुआ नहीं" }, tone: do, line: 1 }
-              - { icon: search, text: { en: "Stand-in: not the number you asked for", hi: "Stand-in: वह आँकड़ा नहीं जो आपने माँगा था" }, tone: do, line: 1 }
-              - { icon: circle-pause, text: { en: "Unavailable: missing, with a reason", hi: "Unavailable: ग़ायब, वजह के साथ" }, accent: { en: Unavailable, hi: Unavailable }, tone: do, line: 2 }
+              - { icon: list-checks, text: { en: "Calculated: from measured numbers, with a fixed formula", hi: "Calculated: मापे गए आँकड़ों से, तय फ़ॉर्मूले से" }, accent: { en: Calculated, hi: Calculated }, tone: do, line: 1 }
+              - { icon: lightbulb, text: { en: "Estimate or Forecast: not measured, or not happened yet", hi: "Estimate या Forecast: मापा नहीं गया, या अभी हुआ नहीं" }, tone: do, line: 2 }
+              - { icon: search, text: { en: "Stand-in: not the number you asked for", hi: "Stand-in: वह आँकड़ा नहीं जो आपने माँगा था" }, tone: do, line: 3 }
+              - { icon: circle-pause, text: { en: "Unavailable: missing, with a reason", hi: "Unavailable: ग़ायब, वजह के साथ" }, accent: { en: Unavailable, hi: Unavailable }, tone: do, line: 4 }
             source: "AutoGrow X, Results"
         say:
-          - en: That label is the kind of number. Measured is read straight from an account. Calculated is worked out in code, with a fixed formula, never by an AI.
-            hi: वह लेबल बताता है कि आँकड़ा किस क़िस्म का है। Measured सीधे अकाउंट से पढ़ा गया है। Calculated तय फ़ॉर्मूले से, कोड में निकाला गया है, AI से कभी नहीं।
-            speak: { hi: "वह लेबल बताता है कि आँकड़ा किस क़िस्म का है। मेज़र्ड सीधे अकाउंट से पढ़ा गया है। कैलकुलेटेड तय फ़ॉर्मूले से, कोड में निकाला गया है, ए आई से कभी नहीं।" }
+          - en: That label is the kind of number. Measured is read straight from an account.
+            hi: वह लेबल बताता है कि आँकड़ा किस क़िस्म का है। Measured सीधे अकाउंट से पढ़ा गया है।
+            speak: { hi: "वह लेबल बताता है कि आँकड़ा किस क़िस्म का है। मेज़र्ड सीधे अकाउंट से पढ़ा गया है।" }
             say_as: { read: past }
-          - en: An Estimate or a Forecast is a best guess. A Stand-in is a substitute for what you really wanted to know.
-            hi: Estimate या Forecast एक अंदाज़ा है। Stand-in उस आँकड़े की जगह रखा गया कोई और आँकड़ा है, जो आप असल में जानना चाहते थे।
-            speak: { hi: "एस्टिमेट या फ़ोरकास्ट एक अंदाज़ा है। स्टैंड इन उस आँकड़े की जगह रखा गया कोई और आँकड़ा है, जो आप असल में जानना चाहते थे।" }
+          - en: Calculated is worked out in code, with a fixed formula, never by an AI.
+            hi: Calculated तय फ़ॉर्मूले से, कोड में निकाला गया है, AI से कभी नहीं।
+            speak: { hi: "कैलकुलेटेड तय फ़ॉर्मूले से, कोड में निकाला गया है, ए आई से कभी नहीं।" }
+          - en: An Estimate or a Forecast is a best guess.
+            hi: Estimate या Forecast एक अंदाज़ा है।
+            speak: { hi: "एस्टिमेट या फ़ोरकास्ट एक अंदाज़ा है।" }
             say_as: { estimate: noun }
+          - en: A Stand-in is a substitute for what you really wanted to know.
+            hi: Stand-in उस आँकड़े की जगह रखा गया कोई और आँकड़ा है, जो आप असल में जानना चाहते थे।
+            speak: { hi: "स्टैंड इन उस आँकड़े की जगह रखा गया कोई और आँकड़ा है, जो आप असल में जानना चाहते थे।" }
           - en: And Unavailable means missing, with a reason.
             hi: और Unavailable का मतलब है ग़ायब, वजह के साथ।
             speak: { hi: "और अनअवेलेबल का मतलब है ग़ायब, वजह के साथ।" }
@@ -292,19 +327,23 @@ chapters:
             items:
               - { icon: compass, text: { en: "Set a goal and a budget your AI team works inside", hi: "ऐसा लक्ष्य और बजट, जिसके अंदर AI टीम काम करे" }, tone: do, line: 0 }
               - { icon: notebook-pen, text: { en: "Brief a helper so the first draft lands close", hi: "ऐसा ब्रीफ़ कि पहला ड्राफ़्ट ही लगभग सही निकले" }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "Check claims, proof and numbers before your yes", hi: "हाँ से पहले दावे, सबूत और आँकड़े जाँचना" }, tone: do, line: 1 }
-              - { icon: circle-pause, text: { en: "Decide what the AI does alone, and when to pause", hi: "AI अकेले क्या करे, और कब रुके, यह तय करना" }, tone: do, line: 2 }
-              - { icon: plug, text: { en: "Know when the data is too thin to decide", hi: "पहचानना कि डेटा कब फ़ैसले के लिए कम है" }, accent: { en: too thin to decide, hi: फ़ैसले के लिए कम }, tone: do, line: 2 }
+              - { icon: shield-check, text: { en: "Check claims, proof and numbers before your yes", hi: "हाँ से पहले दावे, सबूत और आँकड़े जाँचना" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Decide what the AI does alone, and when to pause", hi: "AI अकेले क्या करे, और कब रुके, यह तय करना" }, tone: do, line: 3 }
+              - { icon: plug, text: { en: "Know when the data is too thin to decide", hi: "पहचानना कि डेटा कब फ़ैसले के लिए कम है" }, accent: { en: too thin to decide, hi: फ़ैसले के लिए कम }, tone: do, line: 4 }
         say:
           - en: And that was the last lesson. Look at what you can do now. Set a goal and a budget your AI team works inside.
             hi: और यह था आख़िरी पाठ। देखिए, अब आप क्या-क्या कर सकते हैं। ऐसा लक्ष्य और बजट तय करना, जिसके अंदर आपकी AI टीम काम करे।
             speak: { hi: "और यह था आख़िरी पाठ। देखिए, अब आप क्या-क्या कर सकते हैं। ऐसा लक्ष्य और बजट तय करना, जिसके अंदर आपकी ए आई टीम काम करे।" }
-          - en: Brief a helper so the first draft lands close. Check claims, proof and numbers before you say yes.
-            hi: हेल्पर को ऐसा ब्रीफ़ देना कि पहला ड्राफ़्ट ही लगभग सही निकले। हाँ कहने से पहले दावे, सबूत और आँकड़े जाँचना।
+          - en: Brief a helper so the first draft lands close.
+            hi: हेल्पर को ऐसा ब्रीफ़ देना कि पहला ड्राफ़्ट ही लगभग सही निकले।
             say_as: { close: near }
-          - en: Decide what the AI may do alone, and when to pause it. And know when the data is too thin to decide.
-            hi: यह तय करना कि AI अकेले क्या करे, और उसे कब रोकना है। और यह पहचानना कि डेटा कब फ़ैसले के लिए कम है।
-            speak: { hi: "यह तय करना कि ए आई अकेले क्या करे, और उसे कब रोकना है। और यह पहचानना कि डेटा कब फ़ैसले के लिए कम है।" }
+          - en: Check claims, proof and numbers before you say yes.
+            hi: हाँ कहने से पहले दावे, सबूत और आँकड़े जाँचना।
+          - en: Decide what the AI may do alone, and when to pause it.
+            hi: यह तय करना कि AI अकेले क्या करे, और उसे कब रोकना है।
+            speak: { hi: "यह तय करना कि ए आई अकेले क्या करे, और उसे कब रोकना है।" }
+          - en: And know when the data is too thin to decide.
+            hi: और यह पहचानना कि डेटा कब फ़ैसले के लिए कम है।
       - id: send-off
         type: motion
         motion:

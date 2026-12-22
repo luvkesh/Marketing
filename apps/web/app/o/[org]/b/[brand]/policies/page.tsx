@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Disclosure, EmptyState, Field, InlineAlert, Input, OptionTiles, PageHeader, Select, Textarea } from "@mos/ui";
+import { CurrencyPicker, Badge, Button, Card, Disclosure, EmptyState, Field, InlineAlert, Input, OptionTiles, PageHeader, Select, Textarea } from "@mos/ui";
 import { ListChecks } from "lucide-react";
 import Link from "next/link";
 
@@ -345,7 +345,7 @@ export default async function PolicyRules({
                       <Input id="amount" name="amount" inputMode="decimal" required defaultValue={value("amount")} />
                     </Field>
                     <Field id="currency" label="Currency">
-                      <Input id="currency" name="currency" required maxLength={3} defaultValue={value("currency", currency)} />
+                      <CurrencyPicker id="currency" name="currency" defaultValue={value("currency", currency)} />
                     </Field>
                   </div>
                 ) : null}

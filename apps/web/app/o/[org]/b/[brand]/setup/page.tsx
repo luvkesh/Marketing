@@ -1,4 +1,5 @@
 import {
+  CurrencyPicker,
   AiBadge,
   Badge,
   Button,
@@ -695,11 +696,7 @@ export default async function Setup({
                 <Input id="ad_display_name" name="display_name" maxLength={200} />
               </Field>
               <Field id="ad_currency" label="Currency the account pays in">
-                <Select id="ad_currency" name="currency" defaultValue={currency}>
-                  {[...new Set(COUNTRIES.map((c) => c.currency))].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </Select>
+                <CurrencyPicker id="ad_currency" name="currency" defaultValue={currency} />
               </Field>
             </div>
           </ActionForm>

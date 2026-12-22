@@ -34,7 +34,12 @@ class PhotoPostIn(BaseModel):
     channel: str = Field(min_length=1, max_length=30)
     format: str = Field(min_length=1, max_length=30)
     objective_id: UUID
-    kpi_key: str = Field(default=photo_posts.DEFAULT_KPI, min_length=1, max_length=60)
+    kpi_key: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=60,
+        description="The KPI the post is judged by. Default: the goal's main KPI.",
+    )
     planned_local: datetime | None = Field(
         default=None,
         description="Wall-clock time in the brand's time zone. Default: the next full hour.",

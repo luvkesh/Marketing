@@ -23,7 +23,7 @@ from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
-from mos.creative import video_director
+from mos.creative import video_director, video_plan
 from mos.creative.video_maker_models import VideoProject
 from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.model_gateway.service import Gateway
@@ -98,6 +98,51 @@ def codes(
 
 def test_a_plan_keeps_the_length_reading_and_idea_rules() -> None:
     assert codes(plan()) == []
+
+
+@pytest.mark.parametrize("pace", ["slow", "comfortable", "fast"])
+def test_the_plan_to_write_keeps_the_pace_and_never_passes_its_placeholder_words(
+    pace: video_plan.Pace,
+) -> None:
+    """t5 B13, B15: when the AI cannot plan, the plan left to write keeps the pace chosen,
+    shows the person and the product picture chosen, and cannot be made while the hook's and
+    the ending's words are still the placeholder's."""
+    board = video_director.placeholder(
+        "Fresh mango pickle", "indirect", pace, 30, presenter=True, product=True
+    )
+    found = video_plan.check(board, target_seconds=30, has_presenter=True, has_product_picture=True)
+    blocks = {(f.code, f.where) for f in found if f.severity == "block"}
+    assert ("words_missing", "hook") in blocks
+    assert ("words_missing", "ending") in blocks
+    assert not {c for c, _ in blocks} & {
+        "shot_too_long",
+        "shot_too_short",
+        "one_start_picture",
+        "presenter_missing",
+        "product_picture_missing",
+    }
+    assert all(s.presenter != s.use_product_picture for s in board.scenes)
+    assert any(s.presenter for s in board.scenes)
+    assert any(s.use_product_picture for s in board.scenes)
+
+    # Once the person writes the words, those checks pass.
+    written = board.model_copy(
+        update={
+            "hook": board.hook.model_copy(update={"on_screen": "Ready for summer?"}),
+            "ending": board.ending.model_copy(update={"on_screen": "Order today"}),
+        }
+    )
+    again = video_plan.check(
+        written, target_seconds=30, has_presenter=True, has_product_picture=True
+    )
+    assert "words_missing" not in {f.code for f in again}
+
+    # The person's own words are kept, and only one of the two chosen is ticked when one is.
+    own = video_director.placeholder(
+        "Fresh mango pickle", "indirect", pace, 20, "Hot or mild?", product=True
+    )
+    assert own.hook.on_screen == "Hot or mild?"
+    assert all(s.use_product_picture and not s.presenter for s in own.scenes)
     even = plan()
     even["scenes"] = [{**sc, "seconds": 4.5} for sc in even["scenes"]]
     assert codes(even) == [("flat_rhythm", "scenes")]

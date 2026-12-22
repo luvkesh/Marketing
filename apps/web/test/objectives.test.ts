@@ -38,7 +38,10 @@ describe("file checks in plain words", () => {
   it("names each state", () => {
     expect(versionLabel("stored")).toBe("Checked and saved");
     expect(versionLabel("something_new")).toBe("Something new");
-    expect(scanLabel("not_scanned")).toBe("Virus scan not run");
+    expect(scanLabel("not_scanned")).toBe("Not virus-scanned: no virus check is set up");
+    // A kept file that was never scanned does not say "Checked" alone (t5 B5).
+    expect(versionLabel("stored", "not_scanned")).toBe("Saved, not virus-scanned");
+    expect(versionLabel("stored", "clean")).toBe("Checked and saved");
     expect(scanLabel("clean")).toBe("Virus scan: clean");
   });
 });

@@ -50,6 +50,10 @@ class PhotoLooksOut(BaseModel):
         "made; null where video is not turned on."
     )
     video_seconds: int
+    video_second_nanos: dict[str, int] = Field(
+        description="What a second of video costs at each size (540p, 720p), charged once "
+        "it is made; empty where video is not turned on."
+    )
 
 
 class PhotoShootIn(BaseModel):
@@ -111,6 +115,7 @@ async def list_looks(s: Read, media: Media) -> PhotoLooksOut:
         looks=looks,
         video_cost_nanos=photoshoots.video_price(media),
         video_seconds=photoshoots.VIDEO_SECONDS,
+        video_second_nanos=photoshoots.video_second_prices(media),
     )
 
 

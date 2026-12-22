@@ -2,9 +2,12 @@
 
 import { Button, Field, InlineAlert, Input, Select } from "@mos/ui";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
+import { ownFields } from "@/lib/form-fields";
+import { GETTING_READY, usePageReady } from "@/lib/page-ready";
+import { pressedEarly } from "@/lib/pressed-early";
 
 type Step = "idle" | "uploading" | "checking";
 
@@ -43,9 +46,13 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
   const [step, setStep] = useState<Step>("idle");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  // A press before the page is ready posts to the server (nothing lands in the address) and
+  // says so; the button waits for the page, so it rarely comes to that.
+  const [early, earlyAction] = useActionState(pressedEarly, null);
+  const ready = usePageReady();
 
   async function submit(form: HTMLFormElement) {
-    const data = new FormData(form);
+    const data = ownFields(new FormData(form));
     const file = data.get("file");
     // A new try replaces the last one's result, whatever happens next.
     setResult(null);
@@ -57,7 +64,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
     setStep("uploading");
     const ticket = await actions.start({
       title: (String(data.get("title") ?? "").trim() || file.name).slice(0, 200),
-      kind: data.get("kind") === "logo" ? "logo" : "image",
+      kind: data.get("upload_kind") === "logo" ? "logo" : "image",
       filename: file.name.slice(0, 255),
       contentType: type,
       size: file.size,
@@ -99,12 +106,14 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
   return (
     <form
       className="flex flex-col gap-4"
+      action={earlyAction}
       onSubmit={(e) => {
         e.preventDefault();
         void submit(e.currentTarget);
       }}
     >
       {error ? <InlineAlert tone="danger" title={error} /> : null}
+      {early && !error && !result ? <InlineAlert tone="warning" title={early} /> : null}
       {result ? (
         <InlineAlert
           tone={result === "stored" ? "success" : IN_PROGRESS.has(result) ? "info" : "warning"}
@@ -117,7 +126,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
             <Input id="upload-title" name="title" maxLength={200} required />
           </Field>
           <Field id="upload-kind" label="Kind">
-            <Select id="upload-kind" name="kind" defaultValue="image">
+            <Select id="upload-kind" name="upload_kind" defaultValue="image">
               <option value="image">Image</option>
               <option value="logo">Logo</option>
             </Select>
@@ -131,8 +140,16 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
         <Input id="upload-file" name="file" type="file" accept={IMAGE_TYPES.join(",")} required className="py-1.5" />
       </Field>
       <div>
-        <Button type="submit" disabled={step !== "idle"}>
-          {step === "uploading" ? "Uploading…" : step === "checking" ? "Checking…" : newAsset ? "Upload" : "Upload new version"}
+        <Button type="submit" disabled={!ready || step !== "idle"} aria-busy={!ready || undefined}>
+          {!ready
+            ? GETTING_READY
+            : step === "uploading"
+              ? "Uploading…"
+              : step === "checking"
+                ? "Checking…"
+                : newAsset
+                  ? "Upload"
+                  : "Upload new version"}
         </Button>
       </div>
     </form>

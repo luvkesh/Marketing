@@ -5,10 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Plus, Sparkles } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useActionState, useState } from "react";
 
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
 import { formatNanos } from "@/lib/costs";
+import { ownFields } from "@/lib/form-fields";
+import { GETTING_READY, usePageReady } from "@/lib/page-ready";
+import { pressedEarly } from "@/lib/pressed-early";
 import {
   type Look,
   SHAPE_LABEL,
@@ -58,7 +61,12 @@ interface Picture {
   result: PictureResult;
   /** The checks finished and the picture can be shown. */
   ready: boolean;
+  /** The shape it was made in. */
+  shape: Shape;
 }
+
+/** "9:16" as a CSS aspect ratio ("9 / 16"). */
+const shapeRatio = (shape: Shape) => shape.replace(":", " / ");
 
 const REFUSED: Record<string, string> = {
   duplicate: "You already uploaded this exact photo. Pick it from the list instead.",
@@ -157,6 +165,10 @@ export function PhotoShoot({
   const [pictures, setPictures] = useState<Picture[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
   const most = mostItCosts(looks, chosen, cutoutNanos);
+  // A press before the page is ready posts to the server (nothing lands in the address) and
+  // says so; the button waits for the page, so it rarely comes to that.
+  const [early, earlyAction] = useActionState(pressedEarly, null);
+  const ready = usePageReady();
 
   function toggle(key: string) {
     const next = new Set(chosen);
@@ -209,7 +221,7 @@ export function PhotoShoot({
     if (chosen.size === 0) return void fail("Choose at least one look.");
     setError(null);
     setPictures([]);
-    const versionId = await source(new FormData(form));
+    const versionId = await source(ownFields(new FormData(form)));
     if (!versionId) return;
     if (!picked) {
       // The new photo is in the library now: work from it if the person goes again.
@@ -222,7 +234,7 @@ export function PhotoShoot({
     for (const look of looks.filter((l) => chosen.has(l.key))) {
       setStep(`Making “${look.label}”…`);
       const result = await actions.make({ sourceVersionId: versionId, look: look.key, shape, colour });
-      const picture: Picture = { look, result, ready: false };
+      const picture: Picture = { look, result, ready: false, shape };
       made.push(picture);
       setPictures([...made]);
       if (result.ok) {
@@ -237,6 +249,7 @@ export function PhotoShoot({
     <div className="grid gap-6 xl:grid-cols-[26rem_1fr]">
       <form
         className="flex flex-col gap-6"
+        action={earlyAction}
         onSubmit={(e) => {
           e.preventDefault();
           void submit(e.currentTarget);
@@ -245,7 +258,7 @@ export function PhotoShoot({
         <Card className="flex flex-col gap-4 rounded-[22px]">
           <StepTitle n={1}>Your photo</StepTitle>
           {photos.length ? (
-            <div role="radiogroup" aria-label="Photo" className="-mx-2 -mt-2 flex gap-3 overflow-x-auto px-2 pb-2 pt-2">
+            <div role="radiogroup" aria-label="Photo" className="-mx-2 -mt-2 flex flex-wrap gap-3 px-2 pb-2 pt-2">
               <PhotoChoice name="A new photo" checked={picked === ""} onChoose={() => setPicked("")}>
                 <span className="grid h-full place-items-center bg-accent/10 text-accent">
                   <Plus aria-hidden="true" className="size-6" />
@@ -389,10 +402,16 @@ export function PhotoShoot({
               : "Choose at least one look."}
           </p>
           {error ? <InlineAlert tone="danger" title={error} /> : null}
+          {early && !error ? <InlineAlert tone="warning" title={early} /> : null}
           <div className="flex items-center gap-3">
-            <Button type="submit" disabled={step !== null || chosen.size === 0} className="rounded-full px-6 py-2.5 text-[15px]">
+            <Button
+              type="submit"
+              disabled={!ready || step !== null || chosen.size === 0}
+              aria-busy={!ready || undefined}
+              className="rounded-full px-6 py-2.5 text-[15px]"
+            >
               <Sparkles aria-hidden="true" className="mr-1.5 size-4" />
-              {step ? "Working…" : "Make pictures"}
+              {!ready ? GETTING_READY : step ? "Working…" : "Make pictures"}
             </Button>
             {step ? (
               <p className="text-[13px] text-fg-muted" role="status">
@@ -415,7 +434,7 @@ export function PhotoShoot({
           </div>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-            {pictures.map(({ look, result, ready }) => (
+            {pictures.map(({ look, result, ready, shape: made }) => (
               <li
                 key={look.key}
                 data-testid="studio-picture"
@@ -423,7 +442,11 @@ export function PhotoShoot({
               >
                 {result.ok ? (
                   <>
-                    <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-muted">
+                    {/* The frame takes the picture's own shape, so an upright one has no wide bars. */}
+                    <div
+                      className="relative overflow-hidden rounded-2xl bg-surface-muted"
+                      style={{ aspectRatio: shapeRatio(made) }}
+                    >
                       {ready ? (
                         <Image
                           src={`${assetsBase}/versions/${result.versionId}/file`}

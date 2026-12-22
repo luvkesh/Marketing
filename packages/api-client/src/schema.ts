@@ -3534,6 +3534,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors/{competitor_id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Competitor Logo
+         * @description Reads the competitor's home page (public pages only, robots.txt obeyed) for the logo it
+         *     declares. The address is kept for a day in this process; nothing is stored.
+         */
+        get: operations["competitor_logo_api_v1_orgs__org_id__brands__brand_id__competitors__competitor_id__logo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts": {
         parameters: {
             query?: never;
@@ -11546,6 +11567,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/plan/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan Choices
+         * @description The plans the organization can move to, from the newest price list, with the one it
+         *     is on marked, and its open ask for another plan.
+         */
+        get: operations["plan_choices_api_v1_orgs__org_id__plan_choices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/plan/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ask For Plan
+         * @description Ask the provider to move the organization to a plan from the price list (``org.update``:
+         *     the Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the
+         *     price list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.
+         */
+        put: operations["ask_for_plan_api_v1_orgs__org_id__plan_request_put"];
+        post?: never;
+        /**
+         * Withdraw Plan Request
+         * @description Take back the open ask (404 when there is none).
+         */
+        delete: operations["withdraw_plan_request_api_v1_orgs__org_id__plan_request_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/publishing/placements": {
         parameters: {
             query?: never;
@@ -14012,6 +14080,33 @@ export interface components {
             name: string;
             /** Position */
             position: number;
+        };
+        /** AskedPlanOut */
+        AskedPlanOut: {
+            /**
+             * Billing
+             * @enum {string}
+             */
+            billing: "monthly" | "yearly";
+            /**
+             * Catalogue Key
+             * @description The plan to set: the newest price list's version.
+             */
+            catalogue_key: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Plan
+             * @description The price list's plan key (growth).
+             */
+            plan: string;
         };
         /** AspectRatio */
         AspectRatio: {
@@ -18281,6 +18376,14 @@ export interface components {
             social_handles: {
                 [key: string]: string;
             };
+        };
+        /** CompetitorLogoOut */
+        CompetitorLogoOut: {
+            /**
+             * Url
+             * @description The logo's address on the competitor's own website (https), or null when it has no website, declares no logo or cannot be read: show a stand-in picture.
+             */
+            url: string | null;
         };
         /** CompetitorOut */
         CompetitorOut: {
@@ -25281,7 +25384,9 @@ export interface components {
         };
         /**
          * PaceOut
-         * @description A straight-line forecast from what is used so far: never a measured number.
+         * @description A straight-line forecast from what is used so far: never a measured number. Money set
+         *     aside for days still to come (a running campaign's reservation up to its last day) is
+         *     counted once and not carried forward as a daily rate.
          */
         PaceOut: {
             /**
@@ -25292,7 +25397,7 @@ export interface components {
             classification: "forecast";
             /**
              * Daily Rate Minor
-             * @description Used so far for each day gone.
+             * @description Used so far for each day gone, without money set aside for days still to come. Null when there is no rate: nothing is used, or all of it is set aside for later days.
              */
             daily_rate_minor: number | null;
             /**
@@ -26136,12 +26241,122 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** PlanChoiceOut */
+        PlanChoiceOut: {
+            /**
+             * Autopilot
+             * @description False: work runs only when asked, never on a schedule.
+             */
+            autopilot: boolean;
+            /** Brands */
+            brands: number;
+            /** Credits Month */
+            credits_month: number;
+            /**
+             * Current
+             * @description The organization is on this plan now.
+             */
+            current: boolean;
+            /**
+             * Features
+             * @description What it adds: campaigns, ads, insights, team_tools.
+             */
+            features: string[];
+            /**
+             * Key
+             * @description The price list's plan key (payg, starter, growth, scale).
+             */
+            key: string;
+            /** Name */
+            name: string;
+            /** Posts Month */
+            posts_month: number;
+            /**
+             * Price Month Minor
+             * @description Before GST, in minor units of `currency`.
+             */
+            price_month_minor: number;
+            /** Price Month With Gst Minor */
+            price_month_with_gst_minor: number;
+            /**
+             * Price Year Minor
+             * @description Paying yearly, before GST (`yearly_months_charged` months for twelve).
+             */
+            price_year_minor: number;
+            /** Seats */
+            seats: number;
+        };
+        /** PlanChoicesOut */
+        PlanChoicesOut: {
+            /** Currency */
+            currency: string;
+            /** Gst Basis Points */
+            gst_basis_points: number;
+            /**
+             * Pay Online
+             * @description False: paying online is not built yet; an ask goes to the provider, who sets the plan up.
+             */
+            pay_online: boolean;
+            /** Plans */
+            plans: components["schemas"]["PlanChoiceOut"][];
+            /** Price List Version */
+            price_list_version: number;
+            /** @description The open ask for another plan, if any. */
+            request: components["schemas"]["PlanRequestOut"] | null;
+            /** Yearly Months Charged */
+            yearly_months_charged: number;
+        };
         /** PlanIssueOut */
         PlanIssueOut: {
             /** Code */
             code: string;
             /** Message */
             message: string;
+        };
+        /** PlanRequestIn */
+        PlanRequestIn: {
+            /**
+             * Billing
+             * @default monthly
+             * @enum {string}
+             */
+            billing: "monthly" | "yearly";
+            /** Note */
+            note?: string | null;
+            /** Plan */
+            plan: string;
+        };
+        /** PlanRequestOut */
+        PlanRequestOut: {
+            /**
+             * Billing
+             * @enum {string}
+             */
+            billing: "monthly" | "yearly";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string | null;
+            /** Plan */
+            plan: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "done" | "withdrawn";
         };
         /** PlanReviewOut */
         PlanReviewOut: {
@@ -32689,6 +32904,8 @@ export interface components {
              * @description Its plan (the default plan when none was assigned).
              */
             plan_key?: string | null;
+            /** @description The plan the business asked for on Plan & usage, if open. */
+            plan_request?: components["schemas"]["AskedPlanOut"] | null;
             /** Purge After */
             purge_after: string | null;
             /**
@@ -44148,6 +44365,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    competitor_logo_api_v1_orgs__org_id__brands__brand_id__competitors__competitor_id__logo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitor_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorLogoOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -61278,6 +61528,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["mos__api__plan_routes__PlanOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_choices_api_v1_orgs__org_id__plan_choices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanChoicesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_for_plan_api_v1_orgs__org_id__plan_request_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_plan_request_api_v1_orgs__org_id__plan_request_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

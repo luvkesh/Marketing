@@ -83,6 +83,7 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
         "motion/motion.js",
         "motion/motion.css",
         "assets/autogrowx-logo.svg",
+        "assets/autogrowx-icon.svg",
     ):
         h.update((HERE / name).read_bytes())
     for scene in script.scenes():
@@ -352,6 +353,13 @@ def _smaller(master: Path, wav: Path, out: Path, crf: int) -> None:
     subprocess.run(cmd, check=True)
 
 
+def _dsf(script: Script) -> str:
+    """How sharp the script's screens are recorded. By what the script asks for, not by what
+    one run makes: the films of one state of the app come from one recording, whichever
+    build draws them, and a rehearsal's recording is the one its build can take."""
+    return str(DSF_MASTER if "uhd" in script.formats else DSF)
+
+
 def _recorded(
     script: Script, args: argparse.Namespace, wanted: list[str]
 ) -> tuple[Path | None, dict[str, Any] | None, str]:
@@ -367,11 +375,8 @@ def _recorded(
         if rec_dir.exists():
             shutil.rmtree(rec_dir)
         log(f"{script.id}: recording")
-        # By what the script asks for, not by what this build makes: the films of one state
-        # of the app come from one recording, whichever build draws them.
-        dsf = DSF_MASTER if "uhd" in script.formats else DSF
         web = web_for(script, args.web)
-        _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", web, "--dsf", str(dsf))
+        _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", web, "--dsf", _dsf(script))
     rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
     if rec is not None and "uhd" in wanted and float(rec["dsf"]) < DSF_MASTER:
         log(f"{script.id}: the recording is {rec['dsf']}x; record again for a sharp 4K master")
@@ -681,7 +686,10 @@ def rehearse(ids: list[str], langs: list[str], web: str, skip_record: bool) -> i
             if rec_dir.exists():
                 shutil.rmtree(rec_dir)
             log(f"{script.id}: recording")
-            _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", web_for(script, web))
+            where = web_for(script, web)
+            _node(
+                "record.mjs", str(work / "script.json"), str(rec_dir), "--web", where, "--dsf", _dsf(script)
+            )
         rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
         seen = screen_problems(rec, rec_dir) if rec is not None and rec_dir is not None else []
         who = narrator_for(script.id, script.narrator)

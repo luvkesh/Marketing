@@ -35,7 +35,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from typing import Final, cast
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -43,7 +43,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
 from mos.connectors.sdk import Account, Connector, ConnectorError, PageRead, SiteConnector, Website
-from mos.core import site_paths
+from mos.core import page_refs, site_paths
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -274,7 +274,7 @@ def links_to(body: Body, base_url: str, source_path: str, target_path: str) -> b
     page = base_url.rstrip("/") + source_path
     for href in body.hrefs:
         try:
-            url = urlsplit(urljoin(page, href.strip()))
+            url = urlsplit(page_refs.join(page, href))
             if url.netloc.lower() != origin.netloc.lower():
                 continue
             if site_paths.normalize(url.path or "/") == target_path:

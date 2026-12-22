@@ -9,13 +9,14 @@ summary:
   en: "Ask AI to sum up your reviews from every source, and catch the number that fools most owners: an average of averages. Learn why an average needs its count, see how AutoGrow X shows each source on its own line, and what to read yourself."
   hi: "AI से अपने हर स्रोत के रिव्यू का सार बनवाइए, और वह आँकड़ा पकड़िए जो ज़्यादातर मालिकों को धोखा देता है: औसतों का औसत। जानिए कि औसत को अपनी गिनती क्यों चाहिए, देखिए कि AutoGrow X हर स्रोत को उसकी अपनी लाइन में कैसे दिखाता है, और क्या आपको ख़ुद पढ़ना चाहिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-inbox
 music: bright
 narrator: aoede
 icon: star
 sources:
-  - { title: "Local Consumer Review Survey 2026 (BrightLocal, read 22 Dec 2026): 68% of consumers will only use a business with four or more stars", url: "https://www.brightlocal.com/research/local-consumer-review-survey/" }
-  - { title: "AutoGrow X product behaviour: Reviews page (Last 28 days per source, How reviews arrive and are sorted, Complaints filter); Average review rating is total stars divided by the number of reviews", url: "https://marketing.aertrip.com/" }
+  - { title: "Local Consumer Review Survey 2026 (BrightLocal, published 11 Feb 2026, 1,002 US adult consumers, read 22 Dec 2026): 'Seven in ten (68%) will only use a business with four or more stars, up from 55% in 2025.'", url: "https://www.brightlocal.com/research/local-consumer-review-survey/" }
+  - { title: "AutoGrow X product behaviour: Reviews page (Last 28 days per source, How reviews arrive and are sorted, Complaints filter); each source's average rating is that source's stars divided by its number of reviews, worked out in code (mos/reputation/service.py)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
@@ -33,7 +34,7 @@ chapters:
               - { text: { en: "“So we are about four.”", hi: "“तो हम क़रीब चार पर हैं।”" }, accent: { en: about four, hi: क़रीब चार }, line: 1 }
         say:
           - en: Quick sum. Your Google listing shows four point eight stars. Your booking app shows three point one. So what is your rating?
-            hi: झटपट हिसाब लगाइए। आपकी गूगल लिस्टिंग पर चार दशमलव आठ स्टार हैं। आपके बुकिंग ऐप पर तीन दशमलव एक। तो आपकी रेटिंग क्या हुई?
+            hi: झटपट हिसाब लगाइए। आपकी गूगल लिस्टिंग पर चार पॉइंट आठ स्टार हैं। आपके बुकिंग ऐप पर तीन पॉइंट एक। तो आपकी रेटिंग क्या हुई?
           - en: About four, says the owner of Sunrise Holidays. And an AI summary can say the same.
             speak: { hi: "क़रीब चार, सनराइज़ हॉलिडेज़ के मालिक ने कहा। और ए आई का बनाया सार भी यही कह सकता है।" }
             hi: क़रीब चार, Sunrise Holidays के मालिक ने कहा। और AI का बनाया सार भी यही कह सकता है।
@@ -45,20 +46,20 @@ chapters:
           template: stat
           data:
             kicker: { en: "Why half a star matters", hi: "आधा स्टार क्यों मायने रखता है" }
-            title: { en: "The four-star line", hi: "चार स्टार की रेखा" }
+            title: { en: "The four-star line", hi: "चार स्टार की लकीर" }
             value: 68
             suffix: { en: "%", hi: "%" }
-            label: { en: "of consumers will only use a business with four or more stars", hi: "उपभोक्ता सिर्फ़ चार या ज़्यादा स्टार वाले बिज़नेस को चुनते हैं" }
+            label: { en: "of US consumers will only use a business with four or more stars", hi: "अमेरिकी ग्राहक सिर्फ़ चार या ज़्यादा स्टार वाला बिज़नेस चुनते हैं" }
             accent: { en: four or more stars, hi: चार या ज़्यादा स्टार }
             line: 0
-            source: "BrightLocal, Local Consumer Review Survey 2026"
+            source: "BrightLocal, Local Consumer Review Survey 2026 (1,002 US adults)"
         say:
-          - en: Here is why half a star matters. In BrightLocal's 2026 survey, sixty-eight percent of consumers said they will only use a business with four or more stars.
+          - en: Here is why half a star matters. In 2026, BrightLocal asked about a thousand consumers in the United States. Sixty-eight percent said they will only use a business with four or more stars. A year earlier, it was fifty-five.
             say_as: { use: verb }
-            speak: { hi: "आधा स्टार क्यों मायने रखता है, सुनिए। ब्राइटलोकल के 2026 के सर्वे में अड़सठ प्रतिशत उपभोक्ताओं ने कहा कि वे सिर्फ़ चार या ज़्यादा स्टार वाले बिज़नेस को चुनेंगे।" }
-            hi: आधा स्टार क्यों मायने रखता है, सुनिए। BrightLocal के 2026 के सर्वे में अड़सठ प्रतिशत उपभोक्ताओं ने कहा कि वे सिर्फ़ चार या ज़्यादा स्टार वाले बिज़नेस को चुनेंगे।
-          - en: So which side of four you are on decides whether a family in Pune even calls you.
-            hi: यानी आप चार के किस तरफ़ हैं, इसी से तय होता है कि पुणे का कोई परिवार आपको कॉल करेगा भी या नहीं।
+            speak: { hi: "आधा स्टार क्यों मायने रखता है, सुनिए। ब्राइटलोकल ने 2026 में अमेरिका के क़रीब एक हज़ार लोगों से पूछा। अड़सठ प्रतिशत ने कहा कि वे सिर्फ़ चार या ज़्यादा स्टार वाला बिज़नेस ही चुनेंगे। एक साल पहले यह आँकड़ा पचपन था।" }
+            hi: आधा स्टार क्यों मायने रखता है, सुनिए। BrightLocal ने 2026 में अमेरिका के क़रीब एक हज़ार लोगों से पूछा। अड़सठ प्रतिशत ने कहा कि वे सिर्फ़ चार या ज़्यादा स्टार वाला बिज़नेस ही चुनेंगे। एक साल पहले यह आँकड़ा पचपन था।
+          - en: The survey is American. But think how you pick a hotel yourself. Which side of four you are on can decide whether a family even calls you.
+            hi: सर्वे अमेरिका का है। पर सोचिए, आप ख़ुद होटल कैसे चुनते हैं। आप चार के किस तरफ़ हैं, इसी से तय हो सकता है कि कोई परिवार आपको कॉल करेगा भी या नहीं।
 
   - id: concept
     title: { en: "An average needs its count", hi: "औसत को अपनी गिनती चाहिए" }
@@ -79,13 +80,13 @@ chapters:
               text: { en: "(4.8 × 40 + 3.1 × 160) ÷ 200 = 3.44", hi: "(4.8 × 40 + 3.1 × 160) ÷ 200 = 3.44" }
               accent: { en: "3.44", hi: "3.44" }
               line: 1
-            verdict: { text: { en: "Below the four-star line, by a long way", hi: "चार स्टार की रेखा से काफ़ी नीचे" }, line: 2 }
+            verdict: { text: { en: "Below the four-star line, by a long way", hi: "चार स्टार की लकीर से काफ़ी नीचे" }, line: 2 }
             source: "Example numbers, worked out"
         say:
           - en: Here is the slip. Add the two averages and halve them. Three point nine five. Nearly four.
-            hi: ग़लती यहाँ है। दोनों औसत जोड़िए और आधा कर दीजिए। तीन दशमलव नौ पाँच। लगभग चार।
+            hi: ग़लती यहाँ है। दोनों औसत जोड़िए और आधा कर दीजिए। तीन पॉइंट नौ पाँच। लगभग चार।
           - en: But the listing has forty reviews, and the app has a hundred and sixty. Count every review once, and you get three point four four!
-            hi: पर लिस्टिंग पर चालीस रिव्यू हैं, और ऐप पर एक सौ साठ। हर रिव्यू को एक बार गिनिए, तो आता है तीन दशमलव चार चार!
+            hi: पर लिस्टिंग पर चालीस रिव्यू हैं, और ऐप पर एक सौ साठ। हर रिव्यू को एक बार गिनिए, तो आता है तीन पॉइंट चार चार!
           - en: Same reviews, same customers. The friendly number was hiding a problem in the app.
             hi: वही रिव्यू, वही ग्राहक। अच्छा दिखने वाला आँकड़ा ऐप की दिक़्क़त छिपा रहा था।
       - id: rule
@@ -95,17 +96,17 @@ chapters:
           data:
             title: { en: "All the stars, divided by all the reviews", hi: "सारे स्टार, भाग सारे रिव्यू" }
             steps:
-              - { icon: star, title: { en: "Google listing", hi: "गूगल लिस्टिंग" }, value: "192", note: { en: "stars, 40 reviews", hi: "स्टार, 40 रिव्यू" }, line: 0 }
-              - { icon: smartphone, title: { en: "Booking app", hi: "बुकिंग ऐप" }, value: "496", note: { en: "stars, 160 reviews", hi: "स्टार, 160 रिव्यू" }, line: 0 }
-              - { icon: list-checks, title: { en: "Together", hi: "कुल मिलाकर" }, value: "688", note: { en: "stars, 200 reviews", hi: "स्टार, 200 रिव्यू" }, line: 0 }
-              - { icon: chart-column, title: { en: "Real rating", hi: "असली रेटिंग" }, value: "3.44", note: { en: "688 ÷ 200", hi: "688 ÷ 200" }, best: true, line: 1 }
+              - { icon: star, title: { en: "Google listing", hi: "गूगल लिस्टिंग" }, value: "192", note: { en: "4.8 × 40 reviews", hi: "4.8 × 40 रिव्यू" }, line: 0 }
+              - { icon: smartphone, title: { en: "Booking app", hi: "बुकिंग ऐप" }, value: "496", note: { en: "3.1 × 160 reviews", hi: "3.1 × 160 रिव्यू" }, line: 0 }
+              - { icon: list-checks, title: { en: "All the stars", hi: "सारे स्टार" }, value: "688", note: { en: "192 + 496", hi: "192 + 496" }, line: 0 }
+              - { icon: chart-column, title: { en: "Real rating", hi: "असली रेटिंग" }, value: "3.44", note: { en: "688 ÷ 200 reviews", hi: "688 ÷ 200 रिव्यू" }, best: true, line: 1 }
             source: "Example numbers, worked out"
         say:
           - en: The rule is simple. An average is only half a number. It needs its count. Add up all the stars, then divide by all the reviews.
-            hi: नियम सीधा है। औसत अकेले आधा आँकड़ा है। उसे अपनी गिनती चाहिए। सारे स्टार जोड़िए, फिर सारे रिव्यू की संख्या से भाग दीजिए।
-          - en: AutoGrow X works out its Average review rating exactly this way, in code. Total stars, divided by the number of reviews. No AI does the sum.
-            speak: { hi: "ऑटोग्रो एक्स अपनी ऐवरेज रिव्यू रेटिंग ठीक इसी तरह निकालता है, कोड में। कुल स्टार, भाग रिव्यू की संख्या। यह जोड़-भाग कोई ए आई नहीं करता।" }
-            hi: AutoGrow X अपनी Average review rating ठीक इसी तरह निकालता है, कोड में। कुल स्टार, भाग रिव्यू की संख्या। यह जोड़-भाग कोई AI नहीं करता।
+            hi: नियम सीधा है। अकेला औसत अधूरा आँकड़ा है। उसे अपनी गिनती चाहिए। सारे स्टार जोड़िए, फिर सारे रिव्यू की संख्या से भाग दीजिए।
+          - en: On its Reviews page, AutoGrow X works out each source's average exactly this way, in code. That source's stars, divided by that source's reviews. No AI does the sum.
+            speak: { hi: "ऑटोग्रो एक्स अपने रिव्यूज़ पेज पर हर स्रोत का औसत ठीक इसी तरह निकालता है, कोड में। उस स्रोत के स्टार, भाग उस स्रोत के रिव्यू। यह जोड़-भाग कोई ए आई नहीं करता।" }
+            hi: AutoGrow X अपने Reviews पेज पर हर स्रोत का औसत ठीक इसी तरह निकालता है, कोड में। उस स्रोत के स्टार, भाग उस स्रोत के रिव्यू। यह जोड़-भाग कोई AI नहीं करता।
 
   - id: direct
     title: { en: "Ask for a summary you can trust", hi: "भरोसे लायक़ सार माँगिए" }
@@ -154,8 +155,8 @@ chapters:
           - { do: zoom, target: { text: Last 28 days, exact: true }, scale: 1.3, line: 1 }
           - { do: ring, target: { text: "Average rating:", nth: 0 }, line: 1 }
           - { do: ring, target: { text: "Average rating:", nth: 1 }, line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { text: How reviews arrive and are sorted, exact: true }, line: 2 }
+          - { do: zoom, target: { text: "A review of 1 or 2 stars, or one that complains, is marked" }, scale: 1.5, line: 2 }
           - { do: ring, target: { text: "A review of 1 or 2 stars, or one that complains, is marked" }, line: 2 }
 
   - id: evaluate
@@ -208,7 +209,7 @@ chapters:
             say_as: { read: present }
             hi: एक और दो स्टार वाला हर रिव्यू ख़ुद पढ़िए। सार बताता है कितने। क्यों, यह सिर्फ़ रिव्यू बताते हैं।
           - en: And distrust one number for everything. That is how three point four four became almost four.
-            hi: और उस एक आँकड़े पर शक कीजिए जो सब कुछ समेट ले। इसी तरह तीन दशमलव चार चार, लगभग चार बन गया था।
+            hi: और उस एक आँकड़े पर शक कीजिए जो सब कुछ समेट ले। इसी तरह तीन पॉइंट चार चार, लगभग चार बन गया था।
       - id: complaints
         type: app
         route: /reviews
@@ -224,6 +225,7 @@ chapters:
         steps:
           - { do: click, target: { role: link, name: Complaints, exact: true }, line: 0 }
           - { do: scroll, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, line: 1 }
+          - { do: zoom, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, line: 1 }
 
   - id: apply
@@ -266,5 +268,5 @@ chapters:
             say_as: { read: present }
             hi: हर रिव्यू एक बार गिनिए, हर स्रोत के लिए अलग। और कम स्टार वाले ख़ुद पढ़िए। अब कोई औसत आपको धोखा नहीं दे सकता।
           - en: Next, the question behind three point four four. What are customers really complaining about? The AI has a confident answer. The reviews have a different one.
-            speak: { hi: "आगे, तीन दशमलव चार चार के पीछे का सवाल। ग्राहक असल में किस बात की शिकायत कर रहे हैं? ए आई के पास एक पक्का जवाब है। रिव्यू कुछ और कहते हैं।" }
-            hi: आगे, तीन दशमलव चार चार के पीछे का सवाल। ग्राहक असल में किस बात की शिकायत कर रहे हैं? AI के पास एक पक्का जवाब है। रिव्यू कुछ और कहते हैं।
+            speak: { hi: "आगे, तीन पॉइंट चार चार के पीछे का सवाल। ग्राहक असल में किस बात की शिकायत कर रहे हैं? ए आई पूरे यक़ीन से एक जवाब देता है। रिव्यू कुछ और कहते हैं।" }
+            hi: आगे, तीन पॉइंट चार चार के पीछे का सवाल। ग्राहक असल में किस बात की शिकायत कर रहे हैं? AI पूरे यक़ीन से एक जवाब देता है। रिव्यू कुछ और कहते हैं।

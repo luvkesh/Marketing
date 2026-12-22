@@ -6,9 +6,10 @@ title:
   hi: "एक बिज़नेस आइडिया को ऐसे वीडियो ब्रीफ़ में बदलिए जिसे AI फ़िल्मा सके"
 title_speak: { hi: "एक बिज़नेस आइडिया को ऐसे वीडियो ब्रीफ़ में बदलिए जिसे ए आई फ़िल्मा सके" }
 summary:
-  en: "AI films exactly what you write. Learn the four parts of a video brief (one idea, the hook, the scenes, the ending), write them in AutoGrow X's Video maker, and watch its checks catch a wordy hook and a flat camera before anything is made."
-  hi: "AI ठीक वही फ़िल्माता है जो आप लिखते हैं। वीडियो ब्रीफ़ के चार हिस्से सीखिए (एक आइडिया, हुक, सीन, अंत), उन्हें AutoGrow X के Video maker में लिखिए, और देखिए कि उसकी जाँच कुछ भी बनने से पहले लंबा हुक और एक जैसा कैमरा कैसे पकड़ती है।"
+  en: "AI films exactly what you write. Learn the four parts of a video brief (one idea, the hook, the scenes, the ending), write them in AutoGrow X's Video maker, and watch its checks catch a wordy hook and a video that runs short, before anything is made."
+  hi: "AI ठीक वही फ़िल्माता है जो आप लिखते हैं। वीडियो ब्रीफ़ के चार हिस्से सीखिए (एक आइडिया, हुक, सीन, अंत), उन्हें AutoGrow X के Video maker में लिखिए, और देखिए कि उसकी जाँच कुछ भी बनने से पहले लंबा हुक और छोटा पड़ता वीडियो कैसे पकड़ती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: fenrir
@@ -28,7 +29,7 @@ chapters:
             kicker: { en: "The first video on YouTube", hi: "यूट्यूब का पहला वीडियो" }
             title: { en: "One shot. One idea.", hi: "एक शॉट। एक आइडिया।" }
             value: 19
-            suffix: { en: " seconds", hi: " सेकंड" }
+            suffix: { en: "\u00A0seconds", hi: "\u00A0सेकंड" }
             label: { en: "long, and called “Me at the Zoo”", hi: "का, नाम था “Me at the Zoo”" }
             accent: { en: "“Me at the Zoo”", hi: "“Me at the Zoo”" }
             source: "Neal Mohan, CEO of YouTube, YouTube blog, 18 June 2025"
@@ -47,9 +48,10 @@ chapters:
           data:
             kicker: { en: "Sunrise Holidays, the idea", hi: "Sunrise Holidays का आइडिया" }
             lines:
+              - { text: { en: "One short, tall video.", hi: "एक छोटा, खड़ा वीडियो।" }, line: 0 }
               - { text: { en: "A Goa family holiday", hi: "गोवा की फ़ैमिली छुट्टी," }, line: 1 }
               - { text: { en: "with no hidden costs.", hi: "बिना किसी छिपे ख़र्च के।" }, accent: { en: no hidden costs, hi: बिना किसी छिपे ख़र्च }, line: 1 }
-              - { text: { en: "15 seconds. Tall. No film crew.", hi: "15 सेकंड। खड़ा वीडियो। कोई फ़िल्म टीम नहीं।" }, small: true, line: 1 }
+              - { text: { en: "15 seconds. No film crew.", hi: "15 सेकंड। कोई फ़िल्म टीम नहीं।" }, small: true, line: 1 }
         say:
           - en: Sunrise Holidays has picked its format. One short, tall video, for parents who have never heard of it.
             hi: Sunrise Holidays ने अपना फ़ॉर्मैट चुन लिया है। एक छोटा, खड़ा वीडियो, उन माता-पिता के लिए जिन्होंने उसका नाम नहीं सुना।
@@ -112,29 +114,53 @@ chapters:
   - id: direct
     title: { en: "Write the brief on screen", hi: "ब्रीफ़ स्क्रीन पर लिखिए" }
     scenes:
-      - id: plan-idea
+      - id: plan-open
         type: app
         route: /videos/new
+        caption: { en: "Video maker: AI plans it, or you do", hi: "Video maker: योजना AI बनाए, या आप" }
+        say:
+          - en: In AutoGrow X, open Video maker, and Plan a video.
+            hi: AutoGrow X में Video maker खोलिए, और Plan a video।
+            speak: { hi: "ऑटोग्रो एक्स में वीडियो मेकर खोलिए, और प्लान अ वीडियो।" }
+          - en: Give the AI a name and one idea, and it plans the video for you.
+            hi: AI को एक नाम और एक आइडिया दीजिए, और वह पूरे वीडियो की योजना बना देता है।
+            speak: { hi: "ए आई को एक नाम और एक आइडिया दीजिए, और वह पूरे वीडियो की योजना बना देता है।" }
+          - en: To judge its plan, you need to know what a good one holds.
+            hi: उसकी योजना परखने के लिए आपको पता होना चाहिए कि अच्छी योजना में क्या होता है।
+          - en: So open Or write the plan yourself.
+            hi: इसलिए Or write the plan yourself खोलिए।
+            speak: { hi: "इसलिए ऑर राइट द प्लान योरसेल्फ़ खोलिए।" }
+        steps:
+          - { do: zoom, target: { css: "#ai_title" }, scale: 1.25, line: 0 }
+          - { do: ring, target: { css: "#ai_idea" }, line: 1 }
+          - { do: ring, target: { role: button, name: Plan it for me }, line: 1 }
+          - { do: zoom, target: { text: "Or write the plan yourself" }, scale: 1.4, line: 2 }
+          - { do: click, target: { text: "Or write the plan yourself" }, line: 3 }
+          - { do: scroll, target: { css: "#idea" }, line: 3 }
+      - id: plan-idea
+        type: app
+        # Off camera: the sizes the last lesson chose, so the form matches the brief from its first picture.
+        setup:
+          - { do: click, target: { role: checkbox, name: YouTube Shorts, nth: 1 } }
+          - { do: click, target: { role: checkbox, name: Instagram post, nth: 1 } }
         caption: { en: "Video maker: the plan is your brief", hi: "Video maker: यह योजना ही आपका ब्रीफ़ है" }
         say:
-          - en: In AutoGrow X, open Video maker, and Plan a video. The plan is your brief. Start with the idea, in one sentence.
-            hi: AutoGrow X में Video maker खोलिए, और Plan a video। यह योजना ही आपका ब्रीफ़ है। शुरुआत आइडिया से कीजिए, एक वाक्य में।
-            speak: { hi: "ऑटोग्रो एक्स में वीडियो मेकर खोलिए, और प्लान अ वीडियो। यह योजना ही आपका ब्रीफ़ है। शुरुआत आइडिया से कीजिए, एक वाक्य में।" }
-          - en: Then choose how it comes across. Shown, or said outright. A price promise is best said outright.
-            hi: फिर चुनिए कि आइडिया पहुँचेगा कैसे। दिखाकर, या सीधे कहकर। दाम का वादा सीधे कहना ही बेहतर है।
-          - en: Now the hook. Pick its kind, here a question, and write the words on screen from the first frame.
-            hi: अब हुक। उसकी क़िस्म चुनिए, यहाँ एक सवाल, और वे शब्द लिखिए जो पहले ही फ़्रेम से स्क्रीन पर होंगे।
-          - en: Then describe what the first shot shows. Be specific, because this is what the AI films.
-            hi: फिर बताइए कि पहला शॉट क्या दिखाता है। साफ़-साफ़ लिखिए, क्योंकि AI यही फ़िल्माएगा।
-            speak: { hi: "फिर बताइए कि पहला शॉट क्या दिखाता है। साफ़-साफ़ लिखिए, क्योंकि ए आई यही फ़िल्माएगा।" }
+          - en: The plan is your brief. Give it a name, then the one idea people should leave with, in one sentence.
+            hi: यह योजना ही आपका ब्रीफ़ है। इसे एक नाम दीजिए, फिर वह एक आइडिया लिखिए जो लोग साथ लेकर जाएँ, एक ही वाक्य में।
+          - en: Now the hook. The page says it plainly. The first two to five seconds decide whether people stay. So write the words that are on screen from the very first frame.
+            hi: अब हुक। पेज ख़ुद साफ़ कहता है। पहले दो से पाँच सेकंड तय करते हैं कि लोग रुकेंगे या नहीं। तो वे शब्द लिखिए जो पहले ही फ़्रेम से स्क्रीन पर होंगे।
+          - en: Then, what people see. Be specific, because this is what the AI films.
+            hi: फिर, लोग क्या देखेंगे। साफ़-साफ़ लिखिए, क्योंकि AI यही फ़िल्माएगा।
+            speak: { hi: "फिर, लोग क्या देखेंगे। साफ़-साफ़ लिखिए, क्योंकि ए आई यही फ़िल्माएगा।" }
         steps:
-          - { do: scroll, target: { css: "#idea" } }
+          - { do: zoom, target: { css: "#idea" }, scale: 1.25, line: 0 }
+          - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May", line: 0 }
           - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs", line: 0 }
-          - { do: click, target: { text: "Said outright", exact: true }, line: 1 }
-          - { do: scroll, target: { label: Kind of hook } }
-          - { do: ring, target: { label: Kind of hook }, line: 2 }
-          - { do: type, target: { css: "#hook_words" }, text: "Goa with the kids this May? See the real price", line: 2 }
-          - { do: type, target: { css: "#hook_visual" }, text: "A family of four walks onto an empty Goa beach at sunrise, seen from behind", line: 3 }
+          - { do: scroll, target: { css: "#hook_visual" } }
+          - { do: zoom, target: { css: "#hook_words" }, scale: 1.25, line: 1 }
+          - { do: ring, target: { text: "Its words are on screen from the very first frame" }, line: 1 }
+          - { do: type, target: { css: "#hook_words" }, text: "Goa with the kids this May? See the real price", line: 1 }
+          - { do: type, target: { css: "#hook_visual" }, text: "A family of four walks onto an empty Goa beach at sunrise, seen from behind", line: 2 }
       - id: one-scene
         type: motion
         motion:
@@ -144,27 +170,28 @@ chapters:
             format: reel
             side: left
             kicker: { en: "Example: scene 1 of the plan", hi: "उदाहरण: योजना का सीन 1" }
-            title: { en: "Each scene answers three questions", hi: "हर सीन तीन सवालों का जवाब देता है" }
+            title: { en: "Each scene asks for two things", hi: "हर सीन बस दो चीज़ें पूछता है" }
             handle: sunrise.holidays
             image: beach
             caption: { en: "Goa in May, for families", hi: "मई में गोवा, परिवारों के लिए" }
             overlays:
-              - { text: { en: "Flights, hotel, breakfast", hi: "फ़्लाइट, होटल, नाश्ता" }, big: true, top: 22, line: 0 }
+              - { text: { en: "No hidden costs", hi: "कोई छिपा ख़र्च नहीं" }, big: true, top: 22, line: 1 }
             likes: "1,208"
             comments_count: "54"
             shares: "230"
             callouts:
-              - { icon: images, text: { en: "Shows: two children run into the waves", hi: "दिखता है: दो बच्चे लहरों में दौड़ते हुए" }, accent: { en: "Shows:", hi: "दिखता है:" }, line: 0 }
-              - { icon: clapperboard, text: { en: "Camera: handheld", hi: "कैमरा: हाथ में पकड़ा हुआ" }, accent: { en: "Camera:", hi: "कैमरा:" }, line: 1 }
-              - { icon: hourglass, text: { en: "Seconds: three", hi: "सेकंड: तीन" }, accent: { en: "Seconds:", hi: "सेकंड:" }, line: 1 }
+              - { icon: images, text: { en: "What happens: two children run into the waves", hi: "क्या होता है: दो बच्चे लहरों में दौड़ते हैं" }, accent: { en: "What happens:", hi: "क्या होता है:" }, line: 0 }
+              - { icon: message-circle, text: { en: "Words on screen: optional", hi: "स्क्रीन के शब्द: ज़रूरी नहीं" }, accent: { en: "Words on screen:", hi: "स्क्रीन के शब्द:" }, line: 1 }
+              - { icon: clapperboard, text: { en: "Fine-tune: camera and seconds", hi: "Fine-tune: कैमरा और सेकंड" }, accent: { en: "Fine-tune:", hi: "Fine-tune:" }, line: 2 }
             source: "Example"
         say:
-          - en: Every scene in the brief answers three questions. What does the shot show? Two children run into the waves.
-            hi: ब्रीफ़ का हर सीन तीन सवालों का जवाब देता है। शॉट में क्या दिखता है? दो बच्चे लहरों में दौड़ते हुए।
-          - en: How does the camera move? Here, handheld. And how many seconds? Three.
-            hi: कैमरा कैसे चलता है? यहाँ, हाथ में पकड़ा हुआ। और कितने सेकंड? तीन।
-          - en: Then change the camera and the length from scene to scene. That is what keeps fifteen seconds alive.
-            hi: फिर हर सीन में कैमरा और लंबाई बदलिए। पंद्रह सेकंड में जान इसी से आती है।
+          - en: Now the scenes. The form starts with just one, and each scene asks for two things. First, what happens. Describe it like a film shot. Two children run into the shallow waves.
+            hi: अब सीन। फ़ॉर्म एक ही सीन से शुरू होता है, और हर सीन बस दो चीज़ें पूछता है। पहली, इसमें होता क्या है। इसे फ़िल्म के शॉट की तरह लिखिए। दो बच्चे उथली लहरों में दौड़ते हैं।
+          - en: Second, the words on screen. They are optional. Here, no hidden costs.
+            hi: दूसरी, स्क्रीन पर दिखने वाले शब्द। ये ज़रूरी नहीं हैं। यहाँ, कोई छिपा ख़र्च नहीं।
+          - en: The camera and the seconds wait under Fine-tune. Leave them alone, and every scene gets its own camera and three seconds.
+            hi: कैमरा और सेकंड, Fine-tune के नीचे मिलते हैं। उन्हें न छेड़ें, तो हर सीन को अपना कैमरा और तीन सेकंड अपने-आप मिल जाते हैं।
+            speak: { hi: "कैमरा और सेकंड, फ़ाइन ट्यून के नीचे मिलते हैं। उन्हें न छेड़ें, तो हर सीन को अपना कैमरा और तीन सेकंड अपने-आप मिल जाते हैं।" }
 
   - id: evaluate
     title: { en: "Let the checks be your first critic", hi: "जाँच को अपना पहला आलोचक बनाइए" }
@@ -172,42 +199,63 @@ chapters:
       - id: checks
         type: app
         setup:
-          - { do: goto, route: /videos/new }
-          - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May" }
-          - { do: click, target: { role: checkbox, name: YouTube Shorts } }
-          - { do: click, target: { role: checkbox, name: Instagram post } }
-          - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs" }
-          - { do: click, target: { text: "Said outright", exact: true } }
-          - { do: type, target: { css: "#hook_words" }, text: "Goa with the kids this May? See the real price" }
-          - { do: type, target: { css: "#hook_visual" }, text: "A family of four walks onto an empty Goa beach at sunrise, seen from behind" }
           - { do: type, target: { css: "#scene1_visual" }, text: "Two children run into the shallow waves, their parents laughing behind them" }
-          - { do: type, target: { css: "#scene1_words" }, text: "Flights, hotel, breakfast" }
-          - { do: type, target: { css: "#scene2_visual" }, text: "A hotel breakfast table by the pool, a child reaching for fruit" }
-          - { do: type, target: { css: "#scene2_words" }, text: "One price for everything" }
-          - { do: type, target: { css: "#scene3_visual" }, text: "The family watches the sunset from the beach, a kite in the sky" }
-          - { do: type, target: { css: "#scene3_words" }, text: "No hidden costs" }
+          - { do: type, target: { css: "#scene1_words" }, text: "No hidden costs" }
           - { do: type, target: { css: "#ending_words" }, text: "Message us for May dates" }
           - { do: click, target: { role: button, name: Save and check the plan } }
           - { do: wait, target: { text: "What the checks found" } }
         caption: { en: "The checks answer before anything is made", hi: "कुछ भी बनने से पहले जाँच जवाब देती है" }
         say:
-          - en: Now save and check the plan. Before anything is made, the checks answer. Two things to fix!
-            hi: अब योजना सेव करके जाँचिए। कुछ भी बनने से पहले जाँच जवाब दे देती है। दो चीज़ें ठीक करनी हैं!
-          - en: The hook has ten words, and only six can be read in three seconds. And three shots in a row use the same camera.
-            say_as: { read: past, row: line, use: verb }
-            hi: हुक में दस शब्द हैं, और तीन सेकंड में सिर्फ़ छह पढ़े जा सकते हैं। और लगातार तीन शॉट में कैमरा एक जैसा है।
-          - en: These checks are plain rules, not an AI's opinion. So fix the brief. A shorter hook, and a new camera move.
-            hi: ये जाँचें तय नियम हैं, किसी AI की राय नहीं। तो ब्रीफ़ ठीक कीजिए। छोटा हुक, और कैमरे की नई चाल।
-            speak: { hi: "ये जाँचें तय नियम हैं, किसी ए आई की राय नहीं। तो ब्रीफ़ ठीक कीजिए। छोटा हुक, और कैमरे की नई चाल।" }
+          - en: Now save and check the plan. Before anything is made, the checks answer. Three things to fix!
+            hi: अब योजना सेव करके जाँचिए। कुछ भी बनने से पहले जाँच जवाब दे देती है। तीन चीज़ें ठीक करनी हैं!
+          - en: One. The hook has ten words, and at most six can be read in three seconds.
+            say_as: { read: past }
+            hi: एक। हुक में दस शब्द हैं, और तीन सेकंड में ज़्यादा से ज़्यादा छह ही पढ़े जा सकते हैं।
+          - en: Two. The shots add up to nine seconds, but this video is meant to run for about fifteen.
+            hi: दो। सारे शॉट मिलाकर नौ सेकंड बनते हैं, जबकि वीडियो क़रीब पंद्रह सेकंड का होना है।
+          - en: Three. The idea starts out as shown, not said, yet its own words are on screen. These are plain rules, not an AI's opinion.
+            hi: तीन। शुरू में तय यही रहता है कि आइडिया दिखाकर पहुँचे, कहकर नहीं। फिर भी उसी के शब्द स्क्रीन पर हैं। ये तय नियम हैं, किसी AI की राय नहीं।
+            speak: { hi: "तीन। शुरू में तय यही रहता है कि आइडिया दिखाकर पहुँचे, कहकर नहीं। फिर भी उसी के शब्द स्क्रीन पर हैं। ये तय नियम हैं, किसी ए आई की राय नहीं।" }
         steps:
-          - { do: zoom, target: { testid: video-findings }, scale: 1.5, line: 0 }
+          - { do: zoom, target: { testid: video-findings }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "The hook has 10 words" }, line: 1 }
-          - { do: ring, target: { text: "3 shots in a row use the same camera" }, line: 1 }
+          - { do: ring, target: { text: "The shots add up to 9 s" }, line: 2 }
+          - { do: ring, target: { text: "The idea is meant to be shown, not said" }, line: 3 }
+      - id: fix
+        type: app
+        caption: { en: "Fix the brief, not the video", hi: "वीडियो नहीं, ब्रीफ़ ठीक कीजिए" }
+        say:
+          - en: So fix the brief. First, a shorter hook. Six words.
+            hi: तो ब्रीफ़ ठीक कीजिए। पहले, छोटा हुक। छह शब्द।
+          - en: Next, add a scene, and describe the shot. Breakfast by the hotel pool. Then its words. One price for everything.
+            hi: फिर, एक सीन जोड़िए, और शॉट लिखिए। होटल के पूल के किनारे नाश्ता। फिर उसके शब्द। हर चीज़ का एक ही दाम।
+          - en: And one more, the sunset from the beach. Each new scene adds three seconds, so the video now reaches fifteen.
+            hi: और एक सीन, बीच से दिखता सूर्यास्त। हर नया सीन तीन सेकंड जोड़ता है, तो वीडियो अब पंद्रह सेकंड का हो जाता है।
+        steps:
           - { do: zoom, scale: 1 }
           - { do: scroll, target: { css: "#hook_words" } }
-          - { do: type, target: { css: "#hook_words" }, text: "Goa with kids. The real price?", line: 2 }
-          - { do: scroll, target: { css: "#scene2_camera" } }
-          - { do: select, target: { css: "#scene2_camera" }, option: From above, line: 2 }
+          - { do: zoom, target: { css: "#hook_words" }, scale: 1.25, line: 0 }
+          - { do: type, target: { css: "#hook_words" }, text: "Goa with kids. The real price?", line: 0 }
+          - { do: click, target: { role: button, name: Add a scene }, line: 1 }
+          - { do: type, target: { css: "#scene2_visual" }, text: "A hotel breakfast table by the pool, a child reaching for fruit", line: 1 }
+          - { do: type, target: { css: "#scene2_words" }, text: "One price for everything", line: 1 }
+          - { do: click, target: { role: button, name: Add a scene }, line: 2 }
+          - { do: type, target: { css: "#scene3_visual" }, text: "The family watches the sunset from the beach, a kite in the sky", line: 2 }
+          - { do: type, target: { css: "#scene3_words" }, text: "Flights, hotel, breakfast", line: 2 }
+      - id: outright
+        type: app
+        caption: { en: "Shown, or said outright", hi: "दिखाकर, या सीधे कहकर" }
+        say:
+          - en: Now the third check. Open Fine-tune the style, voice and music. Here you choose how the idea comes across.
+            hi: अब तीसरी जाँच। Fine-tune the style, voice and music खोलिए। यहाँ आप चुनते हैं कि आइडिया पहुँचेगा कैसे।
+            speak: { hi: "अब तीसरी जाँच। फ़ाइन ट्यून द स्टाइल, वॉइस ऐंड म्यूज़िक खोलिए। यहाँ आप चुनते हैं कि आइडिया पहुँचेगा कैसे।" }
+          - en: A price promise works best when you say it outright. So choose, Said outright.
+            hi: दाम का वादा सीधे कहना ही बेहतर है। तो Said outright चुनिए।
+            speak: { hi: "दाम का वादा सीधे कहना ही बेहतर है। तो सेड आउटराइट चुनिए।" }
+        steps:
+          - { do: click, target: { text: "Fine-tune the style, voice and music" }, line: 0 }
+          - { do: zoom, target: { text: "How the idea comes across" }, scale: 1.3, line: 0 }
+          - { do: click, target: { text: "Said outright", exact: true }, line: 1 }
       - id: only-you
         type: motion
         motion:
@@ -235,22 +283,27 @@ chapters:
       - id: ready
         type: app
         setup:
-          - { do: type, target: { css: "#hook_words" }, text: "Goa with kids. The real price?" }
-          - { do: select, target: { css: "#scene2_camera" }, option: From above }
           - { do: click, target: { role: button, name: Save and check the plan } }
           - { do: wait, target: { text: "Ready to make" } }
           - { do: scroll, target: { text: "shots to film" } }
         caption: { en: "No Fix left: the plan can be made", hi: "कोई Fix नहीं बचा: योजना बन सकती है" }
         say:
-          - en: Save again. With every Fix cleared, the Make the video button appears. Press it only when you are ready, and the AI films each shot from your words.
-            hi: फिर से सेव कीजिए। हर Fix ठीक होते ही Make the video बटन आ जाता है। इसे तभी दबाइए जब आप तैयार हों, और AI आपके शब्दों से हर शॉट फ़िल्माता है।
-            speak: { hi: "फिर से सेव कीजिए। हर फ़िक्स ठीक होते ही मेक द वीडियो बटन आ जाता है। इसे तभी दबाइए जब आप तैयार हों, और ए आई आपके शब्दों से हर शॉट फ़िल्माता है।" }
+          - en: Save again. Every Fix is gone, and only a tip is left.
+            hi: फिर से सेव कीजिए। हर Fix हट गया, बस एक सुझाव बचा है।
+            speak: { hi: "फिर से सेव कीजिए। हर फ़िक्स हट गया, बस एक सुझाव बचा है।" }
+          - en: So the Make the video button appears. Press it only when you are ready, and the AI films each shot from your words.
+            hi: अब Make the video बटन आ जाता है। इसे तभी दबाइए जब आप तैयार हों, और AI आपके शब्दों से हर शॉट फ़िल्माता है।
+            speak: { hi: "अब मेक द वीडियो बटन आ जाता है। इसे तभी दबाइए जब आप तैयार हों, और ए आई आपके शब्दों से हर शॉट फ़िल्माता है।" }
           - en: The video is made once, and cut to each size you ticked. The cuts go to your Media library. Nothing is posted until it is approved, like any other post.
             hi: वीडियो एक बार बनता है, और हर टिक किए साइज़ में कटता है। हर कट आपकी Media library में जाता है। मंज़ूरी के बिना कुछ भी पोस्ट नहीं होता, बाक़ी पोस्ट की तरह।
             speak: { hi: "वीडियो एक बार बनता है, और हर टिक किए साइज़ में कटता है। हर कट आपकी मीडिया लाइब्रेरी में जाता है। मंज़ूरी के बिना कुछ भी पोस्ट नहीं होता, बाक़ी पोस्ट की तरह।" }
         steps:
-          - { do: ring, target: { role: button, name: Make the video }, line: 0 }
-          - { do: ring, target: { text: "The video is made once and cut to each size" }, line: 1 }
+          - { do: zoom, target: { testid: video-findings }, scale: 1.3, line: 0 }
+          - { do: ring, target: { testid: video-findings }, line: 0 }
+          - { do: ring, target: { role: button, name: Make the video }, line: 1 }
+          - { do: scroll, target: { css: "fieldset:has(input[name='formats'])" }, line: 2 }
+          - { do: zoom, target: { css: "fieldset:has(input[name='formats'])" }, scale: 1.25, line: 2 }
+          - { do: ring, target: { css: "fieldset:has(input[name='formats'])" }, line: 2 }
       - id: remember
         type: motion
         motion:

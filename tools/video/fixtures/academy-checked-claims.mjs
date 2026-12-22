@@ -1,6 +1,6 @@
 /**
- * For the Academy lesson on words and claims (06.02): the demo business with its "never"
- * words confirmed in Brand guidelines, one approved statement and one waiting for the
+ * For the Academy lesson on words and claims (06.02): the demo business with the brand style
+ * the lesson before it chose (06.01), its "never" words confirmed in Brand guidelines, one approved statement and one waiting for the
  * owner's approval, and a draft post that breaks the rules, already sent for checks, so the
  * film can show the rule checks refusing it. Everything goes through the app's own screens
  * (FORMAT.md, "Fixtures"). Priya writes; the owner approves.
@@ -55,6 +55,16 @@ export async function fixture(ctx) {
 
   // Priya writes; the owner approves. Nobody approves their own work.
   const writer = await joinAsMarketer(ctx, base, WRITER_EMAIL);
+
+  // The style Sunrise chose in the lesson before, so this lesson carries on from there.
+  await page.goto(`${base}/guidelines`);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("radio", { name: "Mid-market" }).click();
+  for (const trait of ["Warm", "Family", "Local"]) await page.getByRole("checkbox", { name: trait }).click();
+  await page.getByLabel("In your own words").fill("Family holidays planned by a friend who has been there. No hidden costs.");
+  await page.getByLabel("How pictures and videos should look").fill("Real families, morning light, no posed stock smiles.");
+  await page.getByRole("button", { name: "Save the style" }).click();
+  await page.getByText("See what your AI team is told").waitFor();
 
   // The "never" words: a confirmed section is what the checks read.
   await page.goto(`${base}/guidelines`);

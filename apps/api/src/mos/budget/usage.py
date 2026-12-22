@@ -52,6 +52,10 @@ class WindowUse:
         return self.use.used_minor
 
     @property
+    def ahead_minor(self) -> int:
+        return self.use.ahead_minor
+
+    @property
     def remaining_minor(self) -> int:
         return self.limit_minor - self.used_minor
 

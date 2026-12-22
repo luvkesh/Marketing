@@ -91,9 +91,8 @@ export default async function Approvals({
   ]);
   const rights = rightsIn(me, org);
   const canDecide = can(rights, "approvals.decide");
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const drafts =
-    status === "pending" ? (studioWaiting({ briefs, masters, adaptations }, me.id, role, `/o/${org}/b/${brand}`) ?? []) : [];
+    status === "pending" ? (studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []) : [];
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);

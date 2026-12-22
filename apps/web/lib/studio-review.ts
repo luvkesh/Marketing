@@ -10,7 +10,7 @@
  * (`checks_passed`, the API's own `qa.passed`).
  */
 import { placement } from "./calendar";
-import { can } from "./roles";
+import { can, type Rights } from "./roles";
 
 /** The most of each kind the pages read; the API's own limit is 200. */
 export const STUDIO_WAITING_LIMIT = 100;
@@ -51,11 +51,11 @@ export function studioWaitingLine(item: StudioWaitingItem): string {
 
 /**
  * What waits for this person, briefs first; null when none of the lists could be read.
- * `me` is the person's user id and `role` their role in the organization.
+ * `me` is the person's user id and `rights` their rights in the organization.
  */
-export function studioWaiting(lists: StudioLists, me: string, role: string, base: string): StudioWaitingItem[] | null {
+export function studioWaiting(lists: StudioLists, me: string, rights: Rights, base: string): StudioWaitingItem[] | null {
   if (lists.briefs === null && lists.masters === null && lists.adaptations === null) return null;
-  const approver = can(role, "content.approve");
+  const approver = can(rights, "content.approve");
   const mayDecide = (row: Waiting, waiting: string, wrote: string | null) =>
     row.status === waiting &&
     row.checks_passed &&

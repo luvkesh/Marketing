@@ -193,7 +193,7 @@ export default async function BrandHome({
   const attention = attentionItems(publications, accounts, base, comments, spend, stops);
   // The guided setup's own steps and rules (lib/onboarding.ts), so Home counts what it counts.
   const setup = guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }));
-  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, roleIn(me, org), base) : null;
+  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
   const pending = waitingCounts(waiting, claims, drafts);
   const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
   const things = nextThings({

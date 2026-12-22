@@ -9,6 +9,7 @@ summary:
   en: "Shoppers search many times before they buy, and every search says what they want. Learn the four kinds of search intent, ask AutoGrow X's AI keyword analyst a question it can answer, and judge each topic it finds before you accept it."
   hi: "ख़रीदने से पहले ग्राहक कई बार खोजते हैं, और हर खोज बताती है कि उन्हें क्या चाहिए। सर्च इंटेंट के चार प्रकार समझिए, AutoGrow X के AI कीवर्ड एनालिस्ट से ऐसा सवाल पूछिए जिसका जवाब मिल सके, और उसके हर विषय को मानने से पहले परखिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: michael
@@ -33,6 +34,9 @@ chapters:
             accent: { en: "nearly eight videos", hi: "क़रीब आठ वीडियो" }
             source: "Ipsos Shopping Moments Study for Google, India, Sept-Nov 2025 (shoppers who explore before buying)"
             line: 0
+            bars:
+              - { label: { en: "Online searches", hi: "ऑनलाइन खोजें" }, value: 8, text: { en: "over 8", hi: "8 से ज़्यादा" }, best: true, line: 0 }
+              - { label: { en: "Videos watched", hi: "देखे गए वीडियो" }, value: 8, text: { en: "nearly 8", hi: "क़रीब 8" }, line: 0 }
         say:
           - en: In India, festive shoppers who explore before they buy, average over eight online searches, and nearly eight videos. Ipsos counted, in a study for Google.
             hi: भारत में त्योहारों पर जो लोग ख़रीदने से पहले छानबीन करते हैं, वे औसतन आठ से ज़्यादा बार ऑनलाइन खोजते हैं, और क़रीब आठ वीडियो देखते हैं। यह गिनती Ipsos ने Google के लिए की।
@@ -116,10 +120,10 @@ chapters:
             speak: { hi: "इंटेंट से फ़र्क़ क्या पड़ता है? एक कमर्शियल खोज लीजिए। मुन्नार फ़ैमिली पैकेज का दाम। ये माता-पिता तुलना कर रहे हैं, और बुकिंग के क़रीब हैं।" }
             say_as: { close: near }
           - en: Now look who answers. Three other sites, each with a price list. Sunrise has no page like that, so it is not even in the race.
-            hi: अब देखिए जवाब कौन दे रहा है। तीन दूसरी साइटें, हर एक पर दाम की सूची है। Sunrise के पास ऐसा कोई पेज नहीं, इसलिए वह दौड़ में है ही नहीं।
-            speak: { hi: "अब देखिए जवाब कौन दे रहा है। तीन दूसरी साइटें, हर एक पर दाम की सूची है। सनराइज़ के पास ऐसा कोई पेज नहीं, इसलिए वह दौड़ में है ही नहीं।" }
+            hi: अब देखिए जवाब कौन दे रहा है। तीन दूसरी साइटें, हर एक पर प्राइस लिस्ट है। Sunrise के पास ऐसा कोई पेज नहीं, इसलिए वह दौड़ में है ही नहीं।
+            speak: { hi: "अब देखिए जवाब कौन दे रहा है। तीन दूसरी साइटें, हर एक पर प्राइस लिस्ट है। सनराइज़ के पास ऐसा कोई पेज नहीं, इसलिए वह दौड़ में है ही नहीं।" }
           - en: That is the one idea to hold on to. Do not count searches. Find the need behind them, and the gap you can fill.
-            hi: बस यही एक बात पकड़कर रखिए। खोजें गिनिए मत। उनके पीछे की ज़रूरत ढूँढिए, और वह कमी जो आप भर सकते हैं।
+            hi: बस यही एक बात गाँठ बाँध लीजिए। खोजें गिनिए मत। उनके पीछे की ज़रूरत ढूँढिए, और वह कमी जो आप भर सकते हैं।
 
   - id: direct
     title: { en: "Ask a question it can answer", hi: "ऐसा सवाल पूछिए जिसका जवाब मिल सके" }
@@ -144,8 +148,8 @@ chapters:
             source: "Example question"
         say:
           - en: Now direct the AI. Ask it, what are our best keywords, and you get a list. Best for what?
-            hi: अब AI को दिशा दीजिए। उससे पूछिए, हमारे सबसे अच्छे कीवर्ड कौन-से हैं, तो बस एक सूची मिलेगी। अच्छे किस काम के लिए?
-            speak: { hi: "अब ए आई को दिशा दीजिए। उससे पूछिए, हमारे सबसे अच्छे कीवर्ड कौन-से हैं, तो बस एक सूची मिलेगी। अच्छे किस काम के लिए?" }
+            hi: अब AI को दिशा दीजिए। उससे पूछिए, हमारे सबसे अच्छे कीवर्ड कौन-से हैं, तो बस एक लिस्ट मिलेगी। अच्छे किस काम के लिए?
+            speak: { hi: "अब ए आई को दिशा दीजिए। उससे पूछिए, हमारे सबसे अच्छे कीवर्ड कौन-से हैं, तो बस एक लिस्ट मिलेगी। अच्छे किस काम के लिए?" }
           - en: A directed question names the customer, the stage, and the gap. Families. Comparing packages. No page of ours.
             hi: सही सवाल में तीन बातें होती हैं। ग्राहक कौन है, वह किस मोड़ पर है, और कमी कहाँ है। परिवार। पैकेज की तुलना करते हुए। और हमारा कोई पेज नहीं।
           - en: Who, what stage, what gap. Now the analyst has something real to look for.
@@ -179,8 +183,9 @@ chapters:
             speak: { hi: "और सर्च टर्म्स में आपका अपना नाम जाता है। तब सनराइज़ हॉलिडेज़ नाम की खोजें नई माँग से अलग गिनी जाती हैं।" }
         steps:
           - { do: ring, target: { text: "What people typed into Google before they found you", exact: false }, line: 0 }
+          - { do: zoom, target: { role: link, name: "2026-10-01 to 2026-10-03" }, scale: 1.7, line: 1 }
           - { do: ring, target: { role: link, name: "2026-10-01 to 2026-10-03" }, line: 1 }
-          - { do: ring, target: { role: heading, name: Search terms }, line: 2 }
+          - { do: zoom, target: { role: heading, name: Search terms }, scale: 2, line: 2 }
           - { do: ring, target: { text: sunrise holidays, exact: true }, line: 2 }
       - id: ask-analyst
         type: app
@@ -196,7 +201,7 @@ chapters:
           - en: Type your question. Who, what stage, what gap.
             hi: अपना सवाल लिखिए। कौन, किस मोड़ पर, कौन-सी कमी।
         steps:
-          - { do: zoom, target: { role: region, name: Ask the AI keyword analyst }, scale: 1.7, line: 0 }
+          - { do: zoom, target: { role: region, name: Ask the AI keyword analyst }, scale: 2.4, line: 0 }
           - { do: type, target: { label: Question }, text: "Which searches show families comparing holiday packages, and which have no page of ours to land on?", line: 1 }
 
   - id: evaluate
@@ -220,8 +225,9 @@ chapters:
             hi: उसके नीचे असली खोजें हैं, रिपोर्ट से जस की तस ली हुई। और क्लिक और इम्प्रेशन के आँकड़े ऐप ख़ुद जोड़ता है। उन्हें AI नहीं निकालता।
             speak: { hi: "उसके नीचे असली खोजें हैं, रिपोर्ट से जस की तस ली हुई। और क्लिक और इम्प्रेशन के आँकड़े ऐप ख़ुद जोड़ता है। उन्हें ए आई नहीं निकालता।" }
           - en: It also says what it could not answer. Rare searches are not listed.
-            hi: वह यह भी बताता है कि किस बात का जवाब उसे नहीं मिला। कम होने वाली खोजें सूची में नहीं आतीं।
+            hi: वह यह भी बताता है कि किस बात का जवाब उसे नहीं मिला। जो खोजें बहुत कम लोग करते हैं, वे लिस्ट में आती ही नहीं।
         steps:
+          - { do: zoom, target: { role: heading, name: Cheap flights to Goa }, scale: 1.6, line: 0 }
           - { do: ring, target: { role: heading, name: Cheap flights to Goa }, line: 0 }
           - { do: ring, target: { text: Commercial, exact: true }, line: 0 }
           - { do: ring, target: { role: list, name: Search queries in this topic }, line: 1 }
@@ -251,6 +257,8 @@ chapters:
             hi: और जो विषय आपके अपने नाम की खोजों से बना हो, उससे सावधान रहिए। वे लोग आपको पहले से जानते हैं।
       - id: decide
         type: app
+        setup:
+          - { do: scroll, y: 195 }
         caption: { en: "Accept it, or reject it and say why", hi: "मानिए, या वजह लिखकर नकारिए" }
         say:
           - en: So half of this topic is yours. And nothing counts until a person decides. Accept as a finding, and it joins your research.
@@ -260,6 +268,7 @@ chapters:
             hi: या Reject खोलिए, और वजह लिखिए। फ़्लाइट हम बेचते ही नहीं। फिर दोबारा पूछिए, सिर्फ़ पैकेज के बारे में।
             speak: { hi: "या रिजेक्ट खोलिए, और वजह लिखिए। फ़्लाइट हम बेचते ही नहीं। फिर दोबारा पूछिए, सिर्फ़ पैकेज के बारे में।" }
         steps:
+          - { do: zoom, target: { role: button, name: Accept as a finding }, scale: 1.6, line: 0 }
           - { do: ring, target: { role: button, name: Accept as a finding }, line: 0 }
           - { do: click, target: { text: "Reject…", exact: true }, line: 1 }
           - { do: type, target: { label: Why (optional) }, text: "Not what we sell.", line: 1 }

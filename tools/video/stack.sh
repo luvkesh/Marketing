@@ -38,7 +38,7 @@ export MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS="${MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS:-[
 export MOS_STOCK_TWIN="${MOS_STOCK_TWIN:-true}"
 # The own sign-in screens' WorkOS API: a twin on :8020 (mos.iam.workos_twin; every code is
 # 123456, the QR's key is JBSWY3DPEHPK3PXP). A video that films the own sign-in screens runs
-# the stack with MOS_SIGN_IN_MODE=own; the default stays the dev sign-in.
+# on the second web server below (:3001, MOS_SIGN_IN_MODE=own); the default stays the dev sign-in.
 export MOS_AUTH_SESSION_CLIENT_ID="${MOS_AUTH_SESSION_CLIENT_ID:-client_E2E}"
 export MOS_WORKOS_CLIENT_ID="${MOS_WORKOS_CLIENT_ID:-client_E2E}"
 export MOS_WORKOS_API_KEY="${MOS_WORKOS_API_KEY:-sk_test_e2e}"
@@ -55,8 +55,21 @@ wait_for() {  # url, name
   return 1
 }
 
+kill_tree() {  # pid: the process and all it started (pnpm starts the web server as a grandchild)
+  local child
+  for child in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$child"; done
+  kill "$1" 2>/dev/null || true
+}
+
 case "${1:-start}" in
   start)
+    # An app left over from an earlier start would answer for the new one, with the old build.
+    for port in 9000 8020 8000 3000 3001; do
+      if curl -sS -o /dev/null "http://localhost:$port/" 2>/dev/null; then
+        echo "something already answers on :$port; run tools/video/stack.sh stop first" >&2
+        exit 1
+      fi
+    done
     cd "$ROOT/apps/api"
     uv run moto_server -H 127.0.0.1 -p 9000 > "$LOGS/moto.log" 2>&1 &
     echo $! > "$LOGS/moto.pid"
@@ -73,11 +86,16 @@ case "${1:-start}" in
     pnpm start -p 3000 > "$LOGS/web.log" 2>&1 &
     echo $! > "$LOGS/web.pid"
     wait_for http://localhost:3000/ web
-    echo "app is up: http://localhost:3000"
+    # The same app with its own sign-in screens switched on, for a script with `sign_in: own`
+    # (as apps/web/playwright.config.ts runs it for the browser tests).
+    MOS_SIGN_IN_MODE=own MOS_WEB_URL=http://localhost:3001 pnpm start -p 3001 > "$LOGS/web-own.log" 2>&1 &
+    echo $! > "$LOGS/web-own.pid"
+    wait_for http://localhost:3001/ "web (own sign-in)"
+    echo "app is up: http://localhost:3000 (own sign-in screens: http://localhost:3001)"
     ;;
   stop)
-    for name in web api workos moto; do
-      if [ -f "$LOGS/$name.pid" ]; then kill "$(cat "$LOGS/$name.pid")" 2>/dev/null || true; rm -f "$LOGS/$name.pid"; fi
+    for name in web-own web api workos moto; do
+      if [ -f "$LOGS/$name.pid" ]; then kill_tree "$(cat "$LOGS/$name.pid")"; rm -f "$LOGS/$name.pid"; fi
     done
     ;;
 esac

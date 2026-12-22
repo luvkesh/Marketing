@@ -6,7 +6,12 @@
  *
  *   node overlays.mjs <spec.json> <out dir>
  *
- * spec: { lang, items: [{ key, kind: "title"|"end"|"card"|"caption"|"chapter", ... }] }
+ * spec: { lang, shape, px, view, radius, items: [{ key, kind: "title"|"end"|"card"|"caption"|
+ *         "chapter"|"backdrop", ... }] }
+ * shape is the film's shape ("wide" 1920 x 1080, "tall" 1080 x 1920, "square" 1080 x 1080) and
+ * px its device pixels per layout pixel (2 for the 4K master); layout.json stays in layout
+ * pixels. A narrow film's app scenes stand on the "backdrop" picture, in the slot `view`
+ * ([x, y, w, h]) with corners of `radius`; its captions wrap, in a band of their own.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -15,11 +20,13 @@ import { SORA as sora, esc, icon, logo, require } from "./art.mjs";
 const { chromium } = require("@playwright/test");
 
 const PILL_PAD = 60;
-const W = 1920;
-const H = 1080;
+const SIZES = { wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] };
+// The band a title card's words keep to, top and foot (the tall film keeps clear of what
+// social apps draw over a video's head and foot).
+const BAND = { wide: [0, 1010], tall: [230, 1580], square: [50, 1030] };
 
 // Colours: the AutoGrow X logo (forest green, gold) on the app's light page look.
-const CSS = `
+const css = (W, H) => `
 ${sora ? `@font-face { font-family: "Sora Variable"; src: url(data:font/woff2;base64,${sora}) format("woff2"); font-weight: 100 800; }` : ""}
 :root { --ink: #0b3b27; --green: #0b5a37; --gold: #e3aa3c; --soft: #4b5d55; }
 * { box-sizing: border-box; margin: 0; }
@@ -50,28 +57,59 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .pill.chapter { font-size: 28px; padding: 14px 26px; color: var(--green); }
 .pill .num { color: var(--gold); font-weight: 700; }
 .pill .bar { width: 8px; height: 34px; border-radius: 4px; background: linear-gradient(var(--green), var(--gold)); }
-.end .title { top: 380px; text-align: center; left: 0; width: ${W}px; font-size: 76px; }
+.end .title { top: 380px; text-align: center; left: 200px; width: ${W - 400}px; font-size: 76px; text-wrap: balance; }
 .end .logo { left: 50%; transform: translateX(-50%); top: 300px; height: 50px; }
+
+/* tall: 1080 x 1920. Words stay between 220 px from the top and 330 px from the bottom. */
+.stage.tall .logo { left: 80px; top: 250px; height: 44px; }
+.stage.tall .icon { width: 300px; height: 300px; left: 80px; right: auto; top: 380px; }
+.stage.tall .title { left: 80px; top: 740px; width: 920px; font-size: 84px; }
+.stage.tall .summary { left: 80px; width: 920px; font-size: 36px; }
+.stage.tall.end .logo { left: 50%; top: 720px; height: 56px; }
+.stage.tall.end .title { left: 90px; top: 820px; width: 900px; font-size: 64px; }
+/* square: 1080 x 1080 */
+.stage.square .logo { left: 60px; top: 64px; height: 36px; }
+.stage.square .icon { width: 170px; height: 170px; right: 60px; top: 50px; }
+.stage.square .title { left: 60px; top: 250px; width: 960px; font-size: 62px; }
+.stage.square .summary { left: 60px; width: 960px; font-size: 29px; }
+.stage.square.end .logo { left: 50%; top: 360px; height: 46px; }
+.stage.square.end .title { left: 90px; top: 450px; width: 900px; font-size: 52px; }
+/* A narrow film's caption wraps instead of running off the frame. */
+.pill.block { white-space: normal; display: inline-block; max-width: ${W - 120}px; text-align: center; border-radius: 30px;
+  padding: 20px 34px; font-size: 40px; line-height: 1.3; text-wrap: balance; }
+.pill.block.square { font-size: 34px; padding: 16px 28px; }
+.pill.chapter.tall { font-size: 38px; padding: 18px 32px; }
+.pill.chapter.square { font-size: 32px; padding: 16px 28px; }
+/* What a narrow film's app scenes stand on: the motion scenes' dark green, and a slot whose
+   shadow and edge stay around the picture put into it. */
+.stage.dark { background: radial-gradient(1100px 760px at 8% 0%, #12452e 0%, transparent 65%),
+  radial-gradient(900px 700px at 100% 100%, #2a2108 0%, transparent 60%), linear-gradient(155deg, #0a2a1c 0%, #04140d 70%); }
+.slot { position: absolute; background: #0c1f17; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16); }
 `;
 
-function html(item) {
+function html(item, spec) {
+  const shape = spec.shape ?? "wide";
   switch (item.kind) {
     case "title":
-      return `<div class="stage"><img class="logo" src="${logo()}">
+      return `<div class="stage ${shape}"><img class="logo" src="${logo()}">
         ${item.icon ? `<img class="icon" src="${icon(item.icon)}">` : ""}
         <div class="title" id="t">${esc(item.title)}</div>
         <div class="summary" id="s">${esc(item.summary)}</div></div>`;
     case "end":
-      return `<div class="stage end"><img class="logo" src="${logo()}"><div class="title">${esc(item.title)}</div></div>`;
+      return `<div class="stage end ${shape}"><img class="logo" src="${logo()}"><div class="title">${esc(item.title)}</div></div>`;
     case "card":
       return `<div class="stage card" id="stage">
         ${item.icon ? `<img class="icon" src="${icon(item.icon)}">` : ""}
         <div class="title">${esc(item.title)}</div>
         <div class="points">${item.points.map((p, i) => `<div class="point" id="p${i}"><span class="dot"></span>${esc(p)}</div>`).join("")}</div></div>`;
     case "caption":
-      return `<div class="pill" id="pill">${esc(item.text)}</div>`;
+      return `<div class="pill${shape === "wide" ? "" : ` block ${shape}`}" id="pill">${esc(item.text)}</div>`;
     case "chapter":
-      return `<div class="pill chapter" id="pill"><span class="num">${esc(item.number)}</span>${esc(item.text)}</div>`;
+      return `<div class="pill chapter ${shape}" id="pill"><span class="num">${esc(item.number)}</span>${esc(item.text)}</div>`;
+    case "backdrop": {
+      const [x, y, w, h] = spec.view;
+      return `<div class="stage dark"><div class="slot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${spec.radius ?? 0}px"></div></div>`;
+    }
     default:
       throw new Error(`unknown overlay ${item.kind}`);
   }
@@ -81,20 +119,42 @@ async function main() {
   const [specPath, outDir] = process.argv.slice(2);
   const spec = JSON.parse(readFileSync(specPath, "utf8"));
   mkdirSync(outDir, { recursive: true });
+  const shape = spec.shape ?? "wide";
+  if (!SIZES[shape]) throw new Error(`no film shape ${shape}`);
+  const [W, H] = SIZES[shape];
+  const CSS = css(W, H);
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: spec.px ?? 1 })).newPage();
   const layout = {};
+  const problems = [];
   for (const item of spec.items) {
-    await page.setContent(`<!doctype html><html lang="${spec.lang}"><meta charset="utf-8"><style>${CSS}</style><body>${html(item)}</body></html>`);
+    await page.setContent(`<!doctype html><html lang="${spec.lang}"><meta charset="utf-8"><style>${CSS}</style><body>${html(item, spec)}</body></html>`);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() => [...document.images].every((i) => i.complete));
     const file = (suffix = "") => path.join(outDir, `${item.key}${suffix}.png`);
     if (item.kind === "title") {
-      // Place the summary under however many lines the title took.
-      await page.evaluate(() => {
-        const t = document.getElementById("t").getBoundingClientRect();
-        document.getElementById("s").style.top = `${t.bottom + 36}px`;
-      });
+      // Place the summary under however many lines the title took; a long title gets smaller
+      // until the summary ends above the band's foot. A narrow film's card then sits in the
+      // middle of its band (the wide film's is laid out from the top, as it always was).
+      const problem = await page.evaluate(([[top, foot], centre]) => {
+        const t = document.getElementById("t"), s = document.getElementById("s");
+        let fs = parseFloat(getComputedStyle(t).fontSize);
+        const place = () => { s.style.top = `${t.getBoundingClientRect().bottom + 36}px`; return s.getBoundingClientRect().bottom; };
+        while (place() > foot && fs > 44) { fs -= 4; t.style.fontSize = `${fs}px`; }
+        // Then the summary gets a little smaller; one still too long is for the writer to cut.
+        let ss = parseFloat(getComputedStyle(s).fontSize);
+        const least = ss * 0.8;
+        while (place() > foot && ss > least) { ss -= 1; s.style.fontSize = `${ss}px`; }
+        if (place() > foot) return "the title card's summary runs off the frame: shorten the summary";
+        if (!centre) return null;
+        const parts = [...document.querySelectorAll(".stage > *")].filter((el) => !el.classList.contains("glow"));
+        const boxes = parts.map((el) => el.getBoundingClientRect());
+        const head = Math.min(...boxes.map((b) => b.top)), tail = Math.max(...boxes.map((b) => b.bottom));
+        const shift = Math.round((top + foot - head - tail) / 2);
+        for (const el of parts) el.style.top = `${parseFloat(getComputedStyle(el).top) + shift}px`;
+        return null;
+      }, [BAND[shape], shape !== "wide"]);
+      if (problem) problems.push(problem);
     }
     if (item.kind === "caption" || item.kind === "chapter") {
       // The picture takes in the pill's whole shadow (0 10px 34px reaches 44 px below and
@@ -122,6 +182,8 @@ async function main() {
       };
     }
   }
+  // What does not fit, for the build to refuse (never a key of an item: those are their own).
+  layout.problems = problems;
   writeFileSync(path.join(outDir, "layout.json"), JSON.stringify(layout));
   await browser.close();
 }

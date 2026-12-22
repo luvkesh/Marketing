@@ -1,11 +1,21 @@
 name: Videos
 
 # Makes the explainer and Academy videos again whenever the app changes (tools/video).
-# Each shard starts the app the way the e2e job does, records its scripts on a fresh demo
-# business and draws again only the videos whose recorded pictures or words changed since
-# the last manifest. Files go to the guide videos bucket under <id>/<fingerprint>/, so a
-# video being watched is never replaced under the viewer; the manifest is written last.
-# Without the staging environment's AWS_DEPLOY_ROLE_ARN the files are kept as an artifact.
+#
+#   record    six machines start the app the way the e2e job does, record every script on a
+#             fresh demo business and list the videos whose pictures or words changed since
+#             the last manifest (`mosvideo todo`). Their recordings travel on as artifacts.
+#   plan      shares the changed videos out between drawing jobs of about two hours each.
+#   draw      each job speaks its videos' lines first (the sign-in for the Hindi voice lasts
+#             one hour), draws them from the recordings with no app and no database, and
+#             uploads the files under <id>/<fingerprint>/, so a video being watched is never
+#             replaced under the viewer.
+#   manifest  written last, from the parts of the jobs that uploaded their files.
+#
+# A push makes the film the app plays. The 4K master and the social films (9:16 and 1:1) of
+# the scripts that ask for them are made when the run is started by hand with "formats": they
+# take two and a half times as long, and a film that was posted does not change with the app.
+# Without the staging environment's AWS_DEPLOY_ROLE_ARN the files are kept as artifacts.
 on:
   push:
     branches: [main]
@@ -17,8 +27,16 @@ on:
       - ".github/workflows/videos.yml"
   workflow_dispatch:
     inputs:
+      formats:
+        description: "Also make the 4K master and the social films (9:16 and 1:1)"
+        type: boolean
+        default: false
+      only:
+        description: "Only these videos (ids with a space between them); empty for all"
+        type: string
+        default: ""
       force:
-        description: "Draw every video again, even if nothing changed"
+        description: "Draw them again even if nothing changed"
         type: boolean
         default: false
 
@@ -32,12 +50,17 @@ concurrency:
 
 env:
   SHARDS: 6
+  FORMATS: ${{ inputs.formats && 'uhd,vertical,square' || 'none' }}
+  ONLY: ${{ inputs.only }}
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+  # Polly's generative Hindi voice is not offered in ap-south-1 (docs, 2026-12-20).
+  MOSVIDEO_POLLY_REGION: ap-southeast-1
 
 jobs:
-  build:
-    name: Build videos (shard ${{ matrix.shard }} of 6)
+  record:
+    name: Record (shard ${{ matrix.shard }} of 6)
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 90
     environment: staging
     strategy:
       fail-fast: false
@@ -63,9 +86,6 @@ jobs:
       MOS_DATABASE_URL: postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos
       MOS_MIGRATION_DATABASE_URL: postgresql+asyncpg://mos:mos@localhost:5432/mos
       MOS_REDIS_URL: redis://localhost:6379/0
-      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
-      # Polly's generative Hindi voice is not offered in ap-south-1 (docs, 2026-12-20).
-      MOSVIDEO_POLLY_REGION: ap-southeast-1
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -84,24 +104,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @mos/web build
-      - name: Install Chromium, ffmpeg and the fonts for Hindi and CJK titles
+      - name: Install Chromium and the fonts for Hindi and CJK text
         run: |
           pnpm --filter @mos/web exec playwright install --with-deps chromium
           sudo apt-get update -q
-          sudo apt-get install -y -q ffmpeg fonts-noto-core fonts-noto-cjk
-      - name: Voice model and earlier takes
-        uses: actions/cache@v4
-        with:
-          path: |
-            tools/video/.cache/models
-            tools/video/.cache/voice
-          key: video-voice-${{ matrix.shard }}-${{ github.sha }}
-          restore-keys: |
-            video-voice-${{ matrix.shard }}-
-            video-voice-
+          sudo apt-get install -y -q fonts-noto-core fonts-noto-cjk
       - name: Video tools
         working-directory: tools/video
-        run: uv sync --extra voice --frozen && ./get-models.sh
+        run: uv sync --frozen
       - name: AWS sign-in (staging deploy role)
         id: aws
         if: vars.AWS_DEPLOY_ROLE_ARN != ''
@@ -122,36 +132,31 @@ jobs:
           aws s3 cp "s3://$bucket/manifest.json" tools/video/out/manifest.json || echo "No manifest yet: everything is new."
       - name: Start the app
         run: tools/video/stack.sh start
-      - name: Build
+      - name: Record, and list what must be drawn again
         working-directory: tools/video
+        # $ONLY is a list of ids: it is split into words on purpose.
         run: >-
-          uv run python -m mosvideo build --shard ${{ matrix.shard }}/${{ env.SHARDS }}
+          uv run python -m mosvideo todo $ONLY --shard ${{ matrix.shard }}/${{ env.SHARDS }}
+          --formats "$FORMATS"
           ${{ env.BUCKET && '--remote' || '' }} ${{ inputs.force && '--force' || '' }}
-      - name: Upload the new files
-        if: env.BUCKET != ''
-        working-directory: tools/video/out
-        run: |
-          # Every file under <id>/<fingerprint>/ is new; manifest parts are merged below.
-          find . -mindepth 3 -type f | while read -r f; do
-            case "$f" in
-              *.mp4) type=video/mp4 ;; *.vtt) type="text/vtt; charset=utf-8" ;; *.jpg) type=image/jpeg ;; *) type=application/octet-stream ;;
-            esac
-            aws s3 cp "$f" "s3://$BUCKET/${f#./}" --content-type "$type" --cache-control "public, max-age=31536000, immutable" --only-show-errors
-          done
-      - name: Keep this shard's manifest
+      - name: Keep the list
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: manifest-${{ matrix.shard }}
-          path: tools/video/out/manifest-part.json
+          name: todo-${{ matrix.shard }}
+          path: tools/video/out/todo.json
           if-no-files-found: ignore
-      - name: Keep the videos (no bucket)
-        if: env.BUCKET == ''
+          retention-days: 3
+      - name: Keep the recordings for the drawing jobs
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: videos-${{ matrix.shard }}
-          path: tools/video/out/
-          retention-days: 14
+          # One path, so the artifact holds <id>/rec/... as tools/video/work does.
+          name: rec-${{ matrix.shard }}
+          path: tools/video/work/*/rec/
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 3
       - name: Show what a failed recording saw
         if: failure()
         uses: actions/upload-artifact@v7
@@ -163,16 +168,154 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  plan:
+    name: Share out the drawing
+    needs: record
+    # A shard with a broken recording still lists its other videos.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.batches.outputs.matrix }}
+      any: ${{ steps.batches.outputs.any }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: todo-*
+          path: lists
+      - name: Batches of about two hours
+        id: batches
+        working-directory: tools/video
+        run: |
+          shopt -s nullglob
+          lists=(../../lists/*/todo.json)
+          matrix='{"include": []}'
+          if [ ${#lists[@]} -gt 0 ]; then
+            matrix=$(uv run --no-dev python -m mosvideo batches "${lists[@]}" --minutes 110 | tail -n 1)
+          fi
+          echo "$matrix" | jq .
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "any=$(jq -r '.include | length > 0' <<< "$matrix")" >> "$GITHUB_OUTPUT"
+
+  draw:
+    name: Draw (${{ matrix.name }})
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.any == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment: staging
+    strategy:
+      fail-fast: false
+      # Other workflows need machines too; the long runs with every format get a few more.
+      max-parallel: ${{ inputs.formats && 10 || 6 }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      IDS: ${{ matrix.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium, ffmpeg and the fonts for Hindi and CJK titles
+        run: |
+          pnpm --filter @mos/web exec playwright install --with-deps chromium
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg fonts-noto-core fonts-noto-cjk
+      - name: Voice models
+        uses: actions/cache@v4
+        with:
+          path: tools/video/.cache/models
+          key: video-models-${{ hashFiles('tools/video/get-models.sh') }}
+      - name: Earlier takes
+        uses: actions/cache@v4
+        with:
+          path: tools/video/.cache/voice
+          key: video-takes-${{ matrix.shard }}-${{ github.run_id }}-${{ matrix.name }}
+          restore-keys: |
+            video-takes-${{ matrix.shard }}-
+            video-takes-
+      - name: Video tools
+        working-directory: tools/video
+        run: uv sync --extra voice --frozen && ./get-models.sh
+      - name: The recordings of this batch's shard
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rec-${{ matrix.shard }}
+          path: tools/video/work
+          merge-multiple: true
+      - name: AWS sign-in (staging deploy role)
+        id: aws
+        if: vars.AWS_DEPLOY_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: The last manifest
+        if: steps.aws.outcome == 'success'
+        run: |
+          bucket=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'mos-staging-guide-videos-')].Name | [0]" --output text)
+          echo "BUCKET=$bucket" >> "$GITHUB_ENV"
+          mkdir -p tools/video/out
+          aws s3 cp "s3://$bucket/manifest.json" tools/video/out/manifest.json || echo "No manifest yet: everything is new."
+      - name: Speak every line first
+        working-directory: tools/video
+        # The sign-in above lasts one hour and the drawing takes longer: a line spoken now is
+        # kept, and the drawing never asks the Hindi voice again.
+        run: uv run python -m mosvideo voices $IDS
+      - name: Draw
+        working-directory: tools/video
+        run: >-
+          uv run python -m mosvideo build $IDS --skip-record --part --formats "$FORMATS"
+          ${{ env.BUCKET && '--remote' || '' }} ${{ inputs.force && '--force' || '' }}
+      - name: AWS sign-in again (the first one has run out by now)
+        if: always() && env.BUCKET != ''
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Upload the new files
+        id: upload
+        # Also when one video of the batch failed: the others are finished, and their lines
+        # in the manifest must point at files that are there.
+        if: always() && env.BUCKET != ''
+        working-directory: tools/video/out
+        run: |
+          # Every file under <id>/<fingerprint>/ is new; manifest parts are merged below.
+          find . -mindepth 3 -type f | while read -r f; do
+            case "$f" in
+              *.mp4) type=video/mp4 ;; *.vtt) type="text/vtt; charset=utf-8" ;; *.jpg) type=image/jpeg ;; *) type=application/octet-stream ;;
+            esac
+            aws s3 cp "$f" "s3://$BUCKET/${f#./}" --content-type "$type" --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          done
+      - name: Keep this batch's manifest
+        # Only when its files are in the bucket (or there is no bucket and they are kept below).
+        if: always() && (env.BUCKET == '' || steps.upload.outcome == 'success')
+        uses: actions/upload-artifact@v7
+        with:
+          name: manifest-${{ matrix.name }}
+          path: tools/video/out/manifest-part.json
+          if-no-files-found: ignore
+      - name: Keep the videos (no bucket)
+        if: always() && env.BUCKET == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: videos-${{ matrix.name }}
+          path: tools/video/out/
+          retention-days: 14
+
   manifest:
     name: Publish the manifest
-    needs: build
-    if: always()
+    needs: [record, draw]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     environment: staging
-    env:
-      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
-      # Polly's generative Hindi voice is not offered in ap-south-1 (docs, 2026-12-20).
-      MOSVIDEO_POLLY_REGION: ap-southeast-1
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -197,7 +340,9 @@ jobs:
           fi
       - name: Merge
         working-directory: tools/video
-        run: uv run --no-dev python -m mosvideo merge last.json ../../parts/*/manifest-part.json --out manifest.json
+        run: |
+          shopt -s nullglob
+          uv run --no-dev python -m mosvideo merge last.json ../../parts/*/manifest-part.json --out manifest.json
       - name: Upload
         if: env.BUCKET != ''
         working-directory: tools/video

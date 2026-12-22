@@ -147,6 +147,7 @@ chapters:
           - { do: zoom, target: { css: "#country-new" }, scale: 1.5, line: 0 }
           - { do: select, target: { css: "#country-new" }, option: United Arab Emirates, line: 0 }
           - { do: type, target: { css: "#region-new" }, text: "Dubai", line: 0 }
+          - { do: ring, target: { css: "#currency-new" }, line: 1 }
           - { do: ring, target: { text: "such as AED for Dubai" }, line: 2 }
           - { do: click, target: { css: "form:has(#country-new) label:has(input[value='en-IN'])" }, line: 3 }
           - { do: click, target: { css: "form:has(#country-new) label:has(input[value='hi-IN'])" }, line: 3 }

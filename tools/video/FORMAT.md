@@ -208,7 +208,7 @@ appears as line N starts (without one it comes in on its own beat). Templates:
 | template | fields | for |
 | --- | --- | --- |
 | `kinetic` | `kicker`, `lines[{text, accent, small, line}]` (1-4) | the hook, a rule to remember |
-| `stat` | `kicker`, `title`, `value`, `prefix`, `suffix`, `decimals`, `label`, `accent`, `source`, `line`, `bars[{label, value, text, best, line}]` | one number that matters, counted up |
+| `stat` | `kicker`, `title`, `value`, `prefix`, `suffix`, `decimals`, `label`, `accent`, `source`, `line`, `bars[{label, value, text, best, line}]` (shares of a whole, "76%", are drawn against 100%) | one number that matters, counted up |
 | `chart` | `title`, `kind` (line or bar), `points[{x, y, label}]`, `unit`, `highlight{index, text, line}`, `source`, `line` | a change over time, a comparison |
 | `compare` | `title`, `left`/`right{label, text, accent, note, line}`, `verdict{text, line}`, `equal`, `source` | usual and better: the left side gets a cross and dims, the right side a tick. With `equal: true` neither is marked, for two things that are both right (two rules, two dates, two kinds) |
 | `flow` | `title`, `steps[{icon, title, note, value, best, line}]` (2-5) | a routine, a funnel, a test loop |

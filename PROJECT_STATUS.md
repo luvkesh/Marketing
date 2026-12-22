@@ -2428,6 +2428,11 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
   - The Videos machines install their system tools through `tools/video/install-tools.sh`, with a time limit and three tries: on 2026-12-22 one machine hung on that step and held every run behind it.
   - Verified: the pipeline's checks and tests; twelve jobs publishing at once to the local S3, with every film kept; every motion scene of the changed lessons drawn in both languages and all three shapes, none refused; lessons recorded and rehearsed on the merged app, with the phone film's app scenes looked at every two seconds.
   - Not done: the new Videos workflow has not made the 4K, vertical and square films yet; no Hindi film has been listened to; a wide row still does not fit a phone film in one look.
+- PR "Video recordings follow the app's new Save, and percentage bars tell the truth" (2026-12-22; follows #527; no migration, no API change).
+  - Since #511 a Save that needs the sign-in code goes straight on to it and saves on the way back. The fixtures that make a budget waited for the old "Confirm it's you" link, so eight videos could not be recorded (budgeting, ads setup and six lessons). They now share one helper, `saveBudget` in `tools/video/fixtures/lib/studio.mjs`.
+  - Shares of a whole on a number card ("76%") are drawn against 100%; the longest bar used to fill the width whatever it said. Small rates and changes are still drawn against each other.
+  - In the vertical film a quote's opening mark stands clear of the frame's edge. Lesson 23.01 starts its five levels with the first one on screen.
+  - Verified: the eight videos rehearsed on main with #511; the touched cards drawn in English and Hindi in the shapes they are made in and looked at.
 
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).

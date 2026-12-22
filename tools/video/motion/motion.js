@@ -110,7 +110,12 @@
     anim(el("div", "stat-label", accent(d.label, d.accent)), at + 0.5, "rise");
     if (d.bars) {
       const bars = el("div", "bars");
-      const max = Math.max(...d.bars.map((b) => b.value));
+      // Shares of a whole ("76%", "~52%") are drawn against the whole: the longest bar
+      // of all would say 100%. Small rates ("8%" and "12%") are drawn against each other, and so
+      // is a change ("+35%").
+      const most = Math.max(...d.bars.map((b) => b.value));
+      const share = (b) => /^~?[\d.]+\s?%$/.test(b.text ?? `${b.value}${d.bar_suffix ?? ""}`);
+      const max = most >= 30 && most <= 100 && d.bars.every(share) ? 100 : most;
       d.bars.forEach((b, i) => {
         const row = el("div", `bar${b.best ? " best" : ""}`, `<span class="bl">${esc(b.label)}</span>`, bars);
         const fill = el("span", "bf", "", row);

@@ -64,7 +64,7 @@ const BROADCAST_MESSAGES: Record<string, string> = {
   no_recipients: "Nobody in this audience agrees to WhatsApp messages now.",
   too_many_recipients: "A broadcast goes to at most 100,000 people.",
   already_sent: "This broadcast was already sent.",
-  not_cancellable: "Only a broadcast on its way can be cancelled.",
+  not_cancellable: "This broadcast has already finished, so there is nothing to cancel. The page now shows where it stands.",
 };
 
 function broadcastProblem(error: unknown): FormState {
@@ -120,6 +120,7 @@ export async function cancelBroadcast(
   org: string,
   brand: string,
   broadcast: string,
+  draft: boolean,
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
@@ -128,7 +129,9 @@ export async function cancelBroadcast(
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/cancel", {
     params: { path: { org_id: org, brand_id: brand, broadcast_id: broadcast } },
   });
-  if (result.error) return broadcastProblem(result.error);
+  // Refused or not, the page reloads: a refusal usually means the broadcast moved on.
   revalidatePath(here);
-  return { ok: "Cancelled. People not reached yet are skipped." };
+  revalidatePath(broadcastsRoot(org, brand));
+  if (result.error) return broadcastProblem(result.error);
+  return { ok: draft ? "Draft cancelled. It will not be sent." : "Cancelled. People not reached yet are skipped." };
 }

@@ -16,7 +16,7 @@ const EMAIL_MESSAGES: Record<string, string> = {
   adaptation_not_approved: "Only an approved email can be sent.",
   qa_not_passed: "The email's latest checks have not passed.",
   realm_mismatch: "A simulated provider sends to sample contacts only, and a live provider never does.",
-  not_cancellable: "Only a draft or a campaign on its way can be cancelled. This one has finished.",
+  not_cancellable: "This campaign has already finished, so there is nothing to cancel. The page now shows where it stands.",
   same_subject: "The second subject line is the same as the email's own. Write a different one to test.",
   send_time_too_soon: "Pick a time at least 10 minutes from now, or leave the time empty to send now.",
   send_time_too_late: "Pick a time within the next 60 days.",
@@ -117,8 +117,9 @@ export async function cancelCampaign(
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/cancel", {
     params: { path: { org_id: org, brand_id: brand, campaign_id: campaign } },
   });
-  if (result.error) return problem(result.error);
+  // Refused or not, the page reloads: a refusal usually means the campaign moved on.
   revalidatePath(`${root(org, brand)}/${campaign}`);
   revalidatePath(root(org, brand));
+  if (result.error) return problem(result.error);
   redirect(`${root(org, brand)}/${campaign}?done=${draft ? "discarded" : "cancelled"}`);
 }

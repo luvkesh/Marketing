@@ -8,7 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { dateTime } from "@/lib/when";
+import { zoneLabel } from "@/lib/when";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import {
   campaignBadge,
@@ -16,6 +16,7 @@ import {
   cancellable,
   countsLine,
   domainLine,
+  halfCount,
   EMAIL_KPI_LABEL,
   IN_FLIGHT,
   messageStatus,
@@ -41,7 +42,9 @@ export const dynamic = "force-dynamic";
 /** The rates, each with its classification, the counts it used and where they came from. */
 function Numbers({ found, when }: { found: CampaignNumbers; when: (iso: string) => string }) {
   const run = found.runs[found.runs.length - 1];
-  const freshness = found.source ? freshnessOf(found.source.freshness) : null;
+  // Freshness says how recent the provider's report on this campaign is: none before it reports.
+  const reported = found.as_of !== null || found.values.some((v) => v.status === "ok");
+  const freshness = found.source && reported ? freshnessOf(found.source.freshness) : null;
   return (
     <Card role="region" aria-labelledby="campaign-numbers" className="mb-4 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -123,7 +126,7 @@ function Subjects({ halves }: { halves: SubjectHalf[] }) {
                 </th>
                 {halves.map((h) => (
                   <td key={h.variant} className="px-3 py-2 tabular-nums">
-                    {count(Number(h[r.key]))}
+                    {halfCount(h[r.key])}
                   </td>
                 ))}
               </tr>
@@ -173,7 +176,8 @@ export default async function CampaignPage({
   const { org, brand, campaign } = await params;
   const doneParam = (await searchParams).done;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
+  // One format on the page: "23 Dec 2026, 10:00 IST", in the brand's zone.
+  const when = (iso: string | null | undefined) => (iso ? inZone(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/email/${campaign}`;
   const client = await api(here);
@@ -204,7 +208,7 @@ export default async function CampaignPage({
   const testing = tests.some((x) => TEST_OPEN.has(x.status));
   const scheduled = waitingForTime(row);
   const domain = preflight ? domainLine(preflight.domain) : null;
-  const done = campaignDone(doneParam, row.recipient_count);
+  const done = campaignDone(doneParam, row.recipient_count, row);
   const draft = row.status === "draft";
   return (
     <>
@@ -321,7 +325,7 @@ export default async function CampaignPage({
             >
               <Field
                 id="send_local"
-                label={`Send at (${timeZone}, optional)`}
+                label={`Send at (${zoneLabel(timeZone)}, optional)`}
                 hint="Leave empty to send now. A set time is 10 minutes to 60 days ahead."
               >
                 <Input id="send_local" name="send_local" type="datetime-local" />

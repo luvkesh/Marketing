@@ -27,6 +27,7 @@ import {
   triageText,
 } from "@/lib/community";
 import { inZone } from "@/lib/publishing";
+import { zoneLabel } from "@/lib/when";
 
 import { askForTriage, decideComment, replyToComment, setSalesAssistant } from "./actions";
 
@@ -80,7 +81,7 @@ export default async function Community({
     <>
       <PageHeader
         title="Comments & messages"
-        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn the WhatsApp sales assistant on. Times are in ${zone}.`}
+        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn the WhatsApp sales assistant on. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How comments are sorted" openLabel="Hide how comments are sorted" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">

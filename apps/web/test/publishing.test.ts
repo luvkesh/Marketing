@@ -61,8 +61,8 @@ describe("publishing helpers", () => {
 
   it("offers only the places it is not already going out to (r2 N10)", () => {
     const choices = [
-      { value: "a1", label: "IG", mode: "api" as const, reason: "" },
-      { value: "", label: "No account: a person posts it", mode: "assisted" as const, reason: "" },
+      { value: "a1", name: "IG", label: "IG", mode: "api" as const, reason: "" },
+      { value: "", name: "No account", label: "No account: a person posts it", mode: "assisted" as const, reason: "" },
     ];
     expect(freeDestinations(choices, [{ integration_account_id: null, status: "awaiting_person" }]).map((c) => c.value)).toEqual(["a1"]);
     expect(freeDestinations(choices, [{ integration_account_id: "a1", status: "cancelled" }])).toHaveLength(2);

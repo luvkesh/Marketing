@@ -304,6 +304,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               ) : null}
             </Card>
           ) : null}
+          {/* The checks are wide: in the main column, so it is not left empty beside a tall
+              Decision card. */}
+          {reviews.length ? <QaPanel reviews={reviews} timeZone={timeZone} names={people.names} /> : null}
         </div>
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
@@ -376,7 +379,6 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </Link>
             ) : null}
           </Card>
-          {reviews.length ? <QaPanel reviews={reviews} timeZone={timeZone} names={people.names} /> : null}
           {history.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

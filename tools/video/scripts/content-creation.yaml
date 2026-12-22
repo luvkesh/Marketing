@@ -96,10 +96,12 @@ chapters:
           - en: Every step shows here, from brief to finished post.
             hi: ब्रीफ़ से लेकर तैयार पोस्ट तक, हर क़दम यहाँ दिखता है।
         steps:
-          - { do: ring, target: { role: heading, name: Make a post for me }, line: 0 }
+          - { do: ring, target: { role: heading, name: Make something }, line: 0 }
+          - { do: click, target: { role: button, name: Or make a post already on your calendar }, line: 0 }
           - { do: select, target: { label: Which post }, option: Five hill stations for a cool weekend, line: 0 }
           - { do: click, target: { role: checkbox, name: A GTA 6 style meme }, line: 1 }
-          - { do: click, target: { role: button, name: Make it for me }, line: 2 }
+          # The second "Make it for me" is the calendar post's; the first belongs to the box above.
+          - { do: click, target: { role: button, name: Make it for me, nth: 1 }, line: 2 }
           - { do: wait, target: { testid: auto-post } }
           - { do: ring, target: { testid: auto-post }, line: 3 }
 

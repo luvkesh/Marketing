@@ -76,9 +76,21 @@ chapters:
           - en: Researchers writing in the Harvard Business Review put it in one line. Most companies are not responding nearly fast enough.
             speak: { en: "Researchers writing in the [Harvard](/hˈɑɹvəɹd/) Business Review put it in one line. Most companies are not responding nearly fast enough." }
             hi: हार्वर्ड बिज़नेस रिव्यू में रिसर्चरों ने यह बात एक लाइन में कह दी। ज़्यादातर कंपनियाँ उतनी जल्दी जवाब देती ही नहीं, जितनी जल्दी देना चाहिए।
-          - en: You cannot be fast for everyone. So be fast for the right ones, and teach your AI team who they are.
-            speak: { hi: "आप हर किसी को फ़ौरन जवाब नहीं दे सकते। तो सही लोगों को फ़ौरन दीजिए, और अपनी ए आई टीम को सिखाइए कि सही लोग कौन हैं।" }
-            hi: आप हर किसी को फ़ौरन जवाब नहीं दे सकते। तो सही लोगों को फ़ौरन दीजिए, और अपनी AI टीम को सिखाइए कि सही लोग कौन हैं।
+      - id: right-ones
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "So choose who comes first", hi: "तो तय कीजिए कि पहले कौन" }
+            lines:
+              - { text: { en: "Not fast for everyone.", hi: "सबके लिए फ़ौरन नहीं।" }, line: 0 }
+              - { text: { en: "Fast for the right ones.", hi: "सही लोगों के लिए फ़ौरन।" }, accent: { en: the right ones, hi: सही लोगों }, line: 1 }
+        say:
+          - en: You cannot be fast for everyone.
+            hi: आप हर किसी को फ़ौरन जवाब नहीं दे सकते।
+          - en: So be fast for the right ones, and teach your AI team who they are.
+            speak: { hi: "तो सही लोगों को फ़ौरन दीजिए, और अपनी ए आई टीम को सिखाइए कि सही लोग कौन हैं।" }
+            hi: तो सही लोगों को फ़ौरन दीजिए, और अपनी AI टीम को सिखाइए कि सही लोग कौन हैं।
 
   - id: concept
     title: { en: "Busy is not valuable", hi: "एक्टिव होना, काम का होना नहीं" }
@@ -121,12 +133,14 @@ chapters:
             speak: { en: "[Asha](/ˈɑʃə/) is on top, marked Hot. Open Why this score, and every point shows its reason.", hi: "सबसे ऊपर आशा हैं, हॉट के निशान के साथ। वाय दिस स्कोर खोलिए, हर पॉइंट की वजह सामने है।" }
             hi: सबसे ऊपर आशा हैं, Hot के निशान के साथ। Why this score खोलिए, हर पॉइंट की वजह सामने है।
         steps:
+          - { do: zoom, target: { text: "The people most likely to buy" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "The people most likely to buy" }, line: 0 }
           - { do: click, target: { text: How the score works, exact: true }, line: 1 }
           - { do: zoom, target: { text: "A sign-up through a form is worth 20 points" }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: "A sign-up through a form is worth 20 points" }, line: 1 }
           - { do: click, target: { text: Why this score, exact: true, nth: 0 }, line: 2 }
           - { do: zoom, target: { text: "Sent the brand a WhatsApp message" }, scale: 1.4, line: 2 }
+          - { do: hover, target: { text: Hide the reasons, exact: true, nth: 0 }, line: 2 }
       - id: hot-or-valuable
         type: motion
         motion:
@@ -194,8 +208,10 @@ chapters:
             speak: { hi: "कन्फ़र्म फ़ैक्ट इसे सेव कर देता है। पाठ में हम यहीं रुकते हैं।" }
             hi: Confirm fact इसे सेव कर देता है। पाठ में हम यहीं रुकते हैं।
         steps:
-          - { do: ring, target: { text: "The AI uses only confirmed ones" }, line: 0 }
-          - { do: zoom, target: { text: "No discount above 10%" }, scale: 1.5, line: 1 }
+          - { do: zoom, target: { text: Facts, exact: true }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: Facts, exact: true }, line: 0 }
+          - { do: ring, target: { text: "The AI uses only confirmed ones" }, line: 1 }
+          - { do: ring, target: { css: "table tbody" }, line: 1 }
           - { do: zoom, target: { label: Short name }, scale: 1.6, line: 2 }
           - { do: type, target: { label: Short name }, text: valuable_enquiry, line: 2 }
           - { do: type, target: { label: Value }, text: "Family of 3+, in May, budget, call OK", line: 3 }
@@ -245,9 +261,22 @@ chapters:
         say:
           - en: That is not only good manners. India's data protection Act limits consent to the personal data the purpose needs.
             hi: यह सिर्फ़ तमीज़ की बात नहीं है। भारत का डेटा प्रोटेक्शन क़ानून कहता है कि सहमति उतने ही निजी डेटा की होती है, जितना उस मक़सद के लिए ज़रूरी हो।
-          - en: So when an AI suggests a longer form, ask why each extra question is there. If it does not help you sort enquiries, cut it.
-            speak: { hi: "तो जब ए आई लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों? अगर इससे पूछताछ छाँटने में मदद नहीं मिलती, तो उसे हटा दीजिए।" }
-            hi: तो जब AI लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों? अगर इससे पूछताछ छाँटने में मदद नहीं मिलती, तो उसे हटा दीजिए।
+      - id: one-test
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One test for every extra question", hi: "हर नए सवाल की एक ही कसौटी" }
+            steps:
+              - { icon: sparkles, title: { en: "AI adds a question", hi: "AI एक सवाल जोड़ता है" }, note: { en: "The form gets longer", hi: "फ़ॉर्म लंबा हो जाता है" } }
+              - { icon: search, title: { en: "Ask why it is there", hi: "पूछिए, यह क्यों है" }, note: { en: "Every single one", hi: "हर सवाल पर" } }
+              - { icon: scroll-text, title: { en: "No help sorting? Cut it", hi: "छाँटने में मदद नहीं? हटाइए" }, note: { en: "Keep only what you need", hi: "सिर्फ़ ज़रूरी सवाल रखिए" }, best: true, line: 1 }
+        say:
+          - en: So when an AI suggests a longer form, ask why each extra question is there.
+            speak: { hi: "तो जब ए आई लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों?" }
+            hi: तो जब AI लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों?
+          - en: If it does not help you sort enquiries, cut it.
+            hi: अगर इससे पूछताछ छाँटने में मदद नहीं मिलती, तो उसे हटा दीजिए।
       - id: review-checks
         type: motion
         motion:

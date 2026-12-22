@@ -27,13 +27,16 @@ chapters:
           data:
             kicker: { en: "Sunrise Holidays (example)", hi: "Sunrise Holidays (उदाहरण)" }
             lines:
-              - { text: { en: "The AI said: “price”.", hi: "AI ने कहा: “दाम”।" }, line: 0 }
-              - { text: { en: "The reviews said: “the app”.", hi: "रिव्यू ने कहा: “ऐप”।" }, accent: { en: the app, hi: ऐप }, line: 1 }
-              - { text: { en: "Which one can you open and check?", hi: "किसे खोलकर जाँच सकते हैं?" }, small: true, line: 2 }
+              - { text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }, line: 0 }
+              - { text: { en: "The AI said: “price”.", hi: "AI ने कहा: “दाम”।" }, line: 1 }
+              - { text: { en: "The reviews said: “the app”.", hi: "रिव्यू ने कहा: “ऐप”।" }, accent: { en: the app, hi: ऐप }, line: 2 }
+              - { text: { en: "Which one can you open and check?", hi: "किसे खोलकर जाँच सकते हैं?" }, small: true, line: 3 }
         say:
-          - en: Sunrise Holidays' real rating is three point four four. So the owner asks an AI, what do customers complain about most? It answers at once. Price.
-            speak: { hi: "सनराइज़ हॉलिडेज़ की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक ए आई से पूछता है, ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं? जवाब तुरंत आता है। दाम।" }
-            hi: Sunrise Holidays की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक AI से पूछता है, ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं? जवाब तुरंत आता है। दाम।
+          - en: Sunrise Holidays' real rating is three point four four. So the owner asks an AI, what do customers complain about most?
+            speak: { hi: "सनराइज़ हॉलिडेज़ की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक ए आई से पूछता है, ग्राहकों की सबसे बड़ी शिकायत क्या है?" }
+            hi: Sunrise Holidays की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक AI से पूछता है, ग्राहकों की सबसे बड़ी शिकायत क्या है?
+          - en: The AI has an answer in a second. The price.
+            hi: जवाब तुरंत आता है। दाम।
           - en: Then someone counts. Forty-six reviews mention the app getting stuck at payment. Nine mention price. Example numbers.
             hi: फिर कोई गिनती करता है। छियालीस रिव्यू में पेमेंट पर ऐप के अटकने की बात है। दाम की बात नौ में। आँकड़े उदाहरण के हैं।
           - en: One answer sounded right. The other could be opened and checked. Here is how to get the second kind.
@@ -50,13 +53,15 @@ chapters:
             title: { en: "What a theme is made of", hi: "एक थीम किससे बनती है" }
             steps:
               - { icon: notebook-pen, title: { en: A name, hi: एक नाम }, note: { en: "App problems", hi: "ऐप की दिक़्क़तें" }, line: 0 }
-              - { icon: search, title: { en: The words, hi: शब्द }, note: { en: "stuck, payment, OTP", hi: "stuck, payment, OTP" }, line: 0 }
-              - { icon: chart-column, title: { en: A count and a share, hi: गिनती और हिस्सा }, note: { en: "Of all messages", hi: "सभी मैसेज में से" }, line: 1 }
-              - { icon: messages-square, title: { en: Its messages, hi: उसके मैसेज }, note: { en: "One click away", hi: "एक क्लिक दूर" }, best: true, line: 2 }
+              - { icon: search, title: { en: The words, hi: शब्द }, note: { en: "stuck, payment, OTP", hi: "stuck, payment, OTP" }, line: 1 }
+              - { icon: chart-column, title: { en: A count and a share, hi: गिनती और हिस्सा }, note: { en: "Of all messages", hi: "सभी मैसेज में से" }, line: 2 }
+              - { icon: messages-square, title: { en: Its messages, hi: उसके मैसेज }, note: { en: "One click away", hi: "एक क्लिक दूर" }, best: true, line: 3 }
         say:
-          - en: Marketers call this the voice of the customer, and its unit is a theme. A theme has a name, like app problems, and the words customers use for it.
+          - en: Marketers call this the voice of the customer, and its unit is a theme. A theme has a name, like app problems.
+            hi: मार्केटिंग में इसे ग्राहक की आवाज़ कहते हैं, और इसे थीम में बाँटकर देखा जाता है। थीम का एक नाम होता है, जैसे ऐप की दिक़्क़तें।
+          - en: And it has the words customers use for it.
             say_as: { use: verb }
-            hi: मार्केटिंग में इसे ग्राहक की आवाज़ कहते हैं, और इसे थीम में बाँटकर देखा जाता है। थीम का एक नाम होता है, जैसे ऐप की दिक़्क़तें, और वे शब्द जो ग्राहक उसके लिए लिखते हैं।
+            hi: और उसके साथ वे शब्द, जो ग्राहक उसके लिए लिखते हैं।
           - en: From those you get a count, and a share of all messages.
             hi: इनसे आपको मिलती है गिनती, और सभी मैसेज में उसका हिस्सा।
           - en: And the part that makes it trustworthy. Every count opens to the messages behind it. A topic you cannot open is only an opinion!
@@ -77,9 +82,24 @@ chapters:
           - en: AutoGrow X made a deliberate choice here. On What customers say, themes are matched by your words, not by AI, so every number links to its messages.
             speak: { hi: "ऑटोग्रो एक्स ने यहाँ सोच-समझकर एक फ़ैसला किया है। वॉट कस्टमर्स से पर थीम आपके शब्दों से मिलाई जाती हैं, ए आई से नहीं, ताकि हर आँकड़ा अपने मैसेज से जुड़ा रहे।" }
             hi: AutoGrow X ने यहाँ सोच-समझकर एक फ़ैसला किया है। What customers say पर थीम आपके शब्दों से मिलाई जाती हैं, AI से नहीं, ताकि हर आँकड़ा अपने मैसेज से जुड़ा रहे।
-          - en: So where does AI help? Before the counting. It is very good at suggesting themes, and the many ways customers say the same thing.
-            speak: { hi: "तो ए आई कहाँ काम आता है? गिनती से पहले। थीम सुझाने में, और यह बताने में कि ग्राहक एक ही बात कितनी तरह से कहते हैं, वह माहिर है।" }
-            hi: तो AI कहाँ काम आता है? गिनती से पहले। थीम सुझाने में, और यह बताने में कि ग्राहक एक ही बात कितनी तरह से कहते हैं, वह माहिर है।
+      - id: where-ai-helps
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Where AI helps: before the count", hi: "AI कहाँ काम आता है: गिनती से पहले" }
+            steps:
+              - { icon: lightbulb, title: { en: "AI suggests themes", hi: "AI थीम सुझाता है" }, note: { en: "App problems, refund delays", hi: "ऐप की दिक़्क़तें, रिफ़ंड में देरी" }, line: 0 }
+              - { icon: messages-square, title: { en: "AI finds the words", hi: "AI शब्द ढूँढता है" }, note: { en: "“refund”, “money back”, “paise wapas”", hi: "“refund”, “money back”, “paise wapas”" }, line: 1 }
+              - { icon: chart-column, title: { en: "Your words count", hi: "गिनती आपके शब्दों से" }, note: { en: "No AI in the counting", hi: "गिनने में AI नहीं" }, best: true, line: 2 }
+        say:
+          - en: So where does AI help? Before the counting. It is very good at suggesting themes.
+            speak: { hi: "तो ए आई कहाँ काम आता है? गिनती से पहले। थीम सुझाने में वह माहिर है।" }
+            hi: तो AI कहाँ काम आता है? गिनती से पहले। थीम सुझाने में वह माहिर है।
+          - en: And at finding the many ways customers say the same thing.
+            hi: और यह बताने में भी, कि ग्राहक एक ही बात कितनी तरह से कहते हैं।
+          - en: The counting itself stays with your words.
+            hi: गिनती आपके शब्दों से ही होती है।
 
   - id: direct
     title: { en: "AI suggests, your words count", hi: "AI सुझाता है, गिनती आपके शब्द करते हैं" }
@@ -92,7 +112,7 @@ chapters:
             title: { en: "Two questions for the AI", hi: "AI से दो सवाल" }
             left:
               label: { en: Asks for a verdict, hi: फ़ैसला माँगता है }
-              text: { en: "“What do customers complain about most?”", hi: "“ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं?”" }
+              text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }
               note: { en: "A confident answer you cannot open", hi: "पक्का-सा जवाब, जिसे खोल नहीं सकते" }
               line: 0
             right:
@@ -104,8 +124,8 @@ chapters:
             source: "Example brief"
         say:
           - en: What do customers complain about most, asks the AI for a verdict. You get a confident answer that you cannot open.
-            speak: { hi: "ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं, यह पूछना ए आई से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।" }
-            hi: ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं, यह पूछना AI से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।
+            speak: { hi: "ग्राहकों की सबसे बड़ी शिकायत क्या है, यह पूछना ए आई से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।" }
+            hi: ग्राहकों की सबसे बड़ी शिकायत क्या है, यह पूछना AI से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।
           - en: Ask for tools instead. Complaint themes for a family travel agency, each with the words customers really use, in English and in Hindi.
             say_as: { use: verb }
             hi: इसकी जगह औज़ार माँगिए। एक फ़ैमिली ट्रैवल एजेंसी के लिए शिकायत की थीम, और हर थीम के वे शब्द जो ग्राहक सच में लिखते हैं, अंग्रेज़ी और हिंदी दोनों में।
@@ -163,9 +183,11 @@ chapters:
             speak: { hi: "ऐड थीम दबाते ही गिनती शुरू हो जाती है। यहाँ हम उससे पहले रुकते हैं।" }
             hi: Add theme दबाते ही गिनती शुरू हो जाती है। यहाँ हम उससे पहले रुकते हैं।
         steps:
+          - { do: zoom, target: { text: "Matched by your words, not by AI" }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: "Matched by your words, not by AI" }, line: 0 }
-          - { do: zoom, target: { css: 'li[aria-label="Complaints (review flags)"]' }, scale: 1.5, line: 1 }
+          # The ring first: the line is short, and the page scrolls right after it.
           - { do: ring, target: { text: "Complaints (review flags)", exact: true }, line: 1 }
+          - { do: zoom, target: { css: 'li[aria-label="Complaints (review flags)"]' }, scale: 1.5, line: 1 }
           - { do: scroll, target: { label: Name }, line: 2 }
           - { do: zoom, target: { label: Name }, scale: 1.5, line: 2 }
           - { do: type, target: { label: Name }, text: "App problems", line: 2 }
@@ -216,8 +238,20 @@ chapters:
           - en: The app is five times bigger than price. The AI's confident answer was the smallest bar.
             speak: { hi: "ऐप वाली थीम दाम से पाँच गुना बड़ी है। ए आई ने जो जवाब पूरे यक़ीन से दिया था, वही सबसे छोटा बार निकला।" }
             hi: ऐप वाली थीम दाम से पाँच गुना बड़ी है। AI ने जो जवाब पूरे यक़ीन से दिया था, वही सबसे छोटा बार निकला।
-          - en: Act on that first answer, and you would be cutting prices while the app kept failing.
-            hi: उस पहले जवाब पर चलते, तो आप दाम घटा रहे होते, और ऐप अटकता ही रहता।
+      - id: wrong-fix
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "If you had acted on the first answer", hi: "अगर पहले जवाब पर चल पड़ते" }
+            lines:
+              - { text: { en: "Prices: cut.", hi: "दाम: घट गए।" }, line: 0 }
+              - { text: { en: "The app: still failing.", hi: "ऐप: अब भी अटका।" }, accent: { en: still failing, hi: अब भी अटका }, line: 1 }
+        say:
+          - en: Act on that first answer, and you would be cutting prices.
+            hi: उस पहले जवाब पर चलते, तो आप दाम घटा रहे होते।
+          - en: And the app would keep failing.
+            hi: और ऐप अटकता ही रहता।
       - id: open-messages
         type: app
         route: /voice?days=30&realm=demo
@@ -255,13 +289,16 @@ chapters:
             title: { en: "Your monthly theme check", hi: "आपकी हर महीने की थीम जाँच" }
             steps:
               - { icon: sparkles, title: { en: AI suggests words, hi: AI शब्द सुझाता है }, note: { en: "No counts", hi: "गिनती नहीं" }, line: 0 }
-              - { icon: notebook-pen, title: { en: You add themes, hi: आप थीम जोड़ते हैं }, note: { en: "What customers say", hi: "What customers say" }, line: 0 }
-              - { icon: search, title: { en: Read the messages, hi: मैसेज पढ़िए }, note: { en: "Show messages", hi: "Show messages" }, line: 1 }
-              - { icon: trending-up, title: { en: Watch the change, hi: बदलाव देखिए }, note: { en: "From the period before", hi: "पिछली अवधि से" }, best: true, line: 2 }
+              - { icon: notebook-pen, title: { en: You add themes, hi: आप थीम जोड़ते हैं }, note: { en: "What customers say", hi: "What customers say" }, line: 1 }
+              - { icon: search, title: { en: Read the messages, hi: मैसेज पढ़िए }, note: { en: "Show messages", hi: "Show messages" }, line: 2 }
+              - { icon: trending-up, title: { en: Watch the change, hi: बदलाव देखिए }, note: { en: "From the period before", hi: "पिछली अवधि से" }, best: true, line: 3 }
         say:
-          - en: So here is the loop. AI suggests the themes and the words. You add them on What customers say.
-            speak: { hi: "तो यह रहा पूरा चक्र। ए आई थीम और शब्द सुझाता है। आप उन्हें वॉट कस्टमर्स से पर जोड़ते हैं।" }
-            hi: तो यह रहा पूरा चक्र। AI थीम और शब्द सुझाता है। आप उन्हें What customers say पर जोड़ते हैं।
+          - en: So here is the loop. AI suggests the themes and the words.
+            speak: { hi: "तो यह रहा पूरा चक्र। ए आई थीम और शब्द सुझाता है।" }
+            hi: तो यह रहा पूरा चक्र। AI थीम और शब्द सुझाता है।
+          - en: You add them on What customers say.
+            speak: { hi: "आप उन्हें वॉट कस्टमर्स से पर जोड़ते हैं।" }
+            hi: आप उन्हें What customers say पर जोड़ते हैं।
           - en: Read the messages behind the biggest count, and fix that first.
             say_as: { read: present }
             hi: सबसे बड़ी गिनती के पीछे के मैसेज पढ़िए, और पहले उसी को ठीक कीजिए।

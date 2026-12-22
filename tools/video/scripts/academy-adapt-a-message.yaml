@@ -8,6 +8,7 @@ summary:
   en: "Word for word, “this package is a steal” becomes theft in Hindi. What must never change in another language, how to brief the AI translator through your tone of voice, and the checks AutoGrow X runs before anyone can approve a version."
   hi: "शब्दशः अनुवाद में “this package is a steal” हिंदी में चोरी बन जाता है। दूसरी भाषा में क्या कभी नहीं बदलना चाहिए, Tone of voice के ज़रिए AI अनुवादक को कैसे ब्रीफ़ करें, और वे जाँचें जो AutoGrow X किसी वर्ज़न की मंज़ूरी से पहले करता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-language-versions
 music: bright
 narrator: michael
@@ -49,14 +50,16 @@ chapters:
             suffix: { en: "%", hi: "%" }
             label: { en: "prefer content in their own language, even if it is poor quality", hi: "अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो" }
             accent: { en: even if it is poor quality, hi: भले उसकी क्वालिटी कमज़ोर हो }
-            line: 0
+            line: 1
             bars:
-              - { label: { en: "Prefer their language, even if poor quality", hi: "अपनी भाषा पसंद, भले क्वालिटी कमज़ोर हो" }, value: 65, text: { en: "65%", hi: "65%" }, best: true, line: 0 }
-              - { label: { en: "Want product reviews in their language", hi: "प्रोडक्ट रिव्यू अपनी भाषा में चाहते हैं" }, value: 73, text: { en: "73%", hi: "73%" }, line: 1 }
+              - { label: { en: "Prefer their language, even if poor quality", hi: "अपनी भाषा पसंद, भले क्वालिटी कमज़ोर हो" }, value: 65, text: { en: "65%", hi: "65%" }, best: true, line: 1 }
+              - { label: { en: "Want product reviews in their language", hi: "प्रोडक्ट रिव्यू अपनी भाषा में चाहते हैं" }, value: 73, text: { en: "73%", hi: "73%" }, line: 2 }
             source: "CSA Research, Can't Read, Won't Buy, July 2020"
         say:
-          - en: And still, you cannot skip the second language. Sixty five percent, in that same study, prefer content in their own language, even when its quality is poor.
-            hi: फिर भी, आप दूसरी भाषा छोड़ नहीं सकते। उसी स्टडी में, पैंसठ प्रतिशत लोग अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो।
+          - en: And still, you cannot skip the second language.
+            hi: फिर भी, आप दूसरी भाषा छोड़ नहीं सकते।
+          - en: Sixty five percent, in that same study, prefer content in their own language, even when its quality is poor.
+            hi: उसी स्टडी में, पैंसठ प्रतिशत लोग अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो।
             say_as: { content: noun }
           - en: And seventy three percent want reviews in their language.
             hi: और तिहत्तर प्रतिशत रिव्यू अपनी भाषा में चाहते हैं।
@@ -78,7 +81,7 @@ chapters:
           - { do: click, target: { role: link, name: "Kerala in May, with the kids" }, line: 0 }
           - { do: click, target: { role: link, name: "Version 1: Kerala in May, no hidden costs" }, line: 0 }
           - { do: click, target: { role: link, name: "Facebook post, version 1" }, line: 0 }
-          - { do: ring, target: { text: "Kerala this May, with no hidden costs.", nth: 0 }, line: 1 }
+          - { do: ring, target: { css: "section:has(> h2:text-is('Text'))" }, line: 1 }
 
   - id: concept
     title: { en: "Keep the promise, change the words", hi: "वादा वही, शब्द नए" }
@@ -126,7 +129,7 @@ chapters:
             hi: तो क्या बदल सकता है? मुहावरे, शब्दों का क्रम और रोज़ के शब्द। यहीं वर्ज़न में जान आती है।
           - en: What never changes? Prices, numbers and dates. Forty thousand rupees stays forty thousand. The fifteenth of April stays the fifteenth.
             hi: क्या कभी नहीं बदलता? दाम, आँकड़े और तारीख़ें। चालीस हज़ार रुपये, चालीस हज़ार ही रहते हैं। पंद्रह अप्रैल, पंद्रह अप्रैल ही रहती है।
-          - en: Brand and product names stay as written.
+          - en: Brand names and product names stay exactly as written.
             hi: ब्रांड और प्रोडक्ट के नाम जैसे लिखे हैं, वैसे ही रहते हैं।
           - en: And no new promise sneaks in. The AI translator in AutoGrow X is told to add nothing and leave nothing out.
             hi: और कोई नया वादा चुपके से नहीं घुसता। AutoGrow X के AI अनुवादक को कहा गया है कि न कुछ जोड़े, न कुछ छोड़े।
@@ -144,15 +147,15 @@ chapters:
             lines:
               - { text: { en: "Not in a chat.", hi: "चैट में नहीं।" }, line: 0 }
               - { text: { en: "It reads your brand guidelines first.", hi: "वह पहले आपकी ब्रांड गाइडलाइन पढ़ता है।" }, small: true, line: 1 }
-              - { text: { en: "Your tone-of-voice note is the brief.", hi: "लहजे का आपका नोट ही ब्रीफ़ है।" }, accent: { en: the brief, hi: ब्रीफ़ }, line: 2 }
+              - { text: { en: "Tone of voice: that note is the brief.", hi: "लहजे का आपका नोट ही ब्रीफ़ है।" }, accent: { en: the brief, hi: ब्रीफ़ }, line: 2 }
         say:
           - en: So how do you brief the AI translator? Not in a chat. It takes no message from you.
             hi: तो AI अनुवादक को ब्रीफ़ कैसे करें? चैट में नहीं। वह आपसे कोई संदेश नहीं लेता।
             speak: { hi: "तो ए आई अनुवादक को ब्रीफ़ कैसे करें? चैट में नहीं। वह आपसे कोई संदेश नहीं लेता।" }
           - en: Before it writes, it reads your brand guidelines, starting with your tone of voice.
             hi: लिखने से पहले वह आपकी ब्रांड गाइडलाइन पढ़ता है, सबसे पहले आपका लहजा।
-          - en: So that note is your brief.
-            hi: तो वही नोट आपका ब्रीफ़ है।
+          - en: And that one note is your whole brief.
+            hi: और वही एक नोट आपका पूरा ब्रीफ़ है।
       - id: weak-strong
         type: motion
         motion:
@@ -189,12 +192,13 @@ chapters:
             speak: { hi: "योर बिज़नेस में ब्रैंड गाइडलाइन्स खोलिए, और टोन ऑफ़ वॉइस ढूँढ़िए।" }
           - en: Type your note, the way you would brief a new writer.
             hi: अपना नोट लिखिए, वैसे ही जैसे किसी नए लेखक को समझाते।
-          - en: After that, press Confirm section.
-            hi: उसके बाद Confirm section दबाइए।
-            speak: { hi: "उसके बाद कन्फ़र्म सेक्शन दबाइए।" }
-          - en: Because the page is clear. The AI follows only confirmed sections.
-            hi: क्योंकि पेज पर साफ़ लिखा है। AI सिर्फ़ कन्फ़र्म किए गए सेक्शन मानता है।
-            speak: { hi: "क्योंकि पेज पर साफ़ लिखा है। ए आई सिर्फ़ कन्फ़र्म किए गए सेक्शन मानता है।" }
+          - en: After that, press Confirm section. Until you do, the AI will not use it.
+            hi: उसके बाद Confirm section दबाइए। जब तक आप यह नहीं करते, AI उसे नहीं मानेगा।
+            speak: { hi: "उसके बाद कन्फ़र्म सेक्शन दबाइए। जब तक आप यह नहीं करते, ए आई उसे नहीं मानेगा।" }
+            say_as: { use: verb }
+          - en: The page says it plainly. The AI follows only confirmed sections.
+            hi: पेज पर साफ़ लिखा है। AI सिर्फ़ कन्फ़र्म किए गए सेक्शन मानता है।
+            speak: { hi: "पेज पर साफ़ लिखा है। ए आई सिर्फ़ कन्फ़र्म किए गए सेक्शन मानता है।" }
         steps:
           - { do: click, target: { text: Tone of voice, exact: true }, line: 0 }
           - { do: zoom, target: { label: Tone of voice guideline }, scale: 1.4, line: 0 }
@@ -254,7 +258,7 @@ chapters:
           - { do: zoom, target: { css: "[data-testid=translations] section:nth-of-type(1)" }, scale: 2, line: 0 }
           - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(1) ul" }, line: 1 }
           - { do: zoom, target: { css: "[data-testid=translations] section:nth-of-type(2)" }, scale: 2, line: 2 }
-          - { do: ring, target: { text: "Prices in the market's currency" }, line: 2 }
+          - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(2) ul" }, line: 2 }
           - { do: click, target: { css: "[data-testid=translations] section:nth-of-type(2) summary" }, line: 4 }
           - { do: type, target: { css: "[data-testid=translations] section:nth-of-type(2) textarea[name=note]" }, text: "The price is still in rupees. Use our approved AED price.", line: 4 }
       - id: your-ears

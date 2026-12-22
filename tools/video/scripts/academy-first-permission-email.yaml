@@ -58,10 +58,36 @@ chapters:
         say:
           - en: The first gatekeeper is the law. India's Digital Personal Data Protection Act says consent must be free, specific, informed, unconditional and unambiguous, with a clear affirmative action.
             hi: पहला पहरेदार है क़ानून। भारत का डिजिटल पर्सनल डेटा प्रोटेक्शन एक्ट कहता है कि सहमति स्वतंत्र, विशिष्ट, सूचित, बिना शर्त और स्पष्ट हो, और एक साफ़ क़दम से दी गई हो।
+      - id: specific
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The word to remember: specific", hi: "याद रखने वाला शब्द: विशिष्ट" }
+            lines:
+              - { text: { en: "A yes to one thing", hi: "एक बात की हाँ," }, accent: { en: one thing, hi: एक बात }, line: 0 }
+              - { text: { en: "is not a yes to everything.", hi: "हर बात की हाँ नहीं।" }, line: 0 }
+        say:
           - en: Remember the word specific. A yes to one thing is not a yes to everything.
             hi: शब्द याद रखिए, विशिष्ट। यानी एक बात की हाँ, हर बात की हाँ नहीं।
-          - en: Its Rules were notified in November 2025, with eighteen months to comply in phases. That runs out in May 2027.
-            hi: इसके नियम नवंबर 2025 में जारी हुए, और इन्हें पूरी तरह लागू करने के लिए अठारह महीने मिले। यह समय मई 2027 में पूरा होता है।
+      - id: deadline
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The clock is already running", hi: "समय शुरू हो चुका है" }
+            steps:
+              - { icon: scroll-text, title: { en: "November 2025", hi: "नवंबर 2025" }, note: { en: "The Rules are notified", hi: "नियम जारी हुए" }, line: 0 }
+              - { icon: hourglass, title: { en: "Eighteen months", hi: "अठारह महीने" }, note: { en: "To comply, in phases", hi: "चरणों में लागू करने के लिए" }, line: 1 }
+              - { icon: alarm-clock, title: { en: "May 2027", hi: "मई 2027" }, note: { en: "The time runs out", hi: "समय पूरा" }, best: true, line: 2 }
+            source: "Press Information Bureau, Government of India, 17 November 2025"
+        say:
+          - en: The Act's Rules were notified in November 2025.
+            hi: इस क़ानून के नियम नवंबर 2025 में जारी हुए।
+          - en: Businesses got eighteen months to comply, in phases.
+            hi: इन्हें पूरी तरह लागू करने के लिए अठारह महीने मिले।
+          - en: That runs out in May 2027.
+            hi: यह समय मई 2027 में पूरा होता है।
       - id: inbox-gate
         type: motion
         motion:
@@ -80,8 +106,27 @@ chapters:
           - en: The second gatekeeper is the inbox. Gmail tells senders to avoid ever reaching a spam rate of zero point three percent. That is three complaints in a thousand emails!
             speak: { en: "The second gatekeeper is the inbox. [Gmail](/ʤˈimˌAl/) tells senders to avoid ever reaching a spam rate of zero point three percent. That is three complaints in a thousand emails!", hi: "दूसरा पहरेदार है इनबॉक्स। जीमेल भेजने वालों से कहता है कि स्पैम रेट कभी ज़ीरो पॉइंट तीन प्रतिशत तक न पहुँचे। यानी हज़ार ईमेल में तीन शिकायतें!" }
             hi: दूसरा पहरेदार है इनबॉक्स। Gmail भेजने वालों से कहता है कि स्पैम रेट कभी ज़ीरो पॉइंट तीन प्रतिशत तक न पहुँचे। यानी हज़ार ईमेल में तीन शिकायतें!
-          - en: Miss its requirements, and your email might be marked as spam. And its advice is simple. Make sure recipients opt in.
-            hi: उसकी शर्तें पूरी न हों, तो आपका ईमेल स्पैम में जा सकता है। और उसकी सलाह सीधी है। पक्का कीजिए कि पाने वालों ने ख़ुद हाँ कहा हो।
+      - id: inbox-advice
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "What the inbox wants from you", hi: "इनबॉक्स आपसे क्या चाहता है" }
+            left:
+              label: { en: Requirements missed, hi: शर्तें पूरी नहीं }
+              text: { en: "Your email might be marked as spam", hi: "आपका ईमेल स्पैम में जा सकता है" }
+              line: 0
+            right:
+              label: { en: "Google's advice", hi: "Google की सलाह" }
+              text: { en: "Make sure recipients opt in", hi: "पक्का कीजिए कि पाने वालों ने ख़ुद हाँ कहा हो" }
+              accent: { en: opt in, hi: ख़ुद हाँ }
+              line: 1
+            source: "Google, Email sender guidelines (Gmail Help)"
+        say:
+          - en: If you miss its requirements, your email might be marked as spam.
+            hi: उसकी शर्तें पूरी न हों, तो आपका ईमेल स्पैम में जा सकता है।
+          - en: And its advice is simple. Make sure recipients opt in.
+            hi: और उसकी सलाह सीधी है। पक्का कीजिए कि पाने वालों ने ख़ुद हाँ कहा हो।
 
   - id: concept
     title: { en: "Who is a yes?", hi: "हाँ किसकी मानी जाए?" }
@@ -253,6 +298,7 @@ chapters:
           - { do: scroll, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
           - { do: zoom, target: { text: "It goes to everyone who agreed to get email" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
+          - { do: hover, target: { text: Sender and who gets it, exact: true }, line: 0 }
           - { do: click, target: { text: Sender and who gets it, exact: true }, line: 1 }
           - { do: zoom, target: { label: Only contacts tagged (optional) }, scale: 1.4, line: 1 }
           - { do: type, target: { label: Only contacts tagged (optional) }, text: "goa-may", line: 1 }

@@ -185,20 +185,22 @@
     source(d.source, at + 1.4);
   };
 
-  // Two versions side by side: the usual one dims and gets a cross, the better one lifts.
+  // Two versions side by side: the usual one dims and gets a cross, the better one lifts. With
+  // `equal`, neither is wrong (two rules, two dates, two kinds of the same thing): no cross, no
+  // tick, and both stay bright.
   T.compare = (d) => {
     heading(d);
     const row = el("div", "compare");
-    const sides = [["left", d.left, lineAt(d.left.line, 0.7), "bad"], ["right", d.right, lineAt(d.right.line, 2.2), "good"]];
+    const sides = [["left", d.left, lineAt(d.left.line, 0.7), d.equal ? "even" : "bad"], ["right", d.right, lineAt(d.right.line, 2.2), d.equal ? "even" : "good"]];
     const cards = sides.map(([cls, s, at, tone]) => {
       const c = anim(el("div", `side glass ${cls} ${tone}`, "", row), at, "rise", 0.8);
-      el("div", "side-label", `<span class="mark ${tone}"></span>${esc(s.label)}`, c);
+      el("div", "side-label", `${d.equal ? "" : `<span class="mark ${tone}"></span>`}${esc(s.label)}`, c);
       el("div", "side-text", accent(s.text, s.accent), c);
       if (s.note) el("div", "side-note", esc(s.note), c);
       return [c, at];
     });
     // Once the better version is shown, the usual one steps back.
-    tick((t) => {
+    if (!d.equal) tick((t) => {
       const k = ease((t - cards[1][1] - 0.6) / 0.8);
       cards[0][0].style.filter = `saturate(${1 - 0.7 * k}) brightness(${1 - 0.25 * k})`;
       cards[1][0].style.boxShadow = `0 0 ${80 * k}px rgba(227,170,60,${0.35 * k}), 0 30px 80px rgba(0,0,0,.35)`;

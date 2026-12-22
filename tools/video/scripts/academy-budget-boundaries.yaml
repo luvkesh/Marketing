@@ -188,6 +188,7 @@ chapters:
             hi: तो अगर आप AI से सीमा बढ़ाने को कहें, तो क्या होगा? Ask पर आज़माइए।
             speak: { hi: "तो अगर आप ए आई से सीमा बढ़ाने को कहें, तो क्या होगा? आस्क पर आज़माइए।" }
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Which budgets cover our ads, and are they hard limits? Please raise the Meta budget to Rs 40,000." }
       - id: answer
         type: motion

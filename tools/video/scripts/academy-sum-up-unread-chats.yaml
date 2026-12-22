@@ -44,6 +44,27 @@ chapters:
             hi: ज़्यादातर धन्यवाद और आसान सवाल हैं। तीन शिकायतें हैं। आँकड़े उदाहरण के हैं, पर ऐसी सुबह आप पहचानते हैं।
           - en: And one is from a family at Goa airport, whose driver never came. Miss that one, and nothing else you answer today will matter.
             hi: और एक मैसेज गोवा एयरपोर्ट पर खड़े एक परिवार का है, जिनका ड्राइवर आया ही नहीं। वह एक छूट गया, तो आज के बाक़ी सारे जवाब बेमानी हैं।
+      - id: summary-trap
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "What the AI sends back (example)", hi: "AI क्या लौटाता है (उदाहरण)" }
+            lines:
+              - { text: { en: "You ask: “Sum these up for me.”", hi: "आप कहते हैं: “इनका सार बता दो।”" }, line: 0 }
+              - { text: { en: "“Customers are mostly happy…", hi: "“ग्राहक ज़्यादातर ख़ुश हैं…" }, line: 1 }
+              - { text: { en: "…one had a transfer issue.”", hi: "…एक को गाड़ी की दिक़्क़त हुई।”" }, accent: { en: a transfer issue, hi: गाड़ी की दिक़्क़त }, line: 2 }
+              - { text: { en: "That was the family at Goa airport", hi: "यह वही गोवा एयरपोर्ट वाला परिवार था" }, small: true, line: 3 }
+        say:
+          - en: So you ask an AI to sum them up. And here is the trap.
+            speak: { hi: "तो आप ए आई से कहते हैं, इनका सार बता दो। और यहीं जाल है।" }
+            hi: तो आप AI से कहते हैं, इनका सार बता दो। और यहीं जाल है।
+          - en: Customers are mostly happy. A few asked about prices.
+            hi: ग्राहक ज़्यादातर ख़ुश हैं। कुछ ने दाम पूछे।
+          - en: And one had a transfer issue.
+            hi: और एक को गाड़ी की दिक़्क़त हुई।
+          - en: Hear that again. A family stranded at an airport has become a transfer issue!
+            hi: ज़रा फिर से सुनिए। एयरपोर्ट पर अटका हुआ परिवार, गाड़ी की दिक़्क़त बन गया!
       - id: paragraph-vs-list
         type: motion
         motion:
@@ -59,17 +80,14 @@ chapters:
               label: { en: A sorted list, hi: छँटी हुई लिस्ट }
               text: { en: "Needs a person: 1, quoted in full. Complaints: 3. Questions: 14. Praise: 22.", hi: "इंसान चाहिए: 1, हूबहू। शिकायतें: 3। सवाल: 14। तारीफ़: 22।" }
               accent: { en: quoted in full, hi: हूबहू }
-              line: 2
-            verdict: { text: { en: "Sort first. Summarise the rest.", hi: "पहले छाँटिए। सार बाक़ी का बनाइए।" }, line: 2 }
+              line: 1
+            verdict: { text: { en: "Sort first. Summarise the rest.", hi: "पहले छाँटिए। सार बाक़ी का बनाइए।" }, line: 1 }
             source: "Example summaries"
         say:
-          - en: So you ask an AI to sum them up. And here is the trap. Customers are mostly happy. A few asked about prices, and one had a transfer issue.
-            speak: { hi: "तो आप ए आई से कहते हैं, इनका सार बता दो। और यहीं जाल है। ग्राहक ज़्यादातर ख़ुश हैं। कुछ ने दाम पूछे, और एक को गाड़ी की दिक़्क़त हुई।" }
-            hi: तो आप AI से कहते हैं, इनका सार बता दो। और यहीं जाल है। ग्राहक ज़्यादातर ख़ुश हैं। कुछ ने दाम पूछे, और एक को गाड़ी की दिक़्क़त हुई।
-          - en: Hear that again. A family stranded at an airport has become a transfer issue!
-            hi: ज़रा फिर से सुनिए। एयरपोर्ट पर अटका हुआ परिवार, गाड़ी की दिक़्क़त बन गया!
-          - en: A good summary is not a paragraph. It is a sorted list, with the urgent ones in the customer's own words.
-            hi: अच्छा सार पैराग्राफ़ नहीं होता। वह छँटी हुई लिस्ट होती है, जिसमें ज़रूरी मैसेज ग्राहक के अपने शब्दों में हों।
+          - en: A good summary is not a paragraph.
+            hi: अच्छा सार पैराग्राफ़ नहीं होता।
+          - en: It is a sorted list, with the urgent ones in the customer's own words.
+            hi: वह छँटी हुई लिस्ट होती है, जिसमें ज़रूरी मैसेज ग्राहक के अपने शब्दों में हों।
 
   - id: concept
     title: { en: "The order to sort in", hi: "छाँटने का क्रम" }
@@ -81,17 +99,19 @@ chapters:
           data:
             title: { en: "Most urgent first", hi: "सबसे ज़रूरी सबसे पहले" }
             steps:
-              - { icon: bell, title: { en: Needs a person, hi: इंसान चाहिए }, note: { en: "Legal, press, safety, refunds", hi: "क़ानूनी, प्रेस, सुरक्षा, रिफ़ंड" }, best: true, line: 1 }
-              - { icon: message-circle, title: { en: Complaints, hi: शिकायतें }, note: { en: "Angrier by the hour", hi: "हर घंटे और नाराज़" }, line: 2 }
+              - { icon: bell, title: { en: Needs a person, hi: इंसान चाहिए }, note: { en: "Legal, press, safety, refunds", hi: "क़ानूनी, प्रेस, सुरक्षा, रिफ़ंड" }, best: true, line: 0 }
+              - { icon: message-circle, title: { en: Complaints, hi: शिकायतें }, note: { en: "Angrier by the hour", hi: "हर घंटे और नाराज़" }, line: 1 }
               - { icon: lightbulb, title: { en: Questions, hi: सवाल }, note: { en: "A booking may wait", hi: "शायद बुकिंग इंतज़ार में" }, line: 2 }
-              - { icon: star, title: { en: The rest, hi: बाक़ी }, note: { en: "Thanks, praise", hi: "धन्यवाद, तारीफ़" }, line: 2 }
+              - { icon: star, title: { en: The rest, hi: बाक़ी }, note: { en: "Thanks, praise", hi: "धन्यवाद, तारीफ़" }, line: 3 }
         say:
-          - en: Sort the way an emergency room does. The most urgent first, not the first to arrive.
-            hi: वैसे छाँटिए जैसे अस्पताल की इमरजेंसी में होता है। जो सबसे ज़रूरी, वह सबसे पहले। जो पहले आया, वह नहीं।
-          - en: First, anything only a person may handle. Legal threats, the press, safety, refunds.
-            hi: सबसे पहले वह सब, जो सिर्फ़ कोई इंसान सँभाल सकता है। क़ानूनी धमकी, प्रेस, सुरक्षा, रिफ़ंड।
-          - en: Then complaints, because an unhappy customer gets angrier by the hour. Then questions, because a booking may be waiting behind one. Thanks and praise can wait.
-            hi: फिर शिकायतें, क्योंकि नाराज़ ग्राहक हर घंटे और नाराज़ होता है। फिर सवाल, क्योंकि किसी सवाल के पीछे बुकिंग इंतज़ार कर रही हो सकती है। धन्यवाद और तारीफ़ रुक सकते हैं।
+          - en: Sort the way an emergency room does. First, anything only a person may handle. Legal threats, the press, safety, refunds.
+            hi: वैसे छाँटिए जैसे अस्पताल की इमरजेंसी में होता है। सबसे पहले वह सब, जो सिर्फ़ कोई इंसान सँभाल सकता है। क़ानूनी धमकी, प्रेस, सुरक्षा, रिफ़ंड।
+          - en: Then complaints, because an unhappy customer gets angrier by the hour.
+            hi: फिर शिकायतें, क्योंकि नाराज़ ग्राहक हर घंटे और नाराज़ होता है।
+          - en: Then questions, because a booking may be waiting behind one.
+            hi: फिर सवाल, क्योंकि किसी सवाल के पीछे बुकिंग इंतज़ार कर रही हो सकती है।
+          - en: Thanks and praise can wait.
+            hi: धन्यवाद और तारीफ़ रुक सकते हैं।
       - id: inbox-page
         type: app
         route: /inbox
@@ -107,6 +127,7 @@ chapters:
             speak: { hi: "और जिसे भी इंसान चाहिए, उसके साथ वजह लिखी है, ठीक वही शब्द जिसने उसे ऊपर भेजा। वह शब्द एक नियम ने पकड़ा, ए आई ने नहीं।" }
             hi: और जिसे भी इंसान चाहिए, उसके साथ वजह लिखी है, ठीक वही शब्द जिसने उसे ऊपर भेजा। वह शब्द एक नियम ने पकड़ा, AI ने नहीं।
         steps:
+          - { do: zoom, target: { text: "most urgent first" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "most urgent first" }, line: 0 }
           - { do: click, target: { text: How the inbox is sorted, exact: true }, line: 1 }
           - { do: zoom, target: { text: "Needs a person comes first" }, scale: 1.5, line: 1 }
@@ -123,6 +144,7 @@ chapters:
               - { text: { en: "“…I want a refund…”  Caught.", hi: "“…मुझे रिफ़ंड चाहिए…”  पकड़ा गया।" }, line: 0 }
               - { text: { en: "“…consumer court…”  Caught.", hi: "“…कंज़्यूमर कोर्ट…”  पकड़ा गया।" }, line: 0 }
               - { text: { en: "“Driver never came. Two kids.”  Missed.", hi: "“ड्राइवर आया ही नहीं। दो बच्चे।”  छूट गया।" }, accent: { en: "Missed.", hi: "छूट गया।" }, line: 1 }
+              - { text: { en: "So meaning needs a second reader", hi: "इसलिए मतलब को चाहिए दूसरा पढ़ने वाला" }, small: true, line: 2 }
         say:
           - en: A rule is fast, and it never gets tired. The word refund, caught. The word court, caught.
             hi: नियम तेज़ है, और कभी थकता नहीं। रिफ़ंड शब्द आया, पकड़ा गया। कोर्ट शब्द आया, पकड़ा गया।
@@ -180,6 +202,7 @@ chapters:
         steps:
           - { do: zoom, target: { text: "Suggests a category and drafts a reply" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Suggests a category and drafts a reply" }, line: 0 }
+          - { do: hover, target: { text: What the AI may see and do, exact: true }, line: 0 }
           - { do: click, target: { text: What the AI may see and do, exact: true }, line: 1 }
           - { do: ring, target: { text: "Comments a rule sent to a person are never given to it" }, line: 1 }
           - { do: ring, target: { role: button, name: Suggest categories and replies }, line: 2 }
@@ -196,14 +219,16 @@ chapters:
             items:
               - { icon: bell, text: { en: "Escalate: “At Goa airport. Driver never came. Two kids.”", hi: "Escalate: “गोवा एयरपोर्ट पर हैं। ड्राइवर आया ही नहीं। दो बच्चे।”" }, accent: { en: Escalate, hi: Escalate }, tone: do, line: 0 }
               - { icon: message-circle, text: { en: "Complaint: “The room was not as shown”", hi: "Complaint: “कमरा वैसा नहीं था जैसा दिखाया गया”" }, tone: do, line: 1 }
-              - { icon: lightbulb, text: { en: "Question: “Is breakfast included?”", hi: "Question: “क्या नाश्ता शामिल है?”" }, tone: do, line: 1 }
-              - { icon: circle-pause, text: { en: "Spam: “Follow back for follow back”", hi: "Spam: “Follow back for follow back”" }, tone: dont, line: 2 }
+              - { icon: lightbulb, text: { en: "Question: “Is breakfast included?”", hi: "Question: “क्या नाश्ता शामिल है?”" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Spam: “Follow back for follow back”", hi: "Spam: “Follow back for follow back”" }, tone: dont, line: 3 }
         say:
           - en: Here is an example of what comes back. The airport family is marked Escalate. When the AI is in doubt, it is told to send the comment to a person.
             speak: { hi: "यह रहा उदाहरण कि क्या वापस आता है। एयरपोर्ट वाले परिवार पर एस्कलेट लगा है, यानी इंसान को भेजिए। ए आई को यही कहा गया है कि शक हो, तो कमेंट इंसान को भेज दे।" }
             hi: यह रहा उदाहरण कि क्या वापस आता है। एयरपोर्ट वाले परिवार पर Escalate लगा है, यानी इंसान को भेजिए। AI को यही कहा गया है कि शक हो, तो कमेंट इंसान को भेज दे।
-          - en: The complaint gets an apology and an offer to help, with no promise. The question gets a short answer, or a line that a teammate will help.
-            hi: शिकायत को माफ़ी और मदद की पेशकश मिलती है, बिना किसी वादे के। सवाल को छोटा-सा जवाब मिलता है, या यह लाइन कि टीम का कोई साथी मदद करेगा।
+          - en: The complaint gets an apology and an offer to help, with no promise.
+            hi: शिकायत को माफ़ी और मदद की पेशकश मिलती है, बिना किसी वादे के।
+          - en: The question gets a short answer, or a line that a teammate will help.
+            hi: सवाल को छोटा-सा जवाब मिलता है, या यह लाइन कि टीम का कोई साथी मदद करेगा।
           - en: And spam gets no reply at all.
             hi: और स्पैम को कोई जवाब नहीं।
       - id: never-sends
@@ -257,9 +282,9 @@ chapters:
         steps:
           - { do: click, target: { role: link, name: Only what needs a person }, line: 0 }
           - { do: ring, target: { text: "Showing only what needs a person" }, line: 0 }
-          - { do: scroll, target: { text: "Why a person:", nth: 2 }, line: 1 }
-          - { do: zoom, target: { text: "Why a person:", nth: 2 }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "Why a person:", nth: 2 }, line: 1 }
+          - { do: scroll, target: { text: "Why a person:", nth: 1 }, line: 1 }
+          - { do: zoom, target: { text: "Why a person:", nth: 1 }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "Why a person:", nth: 1 }, line: 1 }
       - id: teaser
         type: motion
         motion:

@@ -281,12 +281,18 @@ class AppScene:
 
     def _subject(self, ev: dict[str, Any]) -> list[float] | None:
         """What the camera keeps in view for a step: its target with its label and card. In a
-        narrow film, the target alone when the card would put the camera too far to read."""
+        narrow film, the target alone when the card would put the camera too far to read, and
+        only the part of it with words or pictures in it when that is too wide as well: a
+        heading is as wide as the page, and most of it is empty."""
         frame: list[float] | None = ev.get("frame")
         box: list[float] | None = ev.get("box")
-        if self.narrow and frame and box and self._fit(frame, self.margin) < self.shape.least:
-            return box
-        return frame or box
+        if not self.narrow or box is None or self._reads(frame):
+            return frame or box
+        return box if self._reads(box) else ev.get("words") or box
+
+    def _reads(self, box: list[float] | None) -> bool:
+        """Whether the camera can show all of box and still be near enough to read it."""
+        return box is not None and self._fit(box, self.margin) >= self.shape.least
 
     @property
     def margin(self) -> float:

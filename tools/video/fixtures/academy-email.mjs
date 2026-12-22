@@ -117,6 +117,9 @@ export async function fixture(ctx) {
 
   // The practice email provider.
   await owner.goto(`${base}/integrations`);
+  // A form filled and pressed before the page is ready saves nothing: on a busy machine
+  // that takes a few seconds.
+  await owner.waitForLoadState("networkidle").catch(() => {});
   await owner.getByLabel("Platform").selectOption({ label: "Simulated email" });
   await owner.getByLabel("Display name").fill("Sunrise Holidays email");
   await owner.getByLabel("Account ID").fill("sunrise-holidays-email");

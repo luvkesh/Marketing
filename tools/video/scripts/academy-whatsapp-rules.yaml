@@ -62,6 +62,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "What changed on 1 October 2026", hi: "1 अक्टूबर 2026 को क्या बदला" }
             left:
               label: { en: July 2025 to September 2026, hi: जुलाई 2025 से सितंबर 2026 }
@@ -119,6 +120,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: One line changes the category, hi: एक लाइन कैटेगरी बदल देती है }
             left:
               label: { en: Utility, hi: यूटिलिटी }

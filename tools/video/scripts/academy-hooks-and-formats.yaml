@@ -165,6 +165,19 @@ chapters:
   - id: where-they-leave
     title: { en: "Find the second people leave", hi: "वह सेकंड पकड़िए जब लोग जाते हैं" }
     scenes:
+      - id: skip-rate
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Instagram, August 2025", hi: "इंस्टाग्राम, अगस्त 2025" }
+            lines:
+              - { text: { en: "Every Reel gets a retention chart.", hi: "हर रील को मिला रिटेंशन चार्ट।" } }
+              - { text: { en: "Skip rate is taking over from view rate.", hi: "व्यू रेट की जगह अब स्किप रेट।" }, accent: { en: Skip rate, hi: स्किप रेट }, small: true }
+            source: "Instagram, August 2025, via Social Media Today"
+        say:
+          - en: In August 2025, Instagram gave every Reel a retention chart. It also began replacing view rate with skip rate, the share of views that skip in the first three seconds.
+            hi: अगस्त 2025 में इंस्टाग्राम ने हर रील को एक रिटेंशन चार्ट दिया। साथ ही व्यू रेट की जगह स्किप रेट लाना शुरू किया, यानी कितने व्यूज़ पहले तीन सेकंड में ही स्किप हो गए।
       - id: flatter-line
         type: motion
         motion:
@@ -176,10 +189,7 @@ chapters:
             who: Instagram
             role: { en: "Announcing retention charts for every Reel", hi: "हर रील के लिए रिटेंशन चार्ट की घोषणा करते हुए" }
             source: "Instagram, August 2025, via Social Media Today"
-            line: 1
         say:
-          - en: In August 2025, Instagram gave every Reel a retention chart. It also began replacing view rate with skip rate, the share of views that skip in the first three seconds.
-            hi: अगस्त 2025 में इंस्टाग्राम ने हर रील को एक रिटेंशन चार्ट दिया। साथ ही व्यू रेट की जगह स्किप रेट लाना शुरू किया, यानी कितने व्यूज़ पहले तीन सेकंड में ही स्किप हो गए।
           - en: Its advice on reading the chart fits in one sentence. The flatter the line, the more engaged your audience.
             hi: चार्ट पढ़ने की उसकी सलाह एक वाक्य में है। लाइन जितनी सपाट, दर्शक उतने जुड़े हुए।
       - id: retention-curve
@@ -301,14 +311,15 @@ chapters:
           - en: In AutoGrow X, open Studio. Your AI team writes each post, checks it and lays it out for each channel, and you approve it.
             hi: ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी AI टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।
             speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी ए आई टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।" }
-          - en: Make a post for me makes one for a post on your calendar, and takes a line you want in it. Put your hook there, like the exact time of the best view.
-            hi: “मेक अ पोस्ट फ़ॉर मी” आपके कैलेंडर की किसी पोस्ट को तैयार करता है, और उसमें आपकी चाही एक लाइन भी लेता है। वहाँ अपना हुक लिखिए, जैसे सबसे अच्छे नज़ारे का ठीक समय।
+          - en: Under Make something, say what the post is about and anything it must say. Put your hook there, like the exact time of the best view.
+            hi: “मेक समथिंग” में बताइए कि पोस्ट किस बारे में है और उसमें क्या कहना ज़रूरी है। वहीं अपना हुक लिखिए, जैसे सबसे अच्छे नज़ारे का ठीक समय।
           - en: Saw an opening that stopped your thumb? Add it under Inspirations. Your AI team is told to cover the ones you tick, in your own voice and without copying anyone.
             hi: कोई शुरुआत दिखी जिसने आपका अंगूठा रोक दिया? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी AI टीम को उन्हें आपकी अपनी आवाज़ में, किसी की नकल किए बिना अपनाने को कहा जाता है।
             speak: { hi: "कोई शुरुआत दिखी जिसने आपका अंगूठा रोक दिया? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी ए आई टीम को उन्हें आपकी अपनी आवाज़ में, किसी की नकल किए बिना अपनाने को कहा जाता है।" }
         steps:
           - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
-          - { do: zoom, target: { role: heading, name: Make a post for me }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: heading, name: Make something }, line: 1 }
+          - { do: zoom, target: { label: "What do you want?" }, scale: 1.4, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
           - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }

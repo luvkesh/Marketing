@@ -33,7 +33,10 @@ test("objectives: weights from the reference mock save as 1.8/1.8/35.7/35.7/25.0
   await page.getByRole("button", { name: "Save target" }).click();
   await expect(page.getByText("Enter a starting point, or say why it is not known.")).toBeVisible();
   await page.getByLabel("Starting point", { exact: true }).fill("1000");
-  await page.getByLabel("Currency", { exact: true }).fill("INR");
+  await page.getByLabel("Currency", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Search currencies" }).fill("₹");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Currency", { exact: true })).toContainText("INR");
   await page.getByLabel("The main number for this goal").check();
   await page.getByRole("button", { name: "Save target" }).click();
   await expect(page.getByText("Target saved.")).toBeVisible();

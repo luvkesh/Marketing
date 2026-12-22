@@ -1,21 +1,80 @@
 import type { Tone } from "@mos/ui";
 
 export const PUBLICATION_STATUS: Record<string, { label: string; tone: Tone }> = {
-  awaiting_approval: { label: "awaiting approval", tone: "warning" },
-  scheduled: { label: "scheduled", tone: "info" },
-  publishing: { label: "publishing", tone: "info" },
-  published: { label: "published", tone: "success" },
-  failed: { label: "failed", tone: "danger" },
-  unknown: { label: "outcome unknown", tone: "warning" },
-  held: { label: "held", tone: "warning" },
-  cancelled: { label: "cancelled", tone: "neutral" },
-  deleted: { label: "deleted", tone: "neutral" },
-  awaiting_person: { label: "to post by hand", tone: "warning" },
-  posted_by_person: { label: "posted by hand", tone: "success" },
+  awaiting_approval: { label: "Awaiting approval", tone: "warning" },
+  scheduled: { label: "Scheduled", tone: "info" },
+  publishing: { label: "Publishing", tone: "info" },
+  published: { label: "Published", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  unknown: { label: "Outcome unknown", tone: "warning" },
+  held: { label: "Held", tone: "warning" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+  deleted: { label: "Deleted", tone: "neutral" },
+  awaiting_person: { label: "To post by hand", tone: "warning" },
+  posted_by_person: { label: "Posted by hand", tone: "success" },
 };
 
-export const publicationStatus = (status: string) =>
-  PUBLICATION_STATUS[status] ?? { label: status.replaceAll("_", " "), tone: "neutral" as Tone };
+export const publicationStatus = (status: string) => {
+  const known = PUBLICATION_STATUS[status];
+  if (known) return known;
+  const words = status.replaceAll("_", " ");
+  return { label: words.charAt(0).toUpperCase() + words.slice(1), tone: "neutral" as Tone };
+};
+
+// The copy fields that name a post, in the order they are looked at.
+const HEADLINE_FIELDS = ["headline", "title", "subject", "hook", "text", "caption", "body", "description"];
+
+/**
+ * What a post is about, from its own copy: the first line of its headline (or title,
+ * subject, hook, text…), cut at about 60 characters. Two posts on one channel differ here
+ * (t4-10). Null when the copy has no text.
+ */
+export function postHeadline(content: Record<string, unknown> | null | undefined, max = 60): string | null {
+  const copy = content?.["copy"];
+  if (!copy || typeof copy !== "object") return null;
+  const fields = copy as Record<string, unknown>;
+  const ordered = [...HEADLINE_FIELDS, ...Object.keys(fields).filter((k) => !HEADLINE_FIELDS.includes(k))];
+  for (const field of ordered) {
+    const value = fields[field];
+    const text = typeof value === "string" ? value : Array.isArray(value) ? value.find((v) => typeof v === "string" && v.trim()) : null;
+    if (typeof text !== "string") continue;
+    const line = text
+      .split("\n")
+      .map((l) => l.trim())
+      .find((l) => l !== "");
+    if (!line) continue;
+    if (line.length <= max) return line;
+    const cut = line.slice(0, max);
+    const space = cut.lastIndexOf(" ");
+    return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+  }
+  return null;
+}
+
+/** What "Mark as posted" takes as the post's link on each channel: the platform's own link
+ * form, or, where a post has none (email, the website, Viber, LINE), any https address. The
+ * API checks the same forms (publishing/service.py POST_LINKS). */
+const POST_LINK_FORMS: Record<string, string> = {
+  instagram: "The post's link, like https://www.instagram.com/p/…",
+  facebook: "The post's link, like https://www.facebook.com/…/posts/…",
+  linkedin: "The post's link, like https://www.linkedin.com/feed/update/…",
+  x: "The post's link, like https://x.com/name/status/…",
+  youtube: "The video's link, like https://youtu.be/… or https://www.youtube.com/watch?v=…",
+  whatsapp: "The channel's link, like https://whatsapp.com/channel/…",
+  discord: "The message's link (Copy Message Link), like https://discord.com/channels/…/…/…",
+  telegram: "The message's link, like https://t.me/channel/123",
+  bluesky: "The post's link, like https://bsky.app/profile/name/post/…",
+  mastodon: "The post's link on its server, like https://mastodon.social/@name/123…",
+  email: "Email has no post link: give the “view in browser” page or another https page that shows it.",
+  website: "The page's https address.",
+};
+
+export const postLinkHint = (channel: string): string =>
+  POST_LINK_FORMS[channel] ?? "This channel has no public post link: any https address that shows the post.";
+
+/** The link text for a post's own address: one a person gave is not verified (t4-11). */
+export const postLinkText = (status: string): string =>
+  status === "posted_by_person" ? "Open the post (not verified)" : "Open the post";
 
 export const CANCELLABLE = new Set(["awaiting_approval", "scheduled", "held", "awaiting_person"]);
 export const RESCHEDULABLE = new Set(["awaiting_approval", "scheduled", "held", "awaiting_person"]);
@@ -93,6 +152,16 @@ export function retryAt(now: Date, timeZone: string): string {
   const step = 5 * 60_000;
   const at = Math.ceil((now.getTime() + 15 * 60_000) / step) * step;
   return localInput(new Date(at).toISOString(), timeZone);
+}
+
+/**
+ * The "When" field's starting value: the calendar's time while it is still ahead, so the
+ * field is not left empty (Safari draws a grey sample date in an empty one, t5-12).
+ */
+export function calendarInput(at: string | null | undefined, timeZone: string, now: Date): string | undefined {
+  if (!at) return undefined;
+  const when = Date.parse(at);
+  return Number.isFinite(when) && when > now.getTime() ? localInput(at, timeZone) : undefined;
 }
 
 interface AccountFormats {

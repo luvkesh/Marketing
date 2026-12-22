@@ -13,6 +13,10 @@ import {
   retryAt,
   needingAttention,
   postCopy,
+  postHeadline,
+  calendarInput,
+  postLinkHint,
+  postLinkText,
   postMarks,
   postMedia,
   publicationStatus,
@@ -21,6 +25,32 @@ import {
 } from "@/lib/publishing";
 
 describe("publishing helpers", () => {
+  it("names a post by its own copy (t4-10)", () => {
+    expect(postHeadline({ copy: { text: "The hills are calling. #monsoon" } })).toBe("The hills are calling. #monsoon");
+    expect(postHeadline({ copy: { text: "Body first", headline: "Hill towns are cool" } })).toBe("Hill towns are cool");
+    expect(postHeadline({ copy: { text: "\n  First line\nSecond line" } })).toBe("First line");
+    expect(postHeadline({ copy: { tweets: ["", "A thread starts here"] } })).toBe("A thread starts here");
+    const long = postHeadline({ copy: { text: "Escape to the hills this monsoon with our handpicked stays in Coorg and Munnar" } });
+    expect(long).toBe("Escape to the hills this monsoon with our handpicked stays…");
+    expect(postHeadline({ copy: {} })).toBeNull();
+    expect(postHeadline({})).toBeNull();
+  });
+
+  it("fills the When field with the calendar's time while it is ahead (t5-12)", () => {
+    const now = new Date("2026-12-22T07:00:00Z");
+    expect(calendarInput("2026-12-25T04:30:00Z", "Asia/Kolkata", now)).toBe("2026-12-25T10:00");
+    expect(calendarInput("2026-12-20T04:30:00Z", "Asia/Kolkata", now)).toBeUndefined();
+    expect(calendarInput(null, "Asia/Kolkata", now)).toBeUndefined();
+  });
+
+  it("says a hand-posted link is not verified and what link each channel takes (t4-11, t4-12)", () => {
+    expect(postLinkText("posted_by_person")).toBe("Open the post (not verified)");
+    expect(postLinkText("published")).toBe("Open the post");
+    expect(postLinkHint("discord")).toContain("https://discord.com/channels/");
+    expect(postLinkHint("email")).toContain("no post link");
+    expect(postLinkHint("viber")).toContain("any https address");
+  });
+
   it("adds the zone's offset to a wall-clock time", () => {
     expect(withOffset("2027-01-05T10:00", "Asia/Kolkata")).toBe("2027-01-05T10:00:00+05:30");
     expect(withOffset("2027-07-01T09:30", "Europe/London")).toBe("2027-07-01T09:30:00+01:00");
@@ -34,8 +64,9 @@ describe("publishing helpers", () => {
   });
 
   it("labels statuses and destinations", () => {
-    expect(publicationStatus("awaiting_person").label).toBe("to post by hand");
-    expect(publicationStatus("something_new").label).toBe("something new");
+    expect(publicationStatus("awaiting_person").label).toBe("To post by hand");
+    expect(publicationStatus("unknown").label).toBe("Outcome unknown");
+    expect(publicationStatus("something_new").label).toBe("Something new");
     const accounts = [
       {
         account_id: "a1",

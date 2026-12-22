@@ -66,6 +66,15 @@ export default async function AdaptationPage({
       .then(data),
   ]);
   const notes = noted.notes;
+  // The calendar's time, shown beside the publishing panel's empty "When" field (t5-12).
+  const entry =
+    adaptation.status === "approved"
+      ? ((
+          await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", {
+            params: { path: { ...path, entry_id: adaptation.calendar_entry_id } },
+          })
+        ).data ?? null)
+      : null;
   // Other languages and markets of approved content (backlog H.6.4, L.3).
   const [translations, brandLanguages, markets, aiDrafts] =
     adaptation.status === "approved"
@@ -402,6 +411,7 @@ export default async function AdaptationPage({
               versionOf={versionOf}
               olderLive={olderLive}
               timeZone={brandRow.timezone}
+              calendarAt={entry?.planned_at ?? null}
               canPublish={can(rights, "actions.execute")}
             />
           ) : null}

@@ -8,9 +8,11 @@ import { ActionForm } from "@/components/action-form";
 import { CopyField } from "@/components/copy-field";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessOf } from "@/lib/freshness";
 import { formatMetric } from "@/lib/metrics";
+import { dayLabel } from "@/lib/periods";
 import {
   CANCELLABLE,
   CHANGE_OPEN,
+  calendarInput,
   POST_KPI_LABEL,
   RESCHEDULABLE,
   attemptsText,
@@ -21,6 +23,8 @@ import {
   inZone,
   localInput,
   postCopy,
+  postLinkHint,
+  postLinkText,
   retryAt,
   postMedia,
   publicationStatus,
@@ -47,7 +51,7 @@ function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: st
     <section className="flex flex-col gap-1 rounded-md border border-border p-2" data-testid="post-numbers">
       <div className="flex flex-wrap items-center gap-1">
         <span className="font-medium">
-          {metrics.as_of ? `Numbers as of ${metrics.as_of}` : "Numbers"}
+          {metrics.as_of ? `Numbers as of ${dayLabel(metrics.as_of)}` : "Numbers"}
         </span>
         {freshness ? (
           <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge>
@@ -220,6 +224,7 @@ export function PublishingPanel({
   versionOf,
   olderLive = [],
   timeZone,
+  calendarAt = null,
   canPublish,
 }: {
   org: string;
@@ -236,6 +241,8 @@ export function PublishingPanel({
   /** Published posts that still show an older version of this adaptation. */
   olderLive?: { id: string; adaptation_id: string; version: number }[];
   timeZone: string;
+  /** The calendar entry's time, which an empty "When" means. */
+  calendarAt?: string | null;
   canPublish: boolean;
 }) {
   // Only places it is not already going out to; with none left, the form gives way to a line.
@@ -290,7 +297,7 @@ export function PublishingPanel({
               {p.reason ? <span data-testid="publication-reason">{p.reason}</span> : null}
               {p.url && p.status !== "deleted" ? (
                 <a className="text-accent hover:underline" href={p.url} target="_blank" rel="noreferrer">
-                  {p.status === "posted_by_person" ? "Open the post (not verified)" : "Open the post"}
+                  {postLinkText(p.status)}
                 </a>
               ) : null}
               {changes[p.id] ? (
@@ -309,7 +316,7 @@ export function PublishingPanel({
                   action={markPosted.bind(null, org, brand, adaptation.id, p.id)}
                   submitLabel="Mark as posted"
                 >
-                  <Field id={`url-${p.id}`} label="Link to the post">
+                  <Field id={`url-${p.id}`} label="Link to the post" hint={postLinkHint(p.channel)}>
                     <Input id={`url-${p.id}`} name="url" type="url" required placeholder="https://" />
                   </Field>
                 </ActionForm>
@@ -391,9 +398,18 @@ export function PublishingPanel({
           <Field
             id="scheduled_local"
             label={`When (${timeZone})`}
-            hint="Leave empty for the calendar's time. The checks and your AI permissions are applied again at that time."
+            hint={`${
+              calendarAt ? `Leave empty for the calendar's time: ${inZone(calendarAt, timeZone)}.` : "Leave empty for the calendar's time."
+            } The checks and your AI permissions are applied again at that time.`}
           >
-            <Input id="scheduled_local" name="scheduled_local" type="datetime-local" />
+            {/* Safari draws a grey sample date in an empty field, so the calendar's time is
+                named beside it, and filled in while it is still ahead (t5-12). */}
+            <Input
+              id="scheduled_local"
+              name="scheduled_local"
+              type="datetime-local"
+              defaultValue={calendarInput(calendarAt, timeZone, new Date())}
+            />
           </Field>
         </ActionForm>
       ) : null}

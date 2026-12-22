@@ -60,6 +60,7 @@ chapters:
               - { icon: circle-pause, text: { en: "A refund nobody approved", hi: "ऐसा रिफ़ंड जिसे किसी ने मंज़ूर नहीं किया" }, accent: { en: nobody approved, hi: किसी ने मंज़ूर नहीं किया }, line: 2 }
               - { icon: hourglass, text: { en: "Asleep: the booking is gone", hi: "सोए रहे: बुकिंग गई" }, accent: { en: Asleep, hi: सोए रहे }, line: 3 }
               - { icon: coins, text: { en: "Reckless: your money is gone", hi: "लापरवाह हुए: पैसा गया" }, accent: { en: Reckless, hi: लापरवाह हुए }, line: 3 }
+              - { icon: shield-check, text: { en: "Between them: five levels", hi: "इनके बीच: पाँच लेवल" }, accent: { en: five levels, hi: पाँच लेवल }, line: 4 }
             source: "Example chat: what you must never allow"
         say:
           - en: So let the AI answer everything, on its own?
@@ -72,6 +73,8 @@ chapters:
             speak: { hi: "और कुछ ही सेकंड में, ए आई पूरा पैसा लौटाने का वादा कर देता है। किसी ने मंज़ूरी नहीं दी।" }
           - en: Asleep loses the booking. Reckless loses your money!
             hi: सोए रहे, तो बुकिंग गई। लापरवाह हुए, तो पैसा गया!
+          - en: Between asleep and reckless, there are five levels.
+            hi: सोए रहने और लापरवाही के बीच, पाँच लेवल हैं।
 
   - id: concept
     title: { en: "Five levels of trust", hi: "भरोसे के पाँच लेवल" }
@@ -83,15 +86,13 @@ chapters:
           data:
             title: { en: "AI permissions: five levels", hi: "AI permissions: पाँच लेवल" }
             steps:
-              - { icon: lightbulb, title: { en: Suggest only, hi: Suggest only }, note: { en: "It suggests. You do the rest.", hi: "वह सुझाता है। बाक़ी आप करते हैं।" }, line: 1 }
-              - { icon: clipboard-list, title: { en: Prepare for you, hi: Prepare for you }, note: { en: "Gets it ready. You start it.", hi: "तैयार करता है। आप शुरू करते हैं।" }, line: 2 }
-              - { icon: badge-check, title: { en: Ask first, hi: Ask first }, note: { en: "Goes ahead once someone says yes", hi: "किसी के हाँ कहने पर आगे बढ़ता है" }, line: 3 }
-              - { icon: history, title: { en: Routine work alone, hi: Routine work alone }, note: { en: "Anything unusual asks first", hi: "कुछ भी हटकर हो, तो पहले पूछता है" }, best: true, line: 4 }
-              - { icon: shield-check, title: { en: Act within limits, hi: Act within limits }, note: { en: "Inside your rules and budgets", hi: "आपके नियमों और बजट के अंदर" }, line: 5 }
+              - { icon: lightbulb, title: { en: Suggest only, hi: Suggest only }, note: { en: "It suggests. You do the rest.", hi: "वह सुझाता है। बाक़ी आप करते हैं।" }, line: 0 }
+              - { icon: clipboard-list, title: { en: Prepare for you, hi: Prepare for you }, note: { en: "Gets it ready. You start it.", hi: "तैयार करता है। आप शुरू करते हैं।" }, line: 1 }
+              - { icon: badge-check, title: { en: Ask first, hi: Ask first }, note: { en: "Goes ahead once someone says yes", hi: "किसी के हाँ कहने पर आगे बढ़ता है" }, line: 2 }
+              - { icon: history, title: { en: Routine work alone, hi: Routine work alone }, note: { en: "Anything unusual asks first", hi: "कुछ भी हटकर हो, तो पहले पूछता है" }, best: true, line: 3 }
+              - { icon: shield-check, title: { en: Act within limits, hi: Act within limits }, note: { en: "Inside your rules and budgets", hi: "आपके नियमों और बजट के अंदर" }, line: 4 }
             source: "AutoGrow X, AI permissions"
         say:
-          - en: Between asleep and reckless, there are five levels.
-            hi: सोए रहने और लापरवाही के बीच, पाँच लेवल हैं।
           - en: Every new business starts at the first. Suggest only. Your AI team suggests, and you do the rest.
             hi: हर नया बिज़नेस पहले लेवल से शुरू होता है। Suggest only। आपकी AI टीम सुझाव देती है, और बाक़ी आप करते हैं।
             speak: { hi: "हर नया बिज़नेस पहले लेवल से शुरू होता है। सजेस्ट ओनली। आपकी ए आई टीम सुझाव देती है, और बाक़ी आप करते हैं।" }

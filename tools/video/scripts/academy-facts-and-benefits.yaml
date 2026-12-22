@@ -25,19 +25,31 @@ chapters:
       - id: hook
         type: motion
         motion:
+          template: kinetic
+          data:
+            kicker: { en: "Apple press release, 23 October 2001", hi: "Apple की प्रेस रिलीज़, 23 अक्टूबर 2001" }
+            lines:
+              - { text: { en: "Apple launches a music player.", hi: "Apple एक म्यूज़िक प्लेयर लॉन्च करता है।" }, line: 0 }
+              - { text: { en: "The fact: a 5 GB hard drive.", hi: "तथ्य: 5 GB की हार्ड ड्राइव।" }, accent: { en: "5 GB", hi: "5 GB" }, line: 1 }
+        say:
+          - en: October, two thousand and one. Apple launches a music player.
+            hi: अक्टूबर, दो हज़ार एक। Apple एक म्यूज़िक प्लेयर लॉन्च करता है।
+            speak: { hi: "अक्टूबर, दो हज़ार एक। ऐपल एक म्यूज़िक प्लेयर लॉन्च करता है।" }
+          - en: The fact is right there on the page, in black and white. A five gigabyte hard drive.
+            hi: तथ्य वहीं पेज पर लिखा है। पाँच गीगाबाइट की हार्ड ड्राइव।
+      - id: headline
+        type: motion
+        motion:
           template: stat
           data:
-            kicker: { en: "One press release, 23 October 2001", hi: "एक प्रेस रिलीज़, 23 अक्टूबर 2001" }
-            title: { en: "The fact said 5 GB. The headline said:", hi: "तथ्य ने कहा 5 GB। हेडलाइन ने कहा:" }
+            kicker: { en: "The same press release", hi: "वही प्रेस रिलीज़" }
+            title: { en: "The headline said:", hi: "हेडलाइन ने कहा:" }
             value: 1000
             label: { en: "songs in your pocket", hi: "गाने, आपकी जेब में" }
             accent: { en: in your pocket, hi: आपकी जेब में }
             source: "Apple press release, “Apple Presents iPod”, 23 October 2001"
-            line: 1
+            line: 0
         say:
-          - en: October, two thousand and one. Apple launches a music player. The fact is right there on the page. A five gigabyte hard drive.
-            hi: अक्टूबर, दो हज़ार एक। Apple एक म्यूज़िक प्लेयर लॉन्च करता है। तथ्य वहीं पेज पर लिखा है। पाँच गीगाबाइट की हार्ड ड्राइव।
-            speak: { hi: "अक्टूबर, दो हज़ार एक। ऐपल एक म्यूज़िक प्लेयर लॉन्च करता है। तथ्य वहीं पेज पर लिखा है। पाँच गीगाबाइट की हार्ड ड्राइव।" }
           - en: But the headline of that same press release said something else. One thousand songs in your pocket.
             hi: पर उसी प्रेस रिलीज़ की हेडलाइन ने कुछ और कहा। एक हज़ार गाने, आपकी जेब में।
           - en: Same product, same day. One is a fact. One is a benefit. Which one would you repeat to a friend?

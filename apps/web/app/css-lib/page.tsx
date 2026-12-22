@@ -1047,7 +1047,7 @@ export default function CssLibrary() {
         <Section
           id="studio"
           title="Studio"
-          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, and an AI tool with its state said in words."
+          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, an AI tool with its state said in words, and a text box whose words go to the AI, with Refine."
         >
           <div className="mos-drop" data-over="false">
             <strong>Drop a picture here</strong>
@@ -1073,6 +1073,27 @@ export default function CssLibrary() {
               </span>
             </li>
           </ul>
+          <div className="mos-prompt mt-4">
+            <div className="mos-prompt-head">
+              <label htmlFor="lib-prompt" className="text-[13px] font-medium">
+                What should your AI team make?
+              </label>
+              <button type="button" className="mos-prompt-refine">
+                Refine
+              </button>
+            </div>
+            <Textarea id="lib-prompt" rows={3} defaultValue="A cup of masala chai on a rainy window, soft morning light, the words “Monsoon Special” on the cup." />
+            <p className="mos-prompt-said" data-tone="done">
+              <span>Refined by your AI team. Added the light and the camera angle.</span>
+              <button type="button" className="mos-prompt-undo">
+                Undo
+              </button>
+            </p>
+            <span className="text-[13px] text-fg-muted">
+              mos-prompt · mos-prompt-head · mos-prompt-refine · mos-prompt-said (data-tone done or error) · mos-prompt-undo;
+              data-busy=&quot;true&quot; while refining. The working part is PromptBox (components/prompt-box.tsx).
+            </span>
+          </div>
         </Section>
 
         <Section

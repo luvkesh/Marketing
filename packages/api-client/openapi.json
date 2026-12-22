@@ -37188,6 +37188,172 @@
         "title": "PromotionSuggestionOut",
         "type": "object"
       },
+      "PromptRefinementIn": {
+        "properties": {
+          "links": {
+            "description": "Links the person added; given to the writer as text, never opened.",
+            "items": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Links",
+            "type": "array"
+          },
+          "max_length": {
+            "default": 2000,
+            "description": "The most characters the text box takes.",
+            "maximum": 4000.0,
+            "minimum": 20.0,
+            "title": "Max Length",
+            "type": "integer"
+          },
+          "pictures": {
+            "default": 0,
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Pictures",
+            "type": "integer"
+          },
+          "purpose": {
+            "description": "What the words are for: a picture, a video, a post, or anything else.",
+            "enum": [
+              "picture",
+              "video",
+              "post",
+              "general"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "videos": {
+            "default": 0,
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Videos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purpose",
+          "text"
+        ],
+        "title": "PromptRefinementIn",
+        "type": "object"
+      },
+      "PromptRefinementOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The instruction, once done.",
+            "title": "Prompt"
+          },
+          "purpose": {
+            "enum": [
+              "picture",
+              "video",
+              "post",
+              "general"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "said": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the writer made clearer, in a sentence or two.",
+            "title": "Said"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "working",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "status",
+          "prompt",
+          "said",
+          "reason",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "PromptRefinementOut",
+        "type": "object"
+      },
+      "PromptWriterState": {
+        "properties": {
+          "ready": {
+            "description": "Whether Refine can be pressed (the writer is switched on).",
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ready"
+        ],
+        "title": "PromptWriterState",
+        "type": "object"
+      },
       "ProposalDecision": {
         "properties": {
           "accept": {
@@ -95104,6 +95270,201 @@
         "summary": "Restore Profile",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-refinements": {
+      "post": {
+        "description": "Asks the prompt writer to rewrite the words (202): follow it with GET until it is\n``done`` (the instruction is in ``prompt``) or ``failed``. 409 ``writer_not_ready`` while\nthe writer is being tested; 422 ``words_required`` for only spaces.",
+        "operationId": "ask_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptRefinementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptRefinementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Prompt Refinement",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-refinements/{refinement_id}": {
+      "get": {
+        "operationId": "get_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements__refinement_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "refinement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refinement Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptRefinementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Prompt Refinement",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-writer": {
+      "get": {
+        "operationId": "prompt_writer_state_api_v1_orgs__org_id__brands__brand_id__prompt_writer_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptWriterState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Prompt Writer State",
+        "tags": [
+          "creative"
         ]
       }
     },

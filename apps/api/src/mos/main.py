@@ -80,6 +80,7 @@ from mos.api.photo_post_routes import router as photo_post_router
 from mos.api.photoshoot_routes import router as photoshoot_router
 from mos.api.plan_routes import router as plan_router
 from mos.api.production_routes import router as production_router
+from mos.api.prompt_refinement_routes import router as prompt_refinement_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.query_page_routes import router as query_page_router
@@ -261,6 +262,7 @@ def create_app(
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
     app.include_router(inspiration_router)
+    app.include_router(prompt_refinement_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(draft_note_router)

@@ -53,6 +53,7 @@ with workflow.unsafe.imports_passed_through():
         MonthlyPlanActivities,
         OpportunitySuggestionActivities,
         ProfileDraftActivities,
+        PromptRefinementActivities,
         PublishActivities,
         PublishCheckActivities,
         QaTeamActivities,
@@ -162,6 +163,7 @@ with workflow.unsafe.imports_passed_through():
         ProfileDraftReport,
         ProfileDraftRunRequest,
         ProfileDraftStep,
+        PromptRefinementRunRequest,
         PublicationChangeRequest,
         PublicationState,
         PublishReport,
@@ -1468,6 +1470,44 @@ class BusinessDraftWorkflow:
                 retry_policy=DB_RETRY,
             )
         return ProfileDraftReport(draft_id=request.draft_id, status=step.status, reason=step.reason)
+
+
+PROMPT_REFINEMENT_FAILED = "The prompt writer's workflow failed; press Refine again."
+
+
+@workflow.defn(name="PromptRefinement")
+class PromptRefinementWorkflow:
+    """Has the prompt writer rewrite a person's words as an instruction for the AI
+    (prompt_refinement.py), started by the outbox relay under ``request.workflow_id``. A step
+    that fails fails the run; the text box then lets the person press Refine again."""
+
+    @workflow.run
+    async def run(self, request: PromptRefinementRunRequest) -> ProfileDraftReport:
+        try:
+            step: ProfileDraftStep = await workflow.execute_activity_method(
+                PromptRefinementActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "draft" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    PromptRefinementActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                PromptRefinementActivities.fail,
+                args=[request, PROMPT_REFINEMENT_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return ProfileDraftReport(
+            draft_id=request.refinement_id, status=step.status, reason=step.reason
+        )
 
 
 TREND_SCOUT_FAILED = "The trend scout workflow failed; ask again in a minute."

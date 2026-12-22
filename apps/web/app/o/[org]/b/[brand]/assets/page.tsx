@@ -1,8 +1,9 @@
-import { Badge, Button, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { PromptBox } from "@/components/prompt-box";
 import { can, roleIn } from "@/lib/roles";
 import { AssetUpload } from "@/components/asset-upload";
 import { api, data } from "@/lib/api";
@@ -282,9 +283,7 @@ export default async function AssetLibrary({
               <Field id="gen-title" label="Title">
                 <Input id="gen-title" name="title" maxLength={200} required />
               </Field>
-              <Field id="gen-prompt" label="Describe the image">
-                <Textarea id="gen-prompt" name="prompt" maxLength={2000} rows={3} required />
-              </Field>
+              <PromptBox purpose="picture" id="gen-prompt" name="prompt" label="Describe the image" maxLength={2000} required />
               <Field id="gen-negative" label="Avoid (optional)">
                 <Input id="gen-negative" name="negative_prompt" maxLength={2000} />
               </Field>
@@ -330,9 +329,7 @@ export default async function AssetLibrary({
               <Field id="vid-title" label="Title">
                 <Input id="vid-title" name="title" maxLength={200} required />
               </Field>
-              <Field id="vid-prompt" label="Describe the video">
-                <Textarea id="vid-prompt" name="prompt" maxLength={2000} rows={3} required />
-              </Field>
+              <PromptBox purpose="video" id="vid-prompt" name="prompt" label="Describe the video" maxLength={2000} required />
               <Field id="vid-frame" label="Start from a picture (optional)">
                 <Select id="vid-frame" name="start_version_id" defaultValue="">
                   <option value="">No picture</option>

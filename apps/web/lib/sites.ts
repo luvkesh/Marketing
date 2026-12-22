@@ -53,6 +53,31 @@ export const CHANGE_STATUS: Record<ChangeStatus, { label: string; tone: Tone }> 
   rolled_back: { label: "Rolled back", tone: "neutral" },
 };
 
+/** A site's address names the site only: the app keeps its host and drops any page path. */
+function siteOnly(address: string): boolean {
+  try {
+    const url = new URL(address.includes("://") ? address : `https://${address}`);
+    return (url.pathname === "/" || url.pathname === "") && !url.search && !url.hash;
+  } catch {
+    return true; // the API says what is wrong with an address that does not parse
+  }
+}
+
+/**
+ * What is wrong with a new site's editor account and address, or null. An address typed
+ * beside an editor account is refused, not dropped: the site's address is the account's.
+ */
+export function siteAddressProblem(account: string | null, address: string | null): string | null {
+  if (!account && !address) return "Choose the website editor account, or write the site's address.";
+  if (account && address) {
+    return "Leave the address empty when you choose an editor account: the site's address is the one the account reports. To use your own address, choose None.";
+  }
+  if (address && !siteOnly(address)) {
+    return "Write only the site's address, such as https://www.example.com, without a page, ? or #.";
+  }
+  return null;
+}
+
 /** Statuses on the way to the site: the workflow is still working on it. */
 export const IN_FLIGHT: ReadonlySet<ChangeStatus> = new Set(["queued", "awaiting_approval", "unknown"]);
 
@@ -79,6 +104,42 @@ export function patternWords(pattern: string): string {
 export function zoneText(zone: Pick<Zone, "kind" | "pattern" | "source">): string {
   const what = zone.kind === "resource" ? `${zone.pattern.replaceAll("_", " ")} files` : patternWords(zone.pattern);
   return `${what} (${SOURCE_LABEL[zone.source]})`;
+}
+
+/**
+ * The zones as listed: an area that is always protected and also protected by the CMS is one
+ * line naming both ("every page under /cart (always protected, protected by the CMS)"), with
+ * both reasons. Zones the brand added stay on their own line, since each can be removed.
+ */
+export function zoneLines<Z extends Pick<Zone, "kind" | "pattern" | "source" | "reason" | "id">>(
+  zones: readonly Z[],
+): { key: string; text: string; reason: string; zone: Z | null }[] {
+  const out: { key: string; what: string; sources: Zone["source"][]; reasons: string[]; zone: Z | null }[] = [];
+  const fixed = new Map<string, (typeof out)[number]>();
+  for (const z of zones) {
+    const what = z.kind === "resource" ? `${z.pattern.replaceAll("_", " ")} files` : patternWords(z.pattern);
+    if (z.source === "brand") {
+      out.push({ key: `brand-${z.id ?? z.pattern}`, what, sources: [z.source], reasons: [z.reason.trim()], zone: z });
+      continue;
+    }
+    const key = `${z.kind}-${what}`;
+    const line = fixed.get(key);
+    if (line) {
+      if (!line.sources.includes(z.source)) line.sources.push(z.source);
+      const reason = z.reason.trim();
+      if (reason && !line.reasons.includes(reason)) line.reasons.push(reason);
+      continue;
+    }
+    const added = { key, what, sources: [z.source], reasons: [z.reason.trim()].filter(Boolean), zone: null };
+    fixed.set(key, added);
+    out.push(added);
+  }
+  return out.map((l) => ({
+    key: l.key,
+    text: `${l.what} (${l.sources.map((s) => SOURCE_LABEL[s]).join(", ")})`,
+    reason: l.reasons.map((r) => (/[.!?]$/.test(r) ? r : `${r}.`)).join(" "),
+    zone: l.zone,
+  }));
 }
 
 /** Why a page is protected, as sentences: "Cart pages hold orders in progress. It covers every

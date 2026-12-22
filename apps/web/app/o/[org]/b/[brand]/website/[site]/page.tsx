@@ -15,7 +15,7 @@ import {
   WRITER_ROLES,
   ZONE_ROLES,
   changeKindLabel,
-  zoneText,
+  zoneLines,
   zoneWhy,
 } from "@/lib/sites";
 
@@ -234,11 +234,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           </p>
         </Disclosure>
         <ul className="flex flex-col gap-1 text-[13px]">
-          {site.zones.map((z) => (
-            <li key={`${z.source}-${z.kind}-${z.pattern}`} className="flex flex-wrap items-center gap-2" data-testid="zone">
-              <span className="font-medium">{zoneText(z)}</span>
-              <span className="text-fg-muted">{z.reason}</span>
-              {z.id && canGovern ? (
+          {zoneLines(site.zones).map(({ key, text, reason, zone: z }) => (
+            <li key={key} className="flex flex-wrap items-center gap-2" data-testid="zone">
+              <span className="font-medium">{text}</span>
+              <span className="text-fg-muted">{reason}</span>
+              {z?.id && canGovern ? (
                 <ActionForm
                   action={removeZone.bind(null, org, brand, siteId, z.id)}
                   submitLabel="Remove"
@@ -254,14 +254,19 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
             action={addZone.bind(null, org, brand, siteId)}
             submitLabel="Add protected area"
             resetOnSuccess
-            className="flex flex-wrap items-end gap-3"
+            className="flex flex-col gap-3"
           >
-            <Field id="pattern" label="Path" hint="For example /offers/** (everything under /offers) or **/careers.">
-              <Input id="pattern" name="pattern" required maxLength={200} />
-            </Field>
-            <Field id="reason" label="Why">
-              <Input id="reason" name="reason" required maxLength={300} />
-            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="pattern" label="Path">
+                <Input id="pattern" name="pattern" required maxLength={200} aria-describedby="pattern-example" />
+              </Field>
+              <Field id="reason" label="Why">
+                <Input id="reason" name="reason" required maxLength={300} />
+              </Field>
+            </div>
+            <p id="pattern-example" className="text-[12px] text-fg-muted">
+              For example /offers/** (everything under /offers) or **/careers.
+            </p>
           </ActionForm>
         ) : null}
       </Card>

@@ -285,3 +285,9 @@ export function tileState(
         : "None yet";
   }
 }
+
+/** Why an offer's link is refused before it is sent, or null: Google takes only https:// links. */
+export function offerLinkProblem(link: string): string | null {
+  if (!link) return null;
+  return /^https:\/\/[^\s/?#]+\.[^\s]+$/i.test(link) ? null : "The link to use the offer must start with https://.";
+}

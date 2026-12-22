@@ -13,6 +13,8 @@ import {
   findingField,
   patternWords,
   previewDocument,
+  siteAddressProblem,
+  zoneLines,
   zoneText,
   zoneWhy,
 } from "@/lib/sites";
@@ -160,5 +162,32 @@ describe("the checks' overall result", () => {
   it("keeps a clean pass closed and a failure open", () => {
     expect(checksSummary(qa("passed", "passed"))).toEqual({ label: "Passed", tone: "success", open: false });
     expect(checksSummary(qa("failed", "failed", "warned"))).toEqual({ label: "Failed", tone: "danger", open: true });
+  });
+});
+
+describe("the protected areas list", () => {
+  it("names an area protected twice once, with both sources and reasons", () => {
+    const zones = [
+      { id: null, kind: "path" as const, pattern: "**/cart/**", source: "default" as const, reason: "Cart pages hold orders" },
+      { id: null, kind: "path" as const, pattern: "/cart/**", source: "platform" as const, reason: "The CMS keeps it." },
+      { id: null, kind: "path" as const, pattern: "**/privacy", source: "default" as const, reason: "Legal" },
+      { id: "z1", kind: "path" as const, pattern: "/cart/**", source: "brand" as const, reason: "Ours" },
+    ];
+    const lines = zoneLines(zones);
+    expect(lines.map((l) => [l.text, l.reason, l.zone?.id ?? null])).toEqual([
+      ["every page under /cart (always protected, protected by the CMS)", "Cart pages hold orders. The CMS keeps it.", null],
+      ["every page ending in /privacy (always protected)", "Legal.", null],
+      ["every page under /cart (added by the brand)", "Ours.", "z1"],
+    ]);
+  });
+});
+
+describe("a new site's account and address", () => {
+  it("refuses an address typed beside an editor account instead of dropping it", () => {
+    expect(siteAddressProblem("acc", "https://typed.example")).toMatch(/^Leave the address empty/);
+    expect(siteAddressProblem("acc", null)).toBeNull();
+    expect(siteAddressProblem(null, "https://www.example.com")).toBeNull();
+    expect(siteAddressProblem(null, "https://www.example.com/about")).toMatch(/^Write only the site's address/);
+    expect(siteAddressProblem(null, null)).toMatch(/^Choose the website editor account/);
   });
 });

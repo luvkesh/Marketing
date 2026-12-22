@@ -8,7 +8,7 @@ import type { components } from "@mos/api-client";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { DAYS } from "@/lib/listing";
+import { DAYS, offerLinkProblem } from "@/lib/listing";
 
 type Body = components["schemas"]["ListingUpdateIn"];
 type Change = Body["change"];
@@ -41,9 +41,8 @@ export async function postOffer(org: string, brand: string, account: string, _pr
   if (!text(form, "title") || !text(form, "summary")) return { error: "Give the offer a title and say what it is." };
   if (!starts || !ends) return { error: "Say the offer's first and last day." };
   const link = text(form, "redeem_url");
-  if (link && !/^https:\/\/\S+$/i.test(link)) {
-    return { error: "The link to use the offer must start with https://." };
-  }
+  const linkProblem = offerLinkProblem(link);
+  if (linkProblem) return { error: linkProblem };
   return ask(org, brand, account, {
     kind: "offer",
     title: text(form, "title"),

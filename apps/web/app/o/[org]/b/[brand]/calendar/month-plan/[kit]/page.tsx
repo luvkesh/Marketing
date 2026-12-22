@@ -16,6 +16,7 @@ import {
   KIT_IN_PROGRESS,
   KIT_STATUS,
   KIT_STEPS,
+  makeAllLabel,
   outcomeLine,
   STEP_STATUS,
   usableItems,
@@ -67,10 +68,25 @@ export default async function MonthPlan({
   const posts = [...(k.plan?.items ?? [])].sort((a, b) =>
     `${a.day} ${a.time}`.localeCompare(`${b.day} ${b.time}`),
   );
-  const toMake = posts.map((p) => p.entry_id).filter((e): e is string => !!e && !making.has(e));
-  const themes = new Map(
-    (k.strategy?.pillars ?? []).map((p) => [p.key, p.name]),
+  const candidates = posts.map((p) => p.entry_id).filter((e): e is string => !!e && !making.has(e));
+  // Posts that already have a brief (a draft, in review or approved) are left as they are,
+  // so the button counts only the posts still to make.
+  const briefed = new Set(
+    (
+      await Promise.all(
+        candidates.map((entry) =>
+          client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+              params: { path: { org_id: org, brand_id: brand }, query: { calendar_entry_id: entry, limit: 5 } },
+            })
+            .then((r) => (r.data ?? []).some((b) => b.status !== "rejected") ? [entry] : []),
+        ),
+      )
+    ).flat(),
   );
+  const toMake = candidates.filter((e) => !briefed.has(e));
+  // Theme names: the kit's own strategy and the approved strategies over the month.
+  const themes = new Map(Object.entries(k.pillar_names ?? {}));
 
   return (
     <>
@@ -119,7 +135,7 @@ export default async function MonthPlan({
             {toMake.length > 0 && canDecide ? (
               <ActionForm
                 action={makeAllPosts.bind(null, org, brand, toMake)}
-                submitLabel={`Have your AI team make all ${toMake.length} posts`}
+                submitLabel={makeAllLabel(toMake.length)}
                 pendingLabel="Asking…"
                 className="mp-go mt-3 flex flex-col gap-2"
                 wrapLabel

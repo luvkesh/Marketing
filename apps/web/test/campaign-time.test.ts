@@ -29,6 +29,12 @@ describe("campaignTime before and after the start day", () => {
       percent: 0,
     });
   });
+  it("says a planned campaign starts today on its first day (t2-9)", () => {
+    expect(campaignTime(c("2026-12-22", "2027-01-31", "planned"), "2026-12-22")).toEqual({
+      label: "Starts today: press Start to run it",
+      percent: 0,
+    });
+  });
   it("asks to start a planned campaign whose start day has passed, with no progress bar", () => {
     expect(campaignTime(c("2026-12-01", "2027-01-31", "planned"), "2026-12-22")).toEqual({
       label: "Its start day has passed: press Start to run it",
@@ -76,6 +82,20 @@ describe("campaignProblem", () => {
       detail: { start_date: "2027-01-01", end_date: "2027-06-30", name: "World Cup 2027 season" },
     };
     expect(campaignProblem(error).error).toBe("A sub-campaign must run inside 1 Jan 2027 to 30 Jun 2027, the dates of World Cup 2027 season.");
+  });
+  it("names each post new dates would leave outside (t2-2)", () => {
+    const error = {
+      status: 422,
+      code: "posts_outside_dates",
+      title: "2 posts are planned outside these dates (28 Mar 2027 to 30 Mar 2027): move or cancel them on the Calendar first, or choose dates that hold every post",
+      detail: [
+        { id: "a", topic: "Match day: before MI vs CSK", day: "2027-03-28" },
+        { id: "b", topic: "Match day: before RCB vs KKR", day: "2027-03-30" },
+      ],
+    };
+    const state = campaignProblem(error);
+    expect(state.error).toMatch(/^2 posts are planned outside these dates/);
+    expect(state.details).toEqual(["28 Mar 2027: Match day: before MI vs CSK", "30 Mar 2027: Match day: before RCB vs KKR"]);
   });
 });
 

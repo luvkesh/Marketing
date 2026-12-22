@@ -11700,14 +11700,15 @@ export interface paths {
         /**
          * Ask For Plan
          * @description Ask the provider to move the organization to a plan from the price list (``org.update``:
-         *     the Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the
+         *     the Super Admin and admins, on every brand: 403 ``all_brands_required`` for someone
+         *     limited to some brands). Asking again changes the open ask. 404 for a plan not in the
          *     price list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.
          */
         put: operations["ask_for_plan_api_v1_orgs__org_id__plan_request_put"];
         post?: never;
         /**
          * Withdraw Plan Request
-         * @description Take back the open ask (404 when there is none).
+         * @description Take back the open ask (404 when there is none). Only for people on every brand.
          */
         delete: operations["withdraw_plan_request_api_v1_orgs__org_id__plan_request_delete"];
         options?: never;
@@ -19652,6 +19653,11 @@ export interface components {
              */
             created_at: string;
             /**
+             * Editable
+             * @default false
+             */
+            editable: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -19684,6 +19690,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Editable
+             * @default false
+             */
+            editable: boolean;
             /**
              * Id
              * Format: uuid
@@ -24341,6 +24352,8 @@ export interface components {
         };
         /** MyMembership */
         MyMembership: {
+            /** Brand Ids */
+            brand_ids?: string[] | null;
             /**
              * Organization Id
              * Format: uuid
@@ -30065,6 +30078,8 @@ export interface components {
         };
         /** RolesOut */
         RolesOut: {
+            /** Base Permissions */
+            base_permissions?: string[];
             /** Built In */
             built_in: components["schemas"]["BuiltInRoleOut"][];
             /** Custom */

@@ -4,7 +4,7 @@ Two twin objects stand in for the API's and the connectors worker's: what one pu
 submits or changes, the other reads. Uses the running Redis (settings.redis_url) under a key
 prefix of its own."""
 
-import pickle
+import json
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
@@ -102,11 +102,18 @@ async def test_email_state_round_trips() -> None:
 
 def test_stored_state_builds_only_twin_classes() -> None:
     class Evil:
-        def __reduce__(self) -> tuple[object, tuple[str]]:
-            return (print, ("ran",))
+        pass
 
-    with pytest.raises(pickle.UnpicklingError):
-        shared.load(SimulatedEmail(), ("_provider",), pickle.dumps({"_provider": Evil()}))
+    with pytest.raises(shared.StateError):
+        shared.dump(type("T", (), {"_provider": Evil()})(), ("_provider",))
+    for foreign in ("os:system", "subprocess:Popen", "builtins:eval", "mos.core.config:Settings"):
+        stored = json.dumps({"_provider": {"$dc": foreign, "f": {}}}).encode()
+        with pytest.raises(shared.StateError):
+            shared.load(SimulatedEmail(), ("_provider",), stored)
+    # A twin module's name that is not a class (a function) is refused as well.
+    func = json.dumps({"_provider": {"$dc": "mos.connectors.simulated.shared:dump", "f": {}}})
+    with pytest.raises(shared.StateError):
+        shared.load(SimulatedEmail(), ("_provider",), func.encode())
 
 
 async def test_a_page_a_person_edits_in_the_cms_reads_edited_everywhere() -> None:

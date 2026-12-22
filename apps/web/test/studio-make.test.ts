@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The Studio's creation box action, against a stand-in API: what it sends and what it takes back.
 const calls: { method: string; url: string; body?: unknown }[] = [];
 let failCalendar = false;
+let videoEnds: string | null = null;
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("next/navigation", () => ({ redirect: () => undefined }));
@@ -13,7 +14,14 @@ vi.mock("@/lib/api", () => ({
       if (url.endsWith("/calendar-entries") && failCalendar) {
         return { error: { code: "invalid_request", title: "Request validation failed", status: 422 } };
       }
+      if (url.endsWith("/assets/videos")) {
+        return { data: { asset: { id: "a", title: "A boat" }, job: { id: "j", status: "queued", error_kind: null }, reused: false, version: null } };
+      }
       return { data: { id: `id-${calls.length}`, asset: { id: "a", title: "T" }, reused: false, version: null } };
+    },
+    GET: async (url: string) => {
+      calls.push({ method: "GET", url });
+      return { data: { id: "j", status: videoEnds ?? "running", error_kind: videoEnds === "unavailable" ? "overloaded" : null } };
     },
     DELETE: async (url: string) => {
       calls.push({ method: "DELETE", url });
@@ -39,6 +47,7 @@ describe("the Studio creation box action", () => {
   beforeEach(() => {
     calls.length = 0;
     failCalendar = false;
+    videoEnds = null;
   });
 
   it("sends the words whole, and refuses more than a post keeps instead of cutting them", async () => {
@@ -76,5 +85,21 @@ describe("the Studio creation box action", () => {
     const made = calls.filter((c) => c.method === "POST" && c.url.endsWith("/inspirations")).length;
     expect(made).toBe(2);
     expect(calls.filter((c) => c.method === "DELETE")).toHaveLength(2);
+  });
+
+  it("says a video could not be started instead of \"Started\"", async () => {
+    const form = () => {
+      const f = new FormData();
+      f.set("make", "video");
+      f.set("words", "A boat at night");
+      return f;
+    };
+    expect((await makeFromBox("o", "b", {}, form())).ok).toMatch(/^Started "A boat"/);
+    videoEnds = "unavailable";
+    const ended = await makeFromBox("o", "b", {}, form());
+    expect(ended.ok).toBeUndefined();
+    expect(ended.error).toBe(
+      "The video could not be started. The video maker is not available right now. Try again in a few minutes. Nothing was charged.",
+    );
   });
 });

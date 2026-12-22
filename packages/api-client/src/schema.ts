@@ -1665,6 +1665,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Version Upload
+         * @description The file never reached storage: the version ends as cancelled, and a new asset with
+         *     nothing else in it is archived so the library lists no empty card.
+         */
+        post: operations["cancel_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/complete": {
         parameters: {
             query?: never;
@@ -5297,6 +5318,26 @@ export interface paths {
         get: operations["get_document_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents/{document_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Upload
+         * @description The file never reached storage: the document ends as cancelled and leaves the list.
+         */
+        post: operations["cancel_upload_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -40186,6 +40227,39 @@ export interface operations {
             };
         };
     };
+    cancel_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     complete_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__complete_post: {
         parameters: {
             query?: never;
@@ -48016,6 +48090,39 @@ export interface operations {
         };
     };
     get_document_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_upload_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__cancel_post: {
         parameters: {
             query?: never;
             header?: never;

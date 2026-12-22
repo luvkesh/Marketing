@@ -499,3 +499,86 @@ async def test_the_database_keeps_versions_consistent(
         with pytest.raises(DBAPIError):  # archived or superseded, never deleted
             async with tenant_session(ctx, test_db.app_maker) as session:
                 await session.execute(text(statement), {"id": version["id"], "asset": asset["id"]})
+
+
+async def _start(client: AsyncClient, b: dict[str, str], title: str) -> dict[str, Any]:
+    r = await client.post(
+        f"{b['base']}/assets",
+        json={
+            "title": title,
+            "kind": "image",
+            "filename": "p.png",
+            "content_type": "image/png",
+            "size_bytes": 100,
+        },
+        headers=auth(b["owner"]),
+    )
+    assert r.status_code == 201, r.text
+    started: dict[str, Any] = r.json()
+    return started
+
+
+async def test_an_upload_that_never_reached_storage_leaves_no_empty_card(
+    client: AsyncClient, test_db: DbHandles, brand: dict[str, str]
+) -> None:
+    """t5-1: a failed or cancelled upload left a "No checked version yet" card for good."""
+    b = brand
+    started = await _start(client, b, "Sent nowhere")
+    version_id = started["version"]["id"]
+    cancel = f"{b['base']}/asset-versions/{version_id}/cancel"
+
+    # Another organization cannot end it.
+    other_owner = new_sub()
+    other_org = await new_org(client, other_owner)
+    other_brand = await first_brand(client, other_owner, other_org["id"])
+    other = f"/api/v1/orgs/{other_org['id']}/brands/{other_brand}/asset-versions/{version_id}"
+    assert (await client.post(f"{other}/cancel", headers=auth(other_owner))).status_code == 404
+
+    done = await client.post(cancel, headers=auth(b["owner"]))
+    assert done.status_code == 200, done.text
+    assert (done.json()["status"], done.json()["status_reason"]) == ("rejected", "upload_cancelled")
+    # Again is the same answer, not an error.
+    assert (await client.post(cancel, headers=auth(b["owner"]))).status_code == 200
+    listed = await client.get(f"{b['base']}/assets", headers=auth(b["owner"]))
+    assert started["asset"]["id"] not in [a["id"] for a in listed.json()]
+    asset = await client.get(
+        f"{b['base']}/assets/{started['asset']['id']}", headers=auth(b["owner"])
+    )
+    assert asset.json()["status"] == "archived"
+
+    ctx = OrgContext(UUID(b["org"]), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        actions = set(
+            await session.scalars(
+                select(AuditEvent.action).where(AuditEvent.entity_id == UUID(version_id))
+            )
+        )
+    assert "asset_version.upload_cancelled" in actions
+
+    # A version that has its file is not cancelled.
+    _, kept = await upload(client, b, picture())
+    refused = await client.post(
+        f"{b['base']}/asset-versions/{kept['id']}/cancel", headers=auth(b["owner"])
+    )
+    assert refused.status_code == 409
+
+
+async def test_an_upload_left_unfinished_ends_at_the_next_upload(
+    client: AsyncClient, test_db: DbHandles, brand: dict[str, str]
+) -> None:
+    """A tab closed mid-upload: once its address has long expired, the next upload ends it."""
+    b = brand
+    left = await _start(client, b, "Tab closed")
+    fresh = await _start(client, b, "Still uploading")
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE asset_version SET created_at = now() - interval '1 day' WHERE id = :id"),
+            {"id": left["version"]["id"]},
+        )
+    await _start(client, b, "Next one")
+    listed = [
+        a["id"] for a in (await client.get(f"{b['base']}/assets", headers=auth(b["owner"]))).json()
+    ]
+    assert left["asset"]["id"] not in listed
+    # One still within its upload time is left alone.
+    assert fresh["asset"]["id"] in listed

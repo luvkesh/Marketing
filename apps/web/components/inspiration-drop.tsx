@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 
-import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
+import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { INSPIRATION_TAG, SOURCES } from "@/lib/inspirations";
 
 type Ticket =
@@ -23,6 +23,10 @@ interface Actions {
   }) => Promise<Ticket>;
   complete: (versionId: string) => Promise<string | null>;
   status: (versionId: string) => Promise<string>;
+  /** Why the checks refused a picture, in words. */
+  refusal?: (versionId: string) => Promise<string | null>;
+  /** The picture never reached storage: the empty upload is taken back. */
+  cancel?: (versionId: string) => Promise<void>;
   keep: (file: { assetId: string; title: string; source: string; note: string | null }) => Promise<string | null>;
 }
 
@@ -97,7 +101,10 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
       for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
       body.append("file", file);
       const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-      if (!sent?.ok) return setError("The picture could not be sent to storage. Try again.");
+      if (!sent?.ok) {
+        await actions.cancel?.(ticket.versionId).catch(() => undefined);
+        return setError("The picture could not be sent to storage. Try again.");
+      }
       const problem = await actions.complete(ticket.versionId);
       if (problem) return setError(problem);
       let status = "verifying";
@@ -106,7 +113,10 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
         status = await actions.status(ticket.versionId);
       }
       if (status !== "stored" && status !== "duplicate") {
-        return setError(status === "rejected" ? "The checks refused the picture." : "The picture could not be checked. Try again.");
+        const why = status === "rejected" ? await actions.refusal?.(ticket.versionId).catch(() => null) : null;
+        return setError(
+          status === "rejected" ? `The checks refused the picture.${why ? ` ${why}` : ""}` : "The picture could not be checked. Try again.",
+        );
       }
       const kept = await actions.keep({ assetId: ticket.assetId, title, source, note });
       if (kept) return setError(kept);
@@ -114,6 +124,8 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
       form.reset();
       setDone(`Added "${title}". Tick it when you ask your AI team for a post.`);
       router.refresh();
+    } catch {
+      setError(UPLOAD_UNREACHABLE);
     } finally {
       setBusy(false);
     }

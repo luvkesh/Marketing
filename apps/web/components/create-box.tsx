@@ -55,6 +55,10 @@ interface Actions {
   }) => Promise<Ticket>;
   complete: (versionId: string) => Promise<string | null>;
   status: (versionId: string) => Promise<string>;
+  /** Why the checks refused a file, in words. */
+  refusal?: (versionId: string) => Promise<string | null>;
+  /** A file that never reached storage: the empty upload is taken back. */
+  cancel?: (versionId: string) => Promise<void>;
   kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
   owned: (assetId: string) => Promise<string | null>;
   make: (prev: FormState, form: FormData) => Promise<FormState>;
@@ -214,16 +218,24 @@ export function CreateBox({
     for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
     body.append("file", f.file);
     const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-    if (!sent?.ok) return `${f.file.name} could not be sent to storage. Try again.`;
+    if (!sent?.ok) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return `${f.file.name} could not be sent to storage. Try again.`;
+    }
     const problem = await actions.complete(ticket.versionId);
-    if (problem) return problem;
+    if (problem) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return problem;
+    }
     let status = "verifying";
     for (let i = 0; i < 60 && IN_PROGRESS.has(status); i++) {
       await new Promise((r) => setTimeout(r, i < 5 ? 500 : 2000));
       status = await actions.status(ticket.versionId);
     }
     if (status !== "stored" && status !== "duplicate") {
-      return status === "rejected" ? `The checks refused ${f.file.name}.` : `${f.file.name} could not be checked. Try again.`;
+      if (status !== "rejected") return `${f.file.name} could not be checked. Try again.`;
+      const why = await actions.refusal?.(ticket.versionId).catch(() => null);
+      return `The checks refused ${f.file.name}.${why ? ` ${why}` : ""}`;
     }
     // A file the brand already had is kept once: the earlier copy is the one to use.
     const kept = await actions.kept(ticket.versionId);

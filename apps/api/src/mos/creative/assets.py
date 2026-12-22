@@ -13,7 +13,7 @@ deleted from storage and records why. Every step is audited.
 
 import hashlib
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID
 
@@ -226,6 +226,7 @@ async def start_upload(
             {"allowed": list(UPLOADABLE)},
         )
     _check_file(limits, kind, content_type, size_bytes)
+    await _sweep_abandoned(session, ctx, store, limits, brand_id)
     actor_type, actor_id = actor(ctx)
     asset = CreativeAsset(
         organization_id=ctx.org_id,
@@ -260,6 +261,64 @@ async def start_upload(
         size_bytes=size_bytes,
     )
     return asset, version, upload
+
+
+#: Why a version that never got its file ended (the person's upload failed or stopped).
+CANCELLED: Final = "upload_cancelled"
+
+
+async def cancel_upload(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, brand_id: UUID, version_id: UUID
+) -> AssetVersion:
+    """The browser could not send the file (a dropped connection, storage refused it): the
+    version waiting for it ends, and a new asset with nothing else in it is archived, so
+    the library shows no empty card and a new try starts clean. Cancelling again is a no-op."""
+    version = await get_version(session, brand_id, version_id)
+    if version.status == "rejected" and version.status_reason == CANCELLED:
+        return version
+    if version.status != "awaiting_upload":
+        raise ProblemError(409, "invalid_state", f"version is {version.status}")
+    await _end_unsent(session, ctx, store, brand_id, version)
+    return version
+
+
+async def _end_unsent(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, brand_id: UUID, v: AssetVersion
+) -> None:
+    v.status, v.status_reason = "rejected", CANCELLED
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "asset_version.upload_cancelled",
+        "asset_version",
+        v.id,
+        {"brand_id": str(brand_id), "asset_id": str(v.asset_id)},
+    )
+    await _archive_if_empty(session, ctx, brand_id, v)
+    # Bytes that arrived after all are not kept: nothing checked them.
+    await store.delete(v.storage_key)
+
+
+async def _sweep_abandoned(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, limits: UploadLimits, brand_id: UUID
+) -> None:
+    """Uploads the browser never finished (the tab was closed) whose upload address has long
+    expired end as cancelled when the brand next uploads, so their empty cards go away."""
+    cutoff = datetime.now(UTC) - timedelta(seconds=2 * limits.url_ttl_seconds)
+    stale = await session.scalars(
+        select(AssetVersion)
+        .where(
+            AssetVersion.brand_id == brand_id,
+            AssetVersion.origin == "uploaded",
+            AssetVersion.status == "awaiting_upload",
+            AssetVersion.created_at < cutoff,
+        )
+        .limit(50)
+        .with_for_update(skip_locked=True)
+    )
+    for v in list(stale):
+        await _end_unsent(session, ctx, store, brand_id, v)
 
 
 async def start_version(

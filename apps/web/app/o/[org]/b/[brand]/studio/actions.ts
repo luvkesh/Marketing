@@ -13,7 +13,7 @@ import { selfApproveTicked } from "@/lib/approvals";
 import { entryFields } from "@/lib/calendar";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { withOffset } from "@/lib/publishing";
-import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS } from "@/lib/assets";
+import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS, type VideoJob, videoEndedWords } from "@/lib/assets";
 import {
   allLinks,
   inspirationCount,
@@ -705,6 +705,28 @@ export async function fixQaFindings(
 }
 
 /**
+ * Waits a few seconds for the provider's job to start: when it ended instead (refused, not
+ * available, over budget), why; null once it runs or is still waiting its turn.
+ */
+async function videoStartEnded(
+  client: Awaited<ReturnType<typeof api>>,
+  org: string,
+  brand: string,
+  job: VideoJob,
+): Promise<string | null> {
+  let now: VideoJob = job;
+  for (let i = 0; i < 8 && now.status === "queued"; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    const got = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-jobs/{job_id}", {
+      params: { path: { ...path(org, brand), job_id: job.id } },
+    });
+    if (!got.data) return null;
+    now = got.data;
+  }
+  return now.status === "queued" || now.status === "running" || now.status === "succeeded" ? null : videoEndedWords(now);
+}
+
+/**
  * The Studio's one creation box: a post, a picture or a video from the words, the links and
  * the files (already uploaded and checked) a person gave. Pictures follow the pictures given;
  * a video starts from the first picture; a post covers the words, the links and the pictures
@@ -783,6 +805,9 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
       return {
         ok: `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`,
       };
+    // The provider's job starts a moment later: one that could not start is said, not "Started".
+    const ended = result.data.job ? await videoStartEnded(client, org, brand, result.data.job) : null;
+    if (ended) return { error: ended };
     return {
       ok: result.data.reused
         ? `"${result.data.asset.title}" is already being made from the same words.`

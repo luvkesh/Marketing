@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Check, Plus, Sparkles } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
+import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { formatNanos } from "@/lib/costs";
 import {
   type Look,
@@ -42,6 +42,10 @@ interface Actions {
   >;
   complete: (versionId: string) => Promise<string | null>;
   status: (versionId: string) => Promise<string>;
+  /** Why the checks refused a photo, in words. */
+  refusal?: (versionId: string) => Promise<string | null>;
+  /** A photo that never reached storage: the empty upload is taken back. */
+  cancel?: (versionId: string) => Promise<void>;
   own: (assetId: string) => Promise<string | null>;
   make: (request: {
     sourceVersionId: string;
@@ -188,11 +192,22 @@ export function PhotoShoot({
     for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
     body.append("file", file);
     const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-    if (!sent?.ok) return fail("The photo could not be sent. Check your connection and try again.");
+    if (!sent?.ok) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return fail("The photo could not be sent. Check your connection and try again.");
+    }
     const problem = await actions.complete(ticket.versionId);
-    if (problem) return fail(problem);
+    if (problem) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return fail(problem);
+    }
     setStep("Checking your photo…");
     const status = await checked(actions.status, ticket.versionId);
+    if (status === "rejected") {
+      // Why, when the checks say (too big, not really a picture).
+      const why = await actions.refusal?.(ticket.versionId).catch(() => null);
+      if (why) return fail(why);
+    }
     if (status !== "stored") return fail(REFUSED[status] ?? "The photo is still being checked. Try again in a moment.");
     const owned = await actions.own(ticket.assetId);
     if (owned) return fail(owned);
@@ -206,6 +221,15 @@ export function PhotoShoot({
   }
 
   async function submit(form: HTMLFormElement) {
+    try {
+      await shoot(form);
+    } catch {
+      // The server could not be reached: the step ends, so the button comes back.
+      fail(UPLOAD_UNREACHABLE);
+    }
+  }
+
+  async function shoot(form: HTMLFormElement) {
     if (chosen.size === 0) return void fail("Choose at least one look.");
     setError(null);
     setPictures([]);

@@ -455,6 +455,17 @@ async def complete_version_upload(
     return out
 
 
+@router.post("/asset-versions/{version_id}/cancel", response_model=AssetVersionOut)
+async def cancel_version_upload(
+    version_id: UUID, s: Write, maker: Maker, store: Store
+) -> AssetVersionOut:
+    """The file never reached storage: the version ends as cancelled, and a new asset with
+    nothing else in it is archived so the library lists no empty card."""
+    async with tenant_session(s.ctx, maker) as session:
+        version = await assets.cancel_upload(session, s.ctx, store, s.brand_id, version_id)
+        return AssetVersionOut.model_validate(version)
+
+
 @router.get("/asset-versions/{version_id}", response_model=AssetVersionOut)
 async def get_asset_version(version_id: UUID, s: Read, maker: Maker) -> AssetVersionOut:
     async with tenant_session(s.ctx, maker) as session:

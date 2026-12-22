@@ -188,6 +188,10 @@ async def test_people_decide_and_the_rule_stays_on_record(
     )
     assert handled["escalated_because"] == by_id["c-2"]["escalated_because"]
     assert handled["note"] == "Called"
+    # Sending the same category back (the form's current value) keeps the rule's name on it.
+    again = {"status": "handled", "category": "escalate"}
+    same = await t.made("owner", "POST", f"/comments/{legal}/decision", again)
+    assert (same["category"], same["categorized_by"]) == ("escalate", "rule")
 
     bad = await t.call("owner", "POST", f"/comments/{legal}/decision", {"status": "replied"})
     assert bad.status_code == 422
@@ -204,6 +208,7 @@ async def test_people_decide_and_the_rule_stays_on_record(
         )
     assert actions == [
         "community.comments.ingested",
+        "community.comment.decided",
         "community.comment.decided",
         "community.comment.decided",
     ]

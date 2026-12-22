@@ -81,8 +81,8 @@ describe("the creation box", () => {
     expect(modelsFor(list, "picture")).toEqual({ list: list.slice(0, 2), first: "picture_standard" });
     expect(modelsFor(list, "video").first).toBe("video_best");
     expect(modelsFor(list, "post")).toEqual({ list: [], first: undefined });
-    expect(modelLine(list[2]!)).toBe("150 credits each 5 seconds · About 10 to 20 seconds");
-    expect(modelLine(model({ credits: 1400 }))).toBe("1,400 credits a picture · About 10 to 20 seconds");
+    expect(modelLine(list[2]!)).toBe("Nano Banana 2 · 150 credits each 5 seconds · About 10 to 20 seconds");
+    expect(modelLine(model({ credits: 1400, models: [] }))).toBe("1,400 credits a picture · About 10 to 20 seconds");
   });
 
   it("counts what a post must cover", () => {

@@ -12,6 +12,7 @@ What each says about quality and speed is the providers' own description and our
 them, in plain words; it is not a measured score.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final, Literal
 
@@ -154,3 +155,25 @@ def choice(key: str) -> MediaChoice:
     if found is None:
         raise ChoiceUnavailableError(key)
     return found
+
+
+_RANK: Final[dict[Effort, int]] = {"fast": 0, "standard": 1, "best": 2}
+
+
+def worth_offering(
+    choices: list[MediaChoice], credits_of: Callable[[MediaChoice], int]
+) -> list[MediaChoice]:
+    """The choices left once any that is both lower and no cheaper than another of its kind
+    is dropped, so the credits always rise with the effort. Kling (Best video, 150 credits
+    each 5 seconds) costs less than Luma's Draft and Standard: where it is set up, it is the
+    one video choice; where it is not, Luma's two are offered."""
+    return [
+        c
+        for c in choices
+        if not any(
+            o.kind == c.kind
+            and _RANK[o.effort] > _RANK[c.effort]
+            and credits_of(o) <= credits_of(c)
+            for o in choices
+        )
+    ]

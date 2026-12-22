@@ -86,6 +86,17 @@ def _prices_for(images: list[MediaRoute], videos: list[MediaRoute]) -> Any:
     return parse_prices({"version": 99, "currency": "USD", "read_on": "2026-12-22", "models": rows})
 
 
+def test_a_level_both_worse_and_dearer_is_not_offered() -> None:
+    prices = price_list.load().actions
+    every = list(CHOICES)
+    kept = [c.key for c in media_choices.worth_offering(every, lambda c: prices[c.action])]
+    assert kept == ["picture_fast", "picture_standard", "picture_best", "video_best"]
+    # Without Kling, Luma's two levels are offered, dearer as they get better.
+    luma = [c for c in every if c.key != "video_best"]
+    kept = [c.key for c in media_choices.worth_offering(luma, lambda c: prices[c.action])]
+    assert kept[-2:] == ["video_fast", "video_standard"]
+
+
 def test_a_choice_uses_only_its_models_in_its_order() -> None:
     g = live_like()
     keys = [c.key for c in g.choices()]
@@ -130,14 +141,13 @@ async def t(client: AsyncClient, test_db: DbHandles) -> Team:
 async def test_the_picker_lists_each_model_with_credits_and_takes_one(t: Team) -> None:
     listed = (await t.call("viewer", "GET", "/media-models")).json()
     by = {m["key"]: m for m in listed}
-    # Locally the practice models stand in for every choice.
-    assert list(by) == [c.key for c in CHOICES]
+    # Locally the practice models stand in for every choice. Kling (Best) costs less than
+    # Luma's Draft and Standard, so those two are not offered: credits rise with the effort.
+    assert list(by) == [c.key for c in CHOICES if c.key not in ("video_fast", "video_standard")]
     assert [(by[k]["credits"], by[k]["credits_per"]) for k in by] == [
         (10, "picture"),
         (20, "picture"),
         (35, "picture"),
-        (700, "5 seconds"),
-        (1400, "5 seconds"),
         (150, "5 seconds"),
     ]
     assert [k for k, m in by.items() if m["default"]] == ["picture_standard", "video_best"]

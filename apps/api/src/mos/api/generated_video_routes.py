@@ -177,7 +177,10 @@ async def list_media_models(s: Read, media: Media) -> list[MediaModelOut]:
     offered = media.choices()
     out: list[MediaModelOut] = []
     for kind in ("picture", "video"):
-        mine = [c for c in offered if c.kind == kind]
+        # Credits rise with the effort: a level both worse and dearer is not offered.
+        mine = media_choices.worth_offering(
+            [c for c in offered if c.kind == kind], lambda c: actions[c.action]
+        )
         default = next(
             (c.key for c in mine if c.key == media_choices.DEFAULT[kind]),
             mine[0].key if mine else None,

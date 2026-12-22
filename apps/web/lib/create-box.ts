@@ -95,10 +95,10 @@ export function modelsFor(models: readonly MediaModel[], make: Make): { list: Me
   return { list, first: (list.find((m) => m.default) ?? list[0])?.key };
 }
 
-/** One line on a model: what it costs in credits and how long it takes. */
+/** One line on a model: which model makes it, what it costs in credits and how long it takes. */
 export function modelLine(m: MediaModel): string {
   const per = m.credits_per === "picture" ? "a picture" : "each 5 seconds";
-  return `${m.credits.toLocaleString("en-IN")} credits ${per} · ${m.speed}`;
+  return [m.models[0], `${m.credits.toLocaleString("en-IN")} credits ${per}`, m.speed].filter(Boolean).join(" · ");
 }
 
 /** How many inspirations a post from the box needs: the words, each link and each picture. */

@@ -43,8 +43,13 @@ export async function ResultsOverview({
     if (over.demo ?? realm === "demo") q.set("sample", "1");
     return `${base}?${q.toString()}`;
   };
-  const trendOf = (kpi: string) =>
-    `${base}?${new URLSearchParams({ trend: kpi, by: days > 31 ? "week" : "day", from: found.first_day, to: found.last_day, data: realm }).toString()}#trend-heading`;
+  // The trend keeps this switch and period in the address, so the numbers here stay as they are.
+  const trendOf = (kpi: string) => {
+    const q = new URLSearchParams({ trend: kpi, by: days > 31 ? "week" : "day", from: found.first_day, to: found.last_day, data: realm });
+    q.set("days", String(days));
+    if (realm === "demo") q.set("sample", "1");
+    return `${base}?${q.toString()}#trend-heading`;
+  };
   const [first, ...rest] = found.items;
   return (
     <section aria-labelledby="overview-heading" className="mb-10 flex flex-col gap-5">

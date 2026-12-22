@@ -46,9 +46,12 @@ permissions:
   contents: read
   id-token: write
 
+# One run at a time. A push waits for the run before it, and only the newest push waits. A run
+# of every video started by hand does not wait, or the next push to main would take its place
+# in the queue: it stops the run before it and makes that run's videos too.
 concurrency:
   group: videos
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && inputs.only == '' }}
 
 env:
   SHARDS: 6

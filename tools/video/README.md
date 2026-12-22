@@ -95,7 +95,9 @@ A push makes only the film the app plays. The 4K master and the social films are
 the workflow is started by hand with **formats** ticked (with **only**, for a few ids): they
 take about two and a half times as long, and a film that was posted does not change with the
 app. They stay listed in the manifest under the path they were made in until they are made
-again. Without the bucket's settings the files are kept as workflow artifacts instead.
+again. A run of every video started by hand stops the run before it, and makes that run's
+videos too; one with **only** waits its turn, and a push to `main` may take its place while it
+waits. Without the bucket's settings the files are kept as workflow artifacts instead.
 
 ## Not checked here
 

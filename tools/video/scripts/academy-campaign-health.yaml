@@ -32,7 +32,7 @@ chapters:
               - { text: { en: "So is the campaign healthy?", hi: "तो क्या कैंपेन सेहतमंद है?" }, small: true, line: 2 }
         say:
           - en: Priya has good news. Google says your ad account is one hundred percent optimised.
-            hi: प्रिया अच्छी ख़बर लाई है। गूगल कहता है कि आपका विज्ञापन अकाउंट सौ प्रतिशत ऑप्टिमाइज़्ड है।
+            hi: प्रिया अच्छी ख़बर लाई है। गूगल कहता है कि आपका ऐड अकाउंट सौ प्रतिशत ऑप्टिमाइज़्ड है।
             speak: { en: "[Priya](/pɹˈiə/) has good news. Google says your ad account is one hundred percent optimised." }
           - en: Here is the catch. You can reach one hundred percent by dismissing every single recommendation!
             hi: पर एक पेच है। सौ प्रतिशत तक आप हर एक सुझाव ठुकराकर भी पहुँच सकते हैं!
@@ -68,14 +68,14 @@ chapters:
             title: { en: "Four questions of campaign health", hi: "कैंपेन की सेहत के चार सवाल" }
             items:
               - { icon: hourglass, text: { en: "Is it still settling in after launch?", hi: "क्या यह लॉन्च के बाद अभी जम ही रहा है?" }, accent: { en: "settling in", hi: "जम ही रहा है" }, tone: do, line: 0 }
-              - { icon: chart-column, text: { en: "Is your yardstick on track?", hi: "क्या आपका पैमाना राह पर है?" }, tone: do, line: 1 }
+              - { icon: chart-column, text: { en: "Is your yardstick on track?", hi: "क्या आपका पैमाना पटरी पर है?" }, tone: do, line: 1 }
               - { icon: search, text: { en: "Which days are final, which are estimates?", hi: "कौन-से दिन पक्के हैं, कौन-से अनुमान?" }, tone: do, line: 2 }
               - { icon: shield-check, text: { en: "Did any day spend past its limit?", hi: "क्या किसी दिन सीमा से ज़्यादा ख़र्च हुआ?" }, tone: do, line: 3 }
         say:
           - en: A healthy campaign answers four questions. One. Is it still settling in after launch?
             hi: एक सेहतमंद कैंपेन चार सवालों के जवाब देता है। पहला। क्या यह लॉन्च के बाद अभी जम ही रहा है?
           - en: Two. Is the yardstick you chose on track?
-            hi: दूसरा। क्या आपका चुना हुआ पैमाना राह पर है?
+            hi: दूसरा। क्या आपका चुना हुआ पैमाना पटरी पर है?
           - en: Three. Which days are final, and which are still estimates? A missing day is never a zero.
             hi: तीसरा। कौन-से दिन पक्के हैं, और कौन-से अभी अनुमान हैं? जो दिन ग़ायब है, वह कभी शून्य नहीं होता।
             say_as: { estimates: noun }
@@ -115,13 +115,13 @@ chapters:
           data:
             title: { en: "Two ways to ask about health", hi: "सेहत के बारे में पूछने के दो तरीक़े" }
             left:
-              label: { en: "Vague", hi: "अधूरा" }
+              label: { en: "Vague", hi: "गोलमोल" }
               text: { en: "“How is my campaign doing?”", hi: "“मेरा कैंपेन कैसा चल रहा है?”" }
               note: { en: "You get a feeling", hi: "जवाब में बस एक एहसास" }
               line: 0
             right:
               label: { en: "Directed", hi: "साफ़ दिशा" }
-              text: { en: "“What is our cost per click on Google this week, against last week? Which days are still estimates? Say what you cannot see.”", hi: "“इस हफ़्ते गूगल पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के सामने? कौन-से दिन अभी अनुमान हैं? जो तुम नहीं देख सकते, वह भी बताओ।”" }
+              text: { en: "“What is our cost per click on Google this week, against last week? Which days are still estimates? Say what you cannot see.”", hi: "“इस हफ़्ते गूगल पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के मुक़ाबले? कौन-से दिन अभी अनुमान हैं? जो तुम नहीं देख सकते, वह भी बताओ।”" }
               accent: { en: "Say what you cannot see", hi: "जो तुम नहीं देख सकते, वह भी बताओ" }
               line: 1
             verdict: { text: { en: "Yardstick, two periods, estimates, gaps", hi: "पैमाना, दो अवधि, अनुमान, कमियाँ" }, line: 2 }
@@ -131,8 +131,8 @@ chapters:
             hi: अब AI से पूछिए। मेरा कैंपेन कैसा चल रहा है, पूछेंगे तो बस एक एहसास मिलेगा। अच्छा, या कुछ ख़ास नहीं।
             speak: { hi: "अब ए आई से पूछिए। मेरा कैंपेन कैसा चल रहा है, पूछेंगे तो बस एक एहसास मिलेगा। अच्छा, या कुछ ख़ास नहीं।" }
           - en: A director asks for a diagnosis. The yardstick, this week against last week, which days are still estimates, and what the AI cannot see.
-            hi: डायरेक्टर जाँच माँगता है। पैमाना, यह हफ़्ता पिछले हफ़्ते के सामने, कौन-से दिन अभी अनुमान हैं, और AI क्या नहीं देख सकता।
-            speak: { hi: "डायरेक्टर जाँच माँगता है। पैमाना, यह हफ़्ता पिछले हफ़्ते के सामने, कौन-से दिन अभी अनुमान हैं, और ए आई क्या नहीं देख सकता।" }
+            hi: डायरेक्टर जाँच माँगता है। पैमाना, यह हफ़्ता पिछले हफ़्ते के मुक़ाबले, कौन-से दिन अभी अनुमान हैं, और AI क्या नहीं देख सकता।
+            speak: { hi: "डायरेक्टर जाँच माँगता है। पैमाना, यह हफ़्ता पिछले हफ़्ते के मुक़ाबले, कौन-से दिन अभी अनुमान हैं, और ए आई क्या नहीं देख सकता।" }
             say_as: { estimates: noun }
           - en: Now the answer has to show its numbers, and admit its gaps.
             hi: अब जवाब को अपने आँकड़े दिखाने होंगे, और अपनी कमियाँ माननी होंगी।
@@ -158,7 +158,7 @@ chapters:
             title: { en: "A diagnosis that admits its gaps", hi: "ऐसी जाँच, जो अपनी कमियाँ मानती है" }
             handle: AutoGrow X
             messages:
-              - { from: us, text: { en: "What is our cost per click on Google this week, against last week?", hi: "इस हफ़्ते गूगल पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के सामने?" }, time: "09:05", line: 0 }
+              - { from: us, text: { en: "What is our cost per click on Google this week, against last week?", hi: "इस हफ़्ते गूगल पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के मुक़ाबले?" }, time: "09:05", line: 0 }
               - { from: them, text: { en: "Cost per click (what you pay, on average, each time someone clicks) is ₹23.40 so far this week. Two of these days are still the platform's estimate, so it may change. There is no number for last week, so I cannot compare yet.", hi: "Cost per click (हर क्लिक पर औसतन आप जो देते हैं) इस हफ़्ते अब तक ₹23.40 है। इनमें से दो दिन अभी प्लैटफ़ॉर्म का अनुमान हैं, इसलिए यह बदल सकता है। पिछले हफ़्ते का कोई आँकड़ा नहीं है, इसलिए अभी तुलना नहीं कर सकता।" }, time: "09:05", line: 0 }
             callouts:
               - { icon: search, text: { en: "Estimates, said out loud", hi: "अनुमान, साफ़ बताए गए" }, line: 1 }
@@ -166,7 +166,7 @@ chapters:
             source: "Example chat, example numbers"
         say:
           - en: Here is an example answer, with example numbers. Cost per click so far this week, with the term explained in brackets.
-            hi: यह रहा जवाब का एक उदाहरण, उदाहरण के आँकड़ों के साथ। इस हफ़्ते अब तक हर क्लिक की क़ीमत, और उस शब्द का मतलब कोष्ठक में।
+            hi: यह रहा जवाब का एक उदाहरण, उदाहरण के आँकड़ों के साथ। इस हफ़्ते अब तक हर क्लिक की क़ीमत, और उस शब्द का मतलब ब्रैकेट में।
           - en: It says two days are still estimates, so the number may change.
             hi: वह बताता है कि दो दिन अभी अनुमान हैं, इसलिए आँकड़ा बदल सकता है।
             say_as: { estimates: noun }
@@ -232,8 +232,8 @@ chapters:
         caption: { en: "Ads: spend checks on every day", hi: "Ads: हर दिन के ख़र्च की जाँच" }
         say:
           - en: Question four, back on Ads. Spend checks compare every day with the most your campaigns were allowed to spend. Today it says, no day has spent past what was reserved.
-            hi: चौथा सवाल, वापस Ads पर। Spend checks हर दिन की तुलना उस रक़म से करता है, जितना आपके कैंपेन ज़्यादा से ज़्यादा ख़र्च कर सकते थे। आज यह कहता है, किसी दिन तय रक़म से ज़्यादा ख़र्च नहीं हुआ।
-            speak: { hi: "चौथा सवाल, वापस ऐड्स पर। स्पेंड चेक्स हर दिन की तुलना उस रक़म से करता है, जितना आपके कैंपेन ज़्यादा से ज़्यादा ख़र्च कर सकते थे। आज यह कहता है, किसी दिन तय रक़म से ज़्यादा ख़र्च नहीं हुआ।" }
+            hi: चौथा सवाल, वापस Ads पर। Spend checks हर दिन के ख़र्च को उस रक़म से मिलाता है, जो आपके कैंपेन ज़्यादा से ज़्यादा ख़र्च कर सकते थे। आज यह कहता है, किसी दिन तय रक़म से ज़्यादा ख़र्च नहीं हुआ।
+            speak: { hi: "चौथा सवाल, वापस ऐड्स पर। स्पेंड चेक्स हर दिन के ख़र्च को उस रक़म से मिलाता है, जो आपके कैंपेन ज़्यादा से ज़्यादा ख़र्च कर सकते थे। आज यह कहता है, किसी दिन तय रक़म से ज़्यादा ख़र्च नहीं हुआ।" }
           - en: And a campaign made on Google directly, outside this app, is allowed nothing. So its spending is flagged here.
             hi: और जो कैंपेन सीधे गूगल पर, इस ऐप के बाहर बनाया गया हो, उसे कुछ भी ख़र्च करने की छूट नहीं है। इसलिए उसका ख़र्च यहाँ पकड़ा जाता है।
         steps:
@@ -249,7 +249,7 @@ chapters:
             title: { en: "Your weekly health check", hi: "आपकी हफ़्तेवार सेहत जाँच" }
             steps:
               - { icon: hourglass, title: { en: "Settling in?", hi: "जम रहा है?" }, note: { en: "Then only a pause", hi: "तो सिर्फ़ रोकना" }, line: 0 }
-              - { icon: chart-column, title: { en: "Yardstick", hi: "पैमाना" }, note: { en: "Against what you expected", hi: "आपकी उम्मीद के सामने" }, line: 0 }
+              - { icon: chart-column, title: { en: "Yardstick", hi: "पैमाना" }, note: { en: "Against what you expected", hi: "आपकी उम्मीद के मुक़ाबले" }, line: 0 }
               - { icon: search, title: { en: "Final or estimate", hi: "पक्का या अनुमान" }, note: { en: "Day by day", hi: "दिन-दर-दिन" }, line: 0 }
               - { icon: shield-check, title: { en: "Spend checks", hi: "Spend checks" }, note: { en: "No day past its limit", hi: "कोई दिन सीमा के पार नहीं" }, line: 0 }
               - { icon: badge-check, title: { en: "One decision", hi: "एक फ़ैसला" }, note: { en: "Keep, or pause", hi: "चलने दें, या रोकें" }, best: true, line: 1 }
@@ -271,10 +271,10 @@ chapters:
             kicker: { en: "Health, not a score", hi: "स्कोर नहीं, सेहत" }
             lines:
               - { text: { en: "A score is an opinion about your settings.", hi: "स्कोर आपकी सेटिंग के बारे में एक राय है।" }, line: 0 }
-              - { text: { en: "Health is your goal, on track.", hi: "सेहत है आपका लक्ष्य, राह पर।" }, accent: { en: "on track", hi: "राह पर" }, line: 0 }
+              - { text: { en: "Health is your goal, on track.", hi: "सेहत यानी आप लक्ष्य की राह पर हैं।" }, accent: { en: "on track", hi: "राह पर" }, line: 0 }
               - { text: { en: "Next: the one question Meta asks first", hi: "आगे: वह एक सवाल, जो मेटा सबसे पहले पूछता है" }, small: true, line: 1 }
         say:
           - en: A score is an opinion about your settings. Health is your goal, on track.
-            hi: स्कोर आपकी सेटिंग के बारे में एक राय है। सेहत है आपका लक्ष्य, राह पर।
+            hi: स्कोर आपकी सेटिंग के बारे में बस एक राय है। सेहत का मतलब है, आप अपने लक्ष्य की राह पर हैं।
           - en: Next, Meta. It asks you one question before anything else. Answer it carelessly, and it finds you the wrong people, very efficiently.
-            hi: अगले पाठ में, मेटा। वह किसी भी चीज़ से पहले आपसे एक सवाल पूछता है। लापरवाही से जवाब दीजिए, और वह बड़ी कुशलता से आपके लिए ग़लत लोग ढूँढ लाता है।
+            hi: अगले पाठ में, मेटा। वह किसी भी चीज़ से पहले आपसे एक सवाल पूछता है। लापरवाही से जवाब दिया, तो वह बड़ी सफ़ाई से आपके लिए ग़लत लोग ढूँढ लाएगा।

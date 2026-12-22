@@ -1,4 +1,5 @@
 import {
+  CurrencyPicker,
   AiBadge,
   Badge,
   Button,
@@ -14,6 +15,7 @@ import {
   RangeChoice,
   ScanChecklist,
   Select,
+  SiteLogo,
   StepBar,
   StepRail,
   Textarea,
@@ -43,6 +45,8 @@ import {
   type StepKey,
   adAccountShown,
   adPlatformLabel,
+  competitorLogoPath,
+  logoSourcesOf,
   nextStep,
   previousStep,
   progressOf,
@@ -573,7 +577,7 @@ export default async function Setup({
               <ul className="flex flex-col divide-y divide-border">
                 {ideas.map((idea) => (
                   <li key={idea.name} className="flex items-center gap-3 py-3">
-                    <Art name="sparkles" size={40} />
+                    <SiteLogo sources={logoSourcesOf(idea.domain)} fallback={<Art name="sparkles" size={40} />} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{idea.name}</p>
                       <p className="line-clamp-2 text-[13px] text-fg-muted">{[idea.domain, idea.why].filter(Boolean).join(" · ")}</p>
@@ -598,7 +602,7 @@ export default async function Setup({
             <ul className="flex flex-col divide-y divide-border" aria-label="Your competitors">
               {competitors.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-3">
-                  <Art name="binoculars" size={40} />
+                  <SiteLogo sources={logoSourcesOf(c.domains[0], competitorLogoPath(org, brand, c.id))} fallback={<Art name="binoculars" size={40} />} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{c.name}</p>
                     <p className="truncate text-[13px] text-fg-muted">
@@ -695,11 +699,7 @@ export default async function Setup({
                 <Input id="ad_display_name" name="display_name" maxLength={200} />
               </Field>
               <Field id="ad_currency" label="Currency the account pays in">
-                <Select id="ad_currency" name="currency" defaultValue={currency}>
-                  {[...new Set(COUNTRIES.map((c) => c.currency))].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </Select>
+                <CurrencyPicker id="ad_currency" name="currency" defaultValue={currency} />
               </Field>
             </div>
           </ActionForm>

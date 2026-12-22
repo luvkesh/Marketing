@@ -292,7 +292,7 @@ chapters:
             hi: और आपकी मंज़ूरी के बिना कुछ भी बाहर नहीं जाता।
         steps:
           - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
-          - { do: ring, target: { role: heading, name: Made by your AI team }, line: 0 }
+          - { do: ring, target: { role: heading, name: Make something }, line: 0 }
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true } }
           - { do: zoom, target: { role: heading, name: Inspirations, exact: true }, scale: 1.4, line: 1 }
           - { do: zoom, scale: 1, line: 2 }

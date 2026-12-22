@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { CurrencyPicker, Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 
 import { MoreFields } from "@/components/more-fields";
 
@@ -184,7 +184,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
               </Field>
               <div className="grid grid-cols-[5rem_1fr_1fr] gap-3">
                 <Field id="currency" label="Currency">
-                  <Input id="currency" name="currency" defaultValue={currency} required pattern="[A-Za-z]{3}" maxLength={3} />
+                  <CurrencyPicker id="currency" name="currency" defaultValue={currency} />
                 </Field>
                 <Field id="price" label="Price">
                   <Input id="price" name="price" inputMode="decimal" placeholder="1299.00" />

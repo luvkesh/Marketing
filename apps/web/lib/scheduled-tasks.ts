@@ -82,6 +82,17 @@ export const PERMISSION_LABEL: Record<string, string> = {
   "approvals.decide": "approve requests",
 };
 
+/**
+ * Why this person may not change a task: their role lacks the kind's permission, or (with
+ * it) someone else set the task up, which also needs `reports.write` (the API's `others`).
+ */
+export function cantChangeText(task: Pick<Task, "permission">, rights: ReadonlySet<string>): string {
+  if (!rights.has(task.permission)) {
+    return `Your role can\u2019t change this task: it needs permission to ${PERMISSION_LABEL[task.permission] ?? task.permission}.`;
+  }
+  return "Someone else set this up: only they, or a person who may edit reports, can change it.";
+}
+
 export const TASK_STATUS: Record<Task["status"], { label: string; tone: Tone }> = {
   active: { label: "Active", tone: "success" },
   paused: { label: "Paused", tone: "warning" },

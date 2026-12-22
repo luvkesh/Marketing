@@ -56,7 +56,7 @@ export default async function WriteMasterPage({
       </p>
       {!canWrite ? (
         <InlineAlert title="Your role reads content here">
-          Owners, admins and marketers write the main version.{" "}
+          Your Super Admin, admins and marketers write the main version.{" "}
           <Link className="text-accent hover:underline" href={`${base}/briefs/${brief.id}`}>
             Back to the brief
           </Link>

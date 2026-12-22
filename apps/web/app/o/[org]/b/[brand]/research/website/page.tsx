@@ -165,7 +165,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                 </label>
               </ActionForm>
             ) : (
-              <p className="text-[13px]">Only owners can have the website read.</p>
+              <p className="text-[13px]">Only your Super Admin can have the website read.</p>
             )}
           </Card>
 

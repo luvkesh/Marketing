@@ -348,7 +348,7 @@ export default async function Approvals({
                 </dl>
               </Disclosure>
               {a.status === "pending" && !canDecide ? (
-                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+                <p className="text-[13px] text-fg-muted">Your Super Admin, admins and approvers decide these.</p>
               ) : a.status === "pending" && mine(a) && a.you_may_self_approve ? (
                 <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id={`self-${a.id}`} />
               ) : a.status === "pending" && mine(a) ? (

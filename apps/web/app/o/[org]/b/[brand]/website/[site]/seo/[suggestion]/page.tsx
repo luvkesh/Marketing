@@ -231,7 +231,7 @@ function ProposalCard({
             </details>
           </div>
         ) : (
-          <p className="text-[13px] text-fg-muted">Owners, admins and marketers decide on suggestions.</p>
+          <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers decide on suggestions.</p>
         )
       ) : (
         <p className="text-[13px] text-fg-muted">

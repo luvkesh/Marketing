@@ -54,7 +54,7 @@ export const en = {
   "prefs.currency.field": "Default currency",
   "prefs.currency.saved": "The default currency is now {currency}.",
   "prefs.currency.invalid": "Choose a currency.",
-  "prefs.currency.readonly": "{org} works in {currency}. Owners and admins can change it.",
+  "prefs.currency.readonly": "{org} works in {currency}. Your Super Admin and admins can change it.",
   "prefs.two_step.title": "Two-step sign-in",
   "prefs.two_step.body": "Your account is protected by a 6‑digit code from an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. It is on for everyone, so a stolen password alone can't get in.",
   "prefs.two_step.on_since": "On since {date}. Every sign-in asks for a code from your app.",
@@ -95,7 +95,7 @@ export const en = {
   "prefs.country.hint.unknown": "We do not know this country's calling code, so write phone numbers with their country code.",
   "prefs.country.saved": "The country is now {country}.",
   "prefs.country.invalid": "Choose a country.",
-  "prefs.country.readonly": "{org} works from {country}. Owners and admins can change it.",
+  "prefs.country.readonly": "{org} works from {country}. Your Super Admin and admins can change it.",
   "locale.en-IN": "English (India)",
   "locale.hi-IN": "हिन्दी (Hindi), preview",
 } as const;

@@ -7,7 +7,9 @@ import { NewScheduledTask } from "@/components/new-scheduled-task";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { resultsName } from "@/lib/kpi-names";
+import { rightsIn } from "@/lib/roles";
 import {
+  cantChangeText,
   KIND_LABEL,
   KIND_KEYS,
   MAX_ACTIVE,
@@ -68,6 +70,7 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
   const sourceName = new Map(sources.map((s) => [s.id, s.name]));
   const email = new Map(members.map((m) => [m.user_id, m.email]));
   const runsAs = (id: string) => (id === me.id ? "You" : (email.get(id) ?? "A team member"));
+  const rights = rightsIn(me, org);
   const active = tasks.filter((t) => t.status === "active").length;
   const running = runs.some((r) => r[0]?.status === "pending");
 
@@ -126,6 +129,7 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
                   runs={runs[i] ?? []}
                   description={kindByKey.get(t.kind)?.description ?? ""}
                   runsAs={runsAs(t.created_by)}
+                  cantChange={cantChangeText(t, rights)}
                   settings={taskSettings(t, {
                     kpi: (key) => kpiName.get(key) ?? key,
                     source: (id) => sourceName.get(id) ?? "A Google search account that is no longer listed",
@@ -149,6 +153,7 @@ function TaskCard({
   description,
   runsAs,
   settings,
+  cantChange,
 }: {
   org: string;
   brand: string;
@@ -158,6 +163,8 @@ function TaskCard({
   description: string;
   runsAs: string;
   settings: [string, string][];
+  /** Why this person may not change it, shown when they can't. */
+  cantChange: string;
 }) {
   const status = TASK_STATUS[t.status];
   const last = runs[0];
@@ -234,9 +241,7 @@ function TaskCard({
           />
         </div>
       ) : (
-        <p className="text-[12px] text-fg-muted">
-          Your role can&rsquo;t change this task: it needs permission to {PERMISSION_LABEL[t.permission] ?? t.permission}.
-        </p>
+        <p className="text-[12px] text-fg-muted">{cantChange}</p>
       )}
 
       <Disclosure label="Show details and past runs" openLabel="Hide details and past runs">

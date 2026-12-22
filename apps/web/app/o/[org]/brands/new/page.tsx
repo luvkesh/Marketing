@@ -47,7 +47,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
               </Field>
             </ActionForm>
           ) : (
-            <InlineAlert tone="info" title="Only owners and admins add brands.">
+            <InlineAlert tone="info" title="Only your Super Admin and admins add brands.">
               Ask one of them to add it for you.
             </InlineAlert>
           )}

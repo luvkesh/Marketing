@@ -112,7 +112,7 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
                 </ActionForm>
               ) : (
                 <p className="text-[13px] text-fg-muted">
-                  Owners and admins with access to every brand can restore a version.
+                  Your Super Admin and admins with access to every brand can restore a version.
                 </p>
               )}
             </Card>

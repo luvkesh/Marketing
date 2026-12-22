@@ -55,7 +55,7 @@ export const hi: Record<MessageKey, string> = {
   "prefs.currency.field": "डिफ़ॉल्ट मुद्रा",
   "prefs.currency.saved": "डिफ़ॉल्ट मुद्रा अब {currency} है।",
   "prefs.currency.invalid": "कोई मुद्रा चुनें।",
-  "prefs.currency.readonly": "{org} {currency} में काम करता है। इसे मालिक और एडमिन बदल सकते हैं।",
+  "prefs.currency.readonly": "{org} {currency} में काम करता है। इसे आपके सुपर एडमिन और एडमिन बदल सकते हैं।",
   "prefs.two_step.title": "दो-चरण साइन-इन",
   "prefs.two_step.body": "आपका खाता आपके फ़ोन के ऑथेंटिकेटर ऐप (जैसे Google Authenticator या Microsoft Authenticator) के 6 अंकों के कोड से सुरक्षित है। यह सबके लिए चालू है, इसलिए सिर्फ़ चोरी हुए पासवर्ड से कोई अंदर नहीं आ सकता।",
   "prefs.two_step.on_since": "{date} से चालू है। हर साइन-इन पर आपके ऐप का कोड माँगा जाता है।",
@@ -96,7 +96,7 @@ export const hi: Record<MessageKey, string> = {
   "prefs.country.hint.unknown": "हमें इस देश का कॉलिंग कोड नहीं पता, इसलिए फ़ोन नंबर देश कोड के साथ लिखें।",
   "prefs.country.saved": "देश अब {country} है।",
   "prefs.country.invalid": "कोई देश चुनें।",
-  "prefs.country.readonly": "{org} {country} से काम करता है। इसे मालिक और एडमिन बदल सकते हैं।",
+  "prefs.country.readonly": "{org} {country} से काम करता है। इसे आपके सुपर एडमिन और एडमिन बदल सकते हैं।",
   "locale.en-IN": "English (India)",
   "locale.hi-IN": "हिन्दी (प्रीव्यू)",
 };

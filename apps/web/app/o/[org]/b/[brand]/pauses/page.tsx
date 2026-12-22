@@ -200,7 +200,7 @@ export default async function PauseSwitches({
           </>
         ) : (
           <p className="text-[13px] text-fg-muted">
-            Only owners and admins can pause or lift a pause here. Anyone can use the emergency stop.
+            Only your Super Admin and admins can pause or lift a pause here. Anyone can use the emergency stop.
           </p>
         )}
       </div>

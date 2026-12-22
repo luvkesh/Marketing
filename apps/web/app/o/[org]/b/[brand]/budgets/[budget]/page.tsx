@@ -146,7 +146,7 @@ export default async function BudgetDetail({
             </h2>
             <p className="text-[13px] text-fg-muted">
               When the spending the ad platforms report reaches this hard limit, its running campaigns are paused. They stay
-              paused for the rest of the period unless an owner raises the limit.
+              paused for the rest of the period unless your Super Admin raises the limit.
             </p>
             <ul className="flex flex-col gap-2" data-testid="budget-stops">
               {stops.map((s) => (
@@ -297,7 +297,7 @@ export default async function BudgetDetail({
               Lowering the limit, making it hard or protecting it applies at once.{" "}
               {isOwner
                 ? "Raising the limit, making it soft or taking its protection off asks you to confirm a second factor."
-                : "Only an owner can raise the limit, make it soft or take its protection off."}
+                : "Only your Super Admin can raise the limit, make it soft or take its protection off."}
             </p>
             <ActionForm
               action={changeBudget.bind(null, org, brand, { id: b.id, currency: b.currency, version: b.version })}

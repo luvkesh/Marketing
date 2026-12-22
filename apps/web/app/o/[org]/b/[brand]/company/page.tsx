@@ -80,7 +80,7 @@ export default async function CompanyProfile({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="min-w-0">
           {!canWrite ? (
-            <p className="mb-4 text-[13px] text-fg-muted">Owners, admins and marketers change the profile.</p>
+            <p className="mb-4 text-[13px] text-fg-muted">Your Super Admin, admins and marketers change the profile.</p>
           ) : null}
           <fieldset disabled={!canWrite} className="contents">
           <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save profile">

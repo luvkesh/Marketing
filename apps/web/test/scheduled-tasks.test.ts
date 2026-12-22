@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   cadenceSentence,
+  cantChangeText,
   calendarDay,
   chosenKpis,
   digestPayload,
@@ -27,6 +28,19 @@ const form = (fields: Record<string, string | string[]>): FormData => {
 };
 
 const weekly = { kind: "results_report", cadence: "weekly", weekday: "1", time_of_day: "09:00", timezone: "Asia/Kolkata" };
+
+describe("why a task can't be changed", () => {
+  it("names the missing permission, or that someone else set it up", () => {
+    const viewer = new Set(["analytics.read", "knowledge.read"]);
+    expect(cantChangeText({ permission: "knowledge.write" }, viewer)).toBe(
+      "Your role can\u2019t change this task: it needs permission to change research and knowledge.",
+    );
+    // A viewer may see results: what they lack for someone else's results summary is report editing.
+    expect(cantChangeText({ permission: "analytics.read" }, viewer)).toBe(
+      "Someone else set this up: only they, or a person who may edit reports, can change it.",
+    );
+  });
+});
 
 describe("cadenceSentence", () => {
   it("says when it runs in the API's words, with the zone in words", () => {

@@ -46,7 +46,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
           </p>
         ) : (
           <p className="text-sm" data-testid="payee">
-            No UPI ID yet. {canSetPayee ? "Add yours to start making links." : "Ask an owner to add it: only owners can."}
+            No UPI ID yet. {canSetPayee ? "Add yours to start making links." : "Ask your Super Admin to add it: only they can."}
           </p>
         )}
         {canSetPayee ? (

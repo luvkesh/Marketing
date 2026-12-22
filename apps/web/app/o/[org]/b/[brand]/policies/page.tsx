@@ -456,7 +456,7 @@ export default async function PolicyRules({
             <p className="text-fg-muted">
               {view.can_change
                 ? "Saving asks you to confirm it's you with your sign-in code."
-                : "You can read the rules. Owners and admins with access to every brand change them."}
+                : "You can read the rules. Your Super Admin and admins with access to every brand change them."}
             </p>
           </Card>
         </div>

@@ -44,14 +44,14 @@ export default async function EmergencyStop({
         <h1 className="text-2xl font-semibold">Emergency stop</h1>
         <p className="mt-2 text-sm text-fg-muted">
           Stops everything in {organization.name}: neither the AI nor a person can start anything new that reaches the
-          outside world (posts, replies, messages, ads, budget changes) until an owner or admin lifts the pause. Anyone
+          outside world (posts, replies, messages, ads, budget changes) until your Super Admin or an admin lifts the pause. Anyone
           in the team can use this. You confirm it&apos;s you with your sign-in code, and the stop is kept in the
           activity history.
         </p>
       </div>
       {stopped ? (
         <InlineAlert tone="success" title={`Everything in ${organization.name} is paused.`}>
-          An owner or admin lifts it on the Pause page once it is safe.
+          Your Super Admin or an admin lifts it on the Pause page once it is safe.
         </InlineAlert>
       ) : null}
       {whole ? (

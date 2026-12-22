@@ -170,7 +170,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
             </div>
           </ActionForm>
         ) : (
-          <p className="text-sm">Owners, admins and analysts can record payments.</p>
+          <p className="text-sm">Your Super Admin, admins and analysts can record payments.</p>
         )}
         {payments.length === 0 ? (
           <EmptyState title="No payments recorded">Money received stays empty, never zero, until one is recorded.</EmptyState>

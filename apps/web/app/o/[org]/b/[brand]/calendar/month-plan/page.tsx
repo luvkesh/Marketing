@@ -79,7 +79,7 @@ export default async function PlanMyMonth({
       {busy ? <PollRefresh seconds={5} /> : null}
 
       {!canWrite ? (
-        <p className="text-sm text-fg-muted">Owners, admins and marketers plan a month. You can open the months below.</p>
+        <p className="text-sm text-fg-muted">Your Super Admin, admins and marketers plan a month. You can open the months below.</p>
       ) : goals.length === 0 ? (
         <InlineAlert title="Add a goal first">
           A month is planned around one goal.{" "}

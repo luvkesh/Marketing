@@ -43,7 +43,7 @@ export default async function DataExportPage({
     return (
       <>
         {header}
-        <EmptyState title="Only owners can export or delete the organization's data." />
+        <EmptyState title="Only your Super Admin can export or delete the organization's data." />
       </>
     );
   }
@@ -182,7 +182,7 @@ export default async function DataExportPage({
             <>
               <p className="text-sm">
                 Every brand, its content, connections, numbers and history are deleted 30 days after you ask, and the
-                members lose access. Until then the whole organization is paused and any owner can cancel. Export
+                members lose access. Until then the whole organization is paused and your Super Admin can cancel. Export
                 first if you need a copy. The activity history is kept, as the law and our retention policy require.
               </p>
               <ActionForm

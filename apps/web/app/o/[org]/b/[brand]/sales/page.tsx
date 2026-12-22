@@ -317,7 +317,7 @@ export default async function Sales({
           {can(rights, "ingestion_keys.manage") ? (
             <ActionForm action={makeKey.bind(null, org, brand)} submitLabel={keys.length ? "Make a new key" : "Make a key"} />
           ) : (
-            <p className="text-[13px] text-fg-muted">Only an owner can make or stop keys.</p>
+            <p className="text-[13px] text-fg-muted">Only your Super Admin can make or stop keys.</p>
           )}
         </Card>
       ) : null}

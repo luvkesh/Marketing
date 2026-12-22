@@ -3,11 +3,13 @@ import { Plug } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
+import { ConnectByIdFields } from "@/components/connect-by-id-fields";
 import { ConnectTiles } from "@/components/connect-tiles";
 import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
+  accountIdHint,
   connectOffers,
   directlyConnectable,
   platformLabel,
@@ -70,7 +72,9 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           {accounts.length === 0 ? (
             <Card>
               <EmptyState icon={Plug} title="No accounts connected">
-                Connect one above, and your AI team can read its numbers and, only with your permission, post to it.
+                {canManage
+                  ? "Connect one above, and your AI team can read its numbers and, only with your permission, post to it."
+                  : "Your Super Admin or an admin connects them. Then your AI team can read their numbers and, only with your permission, post to them."}
               </EmptyState>
             </Card>
           ) : null}
@@ -193,8 +197,8 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           })}
         </div>
         <div className="flex flex-col gap-6">
-          {!canManage ? (
-            <p className="text-[13px] text-fg-muted">Owners and admins connect and disconnect accounts.</p>
+          {!canManage && accounts.length ? (
+            <p className="text-[13px] text-fg-muted">Your Super Admin or an admin connects and disconnects accounts.</p>
           ) : null}
           {canManage ? (
           <Card>
@@ -213,25 +217,9 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
               <p className="text-sm text-fg-muted">No platform can be connected this way yet.</p>
             ) : (
               <ActionForm action={connectAccount.bind(null, org, brand)} submitLabel="Connect" resetOnSuccess>
-                <Field id="platform" label="Platform">
-                  <Select id="platform" name="platform" defaultValue={connectable[0]!.platform}>
-                    {connectable.map((c) => (
-                      <option key={c.platform} value={c.platform}>
-                        {platformLabel(c.platform)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field id="display_name" label="Display name" hint="What you call it here, for example Main Instagram.">
-                  <Input id="display_name" name="display_name" required maxLength={200} />
-                </Field>
-                <Field
-                  id="account_ref"
-                  label="Account ID"
-                  hint="The platform's own ID for the page or account. For Amazon SES: region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing."
-                >
-                  <Input id="account_ref" name="account_ref" required maxLength={200} pattern="[A-Za-z0-9._:@\-]+" />
-                </Field>
+                <ConnectByIdFields
+                  options={connectable.map((c) => ({ platform: c.platform, label: platformLabel(c.platform), hint: accountIdHint(c) }))}
+                />
               </ActionForm>
             )}
           </Card>

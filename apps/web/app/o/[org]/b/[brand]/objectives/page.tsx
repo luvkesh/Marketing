@@ -93,7 +93,7 @@ export default async function Objectives({
               Slide each goal to say how much it matters. The AI uses the split to choose what to work on first.
             </p>
             {!canWrite ? (
-              <p className="text-sm text-fg-muted">Owners, admins and marketers set how much each goal matters.</p>
+              <p className="text-sm text-fg-muted">Your Super Admin, admins and marketers set how much each goal matters.</p>
             ) : active.length === 0 ? (
               <p className="text-sm text-fg-muted">Add a goal to set how much it matters.</p>
             ) : (

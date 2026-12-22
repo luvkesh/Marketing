@@ -403,7 +403,7 @@ export default async function AssetLibrary({
           </Card>
           </>
           ) : (
-            <p className="text-[13px] text-fg-muted">Owners, admins and marketers add pictures and videos.</p>
+            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers add pictures and videos.</p>
           )}
         </div>
       </div>

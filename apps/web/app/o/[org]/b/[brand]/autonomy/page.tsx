@@ -22,7 +22,7 @@ import { problemState } from "@/lib/form";
 import { channelName } from "@/lib/inbox";
 import { actionName, departmentName } from "@/lib/names";
 import { dateOnly } from "@/lib/when";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, whoCan } from "@/lib/roles";
 
 import { saveLevel } from "./actions";
 
@@ -303,7 +303,11 @@ export default async function Autonomy({
               </div>
             </form>
           </section>
-        ) : null}
+        ) : (
+          <p className="text-[13px] text-fg-muted" data-testid="autonomy-who-changes">
+            {whoCan("autonomy.manage")} change these permissions.
+          </p>
+        )}
 
         {overview.settings.length ? (
           <Card role="region" aria-label="Current levels" className="flex flex-col gap-2">

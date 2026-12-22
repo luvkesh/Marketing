@@ -5,6 +5,7 @@ import { api, data } from "@/lib/api";
 import { SELF_APPROVED_LABEL } from "@/lib/approvals";
 import { auditActionLabel, auditPerson } from "@/lib/audit-log";
 import { brandTimeZone } from "@/lib/brand-time";
+import { whoCan } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
 const ACTOR_LABEL: Record<string, string> = { agent: "AI", system: "The app", platform: "Platform team" };
@@ -32,7 +33,7 @@ export default async function AuditLog({
     return (
       <>
         <PageHeader title="Activity history" />
-        <InlineAlert tone="info" title="Owners, admins and analysts see the activity history." />
+        <InlineAlert tone="info" title={`${whoCan("audit.read")} see the activity history.`} />
       </>
     );
   }

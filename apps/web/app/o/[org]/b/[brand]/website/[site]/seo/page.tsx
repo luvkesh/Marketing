@@ -94,7 +94,7 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
           ) : site.mode !== "cms" ? (
             <InlineAlert title="This site has no website editor connected">A person changes its pages, so there is nothing to suggest here.</InlineAlert>
           ) : !canAsk ? (
-            <p className="text-[13px] text-fg-muted">Owners, admins and marketers ask for suggestions.</p>
+            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers ask for suggestions.</p>
           ) : (
             <ActionForm action={askSeo.bind(null, org, brand, siteId)} submitLabel="Ask the SEO strategist">
               <p className="text-[13px] text-fg-muted">

@@ -435,6 +435,8 @@ function fieldReason(loc: unknown[], msg: string): string {
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
 function problemDetails(code: string, detail: unknown, title?: string): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
+  // The platform's own reason for refusing a connection (a mistyped ID, a missing setup).
+  if (code === "connection_failed" && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
     if (code === "action_not_allowed" && Array.isArray(d.reasons)) {

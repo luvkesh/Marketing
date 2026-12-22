@@ -59,6 +59,29 @@ export const ROLE_PERMISSIONS: Record<string, ReadonlySet<string>> = {
   viewer: new Set(READ),
 };
 
+/** How a "who can" sentence names each built-in role (the owner role is called Super Admin). */
+const ROLE_PLURAL: Record<string, string> = {
+  owner: "your Super Admin",
+  admin: "admins",
+  marketer: "marketers",
+  approver: "approvers",
+  analyst: "analysts",
+  viewer: "viewers",
+};
+
+/**
+ * "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that
+ * hold a permission, from the matrix above so the sentence cannot drift from the rights.
+ */
+export function whoCan(permission: string): string {
+  const roles = Object.entries(ROLE_PERMISSIONS)
+    .filter(([, rights]) => rights.has(permission))
+    .map(([role]) => ROLE_PLURAL[role] ?? role);
+  if (roles.length === 0) return "People whose role allows it";
+  const text = roles.length === 1 ? roles[0]! : `${roles.slice(0, -1).join(", ")} and ${roles.at(-1)!}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** A member's rights in one organization: the permissions they hold there. */
 export type Rights = ReadonlySet<string>;
 

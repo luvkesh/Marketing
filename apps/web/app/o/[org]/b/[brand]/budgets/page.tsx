@@ -77,7 +77,7 @@ export default async function Budgets({
     <>
       <PageHeader
         title="Budgets"
-        description="Your spending limits. Money is set aside before anything runs, and nothing new starts once a hard limit is reached. What an ad platform reports it spent always counts, so a budget can show over its limit; its campaigns are then paused. Only owners create, raise or retire a budget; owners and admins can lower one."
+        description="Your spending limits. Money is set aside before anything runs, and nothing new starts once a hard limit is reached. What an ad platform reports it spent always counts, so a budget can show over its limit; its campaigns are then paused. Only your Super Admin creates, raises or retires a budget; your Super Admin and admins can lower one."
       />
       <div className="flex max-w-4xl flex-col gap-4">
         <Card
@@ -272,7 +272,7 @@ export default async function Budgets({
             </ActionForm>
           </Card>
         ) : (
-          <p className="text-[13px] text-fg-muted">Only owners make budgets.</p>
+          <p className="text-[13px] text-fg-muted">Only your Super Admin makes budgets.</p>
         )}
         {retired.length > 0 ? (
           <Card

@@ -286,7 +286,7 @@ export default async function MonthPlan({
       ) : null}
 
       {k.status === "ready" && !canDecide ? (
-        <p className="text-sm text-fg-muted">Owners, admins and marketers approve or reject a month plan.</p>
+        <p className="text-sm text-fg-muted">Your Super Admin, admins and marketers approve or reject a month plan.</p>
       ) : null}
       {k.status === "ready" && canDecide ? (
         <section

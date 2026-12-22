@@ -232,7 +232,7 @@ const PROBLEMS: Record<string, string> = {
   proposal_used: "This request was already confirmed.",
   proposal_expired: "This request expired. Ask again if you still want it.",
   proposal_not_runnable: "This request cannot be done from the chat any more. Ask again.",
-  forbidden: "Your role does not allow this. Ask an owner or admin.",
+  forbidden: "Your role does not allow this. Ask your Super Admin or an admin.",
   not_found: "This is not available any more. Start a new conversation.",
   person_required: "Only a person can use the assistant.",
 };

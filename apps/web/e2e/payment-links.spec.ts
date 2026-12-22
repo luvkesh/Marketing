@@ -16,15 +16,12 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
   // Naming where money goes asks the owner to confirm it is them.
   await payee.getByLabel("UPI ID", { exact: true }).fill("farefinders@okaxis");
   await payee.getByLabel("Name payers see").fill("Fare Finders");
+  // Save goes straight on to the second factor, and saves on the way back.
   await payee.getByRole("button", { name: "Save UPI ID" }).click();
-  await payee.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/payment-links/);
   const again = page.getByRole("region", { name: "Where payments go" });
-  await again.getByLabel("UPI ID", { exact: true }).fill("farefinders@okaxis");
-  await again.getByLabel("Name payers see").fill("Fare Finders");
-  await again.getByRole("button", { name: "Save UPI ID" }).click();
   await expect(again.getByTestId("payee")).toContainText("farefinders@okaxis");
 
   const make = page.getByRole("region", { name: "Make a link" });

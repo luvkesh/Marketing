@@ -11,15 +11,11 @@ test("emergency stop: one page pauses the whole organization after a second fact
 
   const stop = page.getByRole("region", { name: "Stop everything" });
   await stop.getByLabel("What is going wrong?").fill("Agent posting the wrong prices");
+  // The button goes straight on to the second factor, and stops everything on the way back.
   await stop.getByRole("button", { name: "Stop everything" }).click();
-  await expect(stop.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
-  await stop.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("135790");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/stop$/);
-
-  await stop.getByLabel("What is going wrong?").fill("Agent posting the wrong prices");
-  await stop.getByRole("button", { name: "Stop everything" }).click();
   await expect(page.getByText("Everything in Red Button Co is paused.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Organization paused" })).toContainText("Agent posting the wrong prices");
 

@@ -73,6 +73,9 @@ test("workflows: a run shows its task graph and can be paused and resumed", asyn
 });
 
 test("workflows: the pages update without a reload when a task moves", async ({ browser }) => {
+  // Sign-up, a seeded run and three Python helpers (each a fresh `uv run`): about 18 s alone.
+  // On a busy CI runner it ran out of the default 60 s (2026-12-22).
+  test.setTimeout(120_000);
   const page = await onboard(browser, `workflows-live-${Date.now()}@example.test`, "Lively Co", "Main");
   await openPage(page, "Review steps");
   const { org, run } = seedRun(page);

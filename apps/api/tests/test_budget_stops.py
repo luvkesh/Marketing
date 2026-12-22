@@ -142,6 +142,17 @@ async def test_overdelivery_reaching_a_hard_budget_pauses_its_campaign_until_it_
     assert "INR" not in out["reason"]
     assert out["reason"].endswith("It stays paused until you resume it, once the budget is raised.")
     assert out["budget_stop"] == "holding"
+    # A pause stored before reasons were worded for people (ISO day, "INR 1,234.56") reads
+    # like a new one while its budget holds it: written again from the stop's numbers.
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        row = await session.get(AdCampaign, UUID(c["id"]))
+        assert row is not None
+        row.reason = (
+            f"Paused: the hard budget Paid media is spent until {first.isoformat()} "
+            "(INR 40,000.00 of INR 36,000.00). It stays paused until you resume it, once the "
+            "budget is raised."
+        )
+    assert (await shown(t, c))["reason"] == out["reason"]
     # The campaign's history lists the pause no person decided, by the budget.
     r = await t.call("viewer", "GET", f"/ad-campaigns/{c['id']}/automatic-pauses")
     assert r.status_code == 200, r.text

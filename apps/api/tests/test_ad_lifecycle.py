@@ -130,6 +130,25 @@ async def test_a_running_campaign_past_its_last_day_has_ended(
     assert (await audit_kinds(test_db, t, c["id"]))[-1] == "ads.campaign.ended"
 
 
+async def test_an_ended_campaign_says_it_ended_not_why_it_was_paused(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    await budget(t, test_db)
+    _, c = await running(t, test_db, s3_store)
+    paused = (await decide(t, c)).json()
+    assert await run_decision(t, test_db, s3_store, paused) == "executed"
+    assert (await shown(t, c))["status"] == "paused"
+    yesterday = today() - timedelta(days=1)
+    await set_days(test_db, t, c, yesterday - timedelta(days=5), yesterday)
+    # Not yet marked ended by a read: it still reads ended, with its last day.
+    out = await shown(t, c)
+    assert out["status"] == "ended"
+    assert out["reason"] == f"Ended after its last day, {campaigns.day_label(yesterday)}."
+    # Why it was paused stays in its history.
+    decisions = await many(t, f"/ad-campaigns/{c['id']}/decisions")
+    assert [d["kind"] for d in decisions] == ["launch", "pause"]
+
+
 async def test_a_campaign_still_in_its_days_is_not_ended(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:

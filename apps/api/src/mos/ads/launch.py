@@ -731,7 +731,7 @@ async def end_past(
             continue
         was = c.status
         c.status = "ended"
-        c.reason = f"Ended after its last day, {campaigns.day_label(c.last_day)}."
+        c.reason = campaigns.ended_reason(c)
         c.version += 1
         await session.flush()
         await event(session, ctx, c, "ads.campaign.ended", was=was)

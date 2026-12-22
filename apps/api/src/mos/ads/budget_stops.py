@@ -369,9 +369,22 @@ async def state(
     hard budget still keeps it paused, ``lifted`` once none does (the budget was raised or
     changed, or its window is over). Nothing resumes on its own: a resume is a decision.
     None for any other campaign."""
+    return (await shown(session, c, now))[0]
+
+
+async def shown(
+    session: AsyncSession, c: AdCampaign, now: datetime | None = None
+) -> tuple[StopState | None, str | None]:
+    """A campaign's hard-budget state (``state``) and the reason it shows. While a reached
+    budget holds it, the reason is written again from that stop's own numbers, so a pause
+    stored before reasons were worded for people (ISO days, "INR 51,883.81") reads like a
+    new one. Once lifted, ``lifted_reason``; for any other campaign its stored reason."""
     if c.status != "paused" or not (c.reason or "").startswith(PAUSED_PREFIX):
-        return None
-    return "holding" if await holding(session, c, now) is not None else "lifted"
+        return None, c.reason
+    h = await holding(session, c, now)
+    if h is None:
+        return "lifted", lifted_reason(c)
+    return "holding", asker(h.stop, h.budget).paused_reason
 
 
 def lifted_reason(c: AdCampaign) -> str:

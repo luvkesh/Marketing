@@ -188,9 +188,32 @@ export async function rememberOrg(
   );
 }
 
-/** Signs one account out of this browser; the others stay signed in. */
+/**
+ * Signs one account out of this browser; the others stay signed in. Like Google's switcher,
+ * the account stays listed as signed out (its email and which businesses it opens, never a
+ * token), so its businesses offer "Sign in again" rather than "Page not found". "Sign out of
+ * all accounts" forgets every one of them.
+ */
 export async function removeAccount(slot: number): Promise<void> {
-  (await cookies()).delete(accountCookie(slot));
+  const account = (await readAccounts()).find((a) => a.slot === slot);
+  if (!account) return;
+  // Already signed out: "Remove" forgets it here altogether.
+  if (account.signedOut) {
+    (await cookies()).delete(accountCookie(slot));
+    return;
+  }
+  await writeSlot(slot, signedOutCopy(account));
+}
+
+/** What is kept of an account signed out on purpose: no token that could still be used. */
+export function signedOutCopy(account: Session): Session {
+  return {
+    accessToken: "",
+    expiresAt: 0,
+    email: account.email,
+    ...(account.subject ? { subject: account.subject } : {}),
+    ...(account.orgs ? { orgs: account.orgs } : {}),
+  };
 }
 
 /** Signs every account out of this browser. */

@@ -105,6 +105,30 @@ async def people_who(
     return {r for r in rows if r is not None}
 
 
+async def people_who_each(
+    session: AsyncSession, entity_type: str, entity_ids: Iterable[UUID], actions: Iterable[str]
+) -> dict[UUID, set[UUID]]:
+    """``people_who`` for many entities of one type in one read: each entity's people (an
+    entity nobody did ``actions`` to is left out)."""
+    ids = list(entity_ids)
+    out: dict[UUID, set[UUID]] = {}
+    if not ids:
+        return out
+    rows = await session.execute(
+        select(AuditEvent.entity_id, AuditEvent.actor_id).where(
+            AuditEvent.entity_type == entity_type,
+            AuditEvent.entity_id.in_(ids),
+            AuditEvent.action.in_(list(actions)),
+            AuditEvent.actor_type == "user",
+            AuditEvent.actor_id.is_not(None),
+        )
+    )
+    for entity_id, actor_id in rows:
+        if entity_id is not None and actor_id is not None:
+            out.setdefault(entity_id, set()).add(actor_id)
+    return out
+
+
 def visible_to(ctx: OrgContext) -> list[ColumnElement[bool]]:
     """What narrows a read of the log to this reader. Someone with every brand reads it all.
     Someone limited to some brands reads only entries that name one of them: the entry is

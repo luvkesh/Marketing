@@ -151,6 +151,9 @@ class ClaimOut(Orm):
     decided_by: UUID | None
     decided_at: datetime | None
     decision_note: str | None
+    # The signed-in person may approve or reject it: they hold claims.approve and did not
+    # write, change or send it (brand.service.claims_you_may_decide). Filled in by the list.
+    you_may_decide: bool = False
 
 
 class ClaimAction(BaseModel):

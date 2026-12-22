@@ -144,9 +144,10 @@ export function nextThings(input: NextThingsInput): NextThing[] {
  * statements sent for approval (a separate review on the Approved statements page). */
 export function waitingCounts(
   approvals: readonly unknown[] | null,
-  claims: readonly { status: string }[] | null,
+  claims: readonly { status: string; you_may_decide: boolean }[] | null,
 ): { approvals: number | null; statements: number | null; total: number } {
-  const statements = claims ? claims.filter((c) => c.status === "pending_approval").length : null;
+  // Only statements this person may decide: never one they wrote, changed or sent (rule 12).
+  const statements = claims ? claims.filter((c) => c.status === "pending_approval" && c.you_may_decide).length : null;
   return {
     approvals: approvals ? approvals.length : null,
     statements,

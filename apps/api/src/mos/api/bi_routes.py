@@ -219,7 +219,14 @@ async def decide_guideline(  # type: ignore[no-untyped-def]
 @router.get("/claims", response_model=list[ClaimOut], tags=["claims"])
 async def list_claims(s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await crud.list_rows(session, ApprovedClaim, s.brand_id, ApprovedClaim.created_at)
+        claims = list(
+            await crud.list_rows(session, ApprovedClaim, s.brand_id, ApprovedClaim.created_at)
+        )
+        may = await brand_svc.claims_you_may_decide(session, s.ctx, claims)
+        return [
+            ClaimOut.model_validate(c).model_copy(update={"you_may_decide": may[c.id]})
+            for c in claims
+        ]
 
 
 def _claim_fields(body: ClaimIn | ClaimPatch, *, exclude_unset: bool = False) -> dict[str, Any]:

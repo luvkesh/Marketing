@@ -400,6 +400,20 @@ async def _not_own_claim(
         )
 
 
+async def claims_you_may_decide(
+    session: AsyncSession, ctx: OrgContext, claims: list[ApprovedClaim]
+) -> dict[UUID, bool]:
+    """Whether the signed-in person may approve or reject each statement: a person (not an
+    agent or the app) who holds ``claims.approve`` and did not write, change or send it. The
+    same rule ``transition_claim`` enforces, so a page can leave out buttons that would fail."""
+    if ctx.actor_type != "user" or ctx.user_id is None or "claims.approve" not in ctx.permissions:
+        return {c.id: False for c in claims}
+    writers = await audit.people_who_each(
+        session, "approved_claim", [c.id for c in claims], _CLAIM_WRITING
+    )
+    return {c.id: ctx.user_id not in writers.get(c.id, set()) for c in claims}
+
+
 async def transition_claim(
     session: AsyncSession,
     ctx: OrgContext,

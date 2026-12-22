@@ -100,7 +100,11 @@ export default async function Claims({
                   </MoreFields>
                 </div>
               ) : null}
-              {canApprove && c.status === "pending_approval" ? (
+              {c.status === "pending_approval" && !c.you_may_decide ? (
+                // The writer of a statement never decides it (the API refuses), so no button that would fail.
+                <p className="text-[13px] text-fg-muted">Someone else on your team needs to approve this one.</p>
+              ) : null}
+              {canApprove && c.status === "pending_approval" && c.you_may_decide ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <ActionForm action={decideClaim.bind(null, org, brand, c.id, "approve")} submitLabel="Approve" className="flex flex-col gap-2">
                     <Field id={`approve-${c.id}`} label="Note (optional)">

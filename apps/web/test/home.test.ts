@@ -49,10 +49,23 @@ describe("Home", () => {
   });
 
   it("counts statements waiting for approval with the approvals", () => {
-    const claims = [{ status: "pending_approval" }, { status: "approved" }, { status: "pending_approval" }];
+    const claims = [
+      { status: "pending_approval", you_may_decide: true },
+      { status: "approved", you_may_decide: true },
+      { status: "pending_approval", you_may_decide: true },
+    ];
     expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 2, total: 2 });
     expect(waitingCounts([{}], [])).toEqual({ approvals: 1, statements: 0, total: 1 });
     expect(waitingCounts(null, null)).toEqual({ approvals: null, statements: null, total: 0 });
+  });
+
+  it("leaves out statements the person cannot decide, such as ones they wrote (V1-N3)", () => {
+    const claims = [
+      { status: "pending_approval", you_may_decide: false },
+      { status: "pending_approval", you_may_decide: true },
+    ];
+    expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 1, total: 1 });
+    expect(waitingCounts([], [claims[0]!])).toEqual({ approvals: 0, statements: 0, total: 0 });
   });
 });
 

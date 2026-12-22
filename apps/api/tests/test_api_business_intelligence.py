@@ -253,6 +253,17 @@ async def test_a_statement_is_never_decided_by_its_writer(
     assert (sender.status_code, sender.json()["code"]) == (403, "creator_cannot_approve")
     assert sender.json()["detail"] == {"only_approver": False}
 
+    # The list says who may decide each one, by the same rule, so a page shows no button
+    # that would fail: the owner wrote both, the admin wrote neither but sent the second.
+    async def may(token: str) -> dict[str, bool]:
+        rows = (await client.get(f"{base}/claims", headers=auth(token))).json()
+        return {r["id"]: r["you_may_decide"] for r in rows}
+
+    assert await may(owner) == {cid: False, oid: False}
+    assert await may(admin) == {cid: True, oid: False}
+    marketer, _ = await add_member(test_db, UUID(org_id), owner_id, "marketer")
+    assert await may(marketer) == {cid: False, oid: False}
+
     # Another person decides it, and the owner's first one too.
     decided = await client.post(
         f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(admin)

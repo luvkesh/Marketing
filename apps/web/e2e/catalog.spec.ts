@@ -24,9 +24,9 @@ test("claims: evidence is required before sending, and the writer never approves
   await claim.getByRole("button", { name: "Send for approval" }).click();
   await expect(page.getByText("Sent for approval. Someone else on your team approves it.")).toBeVisible();
   await expect(claim.getByText("Waiting for approval")).toBeVisible();
-  // The person who wrote it is not its reviewer, even in a team of one (rule 12).
-  await claim.getByRole("button", { name: "Approve" }).click();
-  await expect(claim.getByText("You wrote or sent this statement, so someone else must approve or reject it.", { exact: false })).toBeVisible();
+  // The person who wrote it is not its reviewer, even in a team of one (rule 12): no Approve to press.
+  await expect(claim.getByText("Someone else on your team needs to approve this one.")).toBeVisible();
+  await expect(claim.getByRole("button", { name: "Approve" })).toHaveCount(0);
   await expect(claim.getByText("Traveller survey 2026")).toBeVisible();
 });
 

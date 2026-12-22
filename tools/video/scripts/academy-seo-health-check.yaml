@@ -84,6 +84,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "How much it matters", hi: "कितना ज़रूरी है" }
             left:
               label: { en: Low, hi: कम }

@@ -41,6 +41,18 @@ def test_lists_have_limits_and_phones_need_their_parts() -> None:
     assert any("no photo 'nowhere'" in p for p in out)
 
 
+def test_a_scene_does_not_open_on_its_logo_alone() -> None:
+    quote = {
+        "text": en("Trust is most important."),
+        "who": "Google",
+        "role": en("On E-E-A-T"),
+        "source": "Google",
+    }
+    assert motion.problems("quote", quote, 2) == []
+    late = motion.problems("quote", {**quote, "line": 1}, 2)
+    assert any("nothing but its logo" in p for p in late)
+
+
 def test_localize_picks_one_language_and_keeps_as_written_fields() -> None:
     data = {"title": {"en": "Hello", "hi": "नमस्ते"}, "source": "Meta, 2026", "n": 3}
     assert motion.localize(data, "hi") == {"title": "नमस्ते", "source": "Meta, 2026", "n": 3}

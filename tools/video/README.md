@@ -83,15 +83,21 @@ folder (and by hand). Its jobs:
    `mosvideo build <ids> --skip-record --part` draws from the recordings, and the files are
    uploaded to the guide videos bucket under `<id>/<fingerprint>/`. Each video's takes (and
    what the listening check heard in them) are kept in the bucket under `_takes/<id>/`, so a
-   line that did not change is not spoken again.
-4. **Manifest**: merges the parts of the jobs whose files were uploaded, and publishes it.
+   line that did not change is not spoken again. Once all its files are there, the job puts
+   its films in the manifest (`mosvideo publish`), so the app shows them batch by batch and a
+   run that is stopped keeps what it finished. Batches finish at the same time, so the
+   manifest is written only if nobody changed it since it was read, and read again otherwise.
    A batch whose upload failed leaves its videos as they were.
+4. **Manifest**: takes the videos whose script is gone out of the manifest, and keeps a copy
+   of it with the run.
 
 A push makes only the film the app plays. The 4K master and the social films are made when
 the workflow is started by hand with **formats** ticked (with **only**, for a few ids): they
 take about two and a half times as long, and a film that was posted does not change with the
 app. They stay listed in the manifest under the path they were made in until they are made
-again. Without the bucket's settings the files are kept as workflow artifacts instead.
+again. A run of every video started by hand stops the run before it, and makes that run's
+videos too; one with **only** waits its turn, and a push to `main` may take its place while it
+waits. Without the bucket's settings the files are kept as workflow artifacts instead.
 
 ## Not checked here
 

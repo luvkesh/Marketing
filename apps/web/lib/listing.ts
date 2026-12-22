@@ -108,6 +108,28 @@ export function dayTimes(
   return { open: first?.open ?? "", close: first?.close ?? "" };
 }
 
+/**
+ * The week typed in the hours form: a day ticked Closed, or with neither time, is closed
+ * (its hidden times are not used). Midnight as a closing time is the end of the day.
+ */
+export function weekPeriods(
+  value: (name: string) => string,
+): { periods: { day: Day; open: string; close: string }[] } | { error: string } {
+  const periods: { day: Day; open: string; close: string }[] = [];
+  for (const day of DAYS) {
+    if (value(`closed_${day}`) === "on") continue;
+    const open = value(`open_${day}`);
+    const close = value(`close_${day}`);
+    if (!open && !close) continue;
+    if (!open || !close) {
+      return { error: `Give both an opening and a closing time on ${dayName(day)}, or tick Closed.` };
+    }
+    periods.push({ day, open, close: close === "00:00" ? "24:00" : close });
+  }
+  if (!periods.length) return { error: "Give the hours of at least one day." };
+  return { periods };
+}
+
 function str(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
@@ -220,7 +242,7 @@ export const TILES: readonly {
     key: "hours",
     label: "Opening hours",
     action: "Set opening hours",
-    hint: "This replaces the whole week. Leave a day empty if you are closed.",
+    hint: "This replaces the whole week. Tick Closed on the days you are closed.",
     art: "alarm-clock",
   },
   {

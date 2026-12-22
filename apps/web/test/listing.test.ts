@@ -11,6 +11,7 @@ import {
   updateLine,
   offerLinkProblem,
   weekLines,
+  weekPeriods,
 } from "@/lib/listing";
 
 const WEEK = {
@@ -169,5 +170,26 @@ describe("an offer's link", () => {
     expect(offerLinkProblem("https://hillstays.example/offer")).toBeNull();
     expect(offerLinkProblem("http://not-https.example")).toBe("The link to use the offer must start with https://.");
     expect(offerLinkProblem("hillstays.example")).not.toBeNull();
+  });
+});
+
+describe("the week typed in the hours form", () => {
+  const form = (values: Record<string, string>) => (name: string) => values[name] ?? "";
+
+  it("skips a day ticked Closed, even with times left in its hidden fields", () => {
+    const week = weekPeriods(
+      form({ open_MONDAY: "09:00", close_MONDAY: "00:00", closed_SUNDAY: "on", open_SUNDAY: "12:30", close_SUNDAY: "12:30" }),
+    );
+    expect(week).toEqual({ periods: [{ day: "MONDAY", open: "09:00", close: "24:00" }] });
+  });
+
+  it("asks for the other time of a half-filled day, by its name", () => {
+    expect(weekPeriods(form({ open_TUESDAY: "09:00" }))).toEqual({
+      error: "Give both an opening and a closing time on Tuesday, or tick Closed.",
+    });
+  });
+
+  it("needs one open day", () => {
+    expect(weekPeriods(form({ closed_MONDAY: "on" }))).toEqual({ error: "Give the hours of at least one day." });
   });
 });

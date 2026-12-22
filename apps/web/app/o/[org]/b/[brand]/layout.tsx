@@ -49,7 +49,7 @@ export default async function BrandShell({
   const client = await api(here);
   // Cookies only: which accounts are signed in here and which one this page acts as.
   const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
-  const [me, organization, brands, pauses, deletion, waiting, plan, logo, others] = await Promise.all([
+  const [me, organization, brands, pauses, deletion, requests, decisions, plan, logo, others] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
     client
@@ -65,6 +65,13 @@ export default async function BrandShell({
         params: { path: { org_id: org, brand_id: brand }, query: { status: "pending", limit: WAITING_LIMIT } },
       })
       .then((r) => (r.data ? r.data.length : null))
+      .catch(() => null),
+    // Studio and planning work that waits for this person's yes counts on the same button.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => (r.data ? r.data.filter((w) => w.you_may_decide).length : null))
       .catch(() => null),
     // Only for the "needs a higher plan" badges: a failure shows none.
     client
@@ -94,6 +101,7 @@ export default async function BrandShell({
         })),
       },
     ];
+  const waiting = requests === null ? null : requests + (decisions ?? 0);
   const current = brands.find((b) => b.id === brand);
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!current || !membership) notFound();

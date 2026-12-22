@@ -11,10 +11,13 @@ import { RefreshWebsite } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
 import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
-import { mayDecide, requestExcerpt, waitingTile } from "@/lib/approvals";
+import { decisionHref, decisionKind, decisionTitle, mayDecide, requestExcerpt, waitingTile } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
-import { withDecimals, withoutPadding } from "@/lib/metrics";
+import { plainReason } from "@/lib/comparisons";
+import { coverage, decisionNote, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
+import { withDecimals } from "@/lib/metrics";
+import { targetValue } from "@/lib/objectives";
+import { PUBLISHING_ROLES } from "@/lib/publishing";
 import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
 import { pauseStatus } from "@/lib/pauses";
@@ -123,7 +126,7 @@ export default async function BrandHome({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r)),
   ]);
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const [waiting, recent, team, siteReads, scan, me, kinds] = await Promise.all([
+  const [waiting, recent, team, siteReads, scan, me, kinds, decisions] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -157,9 +160,22 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", path)
       .then((r) => r.data ?? [])
       .catch(() => []),
+    // Briefs, versions, strategies and month plans that wait for a person's yes in the
+    // Studio and in planning: counted with the requests, so "All clear" means nothing waits.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", path)
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
   const role = me?.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const tile = waiting ? waitingTile(waiting, mayDecide(role, kinds), me?.id ?? null) : null;
+  // Posts that wait for a person to post them by hand wait for whoever may post.
+  const handPosts = PUBLISHING_ROLES.includes(role)
+    ? publications.filter((p) => p.status === "awaiting_person").length
+    : 0;
+  const tile =
+    waiting && decisions
+      ? waitingTile(waiting, mayDecide(role, kinds), me?.id ?? null, { decisions, handPosts })
+      : null;
   const site = scanState(siteReads[0] ?? null, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
 
@@ -214,7 +230,7 @@ export default async function BrandHome({
 
   return (
     <>
-      <PageHeader title="Home" description={setupSummary(steps)} />
+      <PageHeader title="Home" description={setupSummary(steps, (recent?.length ?? 0) > 0)} />
       <div className="flex flex-col gap-6">
         {pauses.global_pause ? (
           <InlineAlert tone="danger" title="The platform operator has paused every organization.">
@@ -250,11 +266,11 @@ export default async function BrandHome({
             region={tile?.label ?? "Waiting for you"}
             label={tile?.label ?? "Waiting for you"}
             art="inbox"
-            footer={<More href={`${base}/approvals`}>{tile?.shown.length ? "Review approvals" : "Open approvals"}</More>}
+            footer={<More href={`${base}/approvals`}>{tile?.total ? "Review approvals" : "Open approvals"}</More>}
           >
-            {waiting === null || tile === null ? (
+            {tile === null ? (
               <p className="text-sm text-fg-muted">The approvals could not be read just now.</p>
-            ) : tile.shown.length === 0 ? (
+            ) : tile.total === 0 ? (
               <>
                 <p className="flex items-center gap-2 text-sm">
                   <CircleCheck aria-hidden="true" className="size-4 text-success" />
@@ -262,15 +278,15 @@ export default async function BrandHome({
                 </p>
                 {tile.others > 0 ? (
                   <p className="mt-1 text-[13px] text-fg-muted">
-                    {tile.others === 1 ? "1 request of yours waits" : `${tile.others} requests of yours wait`} for someone
-                    else on your team.
+                    {tile.others === 1 ? "1 of yours waits" : `${tile.others} of yours wait`} for someone else on your
+                    team.
                   </p>
                 ) : null}
               </>
             ) : (
               <>
                 <p className="text-3xl font-semibold tabular-nums">
-                  {waiting.length >= WAITING_LIMIT ? `${WAITING_LIMIT - 1}+` : tile.shown.length}
+                  {(waiting?.length ?? 0) >= WAITING_LIMIT ? `${WAITING_LIMIT - 1}+` : tile.total}
                 </p>
                 <p className="text-[13px] text-fg-muted">{tile.note}</p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
@@ -283,7 +299,32 @@ export default async function BrandHome({
                       </li>
                     );
                   })}
+                  {tile.decisions.slice(0, Math.max(0, 3 - tile.shown.length)).map((w) => (
+                    <li key={w.id} className="truncate">
+                      <Link className="hover:underline" href={decisionHref(w, base)}>
+                        {decisionKind(w)}
+                        {decisionTitle(w) ? <span className="text-fg-muted">: “{decisionTitle(w)}”</span> : null}
+                      </Link>
+                    </li>
+                  ))}
+                  {tile.shown.length + tile.decisions.length > 3 ? (
+                    <li className="text-fg-muted">
+                      And {tile.shown.length + tile.decisions.length - 3} more to approve.
+                    </li>
+                  ) : null}
+                  {tile.handPosts > 0 ? (
+                    <li>
+                      <Link className="hover:underline" href={`${base}/studio/publishing`}>
+                        {tile.handPosts === 1 ? "1 post waits" : `${tile.handPosts} posts wait`} for you to post it by hand
+                      </Link>
+                    </li>
+                  ) : null}
                 </ul>
+                {tile.team > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    {tile.team === 1 ? "1 request waits" : `${tile.team} requests wait`} for an approver.
+                  </p>
+                ) : null}
                 {tile.others > 0 ? (
                   <p className="mt-1 text-[13px] text-fg-muted">
                     And {tile.others} of yours {tile.others === 1 ? "waits" : "wait"} for someone else.
@@ -432,8 +473,7 @@ export default async function BrandHome({
                                 <>
                                   <GlossaryTerm id={target.kpi_key}>{kpiName(target.kpi_key, kpi?.name)}</GlossaryTerm>: aim for{" "}
                                   <span className="tabular-nums">
-                                    {withoutPadding(target.target_value)}
-                                    {target.currency ? ` ${target.currency}` : ""}
+                                    {targetValue(target.target_value, kpi?.unit, target.currency)}
                                   </span>{" "}
                                   by {dayLabel(goal.timeframe_end)}
                                 </>
@@ -461,7 +501,7 @@ export default async function BrandHome({
                                 />
                                 <p className="text-[12px] text-fg-muted">
                                   {point.value.status !== "ok"
-                                    ? `Not available: ${point.value.reason ?? "no data yet"}`
+                                    ? plainReason(point.value.reason)
                                     : (partial ?? "This month")}
                                 </p>
                               </>
@@ -509,13 +549,13 @@ export default async function BrandHome({
                 {recent === null ? (
                   <p className="text-sm text-fg-muted">The AI&apos;s recent requests could not be read just now.</p>
                 ) : recent.length === 0 ? (
-                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title="Your AI team hasn't asked to do anything yet">
+                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title={runs > 0 ? "Your AI team hasn't asked to post, send or spend yet" : "Your AI team hasn't asked to do anything yet"}>
                     When it wants to post, reply, send or change ads, you see it here with what your controls decided.
                   </EmptyState>
                 ) : (
                   <ul className="flex flex-col divide-y divide-border text-sm">
                     {recent.map((r) => {
-                      const decided = decisionOf(r.decision);
+                      const decided = decisionOf(r.decision, r.reasons);
                       return (
                         <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
                           <div className="min-w-0">
@@ -524,8 +564,8 @@ export default async function BrandHome({
                               {requesterLabel(r.requester_type, r.requester_ref)}
                               {r.channel ? ` · ${r.channel}` : ""} · {when(r.created_at)}
                             </p>
-                            {r.decision === "deny" && r.reasons[0] ? (
-                              <p className="text-[13px] text-fg-muted">{r.reasons[0].message}</p>
+                            {r.decision === "deny" && decisionNote(r.reasons) ? (
+                              <p className="text-[13px] text-fg-muted">{decisionNote(r.reasons)}</p>
                             ) : null}
                           </div>
                           <Badge tone={decided.tone}>{decided.label}</Badge>

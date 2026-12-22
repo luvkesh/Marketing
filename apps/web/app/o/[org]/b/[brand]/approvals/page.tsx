@@ -16,17 +16,24 @@ import {
   closedMessage,
   closedText,
   contentEntries,
+  decisionHref,
+  decisionKind,
+  decisionsFor,
+  decisionTitle,
   decidedMessage,
   mayDecide,
-  OUTCOME_LABEL,
   outcomeLink,
-  outcomeText,
+  outcomeWithPublication,
   ownRequest,
+  platformWords,
   OWN_REQUEST_NOTE,
   SELF_APPROVED_LABEL,
   reasonText,
   referenceEntries,
+  requestPlace,
   STATUS_LABEL,
+  technicalEntries,
+  withoutPlace,
   statusBadge,
   contentHeading,
   statusFrom,
@@ -35,7 +42,6 @@ import {
   TOGETHER_MAX,
   whoMayDecide,
 } from "@/lib/approvals";
-import { channelName } from "@/lib/inbox";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
@@ -61,7 +67,7 @@ export default async function Approvals({
   const base = `/o/${org}/b/${brand}/approvals`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  const [timeZone, me, approvals, members, kinds] = await Promise.all([
+  const [timeZone, me, approvals, members, kinds, waitingWork, accounts, publications] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
@@ -77,7 +83,24 @@ export default async function Approvals({
     // Says, for this person and brand, whether they hold each kind's permission: how a
     // custom role's right to decide is known.
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
+    // Studio and planning work that waits for a person's yes, decided on its own page.
+    status === "pending"
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", { params: { path } })
+          .then((r) => r.data ?? null)
+          .catch(() => null)
+      : Promise.resolve([]),
+    // Only to name the account a post goes to and when: without them, the request says less.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
+  const work = decisionsFor(waitingWork ?? []);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canDecide = mayDecide(role, kinds);
   const now = new Date();
@@ -123,7 +146,43 @@ export default async function Approvals({
       <div className="flex max-w-4xl flex-col gap-3">
         {decided ? <InlineAlert tone="success" title={decided} /> : null}
         {closed ? <InlineAlert tone="warning" title={closed} /> : null}
-        {approvals.length === 0 ? (
+        {status === "pending" && work.mine.length > 0 ? (
+          <Card role="region" aria-label="Studio and plans waiting for you" className="flex flex-col gap-3">
+            <div>
+              <h2 className="font-medium">Waiting for you in the Studio and in planning</h2>
+              <p className="text-[13px] text-fg-muted">
+                Each one is decided on its own page, where you can read all of it and its checks.
+              </p>
+            </div>
+            <ul className="flex flex-col divide-y divide-border text-sm">
+              {work.mine.map((w) => (
+                <li key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                  <span className="min-w-0">
+                    <span className="font-medium">{decisionKind(w)}</span>
+                    {decisionTitle(w) ? <span className="text-fg-muted">: “{decisionTitle(w)}”</span> : null}
+                    <span className="block text-[13px] text-fg-muted">
+                      Sent {when(w.since)}
+                      {w.you_may_self_approve ? " · yours, and nobody else here can approve it" : ""}
+                    </span>
+                  </span>
+                  <Link className="font-medium text-accent hover:underline" href={decisionHref(w, `/o/${org}/b/${brand}`)}>
+                    Open to decide
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+        {status === "pending" && waitingWork === null ? (
+          <InlineAlert tone="warning" title="What waits in the Studio and in planning could not be read just now." />
+        ) : null}
+        {status === "pending" && work.others > 0 && work.mine.length === 0 && approvals.length === 0 ? (
+          <p className="text-[13px] text-fg-muted">
+            {work.others === 1 ? "1 brief, version or plan of yours waits" : `${work.others} of your briefs, versions or plans wait`} for
+            someone else on your team to approve it.
+          </p>
+        ) : null}
+        {approvals.length === 0 && !(status === "pending" && work.mine.length > 0) ? (
           <Card>
             <EmptyState
               icon={Inbox}
@@ -245,11 +304,15 @@ export default async function Approvals({
         {approvals.map((a) => {
           const request = a.action_request;
           const label = actionName(request.action_type);
+          const place = requestPlace(request.target_ref, accounts, publications, when);
           const content = [
+            ...place,
             ...contentEntries(request.payload),
-            ...contentEntries(request.target_ref),
+            ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
           ];
           const references = referenceEntries(request.payload, request.target_ref);
+          const technical = technicalEntries(request.payload, request.target_ref);
+          const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when) : null;
           return (
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -285,12 +348,12 @@ export default async function Approvals({
                     </dd>
                   </>
                 ) : null}
-                {a.outcome ? (
+                {a.outcome && outcome ? (
                   <>
                     <dt className="text-fg-muted">What happened</dt>
                     <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                      <Badge tone={outcomeText(a.outcome, when).tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
-                      <span>{outcomeText(a.outcome, when).text}</span>
+                      <Badge tone={outcome.tone}>{outcome.label}</Badge>
+                      <span>{outcome.text}</span>
                       {outcomeLink(a.outcome) ? (
                         <a
                           className="text-accent hover:underline"
@@ -331,13 +394,19 @@ export default async function Approvals({
                   {request.channel ? (
                     <>
                       <dt className="text-fg-muted">Channel</dt>
-                      <dd>{channelName(request.channel)}</dd>
+                      <dd>{platformWords(request.channel)}</dd>
                     </>
                   ) : null}
                   <dt className="text-fg-muted">Asked</dt>
                   <dd>{when(a.created_at)}</dd>
                   <dt className="text-fg-muted">Who may decide</dt>
                   <dd>{whoMayDecide(a.required_permission)}</dd>
+                  {technical.map(([k, v], i) => (
+                    <Fragment key={`t-${k}-${i}`}>
+                      <dt className="text-fg-muted">{k}</dt>
+                      <dd>{v}</dd>
+                    </Fragment>
+                  ))}
                   {references.map(([k, v], i) => (
                     <Fragment key={`${k}-${i}`}>
                       <dt className="text-fg-muted">{k}</dt>

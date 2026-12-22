@@ -80,7 +80,7 @@ chapters:
             hi: आप हर किसी को फ़ौरन जवाब नहीं दे सकते। तो सही लोगों को फ़ौरन दीजिए, और अपनी AI टीम को सिखाइए कि सही लोग कौन हैं।
 
   - id: concept
-    title: { en: "Busy is not valuable", hi: "सक्रिय होना, काम का होना नहीं" }
+    title: { en: "Busy is not valuable", hi: "एक्टिव होना, काम का होना नहीं" }
     scenes:
       - id: four-parts
         type: motion
@@ -114,11 +114,11 @@ chapters:
             speak: { hi: "ऑटोग्रो एक्स लोगों को पहले से क्रम में लगा देता है। लीड्स पेज पर सबसे ऊपर वे हैं जिन्होंने हाल में कुछ किया।" }
             hi: AutoGrow X लोगों को पहले से क्रम में लगा देता है। Leads पेज पर सबसे ऊपर वे हैं जिन्होंने हाल में कुछ किया।
           - en: Open How the score works. A sign-up is worth twenty points, a WhatsApp message fifteen. A fixed rule does the sum, not the AI.
-            speak: { hi: "हाउ द स्कोर वर्क्स खोलिए। साइन-अप के बीस अंक, व्हाट्सऐप मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, ए आई नहीं।" }
-            hi: How the score works खोलिए। साइन-अप के बीस अंक, WhatsApp मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, AI नहीं।
+            speak: { hi: "हाउ द स्कोर वर्क्स खोलिए। साइन-अप के बीस पॉइंट, व्हाट्सऐप मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, ए आई नहीं।" }
+            hi: How the score works खोलिए। साइन-अप के बीस पॉइंट, WhatsApp मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, AI नहीं।
           - en: Asha is on top, marked Hot. Open Why this score, and every point shows its reason.
-            speak: { en: "[Asha](/ˈɑʃə/) is on top, marked Hot. Open Why this score, and every point shows its reason.", hi: "सबसे ऊपर आशा हैं, हॉट के निशान के साथ। वाय दिस स्कोर खोलिए, हर अंक की वजह सामने है।" }
-            hi: सबसे ऊपर आशा हैं, Hot के निशान के साथ। Why this score खोलिए, हर अंक की वजह सामने है।
+            speak: { en: "[Asha](/ˈɑʃə/) is on top, marked Hot. Open Why this score, and every point shows its reason.", hi: "सबसे ऊपर आशा हैं, हॉट के निशान के साथ। वाय दिस स्कोर खोलिए, हर पॉइंट की वजह सामने है।" }
+            hi: सबसे ऊपर आशा हैं, Hot के निशान के साथ। Why this score खोलिए, हर पॉइंट की वजह सामने है।
         steps:
           - { do: ring, target: { text: "The people most likely to buy" }, line: 0 }
           - { do: click, target: { text: How the score works, exact: true }, line: 1 }
@@ -142,7 +142,7 @@ chapters:
               accent: { en: Goa in May, hi: मई में गोवा }
               note: { en: "A family, in May: call first", hi: "परिवार, मई में: पहला कॉल" }
               line: 1
-            verdict: { text: { en: "The score says busy. You say valuable.", hi: "स्कोर बताता है सक्रिय। आप बताते हैं काम का।" }, line: 2 }
+            verdict: { text: { en: "The score says busy. You say valuable.", hi: "स्कोर बताता है एक्टिव। आप बताते हैं काम का।" }, line: 2 }
             source: "Example enquiries"
         say:
           - en: But look at what Asha asked. Fares to Shimla, this weekend. That is not your May family trip.
@@ -152,7 +152,7 @@ chapters:
             speak: { hi: "अब पेज पर नीचे से एक उदाहरण। स्कोर बीस, निशान कूल। चार लोगों का परिवार, मई में गोवा के बारे में पूछ रहा है।" }
             hi: अब पेज पर नीचे से एक उदाहरण। स्कोर बीस, निशान Cool। चार लोगों का परिवार, मई में गोवा के बारे में पूछ रहा है।
           - en: The score tells you who is busy. Only you can say who is valuable!
-            hi: स्कोर बताता है कि कौन सक्रिय है। काम का कौन है, यह सिर्फ़ आप बता सकते हैं!
+            hi: स्कोर बताता है कि कौन एक्टिव है। काम का कौन है, यह सिर्फ़ आप बता सकते हैं!
 
   - id: direct
     title: { en: "Write it down once", hi: "एक बार लिख दीजिए" }
@@ -236,7 +236,7 @@ chapters:
             line: 0
         say:
           - en: That is not only good manners. India's data protection Act limits consent to the personal data the purpose needs.
-            hi: यह सिर्फ़ शिष्टाचार नहीं है। भारत का डेटा प्रोटेक्शन क़ानून कहता है कि सहमति उतने ही निजी डेटा की होती है, जितना उस मक़सद के लिए ज़रूरी हो।
+            hi: यह सिर्फ़ तमीज़ की बात नहीं है। भारत का डेटा प्रोटेक्शन क़ानून कहता है कि सहमति उतने ही निजी डेटा की होती है, जितना उस मक़सद के लिए ज़रूरी हो।
           - en: So when an AI suggests a longer form, ask why each extra question is there. If it does not help you sort enquiries, cut it.
             speak: { hi: "तो जब ए आई लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों? अगर इससे पूछताछ छाँटने में मदद नहीं मिलती, तो उसे हटा दीजिए।" }
             hi: तो जब AI लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों? अगर इससे पूछताछ छाँटने में मदद नहीं मिलती, तो उसे हटा दीजिए।
@@ -291,13 +291,13 @@ chapters:
           data:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
-              - { text: { en: "The score says who is busy.", hi: "स्कोर बताता है, कौन सक्रिय है।" }, line: 0 }
+              - { text: { en: "The score says who is busy.", hi: "स्कोर बताता है, कौन एक्टिव है।" }, line: 0 }
               - { text: { en: "You say who is worth the call.", hi: "आप बताते हैं, कॉल किसे जाए।" }, accent: { en: worth the call, hi: कॉल किसे जाए }, line: 0 }
               - { text: { en: "Next: where did those enquiries come from?", hi: "आगे: ये पूछताछ आईं कहाँ से?" }, small: true, line: 1 }
         say:
           - en: The score says who is busy. You say who is worth the call. And now your AI team knows the difference.
-            speak: { hi: "स्कोर बताता है कि कौन सक्रिय है। आप बताते हैं कि कॉल किसे जाए। और अब आपकी ए आई टीम भी यह फ़र्क़ जानती है।" }
-            hi: स्कोर बताता है कि कौन सक्रिय है। आप बताते हैं कि कॉल किसे जाए। और अब आपकी AI टीम भी यह फ़र्क़ जानती है।
+            speak: { hi: "स्कोर बताता है कि कौन एक्टिव है। आप बताते हैं कि कॉल किसे जाए। और अब आपकी ए आई टीम भी यह फ़र्क़ जानती है।" }
+            hi: स्कोर बताता है कि कौन एक्टिव है। आप बताते हैं कि कॉल किसे जाए। और अब आपकी AI टीम भी यह फ़र्क़ जानती है।
           - en: Next, those forty enquiries came from somewhere. Ask AI where, and catch the answer that is only a guess.
             speak: { hi: "आगे, ये चालीस पूछताछ कहीं से तो आईं। ए आई से पूछिए कहाँ से, और वह जवाब पकड़िए जो बस अंदाज़ा है।" }
             hi: आगे, ये चालीस पूछताछ कहीं से तो आईं। AI से पूछिए कहाँ से, और वह जवाब पकड़िए जो बस अंदाज़ा है।

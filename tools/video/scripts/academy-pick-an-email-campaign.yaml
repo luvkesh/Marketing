@@ -31,8 +31,8 @@ chapters:
               - { text: { en: "It booked nothing.", hi: "बुकिंग एक भी नहीं।" }, accent: { en: nothing, hi: एक भी नहीं }, line: 2 }
         say:
           - en: Last Diwali, Sunrise Holidays sent its most beautiful email ever. Five travel stories, lovely photos.
-            speak: { hi: "पिछली दिवाली पर सनराइज़ हॉलिडेज़ ने अपना अब तक का सबसे ख़ूबसूरत ईमेल भेजा। पाँच यात्रा कहानियाँ, शानदार तस्वीरें।" }
-            hi: पिछली दिवाली पर Sunrise Holidays ने अपना अब तक का सबसे ख़ूबसूरत ईमेल भेजा। पाँच यात्रा कहानियाँ, शानदार तस्वीरें।
+            speak: { hi: "पिछली दिवाली पर सनराइज़ हॉलिडेज़ ने अपना अब तक का सबसे ख़ूबसूरत ईमेल भेजा। सफ़र की पाँच कहानियाँ, शानदार तस्वीरें।" }
+            hi: पिछली दिवाली पर Sunrise Holidays ने अपना अब तक का सबसे ख़ूबसूरत ईमेल भेजा। सफ़र की पाँच कहानियाँ, शानदार तस्वीरें।
           - en: Three hundred and eighty people got it.
             hi: तीन सौ अस्सी लोगों को मिला।
           - en: It booked nothing! This is a made-up example, and a very common mistake. It was the wrong kind of email.
@@ -61,7 +61,7 @@ chapters:
             hi: एक भी बेकार गया, तो आपके एक-तिहाई मौक़े गए।
 
   - id: concept
-    title: { en: "Two kinds, two jobs", hi: "दो तरह, दो काम" }
+    title: { en: "Two kinds, two jobs", hi: "दो क़िस्म, दो काम" }
     scenes:
       - id: two-kinds
         type: motion
@@ -83,8 +83,8 @@ chapters:
             source: "Example emails"
         say:
           - en: AutoGrow X makes two kinds of email. A newsletter carries several stories, on a steady rhythm. Its job is to keep you remembered between trips.
-            speak: { hi: "ऑटोग्रो एक्स दो तरह के ईमेल बनाता है। न्यूज़लेटर में कई कहानियाँ होती हैं, और वह तय अंतराल पर जाता है। उसका काम है कि दो यात्राओं के बीच लोग आपको याद रखें।" }
-            hi: AutoGrow X दो तरह के ईमेल बनाता है। न्यूज़लेटर में कई कहानियाँ होती हैं, और वह तय अंतराल पर जाता है। उसका काम है कि दो यात्राओं के बीच लोग आपको याद रखें।
+            speak: { hi: "ऑटोग्रो एक्स दो तरह के ईमेल बनाता है। न्यूज़लेटर में कई कहानियाँ होती हैं, और वह नियम से जाता रहता है। उसका काम है कि दो ट्रिप के बीच भी लोग आपको याद रखें।" }
+            hi: AutoGrow X दो तरह के ईमेल बनाता है। न्यूज़लेटर में कई कहानियाँ होती हैं, और वह नियम से जाता रहता है। उसका काम है कि दो ट्रिप के बीच भी लोग आपको याद रखें।
           - en: A campaign email carries one offer and one button. Its job is one action, now.
             hi: कैंपेन ईमेल में एक ऑफ़र होता है और एक बटन। उसका काम है एक क़दम, अभी।
           - en: So you pick by the goal, not by the mood. Bookings by a date need a campaign email.
@@ -97,12 +97,12 @@ chapters:
             title: { en: "From goal to email to number", hi: "लक्ष्य से ईमेल, ईमेल से आँकड़ा" }
             steps:
               - { icon: target, title: { en: "Goal", hi: "लक्ष्य" }, note: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, line: 0 }
-              - { icon: mail, title: { en: "Kind", hi: "तरह" }, note: { en: "Campaign email", hi: "कैंपेन ईमेल" }, line: 0 }
+              - { icon: mail, title: { en: "Kind", hi: "क़िस्म" }, note: { en: "Campaign email", hi: "कैंपेन ईमेल" }, line: 0 }
               - { icon: lightbulb, title: { en: "One action", hi: "एक क़दम" }, note: { en: "Ask for a quote", hi: "कोटेशन माँगिए" }, line: 1 }
               - { icon: chart-column, title: { en: "One number", hi: "एक आँकड़ा" }, note: { en: "Qualified leads", hi: "Qualified leads" }, best: true, line: 2 }
         say:
           - en: Write it as a chain. The goal is thirty bookings by the fifteenth of April, so the kind is a campaign email.
-            hi: इसे एक कड़ी की तरह लिखिए। लक्ष्य है पंद्रह अप्रैल तक तीस बुकिंग, तो तरह हुई कैंपेन ईमेल।
+            hi: इसे कड़ी-दर-कड़ी लिखिए। लक्ष्य है पंद्रह अप्रैल तक तीस बुकिंग, तो क़िस्म हुई कैंपेन ईमेल।
           - en: Its one action is, ask for a quote. Nobody books a family holiday from an email alone.
             hi: उसका एक क़दम है, कोटेशन माँगिए। सिर्फ़ एक ईमेल पढ़कर कोई फ़ैमिली हॉलिडे बुक नहीं करता।
           - en: And one number decides if it worked. Here, qualified leads. If you cannot name the number, you have not picked the email yet.
@@ -122,7 +122,7 @@ chapters:
             left:
               label: { en: Vague, hi: अधूरा }
               text: { en: "“Write us a summer email.”", hi: "“हमारे लिए गर्मियों का एक ईमेल लिखो।”" }
-              note: { en: "The AI picks a kind by chance", hi: "AI तरह तुक्के से चुनेगा" }
+              note: { en: "The AI picks a kind by chance", hi: "AI क़िस्म तुक्के से चुनेगा" }
               line: 0
             right:
               label: { en: Directed, hi: साफ़ दिशा }
@@ -133,11 +133,11 @@ chapters:
             source: "Example brief"
         say:
           - en: Ask for a summer email, and the AI picks a kind by chance. Usually the pretty one.
-            speak: { hi: "बस गर्मियों का एक ईमेल माँगिए, तो ए आई तरह तुक्के से चुनेगा। अक्सर वही, जो सुंदर दिखे।" }
-            hi: बस गर्मियों का एक ईमेल माँगिए, तो AI तरह तुक्के से चुनेगा। अक्सर वही, जो सुंदर दिखे।
+            speak: { hi: "बस गर्मियों का एक ईमेल माँगिए, तो ए आई क़िस्म तुक्के से चुनेगा। अक्सर वही, जो सुंदर दिखे।" }
+            hi: बस गर्मियों का एक ईमेल माँगिए, तो AI क़िस्म तुक्के से चुनेगा। अक्सर वही, जो सुंदर दिखे।
           - en: The directed brief gives the goal and the date, says who the readers are, and makes the AI choose a kind, explain why, and name the action and the number.
-            speak: { hi: "साफ़ दिशा वाला ब्रीफ़ लक्ष्य और तारीख़ देता है, बताता है कि पाठक कौन हैं, और ए आई से कहता है कि तरह चुने, वजह बताए, और क़दम और आँकड़े का नाम ले।" }
-            hi: साफ़ दिशा वाला ब्रीफ़ लक्ष्य और तारीख़ देता है, बताता है कि पाठक कौन हैं, और AI से कहता है कि तरह चुने, वजह बताए, और क़दम और आँकड़े का नाम ले।
+            speak: { hi: "साफ़ दिशा वाला ब्रीफ़ लक्ष्य और तारीख़ देता है, बताता है कि पढ़ने वाले कौन हैं, और ए आई से कहता है कि क़िस्म चुने, वजह बताए, और क़दम और आँकड़े का नाम ले।" }
+            hi: साफ़ दिशा वाला ब्रीफ़ लक्ष्य और तारीख़ देता है, बताता है कि पढ़ने वाले कौन हैं, और AI से कहता है कि क़िस्म चुने, वजह बताए, और क़दम और आँकड़े का नाम ले।
           - en: Now the AI's choice is something you can judge.
             speak: { hi: "अब ए आई का चुनाव ऐसा है जिसे आप परख सकते हैं।" }
             hi: अब AI का चुनाव ऐसा है जिसे आप परख सकते हैं।
@@ -150,8 +150,8 @@ chapters:
             speak: { hi: "ऑटोग्रो एक्स में हर ईमेल कैलेंडर की एक एंट्री से शुरू होता है, और हर एंट्री किसी लक्ष्य के लिए होती है।" }
             hi: AutoGrow X में हर ईमेल Calendar की एक एंट्री से शुरू होता है, और हर एंट्री किसी लक्ष्य के लिए होती है।
           - en: Plan an entry is the same chain. A topic, then channel and format, where both kinds of email are listed.
-            speak: { hi: "प्लान ऐन एंट्री में वही कड़ी है। पहले विषय, फिर चैनल और फ़ॉर्मैट, जहाँ ईमेल की दोनों तरहें मौजूद हैं।" }
-            hi: Plan an entry में वही कड़ी है। पहले विषय, फिर चैनल और फ़ॉर्मैट, जहाँ ईमेल की दोनों तरहें मौजूद हैं।
+            speak: { hi: "प्लान ऐन एंट्री में वही कड़ियाँ हैं। पहले विषय, फिर चैनल और फ़ॉर्मैट, जहाँ दोनों क़िस्म के ईमेल मौजूद हैं।" }
+            hi: Plan an entry में वही कड़ियाँ हैं। पहले विषय, फिर चैनल और फ़ॉर्मैट, जहाँ दोनों क़िस्म के ईमेल मौजूद हैं।
           - en: Then the goal it serves, and the number that shows if it worked. An entry with no number is only a wish.
             hi: फिर वह लक्ष्य जिसके लिए यह है, और वह आँकड़ा जो बताए कि काम हुआ। बिना आँकड़े की एंट्री बस एक इच्छा है।
         steps:
@@ -174,7 +174,7 @@ chapters:
             format: chat
             side: right
             kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Ask which kind, and why", hi: "पूछिए कौन-सी तरह, और क्यों" }
+            title: { en: "Ask which kind, and why", hi: "पूछिए कौन-सी क़िस्म, और क्यों" }
             handle: AutoGrow X
             messages:
               - { from: us, text: { en: "For 30 family bookings by 15 April, newsletter or campaign email?", hi: "15 अप्रैल तक 30 फ़ैमिली बुकिंग के लिए, न्यूज़लेटर या कैंपेन ईमेल?" }, time: "16:05", line: 0 }
@@ -185,8 +185,8 @@ chapters:
             source: "Example chat"
         say:
           - en: Ask the AI which kind, and why. On Ask, for example.
-            speak: { hi: "ए आई से पूछिए कि कौन-सी तरह, और क्यों। जैसे आस्क पर।" }
-            hi: AI से पूछिए कि कौन-सी तरह, और क्यों। जैसे Ask पर।
+            speak: { hi: "ए आई से पूछिए कि कौन-सी क़िस्म, और क्यों। जैसे आस्क पर।" }
+            hi: AI से पूछिए कि कौन-सी क़िस्म, और क्यों। जैसे Ask पर।
           - en: A good answer ties the choice to your goal and your date. One action by a deadline, so a campaign email.
             hi: अच्छा जवाब चुनाव को आपके लक्ष्य और तारीख़ से जोड़ता है। एक तारीख़ तक एक क़दम, इसलिए कैंपेन ईमेल।
           - en: And it names a number you can really find. A measure that does not exist cannot judge anything.
@@ -223,14 +223,14 @@ chapters:
           data:
             title: { en: "How an email reaches your readers", hi: "ईमेल आपके पाठकों तक कैसे पहुँचता है" }
             steps:
-              - { icon: calendar, title: { en: Calendar entry, hi: Calendar एंट्री }, note: { en: "Kind, goal, number", hi: "तरह, लक्ष्य, आँकड़ा" }, line: 0 }
+              - { icon: calendar, title: { en: Calendar entry, hi: Calendar एंट्री }, note: { en: "Kind, goal, number", hi: "क़िस्म, लक्ष्य, आँकड़ा" }, line: 0 }
               - { icon: sparkles, title: { en: Drafted in the Studio, hi: Studio में ड्राफ़्ट }, note: { en: "Priya submits it", hi: "प्रिया इसे भेजती है" }, line: 0 }
               - { icon: badge-check, title: { en: You approve, hi: आप मंज़ूरी देते हैं }, note: { en: "Nothing goes out before", hi: "उससे पहले कुछ नहीं जाता" }, best: true, line: 1 }
               - { icon: mail, title: { en: Email page, hi: Email पेज }, note: { en: "Write a campaign", hi: "Write a campaign" }, line: 1 }
         say:
           - en: Here is the route. The calendar entry names the kind, the goal and the number. Priya, your marketer, drafts the email in the Studio and submits it.
-            speak: { en: "Here is the route. The calendar entry names the kind, the goal and the number. [Priya](/pɹˈijə/), your marketer, drafts the email in the Studio and submits it.", hi: "रास्ता यह है। कैलेंडर की एंट्री तरह, लक्ष्य और आँकड़ा बताती है। आपकी मार्केटर प्रिया स्टूडियो में ईमेल का ड्राफ़्ट बनाकर भेजती है।" }
-            hi: रास्ता यह है। Calendar की एंट्री तरह, लक्ष्य और आँकड़ा बताती है। आपकी मार्केटर प्रिया Studio में ईमेल का ड्राफ़्ट बनाकर भेजती है।
+            speak: { en: "Here is the route. The calendar entry names the kind, the goal and the number. [Priya](/pɹˈijə/), your marketer, drafts the email in the Studio and submits it.", hi: "रास्ता यह है। कैलेंडर की एंट्री क़िस्म, लक्ष्य और आँकड़ा बताती है। आपकी मार्केटर प्रिया स्टूडियो में ईमेल का ड्राफ़्ट बनाकर भेजती है।" }
+            hi: रास्ता यह है। Calendar की एंट्री क़िस्म, लक्ष्य और आँकड़ा बताती है। आपकी मार्केटर प्रिया Studio में ईमेल का ड्राफ़्ट बनाकर भेजती है।
           - en: You approve it. Nothing goes out before that. Then it waits on the Email page.
             speak: { hi: "आप उसे मंज़ूरी देते हैं। उससे पहले कुछ बाहर नहीं जाता। फिर वह ईमेल पेज पर आपका इंतज़ार करता है।" }
             hi: आप उसे मंज़ूरी देते हैं। उससे पहले कुछ बाहर नहीं जाता। फिर वह Email पेज पर आपका इंतज़ार करता है।
@@ -246,11 +246,11 @@ chapters:
             hi: और यह रहा। Write a campaign के नीचे, मंज़ूर किया हुआ कैंपेन ईमेल चुनने के लिए तैयार है।
           - en: "It is one email, with one job. You can even test two subject lines: half your readers get each."
             say_as: { subject: noun }
-            hi: "यह एक ईमेल है, और इसका एक ही काम है। आप दो सब्जेक्ट लाइन भी आज़मा सकते हैं: आधे पाठकों को एक, आधे को दूसरी।"
+            hi: "यह एक ईमेल है, और इसका एक ही काम है। आप दो सब्जेक्ट लाइन भी आज़मा सकते हैं: आधे लोगों को एक, आधे को दूसरी।"
           - en: After it goes, check the number you named. If qualified leads did not move, change the offer before you change the design.
             say_as: { leads: to-lead }
-            speak: { hi: "भेजने के बाद, वही आँकड़ा देखिए जिसका आपने नाम लिया था। अगर क्वालिफ़ाइड लीड्स नहीं हिला, तो डिज़ाइन से पहले ऑफ़र बदलिए।" }
-            hi: भेजने के बाद, वही आँकड़ा देखिए जिसका आपने नाम लिया था। अगर Qualified leads नहीं हिला, तो डिज़ाइन से पहले ऑफ़र बदलिए।
+            speak: { hi: "भेजने के बाद, वही आँकड़ा देखिए जिसका आपने नाम लिया था। अगर क्वालिफ़ाइड लीड्स वहीं का वहीं रहे, तो डिज़ाइन से पहले ऑफ़र बदलिए।" }
+            hi: भेजने के बाद, वही आँकड़ा देखिए जिसका आपने नाम लिया था। अगर Qualified leads वहीं का वहीं रहे, तो डिज़ाइन से पहले ऑफ़र बदलिए।
         steps:
           - { do: scroll, target: { label: Email to send }, line: 0 }
           - { do: ring, target: { label: Email to send }, line: 0 }
@@ -263,12 +263,12 @@ chapters:
           data:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
-              - { text: { en: "Goal first. Then the kind.", hi: "पहले लक्ष्य। फिर तरह।" }, accent: { en: Goal first, hi: पहले लक्ष्य }, line: 0 }
+              - { text: { en: "Goal first. Then the kind.", hi: "पहले लक्ष्य। फिर क़िस्म।" }, accent: { en: Goal first, hi: पहले लक्ष्य }, line: 0 }
               - { text: { en: "Then the words.", hi: "फिर शब्द।" }, line: 0 }
               - { text: { en: "Next: 1,200 addresses, 380 yeses. Who may you email?", hi: "आगे: 1,200 पते, 380 हाँ। ईमेल किसे भेज सकते हैं?" }, small: true, line: 1 }
         say:
           - en: Goal first. Then the kind of email. Then the words. Now you can make any AI pick the right one, and prove it.
-            speak: { hi: "पहले लक्ष्य। फिर ईमेल की तरह। फिर शब्द। अब आप किसी भी ए आई से सही ईमेल चुनवा सकते हैं, और वजह भी पूछ सकते हैं।" }
-            hi: पहले लक्ष्य। फिर ईमेल की तरह। फिर शब्द। अब आप किसी भी AI से सही ईमेल चुनवा सकते हैं, और वजह भी पूछ सकते हैं।
+            speak: { hi: "पहले लक्ष्य। फिर ईमेल की क़िस्म। फिर शब्द। अब आप किसी भी ए आई से सही ईमेल चुनवा सकते हैं, और वजह भी पूछ सकते हैं।" }
+            hi: पहले लक्ष्य। फिर ईमेल की क़िस्म। फिर शब्द। अब आप किसी भी AI से सही ईमेल चुनवा सकते हैं, और वजह भी पूछ सकते हैं।
           - en: Next, you have twelve hundred email addresses, and only three hundred and eighty yeses. Who are you allowed to email?
             hi: आगे, आपके पास बारह सौ ईमेल पते हैं, और हाँ सिर्फ़ तीन सौ अस्सी। ईमेल आप किसे भेज सकते हैं?

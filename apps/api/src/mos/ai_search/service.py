@@ -45,6 +45,7 @@ from mos.audit import service as audit
 from mos.catalog.models import Competitor
 from mos.connectors import ai_search as assistants
 from mos.core.config import Settings
+from mos.core.countries import is_country
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -147,8 +148,10 @@ async def set_profile(
             422, "validation_failed", f"at most {MAX_DOMAINS} domains like example.com"
         )
     country = country.strip().upper()
-    if not re.fullmatch(r"[A-Z]{2}", country):
-        raise ProblemError(422, "validation_failed", "a two-letter country code like IN")
+    if not is_country(country):
+        raise ProblemError(
+            422, "validation_failed", "that is not a country: choose one from the list"
+        )
     row = await session.scalar(
         select(AiSearchProfile).where(AiSearchProfile.brand_id == brand_id).with_for_update()
     )

@@ -1,4 +1,4 @@
-import { Badge, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
+import { Badge, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import { CalendarClock, FilePlus2, FileSearch, Megaphone, PencilLine, type LucideIcon } from "lucide-react";
 
 import { can, roleIn } from "@/lib/roles";
@@ -7,6 +7,7 @@ import { AssistantLogo } from "@/components/assistant-logo";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { SUGGESTION_TITLE, counts, countryName, heard, outsideLink, topSources } from "@/lib/ai-search";
+import { countryChoices } from "@/lib/countries";
 import { SITE_NAME } from "@/lib/site";
 
 import { addQuestion, checkWeekly, saveProfile, setQuestionStatus, startCheck } from "./actions";
@@ -559,12 +560,17 @@ export default async function AiSearch({
               <Field id="ai-domains" label="Your websites (comma separated)">
                 <Input id="ai-domains" name="domains" defaultValue={profile.extra_domains.join(", ")} placeholder="example.com" />
               </Field>
-              <Field
-                id="ai-country"
-                label="Country to ask for (two letters)"
-                hint={`For example IN for India. Now: ${countryName(profile.country)}.`}
-              >
-                <Input id="ai-country" name="country" defaultValue={profile.country} maxLength={2} />
+              <Field id="ai-country" label="Country to ask for" hint="Answers are asked for as if from this country.">
+                <Select id="ai-country" name="country" defaultValue={profile.country} className="max-w-xs">
+                  {countryChoices(profile.country)
+                    .map((c) => ({ code: c, name: countryName(c) }))
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                </Select>
               </Field>
             </ActionForm>
           </Disclosure>

@@ -154,7 +154,13 @@ async def test_questions_and_names(t: Team) -> None:
     assert saved["names"] == [start["names"][0], "Hill Side"]
     assert saved["domains"] == ["hillside.example"]
     assert saved["country"] == "IN"
-    for bad in ({"names": ["ab"]}, {"domains": ["not a domain"]}, {"country": "1N"}):
+    for bad in (
+        {"names": ["ab"]},
+        {"domains": ["not a domain"]},
+        {"country": "1N"},
+        {"country": "ZZ"},
+        {"country": "UK"},
+    ):
         r = await t.call("marketer", "PUT", "/ai-search/profile", bad)
         assert r.status_code == 422, bad
     assert (await t.call("viewer", "PUT", "/ai-search/profile", body)).status_code == 403

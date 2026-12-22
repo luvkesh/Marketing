@@ -49,4 +49,8 @@ describe("the country asked for", () => {
     expect(countryName("in")).toBe("India");
     expect(countryName("India")).toBe("India");
   });
+
+  it("keeps a code no one assigned instead of saying Unknown Region", () => {
+    expect(countryName("ZZ")).toBe("ZZ");
+  });
 });

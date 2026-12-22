@@ -51,8 +51,9 @@
     return i < 0 ? t : `${t.slice(0, i)}<em>${t.slice(i, i + w.length)}</em>${t.slice(i + w.length)}`;
   };
   // Words for the one-by-one effect: a gold phrase stays whole, and punctuation stays on the
-  // word it follows (no "word ." gaps, no "-word" halves).
-  const words = (html) => html.replace(/<em>.*?<\/em>/g, (m) => m.replace(/ /g, "\u0001")).split(/\s+/)
+  // word it follows (no "word ." gaps, no "-word" halves). Only plain spaces part words: a
+  // non-breaking space (a name such as "AutoGrow\u00A0X") keeps its two halves on one line.
+  const words = (html) => html.replace(/<em>.*?<\/em>/g, (m) => m.replace(/ /g, "\u0001")).split(/[ \t\r\n]+/)
     .filter(Boolean).map((w) => w.replace(/\u0001/g, " "));
   const icon = (name, cls = "ico") => (name && S.icons[name] ? `<img class="${cls}" src="${S.icons[name]}" alt="">` : "");
   const fmt = (v, decimals, lang) => v.toLocaleString(lang === "hi" ? "en-IN" : "en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
@@ -443,6 +444,23 @@
       parts.forEach((e, i) => (e.style.fontSize = `${sizes[i] * z}px`));
     }
   }
+  // The page's margin, left and right, in each shape (motion.css).
+  const MARGIN = { wide: 130, tall: 70, square: 60 };
+  // A long kicker stays on its line and inside the margin by getting a little smaller. One
+  // too long for that wraps inside the margin, where the layout check sees what it lies on.
+  function fitKicker() {
+    const k = root.querySelector(".kicker");
+    if (!k || k.closest(".kinetic")) return;
+    const room = W - MARGIN[SHAPE] - k.getBoundingClientRect().left;
+    const full = parseFloat(getComputedStyle(k).fontSize);
+    k.style.whiteSpace = "nowrap";
+    let fs = full;
+    while (k.getBoundingClientRect().width > room && fs > full * 0.72) { fs -= 0.5; k.style.fontSize = `${fs}px`; }
+    if (k.getBoundingClientRect().width <= room) return;
+    k.style.fontSize = "";
+    k.style.whiteSpace = "";
+    k.style.maxWidth = `${room}px`;
+  }
   // The big number keeps clear of its bars (wide) or of the frame's edge (tall, square).
   function fitStat() {
     const stat = root.querySelector(".stat");
@@ -472,6 +490,7 @@
   }
   function fit() {
     fillPhone();
+    fitKicker();
     const title = root.querySelector(".title");
     if (title) {
       let fs = parseFloat(getComputedStyle(title).fontSize);

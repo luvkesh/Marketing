@@ -86,6 +86,7 @@ chapters:
           data:
             kicker: { en: "And how long?", hi: "और कितना लंबा?" }
             lines:
+              - { text: { en: "A stranger owes you nothing.", hi: "अनजान दर्शक आप पर कोई एहसान नहीं करता।" }, small: true, line: 0 }
               - { text: { en: "The less they know you,", hi: "लोग आपको जितना कम जानते हैं," }, line: 1 }
               - { text: { en: "the shorter the video.", hi: "वीडियो उतना ही छोटा।" }, accent: { en: shorter, hi: छोटा }, line: 1 }
         say:

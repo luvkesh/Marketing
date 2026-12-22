@@ -283,6 +283,7 @@ chapters:
           data:
             kicker: { en: "Next lesson · 1995", hi: "अगला पाठ · 1995" }
             lines:
+              - { text: { en: "The best brake is a team that catches the slip.", hi: "सबसे अच्छा ब्रेक वह टीम है, जो चूक को पहले ही पकड़ ले।" }, small: true, line: 0 }
               - { text: { en: "A bank, more than 230 years old.", hi: "एक बैंक, 230 साल से ज़्यादा पुराना।" }, accent: { en: "230 years", hi: "230 साल" }, line: 1 }
               - { text: { en: "One trader on both sides.", hi: "एक ट्रेडर, दोनों तरफ़।" }, line: 1 }
               - { text: { en: "Who writes? Who approves?", hi: "कौन लिखता है? कौन मंज़ूर करता है?" }, small: true, line: 1 }

@@ -227,7 +227,11 @@ drawn scenes `beach`, `hills`, `city`, `desert`.
 
 The check refuses a missing field, a list too long or short, a line past the scene's lines, a
 photo that is not there and a shown word without every language. When filming, text that is
-cut off, runs off the screen or the phone, or lies on top of other text stops the build.
+cut off, runs off the screen or the phone, or lies on top of other text stops the build. So
+does a word at the very edge of the frame: every scene pushes in slowly, by a few percent,
+and the check measures the words where the push ends. A `stat`'s number and its `prefix` and
+`suffix` get smaller together until the row fits the shape, and a long `kicker` gets up to a
+quarter smaller to stay on its line; past that it wraps, and shorter words are the cure.
 
 An Academy lesson with motion scenes lists `sources: [{title, url}]` at the top: what it was
 written from (the platform's own pages first, then reporting that quotes them). Every number

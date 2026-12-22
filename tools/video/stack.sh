@@ -36,6 +36,9 @@ export MOS_SIGN_IN_PROVIDERS="${MOS_SIGN_IN_PROVIDERS:-google,apple,microsoft}"
 export MOS_COMPANY_SIGN_IN_PROVIDER="${MOS_COMPANY_SIGN_IN_PROVIDER:-local}"
 export MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS="${MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS:-[\"sso.example.test\"]}"
 export MOS_STOCK_TWIN="${MOS_STOCK_TWIN:-true}"
+# Tracked links and pay pages print their own address on the page. A film shows the product's
+# address there, not this machine's.
+export MOS_PAYMENT_PAGE_URL="${MOS_PAYMENT_PAGE_URL:-https://marketing.aertrip.com/pay}"
 # The own sign-in screens' WorkOS API: a twin on :8020 (mos.iam.workos_twin; every code is
 # 123456, the QR's key is JBSWY3DPEHPK3PXP). A video that films the own sign-in screens runs
 # on the second web server below (:3001, MOS_SIGN_IN_MODE=own); the default stays the dev sign-in.

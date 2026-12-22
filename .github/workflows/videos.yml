@@ -207,8 +207,9 @@ jobs:
     environment: staging
     strategy:
       fail-fast: false
-      # Other workflows need machines too; the long runs with every format get a few more.
-      max-parallel: ${{ inputs.formats && 10 || 6 }}
+      # Ten batches at a time: a run that redraws everything is hours shorter, and the other
+      # workflows still find machines.
+      max-parallel: 10
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       IDS: ${{ matrix.ids }}

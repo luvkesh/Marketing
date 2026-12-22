@@ -282,6 +282,7 @@ chapters:
           data:
             kicker: { en: "Next: the final lesson · England, 2020", hi: "आगे: आख़िरी पाठ · इंग्लैंड, 2020" }
             lines:
+              - { text: { en: "One thing can still fool the whole team.", hi: "एक चीज़ अब भी पूरी टीम को धोखा दे सकती है।" }, small: true, line: 0 }
               - { text: { en: "15,841 cases went missing.", hi: "15,841 मामले ग़ायब हो गए।" }, accent: { en: "15,841", hi: "15,841" }, line: 1 }
               - { text: { en: "A spreadsheet ran out of rows.", hi: "एक स्प्रेडशीट में पंक्तियाँ ख़त्म हो गईं।" }, line: 1 }
               - { text: { en: "What is your data hiding?", hi: "आपका डेटा क्या छिपा रहा है?" }, small: true, line: 2 }

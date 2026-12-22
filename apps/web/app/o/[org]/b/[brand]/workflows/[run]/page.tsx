@@ -11,10 +11,12 @@ import {
   heldMessage,
   layers,
   PAUSING_ROLES,
+  personStepOpen,
   runLabel,
   spendLabel,
   stateLabel,
   stateTone,
+  taskLabel,
   waitsFor,
 } from "@/lib/workflows";
 
@@ -134,10 +136,10 @@ export default async function WorkflowRun({
                       const waits = waitsFor(task, run.tasks);
                       const ran = executionLabel(task);
                       return (
-                        <li key={task.id} aria-label={`Task ${task.key}`}>
+                        <li key={task.id} aria-label={`Task ${taskLabel(task.key)}`}>
                           <Card className="flex flex-col gap-2 p-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-medium">{task.key}</span>
+                              <span className="font-medium">{taskLabel(task.key)}</span>
                               <Badge tone={stateTone(task.state)}>{stateLabel(task.state)}</Badge>
                             </div>
                             <dl className="grid grid-cols-[6rem_1fr] gap-x-2 gap-y-0.5 text-[13px]">
@@ -170,6 +172,15 @@ export default async function WorkflowRun({
                                 </>
                               ) : null}
                             </dl>
+                            {personStepOpen(task) ? (
+                              <p className="text-[13px] text-fg-muted">
+                                A person on your team does this step. Anything it needs your yes for waits in{" "}
+                                <Link className="font-medium text-accent hover:underline" href={`/o/${org}/b/${brand}/approvals`}>
+                                  Approvals
+                                </Link>
+                                .
+                              </p>
+                            ) : null}
                           </Card>
                         </li>
                       );

@@ -3,9 +3,18 @@ import { describe, expect, it } from "vitest";
 import {
   actionLabel,
   askedBy,
+  closedLabel,
+  closedMessage,
+  closedText,
   contentEntries,
   decidedMessage,
+  mayDecide,
   reasonText,
+  requestExcerpt,
+  requestSummary,
+  togetherProblem,
+  waitingTile,
+  withdrawn,
   referenceEntries,
   requesterLabel,
   statusFrom,
@@ -141,5 +150,90 @@ describe("approving your own request when nobody else can (ADR-030)", () => {
   it("explains the refusal when someone else can approve", () => {
     const refused = problemState({ status: 403, code: "other_approver_exists", title: "Forbidden" });
     expect(refused.error).toBe("Someone else on your team can approve this now, so they decide it.");
+  });
+});
+
+describe("who may decide", () => {
+  const digest = (can_manage: boolean) => [
+    { permission: "knowledge.write", can_manage: true },
+    { permission: "approvals.decide", can_manage },
+  ];
+
+  it("asks the API for a custom role, and reads built-in roles from the matrix", () => {
+    expect(mayDecide("custom", digest(true))).toBe(true);
+    expect(mayDecide("custom", digest(false))).toBe(false);
+    expect(mayDecide("viewer", digest(false))).toBe(false);
+    expect(mayDecide("approver", [])).toBe(true);
+    expect(mayDecide("marketer", [])).toBe(false);
+  });
+});
+
+describe("closed requests", () => {
+  const members = [{ user_id: "u-2", name: "Asha", email: "asha@example.test" }];
+  const request = { requester_type: "user", requester_ref: "u-1" };
+  const when = (iso: string) => iso.slice(0, 10);
+
+  it("says who decided, and calls the asker's own no a withdrawal", () => {
+    const approved = { status: "approved", decided_by: "u-2", decided_at: "2026-12-22T10:00:00Z", action_request: request };
+    expect(closedLabel(approved)).toBe("Approved");
+    expect(closedText(approved, when, "u-1", members)).toBe("2026-12-22, by Asha");
+    const mine = { ...approved, status: "rejected", decided_by: "u-1" };
+    expect(withdrawn(mine)).toBe(true);
+    expect(closedLabel(mine)).toBe("Withdrawn");
+    expect(closedText(mine, when, "u-1", members)).toBe("2026-12-22, by you");
+    const expired = { ...approved, status: "expired", decided_by: null };
+    expect(closedLabel(expired)).toBe("Expired");
+    expect(closedText(expired, when, "u-1", members)).toBe("2026-12-22");
+  });
+
+  it("does not call an expired or void request decided", () => {
+    expect(requestSummary("expired", false, false)).toBe("One request from your AI team. It expired before anyone decided.");
+    expect(requestSummary("void", true, false)).toContain("no longer valid");
+    expect(requestSummary("rejected", true, true)).toBe("One request from your team, withdrawn by the person who asked.");
+    expect(requestSummary("approved", false, false)).toBe("One request from your AI team, already decided.");
+  });
+
+  it("explains a decision that came too late", () => {
+    expect(closedMessage("approval_expired")).toContain("expired");
+    expect(closedMessage("approval_void")).toContain("no longer valid");
+    expect(closedMessage("already_decided")).toContain("Someone else decided");
+    expect(closedMessage("other")).toBeNull();
+    expect(decidedMessage("withdrawn")).toBe("Withdrawn. It will not go ahead.");
+  });
+
+  it("names the request that stopped approving several at once", () => {
+    expect(togetherProblem("Someone already decided this.", "Publish content: Monsoon fares")).toBe(
+      "The problem is “Publish content: Monsoon fares”. Someone already decided this. Nothing was approved. Untick it and try again.",
+    );
+    expect(togetherProblem("Some fields are not valid.", null)).toBe(
+      "Some fields are not valid. Nothing was approved. Untick it and try again.",
+    );
+  });
+});
+
+describe("Home's approvals tile", () => {
+  const ask = (id: string, ref: string, extra: { you_may_self_approve?: boolean } = {}) => ({
+    id,
+    ...extra,
+    action_request: { requester_type: "user", requester_ref: ref, action_type: "content.publish", payload: { text: id } },
+  });
+  const waiting = [ask("a", "u-2"), ask("b", "u-1"), ask("c", "u-1", { you_may_self_approve: true })];
+
+  it("says 'waiting for you' only to someone who may decide, and only for what they may decide", () => {
+    const mine = waitingTile(waiting, true, "u-1");
+    expect(mine.label).toBe("Waiting for you");
+    expect(mine.shown.map((a) => a.id)).toEqual(["a", "c"]);
+    expect(mine.others).toBe(1);
+    const viewer = waitingTile(waiting, false, "u-3");
+    expect(viewer.label).toBe("Waiting for approval");
+    expect(viewer.shown).toHaveLength(3);
+    expect(viewer.note).toBe("requests wait for an approver");
+  });
+
+  it("tells requests of one kind apart by their first words", () => {
+    expect(requestExcerpt({ text: "  Monsoon\n fares to Goa " })).toBe("Monsoon fares to Goa");
+    expect(requestExcerpt({ title: "Title first", text: "body" })).toBe("Title first");
+    expect(requestExcerpt({ text: "word ".repeat(20) }, 10)).toBe("word word…");
+    expect(requestExcerpt({ budget_minor: 5 })).toBeNull();
   });
 });

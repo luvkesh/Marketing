@@ -10,6 +10,7 @@ import { MetricValue } from "@/components/metric-value";
 import { RefreshWebsite } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
+import { mayDecide, requestExcerpt, waitingTile } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
 import { withDecimals, withoutPadding } from "@/lib/metrics";
@@ -121,7 +122,7 @@ export default async function BrandHome({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r)),
   ]);
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const [waiting, recent, team, siteReads, scan] = await Promise.all([
+  const [waiting, recent, team, siteReads, scan, me, kinds] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -146,7 +147,18 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path)
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Who may decide approvals here, so the tile says "waiting for you" only to them.
+    client
+      .GET("/api/v1/me")
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", path)
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
+  const role = me?.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const tile = waiting ? waitingTile(waiting, mayDecide(role, kinds), me?.id ?? null) : null;
   const site = scanState(siteReads[0] ?? null, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
 
@@ -234,33 +246,48 @@ export default async function BrandHome({
 
         <FadeIn className="grid gap-4 md:grid-cols-3">
           <Tile
-            region="Waiting for you"
-            label="Waiting for you"
+            region={tile?.label ?? "Waiting for you"}
+            label={tile?.label ?? "Waiting for you"}
             art="inbox"
-            footer={<More href={`${base}/approvals`}>{waiting?.length ? "Review approvals" : "Open approvals"}</More>}
+            footer={<More href={`${base}/approvals`}>{tile?.shown.length ? "Review approvals" : "Open approvals"}</More>}
           >
-            {waiting === null ? (
+            {waiting === null || tile === null ? (
               <p className="text-sm text-fg-muted">The approvals could not be read just now.</p>
-            ) : waiting.length === 0 ? (
-              <p className="flex items-center gap-2 text-sm">
-                <CircleCheck aria-hidden="true" className="size-4 text-success" />
-                All clear. Nothing needs you right now.
-              </p>
+            ) : tile.shown.length === 0 ? (
+              <>
+                <p className="flex items-center gap-2 text-sm">
+                  <CircleCheck aria-hidden="true" className="size-4 text-success" />
+                  All clear. Nothing needs you right now.
+                </p>
+                {tile.others > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    {tile.others === 1 ? "1 request of yours waits" : `${tile.others} requests of yours wait`} for someone
+                    else on your team.
+                  </p>
+                ) : null}
+              </>
             ) : (
               <>
                 <p className="text-3xl font-semibold tabular-nums">
-                  {waiting.length >= WAITING_LIMIT ? `${WAITING_LIMIT - 1}+` : waiting.length}
+                  {waiting.length >= WAITING_LIMIT ? `${WAITING_LIMIT - 1}+` : tile.shown.length}
                 </p>
-                <p className="text-[13px] text-fg-muted">
-                  {waiting.length === 1 ? "approval waits" : "approvals wait"} for a person
-                </p>
+                <p className="text-[13px] text-fg-muted">{tile.note}</p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
-                  {waiting.slice(0, 3).map((a) => (
-                    <li key={a.id} className="truncate">
-                      {actionName(a.action_request.action_type)}
-                    </li>
-                  ))}
+                  {tile.shown.slice(0, 3).map((a) => {
+                    const words = requestExcerpt(a.action_request.payload, 32);
+                    return (
+                      <li key={a.id} className="truncate">
+                        {actionName(a.action_request.action_type)}
+                        {words ? <span className="text-fg-muted">: “{words}”</span> : null}
+                      </li>
+                    );
+                  })}
                 </ul>
+                {tile.others > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    And {tile.others} of yours {tile.others === 1 ? "waits" : "wait"} for someone else.
+                  </p>
+                ) : null}
               </>
             )}
           </Tile>

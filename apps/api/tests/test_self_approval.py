@@ -80,14 +80,6 @@ async def test_the_only_approver_approves_their_own_request_with_the_tick(
     assert (plain.status_code, plain.json()["code"]) == (403, "requester_cannot_approve")
     assert plain.json()["detail"] == {"only_approver": True}
 
-    # Rejecting one's own request stays refused, tick or not.
-    reject = await client.post(
-        decision_url(org, row.id),
-        json={"decision": "reject", "comment": "Not now", "self_approve": True},
-        headers=auth(org.owner),
-    )
-    assert (reject.status_code, reject.json()["code"]) == (403, "requester_cannot_approve")
-
     done = await client.post(
         decision_url(org, row.id),
         json={"decision": "approve", "self_approve": True},
@@ -119,6 +111,43 @@ async def test_the_only_approver_approves_their_own_request_with_the_tick(
         headers=auth(org.owner),
     )
     assert together.status_code in (403, 422)
+
+
+async def test_the_asker_withdraws_their_own_request(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """Turning one's own request down is a withdrawal: allowed alone or not, with a reason,
+    recorded as the asker's and audited as withdrawn (constraint 12 is about approving)."""
+    row = await own_request(test_db, org)
+    no_reason = await client.post(
+        decision_url(org, row.id), json={"decision": "reject"}, headers=auth(org.owner)
+    )
+    assert (no_reason.status_code, no_reason.json()["code"]) == (422, "validation_failed")
+    # Someone else could approve it: the asker may still take it back.
+    await add_member(test_db, org.org_id, org.owner_id, "approver", [org.brand_id])
+    done = await client.post(
+        decision_url(org, row.id),
+        json={"decision": "reject", "comment": "Not needed any more"},
+        headers=auth(org.owner),
+    )
+    assert done.status_code == 200, done.text
+    body = done.json()
+    assert (body["status"], body["self_approved"], body["decided_by"]) == (
+        "rejected",
+        False,
+        str(org.owner_id),
+    )
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        entry = await session.scalar(
+            select(AuditEvent)
+            .where(
+                AuditEvent.action == "governance.approval.rejected", AuditEvent.entity_id == row.id
+            )
+            .order_by(AuditEvent.seq)
+        )
+    assert entry is not None
+    assert entry.data["withdrawn"] is True
+    assert "self_approved" not in entry.data
 
 
 async def test_someone_else_who_may_approve_takes_the_exception_away(

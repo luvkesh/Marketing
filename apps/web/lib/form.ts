@@ -88,6 +88,7 @@ const MESSAGES: Record<string, string> = {
   kind_not_set_up: "This is not set up on this site yet.",
   not_low_risk: "One of the ticked requests involves money or a rule of yours, so it is approved on its own. Untick it and try again.",
   approval_expired: "This request expired. The action needs a new request.",
+  approval_void: "This request is no longer valid, because what it would do changed. The action needs a new request.",
   oauth_required: "This platform connects through its own sign-in. Use its sign-in button instead.",
   no_sign_in: "This platform is connected by its account ID, not a sign-in.",
   sign_in_not_configured: "Sign-in for this platform is not set up here.",

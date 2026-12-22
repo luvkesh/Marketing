@@ -137,10 +137,33 @@ export function layers(tasks: readonly RunTask[]): RunTask[][] {
     .map(([, column]) => [...column].sort((x, y) => x.key.localeCompare(y.key)));
 }
 
-/** The keys of the tasks a task waits for, in key order. */
+/** Names for the task keys the workflows use (mos.orchestration, e.g. weekly_review). */
+const TASK_LABEL: Record<string, string> = {
+  "analyse-performance": "Analyse the week's results",
+  "plan-next-week": "Plan next week",
+  "brand-review": "Brand review",
+  analyse: "Analyse the results",
+  "sign-off": "Sign-off by a person",
+};
+
+/** A task's name for people: a known name, or its key in words ("check-links" → "Check links"). */
+export function taskLabel(key: string): string {
+  const known = TASK_LABEL[key];
+  if (known) return known;
+  const words = key.replace(/[-_.]+/g, " ").trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : key;
+}
+
+/** A person's task that is not finished: the page points to where people act. */
+export function personStepOpen(task: RunTask): boolean {
+  const closed = ["completed", "measuring", "optimizing", "archived", "failed", "rejected", "cancelled"];
+  return task.agent_key === null && !closed.includes(task.state);
+}
+
+/** The names of the tasks a task waits for, in name order. */
 export function waitsFor(task: RunTask, tasks: readonly RunTask[]): string[] {
-  const keys = new Map(tasks.map((t) => [t.id, t.key]));
-  return task.depends_on.map((id) => keys.get(id) ?? "an unknown task").sort();
+  const names = new Map(tasks.map((t) => [t.id, taskLabel(t.key)]));
+  return task.depends_on.map((id) => names.get(id) ?? "an unknown task").sort();
 }
 
 /** How the agent's latest execution ended, for a task an agent works on. */

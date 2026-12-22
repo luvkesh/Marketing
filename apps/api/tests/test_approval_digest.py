@@ -139,7 +139,7 @@ async def test_a_person_is_shown_only_what_they_may_decide(
     assert asked.request.decision == "needs_approval"
     now = datetime.now(UTC)
     async with tenant_session(ctx, test_db.app_maker) as session:
-        # The owner's own request: someone else decides it, so their digest leaves it out.
+        # The owner's own request.
         mine = ActionRequest(
             organization_id=org.org_id,
             brand_id=brand,
@@ -156,6 +156,13 @@ async def test_a_person_is_shown_only_what_they_may_decide(
         session.add(mine)
         await session.flush()
         await approvals.open_for(session, ctx, mine)
+        # Alone on the team, the owner approves their own request themselves (ADR-030), so
+        # their digest lists it.
+        alone = await digest.waiting_for(session, ctx, brand, now)
+        assert sorted(i.excerpt or "" for i in alone) == ["Diwali fares to Dubai", "Mine"]
+    # Once someone else may decide it, it is theirs, and the owner's digest leaves it out.
+    await add_member(test_db, org.org_id, org.owner_id, "approver")
+    async with tenant_session(ctx, test_db.app_maker) as session:
         [found] = await digest.waiting_for(session, ctx, brand, now)
         assert (found.excerpt, found.low_risk) == ("Diwali fares to Dubai", True)
         # Past its 48 hours nothing waits.

@@ -5,6 +5,7 @@ import {
   executionLabel,
   heldMessage,
   layers,
+  personStepOpen,
   runLabel,
   runStatusFrom,
   type RunTask,
@@ -12,6 +13,7 @@ import {
   stateLabel,
   stateTone,
   taskCounts,
+  taskLabel,
   waitsFor,
 } from "@/lib/workflows";
 
@@ -74,9 +76,22 @@ describe("workflow run helpers", () => {
     const brief = task("b", "brief", 2, ["a"]);
     const all = [review, plan, analyse, brief];
     expect(layers(all).map((column) => column.map((t) => t.key))).toEqual([["analyse"], ["brief", "plan"], ["review"]]);
-    expect(waitsFor(review, all)).toEqual(["analyse", "plan"]);
+    expect(waitsFor(review, all)).toEqual(["Analyse the results", "Plan"]);
     expect(waitsFor(analyse, all)).toEqual([]);
     expect(waitsFor(task("x", "x", 2, ["gone"]), all)).toEqual(["an unknown task"]);
+  });
+
+  it("names tasks in words, not by their keys", () => {
+    expect(taskLabel("brand-review")).toBe("Brand review");
+    expect(taskLabel("analyse-performance")).toBe("Analyse the week's results");
+    expect(taskLabel("check_links-now")).toBe("Check links now");
+    expect(taskLabel("sign-off")).toBe("Sign-off by a person");
+  });
+
+  it("points a person's open step to where people act", () => {
+    expect(personStepOpen(task("s", "sign-off", 3, [], { agent_key: null, state: "planned" }))).toBe(true);
+    expect(personStepOpen(task("s", "sign-off", 3, [], { agent_key: null, state: "completed" }))).toBe(false);
+    expect(personStepOpen(task("a", "analyse", 1))).toBe(false);
   });
 
   it("describes agent runs, and nothing for a person's task", () => {

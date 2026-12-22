@@ -44,17 +44,18 @@ test("workflows: a run shows its task graph and can be paused and resumed", asyn
 
   const graph = page.getByRole("region", { name: "Tasks in order" });
   const first = graph.getByRole("list", { name: "Step 1" });
-  const analyse = first.getByRole("listitem", { name: "Task analyse" });
+  const analyse = first.getByRole("listitem", { name: "Task Analyse the results" });
   await expect(analyse).toContainText("Data analyst (AI, version 1)");
   await expect(analyse).toContainText("Waits for");
   await expect(analyse).toContainText("Nothing");
   await expect(analyse).toContainText(/1 run, last /);
-  const review = graph.getByRole("list", { name: "Step 2" }).getByRole("listitem", { name: "Task brand-review" });
+  const review = graph.getByRole("list", { name: "Step 2" }).getByRole("listitem", { name: "Task Brand review" });
   await expect(review).toContainText("Brand guardian (AI");
   await expect(review).toContainText("Not run yet");
-  const signOff = graph.getByRole("list", { name: "Step 3" }).getByRole("listitem", { name: "Task sign-off" });
+  const signOff = graph.getByRole("list", { name: "Step 3" }).getByRole("listitem", { name: "Task Sign-off by a person" });
   await expect(signOff).toContainText("A person");
-  await expect(signOff).toContainText("analyse, brand-review");
+  await expect(signOff).toContainText("Analyse the results, Brand review");
+  await expect(signOff.getByRole("link", { name: "Approvals" })).toBeVisible();
 
   // Pausing needs a reason; the run then resumes to where it was.
   const run = page.getByRole("region", { name: "Run" });
@@ -87,7 +88,7 @@ test("workflows: the pages update without a reload when a task moves", async ({ 
   await expect(page.getByRole("status").filter({ hasText: "Live: this page updates as work moves." })).toBeVisible();
 
   const graph = page.getByRole("region", { name: "Tasks in order" });
-  const review = graph.getByRole("listitem", { name: "Task brand-review" });
+  const review = graph.getByRole("listitem", { name: "Task Brand review" });
   await expect(review.getByText("Draft", { exact: true })).toBeVisible();
   moveTask(org, run, "brand-review", "planned");
   await expect(review.getByText("Planned", { exact: true })).toBeVisible({ timeout: 10_000 });

@@ -51,15 +51,15 @@ chapters:
             line: 0
             bars:
               - { label: { en: "People who said yes to your email (example)", hi: "जिन्होंने आपके ईमेल के लिए हाँ कहा (उदाहरण)" }, value: 380, text: { en: "380", hi: "380" }, line: 1 }
-              - { label: { en: "Emails before they tune out", hi: "ईमेल, इससे पहले कि लोग पढ़ना छोड़ दें" }, value: 3, text: { en: "2 or 3", hi: "2 या 3" }, best: true, line: 1 }
+              - { label: { en: "Emails before they tune out", hi: "ईमेल, इससे पहले कि लोग पढ़ना छोड़ दें" }, value: 3, text: { en: "2 or 3", hi: "2 या 3" }, best: true, line: 2 }
             source: "Example numbers"
         say:
           - en: This season, the goal is thirty family bookings for May trips, by the fifteenth of April.
             hi: इस सीज़न का लक्ष्य है पंद्रह अप्रैल तक, मई के ट्रिप की तीस फ़ैमिली बुकिंग।
-          - en: Say three hundred and eighty people have said yes to your email. You can send two, maybe three, before they tune out. Each one must be the right kind.
-            hi: मान लीजिए तीन सौ अस्सी लोगों ने आपके ईमेल के लिए हाँ कहा है। इससे पहले कि वे पढ़ना छोड़ दें, आप दो, शायद तीन ईमेल भेज सकते हैं। हर एक सही तरह का होना चाहिए।
-          - en: Waste one, and a third of your chances are gone.
-            hi: एक भी बेकार गया, तो आपके एक-तिहाई मौक़े गए।
+          - en: Say three hundred and eighty people have said yes to your email.
+            hi: मान लीजिए तीन सौ अस्सी लोगों ने आपके ईमेल के लिए हाँ कहा है।
+          - en: You can send two, maybe three, before they tune out. Each one must be the right kind. Waste one, and a third of your chances are gone.
+            hi: इससे पहले कि वे पढ़ना छोड़ दें, आप दो, शायद तीन ईमेल भेज सकते हैं। हर एक सही तरह का होना चाहिए। एक भी बेकार गया, तो आपके एक-तिहाई मौक़े गए।
 
   - id: concept
     title: { en: "Two kinds, two jobs", hi: "दो क़िस्म, दो काम" }
@@ -226,16 +226,21 @@ chapters:
             title: { en: "How an email reaches your readers", hi: "ईमेल आपके पाठकों तक कैसे पहुँचता है" }
             steps:
               - { icon: calendar, title: { en: Calendar entry, hi: Calendar एंट्री }, note: { en: "Kind, goal, number", hi: "क़िस्म, लक्ष्य, आँकड़ा" }, line: 0 }
-              - { icon: sparkles, title: { en: Drafted in the Studio, hi: Studio में ड्राफ़्ट }, note: { en: "Priya submits it", hi: "प्रिया इसे भेजती है" }, line: 0 }
-              - { icon: badge-check, title: { en: You approve, hi: आप मंज़ूरी देते हैं }, note: { en: "Nothing goes out before", hi: "उससे पहले कुछ नहीं जाता" }, best: true, line: 1 }
-              - { icon: mail, title: { en: Email page, hi: Email पेज }, note: { en: "Write a campaign", hi: "Write a campaign" }, line: 1 }
+              - { icon: sparkles, title: { en: Drafted in the Studio, hi: Studio में ड्राफ़्ट }, note: { en: "Priya submits it", hi: "प्रिया इसे भेजती है" }, line: 1 }
+              - { icon: badge-check, title: { en: You approve, hi: आप मंज़ूरी देते हैं }, note: { en: "Nothing goes out before", hi: "उससे पहले कुछ नहीं जाता" }, best: true, line: 2 }
+              - { icon: mail, title: { en: Email page, hi: Email पेज }, note: { en: "Write a campaign", hi: "Write a campaign" }, line: 3 }
         say:
-          - en: Here is the route. The calendar entry names the kind, the goal and the number. Priya, your marketer, drafts the email in the Studio and submits it.
-            speak: { en: "Here is the route. The calendar entry names the kind, the goal and the number. [Priya](/pɹˈijə/), your marketer, drafts the email in the Studio and submits it.", hi: "रास्ता यह है। कैलेंडर की एंट्री क़िस्म, लक्ष्य और आँकड़ा बताती है। आपकी मार्केटर प्रिया स्टूडियो में ईमेल का ड्राफ़्ट बनाकर भेजती है।" }
-            hi: रास्ता यह है। Calendar की एंट्री क़िस्म, लक्ष्य और आँकड़ा बताती है। आपकी मार्केटर प्रिया Studio में ईमेल का ड्राफ़्ट बनाकर भेजती है।
-          - en: You approve it. Nothing goes out before that. Then it waits on the Email page.
-            speak: { hi: "आप उसे मंज़ूरी देते हैं। उससे पहले कुछ बाहर नहीं जाता। फिर वह ईमेल पेज पर आपका इंतज़ार करता है।" }
-            hi: आप उसे मंज़ूरी देते हैं। उससे पहले कुछ बाहर नहीं जाता। फिर वह Email पेज पर आपका इंतज़ार करता है।
+          - en: Here is the route. The calendar entry names the kind, the goal and the number.
+            speak: { hi: "रास्ता यह है। कैलेंडर की एंट्री क़िस्म, लक्ष्य और आँकड़ा बताती है।" }
+            hi: रास्ता यह है। Calendar की एंट्री क़िस्म, लक्ष्य और आँकड़ा बताती है।
+          - en: Priya, your marketer, drafts the email in the Studio and submits it.
+            speak: { en: "[Priya](/pɹˈijə/), your marketer, drafts the email in the Studio and submits it.", hi: "आपकी मार्केटर प्रिया स्टूडियो में ईमेल का ड्राफ़्ट बनाकर भेजती है।" }
+            hi: आपकी मार्केटर प्रिया Studio में ईमेल का ड्राफ़्ट बनाकर भेजती है।
+          - en: You approve it. Nothing goes out before that.
+            hi: आप उसे मंज़ूरी देते हैं। उससे पहले कुछ बाहर नहीं जाता।
+          - en: Then it waits on the Email page.
+            speak: { hi: "फिर वह ईमेल पेज पर आपका इंतज़ार करता है।" }
+            hi: फिर वह Email पेज पर आपका इंतज़ार करता है।
           - en: That is how two hours a week can be enough. You choose and you approve. The making is done for you.
             hi: इसी तरह हफ़्ते के दो घंटे काफ़ी हो सकते हैं। चुनते आप हैं, मंज़ूरी आप देते हैं। बनाने का काम आपके लिए हो जाता है।
       - id: email-page

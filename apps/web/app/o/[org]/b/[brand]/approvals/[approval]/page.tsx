@@ -27,6 +27,8 @@ import {
 import { brandTimeZone } from "@/lib/brand-time";
 import { formatMinor } from "@/lib/money";
 import { actionName } from "@/lib/names";
+import { adRequestEntries } from "@/lib/ad-approvals";
+import { platformLabel } from "@/lib/integrations";
 import { dateTime } from "@/lib/when";
 import { rightsIn } from "@/lib/roles";
 
@@ -74,12 +76,34 @@ export default async function ApprovalRequest({
   const byPerson = request.requester_type !== "agent";
   const askedBy = askedByLabel(request, me.id, members);
   const pending = a.status === "pending";
-  const outcome = a.outcome ? outcomeText(a.outcome, when) : null;
+  const outcome = a.outcome ? outcomeText(a.outcome, when, request.action_type) : null;
   const link = a.outcome ? outcomeLink(a.outcome) : null;
-  const content = [
-    ...contentEntries(request.payload),
-    ...contentEntries(request.target_ref),
-  ];
+  const isAd = request.action_type.startsWith("ads.");
+  const brandPath = { params: { path: { org_id: org, brand_id: brand } } };
+  const [adAccountsList, adCampaign] = isAd
+    ? await Promise.all([
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", brandPath)
+          .then((r) => r.data ?? [])
+          .catch(() => []),
+        typeof request.target_ref.ad_campaign_id === "string"
+          ? client
+              .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}", {
+                params: { path: { org_id: org, brand_id: brand, campaign_id: request.target_ref.ad_campaign_id } },
+              })
+              .then((r) => r.data ?? null)
+              .catch(() => null)
+          : Promise.resolve(null),
+      ])
+    : [[], null];
+  const content = adRequestEntries(
+    request.action_type,
+    request.payload,
+    request.target_ref,
+    new Map(adAccountsList.map((x) => [x.id, x])),
+    platformLabel,
+    adCampaign?.name,
+  ) ?? [...contentEntries(request.payload), ...contentEntries(request.target_ref)];
 
   return (
     <>

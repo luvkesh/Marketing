@@ -462,10 +462,13 @@ def _can(
             raise ProblemError(409, "campaign_ended", "the campaign's last day has passed")
         if budget_minor == c.budget_minor:
             raise ProblemError(422, "budget_unchanged", "that is the budget it has")
-    if kind == "pause" and c.status != "active":
-        raise ProblemError(
-            409, "not_active", f"only an active campaign is paused; it is {c.status}"
-        )
+    if kind == "pause":
+        if c.status != "active":
+            raise ProblemError(
+                409, "not_active", f"only an active campaign is paused; it is {c.status}"
+            )
+        if c.last_day < _today(c):
+            raise ProblemError(409, "campaign_ended", "the campaign's last day has passed")
     if kind == "resume":
         if c.status != "paused":
             raise ProblemError(
@@ -582,7 +585,7 @@ async def _ready(
         raise ProblemError(
             409,
             "budget_reached",
-            f"the hard budget {held.budget.name} is spent until {last.isoformat()}:"
+            f"the hard budget {held.budget.name} is spent until {campaigns.day_label(last)}:"
             " it is raised before the campaign resumes",
         )
     if await _in_flight(session, c) is not None:
@@ -632,6 +635,7 @@ async def request(
     account = await _connected(session, c)
     change: dict[str, Any] = {}
     if body.budget_minor is not None:
+        campaigns.within_limit(c, campaigns.rules_of(account), body.budget_minor)
         change = {
             "budget_kind": c.budget_kind,
             "previous_minor": c.budget_minor,
@@ -873,8 +877,8 @@ async def attempt(
                 c,
                 d,
                 "failed",
-                f"The hard budget {held.budget.name} is spent until {last.isoformat()}: "
-                "raise it, then decide again.",
+                f"The hard budget {held.budget.name} is spent until "
+                f"{campaigns.day_label(last)}: raise it, then decide again.",
             )
             return state_of(d)
     if ran is not None and ran.status == "unknown" and d.kind == "budget_change":

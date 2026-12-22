@@ -1141,6 +1141,8 @@ class WhatsAppBroadcastRequest(BaseModel):
 
 
 AD_CAMPAIGN_CHANGED = "ad_campaign_changed"
+# A decided approval of a decision's request wakes its AdDecision run.
+AD_DECISION_CHANGED = "ad_decision_changed"
 
 
 class AdCampaignRequest(BaseModel):

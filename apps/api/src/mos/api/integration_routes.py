@@ -8,6 +8,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from mos.ads import campaigns as ad_campaigns
 from mos.api.deps import BrandScope, Maker, Store, brand_scope, require
 from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
@@ -69,6 +70,14 @@ class ConnectorAdsOut(BaseModel):
     """How the platform runs paid campaigns, so a form offers only what it takes."""
 
     name: str
+    day_most: list[int] = Field(
+        default_factory=lambda: [1, 1],
+        description="The most one day may spend, as a fraction [numerator, denominator] of "
+        "a daily budget (Meta 5/4, Google 2/1).",
+    )
+    learning_days: int = Field(
+        default=7, description="Days after a launch when only a pause or a resume changes it."
+    )
     objectives: list[str] = Field(
         description="The platform's objectives (campaign types); the first is the default."
     )
@@ -148,6 +157,8 @@ def _ads_out(rules: Ads | None) -> ConnectorAdsOut | None:
         audience_fields=sorted(rules.audience_fields),
         age_steps=list(rules.age_steps) if rules.age_steps is not None else None,
         kpis=campaign_kpis(),
+        day_most=list(rules.day_most),
+        learning_days=rules.learning_days,
     )
 
 
@@ -318,6 +329,10 @@ async def revoke(
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         row = await service.get_account(session, s.brand_id, account_id)
+        # An ad account is not let go while a campaign on it may spend (409
+        # ``campaigns_running``): nothing here could pause it afterwards.
+        if row.status != "revoked":
+            await ad_campaigns.keeps_account(session, row)
         outcome = await service.revoke(
             session, s.ctx, store, tokens, row, idempotency_key=body.idempotency_key
         )

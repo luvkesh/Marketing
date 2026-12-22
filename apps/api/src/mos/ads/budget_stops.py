@@ -27,7 +27,7 @@ version of the budget, so spend still past its limit reaches it again at the nex
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from typing import Final
+from typing import Final, Literal
 from uuid import UUID
 
 from sqlalchemy import or_, select, text
@@ -40,7 +40,7 @@ from mos.budget import usage
 from mos.budget.models import Budget, BudgetReservation, SpendRecord
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.db import OrgContext
-from mos.core.money import to_decimal
+from mos.core.money import format_minor
 from mos.core.storage import ObjectStore
 from mos.governance.gateway import Requester
 from mos.integrations.models import IntegrationAccount
@@ -53,8 +53,14 @@ SETTLED: Final = "ads.budget_stop.settled"
 SLACK: Final = timedelta(days=1)
 
 
-def _money(minor: int, currency: str) -> str:
-    return f"{currency} {to_decimal(minor, currency):,}"
+# How a campaign this budget paused reads (``asker``); ``state`` finds it by this.
+PAUSED_PREFIX: Final = "Paused: the hard budget "
+SPENT_UNTIL: Final = " is spent until "
+
+
+def _day(d: date) -> str:
+    """31 Dec 2026: a day as people read it."""
+    return f"{d.day} {d:%b %Y}"
 
 
 def in_force(stop: BudgetStop, b: Budget) -> bool:
@@ -200,16 +206,17 @@ async def check(
 
 
 def asker(stop: BudgetStop, b: Budget) -> pausing.Asker:
-    spent = _money(stop.spent_minor, stop.currency)
-    limit = _money(stop.limit_minor, stop.currency)
-    last = (stop.window_end - timedelta(days=1)).isoformat()
+    spent = format_minor(stop.spent_minor, stop.currency)
+    limit = format_minor(stop.limit_minor, stop.currency)
+    last = _day(stop.window_end - timedelta(days=1))
     return pausing.Asker(
         requester=Requester("budget", str(b.id)),
         prefix=f"budget-stop:{stop.id}",
         target={"budget_stop_id": str(stop.id), "budget_id": str(b.id)},
         scope="budget",
         paused_reason=(
-            f"Paused: the hard budget {b.name} is spent until {last} ({spent} of {limit})"
+            f"{PAUSED_PREFIX}{b.name}{SPENT_UNTIL}{last} ({spent} of {limit}). It stays "
+            "paused until you resume it, once the budget is raised."
         ),
         failed_prefix=f"The hard budget {b.name} is spent but could not pause it: ",
     )
@@ -350,3 +357,28 @@ async def listed(
             if h.stop.window_start <= usage.today(h.budget.time_zone, now) < h.stop.window_end
         ]
     return out
+
+
+StopState = Literal["holding", "lifted"]
+
+
+async def state(
+    session: AsyncSession, c: AdCampaign, now: datetime | None = None
+) -> StopState | None:
+    """For a campaign a hard budget paused (its reason says so): ``holding`` while a reached
+    hard budget still keeps it paused, ``lifted`` once none does (the budget was raised or
+    changed, or its window is over). Nothing resumes on its own: a resume is a decision.
+    None for any other campaign."""
+    if c.status != "paused" or not (c.reason or "").startswith(PAUSED_PREFIX):
+        return None
+    return "holding" if await holding(session, c, now) is not None else "lifted"
+
+
+def lifted_reason(c: AdCampaign) -> str:
+    """What a campaign paused by a hard budget says once the budget no longer holds it."""
+    name = (c.reason or "")[len(PAUSED_PREFIX) :].split(SPENT_UNTIL, 1)[0].strip()
+    which = f"the hard budget {name}" if name else "a hard budget"
+    return (
+        f"Paused when {which} was spent. That budget no longer holds it (it was raised or "
+        "changed, or its period is over): you can resume it now. It stays paused until you do."
+    )

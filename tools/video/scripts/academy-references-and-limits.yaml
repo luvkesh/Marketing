@@ -109,9 +109,24 @@ chapters:
             hi: लकीर यहाँ खींचिए। आइडिया आप ले सकते हैं। फ़ॉर्मैट, हुक, मज़ाक़ का अंदाज़।
           - en: You leave their photo, their words, and their logo or characters. Those belong to someone.
             hi: उनकी फ़ोटो, उनके शब्द, और उनका लोगो या किरदार आप छोड़ देते हैं। ये किसी की मिल्कियत हैं।
-          - en: So Priya's test is simple. The game-style caption? Take it. The photo of the road? Leave it. Take the idea. Make everything else yours.
-            hi: तो प्रिया की कसौटी सीधी है। गेम जैसा कैप्शन? ले लीजिए। सड़क की फ़ोटो? छोड़ दीजिए। आइडिया लीजिए। बाक़ी सब अपना बनाइए।
-            speak: { en: "So [Priya](/pɹˈiə/)'s test is simple. The game-style caption? Take it. The photo of the road? Leave it. Take the idea. Make everything else yours." }
+      - id: priyas-test
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Priya's test", hi: "प्रिया की कसौटी" }
+            lines:
+              - { text: { en: "The game-style caption? Take it.", hi: "गेम जैसा कैप्शन? ले लीजिए।" }, accent: { en: Take it, hi: ले लीजिए }, line: 0 }
+              - { text: { en: "The road photo? Leave it.", hi: "सड़क की फ़ोटो? छोड़ दीजिए।" }, accent: { en: Leave it, hi: छोड़ दीजिए }, line: 1 }
+              - { text: { en: "Take the idea. Make the rest yours.", hi: "आइडिया लीजिए। बाक़ी सब अपना।" }, small: true, line: 2 }
+        say:
+          - en: So Priya's test is simple. The game-style caption? Take it.
+            hi: तो प्रिया की कसौटी सीधी है। गेम जैसा कैप्शन? ले लीजिए।
+            speak: { en: "So [Priya](/pɹˈiə/)'s test is simple. The game-style caption? Take it." }
+          - en: The photo of the road? Leave it.
+            hi: सड़क की फ़ोटो? छोड़ दीजिए।
+          - en: Take the idea. Make everything else yours.
+            hi: आइडिया लीजिए। बाक़ी सब अपना बनाइए।
 
   - id: direct
     title: { en: "Show the AI, and say what to take", hi: "AI को दिखाइए, और बताइए क्या लेना है" }

@@ -266,9 +266,26 @@ chapters:
         say:
           - en: Not quite right? Change one thing at a time. The page itself explains how. The same words give back the same picture, at no cost.
             hi: तस्वीर ठीक नहीं लगी? एक बार में एक ही चीज़ बदलिए। कैसे, यह पेज ख़ुद बताता है। वही शब्द लिखेंगे, तो वही तस्वीर लौटेगी, बिना किसी ख़र्च के।
-          - en: For another take of the same idea, change the variation number. To change the idea, change the words. And every new picture counts toward your AI spending limit.
-            hi: उसी आइडिया की दूसरी तस्वीर चाहिए, तो variation नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी AI ख़र्च की सीमा में गिनी जाती है।
-            speak: { hi: "उसी आइडिया की दूसरी तस्वीर चाहिए, तो वेरिएशन नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी ए आई ख़र्च की सीमा में गिनी जाती है।" }
+      - id: retry
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Change one thing at a time", hi: "एक बार में एक ही चीज़ बदलें" }
+            steps:
+              - { icon: images, title: { en: "Same idea, new take", hi: "आइडिया वही, तस्वीर नई" }, note: { en: "Change the variation number", hi: "variation नंबर बदलें" }, line: 0 }
+              - { icon: lightbulb, title: { en: "A new idea", hi: "नया आइडिया" }, note: { en: "Change the words", hi: "शब्द बदलें" }, line: 1 }
+              - { icon: wallet, title: { en: "Every new picture", hi: "हर नई तस्वीर" }, note: { en: "Counts toward your AI spending limit", hi: "AI ख़र्च की सीमा में गिनी जाती है" }, line: 2 }
+            source: "AutoGrow X, Media library"
+        say:
+          - en: For another take of the same idea, change the variation number.
+            hi: उसी आइडिया की दूसरी तस्वीर चाहिए, तो variation नंबर बदलिए।
+            speak: { hi: "उसी आइडिया की दूसरी तस्वीर चाहिए, तो वेरिएशन नंबर बदलिए।" }
+          - en: To change the idea, change the words.
+            hi: आइडिया बदलना है, तो शब्द बदलिए।
+          - en: And every new picture counts toward your AI spending limit.
+            hi: और हर नई तस्वीर आपकी AI ख़र्च की सीमा में गिनी जाती है।
+            speak: { hi: "और हर नई तस्वीर आपकी ए आई ख़र्च की सीमा में गिनी जाती है।" }
 
   - id: apply
     title: { en: "Set the look once", hi: "लुक एक बार तय कीजिए" }

@@ -93,8 +93,20 @@ chapters:
           - en: India's advertising code, from ASCI, says it in one line. A claim about a fact should be capable of substantiation. In plain words, you must be able to prove it.
             hi: भारत का विज्ञापन कोड, ASCI का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए। सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।
             speak: { hi: "भारत का विज्ञापन कोड, आस्की का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए। सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।" }
-          - en: So the test for every sentence is not, does it sound good. It is, can we prove it?
-            hi: तो हर वाक्य की कसौटी यह नहीं कि वह सुनने में अच्छा है या नहीं। कसौटी यह है कि क्या हम उसे साबित कर सकते हैं?
+      - id: proof-test
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The test for every sentence", hi: "हर वाक्य की कसौटी" }
+            lines:
+              - { text: { en: "Not “does it sound good?”", hi: "यह नहीं: “सुनने में कैसा है?”" }, small: true, line: 0 }
+              - { text: { en: "“Can we prove it?”", hi: "“क्या हम इसे साबित कर सकते हैं?”" }, accent: { en: "prove it", hi: "साबित कर सकते हैं" }, line: 1 }
+        say:
+          - en: So the test for every sentence is not, does it sound good.
+            hi: तो हर वाक्य की कसौटी यह नहीं कि वह सुनने में अच्छा है या नहीं।
+          - en: The test is, can we prove it?
+            hi: कसौटी यह है कि क्या हम उसे साबित कर सकते हैं?
       - id: lists
         type: motion
         motion:

@@ -41,8 +41,21 @@ chapters:
           - en: In India, festive shoppers who explore before they buy, average over eight online searches, and nearly eight videos. Ipsos counted, in a study for Google.
             hi: भारत में त्योहारों पर जो लोग ख़रीदने से पहले छानबीन करते हैं, वे औसतन आठ से ज़्यादा बार ऑनलाइन खोजते हैं, और क़रीब आठ वीडियो देखते हैं। यह गिनती Ipsos ने Google के लिए की।
             speak: { en: "In India, festive shoppers who explore before they buy, average over eight online searches, and nearly eight videos. [Ipsos](/ˈɪpsɒs/) counted, in a study for Google.", hi: "भारत में त्योहारों पर जो लोग ख़रीदने से पहले छानबीन करते हैं, वे औसतन आठ से ज़्यादा बार ऑनलाइन खोजते हैं, और क़रीब आठ वीडियो देखते हैं। यह गिनती इप्सोस ने गूगल के लिए की।" }
-          - en: Every one of those searches is a customer telling you, in their own words, what they want. So, have you ever read yours?
-            hi: उनकी हर खोज में ग्राहक अपने ही शब्दों में बता रहा है कि उसे क्या चाहिए। तो बताइए, क्या आपने कभी अपने ग्राहकों की खोजें पढ़ी हैं?
+      - id: listen
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Every search", hi: "हर खोज" }
+            lines:
+              - { text: { en: "A customer, saying", hi: "ग्राहक बता रहा है," }, line: 0 }
+              - { text: { en: "what they want.", hi: "उसे क्या चाहिए।" }, accent: { en: what they want, hi: उसे क्या चाहिए }, line: 0 }
+              - { text: { en: "Have you ever read yours?", hi: "क्या आपने कभी अपनी पढ़ी हैं?" }, line: 1 }
+        say:
+          - en: Every one of those searches is a customer telling you, in their own words, what they want.
+            hi: उनकी हर खोज में ग्राहक अपने ही शब्दों में बता रहा है कि उसे क्या चाहिए।
+          - en: So tell me, have you ever read the searches your own customers type?
+            hi: तो बताइए, क्या आपने कभी अपने ग्राहकों की खोजें पढ़ी हैं?
             say_as: { read: past }
       - id: sunrise
         type: motion

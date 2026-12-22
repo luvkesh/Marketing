@@ -30,6 +30,7 @@ chapters:
             lines:
               - { text: { en: "India starts talking.", hi: "देश में बात शुरू होती है।" }, line: 0 }
               - { text: { en: "She is already on the hoarding.", hi: "वह पहले से होर्डिंग पर है।" }, accent: { en: already, hi: पहले से }, line: 0 }
+              - { text: { en: "Come late, and nobody notices.", hi: "देर से पहुँचे, तो कोई नहीं देखता।" }, line: 1 }
               - { text: { en: "How do you get there that early?", hi: "इतनी जल्दी आप कैसे पहुँचें?" }, small: true, line: 2 }
         say:
           - en: Think of the Amul girl. Since the nineteen sixties, when India starts talking about something, she is already on a hoarding with a line about it.

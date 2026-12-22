@@ -52,8 +52,21 @@ chapters:
         say:
           - en: But the headline of that same press release said something else. One thousand songs in your pocket.
             hi: पर उसी प्रेस रिलीज़ की हेडलाइन ने कुछ और कहा। एक हज़ार गाने, आपकी जेब में।
-          - en: Same product, same day. One is a fact. One is a benefit. Which one would you repeat to a friend?
-            hi: प्रोडक्ट वही, दिन वही। एक तथ्य है। एक फ़ायदा। अपने दोस्त को आप इनमें से कौन-सी बात बताएँगे?
+      - id: both
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Same product, same day", hi: "प्रोडक्ट वही, दिन वही" }
+            steps:
+              - { icon: badge-check, title: { en: "A 5 GB hard drive", hi: "5 GB की हार्ड ड्राइव" }, note: { en: "The fact", hi: "तथ्य" }, line: 0 }
+              - { icon: star, title: { en: "1,000 songs in your pocket", hi: "1,000 गाने, आपकी जेब में" }, note: { en: "The benefit", hi: "फ़ायदा" }, best: true, line: 1 }
+            source: "Apple press release, “Apple Presents iPod”, 23 October 2001"
+        say:
+          - en: Same product, same day. One is a fact.
+            hi: प्रोडक्ट वही, दिन वही। एक तथ्य है।
+          - en: The other is a benefit. Which one would you repeat to a friend?
+            hi: दूसरा फ़ायदा। अपने दोस्त को आप इनमें से कौन-सी बात बताएँगे?
       - id: flat
         type: motion
         motion:
@@ -70,14 +83,17 @@ chapters:
             likes: "41"
             caption: { en: "Airport pickup included. 2 nights in a homestay. Local guide. Book now.", hi: "एयरपोर्ट पिकअप शामिल। होमस्टे में 2 रातें। लोकल गाइड। अभी बुक करें।" }
             callouts:
-              - { icon: badge-check, text: { en: "Every line is a fact", hi: "हर लाइन एक तथ्य है" }, line: 0 }
-              - { icon: circle-pause, text: { en: "Not one reason to care", hi: "ऐसी एक भी बात नहीं, जिससे फ़र्क़ पड़े" }, accent: { en: reason to care, hi: एक भी बात नहीं }, line: 1 }
-              - { icon: search, text: { en: "Or the AI guesses the rest", hi: "या बाक़ी का अंदाज़ा AI लगा लेता है" }, line: 2 }
+              - { icon: badge-check, text: { en: "Every line is a fact", hi: "हर लाइन एक तथ्य है" }, line: 1 }
+              - { icon: circle-pause, text: { en: "Not one reason to care", hi: "ऐसी एक भी बात नहीं, जिससे फ़र्क़ पड़े" }, accent: { en: reason to care, hi: एक भी बात नहीं }, line: 2 }
+              - { icon: search, text: { en: "Or the AI guesses the rest", hi: "या बाक़ी का अंदाज़ा AI लगा लेता है" }, line: 3 }
             source: "Example draft"
         say:
-          - en: Sunrise Holidays has the same problem. Its Kerala family package is the heart of the May campaign. And the AI's draft says, airport pickup included. Two nights in a homestay. Local guide.
-            hi: Sunrise Holidays की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है। और AI का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।
-            speak: { hi: "सनराइज़ हॉलिडेज़ की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है। और ए आई का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।" }
+          - en: Sunrise Holidays has the same problem. Its Kerala family package is the heart of the May campaign.
+            hi: Sunrise Holidays की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है।
+            speak: { hi: "सनराइज़ हॉलिडेज़ की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है।" }
+          - en: And the AI's draft says, airport pickup included. Two nights in a homestay. Local guide.
+            hi: और AI का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।
+            speak: { hi: "और ए आई का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।" }
           - en: Every line is true. And not one gives a parent a reason to care.
             hi: हर लाइन सच है। पर एक भी ऐसी नहीं, जिससे माता-पिता को कोई फ़र्क़ पड़े।
           - en: Or worse. The AI tries to add excitement, and guesses a detail nobody confirmed. So feed it two things. Facts, and benefits.
@@ -287,6 +303,7 @@ chapters:
               - { icon: badge-check, title: { en: "Confirm five facts", hi: "पाँच तथ्य पक्के करें" }, note: { en: "What customers ask most", hi: "जो ग्राहक सबसे ज़्यादा पूछते हैं" }, line: 0 }
               - { icon: message-quote, title: { en: "Collect three benefits", hi: "तीन फ़ायदे जुटाएँ" }, note: { en: "From real customer messages", hi: "ग्राहकों के असली संदेशों से" }, line: 1 }
               - { icon: notebook-pen, title: { en: "Brief both", hi: "ब्रीफ़ में दोनों दें" }, note: { en: "Benefits as key messages", hi: "फ़ायदे, key messages में" }, best: true, line: 1 }
+              - { icon: trending-up, title: { en: "Check it worked", hi: "असर देखें" }, note: { en: "Fewer fixes, more “how do I book?”", hi: "सुधार कम, “बुक कैसे करें?” ज़्यादा" }, line: 2 }
             source: "Example plan"
         say:
           - en: Your task this week. Confirm the five facts customers ask about most. What is included, and how cancellation works.

@@ -122,7 +122,7 @@ export default async function Objectives({
                 ))}
               </Select>
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
               <Field id="timeframe_start" label="From">
                 <Input id="timeframe_start" name="timeframe_start" type="date" required min={bounds.min} max={bounds.max} defaultValue={timeframe.start} />
               </Field>

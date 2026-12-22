@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ACCEPTED, IN_PROGRESS, declaredType, uploadResult } from "@/lib/knowledge";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Step = "idle" | "uploading" | "checking" | "done";
 
@@ -24,6 +25,7 @@ interface Actions {
 export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxBytes: number }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("idle");
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
 
@@ -104,7 +106,11 @@ export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxByt
         <Input id="file" name="file" type="file" accept={Object.values(ACCEPTED).join(",")} required className="py-1.5" />
       </Field>
       <div>
-        <Button type="submit" disabled={step === "uploading" || step === "checking"}>
+        <Button
+          type="submit"
+          disabled={!hydrated || step === "uploading" || step === "checking"}
+          aria-busy={!hydrated || step === "uploading" || step === "checking"}
+        >
           {step === "uploading" ? "Uploading…" : step === "checking" ? "Checking…" : "Upload"}
         </Button>
       </div>

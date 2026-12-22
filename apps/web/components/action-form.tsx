@@ -76,6 +76,15 @@ export function ActionForm({
     if (resetOnSuccess && state.ok) ref.current?.reset();
     if (state.ok) succeeded.current?.(state);
   }, [state, resetOnSuccess]);
+  // The message shows above the fields. After a press at the bottom of a long form (a phone)
+  // it was off screen and the press seemed to do nothing: bring it into view when it is not.
+  useEffect(() => {
+    if (!state.error && !state.ok && !state.stepUp) return;
+    const message = ref.current?.querySelector<HTMLElement>(':scope > [data-slot="alert"]');
+    if (!message) return;
+    const box = message.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) message.scrollIntoView({ block: "center" });
+  }, [state]);
   // A form that is only a button (Pause, Check now) sits in a row with other things: its result
   // goes beside the button as one short line, so the row keeps its shape.
   const lone = !children && !bar && !also && className === undefined && !state.stepUp && !state.reveal && !state.details?.length;

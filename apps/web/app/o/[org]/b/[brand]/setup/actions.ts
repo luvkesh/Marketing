@@ -21,6 +21,19 @@ import {
 } from "@/lib/onboarding";
 
 type Profile = Schemas["CompanyProfileContent"];
+
+/** Why an Instagram username was refused, in the words the person needs to fix it. */
+function instagramProblem(value: string): string {
+  const typed = value
+    .trim()
+    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+    .replace(/^instagram\.com\//i, "")
+    .replace(/^@/, "")
+    .split(/[/?#]/)[0] ?? "";
+  if (typed.length > 30) return `An Instagram username has at most 30 characters; this one has ${typed.length}.`;
+  return "Write the Instagram username, such as @example. It has only letters, numbers, full stops and underscores.";
+}
+
 type BusinessModel = NonNullable<Profile["business_models"]>[number];
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/setup`;
@@ -70,7 +83,7 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
   const domain = website ? domainOf(website) : null;
   if (website && !domain) return { error: "Write the website as an address, such as example.com." };
   const handle = instagram ? instagramHandleOf(instagram) : null;
-  if (instagram && !handle) return { error: "Write the Instagram username, such as @example." };
+  if (instagram && !handle) return { error: instagramProblem(instagram) };
   if (domain && form.get("confirm_website") !== "on") {
     return { error: "Tick that the website is your own so your AI team may read it." };
   }
@@ -190,7 +203,7 @@ export async function addCompetitor(org: string, brand: string, _prev: FormState
   if (website && !domain) return { error: "Write the website as an address, such as example.com." };
   const instagram = text(form, "instagram");
   const handle = instagram ? instagramHandleOf(instagram) : null;
-  if (instagram && !handle) return { error: "Write the Instagram username, such as @example." };
+  if (instagram && !handle) return { error: instagramProblem(instagram) };
   const client = await api(at(org, brand, "competitors"));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", {
     params: { path: { org_id: org, brand_id: brand } },

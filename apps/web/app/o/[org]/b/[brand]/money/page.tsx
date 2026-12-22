@@ -217,24 +217,33 @@ export default async function Money({
           changes the answer, so each way is shown.
         </p>
         <div className="relative overflow-x-auto">
-          <table className="w-full text-sm" data-testid="money-roas-table">
-            <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+          {/* On phones each way of crediting is one block: its name, the all-ads figure, then each channel. */}
+          <table className="w-full text-sm max-sm:block" data-testid="money-roas-table">
+            <thead className="border-b border-border text-left text-[13px] text-fg-muted max-sm:hidden">
               <tr>
                 <th className="px-3 py-2 font-medium">Credited to</th>
                 <th className="px-3 py-2 font-medium">All ads</th>
                 <th className="px-3 py-2 font-medium">By channel</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-border max-sm:block">
               {found.roas.map((r) => (
-                <tr key={r.model} data-testid={`roas-${r.model}`}>
-                  <td className="px-3 py-2 align-top">
-                    <span title={MODELS.find((m) => m.key === r.model)?.title}>{modelName(r.model)}</span>
+                <tr key={r.model} data-testid={`roas-${r.model}`} className="max-sm:block max-sm:py-2">
+                  <td className="px-3 py-2 align-top max-sm:block max-sm:px-0 max-sm:py-1">
+                    <span title={MODELS.find((m) => m.key === r.model)?.title} className="max-sm:font-medium">
+                      {modelName(r.model)}
+                    </span>
+                    {/* No hover on a phone: the explanation is shown as text there. */}
+                    <span className="block text-[13px] text-fg-muted sm:hidden">
+                      {MODELS.find((m) => m.key === r.model)?.title}
+                    </span>
                   </td>
-                  <td className="px-3 py-2 align-top">
+                  <td className="px-3 py-2 align-top max-sm:block max-sm:px-0 max-sm:py-1">
                     <Figure label="All ad channels" value={r.value} testId={`roas-${r.model}-all`} />
                   </td>
-                  <td className="px-3 py-2 align-top">
+                  <td
+                    className={`px-3 py-2 align-top max-sm:block max-sm:px-0 max-sm:py-1 ${r.by_channel.length === 0 ? "max-sm:hidden" : ""}`}
+                  >
                     {r.by_channel.length === 0 ? (
                       <span className="text-fg-muted">–</span>
                     ) : (

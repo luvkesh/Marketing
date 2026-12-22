@@ -82,7 +82,7 @@ export default async function ObjectiveDetail({
 
   return (
     <>
-      <Link href={base} className="text-[13px] text-fg-muted hover:text-fg">
+      <Link href={base} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-[13px] text-fg-muted hover:text-fg">
         ← Goals
       </Link>
       <PageHeader

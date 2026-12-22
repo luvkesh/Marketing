@@ -214,7 +214,7 @@ export default async function Analytics({
             <Field id="kpi" label="Number">
               <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={checkable} categories={categories} />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
               <Field id="period_start" label="From">
                 <Input id="period_start" name="period_start" type="date" defaultValue={calc?.period_start ?? window.start} required />
               </Field>

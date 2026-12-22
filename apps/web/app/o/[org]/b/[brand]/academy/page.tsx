@@ -27,7 +27,7 @@ export const metadata = { title: "Academy" };
 
 const UNAVAILABLE: Record<string, string> = {
   not_set_up:
-    "The videos are on their way. The lessons below are ready to read, and each one gets its video as soon as it has been made.",
+    "The videos are on their way. The lessons below say what each one covers, and each gets its video as soon as it has been made.",
   unreachable:
     "The videos cannot be reached just now. Try again in a few minutes.",
 };

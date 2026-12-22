@@ -232,8 +232,13 @@ function TestItem({
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <Badge tone={status.tone}>{status.label}</Badge>
           <span className="font-medium">{t.name}</span>
-          <a className="text-accent hover:underline" href={t.original_url} target="_blank" rel="noreferrer">
-            {t.original_path}
+          <a
+            className="inline-flex min-h-11 min-w-11 items-center wrap-anywhere text-accent hover:underline sm:min-h-0 sm:min-w-0"
+            href={t.original_url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.original_path === "/" ? "Home page (/)" : t.original_path}
           </a>
           {t.started_at ? <span className="text-fg-muted">started {inZone(t.started_at, zone)}</span> : null}
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

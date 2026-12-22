@@ -29,6 +29,17 @@ def test_the_default_dates_are_the_old_ones_in_a_later_year() -> None:
     assert repeats.next_start(date(2024, 2, 29), date(2024, 3, 1)) == date(2025, 2, 28)
 
 
+def test_a_weekly_campaign_keeps_its_weekdays() -> None:
+    # Fri 25 Dec 2026: a year on is a Saturday, so the nearest Friday, 24 Dec 2027.
+    moved = repeats.next_start(date(2026, 12, 25), date(2026, 12, 22), keep_weekday=True)
+    assert (moved, moved.weekday()) == (date(2027, 12, 24), 4)
+    # Still after today: a week later when the nearest weekday is not.
+    moved = repeats.next_start(date(2025, 12, 25), date(2026, 12, 24), keep_weekday=True)
+    assert moved == date(2026, 12, 31)
+    assert repeats.whole_weeks(timedelta(days=365)) == timedelta(days=371)
+    assert repeats.whole_weeks(timedelta(days=364)) == timedelta(days=364)
+
+
 def test_the_new_name_says_the_year_or_again() -> None:
     old = Campaign(name="Diwali offers (2026)", start_date=date(2026, 10, 20))
     assert repeats.new_name(old, date(2027, 10, 20)) == "Diwali offers (2027)"
@@ -203,3 +214,51 @@ async def test_a_campaign_is_made_again_with_its_posts_on_the_new_dates(
         headers=auth(other.subs["owner"]),
     )
     assert r.status_code == 404
+
+
+@pytest.mark.integration
+async def test_a_weekly_series_is_repeated_on_its_weekdays_with_its_series(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await team(client, test_db)
+    today = datetime.now(UTC).astimezone(ZoneInfo("Asia/Kolkata")).date()
+    body = {
+        "name": "Foodie Friday",
+        "campaign_type": "promotion",
+        "objective_id": t.objective,
+        "kpi_key": "engaged_sessions",
+        "parts": [
+            {
+                "name": "Foodie Friday",
+                "story": "theme",
+                "theme": "Foodie Friday",
+                "schedule": {
+                    "kind": "weekly",
+                    "start_date": str(today + timedelta(days=10)),
+                    "weekdays": [4],
+                    "count": 4,
+                    "post_time": "12:00",
+                },
+                "channel": "instagram",
+                "format": "post",
+            }
+        ],
+    }
+    old = (await t.made("marketer", "POST", "/campaign-series", body))["campaign"]
+    for start in (None, today + timedelta(days=60)):
+        made = await repeat(t, "marketer", old, **({"start_date": str(start)} if start else {}))
+        assert made.status_code == 201, made.text
+        new = made.json()["campaign"]
+        assert made.json()["posts_planned"] == 4
+        (series,) = await t.made("viewer", "GET", f"/campaigns/{new['id']}/series", None)
+        assert (series["name"], series["part"], series["post_count"]) == ("Foodie Friday", 1, 4)
+        assert [p["number"] for p in series["posts"]] == [1, 2, 3, 4]
+        local = [
+            datetime.fromisoformat(p["planned_at"]).astimezone(ZoneInfo("Asia/Kolkata"))
+            for p in series["posts"]
+        ]
+        assert {d.weekday() for d in local} == {4}
+        # The schedule moved by whole weeks, so it says the same days of the week.
+        assert series["schedule"]["weekdays"] == [4]
+        if start is None:
+            assert date.fromisoformat(new["start_date"]).weekday() == 4

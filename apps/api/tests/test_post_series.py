@@ -147,6 +147,18 @@ def test_limits() -> None:
     assert e.value.code == "format_not_for_channel"
 
 
+def test_a_first_series_on_a_later_campaign_starts_on_its_first_day() -> None:
+    later = date(2027, 12, 25)
+    (p,) = svc.plan([part(kind="weekly", weekdays=[4], count=2)], NOW, from_day=later)
+    assert days(p) == [date(2027, 12, 31), date(2028, 1, 7)]
+    # A campaign whose first day has passed: from today.
+    (p,) = svc.plan([part(kind="daily", count=1)], NOW, from_day=date(2026, 12, 1))
+    assert days(p) == [date(2027, 1, 1)]
+    # The series before it wins over the campaign's first day.
+    (p,) = svc.plan([part(kind="daily", count=1)], NOW, date(2028, 1, 9), from_day=later)
+    assert days(p) == [date(2028, 1, 10)]
+
+
 @pytest.fixture
 async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
     async for c in make_client(test_db):
@@ -312,3 +324,45 @@ async def test_another_organization_sees_no_series(client: AsyncClient, test_db:
     )
     assert r.status_code == 200, r.text
     assert r.json() == [{"campaign_id": cid, "series": []}]
+
+
+@pytest.mark.integration
+async def test_a_series_on_a_campaign_that_starts_later_starts_with_it(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await team(client, test_db)
+    start = _today() + timedelta(days=40)
+    campaign = await t.made(
+        "marketer",
+        "POST",
+        "/campaigns",
+        {
+            "name": "Later",
+            "campaign_type": "promotion",
+            "start_date": str(start),
+            "end_date": str(start + timedelta(days=30)),
+            "objective_ids": [t.objective],
+            "kpi_keys": ["engaged_sessions"],
+        },
+    )
+    follow = {
+        "part": {
+            "story": "theme",
+            "theme": "Kitchen secrets",
+            "schedule": {"kind": "daily", "count": 3},
+            "channel": "instagram",
+            "format": "post",
+        }
+    }
+    shown = await t.made("marketer", "POST", f"/campaigns/{campaign['id']}/series/preview", follow)
+    first = shown["parts"][0]["posts"][0]["planned_local"][:10]
+    assert first == str(start)
+    made = await t.made("marketer", "POST", f"/campaigns/{campaign['id']}/series", follow)
+    assert made["posts_planned"] == 3
+    assert made["series"][0]["posts"][0]["planned_at"][:10] == str(start)
+    # A first day before the campaign's is refused in the preview, naming both days.
+    early = {**follow, "part": {**follow["part"], "schedule": {"kind": "daily", "count": 1}}}
+    early["part"]["schedule"]["start_date"] = str(start - timedelta(days=5))
+    r = await t.call("marketer", "POST", f"/campaigns/{campaign['id']}/series/preview", early)
+    assert problem(r) == (422, "outside_campaign_dates")
+    assert f"{start.day} {start:%b %Y}" in r.json()["title"]

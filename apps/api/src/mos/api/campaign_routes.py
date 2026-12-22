@@ -116,6 +116,21 @@ class CampaignRepeatOut(BaseModel):
     )
 
 
+class CampaignEntryOut(BaseModel):
+    """A calendar entry linked to the campaign, with what it takes to change its status."""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    topic: str
+    channel: str
+    format: str
+    planned_at: datetime
+    timezone: str
+    status: str
+    version: int
+    series_id: UUID | None
+
+
 REQUIRED = ("name", "campaign_type", "start_date", "objective_ids", "kpi_keys")
 
 
@@ -166,6 +181,14 @@ async def create_campaign(body: CampaignIn, s: Write, maker: Maker) -> Campaign:
 async def get_campaign(campaign_id: UUID, s: Read, maker: Maker) -> Campaign:
     async with tenant_session(s.ctx, maker) as session:
         return await svc.get(session, s.brand_id, campaign_id)
+
+
+@router.get("/campaigns/{campaign_id}/entries", response_model=list[CampaignEntryOut])
+async def list_campaign_entries(campaign_id: UUID, s: Read, maker: Maker) -> list[CalendarEntry]:
+    """Every calendar entry linked to the campaign, whatever its day or status, in time order
+    (at most 1,000): what cancelling the campaign must look at."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await svc.entries(session, s.brand_id, campaign_id)
 
 
 @router.patch("/campaigns/{campaign_id}", response_model=CampaignOut)

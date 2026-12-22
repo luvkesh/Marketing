@@ -11571,6 +11571,70 @@
         "title": "CampaignDayOut",
         "type": "object"
       },
+      "CampaignEntryOut": {
+        "description": "A calendar entry linked to the campaign, with what it takes to change its status.",
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "planned_at": {
+            "format": "date-time",
+            "title": "Planned At",
+            "type": "string"
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "channel",
+          "format",
+          "planned_at",
+          "timezone",
+          "status",
+          "version",
+          "series_id"
+        ],
+        "title": "CampaignEntryOut",
+        "type": "object"
+      },
       "CampaignMessageOut": {
         "properties": {
           "batch": {
@@ -30293,6 +30357,14 @@
               }
             ],
             "description": "What the decision did."
+          },
+          "pillar_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Theme key to name: the kit's own strategy and the approved strategies over the month.",
+            "title": "Pillar Names",
+            "type": "object"
           },
           "plan": {
             "anyOf": [
@@ -75898,6 +75970,79 @@
           }
         ],
         "summary": "Edit Campaign",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/entries": {
+      "get": {
+        "description": "Every calendar entry linked to the campaign, whatever its day or status, in time order\n(at most 1,000): what cancelling the campaign must look at.",
+        "operationId": "list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignEntryOut"
+                  },
+                  "title": "Response List Campaign Entries Api V1 Orgs  Org Id  Brands  Brand Id  Campaigns  Campaign Id  Entries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Campaign Entries",
         "tags": [
           "campaigns"
         ]

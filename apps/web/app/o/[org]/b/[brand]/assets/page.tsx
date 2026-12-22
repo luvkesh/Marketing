@@ -80,6 +80,9 @@ export default async function AssetLibrary({
   const canWrite = can(roleIn(me, org), "creative.write");
   const filtered = Boolean(q || kind || licence || status !== "active");
   const recentJobs = jobs.filter((j) => j.status !== "succeeded").slice(0, 10);
+  // A video that is still being made has no file yet. Its tile says so, instead of the
+  // "No right to use" a file without a recorded right gets: its right is recorded when it is made.
+  const making = new Set(jobs.filter((j) => OPEN_JOBS.has(j.status)).map((j) => j.asset_id));
   const frames = assets.filter(
     (a) =>
       (a.kind === "image" || a.kind === "logo") &&
@@ -146,6 +149,7 @@ export default async function AssetLibrary({
               {assets.map((a) => {
                 const v = a.current_version;
                 const shown = v && VIEWABLE.has(v.status) && a.kind !== "template";
+                const beingMade = !v && making.has(a.id);
                 return (
                   <li key={a.id}>
                     <Card className="flex h-full flex-col gap-2 overflow-hidden p-0" data-testid="asset">
@@ -181,7 +185,11 @@ export default async function AssetLibrary({
                           />
                         ) : (
                           <p className="grid h-full place-items-center px-4 text-center text-[13px] text-fg-muted">
-                            {a.kind === "template" ? "Template" : "No checked version yet"}
+                            {a.kind === "template"
+                              ? "Template"
+                              : beingMade
+                                ? "Being made. It appears here in a few minutes."
+                                : "No checked version yet"}
                           </p>
                         )}
                       </div>
@@ -191,10 +199,14 @@ export default async function AssetLibrary({
                         </Link>
                         <div className="flex flex-wrap gap-1.5">
                           <Badge tone="neutral">{KIND_LABEL[a.kind] ?? a.kind}</Badge>
-                          <Badge tone={LICENCE_TONE[a.licence_state] ?? "neutral"}>
-                            {LICENCE_LABEL[a.licence_state]}
-                            {a.licence?.expires_on ? ` (to ${a.licence.expires_on})` : ""}
-                          </Badge>
+                          {beingMade ? (
+                            <Badge tone="info">Being made</Badge>
+                          ) : (
+                            <Badge tone={LICENCE_TONE[a.licence_state] ?? "neutral"}>
+                              {LICENCE_LABEL[a.licence_state]}
+                              {a.licence?.expires_on ? ` (to ${a.licence.expires_on})` : ""}
+                            </Badge>
+                          )}
                           {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                           {a.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
                         </div>

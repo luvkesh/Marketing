@@ -250,7 +250,8 @@ async def test_a_weekly_series_is_repeated_on_its_weekdays_with_its_series(
         assert made.status_code == 201, made.text
         new = made.json()["campaign"]
         assert made.json()["posts_planned"] == 4
-        (series,) = await t.made("viewer", "GET", f"/campaigns/{new['id']}/series", None)
+        listed: Any = await t.made("viewer", "GET", f"/campaigns/{new['id']}/series", None)
+        series: dict[str, Any] = listed[0]
         assert (series["name"], series["part"], series["post_count"]) == ("Foodie Friday", 1, 4)
         assert [p["number"] for p in series["posts"]] == [1, 2, 3, 4]
         local = [

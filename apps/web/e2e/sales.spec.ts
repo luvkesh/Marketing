@@ -20,9 +20,12 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await expect(page.getByText("No orders yet")).toBeVisible();
   // The page refreshes itself after the sample orders are added; a click that lands during
   // that refresh is dropped (CI showed the live page still open), so click until it opens.
+  // Each click gets 15 s before the next one. A second click on the link starts the page load
+  // over, so when the sample page took longer than the 3 s this used to wait (a busy CI runner,
+  // 2026-12-21 and 2026-12-22), clicking again every 3 s kept it from ever opening.
   await expect(async () => {
     await page.getByRole("link", { name: "Show sample sales" }).click();
-    await expect(page).toHaveURL(/data=demo/, { timeout: 3_000 });
+    await expect(page).toHaveURL(/data=demo/, { timeout: 15_000 });
   }).toPass();
   const totals = page.getByRole("region", { name: "Last 30 days" });
   await expect(totals.getByText("Demo data")).toBeVisible();

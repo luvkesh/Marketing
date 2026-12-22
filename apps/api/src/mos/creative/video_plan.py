@@ -257,6 +257,16 @@ class Narration(_Strict):
     gender: voices.Gender | None = None
 
 
+class PlatformSound(_Strict):
+    """A sound trending on Instagram (mos.creative.sounds), added in Instagram when the Reel
+    is posted. It is never mixed into our own file."""
+
+    platform: Literal["instagram"] = "instagram"
+    audio_id: str = Field(pattern=r"^\d{1,40}$")
+    title: str = Field(min_length=1, max_length=200)
+    artist: str | None = Field(default=None, max_length=200)
+
+
 class Storyboard(_Strict):
     idea: str = Field(
         min_length=3, max_length=200, description="What the viewer should believe or feel after."
@@ -269,6 +279,7 @@ class Storyboard(_Strict):
     scenes: list[Scene] = Field(min_length=1, max_length=12)
     ending: Ending
     narration: Narration = Field(default_factory=Narration)
+    platform_sound: PlatformSound | None = None
     why: str | None = Field(
         default=None, max_length=600, description="The director's note on the choices."
     )

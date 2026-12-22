@@ -622,8 +622,9 @@ export interface paths {
         };
         /**
          * Get Academy
-         * @description Every module and lesson in order, each with its video when it has been made, the
-         *     explainer videos, and what this person has finished.
+         * @description Every course with its chapters and lessons in order, each lesson with its place in
+         *     the course and its video when it has been made; per course, how much this person has
+         *     finished and the lesson to continue with; and the explainer videos.
          */
         get: operations["get_academy_api_v1_orgs__org_id__brands__brand_id__academy_get"];
         put?: never;
@@ -651,6 +652,28 @@ export interface paths {
         post?: never;
         /** Unmark Finished */
         delete: operations["unmark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Lesson
+         * @description One lesson as a class: its place in the course ("lesson 7 of 48, chapter 4"), its
+         *     video with short-lived links once it has been made (null until then), its workbook in
+         *     the language asked for, and the lessons before and after it that can be opened.
+         */
+        get: operations["get_lesson_api_v1_orgs__org_id__brands__brand_id__academy_lessons__lesson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -10237,6 +10260,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/sounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trending Sounds
+         * @description The music trending on Instagram now, read by the brand's connected Instagram account.
+         *     A plan may name one (``storyboard.platform_sound``): it is added in Instagram when the
+         *     Reel is posted, never mixed into the video file.
+         */
+        get: operations["trending_sounds_api_v1_orgs__org_id__brands__brand_id__video_maker_sounds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans": {
         parameters: {
             query?: never;
@@ -12067,14 +12112,14 @@ export interface components {
     schemas: {
         /** AcademyOut */
         AcademyOut: {
+            /** Courses */
+            courses: components["schemas"]["CourseOut"][];
             /** Finished */
             finished: number;
             /** Guides */
             guides: components["schemas"]["GuideOut"][];
             /** Levels */
             levels: string[];
-            /** Modules */
-            modules: components["schemas"]["ModuleOut"][];
             /** Paths */
             paths: components["schemas"]["PathOut"][];
             /** Tags */
@@ -17125,6 +17170,17 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** ChapterRef */
+        ChapterRef: {
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: string;
+            /** Number */
+            number: number;
+            /** Title */
+            title: string;
+        };
         /** CheckDay */
         CheckDay: {
             /**
@@ -18831,6 +18887,50 @@ export interface components {
         CountOut: {
             /** Count */
             count: number;
+        };
+        /** CourseChapterOut */
+        CourseChapterOut: {
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: string;
+            /** Lessons */
+            lessons: components["schemas"]["LessonOut"][];
+            /** Number */
+            number: number;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /** CourseOut */
+        CourseOut: {
+            /** Chapters */
+            chapters: components["schemas"]["CourseChapterOut"][];
+            /** Finished */
+            finished: number;
+            /** Id */
+            id: string;
+            next_lesson: components["schemas"]["LessonRef"] | null;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Total */
+            total: number;
+        };
+        /** CourseRef */
+        CourseRef: {
+            /** Chapters */
+            chapters: number;
+            /** Finished */
+            finished: number;
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Total */
+            total: number;
         };
         /** CreatorOut */
         CreatorOut: {
@@ -22641,10 +22741,14 @@ export interface components {
         LessonOut: {
             /** Finished At */
             finished_at: string | null;
+            /** Has Workbook */
+            has_workbook: boolean;
             /** Id */
             id: string;
             /** Level */
             level: string;
+            /** Position */
+            position: number;
             /** Summary */
             summary: string;
             /** Tags */
@@ -22654,6 +22758,38 @@ export interface components {
             /** Try Segment */
             try_segment: string;
             video: components["schemas"]["VideoSummary"] | null;
+        };
+        /**
+         * LessonPageOut
+         * @description One lesson as a class: where it sits, its video once made, its workbook, and the
+         *     lessons before and after it.
+         */
+        LessonPageOut: {
+            chapter: components["schemas"]["ChapterRef"];
+            course: components["schemas"]["CourseRef"];
+            lesson: components["schemas"]["LessonOut"];
+            next: components["schemas"]["LessonRef"] | null;
+            previous: components["schemas"]["LessonRef"] | null;
+            video: components["schemas"]["VideoOut"] | null;
+            workbook: components["schemas"]["WorkbookOut"] | null;
+        };
+        /**
+         * LessonRef
+         * @description A pointer to a lesson: enough to offer it as the next thing to open.
+         */
+        LessonRef: {
+            /** Chapter */
+            chapter: number;
+            /** Chapter Title */
+            chapter_title: string;
+            /** Has Video */
+            has_video: boolean;
+            /** Id */
+            id: string;
+            /** Position */
+            position: number;
+            /** Title */
+            title: string;
         };
         /** LimitOut */
         LimitOut: {
@@ -23697,19 +23833,6 @@ export interface components {
             task_type: string;
             /** @description None when transcripts are withheld from the caller or were not stored. */
             transcript: components["schemas"]["TranscriptOut"] | null;
-        };
-        /** ModuleOut */
-        ModuleOut: {
-            /** Icon */
-            icon: string;
-            /** Id */
-            id: string;
-            /** Lessons */
-            lessons: components["schemas"]["LessonOut"][];
-            /** Summary */
-            summary: string;
-            /** Title */
-            title: string;
         };
         /** MonthKitDecisionIn */
         MonthKitDecisionIn: {
@@ -26137,6 +26260,25 @@ export interface components {
              * Format: date
              */
             start: string;
+        };
+        /**
+         * PlatformSound
+         * @description A sound trending on Instagram (mos.creative.sounds), added in Instagram when the Reel
+         *     is posted. It is never mixed into our own file.
+         */
+        PlatformSound: {
+            /** Artist */
+            artist?: string | null;
+            /** Audio Id */
+            audio_id: string;
+            /**
+             * Platform
+             * @default instagram
+             * @constant
+             */
+            platform: "instagram";
+            /** Title */
+            title: string;
         };
         /** PoliciesOut */
         PoliciesOut: {
@@ -32098,6 +32240,7 @@ export interface components {
              * @enum {string}
              */
             pace: "slow" | "comfortable" | "fast";
+            platform_sound?: components["schemas"]["PlatformSound"] | null;
             /** Scenes */
             scenes: components["schemas"]["Scene"][];
             /**
@@ -33408,6 +33551,55 @@ export interface components {
             /** Summary */
             summary: string | null;
         };
+        /** TrendingSoundOut */
+        TrendingSoundOut: {
+            /**
+             * Ads Eligible
+             * @description Instagram lets it be used in an ad.
+             */
+            ads_eligible: boolean;
+            /** Artist */
+            artist: string | null;
+            /** Audio Id */
+            audio_id: string;
+            /**
+             * Cover
+             * @description The cover picture, on Instagram's servers.
+             */
+            cover: string | null;
+            /**
+             * Preview
+             * @description Where to hear it in Instagram.
+             */
+            preview: string | null;
+            /** Seconds */
+            seconds: number | null;
+            /** Title */
+            title: string;
+        };
+        /** TrendingSoundsOut */
+        TrendingSoundsOut: {
+            /**
+             * Account
+             * @description The Instagram account they were read with.
+             */
+            account: string | null;
+            /**
+             * Platform
+             * @default instagram
+             * @constant
+             */
+            platform: "instagram";
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Reason
+             * @description Why there are none, in words; none when listed.
+             */
+            reason: string | null;
+            /** Sounds */
+            sounds: components["schemas"]["TrendingSoundOut"][];
+        };
         /** TriageOut */
         TriageOut: {
             /** Agent Execution Id */
@@ -34077,6 +34269,7 @@ export interface components {
              * @enum {string}
              */
             pace: "slow" | "comfortable" | "fast";
+            platform_sound?: components["schemas"]["PlatformSound"] | null;
             /** Presenter Id */
             presenter_id?: string | null;
             /** Product Version Id */
@@ -34978,6 +35171,19 @@ export interface components {
              * @description What the gateway counts: holds of requests without a campaign yet, and for each ad campaign the larger of its reservations and its spend.
              */
             used_minor: number;
+        };
+        /** WorkbookOut */
+        WorkbookOut: {
+            /** Brief */
+            brief: string;
+            /** Challenge */
+            challenge: string;
+            /** Language */
+            language: string;
+            /** Practice */
+            practice: string;
+            /** Review */
+            review: string[];
         };
         /** WorkforceOut */
         WorkforceOut: {
@@ -37585,6 +37791,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_lesson_api_v1_orgs__org_id__brands__brand_id__academy_lessons__lesson_id__get: {
+        parameters: {
+            query?: {
+                /** @description The language to read the workbook in, such as hi or hi-IN. English when the lesson is not written in it. */
+                lang?: string | null;
+            };
+            header?: never;
+            path: {
+                lesson_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPageOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -58205,6 +58447,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trending_sounds_api_v1_orgs__org_id__brands__brand_id__video_maker_sounds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendingSoundsOut"];
                 };
             };
             /** @description Validation Error */

@@ -1,10 +1,17 @@
 """Budget pacing: a straight-line forecast in whole numbers."""
 
 from datetime import date
+from typing import TypedDict
 
 from mos.budget.pacing import pace
 
-JAN = {"start": date(2027, 1, 1), "end": date(2027, 2, 1)}
+
+class Window(TypedDict):
+    start: date
+    end: date
+
+
+JAN: Window = {"start": date(2027, 1, 1), "end": date(2027, 2, 1)}
 
 
 def test_a_budget_used_too_fast_names_the_day_it_runs_out() -> None:
@@ -95,3 +102,49 @@ def test_a_slow_start_on_a_large_budget_lasts_past_the_end_without_overflowing()
     )
     assert p.status == "on_track"
     assert p.runs_out_on is None
+
+
+def test_money_set_aside_at_launch_is_not_read_as_a_daily_rate() -> None:
+    # A month-long campaign launched on the first day holds the most it can spend all month.
+    # Read as one day's spending, that said "spent by tomorrow".
+    p = pace(
+        **JAN,
+        limit_minor=5_000_000,
+        used_minor=3_040_000,
+        ahead_minor=3_040_000,
+        today=date(2027, 1, 1),
+    )
+    assert (p.status, p.daily_rate_minor, p.runs_out_on) == ("on_track", None, None)
+    # What is used now is what is used on the last day.
+    assert p.projected_used_minor == 3_040_000
+    assert (p.used_percent, p.threshold) == (60, 50)
+    # Without the split, the same numbers still give the old alarm.
+    old = pace(**JAN, limit_minor=5_000_000, used_minor=3_040_000, today=date(2027, 1, 1))
+    assert (old.status, old.runs_out_on) == ("runs_out_early", date(2027, 1, 2))
+
+
+def test_only_what_is_not_set_aside_for_later_days_is_carried_forward() -> None:
+    # 30,000 set aside for the days to come, 20,000 gone in 10 days: 2,000 a day.
+    slow = pace(
+        **JAN, limit_minor=100_000, used_minor=50_000, ahead_minor=30_000, today=date(2027, 1, 10)
+    )
+    assert (slow.status, slow.daily_rate_minor, slow.runs_out_on) == ("on_track", 2_000, None)
+    assert slow.projected_used_minor == 30_000 + 62_000
+    # 40,000 gone in 10 days: the other 30,000 lasts 8 more days.
+    fast = pace(
+        **JAN, limit_minor=100_000, used_minor=70_000, ahead_minor=30_000, today=date(2027, 1, 10)
+    )
+    assert (fast.status, fast.daily_rate_minor) == ("runs_out_early", 4_000)
+    assert fast.runs_out_on == date(2027, 1, 18)
+    assert fast.projected_used_minor == 30_000 + 124_000
+
+
+def test_set_aside_money_never_counts_for_more_than_what_is_used() -> None:
+    p = pace(
+        **JAN, limit_minor=100_000, used_minor=40_000, ahead_minor=90_000, today=date(2027, 1, 10)
+    )
+    assert (p.status, p.daily_rate_minor, p.projected_used_minor) == ("on_track", None, 40_000)
+    full = pace(
+        **JAN, limit_minor=100_000, used_minor=100_000, ahead_minor=100_000, today=date(2027, 1, 1)
+    )
+    assert (full.status, full.daily_rate_minor, full.threshold) == ("spent", None, 100)

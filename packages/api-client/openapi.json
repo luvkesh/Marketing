@@ -33117,7 +33117,7 @@
         "type": "object"
       },
       "PaceOut": {
-        "description": "A straight-line forecast from what is used so far: never a measured number.",
+        "description": "A straight-line forecast from what is used so far: never a measured number. Money set\naside for days still to come (a running campaign's reservation up to its last day) is\ncounted once and not carried forward as a daily rate.",
         "properties": {
           "classification": {
             "const": "forecast",
@@ -33134,7 +33134,7 @@
                 "type": "null"
               }
             ],
-            "description": "Used so far for each day gone.",
+            "description": "Used so far for each day gone, without money set aside for days still to come. Null when there is no rate: nothing is used, or all of it is set aside for later days.",
             "title": "Daily Rate Minor"
           },
           "days_elapsed": {

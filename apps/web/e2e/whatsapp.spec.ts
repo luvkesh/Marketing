@@ -22,6 +22,9 @@ function submitQueued(page: Page): Record<string, string> {
 }
 
 test("whatsapp: an approved broadcast becomes a template, submitted once and approved by Meta", async ({ browser }) => {
+  // Onboarding, two sign-ins, a review and a Python helper run: on a busy CI runner this ran
+  // out of the default 60 s while waiting for a page (PR 501, 2026-12-22), like the other long specs.
+  test.setTimeout(120_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `wa-${stamp}@example.test`, "Chat Co", "Main");
   await openPage(owner, "WhatsApp");

@@ -206,8 +206,8 @@ export default async function AiSearch({
             ) : null}
             {!anyConnected ? (
               <p className="text-[13px] text-fg-muted" data-testid="ai-search-not-connected">
-                No AI assistant is connected yet, so a real check cannot run. {SITE_NAME} turns the assistants on;
-                you&apos;ll see Connected on each one here. Test data shows how this works; its answers are made up.
+                No AI assistant ({assistants.map((a) => a.name).join(", ")}) is connected yet, so a real check
+                cannot run. {SITE_NAME} turns the assistants on; you&apos;ll see Connected on each one here. Test data shows how this works; its answers are made up.
               </p>
             ) : assistants.some((a) => !a.available) ? (
               <p className="text-[13px] text-fg-muted" data-testid="ai-search-not-connected">

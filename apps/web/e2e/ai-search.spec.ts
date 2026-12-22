@@ -12,9 +12,10 @@ test("AI search: questions, a check with test data, sampled counts, sources and 
   await expect(page.getByText("No check yet")).toBeVisible();
   await expect(page.getByTestId("ai-search-not-connected")).toContainText("ChatGPT");
 
-  // A real check needs a connected assistant: it never falls back to made-up answers.
-  await page.getByRole("button", { name: "Check now" }).click();
-  await expect(page.getByText("Add a question first.")).toBeVisible();
+  // A real check needs a connected assistant: with none, no real check is offered at all, and
+  // it never falls back to made-up answers.
+  await expect(page.getByRole("button", { name: "Check now" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Check every week" })).toHaveCount(0);
 
   const views = page.getByRole("navigation", { name: "AI search views" });
   await views.getByRole("link", { name: "Your questions" }).click();
@@ -24,8 +25,6 @@ test("AI search: questions, a check with test data, sampled counts, sources and 
     await questions.getByRole("button", { name: "Add question" }).click();
     await expect(questions.getByTestId("ai-search-question").filter({ hasText: text })).toBeVisible();
   }
-  await page.getByRole("button", { name: "Check now" }).click();
-  await expect(page.getByText("No AI assistant is connected yet.")).toBeVisible();
 
   await views.getByRole("link", { name: "Overview" }).click();
   await page.getByRole("button", { name: "Try with test data" }).click();
@@ -56,6 +55,6 @@ test("AI search: questions, a check with test data, sampled counts, sources and 
   await row.getByRole("button", { name: "Pause" }).click();
   await expect(row.getByText("paused", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Check every week" }).click();
-  await expect(page.getByTestId("ai-search-weekly")).toBeVisible();
+  // Nothing to check each week while no assistant is connected.
+  await expect(page.getByRole("button", { name: "Check every week" })).toHaveCount(0);
 });

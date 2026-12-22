@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import type { components } from "@mos/api-client";
 
@@ -172,7 +173,8 @@ export async function postReply(
   if (result.error) return problemState(result.error);
   revalidatePath(path);
   const status = result.data.status;
-  if (status === "posted") return { ok: "Posted, and read back from the thread." };
+  // A posted reply moves its thread from New to Answered: show it there, posted.
+  if (status === "posted") redirect(`${path}?threads=answered`);
   if (status === "awaiting_approval") return { ok: "Waiting for an approval in Approvals." };
   return { error: result.data.reason ?? `Not posted: ${status}.` };
 }
@@ -193,5 +195,5 @@ export async function recordPosted(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(path);
-  return { ok: "Recorded." };
+  redirect(`${path}?threads=answered`);
 }

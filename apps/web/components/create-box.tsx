@@ -1,0 +1,655 @@
+"use client";
+
+import {
+  Button,
+  Disclosure,
+  Field,
+  InlineAlert,
+  Input,
+  OptionTiles,
+  Segmented,
+  Select,
+} from "@mos/ui";
+import { Film, Link2, X } from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+
+import { IN_PROGRESS } from "@/lib/assets";
+import {
+  allLinks,
+  cleanLink,
+  fileKind,
+  type FileKind,
+  inspirationCount,
+  type Make,
+  MAKES,
+  MAX_FILES,
+  MAX_INSPIRATIONS,
+  MAX_LINKS,
+  MAX_REFERENCES,
+  MAX_WORDS,
+  type MediaModel,
+  modelLine,
+  modelsFor,
+  type Sent,
+  sentValue,
+  startPicture,
+  VIDEO_TYPE,
+} from "@/lib/create-box";
+import type { FormState } from "@/lib/form";
+
+import { PromptBox } from "./prompt-box";
+
+type Ticket =
+  | {
+      ok: true;
+      assetId: string;
+      versionId: string;
+      url: string;
+      fields: Record<string, string>;
+    }
+  | { ok: false; error: string };
+
+interface Actions {
+  start: (file: {
+    title: string;
+    kind: "image" | "video";
+    filename: string;
+    contentType: "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
+    size: number;
+    tags: string[];
+  }) => Promise<Ticket>;
+  complete: (versionId: string) => Promise<string | null>;
+  status: (versionId: string) => Promise<string>;
+  owned: (assetId: string) => Promise<string | null>;
+  make: (prev: FormState, form: FormData) => Promise<FormState>;
+}
+
+interface Added {
+  key: string;
+  file: File;
+  kind: FileKind;
+  preview: string;
+}
+
+/** The tag files put in the creation box carry in the media library. */
+const STUDIO_TAG = "studio";
+
+const PICTURE_SHAPES = [
+  ["1:1", "Square"],
+  ["4:5", "Portrait (4:5)"],
+  ["9:16", "Story (9:16)"],
+  ["16:9", "Wide (16:9)"],
+] as const;
+const VIDEO_SHAPES = [
+  ["9:16", "Reel or Short (9:16)"],
+  ["1:1", "Square"],
+  ["16:9", "Wide (16:9)"],
+] as const;
+
+/**
+ * One box at the top of the Studio: choose a post, a picture or a video; add pictures,
+ * videos and links; say what you want in one text area (with Refine); pick the model by
+ * effort, with what it costs in credits and what to expect. Files are uploaded to the media
+ * library and checked first, then the AI team makes it.
+ */
+export function CreateBox({
+  actions,
+  models,
+  channels,
+  goals,
+  day,
+  maxBytes,
+  canPlan,
+  initialMake = "post",
+  initialWords = "",
+  inspirationId,
+}: {
+  actions: Actions;
+  models: MediaModel[];
+  channels: { value: string; label: string; group: string }[];
+  goals: { id: string; name: string }[];
+  day: string;
+  maxBytes: number;
+  canPlan: boolean;
+  initialMake?: Make;
+  initialWords?: string;
+  /** An inspiration the post must cover (its "Make a post" was pressed). */
+  inspirationId?: string;
+}) {
+  const router = useRouter();
+  const makes = MAKES.filter((m) =>
+    m.value === "post" ? canPlan : models.some((x) => x.kind === m.value),
+  );
+  const [make, setMake] = useState<Make>(
+    makes.some((m) => m.value === initialMake)
+      ? initialMake
+      : (makes[0]?.value ?? "post"),
+  );
+  const [words, setWords] = useState(initialWords);
+  const [files, setFiles] = useState<Added[]>([]);
+  const [links, setLinks] = useState<string[]>([]);
+  const [draftLink, setDraftLink] = useState("");
+  const [over, setOver] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const { list, first } = modelsFor(models, make);
+  const [model, setModel] = useState<string | undefined>(first);
+  const input = useRef<HTMLInputElement>(null);
+
+  // Previews are freed once a file is taken out or the box goes.
+  const previews = useRef(new Set<string>());
+  useEffect(
+    () => () => {
+      for (const url of previews.current) URL.revokeObjectURL(url);
+    },
+    [],
+  );
+
+  const pictures = files.filter((f) => f.kind === "picture").length;
+  const videos = files.length - pictures;
+  const every = useMemo(() => allLinks(links, words), [links, words]);
+  const chosen = list.find((m) => m.key === model);
+  const problem = check();
+
+  function check(): string | null {
+    if (make === "picture" && pictures > MAX_REFERENCES)
+      return `A picture can follow up to ${MAX_REFERENCES} of your pictures.`;
+    if (
+      make === "picture" &&
+      pictures > 0 &&
+      chosen &&
+      !chosen.takes_pictures
+    ) {
+      return `${chosen.label} draws from words only. Pick another to use your pictures.`;
+    }
+    if (
+      make === "post" &&
+      inspirationCount(words, every.length, pictures) +
+        (inspirationId ? 1 : 0) >
+        MAX_INSPIRATIONS
+    ) {
+      return `A post covers your words plus up to ${MAX_INSPIRATIONS - 1} links and pictures.`;
+    }
+    return null;
+  }
+
+  function add(list: FileList | null | undefined) {
+    setDone(null);
+    if (input.current) input.current.value = "";
+    if (!list) return;
+    const next: Added[] = [];
+    for (const file of Array.from(list)) {
+      const kind = fileKind(file);
+      if (!kind)
+        return setError(
+          `${file.name} is not a PNG, JPEG or WebP picture or an MP4 video.`,
+        );
+      if (file.size > maxBytes)
+        return setError(`${file.name} is larger than the upload limit.`);
+      const preview = URL.createObjectURL(file);
+      previews.current.add(preview);
+      next.push({
+        key: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`,
+        file,
+        kind,
+        preview,
+      });
+    }
+    if (files.length + next.length > MAX_FILES)
+      return setError(`Add up to ${MAX_FILES} files.`);
+    setError(null);
+    setFiles((f) => [...f, ...next]);
+  }
+
+  function remove(key: string) {
+    setFiles((list) =>
+      list.filter((f) => {
+        if (f.key !== key) return true;
+        URL.revokeObjectURL(f.preview);
+        previews.current.delete(f.preview);
+        return false;
+      }),
+    );
+  }
+
+  function addLink() {
+    const link = cleanLink(draftLink);
+    if (!link) return setError("A link starts with https:// or http://.");
+    if (links.length >= MAX_LINKS)
+      return setError(`Add up to ${MAX_LINKS} links.`);
+    setError(null);
+    if (!links.includes(link)) setLinks((l) => [...l, link]);
+    setDraftLink("");
+  }
+
+  async function upload(f: Added, ours: boolean): Promise<Sent | string> {
+    const type =
+      f.kind === "video"
+        ? VIDEO_TYPE
+        : (f.file.type as "image/png" | "image/jpeg" | "image/webp");
+    const ticket = await actions.start({
+      title: f.file.name.slice(0, 200),
+      kind: f.kind === "video" ? "video" : "image",
+      filename: f.file.name.slice(0, 255),
+      contentType: type,
+      size: f.file.size,
+      tags: [STUDIO_TAG],
+    });
+    if (!ticket.ok) return ticket.error;
+    const body = new FormData();
+    for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
+    body.append("file", f.file);
+    const sent = await fetch(ticket.url, { method: "POST", body }).catch(
+      () => null,
+    );
+    if (!sent?.ok)
+      return `${f.file.name} could not be sent to storage. Try again.`;
+    const problem = await actions.complete(ticket.versionId);
+    if (problem) return problem;
+    let status = "verifying";
+    for (let i = 0; i < 60 && IN_PROGRESS.has(status); i++) {
+      await new Promise((r) => setTimeout(r, i < 5 ? 500 : 2000));
+      status = await actions.status(ticket.versionId);
+    }
+    if (status !== "stored" && status !== "duplicate") {
+      return status === "rejected"
+        ? `The checks refused ${f.file.name}.`
+        : `${f.file.name} could not be checked. Try again.`;
+    }
+    if (ours) {
+      const kept = await actions.owned(ticket.assetId);
+      if (kept) return kept;
+    }
+    return {
+      kind: f.kind,
+      type,
+      assetId: ticket.assetId,
+      versionId: ticket.versionId,
+    };
+  }
+
+  async function send(el: HTMLFormElement) {
+    if (problem) return setError(problem);
+    if (!words.trim()) return setError("Say what you want made.");
+    const data = new FormData(el);
+    const ours = data.get("ours") === "on";
+    setError(null);
+    setDone(null);
+    try {
+      const sent: Sent[] = [];
+      for (const [i, f] of files.entries()) {
+        setBusy(
+          files.length > 1
+            ? `Adding file ${i + 1} of ${files.length}…`
+            : "Adding your file…",
+        );
+        const r = await upload(f, ours);
+        if (typeof r === "string") return setError(r);
+        sent.push(r);
+      }
+      setBusy(make === "post" ? "Asking your AI team…" : "Making it…");
+      data.set("make", make);
+      data.set("words", words);
+      data.delete("links");
+      for (const l of links) data.append("links", l);
+      for (const s of sent) data.append("files", sentValue(s));
+      if (model) data.set("model", model);
+      const result = await actions.make({}, data);
+      if (result.error) return setError(result.error);
+      setDone(result.ok ?? "Done.");
+      setWords("");
+      setLinks([]);
+      for (const f of files) URL.revokeObjectURL(f.preview);
+      setFiles([]);
+      router.refresh();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function dropped(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setOver(false);
+    add(e.dataTransfer.files);
+  }
+
+  const start =
+    make === "video"
+      ? startPicture(
+          files.map((f) => ({
+            kind: f.kind,
+            type: f.file.type,
+            assetId: "",
+            versionId: "",
+          })),
+        )
+      : undefined;
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      data-testid="create-box"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send(e.currentTarget);
+      }}
+    >
+      <Segmented
+        name="make_choice"
+        legend="What to make"
+        hideLegend
+        options={makes.map((m) => ({ value: m.value, label: m.label }))}
+        value={make}
+        onValueChange={(v) => {
+          // A new kind picks that kind's usual model.
+          setMake(v as Make);
+          setModel(modelsFor(models, v as Make).first);
+        }}
+      />
+
+      <div
+        className="mos-drop"
+        data-over={over ? "true" : "false"}
+        data-testid="create-drop"
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={dropped}
+      >
+        <strong>Drop pictures and videos here</strong>
+        <span className="text-[13px]">
+          or tap to choose. PNG, JPEG, WebP or MP4, up to {MAX_FILES}.
+        </span>
+        <input
+          ref={input}
+          type="file"
+          multiple
+          accept="image/png,image/jpeg,image/webp,video/mp4"
+          aria-label="Add pictures and videos"
+          onChange={(e) => add(e.currentTarget.files)}
+        />
+      </div>
+
+      {files.length > 0 ? (
+        <ul className="mos-create-files" aria-label="Files you added">
+          {files.map((f) => (
+            <li key={f.key} className="mos-create-file">
+              {f.kind === "picture" ? (
+                <Image
+                  src={f.preview}
+                  alt=""
+                  width={88}
+                  height={88}
+                  unoptimized
+                />
+              ) : (
+                <span className="mos-create-file-video" aria-hidden="true">
+                  <Film className="size-6" />
+                </span>
+              )}
+              <span className="mos-create-file-name" title={f.file.name}>
+                {f.file.name}
+              </span>
+              <button
+                type="button"
+                className="mos-create-file-remove"
+                aria-label={`Remove ${f.file.name}`}
+                onClick={() => remove(f.key)}
+              >
+                <X className="size-3.5" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <Field id="create-link" label="Add a link (optional)">
+              <Input
+                id="create-link"
+                type="url"
+                inputMode="url"
+                placeholder="https://"
+                maxLength={2000}
+                value={draftLink}
+                onChange={(e) => setDraftLink(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (draftLink.trim()) addLink();
+                  }
+                }}
+              />
+            </Field>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={addLink}
+            disabled={!draftLink.trim()}
+          >
+            Add link
+          </Button>
+        </div>
+        {links.length > 0 ? (
+          <ul className="mos-chips" aria-label="Links you added">
+            {links.map((l) => (
+              <li key={l} className="mos-chip wrap-anywhere" data-on="">
+                <Link2 className="size-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 wrap-anywhere">{l}</span>
+                <button
+                  type="button"
+                  className="mos-chip-remove"
+                  aria-label={`Remove ${l}`}
+                  onClick={() => setLinks((x) => x.filter((y) => y !== l))}
+                >
+                  <X className="size-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+
+      <PromptBox
+        purpose={make}
+        id="create-words"
+        label="What do you want?"
+        hint={
+          make === "post"
+            ? "Say what the post is about and anything it must say. A price, a discount or another number must already be one of your approved statements."
+            : make === "picture"
+              ? "Say what the picture shows. Your pictures above are kept as they are in it."
+              : "Say what happens in the video. It starts from your first JPEG or PNG picture, if you added one."
+        }
+        maxLength={MAX_WORDS}
+        rows={4}
+        required
+        value={words}
+        onChange={setWords}
+        links={every}
+        pictures={pictures}
+        videos={videos}
+      />
+
+      {list.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <OptionTiles
+            name="model_choice"
+            legend="How much effort"
+            options={list.map((m) => ({
+              value: m.key,
+              label: m.label,
+              hint: modelLine(m),
+            }))}
+            value={model ?? ""}
+            onValueChange={(v) => setModel(v)}
+          />
+          {chosen ? (
+            <p
+              className="text-[13px] text-fg-muted"
+              data-testid="model-quality"
+            >
+              <span className="font-medium text-fg">What to expect:</span>{" "}
+              {chosen.quality}{" "}
+              {chosen.models.length > 0 ? (
+                <>Made with {chosen.models.join(", then ")}.</>
+              ) : null}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {make === "picture" ? (
+        <Field id="create-shape" label="Shape">
+          <Select id="create-shape" name="aspect_ratio" defaultValue="1:1">
+            {PICTURE_SHAPES.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
+      {make === "video" ? (
+        <div className="grid grid-cols-2 gap-3">
+          <Field id="create-vshape" label="Shape">
+            <Select id="create-vshape" name="aspect_ratio" defaultValue="9:16">
+              {VIDEO_SHAPES.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field id="create-seconds" label="Length">
+            <Select id="create-seconds" name="seconds" defaultValue="5">
+              <option value="5">5 seconds</option>
+              <option value="9">9 seconds</option>
+            </Select>
+          </Field>
+        </div>
+      ) : null}
+      {make === "video" && videos > 0 && !start ? (
+        <p className="text-[13px] text-fg-muted">
+          Your videos go to your media library. A new video starts from a
+          picture, so add a JPEG or PNG to start from one.
+        </p>
+      ) : null}
+
+      {make === "post" ? (
+        goals.length === 0 ? (
+          <InlineAlert tone="info" title="Set a goal first">
+            Every post works toward one of your goals.
+          </InlineAlert>
+        ) : (
+          <Disclosure
+            label="Where and when"
+            openLabel="Hide where and when"
+            keepMounted
+          >
+            <div className="flex flex-col gap-3">
+              <Field id="create-placement" label="Where does it go?">
+                <Select
+                  id="create-placement"
+                  name="placement"
+                  defaultValue={channels[0]?.value}
+                >
+                  {[...new Set(channels.map((c) => c.group))].map((g) => (
+                    <optgroup key={g} label={g}>
+                      {channels
+                        .filter((c) => c.group === g)
+                        .map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </Select>
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field id="create-date" label="Day">
+                  <Input
+                    id="create-date"
+                    name="date"
+                    type="date"
+                    defaultValue={day}
+                  />
+                </Field>
+                <Field id="create-time" label="Time">
+                  <Input
+                    id="create-time"
+                    name="time"
+                    type="time"
+                    defaultValue="10:00"
+                  />
+                </Field>
+              </div>
+              <Field id="create-goal" label="Which goal is it for?">
+                <Select
+                  id="create-goal"
+                  name="objective_id"
+                  defaultValue={goals[0]?.id}
+                >
+                  {goals.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+          </Disclosure>
+        )
+      ) : null}
+
+      {inspirationId && make === "post" ? (
+        <input type="hidden" name="inspiration_ids" value={inspirationId} />
+      ) : null}
+      {files.length > 0 ? (
+        <label className="flex items-start gap-2 text-[13px]">
+          <input type="checkbox" name="ours" />
+          <span>
+            These files are our own (or we have the right to post them), so they
+            can go out in posts.
+          </span>
+        </label>
+      ) : null}
+
+      {problem ? <InlineAlert tone="warning" title={problem} /> : null}
+      {error ? <InlineAlert tone="danger" title={error} /> : null}
+      {done ? <InlineAlert tone="success" title={done} /> : null}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="submit"
+          disabled={
+            busy !== null ||
+            problem !== null ||
+            (make === "post" && goals.length === 0)
+          }
+        >
+          {busy ??
+            (make === "post"
+              ? "Make it for me"
+              : make === "picture"
+                ? "Make the picture"
+                : "Make the video")}
+        </Button>
+        {chosen ? (
+          <span className="text-[13px] text-fg-muted">
+            Uses {chosen.credits.toLocaleString("en-IN")} credits
+            {chosen.credits_per === "picture" ? "" : " for each 5 seconds"}.
+          </span>
+        ) : null}
+      </div>
+    </form>
+  );
+}

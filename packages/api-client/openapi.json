@@ -5144,10 +5144,12 @@
         "additionalProperties": false,
         "properties": {
           "content_type": {
+            "description": "An MP4 for a video, else PNG, JPEG or WebP.",
             "enum": [
               "image/png",
               "image/jpeg",
-              "image/webp"
+              "image/webp",
+              "video/mp4"
             ],
             "title": "Content Type",
             "type": "string"
@@ -5162,7 +5164,8 @@
             "default": "image",
             "enum": [
               "image",
-              "logo"
+              "logo",
+              "video"
             ],
             "title": "Kind",
             "type": "string"
@@ -5464,7 +5467,8 @@
             "enum": [
               "image/png",
               "image/jpeg",
-              "image/webp"
+              "image/webp",
+              "video/mp4"
             ],
             "title": "Content Type",
             "type": "string"
@@ -24423,6 +24427,16 @@
             "minLength": 1,
             "title": "Prompt",
             "type": "string"
+          },
+          "reference_version_ids": {
+            "description": "The brand's stored pictures to show as they are in the new one (a product, a place); only models that take pictures are tried.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Reference Version Ids",
+            "type": "array"
           },
           "seed": {
             "default": 0,

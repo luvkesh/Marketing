@@ -25,7 +25,7 @@ export async function startAssetUpload(
   org: string,
   brand: string,
   assetId: string | null,
-  file: { title: string; kind: "image" | "logo"; filename: string; contentType: ImageType; size: number; tags: string[] },
+  file: { title: string; kind: "image" | "logo" | "video"; filename: string; contentType: ImageType | "video/mp4"; size: number; tags: string[] },
 ): Promise<AssetTicket> {
   const client = await api(root(org, brand));
   const result = assetId

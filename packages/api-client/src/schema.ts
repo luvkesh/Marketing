@@ -14165,9 +14165,10 @@ export interface components {
         AssetUploadIn: {
             /**
              * Content Type
+             * @description An MP4 for a video, else PNG, JPEG or WebP.
              * @enum {string}
              */
-            content_type: "image/png" | "image/jpeg" | "image/webp";
+            content_type: "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
             /** Filename */
             filename: string;
             /**
@@ -14175,7 +14176,7 @@ export interface components {
              * @default image
              * @enum {string}
              */
-            kind: "image" | "logo";
+            kind: "image" | "logo" | "video";
             /** Size Bytes */
             size_bytes: number;
             /** Tags */
@@ -14268,7 +14269,7 @@ export interface components {
              * Content Type
              * @enum {string}
              */
-            content_type: "image/png" | "image/jpeg" | "image/webp";
+            content_type: "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
             /** Filename */
             filename: string;
             /** Size Bytes */
@@ -21739,6 +21740,11 @@ export interface components {
             output_format: "png" | "jpeg";
             /** Prompt */
             prompt: string;
+            /**
+             * Reference Version Ids
+             * @description The brand's stored pictures to show as they are in the new one (a product, a place); only models that take pictures are tried.
+             */
+            reference_version_ids?: string[];
             /**
              * Seed
              * @default 0

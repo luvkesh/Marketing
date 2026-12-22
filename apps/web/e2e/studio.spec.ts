@@ -80,8 +80,11 @@ test("studio: the AI team makes a post that covers the inspiration ticked, and s
   await expect(drop.getByText("Drop a picture here")).toBeVisible();
   await expect(writer.getByLabel("What it is")).toHaveCount(0);
 
-  await writer.getByRole("checkbox", { name: /A GTA 6 style meme/ }).first().check();
-  await writer.getByRole("button", { name: "Make it for me" }).click();
+  // A post already on the calendar is made from under the creation box.
+  await writer.getByRole("button", { name: "Or make a post already on your calendar" }).click();
+  const fromCalendar = writer.getByTestId("from-calendar");
+  await fromCalendar.getByRole("checkbox", { name: /A GTA 6 style meme/ }).first().check();
+  await fromCalendar.getByRole("button", { name: "Make it for me" }).click();
   const made = writer.getByTestId("auto-post").filter({ hasText: "Monsoon weekend trips" });
   await expect(made.getByText("Brief to approve")).toBeVisible();
   await expect(made.getByText("A GTA 6 style meme")).toBeVisible();
@@ -91,10 +94,12 @@ test("studio: the AI team makes a post that covers the inspiration ticked, and s
   await writer.getByRole("link", { name: "Make a post from A GTA 6 style meme" }).click();
   await writer.waitForURL(/\/studio\?make=/);
   await expect(writer.getByTestId("make-from")).toContainText("A GTA 6 style meme");
-  await expect(writer.getByLabel("What is the post about?")).toHaveValue("A GTA 6 style meme");
-  await expect(writer.getByRole("checkbox", { name: /A GTA 6 style meme/ })).toBeChecked();
-  await writer.getByLabel("Where does it go?").selectOption({ label: "Instagram post" });
-  await writer.getByRole("button", { name: "Make it for me" }).click();
+  // The one creation box starts from the inspiration's words and covers it.
+  const box = writer.getByTestId("create-box");
+  await expect(box.getByLabel("What do you want?")).toHaveValue("A GTA 6 style meme");
+  await box.getByRole("button", { name: "Where and when" }).click();
+  await box.getByLabel("Where does it go?").selectOption({ label: "Instagram post" });
+  await box.getByRole("button", { name: "Make it for me" }).click();
   await expect(writer.getByText("It is on your calendar, and your AI team drafted the brief")).toBeVisible();
   const fresh = writer.getByTestId("auto-post").filter({ hasText: "A GTA 6 style meme" }).first();
   await expect(fresh.getByText("Brief to approve")).toBeVisible();
@@ -109,4 +114,42 @@ test("studio: the AI team makes a post that covers the inspiration ticked, and s
   await expect(
     owner.getByTestId("auto-post").filter({ hasText: "Monsoon weekend trips" }).getByText(/AI is writing|Post to approve|Ready to write/),
   ).toBeVisible();
+});
+
+test("studio: one creation box makes a picture with the effort picked, and takes files and links", async ({ browser }) => {
+  const stamp = Date.now();
+  const owner = await onboard(browser, `box-owner-${stamp}@example.test`, "Box Co", "Main");
+  await openPage(owner, "Studio");
+  const box = owner.getByTestId("create-box");
+  await box.getByText("A picture", { exact: true }).click();
+  // Each effort says what it costs in credits and how long it takes; Standard is picked first.
+  await expect(box.getByText("10 credits a picture", { exact: false })).toBeVisible();
+  await expect(box.getByText("35 credits a picture", { exact: false })).toBeVisible();
+  await expect(box.getByRole("radio", { name: /Standard/ })).toBeChecked();
+  await expect(box.getByTestId("model-quality")).toContainText("What to expect");
+  await box.getByRole("radio", { name: /Best/ }).check();
+  await expect(box.getByText("Uses 35 credits.")).toBeVisible();
+
+  // Files and links can be added and taken out again.
+  await box.getByLabel("Add pictures and videos").setInputFiles([
+    {
+      name: "our-bag.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"),
+    },
+    { name: "shop.mp4", mimeType: "video/mp4", buffer: Buffer.from("not really a video") },
+  ]);
+  await expect(box.getByText("our-bag.png")).toBeVisible();
+  await expect(box.getByText("shop.mp4")).toBeVisible();
+  await box.getByRole("button", { name: "Remove our-bag.png" }).click();
+  await box.getByRole("button", { name: "Remove shop.mp4" }).click();
+  await expect(box.getByText("our-bag.png")).toHaveCount(0);
+  await box.getByLabel("Add a link (optional)").fill("https://example.com/bag");
+  await box.getByRole("button", { name: "Add link" }).click();
+  await expect(box.getByText("https://example.com/bag")).toBeVisible();
+  await box.getByRole("button", { name: "Remove https://example.com/bag" }).click();
+
+  await box.getByLabel("What do you want?").fill("A leather bag on a sunny beach at noon");
+  await box.getByRole("button", { name: "Make the picture" }).click();
+  await expect(box.getByText(/Made "A leather bag on a sunny beach at noon"/)).toBeVisible();
 });

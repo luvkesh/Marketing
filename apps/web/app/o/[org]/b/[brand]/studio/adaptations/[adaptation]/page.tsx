@@ -18,7 +18,7 @@ import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
 import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge } from "@/lib/studio";
 import { SUBMITTER_ROLES } from "@/lib/whatsapp";
 
-import { moveAdaptation } from "../../actions";
+import { moveAdaptation, reviseFailedAdaptation } from "../../actions";
 import { PublishingPanel } from "../../publishing-panel";
 import { SitePagePanel } from "../../site-page-panel";
 import { TranslationsPanel } from "../../translations-panel";
@@ -279,9 +279,12 @@ export default async function AdaptationPage({
             ) : null}
             {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
             {failed && canWrite ? (
-              <Button asChild variant="secondary">
-                <Link href={revise}>Edit as a new version</Link>
-              </Button>
+              <ActionForm
+                action={reviseFailedAdaptation.bind(null, org, brand, adaptation.id, adaptation.master_content_id)}
+                submitLabel="Edit as a new version"
+                pendingLabel="Opening…"
+                variant="secondary"
+              />
             ) : null}
             {adaptation.status === "in_qa" && (canWrite || canApprove) ? (
               <>

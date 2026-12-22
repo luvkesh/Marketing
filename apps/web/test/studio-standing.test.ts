@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
+import { autoStage } from "@/lib/inspirations";
 import { plainZone } from "@/lib/sites";
 import { plainFieldNames, qaStanding, versionBadge } from "@/lib/studio";
 
@@ -64,5 +65,17 @@ describe("refusals in plain words (bug sweep)", () => {
     };
     expect(problemState(plainZone(error)).details).toEqual(["Protected zone: every page under /checkout (always protected)"]);
     expect(plainZone(null)).toBeNull();
+  });
+});
+
+describe("a post the AI team makes whose waiting version did not pass its checks", () => {
+  it("says it needs a change instead of asking for an approval that would be refused", () => {
+    expect(autoStage("brief_review")).toEqual({ label: "Brief to approve", tone: "warning", step: 1 });
+    expect(autoStage("brief_review", true)).toEqual({ label: "Brief needs a change", tone: "danger", step: 1 });
+    expect(autoStage("content_review", true).label).toBe("Post needs a change");
+    expect(autoStage("post_review", true).label).toBe("Channel post needs a change");
+    // Only a version waiting for a yes can fail its checks.
+    expect(autoStage("content_writing", true)).toEqual({ label: "AI is writing", tone: "info", step: 2 });
+    expect(autoStage("somewhere_new")).toEqual({ label: "somewhere_new", tone: "neutral", step: 0 });
   });
 });

@@ -282,6 +282,33 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
     )
 
 
+async def test_a_brief_that_fails_its_checks_says_so_instead_of_asking_for_approval(
+    t: Team,
+) -> None:
+    # A discount that is not an approved statement: the brief's checks stop it.
+    e = await entry(t)
+    start = {"calendar_entry_id": e["id"], "say": "20% off this week"}
+    post = await t.made("marketer", "POST", "/auto-posts", start)
+    assert (post["stage"], post["checks_failed"]) == ("brief_review", True)
+    assert post["waiting"] == (
+        "The checks found something to fix in the brief. Open it to see what."
+    )
+    b = await t.made("viewer", "GET", f"/briefs/{post['brief_id']}", None)
+    assert problem(await move_brief(t, "approver", b, "approved")) == (409, "qa_not_passed")
+    # Back to draft, the number taken out, sent again: now it waits for a yes.
+    assert (await move_brief(t, "marketer", b, "draft")).status_code == 200
+    edit = await t.call(
+        "marketer", "PATCH", f"/briefs/{b['id']}", {"key_messages": ["An offer this week"]}
+    )
+    assert edit.status_code == 200, edit.text
+    assert (await move_brief(t, "marketer", b, "in_review")).status_code == 200
+    now = await shown(t, post)
+    assert (now["stage"], now["checks_failed"]) == ("brief_review", False)
+    assert now["waiting"] == "Approve the brief: your AI team then writes the post."
+    listed = (await t.call("viewer", "GET", "/auto-posts")).json()
+    assert [p["checks_failed"] for p in listed] == [False]
+
+
 async def test_what_is_refused_and_other_organizations_see_nothing(
     client: AsyncClient, t: Team, test_db: DbHandles
 ) -> None:

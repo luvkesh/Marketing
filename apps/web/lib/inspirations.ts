@@ -62,6 +62,20 @@ export const AUTO_STAGE: Record<string, { label: string; tone: Tone; step: numbe
 };
 export const AUTO_STEPS = 5;
 
+/** A version waiting for a yes that did not pass its checks: it is changed, not approved. */
+const NEEDS_A_CHANGE: Record<string, string> = {
+  brief_review: "Brief needs a change",
+  content_review: "Post needs a change",
+  post_review: "Channel post needs a change",
+};
+
+/** A post's stage in words; `checksFailed` says its waiting version did not pass the checks. */
+export function autoStage(stage: string, checksFailed = false): { label: string; tone: Tone; step: number } {
+  const known = AUTO_STAGE[stage] ?? { label: stage, tone: "neutral" as const, step: 0 };
+  const change = checksFailed ? NEEDS_A_CHANGE[stage] : undefined;
+  return change ? { ...known, label: change, tone: "danger" } : known;
+}
+
 /** Stages where the AI team is at work, so the page refreshes by itself. */
 export const AUTO_BUSY = new Set(["content_writing", "post_writing"]);
 

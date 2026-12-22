@@ -15,7 +15,7 @@ import { noteFields } from "@/lib/draft-notes";
 import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
 import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge } from "@/lib/studio";
 
-import { moveMaster } from "../../actions";
+import { moveMaster, reviseFailedMaster } from "../../actions";
 
 export default async function MasterContentPage({
   params,
@@ -204,9 +204,12 @@ export default async function MasterContentPage({
             ) : null}
             {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
             {failed && canWrite ? (
-              <Button asChild variant="secondary">
-                <Link href={revise}>Edit as a new version</Link>
-              </Button>
+              <ActionForm
+                action={reviseFailedMaster.bind(null, org, brand, master.id, master.brief_id)}
+                submitLabel="Edit as a new version"
+                pendingLabel="Opening…"
+                variant="secondary"
+              />
             ) : null}
             {master.status === "in_qa" && (canWrite || canApprove) ? (
               <>

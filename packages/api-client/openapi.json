@@ -5972,6 +5972,12 @@
             ],
             "title": "Channel"
           },
+          "checks_failed": {
+            "default": false,
+            "description": "The version waiting for approval did not pass its checks, so it cannot be approved until it is changed.",
+            "title": "Checks Failed",
+            "type": "boolean"
+          },
           "data_realm": {
             "title": "Data Realm",
             "type": "string"

@@ -195,6 +195,10 @@ export function versionBadge(status: string, standing: "pending" | "passed" | "f
 export const FAILED_CHECKS_NOTE =
   "It did not pass the checks, so it cannot be approved. See what the checks found, then make a new version with the changes.";
 
+/** The same on a brief, which is sent back to draft and changed (no new version is needed). */
+export const BRIEF_FAILED_CHECKS_NOTE =
+  "It did not pass the checks, so it cannot be approved. See what the checks found below, send it back to draft, change it and send it again. A price, a discount or another number can only be used once it is one of your approved statements, ticked in the brief.";
+
 /**
  * A refusal with the format's limits (`over_format_limit`), its fields named in plain words
  * ("media" → "Pictures", "media[0]" → "Picture 1") before the form shows it.

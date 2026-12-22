@@ -38,6 +38,7 @@ from mos.creative import (
     inspirations,
     photo_posts,
     production,
+    qa,
 )
 from mos.creative.models import AutoPost, ContentBrief, Inspiration
 from mos.creative.photo_posts import AUTO_STEPS, NEXT_STEPS, Stage
@@ -56,6 +57,13 @@ _WAITING: Final = {
     "post_review": "Approve the post, or ask for changes.",
     "ready": "The post is approved: schedule it in Publishing.",
     "cancelled": "The calendar entry was cancelled.",
+}
+# A version waiting for a yes that did not pass its checks cannot be approved (the API
+# answers ``qa_not_passed``), so the post says what to do instead of "approve it".
+_CHECKS_FAILED: Final = {
+    "brief_review": "The checks found something to fix in the brief. Open it to see what.",
+    "content_review": "The checks found something to fix in the main version. Open it to see what.",
+    "post_review": "The checks found something to fix in the post. Open it to see what.",
 }
 
 
@@ -76,6 +84,8 @@ class Progress:
     inspirations: list[Inspiration] = field(default_factory=list)
     # The entry's format shows pictures or video: the post step needs them chosen.
     needs_picture: bool = False
+    # The version waiting for approval did not pass its checks: it is changed, not approved.
+    checks_failed: bool = False
 
 
 def _person(ctx: OrgContext) -> UUID:
@@ -187,6 +197,16 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
         step = "have the channel post written"
         if needs_picture:
             waiting = _WAITING["post_needs_picture"]
+    checks_failed = False
+    in_review = {
+        "brief_review": ("content_brief", stage.brief),
+        "content_review": ("master_content", stage.master),
+        "post_review": ("channel_adaptation", stage.post),
+    }.get(stage.stage)
+    if in_review is not None and in_review[1] is not None:
+        checks_failed = not await qa.passed(session, in_review[0], in_review[1].id)
+        if checks_failed:
+            waiting = _CHECKS_FAILED[stage.stage]
     return Progress(
         row,
         stage,
@@ -194,6 +214,7 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
         waiting,
         [found[i] for i in chosen if i in found],
         needs_picture,
+        checks_failed,
     )
 
 

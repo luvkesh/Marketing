@@ -23,7 +23,7 @@ import {
 import { monthLabel } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 
-import { AUTO_STAGE } from "@/lib/inspirations";
+import { autoStage } from "@/lib/inspirations";
 
 import { decideMonth, makeAllPosts } from "../actions";
 
@@ -344,6 +344,7 @@ type AutoPost = {
   stage: string;
   headline?: string | null;
   waiting?: string | null;
+  checks_failed?: boolean;
   brief_id?: string | null;
   master_content_id?: string | null;
   adaptation_id?: string | null;
@@ -353,7 +354,7 @@ type AutoPost = {
 /** Where your AI team is with one post, with its picture and where to review it: comment,
  * ask for changes (the AI handles the notes) or reject it to have it written again. */
 function MadeBy({ post, studio, assets }: { post: AutoPost; studio: string; assets: string }) {
-  const stage = AUTO_STAGE[post.stage] ?? { label: post.stage, tone: "neutral" as const, step: 0 };
+  const stage = autoStage(post.stage, post.checks_failed ?? false);
   const review = post.adaptation_id
     ? `${studio}/adaptations/${post.adaptation_id}`
     : post.master_content_id

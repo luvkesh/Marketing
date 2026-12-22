@@ -13,7 +13,7 @@ import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import {
   AUTO_BUSY,
-  AUTO_STAGE,
+  autoStage,
   AUTO_STEPS,
   CAUGHT_ART,
   CAUGHT_LABEL,
@@ -136,7 +136,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
           ) : (
             <ul className="flex flex-col gap-3">
               {autoPosts.map((p) => {
-                const stage = AUTO_STAGE[p.stage] ?? { label: p.stage, tone: "neutral" as const, step: 0 };
+                const stage = autoStage(p.stage, p.checks_failed);
                 return (
                   <li key={p.id}>
                     <Card className="flex flex-col gap-2" data-testid="auto-post" aria-label={`AI post: ${p.topic ?? ""}`}>
@@ -282,7 +282,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                   ))}
                 </Select>
               </Field>
-              <Field id="auto-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it.">
+              <Field id="auto-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it. A price, a discount or another number must already be one of your approved statements.">
                 <Input id="auto-say" name="say" maxLength={300} />
               </Field>
               {inspirations.length > 0 ? (

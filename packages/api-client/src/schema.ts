@@ -14375,6 +14375,12 @@ export interface components {
             calendar_entry_id: string;
             /** Channel */
             channel: string | null;
+            /**
+             * Checks Failed
+             * @description The version waiting for approval did not pass its checks, so it cannot be approved until it is changed.
+             * @default false
+             */
+            checks_failed: boolean;
             /** Data Realm */
             data_realm: string;
             /** Format */

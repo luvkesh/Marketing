@@ -386,7 +386,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Set My Name
+         * @description The person's own name, which their teammates see on Team and in the activity history.
+         */
+        patch: operations["set_my_name_api_v1_me_patch"];
         trace?: never;
     };
     "/api/v1/me/second-step": {
@@ -23733,6 +23737,8 @@ export interface components {
             id: string;
             /** Memberships */
             memberships: components["schemas"]["MyMembership"][];
+            /** Name */
+            name?: string | null;
         };
         /** MediaModelOut */
         MediaModelOut: {
@@ -24316,6 +24322,11 @@ export interface components {
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
             /** Role Name */
             role_name?: string | null;
+        };
+        /** MyNameIn */
+        MyNameIn: {
+            /** Name */
+            name?: string | null;
         };
         /**
          * Narration
@@ -37694,6 +37705,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    set_my_name_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

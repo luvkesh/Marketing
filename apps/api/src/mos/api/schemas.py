@@ -109,7 +109,14 @@ class MyMembership(MembershipSummary):
 class MeOut(BaseModel):
     id: UUID
     email: str
+    # The name the person goes by in the team, when they or their sign-in gave one.
+    name: str | None = None
     memberships: list[MyMembership]
+
+
+class MyNameIn(BaseModel):
+    # Blank clears it; spaces are tidied and the length checked by the service.
+    name: str | None = Field(default=None, max_length=400)
 
 
 class MemberOut(BaseModel):

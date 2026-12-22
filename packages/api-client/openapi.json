@@ -28845,6 +28845,17 @@
             },
             "title": "Memberships",
             "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
           }
         },
         "required": [
@@ -30404,6 +30415,24 @@
           "organization_status"
         ],
         "title": "MyMembership",
+        "type": "object"
+      },
+      "MyNameIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "MyNameIn",
         "type": "object"
       },
       "Narration": {
@@ -63482,6 +63511,51 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "identity"
+        ]
+      },
+      "patch": {
+        "description": "The person's own name, which their teammates see on Team and in the activity history.",
+        "operationId": "set_my_name_api_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set My Name",
         "tags": [
           "identity"
         ]

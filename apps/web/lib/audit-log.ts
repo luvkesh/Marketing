@@ -86,6 +86,7 @@ const ACTION_LABELS: Record<string, string> = {
   "vault.secret_issued": "Secret made",
   "vault.secret_revoked": "Secret withdrawn",
   "user.two_step_reset": "Sign-in code reset",
+  "user.name_changed": "Name changed",
   "user.second_step_added": "Sign-in code turned on",
   "user.second_step_removed": "Sign-in code turned off",
   "user.second_step_passed": "Confirmed it's them with a sign-in code",
@@ -237,6 +238,10 @@ export function auditChange(
       return `Request for ${planName(d.plan)} declined${str(d.reason) ? `: ${String(d.reason)}` : ""}`;
     case "org.plan_set":
       return `${planName(d.previous)} → ${planName(d.plan)}${str(d.reason) ? `: ${String(d.reason)}` : ""}`;
+    case "user.name_changed": {
+      const after = d.after && typeof d.after === "object" ? str((d.after as Record<string, unknown>).name) : null;
+      return after ? `Now goes by ${after}` : "Name removed";
+    }
     case "data_export.failed":
       return str(d.error) ?? "The export could not be made";
     case "brand.created":

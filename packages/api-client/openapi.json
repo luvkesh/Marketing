@@ -49914,12 +49914,18 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "to_add": {
+            "description": "Dates of the list the brand does not have yet (a removed one counts as had).",
+            "title": "To Add",
+            "type": "integer"
           }
         },
         "required": [
           "key",
           "label",
-          "events"
+          "events",
+          "to_add"
         ],
         "title": "StarterListOut",
         "type": "object"
@@ -50766,6 +50772,12 @@
             "description": "Required to send someone else's version back to draft.",
             "title": "Note"
           },
+          "self_approve": {
+            "default": false,
+            "description": "The writer approves their own version: only when no other active member who can see the brand may approve strategies (ADR-030). Recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -50886,6 +50898,12 @@
             ],
             "title": "Review Note"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by its own writer.",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -50960,6 +50978,12 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "The caller wrote this version in review and nobody else may approve it: approve it with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -59036,13 +59060,14 @@
         "properties": {
           "definition": {
             "additionalProperties": true,
-            "default": {},
+            "maxProperties": 40,
             "title": "Definition",
             "type": "object"
           },
           "description": {
             "anyOf": [
               {
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -61231,7 +61256,7 @@
             "type": "string"
           },
           "rule": {
-            "default": "season-plan@1",
+            "default": "season-plan@2",
             "title": "Rule",
             "type": "string"
           }
@@ -91207,6 +91232,77 @@
           }
         ],
         "summary": "Put Target",
+        "tags": [
+          "objectives"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/objectives/{objective_id}/targets/{kpi}": {
+      "delete": {
+        "description": "Removes the goal's target for one number (audited ``kpi_target.deleted``).",
+        "operationId": "delete_target_api_v1_orgs__org_id__brands__brand_id__objectives__objective_id__targets__kpi__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Objective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kpi",
+            "required": true,
+            "schema": {
+              "title": "Kpi",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Target",
         "tags": [
           "objectives"
         ]

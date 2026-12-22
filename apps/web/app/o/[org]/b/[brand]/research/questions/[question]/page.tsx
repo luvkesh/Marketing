@@ -13,7 +13,7 @@ import {
   type Proposal,
   PROPOSAL_STATUS,
   proposalSummary,
-  QUESTION_STATUS,
+  questionStatus,
 } from "@/lib/research-questions";
 
 import { decideProposal } from "../actions";
@@ -39,7 +39,7 @@ export default async function ResearchQuestion({
       .then((r) => data(r, returnTo)),
   ]);
   const byId = new Map(sources.map((s) => [s.id, s]));
-  const status = QUESTION_STATUS[q.status];
+  const status = questionStatus(q);
 
   return (
     <>

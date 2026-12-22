@@ -126,7 +126,7 @@ async def test_research_to_a_revised_calendar_on_a_demo_brand(
         },
     )
     score = opportunity["score"]
-    assert (score["methodology"], score["classification"]) == ("opportunity-score@1", "calculated")
+    assert (score["methodology"], score["classification"]) == ("opportunity-score@2", "calculated")
     assert {f["factor"] for f in score["factors"]} == FACTORS
     assert all(f["status"] in ("ok", "unavailable") for f in score["factors"])
     assert opportunity["data_realm"] == "demo"

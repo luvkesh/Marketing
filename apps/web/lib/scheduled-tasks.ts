@@ -48,7 +48,7 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
     detail: "Looks through your Google search numbers for searches that are growing or new.",
   },
   research_question: {
-    title: "Ask research a question every week",
+    title: "Ask research a question regularly",
     detail: "Your AI researcher answers from your sources. What it finds waits in Research for you to accept.",
   },
   weekly_review: {
@@ -96,11 +96,11 @@ export const RUN_STATUS: Record<Run["status"], { label: string; tone: Tone }> = 
 
 export const TRIGGER_LABEL: Record<Run["trigger"], string> = {
   schedule: "On schedule",
-  manual: "Run by a person",
+  manual: "Started with Run now",
 };
 
 export const PERIOD_CHOICE: Record<"" | ReportPeriod, string> = {
-  "": "Match the schedule (a month for a monthly task, else a week)",
+  "": "As it runs (monthly: a month, else a week)",
   week: "The last whole week (Monday to Sunday)",
   month: "The last whole calendar month",
 };
@@ -133,6 +133,15 @@ export function cadenceSentence(s: {
  */
 export function scheduleInWords(schedule: string, timezone: string): string {
   return timezone ? schedule.replace(`(${timezone})`, `(${zoneName(timezone)})`) : schedule;
+}
+
+/**
+ * The time zones to choose from: the brand's first, then every zone the runtime knows, A to
+ * Z. `all` is `Intl.supportedValuesOf("timeZone")` where there is one.
+ */
+export function zoneChoices(brandZone: string, all: readonly string[]): string[] {
+  const rest = [...new Set(all)].filter((z) => z !== brandZone && isTimeZone(z)).sort();
+  return [brandZone, ...rest];
 }
 
 /** Whether the runtime knows this IANA time zone name. */

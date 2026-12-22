@@ -25,15 +25,15 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
         title="Customer groups"
         description="Who you are speaking to, by their needs and situation. Mark each group main or niche, and say how to speak to them and how they should feel: every post follows it. Sensitive details such as religion, caste, health or sexuality are refused."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-3">
           {audiences.length === 0 ? (
             <Card>
               <EmptyState title="No customer groups yet">Describe the people you serve, and your content is written for them.</EmptyState>
             </Card>
           ) : null}
           {audiences.map((a) => (
-            <Card key={a.id} className="flex flex-col gap-2">
+            <Card key={a.id} className="flex min-w-0 flex-col gap-2 wrap-anywhere">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-medium">{a.name}</h2>
                 {typeof a.definition.role === "string" && ROLE_LABEL[a.definition.role] ? (
@@ -69,7 +69,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
           ))}
         </div>
         {canWrite ? (
-          <Card>
+          <Card className="min-w-0">
             <h2 className="mb-4 font-medium">New customer group</h2>
             <ActionForm action={createAudience.bind(null, org, brand)} submitLabel="Save group" resetOnSuccess>
               <AudienceFields id="new" />

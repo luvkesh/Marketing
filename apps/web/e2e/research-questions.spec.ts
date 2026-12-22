@@ -85,7 +85,7 @@ test("research questions: a person accepts or rejects each finding the AI resear
   const finding = page
     .getByRole("region", { name: "Topic: Finding 0" })
     .getByRole("article", { name: "Domestic air travel grew 11% year on year." });
-  await expect(finding).toContainText("by a person, proposed by the AI researcher");
+  await expect(finding).toContainText("by someone on your team, proposed by the AI researcher");
   await expect(finding).toContainText("Grade C");
   await expect(page.getByRole("region", { name: "Topic: Finding 1" })).toHaveCount(0);
 });

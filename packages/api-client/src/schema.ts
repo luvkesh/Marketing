@@ -6352,6 +6352,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/objectives/{objective_id}/targets/{kpi}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Target
+         * @description Removes the goal's target for one number (audited ``kpi_target.deleted``).
+         */
+        delete: operations["delete_target_api_v1_orgs__org_id__brands__brand_id__objectives__objective_id__targets__kpi__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities": {
         parameters: {
             query?: never;
@@ -32075,6 +32095,11 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+            /**
+             * To Add
+             * @description Dates of the list the brand does not have yet (a removed one counts as had).
+             */
+            to_add: number;
         };
         /** StatementOut */
         StatementOut: {
@@ -32386,6 +32411,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description The writer approves their own version: only when no other active member who can see the brand may approve strategies (ADR-030). Recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -32432,6 +32463,12 @@ export interface components {
             /** Review Note */
             review_note: string | null;
             /**
+             * Self Approved
+             * @description Approved by its own writer.
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -32455,6 +32492,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description The caller wrote this version in review and nobody else may approve it: approve it with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** StrategyPatch */
         StrategyPatch: {
@@ -35608,11 +35651,8 @@ export interface components {
         };
         /** AudienceIn */
         mos__api__bi_schemas__AudienceIn: {
-            /**
-             * Definition
-             * @default {}
-             */
-            definition: {
+            /** Definition */
+            definition?: {
                 [key: string]: unknown;
             };
             /** Description */
@@ -36482,7 +36522,7 @@ export interface components {
             publish_by: string;
             /**
              * Rule
-             * @default season-plan@1
+             * @default season-plan@2
              */
             rule: string;
         };
@@ -50312,6 +50352,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["mos__api__objective_routes__TargetOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_target_api_v1_orgs__org_id__brands__brand_id__objectives__objective_id__targets__kpi__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                objective_id: string;
+                kpi: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

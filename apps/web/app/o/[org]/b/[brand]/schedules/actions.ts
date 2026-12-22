@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { DEFAULT_PAUSE_REASON, runSentence, scheduleInWords, taskPayload } from "@/lib/scheduled-tasks";
+import { DEFAULT_PAUSE_REASON, scheduleInWords, taskPayload } from "@/lib/scheduled-tasks";
 
 const brandBase = (org: string, brand: string) => `/o/${org}/b/${brand}`;
 const page = (org: string, brand: string) => `${brandBase(org, brand)}/schedules`;
@@ -61,9 +61,11 @@ export async function runTask(org: string, brand: string, task: string): Promise
   });
   if (result.error) return problemState(result.error);
   refresh(org, brand);
+  // What the run did shows once, under "Last run" on the card; this line only says it ran.
   // A run that was skipped or failed is still recorded; say so plainly rather than as success.
-  const said = runSentence(result.data);
-  return result.data.status === "succeeded" || result.data.status === "pending" ? { ok: said } : { error: said };
+  if (result.data.status === "succeeded") return { ok: "Done. What it did is under Last run." };
+  if (result.data.status === "pending") return { ok: "Running. Its result shows under Last run." };
+  return { error: "It did not run this time. Why is under Last run." };
 }
 
 export async function removeTask(org: string, brand: string, task: string): Promise<FormState> {

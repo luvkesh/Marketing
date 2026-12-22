@@ -144,8 +144,9 @@ async def test_a_score_is_stored_and_returned_with_its_breakdown(
     score = made["score"]
     assert (made["status"], made["data_realm"], made["created_by_type"]) == ("new", "live", "user")
     assert score["label"] == "Prioritization, not prediction"
-    assert (score["methodology"], score["classification"]) == ("opportunity-score@1", "calculated")
-    assert (score["status"], score["value"], score["coverage"]) == ("ok", "72.6", "0.8500")
+    assert (score["methodology"], score["classification"]) == ("opportunity-score@2", "calculated")
+    # Every factor this version measures is known (the demand signal is not held against it).
+    assert (score["status"], score["value"], score["coverage"]) == ("ok", "72.6", "1.0000")
     assert (score["weights_version"], score["objective_weights_version"]) == (0, 1)
     assert score["stale"] is False
     assert score["scored_at"]
@@ -156,7 +157,7 @@ async def test_a_score_is_stored_and_returned_with_its_breakdown(
         "unavailable",
         "no_search_demand_data",
     )
-    assert f["objective_alignment"]["label"] == "Objective alignment"
+    assert f["objective_alignment"]["label"] == "Fits your goals"
     assert made["active_finding_grades"] == ["B"]
 
     read = await client.get(f"{b.base}/opportunities/{made['id']}", headers=b.h)
@@ -171,7 +172,7 @@ async def test_a_score_is_stored_and_returned_with_its_breakdown(
             )
         )
     assert event is not None
-    assert (event.data["score"], event.data["methodology"]) == ("72.6", "opportunity-score@1")
+    assert (event.data["score"], event.data["methodology"]) == ("72.6", "opportunity-score@2")
 
 
 async def test_missing_factors_are_unavailable_and_the_coverage_shows(client: AsyncClient) -> None:
@@ -202,7 +203,7 @@ async def test_missing_factors_are_unavailable_and_the_coverage_shows(client: As
     assert patched.status_code == 200, patched.text
     f = factors(patched.json())
     assert f["objective_alignment"]["reason"] == "objective_weights_not_set"
-    assert (f["effort"]["value"], patched.json()["score"]["coverage"]) == ("0.5", "0.1000")
+    assert (f["effort"]["value"], patched.json()["score"]["coverage"]) == ("0.5", "0.1176")
     # null clears a rating again.
     cleared = await b.client.patch(
         f"{b.base}/opportunities/{bare['id']}", json={"effort": None}, headers=b.h

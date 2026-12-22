@@ -27,7 +27,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(choices.getByRole("button")).toHaveText([
     /^Get a results summary/,
     /^Check for rising searches/,
-    /^Ask research a question every week/,
+    /^Ask research a question regularly/,
   ]);
   await choices.getByRole("button", { name: /^Get a results summary/ }).click();
 
@@ -112,9 +112,9 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await card.getByRole("button", { name: "Show details and past runs" }).click();
   const runs = card.getByRole("list", { name: "Past runs of Weekly results report" });
   await expect(runs.getByRole("listitem")).toHaveCount(1);
-  await expect(runs.getByText("Run by a person")).toBeVisible();
+  await expect(runs.getByText("Started with Run now")).toBeVisible();
   await expect(card.getByText("Times shown, Visits where people did something")).toBeVisible();
-  await expect(card.getByText("You, with their permissions when it runs")).toBeVisible();
+  await expect(card.getByText("You, with your permissions when it runs")).toBeVisible();
 
   // Removing asks first; "Keep it" steps back; the report stays.
   await card.getByRole("button", { name: "Remove", exact: true }).click();

@@ -144,9 +144,11 @@ describe("budgets", () => {
     [{ ends_on: "2026-12-31" }, "The last day is before the first."],
     [{ currency: "rupees" }, "Enter a three-letter currency code, for example INR."],
     [{ limit: "0" }, "Enter the limit in INR, for example 50000.00."],
-    [{ limit: "10.005" }, "Enter the limit in INR, for example 50000.00."],
+    [{ limit: "10.005" }, "INR has at most 2 decimals, for example 50000.00."],
+    [{ currency: "KWD", limit: "1.2345" }, "KWD has at most 3 decimals, for example 50000.000."],
     [{ currency: "XYZ" }, "XYZ is not a currency code. Use one such as INR or USD."],
-    [{ currency: "JPY", limit: "5000.5" }, "Enter the limit in JPY, for example 50000."],
+    [{ currency: "JPY", limit: "5000.5" }, "JPY has no decimals: enter a whole number, for example 50000."],
+    [{ currency: "JPY", limit: "5000.0" }, undefined],
     [{ limit: "10000000000001" }, "The most a budget can be is ₹1,00,00,00,00,00,000.00."],
     [{ channel: "Meta Ads" }, "Choose the ad platform from the list, or all of them."],
     [{ time_zone: "Mars/Base" }, "Choose the time zone from the list."],
@@ -234,7 +236,8 @@ describe("budget pace", () => {
     expect(paceLine(pace, w, "INR")).toBe(
       "At this rate (about ₹6,000.00 a day) the budget is spent by 17 Jan 2027, before its last day, 31 Jan 2027.",
     );
-    expect(paceBadge(pace)).toEqual({ label: "50% used", tone: "info" });
+    // The real share, not the 50% threshold it crossed.
+    expect(paceBadge(pace)).toEqual({ label: "60% used", tone: "info" });
   });
 
   it("says what is left when on track, and nothing without a forecast", async () => {
@@ -245,8 +248,13 @@ describe("budget pace", () => {
     const none = { ...base, status: "nothing_used" as const, used_percent: 0, threshold: null, daily_rate_minor: null, runs_out_on: null, projected_used_minor: null };
     expect(paceLine(none, w, "INR")).toBeNull();
     expect(paceLine(null, w, "INR")).toBeNull();
-    expect(paceBadge({ ...none, status: "spent" as const, used_percent: 120, threshold: 100 })).toEqual({ label: "Limit reached", tone: "danger" });
-    expect(paceBadge({ ...on, threshold: 80 })).toEqual({ label: "80% used", tone: "warning" });
+    expect(paceBadge({ ...none, status: "spent" as const, used_percent: 100, threshold: 100 })).toEqual({ label: "Limit reached", tone: "danger" });
+    expect(paceBadge({ ...none, status: "spent" as const, used_percent: 120, threshold: 100 })).toEqual({
+      label: "Over the limit (120% used)",
+      tone: "danger",
+    });
+    expect(paceBadge({ ...on, used_percent: 95, threshold: 80 })).toEqual({ label: "95% used", tone: "warning" });
+    expect(paceBadge({ ...on, used_percent: 58, threshold: 50 })).toEqual({ label: "58% used", tone: "info" });
   });
 
   it("does not read money set aside at launch as a daily rate", async () => {
@@ -254,10 +262,10 @@ describe("budget pace", () => {
     // Launch day of a month-long campaign: ₹60,000 held of ₹1,00,000, all for the days to come.
     const launch = { ...base, status: "on_track" as const, days_elapsed: 1, daily_rate_minor: null, runs_out_on: null, projected_used_minor: 6_000_000 };
     expect(paceLine(launch, w, "INR")).toBe(
-      "What is used here is set aside for days still to come, so it is not a daily rate. ₹40,000.00 is left for anything new.",
+      "What is used here is money set aside, not spending reported yet, so it is not a daily rate. ₹40,000.00 is left for anything new.",
     );
     expect(paceIsForecast(launch)).toBe(false);
-    expect(paceBadge(launch)).toEqual({ label: "50% used", tone: "info" });
+    expect(paceBadge(launch)).toEqual({ label: "60% used", tone: "info" });
     // A line read from a rate is still said to be a forecast.
     expect(paceIsForecast({ ...launch, daily_rate_minor: 100_000, projected_used_minor: 9_000_000 })).toBe(true);
     expect(paceIsForecast({ ...launch, status: "spent" as const, daily_rate_minor: 100_000 })).toBe(false);

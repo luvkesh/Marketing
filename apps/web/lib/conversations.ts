@@ -44,3 +44,17 @@ export function engagementLine(engagement: Record<string, unknown>): string {
  * product's internal decision numbers ("(open decision OD-04)").
  */
 export const missingNote = (raw: string): string => raw.replace(/\s*\(open decision OD-\d+\)/g, "").trim();
+
+/** Which threads the list shows: new ones, answered ones (a reply posted), or the ones set aside. */
+export function threadView(value: string | undefined): "new" | "answered" | "dismissed" {
+  return value === "answered" || value === "dismissed" ? value : "new";
+}
+
+/** After a read: what was new, and how many of the community's new threads are about the
+ * brand's topics (only those are listed; a thread that matches none of them is not). */
+export function readLine(found: { new: number; known: number }, listed: number | null): string {
+  const head = `Read: ${found.new} new thread${found.new === 1 ? "" : "s"}, ${found.known} seen before.`;
+  if (listed === null) return head;
+  const about = listed === 1 ? "1 thread from this community is" : `${listed} threads from this community are`;
+  return `${head} ${about} about your topics; the others match none of them, so they are not listed.`;
+}

@@ -13,11 +13,15 @@ import {
   canReplyNow,
   channelName,
   inboxHref,
+  isNotSent,
+  kindCount,
   kindFilter,
   logoKey,
+  needsPersonCount,
   ownPage,
   progressLabel,
   replyLimit,
+  splitLong,
   summary,
   urgencyLabel,
   whyText,
@@ -74,11 +78,12 @@ export default async function Inbox({
         </p>
       </Disclosure>
       <p className="mb-3 text-[15px] font-medium" data-testid="inbox-summary">
-        {summary(counts)}
+        {summary(counts, Boolean(kind) || needsPerson)}
       </p>
       <nav aria-label="Filter the inbox" className="mb-4 flex flex-wrap items-center gap-2 text-[13px]">
         {KIND_FILTERS.map((f) => {
-          const n = counts[f.value || "all"] ?? 0;
+          // Each chip counts within the other filter, so its number matches the list it opens.
+          const n = kindCount(counts, f.value, needsPerson);
           const label = n ? `${f.label} (${n})` : f.label;
           return f.value === kind ? (
             <span key={f.value} aria-current="page" className="rounded-full border border-accent px-3 py-1 font-medium">
@@ -103,7 +108,7 @@ export default async function Inbox({
           aria-current={needsPerson ? "page" : undefined}
           href={inboxHref(base, kind, !needsPerson)}
         >
-          {needsPerson ? "Showing only what needs a person" : `Only what needs a person (${counts.needs_person ?? 0})`}
+          {needsPerson ? "Showing only what needs a person" : `Only what needs a person (${needsPersonCount(counts, kind)})`}
         </Link>
       </nav>
       {inbox.items.length === 0 ? (
@@ -156,11 +161,14 @@ function InboxItem({
   canAct: boolean;
   windowOpen: boolean;
 }) {
-  const canReply = canAct && windowOpen && i.progress === "none";
+  // A reply that was not sent ("failed") can be written again.
+  const notSent = isNotSent(i.progress);
+  const canReply = canAct && windowOpen && (i.progress === "none" || notSent);
   const urgency = urgencyLabel(i.urgency);
   const progress = progressLabel(i.progress);
   const page = ownPage(base, i.kind);
   const limit = replyLimit(i.kind, i.channel);
+  const text = splitLong(i.text);
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="inbox-item" data-kind={i.kind}>
@@ -180,12 +188,24 @@ function InboxItem({
           </span>
         ) : null}
         {i.title ? <p className="font-medium">{i.title}</p> : null}
-        <p className="line-clamp-6 whitespace-pre-wrap">{i.text}</p>
+        <p className="whitespace-pre-wrap wrap-anywhere">
+          {text.head}
+          {text.rest ? "…" : null}
+        </p>
+        {text.rest ? (
+          <Disclosure label="Read the rest" openLabel="Hide the rest">
+            <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{text.rest}</p>
+          </Disclosure>
+        ) : null}
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
           {i.why ? <span>Why a person: {whyText(i.why)}</span> : null}
           {i.kind === "message" && !windowOpen ? (
             <span>The 24-hour WhatsApp reply window is closed or there is no number: answer in WhatsApp itself.</span>
           ) : null}
+          {i.kind === "message" && windowOpen && i.window_closes_at ? (
+            <span>You can reply on WhatsApp until {inZone(i.window_closes_at, zone)}.</span>
+          ) : null}
+          {notSent ? <span>Your last reply was not sent: see why on its own page, or write it again.</span> : null}
           {i.url ? (
             <a className="text-accent hover:underline" href={i.url} target="_blank" rel="noreferrer">
               Open the thread

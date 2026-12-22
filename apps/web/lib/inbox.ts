@@ -36,7 +36,11 @@ const PROGRESS: Readonly<Record<string, { label: string; tone: Tone } | null>> =
   none: null,
   draft: { label: "A draft waits for approval", tone: "warning" },
   replying: { label: "Reply on its way", tone: "info" },
+  failed: { label: "Last reply not sent", tone: "danger" },
 };
+
+/** The item's latest reply was not sent (comments and WhatsApp messages). */
+export const isNotSent = (progress: string): boolean => progress === "failed";
 
 export function progressLabel(progress: string): { label: string; tone: Tone } | null {
   return PROGRESS[progress] ?? null;
@@ -96,12 +100,13 @@ export function ownPage(base: string, kind: InboxKind): { href: string; label: s
   return { href: `${base}/community`, label: "Open in Comments & messages" };
 }
 
-/** "3 waiting, 1 needs a person", for the page's summary line. */
-export function summary(counts: Readonly<Record<string, number>>): string {
+/** "3 waiting, 1 needs a person", for the page's summary line. It counts everything, before
+ * any filter; `filtered` says so in words when a filter is on. */
+export function summary(counts: Readonly<Record<string, number>>, filtered = false): string {
   const all = counts.all ?? 0;
   if (all === 0) return "Nothing is waiting.";
   const person = counts.needs_person ?? 0;
-  const head = `${all} waiting`;
+  const head = `${filtered ? "In all, " : ""}${all} waiting`;
   return person ? `${head}, ${person} ${person === 1 ? "needs" : "need"} a person.` : `${head}.`;
 }
 
@@ -122,4 +127,26 @@ export function canReplyNow(item: { kind: string; contact_id?: string | null; wi
 /** "escalation_terms@1: refund or compensation (refund)" without the rule's code name. */
 export function whyText(why: string): string {
   return why.replace(/^[a-z_]+@\d+:\s*/, "");
+}
+
+/** A kind chip's number: within what needs a person when that filter is on. */
+export function kindCount(counts: Readonly<Record<string, number>>, kind: "" | InboxKind, needsPerson: boolean): number {
+  if (!needsPerson) return counts[kind || "all"] ?? 0;
+  return (kind ? counts[`${kind}:needs_person`] : counts.needs_person) ?? 0;
+}
+
+/** The "needs a person" chip's number: within the chosen kind, if one is chosen. */
+export function needsPersonCount(counts: Readonly<Record<string, number>>, kind: "" | InboxKind): number {
+  return (kind ? counts[`${kind}:needs_person`] : counts.needs_person) ?? 0;
+}
+
+/** A long message's first lines, and the rest to show on request ("" when it is short). */
+export function splitLong(text: string, chars = 600, lines = 6): { head: string; rest: string } {
+  const byLines = text.split("\n").slice(0, lines).join("\n");
+  let cut = Math.min(byLines.length, chars);
+  if (cut >= text.length) return { head: text, rest: "" };
+  // End the first part at a space or line break when there is one near the cut.
+  const space = Math.max(text.lastIndexOf(" ", cut), text.lastIndexOf("\n", cut));
+  if (space > cut * 0.6) cut = space;
+  return { head: text.slice(0, cut).trimEnd(), rest: text.slice(cut).trimStart() };
 }

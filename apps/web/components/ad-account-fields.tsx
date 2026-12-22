@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, Input, PictureChoice, Select } from "@mos/ui";
+import { CurrencyPicker, Field, Input, PictureChoice } from "@mos/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { AD_PLATFORMS, type AdPlatform, adPlatformForm } from "@/lib/onboarding";
@@ -12,12 +12,10 @@ import { AD_PLATFORMS, type AdPlatform, adPlatformForm } from "@/lib/onboarding"
  */
 export function AdAccountFields({
   icons,
-  currencies,
   currency,
 }: {
   /** Each platform's logo, drawn by the server page. */
   icons: Record<AdPlatform, ReactNode>;
-  currencies: readonly string[];
   currency: string;
 }) {
   const [platform, setPlatform] = useState<AdPlatform>("meta_ads");
@@ -60,11 +58,7 @@ export function AdAccountFields({
           <Input id="ad_display_name" name="display_name" maxLength={200} />
         </Field>
         <Field id="ad_currency" label="Currency the account pays in" hint={form.currencyHint}>
-          <Select id="ad_currency" name="currency" defaultValue={currency}>
-            {currencies.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </Select>
+          <CurrencyPicker id="ad_currency" name="currency" defaultValue={currency} />
         </Field>
       </div>
       <p className="text-[13px] text-fg-muted">

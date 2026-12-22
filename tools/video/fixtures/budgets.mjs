@@ -92,6 +92,8 @@ async function marketer(ctx, page, base, email) {
 /** The marketer writes a post and a channel version of it; the owner approves each step. */
 async function approvedPost(page, writer, base, text) {
   await open(writer, base, "studio");
+  // Today's Studio leads with the AI's creation box: writing by hand sits under "Your briefs".
+  await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short drive away");
   await writer.getByRole("button", { name: "Start brief" }).click();
@@ -103,7 +105,7 @@ async function approvedPost(page, writer, base, text) {
   await page.getByText("Approved. The main version can be written now.").waitFor();
 
   await writer.reload();
-  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByRole("link", { name: "Write it yourself" }).click();
   await writer.getByLabel("The idea").fill("Cool hill towns for a long weekend.");
   await writer.getByLabel("Headline").fill("Escape to the hills");
   await writer.getByLabel("Main message").fill("The hills are a short drive away.");
@@ -189,7 +191,7 @@ export async function fixture(ctx) {
   await draftCampaign(page, base, "Long weekend in the hills");
 
   // Credits: the Growth plan, set by the platform's operator.
-  await setPlan(ctx.browser, new URL(page.url()).origin, "Sunrise Holidays", "Growth");
+  await setPlan(ctx.browser, new URL(page.url()).origin, "Sunrise Holidays", "Growth", org);
 
   await page.goto(`${base}/home`);
   return { org, brand };
@@ -198,9 +200,11 @@ export async function fixture(ctx) {
 /**
  * Puts the business on a plan with monthly credits, as the platform's operator does on the
  * admin pages (the stack must list `dev:operator@platform.test` in MOS_PLATFORM_ADMIN_SUBJECTS
- * and have run `mos.cli plans-sync`).
+ * and have run `mos.cli plans-sync`). Give `org` (the business's id) whenever the database may
+ * hold more than one business called `company`: every video recorded in a run makes its own
+ * "Sunrise Holidays", and the list's first match is then somebody else's.
  */
-export async function setPlan(browser, baseURL, company, plan) {
+export async function setPlan(browser, baseURL, company, plan, org) {
   const ctx = await browser.newContext({ baseURL });
   const page = await ctx.newPage();
   try {
@@ -210,7 +214,9 @@ export async function setPlan(browser, baseURL, company, plan) {
     await page.getByLabel("Authentication code").fill("123456");
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.waitForURL("**/admin");
-    await page.getByRole("link", { name: company }).first().click();
+    if (org) await page.goto(`/admin/tenants/${org}`);
+    else await page.getByRole("link", { name: company }).first().click();
+    await page.getByRole("heading", { name: company }).first().waitFor();
     await page.getByLabel("New plan").selectOption({ label: plan });
     await page.getByLabel("Reason for the change").fill("Demo business for the budgeting video");
     await page.getByRole("button", { name: "Change plan" }).click();

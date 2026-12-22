@@ -680,7 +680,6 @@ export default async function Setup({
                 meta_ads: <PlatformPicture platform="meta_ads" size={56} />,
                 google_ads: <PlatformPicture platform="google_ads" size={56} />,
               }}
-              currencies={[...new Set(COUNTRIES.map((c) => c.currency))]}
               currency={currency}
             />
           </ActionForm>

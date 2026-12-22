@@ -301,14 +301,15 @@ chapters:
           - en: In AutoGrow X, open Studio. Your AI team writes each post, checks it and lays it out for each channel, and you approve it.
             hi: ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी AI टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।
             speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी ए आई टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।" }
-          - en: Make a post for me makes one for a post on your calendar, and takes a line you want in it. Put your hook there, like the exact time of the best view.
-            hi: “मेक अ पोस्ट फ़ॉर मी” आपके कैलेंडर की किसी पोस्ट को तैयार करता है, और उसमें आपकी चाही एक लाइन भी लेता है। वहाँ अपना हुक लिखिए, जैसे सबसे अच्छे नज़ारे का ठीक समय।
+          - en: Under Make something, say what the post is about and anything it must say. Put your hook there, like the exact time of the best view.
+            hi: “मेक समथिंग” में बताइए कि पोस्ट किस बारे में है और उसमें क्या कहना ज़रूरी है। वहीं अपना हुक लिखिए, जैसे सबसे अच्छे नज़ारे का ठीक समय।
           - en: Saw an opening that stopped your thumb? Add it under Inspirations. Your AI team is told to cover the ones you tick, in your own voice and without copying anyone.
             hi: कोई शुरुआत दिखी जिसने आपका अंगूठा रोक दिया? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी AI टीम को उन्हें आपकी अपनी आवाज़ में, किसी की नकल किए बिना अपनाने को कहा जाता है।
             speak: { hi: "कोई शुरुआत दिखी जिसने आपका अंगूठा रोक दिया? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी ए आई टीम को उन्हें आपकी अपनी आवाज़ में, किसी की नकल किए बिना अपनाने को कहा जाता है।" }
         steps:
           - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
-          - { do: zoom, target: { role: heading, name: Make a post for me }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: heading, name: Make something }, line: 1 }
+          - { do: zoom, target: { label: "What do you want?" }, scale: 1.4, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
           - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }

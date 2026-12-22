@@ -30,7 +30,8 @@ export function isStaleBuildError(error: unknown): boolean {
 
 /** A reload for the same address at most this often, so a broken build cannot loop. */
 export const RELOAD_GUARD_MS = 30_000;
-const RELOAD_KEY = "mos.reloaded";
+/** A short-lived cookie holding the address and time of the tab's last reload (no browser storage). */
+const RELOAD_COOKIE = "mos_reloaded";
 
 /** Whether to reload now, given when (and where) this tab last reloaded itself. */
 export function mayReload(last: { path: string; at: number } | null, path: string, now: number): boolean {
@@ -39,8 +40,11 @@ export function mayReload(last: { path: string; at: number } | null, path: strin
 
 function lastReload(): { path: string; at: number } | null {
   try {
-    const raw = window.sessionStorage.getItem(RELOAD_KEY);
-    return raw ? (JSON.parse(raw) as { path: string; at: number }) : null;
+    const raw = document.cookie
+      .split("; ")
+      .find((c) => c.startsWith(`${RELOAD_COOKIE}=`))
+      ?.slice(RELOAD_COOKIE.length + 1);
+    return raw ? (JSON.parse(decodeURIComponent(raw)) as { path: string; at: number }) : null;
   } catch {
     return null;
   }
@@ -65,9 +69,10 @@ export function reloadOnce(): boolean {
   const now = Date.now();
   if (!mayReload(lastReload(), path, now)) return false;
   try {
-    window.sessionStorage.setItem(RELOAD_KEY, JSON.stringify({ path, at: now }));
+    const value = encodeURIComponent(JSON.stringify({ path, at: now }));
+    document.cookie = `${RELOAD_COOKIE}=${value}; path=/; max-age=${RELOAD_GUARD_MS / 1000}; samesite=lax`;
   } catch {
-    // Storage refused (private mode): reload anyway; the guard is only a safety net.
+    // Cookies refused: reload anyway; the guard is only a safety net.
   }
   window.location.reload();
   return true;

@@ -24,7 +24,8 @@ import {
   UPDATED_RELOADING,
 } from "@/lib/recovery";
 import { soft } from "@/lib/soft-read";
-import { KEPT_MAX_MS, keptFor } from "@/lib/use-resilient-action";
+import type { ResumeEntry } from "@/lib/form-resume";
+import { KEPT_IDENTITY, KEPT_MAX_MS, keptFor } from "@/lib/use-resilient-action";
 
 vi.mock("next/navigation", async (original) => ({
   ...(await original<typeof import("next/navigation")>()),
@@ -34,19 +35,20 @@ vi.mock("next/navigation", async (original) => ({
 const web = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${web}/${path}`, "utf8");
 
-/** A browser stand-in: `reload` is counted, sessionStorage is a map. */
+/** A browser stand-in: `reload` is counted, `document.cookie` keeps what was set last. */
 function fakeWindow(path = "/o/x/b/y/calendar") {
-  const store = new Map<string, string>();
   const reload = vi.fn();
-  vi.stubGlobal("window", {
-    location: { pathname: path, search: "", reload },
-    sessionStorage: {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-      removeItem: (k: string) => void store.delete(k),
+  let cookie = "";
+  vi.stubGlobal("window", { location: { pathname: path, search: "", reload } });
+  vi.stubGlobal("document", {
+    get cookie() {
+      return cookie;
+    },
+    set cookie(value: string) {
+      cookie = value.split(";")[0] ?? "";
     },
   });
-  return { reload, store };
+  return { reload };
 }
 
 function oldBuild(): Error {
@@ -181,11 +183,23 @@ describe("an app update while a page is open (t3-4, t3-5, t3-9)", () => {
     await expect(wrapped({}, new FormData())).resolves.toEqual({ error: UPDATED_RELOADING });
   });
   it("puts back what was typed only on the same page and for a short while", () => {
-    const raw = JSON.stringify({ path: "/sign-in", fields: { email: "a@b.c" }, at: 1000 });
-    expect(keptFor(raw, "/sign-in", 2000)?.fields).toEqual({ email: "a@b.c" });
-    expect(keptFor(raw, "/o", 2000)).toBeNull();
-    expect(keptFor(raw, "/sign-in", 1000 + KEPT_MAX_MS + 1)).toBeNull();
-    expect(keptFor("not json", "/sign-in", 2000)).toBeNull();
+    const entry: ResumeEntry = {
+      reason: "update",
+      path: "/sign-in",
+      identity: KEPT_IDENTITY,
+      fields: [["email", "a@b.c"]],
+      at: 1000,
+    };
+    expect(keptFor(entry, "/sign-in", 2000)?.fields).toEqual({ email: "a@b.c" });
+    expect(keptFor(entry, "/o", 2000)).toBeNull();
+    expect(keptFor(entry, "/sign-in", 1000 + KEPT_MAX_MS + 1)).toBeNull();
+    expect(keptFor({ ...entry, identity: "another form" }, "/sign-in", 2000)).toBeNull();
+    expect(keptFor(null, "/sign-in", 2000)).toBeNull();
+  });
+  it("keeps typing with the web server, never in the browser's storage", () => {
+    for (const file of ["lib/use-resilient-action.ts", "lib/recovery.ts"]) {
+      expect(read(file)).not.toMatch(/sessionStorage|localStorage/);
+    }
   });
   it("every sign-in screen and the calendar use the shared handling", () => {
     for (const file of [

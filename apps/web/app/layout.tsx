@@ -47,7 +47,7 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 // Our own constant script, with nothing from a request or a person in it: nothing to inject.
-const EARLY_PRESS = <script dangerouslySetInnerHTML={{ __html: EARLY_PRESS_SCRIPT }} />; // nosemgrep: mos-web-no-raw-html
+const EARLY_PRESS = <script dangerouslySetInnerHTML={{ __html: EARLY_PRESS_SCRIPT }} />; // nosemgrep: mos-web-no-raw-html, typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // The person's theme and language are rendered on the server, so the first paint is right.

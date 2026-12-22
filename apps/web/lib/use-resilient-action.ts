@@ -1,9 +1,17 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { type FormEvent, type RefObject, useActionState, useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { type FormEvent, type RefObject, useActionState, useEffect, useState, useTransition } from "react";
 
 import { fieldsOf } from "./form-fields";
+import {
+  belongsHere,
+  parseEntry,
+  RESUME_FLAG,
+  RESUME_MAX_AGE_MS,
+  RESUME_PATH,
+  type ResumeEntry,
+} from "./form-resume";
 
 import { isStaleBuildError, reloadOnce, UPDATED_RELOAD_YOURSELF, UPDATED_RELOADING } from "./recovery";
 
@@ -13,9 +21,13 @@ import { isStaleBuildError, reloadOnce, UPDATED_RELOAD_YOURSELF, UPDATED_RELOADI
  * it reloads into the new one and puts back what was typed, instead of the error screen.
  */
 
-const KEPT_KEY = "mos.kept-form";
+/**
+ * What was typed is kept by the web server (sealed httpOnly cookies at `/form-resume`, as
+ * ActionForm does), never in the browser's storage. These forms share one identity per page.
+ */
+export const KEPT_IDENTITY = "resilient";
 /** What was typed is put back only this long after the reload. */
-export const KEPT_MAX_MS = 10 * 60_000;
+export const KEPT_MAX_MS = RESUME_MAX_AGE_MS;
 
 export interface KeptForm {
   path: string;
@@ -35,38 +47,49 @@ export function typedText(form: HTMLFormElement): Record<string, string> {
   return fields;
 }
 
-/** A kept form, when it is for this page and fresh. */
-export function keptFor(raw: string | null, path: string, now: number): KeptForm | null {
-  if (!raw) return null;
+/** The form the web server kept, when it is for this page and fresh. */
+export function keptFor(entry: ResumeEntry | null, path: string, now: number): KeptForm | null {
+  if (!entry || !belongsHere(entry, path, KEPT_IDENTITY, now)) return null;
+  return { path: entry.path, fields: Object.fromEntries(entry.fields), at: entry.at };
+}
+
+/** Asks the web server to keep what was typed; false when it could not. */
+async function keep(form: HTMLFormElement): Promise<boolean> {
+  const entry: ResumeEntry = {
+    reason: "update",
+    path: window.location.pathname,
+    identity: KEPT_IDENTITY,
+    fields: Object.entries(typedText(form)),
+    at: Date.now(),
+  };
   try {
-    const kept = JSON.parse(raw) as KeptForm;
-    if (kept.path !== path || now - kept.at > KEPT_MAX_MS || now < kept.at - 60_000) return null;
-    return kept;
+    const r = await fetch(RESUME_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ keep: entry }),
+    });
+    return r.ok && ((await r.json()) as { kept?: boolean }).kept === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Takes back (once) what the web server kept for this page, when its flag says there is any. */
+async function take(): Promise<KeptForm | null> {
+  if (!document.cookie.split("; ").some((c) => c === `${RESUME_FLAG}=1`)) return null;
+  try {
+    const path = window.location.pathname;
+    const r = await fetch(RESUME_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ take: { path, identity: KEPT_IDENTITY } }),
+    });
+    if (!r.ok) return null;
+    const { entry } = (await r.json()) as { entry: unknown };
+    return keptFor(parseEntry(entry), path, Date.now());
   } catch {
     return null;
   }
-}
-
-// Read once per page load, then taken out of storage, so it is put back only once.
-let loaded = false;
-let current: KeptForm | null = null;
-
-function readKept(): KeptForm | null {
-  if (loaded) return current;
-  loaded = true;
-  try {
-    current = keptFor(window.sessionStorage.getItem(KEPT_KEY), window.location.pathname, Date.now());
-    window.sessionStorage.removeItem(KEPT_KEY);
-  } catch {
-    current = null;
-  }
-  return current;
-}
-
-const noSubscribe = () => () => undefined;
-
-function forget(): void {
-  current = null;
 }
 
 export interface ResilientForm<S> {
@@ -94,26 +117,29 @@ export function useResilientAction<S extends { error?: string }>(
   form?: RefObject<HTMLFormElement | null>,
   progressive?: (data: FormData) => Promise<void>,
 ): ResilientForm<S> {
-  const kept = useSyncExternalStore(noSubscribe, readKept, () => null);
+  const [kept, setKept] = useState<KeptForm | null>(null);
+  useEffect(() => {
+    let live = true;
+    void take().then((found) => {
+      if (live && found) setKept(found);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   // A press before the page is ready: the server answers with this form's result.
   const [posted, postedAction] = useActionState<S, FormData>(action, initial as Awaited<S>);
   const [submitted, setSubmitted] = useState(false);
   const [sent, formAction, pending] = useActionState<S, FormData>(async (prev: S, data: FormData): Promise<S> => {
-    forget();
     try {
       return await action(prev, data);
     } catch (error) {
       unstable_rethrow(error);
       if (!isStaleBuildError(error)) throw error;
       const element = form?.current;
-      if (element) {
-        const entry: KeptForm = { path: window.location.pathname, fields: typedText(element), at: Date.now() };
-        try {
-          window.sessionStorage.setItem(KEPT_KEY, JSON.stringify(entry));
-        } catch {
-          // Storage refused: the page still reloads, only the typing is lost.
-        }
-      }
+      // When the typing could not be kept, the page stays and says to reload by hand.
+      const kept = element ? await keep(element) : true;
+      if (!kept) return { ...prev, error: UPDATED_RELOAD_YOURSELF };
       return { ...prev, error: reloadOnce() ? UPDATED_RELOADING : UPDATED_RELOAD_YOURSELF };
     }
   }, initial as Awaited<S>);

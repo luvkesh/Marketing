@@ -25,9 +25,7 @@ const NOT_YET = new Set([
   "app/o/[org]/b/[brand]/studio/photo/post-from-picture.tsx",
   "components/asset-upload.tsx",
   "components/assistant-chat.tsx",
-  "components/create-box.tsx",
   "components/document-upload.tsx",
-  "components/inspiration-drop.tsx",
 ]);
 
 function sources(dir: string): string[] {

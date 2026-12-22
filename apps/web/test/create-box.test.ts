@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   allLinks,
   cleanLink,
+  creditsFor,
+  earlyFields,
   fileKind,
   inspirationCount,
   type MediaModel,
@@ -81,8 +83,42 @@ describe("the creation box", () => {
     expect(modelsFor(list, "picture")).toEqual({ list: list.slice(0, 2), first: "picture_standard" });
     expect(modelsFor(list, "video").first).toBe("video_best");
     expect(modelsFor(list, "post")).toEqual({ list: [], first: undefined });
-    expect(modelLine(list[2]!)).toBe("Nano Banana 2 · 150 credits each 5 seconds · About 10 to 20 seconds");
-    expect(modelLine(model({ credits: 1400, models: [] }))).toBe("1,400 credits a picture · About 10 to 20 seconds");
+    // One fact to a line: a "·"-joined line wrapped mid-phrase in a narrow tile (t3 BUG 21).
+    expect(modelLine(list[2]!)).toBe("Nano Banana 2\n150 credits for each 5 seconds\nAbout 10 to 20 seconds");
+    expect(modelLine(model({ credits: 1400, models: [] }))).toBe("1,400 credits a picture\nAbout 10 to 20 seconds");
+  });
+
+  it("counts a video's credits for each started 5 seconds, as the API charges them", () => {
+    const v = { credits: 150, credits_per: "5 seconds" as const };
+    expect(creditsFor(v, 5)).toBe(150);
+    expect(creditsFor(v, 9)).toBe(300);
+    expect(creditsFor({ credits: 20, credits_per: "picture" }, 9)).toBe(20);
+  });
+
+  it("reads a press made before the page was ready as the page's own submit would send it", () => {
+    const form = new FormData();
+    form.append("$ACTION_REF_1", "");
+    form.append("$ACTION_1:0", "{}");
+    form.append("make_choice", "picture");
+    form.append("model_choice", "picture_fast");
+    form.append("words", "Monsoon getaway deals to Goa");
+    form.append("link_draft", "https://example.com/goa.");
+    form.append("aspect_ratio", "4:5");
+    form.append("files", "picture|image/png|a|v");
+    const out = earlyFields(form);
+    expect(out.get("make")).toBe("picture");
+    expect(out.get("model")).toBe("picture_fast");
+    expect(out.get("words")).toBe("Monsoon getaway deals to Goa");
+    expect(out.get("aspect_ratio")).toBe("4:5");
+    expect(out.getAll("links")).toEqual(["https://example.com/goa"]);
+    expect(out.getAll("files")).toEqual([]);
+    expect([...out.keys()].some((k) => k.startsWith("$ACTION"))).toBe(false);
+    // Nothing chosen on screen is a post; a link that is not one is left out.
+    const bare = new FormData();
+    bare.append("words", "x");
+    bare.append("link_draft", "not a link");
+    expect(earlyFields(bare).get("make")).toBe("post");
+    expect(earlyFields(bare).getAll("links")).toEqual([]);
   });
 
   it("counts what a post must cover", () => {

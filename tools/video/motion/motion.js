@@ -7,10 +7,15 @@
  * of the line it belongs to) and an effect; nothing depends on the wall clock.
  *
  * spec: { template, data (text already in the film's language), at: [line start times],
- *         dur (scene seconds), lang, icons: {name: data URL}, photos: {name: data URL} }
+ *         dur (scene seconds), lang, icons: {name: data URL}, photos: {name: data URL},
+ *         shape: "wide" (1920 x 1080, the default) | "tall" (1080 x 1920) | "square" (1080 x 1080) }
+ *
+ * Each shape is its own layout of the same scene (motion.css, `#stage.tall`, `#stage.square`),
+ * not a crop: the tall one keeps clear of the top and bottom bands that social apps cover.
  */
 (() => {
-  const W = 1920, H = 1080;
+  const SIZES = { wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] };
+  let W = 1920, H = 1080, SHAPE = "wide";
   const root = document.getElementById("stage");
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -22,6 +27,11 @@
   let S = null; // the spec
   const anims = []; // { el, at, fx, dur, ... }
   const tickers = []; // functions of t for anything else (counters, charts, camera)
+  // When something on screen moves fast (an entrance, a count, a chart drawing itself). The
+  // recorder films every frame of these and only some of the calm ones in between, where the
+  // only movement is the slow light and push, which the film maker blends.
+  const busy = [];
+  const tick = (f, from, to) => { tickers.push(f); if (from != null) busy.push([from, to]); };
 
   const lineAt = (n, fallback = 0.4) => (n == null ? fallback : (S.at[n] ?? fallback) + 0.15);
   const el = (tag, cls, html, parent = root) => {
@@ -31,7 +41,7 @@
     parent.appendChild(e);
     return e;
   };
-  const anim = (e, at, fx = "rise", dur = 0.7, extra = {}) => { anims.push({ el: e, at, fx, dur, ...extra }); return e; };
+  const anim = (e, at, fx = "rise", dur = 0.7, extra = {}) => { anims.push({ el: e, at, fx, dur, ...extra }); busy.push([at, at + dur]); return e; };
   // Gold for the words a line leans on: `accent` is a word or phrase inside the text.
   const accent = (text, word) => {
     const t = esc(text);
@@ -51,7 +61,7 @@
   function backdrop() {
     el("div", "bg");
     const g1 = el("div", "glow g1"), g2 = el("div", "glow g2");
-    tickers.push((t) => {
+    tick((t) => {
       g1.style.transform = `translate(${Math.sin(t * 0.21) * 80}px, ${Math.cos(t * 0.17) * 50}px)`;
       g2.style.transform = `translate(${Math.cos(t * 0.19) * 90}px, ${Math.sin(t * 0.23) * 60}px)`;
     });
@@ -87,13 +97,15 @@
     const at = lineAt(d.line, 0.6);
     const big = el("div", "stat");
     const num = el("span", "num", "", big);
-    el("span", "unit", esc(d.suffix ?? ""), big);
-    if (d.prefix) big.insertBefore(el("span", "unit pre", esc(d.prefix), big), num);
+    // A unit written with a space before it (" seconds") keeps the space: at the edge of its
+    // own box the page would drop it and show "19seconds".
+    el("span", "unit", esc(d.suffix ?? "").replace(/^ /, "\u00A0"), big);
+    if (d.prefix) big.insertBefore(el("span", "unit pre", esc(d.prefix).replace(/ $/, "\u00A0"), big), num);
     anim(big, at, "pop", 0.8);
-    tickers.push((t) => {
+    tick((t) => {
       const k = out3((t - at) / 1.6);
       num.textContent = fmt(d.value * k, d.decimals ?? 0, S.lang);
-    });
+    }, at, at + 1.7);
     anim(el("div", "stat-label", accent(d.label, d.accent)), at + 0.5, "rise");
     if (d.bars) {
       const bars = el("div", "bars");
@@ -104,11 +116,11 @@
         const v = el("span", "bv", "", row);
         const bat = lineAt(b.line, at + 0.9 + i * 0.35);
         anim(row, bat, "rise", 0.6);
-        tickers.push((t) => {
+        tick((t) => {
           const k = out3((t - bat - 0.2) / 1.2);
           fill.style.width = `${(b.value / max) * 100 * k}%`;
           v.textContent = b.text != null ? (k > 0.6 ? b.text : "") : `${fmt(b.value * k, d.decimals ?? 0, S.lang)}${d.bar_suffix ?? ""}`;
-        });
+        }, bat, bat + 1.5);
       });
     }
     source(d.source, at + 1.2);
@@ -119,14 +131,17 @@
     heading(d);
     const at = lineAt(d.line, 0.8);
     const box = anim(el("div", "chart glass"), at, "rise", 0.8);
-    const w = 1600, h = 560, pad = 70;
+    const [w, h, pad] = { wide: [1600, 560, 70], tall: [880, 760, 56], square: [900, 600, 56] }[SHAPE];
     const ys = d.points.map((p) => p.y);
     const max = Math.max(...ys) * 1.12, min = Math.min(0, ...ys);
     const X = (i) => pad + (i * (w - 2 * pad)) / Math.max(1, d.points.length - 1);
     const Y = (v) => h - pad - ((v - min) / (max - min)) * (h - 2 * pad);
     let svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3aa3c" stop-opacity=".45"/><stop offset="1" stop-color="#e3aa3c" stop-opacity="0"/></linearGradient></defs>`;
     for (let g = 0; g <= 4; g++) svg += `<line class="grid" x1="${pad}" x2="${w - pad}" y1="${pad + (g * (h - 2 * pad)) / 4}" y2="${pad + (g * (h - 2 * pad)) / 4}"/>`;
-    d.points.forEach((p, i) => (svg += `<text class="xl" x="${d.kind === "bar" ? pad + ((i + 0.5) * (w - 2 * pad)) / d.points.length : X(i)}" y="${h - 22}">${esc(p.x)}</text>`));
+    // Labels under the axis shrink when their slots are narrow (many points, or the tall film).
+    const slot = (w - 2 * pad) / Math.max(1, d.kind === "bar" ? d.points.length : d.points.length - 1);
+    const xl = Math.round(clamp(slot / (Math.max(...d.points.map((p) => String(p.x).length)) * 0.62), 15, SHAPE === "square" ? 24 : 28));
+    d.points.forEach((p, i) => (svg += `<text class="xl" style="font-size:${xl}px" x="${d.kind === "bar" ? pad + ((i + 0.5) * (w - 2 * pad)) / d.points.length : X(i)}" y="${h - 22}">${esc(p.x)}</text>`));
     if (d.kind === "bar") {
       const bw = ((w - 2 * pad) / d.points.length) * 0.56;
       d.points.forEach((p, i) => {
@@ -146,7 +161,7 @@
     const line = s.querySelector(".cline"), area = s.querySelector(".area");
     const len = line ? line.getTotalLength() : 0;
     if (line) line.style.strokeDasharray = `${len}`;
-    tickers.push((t) => {
+    tick((t) => {
       const k = out3((t - at - 0.3) / 2.2);
       if (line) { line.style.strokeDashoffset = `${len * (1 - k)}`; area.style.opacity = `${k}`; }
       s.querySelectorAll(".dot").forEach((c) => (c.style.opacity = `${k >= (Number(c.dataset.i) / Math.max(1, d.points.length - 1)) ? 1 : 0}`));
@@ -155,13 +170,14 @@
         r.setAttribute("y", `${Y(p.y * kk)}`); r.setAttribute("height", `${Y(0) - Y(p.y * kk)}`);
         s.querySelector(`.cv[data-i="${i}"]`).style.opacity = `${clamp((kk - 0.6) / 0.4)}`;
       });
-    });
+    }, at + 0.2, at + 0.4 + Math.max(2.2, (d.points.length - 1) * 0.18 + 1.0));
     if (d.highlight) {
       const hat = lineAt(d.highlight.line, at + 2.4);
       const i = d.highlight.index;
       const x = d.kind === "bar" ? pad + ((i + 0.5) * (w - 2 * pad)) / d.points.length : X(i);
       const call = el("div", "callout", esc(d.highlight.text), box);
-      call.style.left = `${clamp(x - 210, 20, w - 440)}px`;
+      const cw = SHAPE === "wide" ? 460 : 400; // the callout's width (motion.css)
+      call.style.left = `${clamp(x - (cw / 2 - 20), 20, w - (cw - 20))}px`;
       call.style.top = `${clamp(Y(d.points[i].y) - 150, 10, h - 200)}px`;
       anim(call, hat, "pop", 0.7);
     }
@@ -181,11 +197,11 @@
       return [c, at];
     });
     // Once the better version is shown, the usual one steps back.
-    tickers.push((t) => {
+    tick((t) => {
       const k = ease((t - cards[1][1] - 0.6) / 0.8);
       cards[0][0].style.filter = `saturate(${1 - 0.7 * k}) brightness(${1 - 0.25 * k})`;
       cards[1][0].style.boxShadow = `0 0 ${80 * k}px rgba(227,170,60,${0.35 * k}), 0 30px 80px rgba(0,0,0,.35)`;
-    });
+    }, cards[1][1] + 0.5, cards[1][1] + 1.5);
     if (d.verdict) anim(el("div", "verdict", accent(d.verdict.text, d.verdict.accent)), lineAt(d.verdict.line, cards[1][1] + 1.6), "rise");
     source(d.source, cards[1][1] + 1);
   };
@@ -203,7 +219,7 @@
       if (s.value) el("div", "step-v", esc(s.value), c);
       if (i < d.steps.length - 1) {
         const a = el("div", "arrow", "", row);
-        tickers.push((t) => (a.style.setProperty("--k", `${out3((t - at - 0.3) / 0.6)}`)));
+        tick((t) => (a.style.setProperty("--k", `${out3((t - at - 0.3) / 0.6)}`)), at + 0.3, at + 0.95);
       }
     });
     source(d.source, 1.2);
@@ -282,7 +298,7 @@
     heading(d);
     const brand = d.platform;
     const at = lineAt(d.line, 0.5);
-    const ph = anim(el("div", `phone ${d.side === "left" ? "on-left" : "on-right"}`), at, "phone", 1.0);
+    const ph = anim(el("div", `phone ${d.side === "left" ? "on-left" : "on-right"}`), at, "phone", 1.0, { base: { square: " scale(.88)", tall: " scale(1.1)" }[SHAPE] ?? "" });
     const scr = el("div", `screen ${d.format}`, "", ph);
     el("div", "notch", "", ph);
     const bar = (title) => el("div", "app-bar", `${icon(`brand:${brand}`, "app-logo")}<span>${esc(title ?? "")}</span>`, scr);
@@ -299,7 +315,7 @@
       el("div", "reel-cap", `<b>${esc(d.handle)}</b> ${esc(d.caption ?? "")}`, scr);
       if (d.format === "reel" || d.format === "short") {
         const prog = el("div", "reel-prog", "<i></i>", scr);
-        tickers.push((t) => (prog.firstChild.style.width = `${clamp((t - at) / Math.max(4, S.dur - at)) * 100}%`));
+        tick((t) => (prog.firstChild.style.width = `${clamp((t - at) / Math.max(4, S.dur - at)) * 100}%`));
       }
     } else if (d.format === "carousel" || d.format === "post") {
       bar(d.handle);
@@ -309,7 +325,8 @@
       if (slides.length > 1) {
         const dots = el("div", "dots", slides.map(() => "<i></i>").join(""), scr);
         const times = slides.map((s, i) => lineAt(s.line, at + 1 + i * 1.6));
-        tickers.push((t) => {
+        times.slice(1).forEach((ti) => busy.push([ti, ti + 0.6]));
+        tick((t) => {
           let pos = 0;
           times.forEach((ti, i) => { if (i) pos += ease((t - ti) / 0.55); });
           track.style.transform = `translateX(${-pos * 100}%)`;
@@ -335,10 +352,10 @@
     } else if (d.format === "search") {
       el("div", "search-box", `${icon("brand:google", "g")}<span class="q"></span>`, scr);
       const q = scr.querySelector(".q");
-      tickers.push((t) => {
+      tick((t) => {
         const n = Math.floor(clamp((t - at - 0.6) / 1.4) * d.query.length);
         q.textContent = d.query.slice(0, n) + (t < at + 2.2 && Math.floor(t * 2) % 2 ? "|" : "");
-      });
+      }, at, at + 2.3);
       if (d.answer) anim(el("div", "ai-answer", `<b>AI Overview</b>${accent(d.answer, d.answer_accent)}`, scr), lineAt(d.answer_line, at + 2.4), "rise");
       (d.results ?? []).forEach((r, i) => {
         const e = el("div", `result${r.best ? " best" : ""}`, `<small>${esc(r.url)}</small><b>${esc(r.title)}</b><p>${esc(r.snippet ?? "")}</p>`, scr);
@@ -364,6 +381,8 @@
   // ---------- fit: nothing may overlap or run off, in any language ----------
   // The body (cards, steps, items, notes) sits between the headline and the verdict or
   // source line; when its words don't fit, its parts shrink a little at a time.
+  // The band at the bottom of the tall film that social apps cover with their own buttons.
+  const SAFE_BOTTOM = { wide: 0, tall: 330, square: 0 };
   function bottomOf(sel) {
     let b = 0;
     for (const e of root.querySelectorAll(sel)) b = Math.max(b, e.getBoundingClientRect().bottom);
@@ -381,7 +400,8 @@
       const r = e.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       if (r.bottom > limit + 1 || r.right > lim.right + 2 || r.left < lim.left - 2) return true;
-      if (e.matches(".step-t, .side-text, .item-t") && e.scrollWidth > e.clientWidth + 4) return true; // an italic accent overhangs a few px
+      // A slanted accent at the end of a line overhangs by a few px, more in larger type: not a spill.
+      if (e.matches(".step-t, .side-text, .item-t") && e.scrollWidth > e.clientWidth + Math.max(4, parseFloat(getComputedStyle(e).fontSize) * 0.16)) return true;
       const card = e.parentElement === box ? null : e.closest(".glass");
       if (card && box.contains(card)) {
         const c = card.getBoundingClientRect();
@@ -407,25 +427,82 @@
     }
     kids.forEach((k) => (k.style.zoom = ""));
   }
+  // Big words (a hook, a quote) get smaller, a step at a time, until they fit their box: a
+  // long line never runs off the screen, in any shape or language.
+  function shrinkWords(box, sel) {
+    const parts = [...box.querySelectorAll(sel)];
+    const sizes = parts.map((e) => parseFloat(getComputedStyle(e).fontSize));
+    const over = () => {
+      const b = box.getBoundingClientRect();
+      let top = b.bottom, bottom = b.top;
+      for (const c of box.children) { const r = c.getBoundingClientRect(); top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); }
+      return top < b.top - 1 || bottom > b.bottom + 1 || parts.some((e) => e.scrollWidth > e.clientWidth + 4);
+    };
+    for (let z = 1; z > 0.5 && over(); ) {
+      z = Math.round((z - 0.05) * 100) / 100;
+      parts.forEach((e, i) => (e.style.fontSize = `${sizes[i] * z}px`));
+    }
+  }
+  // The big number keeps clear of its bars (wide) or of the frame's edge (tall, square).
+  function fitStat() {
+    const stat = root.querySelector(".stat");
+    if (!stat) return;
+    const bars = root.querySelector(".bars");
+    const edge = SHAPE === "wide" && bars ? bars.getBoundingClientRect().left - 50 : W - parseFloat(getComputedStyle(stat).left);
+    const full = stat.querySelector(".num").textContent;
+    // Measured at its final value: the count runs up to it.
+    stat.querySelector(".num").textContent = fmt(S.data.value, S.data.decimals ?? 0, S.lang);
+    let fs = parseFloat(getComputedStyle(stat).fontSize);
+    while (stat.getBoundingClientRect().right > edge && fs > 110) { fs -= 10; stat.style.fontSize = `${fs}px`; }
+    if (SHAPE !== "wide") {
+      // Number, then what it means, then the bars: one under the other, each below the last.
+      // When the stack would reach the source line, the number gives up some of its size.
+      const label = root.querySelector(".stat-label");
+      const src = root.querySelector(".source");
+      const limit = (src ? src.getBoundingClientRect().top : H - SAFE_BOTTOM[SHAPE]) - 18;
+      let gap = SHAPE === "tall" ? 56 : 30;
+      const stack = () => {
+        label.style.top = `${stat.getBoundingClientRect().bottom + 20}px`;
+        if (bars) bars.style.top = `${label.getBoundingClientRect().bottom + gap}px`;
+        return (bars ?? label).getBoundingClientRect().bottom;
+      };
+      while (stack() > limit && fs > 110) { fs -= 12; stat.style.fontSize = `${fs}px`; gap = Math.max(18, gap - 6); }
+    }
+    stat.querySelector(".num").textContent = full;
+  }
   function fit() {
     fillPhone();
     const title = root.querySelector(".title");
     if (title) {
       let fs = parseFloat(getComputedStyle(title).fontSize);
       const lh = () => parseFloat(getComputedStyle(title).lineHeight) || fs * 1.12;
-      while (title.offsetHeight > lh() * 2.2 && fs > 50) { fs -= 4; title.style.fontSize = `${fs}px`; }
+      // Two lines of headline in the wide and square films, three in the tall one.
+      const lines = SHAPE === "tall" ? 3.2 : 2.2, least = SHAPE === "wide" ? 50 : 40;
+      while (title.offsetHeight > lh() * lines && fs > least) { fs -= 4; title.style.fontSize = `${fs}px`; }
       // Charts and big numbers keep their place: the headline gets smaller instead.
       const fixed = root.querySelector(".chart, .stat");
-      while (fixed && title.getBoundingClientRect().bottom > fixed.getBoundingClientRect().top - 30 && fs > 44) {
+      while (fixed && title.getBoundingClientRect().bottom > fixed.getBoundingClientRect().top - 30 && fs > least - 6) {
         fs -= 4;
         title.style.fontSize = `${fs}px`;
       }
+    }
+    fitStat();
+    const phone = root.querySelector(".phone");
+    if (phone && SHAPE === "tall") {
+      // The phone stands under the headline, the notes beside it.
+      phone.style.top = `${bottomOf(".kicker, .title") + 44}px`;
+      const notes = root.querySelector(".notes");
+      if (notes) notes.style.top = `${phone.offsetTop + 70}px`;
+    }
+    for (const [box, sel] of [[".kinetic", ".kline"], [".quote", "blockquote"]]) {
+      const b = root.querySelector(box);
+      if (b) shrinkWords(b, sel);
     }
     const body = root.querySelector(".compare, .flow, .checklist, .notes");
     if (!body) return;
     const head = bottomOf(".kicker, .title");
     const foot = topOf(".verdict, .source");
-    const limit = Math.min(foot, H) - 36;
+    const limit = Math.min(foot, H - SAFE_BOTTOM[SHAPE]) - 36;
     if (head > 0) {
       const top = Math.max(body.getBoundingClientRect().top, head + 44);
       body.style.top = `${top}px`;
@@ -435,7 +512,8 @@
       body.style.bottom = "auto";
       const room = limit - body.getBoundingClientRect().top;
       const h = body.getBoundingClientRect().height;
-      const want = Math.min(room, body.matches(".compare") ? 500 : 420);
+      // In the wide film the row of cards has a least height; stacked cards keep their own.
+      const want = SHAPE !== "wide" ? h : Math.min(room, body.matches(".compare") ? 500 : 420);
       if (h < want) body.style.minHeight = `${want}px`;
       const hh = Math.max(h, want);
       if (hh <= room) body.style.top = `${body.getBoundingClientRect().top + (room - hh) * 0.4}px`;
@@ -455,15 +533,16 @@
     for (const a of anims) {
       const k = (t - a.at) / a.dur;
       const e = a.el.style;
-      if (k <= 0) { e.opacity = "0"; e.transform = a.fx === "phone" ? "translateY(120px) rotate(4deg)" : "translateY(40px)"; continue; }
+      const base = a.base ?? ""; // a size the element keeps while it moves (the square film's phone)
+      if (k <= 0) { e.opacity = "0"; e.transform = (a.fx === "phone" ? "translateY(120px) rotate(4deg)" : "translateY(40px)") + base; continue; }
       const p = out3(k), s = spring(k);
       switch (a.fx) {
-        case "fade": e.opacity = `${p}`; e.transform = "none"; break;
-        case "pop": e.opacity = `${clamp(k * 2)}`; e.transform = `scale(${0.82 + 0.18 * s})`; break;
+        case "fade": e.opacity = `${p}`; e.transform = base.trim() || "none"; break;
+        case "pop": e.opacity = `${clamp(k * 2)}`; e.transform = `scale(${0.82 + 0.18 * s})${base}`; break;
         case "word": e.opacity = `${p}`; e.transform = `translateY(${(1 - p) * 28}px)`; e.filter = `blur(${(1 - p) * 8}px)`; break;
-        case "slide": e.opacity = `${p}`; e.transform = `translateX(${(1 - p) * -60}px)`; break;
-        case "phone": e.opacity = `${clamp(k * 1.6)}`; e.transform = `translateY(${(1 - p) * 120}px) rotate(${(1 - p) * 4}deg)`; break;
-        default: e.opacity = `${p}`; e.transform = `translateY(${(1 - p) * 40}px)`;
+        case "slide": e.opacity = `${p}`; e.transform = `translateX(${(1 - p) * -60}px)${base}`; break;
+        case "phone": e.opacity = `${clamp(k * 1.6)}`; e.transform = `translateY(${(1 - p) * 120}px) rotate(${(1 - p) * 4}deg)${base}`; break;
+        default: e.opacity = `${p}`; e.transform = `translateY(${(1 - p) * 40}px)${base}`;
       }
     }
     for (const f of tickers) f(t);
@@ -473,12 +552,16 @@
 
   window.build = (spec) => {
     S = spec;
+    SHAPE = SIZES[spec.shape] ? spec.shape : "wide";
+    [W, H] = SIZES[SHAPE];
+    for (const e of [document.documentElement, document.body]) { e.style.width = `${W}px`; e.style.height = `${H}px`; }
     root.innerHTML = "";
     root.style.transform = "";
     anims.length = 0;
     tickers.length = 0;
+    busy.length = 0;
     document.documentElement.lang = spec.lang;
-    root.className = `t-${spec.template}${spec.data.side === "left" ? " left" : ""}`;
+    root.className = `${SHAPE} t-${spec.template}${spec.data.side === "left" ? " left" : ""}`;
     backdrop();
     if (!T[spec.template]) throw new Error(`no motion template ${spec.template}`);
     T[spec.template](spec.data);
@@ -487,4 +570,13 @@
     return true;
   };
   window.render = (t) => { apply(t); return true; };
+  // The busy stretches, merged and in order: [[from, to], ...] in seconds.
+  window.busy = () => {
+    const out = [];
+    for (const [a, b] of busy.map(([a, b]) => [Math.max(0, a), b]).sort((x, y) => x[0] - y[0])) {
+      if (out.length && a <= out[out.length - 1][1] + 0.1) out[out.length - 1][1] = Math.max(out[out.length - 1][1], b);
+      else out.push([a, b]);
+    }
+    return out;
+  };
 })();

@@ -95,7 +95,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   setup: "sprout",
   palette: "palette",
 
-  "how-it-works": "compass",
+  "how-it-works": "globe",
   objectives: "target",
   opportunities: "lightbulb",
   strategy: "compass",

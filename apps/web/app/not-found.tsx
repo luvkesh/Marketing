@@ -19,7 +19,7 @@ export default async function NotFound() {
         <EmptyState title="Page not found">
           <p>This page does not exist, or you do not have access to it.</p>
           <Button asChild variant="secondary" className="mt-4">
-            {signedIn ? <Link href="/o">Back to your organizations</Link> : <Link href="/">Back to the home page</Link>}
+            {signedIn ? <Link href="/o">Back to your businesses</Link> : <Link href="/">Back to the home page</Link>}
           </Button>
         </EmptyState>
       </div>

@@ -43,8 +43,9 @@ async function addContact(page: Page, email: string, agreed: boolean): Promise<v
 test("email: consented contacts get a campaign in batches, and an unsubscribe link keeps the person out", async ({
   browser,
 }) => {
-  // Three people, an import and a send run by a subprocess: close to the default 30 s on two workers.
-  test.setTimeout(60_000);
+  // Three people, an import, a send run by a subprocess and a second campaign. On a busy CI
+  // runner it ran out of 60 s twice at its very last step (PR 512), like the other long specs.
+  test.setTimeout(120_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `mail-${stamp}@example.test`, "Mail Co", "Main");
   await openPage(owner, "Connected accounts");

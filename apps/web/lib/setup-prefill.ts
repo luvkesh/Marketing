@@ -119,7 +119,7 @@ export const LANGUAGE_NAMES: Record<string, string> = {
 };
 
 /** Quick picks for the language and sales channel chips. */
-export const LANGUAGE_PICKS = ["English", "Hindi", "Arabic", "Tamil", "Marathi", "Bengali"] as const;
+export const LANGUAGE_PICKS = ["English", "Hindi", "Tamil", "Marathi", "Bengali"] as const;
 export const CHANNEL_PICKS = ["Website", "Mobile app", "WhatsApp", "Instagram", "Phone", "Shop or office", "Marketplaces"] as const;
 
 const CHANNEL_OF_SOCIAL: Record<string, string> = {

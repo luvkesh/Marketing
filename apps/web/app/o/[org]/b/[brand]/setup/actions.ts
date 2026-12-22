@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { languageCodesOf } from "@/lib/languages";
 import { CATEGORIES, oneOf } from "@/lib/objectives";
 import { MAX_PAGES } from "@/lib/website";
 import {
@@ -19,6 +20,8 @@ import {
   nextTwelveMonths,
   spendAnswer,
 } from "@/lib/onboarding";
+
+type Language = Schemas["LanguagesIn"]["main_language"];
 
 type Profile = Schemas["CompanyProfileContent"];
 type BusinessModel = NonNullable<Profile["business_models"]>[number];
@@ -130,13 +133,27 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);
 
+  // The languages picked here are the ones Languages and markets writes in, so the two pages agree.
+  const codes = languageCodesOf(content.languages ?? []);
+  if (codes.length) {
+    const setting = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", params);
+    const now = setting.data;
+    const languages = [...new Set([...(now?.languages ?? []), ...codes])];
+    const main = now?.main_language && languages.includes(now.main_language) ? now.main_language : codes.includes("en-IN") ? "en-IN" : codes[0]!;
+    const languagesSaved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", {
+      ...params,
+      body: { languages: languages as Language[], main_language: main as Language, glossary: now?.glossary ?? [] },
+    });
+    if (languagesSaved.error) return problemState(languagesSaved.error, "Your business was saved, but its languages could not be.");
+  }
+
   const markets = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", params);
   const have = new Set((markets.data ?? []).map((m) => m.country));
   const ticked = new Set(form.getAll("countries").map(String));
   for (const country of COUNTRIES.filter((c) => ticked.has(c.code) && !have.has(c.code))) {
     const added = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
       ...params,
-      body: { country: country.code, currency: country.currency, languages: [], places: [], region: "", status: "active" },
+      body: { country: country.code, currency: country.currency, languages: codes as Language[], places: [], region: "", status: "active" },
     });
     if (added.error) return problemState(added.error, `Your business was saved, but ${country.name} could not be added.`);
   }

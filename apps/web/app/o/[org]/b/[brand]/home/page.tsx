@@ -7,19 +7,25 @@ import { Art } from "@/components/art";
 import { FlowMap } from "@/components/flow-map";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
+import { ActionForm } from "@/components/action-form";
+import { PollRefresh } from "@/components/poll-refresh";
 import { RefreshWebsite } from "@/components/website-scan";
+import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
 import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
-import { withDecimals, withoutPadding } from "@/lib/metrics";
+import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, waitingCounts } from "@/lib/home";
+import { withDecimals } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
+import { targetValue } from "@/lib/objectives";
+import { domainOf, setupProgress } from "@/lib/onboarding";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
 import { can, rightsIn } from "@/lib/roles";
-import { changeLines, scanState } from "@/lib/website-scan";
+import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
+import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -97,6 +103,9 @@ export default async function BrandHome({
     stops,
     pauses,
     kpis,
+    competitors,
+    adAccounts,
+    connectors,
   ] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
@@ -120,13 +129,23 @@ export default async function BrandHome({
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/connectors", orgPath).then((r) => data(r)),
   ]);
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const [waiting, recent, team, siteReads, scan, me] = await Promise.all([
+  const studio = <S extends "in_review" | "in_qa">(status: S) => ({
+    params: { ...path.params, query: { status, limit: STUDIO_WAITING_LIMIT } },
+  });
+  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
       })
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", path)
       .then((r) => r.data ?? null)
       .catch(() => null),
     client
@@ -147,17 +166,37 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path)
       .then((r) => r.data ?? null)
       .catch(() => null),
-    // Only to offer "Connect …" in the flow to those who may connect accounts.
+    // To offer "Connect …" in the flow to those who may connect accounts, and Studio drafts by rights.
     client
       .GET("/api/v1/me")
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Studio drafts that wait for this person's review (lib/studio-review.ts).
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", studio("in_review"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", studio("in_qa"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
-  const site = scanState(siteReads[0] ?? null, scan);
+  const lastRead = siteReads[0] ?? null;
+  const site = scanState(lastRead, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
+  const retry = lastRead ? retryWebsite(profile?.content.website, lastRead.domain) : null;
 
   const attention = attentionItems(publications, accounts, base, comments, spend, stops);
-  const steps = setupSteps({
+  // The guided setup's own steps and rules (lib/onboarding.ts), so Home counts what it counts.
+  const setup = guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }));
+  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
+  const pending = waitingCounts(waiting, claims, drafts);
+  const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
+  const things = nextThings({
     profile,
     guidelines,
     objectives,
@@ -165,7 +204,7 @@ export default async function BrandHome({
     readyDocuments: documents.filter((d) => d.status === "ready").length,
     confirmedFacts: facts.confirmed.length,
   });
-  const done = steps.filter((s) => s.done).length;
+  const thingsDone = things.every((t) => t.done);
   const status = pauseStatus(pauses, brand);
   const running = status.tone === "neutral";
   const realm = organization.data_realm === "demo" ? "demo" : "live";
@@ -207,7 +246,7 @@ export default async function BrandHome({
 
   return (
     <>
-      <PageHeader title="Home" description={setupSummary(steps)} />
+      <PageHeader title="Home" description={setupSummary(setup)} />
       <div className="flex flex-col gap-6">
         {pauses.global_pause ? (
           <InlineAlert tone="danger" title="The platform operator has paused every organization.">
@@ -215,7 +254,7 @@ export default async function BrandHome({
           </InlineAlert>
         ) : null}
 
-        {profile === null ? (
+        {!setup.started ? (
           <Card
             role="region"
             aria-label="Get started"
@@ -225,8 +264,8 @@ export default async function BrandHome({
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-semibold">Meet your AI marketing team</h2>
               <p className="mt-1 max-w-xl text-sm text-fg-muted">
-                Tell it what you sell, what you want and who you&apos;re up against. Five minutes, saved as you go. Then
-                it gets to work.
+                Tell it what you sell, what you want and who you&apos;re up against. About 3 minutes, saved as you go.
+                Then it gets to work.
               </p>
             </div>
             <Button asChild>
@@ -243,11 +282,19 @@ export default async function BrandHome({
             region="Waiting for you"
             label="Waiting for you"
             art="inbox"
-            footer={<More href={`${base}/approvals`}>{waiting?.length ? "Review approvals" : "Open approvals"}</More>}
+            footer={
+              pending.total > 0 && !pending.approvals && !pending.drafts ? (
+                <More href={`${base}/claims`}>Review statements</More>
+              ) : pending.drafts && !pending.approvals ? (
+                <More href={`${base}/approvals`}>See what waits for you</More>
+              ) : (
+                <More href={`${base}/approvals`}>{pending.approvals ? "Review approvals" : "Open approvals"}</More>
+              )
+            }
           >
-            {waiting === null ? (
-              <p className="text-sm text-fg-muted">The approvals could not be read just now.</p>
-            ) : waiting.length === 0 ? (
+            {pending.total === 0 && (waiting === null || claims === null || drafts === null) ? (
+              <p className="text-sm text-fg-muted">What is waiting for you could not be read just now.</p>
+            ) : pending.total === 0 ? (
               <p className="flex items-center gap-2 text-sm">
                 <CircleCheck aria-hidden="true" className="size-4 text-success" />
                 All clear. Nothing needs you right now.
@@ -255,17 +302,38 @@ export default async function BrandHome({
             ) : (
               <>
                 <p className="text-3xl font-semibold tabular-nums">
-                  {waiting.length >= WAITING_LIMIT ? `${WAITING_LIMIT - 1}+` : waiting.length}
+                  {(waiting?.length ?? 0) >= WAITING_LIMIT ? `${WAITING_LIMIT - 1 + (pending.statements ?? 0) + (pending.drafts ?? 0)}+` : pending.total}
                 </p>
-                <p className="text-[13px] text-fg-muted">
-                  {waiting.length === 1 ? "approval waits" : "approvals wait"} for a person
-                </p>
+                <p className="text-[13px] text-fg-muted">{pending.total === 1 ? "thing waits" : "things wait"} for a person</p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
-                  {waiting.slice(0, 3).map((a) => (
+                  {(waiting ?? []).slice(0, 3).map((a) => (
                     <li key={a.id} className="truncate">
                       {actionName(a.action_request.action_type)}
                     </li>
                   ))}
+                  {(drafts ?? []).slice(0, 3).map((d) => (
+                    <li key={d.id} className="truncate">
+                      <Link className="text-accent hover:underline" href={d.href}>
+                        {studioWaitingLine(d)}
+                      </Link>
+                    </li>
+                  ))}
+                  {moreDrafts > 0 ? (
+                    <li>
+                      <Link className="text-accent hover:underline" href={`${base}/approvals`}>
+                        {`${moreDrafts} more Studio ${moreDrafts === 1 ? "draft" : "drafts"} waiting for your review`}
+                      </Link>
+                    </li>
+                  ) : null}
+                  {pending.statements ? (
+                    <li>
+                      <Link className="text-accent hover:underline" href={`${base}/claims`}>
+                        {pending.statements === 1
+                          ? "1 statement to approve"
+                          : `${pending.statements} statements to approve`}
+                      </Link>
+                    </li>
+                  ) : null}
                 </ul>
               </>
             )}
@@ -297,33 +365,29 @@ export default async function BrandHome({
             label="Setup"
             art="sprout"
             footer={
-              done === steps.length ? (
-                <More href={`${base}/objectives`}>See your goals</More>
-              ) : profile === null ? (
-                <More href={`${base}/setup`}>Start the guided setup</More>
+              setup.left === 0 ? (
+                <More href={`${base}/setup?step=done`}>See your setup</More>
               ) : (
-                // The steps counted here are the "Brand setup" list further down this page, not
-                // the guided setup's own steps, so the link goes to that list.
-                <More href="#setup">See what&apos;s left</More>
+                <More href={`${base}/setup`}>{!setup.started ? "Start the guided setup" : "Continue the guided setup"}</More>
               )
             }
           >
             <p className="text-3xl font-semibold tabular-nums">
-              {done}
-              <span className="text-lg text-fg-muted"> of {steps.length}</span>
+              {setup.done}
+              <span className="text-lg text-fg-muted"> of {setup.total}</span>
             </p>
-            <p className="text-[13px] text-fg-muted">steps done</p>
+            <p className="text-[13px] text-fg-muted">setup steps done</p>
             <div
               className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/8"
               role="progressbar"
               aria-label="Setup steps done"
               aria-valuemin={0}
-              aria-valuemax={steps.length}
-              aria-valuenow={done}
+              aria-valuemax={setup.total}
+              aria-valuenow={setup.done}
             >
               <div
                 className="h-full rounded-full bg-accent transition-[width] duration-200 ease-soft"
-                style={{ width: `${(done / steps.length) * 100}%` }}
+                style={{ width: `${(setup.done / setup.total) * 100}%` }}
               />
             </div>
           </Tile>
@@ -335,9 +399,15 @@ export default async function BrandHome({
             {site === "none" ? (
               <p className="text-fg-muted">Read your website to fill in your colours, fonts, logo and products in one go.</p>
             ) : site === "reading" ? (
-              <p className="text-fg-muted">Reading {siteReads[0]?.domain}…</p>
+              <p className="text-fg-muted">Reading {lastRead?.domain}…</p>
             ) : site === "failed" ? (
-              <p className="text-fg-muted">We couldn&apos;t read {siteReads[0]?.domain} last time.</p>
+              <p className="text-fg-muted">
+                We tried to read {lastRead?.domain}. {readFailure(lastRead?.reason ?? null)}
+              </p>
+            ) : site === "unreadable" ? (
+              <p className="text-fg-muted">
+                We read {scan?.domain} on {when(scan!.created_at)} but couldn&apos;t pick out your colours, fonts or logo.
+              </p>
             ) : (
               <p className="text-fg-muted">
                 {scan?.domain} was last read on {when(scan!.created_at)}.{" "}
@@ -346,8 +416,30 @@ export default async function BrandHome({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            {scan && site !== "reading" ? <RefreshWebsite org={org} brand={brand} back={`${base}/home`} domain={scan.domain} /> : null}
-            <More href={`${base}/setup?step=website`}>{site === "none" ? "Read my website" : "See what we found"}</More>
+            {site === "reading" ? <PollRefresh seconds={10} /> : null}
+            {site === "failed" && retry ? (
+              <ActionForm
+                action={readWebsite.bind(null, org, brand, `${base}/home`)}
+                submitLabel={retry.changed ? `Read ${domainOf(retry.website) ?? retry.website}` : "Try again"}
+                pendingLabel="Starting…"
+                variant="secondary"
+                className="flex items-center gap-2"
+              >
+                <input type="hidden" name="website" value={retry.website} />
+                <input type="hidden" name="confirm_website" value="on" />
+              </ActionForm>
+            ) : scan && site !== "reading" ? (
+              <RefreshWebsite org={org} brand={brand} back={`${base}/home`} domain={scan.domain} />
+            ) : null}
+            <More href={`${base}/setup?step=website`}>
+              {site === "none"
+                ? "Read my website"
+                : site === "reading"
+                  ? "See progress"
+                  : site === "failed" || site === "unreadable"
+                    ? "Use a different address"
+                    : "See what we found"}
+            </More>
           </div>
         </Card>
 
@@ -358,7 +450,7 @@ export default async function BrandHome({
               <More href={`${base}/how-it-works`}>Every channel</More>
             </div>
             <FlowMap
-              rows={homeRows(flowRows(accounts), FLOW_SHOWN)}
+              rows={homeRows(flowRows(accounts, connectors), FLOW_SHOWN)}
               base={base}
               bare
               canConnect={me ? can(rightsIn(me, org), "integrations.manage") : false}
@@ -424,8 +516,7 @@ export default async function BrandHome({
                                 <>
                                   <GlossaryTerm id={target.kpi_key}>{kpi?.name ?? target.kpi_key}</GlossaryTerm>: aim for{" "}
                                   <span className="tabular-nums">
-                                    {withoutPadding(target.target_value)}
-                                    {target.currency ? ` ${target.currency}` : ""}
+                                    {targetValue(target.target_value, kpi?.unit, target.currency)}
                                   </span>{" "}
                                   by {dayLabel(goal.timeframe_end)}
                                 </>
@@ -451,11 +542,10 @@ export default async function BrandHome({
                                   provisional={point.value.provisional}
                                   realm={realm}
                                 />
-                                <p className="text-[12px] text-fg-muted">
-                                  {point.value.status !== "ok"
-                                    ? `Not available: ${point.value.reason ?? "no data yet"}`
-                                    : (partial ?? "This month")}
-                                </p>
+                                {/* An unavailable number already says why, in plain words, on its own label. */}
+                                {point.value.status === "ok" ? (
+                                  <p className="text-[12px] text-fg-muted">{partial ?? "This month"}</p>
+                                ) : null}
                               </>
                             ) : (
                               <MetricValue
@@ -534,19 +624,19 @@ export default async function BrandHome({
           </div>
 
           <FadeIn delay={0.2}>
-            <Card role="region" aria-label="Brand setup" id="setup" className="scroll-mt-24">
-              <h2 className="mb-1 font-medium">Brand setup</h2>
+            <Card role="region" aria-label="Help your AI plan" id="next" className="scroll-mt-24">
+              <h2 className="mb-1 font-medium">Help your AI plan</h2>
               <p className="mb-3 text-[13px] text-fg-muted">
-                {done === steps.length
+                {thingsDone
                   ? "All done, nice work. Keep these up to date as the business changes."
-                  : "The AI plans only from what you confirm here."}
+                  : "The AI plans only from what you confirm. These make its plans better."}
               </p>
-              {done === steps.length ? (
-                <Disclosure label="Show setup steps" openLabel="Hide setup steps">
-                  <SetupList steps={steps} base={base} />
+              {thingsDone ? (
+                <Disclosure label="Show the list" openLabel="Hide the list">
+                  <NextList things={things} base={base} />
                 </Disclosure>
               ) : (
-                <SetupList steps={steps} base={base} />
+                <NextList things={things} base={base} />
               )}
             </Card>
           </FadeIn>
@@ -556,29 +646,30 @@ export default async function BrandHome({
   );
 }
 
-function SetupList({ steps, base }: { steps: readonly SetupStep[]; base: string }) {
+function NextList({ things, base }: { things: readonly NextThing[]; base: string }) {
   return (
     <ol className="flex flex-col divide-y divide-border">
-      {steps.map((step) => (
-        <li key={step.key} className="flex items-center justify-between gap-4 py-3">
+      {things.map((thing) => (
+        <li key={thing.key} className="flex items-center justify-between gap-4 py-3">
           <div className="min-w-0">
             <p className="text-sm font-medium">
-              {step.term ? (
-                <Term term={step.term.term} explanation={step.term.explanation}>
-                  {step.label}
+              {thing.term ? (
+                <Term term={thing.term.term} explanation={thing.term.explanation}>
+                  {thing.label}
                 </Term>
               ) : (
-                step.label
+                thing.label
               )}
             </p>
-            <p className="text-[13px] text-fg-muted">{step.detail}</p>
+            <p className="text-[13px] text-fg-muted">{thing.detail}</p>
           </div>
-          {step.done ? (
+          {thing.done ? (
             <Badge tone="success">Done</Badge>
           ) : (
             <Button asChild size="sm" variant="secondary">
-              <Link href={`${base}/${step.segment}`} className="whitespace-nowrap">
-                Start<span className="sr-only">: {step.label}</span>
+              <Link href={`${base}/${thing.segment}`} className="whitespace-nowrap">
+                {thing.started ? "Continue" : "Start"}
+                <span className="sr-only">: {thing.label}</span>
               </Link>
             </Button>
           )}

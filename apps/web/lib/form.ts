@@ -400,15 +400,22 @@ function words(text: string): string {
   return text.replace(/\b([a-z]+(?:_[a-z0-9]+)+)\b/g, (m) => m.replaceAll("_", " ").replace(/ minor\b/, ""));
 }
 
+/** Fields whose name, made into words, is not what any form calls them. */
+const FIELD_LABEL: Record<string, string> = {
+  account_ref: "Ad account ID",
+  manager_ref: "Manager account ID",
+};
+
 /**
  * API field names in a reason replaced by the form's labels for them: a snake_case name
  * anywhere ("ordered_at"), a one-word name ("text") only where it opens the reason, so
- * ordinary words in it ("the text is too long") stay as they are.
+ * ordinary words in it ("the text is too long") stay as they are. Fields in `FIELD_LABEL`
+ * ("account_ref: …" is the Ad account ID) are named by it when the form gives no label.
  */
 function labelled(text: string, labels?: FieldLabels): string {
-  if (!labels) return text;
+  const known: FieldLabels = { ...FIELD_LABEL, ...labels };
   return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)*\b/g, (m, at: number) =>
-    (m.includes("_") || at === 0) && Object.hasOwn(labels, m) ? (labels[m] ?? m) : m,
+    (m.includes("_") || at === 0) && Object.hasOwn(known, m) ? (known[m] ?? m) : m,
   );
 }
 
@@ -455,7 +462,7 @@ function fieldReason(loc: unknown[], msg: string, labels?: FieldLabels): string 
   const path = loc.filter((p) => p !== "body" && p !== "query" && p !== "path" && typeof p === "string") as string[];
   const field = path.at(-1);
   if (!field) return plainReason(reason, labels);
-  const own = labels?.[field];
+  const own = labels?.[field] ?? FIELD_LABEL[field];
   const name = own ?? words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
   const label = name.charAt(0).toUpperCase() + name.slice(1);
   for (const [pattern, say] of PYDANTIC) {

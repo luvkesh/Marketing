@@ -2,6 +2,7 @@
 reads only declared scopes of one brand with trust labels, and the runtime refuses items from
 any other scope."""
 
+import dataclasses
 from collections.abc import AsyncIterator
 from datetime import date
 from typing import Any
@@ -68,11 +69,15 @@ async def org(client: AsyncClient) -> Org:
 async def claim(
     session: Any, ctx: OrgContext, brand_id: UUID, text: str, *, approve: bool = True, **fields: Any
 ) -> UUID:
+    # Written by someone other than the person who approves it (creator is not the final
+    # reviewer, CLAUDE.md rule 12).
+    other = uuid7()
+    writer = dataclasses.replace(ctx, actor_id=other, user_id=other)
     row = await brand_service.create_claim(
-        session, ctx, brand_id, {"claim_text": text, "no_evidence_acknowledged": True, **fields}
+        session, writer, brand_id, {"claim_text": text, "no_evidence_acknowledged": True, **fields}
     )
     if approve:
-        await brand_service.transition_claim(session, ctx, brand_id, row.id, "submit")
+        await brand_service.transition_claim(session, writer, brand_id, row.id, "submit")
         await brand_service.transition_claim(session, ctx, brand_id, row.id, "approve")
     return row.id
 

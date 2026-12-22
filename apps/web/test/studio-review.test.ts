@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+
+import { ROLE_PERMISSIONS } from "@/lib/roles";
+import { studioWaiting, studioWaitingLine, type StudioLists } from "@/lib/studio-review";
+
+const ME = "user-me";
+const OTHER = "user-other";
+const BASE = "/o/org/b/brand";
+const as = (role: string) => ROLE_PERMISSIONS[role] ?? new Set<string>();
+
+const waiting = { checks_passed: true, you_may_self_approve: false, submitted_by_id: OTHER };
+const brief = (over: Partial<NonNullable<StudioLists["briefs"]>[number]> = {}) => ({
+  id: "b1",
+  status: "in_review",
+  topic: "Monsoon hills",
+  created_by_id: OTHER,
+  ...waiting,
+  ...over,
+});
+const master = (over: Partial<NonNullable<StudioLists["masters"]>[number]> = {}) => ({
+  id: "m1",
+  status: "in_qa",
+  headline: "Cool hills this monsoon",
+  concept: "Hills",
+  author_user_id: OTHER,
+  ...waiting,
+  ...over,
+});
+const adaptation = (over: Partial<NonNullable<StudioLists["adaptations"]>[number]> = {}) => ({
+  id: "a1",
+  status: "in_qa",
+  channel: "instagram",
+  format: "feed_post",
+  author_user_id: null,
+  ...waiting,
+  ...over,
+});
+
+const lists = (over: Partial<StudioLists> = {}): StudioLists => ({
+  briefs: [brief()],
+  masters: [master()],
+  adaptations: [adaptation()],
+  ...over,
+});
+
+describe("Studio drafts waiting for a person's review", () => {
+  it("shows an approver each kind waiting for them, with a link to its Studio page", () => {
+    const items = studioWaiting(lists(), ME, as("approver"), BASE)!;
+    expect(items.map((i) => [i.kind, i.href])).toEqual([
+      ["brief", `${BASE}/studio/briefs/b1`],
+      ["master", `${BASE}/studio/content/m1`],
+      ["adaptation", `${BASE}/studio/adaptations/a1`],
+    ]);
+    expect(items.map(studioWaitingLine)).toEqual([
+      "Brief: Monsoon hills — waiting for your review",
+      "Main content: Cool hills this monsoon — waiting for your review",
+      "Channel version: Instagram feed post — waiting for your review",
+    ]);
+  });
+
+  it("shows nothing to someone who may not approve content", () => {
+    expect(studioWaiting(lists(), ME, as("marketer"), BASE)).toEqual([]);
+    expect(studioWaiting(lists(), ME, as("viewer"), BASE)).toEqual([]);
+  });
+
+  it("leaves out what the person wrote or sent on (creator is not the reviewer)", () => {
+    const own = lists({
+      briefs: [brief({ created_by_id: ME })],
+      masters: [master({ submitted_by_id: ME })],
+      adaptations: [adaptation({ author_user_id: ME })],
+    });
+    expect(studioWaiting(own, ME, as("owner"), BASE)).toEqual([]);
+  });
+
+  it("keeps their own work when the API says they are the only one who may approve it (ADR-030)", () => {
+    const alone = lists({ briefs: [brief({ created_by_id: ME, you_may_self_approve: true })], masters: [], adaptations: [] });
+    expect(studioWaiting(alone, ME, as("owner"), BASE)!.map((i) => i.id)).toEqual(["b1"]);
+  });
+
+  it("leaves out drafts, decided versions and ones whose checks or AI reviews did not pass", () => {
+    const notYet = lists({
+      briefs: [brief({ status: "draft" }), brief({ id: "b2", status: "approved" })],
+      masters: [master({ checks_passed: false })],
+      adaptations: [adaptation({ status: "in_review" })],
+    });
+    expect(studioWaiting(notYet, ME, as("approver"), BASE)).toEqual([]);
+  });
+
+  it("says when nothing could be read, and keeps what could", () => {
+    expect(studioWaiting({ briefs: null, masters: null, adaptations: null }, ME, as("approver"), BASE)).toBeNull();
+    expect(studioWaiting(lists({ briefs: null, masters: null }), ME, as("approver"), BASE)!.map((i) => i.kind)).toEqual([
+      "adaptation",
+    ]);
+  });
+});

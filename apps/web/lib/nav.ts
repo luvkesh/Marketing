@@ -82,7 +82,7 @@ export const NAV: readonly NavItem[] = [
     segment: "competitors",
     label: "Competitors",
     group: "plan",
-    aliases: ["competitor watch", "rivals", "prices", "ad library"],
+    aliases: ["competitor watch", "competitor list", "rivals", "prices", "ad library"],
   },
   {
     segment: "schedules",
@@ -178,9 +178,10 @@ export const NAV: readonly NavItem[] = [
   { segment: "catalog", label: "Products", group: "business", aliases: ["catalog"] },
   {
     segment: "languages",
-    label: "Languages and markets",
+    // Short enough for the menu's width ("Languages and markets" was cut to "Languages and mark…").
+    label: "Languages & markets",
     group: "business",
-    aliases: ["markets", "translations", "regional languages", "currencies", "where you sell", "local"],
+    aliases: ["languages and markets", "markets", "translations", "regional languages", "currencies", "where you sell", "local"],
   },
   { segment: "audiences", label: "Customer groups", group: "business", aliases: ["audiences", "segments", "personas"] },
   { segment: "guidelines", label: "Brand guidelines", group: "business", aliases: ["tone", "voice", "style"] },

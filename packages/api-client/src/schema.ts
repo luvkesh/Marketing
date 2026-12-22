@@ -7459,8 +7459,10 @@ export interface paths {
         get: operations["get_profile_api_v1_orgs__org_id__brands__brand_id__profile_get"];
         /**
          * Put Profile
-         * @description Saves a new version. A body without ``brand_style`` keeps the current brand style
-         *     (it is set on its own, with PUT /style).
+         * @description Saves a new version. Fields set elsewhere keep their current value when the body
+         *     leaves them out: ``brand_style`` (set on its own, with PUT /style), and the website and
+         *     Instagram name given at the start of setup, which the Company profile form does not show.
+         *     Sending one, even as null, changes it.
          */
         put: operations["put_profile_api_v1_orgs__org_id__brands__brand_id__profile_put"];
         post?: never;
@@ -12986,6 +12988,12 @@ export interface components {
             calendar_entry_id: string;
             /** Channel */
             channel: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Copy */
             copy: {
                 [key: string]: string | string[];
@@ -15746,6 +15754,12 @@ export interface components {
             calendar_entry_id: string;
             /** Channel */
             channel: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Claim Ids */
             claim_ids: string[];
             /**
@@ -17572,6 +17586,11 @@ export interface components {
             valid_from: string | null;
             /** Valid To */
             valid_to: string | null;
+            /**
+             * You May Decide
+             * @default false
+             */
+            you_may_decide: boolean;
         };
         /** ClaimPatch */
         ClaimPatch: {
@@ -23656,6 +23675,12 @@ export interface components {
              * Format: uuid
              */
             calendar_entry_id: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Claim Ids */
             claim_ids: string[];
             /** Claims */

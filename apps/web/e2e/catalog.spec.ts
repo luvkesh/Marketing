@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { onboard, openPage } from "./helpers";
 
-test("claims: evidence is required before approval", async ({ browser }) => {
+test("claims: evidence is required before sending, and the writer never approves", async ({ browser }) => {
   const page = await onboard(browser, `claims-${Date.now()}@example.test`, "Claims Co", "Main");
   await openPage(page, "Approved statements");
   await page.getByLabel("Statement", { exact: true }).fill("India's most trusted travel app");
@@ -11,23 +11,22 @@ test("claims: evidence is required before approval", async ({ browser }) => {
   const claim = page.getByTestId("claim").filter({ hasText: "most trusted travel app" });
   await expect(claim.getByText("evidence missing")).toBeVisible();
 
+  // Sent without evidence it would wait where nobody can edit or approve it.
   await claim.getByRole("button", { name: "Send for approval" }).click();
-  await expect(claim.getByText("pending approval")).toBeVisible();
-  await claim.getByRole("button", { name: "Approve" }).click();
-  await expect(claim.getByText("Add evidence, or tick that there is none, before approving.")).toBeVisible();
-  await claim.getByLabel("Why (optional)").fill("Needs a source");
-  await claim.getByRole("button", { name: "Reject" }).click();
-  await expect(claim.getByText("Reviewer's note: Needs a source")).toBeVisible();
+  await expect(claim.getByText("Add evidence, or tick that there is none, before sending it for approval.", { exact: false })).toBeVisible();
 
-  await claim.getByText("Edit").click();
+  await claim.getByText("Edit", { exact: true }).click();
   await claim.getByLabel("Evidence", { exact: true }).fill("https://example.test/survey-2026\nstudy: Traveller survey 2026 — 2,000 respondents");
   await claim.getByRole("button", { name: "Where and when it applies" }).click();
   await claim.getByLabel("Countries (optional)").fill("in");
   await claim.getByRole("button", { name: "Save changes" }).click();
   await expect(claim.getByText("Countries: IN")).toBeVisible();
   await claim.getByRole("button", { name: "Send for approval" }).click();
-  await claim.getByRole("button", { name: "Approve" }).click();
-  await expect(claim.getByText("approved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Sent for approval. Someone else on your team approves it.")).toBeVisible();
+  await expect(claim.getByText("Waiting for approval")).toBeVisible();
+  // The person who wrote it is not its reviewer, even in a team of one (rule 12): no Approve to press.
+  await expect(claim.getByText("Someone else on your team needs to approve this one.")).toBeVisible();
+  await expect(claim.getByRole("button", { name: "Approve" })).toHaveCount(0);
   await expect(claim.getByText("Traveller survey 2026")).toBeVisible();
 });
 
@@ -64,10 +63,11 @@ test("products: exact money, margins and CSV import", async ({ browser }) => {
   await page.getByRole("button", { name: "Import" }).click();
   await expect(page.getByText("Imported: 1 new, 1 updated.")).toBeVisible();
   // Missing cost is unavailable, never a 100% margin.
-  await expect(page.getByRole("row").filter({ hasText: "BOM-DXB" }).getByText("Not available: unit cost missing")).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "BOM-DXB" }).getByText("Not available: your cost not set")).toBeVisible();
   await expect(row.getByText("₹13,499.00")).toBeVisible();
 
   await row.getByRole("button", { name: "Archive" }).click();
+  await expect(page.getByText("Product archived.", { exact: false })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "DEL-GOA" }).getByRole("button", { name: "Restore" })).toBeVisible();
 });
 

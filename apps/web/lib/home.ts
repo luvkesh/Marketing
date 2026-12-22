@@ -5,21 +5,62 @@
  */
 import type { Tone } from "@mos/ui";
 
+import { domainOf, type SetupProgress, type StepKey } from "./onboarding";
 import { todayIn } from "./when";
 
-export interface SetupStep {
+/**
+ * The guided setup's own count (lib/onboarding.ts is the one list of setup steps), so Home and
+ * the setup say the same thing: how many of its steps are done, and the first one left.
+ */
+export interface GuidedSetup {
+  done: number;
+  total: number;
+  left: number;
+  /** The first step not done, in the setup's order; null once every step is done. */
+  next: Exclude<StepKey, "done"> | null;
+  /** At least one step was really done (a step that is not needed does not count). */
+  started: boolean;
+}
+
+/** Home's view of `setupProgress`: the same counts the setup page shows. */
+export function guidedSetup(progress: SetupProgress): GuidedSetup {
+  return {
+    done: progress.total - progress.left,
+    total: progress.total,
+    left: progress.left,
+    next: progress.next === "done" ? null : progress.next,
+    started: progress.started,
+  };
+}
+
+/** Home's header line: how much of the guided setup is left, or a welcome once it is done. */
+export function setupSummary(setup: GuidedSetup): string {
+  if (setup.left === 0) return "Good to see you. Here's what needs you today, and how your marketing is doing.";
+  if (!setup.started) {
+    return `${setup.total} short setup steps, then your AI team can start planning for you.`;
+  }
+  return `${setup.left} of ${setup.total} setup steps left. Pick up where you left off whenever you like.`;
+}
+
+/**
+ * One more thing that helps the AI plan well, after the guided setup: these are not setup steps
+ * and are not counted with them.
+ */
+export interface NextThing {
   key: string;
   label: string;
   /** The platform's or marketer's name for it, when the plain label differs. */
   term?: { term: string; explanation: string };
   done: boolean;
+  /** Begun but not finished, so its button says Continue rather than Start. */
+  started: boolean;
   detail: string;
-  /** The brand page where the step is done. */
+  /** The brand page where it is done. */
   segment: string;
 }
 
-interface SetupInput {
-  profile: { version: number } | null;
+interface NextThingsInput {
+  profile: { content: { business_category?: string | null } } | null;
   guidelines: { confirmed: readonly unknown[]; missing_sections: readonly unknown[]; pending_proposals: readonly unknown[] };
   objectives: readonly { missing: readonly unknown[] }[];
   weights: { version: number | null };
@@ -29,24 +70,29 @@ interface SetupInput {
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** The five things a brand needs before the AI can plan for it, in the order to do them. */
-export function setupSteps(input: SetupInput): SetupStep[] {
+/** What helps the AI plan for a brand, in the order to do them. */
+export function nextThings(input: NextThingsInput): NextThing[] {
   const { profile, guidelines, objectives, weights } = input;
   const incomplete = objectives.filter((o) => o.missing.length > 0).length;
   const sections = guidelines.confirmed.length + guidelines.missing_sections.length;
   const proposals = guidelines.pending_proposals.length;
+  // The same rule as the guided setup's "Your business" step: a website or an Instagram page
+  // alone does not make a company profile.
+  const profileDone = Boolean(profile?.content.business_category);
   return [
     {
       key: "profile",
       label: "Company profile",
-      done: profile !== null,
-      detail: profile ? `Saved (version ${profile.version})` : "Not started",
+      done: profileDone,
+      started: profile !== null,
+      detail: profileDone ? "Saved" : profile ? "Say what kind of business it is" : "Not started",
       segment: "company",
     },
     {
       key: "guidelines",
       label: "Brand guidelines",
       done: guidelines.missing_sections.length === 0,
+      started: guidelines.confirmed.length > 0 || proposals > 0,
       detail: `${guidelines.confirmed.length} of ${sections} sections confirmed${
         proposals ? `, ${count(proposals, "AI suggestion", "AI suggestions")} waiting` : ""
       }`,
@@ -54,16 +100,19 @@ export function setupSteps(input: SetupInput): SetupStep[] {
     },
     {
       key: "goals",
-      label: "Goals and targets",
+      label: "Targets for your goals",
       term: {
         term: "Objectives and KPI targets",
         explanation: "What the business wants, and the numbers that show it is getting there.",
       },
       done: objectives.length > 0 && incomplete === 0,
+      started: objectives.length > 0,
       detail:
         objectives.length === 0
           ? "No goals yet"
-          : `${count(objectives.length, "goal", "goals")}${incomplete ? `, ${incomplete} still missing targets or limits` : ""}`,
+          : incomplete
+            ? `${count(objectives.length, "goal", "goals")}, ${incomplete} still without a target or limit`
+            : `${count(objectives.length, "goal", "goals")}, each with a target`,
       segment: "objectives",
     },
     {
@@ -71,7 +120,8 @@ export function setupSteps(input: SetupInput): SetupStep[] {
       label: "Which goals matter most",
       term: { term: "Objective weights", explanation: "How the AI splits its effort between your goals." },
       done: weights.version !== null,
-      detail: weights.version ? `Saved (version ${weights.version})` : "Not set",
+      started: false,
+      detail: weights.version !== null ? "Saved" : "Not set",
       segment: "objectives",
     },
     {
@@ -79,6 +129,7 @@ export function setupSteps(input: SetupInput): SetupStep[] {
       label: "What the AI knows about you",
       term: { term: "Knowledge base", explanation: "Documents and facts the AI may quote, and nothing else." },
       done: input.readyDocuments > 0,
+      started: input.confirmedFacts > 0,
       detail: `${count(input.readyDocuments, "document", "documents")} it can search, ${count(
         input.confirmedFacts,
         "confirmed fact",
@@ -89,11 +140,38 @@ export function setupSteps(input: SetupInput): SetupStep[] {
   ];
 }
 
-/** "5 setup steps left …" or that setup is done. */
-export function setupSummary(steps: readonly SetupStep[]): string {
-  const left = steps.filter((s) => !s.done).length;
-  if (left === 0) return "Good to see you. Here's what needs you today, and how your marketing is doing.";
-  return `${count(left, "setup step", "setup steps")} left, then your AI team can start planning for you.`;
+/** What waits for a person: approvals of what the AI or a teammate asked to do, statements
+ * sent for approval (a separate review on the Approved statements page), and Studio drafts
+ * waiting for their review (lib/studio-review.ts, already only those they may decide). */
+export function waitingCounts(
+  approvals: readonly unknown[] | null,
+  claims: readonly { status: string; you_may_decide: boolean }[] | null,
+  drafts: readonly unknown[] | null = [],
+): { approvals: number | null; statements: number | null; drafts: number | null; total: number } {
+  // Only statements this person may decide: never one they wrote, changed or sent (rule 12).
+  const statements = claims ? claims.filter((c) => c.status === "pending_approval" && c.you_may_decide).length : null;
+  return {
+    approvals: approvals ? approvals.length : null,
+    statements,
+    drafts: drafts ? drafts.length : null,
+    total: (approvals?.length ?? 0) + (statements ?? 0) + (drafts?.length ?? 0),
+  };
+}
+
+/**
+ * What Home's "Try again" after a failed website read reads: the website the business has now
+ * (Your business), falling back to the failed read's address. Never the old address when the
+ * person gave a new one, since reading a website also saves it as the business's website.
+ * `changed` is true when that differs from the failed read, so the button can name it.
+ */
+export function retryWebsite(
+  currentWebsite: string | null | undefined,
+  lastReadDomain: string,
+): { website: string; changed: boolean } {
+  const current = currentWebsite?.trim() ? currentWebsite.trim() : null;
+  if (!current) return { website: lastReadDomain, changed: false };
+  const now = domainOf(current) ?? current;
+  return { website: current, changed: now !== (domainOf(lastReadDomain) ?? lastReadDomain) };
 }
 
 /** How the controls decided something the AI asked to do. */

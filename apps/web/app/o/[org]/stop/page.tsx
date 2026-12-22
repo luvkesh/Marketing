@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data, ownRoles } from "@/lib/api";
-import { can, canOrgWide, rightsIn, roleIn, whoCan } from "@/lib/roles";
+import { canOrgWide, roleIn, whoCan } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
 import { stopEverything } from "./actions";

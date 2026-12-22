@@ -33,7 +33,7 @@ describe("team helpers", () => {
     expect(roleLabel("approver")).toBe("Approver");
     expect(roleLabel("owner")).toBe("Super Admin");
     expect(roleLabel("custom", "Content writer")).toBe("Content writer");
-    expect(roleLabel("custom")).toBe("A retired role");
+    expect(roleLabel("custom")).toBe("Own role");
     const names = (id: string) => ({ "b-1": "Main" })[id];
     expect(brandSummary(null, names)).toBe("All brands");
     // Brands this person cannot see are counted, never called unknown (t3-11, t2-15).

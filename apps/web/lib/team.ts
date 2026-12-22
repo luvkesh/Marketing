@@ -28,8 +28,7 @@ export const ROLES: readonly { value: Role; label: string; hint: string }[] = [
 
 /** A member's role in words: a built-in role's name, or the business's own role's name. */
 export function roleLabel(role: string, customName?: string | null): string {
-  // The API leaves the name out only for a role retired since (GET /me).
-  if (role === "custom") return customName ?? "A retired role";
+  if (role === "custom") return customName ?? "Own role";
   return ROLES.find((r) => r.value === role)?.label ?? role;
 }
 

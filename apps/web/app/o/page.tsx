@@ -200,7 +200,10 @@ function BusinessRow({ business: m, slot }: { business: AccountBusiness; slot: n
       <BusinessMark id={m.id} name={m.name} logo={`/o/${m.id}/logo`} size="lg" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{m.name}</span>
-        <span className="block text-[12px] text-fg-muted">{roleLabel(m.role, m.roleName)}</span>
+        <span className="block text-[12px] text-fg-muted">{
+          // GET /me leaves the name out only for an own role retired since.
+          m.role === "custom" && !m.roleName ? "A retired role" : roleLabel(m.role, m.roleName)
+        }</span>
       </span>
       <ChevronRight
         aria-hidden="true"

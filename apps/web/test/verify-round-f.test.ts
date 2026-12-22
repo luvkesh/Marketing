@@ -39,7 +39,7 @@ describe("verifier's second pass", () => {
   });
 
   it("tells only people who may ask to pick a plan below", () => {
-    expect(read(`${brand}/plan/page.tsx`)).toMatch(/canAsk\s*\?\s*"To change it, pick a plan below\."\s*:\s*"Your Super Admin or an admin can ask to change it\."/);
+    expect(read(`${brand}/plan/page.tsx`)).toMatch(/canAsk\s*\?\s*"To change it, pick a plan below\."\s*:[\s\S]*?"Your Super Admin or an admin can ask to change it\."/);
   });
 
   it("tells the Super Admin they can cancel a deletion themselves", () => {

@@ -149,6 +149,18 @@ export function reasonText(reason: { code: string; message: string }): string {
       return "The first spend on a new ad account or WhatsApp number is approved by a person.";
     case "over_soft_budget":
       return "It goes past one of your soft budget limits, so a person approves it.";
+    case "paused":
+      return "Paused: nothing new starts here until the pause is lifted.";
+    case "organization_suspended":
+      return "The platform operator has suspended this organization, so nothing new starts.";
+    case "missing_permission":
+      return "Your role does not allow this.";
+    case "integration_not_connected":
+      return "The account it needs is not connected.";
+    case "integration_token_expired":
+      return "The account it needs must be signed in again.";
+    case "integration_scope_missing":
+      return "The connected account does not allow this. Connect it again with the needed rights.";
     default:
       return reason.message.charAt(0).toUpperCase() + reason.message.slice(1);
   }
@@ -252,10 +264,19 @@ export const OUTCOME_LABEL: Record<Outcome["state"], string> = {
  * What became of an approved request, in a sentence. "Done" is said only when the platform
  * confirmed it; sent-but-unconfirmed and not-yet-carried-out are said as such.
  */
-export function outcomeText(outcome: Outcome, when: (iso: string) => string): { text: string; tone: Tone } {
+export function outcomeText(
+  outcome: Outcome,
+  when: (iso: string) => string,
+  actionType?: string,
+): { text: string; tone: Tone } {
   const at = outcome.finished_at ? ` on ${when(outcome.finished_at)}` : "";
   switch (outcome.state) {
     case "waiting":
+      // Connecting and disconnecting are carried out when the button is pressed again.
+      if (actionType === "integration.connect")
+        return { text: "Not carried out yet. Press Connect again on Connected accounts to connect it.", tone: "neutral" };
+      if (actionType === "integration.revoke")
+        return { text: "Not carried out yet. Press Disconnect again on Connected accounts to disconnect it.", tone: "neutral" };
       return { text: "Not carried out yet. It goes ahead at its planned time.", tone: "neutral" };
     case "running":
       return { text: "Being carried out now.", tone: "info" };

@@ -342,8 +342,8 @@ export default async function Approvals({
                   <>
                     <dt className="text-fg-muted">What happened</dt>
                     <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                      <Badge tone={outcomeText(a.outcome, when).tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
-                      <span>{outcomeText(a.outcome, when).text}</span>
+                      <Badge tone={outcomeText(a.outcome, when, request.action_type).tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
+                      <span>{outcomeText(a.outcome, when, request.action_type).text}</span>
                       {outcomeLink(a.outcome) ? (
                         <a
                           className="text-accent hover:underline"

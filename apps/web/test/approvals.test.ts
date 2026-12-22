@@ -119,6 +119,7 @@ describe("what became of an approved request", () => {
   it("says done only when it was confirmed", async () => {
     const { outcomeText } = await import("@/lib/approvals");
     expect(outcomeText({ ...base, state: "waiting" }, when).text).toMatch(/^Not carried out yet/);
+    expect(outcomeText({ ...base, state: "waiting" }, when, "integration.connect").text).toMatch(/Press Connect again/);
     expect(outcomeText({ ...base, state: "done", finished_at: "2026-12-19T16:30:00Z" }, when).text).toBe(
       "Done on 19 Dec 2026, 10:00 pm, and confirmed where it went out.",
     );

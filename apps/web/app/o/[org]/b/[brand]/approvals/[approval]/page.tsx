@@ -67,7 +67,7 @@ export default async function ApprovalRequest({
   const byPerson = request.requester_type !== "agent";
   const askedBy = askedByLabel(request, me.id, members);
   const pending = a.status === "pending";
-  const outcome = a.outcome ? outcomeText(a.outcome, when) : null;
+  const outcome = a.outcome ? outcomeText(a.outcome, when, request.action_type) : null;
   const link = a.outcome ? outcomeLink(a.outcome) : null;
   const content = [
     ...contentEntries(request.payload),

@@ -1,5 +1,6 @@
 import { isProblem } from "@mos/api-client";
 
+import { reasonText } from "./approvals";
 import { captureReason } from "./research";
 import { STEP_UP_CODE, stepUpMaxAge, stepUpMessage } from "./step-up";
 
@@ -80,6 +81,9 @@ const MESSAGES: Record<string, string> = {
   sensitive_attribute: "Customer groups cannot use sensitive personal details such as religion, caste, health or sexuality.",
   conflict: "That clashes with something already saved, such as a name or code in use. Change it, or refresh the page.",
   action_not_allowed: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
+  paused: "Paused: nothing new starts here until the pause is lifted.",
+  approval_requested:
+    "Sent for approval: one of your rules asks for a yes, and it waits on Approvals. Once someone approves it, press the same button again to carry it out.",
   requester_cannot_approve: "You asked for this action, so someone else must approve it.",
   other_approver_exists: "Someone else on your team can approve this now, so they decide it.",
   already_on: "You already get this. Change its time or turn it off under Schedules.",
@@ -450,8 +454,15 @@ function problemDetails(code: string, detail: unknown, title?: string): string[]
   if (code === "connection_failed" && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
-    if (code === "action_not_allowed" && Array.isArray(d.reasons)) {
-      return (d.reasons as Record<string, unknown>[]).map((r) => String(r.message ?? r.code ?? ""));
+    if ((code === "action_not_allowed" || code === "approval_requested") && Array.isArray(d.reasons)) {
+      // In plain words (lib/approvals `reasonText`), never the gateway's developer message.
+      return (d.reasons as Record<string, unknown>[]).map((r) => {
+        const reason = { code: String(r.code ?? ""), message: String(r.message ?? r.code ?? "") };
+        // A rule in a refusal may have stopped it rather than asked for a yes.
+        return code === "action_not_allowed" && reason.code.startsWith("rule:")
+          ? `One of your rules: ${reason.message}`
+          : reasonText(reason);
+      });
     }
     if (code === "protected_zone" && d.zone && typeof d.zone === "object") {
       const z = d.zone as Record<string, unknown>;

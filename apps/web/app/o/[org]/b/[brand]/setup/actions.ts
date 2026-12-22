@@ -12,7 +12,7 @@ import { CATEGORIES, oneOf } from "@/lib/objectives";
 import { MAX_PAGES } from "@/lib/website";
 import {
   BUSINESS_MODELS,
-  COUNTRIES,
+  setupCountries,
   QUICK_GOALS,
   domainOf,
   instagramHandleOf,
@@ -174,7 +174,8 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   const markets = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", params);
   const have = new Set((markets.data ?? []).map((m) => m.country));
   const ticked = new Set(form.getAll("countries").map(String));
-  for (const country of COUNTRIES.filter((c) => ticked.has(c.code) && !have.has(c.code))) {
+  const home = await client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } });
+  for (const country of setupCountries(home.data?.country ?? "IN").filter((c) => ticked.has(c.code) && !have.has(c.code))) {
     const added = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
       ...params,
       body: { country: country.code, currency: country.currency, languages: (next?.languages ?? setting.data?.languages ?? []) as Language[], places: [], region: "", status: "active" },

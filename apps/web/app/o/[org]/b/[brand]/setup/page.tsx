@@ -40,7 +40,7 @@ import { notWrittenNotice } from "@/lib/languages";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   BUSINESS_MODELS,
-  COUNTRIES,
+  setupCountries,
   QUICK_GOALS,
   STEPS,
   type StepKey,
@@ -158,7 +158,7 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting] = await Promise.all([
+  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting, organization] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
@@ -172,6 +172,7 @@ export default async function Setup({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path).then((r) => r.data ?? null),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/business-drafts/latest", path).then((r) => r.data ?? null),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", path).then((r) => r.data ?? null),
+    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
   ]);
   const read = reads[0] ?? null;
   const state = scanState(read, scan);
@@ -214,15 +215,16 @@ export default async function Setup({
   const profileContent = profile?.content && languageSetting?.languages.length
     ? { ...profile.content, languages: languageNames(languageSetting.languages) }
     : profile?.content;
-  const prefill = businessPrefill(profileContent, found, markets.map((m) => m.country), ai);
+  const prefill = businessPrefill(profileContent, found, markets.map((m) => m.country), ai, organization.country);
+  const countries = setupCountries(organization.country);
   const notAdded = notWrittenNotice(query.not_added);
   const instagram = instagramPrefill(profile?.content, found);
   const badge = (...fills: Filled<unknown>[]) => {
     const by = filledBy(...fills);
     return by === "ai" ? <AiBadge>Written by your AI team</AiBadge> : by === "site" ? <AiBadge /> : null;
   };
-  // The main market's currency: the first of the business's countries in the step's own order.
-  const currency = COUNTRIES.find((c) => prefill.countries.value.includes(c.code))?.currency ?? "INR";
+  // The business's own currency (Preferences), not the first country ticked.
+  const currency = organization.default_currency;
   const { stops, index: spendAt } = spendChoice(currency, profile?.content.marketing_budget_summary);
 
   let body: ReactNode;
@@ -470,7 +472,7 @@ export default async function Setup({
             legend="Which countries do you sell in?"
             hideLegend
             defaultValue={prefill.countries.value}
-            options={COUNTRIES.map((c) => ({
+            options={countries.map((c) => ({
               value: c.code,
               label: c.name,
               emoji: flagOf(c.code),

@@ -7,6 +7,7 @@
 import type { Schemas } from "@mos/api-client";
 
 import type { Category } from "./objectives";
+import { countryName, currencyOf } from "./countries";
 import { todayIn } from "./when";
 
 export type StepKey = "start" | "business" | "website" | "goals" | "competitors" | "ads" | "accounts" | "done";
@@ -202,6 +203,17 @@ export const COUNTRIES: readonly { code: string; name: string; currency: string 
   { code: "CA", name: "Canada", currency: "CAD" },
   { code: "AU", name: "Australia", currency: "AUD" },
 ];
+
+/**
+ * The countries setup offers: the common ones, with the business's own country added
+ * when it is not among them (a business in Germany can tick Germany).
+ */
+export function setupCountries(home: string): readonly { code: string; name: string; currency: string }[] {
+  const code = home.toUpperCase();
+  const currency = currencyOf(code);
+  if (COUNTRIES.some((c) => c.code === code) || !currency) return COUNTRIES;
+  return [{ code, name: countryName(code, "en-IN"), currency }, ...COUNTRIES];
+}
 
 // --- the goals step -----------------------------------------------------------------------------
 

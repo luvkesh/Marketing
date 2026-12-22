@@ -15,6 +15,7 @@ import {
   nextTwelveMonths,
   previousStep,
   progressOf,
+  setupCountries,
   setupProgress,
   stepOf,
   stepsLeft,
@@ -80,6 +81,14 @@ describe("guided setup", () => {
       expect(c.currency).toMatch(/^[A-Z]{3}$/);
     }
     expect(new Set(COUNTRIES.map((c) => c.code)).size).toBe(COUNTRIES.length);
+  });
+
+  it("offers the business's own country in setup even when it is not a common one", () => {
+    expect(setupCountries("GB")).toBe(COUNTRIES);
+    const de = setupCountries("DE");
+    expect(de[0]).toEqual({ code: "DE", name: "Germany", currency: "EUR" });
+    expect(de.length).toBe(COUNTRIES.length + 1);
+    expect(setupCountries("ZZ")).toBe(COUNTRIES);
   });
 
   it("dates goals for the next twelve months, India time", () => {

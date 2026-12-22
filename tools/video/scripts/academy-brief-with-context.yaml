@@ -131,9 +131,9 @@ chapters:
         motion:
           template: compare
           data:
-            title: { en: "Five words, or a brief", hi: "पाँच शब्द, या एक ब्रीफ़" }
+            title: { en: "Five words, or a brief", hi: "छोटा सवाल, या एक ब्रीफ़" }
             left:
-              label: { en: Five words, hi: पाँच शब्द }
+              label: { en: Five words, hi: छोटा सवाल }
               text: { en: "“Why aren't parents booking Goa?”", hi: "“माता-पिता गोवा बुक क्यों नहीं कर रहे?”" }
               note: { en: "Which parents? Which trip? Says who?", hi: "कौन-से माता-पिता? कौन-सी ट्रिप? किसके हिसाब से?" }
               line: 0
@@ -146,14 +146,14 @@ chapters:
             source: "Example brief, example number"
         say:
           - en: Here is the five-word version. Why aren't parents booking Goa? The AI must guess which parents, which trip, and on whose word.
-            hi: यह रहा पाँच शब्दों वाला सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? AI को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।
-            speak: { hi: "यह रहा पाँच शब्दों वाला सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? ए आई को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।" }
+            hi: यह रहा छोटा-सा सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? AI को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।
+            speak: { hi: "यह रहा छोटा-सा सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? ए आई को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।" }
           - en: Now the brief. Who we are. Twelve more bookings by the fifteenth of April. And the real question, what worries parents.
             hi: अब ब्रीफ़। हम कौन हैं। पंद्रह अप्रैल तक बारह और बुकिंग। और असली सवाल, माता-पिता को किस बात की चिंता है।
           - en: Then the limit, only our sources. And the output, three findings, each with its source.
             hi: फिर सीमा, सिर्फ़ हमारे स्रोत। और नतीजे का रूप, तीन बातें, हर एक का स्रोत भी।
           - en: About forty words. Five parts. Nothing left to guess.
-            hi: क़रीब चालीस शब्द। पाँच हिस्से। अंदाज़े के लिए कुछ नहीं बचा।
+            hi: क़रीब पचास शब्द। पाँच हिस्से। अंदाज़े के लिए कुछ नहीं बचा।
       - id: ask-page
         type: app
         route: /ask

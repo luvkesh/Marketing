@@ -62,7 +62,7 @@ chapters:
           - { do: click, target: { role: link, name: "How many enquiries did we get for May trips last month?" }, line: 0 }
           - { do: zoom, target: { text: "My answer had a number I could not check against your data" }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "Held back", exact: true }, line: 1 }
-          - { do: ring, target: { text: "My answer had a number I could not check against your data" }, line: 1 }
+          - { do: ring, target: { text: "My answer had a number I could not check against your data" }, line: 2 }
       - id: tips
         type: motion
         motion:

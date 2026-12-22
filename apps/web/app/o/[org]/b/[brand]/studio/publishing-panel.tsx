@@ -12,11 +12,13 @@ import {
   POST_KPI_LABEL,
   RESCHEDULABLE,
   attemptsText,
+  changeBadge,
   changeText,
   destinations,
   inZone,
   localInput,
   postCopy,
+  retryAt,
   postMedia,
   publicationStatus,
   supersededIds,
@@ -157,7 +159,7 @@ function ChangePost({
     <section className="flex flex-col gap-2" data-testid="post-changes">
       {showLatest && line ? (
         <span className="flex items-center gap-1" data-testid="post-change">
-          <Badge tone={line.tone}>{latest?.kind === "delete" ? "delete" : "edit"}</Badge>
+          {latest ? <Badge tone={changeBadge(latest).tone}>{changeBadge(latest).label}</Badge> : null}
           <span>{line.text}</span>
         </span>
       ) : null}
@@ -334,7 +336,13 @@ export function PublishingPanel({
                 >
                   <input type="hidden" name="integration_account_id" value={p.integration_account_id ?? ""} />
                   <Field id={`again-${p.id}`} label={`New time (${timeZone})`}>
-                    <Input id={`again-${p.id}`} name="scheduled_local" type="datetime-local" required />
+                    <Input
+                      id={`again-${p.id}`}
+                      name="scheduled_local"
+                      type="datetime-local"
+                      required
+                      defaultValue={retryAt(new Date(), timeZone)}
+                    />
                   </Field>
                 </ActionForm>
               ) : null}

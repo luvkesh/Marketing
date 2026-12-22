@@ -24,7 +24,7 @@ import { defaultWindow } from "@/lib/periods";
 
 import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
-import { dateTime } from "@/lib/when";
+import { dateTime, todayIn } from "@/lib/when";
 
 
 export default async function Integrations({ params }: { params: Promise<{ org: string; brand: string }> }) {
@@ -47,6 +47,8 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
   const window = defaultWindow(new Date());
+  // The platform has no numbers for days still to come.
+  const today = todayIn(zone);
   const offers = connectOffers(connectors);
   const connectedCount = new Map<string, number>();
   for (const a of accounts) {
@@ -137,7 +139,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     <summary className="cursor-pointer text-[13px] font-medium text-accent">Sync numbers</summary>
                     <p className="mt-2 text-[13px] text-fg-muted">Read this account&apos;s numbers for the days you choose.</p>
                     <div className="mt-3">
-                      <ActionForm action={syncAccount.bind(null, org, brand, a.id)} submitLabel="Sync now" variant="secondary">
+                      <ActionForm action={syncAccount.bind(null, org, brand, a.id, zone)} submitLabel="Sync now" variant="secondary">
                         <div className="grid gap-3 sm:grid-cols-3">
                           <Field id={`resource-${a.id}`} label="Data">
                             <Select id={`resource-${a.id}`} name="resource" defaultValue={resources[0]}>
@@ -149,10 +151,10 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                             </Select>
                           </Field>
                           <Field id={`from-${a.id}`} label="From">
-                            <Input id={`from-${a.id}`} name="window_start" type="date" defaultValue={window.start} required />
+                            <Input id={`from-${a.id}`} name="window_start" type="date" defaultValue={window.start} max={today} required />
                           </Field>
                           <Field id={`to-${a.id}`} label="To">
-                            <Input id={`to-${a.id}`} name="window_end" type="date" defaultValue={window.end} required />
+                            <Input id={`to-${a.id}`} name="window_end" type="date" defaultValue={window.end} max={today} required />
                           </Field>
                         </div>
                       </ActionForm>

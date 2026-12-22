@@ -19,7 +19,8 @@ import {
   reasonText,
   requestSummary,
   STATUS_LABEL,
-  STATUS_TONE,
+  statusBadge,
+  contentHeading,
   timeLeft,
   withdrawn,
 } from "@/lib/approvals";
@@ -88,7 +89,7 @@ export default async function ApprovalRequest({
       <div className="flex max-w-xl flex-col gap-3">
         <Card role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>
+            <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
             {a.status === "pending" ? (
               <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, new Date())}</span>
             ) : null}
@@ -142,7 +143,7 @@ export default async function ApprovalRequest({
           </dl>
           {/* A heading and spacing, not a second box inside the card (owner rule). */}
           <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">What you are approving</h2>
+            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">{contentHeading(a.status)}</h2>
             {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
             <dl className="flex flex-col gap-2 text-sm">
               {content.map(([k, v], i) => (
@@ -155,18 +156,19 @@ export default async function ApprovalRequest({
           </section>
           {a.status !== "pending" ? (
             <InlineAlert tone="info" title={`This request is ${withdrawn(a) ? "withdrawn" : STATUS_LABEL[a.status].toLowerCase()}. There is nothing left to decide.`} />
-          ) : !canDecide ? (
-            <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
           ) : ownRequest(request, me.id) && a.you_may_self_approve ? (
             <div className="flex flex-col gap-4">
               <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id="self-approve" />
               <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
             </div>
           ) : ownRequest(request, me.id) ? (
+            // The asker may always withdraw, also without the right to decide others' requests.
             <div className="flex flex-col gap-3">
               <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
               <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
             </div>
+          ) : !canDecide ? (
+            <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
           ) : (
             <div className="flex flex-col gap-4">
               <ActionForm

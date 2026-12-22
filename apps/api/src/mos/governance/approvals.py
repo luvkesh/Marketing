@@ -241,12 +241,14 @@ async def decide(
     )
     if row is None or hidden:
         raise not_found("approval")
-    if row.required_permission not in ctx.permissions:
-        raise forbidden(row.required_permission)
     request = await session.get(ActionRequest, row.action_request_id)
     assert request is not None  # noqa: S101 (foreign key)
-    # Creator is not the final reviewer (CLAUDE.md constraint 12), unless nobody else can be.
     own = is_own(request, ctx.user_id)
+    # The asker may always withdraw their own request, even without the permission to
+    # decide others' (a marketer's); anything else needs the request's permission.
+    if not (own and not approve) and row.required_permission not in ctx.permissions:
+        raise forbidden(row.required_permission)
+    # Creator is not the final reviewer (CLAUDE.md constraint 12), unless nobody else can be.
     if own and approve and not self_approve:
         raise ProblemError(
             403,

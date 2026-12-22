@@ -33,16 +33,18 @@ async def org(client: AsyncClient) -> Org:
     return Org(owner, UUID(created["id"]), UUID(brand), await user_id_of(client, owner))
 
 
-async def own_request(test_db: DbHandles, org: Org, key: str = "mine-1") -> Approval:
-    """A request the owner asked for, waiting for approval (recorded by hand, as in
-    tests/test_approvals.py)."""
+async def own_request(
+    test_db: DbHandles, org: Org, key: str = "mine-1", requester: UUID | None = None
+) -> Approval:
+    """A request the owner (or ``requester``) asked for, waiting for approval (recorded by
+    hand, as in tests/test_approvals.py)."""
     ctx = org.ctx()
     async with tenant_session(ctx, test_db.app_maker) as session:
         mine = ActionRequest(
             organization_id=org.org_id,
             brand_id=org.brand_id,
             requester_type="user",
-            requester_ref=str(org.owner_id),
+            requester_ref=str(requester or org.owner_id),
             department="organic_social",
             action_type="content.publish",
             payload={"text": "Written by the owner"},
@@ -148,6 +150,90 @@ async def test_the_asker_withdraws_their_own_request(
     assert entry is not None
     assert entry.data["withdrawn"] is True
     assert "self_approved" not in entry.data
+
+
+async def test_a_marketer_withdraws_their_own_request_but_decides_nothing_else(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """A requester without ``approvals.decide`` may still take their own request back, and
+    only that: approving it, or turning down someone else's, stays refused."""
+    marketer, _ = await add_member(test_db, org.org_id, org.owner_id, "marketer", [org.brand_id])
+    marketer_id = await user_id_of(client, marketer)
+    theirs = await own_request(test_db, org, "theirs-1", requester=marketer_id)
+    owners = await own_request(test_db, org, "owners-1")
+
+    approve = await client.post(
+        decision_url(org, theirs.id),
+        json={"decision": "approve", "self_approve": True},
+        headers=auth(marketer),
+    )
+    assert approve.status_code == 403
+    others = await client.post(
+        decision_url(org, owners.id),
+        json={"decision": "reject", "comment": "Not mine to stop"},
+        headers=auth(marketer),
+    )
+    assert others.status_code == 403
+    no_reason = await client.post(
+        decision_url(org, theirs.id), json={"decision": "reject"}, headers=auth(marketer)
+    )
+    assert (no_reason.status_code, no_reason.json()["code"]) == (422, "validation_failed")
+
+    done = await client.post(
+        decision_url(org, theirs.id),
+        json={"decision": "reject", "comment": "Not needed any more"},
+        headers=auth(marketer),
+    )
+    assert done.status_code == 200, done.text
+    assert (done.json()["status"], done.json()["decided_by"]) == ("rejected", str(marketer_id))
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        entry = await session.scalar(
+            select(AuditEvent).where(
+                AuditEvent.action == "governance.approval.rejected",
+                AuditEvent.entity_id == theirs.id,
+            )
+        )
+    assert entry is not None
+    assert entry.data["withdrawn"] is True
+
+
+async def test_withdrawing_stays_inside_the_organization_and_brand(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """Isolation: the asker's request cannot be reached through another organization or a
+    brand the caller cannot see, and nobody else can withdraw it in their name."""
+    marketer, _ = await add_member(test_db, org.org_id, org.owner_id, "marketer", [org.brand_id])
+    theirs = await own_request(
+        test_db, org, "theirs-2", requester=await user_id_of(client, marketer)
+    )
+    body = {"decision": "reject", "comment": "Take it back"}
+
+    # Another organization's owner, with that organization's own brand in the path.
+    stranger = new_sub()
+    other = await new_org(client, stranger)
+    other_brand = await first_brand(client, stranger, other["id"])
+    across = await client.post(
+        f"/api/v1/orgs/{other['id']}/brands/{other_brand}/approvals/{theirs.id}/decision",
+        json=body,
+        headers=auth(stranger),
+    )
+    assert across.status_code == 404
+    # The stranger with this organization's path is not a member.
+    outside = await client.post(decision_url(org, theirs.id), json=body, headers=auth(stranger))
+    assert outside.status_code in (403, 404)
+    # A marketer of this organization who cannot see the brand.
+    created = await client.post(
+        f"{org.base}/brands", json={"name": "Second shop"}, headers=auth(org.owner)
+    )
+    second = UUID(created.json()["id"])
+    elsewhere, _ = await add_member(test_db, org.org_id, org.owner_id, "marketer", [second])
+    blind = await client.post(decision_url(org, theirs.id), json=body, headers=auth(elsewhere))
+    assert blind.status_code in (403, 404)
+    # The request is still waiting.
+    still = await client.get(
+        f"{org.base}/brands/{org.brand_id}/approvals/{theirs.id}", headers=auth(org.owner)
+    )
+    assert still.json()["status"] == "pending"
 
 
 async def test_someone_else_who_may_approve_takes_the_exception_away(

@@ -27,7 +27,8 @@ import {
   reasonText,
   referenceEntries,
   STATUS_LABEL,
-  STATUS_TONE,
+  statusBadge,
+  contentHeading,
   statusFrom,
   timeLeft,
   TOGETHER_FORM,
@@ -253,7 +254,7 @@ export default async function Approvals({
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-medium">{label}</h2>
-                <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>
+                <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
                 {a.status === "pending" ? (
                   <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
                 ) : null}
@@ -312,7 +313,7 @@ export default async function Approvals({
               </dl>
               {/* A heading and spacing, not a second box inside the card (owner rule). */}
               <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-                <h3 className="mb-2 text-[13px] font-medium text-fg-muted">What you are approving</h3>
+                <h3 className="mb-2 text-[13px] font-medium text-fg-muted">{contentHeading(a.status)}</h3>
                 {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
                 <dl className="flex flex-col gap-2 text-sm">
                   {content.map(([k, v], i) => (
@@ -352,9 +353,7 @@ export default async function Approvals({
                   </dd>
                 </dl>
               </Disclosure>
-              {a.status === "pending" && !canDecide ? (
-                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
-              ) : a.status === "pending" && mine(a) && a.you_may_self_approve ? (
+              {a.status === "pending" && mine(a) && a.you_may_self_approve ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id={`self-${a.id}`} />
                   <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id={`withdraw-${a.id}`} />
@@ -364,6 +363,8 @@ export default async function Approvals({
                   <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
                   <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id={`withdraw-${a.id}`} />
                 </div>
+              ) : a.status === "pending" && !canDecide ? (
+                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
               ) : null}
               {together && a.status === "pending" && a.low_risk && !mine(a) ? (
                 <label className="flex items-center gap-2 text-sm">

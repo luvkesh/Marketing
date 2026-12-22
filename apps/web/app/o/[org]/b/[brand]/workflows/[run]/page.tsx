@@ -14,6 +14,7 @@ import {
   personStepOpen,
   runLabel,
   spendLabel,
+  startedBy,
   stateLabel,
   stateTone,
   taskLabel,
@@ -81,7 +82,7 @@ export default async function WorkflowRun({
             ) : null}
             <dt className="text-fg-muted">Started by</dt>
             <dd>
-              {stateLabel(run.trigger_type)}
+              {startedBy(run)}
               {run.trigger_ref ? ` (${run.trigger_ref})` : ""}
             </dd>
             <dt className="text-fg-muted">Started</dt>

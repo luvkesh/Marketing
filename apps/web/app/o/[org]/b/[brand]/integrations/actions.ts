@@ -8,8 +8,9 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { config } from "@/lib/config";
 import { type FormState, problemState, text } from "@/lib/form";
-import { connectAllText, fieldsInvalidText, platformLabel, syncSummary } from "@/lib/integrations";
+import { connectAllText, fieldsInvalidText, platformLabel, syncSummary, syncWindowError } from "@/lib/integrations";
 import { PLATFORM_CALLBACK_PATH, PLATFORM_SIGN_IN_COOKIE, type PlatformSignIn, seal } from "@/lib/session";
+import { todayIn } from "@/lib/when";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/integrations`;
 const signInPage = (org: string, brand: string, signIn: string) => `${base(org, brand)}/sign-ins/${signIn}`;
@@ -166,12 +167,13 @@ export async function syncAccount(
   org: string,
   brand: string,
   account: string,
+  timeZone: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   const [start, end] = [text(form, "window_start"), text(form, "window_end")];
-  // ISO dates compare as text: a sync cannot end before it starts.
-  if (start && end && end < start) return { error: "The end date is before the start date." };
+  const wrong = syncWindowError(start, end, todayIn(timeZone));
+  if (wrong) return { error: wrong };
   const client = await api(base(org, brand));
   const resource = text(form, "resource");
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/sync", {

@@ -15,6 +15,7 @@ import {
   statusTone,
   syncSummary,
   tokenConnectable,
+  syncWindowError,
 } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
@@ -154,5 +155,14 @@ describe("connect tiles", () => {
     expect(platformBrings("something_new")).toBe("Numbers and posts for this platform.");
     expect(signInPick("facebook_pages")).toBe("Page");
     expect(signInPick("instagram")).toBe("account");
+  });
+});
+
+describe("syncWindowError", () => {
+  it("refuses a reversed range and one that starts after today", () => {
+    expect(syncWindowError("2026-12-01", "2026-12-21", "2026-12-22")).toBeNull();
+    expect(syncWindowError("2026-12-22", "2026-12-22", "2026-12-22")).toBeNull();
+    expect(syncWindowError("2026-12-10", "2026-12-01", "2026-12-22")).toBe("The end date is before the start date.");
+    expect(syncWindowError("2027-01-01", "2027-01-05", "2026-12-22")).toBe("The start date is still to come. Pick a day up to today.");
   });
 });

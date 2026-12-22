@@ -239,3 +239,25 @@ def test_the_escalation_rule(text: str, because: str | None) -> None:
     assert (match.because() if match else None) == (
         f"escalation_terms@1: {because}" if because else None
     )
+
+
+async def test_a_sync_that_starts_after_today_is_refused(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """No platform has numbers for days still to come (w1 #8); today itself is allowed."""
+    pub, _ = await published(t, test_db, s3_store)
+    account = pub["integration_account_id"]
+    soon = datetime.now(UTC).date() + timedelta(days=10)
+    future = {
+        "resource": POST_COMMENTS,
+        "window_start": str(soon),
+        "window_end": str(soon + timedelta(days=4)),
+    }
+    refused = await t.call("owner", "POST", f"/integrations/{account}/sync", future)
+    assert (refused.status_code, refused.json()["code"]) == (422, "validation_failed")
+    today = datetime.now(UTC).date()
+    window = {"resource": POST_COMMENTS, "window_start": str(today), "window_end": str(today)}
+    assert (await t.call("owner", "POST", f"/integrations/{account}/sync", window)).status_code in (
+        200,
+        201,
+    )

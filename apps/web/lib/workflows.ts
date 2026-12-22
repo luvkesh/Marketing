@@ -94,6 +94,20 @@ export function stateLabel(state: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/**
+ * Who or what started a run, in words. A run started by hand names a person only when a
+ * person's account started it (`created_by` "user:<id>"); a seeded or system run says so
+ * instead of "A person" (t1 #8).
+ */
+export function startedBy(run: { trigger_type: string; created_by: string }): string {
+  if (run.trigger_type === "schedule" || run.trigger_type === "event") return stateLabel(run.trigger_type);
+  const [kind, id] = run.created_by.split(":", 2);
+  const someone = id !== undefined && id !== "" && id !== "None" && id !== "null";
+  if (kind === "user" && someone) return "A person";
+  if (kind === "agent" && someone) return "An AI teammate";
+  return "The system";
+}
+
 /** "weekly_review", 1 → "Weekly review (version 1)". */
 export function runLabel(key: string, version: number): string {
   return `${stateLabel(key.replaceAll(".", " "))} (version ${version})`;

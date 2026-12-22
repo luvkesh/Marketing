@@ -1,7 +1,7 @@
 """Integrations: available connectors, a brand's connected accounts, and connecting a
 platform with a person's sign-in (backlog 2.5.x)."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -361,6 +361,10 @@ async def sync(
 ) -> SyncOut:
     if body.window_end < body.window_start:
         raise ProblemError(422, "validation_failed", "window_end is before window_start")
+    # No platform has numbers for days still to come. "Today" is the latest date anywhere
+    # (UTC+14), so a brand ahead of UTC can still sync its own today.
+    if body.window_start > (datetime.now(UTC) + timedelta(hours=14)).date():
+        raise ProblemError(422, "validation_failed", "window_start is in the future")
     window = SyncWindow(body.window_start, body.window_end)
     async with tenant_session(s.ctx, maker) as session:
         row = await service.get_account(session, s.brand_id, account_id)

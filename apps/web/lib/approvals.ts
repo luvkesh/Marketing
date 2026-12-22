@@ -228,6 +228,20 @@ export function withdrawn(a: {
   );
 }
 
+/**
+ * The badge on a request: a withdrawn request says so in a neutral tone, not "Rejected" in
+ * red (it sits under Rejected, as the API files it there).
+ */
+export function statusBadge(a: Parameters<typeof withdrawn>[0] & { status: ApprovalStatus }): { label: string; tone: Tone } {
+  if (withdrawn(a)) return { label: "Withdrawn", tone: "neutral" };
+  return { label: STATUS_LABEL[a.status], tone: STATUS_TONE[a.status] };
+}
+
+/** The heading over a request's content: what is being approved, or what was asked for once closed. */
+export function contentHeading(status: ApprovalStatus): string {
+  return status === "pending" ? "What you are approving" : "What was asked for";
+}
+
 /** The label of the row that says how a request closed. */
 export function closedLabel(a: Parameters<typeof withdrawn>[0]): string {
   if (withdrawn(a)) return "Withdrawn";

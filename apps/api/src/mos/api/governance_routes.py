@@ -877,9 +877,11 @@ class DecisionIn(BaseModel):
 
 @router.post("/brands/{brand_id}/approvals/{approval_id}/decision", response_model=ApprovalOut)
 async def decide_approval(
-    approval_id: UUID, body: DecisionIn, s: BrandDecide, maker: Maker
+    approval_id: UUID, body: DecisionIn, s: BrandRead, maker: Maker
 ) -> ApprovalOut:
-    """403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says
+    """Needs the request's permission (``approvals.decide``), except that the person who
+    asked may always turn their own request down (withdraw it). 403
+    ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says
     whether you may approve it yourself with ``self_approve``); 403
     ``other_approver_exists`` when you tick ``self_approve`` but someone else can decide."""
     async with tenant_session(s.ctx, maker) as session:

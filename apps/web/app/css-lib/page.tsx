@@ -307,6 +307,9 @@ export default function CssLibrary() {
             <Field id="lib-currency-empty" label="Currency that may be left empty" hint="emptyLabel adds the empty choice at the top of the list.">
               <CurrencyPicker id="lib-currency-empty" name="lib_currency_empty" emptyLabel="Not money" describedBy="lib-currency-empty-hint" />
             </Field>
+            <Field id="lib-when" label="Date and time that may be left empty (mos-date)" hint="Input with a date or time type. While it is empty its text is hidden (data-empty), as Safari would show today at 12:30 PM.">
+              <Input id="lib-when" type="datetime-local" />
+            </Field>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />
             </Field>

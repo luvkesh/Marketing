@@ -15,6 +15,8 @@ import {
   togetherProblem,
   waitingTile,
   withdrawn,
+  statusBadge,
+  contentHeading,
   referenceEntries,
   requesterLabel,
   statusFrom,
@@ -235,5 +237,18 @@ describe("Home's approvals tile", () => {
     expect(requestExcerpt({ title: "Title first", text: "body" })).toBe("Title first");
     expect(requestExcerpt({ text: "word ".repeat(20) }, 10)).toBe("word word…");
     expect(requestExcerpt({ budget_minor: 5 })).toBeNull();
+  });
+});
+
+describe("a closed request's badge and heading", () => {
+  const request = { requester_type: "user", requester_ref: "u1" };
+  it("badges a withdrawn request Withdrawn, in a neutral tone", () => {
+    expect(statusBadge({ status: "rejected", decided_by: "u1", action_request: request })).toEqual({ label: "Withdrawn", tone: "neutral" });
+    expect(statusBadge({ status: "rejected", decided_by: "u2", action_request: request })).toEqual({ label: "Rejected", tone: "danger" });
+    expect(statusBadge({ status: "pending", decided_by: null, action_request: request })).toEqual({ label: "Waiting", tone: "warning" });
+  });
+  it("says what was asked for once the request is closed", () => {
+    expect(contentHeading("pending")).toBe("What you are approving");
+    expect(contentHeading("approved")).toBe("What was asked for");
   });
 });

@@ -306,3 +306,13 @@ export function connectAllText(connected: readonly string[], already: readonly s
   if (already.length) parts.push(`${already.join(", ")} ${already.length === 1 ? "was" : "were"} already connected.`);
   return parts.join(" ") || "Nothing to connect.";
 }
+
+/**
+ * What is wrong with a sync's dates, or null: a sync cannot end before it starts, and the
+ * platform has no numbers for days still to come (w1 #8). ISO dates compare as text.
+ */
+export function syncWindowError(start: string, end: string, today: string): string | null {
+  if (start && end && end < start) return "The end date is before the start date.";
+  if (start && start > today) return "The start date is still to come. Pick a day up to today.";
+  return null;
+}

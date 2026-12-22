@@ -10,6 +10,7 @@ import {
   runStatusFrom,
   type RunTask,
   spendLabel,
+  startedBy,
   stateLabel,
   stateTone,
   taskCounts,
@@ -109,5 +110,16 @@ describe("workflow run helpers", () => {
     expect(executionLabel(task("a", "analyse", 1, [], { executions: 1, last_execution_status: "succeeded" }))).toBe(
       "1 run, last succeeded",
     );
+  });
+});
+
+describe("startedBy", () => {
+  it("names a person only when a person's account started the run", () => {
+    expect(startedBy({ trigger_type: "manual", created_by: "user:01a29dfc-75cb-74b8-bfad-547e30d20c2d" })).toBe("A person");
+    expect(startedBy({ trigger_type: "manual", created_by: "system:None" })).toBe("The system");
+    expect(startedBy({ trigger_type: "api", created_by: "system:None" })).toBe("The system");
+    expect(startedBy({ trigger_type: "manual", created_by: "agent:planner" })).toBe("An AI teammate");
+    expect(startedBy({ trigger_type: "schedule", created_by: "system:None" })).toBe("A schedule");
+    expect(startedBy({ trigger_type: "event", created_by: "user:x" })).toBe("Something that happened");
   });
 });

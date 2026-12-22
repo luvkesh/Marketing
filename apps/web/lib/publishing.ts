@@ -84,6 +84,17 @@ export function localInput(iso: string, timeZone: string): string {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
+/**
+ * The time "Try again at" starts with: a quarter of an hour from now, on the next five
+ * minutes, in the brand's time zone. An empty field there looked filled in on Safari and
+ * then asked to be filled (w1 #3), and a near time is what a retry usually wants.
+ */
+export function retryAt(now: Date, timeZone: string): string {
+  const step = 5 * 60_000;
+  const at = Math.ceil((now.getTime() + 15 * 60_000) / step) * step;
+  return localInput(new Date(at).toISOString(), timeZone);
+}
+
 interface AccountFormats {
   account_id: string;
   display_name: string;
@@ -286,6 +297,27 @@ export function changeText(change: Change, version: number | null): { text: stri
       return { text: `${what} failed: ${change.reason ?? "no reason given"}`, tone: "danger" };
     default:
       return { text: `${what}: ${change.status.replaceAll("_", " ")}.`, tone: "neutral" };
+  }
+}
+
+/**
+ * The badge before a change's line: where it is, in a word, never the raw kind ("delete").
+ * A finished delete is neutral: a post taken down is not good news in green.
+ */
+export function changeBadge(change: Change): { label: string; tone: Tone } {
+  switch (change.status) {
+    case "queued":
+      return { label: "On its way", tone: "info" };
+    case "awaiting_approval":
+      return { label: "Waiting", tone: "warning" };
+    case "unknown":
+      return { label: "Checking", tone: "warning" };
+    case "done":
+      return change.kind === "delete" ? { label: "Taken down", tone: "neutral" } : { label: "Updated", tone: "success" };
+    case "failed":
+      return { label: "Failed", tone: "danger" };
+    default:
+      return { label: change.kind === "delete" ? "Take down" : "Update", tone: "neutral" };
   }
 }
 

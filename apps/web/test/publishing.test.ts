@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   CHANGE_OPEN,
+  changeBadge,
   changeText,
   attemptsText,
   byUrgency,
   destinations,
   inZone,
   localInput,
+  retryAt,
   needingAttention,
   postCopy,
   postMarks,
@@ -149,5 +151,22 @@ describe("changeText", () => {
       tone: "danger",
     });
     expect([...CHANGE_OPEN].sort()).toEqual(["awaiting_approval", "queued", "unknown"]);
+  });
+});
+
+describe("Try again at", () => {
+  it("starts a quarter of an hour ahead, on the next five minutes, in the brand's zone", () => {
+    expect(retryAt(new Date("2027-01-05T04:31:10Z"), "Asia/Kolkata")).toBe("2027-01-05T10:20");
+    expect(retryAt(new Date("2027-01-05T04:30:00Z"), "Asia/Kolkata")).toBe("2027-01-05T10:15");
+  });
+});
+
+describe("changeBadge", () => {
+  const change = (kind: string, status: string) => ({ kind, status, reason: null, attempts: 0 });
+  it("names where a change is in a word, never its raw kind", () => {
+    expect(changeBadge(change("delete", "done"))).toEqual({ label: "Taken down", tone: "neutral" });
+    expect(changeBadge(change("delete", "queued"))).toEqual({ label: "On its way", tone: "info" });
+    expect(changeBadge(change("edit", "done"))).toEqual({ label: "Updated", tone: "success" });
+    expect(changeBadge(change("edit", "failed")).label).toBe("Failed");
   });
 });

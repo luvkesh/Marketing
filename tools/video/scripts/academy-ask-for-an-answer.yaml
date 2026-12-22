@@ -3,10 +3,10 @@ id: academy-ask-for-an-answer
 kind: academy
 title:
   en: "Ask a question that ends in a decision"
-  hi: "ऐसा सवाल पूछिए जिसका जवाब एक फ़ैसला हो"
+  hi: "ऐसा सवाल पूछिए जो एक फ़ैसले पर ख़त्म हो"
 summary:
-  en: "Ten tips are not an answer. Turn a business worry into one question with a decision, a time frame and the data to use, then read AutoGrow X's reply like a director: the numbers it rests on, the page it points to, and the request that waits for your Confirm."
-  hi: "दस टिप्स जवाब नहीं होते। कारोबार की एक चिंता को ऐसे सवाल में बदलिए जिसमें फ़ैसला, समय और इस्तेमाल होने वाला डेटा हो, फिर AutoGrow X का जवाब डायरेक्टर की तरह पढ़िए: किन आँकड़ों पर टिका है, किस पेज पर ले जाता है, और कौन-सी रिक्वेस्ट आपके Confirm का इंतज़ार करती है।"
+  en: "AutoGrow X would rather hold a reply back than show you a number it cannot check. Turn a business worry into one question that asks for a decision, then read the reply like a director: the numbers behind it, what it cannot see, and the request that waits for your Confirm."
+  hi: "AutoGrow X ऐसा आँकड़ा दिखाने के बजाय पूरा जवाब रोक लेता है जिसे वह जाँच न सके। अपनी चिंता को ऐसे एक सवाल में बदलिए जो फ़ैसला माँगे, फिर जवाब डायरेक्टर की तरह पढ़िए: उसके पीछे के आँकड़े, उसे क्या नहीं दिखता, और वह रिक्वेस्ट जो आपके Confirm का इंतज़ार करती है।"
 languages: [en, hi]
 fixture: demo-business
 music: bright
@@ -17,27 +17,64 @@ sources:
 
 chapters:
   - id: challenge
-    title: { en: "Ten tips, zero decisions", hi: "दस टिप्स, एक भी फ़ैसला नहीं" }
+    title: { en: "An AI that would rather say nothing", hi: "एक AI जो चुप रहना बेहतर समझता है" }
     scenes:
       - id: hook
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "Asking AI for help", hi: "AI से मदद माँगना" }
+            kicker: { en: "Inside AutoGrow X", hi: "AutoGrow X के अंदर" }
+            lines:
+              - { text: { en: "An AI wrote an answer.", hi: "एक AI ने जवाब लिखा।" }, line: 0 }
+              - { text: { en: "Then the app refused to show it.", hi: "फिर ऐप ने उसे दिखाने से मना कर दिया।" }, accent: { en: refused to show it, hi: दिखाने से मना कर दिया }, line: 1 }
+        say:
+          - en: An AI wrote an answer for a business owner.
+            hi: एक AI ने एक बिज़नेस के मालिक के लिए जवाब लिखा।
+            speak: { hi: "एक ए आई ने एक बिज़नेस के मालिक के लिए जवाब लिखा।" }
+          - en: Then the app checked the numbers in it, and refused to show the answer!
+            hi: फिर ऐप ने उसके आँकड़े जाँचे, और जवाब दिखाने से ही मना कर दिया!
+      - id: held
+        type: app
+        route: /ask
+        setup:
+          - { do: type, target: { label: Message the assistant }, text: "How many enquiries did we get for May trips last month?" }
+          - { do: press, key: Enter }
+          - { do: wait, ms: 2500 }
+          - { do: py, script: tests/e2e_assistant_turn.py, args: ["{org}", "{brand}", held] }
+          - { do: wait, target: { text: "Held back", exact: true } }
+        caption: { en: "Ask: a reply the app held back", hi: "Ask: वह जवाब जो ऐप ने रोक लिया" }
+        say:
+          - en: Here it is, on Ask. The owner of Sunrise Holidays asked how many enquiries came in.
+            hi: यह रहा, Ask पर। Sunrise Holidays के मालिक ने पूछा था कि कितनी पूछताछ आई।
+            speak: { hi: "यह रहा, आस्क पर। सनराइज़ हॉलिडेज़ के मालिक ने पूछा था कि कितनी पूछताछ आई।" }
+          - en: The reply had a number the app could not check against the business's own data. So it held the whole reply back, and said so.
+            hi: जवाब में एक ऐसा आँकड़ा था जिसे ऐप बिज़नेस के अपने डेटा से जाँच नहीं सका। तो उसने पूरा जवाब रोक लिया, और साफ़ बता भी दिया।
+          - en: No guess dressed up as a fact. That is the kind of assistant you can direct.
+            hi: अंदाज़े को तथ्य बनाकर नहीं दिखाया। ऐसे ही असिस्टेंट को आप भरोसे के साथ दिशा दे सकते हैं।
+        steps:
+          - { do: click, target: { role: link, name: "How many enquiries did we get for May trips last month?" }, line: 0 }
+          - { do: ring, target: { text: "Held back", exact: true }, line: 1 }
+          - { do: ring, target: { text: "My answer had a number I could not check against your data" }, line: 1 }
+      - id: tips
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Most AI tools", hi: "ज़्यादातर AI टूल" }
             lines:
               - { text: { en: "“How do I get more bookings?”", hi: "“ज़्यादा बुकिंग कैसे मिलें?”" }, line: 0 }
-              - { text: { en: "Ten tips. Zero decisions.", hi: "दस टिप्स। फ़ैसला एक भी नहीं।" }, accent: { en: Zero decisions, hi: फ़ैसला एक भी नहीं }, line: 1 }
-              - { text: { en: "One better question fixes it.", hi: "एक बेहतर सवाल, और बात बन गई।" }, small: true, line: 2 }
+              - { text: { en: "A confident list. Zero decisions.", hi: "एक लंबी लिस्ट। फ़ैसला एक भी नहीं।" }, accent: { en: Zero decisions, hi: फ़ैसला एक भी नहीं }, line: 1 }
+              - { text: { en: "The fix is a sharper question.", hi: "इलाज है ज़्यादा पैना सवाल।" }, small: true, line: 2 }
         say:
-          - en: Ask any AI how to get more bookings, and you get ten tips in four seconds.
-            hi: किसी भी AI से पूछिए कि ज़्यादा बुकिंग कैसे मिलें, और चार सेकंड में दस टिप्स मिल जाएँगी।
-            speak: { hi: "किसी भी ए आई से पूछिए कि ज़्यादा बुकिंग कैसे मिलें, और चार सेकंड में दस टिप्स मिल जाएँगी।" }
-          - en: Post more often. Try Reels. Run a discount. All true, and none of them tells you what to do on Monday morning!
-            hi: ज़्यादा पोस्ट कीजिए। रील्स आज़माइए। डिस्काउंट दीजिए। सब सही है, पर इनमें से कोई नहीं बताता कि सोमवार सुबह करना क्या है!
-          - en: The problem is not the AI. It is the question. And one better question fixes it.
-            hi: दिक़्क़त AI में नहीं है। सवाल में है। और एक बेहतर सवाल से बात बन जाती है।
-            speak: { hi: "दिक़्क़त ए आई में नहीं है। सवाल में है। और एक बेहतर सवाल से बात बन जाती है।" }
+          - en: Most AI tools would rather sound sure. Ask how to get more bookings, and you get a confident list. Post more. Try Reels. Run a discount.
+            hi: ज़्यादातर AI टूल भरोसे से बोलना पसंद करते हैं। पूछिए कि ज़्यादा बुकिंग कैसे मिलें, तो एक लंबी लिस्ट मिल जाती है। ज़्यादा पोस्ट कीजिए। रील्स आज़माइए। डिस्काउंट दीजिए।
+            speak: { hi: "ज़्यादातर ए आई टूल भरोसे से बोलना पसंद करते हैं। पूछिए कि ज़्यादा बुकिंग कैसे मिलें, तो एक लंबी लिस्ट मिल जाती है। ज़्यादा पोस्ट कीजिए। रील्स आज़माइए। डिस्काउंट दीजिए।" }
+          - en: None of it tells you what to do on Monday morning.
+            hi: पर इनमें से कोई नहीं बताता कि सोमवार सुबह करना क्या है।
+          - en: The fix is not a smarter AI. It is a sharper question. One that ends in a decision.
+            hi: इलाज ज़्यादा होशियार AI नहीं है। इलाज है ज़्यादा पैना सवाल। ऐसा सवाल जो एक फ़ैसले पर ख़त्म हो।
+            speak: { hi: "इलाज ज़्यादा होशियार ए आई नहीं है। इलाज है ज़्यादा पैना सवाल। ऐसा सवाल जो एक फ़ैसले पर ख़त्म हो।" }
       - id: sunrise-drop
         type: motion
         motion:
@@ -46,22 +83,22 @@ chapters:
             kicker: { en: "Sunrise Holidays, this month", hi: "Sunrise Holidays, इस महीने" }
             title: { en: "Enquiries for May trips", hi: "मई की यात्राओं की पूछताछ" }
             value: 27
-            label: { en: "enquiries this month, down from 42", hi: "पूछताछ इस महीने, पिछली बार 42 थीं" }
-            accent: { en: "down from 42", hi: "पिछली बार 42" }
+            label: { en: "enquiries this month, down from 42", hi: "पूछताछ इस महीने, पिछले महीने 42 थीं" }
+            accent: { en: "down from 42", hi: "पिछले महीने 42" }
             line: 0
             bars:
               - { label: { en: "Last month", hi: "पिछला महीना" }, value: 42, text: { en: "42", hi: "42" }, line: 0 }
-              - { label: { en: "This month", hi: "इस महीने" }, value: 27, text: { en: "27", hi: "27" }, best: true, line: 1 }
+              - { label: { en: "This month", hi: "इस महीने" }, value: 27, text: { en: "27", hi: "27" }, best: true, line: 0 }
             source: "Example business, example numbers"
         say:
-          - en: Our example business, Sunrise Holidays, has a real worry. Enquiries for May trips fell from forty-two last month to twenty-seven. These are example numbers.
-            hi: हमारे उदाहरण वाले बिज़नेस, Sunrise Holidays, की चिंता असली है। मई की यात्राओं की पूछताछ पिछले महीने बयालीस थी, इस महीने सत्ताईस रह गई। ये उदाहरण के आँकड़े हैं।
-            speak: { hi: "हमारे उदाहरण वाले बिज़नेस, सनराइज़ हॉलिडेज़, की चिंता असली है। मई की यात्राओं की पूछताछ पिछले महीने बयालीस थी, इस महीने सत्ताईस रह गई। ये उदाहरण के आँकड़े हैं।" }
-          - en: The owner has fifteen minutes before a team call, and needs one thing to do this week. Not a lecture on marketing.
-            hi: मालिक के पास टीम कॉल से पहले पंद्रह मिनट हैं, और उसे इस हफ़्ते करने के लिए एक काम चाहिए। मार्केटिंग पर भाषण नहीं।
+          - en: Here is your worry at Sunrise Holidays. Enquiries for May trips fell from forty-two last month to twenty-seven this month. These are example numbers.
+            hi: Sunrise Holidays में आपकी चिंता यह है। मई की यात्राओं की पूछताछ पिछले महीने बयालीस थी, इस महीने सत्ताईस रह गई। ये उदाहरण के आँकड़े हैं।
+            speak: { hi: "सनराइज़ हॉलिडेज़ में आपकी चिंता यह है। मई की यात्राओं की पूछताछ पिछले महीने बयालीस थी, इस महीने सत्ताईस रह गई। ये उदाहरण के आँकड़े हैं।" }
+          - en: The fifteenth of April is coming. You have fifteen minutes today, and you need one thing to do this week.
+            hi: पंद्रह अप्रैल पास आ रही है। आज आपके पास पंद्रह मिनट हैं, और इस हफ़्ते करने के लिए एक काम चाहिए।
 
   - id: concept
-    title: { en: "What makes an answer actionable", hi: "जवाब काम का कब होता है" }
+    title: { en: "Advice or an answer?", hi: "सलाह, या जवाब?" }
     scenes:
       - id: four-parts
         type: motion
@@ -71,21 +108,21 @@ chapters:
             title: { en: "An answer you can act on", hi: "ऐसा जवाब जिस पर काम हो सके" }
             steps:
               - { icon: target, title: { en: One next step, hi: एक अगला कदम }, note: { en: "Not ten ideas", hi: "दस आइडिया नहीं" }, best: true, line: 0 }
-              - { icon: chart-column, title: { en: A reason from your data, hi: आपके डेटा से वजह }, note: { en: "Not a general rule", hi: "कोई आम नियम नहीं" }, line: 1 }
+              - { icon: chart-column, title: { en: A reason from your numbers, hi: आपके आँकड़ों से वजह }, note: { en: "Not a rule from a blog", hi: "किसी ब्लॉग का नियम नहीं" }, line: 1 }
               - { icon: compass, title: { en: Where to do it, hi: कहाँ करना है }, note: { en: "The page, the person", hi: "पेज, व्यक्ति" }, line: 2 }
               - { icon: trending-up, title: { en: How you will know, hi: कैसे पता चलेगा }, note: { en: "The number to watch", hi: "कौन-सा आँकड़ा देखें" }, line: 3 }
         say:
-          - en: Good managers have always asked for the same four things. First, one next step, not ten ideas.
-            hi: अच्छे मैनेजर हमेशा से यही चार चीज़ें माँगते आए हैं। पहली, एक अगला कदम, दस आइडिया नहीं।
-          - en: Second, a reason that comes from your own numbers, not a rule from a blog.
-            hi: दूसरी, ऐसी वजह जो आपके अपने आँकड़ों से आए, किसी ब्लॉग के नियम से नहीं।
-          - en: Third, where to do it. Which page, which person.
-            hi: तीसरी, यह कहाँ करना है। कौन-सा पेज, कौन-सा व्यक्ति।
-          - en: And fourth, how you will know it worked. If an answer is missing one of these, it is advice, not an answer.
-            hi: और चौथी, कैसे पता चलेगा कि काम बना। अगर जवाब में इनमें से एक भी कमी है, तो वह सलाह है, जवाब नहीं।
+          - en: Good managers ask any adviser for the same four things. One next step, not ten ideas.
+            hi: अच्छे मैनेजर किसी भी सलाहकार से यही चार चीज़ें माँगते हैं। एक अगला कदम, दस आइडिया नहीं।
+          - en: A reason that comes from your own numbers, not a rule from a blog.
+            hi: ऐसी वजह जो आपके अपने आँकड़ों से आए, किसी ब्लॉग के नियम से नहीं।
+          - en: Where to do it. Which page, which person.
+            hi: यह कहाँ करना है। कौन-सा पेज, कौन-सा व्यक्ति।
+          - en: And how you will know it worked. Miss one of these, and you have advice, not an answer.
+            hi: और कैसे पता चलेगा कि काम बना। इनमें से एक भी कम हो, तो वह सलाह है, जवाब नहीं।
 
   - id: direct
-    title: { en: "Ask it like a decision", hi: "सवाल को फ़ैसले की तरह पूछिए" }
+    title: { en: "Ask for a decision", hi: "फ़ैसला माँगिए" }
     scenes:
       - id: weak-strong
         type: motion
@@ -106,30 +143,33 @@ chapters:
             verdict: { text: { en: "What happened, what to use, what to decide, by when", hi: "क्या हुआ, किस आधार पर, क्या तय करना है, कब तक" }, line: 2 }
             source: "Example question"
         say:
-          - en: Here is the same worry, asked two ways. Why is our marketing not working? That question is too big to answer before Monday.
-            hi: यह रही वही चिंता, दो तरह से पूछी गई। हमारी मार्केटिंग काम क्यों नहीं कर रही? यह सवाल सोमवार से पहले जवाब देने के लिए बहुत बड़ा है।
-          - en: The better one says what happened, says to work from your own results, and asks for one thing to check first, this week, and where.
-            hi: बेहतर सवाल बताता है कि क्या हुआ, कहता है कि आपके अपने नतीजों से चलो, और माँगता है एक चीज़ जो सबसे पहले जाँचनी है, इसी हफ़्ते, और कहाँ।
-          - en: What happened, what to use, what to decide, and by when. That turns a worry into a decision.
-            hi: क्या हुआ, किस आधार पर, क्या तय करना है, और कब तक। यही एक चिंता को फ़ैसले में बदल देता है।
+          - en: Same worry, two questions. Why is our marketing not working? That is too big to answer this week.
+            hi: चिंता एक, सवाल दो। हमारी मार्केटिंग काम क्यों नहीं कर रही? इस हफ़्ते जवाब देने के लिए यह सवाल बहुत बड़ा है।
+          - en: The second one says what happened, tells the AI to work from your results, and asks for one thing to check first, this week, and where.
+            hi: दूसरा सवाल बताता है कि क्या हुआ, AI से कहता है कि आपके नतीजों से चले, और एक चीज़ माँगता है जो सबसे पहले जाँचनी है, इसी हफ़्ते, और कहाँ।
+            speak: { hi: "दूसरा सवाल बताता है कि क्या हुआ, ए आई से कहता है कि आपके नतीजों से चले, और एक चीज़ माँगता है जो सबसे पहले जाँचनी है, इसी हफ़्ते, और कहाँ।" }
+          - en: What happened, what to use, what to decide, and by when. Now your worry is a decision.
+            hi: क्या हुआ, किस आधार पर, क्या तय करना है, और कब तक। अब आपकी चिंता एक फ़ैसला बन गई।
+            say_as: { use: verb }
+          - en: It takes a little longer to write. It saves you from reading ten answers you cannot use.
+            hi: ऐसा सवाल लिखने में थोड़ा ज़्यादा समय लगता है। पर यह आपको ऐसे दस जवाब पढ़ने से बचाता है जो किसी काम के नहीं।
             say_as: { use: verb }
       - id: ask-page
         type: app
         route: /ask
         caption: { en: "Ask: your question, in your words", hi: "Ask: आपका सवाल, आपके शब्दों में" }
         say:
-          - en: In AutoGrow X, this happens on Ask. Read the promise at the top. Nothing happens until you confirm.
-            hi: AutoGrow X में यह काम Ask पेज पर होता है। ऊपर लिखा वादा पढ़िए। जब तक आप पुष्टि न करें, कुछ नहीं होता।
-            speak: { hi: "ऑटोग्रो एक्स में यह काम आस्क पेज पर होता है। ऊपर लिखा वादा पढ़िए। जब तक आप पुष्टि न करें, कुछ नहीं होता।" }
-            say_as: { read: present }
-          - en: It answers from your brand's own data, explains words like ROAS, and can pass a job to the AI team for you to confirm.
-            hi: यह आपके ब्रांड के अपने डेटा से जवाब देता है, ROAS जैसे शब्द समझाता है, और AI टीम को कोई काम दे सकता है, आपकी पुष्टि के बाद।
-            speak: { hi: "यह आपके ब्रांड के अपने डेटा से जवाब देता है, रोऐस जैसे शब्द समझाता है, और ए आई टीम को कोई काम दे सकता है, आपकी पुष्टि के बाद।" }
-          - en: Type the question the way you would ask a smart colleague. What happened, and the one decision you need.
-            hi: सवाल वैसे लिखिए जैसे किसी समझदार साथी से पूछते हैं। क्या हुआ, और वह एक फ़ैसला जो आपको लेना है।
-          - en: Enter would send it. In a real business, that is your next move. Here, we stop at the question.
-            hi: Enter दबाते ही यह चला जाएगा। असली बिज़नेस में यही आपका अगला कदम है। यहाँ हम सवाल पर ही रुकते हैं।
-            speak: { hi: "एंटर दबाते ही यह चला जाएगा। असली बिज़नेस में यही आपका अगला कदम है। यहाँ हम सवाल पर ही रुकते हैं।" }
+          - en: In AutoGrow X, you ask on Ask. Its promise is at the top. Nothing happens until you confirm.
+            hi: AutoGrow X में सवाल Ask पर पूछे जाते हैं। इसका वादा सबसे ऊपर लिखा है। जब तक आप Confirm न करें, कुछ नहीं होता।
+            speak: { hi: "ऑटोग्रो एक्स में सवाल आस्क पर पूछे जाते हैं। इसका वादा सबसे ऊपर लिखा है। जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।" }
+          - en: It answers from your brand's own data, and it can pass a job to the AI team, for you to confirm.
+            hi: यह आपके ब्रांड के अपने डेटा से जवाब देता है, और AI टीम को काम भी दे सकता है, आपके Confirm के बाद।
+            speak: { hi: "यह आपके ब्रांड के अपने डेटा से जवाब देता है, और ए आई टीम को काम भी दे सकता है, आपके कन्फ़र्म के बाद।" }
+          - en: Type it the way you would ask a sharp colleague. What happened, and the one decision you need.
+            hi: सवाल वैसे लिखिए जैसे किसी समझदार साथी से पूछते हैं। क्या हुआ, और वह एक फ़ैसला जो आपको चाहिए।
+          - en: Enter sends it. In your own business, that is your next move.
+            hi: Enter दबाते ही यह चला जाता है। अपने बिज़नेस में यही आपका अगला कदम है।
+            speak: { hi: "एंटर दबाते ही यह चला जाता है। अपने बिज़नेस में यही आपका अगला कदम है।" }
         steps:
           - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 0 }
           - { do: ring, target: { text: "Ask anything about your marketing", exact: true }, line: 1 }
@@ -151,43 +191,26 @@ chapters:
             title: { en: "A reply you can act on", hi: "ऐसा जवाब जिस पर काम हो" }
             handle: AutoGrow X
             messages:
-              - { from: us, text: { en: "May enquiries fell. What do I check first this week, and where?", hi: "मई की पूछताछ घटी है। इस हफ़्ते पहले क्या जाँचूँ, और कहाँ?" }, time: "09:10", line: 0 }
-              - { from: them, text: { en: "Qualified leads: 27 this month, 42 last month. I can't see which channel they came from: no ad account is connected.", hi: "क्वालिफ़ाइड लीड: इस महीने 27, पिछले महीने 42। किस चैनल से आईं, यह नहीं दिखता: कोई ऐड अकाउंट जुड़ा नहीं।" }, button: { en: Go to Results, hi: Go to Results }, time: "09:10", line: 1 }
-              - { from: them, text: { en: "For you to confirm. Ask the research agent: “Why are fewer families asking about May?”", hi: "For you to confirm. रिसर्च एजेंट से पूछें: “मई के बारे में कम परिवार क्यों पूछ रहे हैं?”" }, button: { en: Confirm, hi: Confirm }, time: "09:10", line: 3 }
+              - { from: us, text: { en: "May enquiries fell this month. What do I check first this week, and where?", hi: "इस महीने मई की पूछताछ घटी है। इस हफ़्ते पहले क्या जाँचूँ, और कहाँ?" }, time: "09:10", line: 0 }
+              - { from: them, text: { en: "Qualified leads: 27 this month, 42 last month. I cannot see why from here.", hi: "Qualified leads: इस महीने 27, पिछले महीने 42। वजह मुझे यहाँ से नहीं दिखती।" }, button: { en: Go to Results, hi: Go to Results }, time: "09:10", line: 1 }
+              - { from: them, text: { en: "For you to confirm. Ask the research agent: “Why did May enquiries fall?”", hi: "For you to confirm. Ask the research agent: “मई की पूछताछ क्यों घटी?”" }, button: { en: Confirm, hi: Confirm }, time: "09:11", line: 3 }
             callouts:
               - { icon: chart-column, text: { en: "Numbers from your own results", hi: "आँकड़े आपके अपने नतीजों से" }, line: 1 }
               - { icon: search, text: { en: "It says what it cannot see", hi: "जो नहीं दिखता, वह साफ़ बताता है" }, accent: { en: cannot see, hi: नहीं दिखता }, line: 2 }
-              - { icon: badge-check, text: { en: "A job waits for your Confirm", hi: "काम आपके Confirm का इंतज़ार करता है" }, line: 3 }
+              - { icon: badge-check, text: { en: "A request waits for your Confirm", hi: "रिक्वेस्ट आपके Confirm का इंतज़ार करती है" }, line: 3 }
             source: "Example chat; numbers are examples"
         say:
-          - en: Here is an example of the kind of reply Ask gives. Short, plain, and about your business.
-            hi: यह उदाहरण है कि Ask किस तरह का जवाब देता है। छोटा, सीधा, और आपके बिज़नेस के बारे में।
-            speak: { hi: "यह उदाहरण है कि आस्क किस तरह का जवाब देता है। छोटा, सीधा, और आपके बिज़नेस के बारे में।" }
-          - en: The numbers come from your own results, and there is a button to the page that shows them.
-            hi: आँकड़े आपके अपने नतीजों से आते हैं, और साथ में उस पेज का बटन होता है जहाँ वे दिखते हैं।
-          - en: Notice what it admits. It cannot see which channel the enquiries came from, because no ad account is connected. A gap said out loud is worth more than a confident guess.
-            hi: ध्यान दीजिए, यह क्या मान रहा है। पूछताछ किस चैनल से आई, यह उसे नहीं दिखता, क्योंकि कोई ऐड अकाउंट जुड़ा नहीं है। खुलकर बताई गई कमी, आत्मविश्वास भरे अंदाज़े से ज़्यादा क़ीमती है।
-          - en: And the next step is a request to the research agent. It does nothing until you press Confirm.
-            hi: और अगला कदम रिसर्च एजेंट के लिए एक रिक्वेस्ट है। जब तक आप Confirm न दबाएँ, कुछ नहीं होता।
-            speak: { hi: "और अगला कदम रिसर्च एजेंट के लिए एक रिक्वेस्ट है। जब तक आप कन्फ़र्म न दबाएँ, कुछ नहीं होता।" }
-      - id: held-back
-        type: motion
-        motion:
-          template: quote
-          data:
-            brand: autogrowx
-            text: { en: "“My answer had a number I could not check against your data, so I did not show it.”", hi: "“मेरे जवाब में एक ऐसा आँकड़ा था जिसे मैं आपके डेटा से जाँच नहीं सका, इसलिए मैंने उसे नहीं दिखाया।”" }
-            accent: { en: so I did not show it, hi: इसलिए मैंने उसे नहीं दिखाया }
-            who: AutoGrow X
-            role: { en: "Ask, when a reply is held back", hi: "Ask, जब जवाब रोका जाता है" }
-            source: "AutoGrow X, Ask"
-            line: 0
-        say:
-          - en: And here is the safety net. If a reply contains a number no tool showed from your data, Ask does not show that reply. You see this message instead, marked Held back.
-            hi: और यह रहा सुरक्षा जाल। अगर किसी जवाब में ऐसा आँकड़ा हो जो किसी टूल ने आपके डेटा से नहीं दिखाया, तो Ask वह जवाब दिखाता ही नहीं। उसकी जगह आपको यह मैसेज दिखता है, Held back के निशान के साथ।
-            speak: { hi: "और यह रहा सुरक्षा जाल। अगर किसी जवाब में ऐसा आँकड़ा हो जो किसी टूल ने आपके डेटा से नहीं दिखाया, तो आस्क वह जवाब दिखाता ही नहीं। उसकी जगह आपको यह मैसेज दिखता है, हेल्ड बैक के निशान के साथ।" }
-          - en: So when you do see a number, you can ask where it came from. Open the details under the reply, and it lists what the answer is based on.
-            hi: तो जब कोई आँकड़ा दिखे, आप पूछ सकते हैं कि वह कहाँ से आया। जवाब के नीचे डिटेल्स खोलिए, वहाँ लिखा होता है कि जवाब किस आधार पर है।
+          - en: Here is an example of a reply. Short, plain, and about your business.
+            hi: यह एक जवाब का उदाहरण है। छोटा, सीधा, और आपके बिज़नेस के बारे में।
+          - en: The numbers come from your own results, with a button to the page that shows them.
+            hi: आँकड़े आपके अपने नतीजों से हैं, और साथ में उस पेज का बटन है जहाँ वे दिखते हैं।
+          - en: It admits what it cannot see. A gap said out loud beats a confident guess.
+            hi: जो उसे नहीं दिखता, वह मान लेता है। खुलकर बताई गई कमी, भरोसे से बोले गए अंदाज़े से बेहतर है।
+          - en: And the next step is a request for the research helper. Nothing runs until you press Confirm.
+            hi: और अगला कदम रिसर्च हेल्पर के लिए एक रिक्वेस्ट है। जब तक आप Confirm न दबाएँ, कुछ नहीं चलता।
+            speak: { hi: "और अगला कदम रिसर्च हेल्पर के लिए एक रिक्वेस्ट है। जब तक आप कन्फ़र्म न दबाएँ, कुछ नहीं चलता।" }
+          - en: And if the reply had a number the app could not check? You already know. It would be held back.
+            hi: और अगर जवाब में ऐसा आँकड़ा होता जिसे ऐप जाँच न सके? आप जानते ही हैं। उसे रोक लिया जाता।
       - id: checks
         type: motion
         motion:
@@ -195,20 +218,20 @@ chapters:
           data:
             title: { en: "Before you act on a reply", hi: "जवाब पर काम करने से पहले" }
             items:
-              - { icon: target, text: { en: "Does it answer the decision you asked?", hi: "क्या इसमें वही फ़ैसला है जो आपने पूछा?" }, tone: do, line: 0 }
+              - { icon: target, text: { en: "Does it answer the decision you asked for?", hi: "क्या इसमें वही फ़ैसला है जो आपने माँगा?" }, tone: do, line: 0 }
               - { icon: chart-column, text: { en: "Can you open the page behind each number?", hi: "हर आँकड़े के पीछे का पेज खुलता है?" }, accent: { en: behind each number, hi: हर आँकड़े के पीछे }, tone: do, line: 1 }
               - { icon: search, text: { en: "What did it say it cannot see?", hi: "इसने क्या कहा कि नहीं दिखता?" }, tone: do, line: 2 }
               - { icon: circle-pause, text: { en: "Confirming a request you have not read", hi: "बिना पढ़े रिक्वेस्ट को Confirm करना" }, tone: dont, line: 3 }
         say:
-          - en: So before you act, four quick checks. Does the reply answer the decision you asked about, or drift into general tips?
-            hi: तो काम करने से पहले, चार छोटी जाँच। क्या जवाब उसी फ़ैसले पर है जो आपने पूछा, या आम टिप्स में भटक गया?
-          - en: Can you open the page behind each number and see it for yourself?
-            hi: क्या आप हर आँकड़े के पीछे का पेज खोलकर उसे ख़ुद देख सकते हैं?
-          - en: What did it say it cannot see? That gap is often your real next job, like connecting an account.
-            hi: इसने क्या कहा कि उसे नहीं दिखता? अक्सर वही कमी आपका असली अगला काम होती है, जैसे कोई अकाउंट जोड़ना।
+          - en: Before you act, four checks. Does it answer the decision you asked for, or drift into tips?
+            hi: कुछ करने से पहले, चार जाँच। क्या जवाब उसी फ़ैसले पर है जो आपने माँगा, या आम टिप्स में भटक गया?
+          - en: Can you open the page behind each number?
+            hi: क्या आप हर आँकड़े के पीछे का पेज खोल सकते हैं?
+          - en: What did it say it cannot see? That gap is often your real next job.
+            hi: इसने क्या कहा कि उसे नहीं दिखता? अक्सर वही कमी आपका असली अगला काम होती है।
           - en: And never confirm a request you have not read. If it misses the point, say why, and ask again.
-            hi: और बिना पढ़े किसी रिक्वेस्ट को कभी Confirm मत कीजिए। अगर वह बात से चूक जाए, तो वजह बताइए, और दोबारा पूछिए।
-            speak: { hi: "और बिना पढ़े किसी रिक्वेस्ट को कभी कन्फ़र्म मत कीजिए। अगर वह बात से चूक जाए, तो वजह बताइए, और दोबारा पूछिए।" }
+            hi: और बिना पढ़े किसी रिक्वेस्ट को कभी Confirm मत कीजिए। अगर जवाब बात से चूक जाए, तो वजह बताइए, और दोबारा पूछिए।
+            speak: { hi: "और बिना पढ़े किसी रिक्वेस्ट को कभी कन्फ़र्म मत कीजिए। अगर जवाब बात से चूक जाए, तो वजह बताइए, और दोबारा पूछिए।" }
             say_as: { read: past }
 
   - id: apply
@@ -221,32 +244,31 @@ chapters:
           data:
             title: { en: "From worry to decision", hi: "चिंता से फ़ैसले तक" }
             steps:
-              - { icon: notebook-pen, title: { en: Write the worry, hi: चिंता लिखिए }, note: { en: "What happened, in numbers", hi: "क्या हुआ, आँकड़ों में" }, line: 0 }
+              - { icon: notebook-pen, title: { en: Write the worry, hi: चिंता लिखिए }, note: { en: "With a number in it", hi: "एक आँकड़े के साथ" }, line: 0 }
               - { icon: message-circle, title: { en: Ask for one decision, hi: एक फ़ैसला माँगिए }, note: { en: "This week, and where", hi: "इस हफ़्ते, और कहाँ" }, line: 0 }
               - { icon: list-checks, title: { en: Check the reply, hi: जवाब जाँचिए }, note: { en: "Numbers, gaps, request", hi: "आँकड़े, कमियाँ, रिक्वेस्ट" }, line: 1 }
               - { icon: trending-up, title: { en: Watch one number, hi: एक आँकड़ा देखिए }, note: { en: "Next week, on Results", hi: "अगले हफ़्ते, Results पर" }, best: true, line: 2 }
         say:
-          - en: Try it with your own business today. Write down the worry with a number in it, then ask Ask for one decision, for this week, and where to make it.
-            hi: आज अपने बिज़नेस के साथ आज़माइए। चिंता को एक आँकड़े के साथ लिखिए, फिर Ask से एक फ़ैसला माँगिए, इसी हफ़्ते का, और वह कहाँ लेना है।
-            speak: { hi: "आज अपने बिज़नेस के साथ आज़माइए। चिंता को एक आँकड़े के साथ लिखिए, फिर आस्क से एक फ़ैसला माँगिए, इसी हफ़्ते का, और वह कहाँ लेना है।" }
-          - en: Check the reply. The numbers, the gaps it admits, and any request, before you confirm it.
-            hi: जवाब जाँचिए। आँकड़े, जो कमियाँ वह मानता है, और कोई भी रिक्वेस्ट, उसे Confirm करने से पहले।
-            speak: { hi: "जवाब जाँचिए। आँकड़े, जो कमियाँ वह मानता है, और कोई भी रिक्वेस्ट, उसे कन्फ़र्म करने से पहले।" }
-          - en: Then next week, open Results and look at the one number you were worried about. That is how you know the answer was a good one.
-            hi: फिर अगले हफ़्ते Results खोलिए और वही एक आँकड़ा देखिए जिसकी आपको चिंता थी। इसी से पता चलेगा कि जवाब अच्छा था।
-            speak: { hi: "फिर अगले हफ़्ते रिज़ल्ट्स खोलिए और वही एक आँकड़ा देखिए जिसकी आपको चिंता थी। इसी से पता चलेगा कि जवाब अच्छा था।" }
+          - en: Try it today. Write your worry with a number in it. Ask for one decision, for this week, and where to make it.
+            hi: आज ही आज़माइए। अपनी चिंता एक आँकड़े के साथ लिखिए। एक फ़ैसला माँगिए, इसी हफ़्ते का, और वह कहाँ लेना है।
+          - en: Check the reply. Its numbers, its gaps, and any request.
+            hi: जवाब जाँचिए। उसके आँकड़े, उसकी कमियाँ, और कोई भी रिक्वेस्ट।
+          - en: Next week, open Results and look at the number you were worried about. That tells you if the answer was good.
+            hi: अगले हफ़्ते Results खोलिए और वही आँकड़ा देखिए जिसकी चिंता थी। उसी से पता चलेगा कि जवाब अच्छा था या नहीं।
+            speak: { hi: "अगले हफ़्ते रिज़ल्ट्स खोलिए और वही आँकड़ा देखिए जिसकी चिंता थी। उसी से पता चलेगा कि जवाब अच्छा था या नहीं।" }
       - id: next
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            kicker: { en: "You can now", hi: "अब आप यह कर सकते हैं" }
             lines:
-              - { text: { en: "A good question gets an answer.", hi: "अच्छे सवाल से जवाब मिलता है।" }, line: 0 }
-              - { text: { en: "A good brief gets a plan.", hi: "अच्छे ब्रीफ़ से योजना मिलती है।" }, accent: { en: a plan, hi: योजना }, line: 1 }
+              - { text: { en: "Turn a worry into a decision.", hi: "चिंता को फ़ैसले में बदलना।" }, accent: { en: a decision, hi: फ़ैसले }, line: 0 }
+              - { text: { en: "Check the answer before you act.", hi: "काम से पहले जवाब जाँचना।" }, line: 0 }
+              - { text: { en: "Next: twenty words that change the answer.", hi: "आगे: बीस शब्द, जो जवाब बदल देते हैं।" }, small: true, line: 1 }
         say:
-          - en: A good question gets you an answer. But some jobs need more than a question.
-            hi: अच्छे सवाल से जवाब मिल जाता है। पर कुछ कामों के लिए सवाल से ज़्यादा चाहिए।
-          - en: Next, the four things you add that turn a vague request into a plan the AI team can run with.
-            hi: आगे, वे चार चीज़ें जो एक धुँधली माँग को ऐसी योजना में बदल देती हैं, जिस पर AI टीम काम कर सके।
-            speak: { hi: "आगे, वे चार चीज़ें जो एक धुँधली माँग को ऐसी योजना में बदल देती हैं, जिस पर ए आई टीम काम कर सके।" }
+          - en: You can now turn any worry into a question that ends in a decision, and check the answer before you act on it.
+            hi: अब आप किसी भी चिंता को ऐसे सवाल में बदल सकते हैं जो एक फ़ैसले पर ख़त्म हो, और जवाब पर काम करने से पहले उसे जाँच सकते हैं।
+          - en: Next, some jobs need more than a question. The twenty words that turn a vague request into a brief your AI team can run with.
+            hi: आगे, कुछ कामों के लिए सवाल काफ़ी नहीं होता। वे बीस शब्द, जो एक धुँधली माँग को ऐसे ब्रीफ़ में बदल देते हैं जिस पर AI टीम काम कर सके।
+            speak: { hi: "आगे, कुछ कामों के लिए सवाल काफ़ी नहीं होता। वे बीस शब्द, जो एक धुँधली माँग को ऐसे ब्रीफ़ में बदल देते हैं जिस पर ए आई टीम काम कर सके।" }

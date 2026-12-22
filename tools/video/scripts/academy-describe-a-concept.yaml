@@ -5,185 +5,226 @@ title:
   en: "Design a picture with words, no software needed"
   hi: "शब्दों से तस्वीर डिज़ाइन कीजिए, सॉफ़्टवेयर की ज़रूरत नहीं"
 summary:
-  en: "You do not need design software to get a good picture. Learn the six things a picture brief needs, write one in AutoGrow X's Media library, judge what comes back, and set the look every picture your AI team makes follows."
-  hi: "अच्छी तस्वीर के लिए डिज़ाइन सॉफ़्टवेयर नहीं चाहिए। जानिए किसी तस्वीर के ब्रीफ़ में छह कौन-सी बातें चाहिए, AutoGrow X की Media library में एक लिखिए, जो वापस आए उसे परखिए, और वह लुक तय कीजिए जिस पर आपकी AI टीम की हर तस्वीर चलती है।"
+  en: "AI-made pictures once sold tickets to a children's event that turned out to be a nearly empty warehouse. A picture is a promise. Learn the six things a picture brief needs, write one in the Media library, judge what comes back, and set the look every picture your AI team makes follows."
+  hi: "AI की बनाई तस्वीरों ने एक बार बच्चों के एक इवेंट के टिकट बिकवा दिए, और इवेंट निकला लगभग ख़ाली गोदाम। तस्वीर भी एक वादा है। जानिए तस्वीर के ब्रीफ़ में कौन-सी छह बातें चाहिए, Media library में एक ब्रीफ़ लिखिए, जो बनकर आए उसे परखिए, और वह लुक तय कीजिए जिस पर आपकी AI टीम की हर तस्वीर चलती है।"
 languages: [en, hi]
 fixture: demo-business
 music: upbeat
 narrator: aoede
 icon: images
 sources:
+  - { title: "How did the viral Willy Wonka experience go so wrong? (BBC Scotland News, republished by RNZ, February 2024)", url: "https://www.rnz.co.nz/news/world/510686/how-did-the-viral-willy-wonka-experience-go-so-wrong" }
   - { title: "AutoGrow X Media library, Generate an image (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
-    title: { en: "A picture from a paragraph", hi: "एक पैराग्राफ़ से एक तस्वीर" }
+    title: { en: "A picture is a promise", hi: "तस्वीर भी एक वादा है" }
     scenes:
       - id: hook
         type: motion
         motion:
-          template: phone
+          template: compare
           data:
-            platform: instagram
-            format: story
-            side: right
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "No camera. No designer.", hi: "न कैमरा। न डिज़ाइनर।" }
-            image: hills
-            overlays:
-              - { text: { en: "Sunrise over the tea hills", hi: "चाय के पहाड़ों पर सूरज" }, big: true, line: 0 }
-              - { text: { en: "From one paragraph", hi: "एक पैराग्राफ़ से" }, accent: { en: one paragraph, hi: एक पैराग्राफ़ }, line: 1 }
-            handle: sunrise.holidays
-            callouts:
-              - { icon: notebook-pen, text: { en: "Described, not designed", hi: "बताई गई, डिज़ाइन नहीं की गई" }, line: 1 }
-              - { icon: sparkles, text: { en: "Your job: direct the picture", hi: "आपका काम: तस्वीर को दिशा देना" }, accent: { en: direct, hi: दिशा }, line: 2 }
-            source: "Example picture"
+            title: { en: "Glasgow, February 2024", hi: "ग्लासगो, फ़रवरी 2024" }
+            left:
+              label: { en: The pictures, hi: तस्वीरें }
+              text: { en: "AI-made images sold tickets at up to £35 each", hi: "AI की बनाई तस्वीरों ने टिकट बिकवाए, £35 तक का एक" }
+              note: { en: "A children's chocolate experience", hi: "बच्चों का चॉकलेट एक्सपीरियंस" }
+              line: 0
+            right:
+              label: { en: The room, hi: असली जगह }
+              text: { en: "“Little more than an abandoned, empty warehouse”", hi: "“एक छोड़े हुए, ख़ाली गोदाम से ज़्यादा कुछ नहीं”" }
+              accent: { en: "empty warehouse", hi: "ख़ाली गोदाम" }
+              note: { en: "Police were called", hi: "पुलिस बुलानी पड़ी" }
+              line: 1
+            verdict: { text: { en: "A picture is a promise.", hi: "तस्वीर भी एक वादा है।" }, line: 2 }
+            source: "BBC Scotland News, February 2024"
         say:
-          - en: Picture a story post like this one. Sunrise over the tea hills, soft light, green slopes fading into the morning.
-            hi: ऐसी किसी स्टोरी पोस्ट की कल्पना कीजिए। चाय के पहाड़ों पर उगता सूरज, नरम रोशनी, सुबह में घुलती हरी ढलानें।
-          - en: Today, a picture like this can start as one paragraph of words, with nobody opening design software.
-            hi: आज ऐसी तस्वीर शब्दों के एक पैराग्राफ़ से शुरू हो सकती है, बिना किसी के डिज़ाइन सॉफ़्टवेयर खोले।
-          - en: Today, your job is not to design the picture. It is to direct it.
-            hi: आज आपका काम तस्वीर डिज़ाइन करना नहीं है। आपका काम है उसे दिशा देना।
+          - en: Glasgow, February twenty twenty-four. Hundreds of parents pay up to thirty-five pounds a ticket for a children's chocolate experience. The pictures that sold it were made by AI.
+            hi: ग्लासगो, फ़रवरी दो हज़ार चौबीस। सैकड़ों माता-पिता बच्चों के एक चॉकलेट एक्सपीरियंस के लिए पैंतीस पाउंड तक का टिकट ख़रीदते हैं। जिन तस्वीरों ने टिकट बिकवाए, वे AI की बनाई थीं।
+            speak: { hi: "ग्लासगो, फ़रवरी दो हज़ार चौबीस। सैकड़ों माता-पिता बच्चों के एक चॉकलेट एक्सपीरियंस के लिए पैंतीस पाउंड तक का टिकट ख़रीदते हैं। जिन तस्वीरों ने टिकट बिकवाए, वे ए आई की बनाई थीं।" }
+          - en: What the families found, the BBC reported, was little more than an abandoned, empty warehouse. Tempers rose, and police were called.
+            hi: BBC के मुताबिक़, परिवारों को वहाँ मिला एक छोड़ा हुआ, ख़ाली गोदाम, और कुछ ख़ास नहीं। लोगों का ग़ुस्सा बढ़ा, और पुलिस बुलानी पड़ी।
+            speak: { hi: "बी बी सी के मुताबिक़, परिवारों को वहाँ मिला एक छोड़ा हुआ, ख़ाली गोदाम, और कुछ ख़ास नहीं। लोगों का ग़ुस्सा बढ़ा, और पुलिस बुलानी पड़ी।" }
+          - en: AI can make any picture you describe. So describe one your trip can keep. A picture is a promise!
+            hi: आप जो भी बयान करें, AI उसकी तस्वीर बना सकता है। इसलिए वही बयान कीजिए जो आपकी ट्रिप निभा सके। तस्वीर भी एक वादा है!
+            speak: { hi: "आप जो भी बयान करें, ए आई उसकी तस्वीर बना सकता है। इसलिए वही बयान कीजिए जो आपकी ट्रिप निभा सके। तस्वीर भी एक वादा है!" }
       - id: sunrise
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "Sunrise Holidays needs pictures", hi: "Sunrise Holidays को तस्वीरें चाहिए" }
+            title: { en: "Sunrise Holidays, the May campaign", hi: "Sunrise Holidays, मई का कैंपेन" }
             steps:
-              - { icon: images, title: { en: "A fresh picture for each post", hi: "हर पोस्ट के लिए नई तस्वीर" }, note: { en: "The outcome", hi: "नतीजा" }, best: true, line: 0 }
-              - { icon: wallet, title: { en: "No designer, no shoot", hi: "न डिज़ाइनर, न शूट" }, note: { en: "The constraint", hi: "सीमा" }, line: 1 }
-              - { icon: notebook-pen, title: { en: "A clear picture brief", hi: "तस्वीर का साफ़ ब्रीफ़" }, note: { en: "The plan", hi: "तरीक़ा" }, line: 2 }
+              - { icon: images, title: { en: "A fresh picture for every post", hi: "हर पोस्ट के लिए नई तस्वीर" }, note: { en: "Not the same three photos", hi: "वही तीन फ़ोटो बार-बार नहीं" }, line: 0 }
+              - { icon: hourglass, title: { en: "No designer, no photo shoot", hi: "न डिज़ाइनर, न फ़ोटो शूट" }, note: { en: "Two hours a week", hi: "हफ़्ते में दो घंटे" }, line: 1 }
+              - { icon: notebook-pen, title: { en: "One skill: the picture brief", hi: "एक हुनर: तस्वीर का ब्रीफ़" }, note: { en: "You direct, AI draws", hi: "दिशा आपकी, तस्वीर AI की" }, best: true, line: 2 }
             source: "Example business"
         say:
-          - en: Sunrise Holidays wants a fresh picture for every post, not the same three photos again and again.
-            hi: Sunrise Holidays हर पोस्ट के लिए नई तस्वीर चाहता है, बार-बार वही तीन फ़ोटो नहीं।
-          - en: There is no budget for a designer, or a photo shoot in every hill station.
-            hi: न किसी डिज़ाइनर का बजट है, न हर हिल स्टेशन में फ़ोटो शूट का।
-          - en: So the owner learns to write one thing well, a picture brief.
-            hi: इसलिए मालिक एक चीज़ अच्छे से लिखना सीखता है, तस्वीर का ब्रीफ़।
+          - en: Sunrise Holidays wants a fresh picture for every post in its May campaign. Not the same three photos, again and again.
+            hi: Sunrise Holidays को मई कैंपेन की हर पोस्ट के लिए नई तस्वीर चाहिए। वही तीन फ़ोटो बार-बार नहीं।
+            speak: { hi: "सनराइज़ हॉलिडेज़ को मई कैंपेन की हर पोस्ट के लिए नई तस्वीर चाहिए। वही तीन फ़ोटो बार-बार नहीं।" }
+          - en: There is no designer, no photo shoot in every hill station, and the owner has two hours a week.
+            hi: न कोई डिज़ाइनर है, न हर हिल स्टेशन में फ़ोटो शूट, और मालिक के पास हफ़्ते में दो घंटे हैं।
+          - en: So the owner learns one skill. The picture brief. You direct. The AI draws.
+            hi: इसलिए मालिक को बस एक हुनर सीखना है। तस्वीर का ब्रीफ़। दिशा आपकी। तस्वीर AI की।
+            speak: { hi: "इसलिए मालिक को बस एक हुनर सीखना है। तस्वीर का ब्रीफ़। दिशा आपकी। तस्वीर ए आई की।" }
 
   - id: concept
-    title: { en: "Six things every picture needs", hi: "हर तस्वीर को छह चीज़ें चाहिए" }
+    title: { en: "Six things every picture needs", hi: "हर तस्वीर को चाहिए छह बातें" }
     scenes:
       - id: six
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "A picture brief in six parts", hi: "छह हिस्सों में तस्वीर का ब्रीफ़" }
+            title: { en: "A picture brief answers six things", hi: "तस्वीर का ब्रीफ़ छह बातें बताता है" }
             items:
-              - { icon: users, text: { en: "Who or what: a family of four", hi: "कौन या क्या: चार लोगों का परिवार" }, accent: { en: Who or what, hi: कौन या क्या }, line: 0 }
-              - { icon: compass, text: { en: "Where: a homestay balcony in Munnar", hi: "कहाँ: मुन्नार के होमस्टे की बालकनी" }, accent: { en: Where, hi: कहाँ }, line: 0 }
-              - { icon: lightbulb, text: { en: "Light: early morning, soft and warm", hi: "रोशनी: सुबह-सुबह, नरम और गुनगुनी" }, accent: { en: Light, hi: रोशनी }, line: 1 }
-              - { icon: sparkles, text: { en: "Mood: calm, unhurried, happy", hi: "भाव: शांत, बेफ़िक्र, ख़ुश" }, accent: { en: Mood, hi: भाव }, line: 1 }
-              - { icon: smartphone, text: { en: "Shape: tall for a feed post", hi: "आकार: फ़ीड पोस्ट के लिए लंबा" }, accent: { en: Shape, hi: आकार }, line: 2 }
-              - { icon: circle-pause, text: { en: "Avoid: text, logos, crowds", hi: "न हो: टेक्स्ट, लोगो, भीड़" }, accent: { en: Avoid, hi: न हो }, tone: dont, line: 3 }
+              - { icon: users, text: { en: "Subject: who or what is in it", hi: "विषय: तस्वीर में कौन या क्या है" }, accent: { en: Subject, hi: विषय }, tone: do, line: 0 }
+              - { icon: compass, text: { en: "Place: where it is", hi: "जगह: यह कहाँ है" }, accent: { en: Place, hi: जगह }, tone: do, line: 0 }
+              - { icon: lightbulb, text: { en: "Light: dawn, noon or dusk", hi: "रोशनी: भोर, दोपहर या शाम" }, accent: { en: Light, hi: रोशनी }, tone: do, line: 1 }
+              - { icon: message-quote, text: { en: "Mood: the feeling it leaves", hi: "मूड: जो एहसास यह छोड़े" }, accent: { en: Mood, hi: मूड }, tone: do, line: 1 }
+              - { icon: images, text: { en: "Shape: post, story or banner", hi: "शेप: पोस्ट, स्टोरी या बैनर" }, accent: { en: Shape, hi: शेप }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Avoid: what must not appear", hi: "क्या नहीं: जो नहीं दिखना चाहिए" }, accent: { en: Avoid, hi: क्या नहीं }, tone: dont, line: 3 }
         say:
-          - en: Every good picture brief answers six things. Who or what is in it, and where they are.
-            hi: हर अच्छा तस्वीर-ब्रीफ़ छह बातों का जवाब देता है। उसमें कौन या क्या है, और वे कहाँ हैं।
+          - en: A good picture brief answers six things. The subject, who or what is in it. And the place.
+            say_as: { subject: noun }
+            hi: तस्वीर का अच्छा ब्रीफ़ छह बातें बताता है। विषय, यानी तस्वीर में कौन या क्या है। और जगह।
           - en: The light, and the mood. Early morning light says calm. Midday glare says nothing.
-            hi: रोशनी, और भाव। सुबह की रोशनी सुकून कहती है। दोपहर की तेज़ धूप कुछ नहीं कहती।
+            hi: रोशनी, और मूड। भोर की रोशनी सुकून देती है। दोपहर की चौंध कुछ नहीं कहती।
           - en: The shape, because a feed post, a story and a banner are different shapes.
-            hi: आकार, क्योंकि फ़ीड पोस्ट, स्टोरी और बैनर के आकार अलग होते हैं।
-          - en: And what to avoid. Picture models often get words wrong, so leave words out of the picture and put them in the caption.
-            hi: और क्या नहीं होना चाहिए। तस्वीर बनाने वाले मॉडल अक्सर शब्द बिगाड़ देते हैं, इसलिए शब्द तस्वीर से बाहर रखिए और कैप्शन में डालिए।
+            hi: शेप, क्योंकि फ़ीड पोस्ट, स्टोरी और बैनर, तीनों की शेप अलग होती है।
+          - en: And what to avoid. Keep words out of the picture. Put them in the caption, where you can check them.
+            hi: और क्या नहीं चाहिए। तस्वीर के अंदर शब्द मत रखिए। उन्हें कैप्शन में रखिए, जहाँ आप उन्हें जाँच सकते हैं।
       - id: moment
         type: motion
         motion:
           template: compare
           data:
-            title: { en: "Sell the moment, not the place", hi: "जगह नहीं, पल बेचिए" }
+            title: { en: "Describe a moment, not a place", hi: "जगह नहीं, एक पल बयान कीजिए" }
             left:
-              label: { en: The place, hi: जगह }
+              label: { en: A place, hi: जगह }
               text: { en: "“A hotel in Munnar.”", hi: "“मुन्नार का एक होटल।”" }
-              note: { en: "Looks like every brochure", hi: "हर ब्रोशर जैसा" }
+              note: { en: "Every brochure ever printed", hi: "हर ब्रोशर में यही छपा है" }
               line: 0
             right:
-              label: { en: The moment, hi: पल }
-              text: { en: "“Two kids in blankets on a balcony, watching mist lift off the tea hills, parents holding chai.”", hi: "“बालकनी पर कंबल में लिपटे दो बच्चे, चाय के पहाड़ों से उठती धुंध देखते हुए, हाथ में चाय लिए माता-पिता।”" }
-              accent: { en: "watching mist lift", hi: "उठती धुंध देखते हुए" }
+              label: { en: A moment, hi: एक पल }
+              text: { en: "“A clay cup of chai and a blanket on a balcony rail, mist lifting off the tea hills.”", hi: "“बालकनी की रेलिंग पर चाय का कुल्हड़ और एक कंबल, चाय बाग़ानों से उठती धुंध।”" }
+              accent: { en: "mist lifting off the tea hills", hi: "चाय बाग़ानों से उठती धुंध" }
+              note: { en: "You can almost feel the cup", hi: "कप की गरमाहट महसूस होती है" }
               line: 1
-            verdict: { text: { en: "People buy the feeling", hi: "लोग एहसास ख़रीदते हैं" }, line: 2 }
+            verdict: { text: { en: "People buy the feeling.", hi: "लोग एहसास ख़रीदते हैं।" }, line: 2 }
             source: "Example briefs"
         say:
           - en: One more idea before you write. A hotel in Munnar looks like every brochure ever printed.
-            hi: लिखने से पहले एक बात और। मुन्नार का एक होटल, बिल्कुल हर छपे हुए ब्रोशर जैसा लगता है।
-          - en: Two kids in blankets on a balcony, watching the mist lift, parents holding chai. That is a moment a family wants to be in.
-            hi: बालकनी पर कंबल में लिपटे दो बच्चे, उठती धुंध देखते हुए, हाथ में चाय लिए माता-पिता। यह ऐसा पल है जिसमें कोई भी परिवार होना चाहेगा।
+            hi: लिखने से पहले एक बात और। मुन्नार का एक होटल, यह तो हर ब्रोशर में छपा है।
+          - en: Now this. A clay cup of chai and a blanket on a balcony rail, with mist lifting off the tea hills. You can almost feel the cup.
+            hi: अब यह देखिए। बालकनी की रेलिंग पर चाय का कुल्हड़ और एक कंबल, और चाय बाग़ानों से उठती धुंध। कप की गरमाहट जैसे महसूस होती है।
           - en: People buy the feeling. Describe the moment, and the place comes with it.
-            hi: लोग एहसास ख़रीदते हैं। पल बताइए, जगह अपने आप साथ आ जाएगी।
+            hi: लोग एहसास ख़रीदते हैं। पल बयान कीजिए, जगह अपने आप साथ आ जाती है।
 
   - id: direct
-    title: { en: "Write it, right where pictures are made", hi: "वहीं लिखिए, जहाँ तस्वीरें बनती हैं" }
+    title: { en: "Write it where pictures are made", hi: "वहीं लिखिए, जहाँ तस्वीरें बनती हैं" }
     scenes:
-      - id: weak-strong
-        type: motion
-        motion:
-          template: flow
-          data:
-            title: { en: "From vague to directed, in three passes", hi: "अधूरे से साफ़ तक, तीन बार में" }
-            steps:
-              - { icon: images, title: { en: "“Kerala holiday”", hi: "“केरल की छुट्टी”" }, note: { en: "Anything could come back", hi: "कुछ भी आ सकता है" }, line: 0 }
-              - { icon: users, title: { en: "+ family on a balcony in Munnar", hi: "+ मुन्नार की बालकनी पर परिवार" }, note: { en: "Who and where", hi: "कौन और कहाँ" }, line: 1 }
-              - { icon: lightbulb, title: { en: "+ early mist, warm light, calm", hi: "+ सुबह की धुंध, गुनगुनी रोशनी, सुकून" }, note: { en: "Light and mood", hi: "रोशनी और भाव" }, line: 1 }
-              - { icon: circle-pause, title: { en: "Avoid: text, logos, crowds", hi: "न हो: टेक्स्ट, लोगो, भीड़" }, note: { en: "The guard rails", hi: "हदें" }, best: true, line: 2 }
-            source: "Example brief"
-        say:
-          - en: Watch a brief grow. Kerala holiday. Anything could come back, a beach, a boat, a stock photo smile.
-            hi: एक ब्रीफ़ को बढ़ते देखिए। केरल की छुट्टी। कुछ भी आ सकता है, समुद्र तट, नाव, स्टॉक फ़ोटो वाली मुस्कान।
-          - en: Add who and where, a family on a balcony in Munnar. Add the light and the mood, early mist, warm light, calm.
-            hi: कौन और कहाँ जोड़िए, मुन्नार की बालकनी पर एक परिवार। रोशनी और भाव जोड़िए, सुबह की धुंध, गुनगुनी रोशनी, सुकून।
-          - en: Then add the guard rails, what to avoid. Now the AI is not guessing. It is following you.
-            hi: फिर हदें जोड़िए, क्या नहीं होना चाहिए। अब AI अंदाज़ा नहीं लगा रहा। वह आपके पीछे चल रहा है।
-            speak: { hi: "फिर हदें जोड़िए, क्या नहीं होना चाहिए। अब ए आई अंदाज़ा नहीं लगा रहा। वह आपके पीछे चल रहा है।" }
-      - id: generate
+      - id: library
         type: app
         route: /assets
-        caption: { en: "Create › Media library › Generate an image", hi: "Create › Media library › Generate an image" }
+        # Made in setup (not shown) with the page's own form, so the library is not empty.
+        setup:
+          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Hill road at sunrise" }
+          - { do: type, target: { label: Describe the image }, text: "Misty hill road at sunrise, a winding road through green tea hills, soft light, nobody on the road" }
+          - { do: click, target: { role: button, name: Generate, exact: true } }
+          - { do: wait, target: { text: 'Made "Hill road at sunrise".', exact: false } }
+          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Cottage at dusk" }
+          - { do: type, target: { label: Describe the image }, text: "Cottage at dusk, warm windows among pine trees, a calm evening" }
+          - { do: click, target: { role: button, name: Generate, exact: true } }
+          - { do: wait, target: { text: 'Made "Cottage at dusk".', exact: false } }
+          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Balcony chai at dawn" }
+          - { do: type, target: { label: Describe the image }, text: "Chai on a cottage balcony: a clay cup of chai and a folded blanket on a wooden railing, mist lifting off the tea hills behind, early morning light, calm" }
+          - { do: type, target: { label: Avoid (optional) }, text: "text, logos, people" }
+          - { do: click, target: { role: button, name: Generate, exact: true } }
+          - { do: wait, target: { text: 'Made "Balcony chai at dawn".', exact: false } }
+        caption: { en: "Create › Media library", hi: "Create › Media library" }
         say:
-          - en: In AutoGrow X, open the Media library, and find Generate an image. Give it a title.
-            hi: AutoGrow X में Media library खोलिए, और Generate an image ढूँढिए। उसे एक टाइटल दीजिए।
-            speak: { hi: "ऑटोग्रो एक्स में Media library खोलिए, और Generate an image ढूँढिए। उसे एक टाइटल दीजिए।" }
-          - en: Write your moment in Describe the image, who, where, light and mood.
-            hi: Describe the image में अपना पल लिखिए, कौन, कहाँ, रोशनी और भाव।
-          - en: Put the guard rails in Avoid.
-            hi: हदें Avoid में डालिए।
-          - en: And under Shape, variation and file type, choose the shape. Tall four by five is the default, for a feed post.
-            hi: और Shape, variation and file type में आकार चुनिए। फ़ीड पोस्ट के लिए लंबा, चार बाई पाँच, पहले से चुना रहता है।
+          - en: In AutoGrow X, open the Media library. These three pictures were each made from a paragraph of words. Demo pictures, on the real page.
+            hi: AutoGrow X में Media library खोलिए। ये तीनों तस्वीरें शब्दों के एक-एक पैराग्राफ़ से बनी हैं। ये डेमो तस्वीरें हैं, असली पेज पर।
+            speak: { hi: "ऑटोग्रो एक्स में मीडिया लाइब्रेरी खोलिए। ये तीनों तस्वीरें शब्दों के एक-एक पैराग्राफ़ से बनी हैं। ये डेमो तस्वीरें हैं, असली पेज पर।" }
+          - en: And each one says how it was made, and that it is OK to use.
+            say_as: { use: verb }
+            hi: और हर तस्वीर पर लिखा है कि वह कैसे बनी, और यह कि वह OK to use है।
+            speak: { hi: "और हर तस्वीर पर लिखा है कि वह कैसे बनी, और यह कि वह ओके टू यूज़ है।" }
         steps:
-          - { do: scroll, target: { role: heading, name: Generate an image } }
-          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Munnar balcony at dawn", line: 0 }
-          - { do: type, target: { label: Describe the image }, text: "Two kids in blankets on a homestay balcony in Munnar, mist lifting off the tea hills, parents holding chai, early warm light, calm", line: 1 }
-          - { do: type, target: { label: Avoid (optional) }, text: "text, logos, crowds", line: 2 }
+          - { do: ring, target: { text: Balcony chai at dawn, exact: true }, line: 0 }
+          - { do: ring, target: { text: Hill road at sunrise, exact: true }, line: 0 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Balcony chai at dawn")' }, line: 1 }
+      - id: generate
+        type: app
+        caption: { en: "Media library › Generate an image", hi: "Media library › Generate an image" }
+        say:
+          - en: Lower down on the same page is Generate an image. First, give the picture a title.
+            hi: इसी पेज पर नीचे है Generate an image। सबसे पहले, तस्वीर को एक टाइटल दीजिए।
+            speak: { hi: "इसी पेज पर नीचे है जनरेट ऐन इमेज। सबसे पहले, तस्वीर को एक टाइटल दीजिए।" }
+          - en: In Describe the image, write your moment. The subject, the place, the light and the mood.
+            say_as: { subject: noun }
+            hi: Describe the image में अपना पल लिखिए। विषय, जगह, रोशनी और मूड।
+            speak: { hi: "डिस्क्राइब द इमेज में अपना पल लिखिए। विषय, जगह, रोशनी और मूड।" }
+          - en: In Avoid, the guard rails. Text, logos, people.
+            hi: Avoid में वह लिखिए जो नहीं चाहिए। Text, logos, people।
+            speak: { hi: "अवॉइड में वह लिखिए जो नहीं चाहिए। टेक्स्ट, लोगोज़, पीपल।" }
+          - en: And under Shape, variation and file type, the shape. Four by five is the default.
+            hi: और Shape, variation and file type के नीचे, शेप। शुरू में यह चार बाई पाँच रहती है।
+            speak: { hi: "और शेप, वेरिएशन ऐंड फ़ाइल टाइप के नीचे, शेप। शुरू में यह चार बाई पाँच रहती है।" }
+        steps:
+          # The form sits in a narrow column, so the camera goes close to each box in turn.
+          - { do: scroll, target: { role: heading, name: Generate an image }, line: 0 }
+          - { do: zoom, target: { label: Title, exact: true, nth: 1 }, scale: 3, line: 0 }
+          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Balcony chai at dawn", line: 0 }
+          - { do: zoom, target: { label: Describe the image }, scale: 3, line: 1 }
+          - { do: type, target: { label: Describe the image }, text: "Chai on a cottage balcony: a clay cup of chai and a folded blanket on a wooden railing, mist lifting off the tea hills behind, early morning light, calm", line: 1 }
+          - { do: zoom, target: { label: Avoid (optional) }, scale: 3, line: 2 }
+          - { do: type, target: { label: Avoid (optional) }, text: "text, logos, people", line: 2 }
           - { do: click, target: { text: "Shape, variation and file type", exact: true }, line: 3 }
+          - { do: zoom, target: { label: Shape }, scale: 3, line: 3 }
           - { do: ring, target: { label: Shape }, line: 3 }
+      - id: result
+        type: app
+        setup:
+          - { do: goto, route: /assets }
+        caption: { en: "What the brief made", hi: "ब्रीफ़ से क्या बना" }
+        say:
+          - en: And this is what that brief made. One cup, one blanket, one misty valley.
+            hi: और उस ब्रीफ़ से यह बना। एक कप, एक कंबल, धुंध में डूबी एक घाटी।
+          - en: No face to get wrong. And nothing the trip cannot keep. The page records it too. Made with AI.
+            say_as: { records: verb }
+            hi: कोई चेहरा नहीं, जो बिगड़ सके। और ऐसा कुछ नहीं, जो ट्रिप निभा न सके। पेज पर यह भी दर्ज है। Made with AI।
+            speak: { hi: "कोई चेहरा नहीं, जो बिगड़ सके। और ऐसा कुछ नहीं, जो ट्रिप निभा न सके। पेज पर यह भी दर्ज है। मेड विद ए आई।" }
+        steps:
+          - { do: click, target: { role: link, name: Balcony chai at dawn }, line: 0 }
+          - { do: ring, target: { text: Made with AI, exact: true, nth: 0 }, line: 1 }
 
   - id: evaluate
     title: { en: "Judge it in ten seconds", hi: "दस सेकंड में परखिए" }
     scenes:
-      - id: checks
+      - id: judge
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "Before you use any AI picture", hi: "कोई भी AI तस्वीर इस्तेमाल करने से पहले" }
+            title: { en: "Before you use a picture", hi: "तस्वीर लगाने से पहले" }
             items:
-              - { icon: search, text: { en: "Zoom in on hands, faces and edges", hi: "हाथ, चेहरे और किनारे ज़ूम करके देखिए" }, tone: do, line: 0 }
-              - { icon: target, text: { en: "It shows the moment you asked for", hi: "इसमें वही पल है जो आपने माँगा" }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "It does not pretend to be a real trip photo", hi: "यह असली ट्रिप की फ़ोटो होने का दिखावा नहीं करती" }, accent: { en: real trip photo, hi: असली ट्रिप की फ़ोटो }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Garbled text, extra fingers, strange signs", hi: "बिगड़ा टेक्स्ट, ज़्यादा उँगलियाँ, अजीब बोर्ड" }, tone: dont, line: 3 }
+              - { icon: search, text: { en: "Zoom in: hands, faces, any lettering", hi: "ज़ूम कीजिए: हाथ, चेहरे, कोई भी लिखावट" }, accent: { en: Zoom in, hi: ज़ूम कीजिए }, tone: do, line: 0 }
+              - { icon: lightbulb, text: { en: "Is it the moment you asked for?", hi: "क्या यह वही पल है जो आपने माँगा था?" }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "Can the trip keep this promise?", hi: "क्या ट्रिप यह वादा निभा सकती है?" }, accent: { en: keep this promise, hi: यह वादा निभा }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Passing it off as a customer's photo", hi: "इसे किसी ग्राहक की फ़ोटो बताकर लगाना" }, tone: dont, line: 3 }
         say:
-          - en: When the picture comes back, zoom in. Hands, faces and edges are where AI pictures go wrong.
-            hi: जब तस्वीर वापस आए, ज़ूम करके देखिए। हाथ, चेहरे और किनारे, यहीं AI तस्वीरें गड़बड़ करती हैं।
-            speak: { hi: "जब तस्वीर वापस आए, ज़ूम करके देखिए। हाथ, चेहरे और किनारे, यहीं ए आई तस्वीरें गड़बड़ करती हैं।" }
-          - en: Does it show the moment you asked for, or just a pretty place?
-            hi: क्या इसमें वही पल है जो आपने माँगा, या बस एक सुंदर जगह?
-          - en: Be honest about what it is. A made-up picture should set a mood, not pose as a photo from a real customer's trip.
-            hi: यह क्या है, इसके बारे में ईमानदार रहिए। गढ़ी हुई तस्वीर माहौल बनाए, किसी असली ग्राहक की ट्रिप की फ़ोटो होने का दिखावा न करे।
-          - en: And reject anything with garbled text, extra fingers or strange signs. Your customers will notice, even if you do not.
-            hi: और बिगड़े टेक्स्ट, ज़्यादा उँगलियों या अजीब बोर्ड वाली हर तस्वीर नकार दीजिए। आप भले न देखें, आपके ग्राहक देख लेंगे।
+          - en: When a picture comes back, zoom in. Look at hands, faces and any lettering.
+            hi: जब तस्वीर बनकर आए, उसे ज़ूम करके देखिए। हाथ, चेहरे और कोई भी लिखावट जाँचिए।
+          - en: Is it the moment you asked for, or just a pretty place?
+            hi: क्या यह वही पल है जो आपने माँगा था, या बस एक सुंदर जगह?
+          - en: Then the Glasgow question. Can your trip keep this promise?
+            hi: फिर ग्लासगो वाला सवाल। क्या आपकी ट्रिप यह वादा निभा सकती है?
+          - en: And never pass off a made picture as a photo from a real customer's trip. It sets a mood. It is not proof.
+            hi: और बनाई हुई तस्वीर को कभी किसी असली ग्राहक की ट्रिप की फ़ोटो बताकर मत लगाइए। यह मूड बनाती है। यह सबूत नहीं है।
       - id: refine
         type: motion
         motion:
@@ -194,16 +235,14 @@ chapters:
             accent: { en: "change the variation number", hi: "change the variation number" }
             who: "AutoGrow X"
             role: { en: "Media library, Generate an image", hi: "Media library, Generate an image" }
-            source: "AutoGrow X Media library"
+            source: "AutoGrow X, Media library"
             line: 0
         say:
-          - en: Not quite right? Change one thing at a time. The Media library explains a useful detail.
-            hi: पूरी तरह सही नहीं? एक बार में एक ही चीज़ बदलिए। Media library एक काम की बात बताती है।
-          - en: The same words give back the same picture, at no cost. For another take of the same idea, change the variation number. To change the idea, change the words.
-            hi: वही शब्द वही तस्वीर लौटाते हैं, बिना किसी ख़र्च के। उसी आइडिया की दूसरी तस्वीर के लिए, variation नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए।
-          - en: And every picture counts toward your AI spending limit, so a clear brief the first time saves money too.
-            hi: और हर तस्वीर आपकी AI ख़र्च सीमा में गिनी जाती है, इसलिए पहली बार में साफ़ ब्रीफ़ पैसे भी बचाता है।
-            speak: { hi: "और हर तस्वीर आपकी ए आई ख़र्च सीमा में गिनी जाती है, इसलिए पहली बार में साफ़ ब्रीफ़ पैसे भी बचाता है।" }
+          - en: Not quite right? Change one thing at a time. The page itself explains how. The same words give back the same picture, at no cost.
+            hi: तस्वीर ठीक नहीं लगी? एक बार में एक ही चीज़ बदलिए। कैसे, यह पेज ख़ुद बताता है। वही शब्द लिखेंगे, तो वही तस्वीर लौटेगी, बिना किसी ख़र्च के।
+          - en: For another take of the same idea, change the variation number. To change the idea, change the words. And every new picture counts toward your AI spending limit.
+            hi: उसी आइडिया की दूसरी तस्वीर चाहिए, तो variation नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी AI ख़र्च सीमा में गिनी जाती है।
+            speak: { hi: "उसी आइडिया की दूसरी तस्वीर चाहिए, तो वेरिएशन नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी ए आई ख़र्च सीमा में गिनी जाती है।" }
 
   - id: apply
     title: { en: "Set the look once", hi: "लुक एक बार तय कीजिए" }
@@ -211,37 +250,37 @@ chapters:
       - id: look
         type: app
         route: /guidelines
-        caption: { en: "Brand guidelines › How pictures and videos should look", hi: "Brand guidelines › How pictures and videos should look" }
+        caption: { en: "Brand guidelines › Your brand's style", hi: "Brand guidelines › Your brand's style" }
         say:
-          - en: One last step makes every future picture better. In Brand guidelines, your brand's style card has a field called, how pictures and videos should look.
-            hi: एक आख़िरी क़दम आगे की हर तस्वीर बेहतर बना देता है। Brand guidelines में, आपके ब्रांड के स्टाइल कार्ड में एक फ़ील्ड है, how pictures and videos should look।
-          - en: Write your look once. Real families, morning light, no posed stock smiles. Every picture your AI team makes for a post follows it.
-            hi: अपना लुक एक बार लिखिए। असली परिवार, सुबह की रोशनी, कोई बनावटी स्टॉक मुस्कान नहीं। आपकी AI टीम किसी पोस्ट के लिए जो भी तस्वीर बनाती है, सब इसी पर चलती हैं।
-            speak: { hi: "अपना लुक एक बार लिखिए। असली परिवार, सुबह की रोशनी, कोई बनावटी स्टॉक मुस्कान नहीं। आपकी ए आई टीम किसी पोस्ट के लिए जो भी तस्वीर बनाती है, सब इसी पर चलती हैं।" }
+          - en: One last step makes every future picture better. In Brand guidelines, your brand's style has a field called, How pictures and videos should look.
+            hi: एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है। Brand guidelines में, Your brand's style के अंदर एक फ़ील्ड है, How pictures and videos should look।
+            speak: { hi: "एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है। ब्रांड गाइडलाइन्स में, योर ब्रांड्स स्टाइल के अंदर एक फ़ील्ड है, हाउ पिक्चर्स ऐंड वीडियोज़ शुड लुक।" }
+          - en: Write your look once. Real places, morning light, no posed stock smiles. Save it, and every picture your AI team makes follows it.
+            hi: अपना लुक एक बार लिख दीजिए। असली जगहें, सुबह की रोशनी, बनावटी मुस्कानें नहीं। इसे सेव कीजिए, और आपकी AI टीम की हर तस्वीर इसी पर चलती है।
+            speak: { hi: "अपना लुक एक बार लिख दीजिए। असली जगहें, सुबह की रोशनी, बनावटी मुस्कानें नहीं। इसे सेव कीजिए, और आपकी ए आई टीम की हर तस्वीर इसी पर चलती है।" }
         steps:
-          - { do: scroll, target: { label: How pictures and videos should look } }
+          - { do: scroll, target: { label: How pictures and videos should look }, line: 0 }
           - { do: ring, target: { label: How pictures and videos should look }, line: 0 }
-          - { do: type, target: { label: How pictures and videos should look }, text: "Real families, morning light, no posed stock smiles", line: 1 }
-      - id: measure
+          - { do: type, target: { label: How pictures and videos should look }, text: "Real places, morning light, no posed stock smiles", line: 1 }
+          - { do: hover, target: { role: button, name: Save the style }, line: 1 }
+      - id: next-steps
         type: motion
         motion:
-          template: stat
+          template: flow
           data:
-            kicker: { en: "How you know it works", hi: "कैसे पता चले कि यह काम कर रहा है" }
-            title: { en: "Pictures you used, out of those you made", hi: "बनाई गई तस्वीरों में से इस्तेमाल हुईं" }
-            value: 75
-            suffix: { en: "%", hi: "%" }
-            label: { en: "used means a good brief. 10% means rewrite it.", hi: "इस्तेमाल हुईं, मतलब अच्छा ब्रीफ़। 10% मतलब दोबारा लिखिए।" }
-            accent: { en: "rewrite it", hi: "दोबारा लिखिए" }
-            source: "Example target"
-            line: 0
+            title: { en: "This week: one picture brief", hi: "इस हफ़्ते: तस्वीर का एक ब्रीफ़" }
+            steps:
+              - { icon: notebook-pen, title: { en: "Write one moment", hi: "एक पल लिखिए" }, note: { en: "All six parts", hi: "छहों बातों के साथ" }, line: 0 }
+              - { icon: search, title: { en: "Judge what comes back", hi: "जो बने, उसे परखिए" }, note: { en: "Can the trip keep it?", hi: "क्या ट्रिप निभा सकती है?" }, line: 0 }
+              - { icon: trending-up, title: { en: "Count what you used", hi: "गिनिए, कितनी काम आईं" }, note: { en: "Used, out of made", hi: "बनीं कितनी, लगीं कितनी" }, best: true, line: 1 }
+            source: "Example plan"
         say:
-          - en: How do you know your briefs are working? Count the pictures you actually used, out of those you made.
-            say_as: { used: verb }
-            hi: कैसे पता चले कि आपके ब्रीफ़ काम कर रहे हैं? गिनिए कि जितनी तस्वीरें बनाईं, उनमें से कितनी सच में इस्तेमाल कीं।
-          - en: For example, three out of four means a good brief. One out of ten means the brief needs work, not the AI.
-            hi: जैसे, चार में से तीन मतलब अच्छा ब्रीफ़। दस में से एक मतलब ब्रीफ़ पर काम चाहिए, AI पर नहीं।
-            speak: { hi: "जैसे, चार में से तीन मतलब अच्छा ब्रीफ़। दस में से एक मतलब ब्रीफ़ पर काम चाहिए, ए आई पर नहीं।" }
+          - en: So this week, write one picture brief with all six parts, and judge what comes back.
+            hi: तो इस हफ़्ते, छहों बातों के साथ तस्वीर का एक ब्रीफ़ लिखिए, और जो बनकर आए उसे परखिए।
+          - en: Then count. How many pictures did you use, out of those you made? If most are thrown away, fix the brief, not the AI.
+            say_as: { use: verb }
+            hi: फिर गिनिए। जितनी तस्वीरें बनीं, उनमें से कितनी आपने लगाईं? अगर ज़्यादातर बेकार गईं, तो AI को नहीं, ब्रीफ़ को ठीक कीजिए।
+            speak: { hi: "फिर गिनिए। जितनी तस्वीरें बनीं, उनमें से कितनी आपने लगाईं? अगर ज़्यादातर बेकार गईं, तो ए आई को नहीं, ब्रीफ़ को ठीक कीजिए।" }
       - id: teaser
         type: motion
         motion:
@@ -249,12 +288,12 @@ chapters:
           data:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
-              - { text: { en: "Describe the moment.", hi: "पल बताइए।" }, accent: { en: moment, hi: पल }, line: 0 }
-              - { text: { en: "Next: borrow an idea, never a picture.", hi: "अगला: आइडिया उधार लीजिए, तस्वीर कभी नहीं।" }, small: true, line: 1 }
+              - { text: { en: "Describe the moment.", hi: "पल बयान कीजिए।" }, line: 0 }
+              - { text: { en: "Promise only what the trip can keep.", hi: "वादा उतना ही, जितना ट्रिप निभा सके।" }, accent: { en: "the trip can keep", hi: "ट्रिप निभा सके" }, line: 0 }
+              - { text: { en: "Next: borrow the idea, never the picture.", hi: "आगे: आइडिया उधार लीजिए, तस्वीर कभी नहीं।" }, small: true, line: 1 }
         say:
-          - en: Describe the moment, set the guard rails, and judge before you use.
+          - en: Describe the moment. And promise only what the trip can keep.
+            hi: पल बयान कीजिए। और वादा उतना ही कीजिए, जितना ट्रिप निभा सके।
+          - en: Next, a mistake that cost two famous companies over a million dollars. You found a photo you love online. Can you use it?
             say_as: { use: verb }
-            hi: पल बताइए, हदें तय कीजिए, और इस्तेमाल से पहले परखिए।
-          - en: Next, a question that trips up even big brands. You saw an ad you love. Can you show it to your AI? And what are you allowed to take from it?
-            hi: अगले पाठ में, एक ऐसा सवाल जिसमें बड़े ब्रांड भी फँस जाते हैं। आपको कोई विज्ञापन बहुत पसंद आया। क्या आप उसे अपने AI को दिखा सकते हैं? और उससे आप क्या ले सकते हैं?
-            speak: { hi: "अगले पाठ में, एक ऐसा सवाल जिसमें बड़े ब्रांड भी फँस जाते हैं। आपको कोई विज्ञापन बहुत पसंद आया। क्या आप उसे अपने ए आई को दिखा सकते हैं? और उससे आप क्या ले सकते हैं?" }
+            hi: आगे, एक ऐसी ग़लती जो दो मशहूर कंपनियों को दस लाख डॉलर से ज़्यादा की पड़ी। आपको इंटरनेट पर एक फ़ोटो बहुत पसंद आई। क्या आप उसे लगा सकते हैं?

@@ -2,274 +2,275 @@ format: 1
 id: academy-draft-a-landing-page
 kind: academy
 title:
-  en: "Hand AI a business brief, get a landing page draft"
-  hi: "AI को बिज़नेस ब्रीफ़ दीजिए, लैंडिंग पेज का ड्राफ़्ट पाइए"
+  en: "Let AI draft your landing page, then check three things before it goes live"
+  hi: "लैंडिंग पेज AI से लिखवाइए, और लाइव होने से पहले तीन चीज़ें जाँचिए"
+title_speak: { hi: "लैंडिंग पेज ए आई से लिखवाइए, और लाइव होने से पहले तीन चीज़ें जाँचिए" }
 summary:
-  en: "The four parts of a landing page that converts, the business brief that lets AutoGrow X's AI team draft one, what its checks catch on every page change, and what only you can check before it goes up."
-  hi: "कन्वर्ट करने वाले लैंडिंग पेज के चार हिस्से, वह बिज़नेस ब्रीफ़ जिससे AutoGrow X की AI टीम उसे ड्राफ़्ट करती है, हर पेज बदलाव पर उसकी जाँच क्या पकड़ती है, और ऊपर जाने से पहले क्या सिर्फ़ आप जाँच सकते हैं।"
+  en: "The Obama campaign's staff favoured a video for their sign-up page; when the page was tested, every video did worse than every picture. So do not judge a landing page by taste. See the three parts of a page that does its job, hand the job to your AI team in Studio, make three checks on the draft (the promise, the facts, the one action), and follow it from approved words to a checked page that someone other than its writer approves."
+  hi: "ओबामा के चुनाव अभियान की टीम को साइन-अप पेज के लिए एक वीडियो पसंद था; जब पेज परखा गया, तो हर वीडियो हर तस्वीर से पीछे रहा। इसलिए लैंडिंग पेज को पसंद से मत परखिए। देखिए कि काम करने वाले पेज के तीन हिस्से क्या हैं, Studio में यह काम अपनी AI टीम को सौंपिए, ड्राफ़्ट पर तीन जाँचें कीजिए (वादा, तथ्य, एक क़दम), और देखिए कि मंज़ूर किए गए शब्द कैसे एक जाँचा हुआ पेज बनते हैं, जिसे लिखने वाले के अलावा कोई और मंज़ूरी देता है।"
+title_say_as: { live: on-air }
 languages: [en, hi]
-fixture: demo-business
+fixture: academy-landing-page
 music: bright
 narrator: bella
 icon: notebook-pen
 sources:
-  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "How Obama Raised $60 Million by Running a Simple Experiment (Dan Siroker, Optimizely blog, 29 Nov 2010, read 22 Dec 2026)", url: "https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/" }
 
 chapters:
   - id: challenge
-    title: { en: "A goal, but no page yet", hi: "लक्ष्य है, पेज अभी नहीं" }
+    title: { en: "The favourite that lost", hi: "सबकी पसंद, जो हार गई" }
     scenes:
       - id: hook
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "Landing pages with an AI team", hi: "AI टीम के साथ लैंडिंग पेज" }
+            kicker: { en: "Obama 2008 campaign", hi: "ओबामा 2008 चुनाव अभियान" }
             lines:
-              - { text: { en: "A whole landing page, drafted for you.", hi: "पूरा लैंडिंग पेज, आपके लिए ड्राफ़्ट।" }, accent: { en: drafted for you, hi: आपके लिए ड्राफ़्ट }, line: 0 }
-              - { text: { en: "Nothing goes up until you say so.", hi: "आपकी हाँ के बिना कुछ ऊपर नहीं जाता।" }, line: 1 }
+              - { text: { en: "The staff had a favourite.", hi: "टीम की एक पसंद थी।" }, line: 0 }
+              - { text: { en: "A video.", hi: "एक वीडियो।" }, accent: { en: A video., hi: एक वीडियो। }, line: 0 }
+              - { text: { en: "Then the page was tested.", hi: "फिर पेज को परखा गया।" }, line: 1 }
         say:
-          - en: Imagine handing over one short brief, and getting back a whole landing page. Headline, story, details and the button.
-            hi: सोचिए, आप एक छोटा-सा ब्रीफ़ सौंपें, और आपको पूरा लैंडिंग पेज वापस मिले। हेडलाइन, कहानी, जानकारी और बटन।
-          - en: That is what an AI team can do. And nothing goes up on your site until you, and one more person, say so.
-            hi: AI टीम यह कर सकती है। और आपकी साइट पर कुछ भी तब तक नहीं जाता, जब तक आप, और एक और व्यक्ति, हाँ न कहें।
-            speak: { hi: "ए आई टीम यह कर सकती है। और आपकी साइट पर कुछ भी तब तक नहीं जाता, जब तक आप, और एक और व्यक्ति, हाँ न कहें।" }
+          - en: The Obama campaign's staff had a favourite for their sign-up page. A video. They heavily favoured it.
+            hi: ओबामा के चुनाव अभियान की टीम को अपने साइन-अप पेज के लिए एक चीज़ सबसे ज़्यादा पसंद थी। एक वीडियो। लगभग सबकी पसंद वही था।
+          - en: Then the page was tested. Three videos, against three pictures.
+            hi: फिर पेज को परखा गया। तीन वीडियो, तीन तस्वीरों के सामने।
+      - id: verdict
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "“…all of the videos did worse than all of the images.”", hi: "“…सारे वीडियो का नतीजा सारी तस्वीरों से ख़राब रहा।”" }
+            accent: { en: "did worse", hi: "ख़राब रहा" }
+            who: Dan Siroker
+            role: { en: "Director of Analytics, Obama 2008 campaign", hi: "डायरेक्टर ऑफ़ एनालिटिक्स, ओबामा 2008 अभियान" }
+            source: "Dan Siroker, Optimizely blog, 29 November 2010"
+            line: 0
+        say:
+          - en: In the words of the man who ran the test, all of the videos did worse than all of the images.
+            hi: टेस्ट चलाने वाले के शब्दों में, सारे वीडियो का नतीजा सारी तस्वीरों से ख़राब रहा।
+          - en: The favourite lost. So when your AI team hands you a landing page, your taste is not the judge. Three checks are, and then one number!
+            hi: सबकी पसंद हार गई। इसलिए जब आपकी AI टीम आपको लैंडिंग पेज सौंपे, तो फ़ैसला आपकी पसंद नहीं करेगी। फ़ैसला करेंगी तीन जाँचें, और फिर एक आँकड़ा!
+            speak: { hi: "सबकी पसंद हार गई। इसलिए जब आपकी ए आई टीम आपको लैंडिंग पेज सौंपे, तो फ़ैसला आपकी पसंद नहीं करेगी। फ़ैसला करेंगी तीन जाँचें, और फिर एक आँकड़ा!" }
       - id: sunrise
         type: motion
         motion:
-          template: phone
+          template: kinetic
           data:
-            platform: instagram
-            format: post
-            side: right
-            kicker: { en: "Where visitors come from", hi: "विज़िटर कहाँ से आते हैं" }
-            title: { en: "Sunrise Holidays needs the page", hi: "Sunrise Holidays को पेज चाहिए" }
-            handle: sunrise.holidays
-            image: hills
-            overlay: { en: "Kerala, calm and green", hi: "केरल, शांत और हरा" }
-            likes: "1,320"
-            caption: { en: "Monsoon Kerala, made easy for families. Link in bio.", hi: "मानसून केरल, परिवारों के लिए आसान। लिंक बायो में।" }
-            callouts:
-              - { icon: target, text: { en: "Goal: WhatsApp enquiries", hi: "लक्ष्य: व्हाट्सऐप पूछताछ" }, line: 0 }
-              - { icon: notebook-pen, text: { en: "No one to write the page", hi: "पेज लिखने वाला कोई नहीं" }, accent: { en: No one, hi: कोई नहीं }, line: 1 }
-            source: "Example post"
+            kicker: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
+            lines:
+              - { text: { en: "The page's job is written.", hi: "पेज का काम लिखा जा चुका है।" }, line: 0 }
+              - { text: { en: "The page is not.", hi: "पेज अभी नहीं लिखा गया।" }, accent: { en: is not, hi: नहीं लिखा गया }, line: 1 }
+              - { text: { en: "AI drafts. You check.", hi: "ड्राफ़्ट AI का। जाँच आपकी।" }, small: true, line: 1 }
         say:
-          - en: In our example, Sunrise Holidays has its goal. Turn parents who tap this post into WhatsApp enquiries, judged by qualified leads.
-            hi: हमारे उदाहरण में, Sunrise Holidays का लक्ष्य तय है। इस पोस्ट पर टैप करने वाले माता-पिता को व्हाट्सऐप पूछताछ में बदलना, क्वालिफ़ाइड लीड्स से परखा हुआ।
-            say_as: { leads: to-lead }
-          - en: What it does not have is the page, or anyone with time to write it. So the AI team will draft it, from a brief.
-            hi: उसके पास जो नहीं है, वह है पेज, या उसे लिखने का समय किसी के पास। तो AI टीम उसे एक ब्रीफ़ से ड्राफ़्ट करेगी।
-            speak: { hi: "उसके पास जो नहीं है, वह है पेज, या उसे लिखने का समय किसी के पास। तो ए आई टीम उसे एक ब्रीफ़ से ड्राफ़्ट करेगी।" }
+          - en: Back to Sunrise Holidays. The job of your Munnar landing page is written. Who arrives, what they must believe, one action, one number.
+            hi: वापस Sunrise Holidays पर। आपके मुन्नार वाले लैंडिंग पेज का काम लिखा जा चुका है। कौन आता है, उसे किस बात का भरोसा हो, एक क़दम, एक आँकड़ा।
+            speak: { hi: "वापस सनराइज़ हॉलिडेज़ पर। आपके मुन्नार वाले लैंडिंग पेज का काम लिखा जा चुका है। कौन आता है, उसे किस बात का भरोसा हो, एक क़दम, एक आँकड़ा।" }
+          - en: What you do not have is the page, or the time to write it. So your AI team drafts it, and you check it.
+            hi: जो आपके पास नहीं है, वह है पेज, और उसे लिखने का समय। तो ड्राफ़्ट आपकी AI टीम बनाएगी, और जाँचेंगे आप।
+            speak: { hi: "जो आपके पास नहीं है, वह है पेज, और उसे लिखने का समय। तो ड्राफ़्ट आपकी ए आई टीम बनाएगी, और जाँचेंगे आप।" }
 
   - id: concept
-    title: { en: "What a page that converts is made of", hi: "कन्वर्ट करने वाला पेज किससे बनता है" }
+    title: { en: "What a page that works is made of", hi: "काम करने वाला पेज किन चीज़ों से बनता है" }
     scenes:
       - id: anatomy
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "A landing page, top to bottom", hi: "लैंडिंग पेज, ऊपर से नीचे" }
+            title: { en: "A landing page, top to bottom", hi: "लैंडिंग पेज, ऊपर से नीचे तक" }
             steps:
-              - { icon: megaphone, title: { en: The headline, hi: हेडलाइन }, note: { en: "Repeats the promise they tapped", hi: "वही वादा जिस पर टैप किया" }, best: true, line: 0 }
-              - { icon: lightbulb, title: { en: The reason to believe, hi: भरोसे की वजह }, note: { en: "Why it is easy with kids", hi: "बच्चों के साथ आसान क्यों" }, line: 1 }
-              - { icon: list-checks, title: { en: The details, hi: जानकारी }, note: { en: "Only confirmed facts", hi: "सिर्फ़ पक्के तथ्य" }, line: 2 }
-              - { icon: message-circle, title: { en: One action, hi: एक क़दम }, note: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज" }, line: 3 }
+              - { icon: megaphone, title: { en: "The headline", hi: "हेडलाइन" }, note: { en: "Repeats the promise they tapped", hi: "वही वादा, जिस पर टैप हुआ" }, best: true, line: 0 }
+              - { icon: badge-check, title: { en: "The reason to believe", hi: "भरोसे की वजह" }, note: { en: "What the price covers", hi: "दाम में क्या शामिल है" }, line: 1 }
+              - { icon: message-circle, title: { en: "One action", hi: "एक क़दम" }, note: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज कीजिए" }, line: 2 }
             source: "Example"
         say:
-          - en: A landing page that converts has four parts. The headline comes first, and it repeats the promise the visitor just tapped on. Calm and green Kerala, for families.
-            hi: कन्वर्ट करने वाले लैंडिंग पेज के चार हिस्से होते हैं। सबसे पहले हेडलाइन, जो वही वादा दोहराती है जिस पर विज़िटर ने अभी टैप किया। परिवारों के लिए शांत, हरा केरल।
-          - en: Then the reason to believe. Why this trip really is easy with kids.
-            hi: फिर भरोसे की वजह। यह ट्रिप बच्चों के साथ सच में आसान क्यों है।
-          - en: Then the details. Days, places, what is included. Only facts you have confirmed.
-            hi: फिर जानकारी। दिन, जगहें, क्या शामिल है। सिर्फ़ वे तथ्य जिनकी आपने पुष्टि की है।
-          - en: And one action at the end, the one from your goal. Message us on WhatsApp.
-            hi: और अंत में एक क़दम, वही जो आपके लक्ष्य में है। व्हाट्सऐप पर हमें मैसेज करें।
+          - en: A landing page that does its job has three parts. First the headline, which repeats the promise the visitor just tapped on.
+            hi: जो लैंडिंग पेज अपना काम करता है, उसके तीन हिस्से होते हैं। सबसे पहले हेडलाइन, जो वही वादा दोहराती है जिस पर विज़िटर ने अभी टैप किया।
+          - en: Then the reason to believe it. Here, what the one price covers. Only facts you have confirmed.
+            hi: फिर उस पर भरोसा करने की वजह। यहाँ, एक दाम में क्या-क्या शामिल है। सिर्फ़ वे तथ्य जो आपने पक्के किए हैं।
+          - en: And at the end, one action. Message us on WhatsApp.
+            hi: और आख़िर में, एक ही क़दम। हमें व्हाट्सऐप पर मैसेज कीजिए।
       - id: message-match
         type: motion
         motion:
           template: compare
           data:
-            title: { en: "The first line decides if they stay", hi: "पहली लाइन तय करती है कि वे रुकेंगे या नहीं" }
+            title: { en: "The first line decides if they stay", hi: "पहली पंक्ति तय करती है कि वे रुकेंगे या नहीं" }
             left:
-              label: { en: No match, hi: मेल नहीं }
-              text: { en: "Post: “Kerala, calm and green.” Page: “Welcome to Sunrise Holidays.”", hi: "पोस्ट: “केरल, शांत और हरा।” पेज: “Sunrise Holidays में आपका स्वागत है।”" }
-              note: { en: "Did I land in the right place?", hi: "क्या मैं सही जगह आया?" }
+              label: { en: "No match", hi: "मेल नहीं" }
+              text: { en: "Post: “Munnar with the kids: one clear price.” Page: “Welcome to Sunrise Holidays.”", hi: "पोस्ट: “बच्चों के साथ मुन्नार: एक साफ़ दाम।” पेज: “Sunrise Holidays में आपका स्वागत है।”" }
+              note: { en: "Am I in the right place?", hi: "क्या मैं सही जगह आया हूँ?" }
               line: 0
             right:
-              label: { en: Message match, hi: संदेश का मेल }
-              text: { en: "Post: “Kerala, calm and green.” Page: “Monsoon Kerala, calm and green, made easy for families.”", hi: "पोस्ट: “केरल, शांत और हरा।” पेज: “मानसून केरल, शांत और हरा, परिवारों के लिए आसान।”" }
-              accent: { en: calm and green, hi: शांत और हरा }
+              label: { en: "Message match", hi: "मैसेज मैच" }
+              text: { en: "Post: “Munnar with the kids: one clear price.” Page: “Munnar with the kids: one clear price.”", hi: "पोस्ट: “बच्चों के साथ मुन्नार: एक साफ़ दाम।” पेज: “बच्चों के साथ मुन्नार: एक साफ़ दाम।”" }
               note: { en: "Yes, this is it", hi: "हाँ, यही है" }
               line: 1
-            verdict: { text: { en: "Say again what made them tap", hi: "वही दोहराइए जिससे उन्होंने टैप किया" }, line: 2 }
+            verdict: { text: { en: "Say again what made them tap", hi: "वही दोहराइए जिसने टैप करवाया" }, line: 2 }
             source: "Example"
         say:
-          - en: The headline matters most. If the post says Kerala, calm and green, and the page says Welcome to Sunrise Holidays, the visitor wonders if they are in the right place.
-            hi: हेडलाइन सबसे अहम है। अगर पोस्ट कहे केरल, शांत और हरा, और पेज कहे Sunrise Holidays में आपका स्वागत है, तो विज़िटर सोचता है कि क्या वह सही जगह आया।
-          - en: When the page repeats the promise, calm and green, made easy for families, they know at once. Yes, this is it.
-            hi: जब पेज वही वादा दोहराता है, शांत और हरा, परिवारों के लिए आसान, तो उन्हें तुरंत पता चल जाता है। हाँ, यही है।
-          - en: This is called message match. Tell the AI what the post promised, and it can match it.
-            hi: इसे मैसेज मैच कहते हैं। AI को बताइए कि पोस्ट ने क्या वादा किया, और वह उससे मेल बिठा सकता है।
-            speak: { hi: "इसे मैसेज मैच कहते हैं। ए आई को बताइए कि पोस्ट ने क्या वादा किया, और वह उससे मेल बिठा सकता है।" }
+          - en: The headline matters most. If the post says Munnar with the kids, one clear price, and the page says Welcome to Sunrise Holidays, the visitor wonders if this is the right place.
+            hi: सबसे ज़्यादा मायने हेडलाइन रखती है। अगर पोस्ट कहे, बच्चों के साथ मुन्नार, एक साफ़ दाम, और पेज कहे, Sunrise Holidays में आपका स्वागत है, तो विज़िटर सोचता है कि वह सही जगह आया भी है या नहीं।
+            speak: { hi: "सबसे ज़्यादा मायने हेडलाइन रखती है। अगर पोस्ट कहे, बच्चों के साथ मुन्नार, एक साफ़ दाम, और पेज कहे, सनराइज़ हॉलिडेज़ में आपका स्वागत है, तो विज़िटर सोचता है कि वह सही जगह आया भी है या नहीं।" }
+          - en: When the page repeats the promise, they know at once. Yes, this is it.
+            hi: जब पेज वही वादा दोहराता है, तो उसे तुरंत समझ आ जाता है। हाँ, यही है।
+          - en: Marketers call this message match. Tell the AI what the post promised, and it can match it.
+            hi: मार्केटर इसे मैसेज मैच कहते हैं। AI को बताइए कि पोस्ट ने क्या वादा किया था, और वह उससे मेल बिठा देगा।
+            speak: { hi: "मार्केटर इसे मैसेज मैच कहते हैं। ए आई को बताइए कि पोस्ट ने क्या वादा किया था, और वह उससे मेल बिठा देगा।" }
 
   - id: direct
-    title: { en: "The brief the AI writes from", hi: "वह ब्रीफ़ जिससे AI लिखता है" }
+    title: { en: "Hand the job to your AI team", hi: "काम अपनी AI टीम को सौंपिए" }
     scenes:
-      - id: brief-parts
-        type: motion
-        motion:
-          template: checklist
-          data:
-            title: { en: "A business brief for a page", hi: "पेज के लिए बिज़नेस ब्रीफ़" }
-            items:
-              - { icon: target, text: { en: "The goal and who arrives", hi: "लक्ष्य और कौन आता है" }, tone: do, line: 0 }
-              - { icon: megaphone, text: { en: "The promise the post made", hi: "पोस्ट ने जो वादा किया" }, accent: { en: the post made, hi: पोस्ट ने }, tone: do, line: 1 }
-              - { icon: list-checks, text: { en: "Key messages, one per line", hi: "मुख्य संदेश, हर लाइन में एक" }, tone: do, line: 1 }
-              - { icon: message-circle, text: { en: "The one thing readers should do", hi: "पढ़ने वाले को क्या करना है, एक बात" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "“Write a great page about Kerala”", hi: "“केरल पर एक बढ़िया पेज लिखो”" }, tone: dont, line: 3 }
-        say:
-          - en: So the business brief carries the goal and who arrives. You set those on the calendar entry, as in the last lesson.
-            hi: तो बिज़नेस ब्रीफ़ में लक्ष्य और कौन आता है, ये होते हैं। इन्हें आप कैलेंडर एंट्री पर तय करते हैं, जैसा पिछले पाठ में किया।
-          - en: Then the promise the post made, and the key messages, one per line. Easy with kids, calm and green, no rush.
-            hi: फिर वह वादा जो पोस्ट ने किया, और मुख्य संदेश, हर लाइन में एक। बच्चों के साथ आसान, शांत और हरा, कोई भागदौड़ नहीं।
-          - en: And the one thing readers should do. Message us on WhatsApp.
-            hi: और पढ़ने वाले को करनी है एक बात। हमें व्हाट्सऐप पर मैसेज करें।
-          - en: What it is not is write a great page about Kerala. Great by whose measure? The AI cannot check its work against that.
-            hi: ब्रीफ़ यह नहीं है, केरल पर एक बढ़िया पेज लिखो। बढ़िया, किसके पैमाने से? AI उससे अपना काम नहीं परख सकता।
-            speak: { hi: "ब्रीफ़ यह नहीं है, केरल पर एक बढ़िया पेज लिखो। बढ़िया, किसके पैमाने से? ए आई उससे अपना काम नहीं परख सकता।" }
-      - id: studio-brief
+      - id: studio
         type: app
         route: /studio
-        setup:
-          - { do: goto, route: /objectives }
-          - { do: type, target: { css: "#name" }, text: "Monsoon Kerala enquiries" }
-          - { do: click, target: { role: button, name: Add goal } }
-          - { do: wait, target: { text: "Goal \"Monsoon Kerala enquiries\" added." } }
-          - { do: goto, route: /calendar }
-          - { do: type, target: { css: "#new-topic" }, text: "Monsoon Kerala for families" }
-          - { do: type, target: { css: "#new-date" }, text: "{date:+7}" }
-          - { do: select, target: { css: "#new-placement" }, option: "Website landing page" }
-          - { do: select, target: { css: "#new-objective" }, option: "Monsoon Kerala enquiries" }
-          - { do: select, target: { css: "#new-kpi" }, option: "Qualified leads" }
-          - { do: click, target: { role: button, name: Add to calendar } }
-          - { do: wait, target: { text: "\"Monsoon Kerala for families\" planned." } }
-        caption: { en: "Studio: write the brief yourself", hi: "Studio: ब्रीफ़ ख़ुद लिखिए" }
+        caption: { en: "One short line starts a whole page", hi: "एक छोटी पंक्ति से पूरा पेज शुरू होता है" }
         say:
-          - en: In AutoGrow X, open Studio, and Write a brief yourself. The brief takes its topic, goal and number to track from the calendar entry.
-            hi: AutoGrow X में Studio खोलिए, और Write a brief yourself। ब्रीफ़ अपना विषय, लक्ष्य और मापने वाला आँकड़ा कैलेंडर एंट्री से लेता है।
-            speak: { hi: "ऑटोग्रो एक्स में Studio खोलिए, और Write a brief yourself। ब्रीफ़ अपना विषय, लक्ष्य और मापने वाला आँकड़ा कैलेंडर एंट्री से लेता है।" }
-          - en: Choose the landing page entry. Then the key messages, one per line, starting with the promise the post made.
-            hi: लैंडिंग पेज वाली एंट्री चुनिए। फिर मुख्य संदेश, हर लाइन में एक, शुरुआत उस वादे से जो पोस्ट ने किया।
-          - en: And what readers should do. Here we only type. The brief is started only when you press Start brief.
-            hi: और पढ़ने वाले को क्या करना है। यहाँ हम सिर्फ़ टाइप कर रहे हैं। ब्रीफ़ तभी शुरू होता है जब आप Start brief दबाते हैं।
+          - en: In AutoGrow X, open Studio. In Make a post for me, your AI team drafts the brief, writes the post and checks it. For a landing page, that post is the whole page.
+            hi: AutoGrow X में Studio खोलिए। Make a post for me में आपकी AI टीम ब्रीफ़ का ड्राफ़्ट बनाती है, पोस्ट लिखती है और उसे जाँचती है। लैंडिंग पेज के मामले में वह पोस्ट पूरा पेज होती है।
+            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। मेक अ पोस्ट फ़ॉर मी में आपकी ए आई टीम ब्रीफ़ का ड्राफ़्ट बनाती है, पोस्ट लिखती है और उसे जाँचती है। लैंडिंग पेज के मामले में वह पोस्ट पूरा पेज होती है।" }
+          - en: Your next landing page is already chosen. Add the promise the post made, and the one action.
+            hi: कैलेंडर का आपका अगला लैंडिंग पेज पहले से चुना हुआ है। वह वादा जोड़िए जो पोस्ट ने किया था, और वह एक क़दम।
+          - en: Make it for me starts the work. You approve the brief, then the message, then the page. We only type here, so nothing has started.
+            hi: Make it for me से काम शुरू होता है। आप ब्रीफ़ को मंज़ूरी देते हैं, फिर संदेश को, फिर पेज को। यहाँ हम सिर्फ़ टाइप कर रहे हैं, इसलिए कुछ शुरू नहीं हुआ।
+            speak: { hi: "मेक इट फ़ॉर मी से काम शुरू होता है। आप ब्रीफ़ को मंज़ूरी देते हैं, फिर संदेश को, फिर पेज को। यहाँ हम सिर्फ़ टाइप कर रहे हैं, इसलिए कुछ शुरू नहीं हुआ।" }
         steps:
-          - { do: click, target: { text: "Write a brief yourself", exact: true }, line: 0 }
-          - { do: ring, target: { text: "The brief takes its topic, goal, number to track" }, line: 0 }
-          - { do: select, target: { css: "#entry" }, option: "Monsoon Kerala for families", line: 1 }
-          - { do: type, target: { css: "#key-messages" }, text: "Monsoon Kerala, calm and green, made easy for families", line: 1 }
-          - { do: type, target: { css: "#cta" }, text: "Message us on WhatsApp", line: 2 }
+          - { do: ring, target: { text: "Your AI team drafts the brief, writes the post and checks it. You approve." }, line: 0 }
+          - { do: zoom, target: { css: "#auto-say" }, scale: 1.5, line: 1 }
+          - { do: type, target: { css: "#auto-say" }, text: "One clear price. Message us on WhatsApp.", line: 1 }
+          - { do: ring, target: { role: button, name: Make it for me }, line: 2 }
 
   - id: evaluate
-    title: { en: "What the checks catch, what only you can", hi: "जाँच क्या पकड़ती है, और क्या सिर्फ़ आप" }
+    title: { en: "Three checks before your yes", hi: "हाँ कहने से पहले तीन जाँचें" }
     scenes:
-      - id: page-checks
+      - id: three-checks
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "Checked on every page change, in code", hi: "हर पेज बदलाव पर, कोड से जाँचा जाता है" }
+            title: { en: "Three checks on any draft page", hi: "किसी भी ड्राफ़्ट पेज पर तीन जाँचें" }
             items:
-              - { icon: banknote-arrow-up, text: { en: "Every price and percentage is in an approved claim", hi: "हर क़ीमत और प्रतिशत किसी मंज़ूर दावे में है" }, accent: { en: approved claim, hi: मंज़ूर दावे }, tone: do, line: 0 }
-              - { icon: shield-check, text: { en: "None of the brand's prohibited words", hi: "ब्रांड के मना किए शब्दों में से कोई नहीं" }, tone: do, line: 1 }
-              - { icon: search, text: { en: "Search title and description lengths", hi: "सर्च टाइटल और विवरण की लंबाई" }, tone: do, line: 2 }
-              - { icon: images, text: { en: "Alt text on every image, safe links", hi: "हर तस्वीर पर alt टेक्स्ट, सुरक्षित लिंक" }, tone: do, line: 2 }
-            source: "AutoGrow X website change checks"
+              - { icon: megaphone, text: { en: "The headline repeats the promise", hi: "हेडलाइन वही वादा दोहराती है" }, accent: { en: the promise, hi: वही वादा }, line: 0 }
+              - { icon: badge-check, text: { en: "Every fact is confirmed, and still true", hi: "हर तथ्य पक्का है, और अब भी सच है" }, line: 1 }
+              - { icon: target, text: { en: "One action, the one from the page's job", hi: "एक क़दम, वही जो पेज के काम में है" }, line: 2 }
+              - { text: { en: "“I like it”", hi: "“मुझे पसंद आया”" }, tone: dont, line: 3 }
         say:
-          - en: Once the page is drafted as a change to your site, plain rules in code check it. Every price and percentage must appear in a claim you approved. So an invented discount is caught.
-            hi: जब पेज आपकी साइट के बदलाव के रूप में ड्राफ़्ट हो जाता है, तो कोड के सीधे नियम उसे जाँचते हैं। हर क़ीमत और प्रतिशत किसी ऐसे दावे में होना चाहिए जिसे आपने मंज़ूर किया। तो गढ़ी हुई छूट पकड़ी जाती है।
-          - en: None of the words your brand never uses may appear.
-            hi: आपके ब्रांड के कभी न इस्तेमाल होने वाले शब्दों में से कोई नहीं आ सकता।
-            say_as: { uses: verb }
-          - en: And it checks the details people forget. The title and description lengths search engines show, alt text on images, and safe links.
-            hi: और यह वे बारीकियाँ जाँचता है जो लोग भूल जाते हैं। सर्च इंजन जितना टाइटल और विवरण दिखाते हैं, तस्वीरों पर alt टेक्स्ट, और सुरक्षित लिंक।
-      - id: ask-why
-        type: motion
-        motion:
-          template: phone
-          data:
-            platform: autogrowx
-            format: chat
-            side: left
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "What only you can check", hi: "जो सिर्फ़ आप जाँच सकते हैं" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "The draft says ‘pickup from Kochi airport’. Where did that come from?", hi: "ड्राफ़्ट में लिखा है ‘कोच्चि एयरपोर्ट से पिकअप’। यह कहाँ से आया?" }, time: "15:40", line: 0 }
-              - { from: them, text: { en: "From your confirmed facts: ‘Every Kerala trip includes pickup from Kochi airport.’ If that has changed, update the fact and I will rewrite the line.", hi: "आपके पक्के तथ्यों से: ‘हर केरल ट्रिप में कोच्चि एयरपोर्ट से पिकअप शामिल है।’ अगर यह बदल गया है, तो तथ्य अपडेट कीजिए और मैं लाइन फिर से लिखूँगा।" }, time: "15:40", line: 1 }
-            callouts:
-              - { icon: search, text: { en: "Ask where each fact came from", hi: "पूछिए, हर तथ्य कहाँ से आया" }, line: 0 }
-              - { icon: badge-check, text: { en: "Is it still true for this trip?", hi: "क्या यह इस ट्रिप के लिए अब भी सच है?" }, accent: { en: still true, hi: अब भी सच }, line: 2 }
-            source: "Example chat"
+          - en: When the draft arrives, make three checks. One. Does the headline repeat the promise that made them tap?
+            hi: जब ड्राफ़्ट आए, तो तीन जाँचें कीजिए। पहली। क्या हेडलाइन वही वादा दोहराती है जिसने टैप करवाया?
+          - en: Two. Is every fact confirmed, and still true for this trip? Code checks the figures. Only you know what is still true.
+            hi: दूसरी। क्या हर तथ्य पक्का है, और इस ट्रिप के लिए अब भी सच है? आँकड़े कोड जाँचता है। अब भी क्या सच है, यह सिर्फ़ आप जानते हैं।
+          - en: Three. Is there one action, the one from the page's job?
+            hi: तीसरी। क्या क़दम एक ही है, वही जो पेज के काम में लिखा है?
+          - en: And notice what is not on the list. Whether you like it. Remember the video.
+            hi: और ध्यान दीजिए, इस सूची में क्या नहीं है। कि पेज आपको पसंद आया या नहीं। वह वीडियो याद रखिए।
+      - id: version
+        type: app
+        setup:
+          - { do: goto, route: /studio }
+          - { do: click, target: { role: link, name: "Landing page: Munnar with the kids" } }
+          - { do: click, target: { role: link, name: "Version 1: Munnar with the kids: one clear price" } }
+          - { do: click, target: { role: link, name: "Website landing page, version 1" } }
+          - { do: wait, target: { text: "On the website" } }
+        caption: { en: "Three checks on a real draft", hi: "एक असली ड्राफ़्ट पर तीन जाँचें" }
         say:
-          - en: What no rule can check is whether a fact is still true. So ask where it came from. In this example, the draft promises pickup from Kochi airport.
-            hi: कोई नियम यह नहीं जाँच सकता कि कोई तथ्य अब भी सच है या नहीं। तो पूछिए, यह कहाँ से आया। इस उदाहरण में, ड्राफ़्ट कोच्चि एयरपोर्ट से पिकअप का वादा करता है।
-          - en: The answer points to a confirmed fact of your brand. The AI team writes only from those, and from claims you approved.
-            hi: जवाब आपके ब्रांड के एक पक्के तथ्य की ओर इशारा करता है। AI टीम सिर्फ़ उन्हीं से लिखती है, और उन दावों से जिन्हें आपने मंज़ूर किया।
-            speak: { hi: "जवाब आपके ब्रांड के एक पक्के तथ्य की ओर इशारा करता है। ए आई टीम सिर्फ़ उन्हीं से लिखती है, और उन दावों से जिन्हें आपने मंज़ूर किया।" }
-          - en: Then you decide. Is it still true for this trip? Does the headline match the post? Is there only one action? If not, send it back with a note.
-            hi: फिर फ़ैसला आपका। क्या यह इस ट्रिप के लिए अब भी सच है? क्या हेडलाइन पोस्ट से मेल खाती है? क्या सिर्फ़ एक क़दम है? अगर नहीं, तो नोट के साथ वापस भेजिए।
+          - en: Here is a Munnar page on that screen. Priya wrote this one by hand, so you can see every step. A draft from your AI team lands here the same way.
+            hi: उसी स्क्रीन पर यह रहा मुन्नार का पेज। इसे प्रिया ने हाथ से लिखा है, ताकि आप हर क़दम देख सकें। आपकी AI टीम का ड्राफ़्ट भी यहीं, इसी तरह पहुँचता है।
+            speak: { en: "Here is a Munnar page on that screen. [Priya](/pɹˈiə/) wrote this one by hand, so you can see every step. A draft from your AI team lands here the same way.", hi: "उसी स्क्रीन पर यह रहा मुन्नार का पेज। इसे प्रिया ने हाथ से लिखा है, ताकि आप हर क़दम देख सकें। आपकी ए आई टीम का ड्राफ़्ट भी यहीं, इसी तरह पहुँचता है।" }
+          - en: Check one. The title. Munnar with the kids, one clear price. The same promise as the post.
+            hi: पहली जाँच। Title। बच्चों के साथ मुन्नार, एक साफ़ दाम। वही वादा जो पोस्ट में था।
+            speak: { hi: "पहली जाँच। टाइटल। बच्चों के साथ मुन्नार, एक साफ़ दाम। वही वादा जो पोस्ट में था।" }
+          - en: Check two. The facts. Your stay, transport and sightseeing. Are they still true for this trip? Only you can say.
+            hi: दूसरी जाँच। तथ्य। ठहरना, आना-जाना और घूमना। क्या ये इस ट्रिप के लिए अब भी सच हैं? यह सिर्फ़ आप बता सकते हैं।
+          - en: Check three. One action. Message us on WhatsApp.
+            hi: तीसरी जाँच। एक क़दम। हमें व्हाट्सऐप पर मैसेज कीजिए।
+        steps:
+          - { do: ring, target: { text: "written by a person" }, line: 0 }
+          - { do: zoom, target: { text: "Munnar with the kids: one clear price", exact: true }, scale: 1.35, line: 1 }
+          - { do: ring, target: { text: "Munnar with the kids: one clear price", exact: true }, line: 1 }
+          - { do: ring, target: { text: "What the price covers:" }, line: 2 }
+          - { do: zoom, target: { role: region, name: Preview }, scale: 1.5, line: 3 }
 
   - id: apply
-    title: { en: "From draft to a page that counts", hi: "ड्राफ़्ट से, गिनती करने वाले पेज तक" }
+    title: { en: "From approved words to a live page", hi: "मंज़ूर शब्दों से लाइव पेज तक" }
     scenes:
-      - id: path
-        type: motion
-        motion:
-          template: flow
-          data:
-            title: { en: "The safe path to your site", hi: "आपकी साइट तक सुरक्षित रास्ता" }
-            steps:
-              - { icon: badge-check, title: { en: Approve the content, hi: कंटेंट मंज़ूर }, note: { en: "After its checks", hi: "उसकी जाँच के बाद" }, line: 0 }
-              - { icon: notebook-pen, title: { en: Draft as a new page, hi: नए पेज का ड्राफ़्ट }, note: { en: "A change to your site", hi: "आपकी साइट का बदलाव" }, line: 0 }
-              - { icon: users, title: { en: Someone else approves, hi: कोई और मंज़ूर करे }, note: { en: "Not the person who drafted it", hi: "ड्राफ़्ट करने वाला नहीं" }, line: 1 }
-              - { icon: chart-column, title: { en: Count the enquiries, hi: पूछताछ गिनिए }, note: { en: "Qualified leads", hi: "Qualified leads" }, best: true, line: 2 }
-            source: "AutoGrow X Studio and Website"
+      - id: on-the-website
+        type: app
+        caption: { en: "Approved words become a draft page", hi: "मंज़ूर शब्द एक ड्राफ़्ट पेज बनते हैं" }
         say:
-          - en: Here is the safe path. Once the landing page content is approved, Studio offers Draft as a new page, for your site.
-            hi: सुरक्षित रास्ता यह है। लैंडिंग पेज का कंटेंट मंज़ूर होने पर, Studio आपकी साइट के लिए Draft as a new page देता है।
-            say_as: { content: noun }
-          - en: That draft is checked, and approved by someone who did not draft it. Only then is it published.
-            hi: वह ड्राफ़्ट जाँचा जाता है, और कोई ऐसा व्यक्ति मंज़ूर करता है जिसने उसे ड्राफ़्ट नहीं किया। तभी वह छपता है।
-          - en: Then judge the page by the number you chose. Qualified leads, not compliments.
-            hi: फिर पेज को उसी आँकड़े से परखिए जो आपने चुना। क्वालिफ़ाइड लीड्स, तारीफ़ें नहीं।
-            say_as: { leads: to-lead }
-      - id: draft-quote
-        type: motion
-        motion:
-          template: quote
-          data:
-            brand: autogrowx
-            text: { en: "A draft changes nothing on your site. It is checked, approved by someone who did not write it, and only then published.", hi: "ड्राफ़्ट से आपकी साइट पर कुछ नहीं बदलता। उसे जाँचा जाता है, कोई ऐसा व्यक्ति मंज़ूर करता है जिसने उसे नहीं लिखा, और तभी वह पब्लिश होता है।" }
-            accent: { en: changes nothing, hi: कुछ नहीं बदलता }
-            who: AutoGrow X
-            role: { en: "Website, Draft a new page", hi: "Website, Draft a new page" }
-            source: "AutoGrow X Website page"
-            line: 0
+          - en: Approved words are not a page yet. On the website offers Draft as a new page. The title, the text and the description become the page's.
+            hi: मंज़ूर किए गए शब्द अभी पेज नहीं बने हैं। On the website में Draft as a new page मिलता है। टाइटल, टेक्स्ट और डिस्क्रिप्शन पेज के बन जाते हैं।
+            speak: { hi: "मंज़ूर किए गए शब्द अभी पेज नहीं बने हैं। ऑन द वेबसाइट में ड्राफ़्ट ऐज़ अ न्यू पेज मिलता है। टाइटल, टेक्स्ट और डिस्क्रिप्शन पेज के बन जाते हैं।" }
+          - en: And read the promise underneath. The draft changes nothing on the site. It goes live only after its checks, and after someone who did not write it approves it.
+            hi: और नीचे लिखा वादा पढ़िए। ड्राफ़्ट से साइट पर कुछ नहीं बदलता। पेज तभी लाइव होता है जब उसकी जाँचें हो जाएँ, और कोई ऐसा व्यक्ति मंज़ूरी दे जिसने उसे लिखा नहीं।
+            say_as: { live: on-air, read: present }
+        steps:
+          - { do: scroll, target: { text: "written by a person" }, line: 0 }
+          - { do: zoom, target: { role: region, name: On the website }, scale: 1.35, line: 0 }
+          - { do: ring, target: { role: button, name: Draft as a new page }, line: 0 }
+          - { do: ring, target: { text: "The title, the text and the description become the page" }, line: 1 }
+      - id: maker
+        type: app
+        as: priya@sunriseholidays.example
+        setup:
+          - { do: goto, route: /studio }
+          - { do: click, target: { role: link, name: "Landing page: Munnar with the kids" } }
+          - { do: click, target: { role: link, name: "Version 1: Munnar with the kids: one clear price" } }
+          - { do: click, target: { role: link, name: "Website landing page, version 1" } }
+          - { do: click, target: { role: button, name: Draft as a new page } }
+          - { do: click, target: { role: button, name: Send for review } }
+          - { do: wait, target: { text: "You wrote it, so someone else approves or rejects it." } }
+        caption: { en: "The maker never gives the final yes", hi: "बनाने वाला आख़िरी हाँ कभी नहीं देता" }
         say:
-          - en: Or, in the app's own words. A draft changes nothing on your site. It is checked, approved by someone who did not write it, and only then published.
-            hi: या, ऐप के अपने शब्दों में। ड्राफ़्ट से आपकी साइट पर कुछ नहीं बदलता। उसे जाँचा जाता है, कोई ऐसा व्यक्ति मंज़ूर करता है जिसने उसे नहीं लिखा, और तभी वह पब्लिश होता है।
+          - en: Priya drafts the page and sends it for review. Now look at her screen. You wrote it, so someone else approves or rejects it. The maker never gives the final yes.
+            hi: प्रिया पेज का ड्राफ़्ट बनाती है और उसे जाँच के लिए भेजती है। अब उसकी स्क्रीन देखिए। उस पर लिखा है कि आपने इसे लिखा है, इसलिए मंज़ूरी या नामंज़ूरी कोई और देगा। बनाने वाला आख़िरी हाँ कभी नहीं देता।
+            speak: { en: "[Priya](/pɹˈiə/) drafts the page and sends it for review. Now look at her screen. You wrote it, so someone else approves or rejects it. The maker never gives the final yes." }
+        steps:
+          - { do: ring, target: { text: "In review", exact: true } }
+          - { do: ring, target: { text: "You wrote it, so someone else approves or rejects it." } }
+      - id: your-yes
+        type: app
+        setup:
+          - { do: goto, route: /website }
+          - { do: click, target: { role: link, name: Sunrise Holidays website } }
+          - { do: click, target: { role: link, name: "New page of /munnar-with-the-kids-one-clear-price" } }
+          - { do: wait, target: { role: button, name: Approve, exact: true } }
+        caption: { en: "Your screen: the preview, the checks, your yes", hi: "आपकी स्क्रीन: प्रीव्यू, जाँचें, आपकी हाँ" }
+        say:
+          - en: On your screen, the same page shows Approve. You did not write it, so the yes is yours.
+            hi: आपकी स्क्रीन पर उसी पेज में Approve दिखता है। आपने इसे नहीं लिखा, इसलिए हाँ आपकी है।
+            speak: { hi: "आपकी स्क्रीन पर उसी पेज में अप्रूव दिखता है। आपने इसे नहीं लिखा, इसलिए हाँ आपकी है।" }
+          - en: The preview shows the page as it will read. The promise on top. What the price covers. One next step.
+            hi: Preview दिखाता है कि पेज पढ़ने में कैसा लगेगा। ऊपर वादा। दाम में क्या शामिल है। और एक अगला क़दम।
+            say_as: { read: present }
+            speak: { hi: "प्रीव्यू दिखाता है कि पेज पढ़ने में कैसा लगेगा। ऊपर वादा। दाम में क्या शामिल है। और एक अगला क़दम।" }
+          - en: And nine more checks ran in code. Safe links. No words the brand avoids. Title and description length. All passed. This is a practice site, so nothing reaches a real website.
+            hi: और नौ जाँचें कोड ने और चलाईं। सुरक्षित लिंक। ब्रांड जिन शब्दों से बचता है, वे नहीं। टाइटल और डिस्क्रिप्शन की लंबाई। सब पास। यह एक अभ्यास साइट है, इसलिए असली वेबसाइट तक कुछ नहीं पहुँचता।
+        steps:
+          - { do: ring, target: { role: button, name: Approve, exact: true }, line: 0 }
+          - { do: scroll, target: { css: "iframe" }, line: 1 }
+          - { do: zoom, target: { css: "iframe" }, scale: 1.2, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: click, target: { text: "Show each check" }, line: 2 }
+          - { do: scroll, target: { text: "Title and description length" }, line: 2 }
+          - { do: ring, target: { text: "Safe links and images" }, line: 2 }
+          - { do: ring, target: { text: "No words the brand avoids" }, line: 2 }
+          - { do: ring, target: { text: "Title and description length" }, line: 2 }
       - id: next
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "Up next", hi: "आगे" }
+            kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
             lines:
-              - { text: { en: "The messages start arriving.", hi: "मैसेज आने लगते हैं।" }, line: 0 }
-              - { text: { en: "Which ones are real buyers?", hi: "इनमें असली ख़रीदार कौन?" }, accent: { en: real buyers, hi: असली ख़रीदार }, line: 0 }
-              - { text: { en: "Next: tell AI what a valuable enquiry looks like.", hi: "अगला: AI को बताइए, क़ीमती पूछताछ कैसी दिखती है।" }, small: true, line: 0 }
+              - { text: { en: "Three checks. Then one number.", hi: "तीन जाँचें। फिर एक आँकड़ा।" }, accent: { en: one number, hi: एक आँकड़ा }, line: 0 }
+              - { text: { en: "Qualified leads, not compliments.", hi: "Qualified leads, तारीफ़ें नहीं।" }, line: 0 }
+              - { text: { en: "Next: forty enquiries, two hours. Who gets the first call?", hi: "आगे: चालीस पूछताछ, दो घंटे। पहला कॉल किसे?" }, small: true, line: 1 }
         say:
-          - en: Next, those WhatsApp messages start arriving. You will tell AI what a valuable enquiry looks like, so it can tell a real buyer from a browser.
-            hi: अगले पाठ में, वे व्हाट्सऐप मैसेज आने लगते हैं। आप AI को बताएँगे कि क़ीमती पूछताछ कैसी दिखती है, ताकि वह असली ख़रीदार और यूँ ही देखने वाले में फ़र्क़ कर सके।
-            speak: { hi: "अगले पाठ में, वे व्हाट्सऐप मैसेज आने लगते हैं। आप ए आई को बताएँगे कि क़ीमती पूछताछ कैसी दिखती है, ताकि वह असली ख़रीदार और यूँ ही देखने वाले में फ़र्क़ कर सके।" }
+          - en: So the page goes up with three checks behind it. After that, one number judges it. Qualified leads, not compliments.
+            hi: तो पेज तीन जाँचों के बाद लाइव होता है। उसके बाद फ़ैसला एक आँकड़ा करता है। Qualified leads, तारीफ़ें नहीं।
+            say_as: { leads: to-lead }
+            speak: { hi: "तो पेज तीन जाँचों के बाद लाइव होता है। उसके बाद फ़ैसला एक आँकड़ा करता है। क्वालिफ़ाइड लीड्स, तारीफ़ें नहीं।" }
+          - en: Next, the WhatsApp messages start arriving. Forty enquiries, and you have two hours. Who gets the first call?
+            hi: आगे, व्हाट्सऐप पर मैसेज आने लगते हैं। चालीस पूछताछ, और आपके पास दो घंटे। पहला कॉल किसे जाए?

@@ -2,157 +2,150 @@ format: 1
 id: academy-meta-performance
 kind: academy
 title:
-  en: "40,000 people reached. Now ask how your Meta ad is really doing"
-  hi: "40,000 लोगों तक पहुँचा। अब पूछिए आपका मेटा ऐड असल में कैसा चल रहा है"
+  en: "Meta claims 9 bookings, Google claims 7, you got 11: ask how your ad is really doing"
+  hi: "मेटा का दावा 9 बुकिंग, गूगल का 7, आपको मिलीं 11: पूछिए, विज्ञापन असल में कैसा चल रहा है"
 summary:
-  en: "Why reach is not results, why Meta's count of bookings and your own orders differ, what to ask your AI team about a running Meta campaign, how to judge the answer, and where AutoGrow X shows the evidence."
-  hi: "पहुँच नतीजा क्यों नहीं है, मेटा की बुकिंग गिनती और आपके अपने ऑर्डर अलग क्यों होते हैं, चलते मेटा कैंपेन के बारे में अपनी AI टीम से क्या पूछें, जवाब कैसे परखें, और AutoGrow X सबूत कहाँ दिखाता है।"
+  en: "Reach is not bookings, and each ad platform counts sales by its own rules. Learn the three kinds of ad numbers, ask AI for a diagnosis that names its estimates and its gaps, and see where AutoGrow X keeps the yardstick you set at launch, your own orders and the platforms' counts apart."
+  hi: "पहुँच बुकिंग नहीं है, और हर विज्ञापन प्लैटफ़ॉर्म बिक्री अपने नियमों से गिनता है। विज्ञापन के आँकड़ों की तीन क़िस्में सीखिए, AI से ऐसी जाँच माँगिए जो अपने अनुमान और अपनी कमियाँ बताए, और देखिए कि AutoGrow X लॉन्च पर तय किया पैमाना, आपके अपने ऑर्डर और प्लैटफ़ॉर्म की गिनती, कहाँ अलग-अलग रखता है।"
 languages: [en, hi]
-fixture: demo-business
+fixture: academy-paid-ads
 music: bright
 narrator: bella
 icon: trending-up
 sources:
-  - { title: "Ad campaign learning stage info: statuses and the default attribution window (Meta Marketing API reference, read 22 Dec 2026)", url: "https://developers.facebook.com/docs/marketing-api/reference/ad-campaign-learning-stage-info" }
+  - { title: "AutoGrow X, the Money and Sales pages and a campaign's page (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
-    title: { en: "Nine bookings, or six?", hi: "नौ बुकिंग, या छह?" }
+    title: { en: "Sixteen claimed, eleven paid", hi: "दावा सोलह का, पैसे ग्यारह ने दिए" }
     scenes:
       - id: hook
         type: motion
         motion:
           template: stat
           data:
-            kicker: { en: "Goa campaign, day 10 (example)", hi: "गोवा कैंपेन, 10वाँ दिन (उदाहरण)" }
-            title: { en: "People reached", hi: "लोगों तक पहुँच" }
-            value: 40000
-            label: { en: "Meta counts 9 bookings. Your own orders show 6.", hi: "मेटा 9 बुकिंग गिनता है। आपके अपने ऑर्डर में 6 हैं।" }
-            accent: { en: Your own orders show 6, hi: आपके अपने ऑर्डर में 6 हैं }
+            kicker: { en: "One week of ads (example)", hi: "विज्ञापनों का एक हफ़्ता (उदाहरण)" }
+            title: { en: "Bookings the two ad reports claim", hi: "दोनों विज्ञापन रिपोर्टों के दावे की बुकिंग" }
+            value: 16
+            label: { en: "claimed. Your own order book: 11 families paid", hi: "का दावा। आपकी अपनी ऑर्डर बुक: 11 परिवारों ने पैसे दिए" }
+            accent: { en: "11 families paid", hi: "11 परिवारों ने पैसे दिए" }
             source: "Example numbers"
             line: 0
+            bars:
+              - { label: { en: "Meta's report", hi: "मेटा की रिपोर्ट" }, value: 9, text: { en: "9 bookings", hi: "9 बुकिंग" }, line: 0 }
+              - { label: { en: "Google's report", hi: "गूगल की रिपोर्ट" }, value: 7, text: { en: "7 bookings", hi: "7 बुकिंग" }, line: 0 }
+              - { label: { en: "Your order book", hi: "आपकी ऑर्डर बुक" }, value: 11, text: { en: "11 paid", hi: "11 ने पैसे दिए" }, best: true, line: 1 }
         say:
-          - en: Ten days in, Sunrise Holidays' Goa campaign has reached forty thousand people. A big, shiny number.
-            hi: दस दिन में, Sunrise Holidays का गोवा कैंपेन चालीस हज़ार लोगों तक पहुँच गया है। बड़ा, चमकदार आँकड़ा।
-          - en: Meta says it brought nine bookings. Sunrise's own order book shows six. Example numbers. So which one is the truth?
-            hi: मेटा कहता है कि उसने नौ बुकिंग दिलाईं। Sunrise की अपनी ऑर्डर बुक में छह हैं। ये उदाहरण के आँकड़े हैं। तो सच कौन-सा है?
-      - id: sunrise
+          - en: Meta's report says your ads brought nine bookings. Google's report says seven. Add them up. Sixteen.
+            hi: मेटा की रिपोर्ट कहती है, आपके विज्ञापन नौ बुकिंग लाए। गूगल की रिपोर्ट कहती है, सात। जोड़िए। सोलह।
+          - en: Your own order book says eleven families paid. Example numbers, and a very real problem. Somebody is counting the same family twice!
+            hi: आपकी अपनी ऑर्डर बुक कहती है, ग्यारह परिवारों ने पैसे दिए। आँकड़े उदाहरण के हैं, पर समस्या बिलकुल असली है। कोई एक ही परिवार को दो बार गिन रहा है!
+      - id: priya
         type: motion
         motion:
-          template: flow
+          template: phone
           data:
-            title: { en: "What the owner needs to know", hi: "मालिक को क्या जानना है" }
-            steps:
-              - { icon: target, title: { en: "25 bookings", hi: "25 बुकिंग" }, note: { en: "The goal", hi: "लक्ष्य" }, line: 0 }
-              - { icon: wallet, title: { en: "₹18,000 spent", hi: "₹18,000 ख़र्च" }, note: { en: "Of ₹50,000", hi: "₹50,000 में से" }, line: 0 }
-              - { icon: lightbulb, title: { en: "Keep, fix or stop?", hi: "चलाएँ, सुधारें या रोकें?" }, note: { en: "The decision", hi: "फ़ैसला" }, best: true, line: 1 }
-            source: "Example business, example numbers"
+            platform: whatsapp
+            format: chat
+            side: right
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "Reached is not booked", hi: "पहुँचना, बुक करना नहीं है" }
+            handle: Priya
+            messages:
+              - { from: them, text: { en: "Meta update: 40,000 people reached in six days! The report says the ads are a hit.", hi: "मेटा अपडेट: छह दिन में 40,000 लोगों तक पहुँच! रिपोर्ट कहती है, विज्ञापन हिट हैं।" }, time: "09:12", line: 0 }
+              - { from: us, text: { en: "Lovely. How many of them booked?", hi: "बढ़िया। इनमें से कितनों ने बुकिंग की?" }, time: "09:14", line: 1 }
+            callouts:
+              - { icon: megaphone, text: { en: "40,000 reached: seen, not sold", hi: "40,000 तक पहुँच: देखा, ख़रीदा नहीं" }, accent: { en: "seen, not sold", hi: "देखा, ख़रीदा नहीं" }, line: 1 }
+              - { icon: alarm-clock, text: { en: "Two hours a week: keep, fix or pause?", hi: "हफ़्ते में दो घंटे: चलने दें, सुधारें या रोकें?" }, line: 2 }
+            source: "Example chat, example numbers"
         say:
-          - en: The goal is twenty five bookings, and eighteen thousand of the fifty thousand rupees is spent.
-            hi: लक्ष्य पच्चीस बुकिंग का है, और पचास हज़ार में से अठारह हज़ार रुपये ख़र्च हो चुके हैं।
-          - en: The owner does not need every metric. They need one decision. Keep it, fix it, or stop it. And for that, they need the right question.
-            hi: मालिक को हर मेट्रिक नहीं चाहिए। उसे एक फ़ैसला चाहिए। चलने दें, सुधारें, या रोकें। और उसके लिए सही सवाल चाहिए।
+          - en: Meanwhile, Priya is thrilled. Forty thousand people reached in six days. Also an example number.
+            hi: उधर प्रिया बहुत ख़ुश है। छह दिन में चालीस हज़ार लोगों तक पहुँच। यह भी उदाहरण का आँकड़ा है।
+            speak: { en: "Meanwhile, [Priya](/pɹˈiə/) is thrilled. Forty thousand people reached in six days. Also an example number." }
+          - en: You ask the only question that matters. How many of them booked?
+            hi: आप बस वही सवाल पूछते हैं जो मायने रखता है। इनमें से कितनों ने बुकिंग की?
+          - en: With two hours a week, and thirty bookings to win by the fifteenth of April, you need one decision. Keep, fix, or pause.
+            hi: हफ़्ते में दो घंटे, और पंद्रह अप्रैल तक तीस बुकिंग। तो आपको एक फ़ैसला चाहिए। चलने दें, सुधारें, या रोकें।
 
   - id: concept
-    title: { en: "From reach to real bookings", hi: "पहुँच से असली बुकिंग तक" }
+    title: { en: "Seen, clicked, booked", hi: "देखा, क्लिक किया, बुक किया" }
     scenes:
-      - id: funnel
+      - id: ladder
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "Four numbers, in order of how much they matter", hi: "चार आँकड़े, अहमियत के क्रम में" }
+            title: { en: "Every ad number sits on one of three steps", hi: "विज्ञापन का हर आँकड़ा तीन में से एक सीढ़ी पर है" }
             steps:
-              - { icon: users, title: { en: Reach, hi: पहुँच }, note: { en: "People who saw it", hi: "जिन्होंने देखा" }, line: 0 }
-              - { icon: history, title: { en: Frequency, hi: फ़्रीक्वेंसी }, note: { en: "Times each saw it", hi: "हर एक ने कितनी बार" }, line: 1 }
-              - { icon: search, title: { en: Clicks, hi: क्लिक }, note: { en: "People who came to look", hi: "जो देखने आए" }, line: 2 }
-              - { icon: badge-check, title: { en: Bookings, hi: बुकिंग }, note: { en: "In your own orders", hi: "आपके अपने ऑर्डर में" }, best: true, line: 3 }
+              - { icon: megaphone, title: { en: "Seen", hi: "देखा गया" }, note: { en: "Reach, times shown: the ad is running", hi: "पहुँच, कितनी बार दिखा: विज्ञापन चल रहा है" }, line: 0 }
+              - { icon: target, title: { en: "Clicked", hi: "क्लिक" }, note: { en: "Cost per click: is the ad pulling?", hi: "हर क्लिक की क़ीमत: विज्ञापन खींच रहा है?" }, line: 1 }
+              - { icon: receipt, title: { en: "Booked", hi: "बुकिंग" }, note: { en: "Counted from your own orders", hi: "आपके अपने ऑर्डर से गिनी गई" }, best: true, line: 2 }
         say:
-          - en: Reach is how many people saw the ad. It tells you about attention, not results.
-            hi: पहुँच यानी कितने लोगों ने ऐड देखा। यह ध्यान के बारे में बताती है, नतीजों के बारे में नहीं।
-          - en: Frequency is how many times each of them saw it, on average. When it climbs and clicks fall, people are getting tired of the ad.
-            hi: फ़्रीक्वेंसी यानी हर एक ने उसे औसतन कितनी बार देखा। जब यह बढ़े और क्लिक घटें, तो लोग ऐड से ऊबने लगे हैं।
-          - en: Clicks are people who came to look.
-            hi: क्लिक यानी वे लोग जो देखने आए।
-          - en: And bookings, counted in your own orders, are the only number your goal is made of.
-            hi: और बुकिंग, आपके अपने ऑर्डर में गिनी हुई, वही अकेला आँकड़ा है जिससे आपका लक्ष्य बना है।
-      - id: window
+          - en: Every ad number sits on one of three steps. Step one, seen. Reach, and times shown. It proves the ad is running. Nothing more.
+            hi: विज्ञापन का हर आँकड़ा तीन में से किसी एक सीढ़ी पर होता है। पहली सीढ़ी, देखा गया। पहुँच, और कितनी बार दिखा। इससे बस इतना साबित होता है कि विज्ञापन चल रहा है। इससे ज़्यादा कुछ नहीं।
+          - en: Step two, clicked. Cost per click tells you whether the ad pulls people in. It diagnoses the ad.
+            hi: दूसरी सीढ़ी, क्लिक। हर क्लिक की क़ीमत बताती है कि विज्ञापन लोगों को खींच रहा है या नहीं। विज्ञापन की जाँच इसी से होती है।
+          - en: Step three, booked. That one you count from your own orders. Never from a platform's report.
+            hi: तीसरी सीढ़ी, बुकिंग। इसे आप अपने ऑर्डर से गिनते हैं। किसी प्लैटफ़ॉर्म की रिपोर्ट से कभी नहीं।
+      - id: own-rules
         type: motion
         motion:
           template: quote
           data:
-            brand: meta
-            text: { en: "“By default, the attribution window is set to 1-day view and 28-day click.”", hi: "“डिफ़ॉल्ट रूप से, एट्रिब्यूशन विंडो 1-दिन व्यू और 28-दिन क्लिक पर सेट है।”" }
-            accent: { en: 1-day view and 28-day click, hi: 1-दिन व्यू और 28-दिन क्लिक }
-            who: Meta Marketing API
-            role: { en: Ad campaign learning stage info, hi: Ad campaign learning stage info }
-            source: "Meta Marketing API reference, read 22 Dec 2026"
-            line: 0
+            brand: autogrowx
+            text: { en: "“Each platform's own count by its own rules; never added together or to your own sales.”", hi: "“हर प्लैटफ़ॉर्म की अपनी गिनती, उसके अपने नियमों से; न आपस में जोड़ी जाती है, न आपकी अपनी बिक्री में।”" }
+            accent: { en: "never added together", hi: "न आपस में जोड़ी जाती है" }
+            who: AutoGrow X
+            role: { en: "Sales page: What each ad platform reports", hi: "Sales पेज: What each ad platform reports" }
+            source: "AutoGrow X, Sales page (shown in English in the app)"
+            line: 1
         say:
-          - en: So why does Meta count nine? Its developer reference says that by default, the attribution window is one-day view and twenty eight-day click.
-            hi: तो मेटा नौ क्यों गिनता है? उसके डेवलपर रेफ़रेंस के मुताबिक़, डिफ़ॉल्ट एट्रिब्यूशन विंडो एक दिन व्यू और अट्ठाईस दिन क्लिक की है।
-          - en: In plain words, Meta can credit itself with a booking made a day after someone only saw the ad, or weeks after a click. Some of those families would have booked anyway.
-            hi: सीधे शब्दों में, मेटा ऐसी बुकिंग का श्रेय भी ले सकता है जो किसी के बस ऐड देखने के एक दिन बाद हुई, या क्लिक के हफ़्तों बाद। उनमें से कुछ परिवार वैसे भी बुक कर लेते।
-      - id: two-counts
-        type: motion
-        motion:
-          template: compare
-          data:
-            title: { en: "Whose count do you trust?", hi: "किसकी गिनती पर भरोसा करें?" }
-            left:
-              label: { en: "Conversions the platform reports", hi: "प्लेटफ़ॉर्म की बताई कन्वर्ज़न" }
-              text: { en: "Meta's own count, under Meta's own rules.", hi: "मेटा की अपनी गिनती, मेटा के अपने नियमों से।" }
-              note: { en: "Useful, but marking its own homework", hi: "काम की, पर अपनी कॉपी ख़ुद जाँचती है" }
-              line: 0
-            right:
-              label: { en: "Sales after refunds", hi: "रिफ़ंड के बाद बिक्री" }
-              text: { en: "Your own orders, after refunds, never the ad platforms' counts.", hi: "आपके अपने ऑर्डर, रिफ़ंड के बाद, विज्ञापन प्लेटफ़ॉर्म की गिनती कभी नहीं।" }
-              accent: { en: never the ad platforms' counts, hi: प्लेटफ़ॉर्म की गिनती कभी नहीं }
-              note: { en: "What AutoGrow X's Money page uses", hi: "AutoGrow X का Money पेज यही लेता है" }
-              line: 1
-            verdict: { text: { en: "Judge the campaign on your own orders", hi: "कैंपेन को अपने ऑर्डर पर परखिए" }, line: 2 }
-            source: "AutoGrow X, Results and Money"
-        say:
-          - en: Meta's number is useful, but it is Meta marking its own homework.
-            hi: मेटा का आँकड़ा काम का है, पर यह मेटा का अपनी कॉपी ख़ुद जाँचना है।
-          - en: In AutoGrow X, the Money page counts sales from your own orders, after refunds, never from the ad platforms' counts.
-            hi: AutoGrow X में Money पेज बिक्री आपके अपने ऑर्डर से गिनता है, रिफ़ंड के बाद, विज्ञापन प्लेटफ़ॉर्म की गिनती से कभी नहीं।
-            speak: { hi: "ऑटोग्रो एक्स में Money पेज बिक्री आपके अपने ऑर्डर से गिनता है, रिफ़ंड के बाद, विज्ञापन प्लेटफ़ॉर्म की गिनती से कभी नहीं।" }
-          - en: So judge the campaign on your own orders, and use Meta's count as a hint.
-            hi: तो कैंपेन को अपने ऑर्डर पर परखिए, और मेटा की गिनती को बस एक इशारा मानिए।
-            say_as: { use: verb }
+          - en: Why do the reports disagree? Each platform counts by its own rules. A family that clicked a Meta ad on Monday, and a Google ad on Friday, can be claimed by both.
+            hi: रिपोर्टें अलग क्यों हैं? हर प्लैटफ़ॉर्म अपने नियमों से गिनता है। जिस परिवार ने सोमवार को मेटा का विज्ञापन क्लिक किया, और शुक्रवार को गूगल का, उस पर दोनों दावा कर सकते हैं।
+          - en: So AutoGrow X keeps those counts apart. Its Sales page says, each platform's own count, by its own rules. Never added together, or to your own sales.
+            hi: इसलिए AutoGrow X इन गिनतियों को अलग रखता है। उसका Sales पेज कहता है, हर प्लैटफ़ॉर्म की अपनी गिनती, उसके अपने नियमों से। न आपस में जोड़ी जाती है, न आपकी अपनी बिक्री में।
+            speak: { hi: "इसलिए ऑटोग्रो एक्स इन गिनतियों को अलग रखता है। उसका सेल्स पेज कहता है, हर प्लैटफ़ॉर्म की अपनी गिनती, उसके अपने नियमों से। न आपस में जोड़ी जाती है, न आपकी अपनी बिक्री में।" }
 
   - id: direct
-    title: { en: "The question that gets a decision", hi: "वह सवाल जो फ़ैसले तक पहुँचाए" }
+    title: { en: "Ask for a diagnosis, not applause", hi: "तारीफ़ नहीं, जाँच माँगिए" }
     scenes:
       - id: weak-strong
         type: motion
         motion:
           template: compare
           data:
-            title: { en: "Two ways to ask about performance", hi: "प्रदर्शन के बारे में पूछने के दो तरीक़े" }
+            title: { en: "Two ways to ask about a running ad", hi: "चलते विज्ञापन के बारे में पूछने के दो तरीक़े" }
             left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Is my Meta ad doing well?”", hi: "“क्या मेरा मेटा ऐड अच्छा चल रहा है?”" }
-              note: { en: "You get reach and likes", hi: "आपको पहुँच और लाइक मिलेंगे" }
+              label: { en: "Vague", hi: "अधूरा" }
+              text: { en: "“How are our Meta ads doing?”", hi: "“हमारे मेटा विज्ञापन कैसे चल रहे हैं?”" }
+              note: { en: "You get the biggest number: reach", hi: "जवाब में सबसे बड़ा आँकड़ा मिलता है: पहुँच" }
               line: 0
             right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“Goa campaign: bookings from our own orders against the ₹2,000 ceiling. Is it still learning? Which days are estimates? What would you change, and how sure are you?”", hi: "“गोवा कैंपेन: हमारे अपने ऑर्डर की बुकिंग, ₹2,000 की सीमा के सामने। क्या यह अभी सीख रहा है? कौन-से दिन अभी अनुमान हैं? क्या बदलोगे, और कितने पक्के हो?”" }
-              accent: { en: our own orders, hi: अपने ऑर्डर }
+              label: { en: "Directed", hi: "साफ़ दिशा" }
+              text: { en: "“What is our cost per click on Meta this week, against last week? Which days are still estimates? Do not use Meta's own count of sales. Say what you cannot see.”", hi: "“इस हफ़्ते मेटा पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के सामने? कौन-से दिन अभी अनुमान हैं? मेटा की अपनी बिक्री की गिनती मत लो। जो नहीं देख सकते, वह बताओ।”" }
+              accent: { en: "Say what you cannot see.", hi: "जो नहीं देख सकते, वह बताओ।" }
               line: 1
-            verdict: { text: { en: "Own orders, ceiling, learning, estimates, confidence", hi: "अपने ऑर्डर, सीमा, सीखना, अनुमान, भरोसा" }, line: 2 }
+            verdict: { text: { en: "One yardstick, two weeks, honest gaps", hi: "एक पैमाना, दो हफ़्ते, सच्ची कमियाँ" }, line: 2 }
             source: "Example brief"
         say:
-          - en: Ask is my Meta ad doing well, and you will hear about reach and likes.
-            hi: “क्या मेरा मेटा ऐड अच्छा चल रहा है” पूछेंगे, तो पहुँच और लाइक की बातें सुनेंगे।
-          - en: A director asks about bookings from your own orders against the ceiling, whether the campaign is still learning, which days are still estimates, and how sure the AI is.
-            hi: डायरेक्टर पूछता है, सीमा के सामने अपने ऑर्डर की बुकिंग, क्या कैंपेन अभी सीख रहा है, कौन-से दिन अभी अनुमान हैं, और AI कितना पक्का है।
-            speak: { hi: "डायरेक्टर पूछता है, सीमा के सामने अपने ऑर्डर की बुकिंग, क्या कैंपेन अभी सीख रहा है, कौन-से दिन अभी अनुमान हैं, और ए आई कितना पक्का है।" }
+          - en: Ask, how are our Meta ads doing, and you get the biggest number in the room. Reach.
+            hi: पूछिए, हमारे मेटा विज्ञापन कैसे चल रहे हैं, तो आपको सबसे बड़ा आँकड़ा थमा दिया जाता है। पहुँच।
+          - en: The directed question names one yardstick, cost per click, and two periods. It asks which days are still estimates.
+            hi: साफ़ सवाल एक पैमाना बताता है, हर क्लिक की क़ीमत, और दो समय। वह पूछता है कि कौन-से दिन अभी अनुमान हैं।
             say_as: { estimates: noun }
-          - en: Five things, and the answer has to lead to a decision.
-            hi: पाँच चीज़ें, और जवाब को किसी फ़ैसले तक ले जाना ही होगा।
-            say_as: { lead: to-lead }
+          - en: And it adds two rules. Do not use Meta's own count of sales. And say what you cannot see.
+            hi: और वह दो नियम जोड़ता है। मेटा की अपनी बिक्री की गिनती मत लो। और जो तुम नहीं देख सकते, वह बताओ।
+            say_as: { use: verb }
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: one yardstick, two weeks, honest gaps", hi: "Ask: एक पैमाना, दो हफ़्ते, सच्ची कमियाँ" }
+        say:
+          - en: In AutoGrow X, type it on Ask. The assistant answers from your measured numbers, and explains its terms in brackets.
+            hi: AutoGrow X में इसे Ask पर लिखिए। असिस्टेंट आपके मापे हुए आँकड़ों से जवाब देता है, और अपने शब्दों का मतलब कोष्ठक में समझाता है।
+            speak: { hi: "ऑटोग्रो एक्स में इसे आस्क पर लिखिए। असिस्टेंट आपके मापे हुए आँकड़ों से जवाब देता है, और अपने शब्दों का मतलब कोष्ठक में समझाता है।" }
+        steps:
+          - { do: type, target: { label: "Message the assistant" }, text: "What is our cost per click on Meta this week, against last week? Which days are still estimates? Do not use Meta's own count of sales. Say what you cannot see." }
       - id: answer
         type: motion
         motion:
@@ -161,104 +154,152 @@ chapters:
             platform: autogrowx
             format: chat
             side: left
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "An answer that admits what it cannot see", hi: "ऐसा जवाब जो माने कि उसे क्या नहीं दिखता" }
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "An answer that names its gaps", hi: "ऐसा जवाब, जो अपनी कमियाँ बताता है" }
             handle: AutoGrow X
             messages:
-              - { from: us, text: { en: "How is the Goa campaign doing against our ₹2,000 ceiling?", hi: "₹2,000 की सीमा के सामने गोवा कैंपेन कैसा चल रहा है?" }, time: "18:10", line: 0 }
-              - { from: them, text: { en: "Your orders: 6 bookings for ₹18,000, ₹3,000 each, over the ceiling. The last two days are estimates. Frequency can't be judged: campaign reach isn't read.", hi: "आपके ऑर्डर: ₹18,000 में 6 बुकिंग, हर एक ₹3,000, सीमा से ऊपर। आख़िरी दो दिन अनुमान हैं। फ़्रीक्वेंसी नहीं परखी जा सकती: कैंपेन की पहुँच नहीं पढ़ी जाती।" }, time: "18:10", line: 1 }
+              - { from: us, text: { en: "Cost per click on Meta this week, against last week?", hi: "इस हफ़्ते मेटा पर हर क्लिक की क़ीमत, पिछले हफ़्ते के सामने?" }, time: "09:20", line: 0 }
+              - { from: them, text: { en: "Cost per click (the average price of one click) on Meta is ₹12.60 so far this week. Three days are still estimates. No number for last week.", hi: "मेटा पर Cost per click (एक क्लिक की औसत क़ीमत) इस हफ़्ते अब तक ₹12.60 है। तीन दिन अभी अनुमान हैं। पिछले हफ़्ते का आँकड़ा नहीं है।" }, time: "09:20", line: 0 }
+              - { from: them, text: { en: "I cannot see how many different people an ad reached. For sales, open Money.", hi: "मैं नहीं देख सकता कि विज्ञापन कितने अलग-अलग लोगों तक पहुँचा। बिक्री के लिए Money खोलिए।" }, button: { en: "Go to Money", hi: "Go to Money" }, time: "09:20", line: 1 }
             callouts:
-              - { icon: chart-column, text: { en: "Your orders, your ceiling", hi: "आपके ऑर्डर, आपकी सीमा" }, line: 1 }
-              - { icon: search, text: { en: "Gaps said, not guessed", hi: "कमियाँ बताईं, अंदाज़ा नहीं" }, accent: { en: not guessed, hi: अंदाज़ा नहीं }, line: 2 }
+              - { icon: search, text: { en: "Estimates named", hi: "अनुमान साफ़ बताए" }, line: 0 }
+              - { icon: shield-check, text: { en: "A gap admitted, not guessed", hi: "कमी मानी, अंदाज़ा नहीं लगाया" }, accent: { en: "not guessed", hi: "अंदाज़ा नहीं लगाया" }, line: 1 }
+              - { icon: receipt, text: { en: "Sales: your own orders", hi: "बिक्री: आपके अपने ऑर्डर" }, line: 2 }
             source: "Example chat, example numbers"
         say:
-          - en: Here is an example of an answer you can act on.
-            hi: यह रहा ऐसे जवाब का उदाहरण जिस पर आप काम कर सकें।
-          - en: It uses your own orders. Six bookings for eighteen thousand rupees is three thousand each, over the two thousand ceiling. And it flags that the last two days are still estimates.
-            hi: यह आपके अपने ऑर्डर लेता है। अठारह हज़ार रुपये में छह बुकिंग, यानी हर एक तीन हज़ार की, दो हज़ार की सीमा से ऊपर। और यह बताता है कि आख़िरी दो दिन अभी अनुमान हैं।
-            say_as: { uses: verb, estimates: noun }
-          - en: Then it admits a gap. AutoGrow X reads a campaign's daily spend, views and clicks, but not reach per person, so frequency is not judged. It says so, instead of guessing.
-            hi: फिर यह एक कमी मानता है। AutoGrow X कैंपेन का रोज़ का ख़र्च, व्यू और क्लिक पढ़ता है, पर हर व्यक्ति की पहुँच नहीं, इसलिए फ़्रीक्वेंसी परखी नहीं जाती। यह अंदाज़ा लगाने के बजाय यही कहता है।
-            speak: { hi: "फिर यह एक कमी मानता है। ऑटोग्रो एक्स कैंपेन का रोज़ का ख़र्च, व्यू और क्लिक पढ़ता है, पर हर व्यक्ति की पहुँच नहीं, इसलिए फ़्रीक्वेंसी परखी नहीं जाती। यह अंदाज़ा लगाने के बजाय यही कहता है।" }
+          - en: Here is an example answer, with example numbers. Cost per click on Meta so far this week, and three days marked as estimates.
+            hi: यह रहा जवाब का एक उदाहरण, उदाहरण के आँकड़ों के साथ। इस हफ़्ते अब तक मेटा पर हर क्लिक की क़ीमत, और तीन दिन जो अभी अनुमान हैं।
+            say_as: { estimates: noun }
+          - en: No number for last week, so no comparison. And it admits a gap. It cannot see how many different people an ad reached.
+            hi: पिछले हफ़्ते का कोई आँकड़ा नहीं, इसलिए कोई तुलना नहीं। और वह अपनी एक कमी मानता है। वह नहीं देख सकता कि विज्ञापन कितने अलग-अलग लोगों तक पहुँचा।
+          - en: For sales, it sends you to Money, which counts your own orders.
+            hi: बिक्री के लिए वह आपको Money पर भेजता है, जो आपके अपने ऑर्डर गिनता है।
+            speak: { hi: "बिक्री के लिए वह आपको मनी पर भेजता है, जो आपके अपने ऑर्डर गिनता है।" }
 
   - id: evaluate
-    title: { en: "Judge it before you touch it", hi: "छूने से पहले परखिए" }
+    title: { en: "Five checks on any ad report", hi: "हर विज्ञापन रिपोर्ट की पाँच जाँचें" }
     scenes:
       - id: checks
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "Before you keep, fix or stop", hi: "चलाने, सुधारने या रोकने से पहले" }
+            title: { en: "Before you trust an ad report", hi: "विज्ञापन रिपोर्ट पर भरोसे से पहले" }
             items:
-              - { icon: hourglass, text: { en: "“The ad set is still learning.”", hi: "“The ad set is still learning.”" }, accent: { en: still learning, hi: still learning }, tone: do, line: 0 }
-              - { icon: search, text: { en: "Recent days are still an estimate", hi: "हाल के दिन अभी अनुमान हैं" }, tone: do, line: 1 }
-              - { icon: badge-check, text: { en: "Bookings from your own orders", hi: "बुकिंग आपके अपने ऑर्डर से" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Judging on reach or likes", hi: "पहुँच या लाइक पर परखना" }, tone: dont, line: 3 }
-            source: "Meta Marketing API reference; AutoGrow X campaign page"
+              - { icon: target, text: { en: "Judged against the yardstick set at launch", hi: "लॉन्च पर तय पैमाने से परखा गया" }, accent: { en: "set at launch", hi: "लॉन्च पर तय" }, tone: do, line: 0 }
+              - { icon: search, text: { en: "Estimates and missing numbers named", hi: "अनुमान और ग़ायब आँकड़े बताए गए" }, tone: do, line: 1 }
+              - { icon: receipt, text: { en: "Sales counted from your own orders", hi: "बिक्री आपके अपने ऑर्डर से गिनी गई" }, tone: do, line: 2 }
+              - { icon: megaphone, text: { en: "Reach offered as proof of success", hi: "पहुँच को कामयाबी का सबूत बताना" }, tone: dont, line: 3 }
+              - { icon: coins, text: { en: "Platform counts added together", hi: "प्लैटफ़ॉर्म की गिनतियाँ आपस में जोड़ना" }, tone: dont, line: 4 }
         say:
-          - en: First, is the campaign still learning? Meta's own status for that says, the ad set is still learning. Big changes now can set it back, so judge later.
-            hi: पहला, क्या कैंपेन अभी सीख रहा है? मेटा का अपना स्टेटस कहता है, the ad set is still learning। अभी बड़े बदलाव उसे पीछे कर सकते हैं, इसलिए बाद में परखिए।
-          - en: Second, are the recent days final? On a campaign's page in AutoGrow X, a day stays an estimate while the platform may still correct it.
-            hi: दूसरा, क्या हाल के दिन पक्के हैं? AutoGrow X में कैंपेन के पेज पर, कोई दिन तब तक अनुमान रहता है जब तक प्लेटफ़ॉर्म उसे सुधार सकता है।
-            speak: { hi: "दूसरा, क्या हाल के दिन पक्के हैं? ऑटोग्रो एक्स में कैंपेन के पेज पर, कोई दिन तब तक अनुमान रहता है जब तक प्लेटफ़ॉर्म उसे सुधार सकता है।" }
-            say_as: { estimate: noun }
-          - en: Third, are the bookings from your own orders?
-            hi: तीसरा, क्या बुकिंग आपके अपने ऑर्डर से हैं?
-          - en: And never decide on reach or likes alone. They are attention, not bookings.
-            hi: और कभी सिर्फ़ पहुँच या लाइक पर फ़ैसला मत कीजिए। वे ध्यान हैं, बुकिंग नहीं।
-      - id: rule
-        type: motion
-        motion:
-          template: kinetic
-          data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Reach is attention.", hi: "पहुँच ध्यान है।" }, line: 0 }
-              - { text: { en: "Your orders are the truth.", hi: "आपके ऑर्डर सच हैं।" }, accent: { en: the truth, hi: सच }, line: 0 }
-        say:
-          - en: Reach is attention. Your own orders are the truth. Ask the AI to explain the gap between them, and you will understand your campaign better than most advertisers do.
-            hi: पहुँच ध्यान है। आपके अपने ऑर्डर सच हैं। AI से उन दोनों के बीच का फ़र्क़ समझाने को कहिए, और आप अपने कैंपेन को ज़्यादातर विज्ञापनदाताओं से बेहतर समझेंगे।
-            speak: { hi: "पहुँच ध्यान है। आपके अपने ऑर्डर सच हैं। ए आई से उन दोनों के बीच का फ़र्क़ समझाने को कहिए, और आप अपने कैंपेन को ज़्यादातर विज्ञापनदाताओं से बेहतर समझेंगे।" }
-
-  - id: apply
-    title: { en: "Where the truth lives in AutoGrow X", hi: "AutoGrow X में सच कहाँ रहता है" }
-    scenes:
-      - id: ads-page
+          - en: So before you trust any ad report, check five things. Is it judged against the yardstick you set at launch?
+            hi: तो किसी भी विज्ञापन रिपोर्ट पर भरोसा करने से पहले, पाँच चीज़ें जाँचिए। क्या इसे उस पैमाने से परखा गया है, जो आपने लॉन्च पर तय किया था?
+          - en: Does it say which numbers are still estimates, and which are missing?
+            hi: क्या इसमें बताया गया है कि कौन-से आँकड़े अभी अनुमान हैं, और कौन-से ग़ायब?
+            say_as: { estimates: noun }
+          - en: Are sales counted from your own orders?
+            hi: क्या बिक्री आपके अपने ऑर्डर से गिनी गई है?
+          - en: If reach is offered as proof of success, push back.
+            hi: अगर पहुँच को कामयाबी का सबूत बताया जाए, तो सवाल उठाइए।
+          - en: And if platform counts are added together, stop reading!
+            hi: और अगर प्लैटफ़ॉर्म की गिनतियाँ आपस में जोड़ दी गई हों, तो पढ़ना वहीं रोक दीजिए!
+      - id: campaign
         type: app
         route: /ads
-        caption: { en: "Ads: every campaign and its spend checks", hi: "Ads: हर कैंपेन और उसके स्पेंड चेक" }
+        caption: { en: "The campaign's page: your yardstick, set at launch", hi: "कैंपेन का पेज: आपका पैमाना, लॉन्च पर तय" }
         say:
-          - en: Your running campaigns are listed on Ads, each with its budget, its dates and the number it is judged by.
-            hi: आपके चलते कैंपेन Ads पर दिखते हैं, हर एक अपने बजट, अपनी तारीख़ों और उस आँकड़े के साथ जिससे उसे परखा जाता है।
-          - en: Open one to see its spend day by day, which days are final and which are still an estimate.
-            hi: किसी एक को खोलिए, तो उसका रोज़ का ख़र्च दिखेगा, कौन-से दिन पक्के हैं और कौन-से अभी अनुमान।
-            say_as: { estimate: noun }
+          - en: Now check it yourself. On Ads, open the Meta campaign. It is our practice campaign, badged Demo data, and still settling in. So you change nothing yet.
+            hi: अब ख़ुद जाँचिए। Ads पर मेटा कैंपेन खोलिए। यह हमारा अभ्यास का कैंपेन है, जिस पर Demo data का बैज है, और यह अभी जम रहा है। इसलिए अभी आप कुछ नहीं बदलते।
+            speak: { hi: "अब ख़ुद जाँचिए। ऐड्स पर मेटा कैंपेन खोलिए। यह हमारा अभ्यास का कैंपेन है, जिस पर डेमो डेटा का बैज है, और यह अभी जम रहा है। इसलिए अभी आप कुछ नहीं बदलते।" }
+          - en: Here is the yardstick you set at launch. Cost per click, at most fifteen, within seven days.
+            hi: यह रहा वह पैमाना, जो आपने लॉन्च पर तय किया था। हर क्लिक की क़ीमत, ज़्यादा से ज़्यादा पंद्रह, सात दिन के अंदर।
+          - en: One honest note. AutoGrow X judges a campaign on clicks and times shown. It does not see how many different people saw the ad, or how often. For that, look in your Meta ad account.
+            hi: एक सच्ची बात। AutoGrow X कैंपेन को क्लिक से, और वह कितनी बार दिखा, इससे परखता है। वह यह नहीं देखता कि विज्ञापन कितने अलग-अलग लोगों ने देखा, या कितनी बार। उसके लिए अपना मेटा विज्ञापन अकाउंट देखिए।
+            speak: { hi: "एक सच्ची बात। ऑटोग्रो एक्स कैंपेन को क्लिक से, और वह कितनी बार दिखा, इससे परखता है। वह यह नहीं देखता कि विज्ञापन कितने अलग-अलग लोगों ने देखा, या कितनी बार। उसके लिए अपना मेटा विज्ञापन अकाउंट देखिए।" }
         steps:
-          - { do: ring, target: { text: "No paid campaigns yet", exact: true }, line: 0 }
-          - { do: ring, target: { text: "No day has spent past what was reserved." }, line: 1 }
-      - id: money-page
+          - { do: click, target: { role: link, name: "May family holidays", exact: true }, line: 0 }
+          - { do: ring, target: { text: "Demo data: simulated ad platform", nth: 0 }, line: 0 }
+          - { do: ring, target: { text: "Settling in", exact: true }, line: 0 }
+          - { do: scroll, target: { text: "is at most 15 within 7 days", exact: false }, line: 1 }
+          - { do: zoom, target: { text: "is at most 15 within 7 days", exact: false }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "is at most 15 within 7 days", exact: false }, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: scroll, target: { text: "Judged by", exact: true }, line: 2 }
+          - { do: ring, target: { text: "Judged by", exact: true }, line: 2 }
+
+  - id: apply
+    title: { en: "Your own scoreboard", hi: "आपका अपना स्कोरबोर्ड" }
+    scenes:
+      - id: money
         type: app
         route: /money
-        caption: { en: "Money: sales from your own orders", hi: "Money: आपके अपने ऑर्डर से बिक्री" }
+        caption: { en: "Money: sales from your own orders (sample numbers)", hi: "Money: बिक्री आपके अपने ऑर्डर से (अभ्यास के आँकड़े)" }
         say:
-          - en: And the Money page is where bookings are judged. Sales come from your own orders, after refunds, never from ad platforms' counts.
-            hi: और Money पेज वह जगह है जहाँ बुकिंग परखी जाती हैं। बिक्री आपके अपने ऑर्डर से आती है, रिफ़ंड के बाद, विज्ञापन प्लेटफ़ॉर्म की गिनती से कभी नहीं।
-          - en: When a number cannot be worked out, it shows a dash and the reason. It never shows a zero it does not know. Your next move worked if the cost per booking moves toward your ceiling.
-            hi: जब कोई आँकड़ा निकाला न जा सके, तो यह एक डैश और उसकी वजह दिखाता है। जो शून्य उसे पता नहीं, वह कभी नहीं दिखाता। आपका अगला क़दम काम का था, अगर हर बुकिंग की लागत आपकी सीमा की ओर बढ़े।
+          - en: Now the real scoreboard. Open Money, and show sample numbers. Made up for practice, so look at the labels, not the amounts.
+            hi: अब असली स्कोरबोर्ड। Money खोलिए, और Show sample numbers दबाइए। ये अभ्यास के लिए बनाए गए आँकड़े हैं, इसलिए लेबल देखिए, रक़म नहीं।
+            speak: { hi: "अब असली स्कोरबोर्ड। मनी खोलिए, और शो सैंपल नंबर्स दबाइए। ये अभ्यास के लिए बनाए गए आँकड़े हैं, इसलिए लेबल देखिए, रक़म नहीं।" }
+          - en: The first line is the rule. Sales come from your own orders, after refunds. Never from ad platforms' counts.
+            hi: पहली ही लाइन नियम है। बिक्री आपके अपने ऑर्डर से आती है, रिफ़ंड घटाकर। विज्ञापन प्लैटफ़ॉर्म की गिनती से कभी नहीं।
+          - en: Further down, sales for every rupee of ad spend appear three ways. How an order is credited changes the answer, so each way is shown.
+            hi: नीचे, विज्ञापन पर ख़र्च हुए हर रुपये पर बिक्री तीन तरीक़ों से दिखती है। ऑर्डर का श्रेय किसे मिले, इससे जवाब बदल जाता है, इसलिए हर तरीक़ा दिखाया गया है।
         steps:
-          - { do: ring, target: { text: "never from ad platforms' counts", exact: false }, line: 0 }
-          - { do: ring, target: { text: "Sales for every ₹1 of all marketing", exact: true, nth: 0 }, line: 1 }
+          - { do: click, target: { role: link, name: "Show sample numbers" }, line: 0 }
+          - { do: ring, target: { text: "Demo data", exact: true, nth: 0 }, line: 0 }
+          - { do: ring, target: { text: "never from ad platforms' counts", exact: false }, line: 1 }
+          - { do: scroll, target: { css: "[aria-labelledby=money-roas]" }, line: 2 }
+          - { do: ring, target: { text: "How an order is credited", exact: false }, line: 2 }
+          - { do: zoom, target: { testid: "money-roas-table" }, scale: 1.2, line: 2 }
+      - id: sales
+        type: app
+        route: /sales?data=demo
+        caption: { en: "Sales: where orders came from, and the platforms' own counts kept apart", hi: "Sales: ऑर्डर कहाँ से आए, और प्लैटफ़ॉर्म की अपनी गिनती अलग" }
+        say:
+          - en: Sales shows where your orders came from, by the visits your own shop recorded. Sample numbers again.
+            hi: Sales दिखाता है कि आपके ऑर्डर कहाँ से आए, उन विज़िट के हिसाब से जो आपकी अपनी दुकान ने दर्ज कीं। ये भी अभ्यास के आँकड़े हैं।
+            speak: { hi: "सेल्स दिखाता है कि आपके ऑर्डर कहाँ से आए, उन विज़िट के हिसाब से जो आपकी अपनी दुकान ने दर्ज कीं। ये भी अभ्यास के आँकड़े हैं।" }
+          - en: Switch from last visit to first visit, and the credit moves. Same orders, different story. So pick one way, and stay with it.
+            hi: Last visit से First visit पर जाइए, और श्रेय बदल जाता है। ऑर्डर वही, कहानी अलग। इसलिए एक तरीक़ा चुनिए, और उसी पर टिके रहिए।
+            speak: { hi: "लास्ट विज़िट से फ़र्स्ट विज़िट पर जाइए, और श्रेय बदल जाता है। ऑर्डर वही, कहानी अलग। इसलिए एक तरीक़ा चुनिए, और उसी पर टिके रहिए।" }
+          - en: And what each ad platform reports sits in its own box. Kept apart. Never added in.
+            hi: और हर विज्ञापन प्लैटफ़ॉर्म की अपनी रिपोर्ट अपने अलग ख़ाने में रहती है। अलग रखी हुई। कभी जोड़ी नहीं जाती।
+        steps:
+          - { do: scroll, target: { css: "[aria-labelledby=sales-sources]" }, line: 0 }
+          - { do: ring, target: { testid: "sales-sources" }, line: 0 }
+          - { do: click, target: { role: link, name: "First visit" }, line: 1 }
+          - { do: scroll, target: { css: "[aria-labelledby=sales-sources]" }, line: 1 }
+          - { do: ring, target: { testid: "sales-sources" }, line: 1 }
+          - { do: scroll, target: { text: "What each ad platform reports", exact: true }, line: 2 }
+          - { do: ring, target: { text: "never added together or to your own sales", exact: false }, line: 2 }
+      - id: decide
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One decision a week", hi: "हफ़्ते में एक फ़ैसला" }
+            steps:
+              - { icon: badge-check, title: { en: "Keep", hi: "चलने दें" }, note: { en: "₹15 a click or less, bookings arriving", hi: "हर क्लिक ₹15 या कम, बुकिंग आ रही हैं" }, best: true, line: 0 }
+              - { icon: paintbrush, title: { en: "Fix", hi: "सुधारें" }, note: { en: "Cheap clicks, no bookings: fix the page", hi: "सस्ते क्लिक, बुकिंग नहीं: पेज सुधारिए" }, line: 1 }
+              - { icon: circle-pause, title: { en: "Pause", hi: "रोकें" }, note: { en: "Far over ₹15 after settling in", hi: "जमने के बाद भी ₹15 से बहुत ऊपर" }, line: 2 }
+            source: "Example yardstick: ₹15 a click"
+        say:
+          - en: So your weekly decision takes minutes. Cost per click at or under fifteen rupees, and bookings arriving? Keep it running.
+            hi: तो आपका हर हफ़्ते का फ़ैसला मिनटों में हो जाता है। हर क्लिक की क़ीमत पंद्रह रुपये या उससे कम, और बुकिंग आ रही हैं? चलने दीजिए।
+          - en: Cheap clicks, but no bookings? The ad is doing its job. Fix the page it leads to.
+            hi: क्लिक सस्ते हैं, पर बुकिंग नहीं? विज्ञापन अपना काम कर रहा है। वह पेज सुधारिए जहाँ वह लोगों को ले जाता है।
+            say_as: { leads: to-lead }
+          - en: Far over fifteen rupees after settling in? Pause it, and brief a new idea. Fifteen is our example.
+            hi: जम जाने के बाद भी पंद्रह रुपये से बहुत ऊपर? उसे रोकिए, और नए आइडिया का ब्रीफ़ दीजिए। पंद्रह हमारा उदाहरण है।
       - id: next
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            kicker: { en: "Count it yourself", hi: "ख़ुद गिनिए" }
             lines:
-              - { text: { en: "Tell the AI your budget in chat?", hi: "AI को चैट में बजट बताएँ?" }, line: 0 }
-              - { text: { en: "It will send you somewhere else.", hi: "वह आपको कहीं और भेजेगा।" }, accent: { en: somewhere else, hi: कहीं और }, line: 0 }
+              - { text: { en: "Reach is not bookings.", hi: "पहुँच, बुकिंग नहीं है।" }, accent: { en: "not bookings", hi: "बुकिंग नहीं" }, line: 0 }
+              - { text: { en: "Next: ₹1,000 a day can spend ₹2,000 in a day. Who stops it?", hi: "आगे: ₹1,000 रोज़ का बजट एक दिन में ₹2,000 ख़र्च कर सकता है। रोकेगा कौन?" }, small: true, line: 1 }
         say:
-          - en: Next, you try to tell the AI your marketing budget in a chat, and it politely sends you somewhere else. Find out why that is exactly what you want.
-            hi: अगले पाठ में, आप AI को चैट में अपना मार्केटिंग बजट बताने की कोशिश करते हैं, और वह विनम्रता से आपको कहीं और भेज देता है। जानिए, आप ठीक यही क्यों चाहते हैं।
-            speak: { hi: "अगले पाठ में, आप ए आई को चैट में अपना मार्केटिंग बजट बताने की कोशिश करते हैं, और वह विनम्रता से आपको कहीं और भेज देता है। जानिए, आप ठीक यही क्यों चाहते हैं।" }
+          - en: Reach did not fool you. You judged the ad by its yardstick, and bookings by your own orders.
+            hi: पहुँच आपको बहका नहीं पाई। आपने विज्ञापन को उसके पैमाने से परखा, और बुकिंग को अपने ऑर्डर से।
+          - en: Next, on Google, a thousand rupees a day can spend two thousand in a single day. So who stops your money running away?
+            hi: अगले पाठ में, गूगल पर हज़ार रुपये रोज़ का बजट एक ही दिन में दो हज़ार ख़र्च कर सकता है। तो आपके पैसे को बेक़ाबू होने से कौन रोकता है?

@@ -4,81 +4,96 @@ kind: academy
 title:
   en: "Ask AI which video your goal really needs"
   hi: "AI से पूछिए, आपके लक्ष्य को असल में कौन-सा वीडियो चाहिए"
+title_speak: { hi: "ए आई से पूछिए, आपके लक्ष्य को असल में कौन-सा वीडियो चाहिए" }
 summary:
-  en: "Format follows the goal. How to give AI the goal, the viewer and the next step, judge the format it suggests, and set it up in AutoGrow X's Video maker, made once and cut for Shorts, Reels and posts."
-  hi: "फ़ॉर्मैट लक्ष्य के पीछे चलता है। AI को लक्ष्य, दर्शक और अगला क़दम कैसे बताएँ, उसके सुझाए फ़ॉर्मैट को कैसे परखें, और AutoGrow X के Video maker में उसे कैसे सेट करें, एक बार बनाकर Shorts, Reels और पोस्ट के लिए काटा हुआ।"
+  en: "The job picks the format. Give AI the goal, the viewer and the next step, judge the video it suggests and its reasons, and set the length and sizes in AutoGrow X's Video maker, made once and cut for Shorts, Reels and posts."
+  hi: "फ़ॉर्मैट वीडियो के काम से तय होता है। AI को लक्ष्य, दर्शक और अगला क़दम बताइए, उसके सुझाए वीडियो और उसकी वजहों को परखिए, और AutoGrow X के Video maker में लंबाई और साइज़ भरिए: वीडियो एक बार बनता है और शॉर्ट्स, रील्स और पोस्ट के लिए कटता है।"
 languages: [en, hi]
 fixture: demo-business
 music: upbeat
 narrator: aoede
 icon: clapperboard
 sources:
-  - { title: "Neal Mohan at Cannes Lions: Shorts are averaging over 200 billion daily views (YouTube blog, 18 Jun 2025, read 22 Dec 2026)", url: "https://blog.youtube/news-and-events/neal-mohan-cannes-2025/" }
+  - { title: "Neal Mohan at Cannes Lions 2025: What 20 years of YouTube reveals about creativity's future (YouTube blog, 18 Jun 2025, read 22 Dec 2026)", url: "https://blog.youtube/news-and-events/neal-mohan-cannes-2025/" }
 
 chapters:
   - id: challenge
-    title: { en: "One video, one shot at it", hi: "एक वीडियो, एक मौक़ा" }
+    title: { en: "One video, one shot at it", hi: "एक वीडियो, एक ही मौक़ा" }
     scenes:
       - id: hook
         type: motion
         motion:
           template: stat
           data:
-            kicker: { en: "YouTube Shorts, every day", hi: "YouTube Shorts, हर दिन" }
-            title: { en: "Short video is not the hard part", hi: "छोटा वीडियो बनाना मुश्किल नहीं" }
+            kicker: { en: "YouTube Shorts, every single day", hi: "यूट्यूब शॉर्ट्स, हर एक दिन" }
+            title: { en: "Making a video is the easy part", hi: "वीडियो बनाना तो आसान काम है" }
             value: 200
             suffix: { en: " billion", hi: " अरब" }
             label: { en: "daily views, on average", hi: "रोज़ के व्यूज़, औसतन" }
             accent: { en: daily views, hi: रोज़ के व्यूज़ }
-            source: "YouTube blog, Neal Mohan, 18 June 2025"
+            source: "Neal Mohan, CEO of YouTube, YouTube blog, 18 June 2025"
             line: 0
         say:
-          - en: YouTube says its Shorts now average over two hundred billion views a day. Two hundred billion!
-            hi: YouTube के मुताबिक़ उसके Shorts को अब रोज़ औसतन दो सौ अरब से ज़्यादा व्यूज़ मिलते हैं। दो सौ अरब!
-          - en: So making a video is easy now. AI can make one tonight. The hard part is making the right one, the one your goal actually needs.
-            hi: तो वीडियो बनाना अब आसान है। AI आज रात बना सकता है। मुश्किल है सही वीडियो बनाना, वह जो आपके लक्ष्य को सच में चाहिए।
-            speak: { hi: "तो वीडियो बनाना अब आसान है। ए आई आज रात बना सकता है। मुश्किल है सही वीडियो बनाना, वह जो आपके लक्ष्य को सच में चाहिए।" }
+          - en: Two hundred billion views, every single day. That is YouTube Shorts alone, by YouTube's own count.
+            hi: दो सौ अरब व्यूज़, हर एक दिन। और यह सिर्फ़ यूट्यूब शॉर्ट्स का आँकड़ा है, ख़ुद यूट्यूब का बताया हुआ।
+          - en: So making a video is the easy part now. AI can make one tonight. The hard part is choosing which one to make!
+            hi: यानी वीडियो बनाना अब आसान काम है। AI आज रात ही बना देगा। मुश्किल है यह चुनना कि कौन-सा वीडियो बने!
+            speak: { hi: "यानी वीडियो बनाना अब आसान काम है। ए आई आज रात ही बना देगा। मुश्किल है यह चुनना कि कौन-सा वीडियो बने!" }
       - id: sunrise
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "Sunrise Holidays, this July", hi: "Sunrise Holidays, इस जुलाई" }
+            title: { en: "Sunrise Holidays: one video to start", hi: "Sunrise Holidays: शुरुआत एक वीडियो से" }
             steps:
-              - { icon: target, title: { en: "25 enquiries", hi: "25 पूछताछ" }, note: { en: "Kerala monsoon trips", hi: "केरल मानसून ट्रिप" }, best: true, line: 0 }
-              - { icon: clapperboard, title: { en: "One video", hi: "एक वीडियो" }, note: { en: "No film crew", hi: "कोई फ़िल्म टीम नहीं" }, line: 1 }
-              - { icon: hourglass, title: { en: "Two weeks", hi: "दो हफ़्ते" }, note: { en: "To get it out", hi: "बाहर लाने के लिए" }, line: 1 }
-            source: "Example business, example numbers"
+              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, best: true, line: 0 }
+              - { icon: users, title: { en: "Parents", hi: "माता-पिता" }, note: { en: "In Pune and Mumbai", hi: "पुणे और मुंबई के" }, line: 1 }
+              - { icon: hourglass, title: { en: "Two hours a week", hi: "हफ़्ते में दो घंटे" }, note: { en: "And no film crew", hi: "और कोई फ़िल्म टीम नहीं" }, line: 1 }
         say:
-          - en: Our example travel agency, Sunrise Holidays, wants twenty-five enquiries for Kerala monsoon trips this July.
-            hi: हमारी उदाहरण वाली ट्रैवल एजेंसी, Sunrise Holidays, को इस जुलाई केरल की मानसून ट्रिप के लिए पच्चीस पूछताछ चाहिए।
-          - en: It can make one video, with no film crew, in two weeks. These are example numbers. So which video should it be?
-            hi: वह एक वीडियो बना सकती है, बिना फ़िल्म टीम के, दो हफ़्ते में। ये उदाहरण के आँकड़े हैं। तो वीडियो कौन-सा हो?
+          - en: Back at Sunrise Holidays, the goal has not moved. Thirty family bookings for May trips, by April fifteenth.
+            hi: Sunrise Holidays का लक्ष्य वही है। पंद्रह अप्रैल तक, मई की तीस फ़ैमिली बुकिंग।
+            speak: { hi: "सनराइज़ हॉलिडेज़ का लक्ष्य वही है। पंद्रह अप्रैल तक, मई की तीस फ़ैमिली बुकिंग।" }
+          - en: Your pictures are ready. Now you want a video for parents in Pune and Mumbai, with two hours a week and no film crew. So which video should it be?
+            hi: तस्वीरें तैयार हैं। अब आपको पुणे और मुंबई के माता-पिता के लिए एक वीडियो चाहिए, और आपके पास हफ़्ते में दो घंटे हैं, फ़िल्म टीम कोई नहीं। तो वीडियो कौन-सा हो?
 
   - id: concept
-    title: { en: "The goal picks the format", hi: "फ़ॉर्मैट, लक्ष्य चुनता है" }
+    title: { en: "The job picks the format", hi: "काम तय करता है फ़ॉर्मैट" }
     scenes:
-      - id: goal-to-format
+      - id: one-job
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "What the video must do", hi: "वीडियो को क्या करना है" }
+            title: { en: "What must this video do?", hi: "इस वीडियो को करना क्या है?" }
             items:
-              - { icon: megaphone, text: { en: "Be noticed: stop the scroll in seconds", hi: "नज़र में आना: कुछ सेकंड में स्क्रॉल रोकना" }, accent: { en: Be noticed, hi: नज़र में आना }, tone: do, line: 0 }
-              - { icon: lightbulb, text: { en: "Be understood: show what the trip feels like", hi: "समझ में आना: दिखाना कि ट्रिप कैसी लगती है" }, accent: { en: Be understood, hi: समझ में आना }, tone: do, line: 1 }
-              - { icon: message-circle, text: { en: "Be acted on: end on one clear next step", hi: "क़दम उठवाना: एक साफ़ अगले क़दम पर ख़त्म" }, accent: { en: Be acted on, hi: क़दम उठवाना }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Doing all three in one video", hi: "एक ही वीडियो में तीनों करना" }, tone: dont, line: 3 }
+              - { icon: megaphone, text: { en: "Get noticed: stop the scroll in seconds", hi: "नज़र में आना: कुछ सेकंड में स्क्रॉल रोकना" }, accent: { en: Get noticed, hi: नज़र में आना }, tone: do, line: 0 }
+              - { icon: lightbulb, text: { en: "Be understood: show what the trip is like", hi: "समझ में आना: दिखाना कि ट्रिप कैसी है" }, accent: { en: Be understood, hi: समझ में आना }, tone: do, line: 1 }
+              - { icon: message-circle, text: { en: "Get a reply: end on one clear step", hi: "जवाब पाना: एक साफ़ क़दम पर ख़त्म होना" }, accent: { en: Get a reply, hi: जवाब पाना }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "All three jobs in one video", hi: "एक ही वीडियो में तीनों काम" }, tone: dont, line: 3 }
         say:
-          - en: Before any format, ask one question. What must this video do? If people have never heard of you, it must be noticed, and stop the scroll in seconds.
-            hi: किसी भी फ़ॉर्मैट से पहले एक सवाल पूछिए। इस वीडियो को करना क्या है? अगर लोगों ने आपका नाम कभी नहीं सुना, तो इसे नज़र में आना है, और कुछ ही सेकंड में स्क्रॉल रोकना है।
-          - en: If they know you but are still deciding, it must be understood. Show what the trip feels like, so they can picture themselves there.
-            hi: अगर वे आपको जानते हैं पर अभी सोच रहे हैं, तो इसे समझ में आना है। दिखाइए कि ट्रिप कैसी लगती है, ताकि वे ख़ुद को वहाँ देख सकें।
-          - en: And if they are ready, it must be acted on. It ends on one clear next step, like send us a message.
-            hi: और अगर वे तैयार हैं, तो इसे क़दम उठवाना है। यह एक साफ़ अगले क़दम पर ख़त्म होता है, जैसे हमें मैसेज कीजिए।
-          - en: One video that tries to do all three usually does none of them well. That is the essential idea. The goal picks the format.
-            hi: जो एक वीडियो तीनों करने की कोशिश करता है, वह अक्सर एक भी ठीक से नहीं कर पाता। यही असली बात है। फ़ॉर्मैट, लक्ष्य चुनता है।
-      - id: one-video-many-sizes
+          - en: Before any format, ask one question. What must this video do? If parents have never heard of you, it must get noticed, in seconds.
+            hi: फ़ॉर्मैट से पहले एक सवाल पूछिए। इस वीडियो को करना क्या है? अगर माता-पिता ने आपका नाम ही नहीं सुना, तो इसे नज़र में आना है, कुछ ही सेकंड में।
+          - en: If they know you but are still comparing, it must be understood. Show them the trip.
+            hi: अगर वे आपको जानते हैं पर अभी तुलना कर रहे हैं, तो इसे समझ में आना है। उन्हें ट्रिप दिखाइए।
+          - en: And if they are ready, it must get a reply. So it ends on one clear step.
+            hi: और अगर वे तैयार हैं, तो इसे जवाब पाना है। इसलिए यह एक साफ़ क़दम पर ख़त्म होता है।
+          - en: A video that tries all three does none well. One video, one job. And the job picks the format!
+            hi: जो वीडियो तीनों काम करने चलता है, वह एक भी ठीक से नहीं कर पाता। एक वीडियो, एक काम। और फ़ॉर्मैट उसी काम से तय होता है!
+      - id: how-long
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "And how long?", hi: "और कितना लंबा?" }
+            lines:
+              - { text: { en: "The less they know you,", hi: "लोग आपको जितना कम जानते हैं," }, line: 1 }
+              - { text: { en: "the shorter the video.", hi: "वीडियो उतना ही छोटा।" }, accent: { en: shorter, hi: छोटा }, line: 1 }
+        say:
+          - en: The job sets the length too. A stranger owes you nothing. You get a few seconds to earn the next few.
+            hi: वीडियो की लंबाई भी उसी काम से तय होती है। अनजान दर्शक आप पर कोई एहसान नहीं करता। आपको कुछ सेकंड मिलते हैं, अगले कुछ सेकंड कमाने के लिए।
+          - en: Someone already comparing holidays will stay longer. So remember this. The less they know you, the shorter the video.
+            hi: जो पहले से छुट्टियों की तुलना कर रहा है, वह ज़्यादा देर रुकेगा। तो यह याद रखिए। लोग आपको जितना कम जानते हैं, वीडियो उतना ही छोटा।
+      - id: where-it-plays
         type: motion
         motion:
           template: phone
@@ -87,31 +102,32 @@ chapters:
             format: reel
             side: left
             kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "Where it plays decides its shape", hi: "कहाँ चलेगा, उससे आकार तय होता है" }
+            title: { en: "Where it plays decides its shape", hi: "कहाँ चलेगा, उसी से आकार तय होता है" }
             handle: sunrise.holidays
-            image: hills
-            caption: { en: "Kerala in the rain, 3 days", hi: "बारिश में केरल, 3 दिन" }
+            image: beach
+            caption: { en: "Goa in May, for families", hi: "मई में गोवा, परिवारों के लिए" }
             overlays:
-              - { text: { en: "Kerala, but greener.", hi: "केरल, और भी हरा।" }, accent: { en: greener, hi: हरा }, big: true, top: 30, line: 0 }
+              - { text: { en: "Goa with the kids.", hi: "बच्चों के साथ गोवा।" }, big: true, top: 20, line: 0 }
+              - { text: { en: "One price.", hi: "एक ही दाम।" }, accent: { en: One price, hi: एक ही दाम }, big: true, top: 40, line: 0 }
             likes: "2,140"
             comments_count: "86"
             shares: "412"
             callouts:
-              - { icon: smartphone, text: { en: "Tall 9:16 for Reels and Shorts", hi: "Reels और Shorts के लिए लंबा 9:16" }, accent: { en: "9:16", hi: "9:16" }, line: 0 }
-              - { icon: images, text: { en: "4:5 or square for the feed", hi: "फ़ीड के लिए 4:5 या स्क्वेयर" }, line: 1 }
-              - { icon: clapperboard, text: { en: "Made once, cut for each", hi: "एक बार बना, हर साइज़ के लिए कटा" }, accent: { en: Made once, hi: एक बार बना }, line: 2 }
-            source: "Example post"
+              - { icon: smartphone, text: { en: "Tall, 9:16, for Reels and Shorts", hi: "खड़ा, 9:16, रील्स और शॉर्ट्स के लिए" }, accent: { en: "9:16", hi: "9:16" }, line: 0 }
+              - { icon: images, text: { en: "Portrait 4:5 or square for the feed", hi: "फ़ीड के लिए पोर्ट्रेट 4:5 या स्क्वेयर" }, line: 1 }
+              - { icon: clapperboard, text: { en: "Made once, cut to each size", hi: "एक बार बना, हर साइज़ में कटा" }, accent: { en: Made once, hi: एक बार बना }, line: 2 }
+            source: "Example post; sizes as in AutoGrow X Video maker"
         say:
-          - en: The second question is where it plays. Reels and Shorts are watched on a phone held upright, so they are tall, nine by sixteen.
-            hi: दूसरा सवाल है, वीडियो चलेगा कहाँ। Reels और Shorts सीधे पकड़े फ़ोन पर देखे जाते हैं, इसलिए वे लंबे होते हैं, नौ बाय सोलह।
-          - en: In the feed, a portrait four by five or a square post sits among the photos.
-            hi: फ़ीड में चार बाय पाँच का पोर्ट्रेट या स्क्वेयर पोस्ट तस्वीरों के बीच दिखता है।
-          - en: In AutoGrow X you do not choose just one. The Video maker makes the video once, and cuts it to each size you tick.
-            hi: AutoGrow X में आपको एक ही नहीं चुनना पड़ता। Video maker वीडियो एक बार बनाता है, और हर उस साइज़ में काटता है जिस पर आप टिक करते हैं।
-            speak: { hi: "ऑटोग्रो एक्स में आपको एक ही नहीं चुनना पड़ता। Video maker वीडियो एक बार बनाता है, और हर उस साइज़ में काटता है जिस पर आप टिक करते हैं।" }
+          - en: The second question is where it plays. Reels and Shorts fill a phone held upright, so they are tall, nine by sixteen.
+            hi: दूसरा सवाल है, वीडियो चलेगा कहाँ। रील्स और शॉर्ट्स सीधे पकड़े फ़ोन की पूरी स्क्रीन भरते हैं, इसलिए वे खड़े होते हैं, नौ बाय सोलह।
+          - en: In the feed, a four by five portrait or a square sits among the photos.
+            hi: फ़ीड में, चार बाय पाँच का पोर्ट्रेट या स्क्वेयर वीडियो तस्वीरों के बीच दिखता है।
+          - en: And you do not have to choose just one. AutoGrow X's Video maker makes the video once, and cuts it to each size you tick.
+            hi: और आपको कोई एक ही नहीं चुनना पड़ता। AutoGrow X का Video maker वीडियो एक बार बनाता है, और उसे हर उस साइज़ में काट देता है जिस पर आप टिक करते हैं।
+            speak: { hi: "और आपको कोई एक ही नहीं चुनना पड़ता। ऑटोग्रो एक्स का वीडियो मेकर वीडियो एक बार बनाता है, और उसे हर उस साइज़ में काट देता है जिस पर आप टिक करते हैं।" }
 
   - id: direct
-    title: { en: "Ask the question that gets a real answer", hi: "वह सवाल पूछिए जिसका असली जवाब मिले" }
+    title: { en: "Ask like a director", hi: "डायरेक्टर की तरह पूछिए" }
     scenes:
       - id: weak-strong
         type: motion
@@ -126,36 +142,36 @@ chapters:
               line: 0
             right:
               label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“Goal: 25 enquiries for July Kerala trips. Viewers: couples in Mumbai who have never heard of us. Next step: message us. Which format, length and sizes, and why?”", hi: "“लक्ष्य: जुलाई की केरल ट्रिप के लिए 25 पूछताछ। दर्शक: मुंबई के कपल, जिन्होंने हमारा नाम नहीं सुना। अगला क़दम: हमें मैसेज करें। कौन-सा फ़ॉर्मैट, कितनी लंबाई, कौन-से साइज़, और क्यों?”" }
+              text: { en: "“Goal: 30 family bookings for May, by 15 April. Viewers: parents in Pune and Mumbai who have never heard of us. Next step: message us. Which one video first, and why?”", hi: "“लक्ष्य: 15 अप्रैल तक मई की 30 फ़ैमिली बुकिंग। दर्शक: पुणे और मुंबई के माता-पिता, जिन्होंने हमारा नाम नहीं सुना। अगला क़दम: हमें मैसेज करें। पहले कौन-सा एक वीडियो, और क्यों?”" }
               accent: { en: and why, hi: और क्यों }
               line: 1
-            verdict: { text: { en: "Goal, viewer, next step, the why", hi: "लक्ष्य, दर्शक, अगला क़दम, वजह" }, line: 2 }
+            verdict: { text: { en: "Goal, viewer, next step, and why", hi: "लक्ष्य, दर्शक, अगला क़दम, और क्यों" }, line: 2 }
             source: "Example brief"
         say:
-          - en: Here is how most people ask. Make us a cool travel video. The AI will happily make one. Cool for whom, and to do what, it has to guess.
-            hi: ज़्यादातर लोग ऐसे पूछते हैं। हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ। AI ख़ुशी से बना देगा। किसके लिए बढ़िया, और करना क्या है, यह उसे अंदाज़ा लगाना पड़ेगा।
-            speak: { hi: "ज़्यादातर लोग ऐसे पूछते हैं। हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ। ए आई ख़ुशी से बना देगा। किसके लिए बढ़िया, और करना क्या है, यह उसे अंदाज़ा लगाना पड़ेगा।" }
-          - en: Now the directed version. The goal and the month, who is watching and what they know about you, the one next step, and a request for the reasons.
-            hi: अब साफ़ दिशा वाला वर्ज़न। लक्ष्य और महीना, कौन देख रहा है और वह आपके बारे में क्या जानता है, एक अगला क़दम, और वजह की माँग।
-          - en: Goal, viewer, next step, and the why. Now the AI can actually reason about the format, instead of guessing.
-            hi: लक्ष्य, दर्शक, अगला क़दम, और वजह। अब AI फ़ॉर्मैट के बारे में सच में सोच सकता है, अंदाज़े की जगह।
-            speak: { hi: "लक्ष्य, दर्शक, अगला क़दम, और वजह। अब ए आई फ़ॉर्मैट के बारे में सच में सोच सकता है, अंदाज़े की जगह।" }
+          - en: Here is how most people ask. Make us a cool travel video. The AI will happily make one. But cool for whom, and to do what? It has to guess.
+            hi: ज़्यादातर लोग ऐसे कहते हैं। हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ। AI ख़ुशी-ख़ुशी बना देगा। पर बढ़िया किसके लिए, और करना क्या है? यह उसे अंदाज़े से तय करना पड़ेगा।
+            speak: { hi: "ज़्यादातर लोग ऐसे कहते हैं। हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ। ए आई ख़ुशी-ख़ुशी बना देगा। पर बढ़िया किसके लिए, और करना क्या है? यह उसे अंदाज़े से तय करना पड़ेगा।" }
+          - en: Now ask like a director. The goal and its date. Who is watching, and what they know about you. The one next step. And a request for reasons.
+            hi: अब डायरेक्टर की तरह पूछिए। लक्ष्य और उसकी तारीख़। कौन देख रहा है, और वह आपके बारे में क्या जानता है। एक अगला क़दम। और साथ में वजह की माँग।
+          - en: Goal, viewer, next step, and why. Now the AI can reason about the format, instead of guessing.
+            hi: लक्ष्य, दर्शक, अगला क़दम, और क्यों। अब AI अंदाज़ा नहीं लगाएगा, फ़ॉर्मैट के बारे में सोचकर जवाब देगा।
+            speak: { hi: "लक्ष्य, दर्शक, अगला क़दम, और क्यों। अब ए आई अंदाज़ा नहीं लगाएगा, फ़ॉर्मैट के बारे में सोचकर जवाब देगा।" }
       - id: ask-page
         type: app
         route: /ask
         caption: { en: "Ask: put the question to your AI", hi: "Ask: अपने AI से सवाल पूछिए" }
         say:
-          - en: In AutoGrow X, open Ask. It answers from your brand's own data, and nothing happens until you confirm.
-            hi: AutoGrow X में Ask खोलिए। यह आपके ब्रांड के अपने डेटा से जवाब देता है, और आपकी पुष्टि के बिना कुछ नहीं होता।
-            speak: { hi: "ऑटोग्रो एक्स में Ask खोलिए। यह आपके ब्रांड के अपने डेटा से जवाब देता है, और आपकी पुष्टि के बिना कुछ नहीं होता।" }
-          - en: Type the question the way a director would. The goal, the viewer, the next step, and why.
-            hi: सवाल वैसे लिखिए जैसे एक डायरेक्टर लिखता। लक्ष्य, दर्शक, अगला क़दम, और वजह।
+          - en: In AutoGrow X, open Ask. You can ask anything about your marketing, and nothing happens until you confirm.
+            hi: AutoGrow X में Ask खोलिए। यहाँ आप अपनी मार्केटिंग के बारे में कुछ भी पूछ सकते हैं, और जब तक आप हाँ न कहें, कुछ नहीं होता।
+            speak: { hi: "ऑटोग्रो एक्स में आस्क खोलिए। यहाँ आप अपनी मार्केटिंग के बारे में कुछ भी पूछ सकते हैं, और जब तक आप हाँ न कहें, कुछ नहीं होता।" }
+          - en: Type the question the way a director would. Goal, viewer, next step, and why.
+            hi: सवाल वैसे लिखिए जैसे एक डायरेक्टर लिखता। लक्ष्य, दर्शक, अगला क़दम, और क्यों।
         steps:
           - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 0 }
-          - { do: type, target: { label: Message the assistant }, text: "Goal: 25 enquiries for July Kerala trips. Viewers: Mumbai couples new to us. Next step: message us. Which video format, length and sizes, and why?", line: 1 }
+          - { do: type, target: { label: Message the assistant }, text: "Goal: 30 family bookings for May, by 15 April. Viewers: parents in Pune and Mumbai who have never heard of us. Next step: message us. Which one video should we make first, and why?", line: 1 }
 
   - id: evaluate
-    title: { en: "Is the answer about your goal?", hi: "क्या जवाब आपके लक्ष्य के बारे में है?" }
+    title: { en: "Is the answer about your goal?", hi: "क्या जवाब आपके लक्ष्य की बात करता है?" }
     scenes:
       - id: answer
         type: motion
@@ -169,19 +185,19 @@ chapters:
             title: { en: "A suggestion with its reasons", hi: "वजहों के साथ एक सुझाव" }
             handle: AutoGrow X
             messages:
-              - { from: us, text: { en: "Which video format, length and sizes, and why?", hi: "कौन-सा फ़ॉर्मैट, लंबाई और साइज़, और क्यों?" }, time: "11:40", line: 0 }
-              - { from: them, text: { en: "A tall 15-second video for Reels and Shorts. New viewers decide fast, so open on rain over the hills. End on: message us. Plan it in Video maker.", hi: "Reels और Shorts के लिए 15 सेकंड का लंबा वीडियो। नए दर्शक जल्दी तय करते हैं, इसलिए शुरुआत पहाड़ों पर बारिश से। अंत: हमें मैसेज करें। इसे Video maker में प्लान कीजिए।" }, time: "11:40", line: 1 }
+              - { from: us, text: { en: "Which one video first, and why?", hi: "पहले कौन-सा एक वीडियो, और क्यों?" }, time: "11:40", line: 0 }
+              - { from: them, text: { en: "One short, tall video for Reels and Shorts. These parents do not know you yet, so the opening must stop the scroll. Show your promise, no hidden costs. End on one step: message us.", hi: "रील्स और शॉर्ट्स के लिए एक छोटा, खड़ा वीडियो। ये माता-पिता आपको अभी जानते नहीं, इसलिए शुरुआत ऐसी हो कि स्क्रॉल रुक जाए। अपना वादा दिखाइए, कोई छिपा ख़र्च नहीं। अंत में एक ही क़दम: हमें मैसेज करें।" }, time: "11:40", line: 0 }
             callouts:
-              - { icon: target, text: { en: "Tied to new viewers and enquiries", hi: "नए दर्शकों और पूछताछ से जुड़ा" }, line: 1 }
-              - { icon: search, text: { en: "No price or promise you never gave", hi: "कोई ऐसी कीमत या वादा नहीं जो आपने नहीं दिया" }, accent: { en: never gave, hi: नहीं दिया }, line: 2 }
+              - { icon: target, text: { en: "Each choice has a reason from your brief", hi: "हर फ़ैसले की वजह आपके ब्रीफ़ से" }, accent: { en: a reason, hi: वजह }, line: 1 }
+              - { icon: search, text: { en: "No price or offer you never gave", hi: "कोई ऐसा दाम या ऑफ़र नहीं जो आपने नहीं दिया" }, accent: { en: never gave, hi: नहीं दिया }, line: 2 }
             source: "Example chat"
         say:
-          - en: Here is an example of a good answer. Notice what it does. It names one format, a length and the sizes.
-            hi: यह एक अच्छे जवाब का उदाहरण है। देखिए यह क्या करता है। यह एक फ़ॉर्मैट, एक लंबाई और साइज़ बताता है।
-          - en: And every choice comes with a reason tied to your brief. New viewers, so the opening must win the first seconds. Enquiries, so it ends on one step.
-            hi: और हर फ़ैसले के साथ आपके ब्रीफ़ से जुड़ी वजह है। नए दर्शक, इसलिए शुरुआत को पहले सेकंड जीतने हैं। पूछताछ चाहिए, इसलिए अंत एक क़दम पर।
-          - en: Now check what it did not add. No price, no discount and no promise you never gave it.
-            hi: अब देखिए इसने क्या नहीं जोड़ा। कोई कीमत नहीं, कोई छूट नहीं, और कोई ऐसा वादा नहीं जो आपने उसे दिया ही नहीं।
+          - en: Here is an example of a good answer. It picks one format, a short, tall video for Reels and Shorts.
+            hi: यह एक अच्छे जवाब का उदाहरण है। यह एक ही फ़ॉर्मैट चुनता है, रील्स और शॉर्ट्स के लिए एक छोटा, खड़ा वीडियो।
+          - en: And each choice has a reason from your brief. New viewers, so the opening must stop the scroll. Bookings, so it ends on one step.
+            hi: और हर फ़ैसले की वजह आपके ब्रीफ़ से आती है। दर्शक नए हैं, इसलिए शुरुआत में ही स्क्रॉल रुकना चाहिए। बुकिंग चाहिए, इसलिए अंत एक ही क़दम पर।
+          - en: Now check what it did not add. No price, no discount, no promise you never gave it.
+            hi: अब देखिए इसने क्या नहीं जोड़ा। कोई दाम नहीं, कोई छूट नहीं, कोई ऐसा वादा नहीं जो आपने दिया ही नहीं।
       - id: review
         type: motion
         motion:
@@ -189,41 +205,67 @@ chapters:
           data:
             title: { en: "Before you say yes to a format", hi: "किसी फ़ॉर्मैट को हाँ कहने से पहले" }
             items:
-              - { icon: target, text: { en: "Each choice has a reason tied to the goal", hi: "हर फ़ैसले की वजह, लक्ष्य से जुड़ी" }, tone: do, line: 0 }
-              - { icon: smartphone, text: { en: "The sizes match where you will post", hi: "साइज़ वहीं के, जहाँ आप पोस्ट करेंगे" }, tone: do, line: 1 }
-              - { icon: lightbulb, text: { en: "Ask why when a reason is missing", hi: "वजह न हो तो पूछिए, क्यों" }, accent: { en: Ask why, hi: पूछिए }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Taking “it's trending” as a reason", hi: "“ट्रेंड में है” को वजह मान लेना" }, tone: dont, line: 3 }
+              - { icon: target, text: { en: "Every choice has a reason tied to the goal", hi: "हर फ़ैसले की वजह लक्ष्य से जुड़ी है" }, tone: do, line: 0 }
+              - { icon: smartphone, text: { en: "The sizes match where you will post", hi: "साइज़ वहीं के हैं जहाँ आप पोस्ट करेंगे" }, tone: do, line: 1 }
+              - { icon: lightbulb, text: { en: "Ask why when a reason is missing", hi: "वजह न मिले तो पूछिए, क्यों" }, accent: { en: Ask why, hi: पूछिए }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "“It's trending” as the reason", hi: "“ट्रेंड में है” वाली वजह" }, tone: dont, line: 3 }
         say:
-          - en: So before you say yes to a format, check three things. Each choice has a reason tied to your goal.
-            hi: तो किसी फ़ॉर्मैट को हाँ कहने से पहले तीन बातें देखिए। हर फ़ैसले की वजह आपके लक्ष्य से जुड़ी हो।
-          - en: The sizes match the places you will really post. A square video is wasted if you only post Reels.
-            hi: साइज़ उन्हीं जगहों के हों जहाँ आप सच में पोस्ट करेंगे। अगर आप सिर्फ़ Reels डालते हैं, तो स्क्वेयर वीडियो बेकार है।
-          - en: When a reason is missing, ask why. A good answer gets better when you push it.
-            hi: जहाँ वजह न हो, वहाँ पूछिए, क्यों। अच्छा जवाब सवाल पूछने पर और बेहतर होता है।
-          - en: And never accept it is trending as the reason. Trending is about other people's goals, not yours.
-            hi: और “यह ट्रेंड में है” को कभी वजह मत मानिए। ट्रेंड दूसरों के लक्ष्यों की बात है, आपके नहीं।
+          - en: So before you say yes, check three things. Does every choice have a reason tied to your goal?
+            hi: तो हाँ कहने से पहले तीन बातें जाँचिए। क्या हर फ़ैसले की वजह आपके लक्ष्य से जुड़ी है?
+          - en: Do the sizes match where you will really post? A square video is wasted if you only post Reels.
+            hi: क्या साइज़ वहीं के हैं जहाँ आप सच में पोस्ट करेंगे? अगर आप सिर्फ़ रील्स डालते हैं, तो स्क्वेयर वीडियो बेकार गया।
+          - en: And when a reason is missing, ask why. A good answer gets better when you push.
+            hi: और जहाँ वजह न मिले, वहाँ पूछिए, क्यों। अच्छा जवाब टोकने पर और बेहतर होता है।
+          - en: One reason you never accept is, it is trending. Trends serve other people's goals, not yours.
+            hi: एक वजह कभी मत मानिए, कि यह ट्रेंड में है। ट्रेंड दूसरों के लक्ष्य पूरे करते हैं, आपके नहीं।
 
   - id: apply
-    title: { en: "Set it up, then judge it by enquiries", hi: "सेट कीजिए, फिर पूछताछ से परखिए" }
+    title: { en: "Set it up, then judge it by its job", hi: "सेट कीजिए, फिर काम से परखिए" }
     scenes:
       - id: video-maker
         type: app
         route: /videos/new
-        caption: { en: "Video maker: the plan before the video", hi: "Video maker: वीडियो से पहले प्लान" }
+        setup:
+          - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May" }
+          - { do: click, target: { role: checkbox, name: YouTube Shorts } }
+          - { do: click, target: { role: checkbox, name: Instagram post } }
+          - { do: type, target: { css: "#idea" }, text: "A Goa family holiday with no hidden costs" }
+          - { do: click, target: { text: "Said outright", exact: true } }
+          - { do: type, target: { css: "#hook_words" }, text: "Goa with kids. The real price?" }
+          - { do: type, target: { css: "#hook_visual" }, text: "A family walks onto an empty Goa beach at sunrise, seen from behind" }
+          - { do: type, target: { css: "#scene1_visual" }, text: "Two children run into the shallow waves, their parents laughing behind them" }
+          - { do: type, target: { css: "#scene1_words" }, text: "Flights, hotel, breakfast" }
+          - { do: select, target: { css: "#scene1_camera" }, option: Handheld }
+          - { do: type, target: { css: "#scene2_visual" }, text: "A hotel breakfast table by the pool, a child reaching for fruit" }
+          - { do: type, target: { css: "#scene2_words" }, text: "One price for everything" }
+          - { do: select, target: { css: "#scene2_camera" }, option: From above }
+          - { do: type, target: { css: "#scene3_visual" }, text: "The family watches the sunset from the beach, a kite in the sky" }
+          - { do: type, target: { css: "#scene3_words" }, text: "No hidden costs" }
+          - { do: select, target: { css: "#scene3_camera" }, option: Pull back }
+          - { do: type, target: { css: "#ending_words" }, text: "Message us for May dates" }
+          - { do: click, target: { role: button, name: Save and check the plan } }
+          - { do: wait, target: { text: "shots to film" } }
+        caption: { en: "Video maker: the format goes in first", hi: "Video maker: सबसे पहले फ़ॉर्मैट" }
         say:
-          - en: Now open Video maker, and Plan a video. Your format answer goes straight into the plan. The length in seconds comes first.
-            hi: अब Video maker खोलिए, और Plan a video। फ़ॉर्मैट वाला जवाब सीधे प्लान में जाता है। सबसे पहले आती है सेकंड में लंबाई।
-          - en: Then the sizes. Tick only where you will really post. For our example, YouTube Shorts and Instagram Reel, both tall. The video is made once and cut to each.
-            hi: फिर साइज़। सिर्फ़ वहीं टिक कीजिए जहाँ आप सच में पोस्ट करेंगे। हमारे उदाहरण में YouTube Shorts और Instagram Reel, दोनों लंबे। वीडियो एक बार बनता है और हर साइज़ में कटता है।
-          - en: And when you save, the checks tell you what to fix before anything is made. Here, we only look. Nothing is made yet.
-            hi: और सेव करने पर जाँच बताती है कि कुछ भी बनने से पहले क्या ठीक करना है। यहाँ हम सिर्फ़ देख रहे हैं। अभी कुछ नहीं बना।
+          - en: Now open Video maker, and Plan a video. The format goes in first. The length in seconds, anywhere from six to sixty.
+            hi: अब Video maker खोलिए, और Plan a video। सबसे पहले फ़ॉर्मैट भरा जाता है। सेकंड में लंबाई, छह से साठ के बीच कुछ भी।
+            speak: { hi: "अब वीडियो मेकर खोलिए, और प्लान अ वीडियो। सबसे पहले फ़ॉर्मैट भरा जाता है। सेकंड में लंबाई, छह से साठ के बीच कुछ भी।" }
+          - en: Then the sizes. Tick only where you will post. For Sunrise, that is YouTube Shorts and Instagram Reel, both tall. The video is made once, and cut to each.
+            hi: फिर साइज़। सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करेंगे। Sunrise के लिए YouTube Shorts और Instagram Reel, दोनों खड़े। वीडियो एक बार बनता है, और हर साइज़ में कटता है।
+            speak: { hi: "फिर साइज़। सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करेंगे। सनराइज़ के लिए यूट्यूब शॉर्ट्स और इंस्टाग्राम रील, दोनों खड़े। वीडियो एक बार बनता है, और हर साइज़ में कटता है।" }
+          - en: A saved plan waits here, marked Plan, with its length and sizes. Nothing is made until you ask for it.
+            hi: सेव की हुई योजना यहाँ रुकी रहती है, Plan के निशान के साथ, अपनी लंबाई और साइज़ समेत। जब तक आप न कहें, कुछ नहीं बनता।
+            speak: { hi: "सेव की हुई योजना यहाँ रुकी रहती है, प्लान के निशान के साथ, अपनी लंबाई और साइज़ समेत। जब तक आप न कहें, कुछ नहीं बनता।" }
         steps:
+          - { do: zoom, target: { label: Length in seconds }, scale: 1.35, line: 0 }
+          - { do: type, target: { css: "#title" }, text: "Goa with the kids, in May", line: 0 }
           - { do: ring, target: { label: Length in seconds }, line: 0 }
           - { do: click, target: { role: checkbox, name: YouTube Shorts }, line: 1 }
           - { do: click, target: { role: checkbox, name: Instagram post }, line: 1 }
           - { do: ring, target: { text: "The video is made once and cut to each size" }, line: 1 }
-          - { do: scroll, target: { role: button, name: Save and check the plan } }
-          - { do: ring, target: { role: button, name: Save and check the plan }, line: 2 }
+          - { do: goto, route: /videos, line: 2 }
+          - { do: zoom, target: { testid: video-projects }, scale: 1.4, line: 2 }
+          - { do: ring, target: { text: "15 s · YouTube Shorts, Instagram Reel" }, line: 2 }
       - id: measure
         type: motion
         motion:
@@ -232,11 +274,11 @@ chapters:
             kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
             lines:
               - { text: { en: "Views say it was seen.", hi: "व्यूज़ बताते हैं कि देखा गया।" }, line: 0 }
-              - { text: { en: "Enquiries say it worked.", hi: "पूछताछ बताती है कि काम हुआ।" }, accent: { en: Enquiries, hi: पूछताछ }, line: 0 }
-              - { text: { en: "Next: turn the idea into a brief the AI can't misread.", hi: "अगला: आइडिया को ऐसे ब्रीफ़ में बदलिए जिसे AI ग़लत न समझे।" }, small: true, line: 1 }
+              - { text: { en: "Bookings say it worked.", hi: "बुकिंग बताती है कि काम हुआ।" }, accent: { en: Bookings, hi: बुकिंग }, line: 0 }
+              - { text: { en: "Next: the brief your AI films from.", hi: "अगला: वह ब्रीफ़ जिससे AI फ़िल्म बनाता है।" }, small: true, line: 1 }
         say:
-          - en: And judge it by your goal. Views say the video was seen. Enquiries say it worked.
-            hi: और इसे अपने लक्ष्य से परखिए। व्यूज़ बताते हैं कि वीडियो देखा गया। पूछताछ बताती है कि काम हुआ।
-          - en: Next, you will turn this idea into a video brief so clear the AI cannot misread it. One sentence in it changes everything.
-            hi: अगले पाठ में आप इस आइडिया को ऐसे वीडियो ब्रीफ़ में बदलेंगे, जो इतना साफ़ हो कि AI उसे ग़लत समझ ही न सके। उसका एक वाक्य सब बदल देता है।
-            speak: { hi: "अगले पाठ में आप इस आइडिया को ऐसे वीडियो ब्रीफ़ में बदलेंगे, जो इतना साफ़ हो कि ए आई उसे ग़लत समझ ही न सके। उसका एक वाक्य सब बदल देता है।" }
+          - en: Then judge the video by its job. Views say it was seen. Enquiries and bookings say it worked.
+            hi: फिर वीडियो को उसके काम से परखिए। व्यूज़ बताते हैं कि वीडियो देखा गया। पूछताछ और बुकिंग बताती हैं कि काम हुआ।
+          - en: You can now pick a format on purpose, and say why. Next comes the brief. AI films exactly what you write, so one loose word ends up on screen.
+            hi: अब आप फ़ॉर्मैट सोच-समझकर चुन सकते हैं, और वजह भी बता सकते हैं। आगे है ब्रीफ़। AI ठीक वही फ़िल्माता है जो आप लिखते हैं, इसलिए एक ढीला शब्द भी स्क्रीन पर पहुँच जाता है।
+            speak: { hi: "अब आप फ़ॉर्मैट सोच-समझकर चुन सकते हैं, और वजह भी बता सकते हैं। आगे है ब्रीफ़। ए आई ठीक वही फ़िल्माता है जो आप लिखते हैं, इसलिए एक ढीला शब्द भी स्क्रीन पर पहुँच जाता है।" }

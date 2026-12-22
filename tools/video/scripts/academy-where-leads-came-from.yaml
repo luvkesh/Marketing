@@ -2,85 +2,93 @@ format: 1
 id: academy-where-leads-came-from
 kind: academy
 title:
-  en: "Where did your leads come from? Make AI show its proof"
-  hi: "आपकी लीड कहाँ से आईं? AI से सबूत दिखवाइए"
+  en: "62% from Instagram? Make AI prove where your leads came from"
+  hi: "62% इंस्टाग्राम से? AI से साबित करवाइए कि लीड कहाँ से आईं"
 title_say_as: { leads: to-lead }
 summary:
-  en: "Ask AI to summarise where your leads came from, and get an answer you can check: every number from Results, every gap named, and nothing guessed. Then tag your links so next month has an answer."
-  hi: "AI से पूछिए कि आपकी लीड कहाँ से आईं, और ऐसा जवाब पाइए जिसे आप जाँच सकें: हर आँकड़ा Results से, हर कमी का नाम, और कोई अंदाज़ा नहीं। फिर अपने लिंक टैग कीजिए ताकि अगले महीने जवाब हो।"
+  en: "An AI can invent a neat split of where your leads came from in two seconds. Learn what counts as a source, ask so every number names its proof and every gap is said out loud, and give each channel its own tracked link."
+  hi: "AI दो सेकंड में एक साफ़-सुथरा बँटवारा गढ़ सकता है कि आपकी लीड कहाँ से आईं। जानिए कि स्रोत किसे माना जाए, ऐसे पूछिए कि हर आँकड़ा अपना सबूत बताए और हर कमी साफ़ कही जाए, और हर चैनल को उसका अपना ट्रैक किया हुआ लिंक दीजिए।"
 languages: [en, hi]
-fixture: demo-business
-music: bright
+fixture: academy-enquiries
+music: upbeat
 narrator: aoede
 icon: binoculars
 sources:
-  - { title: "AutoGrow X product behaviour: Ask assistant rules (numbers only from its tools in that turn, unavailable said plainly), Leads score facts, Links & bio page", url: "https://marketing.aertrip.com/" }
+  - { title: "AutoGrow X product behaviour: the Ask assistant (a number only when a tool showed it in that turn, a reply with an unchecked number is held back), each lead's Why this score, Links & bio page", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
-    title: { en: "Three channels, one question", hi: "तीन चैनल, एक सवाल" }
+    title: { en: "A perfect answer", hi: "एकदम साफ़ जवाब" }
     scenes:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: chart
           data:
-            kicker: { en: "Ask any AI", hi: "किसी भी AI से पूछिए" }
-            lines:
-              - { text: { en: "“Where did our leads come from?”", hi: "“हमारी लीड कहाँ से आईं?”" }, line: 0 }
-              - { text: { en: "It can answer in two seconds.", hi: "यह दो सेकंड में जवाब दे सकता है।" }, line: 1 }
-              - { text: { en: "Is any of it true?", hi: "क्या उसमें कुछ सच है?" }, accent: { en: "true", hi: सच }, line: 2 }
+            title: { en: "“Where did our leads come from?”", hi: "“हमारी लीड कहाँ से आईं?”" }
+            kind: bar
+            unit: { en: "%", hi: "%" }
+            points:
+              - { x: { en: Instagram, hi: इंस्टाग्राम }, y: 62, label: { en: "62%", hi: "62%" } }
+              - { x: { en: WhatsApp, hi: WhatsApp }, y: 25, label: { en: "25%", hi: "25%" } }
+              - { x: { en: Google, hi: गूगल }, y: 13, label: { en: "13%", hi: "13%" } }
+            highlight: { index: 0, text: { en: "Adds up to exactly 100. Every number made up.", hi: "जोड़ पूरा 100। हर आँकड़ा मनगढ़ंत।" }, line: 1 }
+            source: "Example of a made-up answer"
+            line: 0
         say:
-          - en: Ask an AI where your leads came from, and it will happily answer.
+          - en: Ask almost any AI where your leads came from, and in two seconds you get this. Sixty-two percent Instagram, twenty-five WhatsApp, thirteen Google.
             say_as: { leads: to-lead }
-            speak: { hi: "ए आई से पूछिए कि आपकी लीड कहाँ से आईं, और वह ख़ुशी-ख़ुशी जवाब दे देगा।" }
-            hi: AI से पूछिए कि आपकी लीड कहाँ से आईं, और वह ख़ुशी-ख़ुशी जवाब दे देगा।
-          - en: A neat split, confident percentages, maybe even a winner. All in two seconds.
-            hi: एक साफ़ बँटवारा, पक्के लगते प्रतिशत, शायद एक विजेता भी। सब दो सेकंड में।
-          - en: The question is whether any of it is true. Today you learn to ask so that it has to show its proof.
-            hi: सवाल यह है कि क्या उसमें कुछ भी सच है। आज आप ऐसे पूछना सीखेंगे कि उसे अपना सबूत दिखाना ही पड़े।
-      - id: sunrise
+            speak: { hi: "किसी भी ए आई से पूछिए कि आपकी लीड कहाँ से आईं, दो सेकंड में यह जवाब मिल जाएगा। बासठ प्रतिशत इंस्टाग्राम, पच्चीस व्हाट्सऐप, तेरह गूगल।" }
+            hi: किसी भी AI से पूछिए कि आपकी लीड कहाँ से आईं, दो सेकंड में यह जवाब मिल जाएगा। बासठ प्रतिशत इंस्टाग्राम, पच्चीस WhatsApp, तेरह गूगल।
+          - en: It adds up to exactly one hundred. And every number is made up!
+            hi: जोड़ पूरा सौ आता है। और हर आँकड़ा मनगढ़ंत है!
+          - en: Here is how to ask, so the AI has to show its proof.
+            speak: { hi: "तो आइए सीखें कि कैसे पूछें, ताकि ए आई को सबूत दिखाना ही पड़े।" }
+            hi: तो आइए सीखें कि कैसे पूछें, ताकि AI को सबूत दिखाना ही पड़े।
+      - id: stakes
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "Sunrise Holidays, this month", hi: "Sunrise Holidays, इस महीने" }
+            title: { en: "Your May campaign: ₹60,000", hi: "आपका मई का कैंपेन: ₹60,000" }
             steps:
-              - { icon: megaphone, title: { en: Instagram ads, hi: इंस्टाग्राम विज्ञापन }, note: { en: "Money spent", hi: "पैसा लगा" }, line: 0 }
-              - { icon: message-circle, title: { en: WhatsApp broadcast, hi: WhatsApp ब्रॉडकास्ट }, note: { en: "To past customers", hi: "पुराने ग्राहकों को" }, line: 0 }
+              - { icon: megaphone, title: { en: Instagram ads, hi: इंस्टाग्राम विज्ञापन }, note: { en: "Paid", hi: "पैसे लगते हैं" }, line: 0 }
+              - { icon: message-circle, title: { en: WhatsApp broadcast, hi: WhatsApp ब्रॉडकास्ट }, note: { en: "To people who said yes", hi: "हाँ कहने वालों को" }, line: 0 }
               - { icon: star, title: { en: Google listing, hi: गूगल लिस्टिंग }, note: { en: "Free", hi: "मुफ़्त" }, line: 0 }
-              - { icon: wallet, title: { en: "Next month's money", hi: "अगले महीने का पैसा" }, note: { en: "Where should it go?", hi: "कहाँ लगाएँ?" }, best: true, line: 1 }
+              - { icon: wallet, title: { en: The next rupee, hi: अगला रुपया }, note: { en: "Where should it go?", hi: "कहाँ लगे?" }, best: true, line: 1 }
         say:
-          - en: Sunrise Holidays, our example travel agency, ran Instagram ads, sent a WhatsApp broadcast to past customers, and kept its Google listing fresh.
-            hi: हमारी उदाहरण वाली ट्रैवल एजेंसी Sunrise Holidays ने इंस्टाग्राम पर विज्ञापन चलाए, पुराने ग्राहकों को WhatsApp ब्रॉडकास्ट भेजा, और अपनी गूगल लिस्टिंग ताज़ा रखी।
-          - en: Next month's money depends on one answer. Where did the leads really come from?
-            say_as: { leads: to-lead }
-            hi: अगले महीने का पैसा एक जवाब पर टिका है। लीड असल में कहाँ से आईं?
+          - en: You have sixty thousand rupees for the May campaign, and three places working for you. Instagram ads, a WhatsApp broadcast, and your Google listing.
+            speak: { hi: "मई के कैंपेन के लिए आपके पास साठ हज़ार रुपये हैं, और तीन जगहें आपके लिए काम कर रही हैं। इंस्टाग्राम विज्ञापन, व्हाट्सऐप ब्रॉडकास्ट, और आपकी गूगल लिस्टिंग।" }
+            hi: मई के कैंपेन के लिए आपके पास साठ हज़ार रुपये हैं, और तीन जगहें आपके लिए काम कर रही हैं। इंस्टाग्राम विज्ञापन, WhatsApp ब्रॉडकास्ट, और आपकी गूगल लिस्टिंग।
+          - en: Where the next rupee goes depends on one answer. Where did the enquiries really come from?
+            hi: अगला रुपया कहाँ लगे, यह एक जवाब पर टिका है। पूछताछ असल में आई कहाँ से?
 
   - id: concept
-    title: { en: "Unknown is an answer", hi: "पता नहीं, भी एक जवाब है" }
+    title: { en: "Unknown is an answer", hi: "“पता नहीं” भी एक जवाब है" }
     scenes:
-      - id: unknown-chart
+      - id: honest
         type: motion
         motion:
-          template: chart
+          template: stat
           data:
-            title: { en: "Where 40 leads came from (example)", hi: "40 लीड कहाँ से आईं (उदाहरण)" }
-            kind: bar
-            points:
-              - { x: { en: Instagram link, hi: इंस्टाग्राम लिंक }, y: 14, label: { en: "14", hi: "14" } }
-              - { x: { en: WhatsApp, hi: WhatsApp }, y: 9, label: { en: "9", hi: "9" } }
-              - { x: { en: Google listing, hi: गूगल लिस्टिंग }, y: 5, label: { en: "5", hi: "5" } }
-              - { x: { en: Unknown, hi: पता नहीं }, y: 12, label: { en: "12", hi: "12" } }
-            highlight: { index: 3, text: { en: "Not zero. Not Instagram. Unknown.", hi: "शून्य नहीं। इंस्टाग्राम नहीं। पता नहीं।" }, line: 1 }
+            kicker: { en: "An honest answer (example)", hi: "एक ईमानदार जवाब (उदाहरण)" }
+            title: { en: "Where 40 enquiries came from", hi: "40 पूछताछ कहाँ से आईं" }
+            value: 12
+            label: { en: "of the 40 have no known source", hi: "का कोई स्रोत पता नहीं (40 में से)" }
+            accent: { en: no known source, hi: स्रोत पता नहीं }
+            line: 1
+            bars:
+              - { label: { en: "Instagram link", hi: "इंस्टाग्राम लिंक" }, value: 14, text: { en: "14", hi: "14" }, line: 0 }
+              - { label: { en: "WhatsApp message", hi: "WhatsApp मैसेज" }, value: 9, text: { en: "9", hi: "9" }, line: 0 }
+              - { label: { en: "Google listing", hi: "गूगल लिस्टिंग" }, value: 5, text: { en: "5", hi: "5" }, line: 0 }
+              - { label: { en: "Unknown", hi: "पता नहीं" }, value: 12, text: { en: "12", hi: "12" }, best: true, line: 1 }
             source: "Example numbers"
-            line: 0
         say:
-          - en: Here is an honest answer, with example numbers. Fourteen leads came through an Instagram link, nine wrote on WhatsApp, five came from the Google listing.
-            say_as: { leads: to-lead }
-            hi: यह रहा एक ईमानदार जवाब, उदाहरण के आँकड़ों के साथ। चौदह लीड इंस्टाग्राम लिंक से आईं, नौ ने WhatsApp पर लिखा, पाँच गूगल लिस्टिंग से आईं।
-          - en: And twelve are unknown. Not zero, and not quietly added to Instagram. A good summary keeps that bar, because it tells you what to fix.
-            hi: और बारह का पता नहीं। शून्य नहीं, और चुपचाप इंस्टाग्राम में जोड़ी हुई भी नहीं। अच्छा सारांश यह बार रखता है, क्योंकि यही बताता है कि क्या ठीक करना है।
+          - en: Here is an honest answer, in example numbers. Fourteen came through an Instagram link, nine wrote on WhatsApp, five came from the Google listing.
+            speak: { hi: "यह रहा एक ईमानदार जवाब, उदाहरण के आँकड़ों में। चौदह इंस्टाग्राम के लिंक से आईं, नौ ने व्हाट्सऐप पर लिखा, पाँच गूगल लिस्टिंग से आईं।" }
+            hi: यह रहा एक ईमानदार जवाब, उदाहरण के आँकड़ों में। चौदह इंस्टाग्राम के लिंक से आईं, नौ ने WhatsApp पर लिखा, पाँच गूगल लिस्टिंग से आईं।
+          - en: And twelve are unknown. Not zero, and not quietly handed to Instagram. That bar is the most useful one, because it shows you what to fix.
+            hi: और बारह का पता नहीं। न शून्य, न चुपचाप इंस्टाग्राम के खाते में। यही बार सबसे काम का है, क्योंकि यही दिखाता है कि ठीक क्या करना है।
       - id: source-rule
         type: motion
         motion:
@@ -88,31 +96,31 @@ chapters:
           data:
             title: { en: "What counts as a source", hi: "स्रोत किसे मानें" }
             items:
-              - { icon: search, text: { en: "A trace you can open: a link click, a form, a message", hi: "ऐसा निशान जिसे खोल सकें: लिंक क्लिक, फ़ॉर्म, मैसेज" }, accent: { en: you can open, hi: खोल सकें }, tone: do, line: 0 }
-              - { icon: calendar, text: { en: "A period: this month, not ever", hi: "एक अवधि: इस महीने, हमेशा नहीं" }, tone: do, line: 1 }
+              - { icon: search, text: { en: "A trace you can open: a link click, a form, a message", hi: "ऐसा निशान जिसे खोलकर देख सकें: लिंक क्लिक, फ़ॉर्म, मैसेज" }, accent: { en: you can open, hi: खोलकर देख सकें }, tone: do, line: 0 }
+              - { icon: calendar, text: { en: "A period: last month, not ever", hi: "एक अवधि: पिछला महीना, शुरू से अब तक नहीं" }, tone: do, line: 1 }
               - { icon: circle-pause, text: { en: "“Most people find us on Instagram”", hi: "“ज़्यादातर लोग हमें इंस्टाग्राम पर ढूँढते हैं”" }, tone: dont, line: 2 }
         say:
-          - en: A source is a trace you can open. A click on a tracked link, a form they filled in, a message they sent.
-            hi: स्रोत एक ऐसा निशान है जिसे आप खोल सकें। ट्रैक किए गए लिंक पर क्लिक, भरा हुआ फ़ॉर्म, भेजा हुआ मैसेज।
-          - en: It belongs to a period. This month, not ever since you opened.
-            hi: वह किसी अवधि का होता है। इस महीने का, शुरुआत से अब तक का नहीं।
-          - en: And a feeling is not a source. Most people find us on Instagram is a guess, however often it is said.
-            hi: और एहसास स्रोत नहीं होता। ज़्यादातर लोग हमें इंस्टाग्राम पर ढूँढते हैं, यह एक अंदाज़ा है, चाहे कितनी भी बार कहा जाए।
+          - en: A source is a trace you can open. A click on a tracked link, a form someone filled in, a message they sent.
+            hi: स्रोत वह निशान है जिसे आप खोलकर देख सकें। ट्रैक किए लिंक पर क्लिक, भरा हुआ फ़ॉर्म, भेजा हुआ मैसेज।
+          - en: It belongs to a period. Last month, not since the day you opened.
+            hi: और उसकी एक अवधि होती है। पिछला महीना, दुकान खुलने से अब तक नहीं।
+          - en: And a feeling is not a source. Most people find us on Instagram is a guess, however often you hear it.
+            hi: और अंदाज़ा स्रोत नहीं होता। ज़्यादातर लोग हमें इंस्टाग्राम पर ढूँढते हैं, यह अंदाज़ा ही है, चाहे कितनी बार सुना हो।
       - id: leads-page
         type: app
         route: /leads
-        caption: { en: "Leads: three traces AutoGrow X records", hi: "Leads: तीन निशान जो AutoGrow X दर्ज करता है" }
+        caption: { en: "Leads: every score shows its traces", hi: "Leads: हर स्कोर अपने निशान दिखाता है" }
         say:
-          - en: In AutoGrow X, Leads already names the traces it counts. Signing up, messaging you on WhatsApp, and reading your broadcasts.
+          - en: AutoGrow X keeps traces like these. On Leads, open Why this score under any name.
             say_as: { leads: to-lead }
-            speak: { hi: "ऑटोग्रो एक्स में Leads पहले से बताता है कि वह कौन-से निशान गिनता है। साइन अप करना, आपको WhatsApp पर मैसेज करना, और आपके ब्रॉडकास्ट पढ़ना।" }
-            hi: AutoGrow X में Leads पहले से बताता है कि वह कौन-से निशान गिनता है। साइन अप करना, आपको WhatsApp पर मैसेज करना, और आपके ब्रॉडकास्ट पढ़ना।
-          - en: Each lead's Why this score lists what that person did and when. So every lead carries its own proof of where it came from.
-            say_as: { lead: to-lead }
-            hi: हर लीड का Why this score दिखाता है कि उस व्यक्ति ने क्या किया और कब। यानी हर लीड अपने आने का सबूत साथ लेकर चलती है।
+            speak: { hi: "ऑटोग्रो एक्स ऐसे निशान सँभालकर रखता है। लीड्स पर किसी भी नाम के नीचे वाय दिस स्कोर खोलिए।" }
+            hi: AutoGrow X ऐसे निशान सँभालकर रखता है। Leads पर किसी भी नाम के नीचे Why this score खोलिए।
+          - en: It lists what that person did, and the date. Proof you can open.
+            hi: वहाँ लिखा है कि उस व्यक्ति ने क्या किया, और किस तारीख़ को। ऐसा सबूत जिसे आप खोलकर देख सकते हैं।
         steps:
-          - { do: ring, target: { text: "signing up, messaging you on WhatsApp, reading your broadcasts" }, line: 0 }
-          - { do: zoom, target: { text: "signing up, messaging you on WhatsApp, reading your broadcasts" }, scale: 1.5, line: 1 }
+          - { do: click, target: { text: Why this score, exact: true, nth: 1 }, line: 0 }
+          - { do: ring, target: { text: "Confirmed their sign-up by a link", nth: 0 }, line: 1 }
+          - { do: zoom, target: { text: "Confirmed their sign-up by a link", nth: 0 }, scale: 1.4, line: 1 }
 
   - id: direct
     title: { en: "Ask so it must show proof", hi: "ऐसे पूछिए कि सबूत दिखाना पड़े" }
@@ -129,37 +137,37 @@ chapters:
               note: { en: "No period, no proof asked", hi: "न अवधि, न सबूत की माँग" }
               line: 0
             right:
-              label: { en: Checkable, hi: जाँचने लायक }
-              text: { en: "“For last month, give cost per lead and good leads by channel. Use only numbers from Results, and say which are unavailable and why.”", hi: "“पिछले महीने के लिए, हर चैनल की कॉस्ट पर लीड और अच्छी लीड बताइए। सिर्फ़ Results के आँकड़े लीजिए, और बताइए कि कौन-से उपलब्ध नहीं हैं और क्यों।”" }
+              label: { en: Checkable, hi: जाँचने लायक़ }
+              text: { en: "“For last month, give cost per lead by channel. Use only numbers from Results, and say which are unavailable and why.”", hi: "“पिछले महीने के लिए, हर चैनल का Cost per lead बताइए। सिर्फ़ Results के आँकड़े लीजिए, और बताइए कि कौन-से उपलब्ध नहीं हैं और क्यों।”" }
               accent: { en: say which are unavailable and why, hi: कौन-से उपलब्ध नहीं हैं और क्यों }
               line: 1
             verdict: { text: { en: "Period, measure, source, gaps", hi: "अवधि, पैमाना, स्रोत, कमियाँ" }, line: 2 }
             source: "Example question"
         say:
-          - en: The open question invites a story. No period, no measure, and no proof asked for.
-            hi: खुला सवाल कहानी को न्योता देता है। न अवधि, न पैमाना, और न सबूत की माँग।
-          - en: The checkable one names last month, asks for cost per lead and good leads by channel, allows only numbers from Results, and asks what is missing and why.
-            say_as: { leads: to-lead, lead: to-lead }
-            hi: जाँचने लायक सवाल पिछला महीना बताता है, हर चैनल की कॉस्ट पर लीड और अच्छी लीड माँगता है, सिर्फ़ Results के आँकड़ों की इजाज़त देता है, और पूछता है कि क्या ग़ायब है और क्यों।
-          - en: Period, measure, source and gaps. With those four, the AI cannot hide a guess inside a neat answer.
-            speak: { hi: "अवधि, पैमाना, स्रोत और कमियाँ। इन चार के साथ ए आई किसी साफ़-सुथरे जवाब में अंदाज़ा नहीं छिपा सकता।" }
-            hi: अवधि, पैमाना, स्रोत और कमियाँ। इन चार के साथ AI किसी साफ़-सुथरे जवाब में अंदाज़ा नहीं छिपा सकता।
+          - en: The open question invites a story. No period, no measure, no proof.
+            hi: खुला सवाल कहानी को न्योता देता है। न अवधि, न पैमाना, न सबूत।
+          - en: The checkable one names last month, asks for cost per lead by channel, allows only numbers from Results, and asks what is unavailable and why.
+            say_as: { lead: to-lead }
+            speak: { hi: "जाँचने लायक़ सवाल पिछला महीना बताता है, हर चैनल का कॉस्ट पर लीड माँगता है, सिर्फ़ रिज़ल्ट्स के आँकड़े मानता है, और पूछता है कि क्या उपलब्ध नहीं है और क्यों।" }
+            hi: जाँचने लायक़ सवाल पिछला महीना बताता है, हर चैनल का Cost per lead माँगता है, सिर्फ़ Results के आँकड़े मानता है, और पूछता है कि क्या उपलब्ध नहीं है और क्यों।
+          - en: Period, measure, source, gaps. Now a guess has nowhere to hide.
+            hi: अवधि, पैमाना, स्रोत, कमियाँ। अब अंदाज़े के छिपने की कोई जगह नहीं।
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: write the question, then read before you confirm", hi: "Ask: सवाल लिखिए, फिर पुष्टि से पहले पढ़िए" }
+        caption: { en: "Ask: answers from your brand's own numbers", hi: "Ask: जवाब आपके ब्रांड के अपने आँकड़ों से" }
         say:
-          - en: On Ask, type the checkable question. Nothing happens until you confirm, and only you see the conversation.
-            hi: Ask पर जाँचने लायक सवाल लिखिए। जब तक आप पुष्टि न करें, कुछ नहीं होता, और बातचीत सिर्फ़ आप देखते हैं।
-          - en: The assistant answers from the brand's own numbers. Its rule is strict. It writes a number only when one of its tools showed that exact number, and says plainly when data is missing.
-            hi: असिस्टेंट ब्रांड के अपने आँकड़ों से जवाब देता है। उसका नियम सख़्त है। वह कोई आँकड़ा तभी लिखता है जब उसके किसी टूल ने ठीक वही आँकड़ा दिखाया हो, और डेटा न हो तो साफ़ कहता है।
+          - en: On Ask, type the checkable question.
+            speak: { hi: "आस्क पर वही जाँचने लायक़ सवाल लिखिए।" }
+            hi: Ask पर वही जाँचने लायक़ सवाल लिखिए।
+          - en: The assistant answers from your brand's own numbers. It writes a number only when one of its tools showed that exact number, and says plainly when data is missing.
+            hi: असिस्टेंट आपके ब्रांड के अपने आँकड़ों से जवाब देता है। वह कोई आँकड़ा तभी लिखता है जब उसके किसी टूल ने ठीक वही आँकड़ा दिखाया हो, और डेटा न हो तो साफ़ कह देता है।
         steps:
-          - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 0 }
-          - { do: type, target: { label: Message the assistant }, text: "For last month, give cost per lead and good leads by channel. Use only numbers from Results, and say which are unavailable and why.", line: 0 }
-          - { do: ring, target: { label: Message the assistant }, line: 1 }
+          - { do: type, target: { label: Message the assistant }, text: "For last month, give cost per lead by channel. Use only numbers from Results, and say which are unavailable and why.", line: 0 }
+          - { do: ring, target: { text: "explain your results" }, line: 1 }
 
   - id: evaluate
-    title: { en: "Read the answer like an auditor", hi: "जवाब ऑडिटर की तरह पढ़िए" }
+    title: { en: "Read it like an auditor", hi: "जवाब ऑडिटर की तरह पढ़िए" }
     scenes:
       - id: answer
         type: motion
@@ -170,26 +178,45 @@ chapters:
             format: chat
             side: left
             kicker: { en: Example, hi: उदाहरण }
-            title: { en: "A summary you can check", hi: "ऐसा सारांश जिसे जाँच सकें" }
+            title: { en: "An answer you can check", hi: "ऐसा जवाब जिसे जाँच सकें" }
             handle: AutoGrow X
             messages:
-              - { from: us, text: { en: "Where did last month's leads come from, by channel?", hi: "पिछले महीने की लीड किस चैनल से आईं?" }, time: "09:40", line: 0 }
-              - { from: them, text: { en: "Cost per lead on Meta ads was ₹410 last month, from your connected ad account. Good leads is unavailable: no CRM sends it yet. Open Results to see it.", hi: "पिछले महीने Meta विज्ञापनों पर कॉस्ट पर लीड ₹410 रही, आपके जुड़े विज्ञापन खाते से। अच्छी लीड उपलब्ध नहीं: अभी कोई CRM इसे नहीं भेजता। देखने के लिए Results खोलिए।" }, time: "09:40", line: 1 }
+              - { from: us, text: { en: "For last month, give cost per lead by channel. Only numbers from Results. Say what is unavailable and why.", hi: "पिछले महीने के लिए, हर चैनल का Cost per lead बताइए। सिर्फ़ Results के आँकड़े। जो उपलब्ध नहीं, वह और उसकी वजह बताइए।" }, time: "09:40", line: 0 }
+              - { from: them, text: { en: "Last month, cost per lead on Meta Ads was 410.00 INR, from your connected ad account. For WhatsApp it is unavailable: there is no data for that channel and period. Open Results to check.", hi: "पिछले महीने Meta Ads पर Cost per lead 410.00 INR रहा, आपके जुड़े विज्ञापन खाते से। WhatsApp के लिए यह उपलब्ध नहीं है: उस चैनल और अवधि का कोई डेटा नहीं है। जाँचने के लिए Results खोलिए।" }, time: "09:40", line: 1 }
             callouts:
               - { icon: calendar, text: { en: "Names the period", hi: "अवधि बताता है" }, line: 1 }
-              - { icon: search, text: { en: "Says where each number came from", hi: "हर आँकड़े का स्रोत बताता है" }, line: 2 }
+              - { icon: search, text: { en: "Says where the number is from", hi: "बताता है आँकड़ा कहाँ से आया" }, line: 2 }
               - { icon: circle-pause, text: { en: "Names the gap, does not fill it", hi: "कमी बताता है, भरता नहीं" }, accent: { en: does not fill it, hi: भरता नहीं }, line: 3 }
             source: "Example chat, example number"
         say:
-          - en: Here is the kind of answer to expect, with an example number.
-            hi: यह रहा उस तरह का जवाब जिसकी उम्मीद रखिए, एक उदाहरण के आँकड़े के साथ।
+          - en: Here is the kind of answer to expect. The number is an example.
+            hi: जवाब कुछ ऐसा होना चाहिए। आँकड़ा उदाहरण का है।
           - en: It names the period. Last month.
             hi: यह अवधि बताता है। पिछला महीना।
-          - en: It says where the number came from, the connected ad account, so you can open Results and see the same figure.
-            hi: यह बताता है कि आँकड़ा कहाँ से आया, जुड़े हुए विज्ञापन खाते से, ताकि आप Results खोलकर वही आँकड़ा देख सकें।
-          - en: And it names the gap. Good leads is unavailable, because no CRM sends it yet. That honest gap is worth more than a confident guess.
-            say_as: { leads: to-lead }
-            hi: और यह कमी बताता है। अच्छी लीड उपलब्ध नहीं, क्योंकि अभी कोई CRM इसे नहीं भेजता। यह ईमानदार कमी किसी पक्के लगते अंदाज़े से ज़्यादा कीमती है।
+          - en: It says where the number came from, so you can open Results and find the same figure.
+            speak: { hi: "यह बताता है कि आँकड़ा कहाँ से आया, ताकि आप रिज़ल्ट्स खोलकर वही आँकड़ा देख सकें।" }
+            hi: यह बताता है कि आँकड़ा कहाँ से आया, ताकि आप Results खोलकर वही आँकड़ा देख सकें।
+          - en: And it names the gap instead of filling it. That honest gap is worth more than a confident guess.
+            hi: और जहाँ डेटा नहीं है, वहाँ ख़ाली जगह भरता नहीं, बता देता है। यह ईमानदार कमी, पक्के लगते अंदाज़े से कहीं ज़्यादा क़ीमती है।
+      - id: held
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "My answer had a number I could not check against your data, so I did not show it.", hi: "मेरे जवाब में एक आँकड़ा था जिसे मैं आपके डेटा से जाँच नहीं सका, इसलिए मैंने उसे नहीं दिखाया।" }
+            accent: { en: so I did not show it, hi: इसलिए मैंने उसे नहीं दिखाया }
+            who: "AutoGrow X"
+            role: { en: "What Ask shows when a number has no proof", hi: "जब आँकड़े का सबूत न हो, तब Ask यह दिखाता है" }
+            source: "AutoGrow X, Ask"
+            line: 0
+        say:
+          - en: And if the AI ever reaches for a number it cannot prove? In AutoGrow X, you see this instead. My answer had a number I could not check against your data, so I did not show it.
+            speak: { hi: "और अगर ए आई कभी ऐसा आँकड़ा दे दे जिसका सबूत ही नहीं? तब ऑटोग्रो एक्स में आपको जवाब की जगह यह दिखता है। मेरे जवाब में एक आँकड़ा था जिसे मैं आपके डेटा से जाँच नहीं सका, इसलिए मैंने उसे नहीं दिखाया।" }
+            hi: और अगर AI कभी ऐसा आँकड़ा दे दे जिसका सबूत ही नहीं? तब AutoGrow X में आपको जवाब की जगह यह दिखता है। मेरे जवाब में एक आँकड़ा था जिसे मैं आपके डेटा से जाँच नहीं सका, इसलिए मैंने उसे नहीं दिखाया।
+          - en: A number no tool gave never reaches your screen. Hold every AI answer to that standard!
+            speak: { hi: "जो आँकड़ा किसी टूल ने नहीं दिया, वह आपकी स्क्रीन तक पहुँचता ही नहीं। हर ए आई के जवाब को इसी कसौटी पर परखिए!" }
+            hi: जो आँकड़ा किसी टूल ने नहीं दिया, वह आपकी स्क्रीन तक पहुँचता ही नहीं। हर AI के जवाब को इसी कसौटी पर परखिए!
       - id: checks
         type: motion
         motion:
@@ -197,40 +224,48 @@ chapters:
           data:
             title: { en: "Before you move money on it", hi: "इसके भरोसे पैसा लगाने से पहले" }
             items:
-              - { icon: chart-column, text: { en: "Open Results and find the same number", hi: "Results खोलिए और वही आँकड़ा ढूँढिए" }, tone: do, line: 0 }
-              - { icon: lightbulb, text: { en: "Ask “how do you know?” about any channel it names", hi: "जिस चैनल का नाम ले, उस पर पूछिए “आपको कैसे पता?”" }, accent: { en: how do you know, hi: आपको कैसे पता }, tone: do, line: 1 }
-              - { icon: search, text: { en: "A source is not a cause", hi: "स्रोत, वजह नहीं है" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Shares that add to 100% with no unknown", hi: "बिना “पता नहीं” के 100% पूरे होते हिस्से" }, tone: dont, line: 3 }
+              - { icon: chart-column, text: { en: "Find the same number in Results", hi: "वही आँकड़ा Results में ढूँढिए" }, tone: do, line: 0 }
+              - { icon: lightbulb, text: { en: "Ask “how do you know?” for any channel it names", hi: "जिस चैनल का नाम आए, पूछिए “आपको कैसे पता?”" }, accent: { en: how do you know, hi: आपको कैसे पता }, tone: do, line: 1 }
+              - { icon: search, text: { en: "A source is not a cause", hi: "स्रोत, वजह नहीं होता" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Shares that add to 100% with no unknown", hi: "बिना “पता नहीं” के पूरे 100% होते हिस्से" }, tone: dont, line: 3 }
         say:
-          - en: Before you move any money, open Results and find the same number. If you cannot, ask where it came from.
-            hi: कोई भी पैसा लगाने से पहले, Results खोलिए और वही आँकड़ा ढूँढिए। न मिले, तो पूछिए कि वह कहाँ से आया।
-          - en: For any channel it names, ask how do you know. The answer should point to a trace, not to a habit.
-            hi: जिस भी चैनल का नाम ले, पूछिए, आपको कैसे पता। जवाब किसी निशान की ओर इशारा करे, किसी आदत की ओर नहीं।
+          - en: Before you move any money, look for the same number on the Results page.
+            speak: { hi: "एक भी रुपया इधर-उधर करने से पहले, वही आँकड़ा रिज़ल्ट्स में ढूँढिए।" }
+            hi: एक भी रुपया इधर-उधर करने से पहले, वही आँकड़ा Results में ढूँढिए।
+          - en: For any channel it names, ask, how do you know? The answer should point to a trace.
+            hi: जिस भी चैनल का नाम आए, पूछिए, आपको कैसे पता? जवाब किसी निशान तक ले जाना चाहिए।
           - en: Remember that a source is not a cause. The last link someone clicked may not be what convinced them.
-            hi: याद रखिए, स्रोत वजह नहीं है। आख़िरी लिंक जिस पर किसी ने क्लिक किया, ज़रूरी नहीं कि उसी ने उसे मनाया हो।
-          - en: And be wary of shares that add up to exactly one hundred percent, with no unknown at all. Real data almost always has gaps.
-            hi: और ऐसे हिस्सों से सावधान रहिए जो ठीक सौ प्रतिशत जुड़ते हैं, बिना किसी “पता नहीं” के। असली डेटा में लगभग हमेशा कमियाँ होती हैं।
+            hi: याद रखिए, स्रोत वजह नहीं होता। जिस लिंक पर आख़िर में क्लिक हुआ, ज़रूरी नहीं कि मन उसी ने बनाया हो।
+          - en: And distrust shares that add up to exactly one hundred, with no unknown at all.
+            hi: और उन हिस्सों पर शक कीजिए जिनका जोड़ पूरा सौ आए, और जिनमें पता नहीं कहीं न हो।
 
   - id: apply
-    title: { en: "Shrink the unknown bar", hi: "“पता नहीं” वाला बार छोटा कीजिए" }
+    title: { en: "Shrink the unknown", hi: "“पता नहीं” को छोटा कीजिए" }
     scenes:
       - id: links-page
         type: app
         route: /tracked-links
-        caption: { en: "Links & bio page: one link per place", hi: "Links & bio page: हर जगह का अपना लिंक" }
+        caption: { en: "Links & bio page: one link for each place you share", hi: "Links & bio page: हर जगह के लिए अपना लिंक" }
         say:
-          - en: The safe next step is to shrink the unknown bar. On Links and bio page, make one link for each place you share.
-            hi: अगला सुरक्षित क़दम है “पता नहीं” वाले बार को छोटा करना। Links and bio page पर हर उस जगह के लिए एक लिंक बनाइए जहाँ आप शेयर करते हैं।
-          - en: Name it, then choose where you will use it. A WhatsApp message, Instagram, a printed poster.
+          - en: Now shrink that unknown bar. On Links and bio page, give each place you share its own link. Name it.
+            speak: { hi: "अब उस पता नहीं वाले बार को छोटा कीजिए। लिंक्स ऐंड बायो पेज पर हर उस जगह का अपना लिंक बनाइए जहाँ आप शेयर करते हैं। उसे नाम दीजिए।" }
+            hi: अब उस पता नहीं वाले बार को छोटा कीजिए। Links & bio page पर हर उस जगह का अपना लिंक बनाइए जहाँ आप शेयर करते हैं। उसे नाम दीजिए।
+          - en: Then choose where you will use it. A WhatsApp message, Instagram, a printed poster.
             say_as: { use: verb }
-            hi: उसे नाम दीजिए, फिर चुनिए कि उसे कहाँ इस्तेमाल करेंगे। WhatsApp मैसेज, इंस्टाग्राम, छपा हुआ पोस्टर।
-          - en: Each link then counts its own clicks. And the page is honest about it. Apps such as WhatsApp open a link once for a preview, so real people are a little fewer.
-            hi: फिर हर लिंक अपने क्लिक ख़ुद गिनता है। और पेज इस बारे में ईमानदार है। WhatsApp जैसे ऐप प्रीव्यू के लिए लिंक एक बार खोलते हैं, इसलिए असली लोग थोड़े कम होते हैं।
+            speak: { hi: "फिर चुनिए कि उसे कहाँ इस्तेमाल करेंगे। व्हाट्सऐप मैसेज, इंस्टाग्राम, छपा हुआ पोस्टर।" }
+            hi: फिर चुनिए कि उसे कहाँ इस्तेमाल करेंगे। WhatsApp मैसेज, इंस्टाग्राम, छपा हुआ पोस्टर।
+          - en: Each link then counts its own clicks, so next month every channel has a trace.
+            hi: फिर हर लिंक अपने क्लिक ख़ुद गिनता है, तो अगले महीने हर चैनल का अपना निशान होगा।
+          - en: And the page is honest about it. Apps such as WhatsApp open a link once for a preview, so real people are a little fewer.
+            speak: { hi: "और पेज ख़ुद ईमानदार है। व्हाट्सऐप जैसे ऐप प्रीव्यू दिखाने के लिए लिंक एक बार खोलते हैं, तो असली लोग थोड़े कम होते हैं।" }
+            hi: और पेज ख़ुद ईमानदार है। WhatsApp जैसे ऐप प्रीव्यू दिखाने के लिए लिंक एक बार खोलते हैं, तो असली लोग थोड़े कम होते हैं।
         steps:
-          - { do: type, target: { label: Name }, text: "May family trips", line: 0 }
+          - { do: type, target: { label: Name }, text: "Goa family trip (school parents group)", line: 0 }
           - { do: ring, target: { label: "Where will you use it?" }, line: 1 }
-          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
-          - { do: ring, target: { text: "Clicks count every time a link's address is opened" }, line: 2 }
+          - { do: scroll, target: { text: "23 clicks" }, line: 2 }
+          - { do: ring, target: { text: "23 clicks" }, line: 2 }
+          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" }, line: 3 }
+          - { do: ring, target: { text: "Clicks count every time a link's address is opened" }, line: 3 }
       - id: teaser
         type: motion
         motion:
@@ -240,10 +275,11 @@ chapters:
             lines:
               - { text: { en: "No trace, no credit.", hi: "निशान नहीं, तो श्रेय नहीं।" }, accent: { en: No trace, hi: निशान नहीं }, line: 0 }
               - { text: { en: "Unknown is not zero.", hi: "“पता नहीं” शून्य नहीं है।" }, line: 0 }
-              - { text: { en: "Next: one goal, two kinds of email", hi: "आगे: एक लक्ष्य, दो तरह के ईमेल" }, small: true, line: 1 }
+              - { text: { en: "Next: one goal, two kinds of email", hi: "आगे: लक्ष्य एक, ईमेल दो तरह के" }, small: true, line: 1 }
         say:
-          - en: No trace, no credit. And unknown is not zero. Check next month that the unknown bar got smaller.
-            hi: निशान नहीं, तो श्रेय नहीं। और “पता नहीं” शून्य नहीं है। अगले महीने देखिए कि वह बार छोटा हुआ या नहीं।
-          - en: Next, one goal and two kinds of email. Find out which one the AI should pick, and why the wrong one costs you subscribers.
-            speak: { hi: "अगले पाठ में, एक लक्ष्य और दो तरह के ईमेल। जानिए कि ए आई को कौन-सा चुनना चाहिए, और ग़लत वाला आपके सब्सक्राइबर क्यों छीन लेता है।" }
-            hi: अगले पाठ में, एक लक्ष्य और दो तरह के ईमेल। जानिए कि AI को कौन-सा चुनना चाहिए, और ग़लत वाला आपके सब्सक्राइबर क्यों छीन लेता है।
+          - en: No trace, no credit. And unknown is not zero. Now you can make any AI show where its numbers came from.
+            speak: { hi: "निशान नहीं, तो श्रेय नहीं। और पता नहीं का मतलब शून्य नहीं। अब आप किसी भी ए आई से कहलवा सकते हैं कि उसके आँकड़े आए कहाँ से।" }
+            hi: निशान नहीं, तो श्रेय नहीं। और पता नहीं का मतलब शून्य नहीं। अब आप किसी भी AI से कहलवा सकते हैं कि उसके आँकड़े आए कहाँ से।
+          - en: Next, some of these people are waiting to hear from you. One goal, two kinds of email. Which one should the AI write?
+            speak: { hi: "आगे, इनमें से कुछ लोग आपकी ख़बर का इंतज़ार कर रहे हैं। लक्ष्य एक, ईमेल दो तरह के। ए आई कौन-सा लिखे?" }
+            hi: आगे, इनमें से कुछ लोग आपकी ख़बर का इंतज़ार कर रहे हैं। लक्ष्य एक, ईमेल दो तरह के। AI कौन-सा लिखे?

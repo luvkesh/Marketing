@@ -3,172 +3,167 @@ id: academy-how-your-brand-sounds
 kind: academy
 title:
   en: "Make AI sound like you, not like everyone"
-  hi: "AI बोले आपकी तरह, सबकी तरह नहीं"
+  hi: "AI बोले, तो आप जैसा, सबके जैसा नहीं"
+title_speak: { hi: "ए आई बोले, तो आप जैसा, सबके जैसा नहीं" }
 summary:
-  en: "Tell an AI to be friendly and it sounds like every other brand. Show it where you sit, your personality, one line in your own words and a real example, confirm it in Brand guidelines, and test the voice before you trust it."
-  hi: "AI से दोस्ताना बनने को कहिए, तो वह हर दूसरे ब्रांड जैसा लगता है। उसे दिखाइए कि आप कहाँ खड़े हैं, आपकी पर्सनैलिटी, आपके अपने शब्दों में एक लाइन और एक असली उदाहरण, Brand guidelines में उसकी पुष्टि कीजिए, और भरोसा करने से पहले आवाज़ को परखिए।"
+  en: "Tell an AI to be friendly and it sounds like every other brand. Give it choices instead: where you sit, a personality, one line in your own words and a real example. Set them in Brand guidelines, see the exact card your AI team is told, and test the voice before you trust it."
+  hi: "AI से बस इतना कहिए कि दोस्ताना लिखो, तो वह हर दूसरे ब्रांड जैसा लगता है। उसे चुनाव दीजिए: आप कहाँ खड़े हैं, आपकी पर्सनैलिटी, अपने शब्दों में एक लाइन और एक असली उदाहरण। इन्हें Brand guidelines में भरिए, देखिए कि आपकी AI टीम को ठीक-ठीक क्या बताया जाता है, और भरोसा करने से पहले आवाज़ को परखिए।"
 languages: [en, hi]
 fixture: demo-business
 music: bright
 narrator: bella
 icon: message-quote
 sources:
-  - { title: "AutoGrow X Brand guidelines page (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "AutoGrow X Brand guidelines page and the brand card its AI team reads (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
-    title: { en: "Why every AI post sounds the same", hi: "हर AI पोस्ट एक जैसी क्यों लगती है" }
+    title: { en: "Why every AI post sounds the same", hi: "AI की हर पोस्ट एक जैसी क्यों लगती है" }
     scenes:
       - id: hook
         type: motion
         motion:
           template: compare
           data:
-            title: { en: "Same trip, two voices", hi: "वही ट्रिप, दो आवाज़ें" }
+            title: { en: "Which travel agency wrote this?", hi: "यह किस ट्रैवल एजेंसी ने लिखा?" }
             left:
-              label: { en: "“Make it friendly”", hi: "“दोस्ताना बनाओ”" }
-              text: { en: "“Discover the magic of Kerala! Book your dream vacation today!”", hi: "“केरल का जादू खोजिए! आज ही अपनी सपनों की छुट्टी बुक कीजिए!”" }
-              note: { en: "Could be any agency", hi: "कोई भी एजेंसी हो सकती है" }
+              label: { en: Any agency, hi: कोई भी एजेंसी }
+              text: { en: "“Discover the magic of Kerala! Book your dream getaway today.”", hi: "“केरल का जादू महसूस कीजिए! अपनी ड्रीम ट्रिप आज ही बुक करें।”" }
+              note: { en: "All of them could have", hi: "कोई भी लिख सकती थी" }
               line: 0
             right:
-              label: { en: "Directed voice", hi: "साफ़ दिशा वाली आवाज़" }
-              text: { en: "“Munnar, 6 am. Mist on the tea hills, and the kids asking for one more chai stop. Three days, planned for families.”", hi: "“मुन्नार, सुबह 6 बजे। चाय के पहाड़ों पर धुंध, और बच्चे एक और चाय-ब्रेक माँगते हुए। तीन दिन, परिवारों के लिए प्लान किए हुए।”" }
-              accent: { en: "planned for families", hi: "परिवारों के लिए प्लान किए हुए" }
-              note: { en: "Only Sunrise", hi: "सिर्फ़ Sunrise" }
+              label: { en: Only Sunrise Holidays, hi: सिर्फ़ Sunrise Holidays }
+              text: { en: "“Munnar at 6 am. Mist on the tea hills, and the kids asking for one more chai stop.”", hi: "“सुबह छह बजे का मुन्नार। चाय के बाग़ानों पर धुंध, और बच्चों की ज़िद, एक चाय स्टॉप और।”" }
+              accent: { en: "one more chai stop", hi: "एक चाय स्टॉप और" }
+              note: { en: "Only one sounds like this", hi: "ऐसी आवाज़ बस एक की है" }
               line: 1
-            verdict: { text: { en: "Same AI. Different direction.", hi: "वही AI। अलग दिशा।" }, line: 2 }
+            verdict: { text: { en: "Same AI. Different direction.", hi: "AI वही। दिशा अलग।" }, line: 2 }
             source: "Example posts"
         say:
-          - en: Ask an AI to write a friendly travel post, and you get this. Discover the magic of Kerala. It could be any agency on earth.
-            hi: AI से कोई दोस्ताना ट्रैवल पोस्ट लिखने को कहिए, और आपको यह मिलता है। केरल का जादू खोजिए। यह दुनिया की कोई भी एजेंसी हो सकती है।
-            speak: { hi: "ए आई से कोई दोस्ताना ट्रैवल पोस्ट लिखने को कहिए, और आपको यह मिलता है। केरल का जादू खोजिए। यह दुनिया की कोई भी एजेंसी हो सकती है।" }
-          - en: Now the same AI, given a directed voice. Munnar at six in the morning, mist on the tea hills, kids asking for one more chai stop.
-            hi: अब वही AI, साफ़ दिशा वाली आवाज़ के साथ। सुबह छह बजे का मुन्नार, चाय के पहाड़ों पर धुंध, बच्चे एक और चाय-ब्रेक माँगते हुए।
-            speak: { hi: "अब वही ए आई, साफ़ दिशा वाली आवाज़ के साथ। सुबह छह बजे का मुन्नार, चाय के पहाड़ों पर धुंध, बच्चे एक और चाय-ब्रेक माँगते हुए।" }
-          - en: Same AI. The only difference is the direction it was given. That is what this lesson is about.
-            hi: वही AI। फ़र्क़ बस उस दिशा का है जो उसे दी गई। यह पाठ इसी के बारे में है।
-            speak: { hi: "वही ए आई। फ़र्क़ बस उस दिशा का है जो उसे दी गई। यह पाठ इसी के बारे में है।" }
+          - en: Discover the magic of Kerala. Which travel agency wrote that? All of them. And that is the problem.
+            hi: केरल का जादू महसूस कीजिए। यह किस ट्रैवल एजेंसी ने लिखा? सबने। और यही दिक़्क़त है।
+          - en: Now this. Munnar at six in the morning. Mist on the tea hills, and the kids asking for one more chai stop. Only one agency sounds like that.
+            hi: अब यह सुनिए। सुबह छह बजे का मुन्नार। चाय के बाग़ानों पर धुंध, और बच्चों की ज़िद, एक चाय स्टॉप और। ऐसी आवाज़ बस एक एजेंसी की है।
+          - en: The same AI wrote both. The only difference is the direction it was given.
+            hi: दोनों एक ही AI ने लिखी हैं। फ़र्क़ बस उस दिशा का है जो उसे दी गई।
+            speak: { hi: "दोनों एक ही ए आई ने लिखी हैं। फ़र्क़ बस उस दिशा का है जो उसे दी गई।" }
       - id: sunrise
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "Sunrise Holidays' challenge", hi: "Sunrise Holidays की चुनौती" }
+            title: { en: "Sunrise Holidays, the May campaign", hi: "Sunrise Holidays, मई का कैंपेन" }
             steps:
-              - { icon: ai-team, title: { en: "An AI team writes daily", hi: "AI टीम रोज़ लिखती है" }, note: { en: "Posts, emails, replies", hi: "पोस्ट, ईमेल, जवाब" }, line: 0 }
-              - { icon: messages-square, title: { en: "It must sound like one brand", hi: "आवाज़ एक ब्रांड की हो" }, note: { en: "The outcome", hi: "नतीजा" }, best: true, line: 0 }
-              - { icon: hourglass, title: { en: "No time to rewrite", hi: "दोबारा लिखने का समय नहीं" }, note: { en: "The constraint", hi: "सीमा" }, line: 1 }
+              - { icon: notebook-pen, title: { en: "Posts, emails, replies", hi: "पोस्ट, ईमेल, जवाब" }, note: { en: "All written by the AI team", hi: "सब AI टीम लिखती है" }, line: 0 }
+              - { icon: message-quote, title: { en: "One voice", hi: "एक ही आवाज़" }, note: { en: "“No hidden costs”", hi: "“कोई छिपा ख़र्च नहीं”" }, best: true, line: 1 }
+              - { icon: hourglass, title: { en: "Two hours a week", hi: "हफ़्ते में दो घंटे" }, note: { en: "No time to rewrite", hi: "दोबारा लिखने का समय नहीं" }, line: 2 }
             source: "Example business"
         say:
-          - en: Sunrise Holidays now has an AI team writing posts, emails and replies every day. They all have to sound like one brand.
-            hi: Sunrise Holidays की AI टीम अब हर दिन पोस्ट, ईमेल और जवाब लिखती है। सबकी आवाज़ एक ही ब्रांड जैसी होनी चाहिए।
-            speak: { hi: "Sunrise Holidays की ए आई टीम अब हर दिन पोस्ट, ईमेल और जवाब लिखती है। सबकी आवाज़ एक ही ब्रांड जैसी होनी चाहिए।" }
-          - en: And the owner has no time to rewrite each one. So the voice has to be right before the writing starts.
-            hi: और मालिक के पास हर एक को दोबारा लिखने का समय नहीं। इसलिए आवाज़ लिखाई शुरू होने से पहले ही सही होनी चाहिए।
+          - en: You have your topics. Now, who is speaking? For the May campaign, Sunrise Holidays' AI team writes every post, email and reply.
+            hi: विषय आपके पास हैं। अब सवाल है, बोल कौन रहा है? मई के कैंपेन में Sunrise Holidays की हर पोस्ट, हर ईमेल और हर जवाब AI टीम लिखती है।
+            speak: { hi: "विषय आपके पास हैं। अब सवाल है, बोल कौन रहा है? मई के कैंपेन में सनराइज़ हॉलिडेज़ की हर पोस्ट, हर ईमेल और हर जवाब ए आई टीम लिखती है।" }
+          - en: They must all sound like one brand. The one that promises, no hidden costs.
+            hi: इन सबकी आवाज़ एक ही ब्रांड की होनी चाहिए। वह ब्रांड, जिसका वादा है, कोई छिपा ख़र्च नहीं।
+          - en: And with two hours a week, the owner cannot rewrite them. So the voice has to be right before the writing starts.
+            hi: और हफ़्ते में दो घंटे में मालिक के लिए इन्हें दोबारा लिखना मुमकिन नहीं। इसलिए आवाज़ लिखने से पहले ही सही होनी चाहिए।
 
   - id: concept
-    title: { en: "Adjectives are not a voice", hi: "विशेषण आवाज़ नहीं होते" }
+    title: { en: "Adjectives are not a voice", hi: "विशेषण, आवाज़ नहीं होते" }
     scenes:
       - id: parts
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "A voice an AI can follow", hi: "ऐसी आवाज़ जिसे AI अपना सके" }
+            title: { en: "An AI needs choices, not compliments", hi: "AI को तारीफ़ नहीं, चुनाव चाहिए" }
             items:
-              - { icon: compass, text: { en: "Where you sit: luxury to budget", hi: "आप कहाँ हैं: लग्ज़री से बजट तक" }, tone: do, line: 0 }
-              - { icon: sparkles, text: { en: "A personality of up to five traits", hi: "ज़्यादा से ज़्यादा पाँच गुणों की पर्सनैलिटी" }, accent: { en: up to five, hi: पाँच }, tone: do, line: 1 }
-              - { icon: message-quote, text: { en: "One line in your own words", hi: "आपके अपने शब्दों में एक लाइन" }, tone: do, line: 2 }
-              - { icon: images, text: { en: "Real examples, not descriptions", hi: "असली उदाहरण, वर्णन नहीं" }, accent: { en: Real examples, hi: असली उदाहरण }, tone: do, line: 3 }
-              - { icon: circle-pause, text: { en: "Nice words like friendly, fun, premium", hi: "बस अच्छे शब्द, जैसे दोस्ताना, मज़ेदार, प्रीमियम" }, tone: dont, line: 4 }
+              - { icon: circle-pause, text: { en: "“Friendly, fun, premium”", hi: "“दोस्ताना, मज़ेदार, प्रीमियम”" }, tone: dont, line: 0 }
+              - { icon: compass, text: { en: "Where you sit: luxury to budget", hi: "आप कहाँ खड़े हैं: लग्ज़री से बजट तक" }, accent: { en: Where you sit, hi: आप कहाँ खड़े हैं }, tone: do, line: 1 }
+              - { icon: users, text: { en: "A personality: up to five traits", hi: "पर्सनैलिटी: ज़्यादा से ज़्यादा पाँच गुण" }, accent: { en: A personality, hi: पर्सनैलिटी }, tone: do, line: 2 }
+              - { icon: message-quote, text: { en: "Your own words, and one real example", hi: "आपके अपने शब्द, और एक असली उदाहरण" }, accent: { en: one real example, hi: एक असली उदाहरण }, tone: do, line: 3 }
         say:
-          - en: Here is the idea that matters. An AI needs choices, not compliments. First, where you sit, from ultra luxury down to budget friendly.
-            hi: असली बात यह है। AI को तारीफ़ नहीं, फ़ैसले चाहिए। पहला, आप कहाँ खड़े हैं, अल्ट्रा लग्ज़री से लेकर बजट फ़्रेंडली तक।
-            speak: { hi: "असली बात यह है। ए आई को तारीफ़ नहीं, फ़ैसले चाहिए। पहला, आप कहाँ खड़े हैं, अल्ट्रा लग्ज़री से लेकर बजट फ़्रेंडली तक।" }
-          - en: Second, a personality. Pick up to five traits, like warm, family and local. Fewer traits, clearer voice.
-            hi: दूसरा, एक पर्सनैलिटी। ज़्यादा से ज़्यादा पाँच गुण चुनिए, जैसे गर्मजोशी, परिवार और लोकल। कम गुण, साफ़ आवाज़।
-          - en: Third, one line in your own words, the promise only you would make.
-            hi: तीसरा, आपके अपने शब्दों में एक लाइन, वह वादा जो सिर्फ़ आप करेंगे।
-          - en: Fourth, real examples. One post you loved teaches more than ten adjectives.
-            hi: चौथा, असली उदाहरण। आपकी पसंद की एक पोस्ट दस विशेषणों से ज़्यादा सिखाती है।
-          - en: What does not work? Words like friendly, fun and premium on their own. Every brand says those.
-            hi: क्या काम नहीं करता? अकेले दोस्ताना, मज़ेदार और प्रीमियम जैसे शब्द। ये तो हर ब्रांड कहता है।
+          - en: Here is the idea. An AI needs choices, not compliments. Tell it to be friendly and fun, and you have told it nothing. Every brand says that.
+            hi: बात यह है। AI को तारीफ़ नहीं, चुनाव चाहिए। उससे कहिए कि दोस्ताना और मज़ेदार लिखो, तो आपने कुछ बताया ही नहीं। यह तो हर ब्रांड कहता है।
+            speak: { hi: "बात यह है। ए आई को तारीफ़ नहीं, चुनाव चाहिए। उससे कहिए कि दोस्ताना और मज़ेदार लिखो, तो आपने कुछ बताया ही नहीं। यह तो हर ब्रांड कहता है।" }
+          - en: Choice one. Where you sit, from ultra luxury to budget friendly. That decides how you talk about price.
+            hi: पहला चुनाव। आप कहाँ खड़े हैं, अल्ट्रा लग्ज़री से लेकर बजट फ़्रेंडली तक। इसी से तय होता है कि आप दाम की बात कैसे करेंगे।
+          - en: Choice two. A personality. A few traits, like warm, family and local. Fewer traits, clearer voice.
+            hi: दूसरा चुनाव। पर्सनैलिटी। कुछ गुण, जैसे अपनापन, परिवार और लोकल। गुण जितने कम, आवाज़ उतनी साफ़।
+          - en: Choice three. One line in your own words, and one real post you love. One example teaches more than ten adjectives.
+            hi: तीसरा चुनाव। अपने शब्दों में एक लाइन, और एक असली पोस्ट जो आपको पसंद है। एक उदाहरण दस विशेषणों से ज़्यादा सिखाता है।
       - id: example-post
         type: motion
         motion:
           template: phone
           data:
+            side: right
+            kicker: { en: "Example post", hi: "उदाहरण पोस्ट" }
+            title: { en: "A post Sunrise is proud of", hi: "एक पोस्ट, जिस पर Sunrise को नाज़ है" }
             platform: instagram
             format: post
-            side: right
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "Show it one post you love", hi: "उसे अपनी पसंद की एक पोस्ट दिखाइए" }
             image: hills
-            overlay: { en: "Munnar with kids: the slow way", hi: "मुन्नार, आराम से" }
-            handle: sunrise.holidays
-            likes: "1,284"
-            caption: { en: "We start late, stop often, and always know where the clean washrooms are. Three days, zero rush.", hi: "हम देर से निकलते हैं, बार-बार रुकते हैं, और हमेशा जानते हैं कि साफ़ वॉशरूम कहाँ हैं। तीन दिन, कोई जल्दी नहीं।" }
+            handle: sunriseholidays
+            likes: "312"
+            caption: { en: "Two kids, a late start, two stops, clean washrooms. The price you see is the price you pay.", hi: "दो बच्चे, आराम से निकलना, दो स्टॉप, साफ़ वॉशरूम। जो दाम दिखता है, वही देना होता है।" }
             callouts:
-              - { icon: message-quote, text: { en: "Short, honest sentences", hi: "छोटे, सच्चे वाक्य" }, line: 0 }
-              - { icon: users, text: { en: "Speaks to parents' real worries", hi: "माता-पिता की असली चिंताओं की बात" }, accent: { en: real worries, hi: असली चिंताओं }, line: 1 }
-              - { icon: sparkles, text: { en: "Gentle humour, no hype", hi: "हल्का मज़ाक़, कोई शोर नहीं" }, line: 2 }
+              - { icon: message-quote, text: { en: "Short, honest sentences. No hype", hi: "छोटे, सच्चे वाक्य। कोई हाइप नहीं" }, line: 0 }
+              - { icon: users, text: { en: "What parents really worry about", hi: "माता-पिता की असली चिंताएँ" }, accent: { en: really worry about, hi: असली चिंताएँ }, line: 1 }
+              - { icon: shield-check, text: { en: "The promise: no hidden costs", hi: "वादा: कोई छिपा ख़र्च नहीं" }, accent: { en: no hidden costs, hi: कोई छिपा ख़र्च नहीं }, line: 2 }
             source: "Example post"
         say:
-          - en: Here is a post Sunrise is proud of. Short, honest sentences. No exclamation marks.
-            hi: यह Sunrise की एक पोस्ट है जिस पर उसे गर्व है। छोटे, सच्चे वाक्य। कोई विस्मयादिबोधक चिह्न नहीं।
-          - en: It speaks to what parents really worry about. Late starts, lots of stops, and where the clean washrooms are.
-            hi: यह उस बात की चर्चा करती है जिसकी चिंता माता-पिता को सच में होती है। देर से निकलना, बार-बार रुकना, और साफ़ वॉशरूम कहाँ हैं।
-          - en: And it has gentle humour, with no hype. Give the AI this post as an example, and it learns all of that at once.
-            hi: और इसमें हल्का मज़ाक़ है, कोई शोर-शराबा नहीं। यह पोस्ट AI को उदाहरण के तौर पर दीजिए, और वह यह सब एक साथ सीख लेता है।
-            speak: { hi: "और इसमें हल्का मज़ाक़ है, कोई शोर-शराबा नहीं। यह पोस्ट ए आई को उदाहरण के तौर पर दीजिए, और वह यह सब एक साथ सीख लेता है।" }
+          - en: Here is a post Sunrise is proud of. Short, honest sentences. No hype.
+            hi: यह वह पोस्ट है जिस पर Sunrise को नाज़ है। छोटे, सच्चे वाक्य। कोई हाइप नहीं।
+            speak: { hi: "यह वह पोस्ट है जिस पर सनराइज़ को नाज़ है। छोटे, सच्चे वाक्य। कोई हाइप नहीं।" }
+          - en: It talks about what parents really worry about. A late start, enough stops, clean washrooms.
+            hi: इसमें वही बातें हैं जिनकी माता-पिता को सच में चिंता होती है। देर से निकलना, रास्ते में रुकना, साफ़ वॉशरूम।
+          - en: And it carries the promise. The price you see is the price you pay. Give the AI this one post, and it learns all of that at once.
+            hi: और इसमें वादा भी है। जो दाम दिखता है, वही देना होता है। AI को यह एक पोस्ट दे दीजिए, और वह ये सारी बातें एक साथ सीख लेता है।
+            speak: { hi: "और इसमें वादा भी है। जो दाम दिखता है, वही देना होता है। ए आई को यह एक पोस्ट दे दीजिए, और वह ये सारी बातें एक साथ सीख लेता है।" }
 
   - id: direct
-    title: { en: "Write the voice down", hi: "आवाज़ को लिख डालिए" }
+    title: { en: "Turn the voice into choices", hi: "आवाज़ को चुनावों में बदलिए" }
     scenes:
-      - id: weak-strong
-        type: motion
-        motion:
-          template: compare
-          data:
-            title: { en: "Two voice briefs", hi: "आवाज़ के दो ब्रीफ़" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Friendly, fun, professional.”", hi: "“दोस्ताना, मज़ेदार, प्रोफ़ेशनल।”" }
-              note: { en: "Fits every brand", hi: "हर ब्रांड पर फ़िट" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“Mid-market. Warm, family, local. Trips that feel planned by a friend who has been there. Short sentences, no exclamation marks, never say cheap.”", hi: "“मिड-मार्केट। गर्मजोशी, परिवार, लोकल। ऐसी ट्रिप जो लगे किसी ऐसे दोस्त ने प्लान की है जो वहाँ जा चुका है। छोटे वाक्य, कोई विस्मयादिबोधक नहीं, सस्ता शब्द कभी नहीं।”" }
-              accent: { en: "a friend who has been there", hi: "जो वहाँ जा चुका है" }
-              line: 1
-            verdict: { text: { en: "Position, personality, promise, rules", hi: "जगह, पर्सनैलिटी, वादा, नियम" }, line: 2 }
-            source: "Example brief"
-        say:
-          - en: Compare two voice briefs. Friendly, fun, professional. That fits every brand, so it shapes nothing.
-            hi: दो आवाज़-ब्रीफ़ की तुलना कीजिए। दोस्ताना, मज़ेदार, प्रोफ़ेशनल। यह हर ब्रांड पर फ़िट होता है, इसलिए कुछ नहीं बदलता।
-          - en: The directed one says mid-market, warm, family and local. Trips that feel planned by a friend who has been there. Short sentences, and never the word cheap.
-            hi: साफ़ दिशा वाला कहता है, मिड-मार्केट, गर्मजोशी, परिवार और लोकल। ऐसी ट्रिप जो लगे किसी ऐसे दोस्त ने प्लान की है जो वहाँ जा चुका है। छोटे वाक्य, और सस्ता शब्द कभी नहीं।
-          - en: Position, personality, promise and rules. That is a voice an AI can actually follow.
-            hi: जगह, पर्सनैलिटी, वादा और नियम। ऐसी आवाज़ को AI सच में अपना सकता है।
-            speak: { hi: "जगह, पर्सनैलिटी, वादा और नियम। ऐसी आवाज़ को ए आई सच में अपना सकता है।" }
       - id: style-card
         type: app
         route: /guidelines
-        caption: { en: "Your business › Brand guidelines", hi: "Your business › Brand guidelines" }
+        caption: { en: "Brand guidelines › Your brand's style", hi: "Brand guidelines › Your brand's style" }
         say:
-          - en: In AutoGrow X, open Brand guidelines. Look at the top line. The AI follows only confirmed sections, and its suggestions wait for a person.
-            hi: AutoGrow X में Brand guidelines खोलिए। सबसे ऊपर की लाइन देखिए। AI सिर्फ़ पक्के किए हुए हिस्सों पर चलता है, और उसके सुझाव किसी इंसान का इंतज़ार करते हैं।
-            speak: { hi: "ऑटोग्रो एक्स में Brand guidelines खोलिए। सबसे ऊपर की लाइन देखिए। ए आई सिर्फ़ पक्के किए हुए हिस्सों पर चलता है, और उसके सुझाव किसी इंसान का इंतज़ार करते हैं।" }
-          - en: Your brand's style card asks the same questions. Where does your brand sit, and its personality, up to five.
-            hi: आपके ब्रांड का स्टाइल कार्ड वही सवाल पूछता है। आपका ब्रांड कहाँ खड़ा है, और उसकी पर्सनैलिटी, ज़्यादा से ज़्यादा पाँच।
-          - en: Then one line in your own words. Every post, picture and video your AI team makes follows this card.
-            hi: फिर आपके अपने शब्दों में एक लाइन। आपकी AI टीम जो भी पोस्ट, तस्वीर और वीडियो बनाती है, सब इसी कार्ड पर चलते हैं।
-            speak: { hi: "फिर आपके अपने शब्दों में एक लाइन। आपकी ए आई टीम जो भी पोस्ट, तस्वीर और वीडियो बनाती है, सब इसी कार्ड पर चलते हैं।" }
+          - en: In AutoGrow X, open Brand guidelines. Your brand's style asks for exactly those choices. Where does your brand sit? Sunrise is Mid-market.
+            hi: AutoGrow X में Brand guidelines खोलिए। Your brand's style ठीक यही चुनाव माँगता है। आपका ब्रांड कहाँ खड़ा है? Sunrise है Mid-market।
+            speak: { hi: "ऑटोग्रो एक्स में ब्रांड गाइडलाइन्स खोलिए। योर ब्रांड्स स्टाइल ठीक यही चुनाव माँगता है। आपका ब्रांड कहाँ खड़ा है? सनराइज़ है मिड मार्केट।" }
+          - en: Then its personality. Sunrise picks three words. Warm. Family. And local.
+            hi: फिर उसकी पर्सनैलिटी। Sunrise तीन शब्द चुनता है। Warm, Family, और Local।
+            speak: { hi: "फिर उसकी पर्सनैलिटी। सनराइज़ तीन शब्द चुनता है। वॉर्म, फ़ैमिली, और लोकल।" }
+          - en: And one line in your own words.
+            hi: और अपने शब्दों में एक लाइन।
         steps:
-          - { do: ring, target: { text: "The AI follows only confirmed sections", exact: false }, line: 0 }
-          - { do: ring, target: { text: "Where does your brand sit?", exact: true }, line: 1 }
-          - { do: scroll, target: { label: In your own words } }
-          - { do: type, target: { label: In your own words }, text: "Trips that feel planned by a friend who has been there.", line: 2 }
+          - { do: click, target: { role: radio, name: Mid-market }, line: 0 }
+          - { do: click, target: { role: checkbox, name: Warm }, line: 1 }
+          - { do: click, target: { role: checkbox, name: Family }, line: 1 }
+          - { do: click, target: { role: checkbox, name: Local }, line: 1 }
+          - { do: type, target: { label: In your own words }, text: "Family holidays planned by a friend who has been there. No hidden costs.", line: 2 }
+      - id: what-ai-is-told
+        type: app
+        # Saved in setup (not shown): the film only opens the card the app then shows.
+        setup:
+          - { do: type, target: { label: How pictures and videos should look }, text: "Real families, morning light, no posed stock smiles." }
+          - { do: click, target: { role: button, name: Save the style } }
+          - { do: wait, target: { text: See what your AI team is told } }
+        caption: { en: "See what your AI team is told", hi: "See what your AI team is told" }
+        say:
+          - en: Save the style, and something appears. See what your AI team is told. Open it.
+            hi: स्टाइल सेव कीजिए, तो एक नई चीज़ दिखती है। See what your AI team is told। इसे खोलिए।
+            speak: { hi: "स्टाइल सेव कीजिए, तो एक नई चीज़ दिखती है। सी व्हाट योर ए आई टीम इज़ टोल्ड। इसे खोलिए।" }
+          - en: Your taps have become writing rules. Mid-market became, friendly, clear and helpful. Avoid jargon and empty hype.
+            hi: आपके चुनाव, लिखने के नियम बन गए हैं। Mid-market का मतलब हो गया, दोस्ताना, साफ़ और मददगार लिखो। भारी शब्दों और खोखले हाइप से बचो।
+            speak: { hi: "आपके चुनाव, लिखने के नियम बन गए हैं। मिड मार्केट का मतलब हो गया, दोस्ताना, साफ़ और मददगार लिखो। भारी शब्दों और खोखले हाइप से बचो।" }
+          - en: And warm became, speaks like a friend. Every writer on your AI team reads this card before it writes a word.
+            hi: और Warm का मतलब हो गया, दोस्त की तरह बात करो। आपकी AI टीम का हर लिखने वाला, एक शब्द लिखने से पहले यही कार्ड पढ़ता है।
+            speak: { hi: "और वॉर्म का मतलब हो गया, दोस्त की तरह बात करो। आपकी ए आई टीम का हर लिखने वाला, एक शब्द लिखने से पहले यही कार्ड पढ़ता है।" }
+        steps:
+          - { do: click, target: { text: See what your AI team is told, exact: true }, line: 0 }
+          - { do: zoom, target: { text: "Brand style of Sunrise Holidays", exact: false }, scale: 1.5, line: 1 }
+          - { do: ring, target: { text: "Brand style of Sunrise Holidays", exact: false }, line: 2 }
 
   - id: evaluate
     title: { en: "Does it sound like us?", hi: "क्या यह हमारी आवाज़ है?" }
@@ -178,23 +173,21 @@ chapters:
         motion:
           template: flow
           data:
-            title: { en: "Test the voice in four steps", hi: "चार क़दम में आवाज़ परखिए" }
+            title: { en: "The ten second voice test", hi: "दस सेकंड का आवाज़ टेस्ट" }
             steps:
-              - { icon: notebook-pen, title: { en: "One draft", hi: "एक ड्राफ़्ट" }, note: { en: "From your AI team", hi: "आपकी AI टीम से" }, line: 0 }
-              - { icon: message-quote, title: { en: "Read it aloud", hi: "ज़ोर से पढ़िए" }, note: { en: "Would you say it?", hi: "क्या आप ऐसा कहेंगे?" }, line: 1 }
-              - { icon: images, title: { en: "Hide the name", hi: "नाम छिपाइए" }, note: { en: "Still clearly you?", hi: "फिर भी आप लगते हैं?" }, line: 2 }
-              - { icon: palette, title: { en: "Fix the guideline", hi: "गाइडलाइन सुधारिए" }, note: { en: "Not just the post", hi: "सिर्फ़ पोस्ट नहीं" }, best: true, line: 3 }
+              - { icon: megaphone, title: { en: Read it aloud, hi: ज़ोर से पढ़िए }, note: { en: "Would you say it at the counter?", hi: "क्या काउंटर पर ऐसा कहेंगे?" }, line: 0 }
+              - { icon: search, title: { en: Cover the name, hi: नाम ढक दीजिए }, note: { en: "Is it still clearly you?", hi: "क्या अब भी साफ़ आप ही हैं?" }, line: 1 }
+              - { icon: notebook-pen, title: { en: Fix the guideline, hi: गाइडलाइन सुधारिए }, note: { en: "Not just the post", hi: "सिर्फ़ पोस्ट नहीं" }, best: true, line: 2 }
         say:
-          - en: Now judge the result. Take one draft from your AI team.
-            hi: अब नतीजा परखिए। अपनी AI टीम से एक ड्राफ़्ट लीजिए।
-            speak: { hi: "अब नतीजा परखिए। अपनी ए आई टीम से एक ड्राफ़्ट लीजिए।" }
-          - en: Read it aloud. Would you say this to a customer across the counter?
+          - en: Now judge the result. Take one draft from your AI team and read it aloud. Would you say this to a customer at the counter?
+            hi: अब नतीजा परखिए। अपनी AI टीम का एक ड्राफ़्ट लीजिए और ज़ोर से पढ़िए। क्या काउंटर पर खड़े ग्राहक से आप ऐसा कहेंगे?
+            speak: { hi: "अब नतीजा परखिए। अपनी ए आई टीम का एक ड्राफ़्ट लीजिए और ज़ोर से पढ़िए। क्या काउंटर पर खड़े ग्राहक से आप ऐसा कहेंगे?" }
             say_as: { read: present }
-            hi: उसे ज़ोर से पढ़िए। क्या आप काउंटर के उस पार खड़े ग्राहक से ऐसा कहेंगे?
           - en: Cover the brand name. Is it still clearly Sunrise, or could it be anyone?
-            hi: ब्रांड का नाम ढक दीजिए। क्या यह अब भी साफ़ Sunrise लगता है, या कोई भी हो सकता है?
-          - en: If it is off, do not just fix the post. Fix the guideline, so every future post is right too.
-            hi: अगर कुछ गड़बड़ है, तो सिर्फ़ पोस्ट मत सुधारिए। गाइडलाइन सुधारिए, ताकि आगे की हर पोस्ट भी सही आए।
+            hi: ब्रांड का नाम ढक दीजिए। क्या यह अब भी साफ़ Sunrise है, या कोई भी हो सकता है?
+            speak: { hi: "ब्रांड का नाम ढक दीजिए। क्या यह अब भी साफ़ सनराइज़ है, या कोई भी हो सकता है?" }
+          - en: And if it is off, do not just fix the post. Fix the guideline, so every post after it is right too.
+            hi: और अगर बात नहीं बनी, तो सिर्फ़ पोस्ट मत सुधारिए। गाइडलाइन सुधारिए, ताकि आगे की हर पोस्ट सही आए।
       - id: suggestions
         type: motion
         motion:
@@ -203,51 +196,56 @@ chapters:
             brand: autogrowx
             text: { en: "AI suggestion (not confirmed yet)", hi: "AI suggestion (not confirmed yet)" }
             accent: { en: "not confirmed yet", hi: "not confirmed yet" }
-            who: "AutoGrow X"
-            role: { en: "Brand guidelines, on every AI suggestion", hi: "Brand guidelines, हर AI सुझाव पर" }
+            who: { en: "Brand guidelines", hi: "Brand guidelines" }
+            role: { en: "How a section suggested by your AI is marked", hi: "AI के सुझाए हिस्से पर यही लिखा आता है" }
             source: "AutoGrow X Brand guidelines page"
             line: 0
         say:
-          - en: When AutoGrow X reads your website, it can suggest a section for you, like a tone of voice. It arrives marked exactly like this. AI suggestion, not confirmed yet.
-            hi: जब AutoGrow X आपकी वेबसाइट पढ़ता है, तो वह आपके लिए कोई हिस्सा सुझा सकता है, जैसे टोन ऑफ़ वॉइस। वह ठीक इसी तरह लिखा हुआ आता है। AI suggestion, not confirmed yet.
-            speak: { hi: "जब ऑटोग्रो एक्स आपकी वेबसाइट पढ़ता है, तो वह आपके लिए कोई हिस्सा सुझा सकता है, जैसे टोन ऑफ़ वॉइस। वह ठीक इसी तरह लिखा हुआ आता है। ए आई suggestion, not confirmed yet." }
-          - en: Read the reason it gives. Accept it only if it sounds like you on your best day. Otherwise, reject it, and write your own.
+          - en: Your AI team can also suggest a section, from reading your website. It arrives marked like this. AI suggestion, not confirmed yet.
+            hi: आपकी AI टीम आपकी वेबसाइट पढ़कर कोई हिस्सा ख़ुद भी सुझा सकती है। उस पर यही लिखा आता है। AI suggestion, not confirmed yet।
+            speak: { hi: "आपकी ए आई टीम आपकी वेबसाइट पढ़कर कोई हिस्सा ख़ुद भी सुझा सकती है। उस पर यही लिखा आता है। ए आई सजेशन, नॉट कन्फ़र्म्ड येट।" }
+          - en: Read the reason it gives. Accept it only if it sounds like you on your best day. Until a person confirms a section, the AI does not follow it.
+            hi: वह जो वजह देती है, उसे पढ़िए। तभी मानिए जब वह आपके सबसे अच्छे दिन जैसी लगे। जब तक कोई इंसान किसी हिस्से को पक्का नहीं करता, AI उस पर नहीं चलता।
+            speak: { hi: "वह जो वजह देती है, उसे पढ़िए। तभी मानिए जब वह आपके सबसे अच्छे दिन जैसी लगे। जब तक कोई इंसान किसी हिस्से को पक्का नहीं करता, ए आई उस पर नहीं चलता।" }
             say_as: { read: present }
-            hi: वह जो वजह देता है, उसे पढ़िए। उसे तभी मानिए जब वह आपके सबसे अच्छे दिन जैसी लगे। वरना उसे नकारिए, और अपनी ख़ुद लिखिए।
 
   - id: apply
-    title: { en: "Confirm it, then watch it work", hi: "पक्का कीजिए, फिर काम देखिए" }
+    title: { en: "Confirm it, then count", hi: "पक्का कीजिए, फिर गिनिए" }
     scenes:
       - id: tone-section
         type: app
-        route: /guidelines
         caption: { en: "Brand guidelines › Tone of voice", hi: "Brand guidelines › Tone of voice" }
         say:
-          - en: Further down, every section has its own box. Open Tone of voice.
-            hi: नीचे की तरफ़, हर हिस्से का अपना बॉक्स है। Tone of voice खोलिए।
-          - en: Write your rules in plain sentences, then paste in a post you love as an example. When you confirm the section, the AI starts following it.
-            hi: अपने नियम सीधे वाक्यों में लिखिए, फिर अपनी पसंद की कोई पोस्ट उदाहरण के तौर पर डालिए। जब आप हिस्से को पक्का करते हैं, AI उसे मानने लगता है।
-            speak: { hi: "अपने नियम सीधे वाक्यों में लिखिए, फिर अपनी पसंद की कोई पोस्ट उदाहरण के तौर पर डालिए। जब आप हिस्से को पक्का करते हैं, ए आई उसे मानने लगता है।" }
+          - en: Further down, each section has its own box. Open Tone of voice.
+            hi: नीचे हर हिस्से का अपना बॉक्स है। Tone of voice खोलिए।
+            speak: { hi: "नीचे हर हिस्से का अपना बॉक्स है। टोन ऑफ़ वॉइस खोलिए।" }
+          - en: Write your rules in plain sentences, and paste in that post you love. Confirm the section, and the AI follows it from then on.
+            hi: अपने नियम सीधे वाक्यों में लिखिए, और अपनी पसंद की वह पोस्ट भी डाल दीजिए। हिस्सा पक्का कीजिए, तो AI तब से उसी पर चलता है।
+            speak: { hi: "अपने नियम सीधे वाक्यों में लिखिए, और अपनी पसंद की वह पोस्ट भी डाल दीजिए। हिस्सा पक्का कीजिए, तो ए आई तब से उसी पर चलता है।" }
         steps:
           - { do: scroll, target: { text: Tone of voice, exact: true } }
           - { do: click, target: { text: Tone of voice, exact: true }, line: 0 }
-          - { do: type, target: { label: Tone of voice guideline }, text: "Warm and local, like a friend who has been there. Short sentences. No exclamation marks.", line: 1 }
+          - { do: type, target: { label: Tone of voice guideline }, text: "Short, honest sentences. Name what parents worry about. Always the full price. No hype, no exclamation marks.", line: 1 }
       - id: next-steps
         type: motion
         motion:
-          template: checklist
+          template: chart
           data:
-            title: { en: "Your voice, done in twenty minutes", hi: "आपकी आवाज़, बीस मिनट में" }
-            items:
-              - { icon: compass, text: { en: "Fill in your brand's style, then save it", hi: "ब्रांड का स्टाइल भरिए, फिर सेव कीजिए" }, tone: do, line: 0 }
-              - { icon: message-quote, text: { en: "Confirm Tone of voice and Content examples", hi: "Tone of voice और Content examples पक्के कीजिए" }, accent: { en: Confirm, hi: पक्के }, tone: do, line: 0 }
-              - { icon: trending-up, text: { en: "Count the edits you make this week", hi: "इस हफ़्ते के अपने सुधार गिनिए" }, tone: do, line: 1 }
+            title: { en: "Drafts you still rewrite, out of ten (example)", hi: "दस में से कितने ड्राफ़्ट दोबारा लिखने पड़े (उदाहरण)" }
+            kind: bar
+            points:
+              - { x: { en: Week 1, hi: हफ़्ता 1 }, y: 6, label: { en: "6", hi: "6" } }
+              - { x: { en: Week 2, hi: हफ़्ता 2 }, y: 3, label: { en: "3", hi: "3" } }
+              - { x: { en: Week 3, hi: हफ़्ता 3 }, y: 1, label: { en: "1", hi: "1" } }
+            highlight: { index: 2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, line: 1 }
+            source: "Example numbers"
+            line: 1
         say:
-          - en: So, fill in your brand's style and save it. Then confirm two sections, Tone of voice and Content examples.
-            hi: तो, अपने ब्रांड का स्टाइल भरिए और सेव कीजिए। फिर दो हिस्से पक्के कीजिए, Tone of voice और Content examples।
-            say_as: { content: noun }
-          - en: How do you know it worked? Count how many drafts you still have to rewrite this week. That number should keep falling.
-            hi: कैसे पता चले कि यह काम कर गया? गिनिए कि इस हफ़्ते आपको कितने ड्राफ़्ट दोबारा लिखने पड़े। यह गिनती घटती रहनी चाहिए।
+          - en: So, this week. Fill in your brand's style, and confirm Tone of voice with one real example.
+            hi: तो इस हफ़्ते। अपने ब्रांड का स्टाइल भरिए, और Tone of voice को एक असली उदाहरण के साथ पक्का कीजिए।
+            speak: { hi: "तो इस हफ़्ते। अपने ब्रांड का स्टाइल भरिए, और टोन ऑफ़ वॉइस को एक असली उदाहरण के साथ पक्का कीजिए।" }
+          - en: Then count the drafts you still have to rewrite. For example, six in ten, then three, then one. That number should keep falling.
+            hi: फिर गिनिए कि कितने ड्राफ़्ट आपको अब भी दोबारा लिखने पड़ते हैं। उदाहरण के लिए, दस में छह, फिर तीन, फिर एक। यह आँकड़ा घटता जाना चाहिए।
       - id: teaser
         type: motion
         motion:
@@ -255,12 +253,11 @@ chapters:
           data:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
-              - { text: { en: "Show, don't describe.", hi: "बताइए नहीं, दिखाइए।" }, accent: { en: "Show", hi: "दिखाइए" }, line: 0 }
-              - { text: { en: "Next: the words your AI must never use.", hi: "अगला: वे शब्द जो AI कभी न बोले।" }, small: true, line: 1 }
+              - { text: { en: "Choices, not compliments.", hi: "तारीफ़ नहीं, चुनाव।" }, accent: { en: Choices, hi: चुनाव }, line: 0 }
+              - { text: { en: "Next: the one sentence your AI must never write.", hi: "आगे: वह एक वाक्य, जो AI कभी न लिखे।" }, small: true, line: 1 }
         say:
-          - en: Show, don't describe. One real example beats ten nice adjectives.
-            hi: बताइए नहीं, दिखाइए। एक असली उदाहरण दस अच्छे विशेषणों से बेहतर है।
-          - en: Next, the other half of a voice. The words your AI must never use, and the one kind of promise that can get a brand into real trouble.
-            say_as: { use: verb }
-            hi: अगले पाठ में, आवाज़ का दूसरा हिस्सा। वे शब्द जो आपका AI कभी न बोले, और वह एक तरह का वादा जो किसी ब्रांड को असली मुसीबत में डाल सकता है।
-            speak: { hi: "अगले पाठ में, आवाज़ का दूसरा हिस्सा। वे शब्द जो आपका ए आई कभी न बोले, और वह एक तरह का वादा जो किसी ब्रांड को असली मुसीबत में डाल सकता है।" }
+          - en: Choices, not compliments. And one real example beats ten nice adjectives.
+            hi: तारीफ़ नहीं, चुनाव। और एक असली उदाहरण, दस अच्छे विशेषणों पर भारी पड़ता है।
+          - en: Next. A chatbot once invented a promise, and its company had to pay for it. So what is the one sentence your AI must never write?
+            hi: आगे। एक चैटबॉट ने एक बार अपनी तरफ़ से एक वादा गढ़ दिया, और क़ीमत उसकी कंपनी को चुकानी पड़ी। तो वह कौन-सा वाक्य है, जो आपके AI को कभी नहीं लिखना चाहिए?
+            speak: { hi: "आगे। एक चैटबॉट ने एक बार अपनी तरफ़ से एक वादा गढ़ दिया, और क़ीमत उसकी कंपनी को चुकानी पड़ी। तो वह कौन-सा वाक्य है, जो आपके ए आई को कभी नहीं लिखना चाहिए?" }

@@ -2,24 +2,45 @@ format: 1
 id: academy-words-and-claims
 kind: academy
 title:
-  en: "The one AI sentence that can cost you a brand"
-  hi: "AI का एक वाक्य, जो ब्रांड की साख ले डूबे"
+  en: "The one sentence your AI must never write"
+  hi: "वह एक वाक्य, जो आपका AI कभी न लिखे"
+title_speak: { hi: "वह एक वाक्य, जो आपका ए आई कभी न लिखे" }
 summary:
-  en: "AI writes confidently, even when it invents a promise. Give it three rule books: the words you use, the words you never use, and the only claims it may make, each with evidence. Then let the checks catch what slips through."
-  hi: "AI पूरे भरोसे से लिखता है, तब भी जब वह कोई वादा गढ़ ले। उसे तीन नियम-किताबें दीजिए: आपके शब्द, वे शब्द जो कभी नहीं, और सिर्फ़ वे दावे जो वह कर सकता है, हर एक सबूत के साथ। फिर जो छूट जाए, उसे जाँच पकड़ ले।"
+  en: "A chatbot's wrong answer about a refund ended with a tribunal making the airline pay. Your AI writes just as confidently. Give it a never list and a short list of statements you can prove, then watch the rule checks refuse a draft that breaks them."
+  hi: "एक चैटबॉट ने रिफ़ंड के बारे में ग़लत जवाब दिया, और ट्रिब्यूनल ने भुगतान एयरलाइन से करवाया। आपका AI भी उतने ही भरोसे से लिखता है। उसे “कभी नहीं” की सूची दीजिए, और उन बातों की छोटी सूची जिन्हें आप साबित कर सकते हैं। फिर देखिए, नियम तोड़ने वाले ड्राफ़्ट को जाँच कैसे रोकती है।"
 languages: [en, hi]
-fixture: demo-business
+fixture: academy-checked-claims
 music: bright
 narrator: fenrir
 icon: shield-check
 sources:
+  - { title: "BC Tribunal Confirms Companies Remain Liable for Information Provided by AI Chatbot (American Bar Association, Business Law Today, February 2024)", url: "https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-february/bc-tribunal-confirms-companies-remain-liable-information-provided-ai-chatbot/" }
   - { title: "The ASCI Code, Chapter I: Truthful and honest representation (ascionline.in, read 22 Dec 2026)", url: "https://www.ascionline.in/the-asci-code/" }
 
 chapters:
   - id: challenge
-    title: { en: "Fast, but never false", hi: "तेज़, पर कभी झूठ नहीं" }
+    title: { en: "What your AI says, you have promised", hi: "AI ने जो कहा, वह वादा आपका है" }
     scenes:
       - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "A true story, 2024", hi: "सच्ची घटना, 2024" }
+            lines:
+              - { text: { en: "An airline's chatbot got a refund rule wrong.", hi: "एयरलाइन के चैटबॉट ने रिफ़ंड का नियम ग़लत बताया।" }, accent: { en: wrong, hi: ग़लत }, line: 0 }
+              - { text: { en: "The tribunal made the airline pay.", hi: "ट्रिब्यूनल ने भुगतान एयरलाइन से करवाया।" }, accent: { en: the airline pay, hi: एयरलाइन से }, line: 1 }
+              - { text: { en: "What your AI says, you have promised.", hi: "AI ने जो कहा, वह वादा आपका है।" }, accent: { en: you have promised, hi: वादा आपका है }, line: 2 }
+              - { text: { en: "Air Canada, tribunal in British Columbia, February 2024", hi: "Air Canada, ब्रिटिश कोलंबिया का ट्रिब्यूनल, फ़रवरी 2024" }, small: true, line: 2 }
+        say:
+          - en: An airline's chatbot gave a customer the wrong information about a refund.
+            hi: एक एयरलाइन के चैटबॉट ने एक ग्राहक को रिफ़ंड के बारे में ग़लत जानकारी दे दी।
+          - en: The airline said it was not responsible for its chatbot. In twenty twenty-four, a tribunal in Canada disagreed. Air Canada had to pay.
+            hi: एयरलाइन ने कहा, चैटबॉट की बात की ज़िम्मेदारी हमारी नहीं। साल दो हज़ार चौबीस में, कनाडा के एक ट्रिब्यूनल ने यह नहीं माना। भुगतान एयर कनाडा को करना पड़ा।
+          - en: So remember this. What your AI says, your business has promised!
+            hi: तो यह याद रखिए। आपका AI जो कहता है, वह वादा आपके कारोबार का है!
+            speak: { hi: "तो यह याद रखिए। आपका ए आई जो कहता है, वह वादा आपके कारोबार का है!" }
+      - id: draft
         type: motion
         motion:
           template: phone
@@ -28,47 +49,29 @@ chapters:
             format: post
             side: right
             kicker: { en: "Example draft", hi: "उदाहरण ड्राफ़्ट" }
-            title: { en: "Spot the problem", hi: "गड़बड़ पहचानिए" }
+            title: { en: "Three promises nobody can keep", hi: "तीन वादे, जो कोई निभा नहीं सकता" }
             image: beach
-            overlay: { en: "India's No. 1 family travel agency", hi: "भारत की नंबर 1 फ़ैमिली ट्रैवल एजेंसी" }
-            handle: sunrise.holidays
+            overlay: { en: "India's No. 1 family holidays", hi: "भारत की नंबर 1 फ़ैमिली हॉलिडे" }
+            handle: sunriseholidays
             likes: "2,031"
-            caption: { en: "Lowest prices guaranteed. Book Goa today!", hi: "सबसे कम दाम की गारंटी। आज ही गोवा बुक कीजिए!" }
+            caption: { en: "Lowest prices guaranteed. Up to 50% off Goa this May. Book today.", hi: "सबसे कम दाम की गारंटी। इस मई गोवा पर 50% तक की छूट। आज ही बुक कीजिए।" }
             callouts:
               - { icon: search, text: { en: "Who says No. 1?", hi: "नंबर 1 किसने कहा?" }, accent: { en: No. 1, hi: नंबर 1 }, line: 0 }
               - { icon: shield-check, text: { en: "Guaranteed by whom?", hi: "गारंटी किसकी?" }, accent: { en: Guaranteed, hi: गारंटी }, line: 1 }
-              - { icon: circle-pause, text: { en: "No proof, no post", hi: "सबूत नहीं, तो पोस्ट नहीं" }, line: 2 }
+              - { icon: circle-pause, text: { en: "50% off? The rule is 10%", hi: "50% छूट? नियम तो 10% का है" }, accent: { en: 10%, hi: 10% }, line: 2 }
             source: "Example draft"
         say:
-          - en: This post looks great. India's number one family travel agency. But who measured that? Nobody did. An AI wrote it, because it sounds good.
-            hi: यह पोस्ट बढ़िया दिखती है। भारत की नंबर वन फ़ैमिली ट्रैवल एजेंसी। पर यह मापा किसने? किसी ने नहीं। इसे AI ने लिखा, क्योंकि यह सुनने में अच्छा लगता है।
-            speak: { hi: "यह पोस्ट बढ़िया दिखती है। भारत की नंबर वन फ़ैमिली ट्रैवल एजेंसी। पर यह मापा किसने? किसी ने नहीं। इसे ए आई ने लिखा, क्योंकि यह सुनने में अच्छा लगता है।" }
-          - en: And lowest prices guaranteed? That is a promise a customer can hold you to.
-            hi: और सबसे कम दाम की गारंटी? यह ऐसा वादा है जिस पर ग्राहक आपको पकड़ सकता है।
-          - en: One confident sentence, and the brand is in trouble. So this lesson is about rules the AI cannot talk its way around.
-            hi: पूरे भरोसे वाला एक वाक्य, और ब्रांड मुसीबत में। इसलिए यह पाठ उन नियमों के बारे में है जिनसे AI बातों में बचकर नहीं निकल सकता।
-            speak: { hi: "पूरे भरोसे वाला एक वाक्य, और ब्रांड मुसीबत में। इसलिए यह पाठ उन नियमों के बारे में है जिनसे ए आई बातों में बचकर नहीं निकल सकता।" }
-      - id: sunrise
-        type: motion
-        motion:
-          template: flow
-          data:
-            title: { en: "What Sunrise Holidays needs", hi: "Sunrise Holidays को क्या चाहिए" }
-            steps:
-              - { icon: rocket, title: { en: "Posts every day", hi: "रोज़ पोस्ट" }, note: { en: "Written by AI", hi: "AI की लिखी" }, line: 0 }
-              - { icon: shield-check, title: { en: "Every claim true", hi: "हर दावा सच" }, note: { en: "The outcome", hi: "नतीजा" }, best: true, line: 0 }
-              - { icon: hourglass, title: { en: "No time to fact-check each one", hi: "हर एक जाँचने का समय नहीं" }, note: { en: "The constraint", hi: "सीमा" }, line: 1 }
-            source: "Example business"
-        say:
-          - en: Sunrise Holidays wants its AI team posting every day, with every claim true.
-            hi: Sunrise Holidays चाहता है कि उसकी AI टीम रोज़ पोस्ट करे, और हर दावा सच हो।
-            speak: { hi: "Sunrise Holidays चाहता है कि उसकी ए आई टीम रोज़ पोस्ट करे, और हर दावा सच हो।" }
-          - en: But the owner cannot fact-check every line. So the rules have to be written down once, where the AI and its checks can find them.
-            hi: पर मालिक हर लाइन की जाँच नहीं कर सकता। इसलिए नियम एक बार लिखने होंगे, ऐसी जगह जहाँ AI और उसकी जाँच उन्हें ढूँढ सकें।
-            speak: { hi: "पर मालिक हर लाइन की जाँच नहीं कर सकता। इसलिए नियम एक बार लिखने होंगे, ऐसी जगह जहाँ ए आई और उसकी जाँच उन्हें ढूँढ सकें।" }
+          - en: Your AI now has a voice. And a confident voice can write this. India's number one family holidays. Who measured that? Nobody.
+            hi: अब आपके AI के पास एक आवाज़ है। और भरोसे से भरी आवाज़ यह भी लिख सकती है। भारत की नंबर वन फ़ैमिली हॉलिडे। यह किसने मापा? किसी ने नहीं।
+            speak: { hi: "अब आपके ए आई के पास एक आवाज़ है। और भरोसे से भरी आवाज़ यह भी लिख सकती है। भारत की नंबर वन फ़ैमिली हॉलिडे। यह किसने मापा? किसी ने नहीं।" }
+          - en: Lowest prices guaranteed. That is a promise a customer can hold you to.
+            hi: सबसे कम दाम की गारंटी। यह ऐसा वादा है जिस पर ग्राहक आपको पकड़ सकता है।
+          - en: And fifty percent off? At Sunrise Holidays, the rule is no discount above ten percent. Three false promises, in one pretty post.
+            hi: और पचास प्रतिशत की छूट? Sunrise Holidays का नियम है, दस प्रतिशत से ज़्यादा छूट नहीं। एक सुंदर पोस्ट, और तीन झूठे वादे।
+            speak: { hi: "और पचास प्रतिशत की छूट? सनराइज़ हॉलिडेज़ का नियम है, दस प्रतिशत से ज़्यादा छूट नहीं। एक सुंदर पोस्ट, और तीन झूठे वादे।" }
 
   - id: concept
-    title: { en: "Words are style. Claims are promises.", hi: "शब्द अंदाज़ हैं। दावे वादे हैं।" }
+    title: { en: "A claim needs proof", hi: "दावे को सबूत चाहिए" }
     scenes:
       - id: asci
         type: motion
@@ -78,119 +81,148 @@ chapters:
             text: { en: "All descriptions, claims and comparisons, which relate to matters of objectively ascertainable fact, should be capable of substantiation.", hi: "All descriptions, claims and comparisons, which relate to matters of objectively ascertainable fact, should be capable of substantiation." }
             accent: { en: "capable of substantiation", hi: "capable of substantiation" }
             who: "The ASCI Code"
-            role: { en: "Chapter I, clause 1", hi: "अध्याय I, धारा 1" }
+            role: { en: "India's advertising code, Chapter I", hi: "भारत का विज्ञापन कोड, अध्याय I" }
             source: "ascionline.in, The ASCI Code"
             line: 0
         say:
-          - en: India's advertising code, from ASCI, puts it plainly. A claim about a fact must be capable of substantiation. In other words, you must be able to prove it.
-            speak: { en: "India's advertising code, from [ASCI](/ˈæski/), puts it plainly. A claim about a fact must be capable of [substantiation](/səbstˌænʃiˈeɪʃən/). In other words, you must be able to prove it.", hi: "भारत का विज्ञापन कोड, आस्की का, साफ़ कहता है। किसी तथ्य के बारे में दावा साबित करने लायक होना चाहिए। यानी आपको उसे साबित कर पाना चाहिए।" }
-            hi: भारत का विज्ञापन कोड, ASCI का, साफ़ कहता है। किसी तथ्य के बारे में दावा साबित करने लायक होना चाहिए। यानी आपको उसे साबित कर पाना चाहिए।
-          - en: And the same code says an ad must not mislead by what it implies, or by what it leaves out.
-            hi: और यही कोड कहता है कि विज्ञापन अपने इशारों से, या जो वह छोड़ दे उससे, गुमराह न करे।
-      - id: three-books
+          - en: India's advertising code, from ASCI, says it in one line. A claim about a fact should be capable of substantiation. In plain words, you must be able to prove it.
+            hi: भारत का विज्ञापन कोड, ASCI का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए। सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।
+            speak: { hi: "भारत का विज्ञापन कोड, आस्की का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए। सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।" }
+          - en: So the test for every sentence is not, does it sound good. It is, can we prove it?
+            hi: तो हर वाक्य की कसौटी यह नहीं कि वह सुनने में अच्छा है या नहीं। कसौटी यह है कि क्या हम उसे साबित कर सकते हैं?
+      - id: lists
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "Three rule books for your AI", hi: "आपके AI के लिए तीन नियम-किताबें" }
+            title: { en: "Give your AI lists, not warnings", hi: "AI को चेतावनी नहीं, सूचियाँ दीजिए" }
             items:
-              - { icon: message-quote, text: { en: "Words we use: “stays”, not “hotels”", hi: "हमारे शब्द: “stays”, “hotels” नहीं" }, accent: { en: Words we use, hi: हमारे शब्द }, tone: do, line: 0 }
-              - { icon: circle-pause, text: { en: "Words we never use: cheapest, guaranteed, No. 1", hi: "कभी नहीं: सबसे सस्ता, गारंटी, नंबर 1" }, accent: { en: never, hi: कभी नहीं }, tone: dont, line: 1 }
-              - { icon: badge-check, text: { en: "Statements we can prove, with evidence", hi: "वे बातें जो हम साबित कर सकें, सबूत के साथ" }, accent: { en: with evidence, hi: सबूत के साथ }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "“Be careful with claims”", hi: "“दावों में सावधानी रखो”" }, tone: dont, line: 0 }
+              - { icon: shield-check, text: { en: "A never list: words you never use", hi: "“कभी नहीं” की सूची: जो शब्द आप नहीं बोलते" }, accent: { en: A never list, hi: “कभी नहीं” की सूची }, tone: do, line: 1 }
+              - { icon: badge-check, text: { en: "A proof list: what you can prove", hi: "सबूत की सूची: जो आप साबित कर सकें" }, accent: { en: A proof list, hi: सबूत की सूची }, tone: do, line: 2 }
+              - { icon: notebook-pen, text: { en: "Small print that travels with the promise", hi: "बारीक शर्त, जो वादे के साथ चलती है" }, accent: { en: Small print, hi: बारीक शर्त }, tone: do, line: 3 }
         say:
-          - en: So give your AI three rule books. First, the words you use. Sunrise says stays, not hotels, because it books homestays too.
+          - en: Telling an AI, be careful with claims, does nothing. There is nothing to check a draft against.
+            hi: AI से यह कहना कि दावों में सावधानी रखो, किसी काम का नहीं। ड्राफ़्ट को मिलाकर देखने के लिए कुछ है ही नहीं।
+            speak: { hi: "ए आई से यह कहना कि दावों में सावधानी रखो, किसी काम का नहीं। ड्राफ़्ट को मिलाकर देखने के लिए कुछ है ही नहीं।" }
+          - en: Give it two lists instead. One, a never list. Words you never use. Cheapest, guaranteed, number one.
             say_as: { use: verb }
-            hi: तो अपने AI को तीन नियम-किताबें दीजिए। पहली, आपके शब्द। Sunrise “stays” कहता है, “hotels” नहीं, क्योंकि वह होमस्टे भी बुक करता है।
-            speak: { hi: "तो अपने ए आई को तीन नियम-किताबें दीजिए। पहली, आपके शब्द। Sunrise “stays” कहता है, “hotels” नहीं, क्योंकि वह होमस्टे भी बुक करता है।" }
-          - en: Second, the words you never use. Cheapest, guaranteed, number one. Words that sound like promises you cannot keep.
-            say_as: { use: verb }
-            hi: दूसरी, वे शब्द जो आप कभी नहीं बोलते। सबसे सस्ता, गारंटी, नंबर वन। ऐसे शब्द जो उन वादों जैसे लगते हैं जिन्हें आप निभा नहीं सकते।
-          - en: Third, and most important, the statements you can prove. Each with its evidence. Those are the only facts and promises your AI may state.
-            hi: तीसरी, और सबसे ज़रूरी, वे बातें जो आप साबित कर सकते हैं। हर एक अपने सबूत के साथ। सिर्फ़ यही तथ्य और वादे आपका AI कह सकता है।
-            speak: { hi: "तीसरी, और सबसे ज़रूरी, वे बातें जो आप साबित कर सकते हैं। हर एक अपने सबूत के साथ। सिर्फ़ यही तथ्य और वादे आपका ए आई कह सकता है।" }
+            hi: इसकी जगह उसे दो सूचियाँ दीजिए। पहली, “कभी नहीं” की सूची। वे शब्द जो आप कभी नहीं बोलते। सबसे सस्ता, गारंटी, नंबर वन।
+          - en: Two, a proof list. The few facts and promises you can prove, word for word, each with its evidence.
+            hi: दूसरी, सबूत की सूची। वे गिने-चुने तथ्य और वादे जिन्हें आप साबित कर सकते हैं, शब्द-दर-शब्द, हर एक अपने सबूत के साथ।
+          - en: And where a promise needs small print, the small print travels with it.
+            hi: और जिस वादे को बारीक शर्त चाहिए, वह शर्त हर जगह उसके साथ चलती है।
 
   - id: direct
-    title: { en: "Write rules a machine can check", hi: "ऐसे नियम जिन्हें मशीन जाँच सके" }
+    title: { en: "Write rules a machine can check", hi: "ऐसे नियम लिखिए, जिन्हें मशीन जाँच सके" }
     scenes:
+      - id: never-list
+        type: app
+        route: /guidelines
+        caption: { en: "Your business › Brand guidelines", hi: "Your business › Brand guidelines" }
+        say:
+          - en: In AutoGrow X, the never list sits in Brand guidelines. And the page is clear. The AI follows only confirmed sections.
+            hi: AutoGrow X में “कभी नहीं” की सूची Brand guidelines में रहती है। और पेज साफ़ कहता है। AI सिर्फ़ confirmed सेक्शन मानता है।
+            speak: { hi: "ऑटोग्रो एक्स में “कभी नहीं” की सूची ब्रांड गाइडलाइन्स में रहती है। और पेज साफ़ कहता है। ए आई सिर्फ़ कन्फ़र्म्ड सेक्शन मानता है।" }
+          - en: The section is called Prohibited terminology. Sunrise has confirmed four. Cheapest, guaranteed, number one, lowest prices.
+            hi: इस सेक्शन का नाम है Prohibited terminology। Sunrise ने चार शब्द पक्के किए हैं। Cheapest, guaranteed, No. 1, lowest prices।
+            speak: { hi: "इस सेक्शन का नाम है प्रोहिबिटेड टर्मिनॉलजी। सनराइज़ ने चार शब्द पक्के किए हैं। चीपेस्ट, गारंटीड, नंबर वन, लोएस्ट प्राइसेज़।" }
+        steps:
+          - { do: ring, target: { text: "The AI follows only confirmed sections", exact: false }, line: 0 }
+          - { do: scroll, target: { text: Prohibited terminology, exact: true }, line: 1 }
+          - { do: click, target: { text: Prohibited terminology, exact: true }, line: 1 }
+          - { do: zoom, target: { label: Prohibited terminology guideline }, scale: 1.4, line: 1 }
+          - { do: ring, target: { label: Prohibited terminology guideline }, line: 1 }
       - id: weak-strong
         type: motion
         motion:
           template: compare
           data:
-            title: { en: "Two ways to set the rules", hi: "नियम बनाने के दो तरीक़े" }
+            title: { en: "Two ways to write a promise", hi: "वादा लिखने के दो तरीक़े" }
             left:
               label: { en: Vague, hi: अधूरा }
-              text: { en: "“Don't exaggerate. Be careful with claims.”", hi: "“बढ़ा-चढ़ाकर मत बोलो। दावों में सावधानी रखो।”" }
-              note: { en: "Nothing to check against", hi: "जाँचने को कुछ नहीं" }
+              text: { en: "“We have great cancellation terms.”", hi: "“हमारी कैंसिलेशन शर्तें बहुत अच्छी हैं।”" }
+              note: { en: "What exactly did you promise?", hi: "आपने ठीक-ठीक क्या वादा किया?" }
               line: 0
             right:
-              label: { en: Checkable, hi: जाँचने लायक }
-              text: { en: "“Never say: cheapest, guaranteed, No. 1. Approved: ‘Free cancellation up to 7 days before travel.’ Small print: T&Cs apply. Evidence: our booking policy.”", hi: "“कभी नहीं: सबसे सस्ता, गारंटी, नंबर 1। मंज़ूर: ‘यात्रा से 7 दिन पहले तक मुफ़्त कैंसिलेशन।’ बारीक शर्त: T&Cs apply। सबूत: हमारी बुकिंग पॉलिसी।”" }
-              accent: { en: "Evidence: our booking policy", hi: "सबूत: हमारी बुकिंग पॉलिसी" }
+              label: { en: Checkable, hi: जाँचने लायक़ }
+              text: { en: "“Free cancellation up to 7 days before travel.” Small print: T&Cs apply. Evidence: booking policy, page 2.", hi: "“यात्रा से 7 दिन पहले तक मुफ़्त कैंसिलेशन।” बारीक शर्त: T&Cs apply। सबूत: बुकिंग पॉलिसी, पेज 2।" }
+              accent: { en: "Evidence: booking policy, page 2", hi: "सबूत: बुकिंग पॉलिसी, पेज 2" }
               line: 1
-            verdict: { text: { en: "Exact words, exact promise, real proof", hi: "पक्के शब्द, पक्का वादा, असली सबूत" }, line: 2 }
-            source: "Example rules"
+            verdict: { text: { en: "Exact words. Small print. Proof.", hi: "पक्के शब्द। बारीक शर्त। सबूत।" }, line: 2 }
+            source: "Example statements"
         say:
-          - en: Compare two sets of rules. Don't exaggerate, be careful with claims. Nice advice, but there is nothing to check a draft against.
-            hi: दो तरह के नियमों की तुलना कीजिए। बढ़ा-चढ़ाकर मत बोलो, दावों में सावधानी रखो। अच्छी सलाह है, पर ड्राफ़्ट को किसी चीज़ से मिलाया ही नहीं जा सकता।
-          - en: The checkable version lists the banned words, then one approved statement, word for word. Free cancellation up to seven days before travel, with its small print, and its evidence.
-            hi: जाँचने लायक नियम मना किए गए शब्द गिनाता है, फिर एक मंज़ूर बात, शब्दशः। यात्रा से सात दिन पहले तक मुफ़्त कैंसिलेशन, अपनी बारीक शर्त के साथ, और अपने सबूत के साथ।
-          - en: Exact words, an exact promise, and real proof. Now a machine can check every draft.
-            hi: पक्के शब्द, पक्का वादा, और असली सबूत। अब मशीन हर ड्राफ़्ट जाँच सकती है।
+          - en: Now the proof list. Compare two ways to write a promise. We have great cancellation terms. Nice. But what exactly did you promise?
+            hi: अब सबूत की सूची। वादा लिखने के दो तरीक़े देखिए। हमारी कैंसिलेशन शर्तें बहुत अच्छी हैं। सुनने में अच्छा है। पर आपने ठीक-ठीक वादा क्या किया?
+          - en: Free cancellation up to seven days before travel. With its small print, and the page of the booking policy that proves it.
+            hi: यात्रा से सात दिन पहले तक मुफ़्त कैंसिलेशन। अपनी बारीक शर्त के साथ, और बुकिंग पॉलिसी के उस पेज के साथ जो इसे साबित करता है।
+          - en: Exact words, small print, proof. That, a machine can check.
+            hi: पक्के शब्द, बारीक शर्त, सबूत। इसे मशीन जाँच सकती है।
       - id: claims-page
         type: app
         route: /claims
         caption: { en: "Your business › Approved statements", hi: "Your business › Approved statements" }
         say:
-          - en: In AutoGrow X, this is Approved statements. The only facts and promises your content may state.
-            hi: AutoGrow X में यह है Approved statements। सिर्फ़ वही तथ्य और वादे जो आपका कंटेंट कह सकता है।
-            speak: { hi: "ऑटोग्रो एक्स में यह है Approved statements। सिर्फ़ वही तथ्य और वादे जो आपका कंटेंट कह सकता है।" }
+          - en: The proof list is this page. Approved statements. The only facts and promises your content may state.
             say_as: { content: noun }
-          - en: Write the statement exactly as it may appear in marketing.
-            hi: बात ठीक वैसे लिखिए जैसे वह मार्केटिंग में दिख सकती है।
-          - en: Add the small print. The checks stop any content that leaves it out.
-            say_as: { content: noun }
-            hi: बारीक शर्त जोड़िए। जो कंटेंट इसे छोड़ दे, जाँच उसे रोक देती है।
-          - en: And give the evidence, a link or a document. Then a person approves it, before the AI may use it.
+            hi: सबूत की सूची यह पेज है। Approved statements। सिर्फ़ यही तथ्य और वादे आपका कंटेंट कह सकता है।
+            speak: { hi: "सबूत की सूची यह पेज है। अप्रूव्ड स्टेटमेंट्स। सिर्फ़ यही तथ्य और वादे आपका कंटेंट कह सकता है।" }
+          - en: Priya wrote this one, with its small print and its evidence. Now it waits for the owner. Only a person can approve a statement, never the AI.
+            hi: यह बात प्रिया ने लिखी है, बारीक शर्त और सबूत के साथ। अब यह मालिक की मंज़ूरी का इंतज़ार कर रही है। किसी बात को मंज़ूरी सिर्फ़ इंसान दे सकता है, AI कभी नहीं।
+            speak: { en: "[Priya](/pɹˈiə/) wrote this one, with its small print and its evidence. Now it waits for the owner. Only a person can approve a statement, never the AI.", hi: "यह बात प्रिया ने लिखी है, बारीक शर्त और सबूत के साथ। अब यह मालिक की मंज़ूरी का इंतज़ार कर रही है। किसी बात को मंज़ूरी सिर्फ़ इंसान दे सकता है, ए आई कभी नहीं।" }
+          - en: No hidden costs is already approved. So the AI team may use it.
             say_as: { use: verb }
-            hi: और सबूत दीजिए, कोई लिंक या दस्तावेज़। फिर कोई इंसान इसे मंज़ूर करता है, उसके बाद ही AI इसका इस्तेमाल कर सकता है।
-            speak: { hi: "और सबूत दीजिए, कोई लिंक या दस्तावेज़। फिर कोई इंसान इसे मंज़ूर करता है, उसके बाद ही ए आई इसका इस्तेमाल कर सकता है।" }
+            hi: No hidden costs को मंज़ूरी मिल चुकी है। इसलिए AI टीम इसका इस्तेमाल कर सकती है।
+            speak: { hi: "नो हिडन कॉस्ट्स को मंज़ूरी मिल चुकी है। इसलिए ए आई टीम इसका इस्तेमाल कर सकती है।" }
+          - en: To add one, write the statement exactly as it may appear in marketing. Then give its evidence.
+            hi: नई बात जोड़ने के लिए, उसे ठीक वैसे लिखिए जैसे वह मार्केटिंग में दिखेगी। फिर उसका सबूत दीजिए।
         steps:
           - { do: ring, target: { text: "The only facts and promises your content may state.", exact: false }, line: 0 }
-          - { do: type, target: { label: Statement }, text: "Free cancellation up to 7 days before travel", line: 1 }
-          - { do: type, target: { label: Required small print (optional) }, text: "T&Cs apply", line: 2 }
-          - { do: type, target: { label: Evidence }, text: "document: Sunrise booking policy 2026", line: 3 }
+          - { do: ring, target: { text: "Free cancellation up to 7 days before travel.", exact: true }, line: 1 }
+          - { do: ring, target: { text: "Small print: T&Cs apply", exact: false }, line: 1 }
+          - { do: hover, target: { role: button, name: Approve, exact: true }, line: 1 }
+          - { do: ring, target: { text: "No hidden costs: the price we quote is the price you pay.", exact: true }, line: 2 }
+          - { do: type, target: { label: Statement, exact: true }, text: "Book by 15 April and save 10% on May family holidays.", line: 3 }
+          - { do: type, target: { label: Evidence, exact: true }, text: "document: May offer sheet 2027", line: 3 }
 
   - id: evaluate
-    title: { en: "When the checks say no", hi: "जब जाँच मना करे" }
+    title: { en: "Watch the checks say no", hi: "देखिए, जाँच कैसे मना करती है" }
     scenes:
-      - id: guardian
-        type: motion
-        motion:
-          template: phone
-          data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "The brand guardian's check", hi: "ब्रांड गार्डियन की जाँच" }
-            handle: AutoGrow X
-            messages:
-              - { from: them, text: { en: "Blocking: “lowest prices guaranteed” is not in your approved statements. Suggested fix: “Free cancellation up to 7 days before travel. T&Cs apply.”", hi: "रुकावट: “सबसे कम दाम की गारंटी” आपकी मंज़ूर बातों में नहीं है। सुझाया सुधार: “यात्रा से 7 दिन पहले तक मुफ़्त कैंसिलेशन। T&Cs apply।”" }, time: "16:05", line: 0 }
-              - { from: us, text: { en: "Use the fix and send it back for revision.", hi: "सुधार लगाओ और दोबारा लिखने भेजो।" }, time: "16:06", line: 2 }
-            callouts:
-              - { icon: search, text: { en: "The rule it breaks", hi: "कौन-सा नियम टूटा" }, line: 0 }
-              - { icon: lightbulb, text: { en: "The exact words, and a fix", hi: "ठीक वही शब्द, और सुधार" }, line: 1 }
-              - { icon: badge-check, text: { en: "You decide what happens", hi: "आगे क्या हो, आप तय करते हैं" }, accent: { en: You decide, hi: आप तय करते हैं }, line: 2 }
-            source: "Example check"
+      - id: the-catch
+        type: app
+        # The draft from the second scene is in the business already (the fixture): Priya wrote
+        # it and sent it for checks. Setup (not shown) only opens it.
+        setup:
+          - { do: goto, route: /studio }
+          - { do: click, target: { role: link, name: Goa with the family this May } }
+          - { do: click, target: { role: link, name: "Version 1: India's No. 1 family holidays" } }
+          - { do: wait, target: { text: Quality checks, exact: true } }
+        caption: { en: "Studio › Quality checks", hi: "Studio › Quality checks" }
         say:
-          - en: Here is what a check can look like. The brand guardian reads every draft against your confirmed guidelines and approved statements. A claim that is not on the list is blocking.
-            hi: जाँच कुछ ऐसी दिख सकती है। ब्रांड गार्डियन हर ड्राफ़्ट को आपकी पक्की गाइडलाइन और मंज़ूर बातों से मिलाता है। जो दावा सूची में नहीं, वह रुकावट है।
-          - en: It quotes the exact words, names the rule they break, and suggests a fix that stays inside your statements.
-            hi: वह ठीक वही शब्द बताता है, वह नियम बताता है जो उन्होंने तोड़ा, और ऐसा सुधार सुझाता है जो आपकी मंज़ूर बातों के अंदर रहे।
-          - en: Then you decide. Take the fix and send it back, or reject the draft. The final yes is still yours.
-            hi: फिर फ़ैसला आपका। सुधार लीजिए और वापस भेजिए, या ड्राफ़्ट नकार दीजिए। आख़िरी हाँ अब भी आपकी है।
-      - id: review
+          - en: Now watch the lists work. Remember that loud draft? Priya sent it for checks. And the verdict. Did not pass the checks. So it cannot be approved.
+            hi: अब देखिए, ये सूचियाँ कैसे काम करती हैं। वह शोर मचाता ड्राफ़्ट याद है? प्रिया ने उसे जाँच के लिए भेजा। और नतीजा। Did not pass the checks। यानी इसे मंज़ूरी मिल ही नहीं सकती।
+            speak: { en: "Now watch the lists work. Remember that loud draft? [Priya](/pɹˈiə/) sent it for checks. And the verdict. Did not pass the checks. So it cannot be approved.", hi: "अब देखिए, ये सूचियाँ कैसे काम करती हैं। वह शोर मचाता ड्राफ़्ट याद है? प्रिया ने उसे जाँच के लिए भेजा। और नतीजा। डिड नॉट पास द चेक्स। यानी इसे मंज़ूरी मिल ही नहीं सकती।" }
+          - en: Here is why. No prohibited terms, failed. It found number one, guaranteed and lowest prices, and it quotes each one.
+            hi: वजह यह रही। No prohibited terms, failed। इसने No. 1, guaranteed और lowest prices पकड़े, और हर एक को ज्यों का त्यों दिखाया।
+            speak: { hi: "वजह यह रही। नो प्रोहिबिटेड टर्म्स, फ़ेल्ड। इसने नंबर वन, गारंटीड और लोएस्ट प्राइसेज़ पकड़े, और हर एक को ज्यों का त्यों दिखाया।" }
+          - en: Figures come from approved claims, failed. Fifty percent off is in no approved statement.
+            hi: Figures come from approved claims, failed। पचास प्रतिशत की छूट किसी भी मंज़ूर बात में नहीं है।
+            speak: { hi: "फ़िगर्स कम फ़्रॉम अप्रूव्ड क्लेम्स, फ़ेल्ड। पचास प्रतिशत की छूट किसी भी मंज़ूर बात में नहीं है।" }
+          - en: And these rule checks are code, not an AI's opinion. The same draft fails the same way, every time.
+            hi: और ये rule checks कोड हैं, किसी AI की राय नहीं। वही ड्राफ़्ट, हर बार, ठीक उसी तरह रुकेगा।
+            speak: { hi: "और ये रूल चेक्स कोड हैं, किसी ए आई की राय नहीं। वही ड्राफ़्ट, हर बार, ठीक उसी तरह रुकेगा।" }
+        steps:
+          - { do: ring, target: { text: Did not pass the checks, exact: true }, line: 0 }
+          - { do: ring, target: { text: "It did not pass the checks, so it cannot be approved.", exact: false }, line: 0 }
+          - { do: scroll, target: { text: Quality checks, exact: true }, line: 1 }
+          - { do: zoom, target: { text: No prohibited terms, exact: true }, scale: 2.6, line: 1 }
+          - { do: ring, target: { text: 'Prohibited term "No. 1"', exact: false }, line: 1 }
+          - { do: ring, target: { text: 'Prohibited term "guaranteed"', exact: false }, line: 1 }
+          - { do: zoom, target: { text: Figures come from approved claims, exact: true }, scale: 2.6, line: 2 }
+          - { do: ring, target: { text: "Figure not in the claims this content names", exact: false }, line: 2 }
+          - { do: zoom, target: { text: Rule checks, exact: true }, scale: 2.6, line: 3 }
+          - { do: ring, target: { text: Did not pass, exact: true }, line: 3 }
+      - id: judge
         type: motion
         motion:
           template: checklist
@@ -199,58 +231,38 @@ chapters:
             items:
               - { icon: search, text: { en: "Open the evidence. Does it say this?", hi: "सबूत खोलिए। क्या उसमें यही लिखा है?" }, tone: do, line: 0 }
               - { icon: calendar, text: { en: "Is it still true, and until when?", hi: "क्या यह अब भी सच है, और कब तक?" }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "Does it need small print?", hi: "क्या इसे बारीक शर्त चाहिए?" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Approving your own statement when someone else can", hi: "कोई और मौजूद हो, फिर भी अपनी ही बात मंज़ूर करना" }, tone: dont, line: 3 }
+              - { icon: notebook-pen, text: { en: "Does it need small print?", hi: "क्या इसे बारीक शर्त चाहिए?" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Approving what you wrote yourself", hi: "अपनी ही लिखी बात को मंज़ूरी देना" }, tone: dont, line: 3 }
         say:
-          - en: Before you approve a statement, open its evidence. Does it really say this?
-            hi: किसी बात को मंज़ूरी देने से पहले, उसका सबूत खोलिए। क्या उसमें सच में यही लिखा है?
-          - en: Is it still true, and until when? An offer that ends in March needs a date.
-            hi: क्या यह अब भी सच है, और कब तक? मार्च में ख़त्म होने वाले ऑफ़र को तारीख़ चाहिए।
-          - en: Does it need small print? If yes, add it, and the checks will insist on it.
-            hi: क्या इसे बारीक शर्त चाहिए? अगर हाँ, तो जोड़िए, और जाँच उसे हर बार माँगेगी।
-          - en: And let someone else approve what you wrote, when another member can. A second pair of eyes is the point.
-            hi: और जो आपने लिखा, उसे मंज़ूरी किसी और को देने दीजिए, जब टीम में कोई और हो। दूसरी नज़र ही असली बात है।
+          - en: The checks only know what you approved. So your yes matters. Before you approve a statement, open its evidence. Does it really say this?
+            hi: जाँच को बस वही पता है जिसे आपने मंज़ूरी दी। इसलिए आपकी हाँ बहुत मायने रखती है। किसी बात को मंज़ूरी देने से पहले, उसका सबूत खोलिए। क्या उसमें सच में यही लिखा है?
+          - en: Is it still true, and until when? An offer that ends on the fifteenth of April needs its end date.
+            hi: क्या यह अब भी सच है, और कब तक? जो ऑफ़र पंद्रह अप्रैल को ख़त्म होता है, उसे आख़िरी तारीख़ चाहिए।
+          - en: Does it need small print? Add it, and the checks will ask for it every time.
+            hi: क्या इसे बारीक शर्त चाहिए? उसे जोड़ दीजिए, और जाँच उसे हर बार माँगेगी।
+          - en: And do not approve what you wrote yourself. A second pair of eyes is the whole point.
+            hi: और अपनी ही लिखी बात को ख़ुद मंज़ूरी मत दीजिए। दूसरी नज़र ही तो असली बात है।
 
   - id: apply
-    title: { en: "Set the never list today", hi: "आज ही “कभी नहीं” की सूची बनाइए" }
+    title: { en: "Two lists, this week", hi: "दो सूचियाँ, इसी हफ़्ते" }
     scenes:
-      - id: never-list
-        type: app
-        route: /guidelines
-        caption: { en: "Brand guidelines › Prohibited terminology", hi: "Brand guidelines › Prohibited terminology" }
-        say:
-          - en: Back in Brand guidelines, open Prohibited terminology, and list the words your AI must never use.
-            say_as: { use: verb }
-            hi: Brand guidelines में वापस, Prohibited terminology खोलिए, और वे शब्द लिखिए जो आपका AI कभी न बोले।
-            speak: { hi: "Brand guidelines में वापस, Prohibited terminology खोलिए, और वे शब्द लिखिए जो आपका ए आई कभी न बोले।" }
-          - en: Approved terminology, the words you do use, is at the top of the list. Confirm both, and the AI and its checks follow them from then on.
-            hi: Approved terminology, यानी आपके अपने शब्द, सूची में सबसे ऊपर है। दोनों को पक्का कीजिए, और उसके बाद AI और उसकी जाँच इन्हीं पर चलते हैं।
-            speak: { hi: "Approved terminology, यानी आपके अपने शब्द, सूची में सबसे ऊपर है। दोनों को पक्का कीजिए, और उसके बाद ए आई और उसकी जाँच इन्हीं पर चलते हैं।" }
-            say_as: { use: verb }
-        steps:
-          - { do: scroll, target: { text: Prohibited terminology, exact: true } }
-          - { do: click, target: { text: Prohibited terminology, exact: true }, line: 0 }
-          - { do: type, target: { label: Prohibited terminology guideline }, text: "cheapest, guaranteed, No. 1, best price", line: 0 }
-          - { do: ring, target: { text: Approved terminology, exact: true }, line: 1 }
-      - id: measure
+      - id: next-steps
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "How you know it works", hi: "कैसे पता चले कि यह काम कर रहा है" }
+            title: { en: "Your two lists, this week", hi: "आपकी दो सूचियाँ, इसी हफ़्ते" }
             steps:
-              - { icon: shield-check, title: { en: "Add three statements", hi: "तीन बातें जोड़ें" }, note: { en: "With evidence", hi: "सबूत के साथ" }, line: 0 }
-              - { icon: circle-pause, title: { en: "Confirm the never list", hi: "“कभी नहीं” पक्का करें" }, note: { en: "Prohibited terminology", hi: "Prohibited terminology" }, line: 0 }
-              - { icon: list-checks, title: { en: "Read each check", hi: "हर जाँच पढ़ें" }, note: { en: "What got blocked, and why", hi: "क्या रुका, और क्यों" }, line: 1 }
-              - { icon: trending-up, title: { en: "Fewer blocks each week", hi: "हर हफ़्ते कम रुकावटें" }, note: { en: "The AI is learning your rules", hi: "AI आपके नियम सीख रहा है" }, best: true, line: 2 }
+              - { icon: shield-check, title: { en: "Confirm your never list", hi: "“कभी नहीं” की सूची पक्की करें" }, note: { en: "Prohibited terminology", hi: "Prohibited terminology" }, line: 0 }
+              - { icon: badge-check, title: { en: "Add three statements", hi: "तीन बातें जोड़ें" }, note: { en: "Each with evidence", hi: "हर एक सबूत के साथ" }, line: 0 }
+              - { icon: list-checks, title: { en: "Read what the checks stop", hi: "देखें, जाँच ने क्या रोका" }, note: { en: "And why", hi: "और क्यों" }, best: true, line: 1 }
+            source: "Example plan"
         say:
-          - en: Start with three statements you can prove, and a confirmed never list.
-            hi: तीन ऐसी बातों से शुरू कीजिए जो आप साबित कर सकें, और एक पक्की “कभी नहीं” सूची से।
-          - en: Then read each check on the drafts that come in. What got blocked, and why?
+          - en: So this week, do two small things. Confirm your never list. And add three statements you can prove, each with its evidence.
+            hi: तो इस हफ़्ते दो छोटे काम कीजिए। अपनी “कभी नहीं” की सूची पक्की कीजिए। और तीन ऐसी बातें जोड़िए जिन्हें आप साबित कर सकें, हर एक अपने सबूत के साथ।
+          - en: Then read what the checks stop, and why. A false promise is now caught before anyone is asked to approve it.
             say_as: { read: present }
-            hi: फिर आने वाले ड्राफ़्ट पर हर जाँच पढ़िए। क्या रुका, और क्यों?
-          - en: If your rules are clear, you will see fewer blocks week after week, and nothing false ever reaches a customer.
-            hi: अगर आपके नियम साफ़ हैं, तो हर हफ़्ते रुकावटें कम दिखेंगी, और कोई झूठी बात कभी ग्राहक तक नहीं पहुँचेगी।
+            hi: फिर देखिए कि जाँच ने क्या रोका, और क्यों। अब झूठा वादा, मंज़ूरी माँगे जाने से पहले ही पकड़ में आ जाता है।
       - id: teaser
         type: motion
         motion:
@@ -259,10 +271,11 @@ chapters:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
               - { text: { en: "No proof, no promise.", hi: "सबूत नहीं, तो वादा नहीं।" }, accent: { en: "No proof", hi: "सबूत नहीं" }, line: 0 }
-              - { text: { en: "Next: one headline, one goal.", hi: "अगला: एक हेडलाइन, एक लक्ष्य।" }, small: true, line: 1 }
+              - { text: { en: "Next: one headline, one goal.", hi: "आगे: एक हेडलाइन, एक लक्ष्य।" }, small: true, line: 1 }
         say:
-          - en: No proof, no promise. Write the rules once, and let the checks hold the line.
-            hi: सबूत नहीं, तो वादा नहीं। नियम एक बार लिखिए, और जाँच को पहरा देने दीजिए।
+          - en: No proof, no promise. Your AI can now be bold, and still be true.
+            hi: सबूत नहीं, तो वादा नहीं। अब आपका AI बेधड़क लिख सकता है, और फिर भी सच ही लिखेगा।
+            speak: { hi: "सबूत नहीं, तो वादा नहीं। अब आपका ए आई बेधड़क लिख सकता है, और फिर भी सच ही लिखेगा।" }
           - en: Next, the fun part. You will brief your AI to write a headline that makes people stop, and moves them toward one clear goal.
-            hi: अगले पाठ में, मज़ेदार हिस्सा। आप अपने AI को ऐसी हेडलाइन लिखने का ब्रीफ़ देंगे जो लोगों को रोक दे, और उन्हें एक साफ़ लक्ष्य की ओर ले जाए।
-            speak: { hi: "अगले पाठ में, मज़ेदार हिस्सा। आप अपने ए आई को ऐसी हेडलाइन लिखने का ब्रीफ़ देंगे जो लोगों को रोक दे, और उन्हें एक साफ़ लक्ष्य की ओर ले जाए।" }
+            hi: आगे, मज़ेदार हिस्सा। आप अपने AI को ऐसी हेडलाइन का ब्रीफ़ देंगे जो लोगों को रोक ले, और उन्हें एक साफ़ लक्ष्य की ओर ले जाए।
+            speak: { hi: "आगे, मज़ेदार हिस्सा। आप अपने ए आई को ऐसी हेडलाइन का ब्रीफ़ देंगे जो लोगों को रोक ले, और उन्हें एक साफ़ लक्ष्य की ओर ले जाए।" }

@@ -5,21 +5,47 @@ title:
   en: "Borrow the idea, never the picture"
   hi: "आइडिया उधार लीजिए, तस्वीर कभी नहीं"
 summary:
-  en: "Show your AI the ads and posts you love, safely. Learn what you may take from a reference and what you must leave, add it as an inspiration in Studio with a clear note, and use only pictures with a recorded right to use."
-  hi: "जो विज्ञापन और पोस्ट आपको पसंद हैं, उन्हें अपने AI को सुरक्षित तरीक़े से दिखाइए। जानिए किसी रेफ़रेंस से क्या ले सकते हैं और क्या छोड़ना है, उसे Studio में साफ़ नोट के साथ इंस्पिरेशन के तौर पर जोड़िए, और सिर्फ़ वही तस्वीरें इस्तेमाल कीजिए जिनका इस्तेमाल का हक़ दर्ज हो।"
+  en: "A jury once made two media companies pay $1.2 million for eight photos taken from Twitter. Online does not mean free. Learn what you may take from a post you love, give it to your AI team as an inspiration with a clear note, and see how the Media library keeps a borrowed photo out of your posts."
+  hi: "एक जूरी ने दो मीडिया कंपनियों से Twitter से ली गई आठ फ़ोटो के लिए 12 लाख डॉलर भरवाए। इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है। जानिए कि जो पोस्ट आपको पसंद है उससे आप क्या ले सकते हैं, उसे साफ़ नोट के साथ inspiration बनाकर अपनी AI टीम को दीजिए, और देखिए कि Media library उधार की फ़ोटो को आपकी पोस्ट से बाहर कैसे रखती है।"
 languages: [en, hi]
-fixture: demo-business
+fixture: academy-ai-post
 music: bright
 narrator: bella
 icon: paintbrush
 sources:
-  - { title: "Pexels License: what is allowed and what is not allowed (pexels.com, read 22 Dec 2026)", url: "https://www.pexels.com/license/" }
+  - { title: "In landmark copyright case, photographer awarded $1.2 million from media companies that lifted images off Twitter (PBS NewsHour, 25 November 2013)", url: "https://www.pbs.org/newshour/nation/in-landmark-copyright-case-photographer-awarded-12-million-from-media-companies-that-lifted-images-o" }
+  - { title: "AutoGrow X Studio Inspirations and Media library (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
-    title: { en: "You saw an ad you love", hi: "आपको एक विज्ञापन बहुत पसंद आया" }
+    title: { en: "Online does not mean free", hi: "इंटरनेट पर है, तो मुफ़्त नहीं" }
     scenes:
       - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "A New York jury, 2013", hi: "न्यूयॉर्क की एक जूरी, 2013" }
+            title: { en: "Eight photos, taken from Twitter", hi: "Twitter से ली गईं आठ फ़ोटो" }
+            prefix: { en: "$", hi: "$" }
+            value: 1.2
+            decimals: 1
+            suffix: { en: " million", hi: " मिलियन" }
+            label: { en: "to be paid to the photographer by two media companies", hi: "दो मीडिया कंपनियों को फ़ोटोग्राफ़र को चुकाने पड़े" }
+            accent: { en: to the photographer, hi: फ़ोटोग्राफ़र को }
+            source: "PBS NewsHour, 25 November 2013 (AFP and Getty Images; photographer Daniel Morel)"
+            line: 0
+        say:
+          - en: Eight photos. One point two million dollars. That is what a New York jury ordered two famous media companies to pay one photographer.
+            hi: आठ फ़ोटो। एक दशमलव दो मिलियन डॉलर, यानी बारह लाख डॉलर। न्यूयॉर्क की एक जूरी ने दो मशहूर मीडिया कंपनियों को एक फ़ोटोग्राफ़र को इतना चुकाने का आदेश दिया।
+          - en: He had posted his pictures of the Haiti earthquake on Twitter. The companies used them. One argued that Twitter's terms allowed it. The court did not agree.
+            say_as: { used: verb }
+            hi: उसने हैती के भूकंप की अपनी तस्वीरें Twitter पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया। एक ने दलील दी कि Twitter की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।
+            speak: { hi: "उसने हैती के भूकंप की अपनी तस्वीरें ट्विटर पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया। एक ने दलील दी कि ट्विटर की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।" }
+          - en: Online does not mean free! So how do you show your AI a picture you love, without taking it?
+            hi: इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने AI को कैसे दिखाएँ?
+            speak: { hi: "इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने ए आई को कैसे दिखाएँ?" }
+      - id: rival
         type: motion
         motion:
           template: phone
@@ -27,212 +53,227 @@ chapters:
             platform: instagram
             format: post
             side: right
-            kicker: { en: "Example: a rival's post", hi: "उदाहरण: किसी प्रतिद्वंद्वी की पोस्ट" }
-            title: { en: "What can you take from this?", hi: "इससे आप क्या ले सकते हैं?" }
-            image: desert
-            overlay: { en: "Main character energy: Jaisalmer edition", hi: "मेन कैरेक्टर एनर्जी: जैसलमेर एडिशन" }
-            handle: dunes.travel.example
+            kicker: { en: "Example post", hi: "उदाहरण पोस्ट" }
+            title: { en: "A rival's post you love", hi: "किसी और की पोस्ट, जो आपको पसंद है" }
+            image: hills
+            overlay: { en: "LEVEL 1: ESCAPE THE CITY", hi: "LEVEL 1: शहर से निकलो" }
+            handle: rival.travels
             likes: "48,210"
-            caption: { en: "Three nights under the stars. Your story starts here.", hi: "सितारों के नीचे तीन रातें। आपकी कहानी यहीं से शुरू।" }
+            caption: { en: "New quest unlocked. Tap to start.", hi: "नया मिशन खुल गया। शुरू करने के लिए टैप कीजिए।" }
             callouts:
-              - { icon: lightbulb, text: { en: "Take: the bold game-style caption", hi: "लीजिए: गेम जैसा बोल्ड कैप्शन" }, accent: { en: Take, hi: लीजिए }, line: 1 }
-              - { icon: circle-pause, text: { en: "Leave: their photo, words and logo", hi: "छोड़िए: उनकी फ़ोटो, शब्द और लोगो" }, accent: { en: Leave, hi: छोड़िए }, line: 2 }
-            source: "Example post, made-up brand"
+              - { icon: lightbulb, text: { en: "The idea: a game-style caption", hi: "आइडिया: गेम जैसा कैप्शन" }, accent: { en: The idea, hi: आइडिया }, line: 1 }
+              - { icon: circle-pause, text: { en: "Their photo, their words, their logo", hi: "उनकी फ़ोटो, उनके शब्द, उनका लोगो" }, line: 2 }
+            source: "Example post"
         say:
-          - en: A rival agency posts this, and it goes viral. Forty eight thousand likes. You want one just like it.
-            hi: कोई दूसरी एजेंसी यह पोस्ट डालती है, और यह वायरल हो जाती है। अड़तालीस हज़ार लाइक्स। आपको भी बिल्कुल ऐसी ही चाहिए।
-          - en: Good instinct. There is a lot to learn here, like that bold, game-style caption over the scene.
-            hi: सोच सही है। इसमें सीखने को बहुत कुछ है, जैसे दृश्य के ऊपर वह बोल्ड, गेम जैसा कैप्शन।
-          - en: But their photo, their words and their logo are not yours to take. So what exactly can you give your AI?
-            hi: पर उनकी फ़ोटो, उनके शब्द और उनका लोगो आपके लेने के लिए नहीं हैं। तो आप अपने AI को आख़िर दे क्या सकते हैं?
-            speak: { hi: "पर उनकी फ़ोटो, उनके शब्द और उनका लोगो आपके लेने के लिए नहीं हैं। तो आप अपने ए आई को आख़िर दे क्या सकते हैं?" }
-      - id: sunrise
-        type: motion
-        motion:
-          template: flow
-          data:
-            title: { en: "Sunrise Holidays' plan", hi: "Sunrise Holidays का प्लान" }
-            steps:
-              - { icon: flame, title: { en: "A post as good as theirs", hi: "उनके जितनी अच्छी पोस्ट" }, note: { en: "The outcome", hi: "नतीजा" }, best: true, line: 0 }
-              - { icon: shield-check, title: { en: "Nothing copied", hi: "कुछ भी नकल नहीं" }, note: { en: "The constraint", hi: "सीमा" }, line: 1 }
-              - { icon: images, title: { en: "Only pictures it may use", hi: "सिर्फ़ इस्तेमाल लायक तस्वीरें" }, note: { en: "The other constraint", hi: "दूसरी सीमा" }, line: 1 }
-            source: "Example business"
-        say:
-          - en: Sunrise Holidays wants a Munnar post that lands as well as that one.
-            hi: Sunrise Holidays मुन्नार की ऐसी पोस्ट चाहता है जो उतना ही असर करे।
-          - en: With two limits. Nothing copied, and only pictures it has the right to use.
-            say_as: { use: verb }
-            hi: दो सीमाओं के साथ। कुछ भी नकल नहीं, और सिर्फ़ वही तस्वीरें जिनके इस्तेमाल का उसे हक़ है।
+          - en: At Sunrise Holidays, Priya has found a rival's post she loves. An empty hill road, and a bold caption, like a video game. Level one, escape the city.
+            hi: Sunrise Holidays में प्रिया को किसी और एजेंसी की एक पोस्ट बहुत पसंद आई है। एक ख़ाली पहाड़ी सड़क, और वीडियो गेम जैसा दमदार कैप्शन। लेवल वन, शहर से निकलो।
+            speak: { en: "At Sunrise Holidays, [Priya](/pɹˈiə/) has found a rival's post she loves. An empty hill road, and a bold caption, like a video game. Level one, escape the city.", hi: "सनराइज़ हॉलिडेज़ में प्रिया को किसी और एजेंसी की एक पोस्ट बहुत पसंद आई है। एक ख़ाली पहाड़ी सड़क, और वीडियो गेम जैसा दमदार कैप्शन। लेवल वन, शहर से निकलो।" }
+          - en: Good instinct. The idea is worth learning from.
+            hi: नज़र अच्छी है। इस आइडिया से सीखा जा सकता है।
+          - en: But their photo, their words and their logo are not hers to take.
+            hi: पर उनकी फ़ोटो, उनके शब्द और उनका लोगो लेने का हक़ प्रिया को नहीं है।
 
   - id: concept
-    title: { en: "Borrow, don't copy", hi: "उधार लीजिए, नकल नहीं" }
+    title: { en: "Borrow, don't copy", hi: "उधार लीजिए, नक़ल मत कीजिए" }
     scenes:
-      - id: borrow-copy
-        type: motion
-        motion:
-          template: compare
-          data:
-            title: { en: "What a reference is for", hi: "रेफ़रेंस किसलिए होता है" }
-            left:
-              label: { en: Copying, hi: नकल }
-              text: { en: "Their photo, their caption, their layout, their logo.", hi: "उनकी फ़ोटो, उनका कैप्शन, उनका लेआउट, उनका लोगो।" }
-              note: { en: "Theirs, and risky", hi: "उनका, और जोखिम भरा" }
-              line: 0
-            right:
-              label: { en: Borrowing, hi: उधार }
-              text: { en: "The idea: a bold, game-style caption. Made with your place, your families, your voice.", hi: "आइडिया: एक बोल्ड, गेम जैसा कैप्शन। आपकी जगह, आपके परिवारों, आपकी आवाज़ के साथ बना।" }
-              accent: { en: "your voice", hi: "आपकी आवाज़" }
-              note: { en: "Yours", hi: "आपका" }
-              line: 1
-            verdict: { text: { en: "Take the idea. Make everything else yours.", hi: "आइडिया लीजिए। बाक़ी सब अपना बनाइए।" }, line: 2 }
-        say:
-          - en: Copying means their photo, their caption, their layout. It is theirs, and it can land you in trouble.
-            hi: नकल का मतलब है उनकी फ़ोटो, उनका कैप्शन, उनका लेआउट। यह उनका है, और आपको मुसीबत में डाल सकता है।
-          - en: Borrowing means taking the idea, a bold, game-style caption, and making it with your own place, your own families, and your own voice.
-            hi: उधार का मतलब है आइडिया लेना, एक बोल्ड, गेम जैसा कैप्शन, और उसे अपनी जगह, अपने परिवारों और अपनी आवाज़ के साथ बनाना।
-          - en: Take the idea. Make everything else yours. That is the line a good creative director never crosses.
-            hi: आइडिया लीजिए। बाक़ी सब अपना बनाइए। यही वह रेखा है जिसे एक अच्छा क्रिएटिव डायरेक्टर कभी पार नहीं करता।
-      - id: free-is-not-anything
+      - id: take-leave
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "Even free photos have rules", hi: "मुफ़्त फ़ोटो के भी नियम हैं" }
+            title: { en: "From a post you love", hi: "जो पोस्ट आपको पसंद है, उससे" }
             items:
-              - { icon: badge-check, text: { en: "Free to use, and you may change them", hi: "इस्तेमाल मुफ़्त, और बदल भी सकते हैं" }, tone: do, line: 0 }
-              - { icon: users, text: { en: "Don't imply endorsement by people or brands in the picture", hi: "तस्वीर के लोगों या ब्रांड से समर्थन का इशारा नहीं" }, accent: { en: endorsement, hi: समर्थन }, tone: dont, line: 1 }
-              - { icon: circle-pause, text: { en: "Don't show identifiable people in a bad light", hi: "पहचाने जा सकने वाले लोगों को बुरी तरह नहीं दिखाना" }, tone: dont, line: 2 }
-              - { icon: shield-check, text: { en: "Don't make them part of your logo or business name", hi: "उन्हें अपने लोगो या बिज़नेस के नाम का हिस्सा नहीं बनाना" }, tone: dont, line: 3 }
-            source: "Pexels License, pexels.com"
+              - { icon: lightbulb, text: { en: "Take the idea", hi: "आइडिया लीजिए" }, accent: { en: idea, hi: आइडिया }, tone: do, line: 0 }
+              - { icon: list-checks, text: { en: "Take the format or the hook", hi: "फ़ॉर्मैट या हुक लीजिए" }, tone: do, line: 0 }
+              - { icon: images, text: { en: "Their photo", hi: "उनकी फ़ोटो" }, tone: dont, line: 1 }
+              - { icon: message-quote, text: { en: "Their words", hi: "उनके शब्द" }, tone: dont, line: 1 }
+              - { icon: badge-check, text: { en: "Their logo or characters", hi: "उनका लोगो या किरदार" }, tone: dont, line: 1 }
         say:
-          - en: Even free photos come with rules. Take the Pexels licence. Its photos are free to use, and you may change them.
-            say_as: { use: verb }
-            speak: { en: "Even free photos come with rules. Take the [Pexels](/pˈɛksəlz/) licence. Its photos are free to use, and you may change them." }
-            hi: मुफ़्त फ़ोटो के साथ भी नियम आते हैं। Pexels का लाइसेंस लीजिए। उसकी फ़ोटो इस्तेमाल करना मुफ़्त है, और आप उन्हें बदल भी सकते हैं।
-          - en: But it says, do not imply that people or brands in the picture endorse your product.
-            hi: पर वह कहता है, यह इशारा मत कीजिए कि तस्वीर के लोग या ब्रांड आपके प्रोडक्ट का समर्थन करते हैं।
-          - en: Identifiable people may not appear in a bad light.
-            hi: पहचाने जा सकने वाले लोगों को बुरी तरह या अपमानजनक ढंग से नहीं दिखाया जा सकता।
-          - en: And you may not use them as part of your trade mark or business name. Free does not mean anything goes.
-            say_as: { use: verb }
-            hi: और आप उन्हें अपने ट्रेडमार्क या बिज़नेस के नाम का हिस्सा नहीं बना सकते। मुफ़्त का मतलब यह नहीं कि सब चलता है।
+          - en: Here is the line. You may take the idea. The format, the hook, the kind of joke.
+            hi: लकीर यह है। आइडिया आप ले सकते हैं। फ़ॉर्मैट, हुक, मज़ाक़ का अंदाज़।
+          - en: You leave their photo, their words, and their logo or characters. Those belong to someone.
+            hi: उनकी फ़ोटो, उनके शब्द, और उनका लोगो या किरदार आप छोड़ देते हैं। ये किसी की मिल्कियत हैं।
+          - en: So Priya's test is simple. The game-style caption? Take it. The photo of the road? Leave it. Take the idea. Make everything else yours.
+            hi: तो प्रिया की कसौटी सीधी है। गेम जैसा कैप्शन? ले लीजिए। सड़क की फ़ोटो? छोड़ दीजिए। आइडिया लीजिए। बाक़ी सब अपना बनाइए।
+            speak: { en: "So [Priya](/pɹˈiə/)'s test is simple. The game-style caption? Take it. The photo of the road? Leave it. Take the idea. Make everything else yours." }
 
   - id: direct
     title: { en: "Show the AI, and say what to take", hi: "AI को दिखाइए, और बताइए क्या लेना है" }
     scenes:
+      - id: inspirations
+        type: app
+        route: /studio
+        # Added in setup (not shown) through the page's own forms: two ideas, and the rival's
+        # photo kept as a reference (a sample picture stands in for it).
+        setup:
+          - { do: type, target: { label: A link or an idea }, text: "Bold game-style caption over a travel scene" }
+          - { do: select, target: { label: Where it comes from }, option: "Something trending" }
+          - { do: type, target: { label: What to take from it (optional) }, text: "Only the bold caption idea. Our place, our voice." }
+          - { do: click, target: { role: button, name: Add it } }
+          - { do: wait, target: { testid: inspiration } }
+          - { do: type, target: { label: A link or an idea }, text: "A bookshop's staff picks post" }
+          - { do: select, target: { label: Where it comes from }, option: "From another industry" }
+          - { do: type, target: { label: What to take from it (optional) }, text: "Only the staff picks format. Our team's favourite stays." }
+          - { do: click, target: { role: button, name: Add it } }
+          - { do: wait, target: { text: "Only the staff picks format. Our team's favourite stays.", exact: true } }
+          - { do: upload, target: { label: Choose a picture }, file: assets/generated/misty-hill-road-at-sunrise.jpg }
+          - { do: type, target: { label: What it is }, text: "A rival agency's hill road photo" }
+          - { do: select, target: { label: Where it comes from }, option: "A competitor's post" }
+          - { do: type, target: { label: What to take from it (optional) }, text: "Only the idea: an empty road at sunrise. Not the photo." }
+          - { do: click, target: { role: button, name: Add the picture } }
+          - { do: wait, target: { text: "Tick it when you ask your AI team for a post.", exact: false } }
+        caption: { en: "Studio › Inspirations", hi: "Studio › Inspirations" }
+        say:
+          - en: AutoGrow X has a place for this. Inspirations, in Studio. Your AI team is told to cover each one you tick, in your own voice, and without copying anyone.
+            hi: AutoGrow X में इसके लिए एक जगह है। Studio में Inspirations। आप जिस पर टिक लगाते हैं, आपकी AI टीम को उसे शामिल करने को कहा जाता है, आपकी अपनी आवाज़ में, और किसी की नक़ल किए बिना।
+            speak: { hi: "ऑटोग्रो एक्स में इसके लिए एक जगह है। स्टूडियो में इंस्पिरेशन्स। आप जिस पर टिक लगाते हैं, आपकी ए आई टीम को उसे शामिल करने को कहा जाता है, आपकी अपनी आवाज़ में, और किसी की नक़ल किए बिना।" }
+          - en: Priya dropped the rival's photo here, and wrote what to take from it. Only the idea. An empty road at sunrise. Not the photo.
+            hi: प्रिया ने उस एजेंसी की फ़ोटो यहाँ डाली, और लिखा कि इससे क्या लेना है। सिर्फ़ आइडिया। सूर्योदय के समय एक ख़ाली सड़क। फ़ोटो नहीं।
+            speak: { en: "[Priya](/pɹˈiə/) dropped the rival's photo here, and wrote what to take from it. Only the idea. An empty road at sunrise. Not the photo." }
+        steps:
+          - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 0 }
+          - { do: ring, target: { text: "without copying anyone", exact: false }, line: 0 }
+          - { do: scroll, target: { text: "Only the idea: an empty road at sunrise. Not the photo.", exact: true }, line: 1 }
+          - { do: ring, target: { text: "Only the idea: an empty road at sunrise. Not the photo.", exact: true }, line: 1 }
+      - id: add-idea
+        type: app
+        caption: { en: "Inspirations › What to take from it", hi: "Inspirations › What to take from it" }
+        say:
+          - en: Add an idea the same way. First, say what it is. A packing list, as a checklist post.
+            hi: कोई आइडिया भी इसी तरह जोड़िए। पहले बताइए कि वह क्या है। पैकिंग लिस्ट, चेकलिस्ट पोस्ट के रूप में।
+          - en: Then where it comes from. A competitor, another industry, a trend, or one of your own.
+            hi: फिर यह कि वह कहाँ से आया। कोई प्रतियोगी, कोई और इंडस्ट्री, कोई ट्रेंड, या आपकी अपनी कोई पोस्ट।
+          - en: Then the most important box. What to take from it. Name one thing. The format, the hook, or the look.
+            hi: फिर सबसे ज़रूरी ख़ाना। What to take from it। कोई एक चीज़ लिखिए। फ़ॉर्मैट, हुक, या लुक।
+            speak: { hi: "फिर सबसे ज़रूरी ख़ाना। व्हाट टू टेक फ़्रॉम इट। कोई एक चीज़ लिखिए। फ़ॉर्मैट, हुक, या लुक।" }
+        steps:
+          - { do: scroll, target: { label: A link or an idea }, line: 0 }
+          - { do: type, target: { label: A link or an idea }, text: "A packing list as a checklist post", line: 0 }
+          - { do: select, target: { label: Where it comes from }, option: "From another industry", line: 1 }
+          - { do: type, target: { label: What to take from it (optional) }, text: "Only the checklist format. Our trips, our words.", line: 2 }
       - id: weak-strong
         type: motion
         motion:
           template: compare
           data:
-            title: { en: "Two ways to hand over a reference", hi: "रेफ़रेंस सौंपने के दो तरीक़े" }
+            title: { en: "Two notes on the same reference", hi: "एक ही रेफ़रेंस पर दो नोट" }
             left:
               label: { en: Vague, hi: अधूरा }
-              text: { en: "“Make one like this.”", hi: "“ऐसी ही एक बनाओ।”" }
-              note: { en: "Invites a copy", hi: "नकल को न्योता" }
+              text: { en: "“Make one like this.”", hi: "“ऐसी ही एक बना दीजिए।”" }
+              note: { en: "An invitation to copy", hi: "नक़ल का न्योता" }
               line: 0
             right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“Take the bold caption over a game-style scene. Use Munnar, a family, our voice. Not their photo, words or logo.”", hi: "“गेम जैसे दृश्य पर बोल्ड कैप्शन वाला आइडिया लो। मुन्नार, एक परिवार, हमारी आवाज़। उनकी फ़ोटो, शब्द या लोगो नहीं।”" }
-              accent: { en: "Take the bold caption", hi: "बोल्ड कैप्शन वाला आइडिया" }
+              label: { en: Directed, hi: दिशा के साथ }
+              text: { en: "“Take only the bold, game-style caption. Make it with Munnar, our own picture and our voice. Leave their photo, their words and their logo.”", hi: "“सिर्फ़ गेम जैसा दमदार कैप्शन लीजिए। उसे मुन्नार, हमारी अपनी तस्वीर और हमारी आवाज़ के साथ बनाइए। उनकी फ़ोटो, उनके शब्द और उनका लोगो छोड़ दीजिए।”" }
+              accent: { en: "Leave their photo, their words and their logo", hi: "उनकी फ़ोटो, उनके शब्द और उनका लोगो छोड़ दीजिए" }
               line: 1
-            verdict: { text: { en: "Name what to take, and what to leave", hi: "बताइए क्या लेना है, और क्या छोड़ना है" }, line: 2 }
-            source: "Example note"
+            verdict: { text: { en: "Say what to take. Say what to leave.", hi: "बताइए क्या लेना है। बताइए क्या छोड़ना है।" }, line: 2 }
+            source: "Example notes"
         say:
-          - en: When you hand your AI a reference, make one like this invites a copy.
-            hi: जब आप AI को कोई रेफ़रेंस देते हैं, तो “ऐसी ही एक बनाओ” कहना नकल को न्योता है।
-            speak: { hi: "जब आप ए आई को कोई रेफ़रेंस देते हैं, तो “ऐसी ही एक बनाओ” कहना नकल को न्योता है।" }
-          - en: A directed note names the one thing to take, the bold caption over a game-style scene, and what to make it with. Munnar, a family, your voice.
-            hi: साफ़ नोट वह एक चीज़ बताता है जो लेनी है, गेम जैसे दृश्य पर बोल्ड कैप्शन, और उसे किसके साथ बनाना है। मुन्नार, एक परिवार, आपकी आवाज़।
-          - en: And it says out loud what to leave. Their photo, their words, their logo.
-            hi: और साफ़-साफ़ बताता है कि क्या छोड़ना है। उनकी फ़ोटो, उनके शब्द, उनका लोगो।
-      - id: inspirations
+          - en: The note decides everything. Make one like this, is an invitation to copy.
+            hi: सब कुछ नोट पर टिका है। ऐसी ही एक बना दीजिए, यह तो नक़ल का न्योता है।
+          - en: A directed note names the one thing to take, the bold, game-style caption. And what to make it with. Munnar, your own picture, your voice.
+            hi: दिशा वाला नोट वह एक चीज़ बताता है जो लेनी है, गेम जैसा दमदार कैप्शन। और यह भी कि उसे किससे बनाना है। मुन्नार, आपकी अपनी तस्वीर, आपकी आवाज़।
+          - en: And it says out loud what to leave.
+            hi: और वह साफ़ शब्दों में बताता है कि क्या छोड़ना है।
+      - id: tick
         type: app
         route: /studio
-        caption: { en: "Studio › Inspirations", hi: "Studio › Inspirations" }
+        caption: { en: "Studio › Make a post for me", hi: "Studio › Make a post for me" }
         say:
-          - en: In AutoGrow X, this is Inspirations in Studio. Your AI team is told to cover each one you tick, in your own voice and without copying anyone.
-            hi: AutoGrow X में यह Studio का Inspirations हिस्सा है। आप जिन्हें चुनें, आपकी AI टीम को उन्हें आपकी अपनी आवाज़ में, किसी की नकल किए बिना अपनाने को कहा जाता है।
-            speak: { hi: "ऑटोग्रो एक्स में यह Studio का Inspirations हिस्सा है। आप जिन्हें चुनें, आपकी ए आई टीम को उन्हें आपकी अपनी आवाज़ में, किसी की नकल किए बिना अपनाने को कहा जाता है।" }
-          - en: Describe the idea, and say where it comes from, here a competitor's post.
-            hi: आइडिया बताइए, और यह कि वह कहाँ से आया, यहाँ किसी प्रतिद्वंद्वी की पोस्ट।
-          - en: Then, in What to take from it, write the one thing to borrow.
-            hi: फिर What to take from it में, वह एक चीज़ लिखिए जो उधार लेनी है।
+          - en: When you ask for a post, tick the inspirations it should cover. Up to five.
+            hi: जब आप पोस्ट बनवाएँ, तो उन inspirations पर टिक लगाइए जो उसमें शामिल होनी चाहिए। ज़्यादा से ज़्यादा पाँच।
+            speak: { hi: "जब आप पोस्ट बनवाएँ, तो उन इंस्पिरेशन्स पर टिक लगाइए जो उसमें शामिल होनी चाहिए। ज़्यादा से ज़्यादा पाँच।" }
+          - en: Your AI writer is given each one, with your note on what to take. Leave the note empty, and it is told only this. Take its idea and tone. So always write the note.
+            hi: आपके AI राइटर को हर inspiration आपके नोट के साथ मिलती है, कि उससे क्या लेना है। नोट ख़ाली छोड़ेंगे, तो उसे बस इतना कहा जाता है। इसका आइडिया और लहजा लीजिए। इसलिए नोट हमेशा लिखिए।
+            speak: { hi: "आपके ए आई राइटर को हर इंस्पिरेशन आपके नोट के साथ मिलती है, कि उससे क्या लेना है। नोट ख़ाली छोड़ेंगे, तो उसे बस इतना कहा जाता है। इसका आइडिया और लहजा लीजिए। इसलिए नोट हमेशा लिखिए।" }
         steps:
-          - { do: scroll, target: { role: heading, name: Inspirations, exact: true } }
-          - { do: ring, target: { text: "without copying anyone", exact: false }, line: 0 }
-          - { do: type, target: { label: A link or an idea }, text: "Bold game-style caption over a travel scene", line: 1 }
-          - { do: select, target: { label: Where it comes from }, option: "A competitor's post", line: 1 }
-          - { do: type, target: { label: What to take from it (optional) }, text: "Only the bold caption idea. Our place, our families, our voice.", line: 2 }
+          - { do: ring, target: { text: Make it cover (up to five), exact: true }, line: 0 }
+          - { do: click, target: { role: checkbox, name: Bold game-style caption over a travel scene }, line: 0 }
+          - { do: click, target: { role: checkbox, name: "A rival agency's hill road photo" }, line: 1 }
 
   - id: evaluate
-    title: { en: "Check before it goes out", hi: "बाहर जाने से पहले जाँचिए" }
+    title: { en: "The photo stays a reference", hi: "फ़ोटो सिर्फ़ रेफ़रेंस रहती है" }
     scenes:
-      - id: checks
+      - id: library
+        type: app
+        route: /assets
+        # Two demo pictures made in setup (not shown), so the library shows both kinds.
+        setup:
+          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Cottage at dusk" }
+          - { do: type, target: { label: Describe the image }, text: "Cottage at dusk, warm windows among pine trees, a calm evening" }
+          - { do: click, target: { role: button, name: Generate, exact: true } }
+          - { do: wait, target: { text: 'Made "Cottage at dusk".', exact: false } }
+          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Balcony chai at dawn" }
+          - { do: type, target: { label: Describe the image }, text: "Chai on a cottage balcony: a clay cup of chai and a folded blanket on a wooden railing, mist lifting off the tea hills behind, early morning light, calm" }
+          - { do: click, target: { role: button, name: Generate, exact: true } }
+          - { do: wait, target: { text: 'Made "Balcony chai at dawn".', exact: false } }
+        caption: { en: "Create › Media library", hi: "Create › Media library" }
+        say:
+          - en: Now the proof that the photo stays a reference. Open the Media library. Every file needs a recorded right to use, before content can show it.
+            say_as: { use: noun, content: noun }
+            hi: अब इसका सबूत कि फ़ोटो सिर्फ़ रेफ़रेंस रहती है। Media library खोलिए। कंटेंट में दिखने से पहले, हर फ़ाइल के लिए right to use दर्ज होना ज़रूरी है।
+            speak: { hi: "अब इसका सबूत कि फ़ोटो सिर्फ़ रेफ़रेंस रहती है। मीडिया लाइब्रेरी खोलिए। कंटेंट में दिखने से पहले, हर फ़ाइल के लिए राइट टू यूज़ दर्ज होना ज़रूरी है।" }
+          - en: The pictures Sunrise made say, OK to use. The rival's photo says, No right to use. So the checks refuse it in a post.
+            say_as: { use: verb, refuse: verb }
+            hi: Sunrise की अपनी बनाई तस्वीरों पर लिखा है, OK to use। उस एजेंसी की फ़ोटो पर लिखा है, No right to use। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।
+            speak: { hi: "सनराइज़ की अपनी बनाई तस्वीरों पर लिखा है, ओके टू यूज़। उस एजेंसी की फ़ोटो पर लिखा है, नो राइट टू यूज़। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।" }
+          - en: Need a real photo? Search the free libraries. Only files you may use in ads and change are shown, and the credit is saved with each one.
+            say_as: { use: verb }
+            hi: असली फ़ोटो चाहिए? Search free libraries पर जाइए। वहाँ सिर्फ़ वही फ़ाइलें दिखती हैं जिन्हें आप विज्ञापनों में लगा सकते हैं और बदल सकते हैं, और हर फ़ाइल के साथ उसका क्रेडिट सेव होता है।
+            speak: { hi: "असली फ़ोटो चाहिए? सर्च फ़्री लाइब्रेरीज़ पर जाइए। वहाँ सिर्फ़ वही फ़ाइलें दिखती हैं जिन्हें आप विज्ञापनों में लगा सकते हैं और बदल सकते हैं, और हर फ़ाइल के साथ उसका क्रेडिट सेव होता है।" }
+        steps:
+          - { do: ring, target: { text: "needs a recorded right to use before content can show it", exact: false }, line: 0 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("OK to use")' }, line: 1 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("No right to use")' }, line: 1 }
+          - { do: scroll, y: 200, line: 2 }
+          - { do: ring, target: { text: "Only files you may use in ads and change are shown", exact: false }, line: 2 }
+      - id: judge
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "Four checks on any post made from a reference", hi: "रेफ़रेंस से बनी हर पोस्ट पर चार जाँच" }
+            title: { en: "Before the post goes out", hi: "पोस्ट जाने से पहले" }
             items:
-              - { icon: search, text: { en: "Put them side by side: is it too close?", hi: "दोनों साथ रखिए: बहुत मिलती तो नहीं?" }, tone: do, line: 0 }
-              - { icon: shield-check, text: { en: "No logo, character or brand that isn't yours", hi: "कोई लोगो, किरदार या ब्रांड नहीं जो आपका न हो" }, tone: do, line: 1 }
-              - { icon: images, text: { en: "Every picture has a recorded right to use", hi: "हर तस्वीर के इस्तेमाल का हक़ दर्ज है" }, accent: { en: right to use, hi: इस्तेमाल का हक़ }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "A real person shown without their permission", hi: "किसी असली इंसान को उसकी इजाज़त के बिना दिखाना" }, tone: dont, line: 3 }
+              - { icon: search, text: { en: "Side by side: would a stranger call it a copy?", hi: "साथ रखकर देखिए: क्या कोई अनजान इसे नक़ल कहेगा?" }, accent: { en: Side by side, hi: साथ रखकर देखिए }, tone: do, line: 0 }
+              - { icon: badge-check, text: { en: "No logo, character or brand that is not yours", hi: "ऐसा कोई लोगो, किरदार या ब्रांड नहीं जो आपका न हो" }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "Every picture has a right to use", hi: "हर तस्वीर का right to use दर्ज है" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "A real person shown without their yes", hi: "किसी असली इंसान को उसकी हाँ के बिना दिखाना" }, tone: dont, line: 3 }
         say:
           - en: When the post comes back, put it next to the reference. If a stranger would call it a copy, send it back.
-            hi: जब पोस्ट वापस आए, उसे रेफ़रेंस के बगल में रखिए। अगर कोई अनजान व्यक्ति इसे नकल कहे, तो वापस भेज दीजिए।
-          - en: Check for any logo, character or brand that is not yours, and any hint of a partnership you do not have.
-            hi: जाँचिए कि कोई ऐसा लोगो, किरदार या ब्रांड तो नहीं जो आपका न हो, या ऐसी किसी साझेदारी का इशारा जो है ही नहीं।
-          - en: Every picture in it needs a recorded right to use.
+            hi: जब पोस्ट बनकर आए, उसे रेफ़रेंस के साथ रखकर देखिए। अगर कोई अनजान इसे नक़ल कहेगा, तो वापस भेजिए।
+          - en: Look for any logo, character or brand that is not yours.
+            hi: देखिए कि इसमें ऐसा कोई लोगो, किरदार या ब्रांड तो नहीं जो आपका न हो।
+          - en: Every picture in it needs its right to use.
             say_as: { use: noun }
-            hi: इसकी हर तस्वीर के इस्तेमाल का हक़ दर्ज होना चाहिए।
-          - en: And never show a real person, a customer or a stranger, without their permission.
-            hi: और किसी असली इंसान को, चाहे ग्राहक हो या अनजान, उसकी इजाज़त के बिना कभी मत दिखाइए।
-      - id: rights
-        type: app
-        route: /assets
-        caption: { en: "Create › Media library › Right to use", hi: "Create › Media library › Right to use" }
-        say:
-          - en: In the Media library, every file needs a recorded right to use before content can show it.
-            say_as: { use: noun, content: noun }
-            hi: Media library में, किसी भी फ़ाइल को कंटेंट में दिखाने से पहले उसके इस्तेमाल का हक़ दर्ज होना चाहिए।
-          - en: Filter by Right to use to see what is OK to use, what ends soon, and what has no right to use at all.
-            say_as: { use: noun }
-            hi: Right to use से फ़िल्टर करके देखिए कि क्या इस्तेमाल के लिए ठीक है, किसका हक़ जल्दी ख़त्म हो रहा है, और किसका कोई हक़ ही नहीं।
-          - en: And free libraries such as Pexels show only files you may use in ads and change, with the credit saved with each one.
-            say_as: { use: verb }
-            speak: { en: "And free libraries such as [Pexels](/pˈɛksəlz/) show only files you may use in ads and change, with the credit saved with each one." }
-            hi: और Pexels जैसी मुफ़्त लाइब्रेरी सिर्फ़ वही फ़ाइलें दिखाती हैं जिन्हें आप विज्ञापनों में इस्तेमाल कर सकें और बदल सकें, हर एक के साथ उसका क्रेडिट सेव रहता है।
-        steps:
-          - { do: ring, target: { text: "needs a recorded right to use before content can show it", exact: false }, line: 0 }
-          - { do: ring, target: { label: Right to use }, line: 1 }
-          - { do: scroll, target: { role: heading, name: "Free photos, videos and sounds" } }
-          - { do: ring, target: { text: "Only files you may use in ads and change are shown", exact: false }, line: 2 }
+            hi: इसकी हर तस्वीर का right to use दर्ज होना चाहिए।
+            speak: { hi: "इसकी हर तस्वीर का राइट टू यूज़ दर्ज होना चाहिए।" }
+          - en: And never show a real person, a customer or a stranger, without their yes.
+            hi: और किसी असली इंसान को, चाहे ग्राहक हो या अनजान, उसकी हाँ के बिना कभी मत दिखाइए।
 
   - id: apply
     title: { en: "Your safe creative routine", hi: "आपका सुरक्षित क्रिएटिव रूटीन" }
     scenes:
-      - id: routine
+      - id: next-steps
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "Reference to post, safely", hi: "रेफ़रेंस से पोस्ट तक, सुरक्षित" }
+            title: { en: "This week: one borrowed idea", hi: "इस हफ़्ते: एक उधार का आइडिया" }
             steps:
-              - { icon: lightbulb, title: { en: "Add the inspiration", hi: "इंस्पिरेशन जोड़ें" }, note: { en: "With what to take", hi: "क्या लेना है, साथ में" }, line: 0 }
-              - { icon: sparkles, title: { en: "Tick it for a post", hi: "पोस्ट के लिए चुनें" }, note: { en: "Your AI team makes it", hi: "AI टीम बनाती है" }, line: 0 }
-              - { icon: search, title: { en: "Side by side check", hi: "साथ रखकर जाँच" }, note: { en: "Too close? Send back", hi: "बहुत मिलती? वापस" }, line: 1 }
-              - { icon: badge-check, title: { en: "Approve", hi: "मंज़ूरी" }, note: { en: "Rights recorded", hi: "हक़ दर्ज" }, best: true, line: 1 }
-              - { icon: trending-up, title: { en: "Compare results", hi: "नतीजे मिलाएँ" }, note: { en: "Against your usual posts", hi: "अपनी आम पोस्ट से" }, line: 2 }
+              - { icon: lightbulb, title: { en: "Add one inspiration", hi: "एक inspiration जोड़ें" }, note: { en: "With what to take", hi: "क्या लेना है, यह लिखकर" }, line: 0 }
+              - { icon: list-checks, title: { en: "Tick it for a post", hi: "पोस्ट के लिए टिक लगाएँ" }, note: { en: "Make it cover", hi: "Make it cover" }, line: 0 }
+              - { icon: search, title: { en: "Check side by side", hi: "साथ रखकर जाँचें" }, note: { en: "Idea yes, copy no", hi: "आइडिया हाँ, नक़ल नहीं" }, line: 1 }
+              - { icon: trending-up, title: { en: "Compare the numbers", hi: "आँकड़े मिलाएँ" }, note: { en: "Against your usual posts", hi: "अपनी आम पोस्ट से" }, best: true, line: 2 }
+            source: "Example plan"
         say:
-          - en: So here is your routine. Add the reference as an inspiration, with what to take, and tick it when you ask for a post.
-            hi: तो यह रहा आपका रूटीन। रेफ़रेंस को इंस्पिरेशन के तौर पर जोड़िए, क्या लेना है उसके साथ, और पोस्ट माँगते समय उसे चुनिए।
-          - en: Check the result side by side, and approve only when every picture has its right to use.
-            hi: नतीजे को साथ रखकर जाँचिए, और तभी मंज़ूरी दीजिए जब हर तस्वीर के इस्तेमाल का हक़ हो।
-            say_as: { use: noun }
-          - en: Then compare it with your usual posts on the number that post was meant to move. If the borrowed idea wins, it becomes part of your own style.
-            hi: फिर उसे अपनी आम पोस्ट से उस आँकड़े पर मिलाइए जिसे बढ़ाने के लिए वह बनी थी। अगर उधार का आइडिया जीतता है, तो वह आपके अपने स्टाइल का हिस्सा बन जाता है।
+          - en: So this week, add one inspiration, with what to take from it, and tick it when you ask for a post.
+            hi: तो इस हफ़्ते, एक inspiration जोड़िए, यह लिखकर कि उससे क्या लेना है, और पोस्ट बनवाते समय उस पर टिक लगाइए।
+            speak: { hi: "तो इस हफ़्ते, एक इंस्पिरेशन जोड़िए, यह लिखकर कि उससे क्या लेना है, और पोस्ट बनवाते समय उस पर टिक लगाइए।" }
+          - en: Check the result side by side with the reference.
+            hi: जो बनकर आए, उसे रेफ़रेंस के साथ रखकर जाँचिए।
+          - en: Then compare it with your usual posts, on the number that post was meant to move. If the borrowed idea wins, it becomes part of your own style.
+            hi: फिर उसे अपनी आम पोस्ट से मिलाइए, उसी आँकड़े पर जिसे बढ़ाना उस पोस्ट का काम था। अगर उधार का आइडिया जीतता है, तो वह आपके अपने स्टाइल का हिस्सा बन जाता है।
       - id: teaser
         type: motion
         motion:
@@ -241,12 +282,11 @@ chapters:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
               - { text: { en: "Borrow the idea.", hi: "आइडिया उधार लीजिए।" }, line: 0 }
-              - { text: { en: "Make it yours.", hi: "उसे अपना बनाइए।" }, accent: { en: yours, hi: अपना }, line: 0 }
-              - { text: { en: "Next: the right video for your goal.", hi: "अगला: आपके लक्ष्य के लिए सही वीडियो।" }, small: true, line: 1 }
+              - { text: { en: "Never the picture.", hi: "तस्वीर कभी नहीं।" }, accent: { en: "Never", hi: "कभी नहीं" }, line: 0 }
+              - { text: { en: "Next: which video suits your goal?", hi: "आगे: आपके लक्ष्य के लिए कौन-सा वीडियो?" }, small: true, line: 1 }
         say:
-          - en: Borrow the idea. Make it yours. And keep a record of the right to use every picture.
-            say_as: { use: noun, record: noun }
-            hi: आइडिया उधार लीजिए। उसे अपना बनाइए। और हर तस्वीर के इस्तेमाल के हक़ का रिकॉर्ड रखिए।
+          - en: Borrow the idea. Never the picture. Eight photos once cost one point two million dollars.
+            hi: आइडिया उधार लीजिए। तस्वीर कभी नहीं। आठ फ़ोटो एक बार बारह लाख डॉलर की पड़ी थीं।
           - en: Next, pictures start to move. You will ask AI which kind of video suits your goal, before anyone films a single second.
-            hi: अगले पाठ में, तस्वीरें चलने लगेंगी। आप AI से पूछेंगे कि कौन-सा वीडियो आपके लक्ष्य के लिए सही है, किसी के एक सेकंड भी फ़िल्माने से पहले।
-            speak: { hi: "अगले पाठ में, तस्वीरें चलने लगेंगी। आप ए आई से पूछेंगे कि कौन-सा वीडियो आपके लक्ष्य के लिए सही है, किसी के एक सेकंड भी फ़िल्माने से पहले।" }
+            hi: आगे, तस्वीरें चलने लगती हैं। आप AI से पूछेंगे कि आपके लक्ष्य के लिए किस तरह का वीडियो सही है, इससे पहले कि कोई एक सेकंड भी शूट करे।
+            speak: { hi: "आगे, तस्वीरें चलने लगती हैं। आप ए आई से पूछेंगे कि आपके लक्ष्य के लिए किस तरह का वीडियो सही है, इससे पहले कि कोई एक सेकंड भी शूट करे।" }

@@ -2,13 +2,14 @@ format: 1
 id: academy-plan-for-your-stage
 kind: academy
 title:
-  en: "A plan that fits where you are"
-  hi: "ऐसी योजना जो आपके दौर पर फ़िट हो"
+  en: "Same goal, opposite plans"
+  hi: "लक्ष्य एक, योजनाएँ उलटी"
+title_speak: { en: "[Same](/ssˈAm/) goal, opposite plans." }
 summary:
-  en: "A new business and an old one need opposite plans, even for the same goal. Tell the AI planner your stage in a few plain rules, ask for only as much as you can review, and check every entry's goal, number and reason before you approve the month."
-  hi: "नए और पुराने बिज़नेस को उलटी योजनाएँ चाहिए, लक्ष्य एक हो तब भी। AI प्लानर को कुछ सीधे नियमों में अपना दौर बताइए, उतना ही माँगिए जितना आप जाँच सकें, और महीने को मंज़ूरी देने से पहले हर एंट्री का लक्ष्य, आँकड़ा और वजह जाँचिए।"
+  en: "A new business and an old one need opposite plans, even for the same goal. Tell the AI planner your stage in a few plain rules, ask for only as much as you can check, and read every entry's goal, number and reason before you approve the month."
+  hi: "नए और पुराने बिज़नेस को उलटी योजनाएँ चाहिए, लक्ष्य एक हो तब भी। AI प्लानर को कुछ सीधे नियमों में अपना दौर बताइए, उतना ही माँगिए जितना आप जाँच सकें, और महीने को मंज़ूरी देने से पहले हर एंट्री का लक्ष्य, आँकड़ा और वजह पढ़िए।"
 languages: [en, hi]
-fixture: demo-business
+fixture: academy-three-goals
 music: bright
 narrator: michael
 icon: calendar
@@ -17,42 +18,76 @@ sources:
 
 chapters:
   - id: challenge
-    title: { en: "Don't copy the giants", hi: "बड़ों की नक़ल मत कीजिए" }
+    title: { en: "One plan cannot fit both", hi: "एक योजना दोनों पर फ़िट नहीं होती" }
     scenes:
       - id: hook
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "A planning trap", hi: "योजना का एक जाल" }
+            kicker: { en: "Two travel agencies, one goal", hi: "दो ट्रैवल एजेंसियाँ, एक लक्ष्य" }
             lines:
-              - { text: { en: "Copy a giant's marketing plan.", hi: "किसी बड़ी कंपनी की मार्केटिंग योजना कॉपी कीजिए।" }, line: 0 }
-              - { text: { en: "Spend like a giant.", hi: "बड़ी कंपनी जितना ख़र्च कीजिए।" }, line: 1 }
-              - { text: { en: "Get a small business's results.", hi: "और नतीजे छोटे बिज़नेस वाले पाइए।" }, accent: { en: small business's results, hi: छोटे बिज़नेस वाले }, line: 1 }
+              - { text: { en: "One is twenty years old.", hi: "एक बीस साल पुरानी।" }, line: 0 }
+              - { text: { en: "One is two.", hi: "दूसरी दो साल की।" }, line: 0 }
+              - { text: { en: "Same plan? One of them loses.", hi: "योजना एक ही? तो एक हारेगी।" }, accent: { en: One of them loses, hi: एक हारेगी }, line: 1 }
         say:
-          - en: Ask an AI for a marketing plan with no context, and it often hands you a big company's playbook. Every channel, every week.
-            hi: बिना संदर्भ के AI से मार्केटिंग योजना माँगिए, तो अक्सर वह किसी बड़ी कंपनी का तरीक़ा थमा देता है। हर चैनल, हर हफ़्ते।
-            speak: { hi: "बिना संदर्भ के ए आई से मार्केटिंग योजना माँगिए, तो अक्सर वह किसी बड़ी कंपनी का तरीक़ा थमा देता है। हर चैनल, हर हफ़्ते।" }
-          - en: Follow it as a small business, and you spend like a giant, and still get a small business's results.
-            hi: छोटे बिज़नेस के तौर पर उस पर चलिए, तो ख़र्च बड़ी कंपनी जितना होगा, और नतीजे फिर भी छोटे बिज़नेस वाले।
+          - en: Two travel agencies want the same thing this May. More family bookings. One is twenty years old. One is two.
+            hi: दो ट्रैवल एजेंसियों को इस मई एक ही चीज़ चाहिए। ज़्यादा फ़ैमिली बुकिंग। एक बीस साल पुरानी है। दूसरी दो साल की।
+          - en: Hand them the same marketing plan, and one of them wastes its money.
+            hi: दोनों को एक ही मार्केटिंग योजना थमा दीजिए, तो उनमें से एक का पैसा बेकार जाएगा।
+          - en: And an AI with no context writes the same plan for both!
+            hi: और बिना संदर्भ के AI दोनों के लिए एक ही योजना लिखता है!
+            speak: { hi: "और बिना संदर्भ के ए आई दोनों के लिए एक ही योजना लिखता है!" }
+      - id: overload
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Example · the textbook plan", hi: "उदाहरण · किताबी योजना" }
+            title: { en: "Every channel, every day", hi: "हर चैनल, हर दिन" }
+            value: 150
+            label: { en: "posts a month to check: five channels, one a day", hi: "पोस्ट हर महीने जाँचने को: पाँच चैनल, रोज़ एक" }
+            accent: { en: to check, hi: जाँचने को }
+            line: 0
+            bars:
+              - { label: { en: "Checking 150 posts, 10 minutes each", hi: "150 पोस्ट की जाँच, हर एक 10 मिनट" }, value: 25, text: { en: "25 hours", hi: "25 घंटे" }, line: 1 }
+              - { label: { en: "Your time: 2 hours a week", hi: "आपका समय: हफ़्ते में 2 घंटे" }, value: 8, text: { en: "about 8 hours", hi: "क़रीब 8 घंटे" }, best: true, line: 1 }
+            source: "Example numbers"
+        say:
+          - en: Ask for a marketing plan with no context, and you tend to get the textbook one. Five channels, a post on each, every day. A hundred and fifty posts a month.
+            hi: बिना संदर्भ के मार्केटिंग योजना माँगिए, तो अक्सर किताबी योजना मिलती है। पाँच चैनल, हर चैनल पर रोज़ एक पोस्ट। यानी महीने की डेढ़ सौ पोस्ट।
+          - en: At ten minutes each to check, that is twenty-five hours. You have two hours a week. Example numbers, but you see the problem.
+            hi: हर पोस्ट जाँचने में दस मिनट भी लगें, तो पच्चीस घंटे हुए। आपके पास हफ़्ते में दो घंटे हैं। ये उदाहरण के आँकड़े हैं, पर दिक़्क़त आप समझ गए।
+          - en: A plan you cannot check is a plan you cannot approve.
+            hi: जिस योजना को आप जाँच नहीं सकते, उसे मंज़ूरी भी नहीं दे सकते।
       - id: sunrise-stage
         type: motion
         motion:
-          template: flow
+          template: phone
           data:
-            title: { en: "Sunrise Holidays, today", hi: "Sunrise Holidays, आज" }
-            steps:
-              - { icon: sprout, title: { en: "Two years old", hi: "दो साल पुरानी" }, note: { en: "Still building trust", hi: "भरोसा अभी बन रहा है" }, best: true, line: 0 }
-              - { icon: star, title: { en: "Few reviews", hi: "कम रिव्यू" }, note: { en: "Proof is thin", hi: "सबूत कम है" }, line: 0 }
-              - { icon: users, title: { en: "Two people", hi: "दो लोग" }, note: { en: "Little time to review", hi: "जाँच का समय कम" }, line: 1 }
-              - { icon: smartphone, title: { en: "Instagram and WhatsApp", hi: "इंस्टाग्राम और वॉट्सऐप" }, note: { en: "Where customers already are", hi: "जहाँ ग्राहक पहले से हैं" }, line: 1 }
-            source: "Example business"
+            platform: google
+            format: search
+            side: right
+            kicker: { en: "Example search", hi: "उदाहरण · Google पर खोज" }
+            title: { en: "What a stranger sees", hi: "एक अनजान ग्राहक को क्या दिखता है" }
+            query: { en: "family travel agency pune", hi: "family travel agency pune" }
+            results:
+              - { url: "bigtravel.example", title: { en: "Family holidays since 2005", hi: "2005 से फ़ैमिली हॉलिडे" }, snippet: { en: "4.6 ★ · 2,300 reviews", hi: "4.6 ★ · 2,300 रिव्यू" }, line: 0 }
+              - { url: "sunriseholidays.example", title: { en: "Sunrise Holidays: family trips, no hidden costs", hi: "Sunrise Holidays: फ़ैमिली ट्रिप, कोई छिपा ख़र्च नहीं" }, snippet: { en: "4.9 ★ · 23 reviews", hi: "4.9 ★ · 23 रिव्यू" }, best: true, line: 1 }
+            callouts:
+              - { icon: history, text: { en: "Twenty years of proof", hi: "बीस साल का सबूत" }, line: 0 }
+              - { icon: star, text: { en: "Loved, but barely known", hi: "पसंद सबको, पता कम को" }, accent: { en: barely known, hi: पता कम को }, line: 1 }
+              - { icon: users, text: { en: "Two people, two channels", hi: "दो लोग, दो चैनल" }, line: 2 }
+            source: "Example search, example numbers"
         say:
-          - en: Our example agency, Sunrise Holidays, is two years old. It has happy customers, but only a few reviews yet.
-            hi: हमारी उदाहरण वाली एजेंसी, Sunrise Holidays, दो साल पुरानी है। ख़ुश ग्राहक हैं, पर रिव्यू अभी कम हैं।
-            speak: { hi: "हमारी उदाहरण वाली एजेंसी, सनराइज़ हॉलिडेज़, दो साल पुरानी है। ख़ुश ग्राहक हैं, पर रिव्यू अभी कम हैं।" }
-          - en: Two people run it, and its customers talk to it on Instagram and WhatsApp. It wants May bookings, with a plan it can actually keep up with.
-            hi: इसे दो लोग चलाते हैं, और ग्राहक इससे इंस्टाग्राम और वॉट्सऐप पर बात करते हैं। इसे मई की बुकिंग चाहिए, ऐसी योजना के साथ जिसे वह सच में निभा सके।
+          - en: Here is what a parent in Pune might see, as an example. One agency has been around since two thousand and five, with thousands of reviews.
+            hi: उदाहरण के लिए, पुणे के किसी माता-पिता को यह दिख सकता है। एक एजेंसी दो हज़ार पाँच से चल रही है, और उसके हज़ारों रिव्यू हैं।
+          - en: And Sunrise Holidays. Two years old. Loved by its customers, but with only twenty-three reviews.
+            hi: और Sunrise Holidays। दो साल पुरानी। ग्राहक इसे पसंद करते हैं, पर रिव्यू सिर्फ़ तेईस हैं।
+            speak: { hi: "और सनराइज़ हॉलिडेज़। दो साल पुरानी। ग्राहक इसे पसंद करते हैं, पर रिव्यू सिर्फ़ तेईस हैं।" }
+          - en: Two people run it, and its customers talk to it on Instagram and WhatsApp. That is its stage.
+            hi: इसे दो लोग चलाते हैं, और ग्राहक इससे Instagram और WhatsApp पर बात करते हैं। यही इसका दौर है।
+            speak: { hi: "इसे दो लोग चलाते हैं, और ग्राहक इससे इंस्टाग्राम और वॉट्सऐप पर बात करते हैं। यही इसका दौर है।" }
 
   - id: concept
     title: { en: "Your stage changes the job", hi: "आपका दौर काम बदल देता है" }
@@ -62,28 +97,28 @@ chapters:
         motion:
           template: compare
           data:
-            title: { en: "Same goal: more bookings", hi: "लक्ष्य एक: ज़्यादा बुकिंग" }
+            title: { en: "Same goal: more family bookings", hi: "लक्ष्य एक: ज़्यादा फ़ैमिली बुकिंग" }
             left:
-              label: { en: "Built for year twenty", hi: "बीसवें साल के लिए बनी" }
-              text: { en: "Bring past travellers back. Ask for referrals. Remind them of the next season.", hi: "पुराने यात्रियों को वापस लाइए। रेफ़रल माँगिए। अगले सीज़न की याद दिलाइए।" }
+              label: { en: "Built for year twenty", hi: "बीसवें साल के लिए" }
+              text: { en: "Bring past travellers back. Ask for referrals. Remind them of the next season.", hi: "पुराने यात्रियों को वापस बुलाइए। रेफ़रल माँगिए। अगले सीज़न की याद दिलाइए।" }
               note: { en: "Works when thousands already know you", hi: "तब चलती है जब हज़ारों लोग आपको जानते हों" }
               line: 0
             right:
               label: { en: "Built for Sunrise, year two", hi: "Sunrise के लिए, दूसरा साल" }
-              text: { en: "Get known and trusted. A few channels, done well. Real trips, real faces, more reviews.", hi: "पहचान और भरोसा बनाइए। कुछ चैनल, अच्छे से। असली ट्रिप, असली चेहरे, और रिव्यू।" }
+              text: { en: "Get known and trusted. A few channels, done well. Real trips, real faces, more reviews.", hi: "पहचान और भरोसा बनाइए। कुछ ही चैनल, अच्छे से। असली ट्रिप, असली चेहरे, ज़्यादा रिव्यू।" }
               accent: { en: trusted, hi: भरोसा }
               note: { en: "Strangers need proof you are real", hi: "अनजान लोगों को सबूत चाहिए कि आप असली हैं" }
               line: 1
             verdict: { text: { en: "Tell the AI which one you are", hi: "AI को बताइए, आप कौन-से हैं" }, line: 2 }
         say:
-          - en: A twenty-year-old agency's best customers already travelled with it. So its plan brings them back, and asks them to bring friends. That works when thousands already know you.
-            hi: बीस साल पुरानी एजेंसी के सबसे अच्छे ग्राहक पहले उसके साथ घूम चुके हैं। तो उसकी योजना उन्हें वापस लाती है, और उनसे दोस्तों को लाने को कहती है। यह तब चलता है जब हज़ारों लोग आपको जानते हों।
-          - en: Two years in, most people have never heard of Sunrise. Strangers need proof that it is real. So the job is trust. A few channels done well, real trips, real faces, more reviews.
-            hi: दो साल में ज़्यादातर लोगों ने Sunrise का नाम तक नहीं सुना। अनजान लोगों को सबूत चाहिए कि यह असली है। तो काम है भरोसा बनाना। कुछ चैनल अच्छे से, असली ट्रिप, असली चेहरे, और रिव्यू।
-            speak: { hi: "दो साल में ज़्यादातर लोगों ने सनराइज़ का नाम तक नहीं सुना। अनजान लोगों को सबूत चाहिए कि यह असली है। तो काम है भरोसा बनाना। कुछ चैनल अच्छे से, असली ट्रिप, असली चेहरे, और रिव्यू।" }
-          - en: Same goal, opposite plans. The AI cannot see your stage unless you tell it.
-            hi: लक्ष्य एक, योजनाएँ उलटी। जब तक आप न बताएँ, AI आपका दौर नहीं देख सकता।
-            speak: { hi: "लक्ष्य एक, योजनाएँ उलटी। जब तक आप न बताएँ, ए आई आपका दौर नहीं देख सकता।" }
+          - en: The older agency's best customers have already travelled with it. So its plan brings them back, and asks them to bring friends.
+            hi: पुरानी एजेंसी के सबसे अच्छे ग्राहक उसके साथ पहले घूम चुके हैं। इसलिए उसकी योजना उन्हें वापस बुलाती है, और कहती है कि दोस्तों को भी लाइए।
+          - en: Almost nobody has heard of Sunrise yet. Strangers need proof that it is real. So its job is trust. A few channels done well. Real trips, real faces, more reviews.
+            hi: Sunrise का नाम अभी बहुत कम लोगों ने सुना है। अनजान लोगों को सबूत चाहिए कि यह असली है। इसलिए इसका काम है भरोसा बनाना। कुछ ही चैनल, पर अच्छे से। असली ट्रिप, असली चेहरे, और ज़्यादा रिव्यू।
+            speak: { hi: "सनराइज़ का नाम अभी बहुत कम लोगों ने सुना है। अनजान लोगों को सबूत चाहिए कि यह असली है। इसलिए इसका काम है भरोसा बनाना। कुछ ही चैनल, पर अच्छे से। असली ट्रिप, असली चेहरे, और ज़्यादा रिव्यू।" }
+          - en: Same goal, opposite plans. And the AI cannot see your stage unless you tell it.
+            hi: लक्ष्य एक, योजनाएँ उलटी। और जब तक आप न बताएँ, AI आपका दौर नहीं देख सकता।
+            speak: { hi: "लक्ष्य एक, योजनाएँ उलटी। और जब तक आप न बताएँ, ए आई आपका दौर नहीं देख सकता।" }
       - id: stage-signals
         type: motion
         motion:
@@ -94,60 +129,76 @@ chapters:
               - { icon: history, text: { en: "How long people have known you", hi: "लोग आपको कब से जानते हैं" }, tone: do, line: 0 }
               - { icon: star, text: { en: "How much proof you have: reviews, stories", hi: "आपके पास कितना सबूत है: रिव्यू, कहानियाँ" }, tone: do, line: 0 }
               - { icon: users, text: { en: "How many past customers you can reach", hi: "कितने पुराने ग्राहकों तक पहुँच सकते हैं" }, tone: do, line: 1 }
-              - { icon: hourglass, text: { en: "How much time you have to review", hi: "जाँचने के लिए आपके पास कितना समय है" }, accent: { en: time, hi: समय }, tone: do, line: 2 }
+              - { icon: hourglass, text: { en: "How much time you have to check the work", hi: "काम जाँचने के लिए आपके पास कितना समय है" }, accent: { en: time, hi: समय }, tone: do, line: 2 }
         say:
-          - en: You don't need a strategy deck to describe your stage. Four facts do it. How long people have known you, and how much proof you have.
-            hi: अपना दौर बताने के लिए स्ट्रैटेजी डेक की ज़रूरत नहीं। चार बातें काफ़ी हैं। लोग आपको कब से जानते हैं, और आपके पास कितना सबूत है।
+          - en: You do not need a strategy deck to describe your stage. Four facts do it. How long people have known you. How much proof you have.
+            hi: अपना दौर बताने के लिए कोई भारी-भरकम प्रेज़ेंटेशन नहीं चाहिए। चार बातें काफ़ी हैं। लोग आपको कब से जानते हैं। आपके पास कितना सबूत है।
           - en: How many past customers you can reach again.
             hi: कितने पुराने ग्राहकों तक आप दोबारा पहुँच सकते हैं।
-          - en: And how much time you really have to review what the AI makes. A plan you cannot review is a plan you cannot approve.
-            hi: और AI जो बनाता है, उसे जाँचने के लिए आपके पास सच में कितना समय है। जिस योजना को आप जाँच नहीं सकते, उसे मंज़ूरी भी नहीं दे सकते।
-            speak: { hi: "और ए आई जो बनाता है, उसे जाँचने के लिए आपके पास सच में कितना समय है। जिस योजना को आप जाँच नहीं सकते, उसे मंज़ूरी भी नहीं दे सकते।" }
+          - en: And how much time you really have to check what the AI makes.
+            hi: और AI जो बनाए, उसे जाँचने के लिए आपके पास सच में कितना समय है।
+            speak: { hi: "और ए आई जो बनाए, उसे जाँचने के लिए आपके पास सच में कितना समय है।" }
 
   - id: direct
     title: { en: "Ask for your month", hi: "अपना महीना माँगिए" }
     scenes:
-      - id: plans-page
+      - id: plan-my-month
+        type: app
+        route: /objectives
+        caption: { en: "Plan my month: one goal, one pace", hi: "Plan my month: एक लक्ष्य, एक रफ़्तार" }
+        say:
+          - en: In AutoGrow X, open your goal, and press Plan a month for this goal. Plan my month opens, with thirty family bookings for May trips already picked.
+            hi: AutoGrow X में अपना लक्ष्य खोलिए, और Plan a month for this goal दबाइए। Plan my month खुलता है, और मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग पहले से चुनी हुई है।
+            speak: { hi: "ऑटोग्रो एक्स में अपना लक्ष्य खोलिए, और प्लान अ मंथ फ़ॉर दिस गोल दबाइए। प्लान माय मंथ खुलता है, और मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग पहले से चुनी हुई है।" }
+          - en: Then choose how much to post. Light is eight posts, about two a week. Daily is thirty. With two hours a week, Light is the honest choice.
+            hi: फिर चुनिए कि कितना पोस्ट करना है। Light यानी आठ पोस्ट, हफ़्ते में क़रीब दो। Daily यानी तीस। हफ़्ते में दो घंटे हों, तो Light ही ईमानदार चुनाव है।
+            speak: { hi: "फिर चुनिए कि कितना पोस्ट करना है। लाइट यानी आठ पोस्ट, हफ़्ते में क़रीब दो। डेली यानी तीस। हफ़्ते में दो घंटे हों, तो लाइट ही ईमानदार चुनाव है।" }
+          - en: Your AI team then drafts the ideas, the strategy and every post, and you approve it all once. We stop before that button here.
+            hi: फिर आपकी AI टीम आइडिया, रणनीति और हर पोस्ट का ड्राफ़्ट बनाती है, और आप सबको एक बार में मंज़ूरी देते हैं। यहाँ हम उस बटन से पहले रुकते हैं।
+            speak: { hi: "फिर आपकी ए आई टीम आइडिया, रणनीति और हर पोस्ट का ड्राफ़्ट बनाती है, और आप सबको एक बार में मंज़ूरी देते हैं। यहाँ हम उस बटन से पहले रुकते हैं।" }
+        steps:
+          - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
+          - { do: click, target: { role: link, name: Plan a month for this goal }, line: 0 }
+          - { do: ring, target: { text: "30 family bookings for May trips", exact: true }, line: 0 }
+          - { do: click, target: { role: radio, name: Light }, line: 1 }
+          - { do: ring, target: { text: "30 posts, one a day", exact: true }, line: 1 }
+          - { do: ring, target: { role: button, name: Plan my month }, line: 2 }
+      - id: rules
         type: app
         route: /calendar/plans
-        caption: { en: "Monthly plans: your stage, in rules", hi: "Monthly plans: आपका दौर, नियमों में" }
+        caption: { en: "Monthly plans: your stage, in plain rules", hi: "Monthly plans: आपका दौर, सीधे नियमों में" }
         say:
-          - en: In AutoGrow X, open Calendar, then All monthly plans. The AI planner drafts a month of posts from your goals, strategy and research, for you to approve.
-            hi: AutoGrow X में Calendar खोलिए, फिर All monthly plans। AI प्लानर आपके लक्ष्यों, रणनीति और रिसर्च से महीने भर की पोस्ट का ड्राफ़्ट बनाता है, आपकी मंज़ूरी के लिए।
-            speak: { hi: "ऑटोग्रो एक्स में कैलेंडर खोलिए, फिर ऑल मंथली प्लान्स। ए आई प्लानर आपके लक्ष्यों, रणनीति और रिसर्च से महीने भर की पोस्ट का ड्राफ़्ट बनाता है, आपकी मंज़ूरी के लिए।" }
-          - en: Under Plan a month, How many entries is your capacity. Ask only for as many as you can really read.
-            hi: Plan a month में, How many entries आपकी क्षमता है। उतनी ही माँगिए जितनी आप सच में पढ़ सकें।
-            speak: { hi: "प्लान अ मंथ में, हाउ मेनी एंट्रीज़ आपकी क्षमता है। उतनी ही माँगिए जितनी आप सच में पढ़ सकें।" }
-            say_as: { read: present }
-          - en: And Rules for this month is where your stage goes. One rule per line, in plain words.
-            hi: और Rules for this month वह जगह है जहाँ आपका दौर लिखा जाता है। हर लाइन में एक नियम, सीधे शब्दों में।
-            speak: { hi: "और रूल्स फ़ॉर दिस मंथ वह जगह है जहाँ आपका दौर लिखा जाता है। हर लाइन में एक नियम, सीधे शब्दों में।" }
-          - en: Two years old with few reviews, so show real trips. Only Instagram and WhatsApp. No discount above ten percent.
-            hi: दो साल पुराने, रिव्यू कम, इसलिए असली ट्रिप दिखाइए। सिर्फ़ इंस्टाग्राम और वॉट्सऐप। दस प्रतिशत से ज़्यादा छूट नहीं।
+          - en: For more control, open Calendar, then All monthly plans. Ask for only as many entries as you can check. Eight. Then the box that matters most. Rules for this month.
+            hi: ज़्यादा कंट्रोल चाहिए, तो Calendar में All monthly plans खोलिए। उतनी ही एंट्री माँगिए जितनी आप जाँच सकें। आठ। और फिर वह बॉक्स जो सबसे ज़रूरी है। Rules for this month.
+            speak: { hi: "ज़्यादा कंट्रोल चाहिए, तो कैलेंडर में ऑल मंथली प्लान्स खोलिए। उतनी ही एंट्री माँगिए जितनी आप जाँच सकें। आठ। और फिर वह बॉक्स जो सबसे ज़रूरी है। रूल्स फ़ॉर दिस मंथ." }
+          - en: This is where your stage goes. One rule per line, in plain words. We are two years old with few reviews, so show real trips and real customer words.
+            hi: आपका दौर यहीं लिखा जाता है। हर लाइन में एक नियम, सीधे-सादे शब्दों में। हम दो साल पुराने हैं और रिव्यू कम हैं, इसलिए असली ट्रिप और ग्राहकों के असली शब्द दिखाइए।
+          - en: Only Instagram and WhatsApp. And the rule Sunrise never breaks. No discount above ten percent.
+            hi: सिर्फ़ Instagram और WhatsApp। और वह नियम जो Sunrise कभी नहीं तोड़ता। दस प्रतिशत से ज़्यादा छूट नहीं।
+            speak: { hi: "सिर्फ़ इंस्टाग्राम और वॉट्सऐप। और वह नियम जो सनराइज़ कभी नहीं तोड़ता। दस प्रतिशत से ज़्यादा छूट नहीं।" }
         steps:
-          - { do: ring, target: { text: "A month of posts, drafted by your AI planner" }, line: 0 }
-          - { do: scroll, target: { text: Plan a month, exact: true } }
-          - { do: ring, target: { label: How many entries }, line: 1 }
+          - { do: type, target: { label: How many entries }, text: "8", line: 0 }
+          - { do: ring, target: { label: "Rules for this month (optional)" }, line: 0 }
+          - { do: type, target: { label: "Rules for this month (optional)" }, text: "We are 2 years old with few reviews: show real trips and real customer words.\nOnly Instagram and WhatsApp.\nNo discount above 10%.", line: 1 }
           - { do: ring, target: { label: "Rules for this month (optional)" }, line: 2 }
-          - { do: type, target: { label: "Rules for this month (optional)" }, text: "2 years old, few reviews: show real trips.\nOnly Instagram and WhatsApp.\nNo discount above 10%.", line: 3 }
       - id: plan-quote
         type: motion
         motion:
           template: quote
           data:
             brand: autogrowx
-            text: { en: "“Checked against your rules, then approved by you, unless you let it act alone (level 5).”", hi: "“आपके नियमों से जाँचा जाता है, फिर आप मंज़ूरी देते हैं, जब तक आप उसे अकेले काम करने न दें (लेवल 5)।”" }
+            text: { en: "“Checked against your rules, then approved by you, unless you let it act alone (level 5).”", hi: "“आपके नियमों से जाँचा जाता है, फिर आप मंज़ूरी देते हैं, जब तक आप उसे अकेले काम न करने दें (लेवल 5)।”" }
             accent: { en: approved by you, hi: आप मंज़ूरी देते हैं }
             who: AutoGrow X
             role: { en: "The Monthly plans page", hi: "Monthly plans पेज" }
             source: "AutoGrow X, Monthly plans"
             line: 0
         say:
-          - en: The page tells you what happens next. The draft is checked against your rules, then approved by you, unless you have let the planner act alone.
-            hi: पेज बताता है कि आगे क्या होगा। ड्राफ़्ट आपके नियमों से जाँचा जाता है, फिर आप उसे मंज़ूरी देते हैं, जब तक आपने प्लानर को अकेले काम करने न दिया हो।
-          - en: So we stop here, before Ask the AI planner. That button is your decision, in your own business.
-            hi: तो हम यहीं रुकते हैं, Ask the AI planner से पहले। वह बटन आपका फ़ैसला है, आपके अपने बिज़नेस में।
-            speak: { hi: "तो हम यहीं रुकते हैं, आस्क द ए आई प्लानर से पहले। वह बटन आपका फ़ैसला है, आपके अपने बिज़नेस में।" }
+          - en: The page says what happens next. The draft is checked against the rules set in your app, then approved by you.
+            hi: पेज बताता है कि आगे क्या होता है। ड्राफ़्ट को ऐप में तय आपके नियमों से जाँचा जाता है, फिर आप उसे मंज़ूरी देते हैं।
+          - en: Unless you have chosen to let it act alone. Sunrise has not.
+            hi: जब तक आपने ख़ुद उसे अकेले काम करने की इजाज़त न दी हो। Sunrise ने नहीं दी है।
+            speak: { hi: "जब तक आपने ख़ुद उसे अकेले काम करने की इजाज़त न दी हो। सनराइज़ ने नहीं दी है।" }
 
   - id: evaluate
     title: { en: "Read every entry's reason", hi: "हर एंट्री की वजह पढ़िए" }
@@ -159,19 +210,19 @@ chapters:
           data:
             title: { en: "Example: one entry in the draft", hi: "उदाहरण: ड्राफ़्ट की एक एंट्री" }
             steps:
-              - { icon: images, title: { en: "A real family's Goa week", hi: "एक असली परिवार का गोवा हफ़्ता" }, note: { en: "Instagram carousel, Tuesday", hi: "इंस्टाग्राम कैरोसेल, मंगलवार" }, line: 0 }
+              - { icon: images, title: { en: "A real family's Goa week", hi: "एक असली परिवार का गोवा हफ़्ता" }, note: { en: "Instagram carousel, Tuesday", hi: "Instagram कैरोसेल, मंगलवार" }, line: 0 }
               - { icon: target, title: { en: "Serves", hi: "किसके लिए" }, note: { en: "30 family bookings for May trips", hi: "मई की यात्राओं के लिए 30 फ़ैमिली बुकिंग" }, line: 1 }
               - { icon: chart-column, title: { en: "Measured by", hi: "किससे मापा जाएगा" }, note: { en: "Qualified leads", hi: "Qualified leads" }, line: 1 }
-              - { icon: lightbulb, title: { en: "Why", hi: "क्यों" }, note: { en: "New customers need proof from people like them", hi: "नए ग्राहकों को अपने जैसे लोगों से सबूत चाहिए" }, best: true, line: 2 }
+              - { icon: lightbulb, title: { en: "Why", hi: "Why" }, note: { en: "New customers need proof from families like theirs", hi: "नए ग्राहकों को अपने जैसे परिवारों से सबूत चाहिए" }, best: true, line: 2 }
             source: "Example plan entry"
         say:
           - en: When the draft arrives, every entry is laid out like this example. A topic, the channel and the day.
-            hi: जब ड्राफ़्ट आता है, हर एंट्री इस उदाहरण की तरह दिखती है। एक विषय, चैनल और दिन।
-          - en: Which goal it serves, and the number that will measure it.
+            hi: जब ड्राफ़्ट आता है, तो हर एंट्री इस उदाहरण जैसी दिखती है। एक विषय, चैनल और दिन।
+          - en: The goal it serves, and the number that will measure it.
             hi: वह किस लक्ष्य के लिए है, और कौन-सा आँकड़ा उसे मापेगा।
-          - en: And a line that starts with Why. That reason should sound like your stage. Here, new customers need proof from people like them.
-            hi: और एक लाइन जो Why से शुरू होती है। वह वजह आपके दौर जैसी लगनी चाहिए। यहाँ, नए ग्राहकों को अपने जैसे लोगों से सबूत चाहिए।
-            speak: { hi: "और एक लाइन जो वाय से शुरू होती है। वह वजह आपके दौर जैसी लगनी चाहिए। यहाँ, नए ग्राहकों को अपने जैसे लोगों से सबूत चाहिए।" }
+          - en: And a line that starts with Why. That reason should sound like your stage. Here, new customers need proof from families like theirs.
+            hi: और एक लाइन, जो Why से शुरू होती है। यह वजह आपके दौर जैसी लगनी चाहिए। यहाँ, नए ग्राहकों को अपने जैसे परिवारों से सबूत चाहिए।
+            speak: { hi: "और एक लाइन, जो वाय से शुरू होती है। यह वजह आपके दौर जैसी लगनी चाहिए। यहाँ, नए ग्राहकों को अपने जैसे परिवारों से सबूत चाहिए।" }
       - id: plan-checks
         type: motion
         motion:
@@ -180,20 +231,20 @@ chapters:
             title: { en: "Before you approve the month", hi: "महीने को मंज़ूरी देने से पहले" }
             items:
               - { icon: lightbulb, text: { en: "The reasons match your stage", hi: "वजहें आपके दौर से मेल खाती हैं" }, tone: do, line: 0 }
-              - { icon: shield-check, text: { en: "Your rules held: right channels, no big discounts", hi: "आपके नियम माने गए: सही चैनल, बड़ी छूट नहीं" }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "The planner followed your rules: right channels, no big discounts", hi: "प्लानर ने आपके नियम माने: सही चैनल, बड़ी छूट नहीं" }, tone: do, line: 1 }
               - { icon: target, text: { en: "Most entries serve your heaviest goal", hi: "ज़्यादातर एंट्री आपके सबसे भारी लक्ष्य के लिए" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Approving entries marked Breaks the rules", hi: "Breaks the rules वाली एंट्री को मंज़ूरी देना" }, accent: { en: Breaks the rules, hi: Breaks the rules }, tone: dont, line: 3 }
+              - { icon: circle-pause, text: { en: "Keeping entries marked Breaks the rules", hi: "Breaks the rules वाली एंट्री को रखना" }, accent: { en: Breaks the rules, hi: Breaks the rules }, tone: dont, line: 3 }
         say:
-          - en: So read the reasons. If a two-year-old agency gets reasons written for a famous brand, the planner did not hear your stage. Reject it and say why.
-            hi: तो वजहें पढ़िए। अगर दो साल पुरानी एजेंसी को किसी मशहूर ब्रांड वाली वजहें मिलें, तो प्लानर ने आपका दौर नहीं सुना। उसे रिजेक्ट कीजिए और वजह बताइए।
+          - en: So read the reasons first. If a two-year-old agency gets reasons written for a famous brand, the planner did not hear you. Reject the plan, and say why.
+            hi: इसलिए सबसे पहले वजहें पढ़िए। अगर दो साल पुरानी एजेंसी को किसी मशहूर ब्रांड वाली वजहें मिलें, तो प्लानर ने आपकी बात नहीं सुनी। योजना रिजेक्ट कीजिए, और बताइए क्यों।
             say_as: { read: present }
-          - en: Check that your rules held. The right channels, and no big discounts.
-            hi: जाँचिए कि आपके नियम माने गए। सही चैनल, और कोई बड़ी छूट नहीं।
-          - en: Check that most entries serve your heaviest goal.
-            hi: जाँचिए कि ज़्यादातर एंट्री आपके सबसे भारी लक्ष्य के लिए हैं।
-          - en: And any entry marked Breaks the rules stays out. When you approve, only the entries without issues are added.
-            hi: और जिस एंट्री पर Breaks the rules लिखा है, वह बाहर रहती है। मंज़ूरी देने पर सिर्फ़ बिना दिक़्क़त वाली एंट्री जुड़ती हैं।
-            speak: { hi: "और जिस एंट्री पर ब्रेक्स द रूल्स लिखा है, वह बाहर रहती है। मंज़ूरी देने पर सिर्फ़ बिना दिक़्क़त वाली एंट्री जुड़ती हैं।" }
+          - en: The rules you typed for this month are instructions to the planner. So check that it followed them. The right channels. No big discounts.
+            hi: इस महीने के लिए आपने जो नियम लिखे, वे प्लानर के लिए निर्देश हैं। इसलिए जाँचिए कि उसने उन्हें माना। सही चैनल। कोई बड़ी छूट नहीं।
+          - en: Check that most entries serve the goal you gave the most weight.
+            hi: जाँचिए कि ज़्यादातर एंट्री उसी लक्ष्य के लिए हैं जिसे आपने सबसे ज़्यादा वज़न दिया।
+          - en: And an entry marked Breaks the rules stays out. Approving adds only the items without issues.
+            hi: और जिस एंट्री पर Breaks the rules लिखा हो, वह बाहर रहती है। मंज़ूरी देने पर सिर्फ़ बिना दिक़्क़त वाली एंट्री जुड़ती हैं।
+            speak: { hi: "और जिस एंट्री पर ब्रेक्स द रूल्स लिखा हो, वह बाहर रहती है। मंज़ूरी देने पर सिर्फ़ बिना दिक़्क़त वाली एंट्री जुड़ती हैं।" }
 
   - id: apply
     title: { en: "Your month, your stage", hi: "आपका महीना, आपका दौर" }
@@ -206,31 +257,30 @@ chapters:
             title: { en: "One month, start to finish", hi: "एक महीना, शुरू से आख़िर तक" }
             steps:
               - { icon: notebook-pen, title: { en: Write your stage, hi: अपना दौर लिखिए }, note: { en: "Three or four rules", hi: "तीन-चार नियम" }, line: 0 }
-              - { icon: hourglass, title: { en: Ask for what you can read, hi: उतना माँगिए जितना पढ़ सकें }, note: { en: "Entries you can review", hi: "जितनी जाँच सकें" }, line: 0 }
+              - { icon: hourglass, title: { en: Ask for what you can check, hi: उतना माँगिए जितना जाँच सकें }, note: { en: "A pace you can keep", hi: "रफ़्तार जो निभ सके" }, line: 0 }
               - { icon: list-checks, title: { en: Read every Why, hi: हर Why पढ़िए }, note: { en: "Approve or reject", hi: "मंज़ूरी या रिजेक्ट" }, line: 1 }
-              - { icon: trending-up, title: { en: Measure the month, hi: महीना मापिए }, note: { en: "On the number each entry named", hi: "हर एंट्री के बताए आँकड़े पर" }, best: true, line: 2 }
+              - { icon: trending-up, title: { en: Judge the month, hi: महीने को परखिए }, note: { en: "By the number each entry named", hi: "हर एंट्री के बताए आँकड़े से" }, best: true, line: 2 }
         say:
-          - en: Write your stage in three or four rules, and ask for only as many entries as you can read.
-            hi: अपना दौर तीन-चार नियमों में लिखिए, और उतनी ही एंट्री माँगिए जितनी आप पढ़ सकें।
+          - en: So your month runs like this. Write your stage in three or four rules, and ask for only as much as you can check.
+            hi: तो आपका महीना ऐसे चलेगा। अपना दौर तीन-चार नियमों में लिखिए, और उतना ही माँगिए जितना जाँच सकें।
+          - en: Read every Why. Then approve, or reject.
+            hi: हर Why पढ़िए, फिर मंज़ूरी दीजिए या रिजेक्ट कीजिए।
+            speak: { hi: "हर वाय पढ़िए, फिर मंज़ूरी दीजिए या रिजेक्ट कीजिए।" }
             say_as: { read: present }
-          - en: Read every Why, then approve or reject the month.
-            hi: हर Why पढ़िए, फिर महीने को मंज़ूरी दीजिए या रिजेक्ट कीजिए।
-            speak: { hi: "हर वाय पढ़िए, फिर महीने को मंज़ूरी दीजिए या रिजेक्ट कीजिए।" }
-            say_as: { read: present }
-          - en: And at the end of the month, judge it by the numbers each entry promised to move. If you grow into a new stage, change the rules.
-            hi: और महीने के आख़िर में, उसे उन्हीं आँकड़ों से परखिए जिन्हें हर एंट्री ने बढ़ाने का वादा किया था। अगर आप नए दौर में पहुँचें, तो नियम बदलिए।
+          - en: At the end of the month, judge it by the numbers each entry named. And when your stage changes, change the rules.
+            hi: और महीने के आख़िर में उसे उन्हीं आँकड़ों से परखिए जो हर एंट्री ने बताए थे। दौर बदले, तो नियम बदल दीजिए।
       - id: next
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            kicker: { en: "You can now", hi: "अब आप कर सकते हैं" }
             lines:
-              - { text: { en: "People say they want cheap.", hi: "लोग कहते हैं उन्हें सस्ता चाहिए।" }, line: 0 }
-              - { text: { en: "They buy for another reason.", hi: "ख़रीदते किसी और वजह से हैं।" }, accent: { en: another reason, hi: किसी और वजह }, line: 1 }
+              - { text: { en: "Get a month that fits your business.", hi: "ऐसा महीना पाना, जो आपके बिज़नेस पर फ़िट हो।" }, accent: { en: your business, hi: आपके बिज़नेस }, line: 0 }
+              - { text: { en: "Not somebody else's.", hi: "किसी और के नहीं।" }, line: 0 }
+              - { text: { en: "Next: why customers really buy.", hi: "आगे: ग्राहक असल में क्यों ख़रीदते हैं।" }, small: true, line: 1 }
         say:
-          - en: Every plan rests on one guess. What do your customers really want?
-            hi: हर योजना एक अंदाज़े पर टिकी होती है। आपके ग्राहक सच में क्या चाहते हैं?
-          - en: Next, how to ask the AI why customers buy, and get an answer backed by evidence, not by a hunch.
-            hi: आगे, AI से कैसे पूछें कि ग्राहक क्यों ख़रीदते हैं, और ऐसा जवाब पाएँ जिसके पीछे सबूत हो, अंदाज़ा नहीं।
-            speak: { hi: "आगे, ए आई से कैसे पूछें कि ग्राहक क्यों ख़रीदते हैं, और ऐसा जवाब पाएँ जिसके पीछे सबूत हो, अंदाज़ा नहीं।" }
+          - en: You can now get a month that fits your business, not somebody else's. Your stage in a few rules, a pace you can check, and a reason on every entry.
+            hi: अब आप ऐसा महीना पा सकते हैं जो आपके बिज़नेस पर फ़िट हो, किसी और के नहीं। कुछ नियमों में आपका दौर, उतनी रफ़्तार जितनी आप जाँच सकें, और हर एंट्री की एक वजह।
+          - en: But every plan rests on one guess. What do your customers really want? Next, how to find out, with evidence instead of a hunch.
+            hi: पर हर योजना एक अंदाज़े पर टिकी होती है। आपके ग्राहक सच में क्या चाहते हैं? आगे, इसे अंदाज़े से नहीं, सबूत से जानना सीखेंगे।

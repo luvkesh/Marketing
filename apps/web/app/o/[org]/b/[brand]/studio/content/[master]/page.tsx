@@ -193,6 +193,24 @@ export default async function MasterContentPage({
               )}
             </Card>
           ) : null}
+          {/* The checks are wide: in the main column, so it is not left empty beside a tall
+              Decision card. */}
+          <QaPanel
+            names={people.names}
+            reviews={reviews}
+            timeZone={await brandTimeZone(org, brand)}
+            run={qaTeam.run}
+            teamOn={qaTeam.teamOn}
+            where={{
+              org,
+              brand,
+              subject: "master_content",
+              version: master.id,
+              open: master.status === "draft" || master.status === "in_qa",
+              canWrite,
+              canAsk: canWrite || canApprove,
+            }}
+          />
         </div>
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
@@ -271,22 +289,6 @@ export default async function MasterContentPage({
               </Link>
             ) : null}
           </Card>
-          <QaPanel
-            names={people.names}
-            reviews={reviews}
-            timeZone={await brandTimeZone(org, brand)}
-            run={qaTeam.run}
-            teamOn={qaTeam.teamOn}
-            where={{
-              org,
-              brand,
-              subject: "master_content",
-              version: master.id,
-              open: master.status === "draft" || master.status === "in_qa",
-              canWrite,
-              canAsk: canWrite || canApprove,
-            }}
-          />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

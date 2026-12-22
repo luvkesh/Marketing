@@ -73,7 +73,11 @@ export async function changeAccess(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const role = parseRoleChoice(text(form, "role"));
+  const choice = text(form, "role");
+  // The role they hold now is sent only when it changes: a brands-only save keeps it, even
+  // one that can no longer be given (retired), and asks for no second factor.
+  const same = choice !== "" && choice === text(form, "current_role");
+  const role = same ? {} : parseRoleChoice(choice);
   if (!role) return { error: "Choose a role." };
   const some = text(form, "brands") === "some";
   const brandIds = form.getAll("brand_id").map(String).filter(Boolean);
@@ -94,14 +98,38 @@ export async function setMemberStatus(
   membership: string,
   status: "active" | "revoked",
   _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  // Restoring someone whose role was retired meanwhile brings them back with another.
+  const picked = form.has("role") ? parseRoleChoice(text(form, "role")) : {};
+  if (!picked) return { error: "Choose a role." };
+  const client = await api(path(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/members/{membership_id}", {
+    params: { path: { org_id: org, membership_id: membership } },
+    body: { status, ...picked },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(path(org, brand));
+  redirect(`${path(org, brand)}?done=${status === "revoked" ? "removed" : "restored"}`);
+}
+
+/**
+ * Leaves the business: the person's own membership is removed (a Super Admin only while
+ * another Super Admin stays: the API answers `last_owner` otherwise). They can no longer
+ * open it, so they go to their list of businesses.
+ */
+export async function leaveBusiness(
+  org: string,
+  brand: string,
+  membership: string,
+  _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
   const client = await api(path(org, brand));
   const result = await client.PATCH("/api/v1/orgs/{org_id}/members/{membership_id}", {
     params: { path: { org_id: org, membership_id: membership } },
-    body: { status },
+    body: { status: "revoked" },
   });
   if (result.error) return problemState(result.error);
-  revalidatePath(path(org, brand));
-  redirect(`${path(org, brand)}?done=${status === "revoked" ? "removed" : "restored"}`);
+  redirect("/o");
 }

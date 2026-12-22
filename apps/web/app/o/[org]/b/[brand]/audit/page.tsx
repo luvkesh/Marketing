@@ -37,7 +37,7 @@ export default async function AuditLog({
       </>
     );
   }
-  const [page, members, brands, report] = await Promise.all([
+  const [page, members, brands, report, roleList] = await Promise.all([
     Promise.resolve(data(listed)),
     // Every role can read the member list; it turns a person's id into their name.
     client.GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } }).then((r) => (r.data ? r.data : [])),
@@ -46,8 +46,11 @@ export default async function AuditLog({
     verify
       ? client.GET("/api/v1/orgs/{org_id}/audit/verify", { params: { path: { org_id: org } } }).then((r) => data(r))
       : null,
+    // Names the business's own roles in team changes (retired ones too).
+    client.GET("/api/v1/orgs/{org_id}/roles", { params: { path: { org_id: org } } }).then((r) => r.data ?? null),
   ]);
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
+  const roleName = (id: string) => roleList?.custom.find((r) => r.id === id)?.name;
   return (
     <>
       <PageHeader
@@ -102,7 +105,7 @@ export default async function AuditLog({
                       <Badge tone="info">{ACTOR_LABEL[e.actor_type] ?? "The app"}</Badge>
                     )}
                   </td>
-                  <td className="px-4 py-2 text-fg-muted wrap-anywhere">{auditChange(e, members, page.items, brandName)}</td>
+                  <td className="px-4 py-2 text-fg-muted wrap-anywhere">{auditChange(e, members, page.items, brandName, roleName)}</td>
                 </tr>
               ))}
             </tbody>

@@ -98,6 +98,12 @@ class Settings(BaseSettings):
     # tokens carry no amr/acr (WorkOS AuthKit with Required MFA): a recent sign-in then
     # counts as one. The web app always asks for a fresh sign-in before a sensitive change.
     step_up_provider_requires_mfa: bool = False
+    # The same for the own sign-in screens' WorkOS environment alone (its session tokens):
+    # set when that environment's two-step sign-in is Required (the local and CI WorkOS twin
+    # by default) while other sign-ins on this API (the local dev sign-in) still have to show
+    # their factor. With MOS_SECOND_STEP=own a session counts anyway: the API lets it through
+    # only once its own second step was passed (mos.api.deps.get_step_up).
+    auth_session_requires_mfa: bool = False
     # Two-step sign-in in Preferences (mos.iam.two_step): where people's authenticator
     # factors live, to show that it is on and to reset it for a new phone. "workos" uses the
     # WorkOS API with MOS_WORKOS_API_KEY; "local" keeps them in memory for local and CI runs

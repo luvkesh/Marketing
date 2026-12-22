@@ -13,9 +13,6 @@ export type Role = components["schemas"]["InvitationOut"]["role"];
 export type RolesOut = components["schemas"]["RolesOut"];
 export type CustomRole = components["schemas"]["CustomRoleOut"];
 
-/** Roles with `members.manage` (mos.iam.permissions). */
-export const MANAGING_ROLES: readonly string[] = ["owner", "admin"];
-
 /** Roles that need a recent second factor to grant (MFA step-up). */
 export const PRIVILEGED_ROLES: readonly string[] = ["owner", "admin", "approver"];
 
@@ -31,7 +28,8 @@ export const ROLES: readonly { value: Role; label: string; hint: string }[] = [
 
 /** A member's role in words: a built-in role's name, or the business's own role's name. */
 export function roleLabel(role: string, customName?: string | null): string {
-  if (role === "custom") return customName ?? "Own role";
+  // The API leaves the name out only for a role retired since (GET /me).
+  if (role === "custom") return customName ?? "A retired role";
   return ROLES.find((r) => r.value === role)?.label ?? role;
 }
 
@@ -40,10 +38,44 @@ export function grantableRoles(myRole: string): typeof ROLES {
   return myRole === "owner" ? ROLES : ROLES.filter((r) => r.value !== "owner");
 }
 
-/** "All brands", or the named brands ("Unknown brand" for one this page cannot see). */
+/** A member's role on Team: as `roleLabel`, with "(retired)" after one of the business's roles that was retired. */
+export function memberRoleLabel(member: Pick<Member, "role" | "custom_role_id" | "custom_role_name">, roles: RolesOut): string {
+  const label = roleLabel(member.role, member.custom_role_name);
+  if (member.role !== "custom") return label;
+  const found = roles.custom.find((r) => r.id === member.custom_role_id);
+  return found && found.status === "active" ? label : `${label} (retired)`;
+}
+
+/** Whether a member's role can no longer be held: one of the business's roles, retired. */
+export function roleRetired(member: Pick<Member, "role" | "custom_role_id">, roles: RolesOut): boolean {
+  return member.role === "custom" && !roles.custom.some((r) => r.id === member.custom_role_id && r.status === "active");
+}
+
+/**
+ * "All brands", or the named brands. Brands this person cannot see are counted, never named
+ * ("Second and 1 other brand"), so a brand-limited member learns nothing and nothing reads as broken.
+ */
 export function brandSummary(brandIds: string[] | null, brandName: (id: string) => string | undefined): string {
   if (brandIds === null) return "All brands";
-  return brandIds.map((id) => brandName(id) ?? "Unknown brand").join(", ");
+  const named = brandIds.map(brandName).filter((n): n is string => n !== undefined);
+  const others = brandIds.length - named.length;
+  if (others === 0) return named.length ? named.join(", ") : "No brands";
+  const rest = `${others} ${named.length ? "other " : ""}brand${others === 1 ? "" : "s"}`;
+  return named.length ? `${named.join(", ")} and ${rest}` : rest;
+}
+
+/**
+ * The names of the roles whose rights include `right`: built-in ones, then the business's own
+ * active ones ("Super Admin, Admin and Team helper"). Built from the roles list, so a business's
+ * own role that holds the right is named too.
+ */
+export function rolesHolding(roles: RolesOut, right: string): string {
+  const names = [
+    ...ROLES.filter((r) => roles.built_in.find((b) => b.name === r.value)?.permissions.includes(right)).map((r) => r.label),
+    ...roles.custom.filter((r) => r.status === "active" && r.permissions.includes(right)).map((r) => r.name),
+  ];
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 /** The link the invited person opens. Its secret is only in this link. */

@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { RoleBuilder } from "@/components/role-builder";
 import { api, data } from "@/lib/api";
-import { canGive, myRights, RIGHT_GROUPS, rightLabel, rightsInOrder, roleLabel, ROLES, teamMessage } from "@/lib/team";
+import { canGive, myRights, RIGHT_GROUPS, rightLabel, rightsInOrder, roleLabel, ROLES, rolesHolding, teamMessage } from "@/lib/team";
 
 import { archiveRole, createRole, saveRole } from "./actions";
 
@@ -121,7 +121,7 @@ export default async function Roles({
           <h2 className="font-medium">Your own roles</h2>
           {active.length === 0 ? (
             <EmptyState title="No roles of your own yet">
-              {canManage ? "Make one below, for example “Content writer” with only the content rights." : "Super Admins and admins make roles."}
+              {canManage ? "Make one below, for example “Content writer” with only the content rights." : null}
             </EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">
@@ -189,7 +189,10 @@ export default async function Roles({
             </ActionForm>
           </Card>
         ) : (
-          <p className="text-[13px] text-fg-muted">Only Super Admins and admins can make or change roles.</p>
+          <p className="text-[13px] text-fg-muted">
+            Roles are made and changed by people whose role lets them invite people and change their rights:{" "}
+            {rolesHolding(roleList, "members.manage")}.
+          </p>
         )}
       </div>
     </>

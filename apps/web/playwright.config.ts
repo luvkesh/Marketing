@@ -37,6 +37,9 @@ const env = {
   MOS_WORKOS_CLIENT_ID: "client_E2E",
   MOS_WORKOS_API_KEY: "sk_test_e2e",
   MOS_WORKOS_API_URL: "http://localhost:8020",
+  // The twin's two-step sign-in is Required, as WorkOS MFA Required: its sessions count as
+  // two-step sign-ins for "Confirm it's you" (the dev sign-in's tokens still show theirs).
+  MOS_AUTH_SESSION_REQUIRES_MFA: "true",
 };
 /** The same web app with the own sign-in screens switched on. */
 const ownEnv = { ...env, MOS_SIGN_IN_MODE: "own", MOS_WEB_URL: "http://localhost:3001" };

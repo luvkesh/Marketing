@@ -40,21 +40,13 @@ chapters:
       - id: room
         type: motion
         motion:
-          template: compare
+          template: kinetic
           data:
-            title: { en: "What they paid for, what they got", hi: "पैसे किसके दिए, और मिला क्या?" }
-            left:
-              label: { en: The pictures, hi: तस्वीरें }
-              text: { en: "Made by AI to sell the tickets", hi: "AI ने बनाईं, टिकट बेचने के लिए" }
-              line: 0
-            right:
-              label: { en: The room, hi: असली जगह }
-              text: { en: "“Little more than an abandoned, empty warehouse”", hi: "“बस एक वीरान, ख़ाली गोदाम”" }
-              accent: { en: "empty warehouse", hi: "ख़ाली गोदाम" }
-              note: { en: "Police were called", hi: "पुलिस बुलानी पड़ी" }
-              line: 1
-            verdict: { text: { en: "A picture is a promise.", hi: "तस्वीर भी एक वादा है।" }, line: 2 }
-            source: "BBC Scotland News, February 2024"
+            kicker: { en: "BBC Scotland News, February 2024", hi: "BBC Scotland News, फ़रवरी 2024" }
+            lines:
+              - { text: { en: "The pictures: made by AI.", hi: "तस्वीरें: AI की बनाई हुईं।" }, line: 0 }
+              - { text: { en: "The room: “little more than an abandoned, empty warehouse.”", hi: "असली जगह: “बस एक वीरान, ख़ाली गोदाम।”" }, accent: { en: "empty warehouse", hi: "ख़ाली गोदाम" }, line: 1 }
+              - { text: { en: "A picture is a promise.", hi: "तस्वीर भी एक वादा है।" }, accent: { en: "promise", hi: "वादा" }, line: 2 }
         say:
           - en: The pictures that sold it were made by AI.
             hi: जिन तस्वीरों ने टिकट बिकवाए, वे AI की बनाई थीं।

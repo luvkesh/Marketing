@@ -8,6 +8,7 @@ summary:
   en: "Before one firm lost more than $460 million in 45 minutes, its own system sent 97 warning emails. What a pause in AutoGrow X stops, when to pull it, how to write the reason, how to review and lift it safely, and the emergency stop anyone on your team can use."
   hi: "एक कंपनी ने 45 मिनट में 46 करोड़ डॉलर से ज़्यादा गँवाए, और उससे पहले उसके अपने सिस्टम ने 97 चेतावनी ईमेल भेजे थे। AutoGrow X में पॉज़ क्या रोकता है, ब्रेक कब लगाएँ, वजह कैसे लिखें, जाँचकर पॉज़ सुरक्षित तरीक़े से कैसे हटाएँ, और वह इमरजेंसी स्टॉप जो आपकी टीम का कोई भी सदस्य दबा सकता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: fenrir
@@ -35,7 +36,7 @@ chapters:
         say:
           - en: Ninety seven emails.
             hi: सत्तानवे ईमेल।
-          - en: That is how many warnings a trading firm's own system sent its staff, before the market opened on the first of August, twenty twelve.
+          - en: That is how many warnings a trading firm's own system sent its staff, before the market opened, one morning in August twenty twelve.
             hi: एक अगस्त, दो हज़ार बारह को बाज़ार खुलने से पहले, एक ट्रेडिंग कंपनी के अपने सिस्टम ने अपने ही लोगों को इतनी चेतावनियाँ भेजी थीं।
           - en: Nobody acted on them in time.
             hi: समय रहते किसी ने कुछ नहीं किया।
@@ -177,7 +178,7 @@ chapters:
         steps:
           - { do: zoom, target: { role: region, name: Pause this brand }, scale: 1.4, line: 0 }
           - { do: type, target: { label: Reason, nth: 0 }, text: "Wrong Kerala price. Checking posts, ads, emails.", line: 0 }
-          - { do: ring, target: { role: checkbox, name: Also pause the ad campaigns, nth: 0 }, line: 1 }
+          - { do: ring, target: { css: "label:has-text('Also pause the ad campaigns')", nth: 0 }, line: 1 }
           - { do: ring, target: { role: button, name: Pause brand }, line: 2 }
           - { do: zoom, scale: 1, line: 3 }
           - { do: click, target: { role: button, name: Pause only part of the work }, line: 3 }
@@ -300,9 +301,11 @@ chapters:
         type: app
         caption: { en: "The emergency stop: bookmark it", hi: "इमरजेंसी स्टॉप: बुकमार्क कीजिए" }
         say:
-          - en: One job for today. On the Pause page, open the emergency stop.
-            hi: आज का एक काम। Pause पेज पर emergency stop खोलिए।
-            speak: { hi: "आज का एक काम। पॉज़ पेज पर इमरजेंसी स्टॉप खोलिए।" }
+          - en: One job for today, while everything is calm.
+            hi: आज का एक काम, जब सब कुछ शांत है।
+          - en: On the Pause page, open the emergency stop.
+            hi: Pause पेज पर emergency stop खोलिए।
+            speak: { hi: "पॉज़ पेज पर इमरजेंसी स्टॉप खोलिए।" }
           - en: From here, anyone on your team can stop the whole organization, after confirming with their sign-in code.
             hi: यहाँ से आपकी टीम का कोई भी सदस्य पूरी कंपनी का काम रोक सकता है, अपने साइन-इन कोड से कन्फ़र्म करके।
           - en: Even Priya, who cannot pause from the Pause page.
@@ -311,11 +314,11 @@ chapters:
           - en: Bookmark it, and ask her to bookmark it too. A team should know where the brake is, before it ever needs it!
             hi: इसे बुकमार्क कीजिए, और प्रिया से भी करवाइए। ज़रूरत पड़ने से पहले ही टीम को पता होना चाहिए कि ब्रेक कहाँ है!
         steps:
-          - { do: ring, target: { role: link, name: emergency stop }, line: 0 }
-          - { do: click, target: { role: link, name: emergency stop }, line: 0 }
-          - { do: zoom, target: { role: button, name: Stop everything }, scale: 1.8, line: 0 }
-          - { do: ring, target: { text: "Anyone in the team can use this" }, line: 1 }
-          - { do: ring, target: { role: button, name: Stop everything }, line: 1 }
+          - { do: zoom, target: { css: "p:has(> a:text-is('emergency stop'))" }, scale: 1.6, line: 0 }
+          - { do: click, target: { role: link, name: emergency stop }, line: 1 }
+          - { do: zoom, target: { role: button, name: Stop everything }, scale: 1.8, line: 1 }
+          - { do: ring, target: { text: "Anyone in the team can use this" }, line: 2 }
+          - { do: ring, target: { role: button, name: Stop everything }, line: 2 }
       - id: next
         type: motion
         motion:

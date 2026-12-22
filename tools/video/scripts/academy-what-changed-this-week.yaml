@@ -8,6 +8,7 @@ summary:
   en: "A scary Monday drop is often a day that is still being counted. Compare whole weeks, ask AutoGrow X which numbers moved and which may still change, and turn the weekly review into one decision."
   hi: "सोमवार की डरावनी गिरावट अक्सर वह दिन होता है जिसकी गिनती अभी चल रही है। पूरे हफ़्तों की तुलना कीजिए, AutoGrow X से पूछिए कौन-से आँकड़े हिले और कौन-से अभी बदल सकते हैं, और हफ़्ते के रिव्यू को एक फ़ैसले में बदलिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-sample-numbers
 music: bright
 narrator: heart
@@ -78,8 +79,20 @@ chapters:
         say:
           - en: Google Analytics says so itself. Data processing can take twenty four to forty eight hours.
             hi: गूगल एनालिटिक्स ख़ुद यह कहता है। डेटा प्रोसेस होने में चौबीस से अड़तालीस घंटे लग सकते हैं।
-          - en: And during that time, the data in your reports may change. So the newest days almost always look like a drop!
-            hi: और तब तक आपकी रिपोर्ट का डेटा बदल सकता है। इसीलिए सबसे ताज़ा दिन लगभग हमेशा गिरावट जैसे दिखते हैं!
+      - id: looks-like-a-drop
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "While the count settles", hi: "जब तक गिनती पूरी न हो" }
+            lines:
+              - { text: { en: "The numbers may still change.", hi: "आँकड़े अभी बदल सकते हैं।" }, small: true, line: 0 }
+              - { text: { en: "The newest days look like a drop.", hi: "सबसे ताज़ा दिन गिरावट जैसे दिखते हैं।" }, accent: { en: look like a drop, hi: गिरावट जैसे }, line: 1 }
+        say:
+          - en: And during that time, the data in your reports may change.
+            hi: और तब तक आपकी रिपोर्ट का डेटा बदल सकता है।
+          - en: So the newest days almost always look like a drop!
+            hi: इसीलिए सबसे ताज़ा दिन लगभग हमेशा गिरावट जैसे दिखते हैं!
 
   - id: concept
     title: { en: "Compared with what?", hi: "किसके मुक़ाबले?" }
@@ -117,8 +130,8 @@ chapters:
           - en: AutoGrow X does this for you. On Results, your key numbers set the last seven days against the seven before.
             hi: AutoGrow X यह काम ख़ुद करता है। Results पर आपके मुख्य आँकड़े पिछले सात दिनों को उनसे पहले के सात दिनों के सामने रखते हैं।
             speak: { hi: "ऑटोग्रो एक्स यह काम ख़ुद करता है। रिज़ल्ट्स पर आपके मुख्य आँकड़े पिछले सात दिनों को उनसे पहले के सात दिनों के सामने रखते हैं।" }
-          - en: Full days only.
-            hi: सिर्फ़ पूरे दिन।
+          - en: Full days only, so half a week never meets a whole one.
+            hi: सिर्फ़ पूरे दिन, ताकि आधा हफ़्ता कभी पूरे हफ़्ते के सामने न आए।
           - en: These are sample numbers. Each one shows its change, and where it stood the week before.
             hi: ये सैंपल आँकड़े हैं। हर आँकड़ा अपना बदलाव दिखाता है, और यह भी कि पिछले हफ़्ते वह कहाँ था।
           - en: And see the small note, May still change.
@@ -127,7 +140,7 @@ chapters:
           - en: The platform has not finished counting the last few days.
             hi: प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।
         steps:
-          - { do: ring, target: { text: "Full days only" }, line: 1 }
+          - { do: ring, target: { css: "div:has(> p:text('Full days only'))" }, line: 1 }
           - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 2 }
           - { do: ring, target: { text: "May still change", nth: 0 }, line: 3 }
 
@@ -238,9 +251,13 @@ chapters:
             hi: ईमानदार सुराग़, अच्छी लगने वाली कहानी से बेहतर है।
             say_as: { lead: to-lead }
         steps:
+          - { do: zoom, target: { testid: drop-hero }, scale: 1.5, line: 1 }
           - { do: ring, target: { testid: drop-hero }, line: 1 }
+          - { do: zoom, target: { testid: channels }, scale: 1.5, line: 2 }
           - { do: ring, target: { testid: channels }, line: 2 }
-          - { do: ring, target: { text: "Places to start, not a found cause" }, line: 3 }
+          - { do: zoom, target: { text: "Places to start, not a found cause" }, scale: 1.5, line: 3 }
+          - { do: ring, target: { css: "div:has(> h2#fixes-heading)" }, line: 3 }
+          - { do: zoom, scale: 1, line: 4 }
       - id: before-you-act
         type: motion
         motion:
@@ -289,6 +306,7 @@ chapters:
           - { do: ring, target: { text: "A results summary every Monday morning is a good one to start with" }, line: 1 }
           - { do: click, target: { role: button, name: New scheduled task }, line: 2 }
           - { do: click, target: { text: "Get a results summary", exact: true }, line: 2 }
+          - { do: zoom, target: { text: "It will run every Monday at 09:00" }, scale: 1.6, line: 2 }
           - { do: ring, target: { text: "It will run every Monday at 09:00" }, line: 3 }
           - { do: ring, target: { role: button, name: Schedule it }, line: 4 }
           - { do: ring, target: { text: "a missing one says why instead of showing zero" }, line: 5 }

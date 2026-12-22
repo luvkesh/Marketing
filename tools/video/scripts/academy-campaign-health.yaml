@@ -170,6 +170,7 @@ chapters:
             hi: AutoGrow X में इसे Ask पर लिखिए। असिस्टेंट आपके आँकड़े पढ़ता है। वह आपके विज्ञापन बदल नहीं सकता।
             speak: { hi: "ऑटोग्रो एक्स में इसे आस्क पर लिखिए। असिस्टेंट आपके आँकड़े पढ़ता है। वह आपके विज्ञापन बदल नहीं सकता।" }
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "What is our cost per click on Google this week, against last week? Which days are still estimates? Say what you cannot see." }
       - id: answer
         type: motion
@@ -244,6 +245,7 @@ chapters:
             say_as: { estimate: noun }
         steps:
           - { do: scroll, target: { text: "still an estimate", exact: false }, line: 0 }
+          - { do: zoom, target: { text: "still an estimate", exact: false }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "still an estimate", exact: false }, line: 0 }
           - { do: click, target: { text: "Show spend by day" }, line: 1 }
           - { do: ring, target: { text: "A day stays an estimate while the platform may still correct it.", exact: false }, line: 1 }

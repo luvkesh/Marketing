@@ -178,6 +178,7 @@ chapters:
             hi: Ask पर इसे अपने शब्दों में लिखिए।
             speak: { hi: "आस्क पर इसे अपने शब्दों में लिखिए।" }
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Give me two lists for this month. One: what we paid ad platforms, in rupees. Two: AutoGrow X credits used. Do not add them together. Tell me which page shows each." }
       - id: answer
         type: motion

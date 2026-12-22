@@ -403,3 +403,30 @@ async def test_me_lists_each_organizations_own_rights(
     # The owners of A and B see only their own organization.
     mine = (await client.get("/api/v1/me", headers=auth(owner_a))).json()["memberships"]
     assert [m["organization_id"] for m in mine] == [str(org_a)]
+
+
+@pytest.mark.integration
+async def test_a_removed_member_is_not_restored_into_a_retired_role(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Their role had no holders left once they were removed, so it could be retired; back on
+    the team with it they would have no rights at all. Another role brings them back."""
+    owner, org_id, owner_id = await _org(client)
+    base = f"/api/v1/orgs/{org_id}"
+    temp = await _create(client, org_id, owner, ["org.read", "analytics.read"], name="Temp")
+    _, member = await add_member(
+        test_db, org_id, owner_id, "custom", custom_role_id=UUID(str(temp["id"]))
+    )
+    url = f"{base}/members/{member}"
+    gone = await client.patch(url, json={"status": "revoked"}, headers=auth(owner))
+    assert gone.status_code == 200
+    retired = await client.post(f"{base}/roles/{temp['id']}/archive", headers=auth(owner))
+    assert retired.status_code == 200, retired.text
+    refused = await client.patch(url, json={"status": "active"}, headers=auth(owner))
+    assert (refused.status_code, refused.json()["code"]) == (409, "role_archived")
+    back = await client.patch(url, json={"status": "active", "role": "viewer"}, headers=auth(owner))
+    assert (back.status_code, back.json()["role"], back.json()["status"]) == (
+        200,
+        "viewer",
+        "active",
+    )

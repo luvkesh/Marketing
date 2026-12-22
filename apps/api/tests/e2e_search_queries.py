@@ -73,7 +73,10 @@ def rows(name: str | None) -> dict[date, list[tuple[str, int, int, float]]]:
     if name is None:
         return DAYS
     own = _own(name)
-    return {day: [(own.get(q, q), *rest) for q, *rest in found] for day, found in DAYS.items()}
+    return {
+        day: [(own.get(q, q), clicks, shown, at) for q, clicks, shown, at in found]
+        for day, found in DAYS.items()
+    }
 
 
 async def seed(org: UUID, brand: UUID, name: str | None = None) -> str:

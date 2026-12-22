@@ -83,6 +83,7 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
         "motion/motion.js",
         "motion/motion.css",
         "assets/autogrowx-logo.svg",
+        "assets/autogrowx-icon.svg",
     ):
         h.update((HERE / name).read_bytes())
     for scene in script.scenes():

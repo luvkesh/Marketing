@@ -179,28 +179,31 @@ chapters:
           - { do: ring, target: { text: "Next step: message us on WhatsApp" }, line: 0 }
           - { do: click, target: { role: link, name: "Version 1: Munnar with the kids, one clear price" }, line: 1 }
           - { do: zoom, target: { text: "Main message" }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "Main message" }, line: 1 }
+          - { do: ring, target: { css: "section:has(> h2:text-is('Main message'))" }, line: 1 }
           - { do: zoom, target: { testid: adaptations }, scale: 1.6, line: 2 }
           - { do: ring, target: { testid: adaptations }, line: 2 }
       - id: counted
         type: app
         caption: { en: "The platform's limits, counted as you write", hi: "प्लेटफ़ॉर्म की सीमाएँ, लिखते-लिखते गिनी जाती हैं" }
         say:
-          - en: Open Make a channel version, and continue with Instagram. The editor starts from the approved words, and counts the platform's limits while you write.
-            hi: Make a channel version खोलिए, और इंस्टाग्राम के साथ आगे बढ़िए। एडिटर मंज़ूर किए गए शब्दों से शुरू होता है, और आपके लिखते-लिखते प्लेटफ़ॉर्म की सीमाएँ गिनता जाता है।
-            speak: { hi: "मेक अ चैनल वर्ज़न खोलिए, और इंस्टाग्राम के साथ आगे बढ़िए। एडिटर मंज़ूर किए गए शब्दों से शुरू होता है, और आपके लिखते-लिखते प्लेटफ़ॉर्म की सीमाएँ गिनता जाता है।" }
+          - en: Open Make a channel version, and continue with Instagram.
+            hi: Make a channel version खोलिए, और इंस्टाग्राम के साथ आगे बढ़िए।
+            speak: { hi: "मेक अ चैनल वर्ज़न खोलिए, और इंस्टाग्राम के साथ आगे बढ़िए।" }
+          - en: The editor starts from the approved words, and counts the platform's limits while you write.
+            hi: एडिटर मंज़ूर किए गए शब्दों से शुरू होता है, और आपके लिखते-लिखते प्लेटफ़ॉर्म की सीमाएँ गिनता जाता है।
           - en: Twenty-two hundred characters. Thirty hashtags. And beside them, the platform's own page those numbers came from, with the day it was checked.
             hi: बाईस सौ अक्षर। तीस हैशटैग। और बग़ल में, प्लेटफ़ॉर्म का वह अपना पेज जहाँ से ये आँकड़े आए, और वह दिन जब उसे जाँचा गया।
         steps:
           - { do: click, target: { role: link, name: Make a channel version }, line: 0 }
           - { do: click, target: { role: button, name: Continue }, line: 0 }
           - { do: wait, target: { text: "/ 2200 characters" } }
-          - { do: click, target: { label: "Use Misty hill road at sunrise" }, line: 0 }
-          - { do: zoom, target: { text: "/ 2200 characters" }, scale: 1.7, line: 1 }
-          - { do: ring, target: { text: "/ 2200 characters" }, line: 1 }
-          - { do: ring, target: { text: "/ 30 hashtags" }, line: 1 }
-          - { do: zoom, target: { role: link, name: "Instagram Platform: IG User Media" }, scale: 1.5, line: 1 }
-          - { do: ring, target: { role: link, name: "Instagram Platform: IG User Media" }, line: 1 }
+          - { do: click, target: { label: "Use Misty hill road at sunrise" }, line: 1 }
+          - { do: zoom, target: { css: "#copy-text" }, scale: 1.45, line: 1 }
+          - { do: zoom, target: { text: "/ 2200 characters" }, scale: 1.7, line: 2 }
+          - { do: ring, target: { text: "/ 2200 characters" }, line: 2 }
+          - { do: ring, target: { text: "/ 30 hashtags" }, line: 2 }
+          - { do: zoom, target: { role: link, name: "Instagram Platform: IG User Media" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { role: link, name: "Instagram Platform: IG User Media" }, line: 2 }
       - id: two-tellings
         type: motion
         motion:

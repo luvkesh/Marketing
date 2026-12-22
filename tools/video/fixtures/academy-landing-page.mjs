@@ -4,15 +4,15 @@
  * WordPress), and one landing page on its way through the Studio: planned on the calendar,
  * Priya's brief and main version approved by the owner, and the "Website landing page"
  * version written, checked and approved. It is not drafted as a page of the site yet: the
- * film's own setup steps do that. A second landing page is planned with no brief, so "Make
- * a post for me" offers it. Priya writes and the owner approves (nobody approves their own
+ * film's own setup steps do that. The same page is planned a second time with no brief, so
+ * the Studio's "Or make a post already on your calendar" offers it on camera. Priya writes and the owner approves (nobody approves their own
  * work). Through the app's own screens.
  */
 import { PRIYA, day, fixture as mayTeam } from "./academy-may-team.mjs";
 import { connectSite, plan } from "./academy-landing-goal.mjs";
 
-export const TOPIC = "Landing page: Munnar with the kids";
-export const NEXT_TOPIC = "Landing page: Goa with the kids";
+export const TOPIC = "Landing page: Munnar with the kids (written by hand)";
+export const NEXT_TOPIC = "Landing page: Munnar with the kids";
 export const PLACEMENT = "Website landing page";
 
 export const TITLE = "Munnar with the kids: one clear price";
@@ -91,7 +91,7 @@ export async function fixture(ctx) {
   await page.getByRole("button", { name: "Approve channel version" }).click();
   await page.getByText("Approved for this channel.").waitFor();
 
-  // The next landing page on the calendar has no brief yet, so "Make a post for me" offers it.
+  // The same page, planned again with no brief yet, so the Studio offers it under "Which post".
   await plan(page, base, NEXT_TOPIC, day(8), PLACEMENT);
 
   await page.goto(`${base}/home`);

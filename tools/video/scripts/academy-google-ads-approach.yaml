@@ -8,6 +8,7 @@ summary:
   en: "Google asks for your goal before any setting. Learn its main campaign types in plain words, brief AI for one recommended type with the number that will judge it, check the answer, and see where the approach goes on the Ads page in AutoGrow X."
   hi: "गूगल किसी भी सेटिंग से पहले आपका लक्ष्य पूछता है। उसके मुख्य कैंपेन टाइप सीधे शब्दों में समझिए, AI से एक सुझाया हुआ टाइप और उसे परखने वाला आँकड़ा माँगिए, जवाब जाँचिए, और देखिए कि AutoGrow X के Ads पेज पर यह तरीक़ा कहाँ जाता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-paid-ads
 music: bright
 narrator: aoede
@@ -29,7 +30,7 @@ chapters:
             format: search
             side: right
             kicker: { en: "10:40 pm, Pune · Example", hi: "रात 10:40, पुणे · उदाहरण" }
-            title: { en: "This parent is ready to book", hi: "यह माता-पिता बुक करने को तैयार हैं" }
+            title: { en: "This parent is ready to book", hi: "ये माँ बुक करने को तैयार हैं" }
             query: { en: "goa family package may", hi: "goa family package may" }
             results:
               - { url: "sunriseholidays.example", title: { en: "Goa with the kids this May, one clear price", hi: "इस मई बच्चों के साथ गोवा, एक साफ़ दाम" }, snippet: { en: "Stay, transfers and breakfast included. No hidden costs.", hi: "ठहरना, आना-जाना और नाश्ता शामिल। कोई छिपा ख़र्च नहीं।" }, best: true, line: 0 }
@@ -42,7 +43,7 @@ chapters:
           - en: It is late at night in Pune. A parent picks up the phone and types four words into Google. Goa, family, package, May. They are not dreaming. They are ready to book.
             hi: पुणे में देर रात का समय है। एक माँ फ़ोन उठाकर गूगल में चार शब्द टाइप करती हैं। गोवा, फ़ैमिली, पैकेज, मई। वे सपना नहीं देख रहीं। वे बुक करने को तैयार हैं।
           - en: Another parent, same city, same night, is watching videos, and has not thought about a holiday at all.
-            hi: एक और माता-पिता, वही शहर, वही रात, वीडियो देख रहे हैं, और छुट्टी के बारे में अभी सोचा भी नहीं।
+            hi: उसी शहर में, उसी रात, एक पिता वीडियो देख रहे हैं, और छुट्टियों के बारे में उन्होंने अभी सोचा भी नहीं।
           - en: Which one do you pay to reach? Your answer, in one sentence, picks your whole Google campaign!
             hi: आप किस तक पहुँचने के पैसे देंगे? आपका जवाब, एक वाक्य में, आपका पूरा गूगल कैंपेन चुन देता है!
       - id: sunrise
@@ -62,7 +63,7 @@ chapters:
             hi: Sunrise Holidays का लक्ष्य है, पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग, पुणे और मुंबई के माता-पिता से।
             speak: { hi: "सनराइज़ हॉलिडेज़ का लक्ष्य है, पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग, पुणे और मुंबई के माता-पिता से।" }
           - en: Of your sixty thousand rupees, fifteen thousand is planned for Google. That split is our example. So what kind of campaign should it buy?
-            hi: आपके साठ हज़ार रुपये के बजट में से पंद्रह हज़ार गूगल के लिए रखे हैं। यह बँटवारा हमारा उदाहरण है। तो इससे किस तरह का कैंपेन ख़रीदा जाए?
+            hi: आपके साठ हज़ार रुपये के बजट में से पंद्रह हज़ार गूगल के लिए रखे हैं। यह बँटवारा हमारा उदाहरण है। तो इस पैसे से किस तरह का कैंपेन चलाया जाए?
 
   - id: concept
     title: { en: "Goal first, campaign second", hi: "पहले लक्ष्य, फिर कैंपेन" }
@@ -82,9 +83,25 @@ chapters:
         say:
           - en: Google itself puts the goal first. Its help pages say, you'll choose a campaign type based on your marketing goals, brand strategy, and how much time you can invest.
             hi: गूगल ख़ुद लक्ष्य को सबसे पहले रखता है। उसके हेल्प पेज कहते हैं, आप कैंपेन टाइप अपने मार्केटिंग लक्ष्यों, ब्रांड की रणनीति, और आप कितना समय दे सकते हैं, इसके आधार पर चुनेंगे।
-          - en: For you, that time is two hours a week. So you do not need every setting. You need your goal, said clearly enough to judge the AI's choice.
-            hi: आपके पास वह समय है, हफ़्ते में दो घंटे। इसलिए आपको हर सेटिंग जानने की ज़रूरत नहीं। आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप AI की पसंद को परख सकें।
-            speak: { hi: "आपके पास वह समय है, हफ़्ते में दो घंटे। इसलिए आपको हर सेटिंग जानने की ज़रूरत नहीं। आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप ए आई की पसंद को परख सकें।" }
+      # The quote's lesson for this owner, word by word as it is said (was one long line under the quote).
+      - id: two-hours
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "For you", hi: "आपके लिए" }
+            lines:
+              - { text: { en: "Your time: two hours a week.", hi: "आपका समय: हफ़्ते में दो घंटे।" }, accent: { en: "two hours a week", hi: "हफ़्ते में दो घंटे" }, line: 0 }
+              - { text: { en: "You don't need every setting.", hi: "हर सेटिंग जानना ज़रूरी नहीं।" }, line: 1 }
+              - { text: { en: "You need your goal, said clearly.", hi: "ज़रूरी है आपका लक्ष्य, साफ़ शब्दों में।" }, accent: { en: "your goal", hi: "आपका लक्ष्य" }, line: 2 }
+        say:
+          - en: For you, that time is two hours a week.
+            hi: आपके पास वह समय है, हफ़्ते में दो घंटे।
+          - en: So you do not need every setting.
+            hi: इसलिए आपको हर सेटिंग जानने की ज़रूरत नहीं।
+          - en: You need your goal, said clearly enough to judge the AI's choice.
+            hi: आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप AI की पसंद को परख सकें।
+            speak: { hi: "आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप ए आई की पसंद को परख सकें।" }
       - id: types
         type: motion
         motion:
@@ -118,7 +135,7 @@ chapters:
           data:
             title: { en: "Two ways to ask for a Google approach", hi: "गूगल का तरीक़ा पूछने के दो ढंग" }
             left:
-              label: { en: "Vague", hi: "अधूरा" }
+              label: { en: "Vague", hi: "गोलमोल" }
               text: { en: "“Run some Google ads for us.”", hi: "“हमारे लिए कुछ गूगल विज्ञापन चला दो।”" }
               note: { en: "No goal, no yardstick", hi: "न लक्ष्य, न पैमाना" }
               line: 0
@@ -172,7 +189,7 @@ chapters:
           - en: Here is an example of a useful answer. It picks one type, Search, and ties it to your goal. Parents who are already looking.
             hi: यह रहा एक काम के जवाब का उदाहरण। वह एक टाइप चुनता है, सर्च, और उसे आपके लक्ष्य से जोड़ता है। वे माता-पिता जो पहले से खोज रहे हैं।
           - en: It names its yardstick, cost per click, and explains the term in brackets.
-            hi: वह अपना पैमाना बताता है, कॉस्ट पर क्लिक, और उस शब्द को कोष्ठक में समझाता है।
+            hi: वह अपना पैमाना बताता है, कॉस्ट पर क्लिक, और उस शब्द को ब्रैकेट में समझाता है।
           - en: And it sends you to Ads, where you draft the campaign yourself.
             hi: और वह आपको Ads पर भेजता है, जहाँ कैंपेन का ड्राफ़्ट आप ख़ुद बनाते हैं।
             speak: { hi: "और वह आपको ऐड्स पर भेजता है, जहाँ कैंपेन का ड्राफ़्ट आप ख़ुद बनाते हैं।" }
@@ -229,14 +246,16 @@ chapters:
             hi: ख़ुद ड्राफ़्ट बनाने के लिए, नीचे Draft a campaign पर जाइए, और गूगल वाला अकाउंट चुनिए। अब कैंपेन टाइप सीधे शब्दों में दिखते हैं। Show up in Google searches ही सर्च है।
             speak: { hi: "ख़ुद ड्राफ़्ट बनाने के लिए, नीचे ड्राफ़्ट अ कैंपेन पर जाइए, और गूगल वाला अकाउंट चुनिए। अब कैंपेन टाइप सीधे शब्दों में दिखते हैं। शो अप इन गूगल सर्चेज़ ही सर्च है।" }
           - en: Read the line under it. This app makes the campaign and who it reaches. You write its ads on Google.
-            hi: उसके नीचे की पंक्ति पढ़िए। यह ऐप कैंपेन बनाता है, और तय करता है कि वह किन तक पहुँचे। उसके विज्ञापन आप गूगल पर लिखते हैं।
+            hi: उसके नीचे की लाइन पढ़िए। यह ऐप कैंपेन बनाता है, और तय करता है कि वह किन तक पहुँचे। उसके विज्ञापन आप गूगल पर लिखते हैं।
             say_as: { read: present }
           - en: Then choose the number that judges it. Here, cost per click. Bookings you count from your own orders, on the Money page.
             hi: फिर वह आँकड़ा चुनिए जो इसे परखेगा। यहाँ, कॉस्ट पर क्लिक। बुकिंग आप अपने ऑर्डर से गिनते हैं, Money पेज पर।
             speak: { hi: "फिर वह आँकड़ा चुनिए जो इसे परखेगा। यहाँ, कॉस्ट पर क्लिक। बुकिंग आप अपने ऑर्डर से गिनते हैं, मनी पेज पर।" }
         steps:
-          - { do: scroll, target: { label: "Ad account" }, line: 0 }
+          # Scrolls to the middle of the form, so every line it reads is in view.
+          - { do: scroll, target: { label: "The idea behind it" }, line: 0 }
           - { do: select, target: { label: "Ad account" }, option: "Simulated Google Ads: Sunrise Holidays search", line: 0 }
+          - { do: zoom, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, scale: 1.4, line: 0 }
           - { do: ring, target: { label: "What the ads should achieve" }, line: 0 }
           - { do: ring, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, line: 1 }
           - { do: ring, target: { label: "Number that judges it" }, line: 2 }
@@ -245,7 +264,7 @@ chapters:
         motion:
           template: flow
           data:
-            title: { en: "The whole approach, on one line", hi: "पूरा तरीक़ा, एक पंक्ति में" }
+            title: { en: "The whole approach, on one line", hi: "पूरा तरीक़ा, एक लाइन में" }
             steps:
               - { icon: target, title: { en: "One goal", hi: "एक लक्ष्य" }, note: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, line: 0 }
               - { icon: search, title: { en: "One campaign type", hi: "एक कैंपेन टाइप" }, note: { en: "Search", hi: "Search" }, line: 0 }
@@ -254,7 +273,7 @@ chapters:
             source: "Example target"
         say:
           - en: So here is the whole approach, on one line. One goal, one campaign type, one yardstick.
-            hi: तो यह रहा पूरा तरीक़ा, एक पंक्ति में। एक लक्ष्य, एक कैंपेन टाइप, एक पैमाना।
+            hi: तो यह रहा पूरा तरीक़ा, एक लाइन में। एक लक्ष्य, एक कैंपेन टाइप, एक पैमाना।
           - en: For Sunrise, the yardstick is a cost per click of at most twenty five rupees. That is an example target, checked after the first week.
             hi: Sunrise के लिए पैमाना है, हर क्लिक की क़ीमत ज़्यादा से ज़्यादा पच्चीस रुपये। यह एक उदाहरण का लक्ष्य है, जिसे पहले हफ़्ते के बाद जाँचा जाएगा।
             speak: { hi: "सनराइज़ के लिए पैमाना है, हर क्लिक की क़ीमत ज़्यादा से ज़्यादा पच्चीस रुपये। यह एक उदाहरण का लक्ष्य है, जिसे पहले हफ़्ते के बाद जाँचा जाएगा।" }

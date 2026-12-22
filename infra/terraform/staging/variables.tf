@@ -231,3 +231,45 @@ variable "notice_email_region" {
   type        = string
   default     = ""
 }
+
+# Platform sign-in (Connected accounts): Google for Analytics, Search Console and Google Ads;
+# Meta (Facebook Login) for Facebook Pages and Instagram. Each provider's redirect URL is
+# https://<domain_name>/integrations/callback. Empty leaves that provider's tiles on
+# "Coming soon".
+variable "google_oauth_client_id" {
+  description = "Google OAuth client ID (Web application, ...apps.googleusercontent.com) from Google Cloud console, APIs & Services, Credentials."
+  type        = string
+  default     = ""
+}
+
+variable "google_oauth_client_secret" {
+  description = "That Google OAuth client's secret. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "google_ads_enabled" {
+  description = "Open Google Ads sign-in once the Google OAuth client's Cloud project has Google Ads API Explorer access or more (Test access is refused on real ad accounts)."
+  type        = bool
+  default     = false
+}
+
+variable "meta_app_id" {
+  description = "Meta app ID (Business type app with Facebook Login for Business) from developers.facebook.com, App settings, Basic."
+  type        = string
+  default     = ""
+}
+
+variable "meta_app_secret" {
+  description = "That Meta app's App secret. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "meta_login_config_id" {
+  description = "Optional Facebook Login for Business configuration ID; sent in place of the list of permissions, as Meta recommends for business apps."
+  type        = string
+  default     = ""
+}

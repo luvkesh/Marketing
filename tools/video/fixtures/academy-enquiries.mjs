@@ -92,8 +92,11 @@ export async function fixture(ctx) {
     await page.getByLabel(`Address to share for ${name}`).waitFor();
   }
   for (const [name, , , opened] of LINKS) {
+    // The address names the site the app is set up to share links on (MOS_PAYMENT_PAGE_URL),
+    // which need not be this stack: open the same path here, never on another host.
     const address = await page.getByLabel(`Address to share for ${name}`).inputValue();
-    for (let i = 0; i < opened; i++) await page.request.get(address, { maxRedirects: 0 }).catch(() => {});
+    const here = new URL(new URL(address).pathname, ctx.web).toString();
+    for (let i = 0; i < opened; i++) await page.request.get(here, { maxRedirects: 0 }).catch(() => {});
   }
 
   await page.goto(`${base}/home`);

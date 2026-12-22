@@ -12,7 +12,10 @@ import numpy as np
 import pytest
 
 from mosvideo.build import (
+    DSF,
+    DSF_MASTER,
     FORMATS,
+    _dsf,
     _has,
     _kept,
     _overlay_spec,
@@ -22,7 +25,7 @@ from mosvideo.build import (
     stills_dir,
     wanted_formats,
 )
-from mosvideo.film import FPS, FULL, LATE, SHAPES, VH, VW, AppScene, MotionScene, _inside
+from mosvideo.film import FPS, FULL, LATE, RING, SHAPES, VH, VW, AppScene, MotionScene, _inside
 from mosvideo.plan import plan
 from mosvideo.script import check, load
 
@@ -65,6 +68,16 @@ def test_a_script_asks_for_its_extra_formats(tmp_path: Path) -> None:
     assert wanted_formats(load(HERE / "examples/smoke.yaml"), "uhd,vertical,square") == []
     assert load(HERE / "examples/smoke.yaml").shapes() == ["wide"]
     assert any("twice" in p for p in check(_with_formats(NO_CARDS, "[square, square]", tmp_path)))
+
+
+def test_a_script_with_a_master_is_recorded_at_three_pixels_by_its_rehearsal_too(tmp_path: Path) -> None:
+    # One helper names the sharpness for `build` and `rehearse`: a rehearsal's recording at
+    # two pixels would be too coarse for the master its build draws from it.
+    assert _dsf(load(_with_formats(NO_CARDS, "[uhd, vertical]", tmp_path))) == str(DSF_MASTER) == "3"
+    assert _dsf(load(_with_formats(NO_CARDS, "[vertical, square]", tmp_path))) == str(DSF) == "2"
+    assert _dsf(load(HERE / "examples/smoke.yaml")) == "2"
+    source = (HERE / "mosvideo/build.py").read_text(encoding="utf-8")
+    assert source.count('"--dsf", _dsf(script)') == 2
 
 
 def test_a_script_with_card_scenes_cannot_ask_for_the_narrow_shapes(tmp_path: Path) -> None:
@@ -152,6 +165,25 @@ def test_the_wide_film_still_shows_the_whole_window(tmp_path: Path) -> None:
     assert not app.narrow and app.cameras == [(app.sp.start - 1, FULL, 0.0)]
 
 
+def test_a_caption_stays_away_while_the_narrator_talks_about_what_it_would_cover(tmp_path: Path) -> None:
+    low, high = [320, 820, 300, 40], [320, 200, 300, 40]
+    app = _app(
+        [
+            {"step": 0, "do": "ring", "line": 0, "box": low},
+            {"step": 1, "do": "ring", "line": 1, "box": high},
+        ],
+        "wide",
+        tmp_path,
+    )
+    first, second = app.sp.lines[0], app.sp.lines[1]
+    ring = app.sp.events[0]
+    assert app.caption_room(ring.t + 1) == 0
+    # Long after the ring itself has gone, and still on the same line.
+    assert first.start + first.dur - 1 > ring.t + 2.4
+    assert app.caption_room(first.start + first.dur - 1) == 0
+    assert app.caption_room(second.start + second.dur - 0.5) == 1
+
+
 def _clip(path: Path, levels: list[int], kept: list[int] | None) -> None:
     out = cv2.VideoWriter(str(path), cv2.VideoWriter.fourcc(*"mp4v"), FPS, (64, 36))
     for level in levels:
@@ -188,6 +220,30 @@ def test_a_motion_clip_that_kept_some_frames_is_blended_between_them(tmp_path: P
 def test_a_motion_clip_without_the_list_holds_every_frame(tmp_path: Path) -> None:
     scene = _scene(tmp_path, [20, 80, 200], None)
     assert float(scene.draw(scene.sp.start + 1 / FPS).mean()) == pytest.approx(80, abs=4)
+
+
+def test_a_ring_goes_when_the_page_moves_under_it(tmp_path: Path) -> None:
+    near = {"step": 1, "do": "ring", "line": 0, "box": [300, 500, 200, 40]}
+    events = [{"step": 0, "do": "ring", "line": 0, "box": [300, 300, 120, 40]}, near]
+    still = _app(events, "wide", tmp_path)
+    t = still.rings[0][0]
+    assert still.ring_end(t) == pytest.approx(t + RING)
+    # The second step needs a scroll: its scrolled page shows while the first ring is still up.
+    scrolled = _app([events[0], {**near, "before": "s2.png"}], "wide", tmp_path)
+    moved, then = scrolled.pictures[-1][0], scrolled.rings[1][0]
+    assert (t + then) / 2 - 0.01 <= moved < min(then, t + RING) and scrolled.ring_end(
+        scrolled.rings[0][0]
+    ) == moved
+    # A picture of the same page (a box ticked) leaves the ring alone.
+    ticked = {"step": 1, "do": "click", "line": 0, "box": [300, 500, 200, 40], "after": "s2.png"}
+    assert _app([events[0], ticked], "wide", tmp_path).ring_end(t) == pytest.approx(t + RING)
+
+
+def test_a_ring_around_words_kept_for_screen_readers_is_refused(tmp_path: Path) -> None:
+    hidden = {"step": 0, "do": "ring", "line": 0, "box": [300, 300, 1, 1]}
+    assert any("too small to see" in p for p in _app([hidden], "wide", tmp_path).framing_problems())
+    seen = {**hidden, "box": [300, 300, 120, 20]}
+    assert _app([seen], "wide", tmp_path).framing_problems() == []
 
 
 def test_pictures_are_shown_in_the_order_they_were_taken(tmp_path: Path) -> None:

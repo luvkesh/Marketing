@@ -65,6 +65,55 @@ export function platformLabel(platform: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** What connecting a platform brings, in one short line for its connect tile. */
+const BRINGS: Record<string, string> = {
+  instagram: "Your account's reach, read every few hours.",
+  facebook_pages: "Your Page's reach and post numbers.",
+  ga4: "Visits, sign-ups and sales on your website.",
+  search_console: "What people search on Google to find you.",
+  google_ads: "What your Google ads spend and bring in.",
+  mastodon: "Posts on your Mastodon account.",
+  bluesky: "Posts on your Bluesky account.",
+  telegram: "Posts in your Telegram channel.",
+  viber: "Posts in your Viber channel.",
+  line: "Messages to your LINE Official Account friends.",
+  discord: "Posts in a channel of your Discord server.",
+};
+
+export function platformBrings(platform: string): string {
+  return BRINGS[platform] ?? "Numbers and posts for this platform.";
+}
+
+/** What a sign-in lets the person pick, for "then pick your …" under the Connect button. */
+const PICKS: Record<string, string> = {
+  instagram: "account",
+  facebook_pages: "Page",
+  ga4: "website",
+  search_console: "website",
+  google_ads: "ad account",
+};
+
+export function signInPick(platform: string): string {
+  return PICKS[platform] ?? "account";
+}
+
+/** The order platforms are offered in: the ones most businesses use first. */
+const OFFER_ORDER = ["instagram", "facebook_pages", "ga4", "search_console", "google_ads", "telegram", "discord", "bluesky", "mastodon", "viber", "line"];
+
+/**
+ * The platforms a person connects themselves, with a sign-in or a pasted token, in offer
+ * order: those open here first, then those not open yet, each group in OFFER_ORDER.
+ */
+export function connectOffers<T extends { platform: string; connectable: boolean; sign_in: string | null; token_sign_in?: unknown }>(
+  connectors: T[],
+): T[] {
+  const rank = (c: T) => {
+    const i = OFFER_ORDER.indexOf(c.platform);
+    return (c.connectable ? 0 : 100) + (i === -1 ? 50 : i);
+  };
+  return connectors.filter((c) => c.sign_in !== null || Boolean(c.token_sign_in)).sort((a, b) => rank(a) - rank(b));
+}
+
 /** Platforms connected by typing an account ID. Those reached with a sign-in are connected
  * from the sign-in page instead, which lists the accounts the sign-in can read; those reached
  * with a pasted token from the token form (`tokenConnectable`); and Core Web Vitals services

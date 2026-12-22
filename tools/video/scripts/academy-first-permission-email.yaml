@@ -8,6 +8,7 @@ summary:
   en: "Who you may email is decided by what they agreed to. Meet the two gatekeepers, India's data protection law and the inbox itself, brief AI for a first campaign to the people who said yes, and check the draft before you approve it."
   hi: "आप किसे ईमेल भेज सकते हैं, यह इससे तय होता है कि उन्होंने किस बात के लिए हाँ कहा। दो पहरेदारों से मिलिए, भारत का डेटा प्रोटेक्शन क़ानून और ख़ुद इनबॉक्स, हाँ कहने वालों के लिए पहले कैंपेन का ब्रीफ़ AI को दीजिए, और मंज़ूरी से पहले ड्राफ़्ट जाँचिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-email
 music: bright
 narrator: bella
@@ -19,7 +20,7 @@ sources:
 
 chapters:
   - id: challenge
-    title: { en: "A big list, a small yes", hi: "बड़ी सूची, छोटी हाँ" }
+    title: { en: "A big list, a small yes", hi: "बड़ी लिस्ट, छोटी हाँ" }
     scenes:
       - id: hook
         type: motion
@@ -33,7 +34,7 @@ chapters:
             accent: { en: "380", hi: "380" }
             line: 0
             bars:
-              - { label: { en: "Said yes to trip ideas and offers", hi: "यात्रा आइडिया और ऑफ़र के लिए हाँ कहा" }, value: 380, text: { en: "380", hi: "380" }, best: true, line: 1 }
+              - { label: { en: "Said yes to trip ideas and offers", hi: "ट्रिप आइडिया और ऑफ़र के लिए हाँ कहा" }, value: 380, text: { en: "380", hi: "380" }, best: true, line: 1 }
               - { label: { en: "Never asked", hi: "कभी पूछा ही नहीं गया" }, value: 820, text: { en: "820", hi: "820" }, line: 2 }
             source: "Example numbers"
         say:
@@ -60,25 +61,25 @@ chapters:
           - en: Remember the word specific. A yes to one thing is not a yes to everything.
             hi: शब्द याद रखिए, विशिष्ट। यानी एक बात की हाँ, हर बात की हाँ नहीं।
           - en: Its Rules were notified in November 2025, with eighteen months to comply in phases. That runs out in May 2027.
-            hi: इसके नियम नवंबर 2025 में अधिसूचित हुए, और चरणों में पालन के लिए अठारह महीने मिले। यह समय मई 2027 में पूरा होता है।
+            hi: इसके नियम नवंबर 2025 में जारी हुए, और इन्हें पूरी तरह लागू करने के लिए अठारह महीने मिले। यह समय मई 2027 में पूरा होता है।
       - id: inbox-gate
         type: motion
         motion:
           template: stat
           data:
             kicker: { en: "The second gatekeeper: the inbox", hi: "दूसरा पहरेदार: इनबॉक्स" }
-            title: { en: "Gmail's line for senders", hi: "भेजने वालों के लिए Gmail की रेखा" }
+            title: { en: "Gmail's line for senders", hi: "भेजने वालों के लिए Gmail की सीमा" }
             value: 0.3
             decimals: 1
             suffix: { en: "%", hi: "%" }
-            label: { en: "spam rate to never reach: three complaints in a thousand", hi: "स्पैम दर, जहाँ तक कभी न पहुँचें: हज़ार में तीन शिकायतें" }
+            label: { en: "spam rate to never reach: three complaints in a thousand", hi: "स्पैम रेट, जहाँ तक कभी न पहुँचें: हज़ार में तीन शिकायतें" }
             accent: { en: three complaints in a thousand, hi: हज़ार में तीन शिकायतें }
             source: "Google, Email sender guidelines (Gmail Help)"
             line: 0
         say:
           - en: The second gatekeeper is the inbox. Gmail tells senders to avoid ever reaching a spam rate of zero point three percent. That is three complaints in a thousand emails!
-            speak: { en: "The second gatekeeper is the inbox. [Gmail](/ʤˈimˌAl/) tells senders to avoid ever reaching a spam rate of zero point three percent. That is three complaints in a thousand emails!", hi: "दूसरा पहरेदार है इनबॉक्स। जीमेल भेजने वालों से कहता है कि स्पैम दर कभी शून्य दशमलव तीन प्रतिशत तक न पहुँचे। यानी हज़ार ईमेल में तीन शिकायतें!" }
-            hi: दूसरा पहरेदार है इनबॉक्स। Gmail भेजने वालों से कहता है कि स्पैम दर कभी शून्य दशमलव तीन प्रतिशत तक न पहुँचे। यानी हज़ार ईमेल में तीन शिकायतें!
+            speak: { en: "The second gatekeeper is the inbox. [Gmail](/ʤˈimˌAl/) tells senders to avoid ever reaching a spam rate of zero point three percent. That is three complaints in a thousand emails!", hi: "दूसरा पहरेदार है इनबॉक्स। जीमेल भेजने वालों से कहता है कि स्पैम रेट कभी ज़ीरो पॉइंट तीन प्रतिशत तक न पहुँचे। यानी हज़ार ईमेल में तीन शिकायतें!" }
+            hi: दूसरा पहरेदार है इनबॉक्स। Gmail भेजने वालों से कहता है कि स्पैम रेट कभी ज़ीरो पॉइंट तीन प्रतिशत तक न पहुँचे। यानी हज़ार ईमेल में तीन शिकायतें!
           - en: Miss its requirements, and your email might be marked as spam. And its advice is simple. Make sure recipients opt in.
             hi: उसकी शर्तें पूरी न हों, तो आपका ईमेल स्पैम में जा सकता है। और उसकी सलाह सीधी है। पक्का कीजिए कि पाने वालों ने ख़ुद हाँ कहा हो।
 
@@ -90,15 +91,15 @@ chapters:
         motion:
           template: checklist
           data:
-            title: { en: "Who is on the first list?", hi: "पहली सूची में कौन है?" }
+            title: { en: "Who is on the first list?", hi: "पहली लिस्ट में कौन है?" }
             items:
-              - { icon: badge-check, text: { en: "Ticked “Send me trip ideas and offers”", hi: "“मुझे यात्रा आइडिया और ऑफ़र भेजें” पर टिक किया" }, tone: do, line: 0 }
+              - { icon: badge-check, text: { en: "Ticked “Send me trip ideas and offers”", hi: "“मुझे ट्रिप आइडिया और ऑफ़र भेजें” पर टिक किया" }, tone: do, line: 0 }
               - { icon: receipt, text: { en: "Booked once, never asked", hi: "एक बार बुकिंग की, पर पूछा नहीं गया" }, tone: dont, line: 1 }
               - { icon: message-circle, text: { en: "Asked a question by email", hi: "ईमेल से एक सवाल पूछा" }, tone: dont, line: 2 }
               - { icon: users, text: { en: "Left a card at the travel fair", hi: "ट्रैवल मेले में कार्ड छोड़ गया" }, tone: dont, line: 3 }
         say:
           - en: So who is in? The person who ticked, send me trip ideas and offers. That yes names this purpose.
-            hi: तो सूची में कौन है? वह, जिसने टिक किया कि मुझे यात्रा आइडिया और ऑफ़र भेजें। यह हाँ इसी काम के लिए है।
+            hi: तो लिस्ट में कौन है? वह, जिसने टिक किया कि मुझे ट्रिप आइडिया और ऑफ़र भेजें। यह हाँ इसी काम के लिए है।
           - en: The customer who booked once gave an email address for the booking, not for offers.
             say_as: { address: noun }
             hi: जिस ग्राहक ने एक बार बुकिंग की, उसने ईमेल पता बुकिंग के लिए दिया था, ऑफ़र के लिए नहीं।
@@ -122,9 +123,12 @@ chapters:
             say_as: { record: noun }
             hi: यही रिकॉर्ड आपका सबूत है। क़ानून के मुताबिक़, अगर सहमति पर कभी सवाल उठे, तो उसे साबित करना बिज़नेस का काम है।
         steps:
+          - { do: zoom, target: { text: Can be emailed, exact: true }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: Can be emailed, exact: true }, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
           - { do: click, target: { role: button, name: Add a contact }, line: 1 }
           - { do: click, target: { role: button, name: How they agreed }, line: 1 }
+          - { do: zoom, target: { label: How we know }, scale: 1.6, line: 1 }
           - { do: type, target: { label: How we know }, text: "Trip ideas box, website footer", line: 1 }
           - { do: ring, target: { label: Notice they saw }, line: 2 }
 
@@ -139,19 +143,19 @@ chapters:
             title: { en: "Two briefs for the first campaign", hi: "पहले कैंपेन के दो ब्रीफ़" }
             left:
               label: { en: Risky, hi: जोखिम भरा }
-              text: { en: "“Email our whole list about the Goa trip.”", hi: "“हमारी पूरी सूची को गोवा ट्रिप का ईमेल भेजो।”" }
-              note: { en: "Whole list, no purpose, no reminder", hi: "पूरी सूची, न मक़सद, न याद दिलाना" }
+              text: { en: "“Email our whole list about the Goa trip.”", hi: "“हमारी पूरी लिस्ट को गोवा ट्रिप का ईमेल भेजो।”" }
+              note: { en: "Whole list, no purpose, no reminder", hi: "पूरी लिस्ट, न मक़सद, न याद दिलाना" }
               line: 0
             right:
               label: { en: Permission first, hi: पहले इजाज़त }
-              text: { en: "“Only people who agreed to trip ideas and offers. Open by reminding them why they get this. One offer, one button. Only promises from our approved claims. Draft the subject, preheader and text.”", hi: "“सिर्फ़ वे लोग जिन्होंने यात्रा आइडिया और ऑफ़र के लिए हाँ कहा। शुरू में याद दिलाओ कि उन्हें यह क्यों मिल रहा है। एक ऑफ़र, एक बटन। सिर्फ़ हमारे मंज़ूर दावों वाले वादे। सब्जेक्ट, प्रीहेडर और टेक्स्ट का ड्राफ़्ट बनाओ।”" }
+              text: { en: "“Only people who agreed to trip ideas and offers. Open by reminding them why they get this. One offer, one button. Only promises from our approved claims. Draft the subject, preheader and text.”", hi: "“सिर्फ़ वे लोग जिन्होंने ट्रिप आइडिया और ऑफ़र के लिए हाँ कहा। शुरू में याद दिलाओ कि उन्हें यह क्यों मिल रहा है। एक ऑफ़र, एक बटन। सिर्फ़ हमारे मंज़ूर दावों वाले वादे। सब्जेक्ट, प्रीहेडर और टेक्स्ट का ड्राफ़्ट बनाओ।”" }
               accent: { en: reminding them why they get this, hi: याद दिलाओ कि उन्हें यह क्यों मिल रहा है }
               line: 1
             verdict: { text: { en: "Audience, purpose, reminder, offer, claims", hi: "पाठक, मक़सद, याद, ऑफ़र, दावे" }, line: 2 }
             source: "Example brief"
         say:
           - en: Email our whole list. That brief gets businesses into trouble. It ignores who agreed, and to what.
-            hi: हमारी पूरी सूची को ईमेल भेजो। यही ब्रीफ़ बिज़नेस को मुसीबत में डालता है। इसमें न यह देखा गया कि हाँ किसने कही, न यह कि किस बात के लिए।
+            hi: हमारी पूरी लिस्ट को ईमेल भेजो। यही ब्रीफ़ बिज़नेस को मुसीबत में डालता है। इसमें न यह देखा गया कि हाँ किसने कही, न यह कि किस बात के लिए।
           - en: The better brief names the people and the purpose they agreed to. It asks for one line that reminds them why they get this, one offer, and only approved claims.
             hi: बेहतर ब्रीफ़ बताता है कि लोग कौन हैं और उन्होंने किस मक़सद के लिए हाँ कही। वह एक लाइन माँगता है जो याद दिलाए कि उन्हें यह क्यों मिल रहा है, एक ऑफ़र, और सिर्फ़ मंज़ूर दावे।
           - en: And it asks for what an email is made of here. A subject, a preheader and the text.
@@ -193,7 +197,7 @@ chapters:
             kicker: { en: Example draft, hi: उदाहरण ड्राफ़्ट }
             title: { en: "How it lands in the inbox", hi: "इनबॉक्स में यह कैसा दिखेगा" }
             emails:
-              - { from: "Sunrise Holidays", subject: { en: "Goa in May for your family: 12 seats left", hi: "आपके परिवार के लिए मई में गोवा: 12 सीटें बची हैं" }, preview: { en: "You asked us for trip ideas, so here is one for May. One price, no hidden costs…", hi: "आपने हमसे यात्रा आइडिया माँगे थे, तो मई के लिए एक यह रहा। एक दाम, कोई छिपा ख़र्च नहीं…" }, accent: { en: "You asked us for trip ideas", hi: "आपने हमसे यात्रा आइडिया माँगे थे" }, best: true, line: 0 }
+              - { from: "Sunrise Holidays", subject: { en: "Goa in May for your family: 12 seats left", hi: "आपके परिवार के लिए मई में गोवा: 12 सीटें बची हैं" }, preview: { en: "You asked us for trip ideas, so here is one for May. One price, no hidden costs…", hi: "आपने हमसे ट्रिप आइडिया माँगे थे, तो मई के लिए एक यह रहा। एक दाम, कोई छिपा ख़र्च नहीं…" }, accent: { en: "You asked us for trip ideas", hi: "आपने हमसे ट्रिप आइडिया माँगे थे" }, best: true, line: 0 }
               - { from: "Bank alerts", subject: { en: "Your statement is ready", hi: "आपका स्टेटमेंट तैयार है" }, preview: { en: "View your account summary", hi: "अपने खाते का सारांश देखें" } }
             callouts:
               - { icon: users, text: { en: "A sender name they know", hi: "भेजने वाले का जाना-पहचाना नाम" }, line: 0 }
@@ -205,7 +209,7 @@ chapters:
             speak: { hi: "अब ड्राफ़्ट को वैसे देखिए जैसे ग्राहक देखेगा। पहले, भेजने वाले का जाना-पहचाना नाम। सनराइज़ हॉलिडेज़, कोई अजनबी नहीं।" }
             hi: अब ड्राफ़्ट को वैसे देखिए जैसे ग्राहक देखेगा। पहले, भेजने वाले का जाना-पहचाना नाम। Sunrise Holidays, कोई अजनबी नहीं।
           - en: Then the reminder. You asked us for trip ideas. One line, and it stops feeling like spam.
-            hi: फिर याद दिलाना। आपने हमसे यात्रा आइडिया माँगे थे। एक लाइन, और ईमेल स्पैम जैसा लगना बंद।
+            hi: फिर याद दिलाना। आपने हमसे ट्रिप आइडिया माँगे थे। एक लाइन, और ईमेल स्पैम जैसा लगना बंद।
           - en: And check every promise against your approved claims. No hidden costs is yours. A discount above ten percent is not.
             hi: और हर वादे को अपने मंज़ूर दावों से मिलाइए। कोई छिपा ख़र्च नहीं, यह आपका वादा है। दस प्रतिशत से ज़्यादा छूट, आपका नहीं।
       - id: send-back
@@ -220,8 +224,8 @@ chapters:
               - { icon: message-quote, text: { en: "A subject starting “Re:” that is no reply", hi: "“Re:” से शुरू सब्जेक्ट, जो जवाब है ही नहीं" }, tone: dont, line: 2 }
         say:
           - en: Send it back if it speaks to anyone outside the yes. A line like, as our valued customer, means the AI was thinking of the whole list.
-            speak: { hi: "वापस भेजिए अगर यह हाँ से बाहर किसी से बात करे। हमारे ख़ास ग्राहक होने के नाते, ऐसी लाइन बताती है कि ए आई पूरी सूची के बारे में सोच रहा था।" }
-            hi: वापस भेजिए अगर यह हाँ से बाहर किसी से बात करे। हमारे ख़ास ग्राहक होने के नाते, ऐसी लाइन बताती है कि AI पूरी सूची के बारे में सोच रहा था।
+            speak: { hi: "वापस भेजिए अगर यह हाँ से बाहर किसी से बात करे। हमारे ख़ास ग्राहक होने के नाते, ऐसी लाइन बताती है कि ए आई पूरी लिस्ट के बारे में सोच रहा था।" }
+            hi: वापस भेजिए अगर यह हाँ से बाहर किसी से बात करे। हमारे ख़ास ग्राहक होने के नाते, ऐसी लाइन बताती है कि AI पूरी लिस्ट के बारे में सोच रहा था।
           - en: Send it back for a last chance that is not true. Gmail's own rule is that content must not mislead.
             say_as: { content: noun }
             speak: { en: "Send it back for a last chance that is not true. [Gmail](/ʤˈimˌAl/)'s own rule is that content must not mislead.", hi: "वापस भेजिए अगर उसमें ऐसा आख़िरी मौक़ा हो जो सच नहीं। जीमेल का अपना नियम है कि ईमेल गुमराह न करे।" }
@@ -243,12 +247,14 @@ chapters:
             speak: { hi: "जब प्रिया का ड्राफ़्ट मंज़ूर हो जाए, तो ईमेल पेज खोलिए। राइट अ कैंपेन के नीचे लिखा है कि यह किसे जाएगा। जिन्होंने ईमेल के लिए हाँ कहा, और साथ में गिनती।" }
             hi: जब प्रिया का ड्राफ़्ट मंज़ूर हो जाए, तो Email पेज खोलिए। Write a campaign के नीचे लिखा है कि यह किसे जाएगा। जिन्होंने ईमेल के लिए हाँ कहा, और साथ में गिनती।
           - en: Open Sender and who gets it. You can narrow the list by tag, to the people who asked about Goa in May.
-            speak: { hi: "सेंडर ऐंड हू गेट्स इट खोलिए। यहाँ आप टैग से सूची और छोटी कर सकते हैं, बस उन लोगों तक जिन्होंने मई में गोवा के बारे में पूछा था।" }
-            hi: Sender and who gets it खोलिए। यहाँ आप टैग से सूची और छोटी कर सकते हैं, बस उन लोगों तक जिन्होंने मई में गोवा के बारे में पूछा था।
+            speak: { hi: "सेंडर ऐंड हू गेट्स इट खोलिए। यहाँ आप टैग से लिस्ट और छोटी कर सकते हैं, बस उन लोगों तक जिन्होंने मई में गोवा के बारे में पूछा था।" }
+            hi: Sender and who gets it खोलिए। यहाँ आप टैग से लिस्ट और छोटी कर सकते हैं, बस उन लोगों तक जिन्होंने मई में गोवा के बारे में पूछा था।
         steps:
           - { do: scroll, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
+          - { do: zoom, target: { text: "It goes to everyone who agreed to get email" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
           - { do: click, target: { text: Sender and who gets it, exact: true }, line: 1 }
+          - { do: zoom, target: { label: Only contacts tagged (optional) }, scale: 1.4, line: 1 }
           - { do: type, target: { label: Only contacts tagged (optional) }, text: "goa-may", line: 1 }
       - id: measure
         type: motion
@@ -265,10 +271,10 @@ chapters:
             speak: { hi: "काम हुआ या नहीं, यह रिज़ल्ट्स में दिखेगा। पहले, ईमेल्स डिलीवर्ड। ईमेल पहुँचा भी या नहीं?" }
             hi: काम हुआ या नहीं, यह Results में दिखेगा। पहले, Emails delivered। ईमेल पहुँचा भी या नहीं?
           - en: Then Emails marked as spam. With a list of real yeses, it stays far below Gmail's line.
-            speak: { en: "Then Emails marked as spam. With a list of real yeses, it stays far below [Gmail](/ʤˈimˌAl/)'s line.", hi: "फिर ईमेल्स मार्क्ड ऐज़ स्पैम। सच्ची हाँ वाली सूची में यह जीमेल की रेखा से बहुत नीचे रहता है।" }
-            hi: फिर Emails marked as spam। सच्ची हाँ वाली सूची में यह Gmail की रेखा से बहुत नीचे रहता है।
+            speak: { en: "Then Emails marked as spam. With a list of real yeses, it stays far below [Gmail](/ʤˈimˌAl/)'s line.", hi: "फिर ईमेल्स मार्क्ड ऐज़ स्पैम। सच्ची हाँ वाली लिस्ट में यह जीमेल की सीमा से बहुत नीचे रहता है।" }
+            hi: फिर Emails marked as spam। सच्ची हाँ वाली लिस्ट में यह Gmail की सीमा से बहुत नीचे रहता है।
           - en: Then the number your goal named. A clean list of three hundred and eighty can beat a careless list of twelve hundred.
-            hi: फिर वह आँकड़ा जो आपके लक्ष्य ने तय किया था। तीन सौ अस्सी की साफ़ सूची, बारह सौ की लापरवाह सूची को हरा सकती है।
+            hi: फिर वह आँकड़ा जो आपके लक्ष्य ने तय किया था। तीन सौ अस्सी की साफ़ लिस्ट, बारह सौ की लापरवाह लिस्ट को हरा सकती है।
       - id: teaser
         type: motion
         motion:
@@ -277,11 +283,11 @@ chapters:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
               - { text: { en: "A yes is specific.", hi: "हाँ हमेशा किसी एक बात की होती है।" }, accent: { en: specific, hi: किसी एक बात की }, line: 0 }
-              - { text: { en: "Email the yes, not the list.", hi: "ईमेल हाँ को भेजिए, सूची को नहीं।" }, line: 0 }
+              - { text: { en: "Email the yes, not the list.", hi: "ईमेल हाँ को भेजिए, लिस्ट को नहीं।" }, line: 0 }
               - { text: { en: "Next: forty messages by 9 a.m., one of them urgent", hi: "आगे: सुबह 9 बजे तक चालीस मैसेज, एक बेहद ज़रूरी" }, small: true, line: 1 }
         say:
           - en: A yes is specific. So email the yes, not the list. Now you can brief any AI for a campaign people asked to get.
-            speak: { hi: "हाँ हमेशा किसी एक बात की होती है। तो ईमेल हाँ को भेजिए, सूची को नहीं। अब आप किसी भी ए आई को ऐसे कैंपेन का ब्रीफ़ दे सकते हैं जो लोगों ने ख़ुद माँगा हो।" }
-            hi: हाँ हमेशा किसी एक बात की होती है। तो ईमेल हाँ को भेजिए, सूची को नहीं। अब आप किसी भी AI को ऐसे कैंपेन का ब्रीफ़ दे सकते हैं जो लोगों ने ख़ुद माँगा हो।
+            speak: { hi: "हाँ हमेशा किसी एक बात की होती है। तो ईमेल हाँ को भेजिए, लिस्ट को नहीं। अब आप किसी भी ए आई को ऐसे कैंपेन का ब्रीफ़ दे सकते हैं जो लोगों ने ख़ुद माँगा हो।" }
+            hi: हाँ हमेशा किसी एक बात की होती है। तो ईमेल हाँ को भेजिए, लिस्ट को नहीं। अब आप किसी भी AI को ऐसे कैंपेन का ब्रीफ़ दे सकते हैं जो लोगों ने ख़ुद माँगा हो।
           - en: Next, the replies start coming. Forty messages by nine in the morning, and one of them cannot wait.
             hi: आगे, जवाब आने लगते हैं। सुबह नौ बजे तक चालीस मैसेज, और उनमें से एक इंतज़ार नहीं कर सकता।

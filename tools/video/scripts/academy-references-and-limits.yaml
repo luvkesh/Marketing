@@ -8,12 +8,13 @@ summary:
   en: "A jury once made two media companies pay $1.2 million for eight photos taken from Twitter. Online does not mean free. Learn what you may take from a post you love, give it to your AI team as an inspiration with a clear note, and see how the Media library keeps a borrowed photo out of your posts."
   hi: "एक जूरी ने दो मीडिया कंपनियों से Twitter से ली गई आठ फ़ोटो के लिए 12 लाख डॉलर भरवाए। इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है। जानिए कि जो पोस्ट आपको पसंद है उससे आप क्या ले सकते हैं, उसे साफ़ नोट के साथ inspiration बनाकर अपनी AI टीम को दीजिए, और देखिए कि Media library उधार की फ़ोटो को आपकी पोस्ट से बाहर कैसे रखती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-ai-post
 music: bright
 narrator: bella
 icon: paintbrush
 sources:
-  - { title: "In landmark copyright case, photographer awarded $1.2 million from media companies that lifted images off Twitter (PBS NewsHour, 25 November 2013)", url: "https://www.pbs.org/newshour/nation/in-landmark-copyright-case-photographer-awarded-12-million-from-media-companies-that-lifted-images-o" }
+  - { title: "In landmark copyright case, photographer awarded $1.2 million from media companies that lifted images off Twitter (PBS NewsHour, 25 November 2013: Agence France-Presse and Getty Images ordered \"to pay $1.2 million to freelance photographer Daniel Morel\" for \"eight photos he'd taken and posted to his Twitter feed\" of the 2010 Haiti earthquake; the judge found Twitter's policies do not grant third parties their use for commercial purposes; read 22 Dec 2026)", url: "https://www.pbs.org/newshour/nation/in-landmark-copyright-case-photographer-awarded-12-million-from-media-companies-that-lifted-images-o" }
   - { title: "AutoGrow X Studio Inspirations and Media library (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
@@ -37,11 +38,26 @@ chapters:
             line: 0
         say:
           - en: Eight photos. One point two million dollars. That is what a New York jury ordered two famous media companies to pay one photographer.
-            hi: आठ फ़ोटो। एक दशमलव दो मिलियन डॉलर, यानी बारह लाख डॉलर। न्यूयॉर्क की एक जूरी ने दो मशहूर मीडिया कंपनियों को एक फ़ोटोग्राफ़र को इतना चुकाने का आदेश दिया।
-          - en: He had posted his pictures of the Haiti earthquake on Twitter. The companies used them. One argued that Twitter's terms allowed it. The court did not agree.
+            hi: आठ फ़ोटो। एक पॉइंट दो मिलियन डॉलर, यानी बारह लाख डॉलर। न्यूयॉर्क की एक जूरी ने दो मशहूर मीडिया कंपनियों को एक फ़ोटोग्राफ़र को इतना चुकाने का आदेश दिया।
+      - id: court
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The Haiti earthquake photos", hi: "हैती भूकंप की तस्वीरें" }
+            lines:
+              - { text: { en: "He posted them on Twitter.", hi: "उसने तस्वीरें Twitter पर डालीं।" }, line: 0 }
+              - { text: { en: "One said the terms allowed it.", hi: "एक ने कहा: शर्तें इजाज़त देती हैं।" }, line: 1 }
+              - { text: { en: "The court said no.", hi: "अदालत ने कहा: नहीं।" }, accent: { en: "no", hi: "नहीं" }, line: 1 }
+              - { text: { en: "Online does not mean free.", hi: "इंटरनेट पर है। मुफ़्त नहीं है।" }, accent: { en: "not mean free", hi: "मुफ़्त नहीं है" }, line: 2 }
+        say:
+          - en: He had posted his pictures of the Haiti earthquake on Twitter. The companies used them.
             say_as: { used: verb }
-            hi: उसने हैती के भूकंप की अपनी तस्वीरें Twitter पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया। एक ने दलील दी कि Twitter की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।
-            speak: { hi: "उसने हैती के भूकंप की अपनी तस्वीरें ट्विटर पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया। एक ने दलील दी कि ट्विटर की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।" }
+            hi: उसने हैती के भूकंप की अपनी तस्वीरें Twitter पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया।
+            speak: { hi: "उसने हैती के भूकंप की अपनी तस्वीरें ट्विटर पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया।" }
+          - en: One argued that Twitter's terms allowed it. The court did not agree.
+            hi: एक ने दलील दी कि Twitter की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।
+            speak: { hi: "एक ने दलील दी कि ट्विटर की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।" }
           - en: Online does not mean free! So how do you show your AI a picture you love, without taking it?
             hi: इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने AI को कैसे दिखाएँ?
             speak: { hi: "इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने ए आई को कैसे दिखाएँ?" }
@@ -90,7 +106,7 @@ chapters:
               - { icon: badge-check, text: { en: "Their logo or characters", hi: "उनका लोगो या किरदार" }, tone: dont, line: 1 }
         say:
           - en: Here is the line. You may take the idea. The format, the hook, the kind of joke.
-            hi: लकीर यह है। आइडिया आप ले सकते हैं। फ़ॉर्मैट, हुक, मज़ाक़ का अंदाज़।
+            hi: लकीर यहाँ खींचिए। आइडिया आप ले सकते हैं। फ़ॉर्मैट, हुक, मज़ाक़ का अंदाज़।
           - en: You leave their photo, their words, and their logo or characters. Those belong to someone.
             hi: उनकी फ़ोटो, उनके शब्द, और उनका लोगो या किरदार आप छोड़ देते हैं। ये किसी की मिल्कियत हैं।
           - en: So Priya's test is simple. The game-style caption? Take it. The photo of the road? Leave it. Take the idea. Make everything else yours.
@@ -106,12 +122,12 @@ chapters:
         # Added in setup (not shown) through the page's own forms: two ideas, and the rival's
         # photo kept as a reference (a sample picture stands in for it).
         setup:
-          - { do: type, target: { label: A link or an idea }, text: "Bold game-style caption over a travel scene" }
+          - { do: type, target: { label: Your idea }, text: "Bold game-style caption over a travel scene" }
           - { do: select, target: { label: Where it comes from }, option: "Something trending" }
           - { do: type, target: { label: What to take from it (optional) }, text: "Only the bold caption idea. Our place, our voice." }
           - { do: click, target: { role: button, name: Add it } }
           - { do: wait, target: { testid: inspiration } }
-          - { do: type, target: { label: A link or an idea }, text: "A bookshop's staff picks post" }
+          - { do: type, target: { label: Your idea }, text: "A bookshop's staff picks post" }
           - { do: select, target: { label: Where it comes from }, option: "From another industry" }
           - { do: type, target: { label: What to take from it (optional) }, text: "Only the staff picks format. Our team's favourite stays." }
           - { do: click, target: { role: button, name: Add it } }
@@ -133,8 +149,11 @@ chapters:
         steps:
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 0 }
           - { do: ring, target: { text: "without copying anyone", exact: false }, line: 0 }
-          - { do: scroll, target: { text: "Only the idea: an empty road at sunrise. Not the photo.", exact: true }, line: 1 }
-          - { do: ring, target: { text: "Only the idea: an empty road at sunrise. Not the photo.", exact: true }, line: 1 }
+          # Up to the tiles, then close: the note is small print at full size. The ring goes round
+          # the whole tile (a ring on the note alone cuts through the title above it).
+          - { do: scroll, target: { role: button, name: Remove, nth: 0 }, line: 1 }
+          - { do: zoom, target: { testid: inspiration, nth: 0 }, scale: 1.6, line: 1 }
+          - { do: ring, target: { testid: inspiration, nth: 0 }, line: 1 }
       - id: add-idea
         type: app
         caption: { en: "Inspirations › What to take from it", hi: "Inspirations › What to take from it" }
@@ -142,13 +161,14 @@ chapters:
           - en: Add an idea the same way. First, say what it is. A packing list, as a checklist post.
             hi: कोई आइडिया भी इसी तरह जोड़िए। पहले बताइए कि वह क्या है। पैकिंग लिस्ट, चेकलिस्ट पोस्ट के रूप में।
           - en: Then where it comes from. A competitor, another industry, a trend, or one of your own.
-            hi: फिर यह कि वह कहाँ से आया। कोई प्रतियोगी, कोई और इंडस्ट्री, कोई ट्रेंड, या आपकी अपनी कोई पोस्ट।
+            hi: फिर यह कि वह कहाँ से आया। कोई कॉम्पिटिटर, कोई और इंडस्ट्री, कोई ट्रेंड, या आपकी अपनी कोई पोस्ट।
           - en: Then the most important box. What to take from it. Name one thing. The format, the hook, or the look.
-            hi: फिर सबसे ज़रूरी ख़ाना। What to take from it। कोई एक चीज़ लिखिए। फ़ॉर्मैट, हुक, या लुक।
-            speak: { hi: "फिर सबसे ज़रूरी ख़ाना। व्हाट टू टेक फ़्रॉम इट। कोई एक चीज़ लिखिए। फ़ॉर्मैट, हुक, या लुक।" }
+            hi: फिर सबसे ज़रूरी बॉक्स। What to take from it। कोई एक चीज़ लिखिए। फ़ॉर्मैट, हुक, या लुक।
+            speak: { hi: "फिर सबसे ज़रूरी बॉक्स। व्हाट टू टेक फ़्रॉम इट। कोई एक चीज़ लिखिए। फ़ॉर्मैट, हुक, या लुक।" }
         steps:
-          - { do: scroll, target: { label: A link or an idea }, line: 0 }
-          - { do: type, target: { label: A link or an idea }, text: "A packing list as a checklist post", line: 0 }
+          - { do: scroll, target: { label: Your idea }, line: 0 }
+          - { do: zoom, target: { label: Your idea }, scale: 2, line: 0 }
+          - { do: type, target: { label: Your idea }, text: "A packing list as a checklist post", line: 0 }
           - { do: select, target: { label: Where it comes from }, option: "From another industry", line: 1 }
           - { do: type, target: { label: What to take from it (optional) }, text: "Only the checklist format. Our trips, our words.", line: 2 }
       - id: weak-strong
@@ -179,18 +199,30 @@ chapters:
       - id: tick
         type: app
         route: /studio
-        caption: { en: "Studio › Make a post for me", hi: "Studio › Make a post for me" }
+        caption: { en: "Studio › Make something", hi: "Studio › Make something" }
         say:
-          - en: When you ask for a post, tick the inspirations it should cover. Up to five.
-            hi: जब आप पोस्ट बनवाएँ, तो उन inspirations पर टिक लगाइए जो उसमें शामिल होनी चाहिए। ज़्यादा से ज़्यादा पाँच।
-            speak: { hi: "जब आप पोस्ट बनवाएँ, तो उन इंस्पिरेशन्स पर टिक लगाइए जो उसमें शामिल होनी चाहिए। ज़्यादा से ज़्यादा पाँच।" }
+          - en: Now use them. For a post already on your calendar, tick the inspirations it should cover. Up to five.
+            say_as: { use: verb }
+            hi: अब इन्हें काम में लीजिए। जो पोस्ट पहले से आपके कैलेंडर में है, उसके लिए उन inspirations पर टिक लगाइए जो उसमें शामिल होनी चाहिए। ज़्यादा से ज़्यादा पाँच।
+            speak: { hi: "अब इन्हें काम में लीजिए। जो पोस्ट पहले से आपके कैलेंडर में है, उसके लिए उन इंस्पिरेशन्स पर टिक लगाइए जो उसमें शामिल होनी चाहिए। ज़्यादा से ज़्यादा पाँच।" }
           - en: Your AI writer is given each one, with your note on what to take. Leave the note empty, and it is told only this. Take its idea and tone. So always write the note.
             hi: आपके AI राइटर को हर inspiration आपके नोट के साथ मिलती है, कि उससे क्या लेना है। नोट ख़ाली छोड़ेंगे, तो उसे बस इतना कहा जाता है। इसका आइडिया और लहजा लीजिए। इसलिए नोट हमेशा लिखिए।
             speak: { hi: "आपके ए आई राइटर को हर इंस्पिरेशन आपके नोट के साथ मिलती है, कि उससे क्या लेना है। नोट ख़ाली छोड़ेंगे, तो उसे बस इतना कहा जाता है। इसका आइडिया और लहजा लीजिए। इसलिए नोट हमेशा लिखिए।" }
+          - en: Or take the short way. On any inspiration, press Make a post.
+            hi: या छोटा रास्ता लीजिए। किसी भी inspiration पर Make a post दबाइए।
+            speak: { hi: "या छोटा रास्ता लीजिए। किसी भी इंस्पिरेशन पर मेक अ पोस्ट दबाइए।" }
         steps:
-          - { do: ring, target: { text: Make it cover (up to five), exact: true }, line: 0 }
+          # The page goes up by its own steps: a step that has to scroll by itself right after a
+          # click is drawn on the wrong picture.
+          - { do: scroll, y: 420, line: 0 }
+          - { do: click, target: { role: button, name: Or make a post already on your calendar }, line: 0 }
+          - { do: zoom, target: { label: Which post }, scale: 1.2, line: 0 }
+          - { do: ring, target: { css: 'fieldset:has(legend:text-is("Make it cover (up to five)"))' }, line: 0 }
           - { do: click, target: { role: checkbox, name: Bold game-style caption over a travel scene }, line: 0 }
           - { do: click, target: { role: checkbox, name: "A rival agency's hill road photo" }, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: scroll, target: { role: link, name: Make a post, nth: 0 }, line: 2 }
+          - { do: ring, target: { role: link, name: Make a post, nth: 0 }, line: 2 }
 
   - id: evaluate
     title: { en: "The photo stays a reference", hi: "फ़ोटो सिर्फ़ रेफ़रेंस रहती है" }
@@ -214,18 +246,22 @@ chapters:
             say_as: { use: noun, content: noun }
             hi: अब इसका सबूत कि फ़ोटो सिर्फ़ रेफ़रेंस रहती है। Media library खोलिए। कंटेंट में दिखने से पहले, हर फ़ाइल के लिए right to use दर्ज होना ज़रूरी है।
             speak: { hi: "अब इसका सबूत कि फ़ोटो सिर्फ़ रेफ़रेंस रहती है। मीडिया लाइब्रेरी खोलिए। कंटेंट में दिखने से पहले, हर फ़ाइल के लिए राइट टू यूज़ दर्ज होना ज़रूरी है।" }
-          - en: The pictures Sunrise made say, OK to use. The rival's photo says, No right to use. So the checks refuse it in a post.
+          - en: The demo pictures Sunrise made say, OK to use. The rival's photo says, No right to use. So the checks refuse it in a post.
             say_as: { use: verb, refuse: verb }
-            hi: Sunrise की अपनी बनाई तस्वीरों पर लिखा है, OK to use। उस एजेंसी की फ़ोटो पर लिखा है, No right to use। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।
-            speak: { hi: "सनराइज़ की अपनी बनाई तस्वीरों पर लिखा है, ओके टू यूज़। उस एजेंसी की फ़ोटो पर लिखा है, नो राइट टू यूज़। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।" }
+            hi: Sunrise की बनाई डेमो तस्वीरों पर लिखा है, OK to use। उस एजेंसी की फ़ोटो पर लिखा है, No right to use। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।
+            speak: { hi: "सनराइज़ की बनाई डेमो तस्वीरों पर लिखा है, ओके टू यूज़। उस एजेंसी की फ़ोटो पर लिखा है, नो राइट टू यूज़। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।" }
           - en: Need a real photo? Search the free libraries. Only files you may use in ads and change are shown, and the credit is saved with each one.
             say_as: { use: verb }
             hi: असली फ़ोटो चाहिए? Search free libraries पर जाइए। वहाँ सिर्फ़ वही फ़ाइलें दिखती हैं जिन्हें आप विज्ञापनों में लगा सकते हैं और बदल सकते हैं, और हर फ़ाइल के साथ उसका क्रेडिट सेव होता है।
             speak: { hi: "असली फ़ोटो चाहिए? सर्च फ़्री लाइब्रेरीज़ पर जाइए। वहाँ सिर्फ़ वही फ़ाइलें दिखती हैं जिन्हें आप विज्ञापनों में लगा सकते हैं और बदल सकते हैं, और हर फ़ाइल के साथ उसका क्रेडिट सेव होता है।" }
         steps:
           - { do: ring, target: { text: "needs a recorded right to use before content can show it", exact: false }, line: 0 }
-          - { do: ring, target: { css: '[data-testid="asset"]:has-text("OK to use")' }, line: 1 }
-          - { do: ring, target: { css: '[data-testid="asset"]:has-text("No right to use")' }, line: 1 }
+          # The badges on the tiles (the filter's list holds the same words).
+          - { do: zoom, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="OK to use"' }, scale: 1.6, line: 1 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Balcony chai at dawn") >> text="OK to use"' }, line: 1 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="OK to use"' }, line: 1 }
+          - { do: ring, target: { css: '[data-testid="asset"] >> text="No right to use"' }, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, y: 200, line: 2 }
           - { do: ring, target: { text: "Only files you may use in ads and change are shown", exact: false }, line: 2 }
       - id: judge

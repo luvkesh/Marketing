@@ -9,6 +9,7 @@ summary:
   en: "A toothpaste called itself the world's No.1. India's consumer protection authority asked for proof, stopped the ads and set a ₹10 lakh penalty. Your AI writes just as confidently. Give it a never list and a short list of statements you can prove, then watch the rule checks refuse a draft that breaks them."
   hi: "एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर 1 बताया। भारत की उपभोक्ता संरक्षण अथॉरिटी ने सबूत माँगा, विज्ञापन रुकवाए और ₹10 लाख का जुर्माना लगाया। आपका AI भी उतने ही भरोसे से लिखता है। उसे “कभी नहीं” वाली लिस्ट दीजिए, और उन बातों की छोटी लिस्ट जिन्हें आप साबित कर सकते हैं। फिर देखिए, नियम तोड़ने वाले ड्राफ़्ट को जाँच कैसे रोकती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-checked-claims
 music: bright
 narrator: fenrir

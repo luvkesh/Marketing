@@ -9,6 +9,7 @@ summary:
   en: "Shoppers search many times before they buy, and every search says what they want. Learn the four kinds of search intent, ask AutoGrow X's AI keyword analyst a question it can answer, and judge each topic it finds before you accept it."
   hi: "ख़रीदने से पहले ग्राहक कई बार खोजते हैं, और हर खोज बताती है कि उन्हें क्या चाहिए। सर्च इंटेंट के चार प्रकार समझिए, AutoGrow X के AI कीवर्ड एनालिस्ट से ऐसा सवाल पूछिए जिसका जवाब मिल सके, और उसके हर विषय को मानने से पहले परखिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: michael

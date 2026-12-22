@@ -8,6 +8,7 @@ summary:
   en: "AI-made pictures once sold tickets to a children's event that turned out to be a nearly empty warehouse. A picture is a promise. Learn the six things a picture brief needs, write one in the Media library, judge what comes back, and set the look every picture your AI team makes follows."
   hi: "AI की बनाई तस्वीरों ने एक बार बच्चों के एक इवेंट के टिकट बिकवा दिए, और इवेंट निकला लगभग ख़ाली गोदाम। तस्वीर भी एक वादा है। जानिए तस्वीर के ब्रीफ़ में कौन-सी छह बातें चाहिए, Media library में एक ब्रीफ़ लिखिए, जो बनकर आए उसे परखिए, और वह लुक तय कीजिए जिस पर आपकी AI टीम की हर तस्वीर चलती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: upbeat
 narrator: aoede

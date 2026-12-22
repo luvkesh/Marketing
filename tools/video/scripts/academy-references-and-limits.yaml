@@ -8,6 +8,7 @@ summary:
   en: "A jury once made two media companies pay $1.2 million for eight photos taken from Twitter. Online does not mean free. Learn what you may take from a post you love, give it to your AI team as an inspiration with a clear note, and see how the Media library keeps a borrowed photo out of your posts."
   hi: "एक जूरी ने दो मीडिया कंपनियों से Twitter से ली गई आठ फ़ोटो के लिए 12 लाख डॉलर भरवाए। इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है। जानिए कि जो पोस्ट आपको पसंद है उससे आप क्या ले सकते हैं, उसे साफ़ नोट के साथ inspiration बनाकर अपनी AI टीम को दीजिए, और देखिए कि Media library उधार की फ़ोटो को आपकी पोस्ट से बाहर कैसे रखती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-ai-post
 music: bright
 narrator: bella

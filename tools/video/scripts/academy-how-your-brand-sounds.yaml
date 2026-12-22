@@ -9,6 +9,7 @@ summary:
   en: "Tell an AI to be friendly and it sounds like every other brand. Give it choices instead: where you sit, a personality, one line in your own words and a real example. Set them in Brand guidelines, see the exact card your AI team is told, and test the voice before you trust it."
   hi: "AI से बस इतना कहिए कि दोस्ताना लिखो, तो वह हर दूसरे ब्रांड जैसा लगता है। उसे चुनाव दीजिए: आप कहाँ खड़े हैं, आपकी पर्सनैलिटी, अपने शब्दों में एक लाइन और एक असली उदाहरण। इन्हें Brand guidelines में भरिए, देखिए कि आपकी AI टीम को ठीक-ठीक क्या बताया जाता है, और भरोसा करने से पहले आवाज़ को परखिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: bella

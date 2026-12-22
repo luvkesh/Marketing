@@ -8,6 +8,7 @@ summary:
   en: "AutoGrow X catches topics two ways: searches measured rising on your own site, and big moments your AI team knows are coming. Learn to tell a signal from a guess, and keep only the topics that fit what you sell and the campaign you are running."
   hi: "AutoGrow X विषय दो तरह से पकड़ता है: आपकी अपनी साइट पर नापी गई बढ़ती खोजें, और वे बड़े मौक़े जो आपकी AI टीम जानती है कि आने वाले हैं। सबूत और अंदाज़े का फ़र्क़ पहचानिए, और सिर्फ़ वही विषय रखिए जो आपके काम और आपके कैंपेन से मेल खाते हों।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-rising-searches
 music: upbeat
 narrator: aoede
@@ -69,7 +70,7 @@ chapters:
         motion:
           template: compare
           data:
-            title: { en: "Two ways AutoGrow X catches a topic", hi: "AutoGrow X विषय दो तरह से पकड़ता है" }
+            title: { en: "Two ways AutoGrow\u00A0X catches a topic", hi: "AutoGrow\u00A0X विषय दो तरह से पकड़ता है" }
             left:
               label: { en: A guess, hi: अंदाज़ा }
               text: { en: "Spotted by your AI team: launches, films, matches, viral formats it knows are coming", hi: "आपकी AI टीम की नज़र में: लॉन्च, फ़िल्में, मैच, वायरल फ़ॉर्मैट, जो उसे पता है कि आने वाले हैं" }
@@ -262,7 +263,8 @@ chapters:
           data:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
-              - { text: { en: "The AI watches. You choose.", hi: "नज़र AI रखता है। चुनते आप हैं।" }, accent: { en: You choose, hi: चुनते आप हैं }, line: 0 }
+              - { text: { en: "The AI watches.", hi: "नज़र AI रखता है।" }, line: 0 }
+              - { text: { en: "You choose.", hi: "चुनते आप हैं।" }, accent: { en: You choose, hi: चुनते आप हैं }, line: 0 }
               - { text: { en: "Next: make AI sound like you.", hi: "आगे: AI बोले, तो आप जैसा।" }, small: true, line: 1 }
         say:
           - en: The AI watches. You choose. And a signal you can measure beats a guess you cannot.

@@ -9,6 +9,7 @@ summary:
   en: "Your AI team wrote a lovely headline and it passed every check. Should you approve it? Learn the ten-second test that says no, find the vague brief that caused it, and write the four-part brief that gives every headline a goal."
   hi: "आपकी AI टीम ने एक प्यारी हेडलाइन लिखी, और वह हर जाँच में पास हो गई। क्या उसे मंज़ूरी दे दें? दस सेकंड की वह कसौटी सीखिए जो मना करती है, वह अधूरा ब्रीफ़ ढूँढिए जिसकी वजह से ऐसा हुआ, और चार हिस्सों वाला ब्रीफ़ लिखिए जो हर हेडलाइन को एक लक्ष्य देता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-ai-post
 music: upbeat
 narrator: heart

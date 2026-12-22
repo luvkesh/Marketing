@@ -85,11 +85,13 @@ test("approvals: one request opens on its own page on a phone and is approved th
   const [, org, brand] = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname)!;
   const link = `/a/${org}/${brand}/${id}`;
 
-  // Without a session the link asks for sign-in, will come back to itself, and decides nothing.
+  // Without a session the link asks for sign-in, will come back to the request's own page (a
+  // page its forms can post to, not the short link), and decides nothing.
   const stranger = await browser.newContext();
   const outside = await stranger.newPage();
   await outside.goto(link);
-  await expect(outside).toHaveURL(new RegExp(`/auth/.*returnTo=${encodeURIComponent(link)}$`));
+  const own = `/o/${org}/b/${brand}/approvals/${id}`;
+  await expect(outside).toHaveURL(new RegExp(`/auth/.*returnTo=${encodeURIComponent(own)}$`));
   await stranger.close();
   expect((await page.request.get("/a/x/y/z", { maxRedirects: 0 })).status()).toBe(404);
   // A cut-off link shows the app's own "Page not found", not a blank page.

@@ -803,6 +803,23 @@ em.mos-premium {
   padding-block: 1.5rem;
 }
 /*
+ * A FieldGroup inside a card or a glass panel is not a second box either: no fill, rim or
+ * shadow, only a thin line above it, so the card's parts still read as parts.
+ */
+:is(.mos-liquid, .mos-glass) [data-slot="field-group"] {
+  border: 0;
+  border-top: 1px solid var(--mos-border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 1.25rem 0 0;
+}
+:is(.mos-liquid, .mos-glass) [data-slot="field-group"]::before {
+  content: none;
+}
+/*
  * An alert inside a card is not a second box either: no rim and no fill, only its coloured
  * icon and words, with a thin coloured line on the start side so it still stands out.
  */

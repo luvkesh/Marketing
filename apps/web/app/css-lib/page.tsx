@@ -396,6 +396,23 @@ export default function CssLibrary() {
                 ]}
               />
             </FieldGroup>
+            <Card className="flex flex-col gap-5">
+              <p className="text-sm text-fg-muted">Inside a card a FieldGroup is drawn flat: no box in a box, only a thin line above it.</p>
+              <FieldGroup title="FieldGroup in a card" description="The card's parts still read as parts." icon={<Art name="target" size={48} />}>
+                <Segmented
+                  name="lib-when"
+                  legend="Segmented with long labels: the pills stay whole and the track scrolls"
+                  defaultValue="week"
+                  options={[
+                    { value: "week", label: "Days of the week" },
+                    { value: "day", label: "Every day" },
+                    { value: "few", label: "Every few days" },
+                    { value: "dates", label: "Chosen dates" },
+                    { value: "events", label: "Before events" },
+                  ]}
+                />
+              </FieldGroup>
+            </Card>
             <Card className="flex flex-col gap-4">
               <div>
                 <p className="mb-2 text-[13px] font-medium">mos-segmented (links, chosen one has aria-current=&quot;page&quot;)</p>

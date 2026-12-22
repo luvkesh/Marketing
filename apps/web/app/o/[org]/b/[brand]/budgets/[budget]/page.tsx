@@ -1,5 +1,6 @@
 import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { BudgetPace } from "@/components/budget-pace";
 import { ActionForm } from "@/components/action-form";
@@ -327,6 +328,9 @@ export default async function BudgetDetail({
               className="grid gap-3 sm:grid-cols-2"
             >
               <input type="hidden" name="version" value={b.version} />
+              {/* Keyed on the version: after a save every field shows the saved budget ("61000.00", not
+                  the "61000" typed) and the note starts empty, so it is not saved again with the next change. */}
+              <Fragment key={b.version}>
               <Field id="name" label="Name">
                 <Input id="name" name="name" defaultValue={b.name} maxLength={120} required />
               </Field>
@@ -345,10 +349,10 @@ export default async function BudgetDetail({
               </label>
               <div className="sm:col-span-2">
                 <Field id="note" label="Note (optional)">
-                  {/* Keyed on the version: after a save the note starts empty, so it is not saved again with the next change. */}
-                  <Textarea key={b.version} id="note" name="note" maxLength={500} rows={2} />
+                  <Textarea id="note" name="note" maxLength={500} rows={2} />
                 </Field>
               </div>
+              </Fragment>
             </ActionForm>
           </Card>
         ) : null}

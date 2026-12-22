@@ -94,9 +94,10 @@ export default async function Landing({
       <header className="sg-line sg-header sticky top-0 z-20 border-b backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <Logo id="sg-logo-top" />
-          {/* The five links fit beside the full logo and the buttons from xl (1280 px) up. Below that
-              the logo, the theme switch, Sign in and Get started share one row, none of them wrapping. */}
-          <nav aria-label="Main" className="hidden items-center gap-8 whitespace-nowrap text-sm xl:flex">
+          {/* The five links fit beside the full logo and the buttons from lg (1024 px: an iPad Pro, or
+              any iPad on its side) with a tighter gap. Below that the logo, the theme switch, Sign in
+              and Get started share one row, none of them wrapping. */}
+          <nav aria-label="Main" className="hidden items-center gap-5 whitespace-nowrap text-sm lg:flex xl:gap-8">
             <a href="#team" className="sg-link">
               AI team
             </a>

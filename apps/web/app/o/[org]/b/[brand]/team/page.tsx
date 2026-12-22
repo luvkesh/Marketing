@@ -141,8 +141,9 @@ export default async function Team({
                       </p>
                       {m.name ? <p className="text-[13px] text-fg-muted wrap-anywhere">{m.email}</p> : null}
                     </td>
-                    <td className="px-4 py-2">{roleLabel(m.role, m.custom_role_name)}</td>
-                    <td className="px-4 py-2 text-fg-muted">{brandSummary(m.brand_ids, brandName)}</td>
+                    {/* Short values stay on one line; a long email breaks instead. */}
+                    <td className="px-4 py-2 whitespace-nowrap">{roleLabel(m.role, m.custom_role_name)}</td>
+                    <td className="px-4 py-2 whitespace-nowrap text-fg-muted">{brandSummary(m.brand_ids, brandName)}</td>
                     <td className="px-4 py-2">
                       <Badge tone={m.status === "active" ? "success" : "neutral"}>
                         {m.status === "revoked" ? "Removed" : m.status.charAt(0).toUpperCase() + m.status.slice(1)}

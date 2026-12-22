@@ -129,7 +129,7 @@ export default async function SearchQueryReport({
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card role="region" aria-labelledby="analyse" className="self-start">
+          <Card role="region" aria-labelledby="analyse">
             <h2 id="analyse" className="mb-2 font-medium">
               Ask the AI keyword analyst
             </h2>
@@ -156,7 +156,7 @@ export default async function SearchQueryReport({
           </Card>
 
           {asked.length > 0 ? (
-            <Card role="region" aria-labelledby="asked" className="self-start">
+            <Card role="region" aria-labelledby="asked">
               <h2 id="asked" className="mb-2 font-medium">
                 Questions about this report
               </h2>

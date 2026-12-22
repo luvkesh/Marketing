@@ -538,6 +538,32 @@ em.mos-premium {
  * A list box (multiple or size) has no arrow. Where the system forces its own colours the
  * browser's arrow comes back, because a background picture is not drawn there.
  */
+/* A file field: the browser's own small grey button becomes a rounded, tappable pill. */
+.mos-file {
+  cursor: pointer;
+  color: var(--mos-text-muted);
+  font-size: 13px;
+}
+.mos-file::file-selector-button {
+  margin-inline-end: 0.75rem;
+  min-height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--mos-accent);
+  background: var(--mos-accent-soft);
+  cursor: pointer;
+}
+.mos-file:hover::file-selector-button {
+  background: color-mix(in srgb, var(--mos-accent-soft) 70%, var(--mos-accent) 12%);
+}
+@media (pointer: coarse) {
+  .mos-file::file-selector-button {
+    min-height: 2.5rem;
+  }
+}
 .mos-select:not([multiple]):not([size]) {
   appearance: none;
   -webkit-appearance: none;

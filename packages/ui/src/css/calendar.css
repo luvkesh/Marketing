@@ -152,6 +152,17 @@
 .cal-chip[data-dragging="true"] {
   opacity: 0.4;
 }
+/* Touch screens drag with touch and hold (calendar/chip.tsx): no link menu or text
+   selection on the hold, and the chip shows it has lifted. */
+.cal-chip[data-touch-drag] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cal-chip[data-touch-drag][data-dragging="true"] {
+  opacity: 0.6;
+  box-shadow: 0 0 0 2px var(--mos-accent);
+}
 /* The phone's day list: roomier, with the channel and the status in words. */
 .cal-chip[data-layout="row"] {
   gap: 0.5rem;
@@ -407,6 +418,18 @@
     opacity: 1;
   }
 }
+/* Touch screens: the day's + and the week's Plan button are big enough for a finger, and
+   the Plan button is not dimmed (there is no hover to bring it up). */
+@media (pointer: coarse) {
+  .cal-add {
+    width: 2rem;
+    height: 2rem;
+  }
+  .cal-week-add {
+    min-height: 2rem;
+    opacity: 1;
+  }
+}
 .cal-more {
   border-radius: 6px;
   padding: 0 6px;
@@ -418,34 +441,38 @@
   color: var(--mos-accent);
 }
 
-/* The week: seven columns in one glass panel (stacked days on a phone). */
+/* The week: seven columns in one glass panel when the page has room for them (about 120px a
+   day), else the days stack. Measured on the page's own width (the app's main column is a
+   container, app-shell.tsx), not the screen's: an iPad's 820px screen, or 1024px with the
+   menu beside it, is too narrow for seven readable columns. */
 .cal-week {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
-@media (min-width: 768px) {
+.cal-week-day + .cal-week-day {
+  border-top-width: 1px;
+}
+@container main (min-width: 52rem) {
   .cal-week {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
   .cal-week-day + .cal-week-day {
+    border-top-width: 0;
     border-left-width: 1px;
-  }
-}
-@media (max-width: 767.98px) {
-  .cal-week-day + .cal-week-day {
-    border-top-width: 1px;
   }
 }
 .cal-week-day {
   display: flex;
-  min-height: 15rem;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.6rem 0.5rem;
 }
-@media (max-width: 767.98px) {
+.cal-week-day {
+  min-height: 0;
+}
+@container main (min-width: 52rem) {
   .cal-week-day {
-    min-height: 0;
+    min-height: 15rem;
   }
 }
 .cal-week-head {

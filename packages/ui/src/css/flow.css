@@ -175,6 +175,9 @@
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
+  /* Kept inside its column at every width, so a long name ("Google listing") ends in "…"
+     instead of running into the first step dot (it did at 744 to 1024px). */
+  max-width: 100%;
 }
 /* On a phone the name column is narrow: a long name ends in "…" instead of running under the dots. */
 .mos-flow-channel-name {
@@ -275,14 +278,16 @@
   padding: 1.25rem 1rem 1.5rem;
   background: var(--mos-accent-soft);
 }
+/* Eight step cards in a row only when the page itself is wide enough (the app's main column
+   is a container): at 1024px the menu takes 16rem and eight cards were crushed. */
 .mos-flow-cards {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.6rem;
 }
-@media (max-width: 1000px) {
+@container main (min-width: 60rem) {
   .mos-flow-cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 @media (max-width: 460px) {

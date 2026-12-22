@@ -71,7 +71,8 @@ export function PricingSection() {
         </p>
       </div>
 
-      <ul className="mt-14 grid gap-5 md:grid-cols-3">
+      {/* Three side by side from 1024px; on a portrait tablet a card was too narrow for its price and coins. */}
+      <ul className="mt-14 grid gap-5 lg:grid-cols-3">
         {SITE_PLANS.map((p) => (
           <li
             key={p.key}

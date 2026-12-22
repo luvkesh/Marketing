@@ -592,7 +592,12 @@ export function AssistantChat({
           </Button>
         </div>
         <p id={hintId} className="mt-1.5 text-[12px] text-fg-muted">
-          {waiting ? "Waiting for the reply. You can type your next message." : "Enter sends · Shift + Enter adds a line"}
+          {waiting ? (
+            "Waiting for the reply. You can type your next message."
+          ) : (
+            // Keys mean nothing on a touch screen with no keyboard.
+            <span className="pointer-coarse:hidden">Enter sends · Shift + Enter adds a line</span>
+          )}
         </p>
       </form>
       <p role="status" aria-live="polite" className="sr-only">

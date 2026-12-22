@@ -19,6 +19,8 @@ turned into Temporal calls:
   into research once (or records why it could not);
 - ``research.business_draft_requested`` starts ``BusinessDraft``, which has the business
   profiler write a new business's setup answers from its site.
+- ``creative.prompt_refinement_requested`` starts ``PromptRefinement``, which has the prompt
+  writer rewrite a person's words as an instruction for the AI;
 - ``research.trend_scout_requested`` starts ``TrendScout``, which has the trend scout name the
   big events and viral trends ahead, with no source read.
 - ``creative.video_plan_requested`` starts ``VideoDirector``, which has the AI director plan
@@ -181,6 +183,7 @@ from mos.orchestration.types import (
     OpportunitySuggestionRunRequest,
     OrgDeletionRequest,
     ProfileDraftRunRequest,
+    PromptRefinementRunRequest,
     PublicationChangeRequest,
     PublishRequest,
     QaTeamRunRequest,
@@ -231,6 +234,7 @@ from mos.orchestration.workflows import (
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
+    PromptRefinementWorkflow,
     PublicationChangeWorkflow,
     PublishWorkflow,
     QaTeamWorkflow,
@@ -292,6 +296,7 @@ class Relay:
             "research.business_draft_requested": self._start_business_draft,
             "research.trend_scout_requested": self._start_trend_scout,
             "creative.video_plan_requested": self._start_video_director,
+            "creative.prompt_refinement_requested": self._start_prompt_refinement,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "planning.month_kit_requested": self._start_month_kit,
             "creative.production_requested": self._start_content_production,
@@ -469,6 +474,20 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # drafted once already
             await self._client.start_workflow(
                 BusinessDraftWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_prompt_refinement(self, event: OutboxEvent) -> None:
+        request = PromptRefinementRunRequest(
+            org_id=event.organization_id, refinement_id=event.entity_id
+        )
+        with suppress(WorkflowAlreadyStartedError):  # started once already
+            await self._client.start_workflow(
+                PromptRefinementWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

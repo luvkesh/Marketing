@@ -5,13 +5,13 @@
 on again as NOT VALID, so projects in the new status stay as they are (no data loss).
 
 Revision ID: 0386
-Revises: 0395
+Revises: 0400
 """
 
 from alembic import op
 
 revision = "0386"
-down_revision = "0395"
+down_revision = "0400"
 branch_labels = None
 depends_on = None
 

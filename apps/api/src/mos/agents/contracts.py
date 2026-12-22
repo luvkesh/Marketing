@@ -580,6 +580,36 @@ class TrendScoutFindings(_Contract):
     confidence: Confidence
 
 
+# --- d4.prompt_writer (owner's ask 2026-12-22: "refine my prompt" on every AI text box) --
+
+PromptPurpose = Literal["picture", "video", "post", "general"]
+
+
+class PromptRequest(_Contract):
+    """A person's own words from a text box, to turn into a clear instruction for the AI that
+    makes a picture, a video or a post. Links are given as text only (nothing is opened), and
+    how many pictures and videos the person added, so the instruction can refer to them."""
+
+    brand_name: str = Field(max_length=200)
+    language: str = Field(max_length=50)
+    purpose: PromptPurpose
+    text: str = Field(min_length=1, max_length=4_000)
+    links: list[Annotated[str, Field(max_length=2_000)]] = Field(
+        default_factory=list, max_length=10
+    )
+    pictures: int = Field(default=0, ge=0, le=20)
+    videos: int = Field(default=0, ge=0, le=20)
+    # The most characters the text box takes; the instruction must fit.
+    max_length: int = Field(ge=20, le=4_000)
+
+
+class PromptRewrite(_Contract):
+    prompt: str = Field(min_length=1, max_length=4_000)
+    # In a sentence or two: what was made clearer, and what the person could still add.
+    said: str = Field(min_length=3, max_length=500)
+    confidence: Confidence
+
+
 # --- d4.copywriter (backlog 4.1.3) --------------------------------------------------------
 
 
@@ -1385,6 +1415,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "creative.adaptations@1": Adaptations,
     "creative.notes_request@1": NotesRequest,
     "creative.note_answers@1": NoteAnswers,
+    "prompt.request@1": PromptRequest,
+    "prompt.rewrite@1": PromptRewrite,
     "creative.translation_request@1": TranslationRequest,
     "creative.translation_draft@1": TranslationDraft,
     "community.triage_request@1": TriageRequest,

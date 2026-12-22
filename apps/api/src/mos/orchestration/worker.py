@@ -78,6 +78,7 @@ from mos.orchestration.activities import (
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
     ProfileDraftActivities,
+    PromptRefinementActivities,
     PublishActivities,
     PublishCheckActivities,
     QaTeamActivities,
@@ -143,6 +144,7 @@ from mos.orchestration.workflows import (
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
+    PromptRefinementWorkflow,
     PublicationChangeWorkflow,
     PublishWorkflow,
     QaTeamWorkflow,
@@ -239,6 +241,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         business = BusinessDraftActivities(deps.maker)
         scouts = TrendScoutActivities(deps.maker)
         directors = VideoDirectorActivities(deps.maker)
+        refinements = PromptRefinementActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
         crm_sync_checks = CrmSyncCheckActivities(deps.maker)
@@ -290,6 +293,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             BusinessDraftWorkflow,
             TrendScoutWorkflow,
             VideoDirectorWorkflow,
+            PromptRefinementWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
             CrmSyncWorkflow,
@@ -396,6 +400,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             directors.prepare,
             directors.record,
             directors.fail,
+            refinements.prepare,
+            refinements.record,
+            refinements.fail,
             publish_checks.check,
             reply_checks.check,
             crm_sync_checks.check,

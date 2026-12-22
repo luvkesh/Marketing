@@ -1,5 +1,6 @@
-import { Disclosure, Field, Input, Select, Textarea } from "@mos/ui";
+import { Disclosure, Field, Input, Select } from "@mos/ui";
 
+import { PromptBox } from "@/components/prompt-box";
 import type { BestTime } from "@/lib/best-time";
 import { channelLabel, type Entry, formatLabel } from "@/lib/calendar";
 
@@ -115,9 +116,15 @@ export function EntryFields({
       </Field>
       <Disclosure keepMounted label="Brief, campaign, theme, customer group and idea" openLabel="Hide the extra details">
         <div className="flex flex-col gap-4">
-          <Field id={id("brief")} label="Brief" hint="What the post should say, in a few lines.">
-            <Textarea id={id("brief")} name="brief" maxLength={10000} defaultValue={e?.brief ?? ""} />
-          </Field>
+          <PromptBox
+            purpose="post"
+            id={id("brief")}
+            name="brief"
+            label="Brief"
+            hint="What the post should say, in a few lines."
+            maxLength={10000}
+            defaultValue={e?.brief ?? ""}
+          />
           {optional(
             "campaign_id",
             "Campaign",

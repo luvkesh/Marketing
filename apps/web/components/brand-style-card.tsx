@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Schemas } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { PromptBox } from "@/components/prompt-box";
 import { Art } from "@/components/art";
 import { MAX_TRAITS, TIERS, TRAITS } from "@/lib/brand-style";
 import type { FormState } from "@/lib/form";
@@ -54,9 +55,16 @@ export function BrandStyleCard({
           <Field id="style-words" label="In your own words" hint='One line, e.g. "Strong at every age: we make older members feel young again."'>
             <Textarea id="style-words" name="in_their_words" defaultValue={style?.in_their_words ?? ""} maxLength={600} className="min-h-20" />
           </Field>
-          <Field id="style-look" label="How pictures and videos should look" hint="Light, colours, places, people. e.g. real members, morning light, no posed stock smiles.">
-            <Textarea id="style-look" name="picture_look" defaultValue={style?.picture_look ?? ""} maxLength={600} className="min-h-20" />
-          </Field>
+          <PromptBox
+            purpose="picture"
+            id="style-look"
+            name="picture_look"
+            label="How pictures and videos should look"
+            hint="Light, colours, places, people. e.g. real members, morning light, no posed stock smiles."
+            defaultValue={style?.picture_look ?? ""}
+            maxLength={600}
+            rows={2}
+          />
           <ChipInput name="never" legend="Never say or show" defaultValues={style?.never ?? []} addLabel="Add a never" maxLength={200} max={10} />
         </ActionForm>
       ) : style ? (

@@ -39,6 +39,7 @@ from mos.alerts import service as alerts
 from mos.core.config import Settings
 from mos.core.db import Base, OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
+from mos.creative.models import PromptRefinement
 from mos.iam.auth import TokenVerifier
 from mos.main import create_app
 from mos.research.models import BrandScan, ResearchSiteRead
@@ -108,6 +109,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "video-projects/": "video_project",
     "presenters/": "presenter",
     "photo-posts/": "photo_post",
+    "prompt-refinements/": "prompt_refinement",
     "auto-posts/": "auto_post",
     "inspirations/": "inspiration",
     "assistant/messages/": "assistant_message",
@@ -827,6 +829,22 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
                 campaigns=1,
                 gaps=[],
                 dropped=[],
+                data_realm="test",
+            )
+        )
+        # A Refine asked on B's text box, waiting for the prompt writer's workflow.
+        session.add(
+            PromptRefinement(
+                organization_id=UUID(t.org),
+                brand_id=UUID(t.brand),
+                purpose="picture",
+                words=MARKER,
+                links=[],
+                pictures=0,
+                videos=0,
+                max_length=2000,
+                status="requested",
+                requested_by=reviewer,
                 data_realm="test",
             )
         )

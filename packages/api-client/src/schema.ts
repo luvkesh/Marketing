@@ -7401,6 +7401,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-refinements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Prompt Refinement
+         * @description Asks the prompt writer to rewrite the words (202): follow it with GET until it is
+         *     ``done`` (the instruction is in ``prompt``) or ``failed``. 409 ``writer_not_ready`` while
+         *     the writer is being tested; 422 ``words_required`` for only spaces.
+         */
+        post: operations["ask_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-refinements/{refinement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prompt Refinement */
+        get: operations["get_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements__refinement_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-writer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prompt Writer State */
+        get: operations["prompt_writer_state_api_v1_orgs__org_id__brands__brand_id__prompt_writer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/publications": {
         parameters: {
             query?: never;
@@ -26685,6 +26741,83 @@ export interface components {
             reasons: string[];
             /** Suggested Level */
             suggested_level: number | null;
+        };
+        /** PromptRefinementIn */
+        PromptRefinementIn: {
+            /**
+             * Links
+             * @description Links the person added; given to the writer as text, never opened.
+             */
+            links?: string[];
+            /**
+             * Max Length
+             * @description The most characters the text box takes.
+             * @default 2000
+             */
+            max_length: number;
+            /**
+             * Pictures
+             * @default 0
+             */
+            pictures: number;
+            /**
+             * Purpose
+             * @description What the words are for: a picture, a video, a post, or anything else.
+             * @enum {string}
+             */
+            purpose: "picture" | "video" | "post" | "general";
+            /** Text */
+            text: string;
+            /**
+             * Videos
+             * @default 0
+             */
+            videos: number;
+        };
+        /** PromptRefinementOut */
+        PromptRefinementOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prompt
+             * @description The instruction, once done.
+             */
+            prompt: string | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "picture" | "video" | "post" | "general";
+            /** Reason */
+            reason: string | null;
+            /**
+             * Said
+             * @description What the writer made clearer, in a sentence or two.
+             */
+            said: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "working" | "done" | "failed";
+        };
+        /** PromptWriterState */
+        PromptWriterState: {
+            /**
+             * Ready
+             * @description Whether Refine can be pressed (the writer is switched on).
+             */
+            ready: boolean;
         };
         /** ProposalDecision */
         ProposalDecision: {
@@ -52072,6 +52205,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptRefinementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptRefinementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements__refinement_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refinement_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptRefinementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prompt_writer_state_api_v1_orgs__org_id__brands__brand_id__prompt_writer_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptWriterState"];
                 };
             };
             /** @description Validation Error */

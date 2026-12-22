@@ -61,6 +61,7 @@ from mos.orchestration import (
     monthly_plan,
     opportunity_suggestion,
     profile_draft,
+    prompt_refinement,
     qa_team,
     research_question,
     sales_assistant,
@@ -115,6 +116,7 @@ from mos.orchestration.types import (
     OrgDeletionRequest,
     ProfileDraftRunRequest,
     ProfileDraftStep,
+    PromptRefinementRunRequest,
     PublicationState,
     QaTeamRunRequest,
     QaTeamStep,
@@ -1021,6 +1023,40 @@ class BusinessDraftActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await business_draft.fail(session, ctx, request, reason)
+
+
+@dataclass
+class PromptRefinementActivities:
+    """The prompt writer's database steps (prompt_refinement.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="prompt_refinement_prepare")
+    async def prepare(self, request: PromptRefinementRunRequest) -> ProfileDraftStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await prompt_refinement.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="prompt_refinement_record")
+    async def record(self, request: PromptRefinementRunRequest, task_id: UUID) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await prompt_refinement.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="prompt_refinement_fail")
+    async def fail(self, request: PromptRefinementRunRequest, reason: str) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await prompt_refinement.fail(session, ctx, request, reason)
 
 
 @dataclass

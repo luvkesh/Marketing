@@ -8,6 +8,7 @@ summary:
   en: "A daily ad budget is an average, not a wall: Google itself may spend up to twice it in a day. Learn the three parts of a real spending boundary, why a limit typed into a chat is only a request, and how hard budgets in AutoGrow X are checked by code, never by the AI: money is set aside before a campaign runs, and a campaign is paused when reported spend reaches the limit."
   hi: "विज्ञापन का रोज़ का बजट एक औसत है, दीवार नहीं: गूगल ख़ुद एक दिन में उसका दोगुना तक ख़र्च कर सकता है। ख़र्च की असली सीमा के तीन हिस्से सीखिए, समझिए कि चैट में लिखी सीमा सिर्फ़ एक गुज़ारिश क्यों है, और देखिए कि AutoGrow X में पक्के बजट को कोड जाँचता है, AI कभी नहीं: कैंपेन चलने से पहले पैसा अलग रखा जाता है, और जब बताया गया ख़र्च सीमा तक पहुँचता है तो कैंपेन रोक दिया जाता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-paid-ads
 music: upbeat
 narrator: fenrir
@@ -36,14 +37,30 @@ chapters:
               - { x: { en: "Fri", hi: "शुक्र" }, y: 900, label: { en: "₹900", hi: "₹900" } }
               - { x: { en: "Sat", hi: "शनि" }, y: 700, label: { en: "₹700", hi: "₹700" } }
               - { x: { en: "Sun", hi: "रवि" }, y: 1000, label: { en: "₹1,000", hi: "₹1,000" } }
-            highlight: { index: 3, text: { en: "Up to twice the daily budget", hi: "रोज़ के बजट का दोगुना तक" }, line: 0 }
+            highlight: { index: 3, text: { en: "2× the daily budget", hi: "रोज़ के बजट का दोगुना तक" }, line: 0 }
             source: "Rule: Google Ads Help, About overdelivery and your average daily budget. The daily amounts are an example."
             line: 0
         say:
           - en: Set a Google campaign to a thousand rupees a day. On a busy day, Google may spend two thousand. That is Google's own rule. Up to twice your average daily budget.
-            hi: गूगल के किसी कैंपेन का बजट हज़ार रुपये रोज़ रखिए। किसी व्यस्त दिन गूगल दो हज़ार ख़र्च कर सकता है। यह गूगल का अपना नियम है। आपके औसत रोज़ के बजट का दोगुना तक।
+            hi: गूगल के किसी कैंपेन का बजट हज़ार रुपये रोज़ रखिए। जिस दिन ज़्यादा लोग खोज रहे हों, उस दिन गूगल दो हज़ार ख़र्च कर सकता है। यह गूगल का अपना नियम है। आपके औसत रोज़ के बजट का दोगुना तक।
+      # The monthly side of the same rule, as a number (was one long line under the chart).
+      - id: average
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Google's own rule", hi: "गूगल का अपना नियम" }
+            title: { en: "Over a month, Google may spend up to", hi: "महीने भर में गूगल इतना तक ख़र्च कर सकता है" }
+            value: 30.4
+            decimals: 1
+            suffix: { en: "×", hi: "×" }
+            label: { en: "your daily budget, and no more. An average, not a wall", hi: "आपके रोज़ के बजट का, इससे ज़्यादा नहीं। यह औसत है, दीवार नहीं" }
+            accent: { en: "not a wall", hi: "दीवार नहीं" }
+            source: "Google Ads Help, About overdelivery and your average daily budget"
+            line: 0
+        say:
           - en: Over a month it evens out, to no more than thirty point four times the daily figure. So a daily budget is an average. It is not a wall!
-            hi: महीने भर में हिसाब बराबर हो जाता है, रोज़ के आँकड़े के तीस दशमलव चार गुना से ज़्यादा नहीं। यानी रोज़ का बजट एक औसत है। दीवार नहीं!
+            hi: महीने भर में हिसाब बराबर हो जाता है, रोज़ के बजट के तीस पॉइंट चार गुना से ज़्यादा नहीं। यानी रोज़ का बजट एक औसत है। दीवार नहीं!
       - id: priya
         type: motion
         motion:
@@ -64,8 +81,8 @@ chapters:
             verdict: { text: { en: "Tell the AI your goal. Lock your money yourself.", hi: "AI को लक्ष्य बताइए। पैसे पर ताला ख़ुद लगाइए।" }, line: 2 }
         say:
           - en: Sunrise Holidays has sixty thousand rupees for the whole May campaign. And Priya has a simple plan. Just tell the AI, stay within sixty thousand.
-            hi: Sunrise Holidays के पास मई के पूरे कैंपेन के लिए साठ हज़ार रुपये हैं। और प्रिया की योजना सीधी है। AI से बस कह दो, साठ हज़ार के अंदर रहना।
-            speak: { en: "Sunrise Holidays has sixty thousand rupees for the whole May campaign. And [Priya](/pɹˈiə/) has a simple plan. Just tell the AI, stay within sixty thousand.", hi: "सनराइज़ हॉलिडेज़ के पास मई के पूरे कैंपेन के लिए साठ हज़ार रुपये हैं। और प्रिया की योजना सीधी है। ए आई से बस कह दो, साठ हज़ार के अंदर रहना।" }
+            hi: Sunrise Holidays के पास मई के पूरे कैंपेन के लिए साठ हज़ार रुपये हैं। और प्रिया का प्लान सीधा है। AI से बस कह दो, साठ हज़ार के अंदर रहना।
+            speak: { en: "Sunrise Holidays has sixty thousand rupees for the whole May campaign. And [Priya](/pɹˈiə/) has a simple plan. Just tell the AI, stay within sixty thousand.", hi: "सनराइज़ हॉलिडेज़ के पास मई के पूरे कैंपेन के लिए साठ हज़ार रुपये हैं। और प्रिया का प्लान सीधा है। ए आई से बस कह दो, साठ हज़ार के अंदर रहना।" }
           - en: But a sentence is a request. It can be misread, or forgotten. A limit is a lock.
             hi: पर एक वाक्य सिर्फ़ एक गुज़ारिश है। उसे ग़लत समझा जा सकता है, या भुलाया जा सकता है। सीमा एक ताला है।
           - en: So here is today's rule. Tell the AI your goal. Lock your money yourself.
@@ -109,9 +126,9 @@ chapters:
           - en: AutoGrow X asks you that third question in plain words. Hard, nothing passes it. Or soft, going over needs someone to approve.
             hi: AutoGrow X यह तीसरा सवाल सीधे शब्दों में पूछता है। Hard, यानी इसे कुछ भी पार नहीं करता। या Soft, यानी ऊपर जाने के लिए किसी की मंज़ूरी चाहिए।
             speak: { hi: "ऑटोग्रो एक्स यह तीसरा सवाल सीधे शब्दों में पूछता है। हार्ड, यानी इसे कुछ भी पार नहीं करता। या सॉफ़्ट, यानी ऊपर जाने के लिए किसी की मंज़ूरी चाहिए।" }
-          - en: For a hard limit, its Budgets page makes a promise. Money is set aside before anything runs, and a hard limit is never passed.
-            hi: पक्की सीमा के लिए उसका Budgets पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, और पक्की सीमा कभी पार नहीं होती।
-            speak: { hi: "पक्की सीमा के लिए उसका बजट्स पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, और पक्की सीमा कभी पार नहीं होती।" }
+          - en: For a hard limit, its Budgets page makes a promise. Money is set aside before anything runs, so nothing new starts past a hard limit.
+            hi: पक्की सीमा के लिए उसका Budgets पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, इसलिए पक्की सीमा पर पहुँचते ही कुछ नया शुरू नहीं होता।
+            speak: { hi: "पक्की सीमा के लिए उसका बजट्स पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, इसलिए पक्की सीमा पर पहुँचते ही कुछ नया शुरू नहीं होता।" }
           - en: And that check is done by code, every time. Never by the AI.
             hi: और यह जाँच हर बार कोड करता है। AI कभी नहीं।
             speak: { hi: "और यह जाँच हर बार कोड करता है। ए आई कभी नहीं।" }
@@ -129,11 +146,13 @@ chapters:
             line: 0
             bars:
               - { label: { en: "Whole campaign", hi: "पूरा कैंपेन" }, value: 60000, text: { en: "₹60,000", hi: "₹60,000" }, best: true, line: 0 }
-              - { label: { en: "Meta ads", hi: "मेटा विज्ञापन" }, value: 35000, text: { en: "₹35,000", hi: "₹35,000" }, line: 0 }
-              - { label: { en: "Google ads", hi: "गूगल विज्ञापन" }, value: 15000, text: { en: "₹15,000", hi: "₹15,000" }, line: 0 }
+              - { label: { en: "Meta ads", hi: "मेटा विज्ञापन" }, value: 35000, text: { en: "₹35,000", hi: "₹35,000" }, line: 1 }
+              - { label: { en: "Google ads", hi: "गूगल विज्ञापन" }, value: 15000, text: { en: "₹15,000", hi: "₹15,000" }, line: 1 }
         say:
-          - en: Now split the sixty thousand. Thirty five for Meta, fifteen for Google, ten kept for creators. That split is our example.
-            hi: अब साठ हज़ार को बाँटिए। पैंतीस मेटा के लिए, पंद्रह गूगल के लिए, दस क्रिएटर के लिए बचाकर। यह बँटवारा हमारा उदाहरण है।
+          - en: Now split the sixty thousand.
+            hi: अब साठ हज़ार को बाँटिए।
+          - en: Thirty five for Meta, fifteen for Google, ten kept for creators. That split is our example.
+            hi: पैंतीस मेटा के लिए, पंद्रह गूगल के लिए, दस क्रिएटर के लिए बचाकर। यह बँटवारा हमारा उदाहरण है।
           - en: Each channel gets its own hard limit, inside the big one. And a spend must fit inside every budget that covers it.
             hi: हर चैनल को बड़ी सीमा के अंदर अपनी पक्की सीमा मिलती है। और हर ख़र्च को उस पर लागू हर बजट के अंदर आना होता है।
 
@@ -192,9 +211,11 @@ chapters:
           - en: Fifty thousand of the sixty is already used, days after launch. That is not money gone. It is money set aside. The most each campaign can cost.
             hi: साठ में से पचास हज़ार पहले ही इस्तेमाल दिख रहे हैं, लॉन्च के कुछ ही दिन बाद। यह ख़र्च हुआ पैसा नहीं है। यह अलग रखा गया पैसा है। हर कैंपेन ज़्यादा से ज़्यादा जितना ख़र्च कर सकता है।
             say_as: { used: verb }
-          - en: So Meta and Google both say, limit reached. Fully set aside, so nothing more can launch there. And the forecast line draws a straight line from day one. This early, ignore it.
-            hi: इसलिए मेटा और गूगल दोनों पर लिखा है, Limit reached। पूरा पैसा अलग रखा जा चुका है, इसलिए वहाँ और कुछ लॉन्च नहीं हो सकता। और forecast वाली लाइन पहले दिन से खींची गई सीधी रेखा है। इतनी जल्दी उस पर ध्यान मत दीजिए।
-            speak: { hi: "इसलिए मेटा और गूगल दोनों पर लिखा है, लिमिट रीच्ड। पूरा पैसा अलग रखा जा चुका है, इसलिए वहाँ और कुछ लॉन्च नहीं हो सकता। और फ़ोरकास्ट वाली लाइन पहले दिन से खींची गई सीधी रेखा है। इतनी जल्दी उस पर ध्यान मत दीजिए।" }
+          - en: So Meta and Google both say, limit reached. Fully set aside, so nothing more can launch there.
+            hi: इसलिए मेटा और गूगल दोनों पर लिखा है, Limit reached। पूरा पैसा अलग रखा जा चुका है, इसलिए वहाँ और कुछ लॉन्च नहीं हो सकता।
+            speak: { hi: "इसलिए मेटा और गूगल दोनों पर लिखा है, लिमिट रीच्ड। पूरा पैसा अलग रखा जा चुका है, इसलिए वहाँ और कुछ लॉन्च नहीं हो सकता।" }
+          - en: Only the first budget, for the whole campaign, has room. Ten thousand rupees, for anything new.
+            hi: सिर्फ़ पहले बजट में, जो पूरे कैंपेन का है, जगह बची है। दस हज़ार रुपये, किसी भी नए काम के लिए।
         steps:
           - { do: ring, target: { text: "Money is set aside before anything runs", exact: false }, line: 0 }
           - { do: ring, target: { text: "Hard", exact: true, nth: 0 }, line: 0 }
@@ -203,7 +224,9 @@ chapters:
           - { do: zoom, scale: 1, line: 2 }
           - { do: ring, target: { text: "Limit reached", exact: true, nth: 0 }, line: 2 }
           - { do: ring, target: { text: "Limit reached", exact: true, nth: 1 }, line: 2 }
-          - { do: ring, target: { text: "At this rate", exact: false }, line: 2 }
+          # The words on this line of the page stay the same when the pace line under it changes.
+          - { do: zoom, target: { text: "₹10,000.00 left", exact: false }, scale: 1.4, line: 3 }
+          - { do: ring, target: { text: "₹10,000.00 left", exact: false }, line: 3 }
       - id: most
         type: app
         route: /ads
@@ -227,8 +250,8 @@ chapters:
         type: app
         caption: { en: "A runaway day on the practice account: paused by the budget", hi: "अभ्यास के अकाउंट पर बेक़ाबू दिन: बजट ने कैंपेन रोका" }
         say:
-          - en: Now let us break something on purpose. This is a practice account, so we make the platform report a runaway day. Over thirty thousand rupees, in one day.
-            hi: अब जान-बूझकर कुछ बिगाड़ते हैं। यह अभ्यास का अकाउंट है, तो हम प्लैटफ़ॉर्म से एक बेक़ाबू दिन की रिपोर्ट करवाते हैं। एक ही दिन में तीस हज़ार रुपये से ज़्यादा।
+          - en: Now let us break something on purpose. This is a practice account, so we make the platform break its own rules, and report a runaway day. Over thirty thousand rupees, in one day.
+            hi: अब जान-बूझकर कुछ बिगाड़ते हैं। यह अभ्यास का अकाउंट है, तो हम प्लैटफ़ॉर्म से उसके अपने नियम तुड़वाते हैं, और एक बेक़ाबू दिन की रिपोर्ट करवाते हैं। एक ही दिन में तीस हज़ार रुपये से ज़्यादा।
           - en: Back on Ads, the campaign says Paused. And Spend checks flag that day. Overspent.
             hi: वापस Ads पर, कैंपेन पर लिखा है Paused। और Spend checks उस दिन को पकड़ लेता है। Overspent।
             speak: { hi: "वापस ऐड्स पर, कैंपेन पर लिखा है पॉज़्ड। और स्पेंड चेक्स उस दिन को पकड़ लेता है। ओवरस्पेंट।" }
@@ -237,7 +260,8 @@ chapters:
             speak: { hi: "वजह कैंपेन पर ही लिखी है। पॉज़्ड, क्योंकि पक्का बजट मेटा ऐड्स फ़ॉर मे ख़र्च हो चुका है। यह किसी इंसान ने नहीं किया। किसी ए आई ने नहीं किया। कोड ने किया!" }
         steps:
           - { do: zoom, scale: 1, line: 0 }
-          - { do: scroll, target: { text: "of at most", exact: false }, line: 0 }
+          # Scrolls to the card below, so the spend line sits in the middle of the window.
+          - { do: scroll, target: { text: "Decisions", exact: true }, line: 0 }
           - { do: ring, target: { text: "of at most", exact: false }, line: 0 }
           - { do: py, script: tests/e2e_ads.py, args: [spend, "{org}", "{id}", "6", "3200000"], line: 0 }
           - { do: goto, route: /ads, line: 1 }
@@ -253,15 +277,21 @@ chapters:
         say:
           - en: The budget's own page explains it. When the spending the platforms report reaches a hard limit, its running campaigns are paused. They stay paused unless an owner raises the limit.
             hi: बजट का अपना पेज इसे समझाता है। जब प्लैटफ़ॉर्म का बताया ख़र्च पक्की सीमा तक पहुँचता है, तो उसके चलते कैंपेन रोक दिए जाते हैं। वे तब तक रुके रहते हैं, जब तक मालिक सीमा न बढ़ाए।
-          - en: One honest detail. A platform reports after it spends. So the total can land past the line before the pause, as it did here. The code cannot undo a rupee already spent. It pauses the campaign, so the overspending ends there.
-            hi: एक सच्ची बात। प्लैटफ़ॉर्म ख़र्च करने के बाद रिपोर्ट करता है। इसलिए रुकने से पहले कुल ख़र्च सीमा के पार जा सकता है, जैसा यहाँ हुआ। कोड ख़र्च हो चुका रुपया वापस नहीं ला सकता। वह कैंपेन रोक देता है, ताकि ज़्यादा ख़र्च वहीं थम जाए।
+          - en: One honest detail. A platform reports after it spends. So when a platform breaks its rules, the total can land past the line before the pause, as it did here.
+            hi: एक सच्ची बात। प्लैटफ़ॉर्म ख़र्च करने के बाद रिपोर्ट करता है। इसलिए अगर प्लैटफ़ॉर्म अपने नियम तोड़ दे, तो रुकने से पहले कुल ख़र्च सीमा के पार जा सकता है, जैसा यहाँ हुआ।
+          - en: Code cannot undo a rupee already spent. It pauses the campaign, so the overspending ends there.
+            hi: कोड ख़र्च हो चुका रुपया वापस नहीं ला सकता। वह कैंपेन रोक देता है, ताकि ज़्यादा ख़र्च वहीं थम जाए।
         steps:
           - { do: click, target: { role: link, name: "Meta ads for May" }, line: 0 }
           - { do: scroll, target: { text: "Reached by spend", exact: true }, line: 0 }
+          # Moves the pointer off the figures before the camera goes in.
+          - { do: hover, target: { role: link, name: "All budgets" }, line: 0 }
+          - { do: zoom, target: { text: "Reached by spend", exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "When the spending the ad platforms report reaches this hard limit", exact: false }, line: 0 }
           - { do: ring, target: { text: "Campaigns held", exact: true }, line: 0 }
+          - { do: ring, target: { text: "over the limit", exact: false }, line: 1 }
           - { do: ring, target: { text: "reported of ₹35,000.00", exact: false }, line: 1 }
-          - { do: ring, target: { text: "1 campaign paused.", exact: true }, line: 1 }
+          - { do: ring, target: { text: "1 campaign paused.", exact: true }, line: 2 }
       - id: next
         type: motion
         motion:

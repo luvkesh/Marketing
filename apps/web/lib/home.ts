@@ -162,6 +162,30 @@ export function waitingCounts(
 }
 
 /**
+ * The "Waiting for you" tile's line when nothing waits for an approval or a review. It says
+ * "All clear" only when the "Needs attention" list is empty too: a post to put up by hand, a
+ * failed publication or an expired sign-in waits for a person as well (t3 round two).
+ */
+export function quietWaitingLine(attention: number): string {
+  if (attention === 0) return "All clear. Nothing needs you right now.";
+  return `Nothing to approve. ${attention === 1 ? "1 thing below needs" : `${attention} things below need`} a look.`;
+}
+
+/**
+ * Whether Home offers "Make your first post": only to someone who can make posts, for a brand
+ * with no post anywhere yet (no brief in the Studio, nothing scheduled or published). A list
+ * that could not be read is not taken as empty, so the offer never shows on a guess.
+ */
+export function firstPostDue(input: {
+  canCreate: boolean;
+  briefs: readonly unknown[] | null;
+  publications: readonly unknown[] | null;
+}): boolean {
+  if (!input.canCreate || input.briefs === null || input.publications === null) return false;
+  return input.briefs.length === 0 && input.publications.length === 0;
+}
+
+/**
  * What Home's "Try again" after a failed website read reads: the website the business has now
  * (Your business), falling back to the failed read's address. Never the old address when the
  * person gave a new one, since reading a website also saves it as the business's website.

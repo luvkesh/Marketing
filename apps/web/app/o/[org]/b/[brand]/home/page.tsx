@@ -16,7 +16,21 @@ import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
 import { requestExcerpt, waitingTile } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts } from "@/lib/home";
+import {
+  coverage,
+  decisionOf,
+  firstPostDue,
+  guidedSetup,
+  monthOf,
+  type NextThing,
+  nextThings,
+  quietWaitingLine,
+  retryWebsite,
+  setupSummary,
+  unreadChecks,
+  unreadLine,
+  waitingCounts,
+} from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
@@ -148,7 +162,7 @@ export default async function BrandHome({
   const studio = <S extends "in_review" | "in_qa">(status: S) => ({
     params: { ...path.params, query: { status, limit: STUDIO_WAITING_LIMIT } },
   });
-  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations] = await Promise.all([
+  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations, anyBrief] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -195,6 +209,11 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Any brief at all: a brand with none (and nothing scheduled) is offered its first post.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { ...path.params, query: { limit: 1 } } })
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
   const lastRead = siteReads[0] ?? null;
   const site = scanState(lastRead, scan);
@@ -222,6 +241,11 @@ export default async function BrandHome({
   const tile = waiting && me ? waitingTile(waiting, can(rightsIn(me, org), "approvals.decide"), me.id) : null;
   const pending = waitingCounts(tile ? tile.shown : waiting, claims, drafts);
   const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
+  const firstPost = firstPostDue({
+    canCreate: me ? can(rightsIn(me, org), "creative.write") : false,
+    briefs: anyBrief,
+    publications,
+  });
   const things =
     profileRead && guidelinesRead && objectives && weightsRead && documents && facts
       ? nextThings({
@@ -326,10 +350,16 @@ export default async function BrandHome({
           >
             {pending.total === 0 && (waiting === null || claims === null || drafts === null) ? (
               <p className="text-sm text-fg-muted">What is waiting for you could not be read just now.</p>
+            ) : pending.total === 0 && attention.length > 0 ? (
+              <p className="text-sm">
+                <Link className="text-accent hover:underline" href="#needs-attention">
+                  {quietWaitingLine(attention.length)}
+                </Link>
+              </p>
             ) : pending.total === 0 ? (
               <p className="flex items-center gap-2 text-sm">
                 <CircleCheck aria-hidden="true" className="size-4 text-success" />
-                All clear. Nothing needs you right now.
+                {quietWaitingLine(0)}
               </p>
             ) : (
               <>
@@ -445,6 +475,30 @@ export default async function BrandHome({
           </Tile>
         </FadeIn>
 
+        {firstPost ? (
+          <Card
+            role="region"
+            aria-label="Make your first post"
+            className="flex flex-col items-start gap-5 overflow-hidden bg-linear-to-br from-accent-soft via-surface to-surface sm:flex-row sm:items-center"
+          >
+            <Art name="megaphone" size={112} eager className="art-float size-24 shrink-0 drop-shadow-lg sm:size-28" />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg font-semibold">Make your first post</h2>
+              <p className="mt-1 max-w-xl text-sm text-fg-muted">
+                Say what you want to share and add a photo if you like. Your AI team writes it and checks it, and you
+                approve it before anything goes out.
+                {goals.length === 0 ? " You'll add a goal first, so the post works toward something." : ""}
+              </p>
+            </div>
+            <Button asChild>
+              <Link href={`${base}/studio#make-a-post`}>
+                Make a post
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </Card>
+        ) : null}
+
         <Card role="region" aria-label="Your website" className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm">
             <h2 className="font-medium">Your website</h2>
@@ -516,7 +570,7 @@ export default async function BrandHome({
 
         {attention.length || unread ? (
           <FadeIn delay={0.05}>
-            <Card role="region" aria-label="Needs attention" className="border-warning/30">
+            <Card role="region" aria-label="Needs attention" id="needs-attention" className="scroll-mt-24 border-warning/30">
               <h2 className="mb-3 font-medium">Needs attention</h2>
               {unread ? <p className="mb-3 text-[13px] text-fg-muted">{unread}</p> : null}
               <ul className="flex flex-col divide-y divide-border text-[13px]">

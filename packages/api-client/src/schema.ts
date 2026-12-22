@@ -2016,7 +2016,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Conversation */
+        /**
+         * Get Conversation
+         * @description A reply that waited longer than ``STALE_TURN`` without a turn taking it up is failed
+         *     here (``turn_not_started``), so the person may write again.
+         */
         get: operations["get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get"];
         put?: never;
         post?: never;
@@ -2037,8 +2041,9 @@ export interface paths {
         put?: never;
         /**
          * Post Message
-         * @description 409 ``turn_in_progress`` while the last message waits for its answer, 409
-         *     ``conversation_full``, 429 ``daily_limit``.
+         * @description 409 ``ai_not_set_up`` when no AI model is set up here, 409 ``turn_in_progress``
+         *     while the last message waits for its answer (one waiting longer than ``STALE_TURN`` is
+         *     failed first), 409 ``conversation_full``, 429 ``daily_limit``.
          */
         post: operations["post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post"];
         delete?: never;
@@ -8807,7 +8812,12 @@ export interface paths {
         delete: operations["remove_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Task
+         * @description Who may pause it may change it (403 otherwise; 409 ``task_removed``). An active task's
+         *     next time is worked out again from now.
+         */
+        patch: operations["update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch"];
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/pause": {
@@ -18801,6 +18811,12 @@ export interface components {
         };
         /** ConversationDetailOut */
         ConversationDetailOut: {
+            /**
+             * Ai Ready
+             * @description False: this deployment has no AI model set up, so messages are refused.
+             * @default true
+             */
+            ai_ready: boolean;
             /**
              * Brand Id
              * Format: uuid
@@ -30768,6 +30784,51 @@ export interface components {
              * @enum {string}
              */
             trigger: "schedule" | "manual";
+        };
+        /**
+         * ScheduledTaskUpdateIn
+         * @description A task's new schedule, and optionally new parameters and name. Its kind, the person
+         *     it runs as and its data realm do not change.
+         */
+        ScheduledTaskUpdateIn: {
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "daily" | "weekly" | "monthly";
+            /**
+             * Day Of Month
+             * @description Monthly only.
+             */
+            day_of_month?: number | null;
+            /**
+             * Params
+             * @description As the kind's params_schema describes; None keeps them.
+             */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Time Of Day
+             * Format: time
+             * @description Wall-clock time in the time zone, e.g. 09:00.
+             */
+            time_of_day: string;
+            /**
+             * Timezone
+             * @description IANA name; default: the brand's time zone.
+             */
+            timezone?: string | null;
+            /**
+             * Title
+             * @description None keeps a name a person gave; a name the app made follows the task.
+             */
+            title?: string | null;
+            /**
+             * Weekday
+             * @description Weekly only: 1 = Monday ... 7 = Sunday.
+             */
+            weekday?: number | null;
         };
         /**
          * Scope
@@ -55756,6 +55817,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduledTaskUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskOut"];
+                };
             };
             /** @description Validation Error */
             422: {

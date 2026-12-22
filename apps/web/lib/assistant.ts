@@ -64,10 +64,26 @@ export function conversationDay(iso: string): string {
 
 // --- polling ---------------------------------------------------------------------------------
 
-/** Ask again after 1 s, then a little later each time, at most every 8 s. */
-export const POLL = { first: 1_000, factor: 1.5, max: 8_000, giveUpAfter: 180_000 } as const;
+/**
+ * Ask again after 1 s, then a little later each time, at most every 8 s. After `giveUpAfter`
+ * the chat says it is taking long and keeps asking, every `slow` ms.
+ */
+export const POLL = { first: 1_000, factor: 1.5, max: 8_000, giveUpAfter: 180_000, slow: 30_000 } as const;
 
-export function pollDelay(attempt: number): number {
+/**
+ * A reply that no turn took up this many minutes after it was asked for is failed by the API
+ * (mos.assistant.api.STALE_TURN), so the person can send their message again.
+ */
+export const STALE_MINUTES = 15;
+
+/** Shown under a reply that is taking long. */
+export const STALLED_TEXT = `This is taking longer than usual. If there is still no reply ${STALE_MINUTES} minutes after you sent it, the assistant stops waiting and you can send it again.`;
+
+/** Shown when this deployment has no AI model set up (the API refuses messages then). */
+export const AI_NOT_SET_UP = "The AI is not set up here yet, so the assistant cannot answer. Please tell AutoGrow X support.";
+
+export function pollDelay(attempt: number, stalled = false): number {
+  if (stalled) return POLL.slow;
   return Math.min(POLL.max, Math.round(POLL.first * POLL.factor ** Math.max(0, attempt)));
 }
 
@@ -226,6 +242,7 @@ export function failureSentence(proposal: Proposal): string {
 const PROBLEMS: Record<string, string> = {
   signed_out: "You were signed out. Sign in again, then send your message.",
   turn_in_progress: "Wait for the answer to your last message, then send the next one.",
+  ai_not_set_up: AI_NOT_SET_UP,
   conversation_full: "This conversation is full. Start a new conversation.",
   daily_limit: "You have reached today's message limit. You can ask again tomorrow.",
   validation_failed: `Write a message of up to ${count(MAX_TEXT)} characters.`,

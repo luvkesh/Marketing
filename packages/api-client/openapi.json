@@ -16748,6 +16748,12 @@
       },
       "ConversationDetailOut": {
         "properties": {
+          "ai_ready": {
+            "default": true,
+            "description": "False: this deployment has no AI model set up, so messages are refused.",
+            "title": "Ai Ready",
+            "type": "boolean"
+          },
           "brand_id": {
             "format": "uuid",
             "title": "Brand Id",
@@ -46468,6 +46474,101 @@
         "title": "ScheduledTaskRunOut",
         "type": "object"
       },
+      "ScheduledTaskUpdateIn": {
+        "additionalProperties": false,
+        "description": "A task's new schedule, and optionally new parameters and name. Its kind, the person\nit runs as and its data realm do not change.",
+        "properties": {
+          "cadence": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Cadence",
+            "type": "string"
+          },
+          "day_of_month": {
+            "anyOf": [
+              {
+                "maximum": 28.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Monthly only.",
+            "title": "Day Of Month"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As the kind's params_schema describes; None keeps them.",
+            "title": "Params"
+          },
+          "time_of_day": {
+            "description": "Wall-clock time in the time zone, e.g. 09:00.",
+            "format": "time",
+            "title": "Time Of Day",
+            "type": "string"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA name; default: the brand's time zone.",
+            "title": "Timezone"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None keeps a name a person gave; a name the app made follows the task.",
+            "title": "Title"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "maximum": 7.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weekly only: 1 = Monday ... 7 = Sunday.",
+            "title": "Weekday"
+          }
+        },
+        "required": [
+          "cadence",
+          "time_of_day"
+        ],
+        "title": "ScheduledTaskUpdateIn",
+        "type": "object"
+      },
       "Scope": {
         "additionalProperties": false,
         "description": "Which requests a rule looks at. An empty list means any.",
@@ -70224,6 +70325,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}": {
       "get": {
+        "description": "A reply that waited longer than ``STALE_TURN`` without a turn taking it up is failed\nhere (``turn_not_started``), so the person may write again.",
         "operationId": "get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get",
         "parameters": [
           {
@@ -70292,7 +70394,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}/messages": {
       "post": {
-        "description": "409 ``turn_in_progress`` while the last message waits for its answer, 409\n``conversation_full``, 429 ``daily_limit``.",
+        "description": "409 ``ai_not_set_up`` when no AI model is set up here, 409 ``turn_in_progress``\nwhile the last message waits for its answer (one waiting longer than ``STALE_TURN`` is\nfailed first), 409 ``conversation_full``, 429 ``daily_limit``.",
         "operationId": "post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post",
         "parameters": [
           {
@@ -102825,6 +102927,83 @@
           }
         ],
         "summary": "Get Task",
+        "tags": [
+          "scheduled-tasks"
+        ]
+      },
+      "patch": {
+        "description": "Who may pause it may change it (403 otherwise; 409 ``task_removed``). An active task's\nnext time is worked out again from now.",
+        "operationId": "update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduledTaskUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledTaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Task",
         "tags": [
           "scheduled-tasks"
         ]

@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNod
 
 import { confirmProposal, sendMessage } from "@/app/o/[org]/b/[brand]/ask/actions";
 import {
+  AI_NOT_SET_UP,
   announcement,
   type ConversationDetail,
   destinationLink,
@@ -26,6 +27,7 @@ import {
   proposalState,
   questionOf,
   resultLink,
+  STALLED_TEXT,
   STATE_LABEL,
   STATE_TONE,
   SUGGESTIONS,
@@ -118,6 +120,8 @@ export function AssistantChat({
   const messages = conversation?.messages ?? [];
   const id = conversation?.id ?? null;
   const waiting = isWaiting(messages);
+  // This deployment has no AI model: say so plainly instead of letting messages wait forever.
+  const aiOff = conversation?.ai_ready === false;
 
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -165,11 +169,14 @@ export function AssistantChat({
     let timer = 0;
     let cancelled = false;
     const started = Date.now();
+    // Past giveUpAfter it says so and keeps asking, slowly: the API fails a reply nobody took
+    // up after STALE_MINUTES, and the next read shows that, so the chat never locks for good.
+    let slow = false;
     const tick = async () => {
       if (cancelled) return;
-      if (Date.now() - started > POLL.giveUpAfter) {
+      if (!slow && Date.now() - started > POLL.giveUpAfter) {
+        slow = true;
         setStalled(true);
-        return;
       }
       if (!document.hidden) {
         try {
@@ -189,7 +196,7 @@ export function AssistantChat({
           // A network blip: ask again at the next step.
         }
       }
-      timer = window.setTimeout(tick, pollDelay(attempt++));
+      timer = window.setTimeout(tick, pollDelay(attempt++, slow));
     };
     timer = window.setTimeout(tick, pollDelay(attempt++));
     return () => {
@@ -208,7 +215,7 @@ export function AssistantChat({
 
   const send = async (text: string, fromDraft: boolean) => {
     const body = text.trim();
-    if (!body || sending || waiting) return;
+    if (!body || sending || waiting || aiOff) return;
     if (body.length > MAX_TEXT) {
       setError(problemSentence("validation_failed"));
       return;
@@ -385,7 +392,7 @@ export function AssistantChat({
             </div>
             {stalled && isLast ? (
               <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
-                This is taking longer than usual. The reply appears here when it is ready.
+                {STALLED_TEXT}
                 <Button
                   type="button"
                   variant="link"
@@ -586,13 +593,17 @@ export function AssistantChat({
             type="submit"
             size="icon-sm"
             aria-label={sending ? "Sending" : "Send"}
-            disabled={!draft.trim() || sending || waiting}
+            disabled={!draft.trim() || sending || waiting || aiOff}
           >
             <ArrowUp aria-hidden="true" />
           </Button>
         </div>
         <p id={hintId} className="mt-1.5 text-[12px] text-fg-muted">
-          {waiting ? "Waiting for the reply. You can type your next message." : "Enter sends · Shift + Enter adds a line"}
+          {aiOff
+            ? AI_NOT_SET_UP
+            : waiting
+              ? "Waiting for the reply. You can type your next message."
+              : "Enter sends · Shift + Enter adds a line"}
         </p>
       </form>
       <p role="status" aria-live="polite" className="sr-only">

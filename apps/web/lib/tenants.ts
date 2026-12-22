@@ -56,8 +56,12 @@ export function sizeLine(t: Pick<Tenant, "brands" | "members">): string {
 }
 
 /** Why the admin API refused, in words an operator can act on. */
+/** Shown under "This area is for the AutoGrow X team only." to a customer who reached the back office. */
+export const NOT_ADMIN_TEXT =
+  "Being the Super Admin of your own business does not open this area. Your business and its settings are where they always were.";
+
 export const ADMIN_MESSAGES: Record<string, string> = {
-  not_platform_admin: "This account is not a platform admin.",
+  not_platform_admin: "This area is for the AutoGrow X team only.",
   organization_deleted: "This organization has been deleted and cannot change.",
   already_suspended: "This organization is already suspended. Refresh the page.",
   already_active: "This organization is already active. Refresh the page.",

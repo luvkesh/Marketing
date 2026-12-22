@@ -26,7 +26,7 @@ test("platform admin: only operators get in, and a suspended organization is clo
 
   // Being signed in to the product is no way in, and neither is an admin sign-in by a member.
   await adminSignIn(owner, ownerEmail);
-  await expect(owner.getByText("This account is not a platform admin.")).toBeVisible();
+  await expect(owner.getByText("This area is for the AutoGrow X team only.")).toBeVisible();
   await owner.getByRole("button", { name: "Sign out of admin" }).click();
   await owner.goto(home);
   await expect(owner).toHaveURL(home);

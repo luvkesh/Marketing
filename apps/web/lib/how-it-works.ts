@@ -284,6 +284,19 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
   },
 ];
 
+/**
+ * The words on a row's link to the page where its work happens. Social posts are planned in
+ * the Calendar, so that link says so instead of promising a page about the channel itself.
+ */
+export function pageLinkLabel(channel: Pick<FlowChannel, "name" | "page">): string {
+  if (channel.page === "calendar") return `Plan ${channel.name} posts in the Calendar`;
+  if (channel.page === "conversations") return `Open Conversations`;
+  return `Open ${channel.name}`;
+}
+
+/** What someone who may not connect accounts sees in place of "Connect …". */
+export const ASK_TO_CONNECT = "Ask an owner or admin to connect it under Connected accounts.";
+
 /** Channels with no flow in the app yet. */
 export const NOT_YET = ["Threads", "Pinterest", "Snapchat"] as const;
 

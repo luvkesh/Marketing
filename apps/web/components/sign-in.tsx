@@ -165,6 +165,8 @@ export function SignInLink({
   own?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // Closing the pop-up returns focus to the link that opened it, so the keyboard keeps its place.
+  const opener = useRef<HTMLAnchorElement>(null);
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
@@ -172,7 +174,13 @@ export function SignInLink({
   };
   return (
     <>
-      <a href={`/sign-in?${new URLSearchParams({ returnTo }).toString()}`} className={className} onClick={onClick} aria-haspopup="dialog">
+      <a
+        ref={opener}
+        href={`/sign-in?${new URLSearchParams({ returnTo }).toString()}`}
+        className={className}
+        onClick={onClick}
+        aria-haspopup="dialog"
+      >
         {children}
       </a>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -182,6 +190,10 @@ export function SignInLink({
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             (event.currentTarget as HTMLElement | null)?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            opener.current?.focus();
           }}
         >
           <DialogDescription className="sr-only">Sign in or create your AutoGrow X account.</DialogDescription>

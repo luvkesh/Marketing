@@ -90,6 +90,7 @@ export function AssistantDrawer({
 
   const toggle = useRef(() => {});
   const closedForOther = useRef(false);
+  const askButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     toggle.current = () => change(!open);
   });
@@ -117,7 +118,7 @@ export function AssistantDrawer({
 
   return (
     <Sheet open={open} onOpenChange={change}>
-      <SheetTrigger asChild>
+      <SheetTrigger asChild ref={askButton}>
         <Button type="button" variant="ghost" size="sm" className="gap-1.5" aria-keyshortcuts="Control+J Meta+J">
           <Sparkles aria-hidden="true" />
           {label}
@@ -139,7 +140,10 @@ export function AssistantDrawer({
           else focusInput();
         }}
         onCloseAutoFocus={(event) => {
-          if (closedForOther.current) event.preventDefault();
+          // Back to the Ask button, so the keyboard keeps its place (Radix's own return lands on
+          // the page). Not when the palette opened on top: focus stays in it.
+          event.preventDefault();
+          if (!closedForOther.current) askButton.current?.focus();
           closedForOther.current = false;
         }}
       >

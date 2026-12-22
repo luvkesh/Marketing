@@ -131,6 +131,7 @@ export default async function PauseSwitches({
                       <ActionForm
                         action={releasePause.bind(null, org, brand, p.id)}
                         submitLabel="Lift this pause"
+                        resumeKey={p.id}
                         variant="secondary"
                         className="flex max-w-md flex-col gap-2"
                       >

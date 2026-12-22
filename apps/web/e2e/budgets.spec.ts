@@ -32,14 +32,11 @@ test("budgets: an owner makes one with a second factor, spends are held against 
     await make.getByLabel("Limit", { exact: true }).fill("5000");
   };
   await fill();
+  // Make budget goes straight on to the second factor, and makes it on the way back.
   await make.getByRole("button", { name: "Make budget" }).click();
-  await expect(make.getByText("Confirm it's you with your sign-in code, then try again. Nothing was changed.")).toBeVisible();
-  await make.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/budgets$/);
-  await fill();
-  await make.getByRole("button", { name: "Make budget" }).click();
   await expect(page.getByText("Budget made. Spends in its currency and scope are held against it from now on.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Paid media" })).toBeVisible();
   const budget = page.getByRole("region", { name: "Budget", exact: true });
@@ -111,12 +108,9 @@ test("budgets: what an ad account reports it spent counts, even with nothing res
   };
   await fill();
   await make.getByRole("button", { name: "Make budget" }).click();
-  await make.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/budgets$/);
-  await fill();
-  await make.getByRole("button", { name: "Make budget" }).click();
   await expect(page.getByRole("heading", { name: "Meta spend" })).toBeVisible();
 
   const budget = page.getByRole("region", { name: "Budget", exact: true });

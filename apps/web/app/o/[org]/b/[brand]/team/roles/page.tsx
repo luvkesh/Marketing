@@ -142,6 +142,7 @@ export default async function Roles({
                           <ActionForm
                             action={saveRole.bind(null, org, brand, r.id)}
                             submitLabel="Save role"
+                            resumeKey={r.id}
                             className="mt-2 flex flex-col gap-3"
                           >
                             <RoleBuilder

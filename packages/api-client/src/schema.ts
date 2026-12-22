@@ -8770,7 +8770,12 @@ export interface paths {
         delete: operations["remove_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Task
+         * @description Who may pause it may change it (403 otherwise; 409 ``task_removed``). An active task's
+         *     next time is worked out again from now.
+         */
+        patch: operations["update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch"];
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/pause": {
@@ -30627,6 +30632,51 @@ export interface components {
              * @enum {string}
              */
             trigger: "schedule" | "manual";
+        };
+        /**
+         * ScheduledTaskUpdateIn
+         * @description A task's new schedule, and optionally new parameters and name. Its kind, the person
+         *     it runs as and its data realm do not change.
+         */
+        ScheduledTaskUpdateIn: {
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "daily" | "weekly" | "monthly";
+            /**
+             * Day Of Month
+             * @description Monthly only.
+             */
+            day_of_month?: number | null;
+            /**
+             * Params
+             * @description As the kind's params_schema describes; None keeps them.
+             */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Time Of Day
+             * Format: time
+             * @description Wall-clock time in the time zone, e.g. 09:00.
+             */
+            time_of_day: string;
+            /**
+             * Timezone
+             * @description IANA name; default: the brand's time zone.
+             */
+            timezone?: string | null;
+            /**
+             * Title
+             * @description None keeps a name a person gave; a name the app made follows the task.
+             */
+            title?: string | null;
+            /**
+             * Weekday
+             * @description Weekly only: 1 = Monday ... 7 = Sunday.
+             */
+            weekday?: number | null;
         };
         /**
          * Scope
@@ -55562,6 +55612,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduledTaskUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskOut"];
+                };
             };
             /** @description Validation Error */
             422: {

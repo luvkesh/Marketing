@@ -25,7 +25,7 @@ import { problemState } from "@/lib/form";
 import { actionName, departmentName } from "@/lib/names";
 import { channelChoices } from "@/lib/policies";
 import { dateOnly } from "@/lib/when";
-import { can, rightsIn, whoCan } from "@/lib/roles";
+import { can, myBrands, rightsIn, whoCan } from "@/lib/roles";
 
 import { removeLevel, saveLevel } from "./actions";
 
@@ -142,6 +142,8 @@ export default async function Autonomy({
   ]);
   const rights = rightsIn(me, org);
   const canManage = can(rights, "autonomy.manage");
+  // Someone limited to some brands sets and removes only those brands' levels (t5-06).
+  const onEveryBrand = myBrands(me, org) === null;
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const delegable = actionTypes.filter((a) => !a.always_human);
   // Only kinds of work where some action can be left to the AI (Controls is people's alone).
@@ -329,15 +331,23 @@ export default async function Autonomy({
                   icon: <Art name={LEVEL_ART[n] ?? "bot"} size={44} />,
                 }))}
               />
-              <Segmented
-                name="scope"
-                legend="For"
-                defaultValue={proposal && !("problem" in proposal) ? proposal.scope : "brand"}
-                options={[
-                  { value: "brand", label: `This brand (${brandName(brand) ?? "current"})` },
-                  { value: "organization", label: "All brands" },
-                ]}
-              />
+              {onEveryBrand ? (
+                <Segmented
+                  name="scope"
+                  legend="For"
+                  defaultValue={proposal && !("problem" in proposal) ? proposal.scope : "brand"}
+                  options={[
+                    { value: "brand", label: `This brand (${brandName(brand) ?? "current"})` },
+                    { value: "organization", label: "All brands" },
+                  ]}
+                />
+              ) : (
+                <p className="text-[13px] text-fg-muted">
+                  <input type="hidden" name="scope" value="brand" />
+                  For {brandName(brand) ?? "this brand"}. Levels for all brands are set by someone who works on every
+                  brand.
+                </p>
+              )}
               <Disclosure label="Only for some work (optional)" openLabel="Hide" defaultOpen={fine} keepMounted>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
                   <Field id="department" label="Kind of work">
@@ -402,7 +412,7 @@ export default async function Autonomy({
                   </span>
                   <span className="flex items-center gap-4">
                     <span className="font-semibold">{levelLabel(s.level)}</span>
-                    {canManage ? (
+                    {canManage && (onEveryBrand || s.brand_id !== null) ? (
                       <Link
                         className="text-[13px] text-accent hover:underline"
                         href={`${base}?remove=${encodeURIComponent(s.id)}`}

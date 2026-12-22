@@ -8,7 +8,7 @@ import type { ArtName } from "@/lib/art";
 import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 import { headerButton } from "@/lib/plan-choices";
-import { can, rightsIn } from "@/lib/roles";
+import { can, canOrgWide, rightsIn } from "@/lib/roles";
 
 import { UsedMeter } from "../budgets/used-meter";
 import { PlanChoices } from "./plan-choices";
@@ -57,7 +57,9 @@ export default async function PlanPage({
     .GET("/api/v1/me")
     .then((r) => r.data ?? null)
     .catch(() => null);
-  const canAsk = me ? can(rightsIn(me, org), "org.update") : false;
+  // The plan is the whole business's: not for someone limited to some brands (t2-10).
+  const canAsk = me ? canOrgWide(me, org, "org.update") : false;
+  const limitedAsker = me ? can(rightsIn(me, org), "org.update") && !canAsk : false;
   const left = credits ? leftShare(credits.grants) : null;
   const reached = plan.limits.filter((l) => l.reached);
   const since = plan.since ? new Date(plan.since).toLocaleDateString("en-IN", { dateStyle: "medium" }) : null;
@@ -78,7 +80,9 @@ export default async function PlanPage({
                 ? "To change plans, contact your provider."
                 : canAsk
                   ? "To change it, pick a plan below."
-                  : "Your Super Admin or an admin can ask to change it."}
+                  : limitedAsker
+                    ? "The plan is the whole business's, so someone who works on every brand asks to change it."
+                    : "Your Super Admin or an admin can ask to change it."}
             </p>
           </div>
           {choices ? (

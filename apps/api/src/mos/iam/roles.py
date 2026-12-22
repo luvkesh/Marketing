@@ -24,13 +24,26 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.iam.models import CustomRole, CustomRoleVersion, Membership
-from mos.iam.permissions import OWNER_ONLY_PERMISSIONS, PERMISSIONS
+from mos.iam.permissions import OWN_ROLE_BASE, OWNER_ONLY_PERMISSIONS, PERMISSIONS
+
+
+def with_base(permissions: frozenset[str]) -> frozenset[str]:
+    """``permissions`` and the reads every own role holds (``OWN_ROLE_BASE``)."""
+    return permissions | OWN_ROLE_BASE
+
+
+def held(role: CustomRole) -> frozenset[str]:
+    """What a role gives now: its saved permissions and the base reads. A role saved before
+    the base existed gets the base when it is read, without a new version."""
+    return with_base(frozenset(role.permissions))
 
 
 def check_grantable(ctx: OrgContext, permissions: frozenset[str]) -> None:
-    """Raises unless ``ctx``'s person may put ``permissions`` in a role."""
+    """Raises unless ``ctx``'s person may put ``permissions`` (the base reads included) in a
+    role."""
     if not permissions:
         raise ProblemError(422, "validation_failed", "a role needs at least one permission")
+    permissions = with_base(permissions)
     unknown = sorted(permissions - PERMISSIONS)
     if unknown:
         raise ProblemError(
@@ -104,6 +117,7 @@ async def create_role(
     person = _person(ctx)
     cleaned = _clean_name(name)
     check_grantable(ctx, permissions)
+    permissions = with_base(permissions)
     if await _name_taken(session, ctx, cleaned, None):
         raise ProblemError(409, "role_name_taken", "a role with this name already exists")
     role = CustomRole(
@@ -145,13 +159,59 @@ async def _locked(session: AsyncSession, ctx: OrgContext, role_id: UUID) -> Cust
 
 
 def _check_holds_current(ctx: OrgContext, role: CustomRole) -> None:
-    lacking = sorted(frozenset(role.permissions) - ctx.permissions)
+    lacking = sorted(held(role) - ctx.permissions)
     if lacking:
         raise ProblemError(
             403,
             "exceeds_own_permissions",
             f"this role holds permissions you do not: {', '.join(lacking)}",
             lacking,
+        )
+
+
+async def holders_brands(
+    session: AsyncSession, ctx: OrgContext
+) -> dict[UUID, list[frozenset[UUID] | None]]:
+    """For each of the organization's own roles, the brands of each member (active or
+    invited, not removed) holding it: None for a member on every brand."""
+    rows = await session.execute(
+        select(Membership.custom_role_id, Membership.brand_ids).where(
+            Membership.organization_id == ctx.org_id,
+            Membership.custom_role_id.is_not(None),
+            Membership.status != "revoked",
+        )
+    )
+    found: dict[UUID, list[frozenset[UUID] | None]] = {}
+    for role_id, brand_ids in rows.all():
+        if role_id is None:  # excluded by the query; for the type checker
+            continue
+        found.setdefault(role_id, []).append(
+            frozenset(brand_ids) if brand_ids is not None else None
+        )
+    return found
+
+
+def within_brands(ctx: OrgContext, holders: list[frozenset[UUID] | None]) -> bool:
+    """Whether every holder's brands are among ``ctx``'s (always, for a member on every
+    brand)."""
+    if ctx.brand_ids is None:
+        return True
+    return all(b is not None and b <= ctx.brand_ids for b in holders)
+
+
+async def _check_holders_within_brands(
+    session: AsyncSession, ctx: OrgContext, role: CustomRole
+) -> None:
+    """A manager limited to some brands changes or retires a role only when everyone holding
+    it works on brands among theirs, as for changing those members one by one."""
+    if ctx.brand_ids is None:
+        return
+    holders = (await holders_brands(session, ctx)).get(role.id, [])
+    if not within_brands(ctx, holders):
+        raise ProblemError(
+            403,
+            "exceeds_own_brands",
+            "people who work on brands you do not hold this role",
         )
 
 
@@ -169,8 +229,9 @@ async def update_role(
     if role.status != "active":
         raise ProblemError(409, "role_archived", "this role is archived")
     _check_holds_current(ctx, role)
-    before = frozenset(role.permissions)
-    after = before if permissions is None else permissions
+    await _check_holders_within_brands(session, ctx, role)
+    before = held(role)
+    after = before if permissions is None else with_base(permissions)
     check_grantable(ctx, after)
     new_name = role.name if name is None else _clean_name(name)
     if new_name == role.name and after == before:
@@ -208,6 +269,7 @@ async def archive_role(session: AsyncSession, ctx: OrgContext, role_id: UUID) ->
     if role.status == "archived":
         return role
     _check_holds_current(ctx, role)
+    await _check_holders_within_brands(session, ctx, role)
     held = await session.scalar(
         select(func.count())
         .select_from(Membership)
@@ -281,4 +343,4 @@ async def permissions_of(session: AsyncSession, org_id: UUID, role_id: UUID) -> 
     role = await active_role(session, org_id, role_id)
     if role is None:
         return frozenset()
-    return frozenset(role.permissions) & (PERMISSIONS - OWNER_ONLY_PERMISSIONS)
+    return held(role) & (PERMISSIONS - OWNER_ONLY_PERMISSIONS)

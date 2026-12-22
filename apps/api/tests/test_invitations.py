@@ -7,10 +7,10 @@ from uuid import UUID
 
 import pytest
 from httpx import AsyncClient, Response
-from sqlalchemy import select, update
+from sqlalchemy import func, select, text, update
 
 from mos.audit.models import AuditEvent
-from mos.iam.models import Invitation
+from mos.iam.models import Invitation, Membership
 from tests.conftest import DbHandles
 from tests.helpers import add_member, auth, make_client, new_org, user_id_of
 from tests.helpers import new_sub as _sub
@@ -339,8 +339,12 @@ async def test_a_member_limited_to_brands_cannot_widen_anyones_brands(
 
     # Not themselves, and nobody else, to all brands or to a brand they do not work on.
     for membership in (own, same):
-        assert await change(limited, membership, brand_ids=None) == (403, "forbidden")
-        assert await change(limited, membership, brand_ids=[main, second]) == (403, "forbidden")
+        # A specific reason (t2-03): it is about the brands, not the role.
+        assert await change(limited, membership, brand_ids=None) == (403, "exceeds_own_brands")
+        assert await change(limited, membership, brand_ids=[main, second]) == (
+            403,
+            "exceeds_own_brands",
+        )
     # Nor any change to a member who works on brands they do not.
     for membership in (other, everywhere):
         assert await change(limited, membership, brand_ids=[main]) == (403, "exceeds_own_brands")
@@ -450,3 +454,144 @@ async def test_a_member_limited_to_brands_reads_only_their_brands_activity(
     assert [e["seq"] for e in first.json()["items"]] + [e["seq"] for e in rest] == [
         e["seq"] for e in await log(limited, limit=200)
     ]
+
+
+async def test_a_brand_limited_manager_withdraws_only_invitations_to_their_brands(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """t2-02, t2-03: withdrawing (or replacing, which withdraws the old link) follows the rules
+    for changing a member: only invitations to brands among the manager's, never to every
+    brand, never one that gives more than they hold."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    brands = f"/api/v1/orgs/{org_id}/brands"
+    main = (await client.get(brands, headers=auth(owner))).json()[0]["id"]
+    second = (await client.post(brands, json={"name": "Second"}, headers=auth(owner))).json()["id"]
+    limited, _ = await add_member(test_db, org_id, owner_id, "admin", [UUID(main)])
+    to_second = await invite(
+        client, org["id"], owner, "second@example.test", "viewer", brand_ids=[second]
+    )
+    to_all = await invite(client, org["id"], owner, "all@example.test", "viewer")
+    to_main = await invite(
+        client, org["id"], owner, "main@example.test", "viewer", brand_ids=[main]
+    )
+    for created in (to_second, to_all, to_main):
+        assert created.status_code == 201, created.text
+
+    def revoke(by: str, created: Response) -> Any:
+        return client.post(
+            f"/api/v1/orgs/{org_id}/invitations/{created.json()['invitation']['id']}/revoke",
+            headers=auth(by),
+        )
+
+    for created in (to_second, to_all):
+        r = await revoke(limited, created)
+        assert (r.status_code, r.json()["code"]) == (403, "exceeds_own_brands")
+    # Inviting the same address again would withdraw the old link: refused the same way.
+    again = await invite(
+        client, org["id"], limited, "second@example.test", "viewer", brand_ids=[main]
+    )
+    assert (again.status_code, again.json()["code"]) == (403, "exceeds_own_brands")
+    # Giving every brand, or another brand, says so too (not a generic "forbidden").
+    for r in (
+        await invite(client, org["id"], limited, "new@example.test", "viewer"),
+        await invite(client, org["id"], limited, "new@example.test", "viewer", brand_ids=[second]),
+    ):
+        assert (r.status_code, r.json()["code"]) == (403, "exceeds_own_brands")
+    open_ids = {
+        i["id"]
+        for i in (
+            await client.get(f"/api/v1/orgs/{org_id}/invitations", headers=auth(owner))
+        ).json()
+    }
+    assert {to_second.json()["invitation"]["id"], to_all.json()["invitation"]["id"]} <= open_ids
+
+    assert (await revoke(limited, to_main)).status_code == 200
+    renewed = await invite(
+        client, org["id"], owner, "main@example.test", "viewer", brand_ids=[main]
+    )
+    assert renewed.status_code == 201
+    replaced = await invite(
+        client, org["id"], limited, "main@example.test", "viewer", brand_ids=[main]
+    )
+    assert (replaced.status_code, replaced.json()["replaced"]) == (201, True)
+
+    # Nor an invitation that gives more than they hold.
+    lead_role = await client.post(
+        f"/api/v1/orgs/{org_id}/roles",
+        json={"name": "Team lead", "permissions": ["members.manage"]},
+        headers=auth(owner, mfa=True),
+    )
+    assert lead_role.status_code == 201, lead_role.text
+    lead, _ = await add_member(
+        test_db, org_id, owner_id, "custom", custom_role_id=UUID(lead_role.json()["id"])
+    )
+    to_marketer = await invite(client, org["id"], owner, "mk@example.test", "marketer")
+    r = await revoke(lead, to_marketer)
+    assert (r.status_code, r.json()["code"]) == (403, "exceeds_own_permissions")
+    assert (await revoke(lead, to_all)).status_code == 200
+
+
+async def test_nobody_joins_a_suspended_organization(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """t5-10: suspension stops every read and change in the business; joining it too."""
+    owner, invitee = _sub(), _sub()
+    org = await new_org(client, owner)
+    created = await invite(client, org["id"], owner, email_of(invitee), "viewer")
+    assert created.status_code == 201
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE organization SET status = 'suspended' WHERE id = :o"), {"o": org["id"]}
+        )
+    preview = await client.post(
+        "/api/v1/invitations/preview", json=link(org["id"], created), headers=auth(invitee)
+    )
+    assert (preview.status_code, preview.json()["code"]) == (409, "organization_suspended")
+    r = await accept(client, invitee, link(org["id"], created))
+    assert (r.status_code, r.json()["code"]) == (409, "organization_suspended")
+    async with test_db.owner_engine.connect() as conn:
+        joined = await conn.scalar(
+            select(func.count())
+            .select_from(Membership)
+            .where(Membership.organization_id == UUID(org["id"]))
+        )
+    assert joined == 1  # the owner only
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE organization SET status = 'active' WHERE id = :o"), {"o": org["id"]}
+        )
+    assert (await accept(client, invitee, link(org["id"], created))).status_code == 200
+
+
+async def test_accepting_an_invitation_back_drops_an_old_own_role(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Invitations give built-in roles: someone removed while on an own role comes back on the
+    invited role alone, not labelled with the old own role."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    role = await client.post(
+        f"/api/v1/orgs/{org_id}/roles",
+        json={"name": "Writers", "permissions": ["creative.write"]},
+        headers=auth(owner, mfa=True),
+    )
+    former, membership = await add_member(
+        test_db, org_id, owner_id, "custom", custom_role_id=UUID(role.json()["id"])
+    )
+    members = f"/api/v1/orgs/{org_id}/members"
+    await client.patch(f"{members}/{membership}", json={"status": "revoked"}, headers=auth(owner))
+    created = await invite(client, org["id"], owner, email_of(former), "viewer")
+    assert (await accept(client, former, link(org["id"], created))).status_code == 200
+    mine = (await client.get("/api/v1/me", headers=auth(former))).json()["memberships"][0]
+    assert (mine["role"], mine["role_name"]) == ("viewer", None)
+    row = next(
+        m
+        for m in (await client.get(members, headers=auth(owner))).json()
+        if m["id"] == str(membership)
+    )
+    assert (row["role"], row["custom_role_id"]) == ("viewer", None)

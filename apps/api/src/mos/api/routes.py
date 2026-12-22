@@ -80,6 +80,7 @@ async def me(principal: CurrentPrincipal, maker: Maker) -> MeOut:
                     role=membership.role,
                     role_name=role_name,
                     permissions=sorted(await iam.member_permissions(session, membership)),
+                    brand_ids=membership.brand_ids,
                     organization_status="suspended" if org_status == "suspended" else "active",
                 )
             )

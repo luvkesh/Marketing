@@ -120,5 +120,8 @@ describe("platform back office", () => {
     expect(detailText({ text: "x".repeat(300) }, 20)).toHaveLength(20);
     expect(roleText("custom", "Agency")).toBe("Agency");
     expect(roleText("marketer", null)).toBe("Marketer");
+    // The product's name for the role, never the raw key (t5-11).
+    expect(roleText("owner", null)).toBe("Super Admin");
+    expect(roleText("custom", null)).toBe("Own role");
   });
 });

@@ -19,6 +19,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.iam import roles
 from mos.iam.models import CustomRole, CustomRoleVersion
 from mos.iam.permissions import (
+    OWN_ROLE_BASE,
     OWNER_ONLY_PERMISSIONS,
     PERMISSIONS,
     PRIVILEGED_ROLES,
@@ -33,16 +34,24 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}/roles", tags=["members"])
 STEP_UP_ACTION = "custom_role.grant_privileged_permissions"
 
 
-def _out(role: CustomRole) -> CustomRoleOut:
+def _out(
+    role: CustomRole, ctx: OrgContext, holders: list[frozenset[UUID] | None] | None = None
+) -> CustomRoleOut:
+    """``holders``: the brands of the members holding it (``roles.holders_brands``)."""
+    gives = roles.held(role)
     return CustomRoleOut(
         id=role.id,
         name=role.name,
         version=role.version,
-        permissions=sorted(role.permissions),
+        permissions=sorted(gives),
         status="archived" if role.status == "archived" else "active",
-        privileged=privileged(frozenset(role.permissions)),
+        privileged=privileged(gives),
         created_at=role.created_at,
         updated_at=role.updated_at,
+        editable=role.status == "active"
+        and "members.manage" in ctx.permissions
+        and gives <= ctx.permissions
+        and roles.within_brands(ctx, holders or []),
     )
 
 
@@ -66,6 +75,7 @@ async def list_roles(
 ) -> RolesOut:
     async with tenant_session(ctx, maker) as session:
         custom = await roles.list_roles(session, ctx)
+        holders = await roles.holders_brands(session, ctx)
         return RolesOut(
             built_in=[
                 BuiltInRoleOut(
@@ -75,8 +85,9 @@ async def list_roles(
                 )
                 for name, perms in ROLE_PERMISSIONS.items()
             ],
-            custom=[_out(r) for r in custom],
+            custom=[_out(r, ctx, holders.get(r.id, [])) for r in custom],
             grantable_permissions=sorted(PERMISSIONS - OWNER_ONLY_PERMISSIONS),
+            base_permissions=sorted(OWN_ROLE_BASE),
         )
 
 
@@ -95,7 +106,7 @@ async def create_role(
         # raising rolls it back.
         if privileged(permissions):
             sign_in.require(STEP_UP_ACTION)
-        return _out(role)
+        return _out(role, ctx)
 
 
 @router.get("/{role_id}", response_model=CustomRoleDetail)
@@ -104,8 +115,9 @@ async def get_role(
 ) -> CustomRoleDetail:
     async with tenant_session(ctx, maker) as session:
         role, versions = await roles.get_role(session, ctx, role_id)
+        holders = (await roles.holders_brands(session, ctx)).get(role.id, [])
         return CustomRoleDetail(
-            **_out(role).model_dump(), versions=[_version_out(v) for v in versions]
+            **_out(role, ctx, holders).model_dump(), versions=[_version_out(v) for v in versions]
         )
 
 
@@ -128,7 +140,8 @@ async def update_role(
         # Widening by a privileged permission reaches every member holding the role.
         if privileged(change.added):
             sign_in.require(STEP_UP_ACTION)
-        return _out(change.role)
+        holders = (await roles.holders_brands(session, ctx)).get(change.role.id, [])
+        return _out(change.role, ctx, holders)
 
 
 @router.post("/{role_id}/archive", response_model=CustomRoleOut)
@@ -138,4 +151,4 @@ async def archive_role(
     maker: Maker,
 ) -> CustomRoleOut:
     async with tenant_session(ctx, maker) as session:
-        return _out(await roles.archive_role(session, ctx, role_id))
+        return _out(await roles.archive_role(session, ctx, role_id), ctx)

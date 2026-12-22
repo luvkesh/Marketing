@@ -173,6 +173,48 @@ export function pageLine(
   };
 }
 
+/** The longest tag the API keeps (`MAX_TAG` in mos.contacts.models). */
+export const MAX_TAG = 40;
+
+/** The refusal for a tag that is too long, said before the API is asked; none when all fit. */
+export function longTag(tags: readonly string[]): string | undefined {
+  const long = tags.find((t) => t.length > MAX_TAG);
+  if (!long) return undefined;
+  const shown = long.length > 24 ? `${long.slice(0, 24)}…` : long;
+  return `Each tag can be at most ${MAX_TAG} characters. "${shown}" has ${long.length}.`;
+}
+
+/**
+ * What recording a consent did, from the channel's state afterwards: an opt-in does not lift
+ * a do-not-contact entry, so the person is told the address still gets nothing.
+ */
+export function consentLine(
+  status: "opted_in" | "opted_out",
+  after: Pick<Schemas["ChannelStateOut"], "reachable" | "why"> | undefined,
+): string {
+  if (status === "opted_out") return "Recorded that they asked to stop. The address is on the do-not-contact list.";
+  if (after?.why === "suppressed") {
+    return "Recorded that they agreed. They are still on the do-not-contact list, so nothing is sent to them.";
+  }
+  if (after?.why === "no_address") return "Recorded that they agreed. There is no address on this channel yet, so nothing is sent.";
+  return "Recorded that they agreed.";
+}
+
+/**
+ * The rows of an import that named a contact an earlier row of the same file named, and were
+ * merged into it, so the counts add up to the rows. The API's counts are per contact
+ * (rows = added + updated + unchanged + repeated + skipped).
+ */
+export function repeatedLine(r: { rows: number; created: number; updated: number; unchanged: number; invalid_count: number }): string[] {
+  const repeated = r.rows - r.created - r.updated - r.unchanged - r.invalid_count;
+  if (repeated <= 0) return [];
+  return [
+    repeated === 1
+      ? "1 row named a contact an earlier row already named, so it was merged into that contact."
+      : `${count(repeated)} rows named a contact an earlier row already named, so they were merged into those contacts.`,
+  ];
+}
+
 export type Retagged = Schemas["RetagOut"];
 
 /** What a bulk tag change did, in one sentence. */

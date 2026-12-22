@@ -360,7 +360,9 @@ export default async function Contacts({
             Do-not-contact list
           </h2>
           <span className="text-[13px] text-fg-muted">
-            {suppressions.length ? `${n(suppressions.length)}${suppressions.length === 50 ? "+" : ""} addresses` : "Empty"}
+            {suppressions.length
+              ? `${n(suppressions.length)}${suppressions.length === 50 ? "+" : ""} ${suppressions.length === 1 ? "address" : "addresses"}`
+              : "Empty"}
           </span>
         </div>
         {suppressions.length ? (

@@ -250,6 +250,16 @@
   fieldset {
     min-inline-size: 0;
   }
+  /* Safari stretches a legend across a flex-column fieldset, so the border's gap for it
+     took the whole top edge away. */
+  fieldset > legend {
+    align-self: flex-start;
+  }
+  /* Safari draws an empty date field with today's date in full colour, so a required day
+     nobody chose looked filled in. Show it as a placeholder until a day is picked. */
+  input[type="date"]:invalid::-webkit-datetime-edit {
+    color: var(--mos-text-muted);
+  }
   body {
     background: var(--mos-surface-muted);
     color: var(--mos-text);
@@ -428,6 +438,8 @@ em.mos-premium {
 }
 .mos-segmented {
   display: inline-flex;
+  /* Hugs its pills in a flex column or grid too, which would otherwise stretch the track. */
+  width: fit-content;
   max-width: 100%;
   gap: 0.25rem;
   overflow-x: auto;

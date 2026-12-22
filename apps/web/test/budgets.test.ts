@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   type Budget,
   budgetMessage,
+  budgetProblem,
+  channelOptions,
   countedLine,
+  demoCountedMinor,
+  demoLine,
+  knownTimeZone,
+  timeZoneOptions,
   dayBefore,
   leftLine,
   loosens,
@@ -55,7 +61,7 @@ describe("budgets", () => {
     const names = (id: string) => (id === BRAND ? "Main" : undefined);
     expect(scopeLabel({ brand_id: null, channel: null, campaign_id: null }, names)).toBe("Whole organization");
     expect(scopeLabel({ brand_id: BRAND, channel: "meta_ads", campaign_id: "c" }, names, () => "Diwali")).toBe(
-      "Brand Main, meta_ads channel, campaign Diwali",
+      "Brand Main, Meta Ads channel, campaign Diwali",
     );
   });
 
@@ -142,7 +148,8 @@ describe("budgets", () => {
     [{ currency: "XYZ" }, "XYZ is not a currency code. Use one such as INR or USD."],
     [{ currency: "JPY", limit: "5000.5" }, "Enter the limit in JPY, for example 50000."],
     [{ limit: "10000000000001" }, "The most a budget can be is ₹1,00,00,00,00,00,000.00."],
-    [{ channel: "Meta Ads" }, "Write the channel as the platform is named in integrations, for example meta_ads."],
+    [{ channel: "Meta Ads" }, "Choose the ad platform from the list, or all of them."],
+    [{ time_zone: "Mars/Base" }, "Choose the time zone from the list."],
     [{ where: "org", campaign_id: "c" }, "A campaign's budget belongs to this brand."],
   ])("refuses %o", (change, error) => {
     expect(readBudgetForm(form({ ...NEW, ...change }), BRAND).error).toBe(error);
@@ -157,6 +164,40 @@ describe("budgets", () => {
     expect(loosens(before, { ...change.body!, hard: false })).toBe(true);
     expect(loosens(before, { ...change.body!, protected: false })).toBe(true);
     expect(readChangeForm(form({ version: "x", name: "P", limit: "1" }), before).error).toBe("Refresh the page and try again.");
+  });
+
+  it("offers ad platforms and time zones to pick from", () => {
+    expect(channelOptions(["meta_ads", "email", "linkedin_ads"])).toEqual([
+      { value: "meta_ads", label: "Meta Ads" },
+      { value: "google_ads", label: "Google Ads" },
+      { value: "linkedin_ads", label: "linkedin_ads" },
+    ]);
+    const zones = timeZoneOptions("Asia/Kolkata");
+    expect(zones).toContainEqual({ value: "Asia/Kolkata", label: "Kolkata (Asia/Kolkata)" });
+    expect(zones).toContainEqual({ value: "UTC", label: "UTC" });
+    expect(knownTimeZone("America/New_York")).toBe(true);
+    expect(knownTimeZone("Mars/Base")).toBe(false);
+    expect(budgetProblem({ title: "unknown time zone 'Mars/Base'", status: 422, code: "invalid_budget" }).error).toBe(
+      "Choose the time zone from the list.",
+    );
+  });
+
+  it("tells how much of what is used comes from simulated ad accounts", () => {
+    const accounts = [
+      { id: "demo", data_realm: "demo" },
+      { id: "live", data_realm: "live" },
+    ];
+    const spend = [
+      { integration_account_id: "demo", counted_minor: 5_614_081 },
+      { integration_account_id: "demo", counted_minor: 5_550_002 },
+      { integration_account_id: "live", counted_minor: 100_000 },
+      { integration_account_id: null, counted_minor: 9_999 },
+    ];
+    expect(demoCountedMinor(spend, accounts)).toBe(11_164_083);
+    expect(demoCountedMinor(spend, [{ id: "live", data_realm: "live" }])).toBe(0);
+    expect(demoLine(11_164_083, "INR")).toBe(
+      "₹1,11,640.83 of what is used comes from simulated ad accounts, and counts against this limit like real spend",
+    );
   });
 
   it("explains the API's refusals", () => {

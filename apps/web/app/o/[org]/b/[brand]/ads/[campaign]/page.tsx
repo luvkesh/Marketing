@@ -402,10 +402,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 Aim
               </Term>
             </dt>
-            <dd>
-              {objectiveName(c.objective)}
-              {OBJECTIVE_WORDS[c.objective] ? <span className="text-[13px] text-fg-muted"> ({c.objective})</span> : null}
-            </dd>
+            <dd title={OBJECTIVE_WORDS[c.objective] ? `The platform calls it ${c.objective}` : undefined}>{objectiveName(c.objective)}</dd>
             <dt className="text-fg-muted">
               <Term term={GLOSSARY.targeting.term} explanation={GLOSSARY.targeting.explanation}>
                 Who sees the ads

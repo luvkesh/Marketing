@@ -120,7 +120,7 @@ test("budgets: what an ad account reports it spent counts, even with nothing res
   await expect(page.getByRole("meter", { name: "Meta spend used" })).toHaveAttribute("aria-valuenow", "100");
   const campaigns = page.getByRole("region", { name: "Ad campaigns" }).getByRole("listitem");
   await expect(campaigns).toHaveCount(1);
-  await expect(campaigns.first()).toContainText(/Meta Ads campaign \d+/);
+  await expect(campaigns.first()).toContainText(/Meta Ads campaign no\. \d+/);
   await expect(campaigns.first()).toContainText("Meta account");
   await expect(campaigns.first()).toContainText("Nothing set aside");
   await expect(campaigns.first()).toContainText("Nothing set aside for it");

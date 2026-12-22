@@ -2091,7 +2091,7 @@
             "type": "string"
           },
           "handle": {
-            "maxLength": 101,
+            "maxLength": 40,
             "minLength": 1,
             "title": "Handle",
             "type": "string"
@@ -59984,6 +59984,11 @@
             "title": "Invalid Count",
             "type": "integer"
           },
+          "repeated": {
+            "description": "Rows naming a contact an earlier row of the same file named, merged into it. rows = created + updated + unchanged + repeated + invalid_count.",
+            "title": "Repeated",
+            "type": "integer"
+          },
           "rows": {
             "title": "Rows",
             "type": "integer"
@@ -60013,6 +60018,7 @@
           "created",
           "updated",
           "unchanged",
+          "repeated",
           "consented",
           "without_evidence",
           "suppressed",
@@ -70613,7 +70619,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution": {
       "get": {
-        "description": "First-party revenue in the window per channel and per our campaign under one model,\nwith its window, coverage and limitations. Never adds platform-reported conversions.",
+        "description": "First-party revenue in the window per channel and per our campaign under one model,\nwith its window, coverage and limitations. Never adds platform-reported conversions.\nWith neither start nor end, the window is the 30 full days ending yesterday in the\nbrand's time zone, the same days ``/revenue`` and the Money page count.",
         "operationId": "attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get",
         "parameters": [
           {
@@ -70864,7 +70870,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution/platform-reported": {
       "get": {
-        "description": "Each platform's own count of the conversions it claims, per platform. There is no\ntotal: platforms count the same order by their own rules, so they are never added up.",
+        "description": "Each platform's own count of the conversions it claims, per platform. There is no\ntotal: platforms count the same order by their own rules, so they are never added up.\nWith neither start nor end, the days are the 30 full days ending yesterday in the\nbrand's time zone, the same days ``/revenue`` and the Money page count.",
         "operationId": "platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get",
         "parameters": [
           {

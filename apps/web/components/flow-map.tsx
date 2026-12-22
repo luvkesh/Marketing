@@ -5,10 +5,12 @@ import { Art } from "@/components/art";
 import { ChannelIcon, hasChannelIcon } from "@/components/channel-icon";
 import { ChannelLogo } from "@/components/channel-logo";
 import {
+  ASK_TO_CONNECT,
   CONNECTION_LABEL,
   type FlowChannel,
   type FlowRow,
   NOT_YET,
+  pageLinkLabel,
   STATE_LABEL,
   STEP_INFO,
   STEPS,
@@ -90,7 +92,7 @@ export function FlowLogo({ channel }: { channel: FlowChannel }) {
   );
 }
 
-function Detail({ row, base }: { row: FlowRow; base: string }) {
+function Detail({ row, base, canConnect }: { row: FlowRow; base: string; canConnect: boolean }) {
   const { channel, connection } = row;
   return (
     <div className="mos-flow-detail">
@@ -111,9 +113,13 @@ function Detail({ row, base }: { row: FlowRow; base: string }) {
         {connection === "none" || connection === "broken" ? (
           <>
             <Art name="plug" size={36} />
-            <Link className="text-accent hover:underline" href={`${base}/integrations`}>
-              {connection === "none" ? `Connect ${channel.name}` : `Reconnect ${channel.name}`}
-            </Link>
+            {canConnect ? (
+              <Link className="text-accent hover:underline" href={`${base}/integrations`}>
+                {connection === "none" ? `Connect ${channel.name}` : `Reconnect ${channel.name}`}
+              </Link>
+            ) : (
+              <span>{ASK_TO_CONNECT}</span>
+            )}
           </>
         ) : null}
         {channel.toGoLive && connection !== "real" ? (
@@ -123,7 +129,7 @@ function Detail({ row, base }: { row: FlowRow; base: string }) {
           </>
         ) : null}
         <Link className="text-accent hover:underline" href={`${base}/${channel.page}`}>
-          Open {channel.name}
+          {pageLinkLabel(channel)}
         </Link>
       </div>
     </div>
@@ -136,12 +142,15 @@ export function FlowMap({
   base,
   open,
   bare = false,
+  canConnect = true,
 }: {
   rows: readonly FlowRow[];
   base: string;
   open?: string;
   /** Inside a card already: no glass of its own. */
   bare?: boolean;
+  /** Whether the person may connect accounts (integrations.manage); else they are told who can. */
+  canConnect?: boolean;
 }) {
   return (
     <div className={bare ? "mos-flow-map" : "mos-liquid mos-flow-map"} role="region" aria-label="Every channel, every step">
@@ -165,7 +174,7 @@ export function FlowMap({
               <FlowDot key={STEPS[i]} state={state} />
             ))}
           </summary>
-          <Detail row={row} base={base} />
+          <Detail row={row} base={base} canConnect={canConnect} />
         </details>
       ))}
     </div>

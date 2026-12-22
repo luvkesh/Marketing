@@ -241,7 +241,7 @@ export function AppShell({
       >
         <aside
           aria-label="Menu"
-          className="mos-bar sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto border-r border-border/60 px-3 py-4 lg:flex"
+          className="mos-bar sticky top-0 hidden h-screen flex-col gap-5 overflow-hidden border-r border-border/60 px-3 py-4 lg:flex"
         >
           {brandBlock(compact)}
           {demo ? (
@@ -249,15 +249,19 @@ export function AppShell({
               <Badge tone="warning">{compact ? "Demo" : "Demo data"}</Badge>
             </div>
           ) : null}
-          <SidebarNav
-            base={base}
-            items={items}
-            groups={groups}
-            savedGroups={savedNav.groups}
-            compact={compact}
-            onWiden={() => setCompact(false)}
-          />
-          <div className="mt-auto pt-2 pointer-coarse:hidden">
+          {/* Only the pages scroll: with a group open on a short screen (1440x900) the button
+              below was pushed half off the bottom. The padding keeps focus rings unclipped. */}
+          <div data-slot="menu-scroll" className="-mx-3 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1">
+            <SidebarNav
+              base={base}
+              items={items}
+              groups={groups}
+              savedGroups={savedNav.groups}
+              compact={compact}
+              onWiden={() => setCompact(false)}
+            />
+          </div>
+          <div className="shrink-0 pt-2 pointer-coarse:hidden">
             <Button
               type="button"
               variant="ghost"

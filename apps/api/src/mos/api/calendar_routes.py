@@ -19,6 +19,7 @@ from mos.core.errors import ProblemError
 from mos.planning import calendar as svc
 from mos.planning import proposals as proposal_svc
 from mos.planning.models import CalendarEntry, CalendarEntryRevision
+from mos.publishing import service as publications
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["calendar"])
 Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
@@ -294,6 +295,7 @@ async def edit_entry(
     if cleared:
         raise ProblemError(422, "validation_failed", "these fields cannot be null", cleared)
     async with tenant_session(s.ctx, maker) as session:
+        was = (await svc.get(session, s.brand_id, entry_id)).planned_at
         entry = await svc.update(
             session,
             s.ctx,
@@ -303,6 +305,18 @@ async def edit_entry(
             changes=changes,
             reason=body.reason,
         )
+        # Its scheduled posts follow the new day, for people who may move posts (the same
+        # right as the publishing page's Move); others move only the plan.
+        if entry.planned_at != was and "actions.execute" in s.ctx.permissions:
+            await publications.follow_entry(
+                session,
+                s.ctx,
+                s.brand_id,
+                entry.id,
+                channel=entry.channel,
+                was=was,
+                now=entry.planned_at,
+            )
         await session.refresh(entry)
         return entry
 

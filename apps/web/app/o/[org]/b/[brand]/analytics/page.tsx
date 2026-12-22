@@ -237,7 +237,10 @@ export default async function Analytics({
           <h2 id="calculate-heading" className="mb-4 font-medium">
             Check a number
           </h2>
-          <ActionForm action={calculate.bind(null, org, brand)} submitLabel="Calculate">
+          {/* Keyed by the Real/Sample switch so its fields follow it after a client navigation;
+              the view's own `sample` and `days` ride along so the numbers above stay put. */}
+          <ActionForm key={sampleRealm} action={calculate.bind(null, org, brand)} submitLabel="Calculate">
+            <ViewKept sample={query.sample} days={query.days} />
             <Field id="kpi" label="Number">
               <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={checkable} categories={categories} />
             </Field>
@@ -302,6 +305,7 @@ export default async function Analytics({
         series={series}
         window={window}
         sampleRealm={sampleRealm}
+        view={{ sample: query.sample, days: query.days }}
         channels={channels}
         kpis={checkable}
         categories={categories}
@@ -383,6 +387,7 @@ function Trend({
   series,
   window,
   sampleRealm,
+  view,
   channels,
   kpis,
   categories,
@@ -395,6 +400,7 @@ function Trend({
   series: TrendResult | null;
   window: { start: string; end: string };
   sampleRealm: "live" | "demo";
+  view: { sample?: string; days?: string };
   channels: string[];
   kpis: Kpi[];
   categories: string[];
@@ -423,8 +429,9 @@ function Trend({
       <h2 id="trend-heading" className="font-medium">
         Over time
       </h2>
-      <form method="get" role="search" aria-label="Trend filters" className="flex flex-wrap items-end gap-3">
+      <form key={`${sampleRealm}:${back}`} method="get" role="search" aria-label="Trend filters" className="flex flex-wrap items-end gap-3">
         {calculation ? <input type="hidden" name="calculation" value={calculation} /> : null}
+        <ViewKept sample={view.sample} days={view.days} />
         <Field id="trend_kpi" label="Number to follow">
           <KpiOptions id="trend_kpi" name="trend" defaultValue={trend?.kpi ?? "ctr"} kpis={kpis} categories={categories} />
         </Field>
@@ -752,6 +759,17 @@ function Inspector({
           ))}
         </ul>
       </section>
+    </>
+  );
+}
+
+/** The Results view's own query (Real/Sample and the days shown), carried by the forms below it
+ * so pressing Calculate or Show trend does not switch the key numbers back. */
+function ViewKept({ sample, days }: { sample?: string; days?: string }) {
+  return (
+    <>
+      {sample === "1" ? <input type="hidden" name="sample" value="1" /> : null}
+      {days && /^\d{1,3}$/.test(days) ? <input type="hidden" name="days" value={days} /> : null}
     </>
   );
 }

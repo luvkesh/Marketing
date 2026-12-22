@@ -1119,6 +1119,33 @@ export default function CssLibrary() {
               data-busy=&quot;true&quot; while refining. The working part is PromptBox (components/prompt-box.tsx).
             </span>
           </div>
+          <div className="mt-4 flex flex-col gap-2">
+            <ul className="mos-create-files" aria-label="Files added (example)">
+              <li className="mos-create-file">
+                <span className="mos-create-file-video" aria-hidden="true">
+                  <ImageOff className="size-6" />
+                </span>
+                <span className="mos-create-file-name">our-bag.png</span>
+                <button type="button" className="mos-create-file-remove" aria-label="Remove our-bag.png">
+                  ×
+                </button>
+              </li>
+              <li className="mos-create-file" data-state="sending">
+                <span className="mos-create-file-video" aria-hidden="true">
+                  <Inbox className="size-6" />
+                </span>
+                <span className="mos-create-file-name">shop-walkthrough.mp4</span>
+                <button type="button" className="mos-create-file-remove" aria-label="Remove shop-walkthrough.mp4">
+                  ×
+                </button>
+              </li>
+            </ul>
+            <span className="text-[13px] text-fg-muted">
+              mos-create-files · mos-create-file (data-state sending or failed) · mos-create-file-video · mos-create-file-name ·
+              mos-create-file-remove: the files in the Studio&apos;s one creation box (components/create-box.tsx), next to mos-drop,
+              mos-chips for its links, Segmented for what to make and OptionTiles for the effort.
+            </span>
+          </div>
         </Section>
 
         <Section

@@ -1,0 +1,109 @@
+# Price list v2 (2026-12-22): v1 plus credits by model for pictures and video (owner's ask
+# 2026-12-22: "a model selector with effort level with details on credits consumed and the
+# expected quality delivered"; the coordinator chose credits that differ by model the same
+# day, the owner may change the numbers). Plans, packs and every v1 action are unchanged.
+# New actions, each about twice what the model costs us at 96 INR to the dollar
+# (media_prices.v6.yaml):
+#   image_fast     10  a Fast picture (Stable Image Core, $0.04)
+#   image          20  a Standard picture, and any picture made without a choice (as in v1)
+#   image_best     35  a Best picture (Nano Banana Pro, $0.134)
+#   video_5s_kling 150 5 seconds of Kling 3.0 video ($0.112 a second)
+#
+# Price list v1 (OD-03, approved by the owner 2026-12-19; reasoning and margins in
+# docs/COST_MODEL.md section 6). What customers pay, in INR minor units (paise) before GST,
+# and what each action costs in credits. Nothing here charges anybody: charging and invoices
+# are backlog 9.2.3 (OD-20), and the credit balance is backlog 9.2.4.
+# A published version never changes; new prices are a new file and version, and a plan made
+# from a version keeps its key (`<plan>_v<version>`), so an organization's history keeps
+# meaning what it meant.
+version: 2
+currency: INR
+approved_on: "2026-12-22"
+gst_basis_points: 1800
+# Yearly billing: pay for this many months, get twelve.
+yearly_months_charged: 10
+# `features`: what a plan includes beyond planning, content, calendar, publishing, website
+# and search, and results, which every plan has (checked by mos.plans.features):
+#   campaigns   email and WhatsApp campaigns
+#   ads         ads on Google and Meta
+#   insights    competitor watch, review replies, the weekly review
+#   team_tools  custom roles and saved reports
+plans:
+  # Pay as you go: no monthly fee, work only when asked (no autopilot). Credits come from
+  # packs. `ai_spend_month_cents` is a safety cap in the price tables' currency (USD) until
+  # the credit balance exists: the worst case cost of the largest pack in one month.
+  - key: payg
+    name: Pay as you go
+    price_month_minor: 0
+    credits_month: 0
+    autopilot: false
+    features: []
+    seats: 1
+    brands: 1
+    posts_month: 15
+    ai_spend_month_cents: 3200
+  # Monthly plans. `ai_spend_month_cents`: the worst case cost of the month's credits (every
+  # credit spent on video, 0.51 INR a credit at 96 INR to the dollar), rounded up to $1.
+  - key: starter
+    name: Starter
+    price_month_minor: 199900
+    credits_month: 2000
+    autopilot: true
+    features: []
+    seats: 2
+    brands: 1
+    posts_month: 30
+    ai_spend_month_cents: 1100
+  - key: growth
+    name: Growth
+    price_month_minor: 599900
+    credits_month: 6500
+    autopilot: true
+    features: [campaigns, ads, insights]
+    seats: 5
+    brands: 3
+    posts_month: 100
+    ai_spend_month_cents: 3500
+  - key: scale
+    name: Scale
+    price_month_minor: 1499900
+    credits_month: 18000
+    autopilot: true
+    features: [campaigns, ads, insights, team_tools]
+    seats: 15
+    brands: 10
+    posts_month: 300
+    ai_spend_month_cents: 9600
+# Credit packs: pay as you go, and top-ups for subscribers. Credits last `valid_months`.
+packs:
+  - key: small
+    price_minor: 99900
+    credits: 1000
+  - key: medium
+    price_minor: 249900
+    credits: 2750
+  - key: large
+    price_minor: 499900
+    credits: 6000
+pack_valid_months: 12
+# Extra credits a subscriber gets on a pack, in basis points of the pack's credits.
+subscriber_pack_bonus_basis_points: 1000
+# What one action costs in credits. Publishing, scheduling, reading results and connecting
+# accounts cost none.
+actions:
+  post: 60
+  channel_version: 15
+  image_fast: 10
+  image: 20
+  image_best: 35
+  report: 60
+  reply: 12
+  assistant_question: 10
+  video_5s_540p: 700
+  video_5s_720p: 1400
+  video_5s_kling: 150
+trial:
+  plan: growth
+  days: 14
+  credits: 500
+  video: false

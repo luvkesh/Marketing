@@ -5,14 +5,22 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useTransition, type ReactNode } from "react";
 
 import type { FormState } from "@/lib/form";
+import { fieldsOf } from "@/lib/form-fields";
 import { stepUpHref } from "@/lib/step-up";
 
 import { CopyField } from "./copy-field";
 
 /**
  * A form bound to a server action, with pending state and the action's message.
- * Submits through a transition instead of `<form action>`, so a failed save keeps what the
- * person typed (React resets uncontrolled forms after an action by default).
+ * Once the page is ready it submits through a transition (`onSubmit`), so a failed save keeps
+ * what the person typed (React resets uncontrolled forms after an action by default).
+ *
+ * The form also names the action as its `action`, for a press made before the page is ready
+ * (a slow phone, or "Approve" pressed straight from a link). React then renders a form the
+ * browser can post by itself, and the action runs on the server with the page shown again
+ * afterwards, its message included. Without it that press sent the form as a plain GET: the
+ * page reloaded with the fields in its address and nothing was saved. React leaves the
+ * `action` alone whenever `onSubmit` has handled the press, so nothing is sent twice.
  */
 export function ActionForm({
   action,
@@ -72,11 +80,11 @@ export function ActionForm({
     <form
       id={id}
       ref={ref}
+      action={formAction}
       onSubmit={(event) => {
         event.preventDefault();
         // The button pressed adds its own name and value (one of `also`).
-        const submitter = (event.nativeEvent as SubmitEvent).submitter;
-        const data = new FormData(event.currentTarget, submitter instanceof HTMLButtonElement ? submitter : null);
+        const data = fieldsOf(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => formAction(data));
       }}
       className={className ?? (lone ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-4")}

@@ -5,7 +5,7 @@ import { BudgetPace } from "@/components/budget-pace";
 import { ActionForm } from "@/components/action-form";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { dateTime, dateTimeIn } from "@/lib/when";
 import { actionName } from "@/lib/names";
 import { campaignRefName, namesByRef } from "@/lib/ads";
 import {
@@ -43,7 +43,6 @@ export default async function BudgetDetail({
 }) {
   const { org, brand, budget: id } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
   const done = budgetMessage((await searchParams).done);
   const list = `/o/${org}/b/${brand}/budgets`;
   const base = `${list}/${id}`;
@@ -62,6 +61,9 @@ export default async function BudgetDetail({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => data(r, base)),
   ]);
+  // Moments are shown on the brand's clock; when the budget keeps another zone, the page
+  // names the brand's so they are not read as the budget's.
+  const when = (iso: string) => (b.time_zone === zone ? dateTime(iso, zone) : dateTimeIn(iso, zone));
   const [spend, accounts, stops, adCampaignRows] = await Promise.all([
     b.current
       ? client

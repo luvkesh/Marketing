@@ -5,7 +5,7 @@ import { Badge, Button, Card, InlineAlert, PageHeader } from "@mos/ui";
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
-import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
+import { affordLine, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 import { headerButton } from "@/lib/plan-choices";
 import { can, rightsIn } from "@/lib/roles";
@@ -94,7 +94,7 @@ export default async function PlanPage({
                 <p className="text-4xl font-semibold tabular-nums">{count(credits.balance)}</p>
                 <p className="text-[13px] text-fg-muted">
                   {credits.balance > 0
-                    ? `Enough for about ${affordable(credits.balance, credits.prices.post ?? 0)} posts or ${affordable(credits.balance, credits.prices.image ?? 0)} pictures.`
+                    ? affordLine(credits.balance, credits.prices)
                     : "New AI work waits until credits are added or the next month starts."}
                 </p>
                 {left !== null ? (

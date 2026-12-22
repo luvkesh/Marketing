@@ -140,7 +140,7 @@ chapters:
         steps:
           - { do: click, target: { text: "Or make a post already on your calendar" }, line: 0 }
           - { do: scroll, y: -70, line: 0 }
-          - { do: zoom, target: { css: "#auto-say" }, scale: 1.4, line: 1 }
+          - { do: zoom, target: { css: "#auto-entry" }, scale: 1.4, line: 0 }
           - { do: ring, target: { css: "#auto-entry" }, line: 1 }
           - { do: type, target: { css: "#auto-say" }, text: "One clear price. Message us on WhatsApp.", line: 1 }
           - { do: ring, target: { role: button, name: Make it for me, nth: 1 }, line: 2 }
@@ -189,6 +189,7 @@ chapters:
           - en: Check three. One action. Message us on WhatsApp.
             hi: तीसरी जाँच। एक क़दम। हमें व्हाट्सऐप पर मैसेज कीजिए।
         steps:
+          - { do: zoom, target: { text: "written by a person" }, scale: 1.35, line: 0 }
           - { do: ring, target: { text: "written by a person" }, line: 0 }
           - { do: zoom, target: { text: "Munnar with the kids: one clear price", exact: true }, scale: 1.35, line: 1 }
           - { do: ring, target: { text: "Munnar with the kids: one clear price", exact: true }, line: 1 }
@@ -230,6 +231,7 @@ chapters:
             hi: प्रिया पेज का ड्राफ़्ट बनाती है और उसे जाँच के लिए भेजती है। अब उसकी स्क्रीन देखिए। उस पर लिखा है कि आपने इसे लिखा है, इसलिए मंज़ूरी या नामंज़ूरी कोई और देगा। बनाने वाला आख़िरी हाँ कभी नहीं देता।
             speak: { en: "[Priya](/pɹˈiə/) drafts the page and sends it for review. Now look at her screen. You wrote it, so someone else approves or rejects it. The maker never gives the final yes." }
         steps:
+          - { do: zoom, target: { text: "You wrote it, so someone else approves or rejects it." }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "In review", exact: true } }
           - { do: ring, target: { text: "You wrote it, so someone else approves or rejects it." } }
       - id: your-yes
@@ -251,12 +253,14 @@ chapters:
           - en: And nine more checks ran in code. Safe links. No words the brand avoids. Title and description length. All passed. This is a practice site, so nothing reaches a real website.
             hi: और नौ जाँचें कोड ने और चलाईं। सुरक्षित लिंक। ब्रांड जिन शब्दों से बचता है, वे नहीं। टाइटल और डिस्क्रिप्शन की लंबाई। सब पास। यह एक अभ्यास साइट है, इसलिए असली वेबसाइट तक कुछ नहीं पहुँचता।
         steps:
+          - { do: zoom, target: { role: button, name: Approve, exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { role: button, name: Approve, exact: true }, line: 0 }
           - { do: scroll, target: { css: "iframe" }, line: 1 }
           - { do: zoom, target: { css: "iframe" }, scale: 1.2, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { text: "Show each check" }, line: 2 }
           - { do: scroll, target: { text: "Title and description length" }, line: 2 }
+          - { do: zoom, target: { text: "Title and description length" }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "Safe links and images" }, line: 2 }
           - { do: ring, target: { text: "No words the brand avoids" }, line: 2 }
           - { do: ring, target: { text: "Title and description length" }, line: 2 }

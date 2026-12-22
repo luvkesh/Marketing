@@ -146,11 +146,13 @@ chapters:
             hi: Where and when के नीचे आप पहला चैनल चुनते हैं, और वह लक्ष्य जिसके लिए पोस्ट काम करेगी। यहाँ हम सिर्फ़ टाइप कर रहे हैं। टीम को कुछ नहीं भेजा जा रहा।
             speak: { hi: "वेयर ऐंड वेन के नीचे आप पहला चैनल चुनते हैं, और वह लक्ष्य जिसके लिए पोस्ट काम करेगी। यहाँ हम सिर्फ़ टाइप कर रहे हैं। टीम को कुछ नहीं भेजा जा रहा।" }
         steps:
+          - { do: zoom, target: { text: "say what you want, and your AI team makes it" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "say what you want, and your AI team makes it" }, line: 0 }
           - { do: zoom, target: { css: "#create-words" }, scale: 1.4, line: 1 }
           - { do: type, target: { css: "#create-words" }, text: "Munnar with the kids, one clear price, no hidden costs. Next step: message us on WhatsApp.", line: 1 }
           - { do: click, target: { text: "Where and when" }, line: 2 }
           - { do: scroll, y: 300, line: 2 }
+          - { do: zoom, target: { css: "#create-placement" }, scale: 1.4, line: 2 }
           - { do: ring, target: { css: "#create-placement" }, line: 2 }
           - { do: ring, target: { css: "#create-goal" }, line: 2 }
 
@@ -272,7 +274,7 @@ chapters:
         steps:
           - { do: zoom, target: { role: region, name: Preview }, scale: 1.3, line: 0 }
           - { do: zoom, target: { testid: qa-panel }, scale: 1.3, line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
+          - { do: zoom, target: { role: button, name: Approve channel version }, scale: 1.4, line: 2 }
           - { do: ring, target: { role: button, name: Approve channel version }, line: 2 }
       - id: measure
         type: motion

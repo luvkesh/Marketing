@@ -156,6 +156,7 @@ chapters:
           - en: Type it the way a director would. Customer, goal, hours, a limit, and the skip list.
             hi: इसे वैसे लिखिए जैसे एक डायरेक्टर लिखता। ग्राहक, लक्ष्य, समय, एक सीमा, और छोड़ने की सूची।
         steps:
+          - { do: zoom, target: { text: "pass requests to the AI team" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "pass requests to the AI team" }, line: 0 }
           - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Customers: parents in Pune and Mumbai. Goal: 30 family bookings for May trips. I have 2 hours a week. Pick at most 4 channels, give the job of each, and tell me which to skip and why.", line: 1 }
@@ -231,9 +232,11 @@ chapters:
         steps:
           - { do: zoom, target: { text: "Instagram and Facebook, to be discovered" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Instagram and Facebook, to be discovered" }, line: 0 }
-          - { do: zoom, scale: 1, line: 1 }
+          - { do: ring, target: { text: "In review", exact: true }, line: 1 }
+          - { do: zoom, target: { text: "Someone other than its writer approves each version" }, scale: 1.3, line: 1 }
           - { do: ring, target: { text: "Someone other than its writer approves each version" }, line: 1 }
           - { do: scroll, y: 280, line: 2 }
+          - { do: zoom, target: { role: button, name: Approve }, scale: 1.5, line: 2 }
           - { do: ring, target: { role: button, name: Approve }, line: 2 }
       - id: measure
         type: motion

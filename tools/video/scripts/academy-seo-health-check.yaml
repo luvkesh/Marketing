@@ -191,11 +191,14 @@ chapters:
         steps:
           - { do: zoom, scale: 1, line: 0 }
           - { do: scroll, target: { role: region, name: Search suggestions }, line: 0 }
+          - { do: zoom, target: { testid: seo-latest }, scale: 1.4, line: 0 }
           - { do: ring, target: { testid: seo-latest }, line: 0 }
           - { do: click, target: { role: link, name: Draft a change, nth: 1 }, line: 1 }
           - { do: scroll, target: { label: Meta description }, line: 1 }
+          - { do: zoom, target: { label: Meta description }, scale: 1.4, line: 1 }
           - { do: type, target: { label: Meta description }, text: "Sunrise Holidays is a Pune travel agency that plans family holidays with no hidden costs.", line: 1 }
           - { do: scroll, target: { text: "A draft changes nothing on your site." }, line: 2 }
+          - { do: zoom, target: { text: "A draft changes nothing on your site." }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "A draft changes nothing on your site." }, line: 2 }
 
   - id: apply

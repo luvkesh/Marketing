@@ -245,6 +245,7 @@ chapters:
           - en: One job means one clear winner. Google Analytics counts, the app works out the result, and nobody's taste decides.
             hi: काम एक, तो विजेता भी साफ़। गिनती गूगल एनालिटिक्स करता है, नतीजा ऐप निकालता है, और किसी की पसंद फ़ैसला नहीं करती।
         steps:
+          - { do: zoom, target: { text: "Pit a new version of a page against the one you have" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Pit a new version of a page against the one you have" }, line: 0 }
           - { do: zoom, target: { css: "#pt-name" }, scale: 1.4, line: 1 }
           - { do: type, target: { css: "#pt-name" }, text: "Price promise in the headline", line: 1 }

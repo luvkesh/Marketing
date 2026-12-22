@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError
+from mos.measurement.anomalies import shown_low
 from mos.measurement.values import MetricValue
 from mos.reports import dips
 from mos.reports import overview as results_overview
@@ -151,7 +152,7 @@ def _unusual(u: dips.Unusual) -> UnusualOut:
         channel=a.channel,
         day=a.day,
         value=_shown(a.value, places),
-        expected_low=_shown(a.expected_low, places),
+        expected_low=_shown(shown_low(u.kpi, a.expected_low), places),
         expected_high=_shown(a.expected_high, places),
         unit=a.unit,
         currency=a.currency,

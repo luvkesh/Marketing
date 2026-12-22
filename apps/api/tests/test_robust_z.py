@@ -120,3 +120,34 @@ def test_days_after_the_checked_day_are_ignored() -> None:
     assert robust_z.check(with_future, DAY, Decimal(20)) == robust_z.check(
         history, DAY, Decimal(20)
     )
+
+
+def test_a_floor_trims_the_range_shown_but_not_the_score() -> None:
+    # A cost per click: the low end would be below zero, which a cost never is.
+    values = [1, 30, 2, 28, 3, 29, 1, 30, 2, 28, 3, 29, 1, 30]
+    free = robust_z.check(trailing(values), DAY, Decimal(36))
+    floored = robust_z.check(trailing(values), DAY, Decimal(36), floor=Decimal(0))
+    assert free.expected_low is not None
+    assert free.expected_low < 0
+    assert floored.expected_low == 0
+    assert (floored.score, floored.expected_high) == (free.score, free.expected_high)
+
+
+def test_only_kpis_that_are_never_negative_have_a_floor() -> None:
+    from mos.measurement.anomalies import floor_of, shown_low
+    from mos.measurement.registry import registry
+
+    reg = registry()
+
+    def of(key: str) -> Decimal | None:
+        found = reg.get(key)
+        assert found is not None
+        return floor_of(found)
+
+    assert [of("cpc"), of("ctr"), of("impressions")] == [Decimal(0)] * 3
+    assert of("contribution_after_ad_spend") is None  # margin less spend can be below zero
+    assert of("contribution_margin") is None
+    assert of("net_sentiment") is None
+    # A range stored before the floor existed is shown from zero.
+    assert shown_low(reg.get("cpc"), Decimal("-0.45")) == 0
+    assert shown_low(reg.get("contribution_margin"), Decimal("-5")) == Decimal("-5")

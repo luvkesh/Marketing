@@ -10,7 +10,9 @@ name: Videos
 #             one hour), draws them from the recordings with no app and no database, and
 #             uploads the files under <id>/<fingerprint>/, so a video being watched is never
 #             replaced under the viewer. The takes are kept in the bucket under _takes/<id>/.
-#   manifest  written last, from the parts of the jobs that uploaded their files.
+#             Then it puts its films in the manifest, which the app reads: a long run shows
+#             its films batch by batch, and one that is stopped keeps what it finished.
+#   manifest  takes videos whose script is gone out of the manifest, and keeps a copy.
 #
 # A push makes the film the app plays. The 4K master and the social films (9:16 and 1:1) of
 # the scripts that ask for them are made when the run is started by hand with "formats": they
@@ -288,13 +290,19 @@ jobs:
         if: always() && env.BUCKET != ''
         working-directory: tools/video/out
         run: |
-          # Every file under <id>/<fingerprint>/ is new; manifest parts are merged below.
+          # Every file under <id>/<fingerprint>/ is new; the manifest comes after them.
           find . -mindepth 3 -type f | while read -r f; do
             case "$f" in
               *.mp4) type=video/mp4 ;; *.vtt) type="text/vtt; charset=utf-8" ;; *.jpg) type=image/jpeg ;; *) type=application/octet-stream ;;
             esac
             aws s3 cp "$f" "s3://$BUCKET/${f#./}" --content-type "$type" --cache-control "public, max-age=31536000, immutable" --only-show-errors
           done
+      - name: Show these films in the app
+        # Only when every file is in the bucket. Written with a condition, because other
+        # batches publish at the same time.
+        if: always() && steps.upload.outcome == 'success' && hashFiles('tools/video/out/manifest-part.json') != ''
+        working-directory: tools/video
+        run: uv run python -m mosvideo publish out/manifest-part.json --bucket "$BUCKET"
       - name: Keep the takes for the next run
         if: always() && env.BUCKET != ''
         working-directory: tools/video
@@ -342,24 +350,20 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
-      - name: The last manifest
-        working-directory: tools/video
-        run: |
-          echo '{"videos": []}' > last.json
-          if [ "${{ steps.aws.outcome }}" = "success" ]; then
-            bucket=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'mos-staging-guide-videos-')].Name | [0]" --output text)
-            echo "BUCKET=$bucket" >> "$GITHUB_ENV"
-            aws s3 cp "s3://$bucket/manifest.json" last.json || true
-          fi
-      - name: Merge
+      - name: Publish
+        # The batches put their own films in already. This also takes out the videos whose
+        # script is gone, and puts in a batch that could not publish. Without a bucket, the
+        # parts become one file.
         working-directory: tools/video
         run: |
           shopt -s nullglob
-          uv run --no-dev python -m mosvideo merge last.json ../../parts/*/manifest-part.json --out manifest.json
-      - name: Upload
-        if: env.BUCKET != ''
-        working-directory: tools/video
-        run: aws s3 cp manifest.json "s3://$BUCKET/manifest.json" --content-type application/json --cache-control "no-cache"
+          parts=(../../parts/*/manifest-part.json)
+          if [ "${{ steps.aws.outcome }}" = "success" ]; then
+            bucket=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'mos-staging-guide-videos-')].Name | [0]" --output text)
+            uv run --no-dev python -m mosvideo publish "${parts[@]}" --bucket "$bucket" --out manifest.json
+          else
+            uv run --no-dev python -m mosvideo merge "${parts[@]}" --out manifest.json
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: manifest

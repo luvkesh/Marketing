@@ -207,4 +207,19 @@ describe("budget pace", () => {
     expect(paceBadge({ ...none, status: "spent" as const, used_percent: 120, threshold: 100 })).toEqual({ label: "Limit reached", tone: "danger" });
     expect(paceBadge({ ...on, threshold: 80 })).toEqual({ label: "80% used", tone: "warning" });
   });
+
+  it("does not read money set aside at launch as a daily rate", async () => {
+    const { paceLine, paceIsForecast, paceBadge } = await import("@/lib/budgets");
+    // Launch day of a month-long campaign: ₹60,000 held of ₹1,00,000, all for the days to come.
+    const launch = { ...base, status: "on_track" as const, days_elapsed: 1, daily_rate_minor: null, runs_out_on: null, projected_used_minor: 6_000_000 };
+    expect(paceLine(launch, w, "INR")).toBe(
+      "What is used here is set aside for days still to come, so it is not a daily rate. ₹40,000.00 is left for anything new.",
+    );
+    expect(paceIsForecast(launch)).toBe(false);
+    expect(paceBadge(launch)).toEqual({ label: "50% used", tone: "info" });
+    // A line read from a rate is still said to be a forecast.
+    expect(paceIsForecast({ ...launch, daily_rate_minor: 100_000, projected_used_minor: 9_000_000 })).toBe(true);
+    expect(paceIsForecast({ ...launch, status: "spent" as const, daily_rate_minor: 100_000 })).toBe(false);
+    expect(paceIsForecast(null)).toBe(false);
+  });
 });

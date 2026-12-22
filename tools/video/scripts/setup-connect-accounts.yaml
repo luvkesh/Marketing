@@ -5,8 +5,8 @@ title:
   en: Connect your accounts
   hi: अपने खाते जोड़ें
 summary:
-  en: Sign in to Google and Facebook to connect your pages, try a practice account, and see what each platform reads.
-  hi: अपने पेज जोड़ने के लिए Google और Facebook में साइन इन करें, एक अभ्यास खाता आज़माएँ, और देखें कि हर प्लेटफ़ॉर्म क्या पढ़ता है।
+  en: Press Connect, sign in with Google or Facebook to add your pages, try a practice account, and see what each platform reads.
+  hi: Connect दबाएँ, अपने पेज जोड़ने के लिए Google या Facebook से साइन इन करें, एक अभ्यास खाता आज़माएँ, और देखें कि हर प्लेटफ़ॉर्म क्या पढ़ता है।
 languages: [en, hi]
 fixture: demo-business
 narrator: aoede
@@ -46,37 +46,38 @@ chapters:
         say:
           - en: Open Settings in the menu, and then Connected accounts.
             hi: मेन्यू में सेटिंग्स खोलें, और फिर “जुड़े हुए खाते”।
-          - en: On the left are the accounts you've connected. There are none yet.
-            hi: बाईं ओर वे खाते हैं जो आपने जोड़े हैं। अभी कोई नहीं है।
-          - en: On the right are the ways to connect one.
-            hi: दाईं ओर किसी खाते को जोड़ने के तरीके हैं।
+          - en: At the top are the platforms you can connect, one tile each.
+            hi: सबसे ऊपर वे प्लेटफ़ॉर्म हैं जिन्हें आप जोड़ सकते हैं, हर एक की अपनी टाइल।
+          - en: Below are the accounts you've connected. There are none yet.
+            hi: नीचे वे खाते हैं जो आपने जोड़े हैं। अभी कोई नहीं है।
         steps:
-          - { do: ring, target: { text: No accounts connected }, line: 1 }
-          - { do: ring, target: { role: region, name: Sign in to connect }, line: 2 }
+          - { do: ring, target: { role: list, name: Accounts you can connect }, line: 1 }
+          - { do: ring, target: { text: No accounts connected }, line: 2 }
 
   - id: sign-in
-    title: { en: Sign in to connect, hi: जोड़ने के लिए साइन इन करें }
+    title: { en: One press to connect, hi: जोड़ने के लिए एक बटन }
     scenes:
       - id: sign-in-card
         type: app
         caption: { en: "You sign in on Google's or Facebook's own page", hi: "आप Google या Facebook के अपने पेज पर साइन इन करते हैं" }
         say:
-          - en: For Google Analytics and Google Search Console, press Sign in with Google.
-            hi: Google Analytics और Google Search Console के लिए, “Google से साइन इन करें” दबाएँ।
-            speak: { hi: "गूगल ऐनालिटिक्स और गूगल सर्च कंसोल के लिए, “गूगल से साइन इन करें” दबाएँ।" }
-          - en: For your Facebook page and your Instagram account, press Sign in with Facebook.
-            hi: अपने Facebook पेज और अपने Instagram खाते के लिए, “Facebook से साइन इन करें” दबाएँ।
-            speak: { hi: "अपने फ़ेसबुक पेज और अपने इंस्टाग्राम खाते के लिए, “फ़ेसबुक से साइन इन करें” दबाएँ।" }
+          - en: For Google Analytics, press Connect on its tile. Search Console and Google Ads work the same way.
+            hi: Google Analytics के लिए, उसकी टाइल पर “Connect” दबाएँ। Search Console और Google Ads भी ऐसे ही जुड़ते हैं।
+            speak: { hi: "गूगल ऐनालिटिक्स के लिए, उसकी टाइल पर “कनेक्ट” दबाएँ। सर्च कंसोल और गूगल ऐड्स भी ऐसे ही जुड़ते हैं।" }
+          - en: For your Facebook page and your Instagram account, press Connect on their tiles.
+            hi: अपने Facebook पेज और अपने Instagram खाते के लिए, उनकी टाइल पर “Connect” दबाएँ।
+            speak: { hi: "अपने फ़ेसबुक पेज और अपने इंस्टाग्राम खाते के लिए, उनकी टाइल पर “कनेक्ट” दबाएँ।" }
           - en: You sign in on the platform's own page, never here. AutoGrow X never sees your password.
             hi: आप प्लेटफ़ॉर्म के अपने पेज पर साइन इन करते हैं, यहाँ कभी नहीं। AutoGrow X आपका पासवर्ड कभी नहीं देखता।
             speak: { hi: "आप प्लेटफ़ॉर्म के अपने पेज पर साइन इन करते हैं, यहाँ कभी नहीं। ऑटोग्रो एक्स आपका पासवर्ड कभी नहीं देखता।" }
-          - en: Then you come back here, and choose which pages and accounts to connect. Only the ones you tick are added.
-            hi: फिर आप यहाँ लौटते हैं, और चुनते हैं कि कौन से पेज और खाते जोड़ने हैं। सिर्फ़ वही जुड़ते हैं जिन पर आप टिक करते हैं।
+          - en: Then you come back here and pick your pages and accounts. Found several? Connect all adds them in one press.
+            hi: फिर आप यहाँ लौटते हैं और अपने पेज और खाते चुनते हैं। कई मिले? “Connect all” उन्हें एक ही बार में जोड़ देता है।
+            speak: { hi: "फिर आप यहाँ लौटते हैं और अपने पेज और खाते चुनते हैं। कई मिले? “कनेक्ट ऑल” उन्हें एक ही बार में जोड़ देता है।" }
         steps:
-          - { do: zoom, target: { role: region, name: Sign in to connect }, scale: 1.5, line: 0 }
-          - { do: hover, target: { role: button, name: Sign in with Google, nth: 0 }, line: 0 }
-          - { do: hover, target: { role: button, name: Sign in with Facebook, nth: 0 }, line: 1 }
-          - { do: ring, target: { text: "You sign in on the platform's own page, then choose which accounts to connect." }, line: 2 }
+          - { do: zoom, target: { role: list, name: Accounts you can connect }, scale: 1.3, line: 0 }
+          - { do: hover, target: { role: button, name: Connect Google Analytics 4 }, line: 0 }
+          - { do: hover, target: { role: button, name: Connect Facebook Pages }, line: 1 }
+          - { do: ring, target: { text: "Sign in with Google, then pick your website." }, line: 2 }
           - { do: zoom, scale: 1, line: 3 }
 
   - id: practice

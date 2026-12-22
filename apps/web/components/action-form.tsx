@@ -43,6 +43,7 @@ export function ActionForm({
   wrapLabel = false,
   confirmOnSave = true,
   resumeKey,
+  submitAriaLabel,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -76,6 +77,8 @@ export function ActionForm({
    * Without it, Save goes on by itself only when no other form on the page looks the same.
    */
   resumeKey?: string;
+  /** The submit button's name for screen readers when its short label needs context ("Connect" → "Connect Instagram"). */
+  submitAriaLabel?: string;
 }) {
   const wrap = wrapLabel ? "h-auto min-h-10 max-w-full whitespace-normal py-2" : undefined;
   const ref = useRef<HTMLFormElement>(null);
@@ -192,7 +195,7 @@ export function ActionForm({
     >
       {lone ? (
         <>
-          <Button type="submit" variant={variant} disabled={pending} className={wrap}>
+          <Button type="submit" variant={variant} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
             {pending ? pendingLabel : submitLabel}
           </Button>
           {state.error ? <InlineAlert compact tone="danger" title={state.error} /> : null}
@@ -245,7 +248,7 @@ export function ActionForm({
           {children}
           {(() => {
             const button = (
-              <Button type="submit" variant={variant} disabled={pending} className={wrap}>
+              <Button type="submit" variant={variant} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
                 {pending ? pendingLabel : submitLabel}
               </Button>
             );

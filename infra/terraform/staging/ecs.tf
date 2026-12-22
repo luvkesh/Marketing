@@ -196,7 +196,21 @@ locals {
     # accept its Marketplace terms; until then generation answers with the provider's refusal.
     { name = "MOS_MEDIA_PROVIDER", value = "bedrock" },
     { name = "MOS_MEDIA_VIDEO_OUTPUT_URI", value = "s3://${aws_s3_bucket.media_videos.bucket}/videos" },
-  ], local.notice_environment)
+  ], local.notice_environment, local.sign_in_environment)
+  # Platform sign-in clients (Connected accounts): ids in the clear, secrets from Secrets Manager.
+  sign_in_environment = concat(
+    local.google_sign_in ? [
+      { name = "MOS_GOOGLE_OAUTH_CLIENT_ID", value = var.google_oauth_client_id },
+      { name = "MOS_GOOGLE_ADS_ENABLED", value = tostring(var.google_ads_enabled) },
+    ] : [],
+    local.meta_sign_in ? [{ name = "MOS_META_APP_ID", value = var.meta_app_id }] : [],
+    local.meta_sign_in && var.meta_login_config_id != "" ? [{ name = "MOS_META_LOGIN_CONFIG_ID", value = var.meta_login_config_id }] : [],
+  )
+  # The API starts and finishes sign-ins; the connectors worker refreshes tokens when it syncs.
+  sign_in_secrets = concat(
+    local.google_sign_in ? [{ name = "MOS_GOOGLE_OAUTH_CLIENT_SECRET", valueFrom = local.secret["google-oauth-client-secret"] }] : [],
+    local.meta_sign_in ? [{ name = "MOS_META_APP_SECRET", valueFrom = local.secret["meta-app-secret"] }] : [],
+  )
   app_secrets = [
     { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },
     { name = "MOS_REDIS_URL", valueFrom = local.secret["redis-url"] },
@@ -241,7 +255,7 @@ locals {
       cpu     = 512
       memory  = 1024
       env     = []
-      secrets = local.ai_search_secrets
+      secrets = concat(local.ai_search_secrets, local.sign_in_secrets)
     }
     agents = {
       command = ["python", "-m", "mos.cli", "worker", "--pool", "agents"]
@@ -289,7 +303,7 @@ resource "aws_ecs_task_definition" "api" {
       { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
       ], local.media_secrets, local.two_step ? [
       { name = "MOS_WORKOS_API_KEY", valueFrom = lookup(local.secret, "workos-api-key", "") },
-    ] : [], local.ai_search_secrets)
+    ] : [], local.ai_search_secrets, local.sign_in_secrets)
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval    = 30

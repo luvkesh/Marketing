@@ -232,7 +232,12 @@ export default function CssLibrary() {
             </div>
             <div className="mos-bar rounded-[22px] border border-border/60 p-5">
               <p className="font-semibold">mos-bar</p>
-              <p className="mt-1 text-sm text-fg-muted">The top bar and the menu.</p>
+              <p className="mt-1 text-sm text-fg-muted">
+                The top bar and the menu. Everything in it gets the same clear focus ring (Tab to see it).
+              </p>
+              <Button variant="ghost" size="sm" className="mt-2">
+                A button in a bar
+              </Button>
               <Code>{`<header className="mos-bar …">`}</Code>
               <p className="mt-3 flex items-center gap-2 text-sm text-fg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}

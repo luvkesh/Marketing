@@ -2,6 +2,7 @@
 
 import { Badge, Field, Input, Select, Textarea, type Tone } from "@mos/ui";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 import { ActionForm } from "@/components/action-form";
@@ -49,6 +50,7 @@ export function AdaptationEditor({
   mode,
   assets,
   selected,
+  libraryHref,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   limits: Limits;
@@ -57,6 +59,8 @@ export function AdaptationEditor({
   mode: string;
   assets: AssetChoice[];
   selected: string[];
+  /** The Media library, where pictures are added. */
+  libraryHref?: string;
 }) {
   const [copy, setCopy] = useState<Record<string, string>>(initial);
   const [chosen, setChosen] = useState<string[]>(selected);
@@ -141,7 +145,17 @@ export function AdaptationEditor({
             <input key={id} type="hidden" name="asset_version_ids" value={id} />
           ))}
           {assets.length === 0 ? (
-            <p className="text-[13px] text-fg-muted">The brand has no pictures yet. Add them in the Media library.</p>
+            <p className="text-[13px] text-fg-muted">
+              The brand has no pictures yet. Add them in the{" "}
+              {libraryHref ? (
+                <Link className="font-medium text-accent hover:underline" href={libraryHref}>
+                  Media library
+                </Link>
+              ) : (
+                "Media library"
+              )}
+              .
+            </p>
           ) : (
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {assets.map((a) => {

@@ -149,6 +149,7 @@ export default async function AdaptPage({
             mode={from?.mode ?? DEFAULT_MODE}
             assets={assets}
             selected={selected}
+            libraryHref={`/o/${org}/b/${brand}/assets`}
           />
         </Card>
         <Card className="flex flex-col gap-2 text-[13px]" data-testid="about-format">

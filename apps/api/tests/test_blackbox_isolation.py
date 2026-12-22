@@ -190,6 +190,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "page-tests/": "page_test",
     "query-pages/": "query_page_signal",
     "pauses/": "pause_switch",
+    "autonomy/": "autonomy_setting",
     "products/": "product",
     "publications/": "publication",
     "replies/": "community_reply",
@@ -1221,9 +1222,9 @@ async def test_no_route_reads_or_writes_another_tenant(
 _NOT_CREATES = {
     "accept", "acknowledge", "approve", "archive", "break-glass", "cancel", "complete",
     "connect", "consent", "decision", "deletion", "download", "launch", "pause", "posted",
-    "preview", "publish", "reject", "release", "rescore", "reschedule", "restore", "resume",
-    "retire", "review", "revoke", "rollback", "send", "start", "status", "stop", "submit",
-    "suspend", "sync",
+    "preview", "publish", "reject", "release", "removal-preview", "remove", "rescore",
+    "reschedule", "restore", "resume", "retire", "review", "revoke", "rollback", "send",
+    "start", "status", "stop", "submit", "suspend", "sync",
 }  # fmt: skip
 
 

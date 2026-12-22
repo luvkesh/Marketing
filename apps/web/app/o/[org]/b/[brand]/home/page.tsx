@@ -276,6 +276,15 @@ export default async function BrandHome({
                 ? "Your AI team is at work, inside the permissions and rules you set."
                 : "Nothing new starts where it is paused, whether the AI or a person asks."}
             </p>
+            {pauses.pauses.some((p) => p.scope_type === "org") ? null : (
+              <p className="mt-2 text-[13px] text-fg-muted">
+                Something going wrong?{" "}
+                <Link className="text-accent hover:underline" href={`/o/${org}/stop`}>
+                  Emergency stop
+                </Link>
+                : anyone in the team can stop everything at once.
+              </p>
+            )}
           </Tile>
           <Tile
             region="Setup"

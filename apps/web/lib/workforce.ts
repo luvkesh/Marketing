@@ -91,6 +91,46 @@ export const agentArt = (id: string): ArtName => AGENT_ART[id] ?? "bot";
 
 export const agentDoes = (id: string, role: string): string => AGENT_DOES[id] ?? role;
 
+/** What a helper is judged on (its definition's performance objectives), in plain words. */
+export const OBJECTIVE_LABEL: Record<string, string> = {
+  ad_decision_outcome_met_rate: "ad decisions that did what they promised",
+  ad_proposals_approved_rate: "ad proposals approved",
+  answers_kept_rate: "answers kept",
+  answers_sent_without_a_person_rate: "answers sent without a person",
+  approved_without_changes_rate: "approved without changes",
+  category_changed_by_person_rate: "sortings a person changed",
+  citation_refusal_rate: "claims refused for want of a source",
+  drafts_approved_without_changes_rate: "drafts approved without changes",
+  entries_kept_rate: "calendar entries kept",
+  false_block_rate: "work stopped by mistake",
+  findings_accepted_rate: "findings accepted",
+  handed_to_a_person_rate: "conversations handed to a person",
+  human_override_rate: "decisions a person overruled",
+  items_kept_rate: "items kept",
+  made_without_changes_rate: "made without changes",
+  opportunities_accepted_rate: "opportunities accepted",
+  opportunity_refusal_rate: "opportunities turned down",
+  page_clicks_after_change: "clicks on a page after it changed",
+  pages_opened_rate: "pages opened",
+  plan_acceptance_rate: "plans accepted",
+  prompt_kept_rate: "picture descriptions kept",
+  proposals_accepted_rate: "proposals accepted",
+  proposals_confirmed_rate: "proposals confirmed",
+  qa_agreement_with_humans: "quality checks a person agrees with",
+  qa_first_pass_rate: "passes quality checks first time",
+  replies_held_rate: "replies held back",
+  replies_removed_by_moderators_rate: "replies removed by moderators",
+  replies_sent_without_changes_rate: "replies sent without changes",
+  seo_proposals_accepted_rate: "search proposals accepted",
+  strategy_approval_rate: "strategies approved",
+  unsupported_number_rate: "numbers without a source",
+};
+
+/** "qa_first_pass_rate" → "passes quality checks first time"; an unknown one in words. */
+export function objectiveLabel(key: string): string {
+  return OBJECTIVE_LABEL[key] ?? words(key.replace(/_rate$/, "")).toLowerCase();
+}
+
 export const VERSION_STATUS: Record<
   AgentVersion["status"],
   { label: string; tone: Tone }

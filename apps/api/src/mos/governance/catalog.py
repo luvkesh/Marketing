@@ -56,6 +56,12 @@ class ActionType:
     # type "pause") when it pauses the platform's campaigns under it, as may a hard budget
     # its spend reached (requester type "budget", 7.5.2).
     safety: bool = False
+    # The channels its requests come on (the channel of the connector that carries it out, or
+    # the requesting module's fixed channel); None: any channel. A setting for another
+    # channel never applies to it (autonomy.matches), so a channel's preview leaves it out.
+    # An empty set: its requests carry no channel. tests/test_action_channels.py checks this
+    # against every connector.
+    channels: frozenset[str] | None = None
 
     @property
     def sensitive(self) -> bool:
@@ -66,6 +72,10 @@ class ActionType:
 _OWNED = frozenset({"organic_social", "website_seo"})
 _PUBLISH = "actions.execute"
 _ADS = "ads.manage"
+_EMAIL = frozenset({"email"})
+_WHATSAPP = frozenset({"whatsapp"})
+_WEBSITE = frozenset({"website"})
+_LISTING = frozenset({"google_business"})
 
 ACTION_TYPES: Final[dict[str, ActionType]] = {
     a.key: a
@@ -77,13 +87,25 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         # or an update post, the opening hours (the week's, or one special day's) and a
         # photo from the library. Asked as the person who wants the change.
         ActionType(
-            "content.listing_post", frozenset({"organic_social"}), _PUBLISH, public_facing=True
+            "content.listing_post",
+            frozenset({"organic_social"}),
+            _PUBLISH,
+            public_facing=True,
+            channels=_LISTING,
         ),
         ActionType(
-            "content.listing_hours", frozenset({"organic_social"}), _PUBLISH, public_facing=True
+            "content.listing_hours",
+            frozenset({"organic_social"}),
+            _PUBLISH,
+            public_facing=True,
+            channels=_LISTING,
         ),
         ActionType(
-            "content.listing_photo", frozenset({"organic_social"}), _PUBLISH, public_facing=True
+            "content.listing_photo",
+            frozenset({"organic_social"}),
+            _PUBLISH,
+            public_facing=True,
+            channels=_LISTING,
         ),
         ActionType("community.reply", frozenset({"community"}), _PUBLISH, public_facing=True),
         # A reply in a community beyond the brand's own accounts (backlog 6.8.4): an agent's
@@ -104,11 +126,16 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             "community.review_reply", frozenset({"community"}), _PUBLISH, public_facing=True
         ),
         ActionType(
-            "email.send", frozenset({"website_seo"}), _PUBLISH, public_facing=True, batched=True
+            "email.send",
+            frozenset({"website_seo"}),
+            _PUBLISH,
+            public_facing=True,
+            batched=True,
+            channels=_EMAIL,
         ),
         # One copy of a campaign's email to the person who asks, at their own sign-in address,
         # before it goes to anyone (subject "[Test] ..."): no customer sees it.
-        ActionType("email.test_send", frozenset({"website_seo"}), _PUBLISH),
+        ActionType("email.test_send", frozenset({"website_seo"}), _PUBLISH, channels=_EMAIL),
         ActionType(
             "whatsapp.broadcast",
             frozenset({"organic_social"}),
@@ -117,27 +144,46 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             financial=True,
             spends=True,
             batched=True,
+            channels=_WHATSAPP,
         ),
         # Submitting a message template for Meta's review (backlog 6.6.1): an external write,
         # seen by no customer; only an approved template is ever sent.
-        ActionType("whatsapp.template_submit", frozenset({"organic_social"}), _PUBLISH),
+        ActionType(
+            "whatsapp.template_submit", frozenset({"organic_social"}), _PUBLISH, channels=_WHATSAPP
+        ),
         ActionType(
             "whatsapp.reply",
             frozenset({"community", "organic_social"}),
             _PUBLISH,
             public_facing=True,
+            channels=_WHATSAPP,
         ),
         ActionType(
-            "website.content_update", frozenset({"website_seo"}), _PUBLISH, public_facing=True
+            "website.content_update",
+            frozenset({"website_seo"}),
+            _PUBLISH,
+            public_facing=True,
+            channels=_WEBSITE,
         ),
         ActionType(
-            "website.publish_new_page", frozenset({"website_seo"}), _PUBLISH, public_facing=True
+            "website.publish_new_page",
+            frozenset({"website_seo"}),
+            _PUBLISH,
+            public_facing=True,
+            channels=_WEBSITE,
         ),
         # Telling search engines about a page that just went live (backlog 6.9.4): Search
         # Console resubmits the site's sitemap; IndexNow is told the page's address (with
         # the site's key file put on the site first). Nothing new is shown to anyone.
-        ActionType("website.sitemap_submit", frozenset({"website_seo"}), _PUBLISH),
-        ActionType("website.indexnow_notify", frozenset({"website_seo"}), _PUBLISH),
+        ActionType(
+            "website.sitemap_submit",
+            frozenset({"website_seo"}),
+            _PUBLISH,
+            channels=frozenset({"organic_search"}),
+        ),
+        ActionType(
+            "website.indexnow_notify", frozenset({"website_seo"}), _PUBLISH, channels=_WEBSITE
+        ),
         ActionType(
             "ads.create_campaign",
             frozenset({"paid_media"}),
@@ -181,6 +227,7 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             "planning.write",
             needs_integration=False,
             never_routine=True,
+            channels=frozenset(),
         ),
         ActionType(
             "strategy.revise",
@@ -204,11 +251,17 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             "planning.write",
             needs_integration=False,
             never_routine=True,
+            channels=frozenset(),
         ),
         # Creates or updates the brand's scored leads in its HubSpot or Zoho CRM (growth
         # EG.5): at most 100 contacts, matched by email, each with current email consent.
         # Seen by no customer; asked by a person who may manage contacts.
-        ActionType("integration.crm_sync", frozenset({"analytics"}), "contacts.manage"),
+        ActionType(
+            "integration.crm_sync",
+            frozenset({"analytics"}),
+            "contacts.manage",
+            channels=frozenset({"crm"}),
+        ),
         # The daily approval digest to one member of the team (backlog I.1.3), asked as that
         # person by their own schedule and sent by the platform's own sender, not a brand's
         # account. Seen by no customer; it holds what waits for that person and links that

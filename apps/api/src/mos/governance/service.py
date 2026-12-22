@@ -244,6 +244,19 @@ async def break_glass(
     return switch, created
 
 
+async def _deletion_open(session: AsyncSession, org_id: UUID) -> bool:
+    """Whether the organization has a deletion scheduled or being purged. data_rights sits
+    above governance, so its table is read here by name (the statuses of ``deletion.OPEN``)."""
+    found = await session.scalar(
+        text(
+            "SELECT 1 FROM org_deletion WHERE organization_id = :o"
+            " AND status IN ('scheduled', 'purging')"
+        ),
+        {"o": org_id},
+    )
+    return found is not None
+
+
 async def release(
     session: AsyncSession, ctx: OrgContext, pause_id: UUID, reason: str | None
 ) -> PauseSwitch:
@@ -257,6 +270,12 @@ async def release(
         raise not_found("pause")
     if switch.released_at is not None:
         raise ProblemError(409, "already_released", "this pause was already released")
+    if switch.scope_type == "org" and await _deletion_open(session, ctx.org_id):
+        # Scheduling a deletion pauses the whole organization until the purge; only cancelling
+        # the deletion (data_rights) ends that, so the pause cannot be lifted on its own.
+        raise ProblemError(
+            409, "deletion_pause", "cancel the organization's deletion before lifting this pause"
+        )
     switch.released_at = datetime.now(UTC)
     switch.released_by = ctx.user_id
     switch.release_reason = reason
@@ -316,7 +335,9 @@ async def resolve_autonomy(
             )
         )
     )
-    return autonomy.pick(found, action_type)
+    return autonomy.pick(
+        [s for s in found if autonomy.on_channel(s.channel, action_type)], action_type
+    )
 
 
 @dataclass(frozen=True)
@@ -428,6 +449,83 @@ async def set_autonomy(
                 "department": department,
                 "channel": channel,
                 "action_type": action_type,
+            },
+            "raises": found.raises,
+            "unlocks": sum(c.unlocks for c in found.changes),
+            "changes": len(found.changes),
+            "acknowledged": acknowledged if found.raises else None,
+            "reason": reason,
+        },
+    )
+    return setting, found
+
+
+async def _removable(
+    session: AsyncSession, ctx: OrgContext, setting_id: UUID
+) -> tuple[AutonomySetting, list[AutonomySetting]]:
+    """The current setting ``setting_id`` and all current settings, for its removal."""
+    settings = await current_autonomy(session)
+    found = next((s for s in settings if s.id == setting_id), None)
+    if found is None or (ctx.brand_ids is not None and found.brand_id not in ctx.brand_ids):
+        raise not_found("autonomy setting")
+    # Who may change this scope's level may take it away (checked at its own level).
+    _check_change(
+        ctx,
+        autonomy.Proposed(
+            found.level, found.brand_id, found.department, found.channel, found.action_type
+        ),
+    )
+    return found, settings
+
+
+async def preview_autonomy_removal(
+    session: AsyncSession, ctx: OrgContext, setting_id: UUID
+) -> AutonomyPreview:
+    """What taking one setting away would do: the places it covers fall back on the broader
+    settings, which may be higher (then it is acknowledged like a raise)."""
+    found, settings = await _removable(session, ctx, setting_id)
+    proposed = autonomy.removal(found)
+    changes = autonomy.preview_removal(settings, found)
+    return AutonomyPreview(proposed, found, changes, autonomy.digest(proposed, changes))
+
+
+async def remove_autonomy(
+    session: AsyncSession,
+    ctx: OrgContext,
+    setting_id: UUID,
+    *,
+    reason: str | None = None,
+    acknowledged: str | None = None,
+) -> tuple[AutonomySetting, AutonomyPreview]:
+    """Take one setting away (it is superseded, and kept for the history): the places it
+    covered follow the broader settings again. A removal that raises any effective level
+    needs its preview's digest, and the API asks for MFA step-up, as for a raise."""
+    await _lock_autonomy(session, ctx)
+    found = await preview_autonomy_removal(session, ctx, setting_id)
+    setting = found.current
+    assert setting is not None  # noqa: S101 (found above)
+    if found.raises and acknowledged != found.digest:
+        raise ProblemError(
+            409,
+            "acknowledgement_required" if acknowledged is None else "preview_outdated",
+            "a removal that raises autonomy needs the current preview acknowledged",
+            {"preview_hash": found.digest, "changes": len(found.changes)},
+        )
+    setting.superseded_at = datetime.now(UTC)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "governance.autonomy.removed",
+        "autonomy_setting",
+        setting.id,
+        {
+            "level": setting.level,
+            "scope": {
+                "brand_id": setting.brand_id and str(setting.brand_id),
+                "department": setting.department,
+                "channel": setting.channel,
+                "action_type": setting.action_type,
             },
             "raises": found.raises,
             "unlocks": sum(c.unlocks for c in found.changes),

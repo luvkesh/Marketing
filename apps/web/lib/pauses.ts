@@ -5,6 +5,7 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { channelName } from "./inbox";
 import { departmentName } from "./names";
 import { DEFAULT_LOCALE, translator } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n/en";
@@ -39,12 +40,23 @@ export function scopeLabel(pause: Pick<Pause, "scope_type" | "brand_id" | "scope
     case "department":
       return `${departmentName(key)} department ${where(pause.brand_id, brandName)}`;
     case "channel":
-      return `${key} channel ${where(pause.brand_id, brandName)}`;
+      return `${channelName(key)} channel ${where(pause.brand_id, brandName)}`;
     case "campaign":
       return `Campaign ${key} ${where(pause.brand_id, brandName)}`;
     default:
       return pause.scope_type;
   }
+}
+
+/**
+ * The badge beside a pause on the Pause page: what it stops, seen from this brand. Only a
+ * whole-organization or brand pause stops everything here; the finer ones stop a part.
+ */
+export function pauseBadge(pause: Pick<Pause, "scope_type" | "brand_id">, brandId: string): { tone: Tone; label: string } {
+  if (pause.brand_id !== null && pause.brand_id !== brandId) return { tone: "neutral", label: "Other brand" };
+  if (pause.scope_type === "org") return { tone: "danger", label: "Stops the whole organization" };
+  if (pause.scope_type === "brand") return { tone: "danger", label: "Stops this brand" };
+  return { tone: "warning", label: "Stops part of this brand" };
 }
 
 /** The pauses that stop work in this brand: everything not limited to another brand. */

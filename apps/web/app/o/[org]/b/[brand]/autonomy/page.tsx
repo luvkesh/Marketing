@@ -1,5 +1,6 @@
 import { Badge, Button, Card, Disclosure, Field, InlineAlert, Input, OptionTiles, PageHeader, Segmented, Select } from "@mos/ui";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
@@ -10,11 +11,14 @@ import {
   BEHAVIOUR_LABEL,
   CHANNEL_SUGGESTIONS,
   LEVELS,
+  type Behaviour,
+  changingGroups,
   generalLevel,
   groupChanges,
   levelLabel,
   readProposal,
   scopeLabel,
+  sensitiveLevel,
   whereLabel,
 } from "@/lib/autonomy";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -24,7 +28,7 @@ import { actionName, departmentName } from "@/lib/names";
 import { dateOnly } from "@/lib/when";
 import { can, rightsIn, whoCan } from "@/lib/roles";
 
-import { saveLevel } from "./actions";
+import { removeLevel, saveLevel } from "./actions";
 
 const LEVEL_NUMBERS = [1, 2, 3, 4, 5] as const;
 
@@ -65,7 +69,57 @@ type Search = {
   action_type?: string;
   saved?: string;
   changed?: string;
+  remove?: string;
+  removed?: string;
 };
+
+type Change = { brand_id: string | null; department: string; channel: string | null; action_type: string; before_behaviour: Behaviour; after_behaviour: Behaviour; unlocks: boolean };
+
+/** What a previewed change does, one line per place; a higher level that behaves the same is left out. */
+function ChangeList({ changes, where, here }: { changes: readonly Change[]; where: (c: Change) => string; here: string }) {
+  const groups = changingGroups(groupChanges(changes, where));
+  if (groups.length === 0) {
+    return (
+      <InlineAlert tone="info" title={changes.length ? "Nothing would change in what your AI team may do." : "Nothing would change."} />
+    );
+  }
+  return (
+    <ul aria-label="What changes" className="flex flex-col divide-y divide-border/60">
+      {groups.map((g) => (
+        <li key={`${g.where}-${g.before}-${g.after}`} data-testid="change-group" className="flex flex-col gap-3 py-3 first:pt-0">
+          <span className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-fg-muted">{BEHAVIOUR_LABEL[g.before]}</span>
+            <ArrowRight aria-label="becomes" className="size-4 text-fg-muted" />
+            <span className="font-medium">{BEHAVIOUR_LABEL[g.after]}</span>
+            {g.unlocks ? <Badge tone="warning">More freedom</Badge> : null}
+            {g.where !== here ? <span className="text-[13px] text-fg-muted">· {g.where}</span> : null}
+          </span>
+          <ul className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+            {g.actions.map((a) => (
+              <li key={a}>
+                <ActionChip action={a} />
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The box a raise needs ticked: plain about whether the AI may really do more. */
+function RaiseTick({ unlocks }: { unlocks: boolean }) {
+  return (
+    <label className="flex items-start gap-2 text-sm">
+      <input type="checkbox" name="acknowledge" className="mt-1" required />
+      <span>
+        {unlocks
+          ? "I understand: less checking by a person. I'll confirm with my sign-in code."
+          : "I understand: the level goes up, though what your AI team may do stays the same for now. I'll confirm with my sign-in code."}
+      </span>
+    </label>
+  );
+}
 
 export default async function Autonomy({
   params,
@@ -90,8 +144,9 @@ export default async function Autonomy({
   const rights = rightsIn(me, org);
   const canManage = can(rights, "autonomy.manage");
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
-  const departments = [...new Set(actionTypes.flatMap((a) => a.departments))].sort();
   const delegable = actionTypes.filter((a) => !a.always_human);
+  // Only kinds of work where some action can be left to the AI (Controls is people's alone).
+  const departments = [...new Set(delegable.flatMap((a) => a.departments))].sort();
   const proposal = canManage ? readProposal(search) : null;
   const scope =
     proposal && !("problem" in proposal)
@@ -104,6 +159,15 @@ export default async function Autonomy({
         }
       : null;
   const general = generalLevel(overview.settings, brand, overview.default_level);
+  const sensitive = sensitiveLevel(overview.settings, brand, overview.default_level);
+  const removing = canManage && search.remove ? overview.settings.find((s) => s.id === search.remove) ?? null : null;
+  const removal = removing
+    ? await client
+        .POST("/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/removal-preview", {
+          params: { path: { org_id: org, setting_id: removing.id } },
+        })
+        .then((r) => (r.error ? { problem: r.error } : { found: r.data }))
+    : null;
   const finer = overview.settings.filter(
     (s) => s.department !== null || s.channel !== null || s.action_type !== null || (s.brand_id !== null && s.brand_id !== brand),
   );
@@ -123,6 +187,11 @@ export default async function Autonomy({
         title="AI permissions"
         description="How much your AI team does on its own."
       />
+      {search.removed ? (
+        <div className="mb-4">
+          <InlineAlert tone="success" title="Choice removed. That work follows the broader setting again." />
+        </div>
+      ) : null}
       {search.saved ? (
         <div className="mb-4">
           <InlineAlert
@@ -139,6 +208,13 @@ export default async function Autonomy({
         <Card role="region" aria-label="Right now" className="flex flex-col gap-4">
           <h2 className="text-[13px] font-medium text-fg-muted">Right now for {brandName(brand) ?? "this brand"}</h2>
           <LevelLine level={general.level} size={56} />
+          {sensitive.level < general.level ? (
+            <p className="text-[13px] text-fg-muted">
+              Posts, replies, messages, ads and money stay at{" "}
+              <span className="font-medium text-fg">{levelLabel(sensitive.level)}</span>
+              {sensitive.from === "organization" ? ", set for All brands" : ""}: for these the lower level always holds.
+            </p>
+          ) : null}
           {finer.length ? <p className="text-[13px] text-fg-muted">Some work has its own choice, listed below.</p> : null}
           <div className="flex flex-col gap-2">
             <h3 className="text-[13px] font-medium text-fg-muted">Always asks you first</h3>
@@ -171,36 +247,11 @@ export default async function Autonomy({
               <InlineAlert tone="danger" title={problemState(preview.problem).error ?? "This change cannot be checked."} />
             ) : (
               <>
-                {preview.found.changes.length === 0 ? (
-                  <InlineAlert tone="info" title="Nothing would change." />
-                ) : (
-                  <ul aria-label="What changes" className="flex flex-col divide-y divide-border/60">
-                    {groupChanges(preview.found.changes, (c) => whereLabel(c, brandName, overview.settings)).map((g) => (
-                      <li
-                        key={`${g.where}-${g.before}-${g.after}`}
-                        data-testid="change-group"
-                        className="flex flex-col gap-3 py-3 first:pt-0"
-                      >
-                        <span className="flex flex-wrap items-center gap-2 text-sm">
-                          <span className="text-fg-muted">{BEHAVIOUR_LABEL[g.before]}</span>
-                          <ArrowRight aria-label="becomes" className="size-4 text-fg-muted" />
-                          <span className="font-medium">{BEHAVIOUR_LABEL[g.after]}</span>
-                          {g.unlocks ? <Badge tone="warning">More freedom</Badge> : null}
-                          {g.where !== (scope ? scopeLabel(scope, brandName) : "") ? (
-                            <span className="text-[13px] text-fg-muted">· {g.where}</span>
-                          ) : null}
-                        </span>
-                        <ul className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-                          {g.actions.map((a) => (
-                            <li key={a}>
-                              <ActionChip action={a} />
-                            </li>
-                          ))}
-                        </ul>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <ChangeList
+                  changes={preview.found.changes}
+                  where={(c) => whereLabel(c, brandName, overview.settings)}
+                  here={scope ? scopeLabel(scope, brandName) : ""}
+                />
                 {scope ? (
                   <ActionForm
                     action={saveLevel.bind(null, org, brand)}
@@ -216,16 +267,41 @@ export default async function Autonomy({
                     <Field id="reason" label="Why the change?">
                       <Input id="reason" name="reason" required minLength={3} maxLength={500} />
                     </Field>
-                    {preview.found.raises ? (
-                      <label className="flex items-start gap-2 text-sm">
-                        <input type="checkbox" name="acknowledge" className="mt-1" required />
-                        <span>
-                          I understand: less checking by a person. I&apos;ll confirm with my sign-in code.
-                        </span>
-                      </label>
-                    ) : null}
+                    {preview.found.raises ? <RaiseTick unlocks={preview.found.changes.some((c) => c.unlocks)} /> : null}
                   </ActionForm>
                 ) : null}
+              </>
+            )}
+          </Card>
+        ) : null}
+        {removing && removal ? (
+          <Card role="region" aria-label="Remove a choice" className="flex flex-col gap-4">
+            <div className="flex min-w-0 flex-col">
+              <h2 className="font-medium">Check, then remove: {scopeLabel(removing, brandName)}</h2>
+              <p className="text-[13px] text-fg-muted">
+                Now {levelLabel(removing.level)}. Once removed, this work follows the broader setting again.
+              </p>
+            </div>
+            {"problem" in removal ? (
+              <InlineAlert tone="danger" title={problemState(removal.problem).error ?? "This change cannot be checked."} />
+            ) : (
+              <>
+                <ChangeList
+                  changes={removal.found.changes}
+                  where={(c) => whereLabel(c, brandName, overview.settings)}
+                  here={scopeLabel(removing, brandName)}
+                />
+                <ActionForm action={removeLevel.bind(null, org, brand, removing.id)} submitLabel="Remove this choice" variant="secondary">
+                  <input type="hidden" name="preview_hash" value={removal.found.preview_hash} />
+                  <input type="hidden" name="raises" value={removal.found.raises ? "1" : "0"} />
+                  <Field id="remove-reason" label="Why? (optional)">
+                    <Input id="remove-reason" name="reason" maxLength={500} />
+                  </Field>
+                  {removal.found.raises ? <RaiseTick unlocks={removal.found.changes.some((c) => c.unlocks)} /> : null}
+                </ActionForm>
+                <Link className="text-[13px] text-fg-muted underline" href={base}>
+                  Keep it
+                </Link>
               </>
             )}
           </Card>
@@ -324,7 +400,18 @@ export default async function Autonomy({
                       </span>
                     </span>
                   </span>
-                  <span className="font-semibold">{levelLabel(s.level)}</span>
+                  <span className="flex items-center gap-4">
+                    <span className="font-semibold">{levelLabel(s.level)}</span>
+                    {canManage ? (
+                      <Link
+                        className="text-[13px] text-accent hover:underline"
+                        href={`${base}?remove=${encodeURIComponent(s.id)}`}
+                        aria-label={`Remove the choice for ${scopeLabel(s, brandName)}`}
+                      >
+                        Remove
+                      </Link>
+                    ) : null}
+                  </span>
                 </li>
               ))}
             </ul>

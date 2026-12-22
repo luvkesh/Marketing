@@ -1,7 +1,7 @@
 import { isProblem } from "@mos/api-client";
 
 import { captureReason } from "./research";
-import { STEP_UP_CODE, stepUpMaxAge } from "./step-up";
+import { STEP_UP_CODE, stepUpMaxAge, stepUpMessage } from "./step-up";
 
 export interface FormState {
   ok?: string;
@@ -110,7 +110,7 @@ const MESSAGES: Record<string, string> = {
   site_read_not_finished: "Wait until the website has been read.",
   no_pages: "No page of the website could be read, so there is nothing to propose from.",
   profile_draft_in_progress: "The AI brand profiler is already drafting proposals for this brand.",
-  [STEP_UP_CODE]: "Confirm it's you with your second factor, then save again. Nothing was changed.",
+  [STEP_UP_CODE]: stepUpMessage(),
   two_step_unavailable: "Two-step sign-in can't be checked right now. Try again in a minute. Nothing was changed.",
   two_step_not_offered: "Two-step sign-in can't be managed here yet.",
   two_step_not_set_up: "There is no authenticator app to reset yet. Your next sign-in will ask you to set one up.",
@@ -146,6 +146,7 @@ const MESSAGES: Record<string, string> = {
   deletion_scheduled: "A deletion is already scheduled.",
   no_deletion: "No deletion is scheduled.",
   purge_started: "The deletion has started and can no longer be cancelled.",
+  deletion_pause: "This organization is set to be deleted, so this pause ends only when the deletion is cancelled.",
   organization_suspended: "This organization is suspended by the platform. Nothing can change until it is resumed; contact support.",
   source_needs_origin: "Give the source's link or its publisher.",
   retrieved_in_future: "The date you read it cannot be in the future.",

@@ -11245,6 +11245,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/removal-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Autonomy Removal
+         * @description What taking one setting away would change: the places it covers follow the broader
+         *     settings again. Changes nothing.
+         */
+        post: operations["preview_autonomy_removal_api_v1_orgs__org_id__governance_autonomy__setting_id__removal_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Autonomy
+         * @description Takes one setting away (kept in the history as superseded). A removal that raises
+         *     any effective level needs the removal preview's ``preview_hash`` (409 otherwise) and a
+         *     recent sign-in with a second factor (MFA step-up), as a raise does.
+         */
+        post: operations["remove_autonomy_api_v1_orgs__org_id__governance_autonomy__setting_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/governance/pauses": {
         parameters: {
             query?: never;
@@ -14764,6 +14807,22 @@ export interface components {
              * @description Needs the preview acknowledged and MFA step-up.
              */
             raises: boolean;
+        };
+        /** AutonomyRemoveIn */
+        AutonomyRemoveIn: {
+            /**
+             * Preview Hash
+             * @description From the removal preview. Required when the removal raises any effective level.
+             */
+            preview_hash?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** AutonomyRemovedOut */
+        AutonomyRemovedOut: {
+            preview: components["schemas"]["AutonomyPreviewOut"];
+            /** @description The setting taken away, now superseded. */
+            setting: components["schemas"]["AutonomyOut"];
         };
         /** AutonomyScopeIn */
         AutonomyScopeIn: {
@@ -60683,6 +60742,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromotionSuggestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_autonomy_removal_api_v1_orgs__org_id__governance_autonomy__setting_id__removal_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutonomyPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_autonomy_api_v1_orgs__org_id__governance_autonomy__setting_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutonomyRemoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutonomyRemovedOut"];
                 };
             };
             /** @description Validation Error */

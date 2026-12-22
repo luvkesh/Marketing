@@ -15,7 +15,7 @@ const monthName = (day: string) =>
 
 /** Confirms with the dev second factor, which returns to the page that asked. */
 async function confirmItsYou(page: Page, scope: ReturnType<Page["getByRole"]>) {
-  await expect(scope.getByText("Confirm it's you with your second factor, then save again.", { exact: false })).toBeVisible();
+  await expect(scope.getByText("Confirm it's you with your sign-in code, then", { exact: false })).toBeVisible();
   await scope.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("123456");
   await page.getByRole("button", { name: "Confirm" }).click();

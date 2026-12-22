@@ -2,7 +2,7 @@
  * MFA step-up (backlog 1.2.8). Sensitive changes answer 401 `insufficient_user_authentication`
  * (RFC 9470) until the person has signed in again with a second factor. The web app sends
  * them through sign-in once more with `prompt=login` and the API's `max_age`, then back to
- * the page they were on, where they save again.
+ * the page they were on, where they press the same button again.
  */
 
 export const STEP_UP_CODE = "insufficient_user_authentication";
@@ -26,6 +26,30 @@ export function withoutResult(returnTo: string): string {
   const [path, search = ""] = returnTo.split("?", 2);
   const query = new URLSearchParams(search);
   for (const key of RESULT_KEYS) query.delete(key);
+  const rest = query.toString();
+  return rest ? `${path}?${rest}` : path!;
+}
+
+/** What a form says when the API asks for the sign-in code: named after the button pressed. */
+export function stepUpMessage(buttonLabel?: string): string {
+  const again = buttonLabel ? `press “${buttonLabel}” again` : "try again";
+  return `Confirm it's you with your sign-in code, then ${again}. Nothing was changed.`;
+}
+
+/**
+ * `returnTo` with what the person typed in `names`, so the page can fill it in again after the
+ * sign-in code (an emergency stop's reason should not have to be typed twice). Empty values and
+ * anything past 500 characters are left out.
+ */
+export function withKept(returnTo: string, data: FormData | null | undefined, names: readonly string[]): string {
+  if (!data || names.length === 0) return returnTo;
+  const [path, search = ""] = returnTo.split("?", 2);
+  const query = new URLSearchParams(search);
+  for (const name of names) {
+    const value = data.get(name);
+    if (typeof value === "string" && value.trim() && value.length <= 500) query.set(name, value);
+    else query.delete(name);
+  }
   const rest = query.toString();
   return rest ? `${path}?${rest}` : path!;
 }

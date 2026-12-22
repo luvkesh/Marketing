@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { can, rightsIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
 import { stopEverything } from "./actions";
@@ -20,14 +21,18 @@ export default async function EmergencyStop({
   searchParams,
 }: {
   params: Promise<{ org: string }>;
-  searchParams: Promise<{ stopped?: string }>;
+  searchParams: Promise<{ stopped?: string; reason?: string | string[] }>;
 }) {
   const { org } = await params;
-  const stopped = (await searchParams).stopped === "1";
+  const query = await searchParams;
+  const stopped = query.stopped === "1";
+  // The reason typed before confirming it's them comes back in the address (keepOnStepUp).
+  const typed = (Array.isArray(query.reason) ? query.reason[0] : query.reason)?.slice(0, 500) ?? "";
   const path = `/o/${org}/stop`;
   const client = await api(path);
   const orgPath = { params: { path: { org_id: org } } };
-  const [organization, view, brands] = await Promise.all([
+  const [me, organization, view, brands] = await Promise.all([
+    client.GET("/api/v1/me").then((r) => data(r, path)),
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r, path)),
     client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r, path)),
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, path)),
@@ -36,6 +41,13 @@ export default async function EmergencyStop({
   const zone = brands[0]?.timezone ?? "Asia/Kolkata";
   const when = (iso: string) => dateTime(iso, zone);
   const whole = view.pauses.find((p) => p.scope_type === "org");
+  // Lifting happens on a brand's Pause page; any brand's shows the organization's pauses.
+  const pausePage = can(rightsIn(me, org), "governance.manage") && brands[0] ? `/o/${org}/b/${brands[0].id}/pauses` : null;
+  const openPause = pausePage ? (
+    <Link className="font-medium text-accent hover:underline" href={pausePage}>
+      Open Pause
+    </Link>
+  ) : null;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-6 py-12">
@@ -51,7 +63,7 @@ export default async function EmergencyStop({
       </div>
       {stopped ? (
         <InlineAlert tone="success" title={`Everything in ${organization.name} is paused.`}>
-          Your Super Admin or an admin lifts it on the Pause page once it is safe.
+          Your Super Admin or an admin lifts it on the Pause page once it is safe. {openPause}
         </InlineAlert>
       ) : null}
       {whole ? (
@@ -60,12 +72,13 @@ export default async function EmergencyStop({
           <p className="text-fg-muted">
             Since {when(whole.activated_at)}: {whole.reason}
           </p>
+          {openPause && !stopped ? <p>{openPause} to lift it once it is safe.</p> : null}
         </Card>
       ) : (
         <Card role="region" aria-label="Stop everything" className="flex flex-col gap-3">
-          <ActionForm action={stopEverything.bind(null, org)} submitLabel="Stop everything" variant="danger">
+          <ActionForm action={stopEverything.bind(null, org)} submitLabel="Stop everything" variant="danger" keepOnStepUp={["reason"]}>
             <Field id="stop-reason" label="What is going wrong?" hint="A few words, so the team knows why everything stopped.">
-              <Input id="stop-reason" name="reason" minLength={3} maxLength={500} required />
+              <Input id="stop-reason" name="reason" minLength={3} maxLength={500} required defaultValue={typed} />
             </Field>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" name="pause_platform" className="mt-1" />

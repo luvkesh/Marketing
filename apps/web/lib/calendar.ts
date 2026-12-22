@@ -293,9 +293,11 @@ export function revisionSummary(r: Revision): string {
   return `Changed ${listed}`;
 }
 
-export function actorLabel(r: Revision): string {
+/** Who made a change: the person's name when `person` knows it (the team list), else "a person". */
+export function actorLabel(r: Revision, person: (userId: string) => string | undefined = () => undefined): string {
   if (r.actor_type === "agent") return r.proposal_id ? "the AI, on its own" : "the AI";
-  return r.proposal_id ? "a person, accepting the AI's suggestion" : "a person";
+  const who = (r.user_id ? person(r.user_id) : undefined) ?? "a person";
+  return r.proposal_id ? `${who}, accepting the AI's suggestion` : who;
 }
 
 export const PROPOSAL_STATUS: Record<Proposal["status"], { label: string; tone: Tone }> = {

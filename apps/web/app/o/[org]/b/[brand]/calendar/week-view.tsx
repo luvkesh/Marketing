@@ -18,6 +18,7 @@ export function WeekView({
   start,
   end,
   today,
+  now,
   entries,
   base,
   marks = {},
@@ -26,6 +27,8 @@ export function WeekView({
   start: string;
   end: string;
   today: string;
+  /** The brand's wall clock now: planned entries before it show as missed. */
+  now?: string;
   entries: Entry[];
   base: string;
   marks?: Marks;
@@ -68,7 +71,7 @@ export function WeekView({
               <ul className="flex flex-col gap-1.5">
                 {list.map((e) => (
                   <li key={e.id} className="min-w-0">
-                    <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="card" {...dragProps(e)} />
+                    <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="card" now={now} {...dragProps(e)} />
                   </li>
                 ))}
               </ul>

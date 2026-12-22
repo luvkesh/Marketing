@@ -16891,6 +16891,11 @@ export interface components {
              * @description Posts that could not be planned, each with why.
              */
             left_out: string[];
+            /**
+             * Notes
+             * @description What else changed, such as the campaign's end day moving to its last post.
+             */
+            notes?: string[];
             /** Posts Planned */
             posts_planned: number;
             /** Series */

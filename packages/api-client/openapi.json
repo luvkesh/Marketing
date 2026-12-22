@@ -12033,6 +12033,14 @@
             "title": "Left Out",
             "type": "array"
           },
+          "notes": {
+            "description": "What else changed, such as the campaign's end day moving to its last post.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
           "posts_planned": {
             "title": "Posts Planned",
             "type": "integer"

@@ -103,6 +103,12 @@ async def test_the_tree_keeps_children_inside_their_parent(
         },
     )
     assert problem(late) == (422, "outside_parent_dates")
+    # The refusal names the parent's dates, so the person need not look them up.
+    assert late.json()["detail"] == {
+        "start_date": "2027-06-01",
+        "end_date": "2027-09-30",
+        "name": "Monsoon getaways",
+    }
     endless = await t.call(
         "marketer",
         "POST",

@@ -18,11 +18,14 @@ import {
   indent,
   isOpen,
   parentLabel,
+  selfAndBelow,
   TYPE_ART,
   TYPE_LABEL,
   VIEW_STATUSES,
 } from "@/lib/campaigns";
+import { brandTimeZone } from "@/lib/brand-time";
 import { dateRange } from "@/lib/periods";
+import { todayIn } from "@/lib/when";
 import { can, roleIn } from "@/lib/roles";
 import { type Series, seriesLine } from "@/lib/post-series";
 
@@ -38,6 +41,7 @@ const STATS: { label: string; art: "flame" | "calendar" | "badge-check"; statuse
 interface Option {
   id: string;
   label: string;
+  parentId?: string | null;
 }
 
 function RealmBadge({ realm }: { realm: string }) {
@@ -57,7 +61,7 @@ export default async function Campaigns({
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/campaigns`);
-  const [shown, all, objectives, kpis, strategies, me] = await Promise.all([
+  const [shown, all, objectives, kpis, strategies, me, timeZone] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", {
         params: { path, query: { status: VIEW_STATUSES[current] } },
@@ -70,6 +74,7 @@ export default async function Campaigns({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
+    brandTimeZone(org, brand),
   ]);
   // Viewers, approvers and analysts read campaigns; only people who plan change them.
   const canPlan = can(roleIn(me, org), "planning.write");
@@ -87,7 +92,8 @@ export default async function Campaigns({
       ),
     ),
   );
-  const today = new Date().toISOString().slice(0, 10);
+  // The business's own day, as on the Calendar: not the server's (UTC) date.
+  const today = todayIn(timeZone);
   const names = {
     campaign: new Map(all.map((c) => [c.id, c.name])),
     objective: new Map(objectives.map((o) => [o.id, o.name])),
@@ -95,7 +101,7 @@ export default async function Campaigns({
     strategy: new Map(strategies.map((s) => [s.id, `${s.title}, version ${s.version}`])),
   };
   const choices: Choices = {
-    parents: all.filter(isOpen).map((c) => ({ id: c.id, label: parentLabel(c) })),
+    parents: all.filter(isOpen).map((c) => ({ id: c.id, label: parentLabel(c), parentId: c.parent_id })),
     objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
     kpis: kpis.map((k) => ({ id: k.key, label: k.name })),
     strategies: strategies
@@ -212,7 +218,9 @@ function CampaignFields({ idPrefix, choices, c }: { idPrefix: string; choices: C
     ...options,
     ...ids.filter((x) => !options.some((o) => o.id === x)).map((x) => ({ id: x, label: label(x) })),
   ];
-  const parents = choices.parents.filter((p) => p.id !== c?.id);
+  // Not itself, nor a campaign below it: that would put it under its own sub-campaign.
+  const below = c ? selfAndBelow(c.id, choices.parents.map((p) => ({ id: p.id, parent_id: p.parentId ?? null }))) : new Set<string>();
+  const parents = choices.parents.filter((p) => !below.has(p.id));
   const strategies = c?.strategy_id ? keep(choices.strategies, [c.strategy_id], () => "The linked strategy version") : choices.strategies;
   return (
     <>
@@ -395,10 +403,24 @@ function CampaignCard({
           label: `${m.label}…`,
           icon: m.to === "on_hold" ? "hold" : "cancel",
           content: (
-            <ActionForm action={moveCampaign.bind(null, org, brand, c.id, m.to)} submitLabel={m.label} variant="secondary">
+            <ActionForm
+              action={moveCampaign.bind(null, org, brand, c.id, m.to)}
+              // "Cancel" alone reads as "close this panel".
+              submitLabel={m.to === "cancelled" ? "Cancel campaign" : m.label}
+              variant="secondary"
+            >
               <Field id={`${m.to}-reason-${c.id}`} label={m.reason ?? ""}>
                 <Input id={`${m.to}-reason-${c.id}`} name="reason" required minLength={3} maxLength={500} />
               </Field>
+              {m.to === "cancelled" ? (
+                <label htmlFor={`cancel-posts-${c.id}`} className="flex items-start gap-2 text-sm">
+                  <input id={`cancel-posts-${c.id}`} type="checkbox" name="cancel_posts" defaultChecked className="mt-1" />
+                  <span>
+                    Also cancel its posts on the Calendar that are not being made yet (ideas and planned posts). Posts already in production or ready
+                    stay as they are.
+                  </span>
+                </label>
+              ) : null}
             </ActionForm>
           ),
         }),

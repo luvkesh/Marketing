@@ -279,13 +279,18 @@ export function toPart(d: PartDraft): {
     if (d.start) schedule.start_date = d.start;
     if (d.end) schedule.end_date = d.end;
     const count = d.count.trim() ? whole(d.count) : null;
-    if (d.count.trim() && (count === null || count > MAX_POSTS)) problems.push(`How many posts: a number from 1 to ${MAX_POSTS}.`);
+    const badCount = d.count.trim() !== "" && (count === null || count > MAX_POSTS);
+    if (badCount) problems.push(`How many posts: a number from 1 to ${MAX_POSTS}.`);
     if (count) schedule.count = count;
-    if (!count && !d.end) problems.push("Say how many posts, or the day the series ends.");
+    // One message for the count: a wrong number already says what to write.
+    if (!count && !d.end && !badCount) problems.push("Say how many posts, or the day the series ends.");
+    if (d.start && d.end && d.end < d.start) problems.push("The last day is before the first day.");
   }
   if (d.kind === "weekly") {
     schedule.weekdays = [...d.weekdays].sort();
-    schedule.every = Math.min(whole(d.every) ?? 1, 60);
+    const every = d.every.trim() ? whole(d.every) : 1;
+    if (!every || every > 60) problems.push("Every how many weeks: a number from 1 to 60.");
+    schedule.every = every ?? 1;
     if (d.weekdays.length === 0) problems.push("Choose at least one day of the week.");
   }
   if (d.kind === "every_n_days") {
@@ -346,15 +351,18 @@ export function scheduleLabel(s: Series): string {
 }
 
 /** A series on its campaign's tile: "Teasers: a build-up to a reveal, every day · 5 posts".
- * The story is left out when the series is named after it ("Explainers: explainers"). */
+ * The story is left out when the series is named after it ("Explainers: explainers") and when
+ * the days already say it ("3 hours before each event" says "before each event"). */
 export function seriesLine(s: Series): string {
   const story = STORY_LABEL[s.story].toLowerCase();
   const when = scheduleLabel(s).replace(/^(Every|Chosen)\b/, (w) => w.toLowerCase());
   const named = s.name.trim().toLowerCase();
-  return named && (named === story || story.startsWith(named)) ? `${s.name}: ${when}` : `${s.name}: ${story}, ${when}`;
+  const said = (named && (named === story || story.startsWith(named))) || when.toLowerCase().includes(story);
+  return said ? `${s.name}: ${when}` : `${s.name}: ${story}, ${when}`;
 }
 
-/** A wall-clock time from the API ("2027-03-28T15:30:00") as "Sun 28 Mar, 3:30 pm". */
+/** A wall-clock time from the API ("2027-03-28T15:30:00") as "Sun 28 Mar, 15:30": the 24-hour
+ * clock, as the Calendar shows the same posts. */
 export function wallClock(local: string): string {
   const [day, time = "00:00"] = local.split("T");
   const date = new Date(`${day}T00:00:00Z`);
@@ -365,6 +373,5 @@ export function wallClock(local: string): string {
     day: "numeric",
     month: "short",
   });
-  const hour = ((h ?? 0) % 12 || 12).toString();
-  return `${when}, ${hour}:${pad(m ?? 0)} ${(h ?? 0) < 12 ? "am" : "pm"}`;
+  return `${when}, ${pad(h ?? 0)}:${pad(m ?? 0)}`;
 }

@@ -74,6 +74,11 @@ export const en = {
     "How the app looks and which language it shows you, and the currency your organization works in.",
   "prefs.theme.title": "Theme",
   "prefs.theme.body": "Light, dark, or auto to follow your device. Saved in this browser, and it changes straight away.",
+  "prefs.name.title": "Your name",
+  "prefs.name.body": "Your teammates see it on Team and in the activity history, beside {email}.",
+  "prefs.name.field": "Name",
+  "prefs.name.saved": "Saved. Your teammates now see you as {name}.",
+  "prefs.name.cleared": "Name removed. Your teammates see your email.",
   "prefs.language.title": "Language",
   "prefs.language.body":
     "The language of the app's menu and of the pages translated so far. Saved in this browser. Content the AI writes for your brand keeps the brand's own languages.",

@@ -263,6 +263,8 @@ UNSCOPED = {
     "GET /healthz",
     "GET /readyz",
     "GET /api/v1/me",
+    # The person's own name (mos.iam.service.set_own_name): their own row, no tenant data.
+    "PATCH /api/v1/me",
     # The person's own two-step sign-in (mos.iam.two_step): their factors, no tenant data.
     "GET /api/v1/me/two-step",
     "POST /api/v1/me/two-step/reset",

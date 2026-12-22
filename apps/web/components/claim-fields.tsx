@@ -1,4 +1,4 @@
-import { Disclosure, Field, Input, Textarea } from "@mos/ui";
+import { DateInput, Disclosure, Field, Input, Textarea } from "@mos/ui";
 
 interface ClaimDefaults {
   claim_text?: string;
@@ -88,19 +88,17 @@ export function ClaimFields({
             />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field id={`${id}-from`} label="Valid from">
-              <Input
+            <Field id={`${id}-from`} label="Valid from" hint="Leave empty for no limit.">
+              <DateInput
                 id={`${id}-from`}
                 name="valid_from"
-                type="date"
                 defaultValue={defaults.valid_from ?? undefined}
               />
             </Field>
-            <Field id={`${id}-to`} label="Valid to">
-              <Input
+            <Field id={`${id}-to`} label="Valid to" hint="Leave empty for no limit.">
+              <DateInput
                 id={`${id}-to`}
                 name="valid_to"
-                type="date"
                 defaultValue={defaults.valid_to ?? undefined}
               />
             </Field>

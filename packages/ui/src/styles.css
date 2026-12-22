@@ -743,6 +743,14 @@ main table tbody tr + tr {
   border-top: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
 }
 
+/*
+ * An empty date field (DateInput sets data-empty) looks empty in every browser: Safari would
+ * paint today's date in it, which reads as a real value. The date shows again on focus.
+ */
+.mos-date[data-empty="true"]:not(:focus)::-webkit-datetime-edit {
+  color: transparent;
+}
+
 /* Tick boxes and choices in Apple's blue, a touch larger. */
 input[type="checkbox"],
 input[type="radio"] {

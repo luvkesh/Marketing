@@ -64,6 +64,8 @@ export function invitationProblem(code: string | undefined): string {
       return "This invitation has expired. Ask the person who invited you for a new link.";
     case "already_member":
       return "You are already a member of this organization.";
+    case "organization_suspended":
+      return "This business is suspended by the platform, so nobody can join it until it is resumed. Ask the person who invited you.";
     default:
       return "This invitation link is not valid. Check that you copied all of it.";
   }
@@ -246,8 +248,14 @@ export function canGive(rights: readonly string[], mine: ReadonlySet<string>): b
   return rights.every((r) => mine.has(r));
 }
 
-/** What everyone on the team can see: the viewer role's rights. */
+/**
+ * What everyone on the team can see: the viewer role's rights. Every own role holds them too
+ * (the API adds them, `OWN_ROLE_BASE`), because the brand's pages are built on them.
+ */
 const SEE: readonly string[] = ["org.read", "members.read", "brand.read", "company.read", "knowledge.read", "analytics.read"];
+
+/** The rights every own role holds, shown ticked and fixed in the role builder. */
+export const BASE_RIGHTS: readonly string[] = SEE;
 
 /**
  * Ready-made starting points for a new role. Picking one ticks its rights; the person then

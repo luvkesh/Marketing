@@ -175,7 +175,7 @@ chapters:
           - { do: type, target: { label: Message the assistant }, text: "We are a family travel agency in Pune. We want 12 more bookings for our May Goa trip by 15 April. What worries parents most about a May beach trip? Use only our sources. Give three findings, each with its source.", line: 0 }
           - { do: ring, target: { label: Message the assistant }, line: 1 }
           - { do: ring, target: { css: "div.max-w-sm:has-text('Ask anything about your marketing')" }, line: 2 }
-          - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 3 }
+          - { do: ring, target: { css: "div.max-w-sm:has-text('Ask anything about your marketing')" }, line: 3 }
 
   - id: evaluate
     title: { en: "Check what it heard", hi: "जाँचिए, उसने क्या सुना" }

@@ -39,7 +39,11 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .stage.points-only { background: transparent; }
 .logo { position: absolute; left: 120px; top: 96px; height: 40px; }
 .icon { position: absolute; width: 360px; height: 360px; right: 150px; top: 300px;
-  filter: drop-shadow(0 28px 40px rgba(11, 90, 55, .18)); }
+  filter: var(--smooth,) drop-shadow(0 28px 40px rgba(11, 90, 55, .18)); }
+/* A 3D picture is 256 pixels wide and was cut out by hand: drawn larger than that, and
+   larger again in a 4K master, its outline is a staircase. */
+.icon.cutout { --smooth: url(#smooth); }
+.stage.square .icon { --smooth: ; }
 .kicker { position: absolute; left: 120px; top: 250px; font-size: 30px; font-weight: 600; color: var(--gold); letter-spacing: .02em; }
 .title { position: absolute; left: 120px; top: 330px; width: 1150px; font-size: 92px; line-height: 1.08; font-weight: 700; letter-spacing: -.02em; color: var(--green); }
 .card .title { top: 200px; font-size: 80px; }
@@ -95,12 +99,23 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .slot { position: absolute; background: #0c1f17; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16); }
 `;
 
+// Draws the outline again from the picture's own shape, softened and made firm, with the
+// colours beside the edge spread out to fill it.
+const SMOOTH = `<svg width="0" height="0" style="position:absolute"><filter id="smooth" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceGraphic" operator="dilate" radius="1.5" result="spread"/>
+  <feMerge result="full"><feMergeNode in="spread"/><feMergeNode in="SourceGraphic"/></feMerge>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/>
+  <feComponentTransfer result="outline"><feFuncA type="linear" slope="3.2" intercept="-1.25"/></feComponentTransfer>
+  <feComposite in="full" in2="outline" operator="in"/></filter></svg>`;
+// A channel's logo is a drawing with clean edges already.
+const picture = (name) => `<img class="icon${name.startsWith("brand:") ? "" : " cutout"}" src="${icon(name)}">`;
+
 function html(item, spec) {
   const shape = spec.shape ?? "wide";
   switch (item.kind) {
     case "title":
       return `<div class="stage ${shape}${item.kicker ? " series" : ""}"><img class="logo" src="${logo()}">
-        ${item.icon ? `<img class="icon" src="${icon(item.icon)}">` : ""}
+        ${item.icon ? picture(item.icon) : ""}
         ${item.kicker ? `<div class="kicker">${esc(item.kicker)}</div>` : ""}
         <div class="title" id="t">${esc(item.title)}</div>
         <div class="summary" id="s">${esc(item.summary)}</div></div>`;
@@ -109,7 +124,7 @@ function html(item, spec) {
         ${item.next ? `<div class="next" id="n"><b>${esc(item.next.label)}</b>${esc(item.next.title)}</div>` : ""}</div>`;
     case "card":
       return `<div class="stage card" id="stage">
-        ${item.icon ? `<img class="icon" src="${icon(item.icon)}">` : ""}
+        ${item.icon ? picture(item.icon) : ""}
         <div class="title">${esc(item.title)}</div>
         <div class="points">${item.points.map((p, i) => `<div class="point" id="p${i}"><span class="dot"></span>${esc(p)}</div>`).join("")}</div></div>`;
     case "caption":
@@ -138,7 +153,7 @@ async function main() {
   const layout = {};
   const problems = [];
   for (const item of spec.items) {
-    await page.setContent(`<!doctype html><html lang="${spec.lang}"><meta charset="utf-8"><style>${CSS}</style><body>${html(item, spec)}</body></html>`);
+    await page.setContent(`<!doctype html><html lang="${spec.lang}"><meta charset="utf-8"><style>${CSS}</style><body>${SMOOTH}${html(item, spec)}</body></html>`);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() => [...document.images].every((i) => i.complete));
     const file = (suffix = "") => path.join(outDir, `${item.key}${suffix}.png`);

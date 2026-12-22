@@ -56,8 +56,6 @@ chapters:
         say:
           - en: A central bank's study of the collapse named the fault plainly. A lack of separation.
             hi: इस बैंक के डूबने पर एक केंद्रीय बैंक की रिपोर्ट ने ग़लती साफ़ शब्दों में बताई। काम का बँटवारा नहीं था।
-          - en: One person made the deals, and also controlled the side that should have checked him.
-            hi: सौदे करने वाला ही उस हिस्से को भी चला रहा था, जिसे उस पर नज़र रखनी थी।
       - id: oldest-rule
         type: motion
         motion:
@@ -80,18 +78,20 @@ chapters:
               label: { en: One pair of hands, hi: सब एक ही हाथ में }
               text: { en: "You write it, check it and approve it", hi: "आप ही लिखें, जाँचें और मंज़ूर करें" }
               note: { en: "Fast, until the first big mistake", hi: "तेज़, पहली बड़ी ग़लती तक" }
-              line: 0
+              line: 1
             right:
               label: { en: "Make, check, decide", hi: "बनाना, जाँचना, फ़ैसला" }
               text: { en: "Priya makes it. The AI team checks it. You say yes.", hi: "प्रिया बनाती हैं। AI टीम जाँचती है। हाँ आप कहते हैं।" }
               accent: { en: You say yes, hi: हाँ आप कहते हैं }
               note: { en: "Every mistake gets two chances to be caught", hi: "हर ग़लती के पकड़े जाने के दो मौक़े" }
-              line: 1
-            verdict: { text: { en: "Three jobs. Never all in one pair of hands.", hi: "तीन काम। तीनों कभी एक ही हाथ में नहीं।" }, line: 2 }
+              line: 2
+            verdict: { text: { en: "Three jobs. Never all in one pair of hands.", hi: "तीन काम। तीनों कभी एक ही हाथ में नहीं।" }, line: 3 }
             source: "Example team: Sunrise Holidays"
         say:
-          - en: A travel agency is not a bank. But the trap is the same. You write a post and read it five times. Your eyes read what you meant, not what you wrote.
-            hi: ट्रैवल एजेंसी कोई बैंक नहीं है। पर जाल वही है। आप एक पोस्ट लिखते हैं और उसे पाँच बार पढ़ते हैं। आपकी आँखें वह पढ़ती हैं जो आप कहना चाहते थे, वह नहीं जो आपने लिखा।
+          - en: A travel agency is not a bank. But the trap is the same.
+            hi: ट्रैवल एजेंसी कोई बैंक नहीं है। पर जाल वही है।
+          - en: You write a post and read it five times. Your eyes read what you meant, not what you wrote.
+            hi: आप एक पोस्ट लिखते हैं और उसे पाँच बार पढ़ते हैं। आपकी आँखें वह पढ़ती हैं जो आप कहना चाहते थे, वह नहीं जो आपने लिखा।
             say_as: { read: present }
           - en: So split three jobs. At Sunrise Holidays, Priya makes the work. The AI team checks it. And you give the final yes.
             hi: इसलिए तीन काम बाँटिए। Sunrise Holidays में पोस्ट प्रिया बनाती हैं। AI टीम उसे जाँचती है। और आख़िरी हाँ आप देते हैं।

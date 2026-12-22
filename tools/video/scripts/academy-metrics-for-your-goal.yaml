@@ -132,16 +132,16 @@ chapters:
             steps:
               - { icon: wallet, title: { en: Budget, hi: बजट }, value: "₹60,000", line: 0 }
               - { icon: message-circle, title: { en: "Enquiries, ₹500 each", hi: "पूछताछ, ₹500 की एक" }, value: "120", line: 1 }
-              - { icon: badge-check, title: { en: "Bookings, if 1 in 4", hi: "बुकिंग, अगर 4 में 1" }, value: "30", line: 1 }
+              - { icon: badge-check, title: { en: "Bookings, if 1 in 4", hi: "बुकिंग, अगर 4 में 1" }, value: "30", line: 2 }
               - { icon: banknote-arrow-up, title: { en: "Revenue, ₹45,000 each", hi: "कमाई, ₹45,000 की एक" }, value: "₹13,50,000", best: true, line: 3 }
             source: "Example rate and price"
         say:
           - en: Now put numbers on them. The budget is sixty thousand rupees.
             hi: अब इनमें आँकड़े भरिए। बजट है साठ हज़ार रुपये।
-          - en: If one enquiry in four books, an example rate, thirty bookings need a hundred and twenty enquiries.
-            hi: मान लीजिए, चार में से एक पूछताछ बुकिंग बनती है। तो तीस बुकिंग के लिए एक सौ बीस पूछताछ चाहिए।
-          - en: So on that budget, each enquiry can cost five hundred rupees at most.
-            hi: यानी इस बजट में, हर पूछताछ ज़्यादा से ज़्यादा पाँच सौ रुपये की पड़ सकती है।
+          - en: If each enquiry costs five hundred rupees at most, that budget brings a hundred and twenty of them.
+            hi: अगर हर पूछताछ ज़्यादा से ज़्यादा पाँच सौ रुपये की पड़े, तो इस बजट में एक सौ बीस पूछताछ आएँगी।
+          - en: If one in four books, an example rate, there are your thirty bookings.
+            hi: मान लीजिए, चार में से एक पूछताछ बुकिंग बनती है। तो ये रहीं आपकी तीस बुकिंग।
           - en: And thirty bookings at about forty five thousand rupees each, an example price, is thirteen and a half lakh rupees.
             hi: और तीस बुकिंग, क़रीब पैंतालीस हज़ार रुपये की एक, यह भी उदाहरण का दाम है, यानी साढ़े तेरह लाख रुपये।
 

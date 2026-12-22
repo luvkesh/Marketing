@@ -178,20 +178,23 @@ chapters:
             title: { en: "Ask where you stand, before you change it", hi: "बदलने से पहले पूछिए, अभी स्थिति क्या है" }
             handle: AutoGrow X
             messages:
-              - { from: us, text: { en: "Show my AI permission level for each kind of work. What is waiting for my approval, and since when? Change nothing: give me the link to AI permissions.", hi: "हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ। मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत: मुझे AI permissions का लिंक दो।" }, time: "9:10", line: 0 }
-              - { from: them, text: { en: "Sunrise Holidays is at Suggest only for all work. No kind of work has its own level. Nothing is waiting for your approval.", hi: "Sunrise Holidays सारे काम के लिए Suggest only पर है। किसी काम का अपना अलग लेवल नहीं है। आपकी मंज़ूरी के लिए कुछ नहीं रुका।" }, time: "9:10", line: 2 }
-              - { from: them, text: { en: "I cannot change a level. Open AI permissions to do it yourself.", hi: "मैं लेवल नहीं बदल सकता। इसे ख़ुद बदलने के लिए AI permissions खोलिए।" }, time: "9:10", line: 3 }
+              - { from: us, text: { en: "Show my AI permission level for each kind of work.", hi: "हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ।" }, time: "9:10", line: 1 }
+              - { from: us, text: { en: "What is waiting for my approval, and since when? Change nothing: give me the link.", hi: "मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत: मुझे लिंक दो।" }, time: "9:10", line: 2 }
+              - { from: them, text: { en: "Suggest only, for all work. Nothing is waiting for your approval.", hi: "सारे काम के लिए Suggest only। आपकी मंज़ूरी के लिए कुछ नहीं रुका।" }, time: "9:10", line: 3 }
+              - { from: them, text: { en: "I cannot change a level. Open AI permissions to do it yourself.", hi: "मैं लेवल नहीं बदल सकता। इसे ख़ुद बदलने के लिए AI permissions खोलिए।" }, time: "9:10", line: 4 }
             callouts:
-              - { icon: search, text: { en: "Not “can the AI do more?”", hi: "यह नहीं: “क्या AI और कर सकता है?”" }, line: 1 }
-              - { icon: shield-check, text: { en: "Ask reads your settings. It never changes them.", hi: "Ask आपकी सेटिंग पढ़ता है। बदलता कभी नहीं।" }, accent: { en: never changes them, hi: बदलता कभी नहीं }, line: 3 }
+              - { icon: search, text: { en: "Not “can the AI do more?”", hi: "यह नहीं: “क्या AI और कर सकता है?”" }, line: 0 }
+              - { icon: shield-check, text: { en: "Ask reads your settings. It never changes them.", hi: "Ask आपकी सेटिंग पढ़ता है। बदलता कभी नहीं।" }, accent: { en: never changes them, hi: बदलता कभी नहीं }, line: 4 }
             source: "Example chat on Ask"
         say:
-          - en: Before you raise anything, ask where you stand. On Ask, type this. Show my AI permission level for each kind of work. What is waiting for my approval, and since when? Change nothing, and give me the link.
-            hi: कुछ भी बढ़ाने से पहले पूछिए कि अभी स्थिति क्या है। Ask पर यह लिखिए। हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ। मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत, और मुझे लिंक दो।
-            speak: { hi: "कुछ भी बढ़ाने से पहले पूछिए कि अभी स्थिति क्या है। आस्क पर यह लिखिए। हर तरह के काम के लिए मेरा ए आई परमिशन लेवल दिखाओ। मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत, और मुझे लिंक दो।" }
-          - en: Do not ask, can the AI do more? That gets you a pep talk.
-            hi: यह मत पूछिए कि क्या AI और कर सकता है। उस पर बस मीठी-मीठी बातें मिलेंगी।
-            speak: { hi: "यह मत पूछिए कि क्या ए आई और कर सकता है। उस पर बस मीठी-मीठी बातें मिलेंगी।" }
+          - en: Before you raise anything, do not ask, can the AI do more? That gets you a pep talk.
+            hi: कुछ भी बढ़ाने से पहले यह मत पूछिए कि क्या AI और कर सकता है। उस पर बस मीठी-मीठी बातें मिलेंगी।
+            speak: { hi: "कुछ भी बढ़ाने से पहले यह मत पूछिए कि क्या ए आई और कर सकता है। उस पर बस मीठी-मीठी बातें मिलेंगी।" }
+          - en: Ask where you stand. On Ask, type this. Show my AI permission level for each kind of work.
+            hi: पूछिए कि अभी स्थिति क्या है। Ask पर यह लिखिए। हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ।
+            speak: { hi: "पूछिए कि अभी स्थिति क्या है। आस्क पर यह लिखिए। हर तरह के काम के लिए मेरा ए आई परमिशन लेवल दिखाओ।" }
+          - en: What is waiting for my approval, and since when? Change nothing, and give me the link.
+            hi: मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत, और मुझे लिंक दो।
           - en: In this example, the answer is plain. Suggest only, everywhere.
             hi: इस उदाहरण में जवाब साफ़ है। हर जगह Suggest only।
             speak: { hi: "इस उदाहरण में जवाब साफ़ है। हर जगह सजेस्ट ओनली।" }

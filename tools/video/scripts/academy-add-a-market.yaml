@@ -52,14 +52,16 @@ chapters:
             suffix: { en: "%", hi: "%" }
             label: { en: "prefer to buy when the information is in their own language", hi: "तब ख़रीदना पसंद करते हैं जब जानकारी उनकी अपनी भाषा में हो" }
             accent: { en: their own language, hi: अपनी भाषा }
-            line: 0
+            line: 1
             bars:
-              - { label: { en: "Prefer information in their own language", hi: "अपनी भाषा में जानकारी पसंद" }, value: 76, text: { en: "76%", hi: "76%" }, best: true, line: 0 }
-              - { label: { en: "Never buy from websites in other languages", hi: "दूसरी भाषा की वेबसाइट से कभी नहीं ख़रीदते" }, value: 40, text: { en: "40%", hi: "40%" }, line: 2 }
+              - { label: { en: "Prefer information in their own language", hi: "अपनी भाषा में जानकारी पसंद" }, value: 76, text: { en: "76%", hi: "76%" }, best: true, line: 2 }
+              - { label: { en: "Never buy from websites in other languages", hi: "दूसरी भाषा की वेबसाइट से कभी नहीं ख़रीदते" }, value: 40, text: { en: "40%", hi: "40%" }, line: 3 }
             source: "CSA Research, Can't Read, Won't Buy, July 2020"
         say:
-          - en: Does language really decide a sale? In one large survey, seventy six percent preferred to buy when the information was in their own language.
-            hi: क्या भाषा सच में बिक्री तय करती है? एक बड़े सर्वे में, छिहत्तर प्रतिशत लोगों ने कहा कि वे तब ख़रीदना पसंद करते हैं जब जानकारी उनकी अपनी भाषा में हो।
+          - en: Does language really decide a sale?
+            hi: क्या भाषा सच में बिक्री तय करती है?
+          - en: In one large survey, seventy six percent preferred to buy when the information was in their own language.
+            hi: एक बड़े सर्वे में, छिहत्तर प्रतिशत लोगों ने कहा कि वे तब ख़रीदना पसंद करते हैं जब जानकारी उनकी अपनी भाषा में हो।
           - en: CSA Research asked more than eight thousand seven hundred people, in twenty nine countries.
             hi: CSA Research ने उनतीस देशों के आठ हज़ार सात सौ से ज़्यादा लोगों से पूछा था।
             speak: { en: "C.S.A. Research asked more than eight thousand seven hundred people, in twenty nine countries.", hi: "सी एस ए रिसर्च ने उनतीस देशों के आठ हज़ार सात सौ से ज़्यादा लोगों से पूछा था।" }

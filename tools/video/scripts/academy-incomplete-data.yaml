@@ -61,8 +61,20 @@ chapters:
             say_as: { row: line }
           - en: The daily figures did not say, data missing. They just came out lower.
             hi: रोज़ के आँकड़ों ने यह नहीं कहा कि डेटा अधूरा है। वे बस कम निकले।
-          - en: That is the most dangerous thing data can do. Look complete, when it is not!
-            hi: डेटा की सबसे ख़तरनाक हरकत यही है। पूरा दिखना, जबकि वह पूरा नहीं है!
+      - id: looks-complete
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The real danger", hi: "असली ख़तरा" }
+            lines:
+              - { text: { en: "The most dangerous thing data can do?", hi: "डेटा की सबसे ख़तरनाक हरकत?" }, line: 0 }
+              - { text: { en: "Look complete.", hi: "पूरा दिखना।" }, accent: { en: Look complete, hi: पूरा दिखना }, line: 1 }
+        say:
+          - en: And that is the most dangerous thing data can do.
+            hi: और डेटा की सबसे ख़तरनाक हरकत यही है।
+          - en: Look complete, when it is not!
+            hi: पूरा दिखना, जबकि वह पूरा नहीं है!
       - id: fake-zero
         type: motion
         motion:
@@ -290,8 +302,23 @@ chapters:
           - en: And when an account goes stale, the warning travels with the number. This value may be out of date.
             hi: और जब कोई अकाउंट पुराना पड़ जाए, तो चेतावनी आँकड़े के साथ चलती है। This value may be out of date, यानी यह आँकड़ा पुराना हो सकता है।
             speak: { hi: "और जब कोई अकाउंट पुराना पड़ जाए, तो चेतावनी आँकड़े के साथ चलती है। दिस वैल्यू मे बी आउट ऑफ़ डेट, यानी यह आँकड़ा पुराना हो सकता है।" }
-          - en: See that, and do not decide on that number yet. Fix the sync first. Then ask again.
-            hi: यह दिखे, तो उस आँकड़े पर अभी फ़ैसला मत कीजिए। पहले सिंक ठीक कीजिए। फिर दोबारा पूछिए।
+      - id: when-stale
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "When you see that warning", hi: "यह चेतावनी दिखे, तो" }
+            lines:
+              - { text: { en: "Do not decide yet.", hi: "अभी फ़ैसला नहीं।" }, accent: { en: Do not decide, hi: फ़ैसला नहीं }, line: 0 }
+              - { text: { en: "Fix the sync first.", hi: "पहले सिंक ठीक कीजिए।" }, line: 1 }
+              - { text: { en: "Then ask again.", hi: "फिर दोबारा पूछिए।" }, small: true, line: 2 }
+        say:
+          - en: See that, and do not decide on that number yet.
+            hi: यह दिखे, तो उस आँकड़े पर अभी फ़ैसला मत कीजिए।
+          - en: Fix the sync first.
+            hi: पहले सिंक ठीक कीजिए।
+          - en: Then ask again.
+            hi: फिर दोबारा पूछिए।
       - id: monday
         type: motion
         motion:

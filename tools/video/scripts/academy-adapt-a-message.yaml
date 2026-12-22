@@ -50,14 +50,16 @@ chapters:
             suffix: { en: "%", hi: "%" }
             label: { en: "prefer content in their own language, even if it is poor quality", hi: "अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो" }
             accent: { en: even if it is poor quality, hi: भले उसकी क्वालिटी कमज़ोर हो }
-            line: 0
+            line: 1
             bars:
-              - { label: { en: "Prefer their language, even if poor quality", hi: "अपनी भाषा पसंद, भले क्वालिटी कमज़ोर हो" }, value: 65, text: { en: "65%", hi: "65%" }, best: true, line: 0 }
-              - { label: { en: "Want product reviews in their language", hi: "प्रोडक्ट रिव्यू अपनी भाषा में चाहते हैं" }, value: 73, text: { en: "73%", hi: "73%" }, line: 1 }
+              - { label: { en: "Prefer their language, even if poor quality", hi: "अपनी भाषा पसंद, भले क्वालिटी कमज़ोर हो" }, value: 65, text: { en: "65%", hi: "65%" }, best: true, line: 1 }
+              - { label: { en: "Want product reviews in their language", hi: "प्रोडक्ट रिव्यू अपनी भाषा में चाहते हैं" }, value: 73, text: { en: "73%", hi: "73%" }, line: 2 }
             source: "CSA Research, Can't Read, Won't Buy, July 2020"
         say:
-          - en: And still, you cannot skip the second language. Sixty five percent, in that same study, prefer content in their own language, even when its quality is poor.
-            hi: फिर भी, आप दूसरी भाषा छोड़ नहीं सकते। उसी स्टडी में, पैंसठ प्रतिशत लोग अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो।
+          - en: And still, you cannot skip the second language.
+            hi: फिर भी, आप दूसरी भाषा छोड़ नहीं सकते।
+          - en: Sixty five percent, in that same study, prefer content in their own language, even when its quality is poor.
+            hi: उसी स्टडी में, पैंसठ प्रतिशत लोग अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो।
             say_as: { content: noun }
           - en: And seventy three percent want reviews in their language.
             hi: और तिहत्तर प्रतिशत रिव्यू अपनी भाषा में चाहते हैं।

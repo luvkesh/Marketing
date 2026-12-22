@@ -513,7 +513,10 @@ function CampaignCard({
           </ul>
         ) : null}
         {canPlan ? (
-        <CampaignActions panels={panels} initial={editing ? "edit" : undefined}>
+        <CampaignActions
+          // A link to ?edit= keeps this on the page, and its open panel is picked only when first drawn.
+          key={editing ? "editing" : "shown"}
+          panels={panels} initial={editing ? "edit" : undefined}>
           {isOpen(c) && !editing ? (
             <Link href={editHref} className="camp-pill">
               <Pencil aria-hidden />

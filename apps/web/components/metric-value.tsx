@@ -30,7 +30,7 @@ function Chip({ id, tone }: { id: "estimated" | "forecast" | "proxy" | "provisio
 
 /**
  * One number in the MetricValue envelope (UI_UX_DESIGN_SYSTEM.md §5). Unavailable values
- * render as "—" with their reason, never as 0; demo numbers always carry the badge. The
+ * render as "—" with their reason, never as 0; demo numbers always carry the badge (a "—" does not). The
  * estimated, forecast, stand-in (proxy) and may-still-change (provisional) chips use plain
  * words and keep the platform's term a hover, focus or tap away.
  */
@@ -49,7 +49,7 @@ export function MetricValue({
   const t = treatment(unavailable ? "unavailable" : classification);
   const why = reason ? plainReason(reason) : null;
   return (
-    <span className="group inline-flex flex-wrap items-baseline gap-2">
+    <span className="group inline-flex min-w-0 max-w-full flex-wrap items-baseline gap-2">
       {unavailable ? (
         <span className={cn("text-fg-muted", size === "lg" ? "text-3xl font-semibold" : "")} title={why ?? "Unavailable"}>
           <span aria-hidden="true">—</span>
@@ -57,7 +57,8 @@ export function MetricValue({
         </span>
       ) : (
         <span
-          className={cn("tabular-nums", size === "lg" ? "text-3xl font-semibold" : "font-medium", t.className)}
+          // A big figure wider than its cell breaks rather than running into the next one.
+          className={cn("tabular-nums", size === "lg" ? "max-w-full text-3xl font-semibold wrap-anywhere" : "font-medium", t.className)}
           title={t.title}
           data-classification={classification}
         >
@@ -71,7 +72,8 @@ export function MetricValue({
       ) : null}
       {!unavailable && t.chip ? <Chip id={t.chip} tone="info" /> : null}
       {provisional ? <Chip id="provisional" tone="info" /> : null}
-      {realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+      {/* A "—" has no number to mark; the page or section badge already says it is demo. */}
+      {!unavailable && realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
     </span>
   );
 }

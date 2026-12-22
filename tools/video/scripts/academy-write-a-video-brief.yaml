@@ -9,6 +9,7 @@ summary:
   en: "AI films exactly what you write. Learn the four parts of a video brief (one idea, the hook, the scenes, the ending), write them in AutoGrow X's Video maker, and watch its checks catch a wordy hook and a video that runs short, before anything is made."
   hi: "AI ठीक वही फ़िल्माता है जो आप लिखते हैं। वीडियो ब्रीफ़ के चार हिस्से सीखिए (एक आइडिया, हुक, सीन, अंत), उन्हें AutoGrow X के Video maker में लिखिए, और देखिए कि उसकी जाँच कुछ भी बनने से पहले लंबा हुक और छोटा पड़ता वीडियो कैसे पकड़ती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: fenrir

@@ -10,6 +10,7 @@ summary:
   en: "You cannot pay Google to rank you higher, so clear what stands in your own way. AutoGrow X reads your site and checks every page for fifteen kinds of problem. Learn to start a read safely, sort the findings by how much they matter, spot two findings with one cause, draft the fix, and prove it with the next read."
   hi: "आप गूगल को पैसे देकर ऊपर नहीं आ सकते, इसलिए अपने ही रास्ते की रुकावटें हटाइए। AutoGrow X आपकी साइट पढ़ता है और हर पेज को पंद्रह तरह की दिक़्क़तों के लिए जाँचता है। सीखिए कि साइट को सुरक्षित तरीक़े से कैसे पढ़वाएँ, नतीजों को उनकी गंभीरता से कैसे छाँटें, एक ही वजह वाली दो दिक़्क़तें कैसे पहचानें, सुधार का ड्राफ़्ट कैसे बनाएँ, और अगली बार पढ़वाकर उसे साबित कैसे करें।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-site-health
 music: bright
 narrator: aoede

@@ -8,6 +8,7 @@ summary:
   en: "A pasted post gives itself away. Write the brief once, keep the facts in one main version, and give each channel its own telling. See Instagram's own limits counted live in AutoGrow X's Studio, and learn what to check before you approve each version."
   hi: "कॉपी-पेस्ट की हुई पोस्ट ख़ुद अपनी पोल खोल देती है। ब्रीफ़ एक बार लिखिए, तथ्य एक मुख्य वर्शन में रखिए, और हर चैनल को उसका अपना अंदाज़ दीजिए। AutoGrow X के Studio में इंस्टाग्राम की अपनी सीमाएँ लिखते-लिखते गिनती हुई देखिए, और सीखिए कि हर वर्शन को मंज़ूरी देने से पहले क्या जाँचना है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-two-posts
 music: upbeat
 narrator: michael
@@ -93,8 +94,7 @@ chapters:
             kicker: { en: "Instagram's own rulebook", hi: "इंस्टाग्राम की अपनी नियम-पुस्तिका" }
             title: { en: "One caption can hold at most", hi: "एक कैप्शन में ज़्यादा से ज़्यादा" }
             value: 2200
-            suffix: { en: "\u00A0characters", hi: "\u00A0अक्षर" }
-            label: { en: "30 hashtags and 20 @ tags. The facts never change.", hi: "30 हैशटैग और 20 @ टैग। तथ्य कभी नहीं बदलते।" }
+            label: { en: "characters, 30 hashtags and 20\u00A0@\u00A0tags. The facts never change.", hi: "अक्षर, 30 हैशटैग और 20\u00A0@\u00A0टैग। तथ्य कभी नहीं बदलते।" }
             accent: { en: "The facts never change", hi: "तथ्य कभी नहीं बदलते" }
             source: "Meta for Developers, IG User Media reference"
             line: 0

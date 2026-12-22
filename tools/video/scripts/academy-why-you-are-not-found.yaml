@@ -9,6 +9,7 @@ summary:
   en: "Google's own guide says it does not guarantee to crawl, index or serve your page. Learn the three stages every page must pass, turn them into three plain questions, ask AI which one is failing and what would prove it, and see the proof in the Health check on the Website page of AutoGrow X."
   hi: "गूगल की अपनी गाइड कहती है कि वह आपके पेज को क्रॉल, इंडेक्स या सर्व करने की गारंटी नहीं देता। वे तीन पड़ाव सीखिए जिनसे हर पेज को गुज़रना होता है, उन्हें तीन सीधे सवालों में बदलिए, AI से पूछिए कि कौन-सा पड़ाव अटका है और उसका सबूत क्या होगा, और वह सबूत AutoGrow X के Website पेज के Health check में देखिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-site-health
 music: bright
 narrator: heart

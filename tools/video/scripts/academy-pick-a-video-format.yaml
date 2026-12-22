@@ -9,6 +9,7 @@ summary:
   en: "The job picks the format. Give AI the goal, the viewer and the next step, judge the video it suggests and its reasons, and set the length and sizes in AutoGrow X's Video maker, made once and cut for Shorts, Reels and posts."
   hi: "फ़ॉर्मैट वीडियो के काम से तय होता है। AI को लक्ष्य, दर्शक और अगला क़दम बताइए, उसके सुझाए वीडियो और उसकी वजहों को परखिए, और AutoGrow X के Video maker में लंबाई और साइज़ भरिए: वीडियो एक बार बनता है और शॉर्ट्स, रील्स और पोस्ट के लिए कटता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: upbeat
 narrator: aoede

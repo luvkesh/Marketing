@@ -10,6 +10,7 @@ summary:
   hi: "ओबामा के चुनाव अभियान की टीम को साइन-अप पेज के लिए एक वीडियो पसंद था। पेज परखा गया, तो हर वीडियो हर तस्वीर से पीछे रहा। इसलिए लैंडिंग पेज को पसंद से मत परखिए। Studio में काम अपनी AI टीम को सौंपिए, फिर ड्राफ़्ट पर तीन जाँचें कीजिए: वादा, तथ्य, एक क़दम।"
 title_say_as: { live: on-air }
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-landing-page
 music: bright
 narrator: bella

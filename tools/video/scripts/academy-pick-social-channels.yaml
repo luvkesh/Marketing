@@ -9,6 +9,7 @@ summary:
   en: "A chain of almost 900 pubs closed every social account in one day. You do not need to go that far, but you do need to choose. Give each channel a job, ask AI for the few that fit your customer, goal and hours (and the ones to skip), then approve the plan on the Strategy page in AutoGrow X."
   hi: "क़रीब 900 पब वाली एक चेन ने एक ही दिन में अपने सारे सोशल अकाउंट बंद कर दिए। आपको इतनी दूर नहीं जाना, पर चुनना ज़रूर है। हर चैनल को एक काम दीजिए, AI से वे गिने-चुने चैनल पूछिए जो आपके ग्राहक, लक्ष्य और समय से मेल खाते हैं (और वे भी जिन्हें छोड़ना है), फिर AutoGrow X के Strategy पेज पर योजना को मंज़ूरी दीजिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-channel-plan
 music: upbeat
 narrator: bella
@@ -29,8 +30,7 @@ chapters:
             title: { en: "It quit social media in one day", hi: "एक ही दिन में सोशल मीडिया छोड़ दिया" }
             value: 900
             prefix: { en: "almost ", hi: "क़रीब " }
-            suffix: { en: "\u00A0pubs", hi: "\u00A0पब" }
-            label: { en: "Every Facebook, Instagram and Twitter account, closed", hi: "हर फ़ेसबुक, इंस्टाग्राम और ट्विटर अकाउंट बंद" }
+            label: { en: "pubs. Every Facebook, Instagram and Twitter account, closed", hi: "पब। हर फ़ेसबुक, इंस्टाग्राम और ट्विटर अकाउंट बंद" }
             accent: { en: closed, hi: बंद }
             source: "AFP in Business Standard, 16 April 2018"
             line: 0

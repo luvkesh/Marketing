@@ -136,8 +136,10 @@ chapters:
           - { do: ring, target: { text: "The AI follows only confirmed sections", exact: false }, line: 0 }
           - { do: scroll, target: { text: Prohibited terminology, exact: true }, line: 1 }
           - { do: click, target: { text: Prohibited terminology, exact: true }, line: 1 }
-          - { do: zoom, target: { label: Prohibited terminology guideline }, scale: 1.4, line: 1 }
-          - { do: ring, target: { label: Prohibited terminology guideline }, line: 1 }
+          # On the section's name, which brings its whole card into the wide film's close-up. The
+          # box of words is as wide as the page: aimed at it, the phone films' camera would
+          # travel past the four words while they are said.
+          - { do: zoom, target: { text: Prohibited terminology, exact: true }, scale: 1.4, line: 1 }
       - id: weak-strong
         type: motion
         motion:

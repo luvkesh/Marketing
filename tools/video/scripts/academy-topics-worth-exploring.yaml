@@ -203,7 +203,7 @@ chapters:
         steps:
           - { do: zoom, target: { label: "How relevant is it to the brand?" }, scale: 1.2, line: 0 }
           - { do: select, target: { label: "How relevant is it to the brand?" }, option: A little relevant, line: 1 }
-          - { do: ring, target: { text: "It has a page: see above.", exact: true }, line: 1 }
+          - { do: ring, target: { role: heading, name: goa monsoon packages }, line: 1 }
           - { do: ring, target: { testid: trend-page }, line: 2 }
           - { do: ring, target: { text: Brief drafted, exact: true }, line: 2 }
       - id: caught

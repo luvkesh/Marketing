@@ -119,16 +119,24 @@ chapters:
         route: /videos/new
         caption: { en: "Video maker: AI plans it, or you do", hi: "Video maker: योजना AI बनाए, या आप" }
         say:
-          - en: In AutoGrow X, open Video maker, and Plan a video. Give the AI a name and one idea, and it plans the video for you.
-            hi: AutoGrow X में Video maker खोलिए, और Plan a video। AI को एक नाम और एक आइडिया दीजिए, और वह पूरे वीडियो की योजना बना देता है।
-            speak: { hi: "ऑटोग्रो एक्स में वीडियो मेकर खोलिए, और प्लान अ वीडियो। ए आई को एक नाम और एक आइडिया दीजिए, और वह पूरे वीडियो की योजना बना देता है।" }
-          - en: To judge its plan, you need to know what a good one holds. So open Or write the plan yourself.
-            hi: उसकी योजना परखने के लिए आपको पता होना चाहिए कि अच्छी योजना में क्या होता है। इसलिए Or write the plan yourself खोलिए।
-            speak: { hi: "उसकी योजना परखने के लिए आपको पता होना चाहिए कि अच्छी योजना में क्या होता है। इसलिए ऑर राइट द प्लान योरसेल्फ़ खोलिए।" }
+          - en: In AutoGrow X, open Video maker, and Plan a video.
+            hi: AutoGrow X में Video maker खोलिए, और Plan a video।
+            speak: { hi: "ऑटोग्रो एक्स में वीडियो मेकर खोलिए, और प्लान अ वीडियो।" }
+          - en: Give the AI a name and one idea, and it plans the video for you.
+            hi: AI को एक नाम और एक आइडिया दीजिए, और वह पूरे वीडियो की योजना बना देता है।
+            speak: { hi: "ए आई को एक नाम और एक आइडिया दीजिए, और वह पूरे वीडियो की योजना बना देता है।" }
+          - en: To judge its plan, you need to know what a good one holds.
+            hi: उसकी योजना परखने के लिए आपको पता होना चाहिए कि अच्छी योजना में क्या होता है।
+          - en: So open Or write the plan yourself.
+            hi: इसलिए Or write the plan yourself खोलिए।
+            speak: { hi: "इसलिए ऑर राइट द प्लान योरसेल्फ़ खोलिए।" }
         steps:
-          - { do: ring, target: { role: button, name: Plan it for me }, line: 0 }
-          - { do: click, target: { text: "Or write the plan yourself" }, line: 1 }
-          - { do: scroll, target: { css: "#idea" }, line: 1 }
+          - { do: zoom, target: { css: "#ai_title" }, scale: 1.25, line: 0 }
+          - { do: ring, target: { css: "#ai_idea" }, line: 1 }
+          - { do: ring, target: { role: button, name: Plan it for me }, line: 1 }
+          - { do: zoom, target: { text: "Or write the plan yourself" }, scale: 1.4, line: 2 }
+          - { do: click, target: { text: "Or write the plan yourself" }, line: 3 }
+          - { do: scroll, target: { css: "#idea" }, line: 3 }
       - id: plan-idea
         type: app
         # Off camera: the sizes the last lesson chose, so the form matches the brief from its first picture.
@@ -280,19 +288,22 @@ chapters:
           - { do: scroll, target: { text: "shots to film" } }
         caption: { en: "No Fix left: the plan can be made", hi: "कोई Fix नहीं बचा: योजना बन सकती है" }
         say:
-          - en: Save again. Every Fix is gone, and only a tip is left. So the Make the video button appears. Press it only when you are ready, and the AI films each shot from your words.
-            hi: फिर से सेव कीजिए। हर Fix हट गया, बस एक सुझाव बचा है। अब Make the video बटन आ जाता है। इसे तभी दबाइए जब आप तैयार हों, और AI आपके शब्दों से हर शॉट फ़िल्माता है।
-            speak: { hi: "फिर से सेव कीजिए। हर फ़िक्स हट गया, बस एक सुझाव बचा है। अब मेक द वीडियो बटन आ जाता है। इसे तभी दबाइए जब आप तैयार हों, और ए आई आपके शब्दों से हर शॉट फ़िल्माता है।" }
+          - en: Save again. Every Fix is gone, and only a tip is left.
+            hi: फिर से सेव कीजिए। हर Fix हट गया, बस एक सुझाव बचा है।
+            speak: { hi: "फिर से सेव कीजिए। हर फ़िक्स हट गया, बस एक सुझाव बचा है।" }
+          - en: So the Make the video button appears. Press it only when you are ready, and the AI films each shot from your words.
+            hi: अब Make the video बटन आ जाता है। इसे तभी दबाइए जब आप तैयार हों, और AI आपके शब्दों से हर शॉट फ़िल्माता है।
+            speak: { hi: "अब मेक द वीडियो बटन आ जाता है। इसे तभी दबाइए जब आप तैयार हों, और ए आई आपके शब्दों से हर शॉट फ़िल्माता है।" }
           - en: The video is made once, and cut to each size you ticked. The cuts go to your Media library. Nothing is posted until it is approved, like any other post.
             hi: वीडियो एक बार बनता है, और हर टिक किए साइज़ में कटता है। हर कट आपकी Media library में जाता है। मंज़ूरी के बिना कुछ भी पोस्ट नहीं होता, बाक़ी पोस्ट की तरह।
             speak: { hi: "वीडियो एक बार बनता है, और हर टिक किए साइज़ में कटता है। हर कट आपकी मीडिया लाइब्रेरी में जाता है। मंज़ूरी के बिना कुछ भी पोस्ट नहीं होता, बाक़ी पोस्ट की तरह।" }
         steps:
           - { do: zoom, target: { testid: video-findings }, scale: 1.3, line: 0 }
-          - { do: ring, target: { text: "shots to film" }, line: 0 }
-          - { do: ring, target: { role: button, name: Make the video }, line: 0 }
-          - { do: zoom, scale: 1 }
-          - { do: scroll, target: { css: "fieldset:has(input[name='formats'])" } }
-          - { do: ring, target: { css: "fieldset:has(input[name='formats'])" }, line: 1 }
+          - { do: ring, target: { testid: video-findings }, line: 0 }
+          - { do: ring, target: { role: button, name: Make the video }, line: 1 }
+          - { do: scroll, target: { css: "fieldset:has(input[name='formats'])" }, line: 2 }
+          - { do: zoom, target: { css: "fieldset:has(input[name='formats'])" }, scale: 1.25, line: 2 }
+          - { do: ring, target: { css: "fieldset:has(input[name='formats'])" }, line: 2 }
       - id: remember
         type: motion
         motion:

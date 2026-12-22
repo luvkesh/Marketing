@@ -8,6 +8,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from mos.ads import campaigns as ad_campaigns
 from mos.api.deps import BrandScope, Maker, Store, brand_scope, require
 from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
@@ -318,6 +319,10 @@ async def revoke(
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         row = await service.get_account(session, s.brand_id, account_id)
+        # An ad account is not let go while a campaign on it may spend (409
+        # ``campaigns_running``): nothing here could pause it afterwards.
+        if row.status != "revoked":
+            await ad_campaigns.keeps_account(session, row)
         outcome = await service.revoke(
             session, s.ctx, store, tokens, row, idempotency_key=body.idempotency_key
         )

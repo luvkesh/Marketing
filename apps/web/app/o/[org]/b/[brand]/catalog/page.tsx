@@ -203,7 +203,7 @@ export default async function Catalog({
               <Field id="category" label="Category (optional)">
                 <Input id="category" name="category" maxLength={200} />
               </Field>
-              <div className="grid grid-cols-[5rem_1fr_1fr] gap-3">
+              <div className="grid grid-cols-[7.5rem_1fr_1fr] gap-3">
                 <Field id="currency" label="Currency">
                   <CurrencyPicker id="currency" name="currency" defaultValue={currency} />
                 </Field>

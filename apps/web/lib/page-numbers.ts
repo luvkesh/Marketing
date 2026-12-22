@@ -4,6 +4,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 
+import { plainReason } from "./comparisons";
 import { formatMetric } from "./metrics";
 
 export type PageAccount = Schemas["PageAccountOut"];
@@ -62,7 +63,21 @@ export function windowValue(v: Value): { text: string; available: boolean } {
     const text = formatMetric(v.value, v.unit, v.currency ?? null);
     return { text: v.provisional ? `${text} (may still change)` : text, available: true };
   }
-  return { text: v.reason ?? "Not available.", available: false };
+  return { text: missingText(v.reason), available: false };
+}
+
+/**
+ * Why a window has no number, in plain words: the measurement engine's reasons name its
+ * inputs ("missing input: page_clicks (1 of 28 rows)"), and a person never sees those keys.
+ */
+export function missingText(reason: string | null | undefined): string {
+  const m = reason?.match(/^missing input: \S+ \((\d+) of (\d+) rows\)$/);
+  if (m) {
+    const [, missing, all] = m;
+    return `Not enough data yet: ${missing} of these ${all} days ${missing === "1" ? "has" : "have"} no numbers.`;
+  }
+  if (!reason) return "Not available.";
+  return /\b[a-z]+_[a-z0-9_]+\b/.test(reason) ? "Not available for these days." : plainReason(reason);
 }
 
 /** "Reads 3 of 25 pages." */
@@ -78,4 +93,32 @@ export function offered(found: SitePageAccounts): { account: PageAccount; linked
     ...found.accounts.map((account) => ({ account, linked: true })),
     ...found.choices.filter((c) => !linked.has(c.id)).map((account) => ({ account, linked: false })),
   ];
+}
+
+/**
+ * The brand's page numbers accounts that are not offered for a site, each with why: the API
+ * offers only those whose property is the site's address (a Search Console property of
+ * another site, or an ID that is not an address, reads none of its pages).
+ */
+export function cannotRead(
+  found: SitePageAccounts,
+  accounts: readonly { id: string; platform: string; display_name: string; account_ref: string; status: string; data_realm: string }[],
+  connectors: readonly { platform: string; page_numbers?: boolean }[],
+  site: { domain: string; data_realm: string },
+): { id: string; display_name: string; platform: string; reason: string }[] {
+  const readers = new Set(connectors.filter((c) => c.page_numbers).map((c) => c.platform));
+  const shown = new Set([...found.accounts, ...found.choices].map((a) => a.id));
+  return accounts
+    .filter((a) => readers.has(a.platform) && a.status !== "revoked" && !shown.has(a.id))
+    .map((a) => ({
+      id: a.id,
+      display_name: a.display_name,
+      platform: a.platform,
+      reason:
+        a.data_realm !== site.data_realm
+          ? a.data_realm === "demo"
+            ? "It has demo numbers, and this site is real."
+            : "It has real numbers, and this site is a demo."
+          : `It reads “${a.account_ref}”, not this site's address (${site.domain}).`,
+    }));
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PollRefresh } from "@/components/poll-refresh";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
 import { IN_FLIGHT, languageLabel, previewOf, sourceLine, templateStatus } from "@/lib/whatsapp";
 
@@ -19,7 +19,7 @@ export default async function TemplatePage({
 }) {
   const { org, brand, template: templateId } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
+  const when = (iso: string) => inZone(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/whatsapp/${templateId}`);
   const path = { org_id: org, brand_id: brand };

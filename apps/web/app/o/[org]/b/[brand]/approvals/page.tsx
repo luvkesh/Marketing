@@ -6,15 +6,18 @@ import { Fragment } from "react";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelLogo } from "@/components/channel-logo";
-import { SelfApproveForm } from "@/components/self-approve-form";
+import { SelfApproveForm, WithdrawForm } from "@/components/self-approve-form";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   APPROVAL_STATUSES,
   askedBy,
+  closedLabel,
+  closedMessage,
+  closedText,
   contentEntries,
   decidedMessage,
-  DECIDING_ROLES,
+  mayDecide,
   OUTCOME_LABEL,
   outcomeLink,
   outcomeText,
@@ -24,7 +27,8 @@ import {
   reasonText,
   referenceEntries,
   STATUS_LABEL,
-  STATUS_TONE,
+  statusBadge,
+  contentHeading,
   statusFrom,
   timeLeft,
   TOGETHER_FORM,
@@ -42,22 +46,22 @@ import { approveTogether, decideApproval, emailMeDaily, removeMyNumber, saveMyNu
 // The API's most per page. More than this many is rare, and the page says so.
 const SHOWN_MAX = 200;
 
-const DECIDED_LABEL: Record<string, string> = { approved: "Approved", rejected: "Rejected" };
-
 export default async function Approvals({
   params,
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ status?: string | string[]; decided?: string | string[] }>;
+  searchParams: Promise<{ status?: string | string[]; decided?: string | string[]; closed?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
   const status = statusFrom(query.status);
   const decided = decidedMessage(query.decided);
+  const closed = closedMessage(query.closed);
   const base = `/o/${org}/b/${brand}/approvals`;
   const client = await api(base);
-  const [timeZone, me, approvals, members] = await Promise.all([
+  const path = { org_id: org, brand_id: brand };
+  const [timeZone, me, approvals, members, kinds] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
@@ -70,9 +74,12 @@ export default async function Approvals({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
+    // Says, for this person and brand, whether they hold each kind's permission: how a
+    // custom role's right to decide is known.
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = DECIDING_ROLES.includes(role);
+  const canDecide = mayDecide(role, kinds);
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);
@@ -81,14 +88,12 @@ export default async function Approvals({
   const when = (iso: string) => dateTime(iso, timeZone);
   // The daily email is a person's own schedule: offered to those who may decide, and only
   // where this site can send it.
-  const path = { org_id: org, brand_id: brand };
-  const [kinds, tasks, channels] = canDecide
+  const [tasks, channels] = canDecide
     ? await Promise.all([
-        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then((r) => data(r)),
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels", { params: { path } }).then((r) => data(r)),
       ])
-    : [[], [], null];
+    : [[], null];
   const digestKind = kinds.find((k) => k.key === "approval_digest");
   const digest = myDigest(tasks, me.id);
   const mayDigest = status === "pending" && Boolean(digestKind?.can_manage);
@@ -117,6 +122,7 @@ export default async function Approvals({
       </nav>
       <div className="flex max-w-4xl flex-col gap-3">
         {decided ? <InlineAlert tone="success" title={decided} /> : null}
+        {closed ? <InlineAlert tone="warning" title={closed} /> : null}
         {approvals.length === 0 ? (
           <Card>
             <EmptyState
@@ -248,7 +254,7 @@ export default async function Approvals({
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-medium">{label}</h2>
-                <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>
+                <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
                 {a.status === "pending" ? (
                   <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
                 ) : null}
@@ -272,9 +278,9 @@ export default async function Approvals({
                 </dd>
                 {a.decided_at ? (
                   <>
-                    <dt className="text-fg-muted">{DECIDED_LABEL[a.status] ?? "Closed"}</dt>
+                    <dt className="text-fg-muted">{closedLabel(a)}</dt>
                     <dd className="flex flex-wrap items-center gap-2">
-                      {when(a.decided_at)}
+                      {closedText({ ...a, decided_at: a.decided_at }, when, me.id, members)}
                       {a.self_approved ? <Badge tone="info">{SELF_APPROVED_LABEL}</Badge> : null}
                     </dd>
                   </>
@@ -307,7 +313,7 @@ export default async function Approvals({
               </dl>
               {/* A heading and spacing, not a second box inside the card (owner rule). */}
               <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-                <h3 className="mb-2 text-[13px] font-medium text-fg-muted">What you are approving</h3>
+                <h3 className="mb-2 text-[13px] font-medium text-fg-muted">{contentHeading(a.status)}</h3>
                 {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
                 <dl className="flex flex-col gap-2 text-sm">
                   {content.map(([k, v], i) => (
@@ -347,12 +353,18 @@ export default async function Approvals({
                   </dd>
                 </dl>
               </Disclosure>
-              {a.status === "pending" && !canDecide ? (
-                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
-              ) : a.status === "pending" && mine(a) && a.you_may_self_approve ? (
-                <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id={`self-${a.id}`} />
+              {a.status === "pending" && mine(a) && a.you_may_self_approve ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id={`self-${a.id}`} />
+                  <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id={`withdraw-${a.id}`} />
+                </div>
               ) : a.status === "pending" && mine(a) ? (
-                <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
+                <div className="flex flex-col gap-3">
+                  <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
+                  <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id={`withdraw-${a.id}`} />
+                </div>
+              ) : a.status === "pending" && !canDecide ? (
+                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
               ) : null}
               {together && a.status === "pending" && a.low_risk && !mine(a) ? (
                 <label className="flex items-center gap-2 text-sm">

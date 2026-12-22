@@ -36,17 +36,14 @@ Failure injection: the account reference's last ``:`` part ``auth_expired`` or
 sends the first message, loses its answer (``unknown``) and sends none after it
 (``unsent``).
 
-Its templates live in one process: submitting (the WhatsAppTemplate workflow) and the hourly
-read (the account's sync) both run on the connectors worker, so they see the same ones. A
-read from another process, such as the API's sync route, sees only the sample, so the mirror
-would mark the others deleted; Studio offers no "read now" for this reason.
+Its state is shared by every process through Redis (``shared.py``), so a read from the API's
+sync route sees the templates the connectors worker submitted.
 """
 
 import hashlib
 import json
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
-from itertools import count
 from typing import Any, Final
 
 from mos.connectors.ratelimit import BucketSpec
@@ -69,6 +66,7 @@ from mos.connectors.sdk import (
     WhatsApp,
     WhatsAppBusinessRead,
 )
+from mos.connectors.simulated.shared import shared_state
 from mos.connectors.whatsapp_cloud import parse
 
 PLATFORM: Final = "simulated_whatsapp"
@@ -207,10 +205,11 @@ def _check(components: list[dict[str, Any]]) -> None:
             raise PermanentError(f"unknown component {kind!r}")
 
 
+@shared_state("_accounts", "_ids", edits=("reset", "receive", "set_business", "delete"))
 class SimulatedWhatsApp:
     def __init__(self) -> None:
         self._accounts: dict[str, _Business] = {}
-        self._ids = count(7_100_000_000_000_001)
+        self._ids = 7_100_000_000_000_000
         self.profile = CapabilityProfile(
             platform=PLATFORM,
             version="1",
@@ -232,9 +231,9 @@ class SimulatedWhatsApp:
     def _business(self, account_ref: str) -> _Business:
         found = self._accounts.get(account_ref)
         if found is None:
-            found = _Business(phone_number_id=str(next(self._ids)))
+            found = _Business(phone_number_id=str(self._next_id()))
             sample = _Template(
-                str(next(self._ids)),
+                str(self._next_id()),
                 str(SAMPLE["name"]),
                 str(SAMPLE["language"]),
                 str(SAMPLE["category"]),
@@ -256,7 +255,7 @@ class SimulatedWhatsApp:
         return found
 
     def _wamid(self) -> str:
-        return f"wamid.SIM{next(self._ids)}"
+        return f"wamid.SIM{self._next_id()}"
 
     def receive(
         self, account_ref: str, wa_id: str, name: str, text: str, at: datetime | None = None
@@ -318,6 +317,11 @@ class SimulatedWhatsApp:
         return json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
 
     # The connector contract.
+
+    def _next_id(self) -> int:
+        # A plain number, so the state is shared between processes (shared.py).
+        self._ids += 1
+        return self._ids
 
     async def verify_connection(self, account: Account) -> Health:
         if account.realm != "demo":
@@ -611,7 +615,7 @@ class SimulatedWhatsApp:
         _check(components)
         if any(t.name == name and t.language == language for t in business.templates):
             raise PermanentError(f"a template named {name} in {language} exists (2388024)")
-        made = _Template(str(next(self._ids)), name, language, category, components)
+        made = _Template(str(self._next_id()), name, language, category, components)
         business.templates.append(made)
         business.submitted += 1
         if _flag(account.account_ref) == "lost":

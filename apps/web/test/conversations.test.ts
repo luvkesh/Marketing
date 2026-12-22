@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { engagementLine, matchLine, matchReason, missingNote } from "@/lib/conversations";
+import { engagementLine, matchLine, matchReason, notYetLine, readLine, threadView } from "@/lib/conversations";
 import { visibleNav } from "@/lib/nav";
 
 describe("conversations", () => {
@@ -27,8 +27,24 @@ describe("community threads in plain words", () => {
     expect(engagementLine({})).toBe("");
   });
 
-  it("leaves internal decision numbers out of what a platform still needs", () => {
-    expect(missingNote("a web search API and its key (open decision OD-04)")).toBe("a web search API and its key");
-    expect(missingNote("no reader built yet")).toBe("no reader built yet");
+  it("says a platform is not ready without the operator's set-up needs", () => {
+    expect(notYetLine("Reddit")).toBe("Not available yet: AutoGrow X is finishing its link with Reddit.");
+    expect(notYetLine("Reddit")).not.toMatch(/secret|key|approve/i);
+  });
+});
+
+describe("the thread lists", () => {
+  it("lists new, answered and set-aside threads", () => {
+    expect(threadView(undefined)).toBe("new");
+    expect(threadView("answered")).toBe("answered");
+    expect(threadView("dismissed")).toBe("dismissed");
+    expect(threadView("other")).toBe("new");
+  });
+
+  it("says how many of a read's threads are listed", () => {
+    expect(readLine({ new: 13, known: 0 }, 6)).toBe(
+      "Read: 13 new threads, 0 seen before. 6 threads from this community are about your topics; the others match none of them, so they are not listed.",
+    );
+    expect(readLine({ new: 1, known: 2 }, null)).toBe("Read: 1 new thread, 2 seen before.");
   });
 });

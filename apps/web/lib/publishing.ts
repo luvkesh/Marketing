@@ -84,6 +84,17 @@ export function localInput(iso: string, timeZone: string): string {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
+/**
+ * The time "Try again at" starts with: a quarter of an hour from now, on the next five
+ * minutes, in the brand's time zone. An empty field there looked filled in on Safari and
+ * then asked to be filled (w1 #3), and a near time is what a retry usually wants.
+ */
+export function retryAt(now: Date, timeZone: string): string {
+  const step = 5 * 60_000;
+  const at = Math.ceil((now.getTime() + 15 * 60_000) / step) * step;
+  return localInput(new Date(at).toISOString(), timeZone);
+}
+
 interface AccountFormats {
   account_id: string;
   display_name: string;
@@ -94,6 +105,8 @@ interface AccountFormats {
 
 export interface Destination {
   value: string;
+  /** The account's name (with "(demo)"), or "No account". */
+  name: string;
   label: string;
   mode: "api" | "assisted";
   reason: string;
@@ -110,12 +123,14 @@ export function destinations(accounts: readonly AccountFormats[], channel: strin
     const demo = a.data_realm === "demo" ? " (demo)" : "";
     out.push({
       value: a.account_id,
-      label: `${a.display_name}${demo}: ${f.mode === "api" ? "publish automatically" : "a person posts it"}`,
+      name: `${a.display_name}${demo}`,
+      // The mode first, so a narrow field that cuts the label still shows it.
+      label: `${f.mode === "api" ? "Automatically" : "A person posts it"}: ${a.display_name}${demo}`,
       mode: f.mode,
       reason: f.reason,
     });
   }
-  out.push({ value: "", label: "No account: a person posts it", mode: "assisted", reason: "" });
+  out.push({ value: "", name: "No account", label: "A person posts it: no account", mode: "assisted", reason: "" });
   return out;
 }
 
@@ -129,6 +144,41 @@ export function freeDestinations(
   return choices.filter((c) => !taken.has(c.value));
 }
 
+interface Supersedable {
+  id?: string;
+  status: string;
+  adaptation_id?: string;
+  integration_account_id?: string | null;
+  created_at?: string;
+}
+
+/** Failed publications that a later publication of the same channel version to the same
+ * place has replaced (scheduled again): they no longer need a person. */
+export function supersededIds(rows: readonly Supersedable[]): Set<string> {
+  const out = new Set<string>();
+  for (const r of rows) {
+    if (r.status !== "failed" || !r.id || !r.adaptation_id || !r.created_at) continue;
+    const later = rows.some(
+      (o) =>
+        o.id !== r.id &&
+        o.status !== "cancelled" &&
+        o.adaptation_id === r.adaptation_id &&
+        (o.integration_account_id ?? null) === (r.integration_account_id ?? null) &&
+        !!o.created_at &&
+        Date.parse(o.created_at) > Date.parse(r.created_at!),
+    );
+    if (later) out.add(r.id);
+  }
+  return out;
+}
+
+/** The publications that still need a person: held, failed (and not scheduled again),
+ * unknown, waiting for a person or for an approval. */
+export function needingAttention<T extends Supersedable>(rows: readonly T[]): T[] {
+  const replaced = supersededIds(rows);
+  return rows.filter((r) => NEEDS_ATTENTION.has(r.status) && !(r.id && replaced.has(r.id)));
+}
+
 /** Roles with `actions.execute` (mos.iam.permissions); the API checks it again. */
 export const PUBLISHING_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
@@ -136,8 +186,14 @@ export const PUBLISHING_ROLES: readonly string[] = ["owner", "admin", "marketer"
 export const NEEDS_ATTENTION = new Set(["held", "failed", "unknown", "awaiting_person", "awaiting_approval"]);
 
 /** The publications list order: what needs a person first, then soonest first. */
-export function byUrgency<T extends { status: string; scheduled_at: string }>(rows: readonly T[]): T[] {
-  const rank = (r: T) => (NEEDS_ATTENTION.has(r.status) ? 0 : RESCHEDULABLE.has(r.status) || r.status === "publishing" ? 1 : 2);
+export function byUrgency<T extends Supersedable & { scheduled_at: string }>(rows: readonly T[]): T[] {
+  const replaced = supersededIds(rows);
+  const rank = (r: T) =>
+    NEEDS_ATTENTION.has(r.status) && !(r.id && replaced.has(r.id))
+      ? 0
+      : RESCHEDULABLE.has(r.status) || r.status === "publishing"
+        ? 1
+        : 2;
   return [...rows].sort((a, b) => {
     const byRank = rank(a) - rank(b);
     if (byRank !== 0) return byRank;
@@ -163,7 +219,8 @@ export interface PostMark {
   tone: Tone;
 }
 
-export function postMarks(rows: readonly { calendar_entry_id: string; status: string }[]): Map<string, PostMark> {
+export function postMarks(rows: readonly (Supersedable & { calendar_entry_id: string })[]): Map<string, PostMark> {
+  const replaced = supersededIds(rows);
   const rank = (status: string): [number, PostMark] | null => {
     if (status === "held" || status === "failed" || status === "unknown") {
       return [0, { label: "Post needs a person", tone: "danger" }];
@@ -176,6 +233,7 @@ export function postMarks(rows: readonly { calendar_entry_id: string; status: st
   };
   const best = new Map<string, [number, PostMark]>();
   for (const r of rows) {
+    if (r.id && replaced.has(r.id)) continue;
     const found = rank(r.status);
     if (!found) continue;
     const now = best.get(r.calendar_entry_id);
@@ -188,7 +246,12 @@ export function postMarks(rows: readonly { calendar_entry_id: string; status: st
 export function attemptsText(p: { attempts: number; status: string }): string | null {
   if (p.attempts === 0) return null;
   if (p.attempts === 1 && !["unknown", "failed", "held"].includes(p.status)) return null;
-  return p.attempts === 1 ? "Tried once" : `Tried ${p.attempts} times (at most 5)`;
+  if (p.status === "published") return `Went out on try ${p.attempts}`;
+  if (p.attempts === 1) return "Tried once";
+  // The limit matters only while it may still be tried again.
+  return ["unknown", "publishing", "scheduled"].includes(p.status)
+    ? `Tried ${p.attempts} of at most 5 times`
+    : `Tried ${p.attempts} times`;
 }
 
 /** An assisted post's copy, field by field, as the person pastes it: lists one item per line. */
@@ -234,7 +297,7 @@ export function changeText(change: Change, version: number | null): { text: stri
     case "awaiting_approval":
       return { text: `${what}: waiting for an approval.`, tone: "warning" };
     case "unknown":
-      return { text: `${what}: ${change.reason ?? "outcome unknown"} Trying again.`, tone: "warning" };
+      return { text: `${what}: ${change.reason ?? "no answer yet. Trying again."}`, tone: "warning" };
     case "done":
       return {
         text: change.kind === "delete" ? "Deleted from the platform (checked)." : `Updated to v${version ?? "?"} (checked).`,
@@ -244,6 +307,27 @@ export function changeText(change: Change, version: number | null): { text: stri
       return { text: `${what} failed: ${change.reason ?? "no reason given"}`, tone: "danger" };
     default:
       return { text: `${what}: ${change.status.replaceAll("_", " ")}.`, tone: "neutral" };
+  }
+}
+
+/**
+ * The badge before a change's line: where it is, in a word, never the raw kind ("delete").
+ * A finished delete is neutral: a post taken down is not good news in green.
+ */
+export function changeBadge(change: Change): { label: string; tone: Tone } {
+  switch (change.status) {
+    case "queued":
+      return { label: "On its way", tone: "info" };
+    case "awaiting_approval":
+      return { label: "Waiting", tone: "warning" };
+    case "unknown":
+      return { label: "Checking", tone: "warning" };
+    case "done":
+      return change.kind === "delete" ? { label: "Taken down", tone: "neutral" } : { label: "Updated", tone: "success" };
+    case "failed":
+      return { label: "Failed", tone: "danger" };
+    default:
+      return { label: change.kind === "delete" ? "Take down" : "Update", tone: "neutral" };
   }
 }
 

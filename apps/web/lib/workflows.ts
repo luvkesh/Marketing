@@ -94,6 +94,20 @@ export function stateLabel(state: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/**
+ * Who or what started a run, in words. A run started by hand names a person only when a
+ * person's account started it (`created_by` "user:<id>"); a seeded or system run says so
+ * instead of "A person" (t1 #8).
+ */
+export function startedBy(run: { trigger_type: string; created_by: string }): string {
+  if (run.trigger_type === "schedule" || run.trigger_type === "event") return stateLabel(run.trigger_type);
+  const [kind, id] = run.created_by.split(":", 2);
+  const someone = id !== undefined && id !== "" && id !== "None" && id !== "null";
+  if (kind === "user" && someone) return "A person";
+  if (kind === "agent" && someone) return "An AI teammate";
+  return "The system";
+}
+
 /** "weekly_review", 1 → "Weekly review (version 1)". */
 export function runLabel(key: string, version: number): string {
   return `${stateLabel(key.replaceAll(".", " "))} (version ${version})`;
@@ -137,10 +151,33 @@ export function layers(tasks: readonly RunTask[]): RunTask[][] {
     .map(([, column]) => [...column].sort((x, y) => x.key.localeCompare(y.key)));
 }
 
-/** The keys of the tasks a task waits for, in key order. */
+/** Names for the task keys the workflows use (mos.orchestration, e.g. weekly_review). */
+const TASK_LABEL: Record<string, string> = {
+  "analyse-performance": "Analyse the week's results",
+  "plan-next-week": "Plan next week",
+  "brand-review": "Brand review",
+  analyse: "Analyse the results",
+  "sign-off": "Sign-off by a person",
+};
+
+/** A task's name for people: a known name, or its key in words ("check-links" → "Check links"). */
+export function taskLabel(key: string): string {
+  const known = TASK_LABEL[key];
+  if (known) return known;
+  const words = key.replace(/[-_.]+/g, " ").trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : key;
+}
+
+/** A person's task that is not finished: the page points to where people act. */
+export function personStepOpen(task: RunTask): boolean {
+  const closed = ["completed", "measuring", "optimizing", "archived", "failed", "rejected", "cancelled"];
+  return task.agent_key === null && !closed.includes(task.state);
+}
+
+/** The names of the tasks a task waits for, in name order. */
 export function waitsFor(task: RunTask, tasks: readonly RunTask[]): string[] {
-  const keys = new Map(tasks.map((t) => [t.id, t.key]));
-  return task.depends_on.map((id) => keys.get(id) ?? "an unknown task").sort();
+  const names = new Map(tasks.map((t) => [t.id, taskLabel(t.key)]));
+  return task.depends_on.map((id) => names.get(id) ?? "an unknown task").sort();
 }
 
 /** How the agent's latest execution ended, for a task an agent works on. */

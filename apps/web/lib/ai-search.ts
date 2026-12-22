@@ -65,3 +65,18 @@ export function topSources(
   }
   return [...seen.values()].sort((a, b) => b.answers - a.answers || a.domain.localeCompare(b.domain)).slice(0, limit);
 }
+
+const COUNTRIES = new Intl.DisplayNames(["en-IN"], { type: "region" });
+
+/** "IN" → "India"; a code the browser does not know stays as it is. */
+export function countryName(code: string): string {
+  const upper = code.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(upper)) return code;
+  try {
+    const name = COUNTRIES.of(upper);
+    // ICU names the user-assigned ZZ "Unknown Region"; the code says more than that.
+    return name && name !== "Unknown Region" ? name : upper;
+  } catch {
+    return upper;
+  }
+}

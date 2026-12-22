@@ -201,7 +201,8 @@ async def test_a_changes_page_before_and_after_it_went_live(
     assert "not evidence that the change caused it" in now["statement"]
     clicks = by_kpi(now, search["id"])["page_clicks"]
     assert clicks["before"]["reason"] == "Read for 0 of 28 days."
-    ends = f"The 28 days after it went live end on {(today + timedelta(days=28)).isoformat()}."
+    last = today + timedelta(days=28)
+    ends = f"The 28 days after it went live end on {last.day} {last:%b %Y}."
     assert clicks["after"]["reason"] == ends
     assert list(by_kpi(now, traffic["id"])) == [
         "landing_sessions",

@@ -75,7 +75,8 @@ def excerpt(payload: dict[str, Any]) -> str | None:
 async def waiting_for(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, now: datetime
 ) -> list[Item]:
-    """The brand's open approvals this person may decide, soonest to expire first."""
+    """The brand's open approvals this person may decide, soonest to expire first: their own
+    requests only where they may approve them themselves (ADR-030)."""
     if ctx.user_id is None:
         raise forbidden(approvals.REQUIRED_PERMISSION)
     if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
@@ -86,21 +87,27 @@ async def waiting_for(
         .where(Approval.brand_id == brand_id, approvals.with_status("pending", now))
         .order_by(Approval.expires_at, Approval.id)
     )
-    mine = str(ctx.user_id)
-    return [
-        Item(
-            approval_id=a.id,
-            action_type=r.action_type,
-            excerpt=excerpt(r.payload),
-            estimated_cost_minor=r.estimated_cost_minor,
-            currency=r.currency,
-            expires_at=a.expires_at,
-            low_risk=approvals.low_risk(r),
+    items: list[Item] = []
+    for a, r in rows.all():
+        if a.required_permission not in ctx.permissions:
+            continue
+        # One's own request is someone else's to decide, unless nobody else can (ADR-030).
+        if approvals.is_own(r, ctx.user_id) and not await approvals.may_self_approve(
+            session, ctx, a, r
+        ):
+            continue
+        items.append(
+            Item(
+                approval_id=a.id,
+                action_type=r.action_type,
+                excerpt=excerpt(r.payload),
+                estimated_cost_minor=r.estimated_cost_minor,
+                currency=r.currency,
+                expires_at=a.expires_at,
+                low_risk=approvals.low_risk(r),
+            )
         )
-        for a, r in rows.all()
-        if a.required_permission in ctx.permissions
-        and not (r.requester_type == "user" and r.requester_ref == mine)
-    ]
+    return items
 
 
 def _left(expires_at: datetime, now: datetime) -> str:

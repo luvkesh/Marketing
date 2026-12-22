@@ -114,8 +114,8 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   // The first recipient follows the link in the email: no sign-in, and opening it changes nothing.
   const reader = await (await browser.newContext()).newPage();
   await reader.goto(sent[0]!.unsubscribe!);
-  await expect(reader.getByRole("heading", { name: "Unsubscribe from Main" })).toBeVisible();
-  await expect(reader.getByText("Stop marketing email from Main to a***@example.test?")).toBeVisible();
+  await expect(reader.getByRole("heading", { name: "Unsubscribe from Mail Co (Main)" })).toBeVisible();
+  await expect(reader.getByText("Stop marketing email from Mail Co (Main) to a***@example.test?")).toBeVisible();
   await reader.getByRole("button", { name: "Unsubscribe" }).click();
   await expect(reader.getByRole("heading", { name: "You are unsubscribed" })).toBeVisible();
 

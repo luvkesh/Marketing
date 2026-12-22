@@ -44,6 +44,21 @@ describe("safeReturnTo", () => {
   ])("%s -> %s", (input, expected) => {
     expect(safeReturnTo(input)).toBe(expected);
   });
+
+  // A sign-in from a digest's short link lands on the request's own page, so the address
+  // bar holds a page whose buttons can post (the short link only redirects).
+  const ORG = "01a29dfc-75cb-74b8-bfad-547e30d20c2d";
+  const BRAND = "01a29dfc-75d3-7c40-b3f8-5fae1972cb64";
+  const REQ = "01a29dfc-7777-7c40-b3f8-5fae1972cb64";
+  it.each([
+    [`/a/${ORG}/${BRAND}/${REQ}`, `/o/${ORG}/b/${BRAND}/approvals/${REQ}`],
+    [`/a?to=${ORG}.${BRAND}`, `/o/${ORG}/b/${BRAND}/approvals`],
+    [`/a/${ORG}/${BRAND}/nothex`, `/a/${ORG}/${BRAND}/nothex`],
+    ["/a?to=junk", "/a?to=junk"],
+    ["/about", "/about"],
+  ])("short link %s -> %s", (input, expected) => {
+    expect(safeReturnTo(input)).toBe(expected);
+  });
 });
 
 describe("platform admin session", () => {

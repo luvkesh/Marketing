@@ -564,6 +564,17 @@ em.mos-premium {
   }
 }
 
+/*
+ * An empty date or time field (Input with a date or time type, mos-date). Safari draws an
+ * empty one with today's date and 12:30 PM, which reads as a real value, mostly in the dark
+ * theme (w1 #3). While it is empty (data-empty, set by DateInput) and not being typed in,
+ * its text is hidden, so it looks empty in every browser; the calendar button stays, and the
+ * field's hint says what an empty field means. Typing in it shows the parts again.
+ */
+.mos-date[data-empty]:not(:focus)::-webkit-datetime-edit {
+  opacity: 0;
+}
+
 /* A liquid glass range slider: a slim emerald track and a clear glass pill knob that the
    track shows through (owner, 2026-12-20: "Liquid Glass style ... everywhere"). Set where
    the knob is as a share from 0 to 1 with an inline style={{ "--at": share }} (a run-time

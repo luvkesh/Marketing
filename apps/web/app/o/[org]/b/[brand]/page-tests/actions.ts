@@ -7,6 +7,17 @@ import { type FormState, problemState, text } from "@/lib/form";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/page-tests`;
 
+/** What the form calls the API's fields, for its error messages. */
+const LABELS = {
+  baseline: "Enquiries per 100 visits now",
+  minimum_detectable_effect: "Smallest change worth finding",
+  max_days: "Longest run",
+  alpha: "Chance of a false winner",
+  power: "Chance to find a real change",
+  page_ref: "Page",
+  slug: "Address of the new page",
+};
+
 /** A test of one live page of the site; its variants are added next. */
 export async function createPageTest(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const [site, pageRef] = text(form, "page").split("|", 2);
@@ -27,7 +38,7 @@ export async function createPageTest(org: string, brand: string, _prev: FormStat
       max_days: Number(text(form, "max_days") || "28"),
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, LABELS);
   revalidatePath(root(org, brand));
   return { ok: "Test made. Now add the new version of the page." };
 }
@@ -50,7 +61,7 @@ export async function addVariant(
     params: { path: { org_id: org, brand_id: brand, test_id: test } },
     body: { name: text(form, "name"), slug: text(form, "slug"), fields },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, LABELS);
   revalidatePath(root(org, brand));
   return { ok: "Drafted. Check, approve and publish it on the Website page, then set its canonical address." };
 }
@@ -60,7 +71,7 @@ export async function startPageTest(org: string, brand: string, test: string, _p
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/start", {
     params: { path: { org_id: org, brand_id: brand, test_id: test } },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, LABELS);
   revalidatePath(root(org, brand));
   return { ok: "Started." };
 }
@@ -79,7 +90,7 @@ export async function endPageTest(
     params: { path: { org_id: org, brand_id: brand, test_id: test } },
     body: { accept_variant_id: winner },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, LABELS);
   revalidatePath(root(org, brand));
   return {
     ok: winner

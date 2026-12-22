@@ -17,6 +17,7 @@ import {
   reviewStatus,
   stars,
 } from "@/lib/reviews";
+import { zoneLabel } from "@/lib/when";
 
 import { decideReview, replyToReview } from "./actions";
 
@@ -59,14 +60,15 @@ export default async function Reviews({
     <>
       <PageHeader
         title="Reviews"
-        description={`What customers say about you on Google, Google Play and the App Store, and your replies. Times are in ${zone}.`}
+        description={`What customers say about you on Google, Google Play and the App Store, and your replies. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How reviews arrive and are sorted" openLabel="Hide how reviews are sorted" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">
           Reviews arrive each time a connected listing or app syncs. Google Play shares only the last 7 days of reviews,
           so older ones appear only if they were read before. A review of 1 or 2 stars, or one that complains, is marked
-          Complaint; one about legal, press, safety or refund topics needs a person. Replies to 4 and 5 star reviews may go
-          out without approval if your AI permissions allow it; replies to complaints always wait for approval.
+          Complaint; one about legal, press, safety or refund topics needs a person. Replies are written by people and go out
+          as the person who wrote them, once your rules allow it: no one else approves them first unless one of your rules
+          asks for that.
         </p>
       </Disclosure>
       <Card className="mb-4" data-testid="review-numbers">
@@ -190,9 +192,9 @@ function ReviewItem({
           })}
           {r.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        {r.text ? <p className="whitespace-pre-wrap">{r.text}</p> : <p className="text-fg-muted">Rating only, no text.</p>}
+        {r.text ? <p className="whitespace-pre-wrap wrap-anywhere">{r.text}</p> : <p className="text-fg-muted">Rating only, no text.</p>}
         {r.reply_text ? (
-          <p className="border-l-2 border-border pl-3 text-[13px]">
+          <p className="whitespace-pre-wrap wrap-anywhere border-l-2 border-border pl-3 text-[13px]">
             <span className="text-fg-muted">Your reply on the platform: </span>
             {r.reply_text}
           </p>
@@ -207,7 +209,7 @@ function ReviewItem({
                     <Badge tone={s.tone}>{s.label}</Badge>
                     <span className="text-fg-muted">{inZone(p.verified_at ?? p.created_at, zone)}</span>
                   </span>
-                  <span className="whitespace-pre-wrap">{p.text}</span>
+                  <span className="whitespace-pre-wrap wrap-anywhere">{p.text}</span>
                   {p.reason ? <span className="text-fg-muted">{p.reason}</span> : null}
                 </li>
               );
@@ -221,7 +223,7 @@ function ReviewItem({
               label={r.reply_text ? "Change your reply" : "Reply"}
               hint={
                 r.flags.includes("complaint")
-                  ? "A reply to a complaint always waits for approval. Check what you promise."
+                  ? "Goes out as you, once your rules allow it, with no one else approving it first. Check what you promise."
                   : limit
                     ? `Sent as you once your rules allow it (Google Play allows at most ${limit} characters).`
                     : "Sent as you, once your rules allow it."
@@ -231,7 +233,7 @@ function ReviewItem({
             </Field>
           </ActionForm>
         ) : null}
-        {canAct ? (
+        {canAct && (r.status === "new" || r.status === "dismissed") ? (
           <div className="flex flex-wrap gap-2 border-t border-border pt-2">
             {r.status === "new" ? (
               <ActionForm action={decideReview.bind(null, org, brand, r.id, "dismissed")} submitLabel="Set aside" variant="secondary" />

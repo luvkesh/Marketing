@@ -4,6 +4,7 @@
 format: 1
 id: onboarding
 kind: explainer
+sign_in: own
 title:
   en: Get started with AutoGrow X
   hi: AutoGrow X के साथ शुरुआत करें

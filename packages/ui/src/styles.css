@@ -369,6 +369,13 @@ em.mos-premium {
   backdrop-filter: saturate(200%) blur(28px);
   box-shadow: var(--mos-liquid-shine);
 }
+/* A phone held sideways with the keyboard up has about 230px left: a sticky 56px top bar took a
+   quarter of it. On short screens the top bar scrolls away with the page. */
+@media (max-height: 500px) {
+  header.mos-bar {
+    position: static;
+  }
+}
 /* One clear focus ring for everything in the bars (links, menu groups, buttons), in both themes:
    the Button's soft ring alone is too faint on a frosted dark bar. Unlayered, so it wins.
    Text boxes keep their own look: the search box sits inside the rounded search panel, and a
@@ -935,14 +942,23 @@ form[aria-busy="true"] [data-slot="button"] {
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.25s ease;
 }
-/* A raised tile sits among its neighbours, so its shadow stays short too (see --mos-lift). */
-.tile-link:hover,
+/* A raised tile sits among its neighbours, so its shadow stays short too (see --mos-lift).
+   The hover lift is for a real pointer only: after a tap on a phone it stuck on the tile. */
 .tile-link:focus-within {
   transform: translateY(-3px);
   box-shadow:
     var(--mos-liquid-shine),
     0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
     var(--mos-shadow-md);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tile-link:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      var(--mos-liquid-shine),
+      0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
+      var(--mos-shadow-md);
+  }
 }
 .tile-lead {
   background:
@@ -970,8 +986,10 @@ form[aria-busy="true"] [data-slot="button"] {
   filter: drop-shadow(0 6px 10px rgb(4 60 42 / 0.25));
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.tile-link:hover .tile-art img {
-  transform: scale(1.08) rotate(-3deg);
+@media (hover: hover) and (pointer: fine) {
+  .tile-link:hover .tile-art img {
+    transform: scale(1.08) rotate(-3deg);
+  }
 }
 .tile-art-quiet {
   width: 3.5rem;

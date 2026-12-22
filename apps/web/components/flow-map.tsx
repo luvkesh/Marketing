@@ -159,11 +159,22 @@ export function FlowMap({
 }) {
   return (
     <div className={bare ? "mos-flow-map" : "mos-liquid mos-flow-map"} role="region" aria-label="Every channel, every step">
+      {/* Touch screens show no hover titles: a wide map names each picture under it, and a
+          narrow one (phones) has a key line of the eight pictures with their names. */}
+      <p className="mos-flow-legend" aria-hidden="true">
+        {STEPS.map((step) => (
+          <span key={step}>
+            <Art name={STEP_INFO[step].art} size={20} small />
+            {STEP_INFO[step].label}
+          </span>
+        ))}
+      </p>
       <div className="mos-flow-head" aria-hidden="true">
         <span />
         {STEPS.map((step) => (
-          <span key={step} className="flex" title={STEP_INFO[step].label}>
+          <span key={step} className="mos-flow-head-step" title={STEP_INFO[step].label}>
             <Art name={STEP_INFO[step].art} size={32} small />
+            <span className="mos-flow-head-label">{STEP_INFO[step].label}</span>
           </span>
         ))}
       </div>

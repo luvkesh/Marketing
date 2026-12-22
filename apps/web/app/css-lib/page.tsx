@@ -754,7 +754,7 @@ export default function CssLibrary() {
             </div>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-dialog-body (the padded inside of a dialog that holds a form, its first row clear of the close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-dialog-scroll (the inside that scrolls, so the close button stays put) · mos-dialog-body (the padded inside of a dialog that holds a form, its first row clear of the close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
           </p>
           <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>\n<DialogContent><div className="mos-dialog-body">…form…</div></DialogContent>`}</Code>
         </Section>
@@ -1239,7 +1239,8 @@ export default function CssLibrary() {
             <FlowLater />
             <code className="font-mono text-[12px] text-fg-muted">
               mos-flow-road (data-size=small) · mos-flow-stop · mos-flow-stop-label · mos-flow-stop-hint · mos-flow-key ·
-              mos-flow-dot (data-state=live|practice|you|todo|none) · mos-flow-map · mos-flow-head · mos-flow-row ·
+              mos-flow-dot (data-state=live|practice|you|todo|none) · mos-flow-map · mos-flow-legend (the key line of step pictures on a narrow map) · mos-flow-head · mos-flow-head-step ·
+              mos-flow-head-label (the step name under its picture on a wide map) · mos-flow-row ·
               mos-flow-channel · mos-flow-channel-name · mos-flow-logo (data-channel, data-art) · mos-flow-detail ·
               mos-flow-cards · mos-flow-card · mos-flow-card-label · mos-flow-card-words · mos-flow-golive · mos-flow-later
             </code>

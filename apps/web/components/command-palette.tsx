@@ -217,7 +217,7 @@ export function CommandPalette({
             aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
             autoComplete="off"
             placeholder={labels.placeholder}
-            className="w-full bg-transparent text-sm outline-none"
+            className="w-full bg-transparent text-[16px] outline-none sm:pointer-fine:text-sm"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);

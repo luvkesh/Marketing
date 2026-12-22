@@ -120,7 +120,8 @@ export function AssistantDrawer({
       <SheetTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="gap-1.5" aria-keyshortcuts="Control+J Meta+J">
           <Sparkles aria-hidden="true" />
-          {label}
+          {/* A 320px phone bar has room for the icon only; the word stays as the button's name. */}
+          <span className="max-[340px]:sr-only">{label}</span>
           <Kbd aria-hidden="true" className="hidden md:inline-flex pointer-coarse:hidden!">
             {shortcut}
           </Kbd>

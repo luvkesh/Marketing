@@ -241,12 +241,16 @@
   filter: blur(6px);
   transition: opacity 260ms ease;
 }
-.mos-picture:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--mos-shadow-md);
-}
-.mos-picture:hover::before {
-  opacity: 0.55;
+/* Only where a real pointer hovers: on a phone the last-tapped tile kept the lift and glow after
+   it was unticked, so it still looked half chosen. */
+@media (hover: hover) and (pointer: fine) {
+  .mos-picture:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--mos-shadow-md);
+  }
+  .mos-picture:hover::before {
+    opacity: 0.55;
+  }
 }
 .mos-picture:has(:checked) {
   border-color: #0a7d56;

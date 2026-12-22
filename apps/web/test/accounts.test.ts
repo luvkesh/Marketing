@@ -15,7 +15,7 @@ import {
   signInAgainPath,
   slotFor,
 } from "@/lib/accounts";
-import { switchTargets } from "@/components/app-shell";
+import { SWITCH_SHOWN, shownSwitchTargets, switchTargets } from "@/components/app-shell";
 import { SESSION_COOKIE, seal } from "@/lib/session";
 
 const now = Math.floor(Date.now() / 1000);
@@ -231,5 +231,12 @@ describe("account switcher", () => {
       ["B", "a@x.in"],
       ["C", "b@x.in"],
     ]);
+  });
+
+  it("shows a few businesses and counts the rest, so Sign out stays near", () => {
+    const many = Array.from({ length: 30 }, (_, i) => i);
+    expect(shownSwitchTargets(many)).toEqual({ shown: many.slice(0, SWITCH_SHOWN), more: 30 - SWITCH_SHOWN });
+    expect(shownSwitchTargets(many.slice(0, SWITCH_SHOWN))).toEqual({ shown: many.slice(0, SWITCH_SHOWN), more: 0 });
+    expect(shownSwitchTargets([])).toEqual({ shown: [], more: 0 });
   });
 });

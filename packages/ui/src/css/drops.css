@@ -28,7 +28,9 @@
     display: grid;
     gap: 0.5rem;
   }
-  @media (min-width: 768px) {
+  /* Two columns only when the page column has room, not the screen: from 1024px the menu
+     takes 16rem, and two cards in a 704px column wrapped to four lines each. */
+  @container main (min-width: 52rem) {
     .mos-drops-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

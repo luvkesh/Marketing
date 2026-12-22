@@ -93,9 +93,11 @@ chapters:
         type: app
         caption: { en: "Hard or soft", hi: "सख़्त या लचीला" }
         say:
-          - en: Then pick how strict it is. A hard limit is never passed, by anyone.
-            hi: फिर चुनिए कि वह कितना सख़्त हो। सख़्त सीमा को कोई भी पार नहीं कर सकता।
-          - en: A soft one can be, but only when someone approves it first.
+          # Not "never passed": what an ad platform reports it spent always counts, so a budget can
+          # show over its limit. What a hard limit does is stop anything new from starting.
+          - en: Then pick how strict it is. With a hard limit, nothing new starts once it's reached.
+            hi: फिर चुनिए कि वह कितना सख़्त हो। सख़्त सीमा पूरी होते ही कुछ भी नया शुरू नहीं होता।
+          - en: A soft one can be passed, but only when someone approves it first.
             hi: लचीली सीमा पार हो सकती है, लेकिन तभी जब कोई पहले उसकी मंज़ूरी दे।
           - en: Because this is money, budgets ask you to confirm it's you with your second factor before they're saved.
             hi: क्योंकि बात पैसे की है, बजट सेव होने से पहले आपसे दूसरे फ़ैक्टर से पुष्टि करवाते हैं कि यह आप ही हैं।

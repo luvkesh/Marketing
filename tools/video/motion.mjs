@@ -5,10 +5,20 @@
  *
  *   node motion.mjs <jobs.json>
  *
- * jobs: [{ out: ".../scene.mp4", fps, spec: { template, data, at, dur, lang, icons: [names],
- *          photos: {name: path} } }]
- * Writes <out> and <out>.json ({frames, problems}); a scene whose text runs out of its box
- * or off the screen is a problem (owner, 2026-12-21: no UI slip-ups in a video).
+ * jobs: [{ out: ".../scene.mp4", fps, px, spec: { template, data, at, dur, lang, shape,
+ *          icons: [names], photos: {name: path} } }]
+ * shape is "wide" (1920 x 1080), "tall" (1080 x 1920) or "square" (1080 x 1080); px is the
+ * device pixels per layout pixel (2 films the wide scene at 3840 x 2160 for the 4K master).
+ * Every job of one call has the same shape and px.
+ *
+ * Writes <out> and <out>.json ({frames, kept, problems}); a scene whose text runs out of its
+ * box or off the screen is a problem (owner, 2026-12-21: no UI slip-ups in a video).
+ *
+ * Not every frame is filmed. While something moves fast (window.busy() in motion.js: an
+ * entrance, a count, a chart drawing itself) each frame is; in the calm stretches between,
+ * where only the slow light and push move, one frame in CALM is, and the film maker blends
+ * the ones between (mosvideo/film.py). `kept` lists the film frames that are in the clip,
+ * in order. A 4K frame costs about four times a 1080p one, and most of a scene is calm.
  */
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -16,6 +26,9 @@ import path from "node:path";
 import { HERE, SERIF, SERIF_UP, SORA, b64, icon, require } from "./art.mjs";
 
 const { chromium } = require("@playwright/test");
+
+const SIZES = { wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] };
+const CALM = Math.max(1, Number(process.env.MOSVIDEO_MOTION_CALM ?? 6));
 
 const face = (family, data, extra) => (data ? `@font-face { font-family: "${family}"; src: url(data:font/woff2;base64,${data}) format("woff2"); ${extra} }` : "");
 const PAGE = `<!doctype html><html><meta charset="utf-8"><style>
@@ -27,15 +40,34 @@ ${readFileSync(path.join(HERE, "motion/motion.css"), "utf8")}
 
 // Text that does not fit: an element whose content is wider or taller than its box, or that
 // leaves the frame. Checked at the scene's last frame, when everything is in.
-const OVERFLOW = () => {
+const OVERFLOW = ([W, H]) => {
   const out = [];
-  document.getElementById("stage").style.transform = "none"; // the slow push is not a layout
+  const stage = document.getElementById("stage");
+  // Words first, with the slow push where the scene ends: the push makes the picture a few
+  // percent larger, so a word that ends at the frame's edge is cut by the time it is read.
+  const shown = (e) => { for (; e && e !== stage; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; };
+  const words = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    const e = n.parentElement;
+    if (!n.textContent.trim() || e.closest(".screen, .track") || !shown(e)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const r = range.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    if (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1) out.push(`"${n.textContent.trim().slice(0, 50)}" is cut by the edge of the frame`);
+  }
+  stage.style.transform = "none"; // the slow push is not a layout
+  // A logo or icon keeps its proportions, so a wide one in a square place is drawn as a thin line.
+  for (const i of stage.querySelectorAll("img:not(.ph)")) {
+    const fit = (i.naturalWidth / i.naturalHeight) * (i.clientHeight / i.clientWidth);
+    if (fit > 1.5 || fit < 1 / 1.5) out.push(`a logo or icon (${i.className}) is the wrong shape for its place`);
+  }
   for (const e of document.querySelectorAll("#stage *")) {
     if (!e.childElementCount && !e.textContent.trim()) continue;
     const r = e.getBoundingClientRect();
     if (r.width < 2 || r.height < 2 || getComputedStyle(e).opacity === "0") continue;
     const label = (e.textContent || "").trim().slice(0, 50);
-    if (e.closest(".screen") === null && (r.right > 1920 + 1 || r.bottom > 1080 + 1 || r.left < -1 || r.top < -1)) out.push(`"${label}" runs off the screen`);
+    if (e.closest(".screen") === null && (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1)) out.push(`"${label}" runs off the screen`);
     if (["DIV", "SPAN", "BLOCKQUOTE", "H1", "B", "P", "SMALL"].includes(e.tagName) && !e.classList.contains("track") && !e.classList.contains("w") && !e.closest(".track")) {
       if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== "visible") out.push(`"${label}" is cut off`);
     }
@@ -45,7 +77,7 @@ const OVERFLOW = () => {
     }
   }
   // Two text boxes on top of each other (not inside each other) are a slip as well.
-  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .verdict, #stage .phone, #stage .callout")]
+  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .bars, #stage .verdict, #stage .phone, #stage .callout")]
     .filter((e) => getComputedStyle(e).opacity !== "0").map((e) => [e, e.getBoundingClientRect()]);
   for (let i = 0; i < boxes.length; i++)
     for (let j = i + 1; j < boxes.length; j++) {
@@ -57,7 +89,7 @@ const OVERFLOW = () => {
   return [...new Set(out)];
 };
 
-async function film(page, job) {
+async function film(page, job, size) {
   const { spec, out } = job;
   const fps = job.fps ?? 30;
   const icons = Object.fromEntries((spec.icons ?? []).map((n) => [n, icon(n)]));
@@ -73,15 +105,20 @@ async function film(page, job) {
   if (still) {
     await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
     await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
-    const problems = await page.evaluate(OVERFLOW);
-    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, problems }));
+    const problems = await page.evaluate(OVERFLOW, size);
+    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems }));
     return problems;
   }
   const n = Math.max(1, Math.ceil(spec.dur * fps));
+  const busy = await page.evaluate(() => window.busy());
+  // A frame on either side of a busy stretch is filmed too, so a blend never reaches into it.
+  const moving = (t) => busy.some(([a, b]) => t >= a - 1.5 / fps && t <= b + 1.5 / fps);
+  const kept = [];
+  for (let i = 0; i < n; i++) if (i === 0 || i === n - 1 || i % CALM === 0 || moving(i / fps)) kept.push(i);
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", String(fps), "-i", "-",
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", out], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((ok, bad) => ff.on("close", (c) => (c === 0 ? ok() : bad(new Error(`ffmpeg failed for ${out}`)))));
-  for (let i = 0; i < n; i++) {
+  for (const i of kept) {
     await page.evaluate((t) => window.render(t), i / fps);
     const jpg = await page.screenshot({ type: "jpeg", quality: 92 });
     if (!ff.stdin.write(jpg)) await new Promise((r) => ff.stdin.once("drain", r));
@@ -89,24 +126,29 @@ async function film(page, job) {
   ff.stdin.end();
   await done;
   await page.evaluate((t) => window.render(t), spec.dur + 5);
-  const problems = await page.evaluate(OVERFLOW);
-  writeFileSync(`${out}.json`, JSON.stringify({ frames: n, problems }));
+  const problems = await page.evaluate(OVERFLOW, size);
+  writeFileSync(`${out}.json`, JSON.stringify({ frames: n, kept, problems }));
   return problems;
 }
 
 async function main() {
   const jobs = JSON.parse(readFileSync(process.argv[2], "utf8"));
+  if (!jobs.length) return;
+  const size = SIZES[jobs[0].spec.shape ?? "wide"];
+  if (!size) throw new Error(`no film shape ${jobs[0].spec.shape}`);
+  // A still is for looking at the layout: one device pixel per layout pixel is enough.
+  const px = process.env.MOSVIDEO_MOTION_STILL ? 1 : (jobs[0].px ?? 1);
   const browser = await chromium.launch();
   // A frame spends most of its time waiting on the browser, so a few pages film at once.
   const workers = Math.max(1, Math.min(jobs.length, Number(process.env.MOSVIDEO_MOTION_PAGES ?? 3)));
   let next = 0;
   const worker = async () => {
-    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: px });
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     while (next < jobs.length) {
       const job = jobs[next++];
-      const problems = await film(page, job);
+      const problems = await film(page, job, size);
       if (errors.length) throw new Error(`${job.out}: ${errors.join("; ")}`);
       for (const p of problems) console.error(`${path.basename(job.out)}: ${p}`);
     }

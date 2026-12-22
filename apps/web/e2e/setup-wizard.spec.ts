@@ -58,11 +58,16 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.waitForURL("**/setup?step=ads");
 
   // 6. Ad accounts: IDs only, never a password.
+  await expect(page.getByLabel("Meta ad account ID")).toBeVisible();
   await page.getByRole("group", { name: "Where you advertise" }).getByLabel(/Google/).check();
-  await page.getByLabel("Ad account ID").fill("123 456 78");
+  // The Google form talks only about Google.
+  await expect(page.getByLabel("Meta ad account ID")).toHaveCount(0);
+  await expect(page.getByText("Business portfolio ID")).toHaveCount(0);
+  await expect(page.getByLabel("Manager account ID (optional)")).toBeVisible();
+  await page.getByLabel("Google Ads customer ID").fill("123 456 78");
   await page.getByRole("button", { name: "Add ad account" }).click();
   await expect(page.getByText("Some fields are not valid.")).toBeVisible();
-  await page.getByLabel("Ad account ID").fill("123-456-7890");
+  await page.getByLabel("Google Ads customer ID").fill("123-456-7890");
   await page.getByRole("button", { name: "Add ad account" }).click();
   const ads = page.getByRole("list", { name: "Your ad accounts" });
   await expect(ads.getByText("Google Ads 123-456-7890")).toBeVisible();

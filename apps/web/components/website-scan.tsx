@@ -10,6 +10,7 @@ import {
   LOGO_KIND,
   SOCIAL_LABEL,
   changeLines,
+  copyRefusal,
   pageLabel,
   pictureSrc,
   pictureState,
@@ -139,6 +140,10 @@ export function WebsiteScanReview({
     if (state === "refused") return <Badge tone="warning">Couldn&apos;t copy</Badge>;
     return null;
   };
+  const refusalNote = (url: string) => {
+    const refusal = copyRefusal(scan, url);
+    return refusal ? <span className="text-[12px] text-fg-muted">{refusal.why}</span> : null;
+  };
   const copying = [...found.logos, ...found.images].some((p) => pictureState(scan, p.url) === "requested");
   return (
     <div className="flex flex-col gap-5">
@@ -214,6 +219,7 @@ export function WebsiteScanReview({
                     <SitePicture src={pictureSrc(scan, l.url)} alt={`Logo ${i + 1} from your website`} className="h-8 max-w-24 object-contain" />
                     <span className="text-fg-muted">{LOGO_KIND[l.kind]}</span>
                     {pictureBadge(l.url)}
+                    {refusalNote(l.url)}
                   </Pick>
                 ))}
               </div>
@@ -238,7 +244,10 @@ export function WebsiteScanReview({
               <legend className="mb-1.5 text-[13px] font-medium">Photos</legend>
               <ul className="mos-picture-grid">
                 {found.images.map((img, i) => {
+                  const refusal = copyRefusal(scan, img.url);
+                  // Some refused photos can be ticked again; any other photo already asked for is settled.
                   const asked = pictureState(scan, img.url) !== null;
+                  const settled = asked && !refusal?.again;
                   return (
                     <li key={img.url}>
                       <label className="mos-picture h-full p-2">
@@ -251,10 +260,11 @@ export function WebsiteScanReview({
                         <span className="mos-picture-tick" aria-hidden="true">
                           <Check className="size-3" strokeWidth={3.5} />
                         </span>
-                        <input type="checkbox" name="images" value={img.url} disabled={asked} />
+                        <input type="checkbox" name="images" value={img.url} disabled={settled} />
                         <span className="flex items-center gap-1.5 text-[13px]">
                           {asked ? pictureBadge(img.url) : `Photo ${i + 1}`}
                         </span>
+                        {refusalNote(img.url)}
                       </label>
                     </li>
                   );
@@ -281,7 +291,8 @@ export function WebsiteScanReview({
             <Link className="text-accent hover:underline" href={`${brandBase}/assets`}>
               Media library
             </Link>
-            . If you don&apos;t tick that they&apos;re your own, add their licence there before using them in a post.
+            . If you don&apos;t tick that they&apos;re your own, add their licence there before using them in a post. A picture you tick is
+            copied even if the site that serves it asks robots to stay out.
           </p>
         </ActionForm>
       )}

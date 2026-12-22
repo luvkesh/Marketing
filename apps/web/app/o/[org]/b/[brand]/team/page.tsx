@@ -20,14 +20,17 @@ import {
   brandSummary,
   canGive,
   grantableRoles,
+  memberRoleLabel,
   myRights,
   PRIVILEGED_ROLES,
   roleChoice,
   roleLabel,
+  roleRetired,
+  rolesHolding,
   teamMessage,
 } from "@/lib/team";
 
-import { changeAccess, invite, setMemberStatus, withdrawInvitation } from "./actions";
+import { changeAccess, invite, leaveBusiness, setMemberStatus, withdrawInvitation } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -88,6 +91,19 @@ export default async function Team({
     ...roles.map((r) => ({ value: r.value as string, label: r.label })),
     ...ownRoles.map((r) => ({ value: `custom:${r.id}`, label: r.name })),
   ];
+  // Who may invite people and change rights, named from the roles list (own roles too).
+  const managers = rolesHolding(roleList, "members.manage");
+  // The roles offered that ask the person inviting to confirm it's you.
+  const privilegedOffered = roles.filter((r) => PRIVILEGED_ROLES.includes(r.value)).map((r) => r.label);
+  // A Super Admin may leave only while another Super Admin stays (the API checks again).
+  const otherOwners = members.filter((m) => m.role === "owner" && m.status === "active" && m.user_id !== me.id).length;
+  const canLeave = canManage && mine?.status === "active" && (mine.role !== "owner" || otherOwners > 0);
+  // An invitation names who sent it by their name when they are still on the team.
+  const inviter = (email: string | null | undefined) => {
+    if (!email) return "a former member";
+    const found = members.find((m) => m.email === email);
+    return found?.name ? `${found.name} (${email})` : email;
+  };
   // Super Admins' access is changed only by Super Admins (the API refuses others), and
   // nobody changes a member who holds rights they do not.
   const memberRights = (m: (typeof members)[number]) => [...myRights(roleList, m)];
@@ -109,7 +125,11 @@ export default async function Team({
     <>
       <PageHeader
         title="Team"
-        description="Who can use this account, and what each person may do. The Super Admin has every right; everyone else has only the rights of their role, on the brands you choose."
+        description={
+          canManage
+            ? "Who can use this account, and what each person may do. The Super Admin has every right; everyone else has only the rights of their role, on the brands you choose."
+            : "Who can use this account, and what each person may do. The Super Admin has every right; everyone else has only the rights of their role, on the brands chosen for them."
+        }
         actions={
           <Link href={`${base}/roles`} className={buttonVariants({ variant: "secondary" })}>
             Roles and rights
@@ -122,7 +142,7 @@ export default async function Team({
           <table className="w-full text-sm">
             <thead className="border-b border-border text-left text-[13px] text-fg-muted">
               <tr>
-                <th className="px-4 py-2 font-medium">Person</th>
+                <th className="min-w-64 px-4 py-2 font-medium">Person</th>
                 <th className="px-4 py-2 font-medium">Role</th>
                 <th className="px-4 py-2 font-medium">Brands</th>
                 <th className="px-4 py-2 font-medium">Status</th>
@@ -140,7 +160,11 @@ export default async function Team({
                       </p>
                       {m.name ? <p className="text-[13px] text-fg-muted wrap-anywhere">{m.email}</p> : null}
                     </td>
-                    <td className="px-4 py-2">{roleLabel(m.role, m.custom_role_name)}</td>
+                    <td className="max-w-56 px-4 py-2">
+                      <span className="line-clamp-2 wrap-break-word" title={memberRoleLabel(m, roleList)}>
+                        {memberRoleLabel(m, roleList)}
+                      </span>
+                    </td>
                     <td className="px-4 py-2 text-fg-muted">{brandSummary(m.brand_ids, brandName)}</td>
                     <td className="px-4 py-2">
                       <Badge tone={m.status === "active" ? "success" : "neutral"}>
@@ -149,7 +173,17 @@ export default async function Team({
                     </td>
                     {canManage ? (
                       <td className="px-4 py-2">
-                        {self || !canChange(m.role, memberRights(m)) || !withinMyBrands(m.brand_ids) ? null : m.status === "active" ? (
+                        {self ? (
+                          canLeave ? (
+                            <ActionForm
+                              action={leaveBusiness.bind(null, org, brand, m.id)}
+                              submitLabel="Leave this business"
+                              variant="danger-quiet"
+                              size="sm"
+                              resumeKey={`leave-${m.id}`}
+                            />
+                          ) : null
+                        ) : !canChange(m.role, memberRights(m)) || !withinMyBrands(m.brand_ids) ? null : m.status === "active" ? (
                           <Link
                             href={`${base}?edit=${m.id}#change-rights`}
                             className={buttonVariants({ variant: "secondary", size: "sm" })}
@@ -157,12 +191,36 @@ export default async function Team({
                           >
                             Change rights
                           </Link>
+                        ) : roleRetired(m, roleList) ? (
+                          // Their role was retired while they were away: they come back with another.
+                          <ActionForm
+                            action={setMemberStatus.bind(null, org, brand, m.id, "active")}
+                            submitLabel="Restore"
+                            submitAriaLabel={`Restore ${m.email}`}
+                            variant="secondary"
+                            size="sm"
+                            resumeKey={m.id}
+                            className="flex flex-wrap items-end gap-2"
+                          >
+                            <Select name="role" aria-label={`Role for ${m.email}`} required defaultValue="">
+                              <option value="" disabled>
+                                Choose a role
+                              </option>
+                              {roleOptions.map((r) => (
+                                <option key={r.value} value={r.value}>
+                                  {r.label}
+                                </option>
+                              ))}
+                            </Select>
+                          </ActionForm>
                         ) : (
                           <ActionForm
                             action={setMemberStatus.bind(null, org, brand, m.id, "active")}
                             submitLabel="Restore"
+                            submitAriaLabel={`Restore ${m.email}`}
                             variant="secondary"
                             size="sm"
+                            resumeKey={m.id}
                             className="flex items-end"
                           />
                         )}
@@ -181,7 +239,7 @@ export default async function Team({
               <div>
                 <h2 className="font-medium">Change rights for {editing.name ?? editing.email}</h2>
                 <p className="text-[13px] text-fg-muted">
-                  Now: {roleLabel(editing.role, editing.custom_role_name)} on {editing.brand_ids === null ? "all brands" : brandSummary(editing.brand_ids, brandName)}.
+                  Now: {memberRoleLabel(editing, roleList)} on {editing.brand_ids === null ? "all brands" : brandSummary(editing.brand_ids, brandName)}.
                 </p>
               </div>
               <Link href={base} className={buttonVariants({ variant: "ghost", size: "sm" })}>
@@ -193,8 +251,14 @@ export default async function Team({
               submitLabel="Save rights"
               className="flex flex-col gap-5"
             >
+              {/* Saving with the same role changes only the brands; it never changes the role. */}
+              <input type="hidden" name="current_role" value={roleChoice(editing)} />
               <Field id="edit-role" label="Role" hint="See what each role can do on Roles and rights.">
                 <Select id="edit-role" name="role" defaultValue={roleChoice(editing)}>
+                  {roleOptions.some((r) => r.value === roleChoice(editing)) ? null : (
+                    // Their role is not one that can be given now (retired): it stays unless another is chosen.
+                    <option value={roleChoice(editing)}>{memberRoleLabel(editing, roleList)}</option>
+                  )}
                   {roleOptions.map((r) => (
                     <option key={r.value} value={r.value}>
                       {r.label}
@@ -231,7 +295,7 @@ export default async function Team({
           <h2 className="font-medium">Open invitations</h2>
           {invitations.length === 0 ? (
             <EmptyState title="No open invitations">
-              {canManage ? "Invite someone below." : "Super Admins and admins invite people."}
+              {canManage ? "Invite someone below." : null}
             </EmptyState>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
@@ -245,7 +309,7 @@ export default async function Team({
                     {i.status === "expired" ? <Badge tone="warning">Expired</Badge> : null}
                   </div>
                   <p className="text-[13px] text-fg-muted">
-                    {brandSummary(i.brand_ids, brandName)} · invited by {i.invited_by_email ?? "a former member"} ·{" "}
+                    {brandSummary(i.brand_ids, brandName)} · invited by {inviter(i.invited_by_email)} ·{" "}
                     {i.status === "expired" ? "expired" : "expires"} {when(i.expires_at)}
                   </p>
                   {canChange(i.role) ? (
@@ -298,11 +362,11 @@ export default async function Team({
               <Field
                 id="invite-role"
                 label="Role"
-                hint={roles
-                  .filter((r) => PRIVILEGED_ROLES.includes(r.value))
-                  .map((r) => r.label)
-                  .join(", ")
-                  .concat(" need you to confirm it's you first.")}
+                hint={
+                  privilegedOffered.length
+                    ? `${privilegedOffered.join(", ")} ${privilegedOffered.length === 1 ? "needs" : "need"} you to confirm it's you first.`
+                    : undefined
+                }
               >
                 <Select id="invite-role" name="role" defaultValue="marketer">
                   {roles.map((r) => (
@@ -326,7 +390,9 @@ export default async function Team({
             </ActionForm>
           </Card>
         ) : (
-          <p className="text-[13px] text-fg-muted">Only Super Admins and admins can invite people or change rights.</p>
+          <p className="text-[13px] text-fg-muted">
+            Your role can&apos;t invite people or change rights. People whose role allows it: {managers}.
+          </p>
         )}
       </div>
     </>

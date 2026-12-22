@@ -10241,6 +10241,36 @@
         "title": "CalendarChannelOut",
         "type": "object"
       },
+      "CalendarDayOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "day": {
+            "description": "The entry's own wall-clock day.",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "entries": {
+            "title": "Entries",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "channel",
+          "status",
+          "entries"
+        ],
+        "title": "CalendarDayOut",
+        "type": "object"
+      },
       "CalendarEntryIn": {
         "additionalProperties": false,
         "properties": {
@@ -73196,9 +73226,96 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-days": {
+      "get": {
+        "description": "How many entries each day of the range has, per channel and status, with no cap:\nthe totals and gaps a calendar page shows, however full it is.",
+        "operationId": "list_days_api_v1_orgs__org_id__brands__brand_id__calendar_days_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First day, brand time zone.",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "description": "First day, brand time zone.",
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last day (included).",
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "description": "Last day (included).",
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarDayOut"
+                  },
+                  "title": "Response List Days Api V1 Orgs  Org Id  Brands  Brand Id  Calendar Days Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Days",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries": {
       "get": {
-        "description": "Entries planned in the range, in time order (at most 1,000).",
+        "description": "Entries planned in the range, in time order (at most 1,000: GET /calendar-days\ncounts them all, so a caller can tell when there are more).",
         "operationId": "list_entries_api_v1_orgs__org_id__brands__brand_id__calendar_entries_get",
         "parameters": [
           {

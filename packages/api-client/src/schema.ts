@@ -2578,6 +2578,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Days
+         * @description How many entries each day of the range has, per channel and status, with no cap:
+         *     the totals and gaps a calendar page shows, however full it is.
+         */
+        get: operations["list_days_api_v1_orgs__org_id__brands__brand_id__calendar_days_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries": {
         parameters: {
             query?: never;
@@ -2587,7 +2608,8 @@ export interface paths {
         };
         /**
          * List Entries
-         * @description Entries planned in the range, in time order (at most 1,000).
+         * @description Entries planned in the range, in time order (at most 1,000: GET /calendar-days
+         *     counts them all, so a caller can tell when there are more).
          */
         get: operations["list_entries_api_v1_orgs__org_id__brands__brand_id__calendar_entries_get"];
         put?: never;
@@ -16323,6 +16345,21 @@ export interface components {
             channel: string;
             /** Formats */
             formats: string[];
+        };
+        /** CalendarDayOut */
+        CalendarDayOut: {
+            /** Channel */
+            channel: string;
+            /**
+             * Day
+             * Format: date
+             * @description The entry's own wall-clock day.
+             */
+            day: string;
+            /** Entries */
+            entries: number;
+            /** Status */
+            status: string;
         };
         /** CalendarEntryIn */
         CalendarEntryIn: {
@@ -42108,6 +42145,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarChannelOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_days_api_v1_orgs__org_id__brands__brand_id__calendar_days_get: {
+        parameters: {
+            query: {
+                /** @description First day, brand time zone. */
+                from: string;
+                /** @description Last day (included). */
+                to: string;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarDayOut"][];
                 };
             };
             /** @description Validation Error */

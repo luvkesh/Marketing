@@ -333,7 +333,14 @@
   }
 }
 
-/* "Scratching the surface": a moving montage of tool tiles on the landing marquee. */
+/* "Scratching the surface": a moving montage of tool tiles on the landing marquee.
+   The marquee clips and masks to its own box, so it carries room above and below for the
+   tiles' soft shadow (it reaches about 52px under a tile); the negative bottom margin keeps
+   the section's spacing as it was. The 56px on top stands in for the old mt-14. */
+.sg-montage {
+  padding-block: 56px;
+  margin-bottom: -56px;
+}
 .sg-montage .sg-marquee-track {
   animation-duration: 60s;
 }

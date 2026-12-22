@@ -9,6 +9,7 @@ summary:
   en: "An AI can invent a neat split of where your leads came from in two seconds. Learn what counts as a source, ask so every number names its proof and every gap is said out loud, and give each channel its own tracked link."
   hi: "AI दो सेकंड में एक साफ़-सुथरा बँटवारा गढ़ सकता है कि आपकी लीड कहाँ से आईं। जानिए कि स्रोत किसे माना जाए, ऐसे पूछिए कि हर आँकड़ा अपना सबूत बताए और हर कमी साफ़ कही जाए, और हर चैनल को उसका अपना ट्रैक किया हुआ लिंक दीजिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-enquiries
 music: upbeat
 narrator: aoede
@@ -272,6 +273,11 @@ chapters:
           - { do: scroll, target: { text: "Clicks count every time a link's address is opened" }, line: 3 }
           - { do: zoom, target: { text: "Clicks count every time a link's address is opened" }, scale: 1.3, line: 3 }
           - { do: ring, target: { text: "Clicks count every time a link's address is opened" }, line: 3 }
+          # The note is the last thing on the page, where the caption sits. These three steps move
+          # nothing: they keep the caption away while the note is read out.
+          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
+          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
+          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
       - id: teaser
         type: motion
         motion:

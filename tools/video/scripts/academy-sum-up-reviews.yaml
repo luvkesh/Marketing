@@ -9,6 +9,7 @@ summary:
   en: "Ask AI to sum up your reviews from every source, and catch the number that fools most owners: an average of averages. Learn why an average needs its count, see how AutoGrow X shows each source on its own line, and what to read yourself."
   hi: "AI से अपने हर स्रोत के रिव्यू का सार बनवाइए, और वह आँकड़ा पकड़िए जो ज़्यादातर मालिकों को धोखा देता है: औसतों का औसत। जानिए कि औसत को अपनी गिनती क्यों चाहिए, देखिए कि AutoGrow X हर स्रोत को उसकी अपनी लाइन में कैसे दिखाता है, और क्या आपको ख़ुद पढ़ना चाहिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-inbox
 music: bright
 narrator: aoede

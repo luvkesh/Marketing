@@ -8,6 +8,7 @@ summary:
   en: "Not every enquiry deserves the first call. Define a valuable enquiry in four parts, see what the Leads score counts and what it cannot know, and put your definition where your AI team works from it."
   hi: "हर पूछताछ पहले कॉल की हक़दार नहीं होती। काम की पूछताछ को चार बातों में तय कीजिए, देखिए कि Leads का स्कोर क्या गिनता है और क्या नहीं जान सकता, और अपनी परिभाषा वहाँ रखिए जहाँ से आपकी AI टीम काम करती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-enquiries
 music: bright
 narrator: fenrir

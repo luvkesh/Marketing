@@ -8,6 +8,7 @@ summary:
   en: "A newsletter and a campaign email do different jobs. Learn which goal each one serves, brief AI to choose and say why, and see how AutoGrow X ties every email to a goal and to one number."
   hi: "न्यूज़लेटर और कैंपेन ईमेल के काम अलग हैं। जानिए कि कौन-सा किस लक्ष्य के लिए है, AI को ऐसा ब्रीफ़ दीजिए कि वह चुने और वजह बताए, और देखिए कि AutoGrow X हर ईमेल को एक लक्ष्य और एक आँकड़े से कैसे जोड़ता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-email
 music: bright
 narrator: michael

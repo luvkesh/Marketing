@@ -8,6 +8,7 @@ summary:
   en: "A helpful reply acknowledges, answers with true facts and names a next step, without promises you did not make. See how a support bot invented a company policy, brief AI for the reply, and check facts, promises and timing before you send."
   hi: "मददगार जवाब बात समझता है, सच्चे तथ्यों से जवाब देता है और अगला क़दम बताता है, बिना ऐसे वादों के जो आपने किए ही नहीं। देखिए कि एक सपोर्ट बॉट ने कंपनी की पॉलिसी कैसे अपनी तरफ़ से गढ़ ली, जवाब के लिए AI को ब्रीफ़ दीजिए, और भेजने से पहले तथ्य, वादे और समय जाँचिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-inbox
 music: bright
 narrator: fenrir

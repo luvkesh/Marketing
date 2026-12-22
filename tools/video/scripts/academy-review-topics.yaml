@@ -8,6 +8,7 @@ summary:
   en: "Let AI suggest the topics customers raise and the words they use, then count them by your own words, so every number opens to its messages. See how AutoGrow X's What customers say page does it, and what to check."
   hi: "AI से वे मुद्दे और शब्द सुझवाइए जो ग्राहक उठाते हैं, फिर उन्हें अपने शब्दों से गिनिए, ताकि हर आँकड़ा अपने मैसेज तक खुले। देखिए कि AutoGrow X का What customers say पेज यह कैसे करता है, और क्या जाँचें।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-inbox
 music: upbeat
 narrator: michael

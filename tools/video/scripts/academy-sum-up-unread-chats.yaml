@@ -8,6 +8,7 @@ summary:
   en: "A good summary of customer messages is a sorted list, not a paragraph. Learn the order to sort in, see what a word rule catches and what it misses, and direct AI so everything urgent reaches a person untouched."
   hi: "ग्राहकों के मैसेज का अच्छा सार पैराग्राफ़ नहीं, एक छँटी हुई लिस्ट है। जानिए कि किस क्रम में छाँटें, देखिए कि शब्दों वाला नियम क्या पकड़ता है और क्या छोड़ देता है, और AI को ऐसी दिशा दीजिए कि हर ज़रूरी मैसेज बिना छेड़े किसी इंसान तक पहुँचे।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-inbox
 music: bright
 narrator: heart

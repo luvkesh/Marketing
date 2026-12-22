@@ -8,7 +8,7 @@ import type { components } from "@mos/api-client";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { DAYS, offerLinkProblem } from "@/lib/listing";
+import { offerLinkProblem, weekPeriods } from "@/lib/listing";
 
 type Body = components["schemas"]["ListingUpdateIn"];
 type Change = Body["change"];
@@ -69,16 +69,9 @@ export async function postUpdate(org: string, brand: string, account: string, _p
 }
 
 export async function setHours(org: string, brand: string, account: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const periods = [];
-  for (const day of DAYS) {
-    const open = text(form, `open_${day}`);
-    const close = text(form, `close_${day}`);
-    if (!open && !close) continue;
-    if (!open || !close) return { error: "Give both an opening and a closing time, or leave the day empty for closed." };
-    periods.push({ day, open, close: close === "00:00" ? "24:00" : close });
-  }
-  if (!periods.length) return { error: "Give the hours of at least one day." };
-  return ask(org, brand, account, { kind: "hours", periods });
+  const week = weekPeriods((name) => text(form, name));
+  if ("error" in week) return { error: week.error };
+  return ask(org, brand, account, { kind: "hours", periods: week.periods });
 }
 
 export async function setSpecialDay(org: string, brand: string, account: string, _prev: FormState, form: FormData): Promise<FormState> {

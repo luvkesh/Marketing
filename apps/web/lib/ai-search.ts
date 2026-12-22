@@ -73,7 +73,9 @@ export function countryName(code: string): string {
   const upper = code.trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(upper)) return code;
   try {
-    return COUNTRIES.of(upper) ?? upper;
+    const name = COUNTRIES.of(upper);
+    // ICU names the user-assigned ZZ "Unknown Region"; the code says more than that.
+    return name && name !== "Unknown Region" ? name : upper;
   } catch {
     return upper;
   }

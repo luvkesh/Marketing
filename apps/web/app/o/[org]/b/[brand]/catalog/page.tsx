@@ -204,10 +204,13 @@ export default async function Catalog({
               <Field id="category" label="Category (optional)">
                 <Input id="category" name="category" maxLength={200} />
               </Field>
-              <div className="grid grid-cols-[7.5rem_1fr_1fr] gap-3">
-                <Field id="currency" label="Currency">
-                  <CurrencyPicker id="currency" name="currency" defaultValue={currency} />
-                </Field>
+              {/* The side card is 22rem: Currency gets its own row, Price and Your cost share the next. */}
+              <div className="grid grid-cols-2 items-start gap-3">
+                <div className="col-span-2">
+                  <Field id="currency" label="Currency">
+                    <CurrencyPicker id="currency" name="currency" defaultValue={currency} />
+                  </Field>
+                </div>
                 <Field id="price" label="Price">
                   <Input id="price" name="price" inputMode="decimal" placeholder="1299.00" />
                 </Field>

@@ -63,6 +63,11 @@ describe("approvals helpers", () => {
       ["Text", "Monsoon fares\nto Goa"],
       ["Audience tags", "goa, monsoon"],
     ]);
+    // A connect names the platform in its payload and its target: shown once (v1-N07).
+    expect(contentEntries({ platform: "instagram", display_name: "Goa" }, { platform: "instagram" })).toEqual([
+      ["Platform", "Instagram"],
+      ["Account name", "Goa"],
+    ]);
     expect(contentEntries({ platform: "instagram", spend: { amount_minor: 5000 } })).toEqual([
       ["Platform", "Instagram"],
       ["Spend", '{\n  "amount_minor": 5000\n}'],

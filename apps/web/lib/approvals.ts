@@ -107,14 +107,29 @@ function contentValue(key: string, value: unknown): string {
 }
 
 /**
- * The content to approve as label/value pairs, in plain names: text as written, lists joined,
- * anything else as JSON. References (ids, fingerprints) are left out here: `referenceEntries`
+ * The content to approve (the payload, then the target) as label/value pairs, in plain names:
+ * text as written, lists joined, anything else as JSON, each pair once. References (ids, fingerprints) are left out here: `referenceEntries`
  * lists them for support.
  */
-export function contentEntries(payload: Record<string, unknown>): [string, string][] {
-  return Object.entries(payload)
-    .filter(([key]) => !isReferenceKey(key))
-    .map(([key, value]) => [contentLabel(key), contentValue(key, value)]);
+export function contentEntries(...parts: Record<string, unknown>[]): [string, string][] {
+  return unique(
+    parts.flatMap((part) =>
+      Object.entries(part)
+        .filter(([key]) => !isReferenceKey(key))
+        .map(([key, value]): [string, string] => [contentLabel(key), contentValue(key, value)]),
+    ),
+  );
+}
+
+/** Each pair once: a request's payload and target often both name the platform (v1-N07). */
+function unique(entries: [string, string][]): [string, string][] {
+  const seen = new Set<string>();
+  return entries.filter(([label, value]) => {
+    const key = `${label}\u0000${value}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /** "publication_id" → "Publication reference"; "content_hash" → "Content check code". */
@@ -126,10 +141,12 @@ function referenceLabel(key: string): string {
 
 /** The references a request carries, for the details a support person may ask for. */
 export function referenceEntries(...parts: Record<string, unknown>[]): [string, string][] {
-  return parts.flatMap((part) =>
-    Object.entries(part)
-      .filter(([key]) => isReferenceKey(key))
-      .map(([key, value]): [string, string] => [referenceLabel(key), contentValue(key, value)]),
+  return unique(
+    parts.flatMap((part) =>
+      Object.entries(part)
+        .filter(([key]) => isReferenceKey(key))
+        .map(([key, value]): [string, string] => [referenceLabel(key), contentValue(key, value)]),
+    ),
   );
 }
 

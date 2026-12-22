@@ -31,6 +31,7 @@ import {
   TOGETHER_MAX,
   whoMayDecide,
 } from "@/lib/approvals";
+import { waitingStatements } from "@/lib/home";
 import { channelName } from "@/lib/inbox";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
@@ -62,7 +63,7 @@ export default async function Approvals({
   const studio = <S extends "in_review" | "in_qa">(waiting: S) => ({
     params: { path: { org_id: org, brand_id: brand }, query: { status: waiting, limit: STUDIO_WAITING_LIMIT } },
   });
-  const [timeZone, me, approvals, members, briefs, masters, adaptations, pauses, roles] = await Promise.all([
+  const [timeZone, me, approvals, members, briefs, masters, adaptations, claims, pauses, roles] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
@@ -89,6 +90,14 @@ export default async function Approvals({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Statements waiting for this person's yes, counted in the top bar and on Home the same
+    // way (lib/waiting.ts); decided on Statements. Unread, they are left out.
+    status === "pending"
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", { params: { path: { org_id: org, brand_id: brand } } })
+          .then((r) => r.data ?? null)
+          .catch(() => null)
+      : null,
     // Whether a pause holds back what is approved now; unread, the message says nothing of it.
     client
       .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
@@ -103,6 +112,7 @@ export default async function Approvals({
   const who = { roles, reader: roleIn(me, org) };
   const drafts =
     status === "pending" ? (studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []) : [];
+  const statements = waitingStatements(claims ?? []);
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);
@@ -170,13 +180,33 @@ export default async function Approvals({
             </ul>
           </Card>
         ) : null}
+        {statements.length ? (
+          <Card role="region" aria-label="Statements waiting for your yes" className="flex flex-col gap-3">
+            <div>
+              <h2 className="font-medium">Statements waiting for your yes</h2>
+              <p className="text-[13px] text-fg-muted">
+                Claims your team wants to make about the brand. Open one on Approved statements to read its evidence and approve
+                or reject it.
+              </p>
+            </div>
+            <ul className="flex flex-col divide-y divide-border text-sm">
+              {statements.map((c) => (
+                <li key={c.id} className="py-2 first:pt-0 last:pb-0">
+                  <Link className="line-clamp-2 text-accent wrap-break-word hover:underline" href={`/o/${org}/b/${brand}/claims#claim-${c.id}`}>
+                    {c.claim_text}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
         {approvals.length === 0 ? (
           <Card>
             <EmptyState
               icon={Inbox}
               title={
                 status === "pending"
-                  ? drafts.length
+                  ? drafts.length || statements.length
                     ? "No other requests are waiting for approval"
                     : "Nothing is waiting for approval"
                   : `Nothing under “${STATUS_LABEL[status]}”`
@@ -298,10 +328,7 @@ export default async function Approvals({
         {approvals.map((a) => {
           const request = a.action_request;
           const label = actionName(request.action_type);
-          const content = [
-            ...contentEntries(request.payload),
-            ...contentEntries(request.target_ref),
-          ];
+          const content = contentEntries(request.payload, request.target_ref);
           const references = referenceEntries(request.payload, request.target_ref);
           return (
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">

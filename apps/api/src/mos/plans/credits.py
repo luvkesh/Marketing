@@ -58,9 +58,13 @@ class Status:
 
 
 def priced(plan_key: str, prices: PriceList | None = None) -> PlanPrice | None:
-    """The price list's plan a catalogue key was made from, or None."""
-    prices = prices or price_list.load()
-    return next((p for p in prices.plans if prices.catalogue_key(p) == plan_key), None)
+    """The price list's plan a catalogue key was made from (in any published version), or
+    None."""
+    lists = (prices,) if prices is not None else price_list.every()
+    return next(
+        (p for prices in lists for p in prices.plans if prices.catalogue_key(p) == plan_key),
+        None,
+    )
 
 
 def month_of(now: datetime) -> tuple[datetime, datetime]:

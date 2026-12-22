@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import { PenLine } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { GlossaryTerm } from "@/components/glossary-term";
+import { CreateBox } from "@/components/create-box";
 import { InspirationDrop } from "@/components/inspiration-drop";
 import { PollRefresh } from "@/components/poll-refresh";
 import { picturesFor } from "@/lib/adaptation";
@@ -33,7 +34,7 @@ import { can, roleIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 import { isWorkingFile } from "@/lib/video-maker";
 
-import { assetVersionStatus, completeAssetUpload, startAssetUpload } from "../assets/actions";
+import { assetVersionStatus, completeAssetUpload, keptVersion, startAssetUpload } from "../assets/actions";
 import {
   addInspiration,
   addPictureInspiration,
@@ -43,7 +44,8 @@ import {
   removeInspiration,
   startAutoPost,
   startBrief,
-  startNewAutoPost,
+  makeFromBox,
+  markOwned,
 } from "./actions";
 
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -69,7 +71,7 @@ export default async function Studio({
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
-  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me, publications, formats, objectives, channels, brandRow] = await Promise.all([
+  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me, publications, formats, objectives, channels, brandRow, mediaModels] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
@@ -106,6 +108,7 @@ export default async function Studio({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/media-models", { params: { path } }).then((r) => data(r)),
   ]);
   // What Publishing says about each calendar entry's post, so an approved post that is
   // already scheduled or out says so instead of "Ready to schedule".
@@ -131,10 +134,8 @@ export default async function Studio({
   const kept = new Set(inspirations.map((i) => i.caught_ref).filter(Boolean));
   const scouting = scout.latest !== null && ["requested", "scouting"].includes(scout.latest.status);
   const working = autoPosts.some((p) => AUTO_BUSY.has(p.stage)) || scouting;
-  // The Make card plans a new post when one was asked for (from an inspiration's "Make a
-  // post", or "a new post"), or when the calendar has no post left to make.
+  // An inspiration's "Make a post" opens the box with its words and covers it.
   const from = inspirations.find((i) => i.id === make);
-  const newPost = canPlan && (make !== undefined || open.length === 0);
   const goals = objectives.filter((o) => o.status === "active");
 
   return (
@@ -158,7 +159,86 @@ export default async function Studio({
       />
       {working ? <PollRefresh seconds={6} /> : null}
 
-      <div className={canWrite ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]" : "grid gap-6"}>
+      {canWrite ? (
+        <Card className="mb-8 scroll-mt-24" id="make-a-post">
+          <div className="mb-4 flex items-center gap-3">
+            <Art name="sparkles" size={48} />
+            <div>
+              <h2 className="font-medium">Make something</h2>
+              <p className="text-[13px] text-fg-muted">
+                A post, a picture or a video. Add your pictures, videos and links, say what you want, and your AI team makes it. You approve.
+              </p>
+            </div>
+          </div>
+          {from ? (
+            <p className="mb-3 text-[13px] text-fg-muted wrap-anywhere" data-testid="make-from">
+              From your inspiration: <span className="font-medium text-fg">{from.title}</span>
+            </p>
+          ) : null}
+          <CreateBox
+            key={from?.id ?? "new"}
+            actions={{
+              start: startAssetUpload.bind(null, org, brand, null),
+              complete: completeAssetUpload.bind(null, org, brand),
+              status: assetVersionStatus.bind(null, org, brand),
+              kept: keptVersion.bind(null, org, brand),
+              owned: markOwned.bind(null, org, brand),
+              make: makeFromBox.bind(null, org, brand),
+            }}
+            models={mediaModels}
+            channels={channels.flatMap((c) =>
+              c.formats.map((f) => ({
+                value: `${c.channel}/${f}`,
+                label: `${channelLabel(c.channel)} ${formatLabel(f).toLowerCase()}`,
+                group: channelLabel(c.channel),
+              })),
+            )}
+            goals={goals.map((g) => ({ id: g.id, name: g.name }))}
+            day={dayAfter(todayIn(brandRow.timezone))}
+            maxBytes={MAX_BYTES}
+            canPlan={canPlan}
+            initialWords={from ? topicFrom(from) : ""}
+            inspirationId={from?.id}
+          />
+          {open.length > 0 ? (
+            <div className="mt-4" data-testid="from-calendar">
+              <Disclosure label="Or make a post already on your calendar" openLabel="Hide your calendar's posts" defaultOpen={!canPlan}>
+                <ActionForm action={startAutoPost.bind(null, org, brand)} submitLabel="Make it for me" pendingLabel="Asking…">
+                  <Field id="auto-entry" label="Which post">
+                    <Select id="auto-entry" name="calendar_entry_id" required defaultValue={open[0]?.id ?? ""}>
+                      {open.map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {wallClock(e.planned_local)} · {placement(e)} · {e.topic}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field id="auto-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it. A price, a discount or another number must already be one of your approved statements.">
+                    <Input id="auto-say" name="say" maxLength={300} />
+                  </Field>
+                  {inspirations.length > 0 ? (
+                    <fieldset className="flex min-w-0 flex-col gap-1.5">
+                      <legend className="mb-1 text-[13px] font-medium">Make it cover (up to five)</legend>
+                      {inspirations.slice(0, 12).map((i) => (
+                        <label key={i.id} className="flex items-start gap-2 text-[13px]">
+                          <input type="checkbox" name="inspiration_ids" value={i.id} />
+                          <span className="min-w-0 wrap-anywhere">
+                            {i.title} <span className="text-fg-muted">({i.source_label})</span>
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  ) : (
+                    <p className="text-[13px] text-fg-muted">Add inspirations below, and your AI team will make the post cover them.</p>
+                  )}
+                </ActionForm>
+              </Disclosure>
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
+
+      <div className="grid gap-6">
         <section aria-labelledby="made-by-ai" className="mp-section">
           <h2 id="made-by-ai">Made by your AI team</h2>
           <p>What your AI team is making, newest first. Each one waits for your approval before it goes anywhere.</p>
@@ -304,151 +384,6 @@ export default async function Studio({
           )}
         </section>
 
-        {canWrite ? (
-        <Card className="self-start scroll-mt-24" id="make-a-post">
-          <div className="mb-3 flex items-center gap-3">
-            <Art name="sparkles" size={48} />
-            <div>
-              <h2 className="font-medium">Make a post for me</h2>
-              <p className="text-[13px] text-fg-muted">Your AI team drafts the brief, writes the post and checks it. You approve.</p>
-            </div>
-          </div>
-          {newPost ? (
-            goals.length === 0 ? (
-              <InlineAlert tone="info" title="Set a goal first">
-                Every post works toward one of your goals.{" "}
-                <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/objectives`}>
-                  Add a goal
-                </Link>
-              </InlineAlert>
-            ) : (
-              <ActionForm
-                key={from?.id ?? "new"}
-                action={startNewAutoPost.bind(null, org, brand)}
-                submitLabel="Make it for me"
-                pendingLabel="Asking…"
-              >
-                {from ? (
-                  <p className="text-[13px] text-fg-muted wrap-anywhere" data-testid="make-from">
-                    From your inspiration: <span className="font-medium text-fg">{from.title}</span>
-                  </p>
-                ) : null}
-                <Field id="new-topic" label="What is the post about?">
-                  <Input id="new-topic" name="topic" required maxLength={300} defaultValue={from ? topicFrom(from) : ""} />
-                </Field>
-                <Field id="new-placement" label="Where does it go?">
-                  <Select id="new-placement" name="placement" required defaultValue="">
-                    <option value="" disabled>
-                      Choose…
-                    </option>
-                    {channels.map((c) => (
-                      <optgroup key={c.channel} label={channelLabel(c.channel)}>
-                        {c.formats.map((f) => (
-                          <option key={f} value={`${c.channel}/${f}`}>
-                            {channelLabel(c.channel)} {formatLabel(f).toLowerCase()}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </Select>
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field id="new-date" label="Day">
-                    <Input id="new-date" name="date" type="date" required defaultValue={dayAfter(todayIn(brandRow.timezone))} />
-                  </Field>
-                  <Field id="new-time" label="Time">
-                    <Input id="new-time" name="time" type="time" required defaultValue="10:00" />
-                  </Field>
-                </div>
-                <Field id="new-goal" label="Which goal is it for?">
-                  <Select id="new-goal" name="objective_id" required defaultValue={goals[0]?.id}>
-                    {goals.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field id="new-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it. A price, a discount or another number must already be one of your approved statements.">
-                  <Input id="new-say" name="say" maxLength={300} />
-                </Field>
-                {inspirations.length > 0 ? (
-                  <fieldset className="flex min-w-0 flex-col gap-1.5">
-                    <legend className="mb-1 text-[13px] font-medium">Make it cover (up to five)</legend>
-                    {inspirations.slice(0, 12).map((i) => (
-                      <label key={i.id} className="flex items-start gap-2 text-[13px]">
-                        <input type="checkbox" name="inspiration_ids" value={i.id} defaultChecked={i.id === from?.id} />
-                        <span className="min-w-0 wrap-anywhere">
-                          {i.title} <span className="text-fg-muted">({i.source_label})</span>
-                        </span>
-                      </label>
-                    ))}
-                  </fieldset>
-                ) : null}
-                <p className="text-[13px] text-fg-muted">
-                  It goes on your calendar for that day.
-                  {open.length > 0 ? (
-                    <>
-                      {" "}
-                      <Link className="text-accent hover:underline" href={`${base}#make-a-post`}>
-                        Pick a post from your calendar instead
-                      </Link>
-                      .
-                    </>
-                  ) : null}
-                </p>
-              </ActionForm>
-            )
-          ) : open.length === 0 ? (
-            <p className="text-[13px] text-fg-muted">
-              Every post on your calendar for the next six months is already being made.{" "}
-              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/calendar/month-plan`}>
-                Plan my month
-              </Link>
-              .
-            </p>
-          ) : (
-            <ActionForm action={startAutoPost.bind(null, org, brand)} submitLabel="Make it for me" pendingLabel="Asking…">
-              <Field id="auto-entry" label="Which post">
-                <Select id="auto-entry" name="calendar_entry_id" required defaultValue={open[0]?.id ?? ""}>
-                  {open.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {wallClock(e.planned_local)} · {placement(e)} · {e.topic}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field id="auto-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it. A price, a discount or another number must already be one of your approved statements.">
-                <Input id="auto-say" name="say" maxLength={300} />
-              </Field>
-              {inspirations.length > 0 ? (
-                <fieldset className="flex min-w-0 flex-col gap-1.5">
-                  <legend className="mb-1 text-[13px] font-medium">Make it cover (up to five)</legend>
-                  {inspirations.slice(0, 12).map((i) => (
-                    <label key={i.id} className="flex items-start gap-2 text-[13px]">
-                      <input type="checkbox" name="inspiration_ids" value={i.id} />
-                      <span className="min-w-0 wrap-anywhere">
-                        {i.title} <span className="text-fg-muted">({i.source_label})</span>
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
-              ) : (
-                <p className="text-[13px] text-fg-muted">Add inspirations below, and your AI team will make the post cover them.</p>
-              )}
-              {canPlan ? (
-                <p className="text-[13px] text-fg-muted">
-                  Not on your calendar yet?{" "}
-                  <Link className="text-accent hover:underline" href={`${base}?make=new#make-a-post`}>
-                    Make a new post
-                  </Link>
-                  .
-                </p>
-              ) : null}
-            </ActionForm>
-          )}
-        </Card>
-        ) : null}
       </div>
 
       <section aria-labelledby="inspirations" className="mp-section mt-8">

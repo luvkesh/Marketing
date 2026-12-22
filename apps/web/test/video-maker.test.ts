@@ -54,6 +54,24 @@ describe("video maker plan form", () => {
     expect(totalSeconds(board)).toBe(13);
   });
 
+  it("leaves out scenes the person removed and reads where the logo goes and how big", () => {
+    const board = storyboardFrom(
+      form({
+        hook_words: "Look",
+        scene1_visual: "A dial",
+        scene2_visual: "Kept in the form but removed",
+        scene2_skip: "on",
+        ending_words: "Visit",
+        logo_end: "upper",
+        logo_size: "large",
+      }),
+    );
+    expect(board.scenes.map((s) => s.visual)).toEqual(["A dial"]);
+    expect([board.ending.logo_reveal, board.ending.logo_place, board.ending.logo_size]).toEqual([true, "upper", "large"]);
+    const none = storyboardFrom(form({ logo_end: "none", logo_size: "huge" })).ending;
+    expect([none.logo_reveal, none.logo_place, none.logo_size]).toEqual([false, "with_words", "medium"]);
+  });
+
   it("keeps the lines said aloud and the voice-over's language and voice", () => {
     const board = storyboardFrom(
       form({

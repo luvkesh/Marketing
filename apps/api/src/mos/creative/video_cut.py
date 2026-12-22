@@ -29,6 +29,7 @@ from mos.creative.video_plan import (
     DEVANAGARI_FONT,
     FONTS,
     FORMATS,
+    LOGO_WIDTH,
     LOOKS,
     PACES,
     Storyboard,
@@ -124,6 +125,8 @@ def job_for(
             "motion": MOTION[board.cues.look],
         },
         "logo": str(logo) if logo else None,
+        "logo_place": board.ending.logo_place,
+        "logo_width": LOGO_WIDTH[board.ending.logo_size],
         "music": str(music) if music else None,
         "music_gain": MUSIC_GAIN,
         "out": str(out),
@@ -455,30 +458,43 @@ def _push_in(frame: Any, progress: float, most: float = 0.05) -> Any:
     return np.asarray(crop.resize((fw, fh), Image.Resampling.BILINEAR), dtype=np.uint8)
 
 
-def logo_layer(job: dict[str, Any], path: str, text_top: float | None) -> Overlay:
-    """The brand's logo, centred as part of the end frame's design (above the words when
-    there are words), at a third of the safe width, with a soft shadow that sits it in the
-    picture."""
+def logo_layer(job: dict[str, Any], path: str, text_box: tuple[float, float] | None) -> Overlay:
+    """The brand's logo as part of the end frame's design, with a soft shadow that sits it in
+    the picture: as wide as ``logo_width`` of the safe area (a quarter of its height at
+    most for a medium logo), placed with the words (above them) or at the top, middle or
+    bottom of the safe area, and never over the words."""
     from PIL import Image, ImageFilter
 
     w, h = int(job["width"]), int(job["height"])
     safe = job["safe"]
     left, right = safe["left"] * w, w - safe["right"] * w
     top, bottom = safe["top"] * h, h - safe["bottom"] * h
+    share = float(job.get("logo_width") or 1 / 3)
     with Image.open(path) as source:
         logo = source.convert("RGBA")
-    width = (right - left) / 3
+    width = (right - left) * share
     height = width * logo.height / max(1, logo.width)
-    if height > (bottom - top) / 4:
-        height = (bottom - top) / 4
+    most = (bottom - top) * share * 0.75
+    if height > most:
+        height = most
         width = height * logo.width / max(1, logo.height)
     logo = logo.resize((max(1, round(width)), max(1, round(height))), Image.Resampling.LANCZOS)
     cx = (left + right) / 2
-    y = (
-        (text_top - height - 0.03 * h)
-        if text_top is not None
-        else top + (bottom - top - height) / 2
-    )
+    gap = 0.03 * h
+    place = job.get("logo_place") or "with_words"
+    above = (text_box[0] - height - gap) if text_box is not None else None
+    if place == "upper":
+        y = top
+    elif place == "lower":
+        y = bottom - height
+    elif place == "middle":
+        y = top + (bottom - top - height) / 2
+    else:
+        y = above if above is not None else top + (bottom - top - height) / 2
+    if text_box is not None and y < text_box[1] + gap and y + height > text_box[0] - gap:
+        # It would cover the words: above them, or below them when there is no room above.
+        below = text_box[1] + gap
+        y = above if above is not None and above >= top else min(below, bottom - height)
     y = max(top, y)
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     shadow = Image.new("RGBA", logo.size, (0, 0, 0, 0))
@@ -585,14 +601,14 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
         seconds = float(shot["seconds"])
         wanted = max(1, round(seconds * fps))
         words: Overlay | None = None
-        text_top: float | None = None
+        text_box: tuple[float, float] | None = None
         if shot["text"]:
             picture, bbox = text_layer(job, shot["text"], shot["place"])
-            words, text_top = Overlay.of(picture, bbox), float(bbox[1])
+            words, text_box = Overlay.of(picture, bbox), (float(bbox[1]), float(bbox[3]))
         logo: Overlay | None = None
         if shot.get("logo") and job.get("logo"):
             try:
-                logo = logo_layer(job, job["logo"], text_top)
+                logo = logo_layer(job, job["logo"], text_box)
             except (OSError, ValueError):
                 return {"ok": False, "error": "logo_unreadable"}
         fade = float(look["fade"])

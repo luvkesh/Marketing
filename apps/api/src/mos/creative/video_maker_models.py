@@ -36,7 +36,8 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
 PRESENTER_KINDS = ("own_photos", "ai_made")
 PRESENTER_STATUSES = ("active", "archived")
-PROJECT_STATUSES = ("draft", "making", "cutting", "ready", "failed")
+# drafting: the AI is writing the plan (mos.creative.video_director).
+PROJECT_STATUSES = ("draft", "drafting", "making", "cutting", "ready", "failed")
 OPEN_PROJECT = ("making", "cutting")
 CUT_STATUSES = ("queued", "cutting", "ready", "failed")
 FORMAT_IDS = ("shorts", "reel", "post", "square")

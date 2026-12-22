@@ -448,6 +448,19 @@ class TrendScoutRunRequest(BaseModel):
         return f"trend-scout:{self.scout_id}"
 
 
+class VideoDirectorRunRequest(BaseModel):
+    """Ask the AI director to plan a video (``VideoDirector``); its steps and report have the
+    profile draft's shapes."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    project_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"video-director:{self.project_id}"
+
+
 class PromptRefinementRunRequest(BaseModel):
     """Have the prompt writer rewrite a person's words (``PromptRefinement``); its steps and
     report have the profile draft's shapes."""

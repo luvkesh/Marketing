@@ -127,6 +127,8 @@ from mos.agents.contracts import (
     TrendScoutFindings,
     TrendScoutRequest,
     TriageRequest,
+    VideoDirectorPlan,
+    VideoDirectorRequest,
 )
 from mos.agents.hybrid import figure_spans, normal, unapproved_figures
 from mos.agents.registry import registry
@@ -1129,6 +1131,86 @@ def _trend_scout(output: BaseModel, given: BaseModel, read: frozenset[str]) -> l
     return issues
 
 
+# Letters with their combining marks (Indic vowel signs, Arabic harakat), so a Hindi word
+# counts as one word.
+_SCREEN_WORD = re.compile(
+    r"[\w\u0300-\u036f\u064b-\u065f\u0900-\u0dff\u200c\u200d'\u2019-]+", re.UNICODE
+)
+# Slack on the video's length, and from what length the scenes' rhythm must vary (their
+# lengths' coefficient of variation), as in mos.creative.video_plan.
+_LENGTH_SLACK: Final = 0.2
+_RHYTHM_FROM: Final = 20.0
+_MIN_RHYTHM_SPREAD: Final = 0.15
+
+
+def _video_director(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """The plan keeps the rules it was given: the hook's seconds, each scene's length at the
+    pace, the length of the whole video, words a viewer can read in the shot's time and the
+    look's most words, the idea's own words off screen when it is shown not said, the
+    person's own hook and ending words, and no person, product picture, logo or line said
+    aloud that the video does not have."""
+    del read
+    assert isinstance(output, VideoDirectorPlan)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, VideoDirectorRequest)  # noqa: S101
+    issues: list[Issue] = []
+    hook, ending = output.hook, output.ending
+    if not given.hook_min <= hook.seconds <= given.hook_max:
+        issues.append(Issue("hook_length", "block", "hook.seconds", str(hook.seconds)))
+    if len(output.scenes) > given.max_scenes:
+        issues.append(Issue("too_many_scenes", "block", "scenes", str(len(output.scenes))))
+    total = hook.seconds + sum(s.seconds for s in output.scenes) + ending.seconds
+    if abs(total - given.target_seconds) > given.target_seconds * _LENGTH_SLACK:
+        issues.append(Issue("length_off", "block", "scenes", f"{total:g} s"))
+    lengths = [s.seconds for s in output.scenes]
+    if total >= _RHYTHM_FROM and len(lengths) >= 3:
+        mean = sum(lengths) / len(lengths)
+        spread = (sum((x - mean) ** 2 for x in lengths) / len(lengths)) ** 0.5 / mean
+        if spread < _MIN_RHYTHM_SPREAD:
+            issues.append(Issue("flat_rhythm", "block", "scenes", f"{spread:.2f}"))
+    shown: list[tuple[str, str | None, float]] = [
+        ("hook.on_screen", hook.on_screen, hook.seconds),
+        *((f"scenes[{i}].on_screen", s.on_screen, s.seconds) for i, s in enumerate(output.scenes)),
+        ("ending.on_screen", ending.on_screen, ending.seconds),
+    ]
+    idea = {w.casefold() for w in given.idea_words}
+    for path, words, seconds in shown:
+        found = _SCREEN_WORD.findall(words or "")
+        if len(found) > given.max_words:
+            issues.append(Issue("too_many_words", "block", path, str(len(found))))
+        if found and len(found) / given.words_per_second > seconds:
+            issues.append(Issue("cannot_be_read", "block", path, f"{len(found)} words"))
+        if given.inception == "indirect":
+            said = sorted({w.casefold() for w in found} & idea)
+            if said:
+                issues.append(Issue("idea_said_outright", "block", path, ", ".join(said)))
+    for i, scene in enumerate(output.scenes):
+        if not given.min_shot <= scene.seconds <= given.max_shot:
+            issues.append(Issue("shot_length", "block", f"scenes[{i}].seconds", str(scene.seconds)))
+    own = (
+        ("hook.on_screen", given.hook_words, hook.on_screen),
+        ("ending.on_screen", given.ending_words, ending.on_screen),
+    )
+    for path, mine, theirs in own:
+        if mine and " ".join(mine.split()) != " ".join(theirs.split()):
+            issues.append(Issue("changed_own_words", "block", path, mine))
+    shots = [("hook", hook.presenter, hook.use_product_picture, False, hook.voice)]
+    shots += [
+        (f"scenes[{i}]", s.presenter, s.use_product_picture, s.logo_in_scene, s.voice)
+        for i, s in enumerate(output.scenes)
+    ]
+    shots.append(("ending", False, False, False, ending.voice))
+    for path, person, product, logo, voice in shots:
+        if person and not given.has_presenter:
+            issues.append(Issue("no_presenter", "block", f"{path}.presenter", "no person chosen"))
+        if product and not given.has_product_picture:
+            issues.append(Issue("no_product_picture", "block", f"{path}.use_product_picture", ""))
+        if logo and not given.has_logo:
+            issues.append(Issue("no_logo", "block", f"{path}.logo_in_scene", "no logo"))
+        if voice and not given.voice_over:
+            issues.append(Issue("voice_without_voice_over", "block", f"{path}.voice", voice[:80]))
+    return issues
+
+
 _LINK: Final = re.compile(r"https?://[^\s)\]>\"']+", re.I)
 
 
@@ -1167,6 +1249,7 @@ CHECKS: Final[dict[str, Check]] = {
     "brand_profile.proposals@1": _profile,
     "business_profile.proposal@1": _business_profile,
     "trend_scout.findings@1": _trend_scout,
+    "video_director.plan@1": _video_director,
     "prompt.rewrite@1": _prompt_rewrite,
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,

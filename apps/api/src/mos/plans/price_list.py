@@ -19,7 +19,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.plans import service
 from mos.plans.models import Plan
 
-PRICE_LIST_FILE = Path(__file__).parent / "price_list.v1.yaml"
+PRICE_LIST_DIR = Path(__file__).parent
+# The newest version prices new work; every version's plans stay in the catalogue, so an
+# organization on a plan from an older version keeps it.
+PRICE_LIST_FILE = PRICE_LIST_DIR / "price_list.v2.yaml"
 MONTHS_PER_YEAR = 12
 BASIS_POINTS = 10_000
 
@@ -27,11 +30,14 @@ Action = Literal[
     "post",
     "channel_version",
     "image",
+    "image_fast",
+    "image_best",
     "report",
     "reply",
     "assistant_question",
     "video_5s_540p",
     "video_5s_720p",
+    "video_5s_kling",
 ]
 
 
@@ -120,6 +126,12 @@ def load(path: Path = PRICE_LIST_FILE) -> PriceList:
     return PriceList.model_validate(yaml.safe_load(path.read_text()))
 
 
+def every() -> tuple[PriceList, ...]:
+    """Every published version, newest first (a plan keeps the version it was made from)."""
+    lists = [load(p) for p in PRICE_LIST_DIR.glob("price_list.v*.yaml")]
+    return tuple(sorted(lists, key=lambda p: p.version, reverse=True))
+
+
 @dataclass(frozen=True)
 class Synced:
     added: list[str]
@@ -128,11 +140,12 @@ class Synced:
 
 async def sync(session: AsyncSession, *, admin: str, prices: PriceList | None = None) -> Synced:
     """Add the price list's plans that the catalogue lacks. A plan already there is left as
-    it is, even if the list now says otherwise: a changed plan needs a new list version."""
-    prices = prices or load()
+    it is, even if the list now says otherwise: a changed plan needs a new list version.
+    Without ``prices``, every published version's plans."""
+    lists = (prices,) if prices is not None else every()
     added: list[str] = []
     present: list[str] = []
-    for plan in prices.plans:
+    for prices, plan in ((p, plan) for p in lists for plan in p.plans):
         key = prices.catalogue_key(plan)
         if await session.get(Plan, key) is not None:
             present.append(key)

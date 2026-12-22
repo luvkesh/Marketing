@@ -50,6 +50,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.model_gateway import quota
+from mos.model_gateway.media_choices import CHOICES, ChoiceUnavailableError, MediaChoice
 from mos.model_gateway.models import ModelUsage
 from mos.model_gateway.pricing import NANOS_PER_MAJOR
 from mos.model_gateway.types import (
@@ -588,6 +589,26 @@ class MediaGateway:
     def video_routes(self) -> tuple[MediaRoute, ...]:
         return tuple(self._video_routes)
 
+    def chosen(self, routes: list[MediaRoute], choice: MediaChoice | None) -> list[MediaRoute]:
+        """The routes a choice uses, in its order; all of them without a choice."""
+        if choice is None:
+            return routes
+        found = sorted(
+            (r for r in routes if r.model in choice.models),
+            key=lambda r: choice.models.index(r.model),
+        )
+        if not found:
+            raise ChoiceUnavailableError(choice.key)
+        return found
+
+    def choices(self) -> tuple[MediaChoice, ...]:
+        """The choices this gateway can make: those with at least one of its routes."""
+        models = {
+            "picture": {r.model for r in self._routes},
+            "video": {r.model for r in self._video_routes},
+        }
+        return tuple(c for c in CHOICES if models[c.kind] & set(c.models))
+
     @property
     def speech_routes(self) -> tuple[MediaRoute, ...]:
         return tuple(self._speech_routes)
@@ -627,10 +648,13 @@ class MediaGateway:
         return f"media:{generation_id}"
 
     @staticmethod
-    def video_credits(request: VideoRequest) -> tuple[Action, int]:
-        """The price list's action for a video and how many of it: a started 5 seconds each."""
+    def video_credits(
+        request: VideoRequest, choice: MediaChoice | None = None
+    ) -> tuple[Action, int]:
+        """The price list's action for a video and how many of it: a started 5 seconds each.
+        A chosen model costs its own action; without a choice, the resolution's."""
         action: Action = "video_5s_720p" if request.resolution == "720p" else "video_5s_540p"
-        return action, -(-request.seconds // 5)
+        return (choice.action if choice else action), -(-request.seconds // 5)
 
     async def image(
         self,
@@ -641,13 +665,19 @@ class MediaGateway:
         brand_id: UUID | None = None,
         max_cost_nanos: int | None = None,
         attribution: Attribution = NO_ATTRIBUTION,
+        choice: MediaChoice | None = None,
     ) -> ImageGeneration:
+        """``choice``: the model a person picked (only its routes are tried, and it costs its
+        own credits); ``ChoiceUnavailableError`` when none of its models is set up here."""
+        routes = self.chosen(self._routes, choice)
+
         async def call(route: MediaRoute) -> GeneratedImage:
             return await self._providers[route.provider].image(route, request)
 
         return await self._make(
-            session, ctx, self._routes, call, TASK_TYPE, brand_id, max_cost_nanos, attribution
-        )
+            session, ctx, routes, call, TASK_TYPE, brand_id, max_cost_nanos, attribution,
+            action=choice.action if choice else "image",
+        )  # fmt: skip
 
     async def edit(
         self,
@@ -778,6 +808,7 @@ class MediaGateway:
         attribution: Attribution,
         *,
         operation: str | None = None,
+        action: Action = "image",
     ) -> ImageGeneration:
         if max_cost_nanos is not None and max_cost_nanos <= 0:
             raise ValueError("max_cost_nanos must be positive")
@@ -786,7 +817,7 @@ class MediaGateway:
         generation_id = uuid7()
         # An organization on a priced plan needs the credits for a picture before any
         # provider is called (409 credits_exhausted), and pays once the picture is made.
-        metered = await credits.require(session, ctx, "image")
+        metered = await credits.require(session, ctx, action)
         attempts: list[MediaAttempt] = []
         image: GeneratedImage | None = None
         served: MediaRoute | None = None
@@ -828,7 +859,7 @@ class MediaGateway:
         result = ImageGeneration(generation_id, image, served, tuple(attempts), stopped)
         if metered and image is not None:
             await credits.spend(
-                session, ctx, "image", key=self._credit_key(generation_id), by="media gateway"
+                session, ctx, action, key=self._credit_key(generation_id), by="media gateway"
             )
         data: dict[str, object] = {
             "task_type": task_type,
@@ -839,6 +870,7 @@ class MediaGateway:
             "cost_nanos": result.cost_nanos,
             "max_cost_nanos": max_cost_nanos,
             "currency": self._prices.currency,
+            "credits_action": action,
         }
         if operation is not None:
             data["operation"] = operation
@@ -858,6 +890,7 @@ class MediaGateway:
         max_cost_nanos: int | None = None,
         pending_nanos: int = 0,
         attribution: Attribution = NO_ATTRIBUTION,
+        choice: MediaChoice | None = None,
     ) -> "VideoStart":
         """Starts the video on the first video route that answers, under ``token`` (a
         retry with the same token starts nothing new). A video costs much more than an
@@ -869,13 +902,14 @@ class MediaGateway:
             raise ValueError("this media gateway makes no video")
         if max_cost_nanos is not None and max_cost_nanos <= 0:
             raise ValueError("max_cost_nanos must be positive")
+        routes = self.chosen(self._video_routes, choice)
         generation_id = uuid7()
         attempts: list[MediaAttempt] = []
-        cheapest = min(self.video_cost(r, request) for r in self._video_routes)
+        cheapest = min(self.video_cost(r, request) for r in routes)
         for status in await quota.statuses(session, ctx, self._quotas):
             if status.used_nanos + pending_nanos + cheapest > status.limit_nanos:
                 raise quota.QuotaExceededError(status)
-        action, units = self.video_credits(request)
+        action, units = self.video_credits(request, choice)
         # A priced plan pays for the video before the provider is asked (starting is quick,
         # and a started job cannot be left unpaid); it is given back if no video comes of it.
         paid = await credits.spend(
@@ -883,7 +917,7 @@ class MediaGateway:
             units=units,
         )  # fmt: skip
         outcome: VideoStart | None = None
-        for route in self._video_routes:
+        for route in routes:
             cost = self.video_cost(route, request)
             if max_cost_nanos is not None and cost > max_cost_nanos:
                 outcome = VideoStart(generation_id, None, None, len(attempts), 0, "over_budget")

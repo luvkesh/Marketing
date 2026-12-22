@@ -26,7 +26,8 @@ export default async function VideoProjectPage({
   });
   if (!found.data) notFound();
   const p = found.data;
-  const busy = p.status === "making" || p.status === "cutting";
+  const planning = p.status === "drafting";
+  const busy = planning || p.status === "making" || p.status === "cutting";
   const blocks = p.findings.filter((f) => f.severity === "block");
   const advice = p.findings.filter((f) => f.severity === "advice");
   const missing = FORMATS.filter((f) => !p.formats.includes(f));
@@ -62,16 +63,30 @@ export default async function VideoProjectPage({
               {blocks.length ? "Fix what the checks found below, then make it again." : "You can make it again below."}
             </InlineAlert>
           ) : null}
+          {p.error_kind === "director_failed" && p.status === "draft" ? (
+            <InlineAlert tone="warning" title="The AI could not plan this video.">
+              {p.error_detail ?? "Something went wrong while planning it."} Write the plan below, starting from your idea.
+            </InlineAlert>
+          ) : null}
           {busy ? (
             <p className="text-[13px] text-fg-muted">
-              {p.status === "making"
+              {planning
+                ? "The AI is writing the hook, the scenes and the ending from your idea. This takes about a minute; the page updates by itself, and then you can change anything before making it."
+                : p.status === "making"
                 ? "The clips are being made. This takes a few minutes; the page updates by itself."
                 : "Cutting the video to each size."}
             </p>
           ) : null}
         </Card>
 
-        {blocks.length || advice.length ? (
+        {p.storyboard.why && !planning ? (
+          <Card className="flex flex-col gap-1">
+            <h2 className="text-[15px] font-semibold text-fg">Why the AI planned it this way</h2>
+            <p className="text-sm text-fg-muted">{p.storyboard.why}</p>
+          </Card>
+        ) : null}
+
+        {!planning && (blocks.length || advice.length) ? (
           <Card className="flex flex-col gap-3" data-testid="video-findings">
             <h2 className="text-[15px] font-semibold text-fg">What the checks found</h2>
             <ul className="flex flex-col gap-2">

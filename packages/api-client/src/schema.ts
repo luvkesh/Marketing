@@ -6056,6 +6056,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/media-models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Media Models
+         * @description The picture and video models a person may pick here, each an effort level with its
+         *     credits from the price list and what to expect. Empty where no media provider is set.
+         */
+        get: operations["list_media_models_api_v1_orgs__org_id__brands__brand_id__media_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits": {
         parameters: {
             query?: never;
@@ -7395,6 +7416,62 @@ export interface paths {
         put?: never;
         /** Restore Profile */
         post: operations["restore_profile_api_v1_orgs__org_id__brands__brand_id__profile_versions__version__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-refinements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Prompt Refinement
+         * @description Asks the prompt writer to rewrite the words (202): follow it with GET until it is
+         *     ``done`` (the instruction is in ``prompt``) or ``failed``. 409 ``writer_not_ready`` while
+         *     the writer is being tested; 422 ``words_required`` for only spaces.
+         */
+        post: operations["ask_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-refinements/{refinement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prompt Refinement */
+        get: operations["get_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements__refinement_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/prompt-writer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prompt Writer State */
+        get: operations["prompt_writer_state_api_v1_orgs__org_id__brands__brand_id__prompt_writer_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10220,6 +10297,28 @@ export interface paths {
          *     ``presenter_archived``.
          */
         post: operations["create_project_api_v1_orgs__org_id__brands__brand_id__video_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Project
+         * @description A new video the AI plans from the idea. It is saved at once as ``drafting``; the
+         *     plan arrives in a minute or so, for the person to adjust before making it. 409
+         *     ``director_unavailable`` (no active AI director); 403 ``person_required``.
+         */
+        post: operations["plan_project_api_v1_orgs__org_id__brands__brand_id__video_projects_plan_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14088,9 +14187,10 @@ export interface components {
         AssetUploadIn: {
             /**
              * Content Type
+             * @description An MP4 for a video, else PNG, JPEG or WebP.
              * @enum {string}
              */
-            content_type: "image/png" | "image/jpeg" | "image/webp";
+            content_type: "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
             /** Filename */
             filename: string;
             /**
@@ -14098,7 +14198,7 @@ export interface components {
              * @default image
              * @enum {string}
              */
-            kind: "image" | "logo";
+            kind: "image" | "logo" | "video";
             /** Size Bytes */
             size_bytes: number;
             /** Tags */
@@ -14191,7 +14291,7 @@ export interface components {
              * Content Type
              * @enum {string}
              */
-            content_type: "image/png" | "image/jpeg" | "image/webp";
+            content_type: "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
             /** Filename */
             filename: string;
             /** Size Bytes */
@@ -14375,6 +14475,12 @@ export interface components {
             calendar_entry_id: string;
             /** Channel */
             channel: string | null;
+            /**
+             * Checks Failed
+             * @description The version waiting for approval did not pass its checks, so it cannot be approved until it is changed.
+             * @default false
+             */
+            checks_failed: boolean;
             /** Data Realm */
             data_realm: string;
             /** Format */
@@ -20353,10 +20459,22 @@ export interface components {
              */
             logo_in_scene: boolean;
             /**
+             * Logo Place
+             * @default with_words
+             * @enum {string}
+             */
+            logo_place: "with_words" | "upper" | "middle" | "lower";
+            /**
              * Logo Reveal
              * @default true
              */
             logo_reveal: boolean;
+            /**
+             * Logo Size
+             * @default medium
+             * @enum {string}
+             */
+            logo_size: "small" | "medium" | "large";
             /**
              * On Screen
              * @description The call to action.
@@ -21641,6 +21759,11 @@ export interface components {
              * @description The most this image may cost, in US cents.
              */
             max_cost_minor?: number | null;
+            /**
+             * Model
+             * @description A picture choice from GET /media-models (it sets what the picture costs); left out, every model in the usual order at the usual price.
+             */
+            model?: string | null;
             /** Negative Prompt */
             negative_prompt?: string | null;
             /**
@@ -21651,6 +21774,11 @@ export interface components {
             output_format: "png" | "jpeg";
             /** Prompt */
             prompt: string;
+            /**
+             * Reference Version Ids
+             * @description The brand's stored pictures to show as they are in the new one (a product, a place); only models that take pictures are tried.
+             */
+            reference_version_ids?: string[];
             /**
              * Seed
              * @default 0
@@ -23212,6 +23340,60 @@ export interface components {
             id: string;
             /** Memberships */
             memberships: components["schemas"]["MyMembership"][];
+        };
+        /** MediaModelOut */
+        MediaModelOut: {
+            /**
+             * Credits
+             * @description Credits for a picture, or for each started 5 seconds.
+             */
+            credits: number;
+            /**
+             * Credits Per
+             * @enum {string}
+             */
+            credits_per: "picture" | "5 seconds";
+            /**
+             * Default
+             * @description The one picked when the person picks none.
+             */
+            default: boolean;
+            /**
+             * Effort
+             * @enum {string}
+             */
+            effort: "fast" | "standard" | "best";
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "picture" | "video";
+            /**
+             * Label
+             * @description The effort level in words: "Fast", "Standard", "Best".
+             */
+            label: string;
+            /**
+             * Models
+             * @description The models behind it, in the order they are tried.
+             */
+            models: string[];
+            /**
+             * Quality
+             * @description What to expect, in plain words (not a measured score).
+             */
+            quality: string;
+            /** Resolution */
+            resolution: ("540p" | "720p") | null;
+            /** Speed */
+            speed: string;
+            /**
+             * Takes Pictures
+             * @description Whether it works from pictures the person adds.
+             */
+            takes_pictures: boolean;
         };
         /** MemberOut */
         MemberOut: {
@@ -26645,6 +26827,83 @@ export interface components {
             reasons: string[];
             /** Suggested Level */
             suggested_level: number | null;
+        };
+        /** PromptRefinementIn */
+        PromptRefinementIn: {
+            /**
+             * Links
+             * @description Links the person added; given to the writer as text, never opened.
+             */
+            links?: string[];
+            /**
+             * Max Length
+             * @description The most characters the text box takes.
+             * @default 2000
+             */
+            max_length: number;
+            /**
+             * Pictures
+             * @default 0
+             */
+            pictures: number;
+            /**
+             * Purpose
+             * @description What the words are for: a picture, a video, a post, or anything else.
+             * @enum {string}
+             */
+            purpose: "picture" | "video" | "post" | "general";
+            /** Text */
+            text: string;
+            /**
+             * Videos
+             * @default 0
+             */
+            videos: number;
+        };
+        /** PromptRefinementOut */
+        PromptRefinementOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prompt
+             * @description The instruction, once done.
+             */
+            prompt: string | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "picture" | "video" | "post" | "general";
+            /** Reason */
+            reason: string | null;
+            /**
+             * Said
+             * @description What the writer made clearer, in a sentence or two.
+             */
+            said: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "working" | "done" | "failed";
+        };
+        /** PromptWriterState */
+        PromptWriterState: {
+            /**
+             * Ready
+             * @description Whether Refine can be pressed (the writer is switched on).
+             */
+            ready: boolean;
         };
         /** ProposalDecision */
         ProposalDecision: {
@@ -33563,6 +33822,11 @@ export interface components {
              * @description The most this video may cost, in US cents.
              */
             max_cost_minor?: number | null;
+            /**
+             * Model
+             * @description A video choice from GET /media-models: it sets the resolution and what the video costs; left out, every model in the usual order at the resolution's price.
+             */
+            model?: string | null;
             /** Prompt */
             prompt: string;
             /**
@@ -33719,6 +33983,11 @@ export interface components {
             cameras: string[];
             /** Consent Text */
             consent_text: string;
+            /**
+             * Director
+             * @description Whether the AI can plan a video from an idea here.
+             */
+            director: boolean;
             /** Fonts */
             fonts: components["schemas"]["VideoFontOut"][];
             /** Formats */
@@ -33775,6 +34044,55 @@ export interface components {
             min_shot: number;
             /** Words Per Second */
             words_per_second: number;
+        };
+        /**
+         * VideoPlanForMeIn
+         * @description A new video the AI plans from the idea: the hook, the scenes and the ending.
+         */
+        VideoPlanForMeIn: {
+            /** Ending Words */
+            ending_words?: string | null;
+            /** Formats */
+            formats: ("shorts" | "reel" | "post" | "square")[];
+            /** Hook Words */
+            hook_words?: string | null;
+            /** Idea */
+            idea: string;
+            /**
+             * Inception
+             * @default indirect
+             * @enum {string}
+             */
+            inception: "direct" | "indirect";
+            /**
+             * Language
+             * @default en-IN
+             */
+            language: string;
+            /** Music Version Id */
+            music_version_id?: string | null;
+            /**
+             * Pace
+             * @default comfortable
+             * @enum {string}
+             */
+            pace: "slow" | "comfortable" | "fast";
+            /** Presenter Id */
+            presenter_id?: string | null;
+            /** Product Version Id */
+            product_version_id?: string | null;
+            /** Target Seconds */
+            target_seconds: number;
+            /** Title */
+            title: string;
+            /** Voice */
+            voice?: string | null;
+            /**
+             * Voice Over
+             * @description Write lines to be said aloud.
+             * @default false
+             */
+            voice_over: boolean;
         };
         /** VideoPlanOut */
         VideoPlanOut: {
@@ -33887,7 +34205,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "draft" | "making" | "cutting" | "ready" | "failed";
+            status: "draft" | "drafting" | "making" | "cutting" | "ready" | "failed";
             storyboard: components["schemas"]["Storyboard"];
             /** Target Seconds */
             target_seconds: number;
@@ -33932,10 +34250,15 @@ export interface components {
             /** Made At */
             made_at: string | null;
             /**
+             * Seconds
+             * @description What the shots add up to.
+             */
+            seconds: number;
+            /**
              * Status
              * @enum {string}
              */
-            status: "draft" | "making" | "cutting" | "ready" | "failed";
+            status: "draft" | "drafting" | "making" | "cutting" | "ready" | "failed";
             /** Target Seconds */
             target_seconds: number;
             /** Title */
@@ -49020,6 +49343,38 @@ export interface operations {
             };
         };
     };
+    list_media_models_api_v1_orgs__org_id__brands__brand_id__media_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaModelOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_kits_api_v1_orgs__org_id__brands__brand_id__month_kits_get: {
         parameters: {
             query?: {
@@ -51973,6 +52328,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptRefinementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptRefinementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_prompt_refinement_api_v1_orgs__org_id__brands__brand_id__prompt_refinements__refinement_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refinement_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptRefinementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prompt_writer_state_api_v1_orgs__org_id__brands__brand_id__prompt_writer_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptWriterState"];
                 };
             };
             /** @description Validation Error */
@@ -57915,6 +58371,42 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_project_api_v1_orgs__org_id__brands__brand_id__video_projects_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoPlanForMeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

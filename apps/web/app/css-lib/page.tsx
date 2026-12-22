@@ -217,7 +217,7 @@ export default function CssLibrary() {
           </div>
         </Section>
 
-        <Section id="glass" title="Glass" intro="Liquid glass: see-through, frosted, with a bright rim and a shine on top. It needs the wallpaper behind it to show.">
+        <Section id="glass" title="Glass" intro="Liquid glass: see-through, frosted, with a bright rim and a shine on top. It needs the wallpaper behind it to show. Its shadow (--mos-lift) is short on purpose: it fades out before the next card, so stacked cards never cut it.">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
             <div className="mos-liquid rounded-[22px] p-5">
               <p className="font-semibold">mos-liquid</p>
@@ -250,6 +250,12 @@ export default function CssLibrary() {
               <p className="glass-stat-value">₹0</p>
             </div>
           </div>
+          <div className="mt-4 flex max-w-md flex-col gap-3" data-testid="lib-stacked-glass">
+            <div className="mos-glass p-4 text-sm">Two panels, 12px apart.</div>
+            <div className="mos-glass p-4 text-sm text-fg-muted">
+              The shadow of the first fades out before this one starts.
+            </div>
+          </div>
         </Section>
 
         <Section id="buttons" title="Buttons" intro="Pills. The main action is emerald with a gold rim and shine; there is one per screen.">
@@ -272,7 +278,7 @@ export default function CssLibrary() {
           </Card>
         </Section>
 
-        <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below.">
+        <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below. A dropdown (mos-select) draws its own arrow, with room between it and the rounded end.">
           <Card className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field id="lib-name" label="Company name" hint="The name your customers know you by.">
               <Input id="lib-name" placeholder="Sunrise Holidays" />
@@ -403,6 +409,11 @@ export default function CssLibrary() {
               <Badge tone="warning">Waiting for you</Badge>
               <Badge tone="success">Live</Badge>
               <Badge tone="danger">Failed</Badge>
+            </div>
+            <div className="flex max-w-xs flex-wrap gap-2" data-testid="lib-badge-wrap">
+              <Badge tone="info" wrap>
+                Someone&apos;s own words, such as a long idea or https://example.com/a-very-long-link-that-would-run-out-of-its-card, wrap instead
+              </Badge>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="css-lib-compact-alert">
               <Button variant="secondary">Check now</Button>
@@ -1047,11 +1058,25 @@ export default function CssLibrary() {
         <Section
           id="studio"
           title="Studio"
-          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, and an AI tool with its state said in words."
+          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, an AI tool with its state said in words, and a text box whose words go to the AI, with Refine."
         >
           <div className="mos-drop" data-over="false">
             <strong>Drop a picture here</strong>
             <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+          </div>
+          <div className="mos-drop mt-4" data-over="false" data-chosen="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
+            <img src="/icon-192.png" alt="" className="mos-drop-thumb" />
+            <strong className="mos-drop-file">their-diwali-reel.png</strong>
+            <span>data-chosen=&quot;true&quot; with a picture chosen: mos-drop-thumb · mos-drop-file · mos-drop-buttons</span>
+            <div className="mos-drop-buttons">
+              <Button type="button" variant="secondary" size="sm">
+                Choose another
+              </Button>
+              <Button type="button" variant="secondary" size="sm">
+                Remove the picture
+              </Button>
+            </div>
           </div>
           <ul className="mos-inspos mt-4">
             <li className="mos-inspo">
@@ -1073,6 +1098,54 @@ export default function CssLibrary() {
               </span>
             </li>
           </ul>
+          <div className="mos-prompt mt-4">
+            <div className="mos-prompt-head">
+              <label htmlFor="lib-prompt" className="text-[13px] font-medium">
+                What should your AI team make?
+              </label>
+              <button type="button" className="mos-prompt-refine">
+                Refine
+              </button>
+            </div>
+            <Textarea id="lib-prompt" rows={3} defaultValue="A cup of masala chai on a rainy window, soft morning light, the words “Monsoon Special” on the cup." />
+            <p className="mos-prompt-said" data-tone="done">
+              <span>Refined by your AI team. Added the light and the camera angle.</span>
+              <button type="button" className="mos-prompt-undo">
+                Undo
+              </button>
+            </p>
+            <span className="text-[13px] text-fg-muted">
+              mos-prompt · mos-prompt-head · mos-prompt-refine · mos-prompt-said (data-tone done or error) · mos-prompt-undo;
+              data-busy=&quot;true&quot; while refining. The working part is PromptBox (components/prompt-box.tsx).
+            </span>
+          </div>
+          <div className="mt-4 flex flex-col gap-2">
+            <ul className="mos-create-files" aria-label="Files added (example)">
+              <li className="mos-create-file">
+                <span className="mos-create-file-video" aria-hidden="true">
+                  <ImageOff className="size-6" />
+                </span>
+                <span className="mos-create-file-name">our-bag.png</span>
+                <button type="button" className="mos-create-file-remove" aria-label="Remove our-bag.png">
+                  ×
+                </button>
+              </li>
+              <li className="mos-create-file" data-state="sending">
+                <span className="mos-create-file-video" aria-hidden="true">
+                  <Inbox className="size-6" />
+                </span>
+                <span className="mos-create-file-name">shop-walkthrough.mp4</span>
+                <button type="button" className="mos-create-file-remove" aria-label="Remove shop-walkthrough.mp4">
+                  ×
+                </button>
+              </li>
+            </ul>
+            <span className="text-[13px] text-fg-muted">
+              mos-create-files · mos-create-file (data-state sending or failed) · mos-create-file-video · mos-create-file-name ·
+              mos-create-file-remove: the files in the Studio&apos;s one creation box (components/create-box.tsx), next to mos-drop,
+              mos-chips for its links, Segmented for what to make and OptionTiles for the effort.
+            </span>
+          </div>
         </Section>
 
         <Section

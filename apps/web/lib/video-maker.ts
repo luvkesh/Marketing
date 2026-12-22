@@ -15,6 +15,12 @@ type FontId = NonNullable<NonNullable<Storyboard["cues"]>["font"]>;
 
 /** Scene rows the plan form offers; empty rows are left out. */
 export const SCENE_ROWS = 6;
+/**
+ * The camera an empty scene row starts on. Three shots in a row on the same camera stop a
+ * plan ("same_camera"), so a plan written without touching the camera lists must not start
+ * with every scene on a still camera.
+ */
+export const SCENE_CAMERAS = ["static", "pan", "slow_push_in", "handheld", "pull_back", "top_down"] as const;
 
 export const FORMAT_LABEL: Record<FormatId, string> = {
   shorts: "YouTube Shorts",
@@ -53,6 +59,7 @@ export const CAMERA_LABEL: Record<Camera, string> = {
 
 export const STATUS_LABEL: Record<VideoProject["status"], string> = {
   draft: "Plan",
+  drafting: "The AI is planning it",
   making: "Being made",
   cutting: "Being cut to size",
   ready: "Ready",
@@ -61,6 +68,7 @@ export const STATUS_LABEL: Record<VideoProject["status"], string> = {
 
 export const STATUS_TONE: Record<VideoProject["status"], "neutral" | "info" | "success" | "danger"> = {
   draft: "neutral",
+  drafting: "info",
   making: "info",
   cutting: "info",
   ready: "success",
@@ -94,6 +102,8 @@ const PACES: Pace[] = ["slow", "comfortable", "fast"];
 const LOOKS: Look[] = ["minimal", "clean", "bold"];
 const FONTS: FontId[] = ["elegant_serif", "editorial_serif", "clean_sans", "bold_display"];
 const PLACES = ["upper", "middle", "lower"] as const;
+const LOGO_ENDS = ["with_words", "upper", "middle", "lower", "none"] as const;
+const LOGO_SIZES = ["small", "medium", "large"] as const;
 export const FORMATS = Object.keys(FORMAT_LABEL) as FormatId[];
 
 /**
@@ -104,7 +114,7 @@ export function storyboardFrom(form: FormData): Storyboard {
   const scenes: Storyboard["scenes"] = [];
   for (let i = 1; i <= SCENE_ROWS; i++) {
     const visual = get(form, `scene${i}_visual`);
-    if (!visual) continue;
+    if (!visual || on(form, `scene${i}_skip`)) continue;
     scenes.push({
       visual,
       on_screen: optional(form, `scene${i}_words`),
@@ -117,6 +127,7 @@ export function storyboardFrom(form: FormData): Storyboard {
       voice: optional(form, `scene${i}_voice`),
     });
   }
+  const logoEnd = pick(get(form, "logo_end"), LOGO_ENDS, "with_words");
   const palette = get(form, "palette")
     .split(/[\s,]+/)
     .filter((c) => /^#[0-9a-fA-F]{6}$/.test(c))
@@ -154,7 +165,9 @@ export function storyboardFrom(form: FormData): Storyboard {
       text_place: "middle",
       use_product_picture: false,
       logo_in_scene: false,
-      logo_reveal: !on(form, "ending_no_logo"),
+      logo_reveal: logoEnd !== "none" && !on(form, "ending_no_logo"),
+      logo_place: logoEnd === "none" ? "with_words" : logoEnd,
+      logo_size: pick(get(form, "logo_size"), LOGO_SIZES, "medium"),
       voice: optional(form, "ending_voice"),
     },
     narration: {
@@ -220,12 +233,26 @@ export function blankPlan(cues: VideoOptions["starting_cues"]): Storyboard {
       use_product_picture: false,
       logo_in_scene: false,
       logo_reveal: true,
+      logo_place: "with_words",
+      logo_size: "medium",
     },
     narration: { language: "en-IN", voice: null, gender: null },
   };
 }
 
 type Asset = components["schemas"]["AssetOut"];
+
+/**
+ * Files the video maker keeps for itself: a person's portrait, the shots and clips of a
+ * video and its voice-over. They are in the Media library, but none is a product picture
+ * or music to choose for another video.
+ */
+const WORKING_TAGS = new Set(["presenter", "video-maker", "voice-over"]);
+
+/** Whether a file with these tags is one the video maker keeps for itself, not one to post. */
+export function isWorkingFile(tags: readonly string[]): boolean {
+  return tags.some((t) => WORKING_TAGS.has(t));
+}
 
 /** Checked, licensed files of one kind, as choices for a plan (product pictures, music). */
 export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { versionId: string; title: string }[] {
@@ -235,7 +262,8 @@ export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { 
         a.kind === kind &&
         a.status === "active" &&
         a.current_version?.status === "stored" &&
-        (a.licence_state === "valid" || a.licence_state === "expiring"),
+        (a.licence_state === "valid" || a.licence_state === "expiring") &&
+        !isWorkingFile(a.tags),
     )
     .map((a) => ({ versionId: a.current_version?.id ?? "", title: a.title }));
 }

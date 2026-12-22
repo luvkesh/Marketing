@@ -38,7 +38,7 @@ from mos.core.storage import ObjectStore
 from mos.creative import assets, generations, licences
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.creative.video_models import OPEN_STATUSES, VideoJob
-from mos.model_gateway import quota
+from mos.model_gateway import media_choices, quota
 from mos.model_gateway.media import (
     KEYFRAME_MAX_SIDE,
     KEYFRAME_MIN_SIDE,
@@ -51,6 +51,7 @@ from mos.model_gateway.media import (
     VideoResolution,
     VideoStart,
 )
+from mos.model_gateway.media_choices import MediaChoice
 from mos.outbox import service as outbox
 
 REQUESTED: Final = "creative.video_requested"
@@ -138,8 +139,14 @@ async def request_video(
     title: str | None = None,
     tags: list[str] | None = None,
     max_cost_nanos: int | None = None,
+    choice: str | None = None,
 ) -> Requested:
+    """``choice``: the model a person picked (``mos.model_gateway.media_choices``); it sets
+    the resolution and what the video costs."""
     gateway = _media(media)
+    picked = generations.picked_choice(gateway, choice, "video")
+    if picked is not None and picked.resolution is not None:
+        resolution = picked.resolution
     try:
         VideoRequest(prompt, aspect_ratio, seconds, resolution, loop)
     except ValueError as exc:
@@ -153,8 +160,12 @@ async def request_video(
         "loop": loop,
         "start_version_id": str(start.id) if start else None,
     }
+    if picked is not None:
+        request["choice"] = picked.key
     sha = start.sha256 if start else None
-    keys = [inputs_hash(r, request, sha) for r in gateway.video_routes]
+    keys = [
+        inputs_hash(r, request, sha) for r in gateway.chosen(list(gateway.video_routes), picked)
+    ]
     kept = await generations.kept_version(session, brand_id, keys)
     if kept is not None:
         asset = await session.get(CreativeAsset, kept.asset_id)
@@ -259,6 +270,11 @@ def _video_request(job: VideoJob, start_frame: Keyframe | None) -> VideoRequest:
     )  # fmt: skip
 
 
+def _choice_of(job: VideoJob) -> MediaChoice | None:
+    key = job.request.get("choice")
+    return media_choices.BY_KEY.get(key) if isinstance(key, str) else None
+
+
 async def _locked(session: AsyncSession, job_id: UUID) -> VideoJob:
     job = await session.get(VideoJob, job_id, with_for_update=True)
     if job is None:
@@ -293,6 +309,7 @@ async def start(
             brand_id=job.brand_id,
             max_cost_nanos=job.max_cost_nanos,
             pending_nanos=int(pending or 0),
+            choice=_choice_of(job),
         )
     except quota.QuotaExceededError as exc:
         return Started(
@@ -358,6 +375,10 @@ async def finish(
     if made.mime != "video/mp4":
         raise ProblemError(502, "unexpected_media", f"the provider returned {made.mime}")
     request = _video_request(job, None)
+    # The video maker asks for every shot's clip as a version of one asset, and their
+    # jobs finish at the same time: the asset's row is locked first so two of them never
+    # take the same version number (uq_asset_version_asset_id_version).
+    await session.get(CreativeAsset, job.asset_id, with_for_update=True)
     last = await session.scalar(
         select(func.max(AssetVersion.version)).where(AssetVersion.asset_id == job.asset_id)
     )

@@ -18,7 +18,8 @@ shown. Every rule is code: no model judges a plan.
 - Pace sets how long a shot may stay on screen and how many words a second can be read
   (``PACES``); a person picks slow, comfortable or fast on purpose.
 - A look (``LOOKS``) caps the words on one screen: a minimal look says little.
-- An indirect idea is shown, not said: the idea's own key words may not be on screen.
+- An indirect idea is shown, not said: the idea's own key words may not be on screen,
+  except those of the video's name, which say what it is about.
 - A luxury brand (brand card tier luxury or ultra luxury) gets no fast pace, no bold look,
   no exclamation marks and no emoji.
 """
@@ -50,6 +51,11 @@ HookKind = Literal[
 ]
 Camera = Literal["static", "slow_push_in", "pull_back", "pan", "orbit", "handheld", "top_down"]
 TextPlace = Literal["upper", "middle", "lower"]
+# Where the logo sits in the end frame: with the words (above them), or at the top, in the
+# middle or at the bottom of the safe area; and how wide, as a share of the safe width.
+LogoPlace = Literal["with_words", "upper", "middle", "lower"]
+LogoSize = Literal["small", "medium", "large"]
+LOGO_WIDTH: Final[dict[str, float]] = {"small": 0.22, "medium": 1 / 3, "large": 0.5}
 FormatId = Literal["shorts", "reel", "post", "square"]
 Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 
@@ -237,6 +243,8 @@ class Ending(_Strict):
     logo_in_scene: bool = False
     # The brand's logo is revealed as part of the end frame's design, not stamped on.
     logo_reveal: bool = True
+    logo_place: LogoPlace = "with_words"
+    logo_size: LogoSize = "medium"
     voice: str | None = Field(default=None, max_length=300)
 
 
@@ -300,8 +308,9 @@ class Shot:
 
     @property
     def clip_seconds(self) -> int:
-        """The clip it is cut from: the shortest made length that holds it."""
-        return next(s for s in CLIP_SECONDS if s >= self.seconds - 1e-9)
+        """The clip it is cut from: the shortest made length that holds it (the longest for a
+        shot longer than any, which the plan's checks refuse to make)."""
+        return next((s for s in CLIP_SECONDS if s >= self.seconds - 1e-9), CLIP_SECONDS[-1])
 
 
 def shots(board: Storyboard) -> list[Shot]:
@@ -354,7 +363,9 @@ def length(board: Storyboard) -> float:
     return round(sum(s.seconds for s in shots(board)), 2)
 
 
-_WORD = re.compile(r"[\w'\u2019-]+", re.UNICODE)
+# Letters with their combining marks (Indic vowel signs, Arabic harakat), so a Hindi word
+# counts as one word.
+_WORD = re.compile(r"[\w\u0300-\u036f\u064b-\u065f\u0900-\u0dff\u200c\u200d'\u2019-]+", re.UNICODE)
 _EMOJI = re.compile("[\U0001f000-\U0001faff\u2600-\u27bf\u2b00-\u2bff\ufe0f]")
 # Words that carry no idea of their own.
 _STOP: Final = frozenset(
@@ -379,6 +390,11 @@ def _key(word: str) -> str:
     """One word as ``key_words`` keeps it ("" for filler and short words)."""
     low = word.lower()
     return _stem(low) if len(low) >= 4 and low not in _STOP else ""
+
+
+def carries_idea(word: str) -> bool:
+    """Whether a word of the idea carries its meaning (as ``key_words`` keeps them)."""
+    return bool(_key(word))
 
 
 def place_name(where: str) -> str:
@@ -497,8 +513,11 @@ def check(
     has_presenter: bool = False,
     has_product_picture: bool = False,
     has_logo: bool = False,
+    subject: str | None = None,
 ) -> list[Finding]:
-    """Every finding on a plan, blocks first."""
+    """Every finding on a plan, blocks first. ``subject`` is the video's name: its words say
+    what the video is about (a place, a product, a season), so they may be on screen even
+    when the idea is only shown."""
     found: list[Finding] = []
     rule = PACES[board.pace]
     look = LOOKS[board.cues.look]
@@ -644,13 +663,16 @@ def check(
 
     idea = key_words(board.idea)
     on_screen = [s for s in all_shots if s.on_screen]
-    if board.inception == "indirect" and idea:
+    # The owner's Christmas video (2026-12-21) was stopped for "Europe" on screen: the
+    # subject of the video, not the idea it plants. Words of the video's name are allowed.
+    shown_idea = idea - key_words(subject or "")
+    if board.inception == "indirect" and shown_idea:
         # One finding for the whole video, naming the words as they are written and the
         # shots that show them.
         shown: dict[str, str] = {}
         places: list[str] = []
         for shot in on_screen:
-            hits = [w for w in words(shot.on_screen or "") if _key(w) in idea]
+            hits = [w for w in words(shot.on_screen or "") if _key(w) in shown_idea]
             if hits:
                 places.append(place_name(shot.where))
                 for w in hits:

@@ -1062,3 +1062,67 @@ class QaTeamRun(IdMixin, TimestampMixin, Base):
     outcome: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     reason: Mapped[str | None] = mapped_column(Text)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+PROMPT_PURPOSES = ("picture", "video", "post", "general")
+PROMPT_REFINEMENT_STATUSES = (
+    "requested",  # a person asked; the workflow has not started
+    "working",  # the prompt writer is rewriting the words
+    "done",  # the rewritten instruction is kept in ``prompt``
+    "failed",  # the workflow or the agent could not go on (reason); nothing to use
+)
+OPEN_PROMPT_REFINEMENT = ("requested", "working")
+
+
+class PromptRefinement(IdMixin, TimestampMixin, Base):
+    """One "Refine" on a text box (owner, 2026-12-22): the prompt writer turns a person's own
+    words into a clear instruction an AI can make a picture, a video or a post from. The
+    person's words are kept as given; the answer is only offered back to the text box, where
+    the person keeps or changes it. Nothing is made or sent from here."""
+
+    __tablename__ = "prompt_refinement"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("purpose", PROMPT_PURPOSES), name="purpose_valid"),
+        CheckConstraint(_in("status", PROMPT_REFINEMENT_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(
+            "status <> 'done' OR (prompt IS NOT NULL AND agent_execution_id IS NOT NULL)",
+            name="done_has_prompt",
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_says_why"),
+        CheckConstraint(
+            "(status IN ('done', 'failed')) = (finished_at IS NOT NULL)", name="finished_has_time"
+        ),
+        CheckConstraint("max_length BETWEEN 20 AND 4000", name="max_length_valid"),
+        Index("ix_prompt_refinement_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    purpose: Mapped[str] = mapped_column(String(10))
+    # The person's words, and what else the text box knows (links, how many files).
+    words: Mapped[str] = mapped_column(Text)
+    links: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    pictures: Mapped[int] = mapped_column(Integer, default=0)
+    videos: Mapped[int] = mapped_column(Integer, default=0)
+    max_length: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    prompt: Mapped[str | None] = mapped_column(Text)
+    # In a sentence, what the writer changed and anything the person should still add.
+    said: Mapped[str | None] = mapped_column(String(500))
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

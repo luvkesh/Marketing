@@ -23,7 +23,8 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
 from mos.creative import assets, video_cut, video_inspect
-from mos.creative.video_maker_models import VideoProject
+from mos.creative.video_maker import cut_failure
+from mos.creative.video_maker_models import VideoCut, VideoProject
 from mos.creative.video_models import VideoJob
 from mos.creative.video_plan import Storyboard, check, shots
 from mos.model_gateway.media import (
@@ -143,6 +144,22 @@ def test_an_indirect_idea_is_shown_not_said() -> None:
     assert '"Holidays"' in found[0].message
     assert "scene 1, scene 2 and the ending" in found[0].message
     assert '"europ"' not in found[0].message
+    # The words of the video's name are its subject, not the idea: they may be on screen.
+    named = check(twice, target_seconds=13, has_logo=True, subject="Christmas in Europe")
+    found = [f for f in named if f.code == "idea_said_outright"]
+    assert len(found) == 1
+    assert '"Europe"' not in found[0].message
+    assert '"Holidays"' in found[0].message
+    assert "the ending" in found[0].message
+    assert "scene 1" not in found[0].message
+    subject_only = plan(
+        idea="Christmas in Europe",
+        scenes=[{**PLAN["scenes"][0], "on_screen": "Europe glows"}, PLAN["scenes"][1]],
+    )
+    assert "idea_said_outright" not in [
+        f.code for f in check(subject_only, target_seconds=13, has_logo=True,
+                              subject="Christmas themed Europe holidays")
+    ]  # fmt: skip
     direct = plan(inception="direct")
     assert "idea_never_said" in codes(direct)
     said = plan(inception="direct", ending={**PLAN["ending"], "on_screen": "Craft for a lifetime"})
@@ -289,6 +306,55 @@ async def test_an_unreadable_clip_fails_the_cut_with_the_reason() -> None:
     assert raised.value.code == "clip_unreadable"
 
 
+def test_the_logo_sits_where_asked_at_the_size_asked_and_never_over_the_words(
+    tmp_path: Any,
+) -> None:
+    logo = tmp_path / "logo.png"
+    Image.new("RGBA", (400, 200), (200, 30, 30, 255)).save(logo)
+    base = {
+        "width": 1080,
+        "height": 1920,
+        "safe": {"left": 0.06, "right": 0.06, "top": 0.1, "bottom": 0.2},
+    }
+    words = (900.0, 1100.0)  # the end words' top and bottom
+
+    def box(
+        place: str, size: float, text: tuple[float, float] | None = words
+    ) -> tuple[int, int, int]:
+        o = video_cut.logo_layer({**base, "logo_place": place, "logo_width": size}, str(logo), text)
+        alpha = o.rgba[:, :, 3]
+        cols = np.where(alpha.max(axis=0) > 200)[0]
+        rows = np.where(alpha.max(axis=1) > 200)[0]
+        return o.y + int(rows[0]), o.y + int(rows[-1]), int(cols[-1] - cols[0] + 1)
+
+    top, bottom = 192, 1920 - 384
+    up = box("upper", 1 / 3)
+    assert abs(up[0] - top) <= 2
+    low = box("lower", 1 / 3)
+    assert abs(low[1] - bottom) <= 3
+    near = box("with_words", 1 / 3)
+    assert near[1] < words[0]  # above the words, not on them
+    assert words[0] - near[1] < 0.05 * 1920
+    # The middle would cover the words, so the logo moves above them.
+    mid = box("middle", 1 / 3)
+    assert mid[1] < words[0]
+    # With no words it is centred.
+    alone = box("middle", 1 / 3, None)
+    assert abs((alone[0] + alone[1]) / 2 - (top + bottom) / 2) <= 3
+    small, large = box("upper", 0.22)[2], box("upper", 0.5)[2]
+    assert small < up[2] < large
+    assert abs(small - 0.22 * 1080 * 0.88) <= 3
+
+
+def test_a_size_that_did_not_finish_is_told_in_words() -> None:
+    cut = VideoCut(format="post", error_kind="clip_unreadable")
+    assert cut_failure(cut) == (
+        "The Instagram post size could not be made: one of the made clips could not be read."
+    )
+    assert "could not be cut" in cut_failure(VideoCut(format="reel", error_kind="other"))
+    assert "post" not in cut_failure(VideoCut(format="shorts", error_kind=None)).split(":")[0]
+
+
 # --- the API -------------------------------------------------------------------------------
 
 
@@ -433,6 +499,8 @@ async def test_a_plan_is_checked_priced_and_only_made_when_nothing_blocks(
     assert [(str(e.entity_id), e.data) for e in events] == [(out["id"], {"run": 1})]
     listed = (await t.call("viewer", "GET", "/video-projects")).json()
     assert [p["id"] for p in listed] == [out["id"]]
+    # The list says how long the video runs, as its own page does, beside what was asked.
+    assert (listed[0]["seconds"], listed[0]["target_seconds"]) == (made["seconds"], 13)
     assert (await t.call("viewer", "GET", f"/video-projects/{uuid7()}")).status_code == 404
 
 

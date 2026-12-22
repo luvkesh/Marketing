@@ -78,6 +78,7 @@ from mos.orchestration.activities import (
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
     ProfileDraftActivities,
+    PromptRefinementActivities,
     PublishActivities,
     PublishCheckActivities,
     QaTeamActivities,
@@ -100,6 +101,7 @@ from mos.orchestration.activities import (
     SyncActivities,
     TranslationDraftActivities,
     TrendScoutActivities,
+    VideoDirectorActivities,
     WhatsAppBroadcastActivities,
     WhatsAppBroadcastCheckActivities,
     WhatsAppTemplateActivities,
@@ -142,6 +144,7 @@ from mos.orchestration.workflows import (
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
+    PromptRefinementWorkflow,
     PublicationChangeWorkflow,
     PublishWorkflow,
     QaTeamWorkflow,
@@ -160,6 +163,7 @@ from mos.orchestration.workflows import (
     TaskGraphWorkflow,
     TranslationDraftWorkflow,
     TrendScoutWorkflow,
+    VideoDirectorWorkflow,
     WebCaptureWorkflow,
     WeeklyReviewWorkflow,
     WhatsAppBroadcastWorkflow,
@@ -236,6 +240,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         drafts = ProfileDraftActivities(deps.maker)
         business = BusinessDraftActivities(deps.maker)
         scouts = TrendScoutActivities(deps.maker)
+        directors = VideoDirectorActivities(deps.maker)
+        refinements = PromptRefinementActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
         crm_sync_checks = CrmSyncCheckActivities(deps.maker)
@@ -286,6 +292,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ProfileDraftWorkflow,
             BusinessDraftWorkflow,
             TrendScoutWorkflow,
+            VideoDirectorWorkflow,
+            PromptRefinementWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
             CrmSyncWorkflow,
@@ -389,6 +397,12 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             scouts.prepare,
             scouts.record,
             scouts.fail,
+            directors.prepare,
+            directors.record,
+            directors.fail,
+            refinements.prepare,
+            refinements.record,
+            refinements.fail,
             publish_checks.check,
             reply_checks.check,
             crm_sync_checks.check,

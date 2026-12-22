@@ -61,6 +61,7 @@ from mos.orchestration import (
     monthly_plan,
     opportunity_suggestion,
     profile_draft,
+    prompt_refinement,
     qa_team,
     research_question,
     sales_assistant,
@@ -68,6 +69,7 @@ from mos.orchestration import (
     task_graph,
     translation_draft,
     trend_scout,
+    video_director,
     weekly_review,
 )
 from mos.orchestration.agent_tasks import AgentServices
@@ -114,6 +116,7 @@ from mos.orchestration.types import (
     OrgDeletionRequest,
     ProfileDraftRunRequest,
     ProfileDraftStep,
+    PromptRefinementRunRequest,
     PublicationState,
     QaTeamRunRequest,
     QaTeamStep,
@@ -143,6 +146,7 @@ from mos.orchestration.types import (
     TranslationDraftRequest,
     TranslationDraftStep,
     TrendScoutRunRequest,
+    VideoDirectorRunRequest,
     WebCaptureReport,
     WebCaptureRequest,
 )
@@ -1022,6 +1026,40 @@ class BusinessDraftActivities:
 
 
 @dataclass
+class PromptRefinementActivities:
+    """The prompt writer's database steps (prompt_refinement.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="prompt_refinement_prepare")
+    async def prepare(self, request: PromptRefinementRunRequest) -> ProfileDraftStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await prompt_refinement.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="prompt_refinement_record")
+    async def record(self, request: PromptRefinementRunRequest, task_id: UUID) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await prompt_refinement.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="prompt_refinement_fail")
+    async def fail(self, request: PromptRefinementRunRequest, reason: str) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await prompt_refinement.fail(session, ctx, request, reason)
+
+
+@dataclass
 class TrendScoutActivities:
     """The trend scout's database steps (trend_scout.py), each its own transaction."""
 
@@ -1053,6 +1091,42 @@ class TrendScoutActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await trend_scout.fail(session, ctx, request, reason)
+
+
+@dataclass
+class VideoDirectorActivities:
+    """The video director's database steps (video_director.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @staticmethod
+    def _run_ref() -> str:
+        info = activity.info()
+        return f"{info.workflow_id}/{info.workflow_run_id}"
+
+    @activity.defn(name="video_director_prepare")
+    async def prepare(self, request: VideoDirectorRunRequest) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await video_director.prepare(session, ctx, request, self._run_ref())
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="video_director_record")
+    async def record(self, request: VideoDirectorRunRequest, task_id: UUID) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await video_director.record(session, ctx, request, task_id, self._run_ref())
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="video_director_fail")
+    async def fail(self, request: VideoDirectorRunRequest, reason: str) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await video_director.fail(session, ctx, request, reason, self._run_ref())
 
 
 @dataclass

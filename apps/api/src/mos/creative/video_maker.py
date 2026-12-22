@@ -408,6 +408,8 @@ async def update_project(
     """Changes the plan, title, length, sizes, person, product picture or music while the
     video is not being made."""
     row = await get_project(session, brand_id, project_id)
+    if row.status == "drafting":
+        raise ProblemError(409, "being_planned", "wait until the AI has planned the video")
     if row.status in OPEN_PROJECT:
         raise ProblemError(409, "being_made", "wait until the video is made to change it")
     links = {
@@ -548,6 +550,7 @@ async def review(session: AsyncSession, media: MediaGateway | None, row: VideoPr
         has_presenter=row.presenter_id is not None,
         has_product_picture=row.product_version_id is not None,
         has_logo=await has_logo(session, row.brand_id),
+        subject=row.title,
     )
     made = video_plan.made_shots(board)
     estimate: int | None = None
@@ -601,6 +604,8 @@ async def make(
         raise not_found("video project")
     if row.status in OPEN_PROJECT:
         return row
+    if row.status == "drafting":
+        raise ProblemError(409, "being_planned", "wait until the AI has planned the video")
     found = await review(session, media, row)
     if video_plan.spoken_lines(board_of(row)) and not media.speech_routes:
         raise ProblemError(
@@ -868,7 +873,11 @@ async def voice_overs(
         await session.flush()
         return StillsDone([], row.status)
     if not media.speech_routes:
-        status = await fail(session, ctx, row.id, "no_voice_provider", "voice-overs are off")
+        status = await fail(
+            session, ctx, row.id, "no_voice_provider",
+            'Voice-overs are not turned on here yet. Clear the "Said aloud" lines to make '
+            "the video without a voice.",
+        )  # fmt: skip
         return StillsDone([], status)
     voice = await voice_for(session, row)
     plan["_voice"], plan["_language"] = voice, board.narration.language
@@ -959,7 +968,14 @@ async def clips(
                 max_cost_nanos=row.max_cost_nanos,
             )  # fmt: skip
         except ProblemError as problem:
-            return await fail(session, ctx, row.id, problem.code, f"{shot.where}: {problem.title}")
+            where = video_plan.place_name(shot.where)
+            return await fail(
+                session,
+                ctx,
+                row.id,
+                problem.code,
+                f"{where[:1].upper()}{where[1:]}: {problem.title}",
+            )
         plan["_clips_asset"] = str(asked.asset.id)
         entry["job_id"] = str(asked.job.id) if asked.job else None
         entry["clip_version_id"] = str(asked.version.id) if asked.version else None
@@ -1213,7 +1229,7 @@ async def finish(session: AsyncSession, ctx: OrgContext, project_id: UUID) -> st
     every = [c for c in await cuts(session, row.id) if c.format in row.formats]
     bad = next((c for c in every if c.status != "ready"), None)
     if bad is not None:
-        return await fail(session, ctx, row.id, bad.error_kind or "cut_failed", bad.format)
+        return await fail(session, ctx, row.id, bad.error_kind or "cut_failed", cut_failure(bad))
     row.status, row.made_at = "ready", datetime.now(UTC)
     await session.flush()
     await audit.record(
@@ -1225,6 +1241,28 @@ async def finish(session: AsyncSession, ctx: OrgContext, project_id: UUID) -> st
         {"brand_id": str(row.brand_id), "run": row.make_count, "cost_nanos": row.cost_nanos},
     )
     return row.status
+
+
+# Why a size could not be cut, in words a person reads on the video's page (the codes
+# come from video_cut and cut_kept).
+CUT_FAILURES: Final[dict[str, str]] = {
+    "clip_unreadable": "one of the made clips could not be read",
+    "nothing_to_show": "a shot had no clip or picture to show",
+    "music_unreadable": "the music file could not be read; choose another one",
+    "voice_unreadable": "the voice-over could not be read",
+    "logo_unreadable": "the brand's logo file could not be read; upload it again",
+    "cut_too_large": "the finished video was larger than a file may be; make it shorter",
+    "cut_timeout": "cutting it took too long",
+    "cut_crashed": "the video cutter stopped",
+    "checks_failed": "the finished video did not pass the file checks",
+}
+
+
+def cut_failure(cut: VideoCut) -> str:
+    """One sentence on why this size did not finish."""
+    label = video_plan.FORMATS[cut.format].label if cut.format in video_plan.FORMATS else cut.format
+    why = CUT_FAILURES.get(cut.error_kind or "", "it could not be cut")
+    return f"The {label} size could not be made: {why}."
 
 
 async def fail(

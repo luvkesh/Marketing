@@ -139,7 +139,7 @@ export default async function Calendar({
                     key={v}
                     href={here(v, query.date)}
                     aria-current={v === view ? "page" : undefined}
-                    className={`${PILL} ${v === view ? "bg-surface-raised font-medium text-fg shadow-sm" : ""}`}
+                    className={`${PILL} ${v === view ? "bg-surface-raised font-medium text-fg shadow-xs" : ""}`}
                   >
                     {CALENDAR_VIEW_LABEL[v]}
                   </Link>

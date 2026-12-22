@@ -1,11 +1,12 @@
 "use client";
 
-import { Button, Field, InlineAlert, Input, Select } from "@mos/ui";
+import { Button, Field, InlineAlert, Select } from "@mos/ui";
 import Link from "next/link";
 import { PenLine } from "lucide-react";
 import { useState } from "react";
 
 import { ChannelLogo } from "@/components/channel-logo";
+import { PromptBox } from "@/components/prompt-box";
 import { POST_PLACES } from "@/lib/photo-shoot";
 
 import type { PostResult } from "./actions";
@@ -114,9 +115,16 @@ export function PostFromPicture({
           ))}
         </div>
       </fieldset>
-      <Field id={`${id}-say`} label="Anything to say? (optional)" hint="For example: Fresh batch this week.">
-        <Input id={`${id}-say`} name="say" maxLength={1000} />
-      </Field>
+      <PromptBox
+        purpose="post"
+        id={`${id}-say`}
+        name="say"
+        label="Anything to say? (optional)"
+        hint="For example: Fresh batch this week."
+        maxLength={1000}
+        rows={2}
+        pictures={1}
+      />
       <Field id={`${id}-goal`} label="Which goal is it for?">
         <Select id={`${id}-goal`} name="goal" defaultValue={goals[0]?.id}>
           {goals.map((g) => (

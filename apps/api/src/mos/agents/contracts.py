@@ -580,6 +580,36 @@ class TrendScoutFindings(_Contract):
     confidence: Confidence
 
 
+# --- d4.prompt_writer (owner's ask 2026-12-22: "refine my prompt" on every AI text box) --
+
+PromptPurpose = Literal["picture", "video", "post", "general"]
+
+
+class PromptRequest(_Contract):
+    """A person's own words from a text box, to turn into a clear instruction for the AI that
+    makes a picture, a video or a post. Links are given as text only (nothing is opened), and
+    how many pictures and videos the person added, so the instruction can refer to them."""
+
+    brand_name: str = Field(max_length=200)
+    language: str = Field(max_length=50)
+    purpose: PromptPurpose
+    text: str = Field(min_length=1, max_length=4_000)
+    links: list[Annotated[str, Field(max_length=2_000)]] = Field(
+        default_factory=list, max_length=10
+    )
+    pictures: int = Field(default=0, ge=0, le=20)
+    videos: int = Field(default=0, ge=0, le=20)
+    # The most characters the text box takes; the instruction must fit.
+    max_length: int = Field(ge=20, le=4_000)
+
+
+class PromptRewrite(_Contract):
+    prompt: str = Field(min_length=1, max_length=4_000)
+    # In a sentence or two: what was made clearer, and what the person could still add.
+    said: str = Field(min_length=3, max_length=500)
+    confidence: Confidence
+
+
 # --- d4.copywriter (backlog 4.1.3) --------------------------------------------------------
 
 
@@ -1247,6 +1277,111 @@ class CriticReview(_Contract):
     confidence: Confidence
 
 
+# --- d4.video_director (owner 2026-12-22: "Hard to direct a complete scene") -------------
+# The director drafts a short video's plan from a person's idea; the video maker
+# (mos.creative.video_director) turns it into a storyboard that the person adjusts before
+# anything is made. Values mirror mos.creative.video_plan, which this layer cannot import.
+
+DirectorHookKind = Literal[
+    "question",
+    "bold_claim",
+    "surprise",
+    "pain_point",
+    "before_after",
+    "curiosity",
+    "pattern_break",
+    "number",
+]
+DirectorCamera = Literal[
+    "static", "slow_push_in", "pull_back", "pan", "orbit", "handheld", "top_down"
+]
+DirectorPlace = Literal["upper", "middle", "lower"]
+DirectorLook = Literal["minimal", "clean", "bold"]
+DirectorFont = Literal["elegant_serif", "editorial_serif", "clean_sans", "bold_display"]
+
+
+class VideoDirectorRequest(_Contract):
+    """The person's idea and the rules the plan must keep, worked out in code: the hook's
+    seconds, each shot's shortest and longest length at the pace, how many words a viewer
+    can read in a second, and the most words on screen for the look."""
+
+    brand_name: str = Field(max_length=200)
+    business_summary: str | None = Field(default=None, max_length=1_000)
+    # The brand card's look and its style tier ("luxury", "mass"...), when known.
+    brand_look: str | None = Field(default=None, max_length=600)
+    tier: str | None = Field(default=None, max_length=20)
+    title: str = Field(max_length=200)
+    idea: str = Field(min_length=3, max_length=200)
+    # indirect: the idea is shown, never said; its own words stay off screen.
+    inception: Literal["direct", "indirect"]
+    idea_words: list[Annotated[str, Field(max_length=60)]] = Field(
+        default_factory=list, max_length=20
+    )
+    pace: Literal["slow", "comfortable", "fast"]
+    target_seconds: int = Field(ge=6, le=60)
+    hook_min: float = Field(ge=1, le=9)
+    hook_max: float = Field(ge=1, le=9)
+    min_shot: float = Field(ge=0.5, le=15)
+    max_shot: float = Field(ge=0.5, le=15)
+    words_per_second: float = Field(gt=0, le=10)
+    max_words: int = Field(ge=1, le=20)
+    max_scenes: int = Field(ge=1, le=12)
+    # What the person already wrote, kept as their own (empty when the AI drafts it all).
+    hook_words: str | None = Field(default=None, max_length=80)
+    ending_words: str | None = Field(default=None, max_length=80)
+    has_presenter: bool = False
+    has_product_picture: bool = False
+    has_logo: bool = False
+    # Lines said aloud are written only when the voice-over is on, in this language.
+    voice_over: bool = False
+    language: str = Field(default="en-IN", max_length=10)
+
+
+class DirectorHook(_Contract):
+    kind: DirectorHookKind
+    on_screen: str = Field(min_length=1, max_length=80)
+    visual: str = Field(min_length=10, max_length=800)
+    seconds: float = Field(ge=1, le=9)
+    camera: DirectorCamera = "slow_push_in"
+    text_place: DirectorPlace = "upper"
+    presenter: bool = False
+    use_product_picture: bool = False
+    voice: str | None = Field(default=None, max_length=300)
+
+
+class DirectorScene(_Contract):
+    visual: str = Field(min_length=10, max_length=800)
+    on_screen: str | None = Field(default=None, max_length=120)
+    seconds: float = Field(ge=0.5, le=15)
+    camera: DirectorCamera = "static"
+    text_place: DirectorPlace = "lower"
+    presenter: bool = False
+    use_product_picture: bool = False
+    logo_in_scene: bool = False
+    voice: str | None = Field(default=None, max_length=300)
+
+
+class DirectorEnding(_Contract):
+    on_screen: str = Field(min_length=1, max_length=80)
+    visual: str | None = Field(default=None, max_length=800)
+    seconds: float = Field(ge=1, le=9)
+    voice: str | None = Field(default=None, max_length=300)
+
+
+class VideoDirectorPlan(_Contract):
+    hook: DirectorHook
+    scenes: list[DirectorScene] = Field(min_length=1, max_length=12)
+    ending: DirectorEnding
+    feeling: str = Field(default="", max_length=120)
+    look: DirectorLook = "clean"
+    font: DirectorFont = "clean_sans"
+    tonality: str = Field(default="", max_length=200)
+    music_mood: str | None = Field(default=None, max_length=120)
+    # The director's note on the choices, shown to the person with the plan.
+    why: str = Field(min_length=3, max_length=600)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -1272,12 +1407,16 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "business_profile.proposal@1": BusinessProfileProposal,
     "trend_scout.request@1": TrendScoutRequest,
     "trend_scout.findings@1": TrendScoutFindings,
+    "video_director.request@1": VideoDirectorRequest,
+    "video_director.plan@1": VideoDirectorPlan,
     "creative.copy_request@1": CopyRequest,
     "creative.master_copy@1": MasterCopy,
     "creative.adaptation_request@1": AdaptationRequest,
     "creative.adaptations@1": Adaptations,
     "creative.notes_request@1": NotesRequest,
     "creative.note_answers@1": NoteAnswers,
+    "prompt.request@1": PromptRequest,
+    "prompt.rewrite@1": PromptRewrite,
     "creative.translation_request@1": TranslationRequest,
     "creative.translation_draft@1": TranslationDraft,
     "community.triage_request@1": TriageRequest,

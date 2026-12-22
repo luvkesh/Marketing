@@ -58,12 +58,23 @@ def specificity(s: Setting) -> int:
     return sum(x is not None for x in (s.brand_id, s.department, s.channel, s.action_type))
 
 
+def on_channel(channel: str | None, action_type: str) -> bool:
+    """Whether a setting for ``channel`` (None: any) can concern this action at all."""
+    action = ACTION_TYPES.get(action_type)
+    return (
+        channel is None or action is None or action.channels is None or channel in action.channels
+    )
+
+
 def matches(
     s: Setting, brand_id: UUID | None, department: str, channel: str | None, action_type: str
 ) -> bool:
-    """A setting applies where each of its fields is unset or equal (NULL means "any")."""
+    """A setting applies where each of its fields is unset or equal (NULL means "any"). A
+    setting for one channel never applies to an action that cannot happen there
+    (``ActionType.channels``)."""
     return (
-        (s.brand_id is None or s.brand_id == brand_id)
+        on_channel(s.channel, action_type)
+        and (s.brand_id is None or s.brand_id == brand_id)
         and (s.department is None or s.department == department)
         and (s.channel is None or s.channel == channel)
         and (s.action_type is None or s.action_type == action_type)
@@ -151,25 +162,49 @@ def preview(settings: Sequence[Setting], proposed: Proposed) -> list[Change]:
             proposed.level,
         )
     )
+    return _changes(settings, after, proposed)
+
+
+# The level a removal is previewed and acknowledged as (``digest``): no setting has it.
+REMOVED = 0
+
+
+def removal(s: Setting) -> Proposed:
+    """Taking a setting away, as a proposal for its own scope (``preview_removal``)."""
+    return Proposed(REMOVED, s.brand_id, s.department, s.channel, s.action_type)
+
+
+def preview_removal(settings: Sequence[Setting], removed: Setting) -> list[Change]:
+    """Every place whose effective level changes once ``removed`` no longer applies: the
+    places it covers fall back on the broader settings (or the default)."""
+    after = [s for s in settings if s is not removed]
+    return _changes(settings, after, removal(removed))
+
+
+def _changes(
+    settings: Sequence[Setting], after: Sequence[Setting], scope: Proposed
+) -> list[Change]:
     brands: set[UUID | None] = (
-        {proposed.brand_id}
-        if proposed.brand_id is not None
+        {scope.brand_id}
+        if scope.brand_id is not None
         else {None} | {s.brand_id for s in settings if s.brand_id is not None}
     )
     channels: set[str | None] = (
-        {proposed.channel}
-        if proposed.channel is not None
+        {scope.channel}
+        if scope.channel is not None
         else {None} | {s.channel for s in settings if s.channel is not None}
     )
     changes: list[Change] = []
     for action in ACTION_TYPES.values():
-        if action.always_human or proposed.action_type not in (None, action.key):
+        if action.always_human or scope.action_type not in (None, action.key):
             continue
         for department in sorted(action.departments):
-            if proposed.department not in (None, department):
+            if scope.department not in (None, department):
                 continue
             for brand in sorted(brands, key=lambda b: (b is not None, str(b))):
                 for channel in sorted(channels, key=lambda c: (c is not None, c or "")):
+                    if not on_channel(channel, action.key):
+                        continue  # its requests never come on that channel
                     old = resolve(settings, brand, department, channel, action.key)
                     new = resolve(after, brand, department, channel, action.key)
                     if old != new:

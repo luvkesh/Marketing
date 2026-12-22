@@ -6561,6 +6561,54 @@
         "title": "AutonomyPreviewOut",
         "type": "object"
       },
+      "AutonomyRemoveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "preview_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the removal preview. Required when the removal raises any effective level.",
+            "title": "Preview Hash"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "AutonomyRemoveIn",
+        "type": "object"
+      },
+      "AutonomyRemovedOut": {
+        "properties": {
+          "preview": {
+            "$ref": "#/components/schemas/AutonomyPreviewOut"
+          },
+          "setting": {
+            "$ref": "#/components/schemas/AutonomyOut",
+            "description": "The setting taken away, now superseded."
+          }
+        },
+        "required": [
+          "setting",
+          "preview"
+        ],
+        "title": "AutonomyRemovedOut",
+        "type": "object"
+      },
       "AutonomyScopeIn": {
         "additionalProperties": false,
         "properties": {
@@ -113749,6 +113797,134 @@
           }
         ],
         "summary": "Promotion Suggestions",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/removal-preview": {
+      "post": {
+        "description": "What taking one setting away would change: the places it covers follow the broader\nsettings again. Changes nothing.",
+        "operationId": "preview_autonomy_removal_api_v1_orgs__org_id__governance_autonomy__setting_id__removal_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Setting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutonomyPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Autonomy Removal",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/remove": {
+      "post": {
+        "description": "Takes one setting away (kept in the history as superseded). A removal that raises\nany effective level needs the removal preview's ``preview_hash`` (409 otherwise) and a\nrecent sign-in with a second factor (MFA step-up), as a raise does.",
+        "operationId": "remove_autonomy_api_v1_orgs__org_id__governance_autonomy__setting_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Setting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutonomyRemoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutonomyRemovedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Autonomy",
         "tags": [
           "governance"
         ]

@@ -221,6 +221,8 @@ th.cal-weekday {
   align-items: center;
   gap: 0.3rem;
   min-width: 0;
+  /* Nothing in a chip spills into the next day or past the grid's edge (a long tag, a Sunday). */
+  overflow: hidden;
   border-radius: 8px;
   padding: 2px 6px 2px 2px;
   font-size: 12px;
@@ -265,6 +267,19 @@ th.cal-weekday {
 .cal-chip[data-touch-drag][data-dragging="true"] {
   opacity: 0.6;
   box-shadow: 0 0 0 2px var(--mos-accent);
+}
+/* The copy of a lifted chip that follows the finger (chip.tsx ghostOf): on top of everything,
+   never in the way of finding the day under the finger. Its place and size are set as it moves. */
+.cal-chip-ghost {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0.95;
+  transition: none;
+  box-shadow:
+    0 0 0 2px var(--mos-accent),
+    0 12px 28px -10px rgb(0 0 0 / 0.45);
 }
 /* The phone's day list: roomier, with the channel and the status in words. */
 .cal-chip[data-layout="row"] {
@@ -360,9 +375,12 @@ th.cal-weekday {
 }
 .cal-chip-tag {
   display: inline-flex;
-  flex-shrink: 0;
+  flex-shrink: 1;
   align-items: center;
   gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   margin-left: auto;
   border-radius: 999px;
   padding: 0 6px;
@@ -377,8 +395,20 @@ th.cal-weekday {
   margin-left: 0;
 }
 .cal-chip-tag-icon {
+  flex-shrink: 0;
   width: 10px;
   height: 10px;
+}
+/* A tag's words end in "…" when the chip is narrow; the chip's name and title keep them whole. */
+.cal-chip-tag-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A month day's one-line chip keeps room for its topic beside a tag. */
+.cal-chip[data-layout="cell"] .cal-chip-tag {
+  max-width: 55%;
 }
 .cal-chip-tag[data-tone="success"] {
   --tag: var(--mos-success);
@@ -583,6 +613,22 @@ th.cal-weekday {
 .cal-week-day + .cal-week-day {
   border-top-width: 1px;
 }
+/* A portrait tablet (or a phone turned sideways): two days side by side, so the week is half
+   as long and a drag reaches more days without scrolling. */
+@container main (min-width: 36rem) and (max-width: 51.99rem) {
+  .cal-week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cal-week-day + .cal-week-day {
+    border-top-width: 0;
+  }
+  .cal-week-day:nth-child(n + 3) {
+    border-top-width: 1px;
+  }
+  .cal-week-day:nth-child(even) {
+    border-left-width: 1px;
+  }
+}
 @container main (min-width: 52rem) {
   .cal-week {
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -643,4 +689,20 @@ th.cal-weekday {
 .cal-week-add:hover {
   background: var(--mos-accent-soft);
   color: var(--mos-accent);
+}
+
+/* The calendar's view switcher (Month, Week, List, Board, Timeline): one row on a phone, with
+   tighter pills, in place of the library's wrap onto a second row. It still scrolls sideways if
+   a very narrow screen can't fit it. */
+@media (max-width: 639.98px) {
+  .mos-segmented.cal-views {
+    flex-wrap: nowrap;
+    gap: 0.125rem;
+    border-radius: 999px;
+  }
+  .mos-segmented.cal-views > a {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
 }

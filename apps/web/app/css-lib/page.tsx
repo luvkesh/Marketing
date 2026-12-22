@@ -886,6 +886,14 @@ export default function CssLibrary() {
                   <span className="cal-chip-topic">{topic}</span>
                 </span>
               ))}
+              <span className="cal-chip max-w-36" data-layout="cell" data-channel="instagram" data-status="planned">
+                <ChannelTile channel="instagram" size={16} className="cal-tile" />
+                <span className="cal-chip-time">10:00</span>
+                <span className="cal-chip-topic">Christmas offer reel</span>
+                <span className="cal-chip-tag" data-tone="warning">
+                  <span className="cal-chip-tag-text">To post by hand</span>
+                </span>
+              </span>
             </div>
             <span className="cal-chip max-w-44" data-layout="card" data-channel="whatsapp" data-status="planned">
               <ChannelTile channel="whatsapp" size={22} className="cal-tile" />
@@ -894,7 +902,7 @@ export default function CssLibrary() {
                   <span className="cal-chip-time">14:00</span>
                   <span className="cal-chip-tag" data-tone="info">
                     <STATUS_ICON.planned aria-hidden="true" className="cal-chip-tag-icon" />
-                    Planned
+                    <span className="cal-chip-tag-text">Planned</span>
                   </span>
                 </span>
                 <span className="cal-chip-topic">Deal of the day</span>
@@ -903,7 +911,7 @@ export default function CssLibrary() {
             </span>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-ready · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum · compact month (phone, or a touch phone sideways): cal-cell-month, cal-cell-head, cal-cell-pick, cal-cell-dots, cal-cell-chips, cal-cell-more, cal-day-list · moving with taps: cal-move, cal-move-form, cal-move-touch, cal-hint-drag, cal-hint-tap. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
+            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-tag-text (words that end in “…” in a narrow chip), cal-chip-ready · touch drag: cal-chip-ghost (the copy that follows the finger) · cal-views (the view switcher, one row on a phone) · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum · compact month (phone, or a touch phone sideways): cal-cell-month, cal-cell-head, cal-cell-pick, cal-cell-dots, cal-cell-chips, cal-cell-more, cal-day-list · moving with taps: cal-move, cal-move-form, cal-move-touch, cal-hint-drag, cal-hint-tap. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
           </p>
           <Code>{`<Chip e={entry} href={href} layout="card" />\n<ChannelTile channel="whatsapp" size={22} />`}</Code>
         </Section>

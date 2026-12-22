@@ -5,6 +5,7 @@ import { CalendarArrowUp, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import {
   type DragEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   useOptimistic,
   useState,
@@ -43,11 +44,63 @@ type DragProps = {
   onDragEnd?: () => void;
   /** Touch screens: touch and hold a chip, then drag it (see `useMoves`). */
   onPointerDown?: (event: ReactPointerEvent<HTMLAnchorElement>) => void;
+  /** Touch screens: a long press is the drag, not the browser's link menu. */
+  onContextMenu?: (event: ReactMouseEvent<HTMLAnchorElement>) => void;
 };
 
 /** How long a finger rests on a chip before it lifts, and how far it may wander meanwhile. */
 const HOLD_MS = 350;
 const SLOP_PX = 10;
+/** How near an edge of the screen (or of a scrolling box) the finger scrolls it, and how fast. */
+export const EDGE_PX = 60;
+const MAX_STEP_PX = 18;
+
+/**
+ * How far to scroll this frame for a finger at `at` in a box from `low` to `high`: nothing away
+ * from the edges, faster the nearer the finger is to an edge (negative scrolls back).
+ */
+export function edgeStep(at: number, low: number, high: number, edge = EDGE_PX, max = MAX_STEP_PX): number {
+  if (high - low <= edge * 2) return 0;
+  if (at < low + edge) return -Math.ceil(max * Math.min(1, (low + edge - at) / edge));
+  if (at > high - edge) return Math.ceil(max * Math.min(1, (at - (high - edge)) / edge));
+  return 0;
+}
+
+/** The boxes around a chip that scroll on their own, nearest first. */
+function scrollersOf(el: HTMLElement): HTMLElement[] {
+  const found: HTMLElement[] = [];
+  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    const x = /(auto|scroll)/.test(style.overflowX) && node.scrollWidth > node.clientWidth;
+    const y = /(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight;
+    if (x || y) found.push(node);
+  }
+  return found;
+}
+
+/** Where the page's sticky top bar ends: the finger scrolls up once it is near or over the bar. */
+function topInset(): number {
+  const bar = document.querySelector<HTMLElement>("body header");
+  if (!bar) return 0;
+  const position = getComputedStyle(bar).position;
+  return position === "sticky" || position === "fixed" ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+}
+
+/** A copy of the lifted chip that follows the finger; the chip itself stays put, dimmed. */
+function ghostOf(chip: HTMLElement): HTMLElement {
+  const box = chip.getBoundingClientRect();
+  const ghost = chip.cloneNode(true) as HTMLElement;
+  ghost.removeAttribute("id");
+  ghost.removeAttribute("href");
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.setAttribute("data-dragging", "false");
+  ghost.classList.add("cal-chip-ghost");
+  ghost.style.left = `${box.left}px`;
+  ghost.style.top = `${box.top}px`;
+  ghost.style.width = `${box.width}px`;
+  document.body.appendChild(ghost);
+  return ghost;
+}
 
 /** The day under a point: the cell or column that takes a dropped chip. */
 function dayAt(x: number, y: number): string | null {
@@ -66,6 +119,7 @@ export function Chip({
   onDragStart,
   onDragEnd,
   onPointerDown,
+  onContextMenu,
 }: {
   e: Entry;
   href: string;
@@ -87,7 +141,9 @@ export function Chip({
     ) : null;
   const markTag = mark ? (
     <span className="cal-chip-tag" data-tone={mark.tone} data-testid="post-mark">
-      {words ? mark.label : mark.label.replace(/^Post /, "").replace(/^./, (c) => c.toUpperCase())}
+      <span className="cal-chip-tag-text">
+        {words ? mark.label : mark.label.replace(/^Post /, "").replace(/^./, (c) => c.toUpperCase())}
+      </span>
     </span>
   ) : null;
   // A missed entry says so in words in every layout, a month day's one-line chip too.
@@ -100,7 +156,7 @@ export function Chip({
     <>
       <span className="cal-chip-tag" data-tone={status.tone}>
         <StatusIcon aria-hidden="true" className="cal-chip-tag-icon" />
-        {status.label}
+        <span className="cal-chip-tag-text">{status.label}</span>
       </span>
       {passedTag}
     </>
@@ -123,6 +179,7 @@ export function Chip({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onPointerDown={onPointerDown}
+      onContextMenu={onContextMenu}
     >
       <ChannelTile channel={e.channel} size={layout === "cell" ? 16 : 22} className="cal-tile" />
       {layout === "card" ? (
@@ -182,28 +239,73 @@ export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
   const coarse = useCoarsePointer();
 
   /**
-   * Touch and hold, then drag: the chip lifts after a short rest, follows the finger without
-   * scrolling the page, and drops on the day under it. A finger that moves before the chip
-   * lifts is a scroll, and nothing moves. The tap that ends a drag does not open the entry.
+   * Touch and hold, then drag: the chip lifts after a short rest and a copy of it follows the
+   * finger without scrolling the page, and it drops on the day under it. Near the top or bottom
+   * of the screen (or the edge of a box that scrolls) the page scrolls on, so a day off the
+   * screen can be reached. A finger that moves before the chip lifts is a scroll, and nothing
+   * moves. The tap that ends a drag does not open the entry.
    */
   const touchDrag = (e: Entry) => (down: ReactPointerEvent<HTMLAnchorElement>) => {
     if (!down.isPrimary || down.button > 0) return;
+    const chip = down.currentTarget;
     const start = { x: down.clientX, y: down.clientY };
+    const finger = { ...start };
     let lifted = false;
     let target: string | null = null;
+    let ghost: HTMLElement | null = null;
+    let frame = 0;
+    let scrollers: HTMLElement[] = [];
+    let top = 0;
+    const aim = () => {
+      const day = dayAt(finger.x, finger.y);
+      if (day !== target) {
+        target = day;
+        setOver(day);
+      }
+    };
+    const scroll = () => {
+      frame = 0;
+      if (!lifted) return;
+      let moved = false;
+      for (const box of scrollers) {
+        const r = box.getBoundingClientRect();
+        if (finger.x < r.left || finger.x > r.right || finger.y < r.top || finger.y > r.bottom) continue;
+        const dx = box.scrollWidth > box.clientWidth ? edgeStep(finger.x, r.left, r.right) : 0;
+        const dy = box.scrollHeight > box.clientHeight ? edgeStep(finger.y, Math.max(r.top, top), r.bottom) : 0;
+        if (dx === 0 && dy === 0) continue;
+        const before = [box.scrollLeft, box.scrollTop];
+        box.scrollBy(dx, dy);
+        if (box.scrollLeft !== before[0] || box.scrollTop !== before[1]) moved = true;
+      }
+      const dy = edgeStep(finger.y, top, window.innerHeight);
+      if (dy !== 0) {
+        const before = window.scrollY;
+        window.scrollBy(0, dy);
+        if (window.scrollY !== before) moved = true;
+      }
+      if (moved) aim();
+      // Keep going while the finger rests at an edge; a frame that scrolls nothing stops.
+      if (moved) frame = window.requestAnimationFrame(scroll);
+    };
     const timer = window.setTimeout(() => {
       lifted = true;
+      scrollers = scrollersOf(chip);
+      top = topInset();
+      ghost = ghostOf(chip);
       setDragged(e.id);
       setResult({});
     }, HOLD_MS);
     const onMove = (m: PointerEvent) => {
       if (m.pointerId !== down.pointerId) return;
+      finger.x = m.clientX;
+      finger.y = m.clientY;
       if (!lifted) {
         if (Math.hypot(m.clientX - start.x, m.clientY - start.y) > SLOP_PX) finish(null);
         return;
       }
-      target = dayAt(m.clientX, m.clientY);
-      setOver(target);
+      if (ghost) ghost.style.transform = `translate3d(${finger.x - start.x}px, ${finger.y - start.y}px, 0)`;
+      aim();
+      if (frame === 0) frame = window.requestAnimationFrame(scroll);
     };
     const holdStill = (t: TouchEvent) => {
       if (lifted) t.preventDefault();
@@ -217,11 +319,16 @@ export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
     };
     const finish = (day: string | null) => {
       window.clearTimeout(timer);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      frame = 0;
+      ghost?.remove();
+      ghost = null;
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       document.removeEventListener("touchmove", holdStill);
       if (!lifted) return;
+      lifted = false;
       setDragged(null);
       setOver(null);
       window.addEventListener("click", swallowClick, {
@@ -246,7 +353,9 @@ export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
   /** What a chip needs to be dragged. A cancelled entry stays where it is. */
   const dragProps = (e: Entry): DragProps => {
     const movable = e.status !== "cancelled" && reschedule !== null;
-    if (movable && coarse) return { dragging: dragged === e.id, onPointerDown: touchDrag(e) };
+    if (movable && coarse) {
+      return { dragging: dragged === e.id, onPointerDown: touchDrag(e), onContextMenu: (event) => event.preventDefault() };
+    }
     return {
       dragging: dragged === e.id,
       onDragStart: !movable

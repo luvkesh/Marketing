@@ -8,7 +8,7 @@ the pipeline makes the video again. The format of a script is in [FORMAT.md](FOR
 
 1. **Record** (`record.mjs`): starts from a fresh business (`fixtures/<name>.mjs`), performs
    every scene's steps in Chromium with Playwright and photographs the 1600x900 window
-   after each one at two device pixels per CSS pixel. Draws nothing.
+   after each one at two device pixels per CSS pixel (three for a 4K master). Draws nothing.
 2. **Fingerprint**: the pictures (shrunk, so a clock ticking does not count), the script and
    the pipeline's own code. If it equals the last build's, the video is kept as it is.
 3. **Speak** (`mosvideo/voice.py`): every line in every language with Kokoro v1.0, the site's
@@ -22,11 +22,18 @@ the pipeline makes the video again. The format of a script is in [FORMAT.md](FOR
    set by Chromium in the app's font (Sora; Noto for Devanagari and CJK).
 6. **Sound** (`mosvideo/music.py`, `mosvideo/audio.py`): music made by the script alone, the
    voice over it with the music dipped under each line, soft tuned clicks and key taps, -16 LUFS.
-7. **Draw and encode** (`mosvideo/film.py`): camera moves, the pointer, click ripples, rings,
-   captions and cross-fades, piped to ffmpeg (H.264 1920x1080 30 fps, AAC). Over 4 MB a minute
-   it is encoded again with a higher crf.
-8. **Out**: `out/<id>/<lang>.mp4`, `<lang>.vtt`, `<lang>.chapters.vtt`, `poster.jpg`, and
-   `out/manifest.json`, which the app reads.
+7. **Motion scenes** (`motion.mjs`, `motion/`): the drawn scenes of a script, laid out and
+   filmed in Chromium frame by frame at the plan's own times. A stretch where nothing moves
+   but the slow light is filmed one frame in six, and the film blends between them.
+8. **Draw and encode** (`mosvideo/film.py`): camera moves, the pointer, click ripples, rings,
+   captions and cross-fades, piped to ffmpeg (H.264 1920x1080 30 fps, AAC, BT.709). Over 4 MB
+   a minute (8 with motion scenes) it is encoded again with a higher crf.
+9. **More shapes**, for a script that asks (`formats:` in FORMAT.md): a 4K UHD master of the
+   same film (drawn at twice the pixels; the 1080p film is then the master made smaller), and
+   a vertical 9:16 and a square 1:1 film for social media, each laid out for its own shape.
+10. **Out**: `out/<id>/<fingerprint>/<lang>.mp4`, `<lang>.vtt`, `<lang>.chapters.vtt`,
+   `poster.jpg`, the extra shapes as `<lang>.4k.mp4`, `<lang>.9x16.mp4` and `<lang>.1x1.mp4`,
+   and `out/manifest.json`, which the app reads.
 
 ## Run it locally
 
@@ -49,17 +56,42 @@ uv run python -m mosvideo build         # every script
 ../video/stack.sh stop
 ```
 
-`--skip-record` draws again from the last recording; `--force` draws even if nothing changed.
+`--skip-record` draws again from the last recording; `--force` draws even if nothing changed;
+`--formats none` makes only the film the app plays (`--formats uhd` only the master beside it),
+which is several times quicker than all four files; a later build without it adds the files
+that are missing and leaves the film that stands. `rehearse <id>` runs everything a build
+refuses without drawing the film (its recording is as sharp as the build's, so the build can
+take it with `--skip-record`), and `stills <id>` draws each motion scene's last frame in
+every shape, to look at the layout.
+The stack prints the product's address on tracked links and pay pages
+(`MOS_PAYMENT_PAGE_URL` in `stack.sh`), so no film shows `localhost`.
 Each build starts from a new business, so use a fresh database (or accept that the demo
 owner has more than one business in it).
 
 ## On every merge
 
 `.github/workflows/videos.yml` runs on each push to `main` that touches the app or this
-folder (and by hand). It starts the stack as the e2e job does, downloads the last
-`manifest.json` and builds, so only videos whose pictures or words changed are drawn
-again, then uploads the files and the new manifest to the guide videos bucket. Without the
-bucket's settings it keeps the files as a workflow artifact instead.
+folder (and by hand). Its jobs:
+
+1. **Record** (six machines, each with the stack started as the e2e job does): downloads
+   the last `manifest.json`, records every script and lists those whose pictures or words
+   changed (`mosvideo todo` writes `out/todo.json`). Their recordings travel on as artifacts.
+2. **Plan**: `mosvideo batches` shares the changed videos out between drawing jobs of about
+   two hours each.
+3. **Draw** (no app, no database): `mosvideo voices <ids>` speaks every line first, because
+   the job's sign-in for the Hindi voice lasts one hour and the drawing takes longer; then
+   `mosvideo build <ids> --skip-record --part` draws from the recordings, and the files are
+   uploaded to the guide videos bucket under `<id>/<fingerprint>/`. Each video's takes (and
+   what the listening check heard in them) are kept in the bucket under `_takes/<id>/`, so a
+   line that did not change is not spoken again.
+4. **Manifest**: merges the parts of the jobs whose files were uploaded, and publishes it.
+   A batch whose upload failed leaves its videos as they were.
+
+A push makes only the film the app plays. The 4K master and the social films are made when
+the workflow is started by hand with **formats** ticked (with **only**, for a few ids): they
+take about two and a half times as long, and a film that was posted does not change with the
+app. They stay listed in the manifest under the path they were made in until they are made
+again. Without the bucket's settings the files are kept as workflow artifacts instead.
 
 ## Not checked here
 

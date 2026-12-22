@@ -1045,7 +1045,8 @@
   .sg-rise {
     animation: sg-rise linear both;
     animation-timeline: view();
-    animation-range: entry 0% entry 55%;
+    /* 1%, not 0%: see the note on ranges in packages/ui/src/css/landing-motion.css. */
+    animation-range: entry 1% entry 55%;
   }
 }
 @keyframes sg-rise {

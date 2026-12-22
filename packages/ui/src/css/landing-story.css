@@ -112,25 +112,11 @@
   text-underline-offset: 3px;
 }
 
-/* One post out to every channel: a centre, lines, and each channel's own logo with a tick. */
+/* One post out to every channel: a centre and each channel's own logo with a tick, no lines
+   between them (owner, 2026-12-22: "remove the connecting strokes"). */
 .sgs-hub {
   position: relative;
   aspect-ratio: 16 / 12;
-}
-.sgs-hub-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.sgs-hub-line {
-  stroke: var(--sg-violet);
-  stroke-width: 2.5;
-  stroke-dasharray: 1.2 1.6;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.75;
 }
 .sgs-hub-core {
   position: absolute;
@@ -205,11 +191,11 @@
     gap: 28px;
     aspect-ratio: auto;
   }
-  .sgs-hub-lines {
-    display: none;
-  }
   .sgs-hub-core {
-    position: static;
+    /* Relative, not static: its pulse ring (::after) must stay round the pill, not the whole hub. */
+    position: relative;
+    left: auto;
+    top: auto;
     transform: none;
   }
   .sgs-hub ul {

@@ -3,6 +3,13 @@
     "schemas": {
       "AcademyOut": {
         "properties": {
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseOut"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
           "finished": {
             "title": "Finished",
             "type": "integer"
@@ -19,13 +26,6 @@
               "type": "string"
             },
             "title": "Levels",
-            "type": "array"
-          },
-          "modules": {
-            "items": {
-              "$ref": "#/components/schemas/ModuleOut"
-            },
-            "title": "Modules",
             "type": "array"
           },
           "paths": {
@@ -59,7 +59,7 @@
           }
         },
         "required": [
-          "modules",
+          "courses",
           "levels",
           "tags",
           "paths",
@@ -12924,6 +12924,34 @@
         "title": "ChapterOut",
         "type": "object"
       },
+      "ChapterRef": {
+        "properties": {
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "icon"
+        ],
+        "title": "ChapterRef",
+        "type": "object"
+      },
       "CheckDay": {
         "properties": {
           "day": {
@@ -15762,6 +15790,27 @@
         "title": "CompetitorIn",
         "type": "object"
       },
+      "CompetitorLogoOut": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The logo's address on the competitor's own website (https), or null when it has no website, declares no logo or cannot be read: show a stand-in picture.",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "CompetitorLogoOut",
+        "type": "object"
+      },
       "CompetitorOut": {
         "properties": {
           "domains": {
@@ -17202,6 +17251,132 @@
           "count"
         ],
         "title": "CountOut",
+        "type": "object"
+      },
+      "CourseChapterOut": {
+        "properties": {
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "summary",
+          "icon",
+          "lessons"
+        ],
+        "title": "CourseChapterOut",
+        "type": "object"
+      },
+      "CourseOut": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/CourseChapterOut"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "finished": {
+            "title": "Finished",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "next_lesson": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LessonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "chapters",
+          "finished",
+          "total",
+          "next_lesson"
+        ],
+        "title": "CourseOut",
+        "type": "object"
+      },
+      "CourseRef": {
+        "properties": {
+          "chapters": {
+            "title": "Chapters",
+            "type": "integer"
+          },
+          "finished": {
+            "title": "Finished",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "finished",
+          "total",
+          "chapters"
+        ],
+        "title": "CourseRef",
         "type": "object"
       },
       "CreatorOut": {
@@ -26752,6 +26927,10 @@
             ],
             "title": "Finished At"
           },
+          "has_workbook": {
+            "title": "Has Workbook",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -26759,6 +26938,10 @@
           "level": {
             "title": "Level",
             "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
           },
           "summary": {
             "title": "Summary",
@@ -26798,9 +26981,115 @@
           "level",
           "tags",
           "video",
-          "finished_at"
+          "finished_at",
+          "position",
+          "has_workbook"
         ],
         "title": "LessonOut",
+        "type": "object"
+      },
+      "LessonPageOut": {
+        "description": "One lesson as a class: where it sits, its video once made, its workbook, and the\nlessons before and after it.",
+        "properties": {
+          "chapter": {
+            "$ref": "#/components/schemas/ChapterRef"
+          },
+          "course": {
+            "$ref": "#/components/schemas/CourseRef"
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/LessonOut"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LessonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LessonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VideoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workbook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkbookOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lesson",
+          "course",
+          "chapter",
+          "workbook",
+          "video",
+          "previous",
+          "next"
+        ],
+        "title": "LessonPageOut",
+        "type": "object"
+      },
+      "LessonRef": {
+        "description": "A pointer to a lesson: enough to offer it as the next thing to open.",
+        "properties": {
+          "chapter": {
+            "title": "Chapter",
+            "type": "integer"
+          },
+          "chapter_title": {
+            "title": "Chapter Title",
+            "type": "string"
+          },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "position",
+          "chapter",
+          "chapter_title",
+          "has_video"
+        ],
+        "title": "LessonRef",
         "type": "object"
       },
       "LimitOut": {
@@ -29415,42 +29704,6 @@
           "transcript"
         ],
         "title": "ModelCallOut",
-        "type": "object"
-      },
-      "ModuleOut": {
-        "properties": {
-          "icon": {
-            "title": "Icon",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "lessons": {
-            "items": {
-              "$ref": "#/components/schemas/LessonOut"
-            },
-            "title": "Lessons",
-            "type": "array"
-          },
-          "summary": {
-            "title": "Summary",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "summary",
-          "icon",
-          "lessons"
-        ],
-        "title": "ModuleOut",
         "type": "object"
       },
       "MonthKitDecisionIn": {
@@ -58132,6 +58385,42 @@
         "title": "WindowOut",
         "type": "object"
       },
+      "WorkbookOut": {
+        "properties": {
+          "brief": {
+            "title": "Brief",
+            "type": "string"
+          },
+          "challenge": {
+            "title": "Challenge",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "practice": {
+            "title": "Practice",
+            "type": "string"
+          },
+          "review": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Review",
+            "type": "array"
+          }
+        },
+        "required": [
+          "language",
+          "challenge",
+          "brief",
+          "review",
+          "practice"
+        ],
+        "title": "WorkbookOut",
+        "type": "object"
+      },
       "WorkforceOut": {
         "properties": {
           "cmo": {
@@ -63687,7 +63976,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/academy": {
       "get": {
-        "description": "Every module and lesson in order, each with its video when it has been made, the\nexplainer videos, and what this person has finished.",
+        "description": "Every course with its chapters and lessons in order, each lesson with its place in\nthe course and its video when it has been made; per course, how much this person has\nfinished and the lesson to continue with; and the explainer videos.",
         "operationId": "get_academy_api_v1_orgs__org_id__brands__brand_id__academy_get",
         "parameters": [
           {
@@ -63865,6 +64154,93 @@
           }
         ],
         "summary": "Mark Finished",
+        "tags": [
+          "academy"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy/lessons/{lesson_id}": {
+      "get": {
+        "description": "One lesson as a class: its place in the course (\"lesson 7 of 48, chapter 4\"), its\nvideo with short-lived links once it has been made (null until then), its workbook in\nthe language asked for, and the lessons before and after it that can be opened.",
+        "operationId": "get_lesson_api_v1_orgs__org_id__brands__brand_id__academy_lessons__lesson_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The language to read the workbook in, such as hi or hi-IN. English when the lesson is not written in it.",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The language to read the workbook in, such as hi or hi-IN. English when the lesson is not written in it.",
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Lesson",
         "tags": [
           "academy"
         ]
@@ -77805,6 +78181,75 @@
           }
         ],
         "summary": "Put Competitor",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors/{competitor_id}/logo": {
+      "get": {
+        "description": "Reads the competitor's home page (public pages only, robots.txt obeyed) for the logo it\ndeclares. The address is kept for a day in this process; nothing is stored.",
+        "operationId": "competitor_logo_api_v1_orgs__org_id__brands__brand_id__competitors__competitor_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "competitor_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Competitor Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitorLogoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Competitor Logo",
         "tags": [
           "catalog"
         ]

@@ -27,6 +27,9 @@ function Chevron() {
  * Progressive disclosure: the key facts stay on the page and the rest waits behind one
  * click. The panel's height animates open and closed (tw-animate-css collapsible
  * keyframes on Radix Collapsible's measured height); reduced motion turns that off.
+ * It clips with `overflow-clip`, not `overflow-hidden`: a hidden panel can still be scrolled by
+ * the browser (Tab into a field, or anything that brings a button into view), and one scrolled
+ * while part open slides its content back as it grows, away from under a press.
  *
  * `keepMounted` keeps a closed panel in the page, hidden, so form fields inside it still
  * submit and keep what was typed (Radix Collapsible drops closed content). That panel
@@ -82,7 +85,7 @@ export function Disclosure({
         <Chevron />
         {open ? openLabel : label}
       </Collapsible.Trigger>
-      <Collapsible.Content className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+      <Collapsible.Content className="flow-root overflow-clip data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
         <div className="pt-3">{children}</div>
       </Collapsible.Content>
     </Collapsible.Root>

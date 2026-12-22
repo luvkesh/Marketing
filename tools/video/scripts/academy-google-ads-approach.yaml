@@ -1,0 +1,295 @@
+format: 1
+id: academy-google-ads-approach
+kind: academy
+title:
+  en: "One sentence about your goal picks your Google campaign"
+  hi: "आपके लक्ष्य का एक वाक्य आपका गूगल कैंपेन चुन देता है"
+summary:
+  en: "Google asks for your goal before any setting. Learn its main campaign types in plain words, brief AI for one recommended type with the number that will judge it, check the answer, and see where the approach goes on the Ads page in AutoGrow X."
+  hi: "गूगल किसी भी सेटिंग से पहले आपका लक्ष्य पूछता है। उसके मुख्य कैंपेन टाइप सीधे शब्दों में समझिए, AI से एक सुझाया हुआ टाइप और उसे परखने वाला आँकड़ा माँगिए, जवाब जाँचिए, और देखिए कि AutoGrow X के Ads पेज पर यह तरीक़ा कहाँ जाता है।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-paid-ads
+music: bright
+narrator: aoede
+icon: search
+sources:
+  - { title: "Choose the right campaign type (Google Ads Help, read 22 Dec 2026)", url: "https://support.google.com/google-ads/answer/2567043?hl=en" }
+  - { title: "AutoGrow X, Ads page: Draft a campaign (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "Searching now, or not thinking of it yet?", hi: "अभी खोज रहे हैं, या अभी सोचा भी नहीं?" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: google
+            format: search
+            side: right
+            kicker: { en: "10:40 pm, Pune · Example", hi: "रात 10:40, पुणे · उदाहरण" }
+            title: { en: "This parent is ready to book", hi: "ये माँ बुक करने को तैयार हैं" }
+            query: { en: "goa family package may", hi: "goa family package may" }
+            results:
+              - { url: "sunriseholidays.example", title: { en: "Goa with the kids this May, one clear price", hi: "इस मई बच्चों के साथ गोवा, एक साफ़ दाम" }, snippet: { en: "Stay, transfers and breakfast included. No hidden costs.", hi: "ठहरना, आना-जाना और नाश्ता शामिल। कोई छिपा ख़र्च नहीं।" }, best: true, line: 0 }
+              - { url: "another-agency.example", title: { en: "Goa holiday packages", hi: "गोवा हॉलिडे पैकेज" }, snippet: { en: "Packages from Pune, every weekend.", hi: "पुणे से पैकेज, हर वीकेंड।" }, line: 1 }
+            callouts:
+              - { icon: search, text: { en: "Already looking", hi: "पहले से खोज रहे हैं" }, accent: { en: "Already", hi: "पहले से" }, line: 0 }
+              - { icon: target, text: { en: "One sentence picks the campaign", hi: "एक वाक्य कैंपेन चुन देता है" }, line: 2 }
+            source: "Example search"
+        say:
+          - en: It is late at night in Pune. A parent picks up the phone and types four words into Google. Goa, family, package, May. They are not dreaming. They are ready to book.
+            hi: पुणे में देर रात का समय है। एक माँ फ़ोन उठाकर गूगल में चार शब्द टाइप करती हैं। गोवा, फ़ैमिली, पैकेज, मई। वे सपना नहीं देख रहीं। वे बुक करने को तैयार हैं।
+          - en: Another parent, same city, same night, is watching videos, and has not thought about a holiday at all.
+            hi: उसी शहर में, उसी रात, एक पिता वीडियो देख रहे हैं, और छुट्टियों के बारे में उन्होंने अभी सोचा भी नहीं।
+          - en: Which one do you pay to reach? Your answer, in one sentence, picks your whole Google campaign!
+            hi: आप किस तक पहुँचने के पैसे देंगे? आपका जवाब, एक वाक्य में, आपका पूरा गूगल कैंपेन चुन देता है!
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays on Google", hi: "गूगल पर Sunrise Holidays" }
+            steps:
+              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, best: true, line: 0 }
+              - { icon: users, title: { en: "Parents", hi: "माता-पिता" }, note: { en: "In Pune and Mumbai", hi: "पुणे और मुंबई में" }, line: 0 }
+              - { icon: wallet, title: { en: "₹15,000 for Google", hi: "गूगल के लिए ₹15,000" }, note: { en: "Of the ₹60,000 (example split)", hi: "₹60,000 में से (उदाहरण)" }, line: 1 }
+              - { icon: compass, title: { en: "Which campaign?", hi: "कौन-सा कैंपेन?" }, note: { en: "Six types to pick from", hi: "छह टाइप में से एक" }, line: 1 }
+            source: "Example business, example numbers"
+        say:
+          - en: At Sunrise Holidays, the goal is thirty family bookings for May trips, by the fifteenth of April, from parents in Pune and Mumbai.
+            hi: Sunrise Holidays का लक्ष्य है, पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग, पुणे और मुंबई के माता-पिता से।
+            speak: { hi: "सनराइज़ हॉलिडेज़ का लक्ष्य है, पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग, पुणे और मुंबई के माता-पिता से।" }
+          - en: Of your sixty thousand rupees, fifteen thousand is planned for Google. That split is our example. So what kind of campaign should it buy?
+            hi: आपके साठ हज़ार रुपये के बजट में से पंद्रह हज़ार गूगल के लिए रखे हैं। यह बँटवारा हमारा उदाहरण है। तो इस पैसे से किस तरह का कैंपेन चलाया जाए?
+
+  - id: concept
+    title: { en: "Goal first, campaign second", hi: "पहले लक्ष्य, फिर कैंपेन" }
+    scenes:
+      - id: google-says
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google_ads
+            text: { en: "“You'll choose a campaign type based on your marketing goals, brand strategy, and how much time you can invest.”", hi: "“आप कैंपेन टाइप अपने मार्केटिंग लक्ष्यों, ब्रांड की रणनीति, और आप कितना समय दे सकते हैं, इसके आधार पर चुनेंगे।”" }
+            accent: { en: "your marketing goals", hi: "मार्केटिंग लक्ष्यों" }
+            who: Google Ads Help
+            role: { en: "Choose the right campaign type", hi: "सही कैंपेन टाइप चुनिए" }
+            source: "Google Ads Help, Choose the right campaign type"
+            line: 0
+        say:
+          - en: Google itself puts the goal first. Its help pages say, you'll choose a campaign type based on your marketing goals, brand strategy, and how much time you can invest.
+            hi: गूगल ख़ुद लक्ष्य को सबसे पहले रखता है। उसके हेल्प पेज कहते हैं, आप कैंपेन टाइप अपने मार्केटिंग लक्ष्यों, ब्रांड की रणनीति, और आप कितना समय दे सकते हैं, इसके आधार पर चुनेंगे।
+      # The quote's lesson for this owner, word by word as it is said (was one long line under the quote).
+      - id: two-hours
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "For you", hi: "आपके लिए" }
+            lines:
+              - { text: { en: "Your time: two hours a week.", hi: "आपका समय: हफ़्ते में दो घंटे।" }, accent: { en: "two hours a week", hi: "हफ़्ते में दो घंटे" }, line: 0 }
+              - { text: { en: "You don't need every setting.", hi: "हर सेटिंग जानना ज़रूरी नहीं।" }, line: 1 }
+              - { text: { en: "You need your goal, said clearly.", hi: "ज़रूरी है आपका लक्ष्य, साफ़ शब्दों में।" }, accent: { en: "your goal", hi: "आपका लक्ष्य" }, line: 2 }
+        say:
+          - en: For you, that time is two hours a week.
+            hi: आपके पास वह समय है, हफ़्ते में दो घंटे।
+          - en: So you do not need every setting.
+            hi: इसलिए आपको हर सेटिंग जानने की ज़रूरत नहीं।
+          - en: You need your goal, said clearly enough to judge the AI's choice.
+            hi: आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप AI की पसंद को परख सकें।
+            speak: { hi: "आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप ए आई की पसंद को परख सकें।" }
+      - id: types
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Google's main campaign types, in plain words", hi: "गूगल के मुख्य कैंपेन टाइप, सीधे शब्दों में" }
+            items:
+              - { icon: search, text: { en: "Search: text ads for people searching right now", hi: "Search: अभी खोज रहे लोगों के लिए टेक्स्ट विज्ञापन" }, accent: { en: "searching right now", hi: "अभी खोज रहे" }, tone: do, line: 0 }
+              - { icon: sparkles, text: { en: "Performance Max: one campaign, Google chooses where", hi: "Performance Max: एक कैंपेन, कहाँ दिखे यह गूगल चुनता है" }, tone: do, line: 1 }
+              - { icon: clapperboard, text: { en: "Display and Video: seen before anyone searches", hi: "Display और Video: खोज से पहले ही दिखते हैं" }, tone: do, line: 2 }
+              - { icon: shopping-bag, text: { en: "Shopping: product listings, for retailers", hi: "Shopping: प्रोडक्ट की लिस्टिंग, दुकानदारों के लिए" }, tone: dont, line: 3 }
+            source: "Google Ads Help, Choose the right campaign type"
+        say:
+          - en: Here are Google's main types, in plain words. Search. Text ads on the results page, for people who are searching right now.
+            hi: ये रहे गूगल के मुख्य टाइप, सीधे शब्दों में। सर्च। नतीजों के पेज पर टेक्स्ट विज्ञापन, उन लोगों के लिए जो अभी खोज रहे हैं।
+          - en: Performance Max. One goal based campaign across Google's ad space, where Google chooses where your ad shows.
+            hi: परफ़ॉर्मेंस मैक्स। लक्ष्य पर चलने वाला एक ही कैंपेन, गूगल की सारी विज्ञापन जगहों पर, जहाँ यह गूगल चुनता है कि आपका विज्ञापन कहाँ दिखे।
+          - en: Display and Video. Picture ads on other websites, and video ads on YouTube, seen before anyone searches.
+            hi: डिस्प्ले और वीडियो। दूसरी वेबसाइटों पर तस्वीर वाले विज्ञापन, और YouTube पर वीडियो विज्ञापन, जो खोज से पहले ही दिखते हैं।
+            speak: { hi: "डिस्प्ले और वीडियो। दूसरी वेबसाइटों पर तस्वीर वाले विज्ञापन, और यूट्यूब पर वीडियो विज्ञापन, जो खोज से पहले ही दिखते हैं।" }
+          - en: And Shopping, product listings for retailers. A travel agency can skip it.
+            hi: और शॉपिंग, यानी दुकानदारों के लिए प्रोडक्ट की लिस्टिंग। ट्रैवल एजेंसी इसे छोड़ सकती है।
+
+  - id: direct
+    title: { en: "Brief the approach, not the ad", hi: "विज्ञापन नहीं, तरीक़े का ब्रीफ़ दीजिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask for a Google approach", hi: "गूगल का तरीक़ा पूछने के दो ढंग" }
+            left:
+              label: { en: "Vague", hi: "गोलमोल" }
+              text: { en: "“Run some Google ads for us.”", hi: "“हमारे लिए कुछ गूगल विज्ञापन चला दो।”" }
+              note: { en: "No goal, no yardstick", hi: "न लक्ष्य, न पैमाना" }
+              line: 0
+            right:
+              label: { en: "Directed", hi: "साफ़ दिशा" }
+              text: { en: "“Goal: 30 family bookings for May trips by 15 April, from parents in Pune and Mumbai. ₹15,000 in total. Recommend one campaign type, say why, and name the number that will judge it.”", hi: "“लक्ष्य: 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग, पुणे और मुंबई के माता-पिता से। कुल ₹15,000। एक कैंपेन टाइप सुझाओ, वजह बताओ, और वह आँकड़ा बताओ जो इसे परखेगा।”" }
+              accent: { en: "name the number that will judge it", hi: "वह आँकड़ा बताओ जो इसे परखेगा" }
+              line: 1
+            verdict: { text: { en: "Goal, place, money, one choice, its yardstick", hi: "लक्ष्य, जगह, पैसा, एक चुनाव, उसका पैमाना" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Run some Google ads for us gives the AI no goal and no yardstick. You get clicks, and no way to know if they mattered.
+            hi: हमारे लिए कुछ गूगल विज्ञापन चला दो, इसमें AI के लिए न लक्ष्य है, न पैमाना। आपको क्लिक मिलेंगे, पर यह जानने का कोई तरीक़ा नहीं कि वे काम के थे या नहीं।
+            speak: { hi: "हमारे लिए कुछ गूगल विज्ञापन चला दो, इसमें ए आई के लिए न लक्ष्य है, न पैमाना। आपको क्लिक मिलेंगे, पर यह जानने का कोई तरीक़ा नहीं कि वे काम के थे या नहीं।" }
+          - en: The directed brief names the result, the place, the money and the date. Then it asks for one recommendation, the reason, and the number that will judge it.
+            hi: साफ़ दिशा वाला ब्रीफ़ नतीजा, जगह, पैसा और तारीख़ बताता है। फिर वह माँगता है एक सुझाव, उसकी वजह, और वह आँकड़ा जो उसे परखेगा।
+          - en: One choice, with its yardstick. Now you have something you can check.
+            hi: एक चुनाव, अपने पैमाने के साथ। अब आपके पास कुछ ऐसा है जिसे आप जाँच सकते हैं।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: the goal in your own words", hi: "Ask: लक्ष्य, आपके अपने शब्दों में" }
+        say:
+          - en: In AutoGrow X, open Ask, and type that brief in your own words.
+            hi: AutoGrow X में Ask खोलिए, और वही ब्रीफ़ अपने शब्दों में लिखिए।
+            speak: { hi: "ऑटोग्रो एक्स में आस्क खोलिए, और वही ब्रीफ़ अपने शब्दों में लिखिए।" }
+          - en: The assistant explains its terms and takes you to the right page. Nothing is done until you confirm it.
+            hi: असिस्टेंट अपने शब्द समझाता है और आपको सही पेज पर ले जाता है। आपकी हाँ के बिना कुछ नहीं किया जाता।
+        steps:
+          - { do: type, target: { label: "Message the assistant" }, text: "Goal: 30 family bookings for May trips by 15 April, from parents in Pune and Mumbai. Rs 15,000 in total for Google. Which one campaign type fits, why, and which number should judge it?", line: 0 }
+          - { do: ring, target: { text: "Nothing is done until you confirm it", exact: false }, line: 1 }
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "An approach you can check", hi: "ऐसा तरीक़ा जिसे आप जाँच सकें" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Which one Google campaign type fits our May goal, and why?", hi: "हमारे मई के लक्ष्य के लिए गूगल का कौन-सा एक कैंपेन टाइप सही है, और क्यों?" }, time: "10:15", line: 0 }
+              - { from: them, text: { en: "Search fits: text ads beside Google's results reach parents who are already looking for a May family holiday. Judge it by cost per click (what you pay, on average, each time someone clicks). You draft it on the Ads page.", hi: "Search सही है: गूगल के नतीजों के पास टेक्स्ट विज्ञापन उन माता-पिता तक पहुँचते हैं जो पहले से मई की फ़ैमिली छुट्टी खोज रहे हैं। इसे cost per click से परखिए (हर क्लिक पर औसतन आप जो देते हैं)। ड्राफ़्ट आप Ads पेज पर बनाते हैं।" }, button: { en: "Go to Ads", hi: "Go to Ads" }, time: "10:15", line: 0 }
+            callouts:
+              - { icon: lightbulb, text: { en: "A reason tied to your goal", hi: "आपके लक्ष्य से जुड़ी वजह" }, line: 0 }
+              - { icon: chart-column, text: { en: "A yardstick, named before you spend", hi: "पैमाना, ख़र्च से पहले तय" }, accent: { en: "before you spend", hi: "ख़र्च से पहले" }, line: 1 }
+            source: "Example chat"
+        say:
+          - en: Here is an example of a useful answer. It picks one type, Search, and ties it to your goal. Parents who are already looking.
+            hi: यह रहा एक काम के जवाब का उदाहरण। वह एक टाइप चुनता है, सर्च, और उसे आपके लक्ष्य से जोड़ता है। वे माता-पिता जो पहले से खोज रहे हैं।
+          - en: It names its yardstick, cost per click, and explains the term in brackets.
+            hi: वह अपना पैमाना बताता है, कॉस्ट पर क्लिक, और उस शब्द को ब्रैकेट में समझाता है।
+          - en: And it sends you to Ads, where you draft the campaign yourself.
+            hi: और वह आपको Ads पर भेजता है, जहाँ कैंपेन का ड्राफ़्ट आप ख़ुद बनाते हैं।
+            speak: { hi: "और वह आपको ऐड्स पर भेजता है, जहाँ कैंपेन का ड्राफ़्ट आप ख़ुद बनाते हैं।" }
+
+  - id: evaluate
+    title: { en: "Five checks before you say yes", hi: "हाँ कहने से पहले पाँच जाँच" }
+    scenes:
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you say yes to an approach", hi: "किसी तरीक़े को हाँ कहने से पहले" }
+            items:
+              - { icon: target, text: { en: "One type, with a reason tied to your goal", hi: "एक टाइप, आपके लक्ष्य से जुड़ी वजह के साथ" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "The number that judges it, named up front", hi: "परखने वाला आँकड़ा, पहले से तय" }, accent: { en: "named up front", hi: "पहले से तय" }, tone: do, line: 1 }
+              - { icon: wallet, text: { en: "Fits your money and your dates", hi: "आपके पैसे और तारीख़ों में बैठता है" }, tone: do, line: 2 }
+              - { icon: lightbulb, text: { en: "Says what it needs from you", hi: "बताता है कि आपसे क्या चाहिए" }, tone: do, line: 3 }
+              - { icon: circle-pause, text: { en: "A promised number of bookings", hi: "बुकिंग की पक्की गिनती का वादा" }, tone: dont, line: 4 }
+        say:
+          - en: Before you say yes, check five things. Does it pick one type, for a reason tied to your goal?
+            hi: हाँ कहने से पहले पाँच चीज़ें जाँचिए। क्या वह एक टाइप चुनता है, आपके लक्ष्य से जुड़ी वजह के साथ?
+          - en: Does it name the number that will judge it, before a rupee is spent?
+            hi: क्या वह एक भी रुपया ख़र्च होने से पहले, परखने वाला आँकड़ा बताता है?
+          - en: Does it fit your money and your dates?
+            hi: क्या वह आपके पैसे और आपकी तारीख़ों में बैठता है?
+          - en: Does it say what it needs from you?
+            hi: क्या वह बताता है कि उसे आपसे क्या चाहिए?
+          - en: And if it promises a number of bookings, stop. Nobody can promise what an auction will do!
+            hi: और अगर वह बुकिंग की पक्की गिनती का वादा करे, तो रुकिए। नीलामी में क्या होगा, इसका वादा कोई नहीं कर सकता!
+
+  - id: apply
+    title: { en: "From approach to a draft", hi: "तरीक़े से ड्राफ़्ट तक" }
+    scenes:
+      - id: ads-list
+        type: app
+        route: /ads
+        caption: { en: "Ads: a practice search campaign, badged Demo data", hi: "Ads: अभ्यास का सर्च कैंपेन, Demo data के बैज के साथ" }
+        say:
+          - en: Now open Ads. One honest note first. Signing in to a real Google Ads account is not switched on in AutoGrow X today. So this is a practice account, badged Demo data.
+            hi: अब Ads खोलिए। पहले एक सच्ची बात। AutoGrow X में आज असली Google Ads अकाउंट से साइन इन चालू नहीं है। इसलिए यह अभ्यास का अकाउंट है, जिस पर Demo data का बैज है।
+            speak: { hi: "अब ऐड्स खोलिए। पहले एक सच्ची बात। ऑटोग्रो एक्स में आज असली गूगल ऐड्स अकाउंट से साइन इन चालू नहीं है। इसलिए यह अभ्यास का अकाउंट है, जिस पर डेमो डेटा का बैज है।" }
+          - en: Here is the approach, running in practice. A search campaign, fifteen thousand rupees in total, judged by cost per click.
+            hi: यह रहा वही तरीक़ा, अभ्यास में चलता हुआ। एक सर्च कैंपेन, कुल पंद्रह हज़ार रुपये, जिसे कॉस्ट पर क्लिक से परखा जाता है।
+        steps:
+          - { do: ring, target: { text: "Demo data", nth: 1 }, line: 0 }
+          - { do: zoom, target: { role: link, name: "May family holidays: search" }, scale: 1.5, line: 1 }
+          - { do: ring, target: { text: "₹15,000.00 in total", exact: false }, line: 1 }
+      - id: draft-form
+        type: app
+        caption: { en: "Draft a campaign: Google's types in plain words", hi: "Draft a campaign: गूगल के टाइप, सीधे शब्दों में" }
+        say:
+          - en: To draft one yourself, go down to Draft a campaign, and choose the Google account. The campaign types now appear in plain words. Show up in Google searches is Search.
+            hi: ख़ुद ड्राफ़्ट बनाने के लिए, नीचे Draft a campaign पर जाइए, और गूगल वाला अकाउंट चुनिए। अब कैंपेन टाइप सीधे शब्दों में दिखते हैं। Show up in Google searches ही सर्च है।
+            speak: { hi: "ख़ुद ड्राफ़्ट बनाने के लिए, नीचे ड्राफ़्ट अ कैंपेन पर जाइए, और गूगल वाला अकाउंट चुनिए। अब कैंपेन टाइप सीधे शब्दों में दिखते हैं। शो अप इन गूगल सर्चेज़ ही सर्च है।" }
+          - en: Read the line under it. This app makes the campaign and who it reaches. You write its ads on Google.
+            hi: उसके नीचे की लाइन पढ़िए। यह ऐप कैंपेन बनाता है, और तय करता है कि वह किन तक पहुँचे। उसके विज्ञापन आप गूगल पर लिखते हैं।
+            say_as: { read: present }
+          - en: Then choose the number that judges it. Here, cost per click. Bookings you count from your own orders, on the Money page.
+            hi: फिर वह आँकड़ा चुनिए जो इसे परखेगा। यहाँ, कॉस्ट पर क्लिक। बुकिंग आप अपने ऑर्डर से गिनते हैं, Money पेज पर।
+            speak: { hi: "फिर वह आँकड़ा चुनिए जो इसे परखेगा। यहाँ, कॉस्ट पर क्लिक। बुकिंग आप अपने ऑर्डर से गिनते हैं, मनी पेज पर।" }
+        steps:
+          # Scrolls to the middle of the form, so every line it reads is in view.
+          - { do: scroll, target: { label: "The idea behind it" }, line: 0 }
+          - { do: select, target: { label: "Ad account" }, option: "Simulated Google Ads: Sunrise Holidays search", line: 0 }
+          - { do: zoom, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, scale: 1.4, line: 0 }
+          - { do: ring, target: { label: "What the ads should achieve" }, line: 0 }
+          - { do: ring, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, line: 1 }
+          - { do: ring, target: { label: "Number that judges it" }, line: 2 }
+      - id: measure
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The whole approach, on one line", hi: "पूरा तरीक़ा, एक लाइन में" }
+            steps:
+              - { icon: target, title: { en: "One goal", hi: "एक लक्ष्य" }, note: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, line: 0 }
+              - { icon: search, title: { en: "One campaign type", hi: "एक कैंपेन टाइप" }, note: { en: "Search", hi: "Search" }, line: 0 }
+              - { icon: chart-column, title: { en: "One yardstick", hi: "एक पैमाना" }, note: { en: "Cost per click, at most ₹25 (example)", hi: "Cost per click, ज़्यादा से ज़्यादा ₹25 (उदाहरण)" }, line: 1 }
+              - { icon: trending-up, title: { en: "Then bookings", hi: "फिर बुकिंग" }, note: { en: "From your own orders", hi: "आपके अपने ऑर्डर से" }, best: true, line: 2 }
+            source: "Example target"
+        say:
+          - en: So here is the whole approach, on one line. One goal, one campaign type, one yardstick.
+            hi: तो यह रहा पूरा तरीक़ा, एक लाइन में। एक लक्ष्य, एक कैंपेन टाइप, एक पैमाना।
+          - en: For Sunrise, the yardstick is a cost per click of at most twenty five rupees. That is an example target, checked after the first week.
+            hi: Sunrise के लिए पैमाना है, हर क्लिक की क़ीमत ज़्यादा से ज़्यादा पच्चीस रुपये। यह एक उदाहरण का लक्ष्य है, जिसे पहले हफ़्ते के बाद जाँचा जाएगा।
+            speak: { hi: "सनराइज़ के लिए पैमाना है, हर क्लिक की क़ीमत ज़्यादा से ज़्यादा पच्चीस रुपये। यह एक उदाहरण का लक्ष्य है, जिसे पहले हफ़्ते के बाद जाँचा जाएगा।" }
+          - en: And the real result is bookings, counted from your own orders, never from the ad platform's own count.
+            hi: और असली नतीजा है बुकिंग, जो आपके अपने ऑर्डर से गिनी जाती हैं, विज्ञापन प्लैटफ़ॉर्म की अपनी गिनती से कभी नहीं।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Goal first", hi: "पहले लक्ष्य" }
+            lines:
+              - { text: { en: "One sentence chose the campaign.", hi: "एक वाक्य ने कैंपेन चुन दिया।" }, accent: { en: "One sentence", hi: "एक वाक्य" }, line: 0 }
+              - { text: { en: "Next: “100% optimised”, by dismissing every tip?", hi: "आगे: हर सुझाव ठुकराकर “100% ऑप्टिमाइज़्ड”?" }, small: true, line: 1 }
+        say:
+          - en: One clear sentence about your goal just chose your campaign. You did not touch a single setting.
+            hi: आपके लक्ष्य के एक साफ़ वाक्य ने अभी आपका कैंपेन चुन दिया। आपने एक भी सेटिंग नहीं छुई।
+          - en: Next, Google says a campaign is one hundred percent optimised. You can get there by dismissing every tip. So how healthy is it, really?
+            hi: अगले पाठ में, गूगल कहता है कि कैंपेन सौ प्रतिशत ऑप्टिमाइज़्ड है। वहाँ तक आप हर सुझाव ठुकराकर भी पहुँच सकते हैं। तो वह असल में कितना सेहतमंद है?

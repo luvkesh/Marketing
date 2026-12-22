@@ -154,11 +154,11 @@ chapters:
             verdict: { text: { en: "Fixed rules in code decide what is routine, not the AI", hi: "रोज़ का काम क्या है, यह कोड के पक्के नियम तय करते हैं, AI नहीं" }, accent: { en: not the AI, hi: AI नहीं }, line: 2 }
             source: "AutoGrow X, WhatsApp sales assistant"
         say:
-          - en: So what is routine? A question your products already answer. The price for four. What is included. At Routine work alone, that answer goes out by itself, day and night.
-            hi: तो रोज़ का काम क्या है? ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में पहले से है। चार लोगों का दाम। क्या-क्या शामिल है। Routine work alone पर यह जवाब अपने आप जाता है, दिन हो या रात।
-            speak: { hi: "तो रोज़ का काम क्या है? ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में पहले से है। चार लोगों का दाम। क्या-क्या शामिल है। रूटीन वर्क अलोन पर यह जवाब अपने आप जाता है, दिन हो या रात।" }
-          - en: What is never routine? Someone who wants to book. Someone unhappy. A refund. Anything it is not sure about. Those come to you, at every level.
-            hi: और क्या कभी रोज़ का काम नहीं? जो बुक करना चाहता है। जो नाख़ुश है। रिफ़ंड। जो भी बात उसे पक्की न लगे। ये हर लेवल पर आपके पास आते हैं।
+          - en: So what is routine? A question your products already answer, like the price for four. At Routine work alone, that reply goes out by itself.
+            hi: तो रोज़ का काम क्या है? ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में पहले से है, जैसे चार लोगों का दाम। Routine work alone पर यह जवाब अपने आप चला जाता है।
+            speak: { hi: "तो रोज़ का काम क्या है? ऐसा सवाल जिसका जवाब आपके प्रोडक्ट में पहले से है, जैसे चार लोगों का दाम। रूटीन वर्क अलोन पर यह जवाब अपने आप चला जाता है।" }
+          - en: What is never routine? A booking. An unhappy customer. A refund. Anything it is not sure about. Those come to you, at every level.
+            hi: और क्या कभी रोज़ का काम नहीं? बुकिंग। नाख़ुश ग्राहक। रिफ़ंड। जो भी बात उसे पक्की न लगे। ये हर लेवल पर आपके पास आते हैं।
           - en: And the part to trust. Fixed rules in code decide which is which. Not the AI's own judgement.
             hi: और भरोसे वाली बात। कौन-सा काम किस तरफ़ है, यह कोड में लिखे पक्के नियम तय करते हैं। AI की अपनी समझ नहीं।
             speak: { hi: "और भरोसे वाली बात। कौन-सा काम किस तरफ़ है, यह कोड में लिखे पक्के नियम तय करते हैं। ए आई की अपनी समझ नहीं।" }
@@ -274,18 +274,20 @@ chapters:
               label: { en: Up, hi: ऊपर }
               text: { en: "Only you. A preview, a reason, a tick and your sign-in code.", hi: "सिर्फ़ आप। प्रीव्यू, वजह, सही का निशान और आपका साइन-इन कोड।" }
               note: { en: "The AI cannot ask for it", hi: "AI इसे माँग नहीं सकता" }
-              line: 1
+              line: 2
             right:
               label: { en: Down, hi: नीचे }
               text: { en: "Automatic. One level, after an incident, such as an AI asking for what your rules forbid.", hi: "अपने आप। किसी गड़बड़ी के बाद एक लेवल, जैसे AI वह माँगे जो आपके नियम मना करते हैं।" }
               accent: { en: Automatic, hi: अपने आप }
-              line: 0
-            verdict: { text: { en: "Trust is earned slowly and lost at once", hi: "भरोसा धीरे-धीरे बनता है, और एक पल में टूटता है" }, line: 2 }
+              line: 1
+            verdict: { text: { en: "Trust is earned slowly and lost at once", hi: "भरोसा धीरे-धीरे बनता है, और एक पल में टूटता है" }, line: 3 }
             source: "AutoGrow X, how AI permissions work"
         say:
-          - en: Here is a rule you will like. If an AI helper asks for something your rules forbid, AutoGrow X drops that work one level, by itself.
-            hi: एक नियम जो आपको पसंद आएगा। अगर कोई AI हेल्पर वह माँगे जो आपके नियम मना करते हैं, तो AutoGrow X उस काम का लेवल अपने आप एक दर्जा नीचे कर देता है।
-            speak: { hi: "एक नियम जो आपको पसंद आएगा। अगर कोई ए आई हेल्पर वह माँगे जो आपके नियम मना करते हैं, तो ऑटोग्रो एक्स उस काम का लेवल अपने आप एक दर्जा नीचे कर देता है।" }
+          - en: Now a rule you will like.
+            hi: अब एक नियम जो आपको पसंद आएगा।
+          - en: If an AI helper asks for something your rules forbid, AutoGrow X drops that work one level, by itself.
+            hi: अगर कोई AI हेल्पर वह माँगे जो आपके नियम मना करते हैं, तो AutoGrow X उस काम का लेवल अपने आप एक दर्जा नीचे कर देता है।
+            speak: { hi: "अगर कोई ए आई हेल्पर वह माँगे जो आपके नियम मना करते हैं, तो ऑटोग्रो एक्स उस काम का लेवल अपने आप एक दर्जा नीचे कर देता है।" }
           - en: But up? Never by itself. Only you can raise a level.
             hi: पर ऊपर? अपने आप कभी नहीं। लेवल सिर्फ़ आप बढ़ा सकते हैं।
           - en: Trust is earned slowly, and lost at once. Exactly as it should be!

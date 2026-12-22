@@ -30,10 +30,23 @@ import {
   topicOf,
 } from "@/lib/create-box";
 import { isBareLink, isSource, NEW_POST_KPI } from "@/lib/inspirations";
+import { FAILED_NOTE } from "@/lib/qa-words";
 import { plainFieldNames } from "@/lib/studio";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/studio`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
+
+/**
+ * A refusal of a decision in words for the form it came from: a note left out says what that
+ * form's own field asks for ("What to change" on Back to draft, "Why" on Reject).
+ */
+function moveProblem(status: string, error: unknown): FormState {
+  const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
+  if (code === "note_required" && status === "draft") return { error: "Say what to change: it is someone else's version." };
+  if (code === "note_required" && status === "rejected") return { error: "Say why you reject it." };
+  if (code === "creator_cannot_approve") return { error: "You wrote or sent this version, so someone else on your team decides on it." };
+  return problemState(error);
+}
 
 // Fields left out of a new brief come from the calendar entry or the version it is based
 // on; the generated type marks defaulted fields as required.
@@ -108,7 +121,7 @@ export async function moveBrief(
     params: { path: { ...path(org, brand), brief_id: brief } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   const done = { draft: "Back to draft.", in_review: "Sent for review.", approved: "Approved.", rejected: "Rejected." };
   return { ok: done[status] };
@@ -176,13 +189,11 @@ export async function moveMaster(
     params: { path: { ...path(org, brand), master_id: master } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
 }
 
-/** The note on a version sent back to draft because it did not pass its checks. */
-const FAILED_NOTE = "It did not pass the checks. A new version is being written with the changes.";
 
 /**
  * "Edit as a new version" on a main version that did not pass its checks. A new version can
@@ -261,7 +272,7 @@ export async function moveAdaptation(
     params: { path: { ...path(org, brand), adaptation_id: adaptation } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
 }

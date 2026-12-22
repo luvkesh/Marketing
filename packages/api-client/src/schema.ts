@@ -7748,12 +7748,12 @@ export interface paths {
         put?: never;
         /**
          * Fix Qa Findings
-         * @description Turns findings of an AI review into notes on the version, in the asking person's name
-         *     (``creative.write`` or ``content.approve``): a suggested change where the exact words
-         *     are known, else a comment. With ``ai`` (``creative.write``), the version goes back to
-         *     draft when it is in QA and the AI note editor handles every open note; its new version
-         *     is reviewed by the QA team again. 422 ``not_a_team_review`` or ``no_findings``; 409
-         *     ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.
+         * @description Turns findings of an AI review or of the rule checks into notes on the version, in the
+         *     asking person's name (``creative.write`` or ``content.approve``): a suggested change
+         *     where the exact words are known, else a comment. With ``ai`` (``creative.write``), the
+         *     version goes back to draft when it is in QA and the AI note editor handles every open
+         *     note; its new version is reviewed by the QA team again. 422 ``not_a_team_review`` or
+         *     ``no_findings``; 409 ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.
          */
         post: operations["fix_qa_findings_api_v1_orgs__org_id__brands__brand_id__qa_reviews__review_id__fixes_post"];
         delete?: never;
@@ -27552,6 +27552,12 @@ export interface components {
         };
         /** QaCheckOut */
         QaCheckOut: {
+            /**
+             * Applied
+             * @description False when the version gave the check nothing to look at (no pictures, no named claims...); it then passed without checking anything.
+             * @default true
+             */
+            applied: boolean;
             /**
              * Check
              * @description A check's key, or the reviewing agent's id (AI review).

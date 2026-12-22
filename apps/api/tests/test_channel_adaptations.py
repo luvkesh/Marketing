@@ -233,7 +233,7 @@ async def test_qa_checks_the_format_and_assets_and_someone_else_approves(
         ("asset_version_ids[0]", "Asset version not stored, or its asset archived")
     ]
     # The archived asset no longer counts as media: the post now lacks its image.
-    assert found["format_limits"] == [("media", "Needs at least 1 media (0)")]
+    assert found["format_limits"] == [("media", "Needs at least 1 picture or video (has 0)")]
     assert problem(await move(t, "approver", v2, "approved")) == (409, "qa_not_passed")
     r = await move(t, "approver", v2, "rejected", "Fix the wording")
     assert r.status_code == 200, r.text

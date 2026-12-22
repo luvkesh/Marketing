@@ -8,6 +8,9 @@ import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { PostPreview } from "@/components/post-preview";
 import { QaPanel } from "@/components/qa-panel";
+import { BackToDraft, WaitingForApprover } from "@/components/version-decision";
+import { decisionNoteLabel } from "@/lib/qa-words";
+import { teamOf, writtenBy } from "@/lib/team-names";
 import { qaTeamOf } from "@/lib/qa-team";
 import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
@@ -167,7 +170,13 @@ export default async function AdaptationPage({
   const copy = Object.entries(adaptation.copy as Record<string, string | string[]>);
   const canWrite = WRITER_ROLES.includes(role);
   const canApprove = REVIEWER_ROLES.includes(role);
-  const qaTeam = await qaTeamOf(client, org, brand, "channel_adaptation", adaptation.id);
+  const [qaTeam, people] = await Promise.all([
+    qaTeamOf(client, org, brand, "channel_adaptation", adaptation.id),
+    teamOf(client, org, brand, me.id),
+  ]);
+  // The writer, or whoever sent it to QA, does not decide on it (ADR-030), unless nobody
+  // else can and they tick that they approve their own work.
+  const yours = adaptation.author_user_id === me.id || adaptation.submitted_by_id === me.id;
   const noting = (adaptation.status === "draft" || adaptation.status === "in_qa") && (canWrite || canApprove);
   const standing = qaStanding(reviews);
   const badge = versionBadge(adaptation.status, standing);
@@ -183,7 +192,7 @@ export default async function AdaptationPage({
     <>
       <PageHeader
         title={`${placement(adaptation)}, version ${adaptation.version}`}
-        description={`${mode} · written by ${adaptation.author_type === "agent" ? "the AI social media writer" : "a person"}`}
+        description={`${mode} · written by ${writtenBy(adaptation, "the AI social media writer", people.names)}`}
         actions={
           <Badge tone={badge.tone}>{badge.label}</Badge>
         }
@@ -214,7 +223,7 @@ export default async function AdaptationPage({
             ))}
             {adaptation.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">Reviewer&apos;s note:</span> {adaptation.decision_note}
+                <span className="font-medium">{decisionNoteLabel(adaptation.decision_note)}:</span> {adaptation.decision_note}
               </p>
             ) : null}
           </Card>
@@ -228,7 +237,7 @@ export default async function AdaptationPage({
             canWrite={canWrite}
             canApprove={canApprove}
             aiCanHandle={noted.ai_can_handle}
-            runs={noted.runs}
+            runs={noted.runs.filter((r) => r.version_id === adaptation.id && (openNotes > 0 || r.status === "requested" || r.status === "working"))}
           />
           <PostPreview
             brandName={brandRow.name}
@@ -273,9 +282,11 @@ export default async function AdaptationPage({
                     The checks look at the format&apos;s limits, the pictures and the right to use them, approved statements and small print at once.
                   </p>
                 </ActionForm>
-                <Button asChild variant="secondary">
-                  <Link href={revise}>Edit as a new version</Link>
-                </Button>
+                <div>
+                  <Button asChild variant="secondary">
+                    <Link href={revise}>Edit as a new version</Link>
+                  </Button>
+                </div>
               </>
             ) : null}
             {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
@@ -289,7 +300,10 @@ export default async function AdaptationPage({
             ) : null}
             {adaptation.status === "in_qa" && (canWrite || canApprove) ? (
               <>
-                {canApprove && !failed ? (
+                {canApprove && yours && !failed && !adaptation.you_may_self_approve ? (
+                  <WaitingForApprover approvers={people.otherApprovers} what="version" />
+                ) : null}
+                {canApprove && !failed && (!yours || adaptation.you_may_self_approve) ? (
                   <ActionForm action={move("approved")} submitLabel="Approve channel version">
                     <Field id="approve-note" label="Note (optional)">
                       <Input id="approve-note" name="note" maxLength={2000} />
@@ -297,23 +311,18 @@ export default async function AdaptationPage({
                     {adaptation.you_may_self_approve ? <SelfApproveTick id="self-approve" /> : null}
                   </ActionForm>
                 ) : null}
-                {canApprove ? (
+                {canApprove && !yours ? (
                   <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
                     <Field id="reject-note" label="Why">
                       <Input id="reject-note" name="note" maxLength={2000} required />
                     </Field>
                   </ActionForm>
                 ) : null}
-                <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
-                  <Field id="return-note" label="What to change" hint="Needed when it is someone else's version.">
-                    <Input
-                      id="return-note"
-                      name="note"
-                      maxLength={2000}
-                      defaultValue={openNotes ? "Please look at the notes on this draft." : undefined}
-                    />
-                  </Field>
-                </ActionForm>
+                <BackToDraft
+                  action={move("draft")}
+                  yours={yours}
+                  defaultNote={openNotes ? "Please look at the notes on this draft." : undefined}
+                />
               </>
             ) : null}
             {adaptation.status === "approved" ? (
@@ -322,9 +331,11 @@ export default async function AdaptationPage({
               </p>
             ) : null}
             {(adaptation.status === "approved" || adaptation.status === "rejected") && !open && canWrite ? (
-              <Button asChild variant="secondary">
-                <Link href={revise}>Start a new version</Link>
-              </Button>
+              <div>
+                <Button asChild variant="secondary">
+                  <Link href={revise}>Start a new version</Link>
+                </Button>
+              </div>
             ) : null}
             {adaptation.status === "superseded" && adaptation.superseded_by_id ? (
               <Link
@@ -384,6 +395,7 @@ export default async function AdaptationPage({
             />
           ) : null}
           <QaPanel
+            names={people.names}
             reviews={reviews}
             timeZone={brandRow.timezone}
             run={qaTeam.run}

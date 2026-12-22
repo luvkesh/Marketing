@@ -30,6 +30,7 @@ chapters:
             lines:
               - { text: { en: "India starts talking.", hi: "देश में बात शुरू होती है।" }, line: 0 }
               - { text: { en: "She is already on the hoarding.", hi: "वह पहले से होर्डिंग पर है।" }, accent: { en: already, hi: पहले से }, line: 0 }
+              - { text: { en: "Come late, and nobody notices.", hi: "देर से पहुँचे, तो कोई नहीं देखता।" }, line: 1 }
               - { text: { en: "How do you get there that early?", hi: "इतनी जल्दी आप कैसे पहुँचें?" }, small: true, line: 2 }
         say:
           - en: Think of the Amul girl. Since the nineteen sixties, when India starts talking about something, she is already on a hoarding with a line about it.
@@ -143,21 +144,29 @@ chapters:
         route: /trends
         caption: { en: "Trends, with sample searches", hi: "Trends, सैंपल खोजों के साथ" }
         say:
-          - en: This is Trends, with this demo's sample searches. Goa monsoon packages, marked Rising.
-            hi: यह Trends है, इस डेमो की सैंपल खोजों के साथ। Goa monsoon packages, जिस पर Rising लिखा है।
-            speak: { hi: "यह ट्रेंड्स है, इस डेमो की सैंपल खोजों के साथ। गोवा मानसून पैकेजेज़, जिस पर राइज़िंग लिखा है।" }
+          - en: This is Trends, with this demo's sample searches.
+            hi: यह Trends है, इस डेमो की सैंपल खोजों के साथ।
+            speak: { hi: "यह ट्रेंड्स है, इस डेमो की सैंपल खोजों के साथ।" }
+          - en: Goa monsoon packages, marked Rising.
+            hi: Goa monsoon packages, जिस पर Rising लिखा है।
+            speak: { hi: "गोवा मानसून पैकेजेज़, जिस पर राइज़िंग लिखा है।" }
           - en: And the proof is written out. A hundred and forty impressions one week, three hundred and fifty the next. Up a hundred and fifty percent.
             hi: और सबूत सामने लिखा है। एक हफ़्ते में एक सौ चालीस इम्प्रेशन, अगले में साढ़े तीन सौ। यानी डेढ़ सौ प्रतिशत की बढ़त।
-          - en: Below it, kedarnath helicopter booking, New this week. And the week before says not listed. Never zero.
-            hi: उसके नीचे, kedarnath helicopter booking, New this week। और पिछले हफ़्ते के आगे लिखा है, not listed। शून्य कभी नहीं।
-            speak: { en: "Below it, [kedarnath](/kˌAdɑɹnˈɑθ/) helicopter booking, New this week. And the week before says not listed. Never zero.", hi: "उसके नीचे, केदारनाथ हेलिकॉप्टर बुकिंग, न्यू दिस वीक। और पिछले हफ़्ते के आगे लिखा है, नॉट लिस्टेड। शून्य कभी नहीं।" }
+          - en: Below it, kedarnath helicopter booking, New this week.
+            hi: उसके नीचे, kedarnath helicopter booking, New this week।
+            speak: { en: "Below it, [kedarnath](/kˌAdɑɹnˈɑθ/) helicopter booking, New this week.", hi: "उसके नीचे, केदारनाथ हेलिकॉप्टर बुकिंग, न्यू दिस वीक।" }
+          - en: And the week before says not listed. Never zero.
+            hi: और पिछले हफ़्ते के आगे लिखा है, not listed। शून्य कभी नहीं।
+            speak: { hi: "और पिछले हफ़्ते के आगे लिखा है, नॉट लिस्टेड। शून्य कभी नहीं।" }
         steps:
           - { do: zoom, target: { role: heading, name: goa monsoon packages }, scale: 1.2, line: 0 }
-          - { do: ring, target: { text: Rising, exact: true }, line: 0 }
+          - { do: ring, target: { text: Rising, exact: true }, line: 1 }
           # The whole card: a ring round the sentence alone cuts through the lines above and below it.
-          - { do: ring, target: { testid: trend, nth: 0 }, line: 1 }
-          - { do: ring, target: { text: New this week, exact: true }, line: 2 }
-          - { do: ring, target: { text: not listed, exact: true }, line: 2 }
+          # The two numbers, not the whole card: on a phone the camera would travel to its empty side.
+          - { do: ring, target: { css: '[data-testid="trend"] >> text="140"' }, line: 2 }
+          - { do: ring, target: { css: '[data-testid="trend"] >> text="350"' }, line: 2 }
+          - { do: ring, target: { text: New this week, exact: true }, line: 3 }
+          - { do: ring, target: { text: not listed, exact: true }, line: 4 }
 
   - id: evaluate
     title: { en: "Worth a post, or just noise?", hi: "पोस्ट के लायक़, या बस शोर?" }
@@ -196,16 +205,19 @@ chapters:
           - en: Helicopter bookings? For Sunrise, a little. Goa was different. Sunrise rated it very relevant, and pressed Make it an idea.
             hi: हेलिकॉप्टर बुकिंग? Sunrise के लिए, थोड़ी-सी। गोवा की बात अलग थी। Sunrise ने उसे बहुत काम की माना, और Make it an idea दबा दिया।
             speak: { hi: "हेलिकॉप्टर बुकिंग? सनराइज़ के लिए, थोड़ी-सी। गोवा की बात अलग थी। सनराइज़ ने उसे बहुत काम की माना, और मेक इट ऐन आइडिया दबा दिया।" }
-          - en: So it joined their ideas, and a page was planned from it. Brief drafted. That page goes live only after its checks and approvals.
-            hi: तो वह उनके आइडिया में जुड़ गई, और उससे एक पेज प्लान हुआ। Brief drafted, यानी ब्रीफ़ तैयार है। यह पेज जाँच और मंज़ूरी के बाद ही लाइव होगा।
-            speak: { hi: "तो वह उनके आइडिया में जुड़ गई, और उससे एक पेज प्लान हुआ। ब्रीफ़ ड्राफ़्टेड, यानी ब्रीफ़ तैयार है। यह पेज जाँच और मंज़ूरी के बाद ही लाइव होगा।" }
+          - en: So it joined their ideas, and a page was planned from it.
+            hi: तो वह उनके आइडिया में जुड़ गई, और उससे एक पेज प्लान हुआ।
+            speak: { hi: "तो वह उनके आइडिया में जुड़ गई, और उससे एक पेज प्लान हुआ।" }
+          - en: Brief drafted. That page goes live only after its checks and approvals.
+            hi: Brief drafted, यानी ब्रीफ़ तैयार है। यह पेज जाँच और मंज़ूरी के बाद ही लाइव होगा।
+            speak: { hi: "ब्रीफ़ ड्राफ़्टेड, यानी ब्रीफ़ तैयार है। यह पेज जाँच और मंज़ूरी के बाद ही लाइव होगा।" }
             say_as: { live: on-air }
         steps:
           - { do: zoom, target: { label: "How relevant is it to the brand?" }, scale: 1.2, line: 0 }
           - { do: select, target: { label: "How relevant is it to the brand?" }, option: A little relevant, line: 1 }
           - { do: ring, target: { role: heading, name: goa monsoon packages }, line: 1 }
           - { do: ring, target: { testid: trend-page }, line: 2 }
-          - { do: ring, target: { text: Brief drafted, exact: true }, line: 2 }
+          - { do: ring, target: { text: Brief drafted, exact: true }, line: 3 }
       - id: caught
         type: app
         setup:

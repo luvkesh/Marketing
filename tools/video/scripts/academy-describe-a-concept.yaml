@@ -266,9 +266,26 @@ chapters:
         say:
           - en: Not quite right? Change one thing at a time. The page itself explains how. The same words give back the same picture, at no cost.
             hi: तस्वीर ठीक नहीं लगी? एक बार में एक ही चीज़ बदलिए। कैसे, यह पेज ख़ुद बताता है। वही शब्द लिखेंगे, तो वही तस्वीर लौटेगी, बिना किसी ख़र्च के।
-          - en: For another take of the same idea, change the variation number. To change the idea, change the words. And every new picture counts toward your AI spending limit.
-            hi: उसी आइडिया की दूसरी तस्वीर चाहिए, तो variation नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी AI ख़र्च की सीमा में गिनी जाती है।
-            speak: { hi: "उसी आइडिया की दूसरी तस्वीर चाहिए, तो वेरिएशन नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी ए आई ख़र्च की सीमा में गिनी जाती है।" }
+      - id: retry
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Change one thing at a time", hi: "एक बार में एक ही चीज़ बदलें" }
+            steps:
+              - { icon: images, title: { en: "Same idea, new take", hi: "आइडिया वही, तस्वीर नई" }, note: { en: "Change the variation number", hi: "variation नंबर बदलें" }, line: 0 }
+              - { icon: lightbulb, title: { en: "A new idea", hi: "नया आइडिया" }, note: { en: "Change the words", hi: "शब्द बदलें" }, line: 1 }
+              - { icon: wallet, title: { en: "Every new picture", hi: "हर नई तस्वीर" }, note: { en: "Counts toward your AI spending limit", hi: "AI ख़र्च की सीमा में गिनी जाती है" }, line: 2 }
+            source: "AutoGrow X, Media library"
+        say:
+          - en: For another take of the same idea, change the variation number.
+            hi: उसी आइडिया की दूसरी तस्वीर चाहिए, तो variation नंबर बदलिए।
+            speak: { hi: "उसी आइडिया की दूसरी तस्वीर चाहिए, तो वेरिएशन नंबर बदलिए।" }
+          - en: To change the idea, change the words.
+            hi: आइडिया बदलना है, तो शब्द बदलिए।
+          - en: And every new picture counts toward your AI spending limit.
+            hi: और हर नई तस्वीर आपकी AI ख़र्च की सीमा में गिनी जाती है।
+            speak: { hi: "और हर नई तस्वीर आपकी ए आई ख़र्च की सीमा में गिनी जाती है।" }
 
   - id: apply
     title: { en: "Set the look once", hi: "लुक एक बार तय कीजिए" }
@@ -287,20 +304,23 @@ chapters:
           - { do: wait, target: { text: See what your AI team is told } }
         caption: { en: "Brand guidelines › Your brand's style", hi: "Brand guidelines › Your brand's style" }
         say:
-          - en: One last step makes every future picture better. In Brand guidelines, your brand's style has a field called, How pictures and videos should look.
-            hi: एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है। Brand guidelines में, Your brand's style के अंदर एक फ़ील्ड है, How pictures and videos should look।
-            speak: { hi: "एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है। ब्रांड गाइडलाइन्स में, योर ब्रांड्स स्टाइल के अंदर एक फ़ील्ड है, हाउ पिक्चर्स ऐंड वीडियोज़ शुड लुक।" }
+          - en: One last step makes every future picture better.
+            hi: एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है।
+            speak: { hi: "एक आख़िरी क़दम, जो आगे की हर तस्वीर को बेहतर बनाता है।" }
+          - en: In Brand guidelines, your brand's style has a field called, How pictures and videos should look.
+            hi: Brand guidelines में, Your brand's style के अंदर एक फ़ील्ड है, How pictures and videos should look।
+            speak: { hi: "ब्रांड गाइडलाइन्स में, योर ब्रांड्स स्टाइल के अंदर एक फ़ील्ड है, हाउ पिक्चर्स ऐंड वीडियोज़ शुड लुक।" }
           - en: Write your look once. Real places, morning light, no posed stock smiles. Save it, and every picture your AI team makes follows it.
             hi: अपना लुक एक बार लिख दीजिए। असली जगहें, सुबह की रोशनी, बनावटी मुस्कानें नहीं। इसे सेव कीजिए, और आपकी AI टीम की हर तस्वीर इसी पर चलती है।
             speak: { hi: "अपना लुक एक बार लिख दीजिए। असली जगहें, सुबह की रोशनी, बनावटी मुस्कानें नहीं। इसे सेव कीजिए, और आपकी ए आई टीम की हर तस्वीर इसी पर चलती है।" }
         steps:
           # Down just far enough to show the style from its heading to its Save button.
-          - { do: scroll, y: 330, line: 0 }
+          - { do: scroll, y: 330, line: 1 }
           # The field's name, not the field: it is as wide as the page, and the phone films'
           # camera would travel along its empty half.
-          - { do: ring, target: { text: How pictures and videos should look, exact: true }, line: 0 }
-          - { do: type, target: { label: How pictures and videos should look }, text: "Real places, morning light, no posed stock smiles", line: 1 }
-          - { do: hover, target: { role: button, name: Save the style }, line: 1 }
+          - { do: ring, target: { text: How pictures and videos should look, exact: true }, line: 1 }
+          - { do: type, target: { label: How pictures and videos should look }, text: "Real places, morning light, no posed stock smiles", line: 2 }
+          - { do: hover, target: { role: button, name: Save the style }, line: 2 }
       - id: next-steps
         type: motion
         motion:

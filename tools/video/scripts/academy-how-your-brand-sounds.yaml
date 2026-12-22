@@ -253,17 +253,30 @@ chapters:
               - { x: { en: Week 1, hi: हफ़्ता 1 }, y: 6, label: { en: "6", hi: "6" } }
               - { x: { en: Week 2, hi: हफ़्ता 2 }, y: 3, label: { en: "3", hi: "3" } }
               - { x: { en: Week 3, hi: हफ़्ता 3 }, y: 1, label: { en: "1", hi: "1" } }
-            highlight: { index: 2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, line: 2 }
+            highlight: { index: 2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, line: 1 }
             source: "Example numbers"
             line: 0
         say:
           - en: So, this week, start one simple count. How many drafts do you still have to rewrite? For example, six in ten, then three, then one.
             hi: तो इस हफ़्ते से एक सीधी-सी गिनती शुरू कीजिए। कितने ड्राफ़्ट आपको अब भी दोबारा लिखने पड़ते हैं? उदाहरण के लिए, दस में छह, फिर तीन, फिर एक।
-          - en: To push that number down, fill in your brand's style, and confirm Tone of voice with one real example.
-            hi: इस आँकड़े को घटाने के लिए, अपने ब्रांड का स्टाइल भरिए, और Tone of voice को एक असली उदाहरण के साथ पक्का कीजिए।
-            speak: { hi: "इस आँकड़े को घटाने के लिए, अपने ब्रांड का स्टाइल भरिए, और टोन ऑफ़ वॉइस को एक असली उदाहरण के साथ पक्का कीजिए।" }
           - en: When it keeps falling, the voice is working.
             hi: जब यह घटता जाए, तो समझिए आवाज़ काम कर रही है।
+      - id: push-down
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "To push that number down", hi: "इस आँकड़े को घटाने के लिए" }
+            steps:
+              - { icon: sparkles, title: { en: "Fill in your brand's style", hi: "अपने ब्रांड का स्टाइल भरें" }, note: { en: "A few taps", hi: "बस कुछ टैप" }, line: 0 }
+              - { icon: message-quote, title: { en: "Confirm Tone of voice", hi: "Tone of voice पक्का करें" }, note: { en: "With one real example", hi: "एक असली उदाहरण के साथ" }, best: true, line: 1 }
+            source: "Example plan"
+        say:
+          - en: To push that number down, fill in your brand's style.
+            hi: इस आँकड़े को घटाने के लिए, अपने ब्रांड का स्टाइल भरिए।
+          - en: And confirm Tone of voice, with one real example of a post you love.
+            hi: और Tone of voice को अपनी पसंद की एक असली पोस्ट के उदाहरण के साथ पक्का कीजिए।
+            speak: { hi: "और टोन ऑफ़ वॉइस को अपनी पसंद की एक असली पोस्ट के उदाहरण के साथ पक्का कीजिए।" }
       - id: teaser
         type: motion
         motion:
@@ -272,10 +285,13 @@ chapters:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
               - { text: { en: "Choices, not compliments.", hi: "तारीफ़ नहीं, चुनाव।" }, accent: { en: Choices, hi: चुनाव }, line: 0 }
-              - { text: { en: "Next: the one sentence your AI must never write.", hi: "आगे: वह एक वाक्य, जो AI कभी न लिखे।" }, small: true, line: 1 }
+              - { text: { en: "“World's No. 1”? The ads had to stop.", hi: "“दुनिया का No. 1”? विज्ञापन रोकने पड़े।" }, accent: { en: had to stop, hi: रोकने पड़े }, line: 1 }
+              - { text: { en: "Next: the one sentence your AI must never write.", hi: "आगे: वह एक वाक्य, जो AI कभी न लिखे।" }, small: true, line: 2 }
         say:
           - en: Choices, not compliments. And one real example beats ten nice adjectives.
             hi: तारीफ़ नहीं, चुनाव। और एक असली उदाहरण, दस अच्छे विशेषणों पर भारी पड़ता है।
-          - en: Next. A toothpaste called itself the world's number one. Its maker had to stop the ads, and pay ten lakh rupees. So what is the one sentence your AI must never write?
-            hi: आगे। एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर वन बताया। कंपनी को विज्ञापन रोकने पड़े, और दस लाख रुपये का जुर्माना भरना पड़ा। तो वह कौन-सा वाक्य है, जो आपके AI को कभी नहीं लिखना चाहिए?
-            speak: { hi: "आगे। एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर वन बताया। कंपनी को विज्ञापन रोकने पड़े, और दस लाख रुपये का जुर्माना भरना पड़ा। तो वह कौन-सा वाक्य है, जो आपके ए आई को कभी नहीं लिखना चाहिए?" }
+          - en: Next. A toothpaste called itself the world's number one. Its maker had to stop the ads, and pay ten lakh rupees.
+            hi: आगे। एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर वन बताया। कंपनी को विज्ञापन रोकने पड़े, और दस लाख रुपये का जुर्माना भरना पड़ा।
+          - en: So what is the one sentence your AI must never write?
+            hi: तो वह कौन-सा वाक्य है, जो आपके AI को कभी नहीं लिखना चाहिए?
+            speak: { hi: "तो वह कौन-सा वाक्य है, जो आपके ए आई को कभी नहीं लिखना चाहिए?" }

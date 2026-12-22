@@ -228,8 +228,6 @@ chapters:
             speak: { hi: "व्हाट थिंग्स कॉस्ट रेट लिस्ट है। और लेटेस्ट ऐक्टिविटी के नीचे, हमारे अभ्यास के बिज़नेस में एक वीकली रिव्यू चला। साठ क्रेडिट।" }
           - en: And the top of the page makes a promise. Limits apply to new work only. Nothing you already have is removed.
             hi: और पेज के ऊपर एक वादा लिखा है। सीमाएँ सिर्फ़ नए काम पर लागू होती हैं। जो आपके पास पहले से है, उसमें से कुछ नहीं हटता।
-        # The camera stays on the top of the page: today the price list ends in two rows with
-        # no plain name (image_best, image_fast), told to the app's owners on 2026-12-22.
         steps:
           - { do: zoom, target: { text: "Credits left", exact: true }, scale: 1.3, line: 0 }
           - { do: ring, target: { text: "Enough for about", exact: false }, line: 0 }

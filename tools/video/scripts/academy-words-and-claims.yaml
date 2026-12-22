@@ -93,8 +93,20 @@ chapters:
           - en: India's advertising code, from ASCI, says it in one line. A claim about a fact should be capable of substantiation. In plain words, you must be able to prove it.
             hi: भारत का विज्ञापन कोड, ASCI का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए। सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।
             speak: { hi: "भारत का विज्ञापन कोड, आस्की का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए। सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।" }
-          - en: So the test for every sentence is not, does it sound good. It is, can we prove it?
-            hi: तो हर वाक्य की कसौटी यह नहीं कि वह सुनने में अच्छा है या नहीं। कसौटी यह है कि क्या हम उसे साबित कर सकते हैं?
+      - id: proof-test
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The test for every sentence", hi: "हर वाक्य की कसौटी" }
+            lines:
+              - { text: { en: "Not “does it sound good?”", hi: "यह नहीं: “सुनने में कैसा है?”" }, small: true, line: 0 }
+              - { text: { en: "“Can we prove it?”", hi: "“क्या हम इसे साबित कर सकते हैं?”" }, accent: { en: "prove it", hi: "साबित कर सकते हैं" }, line: 1 }
+        say:
+          - en: So the test for every sentence is not, does it sound good.
+            hi: तो हर वाक्य की कसौटी यह नहीं कि वह सुनने में अच्छा है या नहीं।
+          - en: The test is, can we prove it?
+            hi: कसौटी यह है कि क्या हम उसे साबित कर सकते हैं?
       - id: lists
         type: motion
         motion:
@@ -126,20 +138,23 @@ chapters:
         route: /guidelines
         caption: { en: "Your business › Brand guidelines", hi: "Your business › Brand guidelines" }
         say:
-          - en: In AutoGrow X, the never list sits in Brand guidelines. And the page is clear. The AI follows only confirmed sections.
-            hi: AutoGrow X में “कभी नहीं” वाली लिस्ट Brand guidelines में रहती है। और पेज साफ़ कहता है। AI सिर्फ़ confirmed सेक्शन मानता है।
-            speak: { hi: "ऑटोग्रो एक्स में “कभी नहीं” वाली लिस्ट ब्रांड गाइडलाइन्स में रहती है। और पेज साफ़ कहता है। ए आई सिर्फ़ कन्फ़र्म्ड सेक्शन मानता है।" }
+          - en: In AutoGrow X, the never list sits in Brand guidelines.
+            hi: AutoGrow X में “कभी नहीं” वाली लिस्ट Brand guidelines में रहती है।
+            speak: { hi: "ऑटोग्रो एक्स में “कभी नहीं” वाली लिस्ट ब्रांड गाइडलाइन्स में रहती है।" }
+          - en: And the page is clear. The AI follows only confirmed sections.
+            hi: और पेज साफ़ कहता है। AI सिर्फ़ confirmed सेक्शन मानता है।
+            speak: { hi: "और पेज साफ़ कहता है। ए आई सिर्फ़ कन्फ़र्म्ड सेक्शन मानता है।" }
           - en: The section is called Prohibited terminology. Sunrise has confirmed four. Cheapest, guaranteed, number one, lowest prices.
             hi: इस सेक्शन का नाम है Prohibited terminology। Sunrise ने चार शब्द पक्के किए हैं। Cheapest, guaranteed, No. 1, lowest prices।
             speak: { hi: "इस सेक्शन का नाम है प्रोहिबिटेड टर्मिनॉलजी। सनराइज़ ने चार शब्द पक्के किए हैं। चीपेस्ट, गारंटीड, नंबर वन, लोएस्ट प्राइसेज़।" }
         steps:
-          - { do: ring, target: { text: "The AI follows only confirmed sections", exact: false }, line: 0 }
-          - { do: scroll, target: { text: Prohibited terminology, exact: true }, line: 1 }
-          - { do: click, target: { text: Prohibited terminology, exact: true }, line: 1 }
+          - { do: ring, target: { text: "The AI follows only confirmed sections", exact: false }, line: 1 }
+          - { do: scroll, target: { text: Prohibited terminology, exact: true }, line: 2 }
+          - { do: click, target: { text: Prohibited terminology, exact: true }, line: 2 }
           # On the section's name, which brings its whole card into the wide film's close-up. The
           # box of words is as wide as the page: aimed at it, the phone films' camera would
           # travel past the four words while they are said.
-          - { do: zoom, target: { text: Prohibited terminology, exact: true }, scale: 1.4, line: 1 }
+          - { do: zoom, target: { text: Prohibited terminology, exact: true }, scale: 1.4, line: 2 }
       - id: weak-strong
         type: motion
         motion:
@@ -170,10 +185,13 @@ chapters:
         route: /claims
         caption: { en: "Your business › Approved statements", hi: "Your business › Approved statements" }
         say:
-          - en: The proof list is this page. Approved statements. The only facts and promises your content may state.
+          - en: The proof list is this page. Approved statements.
+            hi: सबूत वाली लिस्ट यही पेज है। Approved statements।
+            speak: { hi: "सबूत वाली लिस्ट यही पेज है। अप्रूव्ड स्टेटमेंट्स।" }
+          - en: The only facts and promises your content may state.
             say_as: { content: noun }
-            hi: सबूत वाली लिस्ट यही पेज है। Approved statements। सिर्फ़ यही तथ्य और वादे आपका कंटेंट कह सकता है।
-            speak: { hi: "सबूत वाली लिस्ट यही पेज है। अप्रूव्ड स्टेटमेंट्स। सिर्फ़ यही तथ्य और वादे आपका कंटेंट कह सकता है।" }
+            hi: सिर्फ़ यही तथ्य और वादे आपका कंटेंट कह सकता है।
+            speak: { hi: "सिर्फ़ यही तथ्य और वादे आपका कंटेंट कह सकता है।" }
           - en: Priya wrote this one, with its small print and its evidence. Now it waits for the owner. Only a person can approve a statement, never the AI.
             hi: यह बात प्रिया ने लिखी है, बारीक शर्त और सबूत के साथ। अब यह मालिक की मंज़ूरी का इंतज़ार कर रही है। किसी बात को मंज़ूरी सिर्फ़ इंसान दे सकता है, AI कभी नहीं।
             speak: { en: "[Priya](/pɹˈiə/) wrote this one, with its small print and its evidence. Now it waits for the owner. Only a person can approve a statement, never the AI.", hi: "यह बात प्रिया ने लिखी है, बारीक शर्त और सबूत के साथ। अब यह मालिक की मंज़ूरी का इंतज़ार कर रही है। किसी बात को मंज़ूरी सिर्फ़ इंसान दे सकता है, ए आई कभी नहीं।" }
@@ -184,14 +202,14 @@ chapters:
           - en: To add one, write the statement exactly as it may appear in marketing. Then give its evidence.
             hi: नई बात जोड़ने के लिए, उसे ठीक वैसे लिखिए जैसे वह मार्केटिंग में दिखेगी। फिर उसका सबूत दीजिए।
         steps:
-          - { do: ring, target: { text: "The only facts and promises your content may state.", exact: false }, line: 0 }
-          - { do: zoom, target: { text: "Free cancellation up to 7 days before travel.", exact: true }, scale: 1.6, line: 1 }
-          - { do: ring, target: { text: "Free cancellation up to 7 days before travel.", exact: true }, line: 1 }
-          - { do: ring, target: { text: "Small print: T&Cs apply", exact: false }, line: 1 }
-          - { do: hover, target: { role: button, name: Approve, exact: true }, line: 1 }
-          - { do: ring, target: { text: "No hidden costs: the price we quote is the price you pay.", exact: true }, line: 2 }
-          - { do: type, target: { label: Statement, exact: true }, text: "Book by 15 April and save 10% on May family holidays.", line: 3 }
-          - { do: type, target: { label: Evidence, exact: true }, text: "document: May offer sheet 2027", line: 3 }
+          - { do: ring, target: { text: "The only facts and promises your content may state.", exact: false }, line: 1 }
+          - { do: zoom, target: { text: "Free cancellation up to 7 days before travel.", exact: true }, scale: 1.6, line: 2 }
+          - { do: ring, target: { text: "Free cancellation up to 7 days before travel.", exact: true }, line: 2 }
+          - { do: ring, target: { text: "Small print: T&Cs apply", exact: false }, line: 2 }
+          - { do: hover, target: { role: button, name: Approve, exact: true }, line: 2 }
+          - { do: ring, target: { text: "No hidden costs: the price we quote is the price you pay.", exact: true }, line: 3 }
+          - { do: type, target: { label: Statement, exact: true }, text: "Book by 15 April and save 10% on May family holidays.", line: 4 }
+          - { do: type, target: { label: Evidence, exact: true }, text: "document: May offer sheet 2027", line: 4 }
 
   - id: evaluate
     title: { en: "Watch the checks say no", hi: "देखिए, जाँच कैसे मना करती है" }
@@ -207,9 +225,12 @@ chapters:
           - { do: wait, target: { text: Quality checks, exact: true } }
         caption: { en: "Studio › Quality checks", hi: "Studio › Quality checks" }
         say:
-          - en: Now watch the lists work. Remember that loud draft? Priya sent it for checks. And the verdict. Did not pass the checks. So it cannot be approved.
-            hi: अब देखिए, ये दोनों लिस्ट कैसे काम करती हैं। वह शोर मचाता ड्राफ़्ट याद है? प्रिया ने उसे जाँच के लिए भेजा। और नतीजा। Did not pass the checks। यानी इसे मंज़ूरी मिल ही नहीं सकती।
-            speak: { en: "Now watch the lists work. Remember that loud draft? [Priya](/pɹˈiə/) sent it for checks. And the verdict. Did not pass the checks. So it cannot be approved.", hi: "अब देखिए, ये दोनों लिस्ट कैसे काम करती हैं। वह शोर मचाता ड्राफ़्ट याद है? प्रिया ने उसे जाँच के लिए भेजा। और नतीजा। डिड नॉट पास द चेक्स। यानी इसे मंज़ूरी मिल ही नहीं सकती।" }
+          - en: Now watch the lists work. Remember that loud draft? Priya sent it for checks.
+            hi: अब देखिए, ये दोनों लिस्ट कैसे काम करती हैं। वह शोर मचाता ड्राफ़्ट याद है? प्रिया ने उसे जाँच के लिए भेजा।
+            speak: { en: "Now watch the lists work. Remember that loud draft? [Priya](/pɹˈiə/) sent it for checks.", hi: "अब देखिए, ये दोनों लिस्ट कैसे काम करती हैं। वह शोर मचाता ड्राफ़्ट याद है? प्रिया ने उसे जाँच के लिए भेजा।" }
+          - en: And the verdict. Did not pass the checks. So it cannot be approved.
+            hi: और नतीजा। Did not pass the checks। यानी इसे मंज़ूरी मिल ही नहीं सकती।
+            speak: { hi: "और नतीजा। डिड नॉट पास द चेक्स। यानी इसे मंज़ूरी मिल ही नहीं सकती।" }
           - en: Here is why. No prohibited terms, failed. It found number one, guaranteed and lowest prices, and it quotes each one.
             hi: वजह यह रही। No prohibited terms, failed। इसने No. 1, guaranteed और lowest prices पकड़े, और हर एक को ज्यों का त्यों दिखाया।
             speak: { hi: "वजह यह रही। नो प्रोहिबिटेड टर्म्स, फ़ेल्ड। इसने नंबर वन, गारंटीड और लोएस्ट प्राइसेज़ पकड़े, और हर एक को ज्यों का त्यों दिखाया।" }
@@ -220,15 +241,15 @@ chapters:
             hi: और ये rule checks कोड हैं, किसी AI की राय नहीं। वही ड्राफ़्ट, हर बार, ठीक उसी तरह रुकेगा।
             speak: { hi: "और ये रूल चेक्स कोड हैं, किसी ए आई की राय नहीं। वही ड्राफ़्ट, हर बार, ठीक उसी तरह रुकेगा।" }
         steps:
-          - { do: ring, target: { text: Did not pass the checks, exact: true }, line: 0 }
-          - { do: ring, target: { text: "It did not pass the checks, so it cannot be approved.", exact: false }, line: 0 }
-          - { do: zoom, target: { text: No prohibited terms, exact: true }, scale: 2.6, line: 1 }
-          - { do: ring, target: { text: 'Prohibited term "No. 1"', exact: false }, line: 1 }
-          - { do: ring, target: { text: 'Prohibited term "guaranteed"', exact: false }, line: 1 }
-          - { do: zoom, target: { text: Figures come from approved claims, exact: true }, scale: 2.6, line: 2 }
-          - { do: ring, target: { text: "Figure not in the claims this content names", exact: false }, line: 2 }
-          - { do: zoom, target: { text: Rule checks, exact: true }, scale: 2.6, line: 3 }
-          - { do: ring, target: { text: Did not pass, exact: true }, line: 3 }
+          - { do: ring, target: { text: Did not pass the checks, exact: true }, line: 1 }
+          - { do: ring, target: { text: "It did not pass the checks, so it cannot be approved.", exact: false }, line: 1 }
+          - { do: zoom, target: { text: No prohibited terms, exact: true }, scale: 2.6, line: 2 }
+          - { do: ring, target: { text: 'Prohibited term "No. 1"', exact: false }, line: 2 }
+          - { do: ring, target: { text: 'Prohibited term "guaranteed"', exact: false }, line: 2 }
+          - { do: zoom, target: { text: Figures come from approved claims, exact: true }, scale: 2.6, line: 3 }
+          - { do: ring, target: { text: "Figure not in the claims this content names", exact: false }, line: 3 }
+          - { do: zoom, target: { text: Rule checks, exact: true }, scale: 2.6, line: 4 }
+          - { do: ring, target: { text: Did not pass, exact: true }, line: 4 }
       - id: judge
         type: motion
         motion:

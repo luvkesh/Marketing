@@ -103,9 +103,12 @@ chapters:
           - en: Post to approve. Step three of five. The post says, Your cool weekend is closer than you think.
             hi: Post to approve। पाँच में से तीसरा क़दम। पोस्ट कहती है, Your cool weekend is closer than you think।
             speak: { hi: "पोस्ट टू अप्रूव। पाँच में से तीसरा क़दम। पोस्ट कहती है, योर कूल वीकेंड इज़ क्लोज़र दैन यू थिंक।" }
-          - en: See what it wrote. The headline, the idea, the main message and the text. And at the top, checks passed, waiting for approval.
-            hi: See what it wrote पर जाइए। हेडलाइन, आइडिया, मुख्य संदेश और टेक्स्ट। और सबसे ऊपर, Checks passed, waiting for approval।
-            speak: { hi: "सी व्हाट इट रोट पर जाइए। हेडलाइन, आइडिया, मुख्य संदेश और टेक्स्ट। और सबसे ऊपर, चेक्स पास्ड, वेटिंग फ़ॉर अप्रूवल।" }
+          - en: See what it wrote. The headline, the idea, the main message and the text.
+            hi: See what it wrote पर जाइए। हेडलाइन, आइडिया, मुख्य संदेश और टेक्स्ट।
+            speak: { hi: "सी व्हाट इट रोट पर जाइए। हेडलाइन, आइडिया, मुख्य संदेश और टेक्स्ट।" }
+          - en: And at the top, checks passed, waiting for approval.
+            hi: और सबसे ऊपर, Checks passed, waiting for approval।
+            speak: { hi: "और सबसे ऊपर, चेक्स पास्ड, वेटिंग फ़ॉर अप्रूवल।" }
         steps:
           # The waiting post, not the heading over it: the heading's box is as wide as the page,
           # and the phone films' camera would travel along its empty half.
@@ -115,7 +118,7 @@ chapters:
           - { do: ring, target: { text: "Your cool weekend is closer than you think", exact: true }, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { role: link, name: See what it wrote }, line: 2 }
-          - { do: ring, target: { text: "Checks passed, waiting for approval", exact: true }, line: 2 }
+          - { do: ring, target: { text: "Checks passed, waiting for approval", exact: true }, line: 3 }
       - id: test
         type: motion
         motion:

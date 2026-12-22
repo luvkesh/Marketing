@@ -9,11 +9,12 @@ import { ChannelTile } from "@/components/channel-logo";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { InspirationDrop } from "@/components/inspiration-drop";
 import { PollRefresh } from "@/components/poll-refresh";
+import { picturesFor } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import {
   AUTO_BUSY,
-  AUTO_STAGE,
+  autoStage,
   AUTO_STEPS,
   CAUGHT_ART,
   CAUGHT_LABEL,
@@ -25,8 +26,10 @@ import {
   placeLabel,
 } from "@/lib/inspirations";
 import { dayLabel } from "@/lib/periods";
+import { postMarks } from "@/lib/publishing";
 import { can, roleIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
+import { isWorkingFile } from "@/lib/video-maker";
 
 import { assetVersionStatus, completeAssetUpload, startAssetUpload } from "../assets/actions";
 import {
@@ -54,7 +57,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
-  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me] = await Promise.all([
+  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me, publications, formats] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
@@ -86,7 +89,12 @@ export default async function Studio({ params }: { params: Promise<{ org: string
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/format-limits", { params: { path } }).then((r) => data(r)),
   ]);
+  // What Publishing says about each calendar entry's post, so an approved post that is
+  // already scheduled or out says so instead of "Ready to schedule".
+  const posted = postMarks(publications);
   // People who only read or approve see what is being made, without the forms that make it.
   const canWrite = can(roleIn(me, org), "creative.write");
   const briefs = byAttention(allBriefs);
@@ -96,7 +104,12 @@ export default async function Studio({ params }: { params: Promise<{ org: string
     inspirationPictures.filter((a) => a.current_version).map((a) => [a.id, a.current_version!.id]),
   );
   const usable = pictures.filter(
-    (a) => a.current_version && a.current_version.status === "stored" && !a.tags.includes(INSPIRATION_TAG),
+    (a) =>
+      a.current_version &&
+      a.current_version.status === "stored" &&
+      !a.tags.includes(INSPIRATION_TAG) &&
+      // A person's portrait or a video's working shots are not pictures for a post.
+      !isWorkingFile(a.tags),
   );
   const kept = new Set(inspirations.map((i) => i.caught_ref).filter(Boolean));
   const scouting = scout.latest !== null && ["requested", "scouting"].includes(scout.latest.status);
@@ -136,7 +149,11 @@ export default async function Studio({ params }: { params: Promise<{ org: string
           ) : (
             <ul className="flex flex-col gap-3">
               {autoPosts.map((p) => {
-                const stage = AUTO_STAGE[p.stage] ?? { label: p.stage, tone: "neutral" as const, step: 0 };
+                const inPublishing = p.stage === "ready" ? posted.get(p.calendar_entry_id) : undefined;
+                // Only pictures in a file type this kind of post takes are offered.
+                const limits = formats.find((f) => f.channel === p.channel && f.format === p.format);
+                const offered = picturesFor(usable, limits?.images?.types);
+                const stage = autoStage(p.stage, p.checks_failed, inPublishing);
                 return (
                   <li key={p.id}>
                     <Card className="flex flex-col gap-2" data-testid="auto-post" aria-label={`AI post: ${p.topic ?? ""}`}>
@@ -163,11 +180,21 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                       ) : null}
                       {p.headline ? (
                         <p className="text-[15px]">
-                          <span className="text-fg-muted">Your AI team wrote: </span>
+                          <span className="text-fg-muted">The post says: </span>
                           <strong>{p.headline}</strong>
                         </p>
                       ) : null}
-                      {p.waiting ? <p className="text-[13px]">{p.waiting}</p> : null}
+                      {inPublishing ? (
+                        <p className="text-[13px]">
+                          It is approved and in{" "}
+                          <Link className="text-accent hover:underline" href={`${base}/publishing`}>
+                            Publishing
+                          </Link>
+                          .
+                        </p>
+                      ) : p.waiting ? (
+                        <p className="text-[13px]">{p.waiting}</p>
+                      ) : null}
                       {p.inspirations.length > 0 ? (
                         <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
                           Covers:
@@ -197,7 +224,8 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                       </p>
                       {!canWrite ? null : p.next_step && p.stage === "post_to_write" && p.needs_picture ? (
                         <Disclosure label="Pick the pictures" openLabel="Pick the pictures">
-                          {usable.length === 0 ? (
+                          {offered.leftOut ? <p className="text-[13px] text-fg-muted">{offered.leftOut}</p> : null}
+                          {offered.usable.length === 0 ? (
                             <p className="text-[13px] text-fg-muted">
                               No pictures you may use yet.{" "}
                               <Link className="text-accent hover:underline" href={assetsBase}>
@@ -208,7 +236,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                           ) : (
                             <ActionForm action={proceedAutoPost.bind(null, org, brand, p.id)} submitLabel="Make the post">
                               <ul className="mos-inspos">
-                                {usable.map((a) => (
+                                {offered.usable.map((a) => (
                                   <li key={a.id}>
                                     <label className="mos-inspo">
                                       <Image
@@ -282,7 +310,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                   ))}
                 </Select>
               </Field>
-              <Field id="auto-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it.">
+              <Field id="auto-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it. A price, a discount or another number must already be one of your approved statements.">
                 <Input id="auto-say" name="say" maxLength={300} />
               </Field>
               {inspirations.length > 0 ? (

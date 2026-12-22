@@ -6,6 +6,7 @@ import { api, data } from "@/lib/api";
 import { editable, fieldsOf, placementKey, startingCopy } from "@/lib/adaptation";
 import { LICENCE_LABEL, LICENCE_TONE, VIEWABLE, dimensions } from "@/lib/assets";
 import { channelLabel, placement } from "@/lib/calendar";
+import { isWorkingFile } from "@/lib/video-maker";
 
 import { writeAdaptation } from "../../../actions";
 
@@ -101,6 +102,9 @@ export default async function AdaptPage({
   const assets: AssetChoice[] = images.flatMap((a) => {
     const v = a.current_version;
     if (!v || !VIEWABLE.has(v.status)) return [];
+    // A person's portrait or a video's working shots are not pictures for a post, unless
+    // the version being edited already shows one.
+    if (isWorkingFile(a.tags) && !from?.asset_version_ids.includes(v.id)) return [];
     return [
       {
         versionId: v.id,

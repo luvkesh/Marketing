@@ -18,7 +18,8 @@ shown. Every rule is code: no model judges a plan.
 - Pace sets how long a shot may stay on screen and how many words a second can be read
   (``PACES``); a person picks slow, comfortable or fast on purpose.
 - A look (``LOOKS``) caps the words on one screen: a minimal look says little.
-- An indirect idea is shown, not said: the idea's own key words may not be on screen.
+- An indirect idea is shown, not said: the idea's own key words may not be on screen,
+  except those of the video's name, which say what it is about.
 - A luxury brand (brand card tier luxury or ultra luxury) gets no fast pace, no bold look,
   no exclamation marks and no emoji.
 """
@@ -497,8 +498,11 @@ def check(
     has_presenter: bool = False,
     has_product_picture: bool = False,
     has_logo: bool = False,
+    subject: str | None = None,
 ) -> list[Finding]:
-    """Every finding on a plan, blocks first."""
+    """Every finding on a plan, blocks first. ``subject`` is the video's name: its words say
+    what the video is about (a place, a product, a season), so they may be on screen even
+    when the idea is only shown."""
     found: list[Finding] = []
     rule = PACES[board.pace]
     look = LOOKS[board.cues.look]
@@ -644,13 +648,16 @@ def check(
 
     idea = key_words(board.idea)
     on_screen = [s for s in all_shots if s.on_screen]
-    if board.inception == "indirect" and idea:
+    # The owner's Christmas video (2026-12-21) was stopped for "Europe" on screen: the
+    # subject of the video, not the idea it plants. Words of the video's name are allowed.
+    shown_idea = idea - key_words(subject or "")
+    if board.inception == "indirect" and shown_idea:
         # One finding for the whole video, naming the words as they are written and the
         # shots that show them.
         shown: dict[str, str] = {}
         places: list[str] = []
         for shot in on_screen:
-            hits = [w for w in words(shot.on_screen or "") if _key(w) in idea]
+            hits = [w for w in words(shot.on_screen or "") if _key(w) in shown_idea]
             if hits:
                 places.append(place_name(shot.where))
                 for w in hits:

@@ -60,7 +60,7 @@ export default async function AssetLibrary({
   const status = pick(search.status, ["active", "archived"] as const) ?? "active";
   const client = await api(base);
   // Video jobs: shown only where video generation is turned on (the list answers either way).
-  const [assets, jobs, me] = await Promise.all([
+  const [assets, jobs, me, prices] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
         params: {
@@ -75,11 +75,25 @@ export default async function AssetLibrary({
       })
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/photo-shoots/looks", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => data(r)),
   ]);
+  // What a short video costs here, from the price of the video service in use (it differs
+  // between services, so the page never states a fixed price).
+  const videoPrice =
+    prices.video_cost_nanos != null && prices.currency
+      ? ` (about ${formatNanos(prices.video_cost_nanos, prices.currency)} for ${prices.video_seconds} seconds at 720p)`
+      : "";
   // Uploading and making pictures is for roles that write content.
   const canWrite = can(roleIn(me, org), "creative.write");
   const filtered = Boolean(q || kind || licence || status !== "active");
   const recentJobs = jobs.filter((j) => j.status !== "succeeded").slice(0, 10);
+  // A video that is still being made has no file yet. Its tile says so, instead of the
+  // "No right to use" a file without a recorded right gets: its right is recorded when it is made.
+  const making = new Set(jobs.filter((j) => OPEN_JOBS.has(j.status)).map((j) => j.asset_id));
   const frames = assets.filter(
     (a) =>
       (a.kind === "image" || a.kind === "logo") &&
@@ -146,6 +160,7 @@ export default async function AssetLibrary({
               {assets.map((a) => {
                 const v = a.current_version;
                 const shown = v && VIEWABLE.has(v.status) && a.kind !== "template";
+                const beingMade = !v && making.has(a.id);
                 return (
                   <li key={a.id}>
                     <Card className="flex h-full flex-col gap-2 overflow-hidden p-0" data-testid="asset">
@@ -181,7 +196,11 @@ export default async function AssetLibrary({
                           />
                         ) : (
                           <p className="grid h-full place-items-center px-4 text-center text-[13px] text-fg-muted">
-                            {a.kind === "template" ? "Template" : "No checked version yet"}
+                            {a.kind === "template"
+                              ? "Template"
+                              : beingMade
+                                ? "Being made. It appears here in a few minutes."
+                                : "No checked version yet"}
                           </p>
                         )}
                       </div>
@@ -191,10 +210,14 @@ export default async function AssetLibrary({
                         </Link>
                         <div className="flex flex-wrap gap-1.5">
                           <Badge tone="neutral">{KIND_LABEL[a.kind] ?? a.kind}</Badge>
-                          <Badge tone={LICENCE_TONE[a.licence_state] ?? "neutral"}>
-                            {LICENCE_LABEL[a.licence_state]}
-                            {a.licence?.expires_on ? ` (to ${a.licence.expires_on})` : ""}
-                          </Badge>
+                          {beingMade ? (
+                            <Badge tone="info">Being made</Badge>
+                          ) : (
+                            <Badge tone={LICENCE_TONE[a.licence_state] ?? "neutral"}>
+                              {LICENCE_LABEL[a.licence_state]}
+                              {a.licence?.expires_on ? ` (to ${a.licence.expires_on})` : ""}
+                            </Badge>
+                          )}
                           {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                           {a.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
                         </div>
@@ -323,8 +346,7 @@ export default async function AssetLibrary({
             <h2 className="mb-1 font-medium">Make a short video</h2>
             <p className="mb-4 text-[13px] text-fg-muted">
               A 5 or 9 second clip, made in a few minutes and checked like an upload. It is charged per second only once
-              it is made (about $7.50 for 5 seconds at 720p, half that at 540p) and counts toward your AI spending
-              limit.
+              it is made{videoPrice} and counts toward your AI spending limit.
             </p>
             <ActionForm action={generateVideo.bind(null, org, brand)} submitLabel="Make video" pendingLabel="Starting…">
               <Field id="vid-title" label="Title">

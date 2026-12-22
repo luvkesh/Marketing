@@ -164,6 +164,42 @@ export async function moveMaster(
   return { ok: MOVED[status] };
 }
 
+/** The note on a version sent back to draft because it did not pass its checks. */
+const FAILED_NOTE = "It did not pass the checks. A new version is being written with the changes.";
+
+/**
+ * "Edit as a new version" on a main version that did not pass its checks. A new version can
+ * only start from a draft (the API answers `content_in_progress` for one still in QA), so the
+ * failed version goes back to draft first, then the editor opens on it.
+ */
+export async function reviseFailedMaster(org: string, brand: string, master: string, brief: string): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status", {
+    params: { path: { ...path(org, brand), master_id: master } },
+    body: { status: "draft", note: FAILED_NOTE, self_approve: false },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  redirect(`${root(org, brand)}/briefs/${brief}/write?from=${master}`);
+}
+
+/** The same for a channel version that did not pass its checks. */
+export async function reviseFailedAdaptation(
+  org: string,
+  brand: string,
+  adaptation: string,
+  master: string,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { status: "draft", note: FAILED_NOTE, self_approve: false },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  redirect(`${root(org, brand)}/content/${master}/adapt?from=${adaptation}`);
+}
+
 type NewAdaptation = components["schemas"]["AdaptationIn"];
 
 export async function writeAdaptation(

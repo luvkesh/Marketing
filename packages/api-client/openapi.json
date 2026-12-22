@@ -5972,6 +5972,12 @@
             ],
             "title": "Channel"
           },
+          "checks_failed": {
+            "default": false,
+            "description": "The version waiting for approval did not pass its checks, so it cannot be approved until it is changed.",
+            "title": "Checks Failed",
+            "type": "boolean"
+          },
           "data_realm": {
             "title": "Data Realm",
             "type": "string"
@@ -55505,6 +55511,11 @@
             ],
             "title": "Made At"
           },
+          "seconds": {
+            "description": "What the shots add up to.",
+            "title": "Seconds",
+            "type": "number"
+          },
           "status": {
             "enum": [
               "draft",
@@ -55530,6 +55541,7 @@
           "title",
           "status",
           "target_seconds",
+          "seconds",
           "formats",
           "created_at",
           "made_at"

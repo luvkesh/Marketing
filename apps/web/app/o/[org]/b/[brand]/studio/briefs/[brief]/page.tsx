@@ -7,11 +7,20 @@ import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
+import { QaPanel } from "@/components/qa-panel";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import { dayLabel } from "@/lib/periods";
-import { BRIEF_TONE, CONTENT_TONE, PRODUCTION_LABEL, PRODUCTION_TONE, STATUS_LABEL } from "@/lib/studio";
+import {
+  BRIEF_FAILED_CHECKS_NOTE,
+  BRIEF_TONE,
+  CONTENT_TONE,
+  PRODUCTION_LABEL,
+  PRODUCTION_TONE,
+  STATUS_LABEL,
+  qaStanding,
+} from "@/lib/studio";
 import { dateTime } from "@/lib/when";
 
 import { askCopywriter, editBrief, moveBrief, newBriefVersion } from "../../actions";
@@ -29,9 +38,14 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       params: { path: { ...path, brief_id: briefId } },
     })
     .then((r) => data(r));
-  const [timeZone, brief, history, allClaims, masters, productions, kpis, me, inspirations] = await Promise.all([
+  const [timeZone, brief, reviews, history, allClaims, masters, productions, kpis, me, inspirations] = await Promise.all([
     brandTimeZone(org, brand),
     loadBrief,
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews", {
+        params: { path, query: { subject_type: "content_brief", subject_id: briefId } },
+      })
+      .then((r) => data(r)),
     loadBrief.then((b) =>
       client
         .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
@@ -62,6 +76,10 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
   const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
   const working = productions.some((p) => WORKING.has(p.status));
+  // A brief in review that did not pass its checks cannot be approved (the API answers
+  // `qa_not_passed`): the page says so and shows what the checks found, instead of offering
+  // an Approve button that can only refuse.
+  const failed = brief.status === "in_review" && qaStanding(reviews) === "failed";
   const move = (status: "draft" | "in_review" | "approved" | "rejected") =>
     moveBrief.bind(null, org, brand, brief.id, status);
   return (
@@ -69,7 +87,13 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       <PageHeader
         title={brief.topic}
         description={`Brief, version ${brief.version} · ${placement(brief)} · tracks ${kpiName}${brief.due_on ? ` · due ${dayLabel(brief.due_on)}` : ""}`}
-        actions={<Badge tone={BRIEF_TONE[brief.status] ?? "neutral"}>{STATUS_LABEL[brief.status] ?? brief.status}</Badge>}
+        actions={
+          failed ? (
+            <Badge tone="danger">Did not pass the checks</Badge>
+          ) : (
+            <Badge tone={BRIEF_TONE[brief.status] ?? "neutral"}>{STATUS_LABEL[brief.status] ?? brief.status}</Badge>
+          )
+        }
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={base}>
@@ -257,9 +281,17 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 <p className="text-[13px] text-fg-muted">Someone who can approve, and who did not write it, decides.</p>
               </ActionForm>
             ) : null}
+            {failed ? (
+              <p className="text-[13px]" data-testid="brief-checks-failed">
+                {BRIEF_FAILED_CHECKS_NOTE}{" "}
+                <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/claims`}>
+                  Approved statements
+                </Link>
+              </p>
+            ) : null}
             {(canApprove || canWrite) && brief.status === "in_review" ? (
               <>
-                {canApprove ? (
+                {canApprove && !failed ? (
                 <>
                 <ActionForm action={move("approved")} submitLabel="Approve brief">
                   <Field id="approve-note" label="Note (optional)">
@@ -302,6 +334,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </Link>
             ) : null}
           </Card>
+          {reviews.length ? <QaPanel reviews={reviews} timeZone={timeZone} /> : null}
           {history.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

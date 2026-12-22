@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { copyOf, fieldsOf, mediaRule, startingCopy, tagUsage, usage, type Limits } from "@/lib/adaptation";
+import { copyOf, fieldsOf, mediaRule, picturesFor, startingCopy, tagUsage, usage, type Limits } from "@/lib/adaptation";
 import { problemState } from "@/lib/form";
 import { checkFieldLabel, checkLabel, currentReviews } from "@/lib/studio";
 
@@ -123,5 +123,24 @@ describe("checkFieldLabel (bug sweep)", () => {
     expect(checkFieldLabel("claim_ids[2]")).toBe("Statement 3");
     expect(checkFieldLabel("media")).toBe("Pictures");
     expect(checkFieldLabel("text")).toBe("Text");
+  });
+});
+
+describe("the pictures a post in one placement can take", () => {
+  const picture = (type: string | null) => ({ current_version: { detected_type: type } });
+  it("leaves out a file type the channel refuses and says so", () => {
+    const all = [picture("image/jpeg"), picture("image/png"), picture("image/png")];
+    const instagram = picturesFor(all, ["image/jpeg"]);
+    expect(instagram.usable).toEqual([all[0]]);
+    expect(instagram.leftOut).toBe("2 pictures are left out: this kind of post takes JPEG files only.");
+    expect(picturesFor(all.slice(0, 2), ["image/jpeg", "image/gif"]).leftOut).toBe(
+      "1 picture is left out: this kind of post takes JPEG or GIF files only.",
+    );
+  });
+  it("keeps every picture when the channel names no types or the type is not known", () => {
+    const all = [picture("image/png"), picture(null)];
+    expect(picturesFor(all, [])).toEqual({ usable: all, leftOut: null });
+    expect(picturesFor(all, undefined)).toEqual({ usable: all, leftOut: null });
+    expect(picturesFor([picture(null)], ["image/jpeg"])).toEqual({ usable: [picture(null)], leftOut: null });
   });
 });

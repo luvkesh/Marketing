@@ -62,6 +62,29 @@ export const AUTO_STAGE: Record<string, { label: string; tone: Tone; step: numbe
 };
 export const AUTO_STEPS = 5;
 
+/** A version waiting for a yes that did not pass its checks: it is changed, not approved. */
+const NEEDS_A_CHANGE: Record<string, string> = {
+  brief_review: "Brief needs a change",
+  content_review: "Post needs a change",
+  post_review: "Channel post needs a change",
+};
+
+/**
+ * A post's stage in words; `checksFailed` says its waiting version did not pass the checks,
+ * and `posted` is what Publishing says about an approved post once it is scheduled or out
+ * (`postMarks` in lib/publishing), so a scheduled post no longer reads "Ready to schedule".
+ */
+export function autoStage(
+  stage: string,
+  checksFailed = false,
+  posted?: { label: string; tone: Tone },
+): { label: string; tone: Tone; step: number } {
+  const known = AUTO_STAGE[stage] ?? { label: stage, tone: "neutral" as const, step: 0 };
+  if (stage === "ready" && posted) return { ...known, ...posted };
+  const change = checksFailed ? NEEDS_A_CHANGE[stage] : undefined;
+  return change ? { ...known, label: change, tone: "danger" } : known;
+}
+
 /** Stages where the AI team is at work, so the page refreshes by itself. */
 export const AUTO_BUSY = new Set(["content_writing", "post_writing"]);
 

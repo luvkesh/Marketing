@@ -189,6 +189,11 @@ class AutoPostOut(BaseModel):
     needs_picture: bool = Field(
         description="The format shows pictures or video: going on to the post needs them."
     )
+    checks_failed: bool = Field(
+        default=False,
+        description="The version waiting for approval did not pass its checks, so it "
+        "cannot be approved until it is changed.",
+    )
     inspirations: list[InspirationOut]
     data_realm: str
 
@@ -219,6 +224,7 @@ def auto_post_out(p: auto_posts.Progress) -> AutoPostOut:
         adaptation_status=of(s.post, "status"),
         picture_ids=list(s.post.asset_version_ids) if s.post is not None else [],
         needs_picture=p.needs_picture,
+        checks_failed=p.checks_failed,
         inspirations=[inspiration_out(i) for i in p.inspirations],
         data_realm=p.row.data_realm,
     )

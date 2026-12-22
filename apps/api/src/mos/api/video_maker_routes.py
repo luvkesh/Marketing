@@ -293,9 +293,23 @@ class VideoProjectSummaryOut(BaseModel):
     title: str
     status: Literal["draft", "making", "cutting", "ready", "failed"]
     target_seconds: int
+    seconds: float = Field(description="What the shots add up to.")
     formats: list[FormatId]
     created_at: datetime
     made_at: datetime | None
+
+
+def _summary(row: VideoProject) -> VideoProjectSummaryOut:
+    return VideoProjectSummaryOut(
+        id=row.id,
+        title=row.title,
+        status=row.status,
+        target_seconds=row.target_seconds,
+        seconds=video_plan.length(video_maker.board_of(row)),
+        formats=row.formats,
+        created_at=row.created_at,
+        made_at=row.made_at,
+    )
 
 
 async def _out(session: Any, media: Any, row: VideoProject) -> VideoProjectOut:
@@ -369,10 +383,11 @@ class VideoSizesIn(BaseModel):
 @router.get("/video-projects", response_model=list[VideoProjectSummaryOut])
 async def list_projects(
     s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=video_maker.MAX_LIST)] = 50
-) -> list[VideoProject]:
+) -> list[VideoProjectSummaryOut]:
     """Newest first."""
     async with tenant_session(s.ctx, maker) as session:
-        return await video_maker.list_projects(session, s.brand_id, limit=limit)
+        rows = await video_maker.list_projects(session, s.brand_id, limit=limit)
+        return [_summary(row) for row in rows]
 
 
 @router.post("/video-projects", response_model=VideoProjectOut, status_code=201)

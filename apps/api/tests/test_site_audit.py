@@ -234,7 +234,8 @@ def test_the_facts_of_a_page() -> None:
     </head><body><svg><title>An icon</title></svg>
     <a href="deals#top">x</a><a href="deals">again</a><a href="mailto:a@b.test">mail</a>
     <a href="javascript:void(0)">js</a><a href="//cdn.example.test/x.pdf">file</a>
-    <a href="https://other.test/">elsewhere</a></body></html>"""
+    <a href="https://other.test/">elsewhere</a>
+    <a href="\\/\\/files.example.test/guide.pdf">escaped slashes</a></body></html>"""
     found = page_facts.run("https://example.test/goa", page)
     assert found == {
         "ok": True,
@@ -246,6 +247,8 @@ def test_the_facts_of_a_page() -> None:
             "https://example.test/en/deals",
             "https://cdn.example.test/x.pdf",
             "https://other.test/",
+            # Read as a browser reads it, not as a path of this site.
+            "https://files.example.test/guide.pdf",
         ],
         "links_truncated": False,
     }

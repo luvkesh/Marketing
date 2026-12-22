@@ -391,11 +391,19 @@ export function sentence(title: string): string {
   return /[.!?…]$/.test(first) ? first : `${first}.`;
 }
 
+/** Said when a save reaches a business the person was removed from while the page was open. */
+export const NO_LONGER_MEMBER =
+  "You no longer have access to this business, so nothing was saved. Ask an owner to invite you again, or open Your businesses to pick another.";
+
 export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
   // Not the API's own answer (a gateway's page): it may have been saved behind it.
   if (!isProblem(error)) return { error: typeof error === "string" && error.trim() ? MAYBE_SAVED.badAnswer : fallback };
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
+  }
+  // The API answers 404 for a business the caller is not (or no longer) a member of.
+  if (error.code === "not_found" && /^organization not found$/i.test(error.title ?? "")) {
+    return { error: NO_LONGER_MEMBER };
   }
   return {
     error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),

@@ -99,6 +99,20 @@ class BrandCreate(BaseModel):
     default_language: Language = "en-IN"
 
 
+class BrandUpdate(BaseModel):
+    """A brand's own clock and language. Leaving a field out keeps it."""
+
+    timezone: TimeZone | None = None
+    default_language: Language | None = None
+
+    @model_validator(mode="after")
+    def _required_stay_set(self) -> "BrandUpdate":
+        for field in ("timezone", "default_language"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be empty")
+        return self
+
+
 class MembershipSummary(BaseModel):
     organization_id: UUID
     organization_name: str

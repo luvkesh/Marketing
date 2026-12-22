@@ -11,6 +11,7 @@ from mos.api.schemas import (
     AuditPage,
     BrandCreate,
     BrandOut,
+    BrandUpdate,
     ChainReportOut,
     InvitationCreate,
     InvitationCreated,
@@ -192,6 +193,20 @@ async def get_brand(
     if brand is None:
         raise not_found("brand")
     return brand
+
+
+@router.patch("/orgs/{org_id}/brands/{brand_id}", response_model=BrandOut, tags=["brands"])
+async def update_brand(
+    brand_id: UUID,
+    body: BrandUpdate,
+    ctx: Annotated[OrgContext, Depends(require("brand.manage"))],
+    maker: Maker,
+) -> Brand:
+    """The brand's time zone (the clock its calendar and posting times use) and language."""
+    ensure_brand_access(ctx, brand_id)
+    changes = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
+    async with tenant_session(ctx, maker) as session:
+        return await tenancy.update_brand(session, ctx, brand_id, changes)
 
 
 def _member_out(view: iam.MembershipView) -> MemberOut:

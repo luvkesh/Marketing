@@ -694,7 +694,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Brand
+         * @description The brand's time zone (the clock its calendar and posting times use) and language.
+         */
+        patch: operations["update_brand_api_v1_orgs__org_id__brands__brand_id__patch"];
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/academy": {
@@ -15879,6 +15883,16 @@ export interface components {
             /** Profile Version */
             profile_version: number | null;
             style: components["schemas"]["BrandStyle"] | null;
+        };
+        /**
+         * BrandUpdate
+         * @description A brand's own clock and language. Leaving a field out keeps it.
+         */
+        BrandUpdate: {
+            /** Default Language */
+            default_language?: string | null;
+            /** Timezone */
+            timezone?: string | null;
         };
         /** BreakGlassIn */
         BreakGlassIn: {
@@ -38647,6 +38661,42 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_brand_api_v1_orgs__org_id__brands__brand_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandUpdate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

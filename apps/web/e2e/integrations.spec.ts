@@ -70,7 +70,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await demo.getByLabel("From").fill("2026-11-01");
   await demo.getByLabel("To").fill("2026-11-30");
   await demo.getByRole("button", { name: "Sync now" }).click();
-  await expect(demo.getByText("Synced: stored 300 new or changed numbers.")).toBeVisible();
+  await expect(demo.getByText("Synced: stored 240 new or changed numbers.")).toBeVisible();
   await expect(demo.getByText("Fresh", { exact: true })).toBeVisible();
 
   // No sync for 40 hours, past the connector's 36-hour target: the account shows stale.

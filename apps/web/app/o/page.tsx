@@ -73,7 +73,7 @@ export default async function Organizations({
               "Your businesses"
             )}
           </h1>
-          <p className="max-w-sm text-[15px] leading-relaxed text-fg-muted">
+          <p className="max-w-sm text-balance text-[15px] leading-relaxed text-fg-muted">
             {first
               ? <>
                   Name your business and your AI marketing team <span className="mos-hand">moves in</span>. A few

@@ -228,13 +228,15 @@ export function AppShell({
       </span>
       {narrow ? null : (
         <div className="min-w-0 flex-1">
-          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1">
+          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1" title={orgName}>
             {orgName}
           </Link>
           {others.length || mayAddBrand ? (
             <DropdownMenu>
               <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
-                <span className="truncate">{brand.name}</span>
+                <span className="truncate" title={brand.name}>
+                  {brand.name}
+                </span>
                 <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
                 <span className="sr-only">: switch brand</span>
               </DropdownMenuTrigger>
@@ -264,7 +266,9 @@ export function AppShell({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <p className="truncate text-sm font-semibold">{brand.name}</p>
+            <p className="truncate text-sm font-semibold" title={brand.name}>
+              {brand.name}
+            </p>
           )}
         </div>
       )}
@@ -273,6 +277,10 @@ export function AppShell({
 
   return (
     <MotionProvider>
+      {/* The first stop for the keyboard: past the menu and the top bar, straight to the page. */}
+      <Button asChild variant="secondary" size="sm" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2.5 focus:z-50">
+        <a href="#main">Skip to content</a>
+      </Button>
       <div
         className={cn(
           "grid min-h-screen grid-cols-1 transition-[grid-template-columns] duration-250 ease-soft",
@@ -317,7 +325,9 @@ export function AppShell({
         </aside>
 
         <div className="flex min-w-0 flex-col">
-          <header className="mos-bar sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 px-4 sm:px-6 lg:px-8">
+          {/* lg: the bar's inner edges follow the page column (max-w-7xl, centred), so on a very wide
+              screen search and the buttons line up with the page, not the screen's edges. */}
+          <header className="mos-bar sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 px-4 sm:px-6 lg:px-[max(2rem,calc((100%_-_80rem)/2))]">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <Button
                 type="button"
@@ -412,7 +422,7 @@ export function AppShell({
                     )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-72">
                   <DropdownMenuLabel>
                     <span className="block truncate text-fg" title={email}>
                       {email}
@@ -459,7 +469,9 @@ export function AppShell({
                           <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
                             <BusinessMark id={business.id} name={business.name} logo={`/o/${business.id}/logo`} />
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate">{business.name}</span>
+                              <span className="block truncate" title={business.name}>
+                                {business.name}
+                              </span>
                               {several ? (
                                 <span className="block truncate text-[11px] text-fg-muted">{owner}</span>
                               ) : null}
@@ -540,7 +552,9 @@ export function AppShell({
             </div>
           </header>
           <main
-            className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8"
+            id="main"
+            tabIndex={-1}
+            className="min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8"
             data-page-art={pageArt ? "" : undefined}
             style={pageArt ? ({ "--page-art": pageArt } as CSSProperties) : undefined}
           >

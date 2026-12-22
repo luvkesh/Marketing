@@ -118,7 +118,9 @@ export default async function Calendar({
       : null;
   // The posts of each entry (backlog 5.4.7): the most urgent one shows on the entry.
   // Website entries show their page instead (backlog 6.4.2): verified once it is live.
-  const marks = new Map([...pageMarks(pages), ...postMarks(posts)]);
+  // Only posts on the entry's own channel mark it: an X version made from a LinkedIn entry's
+  // content does not say how the LinkedIn post went.
+  const marks = new Map([...pageMarks(pages), ...postMarks(posts, new Map(entries.map((e) => [e.id, e.channel])))]);
   const unit = UNIT_WORD[p.unit];
 
   return (
@@ -203,7 +205,7 @@ export default async function Calendar({
             />
           ) : null}
           {view === "list" ? <ListView entries={entries} names={names} href={href} marks={marks} now={now} /> : null}
-          {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} canPlan={canPlan} now={now} /> : null}
+          {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} canPlan={canPlan} now={now} marks={marks} /> : null}
           {view === "timeline" ? (
             <Timeline start={p.start} end={p.end} campaigns={campaigns} entries={entries} campaignsHref={`${base}/campaigns`} />
           ) : null}

@@ -60,7 +60,8 @@ export async function loadChoices(
       campaigns: campaigns
         .filter((c) => c.status !== "completed" && c.status !== "cancelled")
         .map((c) => ({ id: c.id, label: `${parentLabel(c)} (${dateRange(c.start_date, c.end_date)})` })),
-      pillars: [...pillars].map(([key, name]) => ({ id: key, label: name })),
+      // Each strategy's themes with its days: the form offers those of the day picked (t1-11).
+      pillars: strategies.flatMap((s) => s.pillars.map((p) => ({ id: p.key, label: p.name, start: s.period_start, end: s.period_end }))),
       audiences: audiences.filter((a) => a.status !== "archived").map((a) => ({ id: a.id, label: a.name })),
       opportunities: opportunities.map((o) => ({ id: o.id, label: o.topic })),
       bestTimes,

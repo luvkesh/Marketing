@@ -1,4 +1,4 @@
-# Video script format (version 1.1)
+# Video script format (version 1.2)
 
 Every explainer and Academy video is one YAML file in `tools/video/scripts/<id>.yaml`.
 The pipeline (`tools/video`, see `README.md`) reads it, records the real app on a demo
@@ -21,7 +21,9 @@ summary:
   en: Sign up, tell the AI team about your business and connect your accounts.
   hi: साइन अप करें, AI टीम को अपने व्यवसाय के बारे में बताएँ और अपने खाते जोड़ें।
 languages: [en, hi]            # tracks to build; en is required. Every line needs each one.
+formats: [uhd, vertical, square]  # optional: more files than the film the app plays ("More shapes")
 fixture: demo-business         # starting state: tools/video/fixtures/<name>.mjs (or "none")
+sign_in: dev                   # dev | own. own: the video films the app's own sign-in screens (below)
 music: calm                    # calm | bright | upbeat | none: the video's energy (below)
 narrator: heart                # heart | bella | aoede (women), michael | fenrir (men); empty picks one from the id
 icon: rocket                   # a picture from apps/web/public/art/icons (poster, cards)
@@ -173,6 +175,12 @@ that needs more (posts on the calendar, an approval waiting, a budget) adds a fi
 its own that calls `demo-business` first, or puts the steps in its first scene's `setup`.
 Fixtures use the app's own screens, and the e2e helpers where the AI team's work is needed; never write to the database any other way. The stack (`stack.sh`) has the platform operator `dev:operator@platform.test` and the price list's plans.
 
+Recordings sign in through the stack's dev sign-in (`/auth/login`). A video that films the
+app's own sign-in screens says `sign_in: own`: it is recorded on the stack's second web
+server (port 3001, `MOS_SIGN_IN_MODE=own`, the WorkOS twin behind it, where every emailed or
+app code is 123456). The same email cannot sign up twice, so such a video needs a fresh
+database for each recording.
+
 ## Motion scenes
 
 Owner, 2026-12-21: "AutoGrow X should only produce premium videos ... motion graphics, jaw
@@ -225,6 +233,42 @@ An Academy lesson with motion scenes lists `sources: [{title, url}]` at the top:
 written from (the platform's own pages first, then reporting that quotes them). Every number
 on screen says where it is from, in `source`. Example numbers are said to be examples.
 
+## More shapes: the 4K master and the social films
+
+Owner, 2026-12-22: "Export the master video in 4K UHD, 16:9. Create additional 9:16 and 1:1
+versions for social media." A script asks for them with `formats:`, any of
+
+| format | file | what it is |
+| --- | --- | --- |
+| `uhd` | `<lang>.4k.mp4`, 3840x2160 | the same 16:9 film, drawn at twice the pixels. The app's 1080p film is then this master made smaller |
+| `vertical` | `<lang>.9x16.mp4`, 1080x1920 | for Reels, Shorts and Stories |
+| `square` | `<lang>.1x1.mp4`, 1080x1080 | for feeds |
+
+The vertical and square films are not crops of the wide one. Every motion scene is laid out
+again for the shape (`#stage.tall` and `#stage.square` in `motion/motion.css`), and the
+vertical film keeps its words out of the top 220 and the bottom 330 pixels, which social apps
+cover with their own buttons. An app scene shows the recorded window on a dark backdrop, with
+its caption in a band of its own. Its camera stands close enough to read on a phone and goes
+from each step's target to the next; a target too wide to read whole, it travels along, as
+the eye reads a line. The scenes, the words, the voice, the music and the timing are the
+wide film's.
+
+A script that asks for `uhd` is recorded at three device pixels per CSS pixel instead of
+two, on every build, so its master is sharp and its films come from one recording.
+
+Ask for `vertical` or `square` only after looking at the script in that shape:
+
+```bash
+uv run python -m mosvideo stills <id>                         # every shape the script asks for
+uv run python -m mosvideo stills <id> --shapes tall,square    # before asking for them
+```
+
+draws every motion scene's end in `work/<id>/<lang>/stills-tall` and `stills-square`, and
+refuses text that is cut off or lies on other text, as the build does. A narrow shape holds
+fewer words on a line: a long title or label is the usual cause, and shorter words are the
+cure. `rehearse` checks every shape the script asks for. A script with `card` scenes cannot
+ask for the narrow shapes; use motion scenes.
+
 ## Writing the lines
 
 Follow the voice recipe (`voice/README.md` in the project files): whole spoken sentences,
@@ -240,6 +284,14 @@ Per video: `<id>/<lang>.mp4` (1920x1080, H.264, AAC, -16 LUFS), `<id>/<lang>.vtt
 `manifest.json` entry (title, summary, kind, languages, length, chapters, a fingerprint of
 what it was made from). Locally they go to `tools/video/out/`; the workflow uploads them to
 the guide videos bucket, and the app plays them from there. Size: under 4 MB a minute, or 8 MB a minute for a video with motion scenes (their gradients band at less).
+
+A script with `formats:` also gets `<id>/<lang>.4k.mp4`, `<lang>.9x16.mp4` and `<lang>.1x1.mp4`
+beside them, listed in its manifest entry as `formats: {<lang>: {uhd | vertical | square:
+{file, path, bytes, width, height}}}`. They are files to download and post, not to stream, so
+they have no size cap. The subtitles and chapter files fit every one of them: the timing is
+the same. Each carries its own `path`: the Videos workflow makes them when it is asked to,
+not on every change of the app, so a master may be older than the film the app plays, and
+stays listed where it was made until it is made again.
 
 ## Checking a script
 

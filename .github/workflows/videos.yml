@@ -9,7 +9,7 @@ name: Videos
 #   draw      each job speaks its videos' lines first (the sign-in for the Hindi voice lasts
 #             one hour), draws them from the recordings with no app and no database, and
 #             uploads the files under <id>/<fingerprint>/, so a video being watched is never
-#             replaced under the viewer.
+#             replaced under the viewer. The takes are kept in the bucket under _takes/<id>/.
 #   manifest  written last, from the parts of the jobs that uploaded their files.
 #
 # A push makes the film the app plays. The 4K master and the social films (9:16 and 1:1) of
@@ -233,14 +233,6 @@ jobs:
         with:
           path: tools/video/.cache/models
           key: video-models-${{ hashFiles('tools/video/get-models.sh') }}
-      - name: Earlier takes
-        uses: actions/cache@v4
-        with:
-          path: tools/video/.cache/voice
-          key: video-takes-${{ matrix.shard }}-${{ github.run_id }}-${{ matrix.name }}
-          restore-keys: |
-            video-takes-${{ matrix.shard }}-
-            video-takes-
       - name: Video tools
         working-directory: tools/video
         run: uv sync --extra voice --frozen && ./get-models.sh
@@ -264,6 +256,14 @@ jobs:
           echo "BUCKET=$bucket" >> "$GITHUB_ENV"
           mkdir -p tools/video/out
           aws s3 cp "s3://$bucket/manifest.json" tools/video/out/manifest.json || echo "No manifest yet: everything is new."
+      - name: The takes these videos were spoken in last time
+        # Kept in the bucket per video (_takes/<id>/), so a line that did not change is not
+        # spoken, paid for or listened to again.
+        if: env.BUCKET != ''
+        run: |
+          for id in $IDS; do
+            aws s3 sync "s3://$BUCKET/_takes/$id/" tools/video/.cache/voice/ --only-show-errors
+          done
       - name: Speak every line first
         working-directory: tools/video
         # The sign-in above lasts one hour and the drawing takes longer: a line spoken now is
@@ -293,6 +293,18 @@ jobs:
               *.mp4) type=video/mp4 ;; *.vtt) type="text/vtt; charset=utf-8" ;; *.jpg) type=image/jpeg ;; *) type=application/octet-stream ;;
             esac
             aws s3 cp "$f" "s3://$BUCKET/${f#./}" --content-type "$type" --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          done
+      - name: Keep the takes for the next run
+        if: always() && env.BUCKET != ''
+        working-directory: tools/video
+        run: |
+          # Every line is spoken by now, so this only copies: each video's own takes, and
+          # what was heard in them, to its folder in the bucket (old ones are removed).
+          uv run python -m mosvideo voices $IDS --keep takes
+          for id in $IDS; do
+            if [ -d "takes/$id" ]; then
+              aws s3 sync "takes/$id/" "s3://$BUCKET/_takes/$id/" --delete --only-show-errors
+            fi
           done
       - name: Keep this batch's manifest
         # Only when its files are in the bucket (or there is no bucket and they are kept below).

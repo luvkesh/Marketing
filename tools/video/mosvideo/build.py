@@ -420,13 +420,17 @@ def _kept(
     )
 
 
+def _title_said(script: Script, lang: str) -> str:
+    """The title as the voice says it."""
+    said = script.spoken_title(lang) if lang == "en" else script.title[lang]
+    return said + "." if lang == "en" and said[-1:] not in ".!?" else said
+
+
 def _said(script: Script, lang: str) -> tuple[str, np.ndarray, dict[str, list[np.ndarray]]]:
     """Speaks the title and every line in one language (a take is kept by its words, so a
     line is spoken once): the title as it is said, its take, and each scene's takes."""
     who = narrator_for(script.id, script.narrator)
-    title_said = script.spoken_title(lang) if lang == "en" else script.title[lang]
-    if lang == "en" and title_said[-1:] not in ".!?":
-        title_said += "."
+    title_said = _title_said(script, lang)
     title_audio = speak(title_said, lang, who, script.music)
     lines = {
         s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say] for s in script.scenes()
@@ -437,12 +441,26 @@ def _said(script: Script, lang: str) -> tuple[str, np.ndarray, dict[str, list[np
 def voices(args: argparse.Namespace) -> int:
     """Speaks every line of the scripts, in every language, before any film is drawn. A job
     that draws for hours does this first: its sign-in for the Hindi voice lasts one hour, and
-    a line spoken now is not asked for again."""
+    a line spoken now is not asked for again. With --keep, each script's takes (and what was
+    heard in them) are also copied to <keep>/<id>/<lang>/, to store for the next run."""
     for path in _paths(args):
         script = load(path)
+        who = narrator_for(script.id, script.narrator)
         for lang in _languages(script, args):
             log(f"{script.id}/{lang}: voice")
             _said(script, lang)
+            if args.keep is None:
+                continue
+            said = [_title_said(script, lang)] + [
+                line.spoken(lang) for s in script.scenes() for line in s.say
+            ]
+            to = args.keep / script.id / lang
+            to.mkdir(parents=True, exist_ok=True)
+            for text in said:
+                take = take_path(text, lang, who, script.music)
+                for file in (take, take.with_suffix(".heard.json")):
+                    if file.exists():
+                        shutil.copy2(file, to / file.name)
     return 0
 
 

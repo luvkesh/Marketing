@@ -15,8 +15,10 @@ again. About one review in six is a complaint, one in twenty names a refund or a
 
 import hashlib
 import json
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from functools import lru_cache
 
 from mos.connectors.sdk import (
     Account,
@@ -36,32 +38,101 @@ from mos.connectors.simulated import listing
 REVIEWS = "reviews"
 REPLY = "community.review_reply"
 MAX_WINDOW_DAYS = 90
-TEXTS = {
+# What a demo reviewer writes: something that happened on a trip, and how they end. Three
+# stars and more hold no complaint word (``mos.reputation.service.COMPLAINT_WORDS``); half of
+# the one-star stories name a refund or a court, which always goes to a person.
+PLACES: dict[str, tuple[str, ...]] = {
+    "trip": (
+        "Munnar", "Jaipur", "Goa", "Srinagar", "Kochi", "Udaipur", "Manali", "Leh", "Varanasi",
+        "Darjeeling", "Rishikesh", "Port Blair", "Coorg", "Mysuru", "Shillong", "Ooty", "Hampi",
+    ),
+    "flight": (
+        "Goa", "Jaipur", "Kochi", "Srinagar", "Leh", "Udaipur", "Varanasi", "Port Blair",
+        "Dubai", "Singapore", "Bangkok",
+    ),
+    "abroad": ("Dubai", "Singapore", "Bali", "Colombo", "Bangkok", "Phuket", "Kuala Lumpur"),
+}  # fmt: skip
+STORIES: dict[int, tuple[str, ...]] = {
     5: (
-        "Booked a Munnar trip for six of us in ten minutes. Tickets and hotel vouchers "
-        "arrived before I had put the phone down.",
-        "Our flight was moved and they called us before we had even noticed. Will book again.",
-        "Priya on the support chat found us seats together at no extra cost. Thank you!",
+        "Booked our {trip} holiday for six in ten minutes. Tickets and hotel vouchers arrived "
+        "before I had put the phone down.",
+        "Our flight to {flight} was moved and they called us before we had even noticed.",
+        "Visa papers for {abroad} were checked line by line. Ours came through in four days.",
+        "Took my parents to {trip}. Wheelchair, meals and pickup were all arranged as asked.",
+        "Compared three sites for {flight} and this was the clearest price, with nothing added "
+        "at the end.",
+        "The hotel in {trip} gave us a better room than the one we paid for.",
+        "Support found us seats together to {flight} at no extra cost.",
+        "First trip abroad for my mother, to {abroad}. She had every paper in one folder.",
+        "Changed our {trip} dates twice in the app and it took a minute each time.",
+        "The driver in {trip} waited an hour for our late train and did not ask for more.",
+        "Found a {flight} fare on a Tuesday night that was gone everywhere else by morning.",
+        "Our {trip} plan left the afternoons free. With two small children that was perfect.",
+        "Lost my phone in {abroad}. They sent every ticket again within five minutes.",
+        "Office trip to {trip} for thirty people, one invoice, no confusion.",
     ),
     4: (
-        "Good fares and an easy booking. The app was slow at the payment step, so four stars.",
-        "Smooth trip to Jaipur. Hotel was as shown. Airport pickup was 20 minutes late.",
+        "Good fares to {flight} and an easy booking. The app was slow at the payment step.",
+        "Smooth trip to {trip}. The hotel was as shown, the pickup 20 minutes late.",
+        "Lovely stay in {trip}. I would have liked more vegetarian choices at breakfast.",
+        "Our {abroad} days were well planned. The city tour started earlier than the plan said.",
+        "Fair price for {flight}. The seat map took a few tries to load.",
+        "Everything in {trip} was booked right. The voucher email landed in my spam folder.",
+        "Nice homestay in {trip}. The last stretch of road was rougher than we expected.",
+        "Quick visa help for {abroad}. One form had to be filled in twice.",
+        "Good hotel in {trip}, close to everything. The lift was out for a day.",
+        "The {flight} booking was quick. It took a call to add my frequent flyer number.",
+        "Family of five in {trip}, two rooms side by side as asked. Check-in was slow.",
+        "Clear plan for {abroad}, down to the metro stops. The hotel gym was closed.",
     ),
     3: (
-        "Booking was fine, but changing the date took three calls.",
-        "The price was fair. The hotel photos looked better than the room.",
+        "The {trip} booking was fine, but changing the date took three calls.",
+        "The price for {abroad} was fair. The hotel photos looked better than the room.",
+        "{trip} was good, the bus to get there was not. It left an hour late.",
+        "Got to {flight} and back as booked. The app logged me out twice on the way.",
+        "The {trip} package is all right, though half the sights were shut that week.",
+        "Decent fare to {flight}. Adding a bag later cost more than I thought it would.",
+        "Our guide in {trip} knew a lot, but we had only an hour at each stop.",
+        "{abroad} was fun. The airport transfer was a shared van with six stops.",
     ),
     2: (
-        "Booking failed twice before it went through, and support took two days to reply.",
-        "The fare went up by 900 rupees between search and checkout. Not happy.",
+        "The {trip} booking failed twice before it went through, and support took two days "
+        "to reply.",
+        "The {flight} fare went up by 900 rupees between search and checkout.",
+        "The hotel in {trip} had no record of us. We waited two hours in the lobby.",
+        "Our {abroad} pickup never came and we paid for a taxi ourselves.",
+        "Asked for a window seat to {flight}, paid for it, and got the middle one.",
+        "The {trip} plan had the wrong train number. We found out at the station.",
+        "Four messages about our {abroad} dates and four copies of the same answer.",
+        "The room in {trip} faced a building site. No one told us before we paid.",
     ),
     1: (
-        "My flight was cancelled eleven days ago and I am still waiting for the refund.",
-        "Worst experience. Nobody answers. I will go to consumer court over this booking.",
-        "Charged twice for one ticket and nobody answers the phone.",
+        "My {flight} flight was cancelled eleven days ago and I am still waiting for the refund.",
+        "The {trip} hotel was shut for repairs and no one had told us. A lost weekend.",
+        "Nobody answers about our {abroad} booking. I will go to consumer court over this.",
+        "Charged twice for one {flight} ticket and nobody answers the phone.",
+        "Paid for {abroad} and the refund they promised in a week has not come in a month.",
+        "Our names were wrong on the {flight} tickets and the airline would not let us board.",
+        "I cancelled {trip} the same day and still have no refund. Every call starts over.",
+        "Missed our {abroad} connection because the booking had the wrong time on it.",
     ),
 }
-NAMES = ("Asha", "Rahul K.", "Priya", "Vikram S.", "Neha", "Arjun", "Meera J.", "Kabir")
+ENDINGS: dict[int, tuple[str, ...]] = {
+    5: ("Will book again.", "", "Thank you!", "Already planning the next one.", "Five stars."),
+    4: ("So four stars.", "", "Would still book again.", "Happy overall.", "A small thing."),
+    3: ("Average.", "", "It could be smoother.", "Three stars for now.", "Not bad, not great."),
+    2: ("Not happy.", "", "I expected better.", "Please fix this.", "It spoiled the first day."),
+    1: ("Worst experience.", "", "Stay away.", "I want an answer.", "Very poor service."),
+}
+NAMES = (
+    "Asha", "Rahul K.", "Priya", "Vikram S.", "Neha", "Arjun", "Meera J.", "Kabir",
+    "Sunita R.", "Imran", "Lakshmi", "Dev P.", "Farah", "Joseph M.", "Ananya", "Harpreet",
+    "Rohan D.", "Zoya", "Suresh", "Tanvi B.", "Aditya", "Nisha G.", "Manoj", "Kavya",
+)  # fmt: skip
+# An account gets fewer reviews than this a day.
+MAX_A_DAY = 3
+BLOCK_DAYS = 100
+ROUNDS_A_BLOCK = 17
 
 
 @dataclass(frozen=True)
@@ -135,6 +206,40 @@ def _rating(u: float) -> int:
     return 5
 
 
+def _ratings_on(account_ref: str, day: date) -> tuple[int, ...]:
+    """The stars given that day, one per review."""
+    n = int(_unit(account_ref, day, "n") * MAX_A_DAY)
+    return tuple(_rating(_unit(account_ref, day, i, "rating")) for i in range(n))
+
+
+@lru_cache(maxsize=512)
+def _turns(account_ref: str, block: int) -> dict[tuple[date, int], int]:
+    """Which one of its rating each review of these ``BLOCK_DAYS`` days is (0, 1, 2…)."""
+    turns: dict[tuple[date, int], int] = {}
+    seen: Counter[int] = Counter()
+    for n in range(BLOCK_DAYS):
+        day = date.fromordinal(block * BLOCK_DAYS + n)
+        for i, rating in enumerate(_ratings_on(account_ref, day)):
+            turns[(day, i)] = seen[rating]
+            seen[rating] += 1
+    return turns
+
+
+def _text(account_ref: str, day: date, i: int, rating: int) -> str:
+    """The review's words. An account's reviews of one rating take the stories in turn, so
+    one comes back only after all the others, and then with another place and ending: no
+    text repeats within ``MAX_WINDOW_DAYS`` (tests/test_simulated_reviews.py)."""
+    stories, endings = STORIES[rating], ENDINGS[rating]
+    block = day.toordinal() // BLOCK_DAYS
+    turn = _turns(account_ref, block)[(day, i)] + int(_unit(account_ref, rating, "start") * 1000)
+    round_, story = divmod(turn, len(stories))
+    # The lists' lengths share no factor, so place and ending move on together without
+    # meeting again for a long time; a new block starts at another round.
+    at = round_ + block * ROUNDS_A_BLOCK + story * 3
+    places = {kind: names[at % len(names)] for kind, names in PLACES.items()}
+    return f"{stories[story].format(**places)} {endings[at % len(endings)]}".strip()
+
+
 class SimulatedReviews:
     def __init__(self, spec: ReviewPlatform) -> None:
         self.spec = spec
@@ -161,11 +266,8 @@ class SimulatedReviews:
 
     def reviews_on(self, account_ref: str, day: date) -> list[ReviewRead]:
         out = []
-        for i in range(int(_unit(account_ref, day, "n") * 3)):
-            u = _unit(account_ref, day, i, "rating")
-            rating = _rating(u)
-            texts = TEXTS[rating]
-            text = texts[int(_unit(account_ref, day, i, "text") * len(texts))]
+        for i, rating in enumerate(_ratings_on(account_ref, day)):
+            text = _text(account_ref, day, i, rating)
             at = datetime.combine(day, time(9 + i * 3, 15), tzinfo=UTC)
             replied = rating == 5 and _unit(account_ref, day, i, "replied") < 0.3
             out.append(

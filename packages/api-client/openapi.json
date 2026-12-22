@@ -69092,6 +69092,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/cancel": {
+      "post": {
+        "description": "The file never reached storage: the version ends as cancelled, and a new asset with\nnothing else in it is archived so the library lists no empty card.",
+        "operationId": "cancel_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Version Upload",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/complete": {
       "post": {
         "description": "Checks run after the response; poll the version until it leaves ``verifying``.",
@@ -86755,6 +86824,75 @@
           }
         ],
         "summary": "Get Document",
+        "tags": [
+          "knowledge"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents/{document_id}/cancel": {
+      "post": {
+        "description": "The file never reached storage: the document ends as cancelled and leaves the list.",
+        "operationId": "cancel_upload_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Upload",
         "tags": [
           "knowledge"
         ]

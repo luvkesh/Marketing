@@ -2,6 +2,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { CsvFileField } from "@/components/csv-file-field";
 import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
@@ -266,9 +267,7 @@ export default async function Sales({
                   <option value="conversions">Leads and sign-ups</option>
                 </Select>
               </Field>
-              <Field id="file" label="CSV file">
-                <Input id="file" name="file" type="file" accept=".csv,text/csv" />
-              </Field>
+              <CsvFileField id="file" label="CSV file" />
             </ActionForm>
           </Card>
           <Card role="region" aria-labelledby="sales-sample" className="flex flex-col gap-3">

@@ -12,19 +12,21 @@ import { entryFields } from "@/lib/calendar";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 import { withOffset } from "@/lib/publishing";
-import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS } from "@/lib/assets";
+import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS, type VideoJob, videoEndedWords } from "@/lib/assets";
 import {
   allLinks,
   inspirationCount,
   isMake,
   MAX_INSPIRATIONS,
   MAX_REFERENCES,
-  MAX_WORDS,
+  maxWordsFor,
   parseSent,
   type Sent,
   startPicture,
   titleOf,
   topicOf,
+  wellFormed,
+  wordsLimitProblem,
 } from "@/lib/create-box";
 import { isBareLink, isSource, NEW_POST_KPI } from "@/lib/inspirations";
 import { plainFieldNames } from "@/lib/studio";
@@ -712,6 +714,28 @@ export async function fixQaFindings(
 }
 
 /**
+ * Waits a few seconds for the provider's job to start: when it ended instead (refused, not
+ * available, over budget), why; null once it runs or is still waiting its turn.
+ */
+async function videoStartEnded(
+  client: Awaited<ReturnType<typeof api>>,
+  org: string,
+  brand: string,
+  job: VideoJob,
+): Promise<string | null> {
+  let now: VideoJob = job;
+  for (let i = 0; i < 8 && now.status === "queued"; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    const got = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-jobs/{job_id}", {
+      params: { path: { ...path(org, brand), job_id: job.id } },
+    });
+    if (!got.data) return null;
+    now = got.data;
+  }
+  return now.status === "queued" || now.status === "running" || now.status === "succeeded" ? null : videoEndedWords(now);
+}
+
+/**
  * The Studio's one creation box: a post, a picture or a video from the words, the links and
  * the files (already uploaded and checked) a person gave. Pictures follow the pictures given;
  * a video starts from the first picture; a post covers the words, the links and the pictures
@@ -720,12 +744,11 @@ export async function fixQaFindings(
 export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const make = text(form, "make");
   if (!isMake(make)) return { error: "Choose what to make." };
-  const words = text(form, "words");
+  // A lone half of an emoji (pasted from somewhere) would be refused by the API: it is no character.
+  const words = wellFormed(text(form, "words"));
   if (!words) return { error: "Say what you want made." };
-  if (words.length > MAX_WORDS)
-    return {
-      error: `Keep it to ${MAX_WORDS.toLocaleString("en-IN")} characters.`,
-    };
+  // The whole text is sent, never cut: more than the API keeps is refused, with the limit named.
+  if (words.length > maxWordsFor(make)) return { error: wordsLimitProblem(make, words.length) };
   const files = form
     .getAll("files")
     .map(String)
@@ -748,7 +771,7 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
       params: { path: path(org, brand) },
       body: {
         title,
-        prompt: words.slice(0, 2000),
+        prompt: words,
         aspect_ratio: ratio as (typeof ASPECT_RATIOS)[number],
         seed: 0,
         output_format: "png",
@@ -775,7 +798,7 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
       params: { path: path(org, brand) },
       body: {
         title,
-        prompt: words.slice(0, 2000),
+        prompt: words,
         aspect_ratio: ratio as (typeof VIDEO_RATIOS)[number],
         seconds: seconds as (typeof VIDEO_SECONDS)[number],
         // The model picked sets the size; 720p when none is picked.
@@ -791,6 +814,9 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
       return {
         ok: `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`,
       };
+    // The provider's job starts a moment later: one that could not start is said, not "Started".
+    const ended = result.data.job ? await videoStartEnded(client, org, brand, result.data.job) : null;
+    if (ended) return { error: ended };
     return {
       ok: result.data.reused
         ? `"${result.data.asset.title}" is already being made from the same words.`
@@ -811,17 +837,31 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
   if (!fields.objective_id) return { error: "Choose the goal it is for." };
   const topic = topicOf(words);
   const chosen: string[] = [...covered];
+  // The inspirations made here are taken back if the post cannot be put on the calendar, so a
+  // try that did not work leaves nothing behind (a new try makes them again).
+  const made: string[] = [];
+  const undo = async (error: unknown): Promise<FormState> => {
+    for (const id of made) {
+      await client
+        .DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}", {
+          params: { path: { ...path(org, brand), inspiration_id: id } },
+        })
+        .catch(() => undefined);
+    }
+    return problemState(error);
+  };
   const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
     params: { path: path(org, brand) },
     body: {
       kind: "note",
       source: "own",
-      title: titleOf(words, "What you asked for").slice(0, 200),
-      note: words.slice(0, 1000),
+      title: titleOf(words, "What you asked for"),
+      note: words,
     },
   });
   if (asked.error) return problemState(asked.error);
   chosen.push(asked.data.id);
+  made.push(asked.data.id);
   for (const url of links) {
     const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
       params: { path: path(org, brand) },
@@ -832,8 +872,9 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
         url,
       },
     });
-    if (r.error) return problemState(r.error);
+    if (r.error) return undo(r.error);
     chosen.push(r.data.id);
+    made.push(r.data.id);
   }
   for (const [n, p] of pictures.entries()) {
     const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
@@ -845,8 +886,9 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
         asset_id: p.assetId,
       },
     });
-    if (r.error) return problemState(r.error);
+    if (r.error) return undo(r.error);
     chosen.push(r.data.id);
+    made.push(r.data.id);
   }
   const planned = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
     params: { path: path(org, brand) },
@@ -860,7 +902,7 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
       status: "planned",
     },
   });
-  if (planned.error) return problemState(planned.error);
+  if (planned.error) return undo(planned.error);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
     params: { path: path(org, brand) },
     body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen },

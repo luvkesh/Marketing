@@ -31,7 +31,9 @@ import { searchText } from "@/lib/search-text";
 import { formatNanos } from "@/lib/costs";
 
 import {
+  assetVersionRefusal,
   assetVersionStatus,
+  cancelAssetUpload,
   completeAssetUpload,
   generateImage,
   generateVideo,
@@ -314,6 +316,8 @@ export default async function AssetLibrary({
                 start: startAssetUpload.bind(null, org, brand, null),
                 complete: completeAssetUpload.bind(null, org, brand),
                 status: assetVersionStatus.bind(null, org, brand),
+                refusal: assetVersionRefusal.bind(null, org, brand),
+                cancel: cancelAssetUpload.bind(null, org, brand),
                 refresh: refreshAssets.bind(null, org, brand),
               }}
             />

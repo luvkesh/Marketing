@@ -7,8 +7,9 @@ turned into Temporal calls:
 - ``governance.approval.requested`` starts ``ApprovalWait`` for the approval (an existing
   run under the same id is joined, a finished one is left alone), so every approval expires
   at its deadline;
-- ``governance.approval.decided`` signals that run to read the decision now. A run that is
-  not there is fine: the decision is in Postgres, which is what the workflow reads;
+- ``governance.approval.decided`` signals that run to read the decision now, and the
+  ``Publish`` run of a publication waiting on it. A run that is not there is fine: the
+  decision is in Postgres, which is what the workflow reads;
 - ``integration.connected`` starts the account's scheduled syncs (``AccountSync``), or tells
   the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
   it to plan again, so it stops or pauses syncing at once;
@@ -1008,6 +1009,11 @@ class Relay:
     async def _signal_approval_wait(self, event: OutboxEvent) -> None:
         request = ApprovalWaitRequest(org_id=event.organization_id, approval_id=event.entity_id)
         await self._signal(request.workflow_id, APPROVAL_DECIDED)
+        publication = (event.data or {}).get("publication_id")
+        if isinstance(publication, str):
+            # The publication waiting on it reads the decision now, not at its next poll.
+            publish = PublishRequest(org_id=event.organization_id, publication_id=UUID(publication))
+            await self._signal(publish.workflow_id, PUBLICATION_CHANGED)
 
     def _account_sync(self, event: OutboxEvent) -> AccountSyncRequest:
         if event.brand_id is None:

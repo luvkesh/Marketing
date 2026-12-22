@@ -5,12 +5,12 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { departmentName } from "@/lib/names";
-import { CHANNEL_PATTERN, forBrand, pauseBadge, pauseMessage, scopeLabel } from "@/lib/pauses";
+import { CHANNEL_PATTERN, forBrand, mayLift, pauseBadge, pauseMessage, scopeLabel } from "@/lib/pauses";
 
 import { activatePause, releasePause } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
-import { can, rightsIn } from "@/lib/roles";
+import { can, myBrands, rightsIn } from "@/lib/roles";
 
 
 export default async function PauseSwitches({
@@ -37,6 +37,8 @@ export default async function PauseSwitches({
   ]);
   const rights = rightsIn(me, org);
   const canPause = can(rights, "governance.manage");
+  // Someone limited to some brands lifts only those brands' own pauses (t5-05).
+  const mine = myBrands(me, org);
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const person = (id: string) => {
     const m = members.find((x) => x.user_id === id);
@@ -127,6 +129,10 @@ export default async function PauseSwitches({
                         This organization is set to be deleted, so this pause ends only when the deletion is cancelled.
                         Your Super Admin can cancel it on Export &amp; delete.
                       </p>
+                    ) : canPause && !mayLift(p, mine) ? (
+                      <p className="text-[13px] text-fg-muted">
+                        This pause covers every brand, so someone who works on every brand lifts it.
+                      </p>
                     ) : canPause ? (
                       <ActionForm
                         action={releasePause.bind(null, org, brand, p.id)}
@@ -164,7 +170,9 @@ export default async function PauseSwitches({
                 <h2 className="font-medium">Pause the whole organization</h2>
                 <p className="text-[13px] text-fg-muted">Every brand, department and channel stops at once.</p>
                 {orgPaused ? (
-                  <p className="text-[13px] font-medium">Already paused. Lift it under Active pauses.</p>
+                  <p className="text-[13px] font-medium">
+                    {mine === null ? "Already paused. Lift it under Active pauses." : "Already paused."}
+                  </p>
                 ) : (
                   <ActionForm action={activatePause.bind(null, org, brand, "org")} submitLabel="Pause organization" variant="danger">
                     {reasonField("org-reason")}

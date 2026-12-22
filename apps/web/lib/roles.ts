@@ -108,3 +108,28 @@ export function can(rights: Rights, permission: string): boolean {
 export function roleIn(me: { memberships: readonly { organization_id: string; role: string }[] }, org: string): string {
   return me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
 }
+
+/**
+ * The brands the person works on in an organization, from `GET /me`: null for every brand
+ * (and when not described), else their brand ids.
+ */
+export function myBrands(
+  me: { memberships: readonly { organization_id: string; brand_ids?: readonly string[] | null }[] },
+  org: string,
+): readonly string[] | null {
+  return me.memberships.find((m) => m.organization_id === org)?.brand_ids ?? null;
+}
+
+/**
+ * Whether the person may change what belongs to the whole organization with `permission`
+ * (a new brand, its currency and country, its plan, every-brand pauses and AI permissions):
+ * the right, and access to every brand. The API refuses everyone limited to some brands
+ * (`all_brands_required`), so the page offers these controls to nobody else.
+ */
+export function canOrgWide(
+  me: { memberships: readonly (Membership & { brand_ids?: readonly string[] | null })[] },
+  org: string,
+  permission: string,
+): boolean {
+  return can(rightsIn(me, org), permission) && myBrands(me, org) === null;
+}

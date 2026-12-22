@@ -7,6 +7,7 @@ import type { Tone } from "@mos/ui";
 
 import type { ArtName } from "@/lib/art";
 import { formatMinor } from "@/lib/money";
+import { roleLabel } from "@/lib/team";
 
 /** The parts of a MetricValue the admin pages show (responses type `period` loosely). */
 export type Metric = Pick<Schemas["MetricValue"], "kpi" | "status" | "value" | "unit" | "currency" | "reason" | "rows" | "data_realm">;
@@ -253,8 +254,10 @@ export function detailText(data: Record<string, unknown>, max = 140): string {
   return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 
-/** "Owner", "Marketer", or the organization's own role name for a custom role. */
+/**
+ * "Super Admin", "Marketer", or the organization's own role name: the names the business's
+ * Team page and support use, so an operator on the phone says the same (t5-11).
+ */
 export function roleText(role: string, custom: string | null): string {
-  if (role === "custom") return custom ?? "Custom role";
-  return role.charAt(0).toUpperCase() + role.slice(1);
+  return roleLabel(role, custom);
 }

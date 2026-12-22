@@ -20,7 +20,7 @@ import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
 import { SITE_NAME } from "@/lib/site";
 import { navCookies, preferences } from "@/lib/preferences-server";
-import { can, rightsIn } from "@/lib/roles";
+import { can, canOrgWide, rightsIn } from "@/lib/roles";
 import { roleLabel } from "@/lib/team";
 
 /** Approvals counted for the top bar; more reads "99+". */
@@ -134,7 +134,7 @@ export default async function BrandShell({
       waiting={waiting}
       email={me.email}
       roleName={roleLabel(membership.role, membership.role_name)}
-      mayAddBrand={can(rights, "brand.manage")}
+      mayAddBrand={canOrgWide(me, org, "brand.manage")}
       accounts={directory.map((a) => ({
         slot: a.slot,
         email: a.email,

@@ -60,6 +60,16 @@ export function pauseBadge(pause: Pick<Pause, "scope_type" | "brand_id">, brandI
 }
 
 /** The pauses that stop work in this brand: everything not limited to another brand. */
+/**
+ * Whether someone may lift a pause: people on every brand lift any (``myBrands`` null);
+ * someone limited to some brands lifts only those brands' own pauses, never one on every
+ * brand (the API refuses with `all_brands_required`).
+ */
+export function mayLift(pause: Pick<Pause, "brand_id">, myBrands: readonly string[] | null): boolean {
+  if (myBrands === null) return true;
+  return pause.brand_id !== null && pause.brand_id !== undefined && myBrands.includes(pause.brand_id);
+}
+
 export function forBrand(pauses: readonly Pause[], brandId: string): Pause[] {
   return pauses.filter((p) => p.brand_id === null || p.brand_id === brandId);
 }

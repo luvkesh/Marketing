@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { can, rightsIn } from "@/lib/roles";
+import { canOrgWide } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
 import { stopEverything } from "./actions";
@@ -39,7 +39,8 @@ export default async function EmergencyStop({
   const when = (iso: string) => dateTime(iso, zone);
   const whole = view.pauses.find((p) => p.scope_type === "org");
   // Lifting happens on a brand's Pause page; any brand's shows the organization's pauses.
-  const pausePage = can(rightsIn(me, org), "governance.manage") && brands[0] ? `/o/${org}/b/${brands[0].id}/pauses` : null;
+  // Only people on every brand lift a pause of the whole organization (t5-05).
+  const pausePage = canOrgWide(me, org, "governance.manage") && brands[0] ? `/o/${org}/b/${brands[0].id}/pauses` : null;
   const openPause = pausePage ? (
     <Link className="font-medium text-accent hover:underline" href={pausePage}>
       Open Pause

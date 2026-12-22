@@ -2,17 +2,19 @@ format: 1
 id: academy-draft-a-helpful-reply
 kind: academy
 title:
-  en: "The AI wrote a reply in three seconds. Check three things before it goes out as you"
+  en: "An AI reply in three seconds: three checks before it goes out as you"
   hi: "AI ने तीन सेकंड में जवाब लिख दिया। आपके नाम से जाने से पहले तीन बातें जाँचिए"
 summary:
-  en: "A helpful reply acknowledges, answers with true facts and names a next step, without promises you did not make. See what one chatbot's answer cost an airline, brief AI for the reply, and check facts, promises and timing before you send."
-  hi: "मददगार जवाब बात समझता है, सच्चे तथ्यों से जवाब देता है और अगला क़दम बताता है, बिना ऐसे वादों के जो आपने किए ही नहीं। देखिए कि एक चैटबॉट का जवाब एक एयरलाइन को कितना महँगा पड़ा, जवाब के लिए AI को ब्रीफ़ दीजिए, और भेजने से पहले तथ्य, वादे और समय जाँचिए।"
+  en: "A helpful reply acknowledges, answers with true facts and names a next step, without promises you did not make. See how a support bot invented a company policy, brief AI for the reply, and check facts, promises and timing before you send."
+  hi: "मददगार जवाब बात समझता है, सच्चे तथ्यों से जवाब देता है और अगला क़दम बताता है, बिना ऐसे वादों के जो आपने किए ही नहीं। देखिए कि एक सपोर्ट बॉट ने कंपनी की पॉलिसी कैसे अपनी तरफ़ से गढ़ ली, जवाब के लिए AI को ब्रीफ़ दीजिए, और भेजने से पहले तथ्य, वादे और समय जाँचिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-inbox
 music: bright
 narrator: fenrir
 icon: message-circle
 sources:
+  - { title: "AI Chatbot Gone Rogue: Cursor Users Misled by Fabricated Policy. An AI support bot told a user that Cursor works with 'one device per subscription'; the co-founder wrote 'We have no such policy'; the company apologised and refunded affected users (eWeek, Aminu Abdullahi, 22 Apr 2025, read 22 Dec 2026)", url: "https://www.eweek.com/news/cursor-ai-chatbot-hallucination-fake-policy" }
   - { title: "Moffatt v. Air Canada, 2024 BCCRT 149: the airline is responsible for what its chatbot told a customer (Civil Resolution Tribunal, British Columbia, 14 Feb 2024, read 22 Dec 2026)", url: "https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do" }
   - { title: "Pricing on the WhatsApp Business Platform: the 24-hour customer service window, non-template messages only while it is open (Meta for Developers, read 22 Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" }
 
@@ -51,35 +53,39 @@ chapters:
         motion:
           template: flow
           data:
-            title: { en: "One chatbot answer, one tribunal", hi: "एक चैटबॉट का जवाब, एक ट्रिब्यूनल" }
+            title: { en: "One AI reply, one invented policy", hi: "AI का एक जवाब, एक गढ़ी हुई पॉलिसी" }
             steps:
-              - { icon: message-circle, title: { en: The chatbot, hi: चैटबॉट }, note: { en: "Claim the fare after you travel", hi: "यात्रा के बाद माँग लीजिए" }, line: 0 }
-              - { icon: search, title: { en: The airline's page, hi: एयरलाइन का पेज }, note: { en: "Not after you travel", hi: "यात्रा के बाद नहीं" }, line: 1 }
-              - { icon: users, title: { en: The airline's defence, hi: एयरलाइन की दलील }, note: { en: "The chatbot answers for itself", hi: "ज़िम्मेदार चैटबॉट ख़ुद है" }, line: 1 }
-              - { icon: badge-check, title: { en: The tribunal, hi: ट्रिब्यूनल }, note: { en: "The airline pays", hi: "पैसे एयरलाइन चुकाए" }, best: true, line: 2 }
-            source: "Moffatt v. Air Canada, 2024 BCCRT 149"
+              - { icon: message-circle, title: { en: A customer asks, hi: ग्राहक पूछता है }, note: { en: "Why am I logged out?", hi: "मैं लॉग आउट क्यों हुआ?" }, line: 0 }
+              - { icon: bot, title: { en: The AI support bot, hi: AI सपोर्ट बॉट }, note: { en: "One device per subscription", hi: "एक सब्सक्रिप्शन, एक डिवाइस" }, line: 1 }
+              - { icon: search, title: { en: The truth, hi: सच }, note: { en: "No such policy", hi: "ऐसी कोई पॉलिसी नहीं" }, line: 1 }
+              - { icon: receipt, title: { en: The cost, hi: क़ीमत }, note: { en: "An apology, and refunds", hi: "माफ़ी, और रिफ़ंड" }, best: true, line: 2 }
+            source: "eWeek, 22 April 2025"
         say:
-          - en: Here is why that matters. A man asked Air Canada's chatbot about a bereavement fare. The chatbot said he could claim it after he travelled.
-            speak: { hi: "यह क्यों ज़रूरी है, सुनिए। एक व्यक्ति ने एयर कनाडा के चैटबॉट से पूछा कि परिवार में मृत्यु पर मिलने वाली किराये की छूट कैसे मिलेगी। चैटबॉट ने कहा, यात्रा के बाद माँग लीजिए।" }
-            hi: यह क्यों ज़रूरी है, सुनिए। एक व्यक्ति ने Air Canada के चैटबॉट से पूछा कि परिवार में मृत्यु पर मिलने वाली किराये की छूट कैसे मिलेगी। चैटबॉट ने कहा, यात्रा के बाद माँग लीजिए।
-          - en: The airline's own page said the opposite, so the airline refused. In effect, it argued that the chatbot was responsible for its own actions.
-            hi: एयरलाइन के अपने पेज पर इसका उल्टा लिखा था, तो एयरलाइन ने मना कर दिया। एक तरह से उसकी दलील यह थी कि अपने किए का ज़िम्मेदार चैटबॉट ख़ुद है।
-          - en: In February 2024, a tribunal in Canada disagreed, and ordered the airline to pay.
-            hi: फ़रवरी 2024 में कनाडा के एक ट्रिब्यूनल ने यह दलील नहीं मानी, और एयरलाइन को पैसे चुकाने का आदेश दिया।
-      - id: ruling
+          - en: Here is why that matters. In April 2025, users of Cursor, an AI coding tool, kept getting logged out. One of them asked support why.
+            speak: { hi: "यह क्यों ज़रूरी है, सुनिए। अप्रैल 2025 में कर्सर नाम के एक ए आई कोडिंग टूल के यूज़र बार-बार लॉग आउट होने लगे। एक ने सपोर्ट से वजह पूछी।" }
+            hi: यह क्यों ज़रूरी है, सुनिए। अप्रैल 2025 में Cursor नाम के एक AI कोडिंग टूल के यूज़र बार-बार लॉग आउट होने लगे। एक ने सपोर्ट से वजह पूछी।
+          - en: The answer came from Sam, an AI support bot. Cursor is designed to work with one device per subscription. That policy did not exist. The AI made it up.
+            speak: { hi: "जवाब सैम नाम के एक ए आई सपोर्ट बॉट ने दिया। कर्सर एक सब्सक्रिप्शन पर एक ही डिवाइस के लिए बना है। ऐसी कोई पॉलिसी थी ही नहीं। ए आई ने उसे अपनी तरफ़ से गढ़ लिया था।" }
+            hi: जवाब सैम नाम के एक AI सपोर्ट बॉट ने दिया। Cursor एक सब्सक्रिप्शन पर एक ही डिवाइस के लिए बना है। ऐसी कोई पॉलिसी थी ही नहीं। AI ने उसे अपनी तरफ़ से गढ़ लिया था।
+          - en: Customers threatened to cancel. The company apologised, and refunded the people affected.
+            hi: ग्राहक सब्सक्रिप्शन रद्द करने की धमकी देने लगे। कंपनी को माफ़ी माँगनी पड़ी, और जिन पर असर पड़ा उनके पैसे लौटाने पड़े।
+      - id: co-founder
         type: motion
         motion:
           template: quote
           data:
-            text: { en: "It makes no difference whether the information comes from a static page or a chatbot.", hi: "इससे कोई फ़र्क़ नहीं पड़ता कि जानकारी किसी स्थिर पेज से आती है या चैटबॉट से।" }
-            accent: { en: a static page or a chatbot, hi: किसी स्थिर पेज से आती है या चैटबॉट से }
-            who: "Civil Resolution Tribunal, British Columbia"
-            role: { en: "Moffatt v. Air Canada, February 2024", hi: "Moffatt v. Air Canada, फ़रवरी 2024" }
-            source: "Moffatt v. Air Canada, 2024 BCCRT 149"
+            text: { en: "Hey! We have no such policy. … This is an incorrect response from a front-line AI support bot.", hi: "अरे! हमारी ऐसी कोई पॉलिसी नहीं है। … यह एक फ़्रंट-लाइन AI सपोर्ट बॉट का ग़लत जवाब है।" }
+            accent: { en: no such policy, hi: ऐसी कोई पॉलिसी नहीं }
+            who: "Michael Truell, co-founder of Cursor"
+            role: { en: "On Reddit, April 2025", hi: "Reddit पर, अप्रैल 2025" }
+            source: "eWeek, 22 April 2025"
             line: 0
         say:
-          - en: The tribunal's words are worth keeping. It makes no difference whether the information comes from a static page or a chatbot.
-            hi: ट्रिब्यूनल के शब्द याद रखने लायक़ हैं। इससे कोई फ़र्क़ नहीं पड़ता कि जानकारी किसी स्थिर पेज से आती है या चैटबॉट से।
+          - en: The co-founder had to answer in public. Hey! We have no such policy. This is an incorrect response from a front-line AI support bot.
+            speak: { hi: "को-फ़ाउंडर को सबके सामने जवाब देना पड़ा। अरे! हमारी ऐसी कोई पॉलिसी नहीं है। यह एक फ़्रंट-लाइन ए आई सपोर्ट बॉट का ग़लत जवाब है।" }
+            hi: को-फ़ाउंडर को सबके सामने जवाब देना पड़ा। अरे! हमारी ऐसी कोई पॉलिसी नहीं है। यह एक फ़्रंट-लाइन AI सपोर्ट बॉट का ग़लत जवाब है।
+          - en: Remember the airline from the start of this course? It had to pay for a promise its chatbot made.
+            hi: कोर्स की शुरुआत वाली एयरलाइन याद है? उसे अपने चैटबॉट के किए वादे के पैसे चुकाने पड़े थे।
           - en: So treat every AI draft as your own promise. Because the moment it is sent, it is!
             speak: { hi: "तो ए आई के हर ड्राफ़्ट को अपना वादा मानिए। क्योंकि भेजते ही वह आपका वादा बन जाता है!" }
             hi: तो AI के हर ड्राफ़्ट को अपना वादा मानिए। क्योंकि भेजते ही वह आपका वादा बन जाता है!
@@ -94,12 +100,12 @@ chapters:
           data:
             title: { en: "A helpful reply, in three parts", hi: "मददगार जवाब, तीन हिस्सों में" }
             items:
-              - { icon: handshake, text: { en: "Acknowledge: name their worry", hi: "बात समझिए: उनकी चिंता का नाम लीजिए" }, accent: { en: Acknowledge, hi: बात समझिए }, tone: do, line: 0 }
+              - { icon: handshake, text: { en: "Acknowledge: name their worry", hi: "बात समझिए: उनकी चिंता दोहराइए" }, accent: { en: Acknowledge, hi: बात समझिए }, tone: do, line: 0 }
               - { icon: search, text: { en: "Answer: only the facts you have", hi: "जवाब: सिर्फ़ वे तथ्य जो आपके पास हैं" }, accent: { en: Answer, hi: जवाब }, tone: do, line: 1 }
               - { icon: target, text: { en: "Next step: who does what, by when", hi: "अगला क़दम: कौन, क्या, कब तक" }, accent: { en: Next step, hi: अगला क़दम }, tone: do, line: 2 }
         say:
           - en: So what does a helpful reply look like? Three parts. First, acknowledge. Name the worry, so they know a person understood.
-            hi: तो मददगार जवाब कैसा होता है? तीन हिस्से। पहला, बात समझिए। उनकी चिंता का नाम लीजिए, ताकि उन्हें लगे कि किसी इंसान ने समझा।
+            hi: तो मददगार जवाब कैसा होता है? तीन हिस्से। पहला, बात समझिए। उनकी चिंता अपने शब्दों में दोहराइए, ताकि उन्हें लगे कि किसी इंसान ने बात समझी।
           - en: Second, answer, with only the facts you have. A kind guess is worse than, I am checking.
             hi: दूसरा, जवाब दीजिए, सिर्फ़ उन तथ्यों से जो आपके पास हैं। मीठे अंदाज़े से बेहतर है यह कहना कि मैं पता कर रहा हूँ।
           - en: Third, a next step. Who does what, and by when. That is what lets a worried parent sleep.
@@ -126,8 +132,8 @@ chapters:
           - en: Two AI drafts for that family. The first sounds lovely. You are fully booked, and we will refund you if anything goes wrong.
             speak: { hi: "उस परिवार के लिए ए आई के दो ड्राफ़्ट। पहला सुनने में बहुत अच्छा है। आपकी बुकिंग पक्की है, और कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।" }
             hi: उस परिवार के लिए AI के दो ड्राफ़्ट। पहला सुनने में बहुत अच्छा है। आपकी बुकिंग पक्की है, और कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।
-          - en: But nobody checked the booking, and nobody approved a refund. That is the airline's mistake, waiting to happen.
-            hi: पर बुकिंग किसी ने जाँची नहीं, और रिफ़ंड किसी ने मंज़ूर नहीं किया। यह वही एयरलाइन वाली ग़लती है, बस होने की देर है।
+          - en: But nobody checked the booking, and nobody approved a refund. That is the support bot's mistake, waiting to happen.
+            hi: पर बुकिंग किसी ने जाँची नहीं, और रिफ़ंड किसी ने मंज़ूर नहीं किया। यह वही सपोर्ट बॉट वाली ग़लती है, बस होने की देर है।
           - en: The second says sorry, says only what is true, and names a next step with a time.
             hi: दूसरा माफ़ी माँगता है, सिर्फ़ वही कहता है जो सच है, और समय के साथ अगला क़दम बताता है।
 
@@ -159,12 +165,14 @@ chapters:
             speak: { hi: "ऑटोग्रो एक्स में यह आख़िरी लाइन पहले से बनी हुई है। कमेंट्स ऐंड मैसेजेज़ पर व्हाट्सऐप सेल्स असिस्टेंट तब तक बंद रहता है, जब तक आप उसे चालू न करें।" }
             hi: AutoGrow X में यह आख़िरी लाइन पहले से बनी हुई है। Comments & messages पर WhatsApp sales assistant तब तक बंद रहता है, जब तक आप उसे चालू न करें।
           - en: Open What the assistant may say and do. It never promises a discount, a refund or a date. And an answer with a price that is not in your products is thrown away, and the chat comes to you.
-            speak: { hi: "वॉट द असिस्टेंट मे से ऐंड डू खोलिए। यह कभी छूट, रिफ़ंड या तारीख़ का वादा नहीं करता। और जिस जवाब में ऐसा दाम हो जो आपके प्रोडक्ट में नहीं है, वह फेंक दिया जाता है, और चैट आपके पास आ जाती है।" }
-            hi: What the assistant may say and do खोलिए। यह कभी छूट, रिफ़ंड या तारीख़ का वादा नहीं करता। और जिस जवाब में ऐसा दाम हो जो आपके प्रोडक्ट में नहीं है, वह फेंक दिया जाता है, और चैट आपके पास आ जाती है।
+            speak: { hi: "वॉट द असिस्टेंट मे से ऐंड डू खोलिए। यह कभी छूट, रिफ़ंड या तारीख़ का वादा नहीं करता। और जिस जवाब में ऐसा दाम हो जो आपके प्रोडक्ट में नहीं है, वह रद्द कर दिया जाता है, और चैट आपके पास आ जाती है।" }
+            hi: What the assistant may say and do खोलिए। यह कभी छूट, रिफ़ंड या तारीख़ का वादा नहीं करता। और जिस जवाब में ऐसा दाम हो जो आपके प्रोडक्ट में नहीं है, वह रद्द कर दिया जाता है, और चैट आपके पास आ जाती है।
         steps:
           - { do: scroll, target: { text: WhatsApp sales assistant, exact: true }, line: 0 }
+          - { do: zoom, target: { text: WhatsApp sales assistant, exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: WhatsApp sales assistant, exact: true }, line: 0 }
           - { do: click, target: { text: What the assistant may say and do, exact: true }, line: 1 }
+          - { do: zoom, target: { text: "never promises a" }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "never promises a" }, line: 1 }
 
   - id: evaluate
@@ -179,16 +187,16 @@ chapters:
             items:
               - { icon: search, text: { en: "Is every fact true?", hi: "क्या हर तथ्य सच है?" }, accent: { en: "true", hi: "सच" }, tone: do, line: 0 }
               - { icon: shield-check, text: { en: "Did it promise anything?", hi: "क्या इसने कोई वादा किया?" }, accent: { en: promise, hi: वादा }, tone: do, line: 1 }
-              - { icon: message-circle, text: { en: "Would you say it out loud?", hi: "क्या आप इसे ज़ोर से कह पाएँगे?" }, accent: { en: out loud, hi: ज़ोर से }, tone: do, line: 2 }
+              - { icon: message-circle, text: { en: "Would you say it out loud?", hi: "क्या आप इसे आमने-सामने कह पाएँगे?" }, accent: { en: out loud, hi: आमने-सामने }, tone: do, line: 2 }
         say:
           - en: Even with rules, you are the last check. Three questions, thirty seconds. One. Is every fact true? Check it against your own records, not the AI's confidence.
             say_as: { records: noun }
-            speak: { hi: "नियमों के बाद भी आख़िरी जाँच आप हैं। तीन सवाल, तीस सेकंड। एक। क्या हर तथ्य सच है? उसे अपने रिकॉर्ड से मिलाइए, ए आई के भरोसे से नहीं।" }
-            hi: नियमों के बाद भी आख़िरी जाँच आप हैं। तीन सवाल, तीस सेकंड। एक। क्या हर तथ्य सच है? उसे अपने रिकॉर्ड से मिलाइए, AI के भरोसे से नहीं।
+            speak: { hi: "नियमों के बाद भी आख़िरी जाँच आप हैं। तीन सवाल, तीस सेकंड। एक। क्या हर तथ्य सच है? उसे अपने रिकॉर्ड से मिलाइए। ए आई कितने यक़ीन से कह रहा है, इस पर मत जाइए।" }
+            hi: नियमों के बाद भी आख़िरी जाँच आप हैं। तीन सवाल, तीस सेकंड। एक। क्या हर तथ्य सच है? उसे अपने रिकॉर्ड से मिलाइए। AI कितने यक़ीन से कह रहा है, इस पर मत जाइए।
           - en: Two. Did it promise anything? A refund, a discount, a time. If you did not decide it, delete it.
             hi: दो। क्या इसने कोई वादा किया? रिफ़ंड, छूट, या कोई समय। अगर वह आपने तय नहीं किया, तो हटा दीजिए।
           - en: Three. Would you say it out loud to this customer? If it sounds like a robot or a lawyer, rewrite it.
-            hi: तीन। क्या आप यही बात इस ग्राहक से ज़ोर से कह पाएँगे? अगर यह किसी रोबोट या वकील जैसा लगे, तो दोबारा लिखिए।
+            hi: तीन। क्या आप यही बात इस ग्राहक से आमने-सामने कह पाएँगे? अगर यह किसी रोबोट या वकील जैसा लगे, तो दोबारा लिखिए।
       - id: window
         type: motion
         motion:
@@ -224,6 +232,7 @@ chapters:
             hi: और बॉक्स के नीचे की लाइन पढ़िए। Sent as you, यानी आपके नाम से, जब आपके नियम इजाज़त दें। हम Send reply से पहले रुक जाते हैं।
         steps:
           - { do: scroll, target: { text: "You can reply on WhatsApp until" }, line: 0 }
+          - { do: zoom, target: { text: "You can reply on WhatsApp until" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "You can reply on WhatsApp until" }, line: 0 }
           - { do: type, target: { label: Reply, nth: 0 }, text: "Hello Asha, thank you for asking. A teammate is checking this weekend's Shimla options and will message you here by 6 p.m. today.", line: 1 }
           - { do: ring, target: { text: "Sent as you to the customer's WhatsApp" }, line: 2 }
@@ -253,7 +262,7 @@ chapters:
             source: "Example chat"
         say:
           - en: Back to the family. Here is the reply that went out, two minutes later, edited and sent by a person.
-            hi: वापस उस परिवार पर। यह रहा वह जवाब जो दो मिनट बाद गया, एक व्यक्ति ने बदला और भेजा।
+            hi: वापस उस परिवार पर। यह रहा वह जवाब जो दो मिनट बाद गया, जिसे एक इंसान ने सुधारा और भेजा।
           - en: And then the next step really happened. The voucher arrived before nine thirty, and the thank you came back. A reply is only as good as the promise behind it.
             hi: और फिर अगला क़दम सच में हुआ। वाउचर साढ़े नौ से पहले पहुँचा, और धन्यवाद वापस आया। जवाब उतना ही अच्छा है, जितना उसके पीछे का वादा।
       - id: teaser

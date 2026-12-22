@@ -8,6 +8,7 @@ import io
 import json
 import os
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import UUID
 
 import httpx
@@ -38,7 +39,7 @@ from mos.orchestration.worker import Dependencies, build_worker
 from mos.orchestration.workflows import BrandScanWorkflow
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
-from mos.research import brand_facts, scan_pictures
+from mos.research import badges, brand_facts, scan_pictures
 from mos.research import brand_scan as scans
 from mos.research.fetch import FetchUnavailableError
 from mos.research.models import BrandScan, BrandScanPicture
@@ -689,6 +690,133 @@ def test_pictures_written_with_escaped_slashes_get_the_address_a_browser_loads()
         {"url": "https://cdn.example.test/static/touch.png", "kind": "touch_icon"},
         {"url": "https://cdn.example.test/api/static/1/brand.png", "kind": "img"},
     ]
+
+
+FOOTER = b"""<html><head><title>About</title><meta property="og:image" content="/facebook.png">
+</head><body><img src="/img/team.jpg" alt="Our team">
+<img src="/img/fast.png" width="70px"><img src="/img/safe.png" height="60">
+<img src="/img/plane.webp" width="32" height="32" alt="">
+<a href="https://apps.apple.com/in/app/example/id1"><img src="/b2a/dl-1.png" width="155"></a>
+<a href="https://play.google.com/store/apps/details?id=a"><img src="/b2a/google-play.png"></a>
+<a href="https://www.instagram.com/exampletravel/"><img src="/b2a/instagram.png"></a>
+<img src="/b2a/twitter-black.png"><img src="/b2a/s1.png" alt="Follow us on Facebook">
+<img src="/b2a/linkedin-logo.png"><img src="/img/brand-logo.png" width="40">
+<img src="/img/office.png" width="1200" height="80"><img src="/img/wide.jpg" width="100%">
+<img src="/img/shape.jpg" width="16" height="9"></body></html>"""
+
+
+def test_store_badges_and_icons_are_neither_photos_nor_logos() -> None:
+    facts = brand_facts.parse(FOOTER, f"https://{HOST}/about", "html")
+    assert [urlsplit(x["url"]).path for x in facts["images"]] == [
+        "/facebook.png",  # the share image made for Facebook
+        "/img/team.jpg",
+        "/img/office.png",
+        "/img/wide.jpg",
+        "/img/shape.jpg",
+    ]
+    assert [urlsplit(x["url"]).path for x in facts["logos"]] == ["/img/brand-logo.png"]
+    assert facts["socials"]["google_play"].startswith("https://play.google.com/")
+
+
+@pytest.mark.parametrize(
+    ("name", "alt"),
+    [
+        ("appstore.png", None),
+        ("AppStoreBadge.webp", None),
+        ("download-on-the-app-store.png", ""),
+        ("google-play-badge_en.png", None),
+        ("Get%20it%20on%20Google%20Play.png", None),
+        ("twitter-black.png", None),
+        ("facebook@2x.png", None),
+        ("fb-icon-32x32.png", None),
+        ("LinkedIn.png", None),
+        ("a81f.png", "WhatsApp"),
+        ("a81f.png", "Find us on YouTube"),
+    ],
+)
+def test_a_badge_is_told_by_its_name_or_alt_text(name: str, alt: str | None) -> None:
+    assert badges.names_a_badge(f"https://{HOST}/img/{name}", alt)
+
+
+@pytest.mark.parametrize(
+    ("name", "alt"),
+    [
+        ("WhatsApp%20Image%202026-12-22%20at%2010.32.11.jpeg", None),
+        ("WhatsApp%20Image%202026-12-22.png", None),
+        ("instagram-1.jpg", "Instagram"),
+        ("instagram-feed-beach.png", None),
+        ("youtube-studio-tour.png", None),
+        ("priya-on-linkedin.png", None),
+        ("store.png", "Our store"),
+        ("download.png", None),
+        ("icon.png", None),
+        ("123.png", None),
+        ("beach.png", "Our photo of the month on Instagram"),
+        ("", None),
+    ],
+)
+def test_a_photo_is_not_taken_for_a_badge(name: str, alt: str | None) -> None:
+    assert not badges.names_a_badge(f"https://{HOST}/img/{name}", alt)
+
+
+@pytest.mark.parametrize(
+    ("width", "height", "icon"),
+    [
+        ("30", "30", True),
+        ("70px", "", True),
+        ("", " 60 PX ", True),
+        ("96", "96", True),
+        ("20", "20", True),
+        ("97", "", False),
+        ("1200", "80", False),
+        ("", "", False),
+        ("100%", "auto", False),
+        ("16", "9", False),
+        ("99999999999999999999", "", False),
+    ],
+)
+def test_icon_size_is_what_the_page_declares(width: str, height: str, icon: bool) -> None:
+    assert badges.is_icon_size(width, height) is icon
+
+
+def test_a_picture_in_a_store_link_is_a_badge_unless_large_or_a_photo() -> None:
+    store = "https://play.google.com/store/apps/details?id=a"
+    badge = f"https://{HOST}/img/1.png"
+    assert badges.is_store_badge(store, badge, "155")
+    assert badges.is_store_badge(store, badge, "")
+    assert not badges.is_store_badge(store, badge, "640")
+    assert not badges.is_store_badge(store, f"https://{HOST}/img/phone.jpg", "")
+    assert not badges.is_store_badge(f"https://{HOST}/apps", badge, "155")
+    assert not badges.is_store_badge("", badge, "155")
+
+
+def test_a_link_ends_where_it_is_closed() -> None:
+    page = b"""<a href="https://apps.apple.com/app/id1"><img src="/a.png"></a><img src="/b.png">
+<a href="https://apps.apple.com/app/id1">App<a><img src="/c.png">"""
+    facts = brand_facts.parse(page, f"https://{HOST}/", "html")
+    assert [urlsplit(x["url"]).path for x in facts["images"]] == ["/b.png", "/c.png"]
+
+
+def test_an_earlier_scan_no_longer_offers_its_badges() -> None:
+    at = f"https://{HOST}"
+    stored: dict[str, Any] = {
+        "logos": [
+            {"url": f"{at}/logo.png", "kind": "img", "page": at},
+            {"url": f"{at}/facebook-logo.png", "kind": "img", "page": at},
+            {"url": f"{at}/twitter.png", "kind": "touch_icon", "page": at},
+        ],
+        "images": [
+            {"url": f"{at}/team.png", "alt": None, "page": at},
+            {"url": f"{at}/appstore.png", "alt": None, "page": at},
+            {"url": f"{at}/9f.png", "alt": "Instagram", "page": at},
+            # Stored since, with where it came from: the site's share image, kept on purpose.
+            {"url": f"{at}/facebook.png", "alt": None, "kind": "og_image", "page": at},
+        ],
+    }
+    found = scans.found_of(BrandScan(found=stored))
+    assert [x["url"] for x in found["logos"]] == [f"{at}/logo.png", f"{at}/twitter.png"]
+    assert [x["url"] for x in found["images"]] == [f"{at}/team.png", f"{at}/facebook.png"]
+    assert len(stored["images"]) == 4  # what is stored is left alone
 
 
 OLD_TEAM = rf"https://{HOST}/\/\/cdn.example.test/api/static/1/team.jpg"

@@ -650,13 +650,13 @@ export default async function BrandHome({
                 {recent === null ? (
                   <p className="text-sm text-fg-muted">The AI&apos;s recent requests could not be read just now.</p>
                 ) : recent.length === 0 ? (
-                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title="Your AI team hasn't asked to do anything yet">
+                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title={runs > 0 ? "Your AI team hasn't asked to post, send or spend yet" : "Your AI team hasn't asked to do anything yet"}>
                     When it wants to post, reply, send or change ads, you see it here with what your controls decided.
                   </EmptyState>
                 ) : (
                   <ul className="flex flex-col divide-y divide-border text-sm">
                     {recent.map((r) => {
-                      const decided = decisionOf(r.decision);
+                      const decided = decisionOf(r.decision, r.reasons);
                       return (
                         <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
                           <div className="min-w-0">
@@ -665,8 +665,8 @@ export default async function BrandHome({
                               {requesterLabel(r.requester_type, r.requester_ref)}
                               {r.channel ? ` · ${r.channel}` : ""} · {when(r.created_at)}
                             </p>
-                            {r.decision === "deny" && r.reasons[0] ? (
-                              <p className="text-[13px] text-fg-muted">{r.reasons[0].message}</p>
+                            {r.decision === "deny" && decisionNote(r.reasons) ? (
+                              <p className="text-[13px] text-fg-muted">{decisionNote(r.reasons)}</p>
                             ) : null}
                           </div>
                           <Badge tone={decided.tone}>{decided.label}</Badge>

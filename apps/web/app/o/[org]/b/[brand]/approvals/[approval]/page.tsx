@@ -11,17 +11,19 @@ import {
   contentEntries,
   OUTCOME_LABEL,
   outcomeLink,
-  outcomeText,
+  outcomeWithPublication,
   ownRequest,
   OWN_REQUEST_NOTE,
   SELF_APPROVED_LABEL,
   reasonText,
+  requestPlace,
   requestSummary,
   STATUS_LABEL,
   statusBadge,
   contentHeading,
   timeLeft,
   withdrawn,
+  withoutPlace,
 } from "@/lib/approvals";
 import { brandTimeZone } from "@/lib/brand-time";
 import { formatMinor } from "@/lib/money";
@@ -67,11 +69,13 @@ export default async function ApprovalRequest({
   const byPerson = request.requester_type !== "agent";
   const askedBy = askedByLabel(request, me.id, members);
   const pending = a.status === "pending";
-  const outcome = a.outcome ? outcomeText(a.outcome, when) : null;
+  const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when) : null;
   const link = a.outcome ? outcomeLink(a.outcome) : null;
+  const place = requestPlace(request.target_ref, accounts, publications, when);
   const content = [
+    ...place,
     ...contentEntries(request.payload),
-    ...contentEntries(request.target_ref),
+    ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
   ];
 
   return (
@@ -118,7 +122,7 @@ export default async function ApprovalRequest({
               <>
                 <dt className="text-fg-muted">What happened</dt>
                 <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                  <Badge tone={outcome.tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
+                  <Badge tone={outcome.tone}>{outcome.label}</Badge>
                   <span>{outcome.text}</span>
                   {link ? (
                     <a className="text-accent hover:underline" href={link} rel="noreferrer" target="_blank">

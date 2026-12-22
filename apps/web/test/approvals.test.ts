@@ -73,6 +73,23 @@ describe("approvals helpers", () => {
       ["Platform", "Instagram"],
       ["Spend", '{\n  "amount_minor": 5000\n}'],
     ]);
+    expect(
+      contentEntries({ format: "post", copy: { text: "The hills are calling. #monsoon" }, media: [], llms_txt: true }),
+    ).toEqual([
+      ["Format", "Post"],
+      ["Text", "The hills are calling. #monsoon"],
+      ["Media", "No pictures"],
+    ]);
+    expect(contentEntries({ fields: { body: "<p>Cool hills.</p><p>Book now</p>" }, structured_data: { "@type": "x" } })).toEqual([
+      ["Body", "Cool hills.\nBook now"],
+    ]);
+    expect(technicalEntries({ fields: { structured_data: {} }, llms_txt: true })).toEqual([
+      ["Data for search engines", "Included"],
+      ["Page list for AI search (llms.txt)", "Included"],
+    ]);
+    expect(contentEntries({ platform: "simulated_facebook" })).toEqual([["Platform", "Facebook (simulated account)"]]);
+    expect(platformWords("x")).toBe("X");
+    expect(referenceEntries({ publication_id: "p1" }, { publication_id: "p1" })).toEqual([["Publication reference", "p1"]]);
     expect(referenceEntries({ text: "x", publication_id: "p1", content_hash: "ab" }, { integration_account_id: "a1" })).toEqual([
       ["Publication reference", "p1"],
       ["Content check code", "ab"],
@@ -130,7 +147,7 @@ describe("what became of an approved request", () => {
     );
     expect(outcomeText({ ...base, state: "done_unverified" }, when).tone).toBe("warning");
     expect(outcomeText({ ...base, state: "failed", detail: "rate limited" }, when).text).toBe(
-      "It did not go through: rate limited",
+      "It did not go through: the platform answered “rate limited”.",
     );
   });
   it("links only to a web address", async () => {
@@ -218,6 +235,57 @@ describe("Home's approvals tile", () => {
     expect(viewer.note).toBe("requests wait for an approver");
   });
 
+  const work = (over: Partial<WaitingDecision>): WaitingDecision => ({
+    kind: "brief",
+    id: "w-1",
+    title: "Monsoon guide",
+    version: 1,
+    channel: "instagram",
+    format: "post",
+    month: null,
+    brief_id: "w-1",
+    master_content_id: null,
+    since: "2026-12-20T10:00:00Z",
+    yours: false,
+    you_may_decide: true,
+    you_may_self_approve: false,
+    ...over,
+  });
+
+  it("counts Studio and planning work and hand posts, never the person's own work for them", () => {
+    const decisions = [
+      work({ id: "brief" }),
+      work({ id: "own", yours: true, you_may_decide: false }),
+      work({ id: "solo", yours: true, you_may_decide: true, you_may_self_approve: true }),
+    ];
+    const tile = waitingTile([], true, "u-1", { decisions, handPosts: 1 });
+    expect(tile.label).toBe("Waiting for you");
+    expect(tile.decisions.map((w) => w.id)).toEqual(["brief", "solo"]);
+    expect(tile.total).toBe(3);
+    expect(tile.others).toBe(1);
+    expect(tile.note).toBe("things wait for you");
+    // Nothing at all: all clear.
+    expect(waitingTile([], true, "u-1", { decisions: [work({ yours: true, you_may_decide: false })] }).total).toBe(0);
+    // Someone who may not decide requests still sees the brief they may approve, not the team's requests as theirs.
+    const marketer = waitingTile(waiting, false, "u-3", { decisions: [work({})] });
+    expect(marketer.label).toBe("Waiting for you");
+    expect(marketer.shown).toEqual([]);
+    expect(marketer.team).toBe(3);
+    expect(marketer.total).toBe(1);
+  });
+
+  it("names Studio and planning work and links to where it is decided", () => {
+    const base = "/o/o1/b/b1";
+    expect(decisionKind(work({ kind: "channel_adaptation" }))).toBe("Channel version for Instagram post");
+    expect(decisionKind(work({ kind: "master_content", version: 2 }))).toBe("Main version 2");
+    expect(decisionHref(work({ kind: "brief", id: "b9" }), base)).toBe(`${base}/studio/briefs/b9`);
+    expect(decisionHref(work({ kind: "master_content", id: "m9" }), base)).toBe(`${base}/studio/content/m9`);
+    expect(decisionHref(work({ kind: "channel_adaptation", id: "a9" }), base)).toBe(`${base}/studio/adaptations/a9`);
+    expect(decisionHref(work({ kind: "strategy", id: "s9" }), base)).toBe(`${base}/strategy#strategy-s9`);
+    expect(decisionHref(work({ kind: "month_kit", id: "k9" }), base)).toBe(`${base}/calendar/month-plan/k9`);
+    expect(decisionTitle(work({ kind: "month_kit", title: "", month: "2027-03-01" }))).toBe("March 2027");
+  });
+
   it("tells requests of one kind apart by their first words", () => {
     expect(requestExcerpt({ text: "  Monsoon\n fares to Goa " })).toBe("Monsoon fares to Goa");
     expect(requestExcerpt({ title: "Title first", text: "body" })).toBe("Title first");
@@ -236,5 +304,31 @@ describe("a closed request's badge and heading", () => {
   it("says what was asked for once the request is closed", () => {
     expect(contentHeading("pending")).toBe("What you are approving");
     expect(contentHeading("approved")).toBe("What was asked for");
+  });
+});
+
+describe("where a request goes and what became of it", () => {
+  const when = (iso: string) => `at ${iso}`;
+  const target = { publication_id: "p1", integration_account_id: "a1", platform: "x" };
+  const accounts = [{ id: "a1", display_name: "X practice", platform: "x" }];
+
+  it("names the account and the planned time instead of references", () => {
+    const pubs = [{ id: "p1", scheduled_at: "2026-12-23T04:30:00Z", status: "scheduled" }];
+    expect(requestPlace(target, accounts, pubs, when)).toEqual([
+      ["Account", "X practice (X)"],
+      ["Goes out", "at 2026-12-23T04:30:00Z"],
+    ]);
+    expect(requestPlace(target, [], [], when)).toEqual([]);
+    expect(withoutPlace(target, true)).toEqual({ publication_id: "p1", integration_account_id: "a1" });
+  });
+
+  it("says a post went out on a later try instead of 'being checked' for ever", () => {
+    const lost = { state: "unknown" as const, finished_at: "2026-12-22T18:02:00Z", platform_ref: null, detail: null };
+    const out = [{ id: "p1", scheduled_at: "x", status: "published", published_at: "2026-12-22T18:12:00Z" }];
+    const later = outcomeWithPublication(lost, target, out, when);
+    expect(later.label).toBe("Went out later");
+    expect(later.text).toContain("The post went out on at 2026-12-22T18:12:00Z");
+    expect(outcomeWithPublication(lost, target, [], when).label).toBe("Not known");
+    expect(failureWords("simulated rejection")).toContain("simulated account turned it down on purpose");
   });
 });

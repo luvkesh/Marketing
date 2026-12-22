@@ -16,16 +16,24 @@ import {
   closedMessage,
   closedText,
   contentEntries,
+  decisionHref,
+  decisionKind,
+  decisionsFor,
+  decisionTitle,
   decidedMessage,
   OUTCOME_LABEL,
   outcomeLink,
-  outcomeText,
+  outcomeWithPublication,
   ownRequest,
+  platformWords,
   OWN_REQUEST_NOTE,
   SELF_APPROVED_LABEL,
   reasonText,
   referenceEntries,
+  requestPlace,
   STATUS_LABEL,
+  technicalEntries,
+  withoutPlace,
   statusBadge,
   contentHeading,
   statusFrom,
@@ -34,7 +42,6 @@ import {
   TOGETHER_MAX,
   whoMayDecide,
 } from "@/lib/approvals";
-import { channelName } from "@/lib/inbox";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
@@ -295,11 +302,15 @@ export default async function Approvals({
         {approvals.map((a) => {
           const request = a.action_request;
           const label = actionName(request.action_type);
+          const place = requestPlace(request.target_ref, accounts, publications, when);
           const content = [
+            ...place,
             ...contentEntries(request.payload),
-            ...contentEntries(request.target_ref),
+            ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
           ];
           const references = referenceEntries(request.payload, request.target_ref);
+          const technical = technicalEntries(request.payload, request.target_ref);
+          const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when) : null;
           return (
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -335,12 +346,12 @@ export default async function Approvals({
                     </dd>
                   </>
                 ) : null}
-                {a.outcome ? (
+                {a.outcome && outcome ? (
                   <>
                     <dt className="text-fg-muted">What happened</dt>
                     <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                      <Badge tone={outcomeText(a.outcome, when).tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
-                      <span>{outcomeText(a.outcome, when).text}</span>
+                      <Badge tone={outcome.tone}>{outcome.label}</Badge>
+                      <span>{outcome.text}</span>
                       {outcomeLink(a.outcome) ? (
                         <a
                           className="text-accent hover:underline"
@@ -381,13 +392,19 @@ export default async function Approvals({
                   {request.channel ? (
                     <>
                       <dt className="text-fg-muted">Channel</dt>
-                      <dd>{channelName(request.channel)}</dd>
+                      <dd>{platformWords(request.channel)}</dd>
                     </>
                   ) : null}
                   <dt className="text-fg-muted">Asked</dt>
                   <dd>{when(a.created_at)}</dd>
                   <dt className="text-fg-muted">Who may decide</dt>
                   <dd>{whoMayDecide(a.required_permission)}</dd>
+                  {technical.map(([k, v], i) => (
+                    <Fragment key={`t-${k}-${i}`}>
+                      <dt className="text-fg-muted">{k}</dt>
+                      <dd>{v}</dd>
+                    </Fragment>
+                  ))}
                   {references.map(([k, v], i) => (
                     <Fragment key={`${k}-${i}`}>
                       <dt className="text-fg-muted">{k}</dt>

@@ -184,8 +184,31 @@ export const DECISION: Record<string, { label: string; tone: Tone }> = {
   deny: { label: "Stopped", tone: "danger" },
 };
 
-export const decisionOf = (decision: string): { label: string; tone: Tone } =>
-  DECISION[decision] ?? { label: decision.replaceAll("_", " "), tone: "neutral" };
+/**
+ * Reason codes under which a "deny" is not a stop but the autonomy level working as set:
+ * at L1 the AI only suggests (mos.governance.gateway `advisory_only`), at L2 it only
+ * prepares (`prepare_only`). The suggestion goes to a person; nothing failed.
+ */
+const PROPOSAL_CODES = new Set(["advisory_only", "prepare_only"]);
+
+export const decisionOf = (
+  decision: string,
+  reasons: readonly { code: string }[] = [],
+): { label: string; tone: Tone } => {
+  if (decision === "deny" && reasons.length > 0 && reasons.every((r) => PROPOSAL_CODES.has(r.code))) {
+    return { label: "Suggested to you", tone: "info" };
+  }
+  return DECISION[decision] ?? { label: decision.replaceAll("_", " "), tone: "neutral" };
+};
+
+/** The line under a request the controls did not let go ahead, in plain words. */
+export function decisionNote(reasons: readonly { code: string; message: string }[]): string | null {
+  const first = reasons[0];
+  if (!first) return null;
+  if (first.code === "advisory_only") return "Your autonomy setting lets the AI only suggest this. A person decides what to do with it.";
+  if (first.code === "prepare_only") return "Your autonomy setting lets the AI only prepare this. A person starts it.";
+  return first.message.charAt(0).toUpperCase() + first.message.slice(1);
+}
 
 /** The calendar month holding `today` on the brand's clock: its first and last day. */
 export function monthOf(today: Date, timeZone: string): { start: string; end: string; label: string } {

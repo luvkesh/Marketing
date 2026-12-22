@@ -285,22 +285,32 @@ export interface PostMark {
   tone: Tone;
 }
 
-export function postMarks(rows: readonly (Supersedable & { calendar_entry_id: string })[]): Map<string, PostMark> {
+type MarkRow = Supersedable & { calendar_entry_id: string; channel?: string };
+
+/** How urgent a publication's status is for its entry's mark (0 = most), or null for none.
+ * An unknown outcome is one the app checks again by itself before trying again, so it does
+ * not ask a person to act. */
+function markRank(status: string): [number, PostMark] | null {
+  if (status === "held" || status === "failed") return [0, { label: "Post needs a person", tone: "danger" }];
+  if (status === "awaiting_person") return [1, { label: "To post by hand", tone: "warning" }];
+  if (status === "awaiting_approval") return [2, { label: "Post awaiting approval", tone: "warning" }];
+  if (status === "unknown") return [3, { label: "Checking if posted", tone: "info" }];
+  if (status === "scheduled" || status === "publishing") return [4, { label: "Post scheduled", tone: "info" }];
+  if (status === "published" || status === "posted_by_person") return [5, { label: "Posted", tone: "success" }];
+  return null;
+}
+
+/** Each entry's mark. With `channels` (entry id to the entry's own channel), only posts on
+ * the entry's channel count: a version made for another channel from the same content (an X
+ * post of a LinkedIn entry) is not the entry's post, so its failure does not mark it. */
+export function postMarks(rows: readonly MarkRow[], channels?: ReadonlyMap<string, string>): Map<string, PostMark> {
   const replaced = supersededIds(rows);
-  const rank = (status: string): [number, PostMark] | null => {
-    if (status === "held" || status === "failed" || status === "unknown") {
-      return [0, { label: "Post needs a person", tone: "danger" }];
-    }
-    if (status === "awaiting_person") return [1, { label: "To post by hand", tone: "warning" }];
-    if (status === "awaiting_approval") return [2, { label: "Post awaiting approval", tone: "warning" }];
-    if (status === "scheduled" || status === "publishing") return [3, { label: "Post scheduled", tone: "info" }];
-    if (status === "published" || status === "posted_by_person") return [4, { label: "Posted", tone: "success" }];
-    return null;
-  };
   const best = new Map<string, [number, PostMark]>();
   for (const r of rows) {
     if (r.id && replaced.has(r.id)) continue;
-    const found = rank(r.status);
+    const own = channels?.get(r.calendar_entry_id);
+    if (own !== undefined && r.channel !== undefined && r.channel !== own) continue;
+    const found = markRank(r.status);
     if (!found) continue;
     const now = best.get(r.calendar_entry_id);
     if (!now || found[0] < now[0]) best.set(r.calendar_entry_id, found);

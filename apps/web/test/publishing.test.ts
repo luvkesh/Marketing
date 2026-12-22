@@ -133,6 +133,24 @@ describe("byUrgency", () => {
     expect(marks.get("d")).toEqual({ label: "To post by hand", tone: "warning" });
   });
 
+  it("counts only the entry's own channel, and an unknown outcome is checked, not a person's job", () => {
+    const rows = [
+      { id: "1", calendar_entry_id: "li", channel: "linkedin", status: "published" },
+      { id: "2", calendar_entry_id: "li", channel: "x", status: "failed" },
+      { id: "3", calendar_entry_id: "x", channel: "x", status: "unknown" },
+      { id: "4", calendar_entry_id: "x", channel: "x", status: "published" },
+    ];
+    const channels = new Map([
+      ["li", "linkedin"],
+      ["x", "x"],
+    ]);
+    const marks = postMarks(rows, channels);
+    expect(marks.get("li")).toEqual({ label: "Posted", tone: "success" });
+    expect(marks.get("x")).toEqual({ label: "Checking if posted", tone: "info" });
+    // Without the channels every post counts, as before.
+    expect(postMarks(rows).get("li")).toEqual({ label: "Post needs a person", tone: "danger" });
+  });
+
   it("says how many tries a publication had only when it matters", () => {
     expect(attemptsText({ attempts: 0, status: "scheduled" })).toBeNull();
     expect(attemptsText({ attempts: 1, status: "published" })).toBeNull();

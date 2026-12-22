@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { DEFAULT_PAUSE_REASON, runSentence, scheduleInWords, taskPayload } from "@/lib/scheduled-tasks";
+import { DEFAULT_PAUSE_REASON, scheduleInWords, taskPayload, updatePayload } from "@/lib/scheduled-tasks";
 
 const brandBase = (org: string, brand: string) => `/o/${org}/b/${brand}`;
 const page = (org: string, brand: string) => `${brandBase(org, brand)}/schedules`;
@@ -25,6 +25,25 @@ export async function createTask(org: string, brand: string, _prev: FormState, f
   if (result.error) return problemState(result.error);
   refresh(org, brand);
   return { ok: `Scheduled: “${result.data.title}” runs ${scheduleInWords(result.data.schedule, result.data.timezone)}.` };
+}
+
+export async function updateTask(
+  org: string,
+  brand: string,
+  task: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const parsed = updatePayload(form);
+  if ("error" in parsed) return { error: parsed.error };
+  const client = await api(page(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}", {
+    params: { path: taskPath(org, brand, task) },
+    body: parsed.body,
+  });
+  if (result.error) return problemState(result.error);
+  refresh(org, brand);
+  return { ok: `Saved: “${result.data.title}” runs ${scheduleInWords(result.data.schedule, result.data.timezone)}.` };
 }
 
 export async function pauseTask(
@@ -61,9 +80,9 @@ export async function runTask(org: string, brand: string, task: string): Promise
   });
   if (result.error) return problemState(result.error);
   refresh(org, brand);
-  // A run that was skipped or failed is still recorded; say so plainly rather than as success.
-  const said = runSentence(result.data);
-  return result.data.status === "succeeded" || result.data.status === "pending" ? { ok: said } : { error: said };
+  // The run is recorded, done, skipped or failed: the card's "Last run" line shows it with its
+  // reason, so no second copy of that sentence (which would also stay after the next press).
+  return {};
 }
 
 export async function removeTask(org: string, brand: string, task: string): Promise<FormState> {

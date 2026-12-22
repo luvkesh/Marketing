@@ -72,6 +72,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "Two groups need two kinds of goal", hi: "दो समूह, दो तरह के लक्ष्य" }
             left:
               label: { en: "The 95 not buying yet", hi: "वे 95 जो अभी नहीं खरीद रहे" }

@@ -197,8 +197,9 @@ def _shape(rec: dict[str, Any]) -> Any:
     for s in out.get("scenes", []):
         s.pop("url", None)
         for ev in s.get("events", []):
-            if ev.get("box"):
-                ev["box"] = [round(v) for v in ev["box"]]
+            for part in ("box", "words"):
+                if ev.get(part):
+                    ev[part] = [round(v) for v in ev[part]]
     return out
 
 

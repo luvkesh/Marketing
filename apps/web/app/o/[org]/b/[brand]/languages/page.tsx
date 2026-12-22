@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { CurrencyPicker, Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import { Globe2, Languages, MapPin } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
@@ -53,14 +53,12 @@ function MarketFields({ market, languages }: { market?: Market; languages: strin
           label="Currency"
           hint={market ? "Prices in its posts are in this." : "Prices in its posts are in this. Leave empty for the country's own, such as AED for Dubai."}
         >
-          <Input
+          <CurrencyPicker
             id={`currency-${market?.id ?? "new"}`}
             name="currency"
-            required={Boolean(market)}
-            pattern="[A-Za-z]{3}"
-            maxLength={3}
             defaultValue={market?.currency ?? ""}
-            placeholder={market ? undefined : "From the country"}
+            emptyLabel={market ? undefined : "The country's own"}
+            describedBy={`currency-${market?.id ?? "new"}-hint`}
           />
         </Field>
       </div>

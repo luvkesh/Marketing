@@ -16,10 +16,9 @@ import {
   SheetTrigger,
 } from "@mos/ui";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   apiFilter,
@@ -34,7 +33,7 @@ import {
 import { count } from "@/lib/numbers";
 import { defaultCallingCode } from "@/lib/preferences-server";
 import { dateOnly } from "@/lib/when";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { addContact, importContacts, retagContacts, suppressAddress } from "./actions";
 
@@ -62,7 +61,16 @@ export default async function Contacts({
   const me = await client.GET("/api/v1/me").then(data);
   const rights = rightsIn(me, org);
   // People's details: the page is not listed for other roles, and the API refuses them.
-  if (!can(rights, "contacts.read")) notFound();
+  if (!can(rights, "contacts.read")) {
+    // A typed address says who may open it, as Export & delete and Activity history do.
+    const who = whoCan("contacts.read", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
+    return (
+      <>
+        <PageHeader title="Contacts" />
+        <EmptyState title={`${who} see contacts and leads.`} />
+      </>
+    );
+  }
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateOnly(iso, zone);
   const path = { org_id: org, brand_id: brand };

@@ -69,8 +69,9 @@ export default async function WhatsApp({
       {shown.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No WhatsApp account connected">
-            Connect the brand&apos;s WhatsApp Business account under Connected accounts (a practice one until the owner connects
-            the real account).
+            {can(rights, "integrations.manage")
+              ? "Connect the brand’s WhatsApp Business account under Connected accounts (a practice one until you connect the real account)."
+              : "Your Super Admin or an admin connects the brand’s WhatsApp Business account under Connected accounts (a practice one until the real account is connected)."}
           </EmptyState>
         </Card>
       ) : (

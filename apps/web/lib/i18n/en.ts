@@ -153,7 +153,7 @@ export const en = {
   "academy.class.practice": "Practise in the app",
   "academy.class.try": "Open {page}",
   "academy.class.try.hint": "This only opens the page. Nothing is sent, posted or changed until you do it yourself.",
-  "academy.class.try.no_access": "{page} is not in your menu. Ask an owner or admin of the business to go through it with you.",
+  "academy.class.try.no_access": "{page} is not in your menu. Ask your Super Admin or an admin to go through it with you.",
 } as const;
 
 export type MessageKey = keyof typeof en;

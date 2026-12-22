@@ -22,9 +22,7 @@ import { SITE_NAME } from "@/lib/site";
 import { navCookies, preferences } from "@/lib/preferences-server";
 import { can, rightsIn } from "@/lib/roles";
 import { roleLabel } from "@/lib/team";
-
-/** Approvals counted for the top bar; more reads "99+". */
-const WAITING_LIMIT = 100;
+import { readWaiting, waitingBadge } from "@/lib/waiting";
 
 /**
  * Each page's own name in the browser tab ("Calendar · AutoGrow X"), in the person's
@@ -57,7 +55,7 @@ export default async function BrandShell({
   const client = await api(here);
   // Cookies only: which accounts are signed in here and which one this page acts as.
   const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
-  const [me, organization, brands, pauses, deletion, waiting, plan, logo, others] = await Promise.all([
+  const [me, organization, brands, pauses, deletion, plan, logo, others] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
     client
@@ -67,13 +65,6 @@ export default async function BrandShell({
       .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
       .then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
-    // Only a count for the top bar: a failure shows no number rather than failing the page.
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
-        params: { path: { org_id: org, brand_id: brand }, query: { status: "pending", limit: WAITING_LIMIT } },
-      })
-      .then((r) => (r.data ? r.data.length : null))
-      .catch(() => null),
     // Only for the "needs a higher plan" badges: a failure shows none.
     client
       .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
@@ -113,6 +104,11 @@ export default async function BrandShell({
   const status = { tone: state.tone, label: t(state.key, { n: state.n }) };
   const needs = planNeeds(plan?.missing_features ?? []);
   const rights = rightsIn(me, org);
+  // Only a count for the top bar, counted as Home counts it (lib/waiting.ts): what this person
+  // may decide. A failure shows no number rather than failing the page.
+  const waiting = await readWaiting(client, org, brand, me, rights)
+    .then(waitingBadge)
+    .catch(() => null);
   const localized = localizeNav(visibleNav(rights), NAV_GROUPS, locale);
   const menu = {
     groups: localized.groups,

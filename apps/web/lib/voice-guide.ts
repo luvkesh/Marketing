@@ -135,11 +135,11 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
   team:
     "This is Team. Invite the people you work with, and choose what each one may do.",
   preferences:
-    "This is Preferences. Choose light, dark or auto, and the language of the menu. Owners and admins also set the currency new budgets and ads start in.",
+    "This is Preferences. Choose light, dark or auto, and the language of the menu. The Super Admin and admins also set the currency new budgets and ads start in.",
   plan:
     "This is Plan and usage. What your plan allows, and how much of it you use now.",
   export:
-    "This is Export and delete. Download a copy of everything, or delete your organization. Only owners can use this page.",
+    "This is Export and delete. Download a copy of everything, or delete your organization. Only the Super Admin can use this page.",
   audit:
     "This is Activity history. Every change, by a person or by the AI, with who made it and when. Nothing here can be edited or removed.",
 };

@@ -43,7 +43,7 @@ from mos.commerce.models import (
 from mos.contacts import service as contacts
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
-from mos.core.money import exponent
+from mos.core.money import KNOWN_CURRENCIES, exponent
 from mos.vault import secrets
 
 Outcome = Literal["created", "duplicate", "updated", "rejected"]
@@ -156,8 +156,12 @@ def _hash(parts: dict[str, object]) -> str:
 
 def _currency(value: str) -> str:
     code = value.strip().upper()
-    if len(code) != 3 or not code.isalpha() or not code.isascii():
-        raise ItemError("invalid_currency", f"{value[:10]!r} is not an ISO 4217 currency code")
+    if code not in KNOWN_CURRENCIES:
+        # Three letters are not enough: "XXX" or a typo would split every ratio by currency.
+        raise ItemError(
+            "invalid_currency",
+            f"{value.strip()[:10]!r} is not a currency code (ISO 4217), for example INR or USD",
+        )
     exponent(code)
     return code
 
@@ -194,9 +198,10 @@ def _when(value: datetime, now: datetime, what: str) -> datetime:
 def _amount(value: int, what: str, *, allow_negative: bool = False) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise ItemError("invalid_amount", f"{what} is a whole number of minor units")
-    low = -MAX_MINOR if allow_negative else 0
-    if not low <= value <= MAX_MINOR:
-        raise ItemError("invalid_amount", f"{what} is out of range")
+    if value < 0 and not allow_negative:
+        raise ItemError("invalid_amount", f"{what} cannot be negative")
+    if not -MAX_MINOR <= value <= MAX_MINOR:
+        raise ItemError("invalid_amount", f"{what} is too large")
     return value
 
 
@@ -256,11 +261,11 @@ async def _order(
     external_id = _external_id(item.external_id)
     currency = _currency(item.currency)
     ordered_at = _when(item.ordered_at, now, "ordered_at")
-    value = _amount(item.value_minor, "value_minor")
+    value = _amount(item.value_minor, "the order's value (value_minor)")
     margin = (
         None
         if item.margin_minor is None
-        else _amount(item.margin_minor, "margin_minor", allow_negative=True)
+        else _amount(item.margin_minor, "the margin (margin_minor)", allow_negative=True)
     )
     if len(item.refunds) > MAX_REFUNDS:
         raise ItemError("too_many_refunds", f"at most {MAX_REFUNDS} refunds per order")
@@ -271,11 +276,13 @@ async def _order(
             raise ItemError("duplicate_refund_id", f"refund {refund_id!r} is given twice")
         refunds[refund_id] = RefundIn(
             refund_id,
-            _amount(refund.amount_minor, "a refund's amount_minor"),
+            _amount(refund.amount_minor, "a refund's amount (amount_minor)"),
             _when(refund.refunded_at, now, "refunded_at"),
         )
         if refunds[refund_id].amount_minor == 0:
-            raise ItemError("invalid_amount", "a refund is more than zero")
+            raise ItemError("invalid_amount", "a refund must be more than zero")
+        if refunds[refund_id].refunded_at < ordered_at:
+            raise ItemError("invalid_time", "refunded_at is before the order was placed")
     if len(item.touchpoints) > MAX_TOUCHPOINTS:
         raise ItemError("too_many_touchpoints", f"at most {MAX_TOUCHPOINTS} touchpoints per order")
     touchpoints = []
@@ -340,6 +347,14 @@ async def _order(
         )
     if not created and row.data_realm != received.realm:
         raise ItemError("external_id_conflict", "an order with this id is in another realm")
+    if not created and (row.source == "paylink") != (received.source == "paylink"):
+        # A payment-link order is refunded only when its payment is undone (models.counted),
+        # so no shop file or API call may refund it, nor a payment take over a shop order.
+        raise ItemError(
+            "external_id_conflict",
+            "an order with this id is a payment recorded against a payment link; "
+            "undo the payment on its link instead",
+        )
     known = {
         r.external_id: r
         for r in await session.scalars(select(OrderRefund).where(OrderRefund.order_id == row.id))
@@ -398,7 +413,9 @@ async def _conversion(
     occurred_at = _when(item.occurred_at, now, "occurred_at")
     if (item.value_minor is None) != (item.currency is None):
         raise ItemError("invalid_amount", "a value needs its currency, and a currency its value")
-    value = None if item.value_minor is None else _amount(item.value_minor, "value_minor")
+    value = (
+        None if item.value_minor is None else _amount(item.value_minor, "the value (value_minor)")
+    )
     currency = None if item.currency is None else _currency(item.currency)
     customer_ref = await refs.ref(item.customer)
     content = _hash(
@@ -520,7 +537,7 @@ async def _checkout(
     external_id = _external_id(item.external_id)
     started_at = _when(item.started_at, now, "started_at")
     currency = _currency(item.currency)
-    value = _amount(item.value_minor, "value_minor")
+    value = _amount(item.value_minor, "the value (value_minor)")
     summary = None if item.summary is None else " ".join(item.summary.split())[:200] or None
     url = item.resume_url
     if url is not None and (not url.startswith("https://") or len(url) > 2000):

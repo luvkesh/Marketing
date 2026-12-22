@@ -191,7 +191,8 @@ async def test_every_number_names_its_model_and_window(
         ("meta_ads", 20_000, 10_000),
     ]
     [sales] = found["revenue"]
-    assert (sales["orders"], sales["net_minor"], sales["margin_minor"]) == (2, 90_000, 20_000)
+    # M-1's margin after its refund: 12,000 of 60,000 less a sixth refunded is 10,000.
+    assert (sales["orders"], sales["net_minor"], sales["margin_minor"]) == (2, 90_000, 18_000)
     assert (sales["value"]["kpi"], sales["value"]["value"]) == ("first_party_revenue", "900.00")
     assert sales["value"]["context"]["model"] == "none (all first-party sales)"
 
@@ -200,7 +201,7 @@ async def test_every_number_names_its_model_and_window(
     assert found["mer"]["provisional"] is True
     assert found["customers"] == {"new": 1, "returning": 1, "orders_without_customer": 0}
     assert (found["cac"]["kpi"], found["cac"]["value"]) == ("cac", "400.00")
-    assert found["contribution"]["value"] == "-200.00"
+    assert found["contribution"]["value"] == "-220.00"
 
     roas = {r["model"]: r for r in found["roas"]}
     assert list(roas) == ["first_touch", "last_touch", "linear"]
@@ -279,6 +280,32 @@ async def test_missing_or_zero_inputs_are_unavailable_with_the_reason(
     assert [line["currency"] for line in mixed["spend"]] == ["INR", "USD"]
     assert "more than one currency (INR, USD)" in (mixed["mer"]["reason"] or "")
     assert "more than one currency" in (mixed["roas"][0]["value"]["reason"] or "")
+
+
+@pytest.mark.integration
+async def test_no_spend_is_the_reason_before_more_than_one_currency(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    key = await s.issue()
+    body = {
+        "orders": [
+            order("C-1", ordered_at="2026-12-10T10:00:00Z", value_minor=20_000),
+            order("C-2", ordered_at="2026-12-10T11:00:00Z", currency="JPY", value_minor=1_500),
+            order("C-3", ordered_at="2026-12-10T12:00:00Z", currency="KWD", value_minor=1_234),
+        ]
+    }
+    assert (await s.send(key, "orders", body)).json()["created"] == 3
+    found = await money(s)
+    assert found["currencies"] == ["INR", "JPY", "KWD"]
+    # Each currency in its own decimals: no yen cents, no fils rounded away.
+    assert {r["currency"]: r["value"]["value"] for r in found["revenue"]} == {
+        "INR": "200.00",
+        "JPY": "1500",
+        "KWD": "1.234",
+    }
+    for v in (found["mer"], found["cac"], found["contribution"], found["roas"][0]["value"]):
+        assert v["reason"] == "No ad spend was recorded for these days."
 
 
 @pytest.mark.integration

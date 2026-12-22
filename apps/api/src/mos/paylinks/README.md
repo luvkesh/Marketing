@@ -48,7 +48,8 @@ code and the QR image is made in process (`segno`).
   attribution and the Money page count it as they count every order. The payment-link
   totals are a view of the same orders: never add them to Sales.
 - A mistake is undone with a reason: the order is refunded in full and the payment leaves
-  the link's total. Its reference stays taken.
+  the link's total. Its reference stays taken. Sales and Money leave it out entirely (no
+  order, no refund, no customer): `mos.commerce.models.counted`.
 - A link's money is `unavailable` until it has a counted payment.
 
 ## Payments Razorpay reports (EP.1 task P.1.4, part 1)

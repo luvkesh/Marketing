@@ -495,7 +495,14 @@ async def test_an_undone_payment_leaves_the_totals_and_refunds_its_order(
         revenue = await commerce.revenue(
             s, UUID(t.brand), NOW - timedelta(days=1), NOW + timedelta(days=1)
         )
-    assert [(r.currency, r.net_minor) for r in revenue] == [("INR", 20_000)]
+        listed = await commerce.orders(
+            s, UUID(t.brand), NOW - timedelta(days=1), NOW + timedelta(days=1)
+        )
+    # An undone payment was never a sale: no order, no refund (not a customer's refund).
+    assert [(r.currency, r.orders, r.net_minor, r.refunded_minor) for r in revenue] == [
+        ("INR", 1, 20_000, 0)
+    ]
+    assert [o.id for o in listed] == [UUID(kept["order_id"])]
 
 
 async def test_the_summary_adds_up_links_in_a_window_and_is_unavailable_without_payments(

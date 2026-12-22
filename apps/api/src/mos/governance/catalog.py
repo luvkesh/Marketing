@@ -235,6 +235,8 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             "objectives.write",
             needs_integration=False,
             allow_from_level=5,
+            # The strategy belongs to no channel.
+            channels=frozenset(),
         ),
         ActionType(
             "calendar.revise_future",
@@ -242,6 +244,8 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             _PUBLISH,
             needs_integration=False,
             routine_only=True,
+            # None on purpose: each request carries its calendar entry's channel
+            # (planning/proposals.py), so that channel's setting does apply to it.
         ),
         # A month of calendar entries from the CMO planner's plan (backlog 3.4.3). Internal,
         # but a whole month at once: a person approves it below L5.
@@ -272,6 +276,7 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             "approvals.decide",
             needs_integration=False,
             always_human=True,
+            channels=_EMAIL,
         ),
         # The same digest as one WhatsApp template message from the product's own number
         # (backlog I.1.4). The product pays for it, so it spends none of the brand's money.
@@ -281,6 +286,7 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             "approvals.decide",
             needs_integration=False,
             always_human=True,
+            channels=_WHATSAPP,
         ),
         ActionType(
             "integration.connect",

@@ -100,3 +100,26 @@ export const TOOL_KIND: Record<string, string> = {
   video: "Video",
   stock: "Free stock library",
 };
+
+/** Text that is only a pasted link, with no words of its own. */
+export const isBareLink = (text: string): boolean => /^(?:https?:\/\/|www\.)\S+$/i.test(text.trim());
+
+/**
+ * What a new post made from an inspiration starts as being about: the inspiration's own words,
+ * or what to take from it when its title is only a link (a link says nothing a post can be about).
+ */
+export function topicFrom(inspiration: { title: string; note?: string | null }): string {
+  const words = isBareLink(inspiration.title) ? (inspiration.note ?? "") : inspiration.title;
+  return words.trim().slice(0, 300);
+}
+
+/** The day after a YYYY-MM-DD day: the day a new post is planned for unless another is chosen. */
+export function dayAfter(day: string): string {
+  const next = new Date(`${day}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+}
+
+/** The number a post made straight from the Studio is judged by, as posts from a photo are. */
+export const NEW_POST_KPI = "er_impressions";
+

@@ -14,7 +14,7 @@
   background: var(--mos-tile, #8e8e93);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 6px 14px -8px rgb(0 0 0 / 0.45);
+    0 4px 8px -5px rgb(0 0 0 / 0.45);
 }
 /* A black or white tile keeps a hairline edge, so it never melts into a page of its own colour. */
 .mos-brand-tile-edge {

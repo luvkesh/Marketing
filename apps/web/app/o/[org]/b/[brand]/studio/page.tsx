@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import { PenLine } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +11,7 @@ import { InspirationDrop } from "@/components/inspiration-drop";
 import { PollRefresh } from "@/components/poll-refresh";
 import { picturesFor } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
-import { placement } from "@/lib/calendar";
+import { channelLabel, formatLabel, placement, todayIn } from "@/lib/calendar";
 import {
   AUTO_BUSY,
   autoStage,
@@ -23,7 +23,9 @@ import {
   SOURCES,
   TOOL_KIND,
   TOOL_STATE,
+  dayAfter,
   placeLabel,
+  topicFrom,
 } from "@/lib/inspirations";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
@@ -41,6 +43,7 @@ import {
   removeInspiration,
   startAutoPost,
   startBrief,
+  startNewAutoPost,
 } from "./actions";
 
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -50,14 +53,23 @@ const MAX_BYTES = 25 * 1024 * 1024;
  * asking it for the next post with the inspirations it must cover, what the app caught, the
  * AI tools it works with, and last, writing a brief by hand.
  */
-export default async function Studio({ params }: { params: Promise<{ org: string; brand: string }> }) {
+export default async function Studio({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ make?: string | string[] }>;
+}) {
   const { org, brand } = await params;
+  // ?make=<inspiration id> or ?make=new: a post that is not on the calendar yet.
+  const asked = (await searchParams).make;
+  const make = Array.isArray(asked) ? asked[0] : asked;
   const base = `/o/${org}/b/${brand}/studio`;
   const assetsBase = `/o/${org}/b/${brand}/assets`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
-  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me, publications, formats] = await Promise.all([
+  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me, publications, formats, objectives, channels, brandRow] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
@@ -91,12 +103,17 @@ export default async function Studio({ params }: { params: Promise<{ org: string
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/format-limits", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then((r) => data(r)),
   ]);
   // What Publishing says about each calendar entry's post, so an approved post that is
   // already scheduled or out says so instead of "Ready to schedule".
   const posted = postMarks(publications);
   // People who only read or approve see what is being made, without the forms that make it.
   const canWrite = can(roleIn(me, org), "creative.write");
+  // A new post is planned on the calendar first, which is for roles that plan.
+  const canPlan = canWrite && can(roleIn(me, org), "planning.write");
   const briefs = byAttention(allBriefs);
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
@@ -114,6 +131,11 @@ export default async function Studio({ params }: { params: Promise<{ org: string
   const kept = new Set(inspirations.map((i) => i.caught_ref).filter(Boolean));
   const scouting = scout.latest !== null && ["requested", "scouting"].includes(scout.latest.status);
   const working = autoPosts.some((p) => AUTO_BUSY.has(p.stage)) || scouting;
+  // The Make card plans a new post when one was asked for (from an inspiration's "Make a
+  // post", or "a new post"), or when the calendar has no post left to make.
+  const from = inspirations.find((i) => i.id === make);
+  const newPost = canPlan && (make !== undefined || open.length === 0);
+  const goals = objectives.filter((o) => o.status === "active");
 
   return (
     <>
@@ -199,7 +221,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                         <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
                           Covers:
                           {p.inspirations.map((i) => (
-                            <Badge key={i.id} tone="info">
+                            <Badge key={i.id} tone="info" wrap>
                               {i.title}
                             </Badge>
                           ))}
@@ -283,7 +305,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
         </section>
 
         {canWrite ? (
-        <Card className="self-start">
+        <Card className="self-start scroll-mt-24" id="make-a-post">
           <div className="mb-3 flex items-center gap-3">
             <Art name="sparkles" size={48} />
             <div>
@@ -291,7 +313,93 @@ export default async function Studio({ params }: { params: Promise<{ org: string
               <p className="text-[13px] text-fg-muted">Your AI team drafts the brief, writes the post and checks it. You approve.</p>
             </div>
           </div>
-          {open.length === 0 ? (
+          {newPost ? (
+            goals.length === 0 ? (
+              <InlineAlert tone="info" title="Set a goal first">
+                Every post works toward one of your goals.{" "}
+                <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/objectives`}>
+                  Add a goal
+                </Link>
+              </InlineAlert>
+            ) : (
+              <ActionForm
+                key={from?.id ?? "new"}
+                action={startNewAutoPost.bind(null, org, brand)}
+                submitLabel="Make it for me"
+                pendingLabel="Asking…"
+              >
+                {from ? (
+                  <p className="text-[13px] text-fg-muted wrap-anywhere" data-testid="make-from">
+                    From your inspiration: <span className="font-medium text-fg">{from.title}</span>
+                  </p>
+                ) : null}
+                <Field id="new-topic" label="What is the post about?">
+                  <Input id="new-topic" name="topic" required maxLength={300} defaultValue={from ? topicFrom(from) : ""} />
+                </Field>
+                <Field id="new-placement" label="Where does it go?">
+                  <Select id="new-placement" name="placement" required defaultValue="">
+                    <option value="" disabled>
+                      Choose…
+                    </option>
+                    {channels.map((c) => (
+                      <optgroup key={c.channel} label={channelLabel(c.channel)}>
+                        {c.formats.map((f) => (
+                          <option key={f} value={`${c.channel}/${f}`}>
+                            {channelLabel(c.channel)} {formatLabel(f).toLowerCase()}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </Select>
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field id="new-date" label="Day">
+                    <Input id="new-date" name="date" type="date" required defaultValue={dayAfter(todayIn(brandRow.timezone))} />
+                  </Field>
+                  <Field id="new-time" label="Time">
+                    <Input id="new-time" name="time" type="time" required defaultValue="10:00" />
+                  </Field>
+                </div>
+                <Field id="new-goal" label="Which goal is it for?">
+                  <Select id="new-goal" name="objective_id" required defaultValue={goals[0]?.id}>
+                    {goals.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field id="new-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it. A price, a discount or another number must already be one of your approved statements.">
+                  <Input id="new-say" name="say" maxLength={300} />
+                </Field>
+                {inspirations.length > 0 ? (
+                  <fieldset className="flex min-w-0 flex-col gap-1.5">
+                    <legend className="mb-1 text-[13px] font-medium">Make it cover (up to five)</legend>
+                    {inspirations.slice(0, 12).map((i) => (
+                      <label key={i.id} className="flex items-start gap-2 text-[13px]">
+                        <input type="checkbox" name="inspiration_ids" value={i.id} defaultChecked={i.id === from?.id} />
+                        <span className="min-w-0 wrap-anywhere">
+                          {i.title} <span className="text-fg-muted">({i.source_label})</span>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                ) : null}
+                <p className="text-[13px] text-fg-muted">
+                  It goes on your calendar for that day.
+                  {open.length > 0 ? (
+                    <>
+                      {" "}
+                      <Link className="text-accent hover:underline" href={`${base}#make-a-post`}>
+                        Pick a post from your calendar instead
+                      </Link>
+                      .
+                    </>
+                  ) : null}
+                </p>
+              </ActionForm>
+            )
+          ) : open.length === 0 ? (
             <p className="text-[13px] text-fg-muted">
               Every post on your calendar for the next six months is already being made.{" "}
               <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/calendar/month-plan`}>
@@ -314,12 +422,12 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                 <Input id="auto-say" name="say" maxLength={300} />
               </Field>
               {inspirations.length > 0 ? (
-                <fieldset className="flex flex-col gap-1.5">
+                <fieldset className="flex min-w-0 flex-col gap-1.5">
                   <legend className="mb-1 text-[13px] font-medium">Make it cover (up to five)</legend>
                   {inspirations.slice(0, 12).map((i) => (
                     <label key={i.id} className="flex items-start gap-2 text-[13px]">
                       <input type="checkbox" name="inspiration_ids" value={i.id} />
-                      <span>
+                      <span className="min-w-0 wrap-anywhere">
                         {i.title} <span className="text-fg-muted">({i.source_label})</span>
                       </span>
                     </label>
@@ -328,6 +436,15 @@ export default async function Studio({ params }: { params: Promise<{ org: string
               ) : (
                 <p className="text-[13px] text-fg-muted">Add inspirations below, and your AI team will make the post cover them.</p>
               )}
+              {canPlan ? (
+                <p className="text-[13px] text-fg-muted">
+                  Not on your calendar yet?{" "}
+                  <Link className="text-accent hover:underline" href={`${base}?make=new#make-a-post`}>
+                    Make a new post
+                  </Link>
+                  .
+                </p>
+              ) : null}
             </ActionForm>
           )}
         </Card>
@@ -352,10 +469,10 @@ export default async function Studio({ params }: { params: Promise<{ org: string
             }}
           />
           <ActionForm action={addInspiration.bind(null, org, brand)} submitLabel="Add it" resetOnSuccess variant="secondary">
-            <Field id="inspo-title" label="A link or an idea">
+            <Field id="inspo-title" label="Your idea" hint="In a few words. A link goes in the next field.">
               <Input id="inspo-title" name="title" maxLength={200} required placeholder="A GTA 6 style meme" />
             </Field>
-            <Field id="inspo-url" label="Link (optional)" hint="A post, a reel or a page.">
+            <Field id="inspo-url" label="Link (optional)" hint="A post, a reel or a page to take after.">
               <Input id="inspo-url" name="url" type="url" maxLength={2000} placeholder="https://" />
             </Field>
             <Field id="inspo-source" label="Where it comes from">
@@ -400,12 +517,21 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                     </a>
                   ) : null}
                   {canWrite ? (
-                    <ActionForm
-                      action={removeInspiration.bind(null, org, brand, i.id)}
-                      submitLabel="Remove"
-                      pendingLabel="Removing…"
-                      variant="secondary"
-                    />
+                    <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
+                      {canPlan ? (
+                        <Button asChild>
+                          <Link href={`${base}?make=${i.id}#make-a-post`} aria-label={`Make a post from ${i.title}`}>
+                            Make a post
+                          </Link>
+                        </Button>
+                      ) : null}
+                      <ActionForm
+                        action={removeInspiration.bind(null, org, brand, i.id)}
+                        submitLabel="Remove"
+                        pendingLabel="Removing…"
+                        variant="secondary"
+                      />
+                    </div>
                   ) : null}
                 </li>
               );

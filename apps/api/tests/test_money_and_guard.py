@@ -113,8 +113,13 @@ def test_a_budget_refusal_reads_in_plain_words() -> None:
     b = Budget(name="Paid media", limit_minor=5_000_000, currency="INR")
     window = periods.Window(date(2026, 11, 22), date(2027, 2, 21))
     assert refused_text(b, window, 6_000_000, 2_750_000, more=False) == (
+        "the hard budget “Paid media” is already ₹10,000.00 over its limit of ₹50,000.00 "
+        "for 22 Nov 2026 to 20 Feb 2027; this could spend ₹27,500.00"
+    )
+    # Used to the limit exactly: nothing left, not over.
+    assert refused_text(b, window, 5_000_000, 1, more=False) == (
         "the hard budget “Paid media” has ₹0.00 of ₹50,000.00 left for "
-        "22 Nov 2026 to 20 Feb 2027; this could spend ₹27,500.00"
+        "22 Nov 2026 to 20 Feb 2027; this could spend ₹0.01"
     )
     one_day = periods.Window(date(2026, 12, 23), date(2026, 12, 24))
     assert refused_text(b, one_day, 4_000_000, 2_000_000, more=True) == (

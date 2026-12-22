@@ -11,8 +11,11 @@ model::
      "per_day_minor": 200000, "per_month_minor": 3040000}
 
 ``total_minor`` is required: nothing spends without a most-it-can-cost. The days are the
-platform account's, in its time zone; a budget kept in another zone counts a day more on
-each side, since a platform day then touches two of its days.
+platform account's, in its time zone. A budget kept in another zone converts its window to
+the account's zone with the real offset between the two (``days_touched``): a window counts
+every platform day that shares a moment with it, so an account day that straddles two of
+the budget's days counts whole in both (a safe upper bound), and a day it cannot touch
+counts in neither.
 
 A change to a running campaign (``ads.budget_change``) states the most the campaign can
 spend from its ``first_day`` on, under the new budget, and ``replaces_from``: the first
@@ -25,8 +28,9 @@ whole campaign, so its new reservation covers every day and replaces from the fi
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from mos.budget import periods
 from mos.budget.models import MAX_LIMIT_MINOR
@@ -73,10 +77,9 @@ class Exposure:
 
     def most_in(self, window: periods.Window, time_zone: str) -> int:
         """The most this could spend in a budget's window (kept in ``time_zone``)."""
-        start, end = self.first_day, self.last_day + timedelta(days=1)
-        if time_zone != self.time_zone:
-            start, end = start - timedelta(days=1), end + timedelta(days=1)
-        lo, hi = max(start, window.start), min(end, window.end)
+        w_start, w_end = days_touched(window.start, window.end, time_zone, self.time_zone)
+        lo = max(self.first_day, w_start)
+        hi = min(self.last_day + timedelta(days=1), w_end)
         if lo >= hi:
             return 0
         bounds = [self.total_minor]
@@ -85,6 +88,24 @@ class Exposure:
         if self.per_month_minor is not None:
             bounds.append(self.per_month_minor * _months(lo, hi))
         return min(bounds)
+
+
+def _instant(day: date, zone: str) -> datetime:
+    return datetime.combine(day, time(), tzinfo=ZoneInfo(zone))
+
+
+def days_touched(start: date, end: date, from_zone: str, to_zone: str) -> tuple[date, date]:
+    """The days of ``to_zone`` (``[first, end)``) that share a moment with the days
+    ``[start, end)`` of ``from_zone``: the real offset between the zones, at those days."""
+    if from_zone == to_zone:
+        return start, end
+    try:
+        lo = _instant(start, from_zone).astimezone(ZoneInfo(to_zone)).date()
+        last = (_instant(end, from_zone) - timedelta(microseconds=1)).astimezone(ZoneInfo(to_zone))
+        return lo, last.date() + timedelta(days=1)
+    except OverflowError:
+        # At the edge of the calendar: every day, never fewer than are touched.
+        return date.min, date.max
 
 
 def _months(start: date, end: date) -> int:

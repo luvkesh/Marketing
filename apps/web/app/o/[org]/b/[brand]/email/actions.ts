@@ -120,6 +120,13 @@ export async function cancelCampaign(
   // Refused or not, the page reloads: a refusal usually means the campaign moved on.
   revalidatePath(`${root(org, brand)}/${campaign}`);
   revalidatePath(root(org, brand));
-  if (result.error) return problem(result.error);
+  if (result.error) {
+    // The cancel card goes with the reload once the campaign has finished, so the page says
+    // it instead of a form that is no longer there (?done=finished).
+    if (isProblem(result.error) && result.error.code === "not_cancellable") {
+      redirect(`${root(org, brand)}/${campaign}?done=finished`);
+    }
+    return problem(result.error);
+  }
   redirect(`${root(org, brand)}/${campaign}?done=${draft ? "discarded" : "cancelled"}`);
 }

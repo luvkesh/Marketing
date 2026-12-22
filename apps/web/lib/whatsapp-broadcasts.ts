@@ -37,6 +37,26 @@ export const broadcastStatus = (status: string): { label: string; tone: Tone } =
 /** Statuses the workflow is still working on. */
 export const IN_FLIGHT: ReadonlySet<string> = new Set(["queued", "awaiting_approval", "sending"]);
 
+/**
+ * The answer to Cancel, from the page's `?done=`: the cancel card leaves with the reload once
+ * the broadcast is cancelled or finished, so the page says what happened. Only while it is
+ * still true: a stale link says nothing.
+ */
+export function broadcastDone(
+  value: string | string[] | undefined,
+  status: string,
+): { tone: "success" | "info"; text: string } | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (v === "discarded" && status === "cancelled") return { tone: "success", text: "Draft cancelled. It will not be sent." };
+  if (v === "cancelled" && status === "cancelled") {
+    return { tone: "success", text: "Cancelled. People not reached yet are skipped." };
+  }
+  if (v === "finished" && status !== "draft" && !IN_FLIGHT.has(status)) {
+    return { tone: "info", text: "This broadcast had already finished, so there was nothing to cancel. Below is where it stands." };
+  }
+  return null;
+}
+
 /** A template a broadcast can use: made here from approved content, approved by Meta. */
 export const broadcastable = (t: Template): boolean =>
   t.adaptation_id !== null && t.status === "approved" && (t.category === "MARKETING" || t.category === "UTILITY");

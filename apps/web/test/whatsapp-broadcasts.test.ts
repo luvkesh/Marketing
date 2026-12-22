@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   broadcastable,
+  broadcastDone,
   broadcastStatus,
   costLine,
   countedNote,
@@ -111,5 +112,17 @@ describe("whatsapp broadcasts", () => {
     expect(metaError("Refused: rate limit")).toBe("Refused: rate limit");
     expect(metaError(null)).toBeNull();
     expect(metaError("")).toBeNull();
+  });
+
+  it("says what Cancel did once the cancel card has gone, only while it is true", () => {
+    expect(broadcastDone("discarded", "cancelled")?.text).toBe("Draft cancelled. It will not be sent.");
+    expect(broadcastDone(["cancelled"], "cancelled")?.text).toMatch(/^Cancelled/);
+    expect(broadcastDone("finished", "sent")).toEqual({
+      tone: "info",
+      text: "This broadcast had already finished, so there was nothing to cancel. Below is where it stands.",
+    });
+    expect(broadcastDone("finished", "sending")).toBeNull();
+    expect(broadcastDone("cancelled", "draft")).toBeNull();
+    expect(broadcastDone(undefined, "sent")).toBeNull();
   });
 });

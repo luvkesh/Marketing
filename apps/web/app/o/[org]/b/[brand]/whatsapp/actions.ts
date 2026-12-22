@@ -129,9 +129,13 @@ export async function cancelBroadcast(
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/cancel", {
     params: { path: { org_id: org, brand_id: brand, broadcast_id: broadcast } },
   });
-  // Refused or not, the page reloads: a refusal usually means the broadcast moved on.
+  // Refused or not, the page reloads: a refusal usually means the broadcast moved on. The
+  // cancel card goes with it, so the page itself says what happened (?done=).
   revalidatePath(here);
   revalidatePath(broadcastsRoot(org, brand));
-  if (result.error) return broadcastProblem(result.error);
-  return { ok: draft ? "Draft cancelled. It will not be sent." : "Cancelled. People not reached yet are skipped." };
+  if (result.error) {
+    if (isProblem(result.error) && result.error.code === "not_cancellable") redirect(`${here}?done=finished`);
+    return broadcastProblem(result.error);
+  }
+  redirect(`${here}?done=${draft ? "discarded" : "cancelled"}`);
 }

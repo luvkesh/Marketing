@@ -77,6 +77,7 @@ export function campaignDone(
   if (v === "approval") return "Waiting for approval: it is sent once someone approves it.";
   if (v === "cancelled") return "Cancelled. Recipients not reached yet are skipped.";
   if (v === "discarded") return "Draft cancelled. It will not be sent.";
+  if (v === "finished") return "This campaign had already finished, so there was nothing to cancel. Below is where it stands.";
   return null;
 }
 
@@ -159,6 +160,8 @@ function doneStillTrue(
   if (v === "scheduled") return waitingForTime(row, now);
   if (v === "approval") return row.status === "awaiting_approval";
   if (v === "cancelled" || v === "discarded") return row.status === "cancelled";
+  // A cancel that came too late: true while the campaign still cannot be cancelled.
+  if (v === "finished") return !cancellable(row.status);
   return false;
 }
 

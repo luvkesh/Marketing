@@ -1,11 +1,11 @@
-"""The Academy (``mos.academy``): the course with each lesson's video, the explainer videos,
-and what the signed-in person has finished. Reading needs ``brand.read``; a person marks
-only their own progress."""
+"""The Academy (``mos.academy``): the courses, chapter by chapter, with each lesson's video and
+its place in the course, the explainer videos, and what the signed-in person has finished and
+should open next. Reading needs ``brand.read``; a person marks only their own progress."""
 
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel
 
 from mos.academy import course
@@ -50,14 +50,44 @@ class LessonOut(BaseModel):
     tags: list[str]
     video: VideoSummary | None
     finished_at: datetime | None
+    # Its place in its course, counted from 1: "lesson 7 of 48".
+    position: int
+    # Whether it is a class as well as a video (a challenge, a brief for the AI, checks and
+    # practice): GET /academy/lessons/{id} carries them.
+    has_workbook: bool
 
 
-class ModuleOut(BaseModel):
+class CourseChapterOut(BaseModel):
     id: str
+    # Counted from 1 within the course.
+    number: int
     title: str
     summary: str
     icon: str
     lessons: list[LessonOut]
+
+
+class LessonRef(BaseModel):
+    """A pointer to a lesson: enough to offer it as the next thing to open."""
+
+    id: str
+    title: str
+    position: int
+    chapter: int
+    chapter_title: str
+    has_video: bool
+
+
+class CourseOut(BaseModel):
+    id: str
+    title: str
+    summary: str
+    chapters: list[CourseChapterOut]
+    finished: int
+    total: int
+    # Where to continue: the first lesson not finished that can be opened. Null once the
+    # course is finished, or while none of what is left can be opened yet.
+    next_lesson: LessonRef | None
 
 
 class TagOut(BaseModel):
@@ -80,7 +110,7 @@ class GuideOut(BaseModel):
 
 
 class AcademyOut(BaseModel):
-    modules: list[ModuleOut]
+    courses: list[CourseOut]
     levels: list[str]
     tags: list[TagOut]
     paths: list[PathOut]
@@ -111,6 +141,44 @@ class VideoOut(BaseModel):
     chapters: list[ChapterOut]
 
 
+class WorkbookOut(BaseModel):
+    # The language the four texts are in: the one asked for, or "en" when the lesson is
+    # not written in it.
+    language: str
+    challenge: str
+    brief: str
+    review: list[str]
+    practice: str
+
+
+class CourseRef(BaseModel):
+    id: str
+    title: str
+    finished: int
+    total: int
+    chapters: int
+
+
+class ChapterRef(BaseModel):
+    id: str
+    number: int
+    title: str
+    icon: str
+
+
+class LessonPageOut(BaseModel):
+    """One lesson as a class: where it sits, its video once made, its workbook, and the
+    lessons before and after it."""
+
+    lesson: LessonOut
+    course: CourseRef
+    chapter: ChapterRef
+    workbook: WorkbookOut | None
+    video: VideoOut | None
+    previous: LessonRef | None
+    next: LessonRef | None
+
+
 class FinishedOut(BaseModel):
     item: str
     finished_at: datetime | None
@@ -133,66 +201,49 @@ def _explainers(manifest: Manifest) -> dict[str, dict[str, Any]]:
     return {k: v for k, v in manifest.videos.items() if v.get("kind") == "explainer"}
 
 
-@router.get("", response_model=AcademyOut)
-async def get_academy(s: Read, maker: Maker, videos: Videos) -> Any:
-    """Every module and lesson in order, each with its video when it has been made, the
-    explainer videos, and what this person has finished."""
-    manifest = await videos.manifest()
-    async with tenant_session(s.ctx, maker) as session:
-        done = await progress.finished(session, s.ctx)
-    modules = []
-    for m in course.modules():
-        lessons = []
-        for lesson in m.lessons:
-            v = manifest.videos.get(lesson.video_id)
-            lessons.append(
-                LessonOut(
-                    id=lesson.id,
-                    title=lesson.title,
-                    summary=lesson.summary,
-                    try_segment=lesson.try_segment,
-                    level=lesson.level,
-                    tags=list(lesson.tags),
-                    video=await _summary(videos, v) if v else None,
-                    finished_at=done.get(lesson.id),
-                )
-            )
-        modules.append(
-            ModuleOut(id=m.id, title=m.title, summary=m.summary, icon=m.icon, lessons=lessons)
-        )
-    guides = [
-        GuideOut(
-            item=f"video:{vid}",
-            video=await _summary(videos, v),
-            finished_at=done.get(f"video:{vid}"),
-        )
-        for vid, v in sorted(_explainers(manifest).items())
-    ]
-    items = course.lesson_ids() | {g.item for g in guides}
-    outline = course.course()
-    return AcademyOut(
-        modules=modules,
-        levels=list(course.LEVELS),
-        tags=[TagOut(id=t.id, label=t.label, aliases=list(t.aliases)) for t in outline.tags],
-        paths=[
-            PathOut(id=p.id, title=p.title, summary=p.summary, lessons=list(p.lessons))
-            for p in outline.paths
-        ],
-        guides=guides,
-        finished=len(items & set(done)),
-        total=len(items),
-        videos_unavailable=manifest.unavailable,
+def _filmed(manifest: Manifest) -> frozenset[str]:
+    """The ids of the lessons whose video has been made."""
+    return frozenset(
+        lesson.id
+        for m in course.modules()
+        for lesson in m.lessons
+        if lesson.video_id in manifest.videos
     )
 
 
-@router.get("/videos/{video_id}", response_model=VideoOut)
-async def get_video(video_id: str, s: Read, videos: Videos) -> Any:
-    """One video with a short-lived link per language to the film, its subtitles and its
-    chapter marks. 404 until the video has been made."""
-    _ = s
-    v = (await videos.manifest()).videos.get(video_id)
-    if v is None:
-        raise not_found("video")
+async def _lesson(
+    videos: GuideVideos, manifest: Manifest, place: course.Place, done: dict[str, datetime]
+) -> LessonOut:
+    lesson = place.lesson
+    v = manifest.videos.get(lesson.video_id)
+    return LessonOut(
+        id=lesson.id,
+        title=lesson.title,
+        summary=lesson.summary,
+        try_segment=lesson.try_segment,
+        level=lesson.level,
+        tags=list(lesson.tags),
+        video=await _summary(videos, v) if v else None,
+        finished_at=done.get(lesson.id),
+        position=place.position,
+        has_workbook=lesson.workbook is not None,
+    )
+
+
+def _ref(place: course.Place | None, filmed: frozenset[str]) -> LessonRef | None:
+    if place is None:
+        return None
+    return LessonRef(
+        id=place.lesson.id,
+        title=place.lesson.title,
+        position=place.position,
+        chapter=place.chapter,
+        chapter_title=place.module.title,
+        has_video=place.lesson.id in filmed,
+    )
+
+
+async def _video(videos: GuideVideos, v: dict[str, Any]) -> VideoOut:
     path = v["path"]
     tracks = [
         TrackOut(
@@ -209,6 +260,138 @@ async def get_video(video_id: str, s: Read, videos: Videos) -> Any:
     ]
     chapters = [ChapterOut(title=c["title"], start=c["start"]) for c in v.get("chapters", [])]
     return VideoOut(summary=await _summary(videos, v), tracks=tracks, chapters=chapters)
+
+
+@router.get("", response_model=AcademyOut)
+async def get_academy(s: Read, maker: Maker, videos: Videos) -> Any:
+    """Every course with its chapters and lessons in order, each lesson with its place in
+    the course and its video when it has been made; per course, how much this person has
+    finished and the lesson to continue with; and the explainer videos."""
+    manifest = await videos.manifest()
+    async with tenant_session(s.ctx, maker) as session:
+        done = await progress.finished(session, s.ctx)
+    filmed = _filmed(manifest)
+    courses = []
+    for c in course.courses():
+        chapters: dict[str, CourseChapterOut] = {}
+        for place in c.places:
+            m = place.module
+            chapter = chapters.setdefault(
+                m.id,
+                CourseChapterOut(
+                    id=m.id,
+                    number=place.chapter,
+                    title=m.title,
+                    summary=m.summary,
+                    icon=m.icon,
+                    lessons=[],
+                ),
+            )
+            chapter.lessons.append(await _lesson(videos, manifest, place, done))
+        courses.append(
+            CourseOut(
+                id=c.id,
+                title=c.title,
+                summary=c.summary,
+                chapters=list(chapters.values()),
+                finished=len(c.lesson_ids & set(done)),
+                total=len(c.places),
+                next_lesson=_ref(course.next_unfinished(c, set(done), filmed), filmed),
+            )
+        )
+    guides = [
+        GuideOut(
+            item=f"video:{vid}",
+            video=await _summary(videos, v),
+            finished_at=done.get(f"video:{vid}"),
+        )
+        for vid, v in sorted(_explainers(manifest).items())
+    ]
+    items = course.lesson_ids() | {g.item for g in guides}
+    outline = course.outline()
+    return AcademyOut(
+        courses=courses,
+        levels=list(course.LEVELS),
+        tags=[TagOut(id=t.id, label=t.label, aliases=list(t.aliases)) for t in outline.tags],
+        paths=[
+            PathOut(id=p.id, title=p.title, summary=p.summary, lessons=list(p.lessons))
+            for p in outline.paths
+        ],
+        guides=guides,
+        finished=len(items & set(done)),
+        total=len(items),
+        videos_unavailable=manifest.unavailable,
+    )
+
+
+@router.get("/lessons/{lesson_id}", response_model=LessonPageOut)
+async def get_lesson(
+    lesson_id: str,
+    s: Read,
+    maker: Maker,
+    videos: Videos,
+    lang: Annotated[
+        str | None,
+        Query(
+            max_length=16,
+            description="The language to read the workbook in, such as hi or hi-IN. "
+            "English when the lesson is not written in it.",
+        ),
+    ] = None,
+) -> Any:
+    """One lesson as a class: its place in the course ("lesson 7 of 48, chapter 4"), its
+    video with short-lived links once it has been made (null until then), its workbook in
+    the language asked for, and the lessons before and after it that can be opened."""
+    found = course.find(lesson_id)
+    if found is None:
+        raise not_found("academy lesson")
+    c, place = found
+    manifest = await videos.manifest()
+    async with tenant_session(s.ctx, maker) as session:
+        done = await progress.finished(session, s.ctx)
+    filmed = _filmed(manifest)
+    before, after = course.neighbours(c, place, filmed)
+    book = place.lesson.workbook.said(lang) if place.lesson.workbook else None
+    v = manifest.videos.get(place.lesson.video_id)
+    return LessonPageOut(
+        lesson=await _lesson(videos, manifest, place, done),
+        course=CourseRef(
+            id=c.id,
+            title=c.title,
+            finished=len(c.lesson_ids & set(done)),
+            total=len(c.places),
+            chapters=len(c.modules),
+        ),
+        chapter=ChapterRef(
+            id=place.module.id,
+            number=place.chapter,
+            title=place.module.title,
+            icon=place.module.icon,
+        ),
+        workbook=WorkbookOut(
+            language=book.language,
+            challenge=book.challenge,
+            brief=book.brief,
+            review=list(book.review),
+            practice=book.practice,
+        )
+        if book
+        else None,
+        video=await _video(videos, v) if v else None,
+        previous=_ref(before, filmed),
+        next=_ref(after, filmed),
+    )
+
+
+@router.get("/videos/{video_id}", response_model=VideoOut)
+async def get_video(video_id: str, s: Read, videos: Videos) -> Any:
+    """One video with a short-lived link per language to the film, its subtitles and its
+    chapter marks. 404 until the video has been made."""
+    _ = s
+    v = (await videos.manifest()).videos.get(video_id)
+    if v is None:
+        raise not_found("video")
+    return await _video(videos, v)
 
 
 @router.put("/finished/{item}", response_model=FinishedOut)

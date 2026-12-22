@@ -23,7 +23,8 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
 from mos.creative import assets, video_cut, video_inspect
-from mos.creative.video_maker_models import VideoProject
+from mos.creative.video_maker import cut_failure
+from mos.creative.video_maker_models import VideoCut, VideoProject
 from mos.creative.video_models import VideoJob
 from mos.creative.video_plan import Storyboard, check, shots
 from mos.model_gateway.media import (
@@ -143,6 +144,22 @@ def test_an_indirect_idea_is_shown_not_said() -> None:
     assert '"Holidays"' in found[0].message
     assert "scene 1, scene 2 and the ending" in found[0].message
     assert '"europ"' not in found[0].message
+    # The words of the video's name are its subject, not the idea: they may be on screen.
+    named = check(twice, target_seconds=13, has_logo=True, subject="Christmas in Europe")
+    found = [f for f in named if f.code == "idea_said_outright"]
+    assert len(found) == 1
+    assert '"Europe"' not in found[0].message
+    assert '"Holidays"' in found[0].message
+    assert "the ending" in found[0].message
+    assert "scene 1" not in found[0].message
+    subject_only = plan(
+        idea="Christmas in Europe",
+        scenes=[{**PLAN["scenes"][0], "on_screen": "Europe glows"}, PLAN["scenes"][1]],
+    )
+    assert "idea_said_outright" not in [
+        f.code for f in check(subject_only, target_seconds=13, has_logo=True,
+                              subject="Christmas themed Europe holidays")
+    ]  # fmt: skip
     direct = plan(inception="direct")
     assert "idea_never_said" in codes(direct)
     said = plan(inception="direct", ending={**PLAN["ending"], "on_screen": "Craft for a lifetime"})
@@ -287,6 +304,15 @@ async def test_an_unreadable_clip_fails_the_cut_with_the_reason() -> None:
     with pytest.raises(video_cut.CutError) as raised:
         await video_cut.cut(board, "square", clips)
     assert raised.value.code == "clip_unreadable"
+
+
+def test_a_size_that_did_not_finish_is_told_in_words() -> None:
+    cut = VideoCut(format="post", error_kind="clip_unreadable")
+    assert cut_failure(cut) == (
+        "The Instagram post size could not be made: one of the made clips could not be read."
+    )
+    assert "could not be cut" in cut_failure(VideoCut(format="reel", error_kind="other"))
+    assert "post" not in cut_failure(VideoCut(format="shorts", error_kind=None)).split(":")[0]
 
 
 # --- the API -------------------------------------------------------------------------------

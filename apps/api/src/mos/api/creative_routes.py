@@ -25,6 +25,8 @@ Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
 
 ImageType = Literal["image/png", "image/jpeg", "image/webp"]
+# A video is uploaded as an MP4 (kind "video"); a picture or a logo as an image.
+UploadType = Literal["image/png", "image/jpeg", "image/webp", "video/mp4"]
 assert set(IMAGE_TYPES) == {"image/png", "image/jpeg", "image/webp"}  # noqa: S101
 Tag = Annotated[str, Field(min_length=1, max_length=50)]
 
@@ -36,17 +38,17 @@ Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 class AssetUploadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: Title
-    kind: Literal["image", "logo"] = "image"
+    kind: Literal["image", "logo", "video"] = "image"
     tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
     filename: str = Field(min_length=1, max_length=255)
-    content_type: ImageType
+    content_type: UploadType = Field(description="An MP4 for a video, else PNG, JPEG or WebP.")
     size_bytes: int = Field(gt=0)
 
 
 class AssetVersionUploadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     filename: str = Field(min_length=1, max_length=255)
-    content_type: ImageType
+    content_type: UploadType
     size_bytes: int = Field(gt=0)
 
 
@@ -202,6 +204,18 @@ class ImageGenerationIn(BaseModel):
             "Add the brand's look (its style and main customers, GET /style) to the prompt "
             "and what its position never shows to the negative prompt."
         ),
+    )
+    model: str | None = Field(
+        default=None,
+        max_length=40,
+        description="A picture choice from GET /media-models (it sets what the picture costs); "
+        "left out, every model in the usual order at the usual price.",
+    )
+    reference_version_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=6,
+        description="The brand's stored pictures to show as they are in the new one (a "
+        "product, a place); only models that take pictures are tried.",
     )
 
 
@@ -480,12 +494,20 @@ async def generate_image(
             card = await brand_card.load(session, s.brand_id)
             prompt = style.with_look(prompt, card.look, MAX_PROMPT)
             negative = style.with_avoid(negative, card.avoid, MAX_PROMPT)
+        references = await generations.references_of(
+            session,
+            store,
+            s.brand_id,
+            body.reference_version_ids,
+            generations.picked_choice(media, body.model, "picture") if media else None,
+        )
         request = ImageRequest(
             prompt=prompt,
             aspect_ratio=body.aspect_ratio,
             negative_prompt=negative,
             seed=body.seed,
             output_format=body.output_format,
+            references=references,
         )
         made = await generations.generate_image(
             session,
@@ -498,6 +520,7 @@ async def generate_image(
             title=body.title,
             tags=body.tags,
             max_cost_nanos=None if body.max_cost_minor is None else body.max_cost_minor * 10**7,
+            choice=body.model,
         )
         out = ImageGenerationOut(
             asset=await _one(session, made.asset),

@@ -19,6 +19,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.creative import inspect as images
 from mos.creative.models import AssetVersion
+from mos.model_gateway.providers.fake_media import tiny_mp4
 from tests.conftest import DbHandles
 from tests.doubles import ScriptedScanner
 from tests.helpers import (
@@ -341,7 +342,9 @@ async def test_limits_kinds_and_sizes(client: AsyncClient, brand: dict[str, str]
     base = {"title": "x", "filename": "x.png", "size_bytes": 10}
     for body, status, code in (
         ({**base, "content_type": "image/svg+xml"}, 422, "validation_failed"),
-        ({**base, "content_type": "image/png", "kind": "video"}, 422, "validation_failed"),
+        ({**base, "content_type": "image/png", "kind": "video"}, 415, "unsupported_type"),
+        ({**base, "content_type": "video/mp4"}, 415, "unsupported_type"),
+        ({**base, "content_type": "image/png", "kind": "template"}, 422, "validation_failed"),
         ({**base, "content_type": "image/png", "size_bytes": 10**12}, 413, "file_too_large"),
         ({**base, "content_type": "image/png", "tags": ["t"] * 21}, 422, "validation_failed"),
         ({**base, "content_type": "image/png", "title": "   "}, 422, "validation_failed"),
@@ -354,6 +357,21 @@ async def test_limits_kinds_and_sizes(client: AsyncClient, brand: dict[str, str]
         f"{b['base']}/asset-versions/{version['id']}/complete", headers=auth(b["owner"])
     )
     assert (again.status_code, again.json()["code"]) == (409, "invalid_state")
+
+
+async def test_a_video_is_uploaded_and_checked_like_a_picture(
+    client: AsyncClient, brand: dict[str, str]
+) -> None:
+    """The Studio's creation box takes videos too: an MP4 is checked from its bytes and
+    kept with its size and length; another file sent as a video is refused."""
+    b = brand
+    clip = tiny_mp4(720, 1280, 5, b"own clip")
+    asset, version = await upload(client, b, clip, "video/mp4", kind="video", title="Our shop")
+    assert asset["kind"] == "video"
+    assert (version["status"], version["detected_type"]) == ("stored", "video/mp4")
+    assert (version["width"], version["height"], version["duration_ms"]) == (720, 1280, 5000)
+    _, fake = await upload(client, b, picture(), "video/mp4", kind="video", title="Not a clip")
+    assert (fake["status"], fake["status_reason"]) == ("rejected", "type_mismatch")
 
 
 async def test_search_archive_and_restore(client: AsyncClient, brand: dict[str, str]) -> None:

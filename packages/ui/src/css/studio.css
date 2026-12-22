@@ -191,3 +191,72 @@ label.mos-inspo:has(input:checked) {
   flex: 1 1 18rem;
   min-width: 0;
 }
+
+/*
+ * The Studio's one creation box (components/create-box.tsx): the files a person added, each
+ * small with a button that takes it out again. A video shows its name on a plain tile, as
+ * the browser cannot always draw its first frame.
+ */
+.mos-create-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.mos-create-file {
+  position: relative;
+  display: flex;
+  width: 5.5rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 12px;
+  color: var(--mos-text-muted);
+}
+.mos-create-file > img,
+.mos-create-file > video,
+.mos-create-file-video {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background: var(--mos-surface-raised);
+}
+.mos-create-file-video {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mos-text-muted);
+}
+.mos-create-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mos-create-file[data-state="sending"] > :first-child {
+  opacity: 0.55;
+}
+.mos-create-file[data-state="failed"] > :first-child {
+  border-color: var(--mos-danger);
+}
+.mos-create-file-remove {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  display: inline-flex;
+  width: 1.6rem;
+  height: 1.6rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
+  background: var(--mos-surface-raised);
+  color: var(--mos-text);
+  box-shadow: var(--mos-lift);
+}
+.mos-create-file-remove:hover {
+  background: var(--mos-surface);
+}
+.mos-create-file-remove:focus-visible {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 2px;
+}

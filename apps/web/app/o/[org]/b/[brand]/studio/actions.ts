@@ -13,6 +13,20 @@ import { selfApproveTicked } from "@/lib/approvals";
 import { entryFields } from "@/lib/calendar";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { withOffset } from "@/lib/publishing";
+import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS } from "@/lib/assets";
+import {
+  allLinks,
+  inspirationCount,
+  isMake,
+  MAX_INSPIRATIONS,
+  MAX_REFERENCES,
+  MAX_WORDS,
+  parseSent,
+  type Sent,
+  startPicture,
+  titleOf,
+  topicOf,
+} from "@/lib/create-box";
 import { isBareLink, isSource, NEW_POST_KPI } from "@/lib/inspirations";
 import { plainFieldNames } from "@/lib/studio";
 
@@ -482,48 +496,6 @@ export async function startAutoPost(org: string, brand: string, _prev: FormState
   return { ok: "Your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post." };
 }
 
-/**
- * A post that is not on the calendar yet, made from an inspiration or an idea. Every post has
- * a place on the calendar, so it is planned there first, then the AI team is asked to make it.
- */
-export async function startNewAutoPost(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const fields = entryFields(form);
-  if (!fields.topic) return { error: "Say what the post is about." };
-  if (!fields.channel || !fields.format) return { error: "Choose where the post goes." };
-  if (!text(form, "date")) return { error: "Choose the day it goes out." };
-  if (!fields.objective_id) return { error: "Choose the goal it is for." };
-  const chosen = form.getAll("inspiration_ids").map(String);
-  if (chosen.length > 5) return { error: "Pick up to five inspirations." };
-  const client = await api(root(org, brand));
-  const planned = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
-    params: { path: path(org, brand) },
-    body: {
-      topic: fields.topic,
-      objective_id: fields.objective_id,
-      kpi_key: NEW_POST_KPI,
-      channel: fields.channel,
-      format: fields.format,
-      planned_local: fields.planned_local,
-      status: "planned",
-    },
-  });
-  if (planned.error) return problemState(planned.error);
-  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
-    params: { path: path(org, brand) },
-    body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen, say: optional(form, "say") },
-  });
-  revalidatePath(`/o/${org}/b/${brand}`, "layout");
-  if (result.error) {
-    const why = problemState(result.error).error ?? "Try again.";
-    return {
-      error: `The post is on your calendar now, but your AI team could not start on it. ${why} Open the Studio again and pick it under "Which post".`,
-    };
-  }
-  return {
-    ok: "It is on your calendar, and your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post.",
-  };
-}
-
 /** The next step of a post the AI team makes, with the pictures ticked for the channel post. */
 export async function proceedAutoPost(
   org: string,
@@ -728,4 +700,183 @@ export async function fixQaFindings(
   if (ai) return { ok: "The AI writer is making the fixes. Your QA team reviews the new version next." };
   const added = result.data.note_ids.length;
   return { ok: added ? `${added} ${added === 1 ? "note" : "notes"} added.` : "These are already in the notes." };
+}
+
+/**
+ * The Studio's one creation box: a post, a picture or a video from the words, the links and
+ * the files (already uploaded and checked) a person gave. Pictures follow the pictures given;
+ * a video starts from the first picture; a post covers the words, the links and the pictures
+ * as inspirations, and goes on the calendar for the day chosen.
+ */
+export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const make = text(form, "make");
+  if (!isMake(make)) return { error: "Choose what to make." };
+  const words = text(form, "words");
+  if (!words) return { error: "Say what you want made." };
+  if (words.length > MAX_WORDS)
+    return {
+      error: `Keep it to ${MAX_WORDS.toLocaleString("en-IN")} characters.`,
+    };
+  const files = form
+    .getAll("files")
+    .map(String)
+    .map(parseSent)
+    .filter((f): f is Sent => f !== null);
+  const links = allLinks(form.getAll("links").map(String), words);
+  const pictures = files.filter((f) => f.kind === "picture");
+  const model = optional(form, "model") ?? undefined;
+  const client = await api(root(org, brand));
+  const title = titleOf(words, make === "video" ? "A video from the Studio" : "A picture from the Studio");
+
+  if (make === "picture") {
+    if (pictures.length > MAX_REFERENCES)
+      return {
+        error: `A picture can follow up to ${MAX_REFERENCES} of your pictures.`,
+      };
+    const ratio = text(form, "aspect_ratio") || "1:1";
+    if (!(ASPECT_RATIOS as readonly string[]).includes(ratio)) return { error: "Choose a shape." };
+    const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/generations", {
+      params: { path: path(org, brand) },
+      body: {
+        title,
+        prompt: words.slice(0, 2000),
+        aspect_ratio: ratio as (typeof ASPECT_RATIOS)[number],
+        seed: 0,
+        output_format: "png",
+        model,
+        reference_version_ids: pictures.map((p) => p.versionId),
+      },
+    });
+    if (result.error) return problemState(result.error);
+    revalidatePath(`/o/${org}/b/${brand}`, "layout");
+    return {
+      ok: result.data.reused
+        ? `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`
+        : `Made "${result.data.asset.title}". It is in your media library once its checks finish.`,
+    };
+  }
+
+  if (make === "video") {
+    const ratio = text(form, "aspect_ratio") || "9:16";
+    const seconds = Number.parseInt(text(form, "seconds") || "5", 10);
+    if (!(VIDEO_RATIOS as readonly string[]).includes(ratio)) return { error: "Choose a shape." };
+    if (!(VIDEO_SECONDS as readonly number[]).includes(seconds)) return { error: "A video is 5 or 9 seconds." };
+    const start = startPicture(files);
+    const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/videos", {
+      params: { path: path(org, brand) },
+      body: {
+        title,
+        prompt: words.slice(0, 2000),
+        aspect_ratio: ratio as (typeof VIDEO_RATIOS)[number],
+        seconds: seconds as (typeof VIDEO_SECONDS)[number],
+        // The model picked sets the size; 720p when none is picked.
+        resolution: "720p",
+        loop: false,
+        model,
+        start_version_id: start?.versionId,
+      },
+    });
+    if (result.error) return problemState(result.error);
+    revalidatePath(`/o/${org}/b/${brand}`, "layout");
+    if (result.data.version)
+      return {
+        ok: `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`,
+      };
+    return {
+      ok: result.data.reused
+        ? `"${result.data.asset.title}" is already being made from the same words.`
+        : `Started "${result.data.asset.title}". A video takes a few minutes; it shows in your media library once it is made and checked.`,
+    };
+  }
+
+  // A post: the words, each link and each picture become inspirations it must cover.
+  const covered = form.getAll("inspiration_ids").map(String).slice(0, 1);
+  if (inspirationCount(words, links.length, pictures.length) + covered.length > MAX_INSPIRATIONS) {
+    return {
+      error: `A post covers up to ${MAX_INSPIRATIONS} things: your words plus up to ${MAX_INSPIRATIONS - 1} links and pictures.`,
+    };
+  }
+  const fields = entryFields(form);
+  if (!fields.channel || !fields.format) return { error: "Choose where the post goes." };
+  if (!text(form, "date")) return { error: "Choose the day it goes out." };
+  if (!fields.objective_id) return { error: "Choose the goal it is for." };
+  const topic = topicOf(words);
+  const chosen: string[] = [...covered];
+  const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+    params: { path: path(org, brand) },
+    body: {
+      kind: "note",
+      source: "own",
+      title: titleOf(words, "What you asked for").slice(0, 200),
+      note: words.slice(0, 1000),
+    },
+  });
+  if (asked.error) return problemState(asked.error);
+  chosen.push(asked.data.id);
+  for (const url of links) {
+    const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+      params: { path: path(org, brand) },
+      body: {
+        kind: "link",
+        source: "own",
+        title: `Link: ${url.replace(/^https?:\/\/(www\.)?/, "")}`.slice(0, 200),
+        url,
+      },
+    });
+    if (r.error) return problemState(r.error);
+    chosen.push(r.data.id);
+  }
+  for (const [n, p] of pictures.entries()) {
+    const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+      params: { path: path(org, brand) },
+      body: {
+        kind: "picture",
+        source: "own",
+        title: pictures.length > 1 ? `Your picture ${n + 1}` : "Your picture",
+        asset_id: p.assetId,
+      },
+    });
+    if (r.error) return problemState(r.error);
+    chosen.push(r.data.id);
+  }
+  const planned = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+    params: { path: path(org, brand) },
+    body: {
+      topic,
+      objective_id: fields.objective_id,
+      kpi_key: NEW_POST_KPI,
+      channel: fields.channel,
+      format: fields.format,
+      planned_local: fields.planned_local,
+      status: "planned",
+    },
+  });
+  if (planned.error) return problemState(planned.error);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
+    params: { path: path(org, brand) },
+    body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen },
+  });
+  revalidatePath(`/o/${org}/b/${brand}`, "layout");
+  if (result.error) {
+    const why = problemState(result.error).error ?? "Try again.";
+    return {
+      error: `The post is on your calendar now, but your AI team could not start on it. ${why} Open the Studio again and pick it under "Which post".`,
+    };
+  }
+  return {
+    ok: "It is on your calendar, and your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post.",
+  };
+}
+
+/** A file put in the creation box is the brand's own to post: its licence says so. */
+export async function markOwned(org: string, brand: string, assetId: string): Promise<string | null> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", {
+    params: { path: { ...path(org, brand), asset_id: assetId } },
+    body: {
+      basis: "owned",
+      scope: "Added in the Studio by a member who said it is the business's own.",
+    },
+  });
+  return result.error ? (problemState(result.error).error ?? "Could not record that it is yours.") : null;
 }

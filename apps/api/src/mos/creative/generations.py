@@ -33,7 +33,17 @@ from mos.core.storage import ObjectStore
 from mos.creative import assets, audio_inspect, licences
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.model_gateway import quota
-from mos.model_gateway.media import ImageRequest, MediaGateway, MediaRoute, SpeechRequest
+from mos.model_gateway.media import (
+    MAX_OBJECT_REFERENCES,
+    MAX_REFERENCE_BYTES,
+    REFERENCE_TYPES,
+    ImageRequest,
+    MediaGateway,
+    MediaRoute,
+    Reference,
+    SpeechRequest,
+)
+from mos.model_gateway.media_choices import MediaChoice, MediaKind
 from mos.model_gateway.types import Attribution
 
 GENERATED_KINDS: Final = ("image", "video", "audio")
@@ -43,6 +53,66 @@ _REFUSALS: Final = {
     "unavailable": (503, "generation_unavailable", "no image provider could answer; try later"),
     "over_budget": (409, "over_budget", "the image costs more than the request's limit"),
 }
+
+
+def picked_choice(media: MediaGateway, key: str | None, kind: MediaKind) -> MediaChoice | None:
+    """The model a person picked, checked: 422 ``model_unavailable`` when it is not one this
+    workspace offers for ``kind``."""
+    if key is None:
+        return None
+    found = next((c for c in media.choices() if c.key == key and c.kind == kind), None)
+    if found is None:
+        raise ProblemError(
+            422, "model_unavailable", f"{key} is not a {kind} model this workspace offers"
+        )
+    return found
+
+
+async def references_of(
+    session: AsyncSession,
+    store: ObjectStore,
+    brand_id: UUID,
+    version_ids: list[UUID],
+    choice: MediaChoice | None,
+) -> tuple[Reference, ...]:
+    """The brand's stored pictures a new picture must show as they are (a product, a
+    place): 404 for a version of another brand, 422 ``reference_unusable`` for one that is
+    not a stored JPEG, PNG or WebP of at most 7 MB, and 422 ``model_takes_no_pictures``
+    when the picked model draws from words only."""
+    ids = list(dict.fromkeys(version_ids))
+    if not ids:
+        return ()
+    if len(ids) > MAX_OBJECT_REFERENCES:
+        raise ProblemError(
+            422, "too_many_references", f"at most {MAX_OBJECT_REFERENCES} pictures to follow"
+        )
+    if choice is not None and not choice.takes_pictures:
+        raise ProblemError(
+            422,
+            "model_takes_no_pictures",
+            f"{choice.label} draws from words only: pick another model to use your pictures",
+        )
+    found: list[Reference] = []
+    for vid in ids:
+        version = await session.get(AssetVersion, vid)
+        if version is None or version.brand_id != brand_id:
+            raise not_found("asset version")
+        if version.status == "duplicate" and version.duplicate_of_id is not None:
+            version = await session.get(AssetVersion, version.duplicate_of_id) or version
+        if (
+            version.status != "stored"
+            or version.detected_type not in REFERENCE_TYPES
+            or version.size_bytes > MAX_REFERENCE_BYTES
+        ):
+            raise ProblemError(
+                422,
+                "reference_unusable",
+                "a picture to follow is a stored JPEG, PNG or WebP of at most 7 MB",
+                {"version_id": str(vid)},
+            )
+        data = await store.read(version.storage_key, MAX_REFERENCE_BYTES)
+        found.append(Reference(data, version.detected_type, "object"))
+    return tuple(found)
 
 
 def inputs_hash(route: MediaRoute, request: ImageRequest) -> str:
@@ -155,6 +225,7 @@ async def generate_image(
     tags: list[str] | None = None,
     max_cost_nanos: int | None = None,
     attribution: Attribution | None = None,
+    choice: str | None = None,
 ) -> Generated:
     """Makes the image as a new version of the asset (or of a new asset named ``title``),
     or returns the brand's version made from the same request. The new version is
@@ -165,7 +236,8 @@ async def generate_image(
             "no_media_provider",
             "image generation is not turned on here (MOS_MEDIA_PROVIDER)",
         )
-    keys = [inputs_hash(route, request) for route in media.routes]
+    picked = picked_choice(media, choice, "picture")
+    keys = [inputs_hash(route, request) for route in media.chosen(list(media.routes), picked)]
     kept = await kept_version(session, brand_id, keys)
     if kept is not None:
         asset = await session.get(CreativeAsset, kept.asset_id)
@@ -189,6 +261,7 @@ async def generate_image(
             request,
             brand_id=brand_id,
             max_cost_nanos=max_cost_nanos,
+            choice=picked,
             **({"attribution": attribution} if attribution is not None else {}),
         )
     except quota.QuotaExceededError as exc:

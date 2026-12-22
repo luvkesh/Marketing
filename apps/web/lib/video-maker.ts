@@ -59,6 +59,7 @@ export const CAMERA_LABEL: Record<Camera, string> = {
 
 export const STATUS_LABEL: Record<VideoProject["status"], string> = {
   draft: "Plan",
+  drafting: "The AI is planning it",
   making: "Being made",
   cutting: "Being cut to size",
   ready: "Ready",
@@ -67,6 +68,7 @@ export const STATUS_LABEL: Record<VideoProject["status"], string> = {
 
 export const STATUS_TONE: Record<VideoProject["status"], "neutral" | "info" | "success" | "danger"> = {
   draft: "neutral",
+  drafting: "info",
   making: "info",
   cutting: "info",
   ready: "success",
@@ -100,6 +102,8 @@ const PACES: Pace[] = ["slow", "comfortable", "fast"];
 const LOOKS: Look[] = ["minimal", "clean", "bold"];
 const FONTS: FontId[] = ["elegant_serif", "editorial_serif", "clean_sans", "bold_display"];
 const PLACES = ["upper", "middle", "lower"] as const;
+const LOGO_ENDS = ["with_words", "upper", "middle", "lower", "none"] as const;
+const LOGO_SIZES = ["small", "medium", "large"] as const;
 export const FORMATS = Object.keys(FORMAT_LABEL) as FormatId[];
 
 /**
@@ -110,7 +114,7 @@ export function storyboardFrom(form: FormData): Storyboard {
   const scenes: Storyboard["scenes"] = [];
   for (let i = 1; i <= SCENE_ROWS; i++) {
     const visual = get(form, `scene${i}_visual`);
-    if (!visual) continue;
+    if (!visual || on(form, `scene${i}_skip`)) continue;
     scenes.push({
       visual,
       on_screen: optional(form, `scene${i}_words`),
@@ -123,6 +127,7 @@ export function storyboardFrom(form: FormData): Storyboard {
       voice: optional(form, `scene${i}_voice`),
     });
   }
+  const logoEnd = pick(get(form, "logo_end"), LOGO_ENDS, "with_words");
   const palette = get(form, "palette")
     .split(/[\s,]+/)
     .filter((c) => /^#[0-9a-fA-F]{6}$/.test(c))
@@ -160,7 +165,9 @@ export function storyboardFrom(form: FormData): Storyboard {
       text_place: "middle",
       use_product_picture: false,
       logo_in_scene: false,
-      logo_reveal: !on(form, "ending_no_logo"),
+      logo_reveal: logoEnd !== "none" && !on(form, "ending_no_logo"),
+      logo_place: logoEnd === "none" ? "with_words" : logoEnd,
+      logo_size: pick(get(form, "logo_size"), LOGO_SIZES, "medium"),
       voice: optional(form, "ending_voice"),
     },
     narration: {
@@ -226,6 +233,8 @@ export function blankPlan(cues: VideoOptions["starting_cues"]): Storyboard {
       use_product_picture: false,
       logo_in_scene: false,
       logo_reveal: true,
+      logo_place: "with_words",
+      logo_size: "medium",
     },
     narration: { language: "en-IN", voice: null, gender: null },
   };

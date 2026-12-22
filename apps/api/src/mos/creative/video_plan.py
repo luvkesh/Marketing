@@ -51,6 +51,11 @@ HookKind = Literal[
 ]
 Camera = Literal["static", "slow_push_in", "pull_back", "pan", "orbit", "handheld", "top_down"]
 TextPlace = Literal["upper", "middle", "lower"]
+# Where the logo sits in the end frame: with the words (above them), or at the top, in the
+# middle or at the bottom of the safe area; and how wide, as a share of the safe width.
+LogoPlace = Literal["with_words", "upper", "middle", "lower"]
+LogoSize = Literal["small", "medium", "large"]
+LOGO_WIDTH: Final[dict[str, float]] = {"small": 0.22, "medium": 1 / 3, "large": 0.5}
 FormatId = Literal["shorts", "reel", "post", "square"]
 Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 
@@ -238,6 +243,8 @@ class Ending(_Strict):
     logo_in_scene: bool = False
     # The brand's logo is revealed as part of the end frame's design, not stamped on.
     logo_reveal: bool = True
+    logo_place: LogoPlace = "with_words"
+    logo_size: LogoSize = "medium"
     voice: str | None = Field(default=None, max_length=300)
 
 
@@ -301,8 +308,9 @@ class Shot:
 
     @property
     def clip_seconds(self) -> int:
-        """The clip it is cut from: the shortest made length that holds it."""
-        return next(s for s in CLIP_SECONDS if s >= self.seconds - 1e-9)
+        """The clip it is cut from: the shortest made length that holds it (the longest for a
+        shot longer than any, which the plan's checks refuse to make)."""
+        return next((s for s in CLIP_SECONDS if s >= self.seconds - 1e-9), CLIP_SECONDS[-1])
 
 
 def shots(board: Storyboard) -> list[Shot]:
@@ -355,7 +363,9 @@ def length(board: Storyboard) -> float:
     return round(sum(s.seconds for s in shots(board)), 2)
 
 
-_WORD = re.compile(r"[\w'\u2019-]+", re.UNICODE)
+# Letters with their combining marks (Indic vowel signs, Arabic harakat), so a Hindi word
+# counts as one word.
+_WORD = re.compile(r"[\w\u0300-\u036f\u064b-\u065f\u0900-\u0dff\u200c\u200d'\u2019-]+", re.UNICODE)
 _EMOJI = re.compile("[\U0001f000-\U0001faff\u2600-\u27bf\u2b00-\u2bff\ufe0f]")
 # Words that carry no idea of their own.
 _STOP: Final = frozenset(
@@ -380,6 +390,11 @@ def _key(word: str) -> str:
     """One word as ``key_words`` keeps it ("" for filler and short words)."""
     low = word.lower()
     return _stem(low) if len(low) >= 4 and low not in _STOP else ""
+
+
+def carries_idea(word: str) -> bool:
+    """Whether a word of the idea carries its meaning (as ``key_words`` keeps them)."""
+    return bool(_key(word))
 
 
 def place_name(where: str) -> str:

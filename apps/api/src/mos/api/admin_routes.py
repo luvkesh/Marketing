@@ -23,13 +23,35 @@ from mos.core.db import OrgContext, set_tenant
 from mos.core.errors import ProblemError
 from mos.measurement.values import MetricValue
 from mos.model_gateway import quota
-from mos.plans import credits
+from mos.plans import credits, price_list, requests
 from mos.plans import service as plans
-from mos.plans.models import Plan
+from mos.plans.models import Plan, PlanRequest
 from mos.platform_admin import events
 from mos.platform_admin import service as platform
 
 router = APIRouter(prefix="/admin/v1", tags=["platform admin"])
+
+
+class AskedPlanOut(BaseModel):
+    plan: str = Field(description="The price list's plan key (growth).")
+    name: str
+    catalogue_key: str = Field(description="The plan to set: the newest price list's version.")
+    billing: Literal["monthly", "yearly"]
+    note: str | None
+    created_at: datetime
+
+
+def _asked(r: PlanRequest) -> AskedPlanOut:
+    prices = price_list.load()
+    found = next((p for p in prices.plans if p.key == r.plan), None)
+    return AskedPlanOut(
+        plan=r.plan,
+        name=found.name if found is not None else r.plan,
+        catalogue_key=prices.catalogue_key(found) if found is not None else r.plan,
+        billing="yearly" if r.billing == "yearly" else "monthly",
+        note=r.note,
+        created_at=r.created_at,
+    )
 
 
 class TenantOut(BaseModel):
@@ -53,6 +75,9 @@ class TenantOut(BaseModel):
     last_activity_at: datetime | None = Field(
         default=None, description="The newest event in its audit log (None: none yet)."
     )
+    plan_request: AskedPlanOut | None = Field(
+        default=None, description="The plan the business asked for on Plan & usage, if open."
+    )
 
 
 class StatusChange(BaseModel):
@@ -60,9 +85,16 @@ class StatusChange(BaseModel):
     reason: str = Field(min_length=3, max_length=500)
 
 
-def _out(t: platform.Tenant, view: platform.Overview | None = None) -> TenantOut:
+def _out(
+    t: platform.Tenant,
+    view: platform.Overview | None = None,
+    asked: dict[UUID, PlanRequest] | None = None,
+) -> TenantOut:
     org = t.organization
     extras: dict[str, Any] = {}
+    request = (asked or {}).get(org.id)
+    if request is not None:
+        extras["plan_request"] = _asked(request)
     if view is not None:
         month = usage.Month.of(datetime.now(UTC))
         spent = view.costs.get(org.id) or {"USD": (0, 0)}
@@ -73,6 +105,7 @@ def _out(t: platform.Tenant, view: platform.Overview | None = None) -> TenantOut
                 for currency, (nanos, calls) in sorted(spent.items())
             ],
             "last_activity_at": view.last_activity.get(org.id),
+            **extras,
         }
     return TenantOut(
         id=org.id,
@@ -94,7 +127,8 @@ async def list_tenants(admin: CurrentAdmin, maker: PlatformMaker) -> list[Tenant
     since = usage.Month.of(datetime.now(UTC)).start
     async with maker() as session, session.begin():
         view = await platform.overview(session, since)
-        return [_out(t, view) for t in await platform.list_tenants(session)]
+        asked = await requests.open_requests(session)
+        return [_out(t, view, asked) for t in await platform.list_tenants(session)]
 
 
 async def _change(
@@ -106,7 +140,8 @@ async def _change(
     async with maker() as session, session.begin():
         # The same plan, cost and last activity as the list shows, not empty fields.
         view = await platform.overview(session, since)
-        return _out(await platform.tenant(session, org_id), view)
+        asked = await requests.open_requests(session)
+        return _out(await platform.tenant(session, org_id), view, asked)
 
 
 @router.post("/tenants/{org_id}/suspend", response_model=TenantOut)
@@ -279,8 +314,9 @@ async def get_tenant(
         invitations = await platform.open_invitations(session, org_id, now)
         status = await plan_usage.status(session, _platform_ctx(org_id), defaults, now)
         history = await platform.plan_history(session, org_id)
+        asked = await requests.open_requests(session)
     return TenantDetailOut(
-        tenant=_out(listed, view),
+        tenant=_out(listed, view, asked),
         legal_name=org.legal_name,
         default_currency=org.default_currency,
         region=org.region,

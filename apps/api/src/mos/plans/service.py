@@ -13,6 +13,7 @@ way, as the model quotas can.
 """
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -22,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.plans.models import DEFAULT_PLAN, OrganizationPlan, Plan
+from mos.plans.models import DEFAULT_PLAN, OrganizationPlan, Plan, PlanRequest
 
 Limit = Literal["seats", "brands", "ai_spend_month_minor", "posts_month"]
 LIMIT_NAMES: dict[Limit, str] = {
@@ -138,6 +139,7 @@ async def assign(
     row = OrganizationPlan(organization_id=org_id, plan_key=plan_key, reason=reason, set_by=admin)
     session.add(row)
     await session.flush()
+    asked = await _close_request(session, org_id, admin)
     ctx = OrgContext(org_id=org_id, actor_type="platform", actor_id=None)
     await audit.record(
         session,
@@ -145,6 +147,27 @@ async def assign(
         "org.plan_set",
         "organization",
         org_id,
-        {"plan": plan_key, "previous": before.plan.key, "reason": reason, "admin": admin},
+        {
+            "plan": plan_key,
+            "previous": before.plan.key,
+            "reason": reason,
+            "admin": admin,
+            "request": str(asked.id) if asked is not None else None,
+        },
     )
+    return row
+
+
+async def _close_request(session: AsyncSession, org_id: UUID, admin: str) -> PlanRequest | None:
+    """The business's open ask for a plan (mos.plans.requests) is done once the operator sets
+    a plan, whichever plan it is: the operator has answered it."""
+    row: PlanRequest | None = await session.scalar(
+        select(PlanRequest).where(
+            PlanRequest.organization_id == org_id, PlanRequest.status == "open"
+        )
+    )
+    if row is None:
+        return None
+    row.status, row.closed_at, row.closed_by = "done", datetime.now(UTC), admin
+    await session.flush()
     return row

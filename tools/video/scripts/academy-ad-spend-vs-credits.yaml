@@ -34,14 +34,17 @@ chapters:
             accent: { en: "nothing added by us", hi: "हम उसमें कुछ नहीं जोड़ते" }
             source: "AutoGrow X pricing page (shown in English)"
             line: 0
-            # The two meters, drawn as the second line names them (equal bars: no amounts claimed).
+            # The two meters, drawn as the lines name them (equal bars: no amounts claimed).
             bars:
               - { label: { en: "Meter one: ad spend", hi: "पहला मीटर: विज्ञापन का ख़र्च" }, value: 1, text: { en: "rupees, to Google and Meta", hi: "रुपये, गूगल और मेटा को" }, line: 1 }
-              - { label: { en: "Meter two: credits", hi: "दूसरा मीटर: क्रेडिट" }, value: 1, text: { en: "work, done in AutoGrow X", hi: "काम, AutoGrow X में" }, best: true, line: 1 }
+              - { label: { en: "Meter two: credits", hi: "दूसरा मीटर: क्रेडिट" }, value: 1, text: { en: "work, done in AutoGrow X", hi: "काम, AutoGrow X में" }, best: true, line: 2 }
         say:
-          - en: You put a hundred rupees into ads. How much of it does AutoGrow X take? Zero. Its pricing page says, ad spend is paid by you to Google and Meta directly, with nothing added by us.
-            hi: आप विज्ञापन में सौ रुपये लगाते हैं। उसमें से AutoGrow X कितना लेता है? एक पैसा भी नहीं। उसका प्राइसिंग पेज कहता है, विज्ञापन का ख़र्च आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते।
-            speak: { hi: "आप विज्ञापन में सौ रुपये लगाते हैं। उसमें से ऑटोग्रो एक्स कितना लेता है? एक पैसा भी नहीं। उसका प्राइसिंग पेज कहता है, विज्ञापन का ख़र्च आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते।" }
+          - en: You put a hundred rupees into ads. How much of it does AutoGrow X take? Zero.
+            hi: आप विज्ञापन में सौ रुपये लगाते हैं। उसमें से AutoGrow X कितना लेता है? एक पैसा भी नहीं।
+            speak: { hi: "आप विज्ञापन में सौ रुपये लगाते हैं। उसमें से ऑटोग्रो एक्स कितना लेता है? एक पैसा भी नहीं।" }
+          - en: Its pricing page says, ad spend is paid by you to Google and Meta directly, with nothing added by us.
+            hi: उसका प्राइसिंग पेज कहता है, विज्ञापन का ख़र्च आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते।
+            speak: { hi: "उसका प्राइसिंग पेज कहता है, विज्ञापन का ख़र्च आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते।" }
           - en: So what do you pay AutoGrow X for? Work. And work is counted in credits. Two meters. Mix them up, and your numbers lie!
             hi: तो आप AutoGrow X को किस चीज़ के पैसे देते हैं? काम के। और काम क्रेडिट में गिना जाता है। दो मीटर। इन्हें मिला दिया, तो आपके आँकड़े झूठ बोलेंगे!
             speak: { hi: "तो आप ऑटोग्रो एक्स को किस चीज़ के पैसे देते हैं? काम के। और काम क्रेडिट में गिना जाता है। दो मीटर। इन्हें मिला दिया, तो आपके आँकड़े झूठ बोलेंगे!" }

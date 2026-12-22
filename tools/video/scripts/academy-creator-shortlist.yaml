@@ -285,6 +285,8 @@ chapters:
           # A pause, so the page as clicked shows before it scrolls.
           - { do: zoom, scale: 1, line: 0 }
           - { do: scroll, target: { text: "Fit 75 of 100" }, line: 0 }
+          # The whole card first, so a phone film shows each name beside its score.
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Fit 100 of 100", exact: true }, line: 0 }
           - { do: ring, target: { text: "Fit 75 of 100" }, line: 0 }
           - { do: zoom, target: { label: "Message for you to send" }, scale: 1.4, line: 2 }

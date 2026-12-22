@@ -21,7 +21,7 @@ mention.
 
 import re
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Final
 from urllib.parse import urlsplit
 
@@ -179,7 +179,7 @@ def advise(
                     "this. Answer the question in the page's first lines, in plain words."
                 )
                 if found:
-                    text += f" The page also has open problems: {'; '.join(found)}."
+                    text += f" The page also has open problems: {_problems(found)}."
                 add(
                     0,
                     Suggestion(
@@ -229,11 +229,30 @@ def advise(
                     qid,
                     question,
                     f"Assistants read this page of yours, and it has open problems: "
-                    f"{'; '.join(found)}. Fix them so what they quote is right.",
+                    f"{_problems(found)}. Fix them so what they quote is right.",
                     missing,
                     sorted(set(by)),
                     url,
                     issues=found,
                 ),
             )
-    return [s for *_, s in sorted(out, key=lambda t: t[:3])]
+    # A page of its own that answers to several questions is one thing to fix, not one per
+    # question: the first keeps its place and gathers the others' answers.
+    merged: list[Suggestion] = []
+    cited_at: dict[str, int] = {}
+    for *_, sug in sorted(out, key=lambda t: t[:3]):
+        if sug.kind == "fix_cited_page" and sug.page_url is not None:
+            key = page_key(sug.page_url)
+            if key in cited_at:
+                first = merged[cited_at[key]]
+                ids = sorted({*first.answer_ids, *sug.answer_ids})
+                merged[cited_at[key]] = replace(first, answer_ids=ids)
+                continue
+            cited_at[key] = len(merged)
+        merged.append(sug)
+    return merged
+
+
+def _problems(found: list[str]) -> str:
+    """Open problems as one list, without each one's own full stop ("404.. Fix them")."""
+    return "; ".join(f.strip().rstrip(".") for f in found)

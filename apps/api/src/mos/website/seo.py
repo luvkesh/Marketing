@@ -95,11 +95,17 @@ def _label(kind: str) -> str:
     return kind.replace("_", " ").capitalize()
 
 
+def _day(day: date) -> str:
+    """'22 Nov 2026', as the page shows days."""
+    return f"{day.day} {day:%b %Y}"
+
+
 def _value(value: MetricValue) -> str:
     kpi = kpi_registry().get(value.kpi)
     name = kpi.name if kpi is not None else value.kpi
     if value.status != "ok" or value.value is None:
-        return f"{name}: unavailable ({value.reason or 'no value'})"
+        why = (value.reason or "no value").strip().rstrip(".")
+        return f"{name}: unavailable ({why})"
     unit = {"percent": "%", "milliseconds": " ms"}.get(value.unit, "")
     return f"{name}: {value.value}{unit}"
 
@@ -160,7 +166,7 @@ async def _search(
                 today=today,
             )
             shown = "; ".join(_value(v.value) for v in values[0])
-            days = f"{window[0].isoformat()} to {window[1].isoformat()}"
+            days = f"{_day(window[0])} to {_day(window[1])}"
             text = f"Numbers from {row.display_name}, {WINDOW_DAYS} days from {days}: {shown}."
             found.setdefault(_path(page.path), []).append(
                 SeoEvidence(ref=f"search:{page.ref}:{n}", kind="search", text=text[:600])

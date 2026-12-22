@@ -371,15 +371,37 @@ export function sentence(title: string): string {
   return /[.!?…]$/.test(first) ? first : `${first}.`;
 }
 
-export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
+/**
+ * What a form calls the API's fields ({ alpha: "Chance of a false winner" }), so a reason
+ * names the field the person sees rather than the API's name for it.
+ */
+export type FieldLabels = Readonly<Record<string, string>>;
+
+export function problemState(
+  error: unknown,
+  fallback = "That did not work. Try again.",
+  labels: FieldLabels = {},
+): FormState {
   if (!isProblem(error)) return { error: fallback };
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
   }
   return {
-    error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),
-    details: problemDetails(error.code, error.detail, error.title),
+    error: MESSAGES[error.code] ?? (error.title ? sentence(relabel(error.title, labels)) : fallback),
+    details: problemDetails(error.code, error.detail, error.title, labels),
   };
+}
+
+/** The API's field names in a reason ("alpha must be ...") as the form's own labels. */
+function relabel(text: string, labels: FieldLabels): string {
+  let out = text;
+  for (const [key, label] of Object.entries(labels)) {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`\\b${escaped}\\b`, "g"), (_m, at: number) =>
+      at === 0 ? label : label.charAt(0).toLowerCase() + label.slice(1),
+    );
+  }
+  return out;
 }
 
 /** The API's title for a request its schema refused (the reasons are in the detail). */
@@ -420,13 +442,13 @@ const PYDANTIC: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Extra inputs are not permitted$/, () => "is not expected here"],
 ];
 
-function fieldReason(loc: unknown[], msg: string): string {
+function fieldReason(loc: unknown[], msg: string, labels: FieldLabels = {}): string {
   const reason = msg.replace(/^Value error, /, "");
   const path = loc.filter((p) => p !== "body" && p !== "query" && p !== "path" && typeof p === "string") as string[];
   const field = path.at(-1);
-  if (!field) return plainReason(reason);
+  if (!field) return plainReason(relabel(reason, labels));
   const name = words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
-  const label = name.charAt(0).toUpperCase() + name.slice(1);
+  const label = labels[field] ?? name.charAt(0).toUpperCase() + name.slice(1);
   for (const [pattern, say] of PYDANTIC) {
     const m = reason.match(pattern);
     if (m) return `${label} ${say(m)}.`;
@@ -435,7 +457,12 @@ function fieldReason(loc: unknown[], msg: string): string {
 }
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
-function problemDetails(code: string, detail: unknown, title?: string): string[] | undefined {
+function problemDetails(
+  code: string,
+  detail: unknown,
+  title?: string,
+  labels: FieldLabels = {},
+): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
@@ -457,12 +484,14 @@ function problemDetails(code: string, detail: unknown, title?: string): string[]
   }
   const checked = code === "validation_failed" || code === "invalid_params";
   // A check of the service's own: its reason is plain text in the detail or the title.
-  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
-  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) return [plainReason(title)];
+  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(relabel(detail, labels))];
+  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) {
+    return [plainReason(relabel(title, labels))];
+  }
   if (!Array.isArray(detail)) return undefined;
   const items = detail as Record<string, unknown>[];
   if (checked) {
-    return items.map((d) => fieldReason((d.loc as unknown[] | undefined) ?? [], String(d.msg ?? "")));
+    return items.map((d) => fieldReason((d.loc as unknown[] | undefined) ?? [], String(d.msg ?? ""), labels));
   }
   if (code === "import_invalid") return items.map((d) => `Line ${String(d.line)}: ${String(d.error)}`);
   if (code === "over_format_limit") return items.map((d) => `${String(d.field)}: ${String(d.rule)}`);

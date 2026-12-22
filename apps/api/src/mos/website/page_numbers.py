@@ -357,7 +357,8 @@ async def numbers(
         )
         after_values = windows[1]
         if today <= after[1]:
-            ends = f"The {WINDOW_DAYS} days after it went live end on {after[1].isoformat()}."
+            last = f"{after[1].day} {after[1]:%b %Y}"
+            ends = f"The {WINDOW_DAYS} days after it went live end on {last}."
             read = min((w.days_read for w in after_values), default=0)
             after_values = _unavailable(kpis, ends, after, read)
         found.append(AccountNumbers(row, page, kpis, windows[0], after_values, None))

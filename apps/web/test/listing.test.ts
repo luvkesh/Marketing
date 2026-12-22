@@ -9,6 +9,7 @@ import {
   listingStatus,
   tileState,
   updateLine,
+  offerLinkProblem,
   weekLines,
 } from "@/lib/listing";
 
@@ -159,5 +160,14 @@ describe("listing", () => {
     expect(tileState("update", set)).toBe("New rooms open");
     expect(tileState("hours", set)).toBe("Open 2 days a week");
     expect(tileState("photo", set)).toMatch(/^Last: /);
+  });
+});
+
+describe("an offer's link", () => {
+  it("is checked for https:// before it is sent", () => {
+    expect(offerLinkProblem("")).toBeNull();
+    expect(offerLinkProblem("https://hillstays.example/offer")).toBeNull();
+    expect(offerLinkProblem("http://not-https.example")).toBe("The link to use the offer must start with https://.");
+    expect(offerLinkProblem("hillstays.example")).not.toBeNull();
   });
 });

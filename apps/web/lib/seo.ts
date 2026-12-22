@@ -39,7 +39,8 @@ export const FIELD_LABEL: Record<string, string> = {
 
 export const EVIDENCE_LABEL: Record<SeoEvidence["kind"], string> = {
   audit_issue: "Health check",
-  search: "Google search numbers",
+  // A page's numbers from a linked account: Search Console or Analytics, named in the text.
+  search: "Page numbers",
   query: "Google search",
   vitals: "Page speed",
 };

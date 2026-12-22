@@ -16694,6 +16694,12 @@
       },
       "ConversationDetailOut": {
         "properties": {
+          "ai_ready": {
+            "default": true,
+            "description": "False: this deployment has no AI model set up, so messages are refused.",
+            "title": "Ai Ready",
+            "type": "boolean"
+          },
           "brand_id": {
             "format": "uuid",
             "title": "Brand Id",
@@ -70007,6 +70013,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}": {
       "get": {
+        "description": "A reply that waited longer than ``STALE_TURN`` without a turn taking it up is failed\nhere (``turn_not_started``), so the person may write again.",
         "operationId": "get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get",
         "parameters": [
           {
@@ -70075,7 +70082,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}/messages": {
       "post": {
-        "description": "409 ``turn_in_progress`` while the last message waits for its answer, 409\n``conversation_full``, 429 ``daily_limit``.",
+        "description": "409 ``ai_not_set_up`` when no AI model is set up here, 409 ``turn_in_progress``\nwhile the last message waits for its answer (one waiting longer than ``STALE_TURN`` is\nfailed first), 409 ``conversation_full``, 429 ``daily_limit``.",
         "operationId": "post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post",
         "parameters": [
           {

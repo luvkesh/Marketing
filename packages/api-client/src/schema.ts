@@ -1974,7 +1974,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Conversation */
+        /**
+         * Get Conversation
+         * @description A reply that waited longer than ``STALE_TURN`` without a turn taking it up is failed
+         *     here (``turn_not_started``), so the person may write again.
+         */
         get: operations["get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get"];
         put?: never;
         post?: never;
@@ -1995,8 +1999,9 @@ export interface paths {
         put?: never;
         /**
          * Post Message
-         * @description 409 ``turn_in_progress`` while the last message waits for its answer, 409
-         *     ``conversation_full``, 429 ``daily_limit``.
+         * @description 409 ``ai_not_set_up`` when no AI model is set up here, 409 ``turn_in_progress``
+         *     while the last message waits for its answer (one waiting longer than ``STALE_TURN`` is
+         *     failed first), 409 ``conversation_full``, 429 ``daily_limit``.
          */
         post: operations["post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post"];
         delete?: never;
@@ -18694,6 +18699,12 @@ export interface components {
         };
         /** ConversationDetailOut */
         ConversationDetailOut: {
+            /**
+             * Ai Ready
+             * @description False: this deployment has no AI model set up, so messages are refused.
+             * @default true
+             */
+            ai_ready: boolean;
             /**
              * Brand Id
              * Format: uuid

@@ -17,6 +17,7 @@ import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { PATH_HEADER, pageTitle } from "@/lib/page-title";
 import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
+import { soft } from "@/lib/soft-read";
 import { navCookies, preferences } from "@/lib/preferences-server";
 
 /** Approvals counted for the top bar; more reads "99+". */
@@ -51,10 +52,14 @@ export default async function BrandShell({
     client
       .GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } })
       .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
-      .then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } }).then((r) => data(r)),
+    // The pause status in the top bar: a failure says it could not be loaded (never "AI is on").
+    soft(client.GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } }).then((r) => data(r))),
+    // The deletion banner: a failure says it could not be checked, and the page still works.
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } })
+        .then((r) => ({ deletion: data(r) })),
+    ),
     // Only a count for the top bar: a failure shows no number rather than failing the page.
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
@@ -146,9 +151,13 @@ export default async function BrandShell({
         pauseStatus: t("shell.pause.status", { status: status.label }),
       }}
     >
-      {deletion ? (
+      {!deletion ? (
         <div className="mb-6" role="region" aria-label="Scheduled deletion">
-          <InlineAlert tone="warning" title={deletionNotice(deletion)}>
+          <InlineAlert tone="info" title="We couldn't check whether this organization is scheduled for deletion just now." />
+        </div>
+      ) : deletion.deletion ? (
+        <div className="mb-6" role="region" aria-label="Scheduled deletion">
+          <InlineAlert tone="warning" title={deletionNotice(deletion.deletion)}>
             {EXPORT_ROLES.includes(membership.role) ? (
               <Link className="font-medium underline" href={`${base}/export`}>
                 Review or cancel the deletion

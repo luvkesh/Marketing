@@ -11,12 +11,13 @@ import { RefreshWebsite } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
+import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary, unreadChecks, unreadLine } from "@/lib/home";
 import { withDecimals, withoutPadding } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
+import { soft } from "@/lib/soft-read";
 import { changeLines, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -98,27 +99,34 @@ export default async function BrandHome({
     kpis,
   ] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", path).then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", {
-        params: { ...path.params, query: { alerts: "open", limit: 20 } },
-      })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/budget-stops", {
-        params: { path: { org_id: org }, query: { brand_id: brand, open: true, limit: 20 } },
-      })
-      .then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r)),
+    // Only the organization is needed for the page. Every other read feeds one card, which says
+    // it couldn't be loaded when its read fails (null is "not read", never zero or empty). The
+    // profile, guidelines and weights may be null when not written yet, so they come wrapped.
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => ({ value: data(r) }))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", path).then((r) => ({ value: data(r) }))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path).then((r) => ({ value: data(r) }))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", path).then((r) => data(r))),
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", {
+          params: { ...path.params, query: { alerts: "open", limit: 20 } },
+        })
+        .then((r) => data(r)),
+    ),
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/budget-stops", {
+          params: { path: { org_id: org }, query: { brand_id: brand, open: true, limit: 20 } },
+        })
+        .then((r) => data(r)),
+    ),
+    soft(client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r))),
   ]);
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
   const [waiting, recent, team, siteReads, scan] = await Promise.all([
@@ -150,24 +158,37 @@ export default async function BrandHome({
   const site = scanState(siteReads[0] ?? null, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
 
-  const attention = attentionItems(publications, accounts, base, comments, spend, stops);
-  const steps = setupSteps({
-    profile,
-    guidelines,
-    objectives,
-    weights,
-    readyDocuments: documents.filter((d) => d.status === "ready").length,
-    confirmedFacts: facts.confirmed.length,
-  });
-  const done = steps.filter((s) => s.done).length;
+  const attention = attentionItems(publications ?? [], accounts ?? [], base, comments ?? undefined, spend ?? [], stops ?? []);
+  const unread = unreadLine(
+    unreadChecks({
+      "your posts": publications,
+      "your connected accounts": accounts,
+      "comments waiting for a reply": comments,
+      "ad spend": spend,
+      "your budgets": stops,
+    }),
+  );
+  // The setup steps are counted only when every one of their reads came back.
+  const steps =
+    profile && guidelines && objectives && weights && documents && facts
+      ? setupSteps({
+          profile: profile.value,
+          guidelines: guidelines.value,
+          objectives,
+          weights: weights.value,
+          readyDocuments: documents.filter((d) => d.status === "ready").length,
+          confirmedFacts: facts.confirmed.length,
+        })
+      : null;
+  const done = steps ? steps.filter((s) => s.done).length : 0;
   const status = pauseStatus(pauses, brand);
   const running = status.tone === "neutral";
   const realm = organization.data_realm === "demo" ? "demo" : "live";
   const month = monthOf(new Date(), zone);
-  const kpiByKey = new Map(kpis.map((k) => [k.key, k]));
+  const kpiByKey = new Map((kpis ?? []).map((k) => [k.key, k]));
 
   // Each active goal's main target, with the number so far this month (never computed here).
-  const goals = objectives.filter((o) => o.status === "active");
+  const goals = (objectives ?? []).filter((o) => o.status === "active");
   const shownGoals = await Promise.all(
     goals.slice(0, GOALS_SHOWN).map(async (o) => {
       const target = (o.targets ?? []).find((t) => t.is_primary) ?? o.targets?.[0];
@@ -201,15 +222,18 @@ export default async function BrandHome({
 
   return (
     <>
-      <PageHeader title="Home" description={setupSummary(steps)} />
+      <PageHeader
+        title="Home"
+        description={steps ? setupSummary(steps) : "Here's what needs you today, and how your marketing is doing."}
+      />
       <div className="flex flex-col gap-6">
-        {pauses.global_pause ? (
+        {pauses?.global_pause ? (
           <InlineAlert tone="danger" title="The platform operator has paused every organization.">
             Nothing new starts until they resume it.
           </InlineAlert>
         ) : null}
 
-        {profile === null ? (
+        {profile?.value === null ? (
           <Card
             role="region"
             aria-label="Get started"
@@ -282,9 +306,11 @@ export default async function BrandHome({
             label="Setup"
             art="sprout"
             footer={
-              done === steps.length ? (
+              steps === null ? (
+                <More href={`${base}/setup`}>Open setup</More>
+              ) : done === steps.length ? (
                 <More href={`${base}/objectives`}>See your goals</More>
-              ) : profile === null ? (
+              ) : profile?.value === null ? (
                 <More href={`${base}/setup`}>Start the guided setup</More>
               ) : (
                 // The steps counted here are the "Brand setup" list further down this page, not
@@ -293,24 +319,30 @@ export default async function BrandHome({
               )
             }
           >
-            <p className="text-3xl font-semibold tabular-nums">
-              {done}
-              <span className="text-lg text-fg-muted"> of {steps.length}</span>
-            </p>
-            <p className="text-[13px] text-fg-muted">steps done</p>
-            <div
-              className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/8"
-              role="progressbar"
-              aria-label="Setup steps done"
-              aria-valuemin={0}
-              aria-valuemax={steps.length}
-              aria-valuenow={done}
-            >
-              <div
-                className="h-full rounded-full bg-accent transition-[width] duration-200 ease-soft"
-                style={{ width: `${(done / steps.length) * 100}%` }}
-              />
-            </div>
+            {steps === null ? (
+              <p className="text-sm text-fg-muted">Your setup steps couldn&apos;t be loaded just now.</p>
+            ) : (
+              <>
+                <p className="text-3xl font-semibold tabular-nums">
+                  {done}
+                  <span className="text-lg text-fg-muted"> of {steps.length}</span>
+                </p>
+                <p className="text-[13px] text-fg-muted">steps done</p>
+                <div
+                  className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/8"
+                  role="progressbar"
+                  aria-label="Setup steps done"
+                  aria-valuemin={0}
+                  aria-valuemax={steps.length}
+                  aria-valuenow={done}
+                >
+                  <div
+                    className="h-full rounded-full bg-accent transition-[width] duration-200 ease-soft"
+                    style={{ width: `${(done / steps.length) * 100}%` }}
+                  />
+                </div>
+              </>
+            )}
           </Tile>
         </FadeIn>
 
@@ -342,14 +374,19 @@ export default async function BrandHome({
               <h2 className="font-medium">How it works</h2>
               <More href={`${base}/how-it-works`}>Every channel</More>
             </div>
-            <FlowMap rows={homeRows(flowRows(accounts), FLOW_SHOWN)} base={base} bare />
+            {accounts === null ? (
+              <p className="text-sm text-fg-muted">Your connected accounts couldn&apos;t be loaded just now.</p>
+            ) : (
+              <FlowMap rows={homeRows(flowRows(accounts), FLOW_SHOWN)} base={base} bare />
+            )}
           </Card>
         </FadeIn>
 
-        {attention.length ? (
+        {attention.length || unread ? (
           <FadeIn delay={0.05}>
             <Card role="region" aria-label="Needs attention" className="border-warning/30">
               <h2 className="mb-3 font-medium">Needs attention</h2>
+              {unread ? <p className="mb-3 text-[13px] text-fg-muted">{unread}</p> : null}
               <ul className="flex flex-col divide-y divide-border text-[13px]">
                 {attention.map((item) => (
                   <li key={item.key} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
@@ -377,7 +414,9 @@ export default async function BrandHome({
                     {month.label} so far{realm === "demo" ? " · demo data" : ""}
                   </span>
                 </div>
-                {goals.length === 0 ? (
+                {objectives === null ? (
+                  <p className="text-sm text-fg-muted">Your goals couldn&apos;t be loaded just now.</p>
+                ) : goals.length === 0 ? (
                   <EmptyState art={<Art name="target" size={96} className="size-24 drop-shadow-lg" />} title="No goals yet">
                     Tell your AI team what winning looks like, such as more bookings or lower ad costs. It plans
                     everything around that.{" "}
@@ -516,12 +555,16 @@ export default async function BrandHome({
           <FadeIn delay={0.2}>
             <Card role="region" aria-label="Brand setup" id="setup" className="scroll-mt-24">
               <h2 className="mb-1 font-medium">Brand setup</h2>
-              <p className="mb-3 text-[13px] text-fg-muted">
-                {done === steps.length
-                  ? "All done, nice work. Keep these up to date as the business changes."
-                  : "The AI plans only from what you confirm here."}
-              </p>
-              {done === steps.length ? (
+              {steps === null ? (
+                <p className="text-[13px] text-fg-muted">Your setup steps couldn&apos;t be loaded just now.</p>
+              ) : (
+                <p className="mb-3 text-[13px] text-fg-muted">
+                  {done === steps.length
+                    ? "All done, nice work. Keep these up to date as the business changes."
+                    : "The AI plans only from what you confirm here."}
+                </p>
+              )}
+              {steps === null ? null : done === steps.length ? (
                 <Disclosure label="Show setup steps" openLabel="Hide setup steps">
                   <SetupList steps={steps} base={base} />
                 </Disclosure>

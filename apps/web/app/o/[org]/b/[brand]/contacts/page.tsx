@@ -20,6 +20,7 @@ import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
 import { CsvFileField } from "@/components/csv-file-field";
+import { TickedBar } from "@/components/ticked-bar";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
@@ -41,6 +42,8 @@ import { addContact, importContacts, retagContacts, suppressAddress } from "./ac
 
 const n = count;
 const people = (v: number) => `${n(v)} ${v === 1 ? "contact" : "contacts"}`;
+/** The "Tag several at once" form; the rows' tick boxes join it by this id. */
+const BULK = "contacts-bulk";
 
 /** The brand's contacts, their consent and the organization's suppression list (6.5.1, 6.5.2). */
 export default async function Contacts({
@@ -280,10 +283,7 @@ export default async function Contacts({
             )}
           </EmptyState>
         ) : (
-          <ActionForm action={retagContacts.bind(null, org, brand)} submitLabel="Apply" variant="secondary" className="flex flex-col gap-3">
-            <input type="hidden" name="q" value={q} />
-            <input type="hidden" name="tag" value={tag} />
-            <input type="hidden" name="reach" value={filter.reach} />
+          <div className="flex flex-col gap-3">
             <ul className="divide-y divide-border" data-testid="contacts">
               {contacts.map((c) => {
                 const label = c.name || c.email || c.phone || "Contact";
@@ -292,7 +292,7 @@ export default async function Contacts({
                   <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 sm:flex-nowrap">
                     {/* The padding makes a bigger tap area on phones; the negative margin keeps the row's layout. */}
                     <label className="-m-3 flex shrink-0 cursor-pointer items-center p-3 sm:m-0 sm:p-0">
-                      <input type="checkbox" name="ids" value={c.id} aria-label={`Choose ${label}`} className="shrink-0" />
+                      <input type="checkbox" name="ids" form={BULK} value={c.id} aria-label={`Choose ${label}`} className="shrink-0" />
                     </label>
                     <span className="min-w-0 flex-1">
                       <Link className="block truncate font-medium hover:underline" href={`${base}/contacts/${c.id}`}>
@@ -334,24 +334,39 @@ export default async function Contacts({
                 ) : null}
               </nav>
             ) : null}
-            <fieldset className="mos-liquid flex flex-wrap items-end gap-3 p-3" aria-label="Tag several at once">
-              <Field id="bulk-op" label="Change">
-                <Select id="bulk-op" name="op" defaultValue="add">
-                  <option value="add">Add</option>
-                  <option value="remove">Remove</option>
-                </Select>
-              </Field>
-              <Field id="bulk-tags" label="Tag names">
-                <Input id="bulk-tags" name="tags" maxLength={400} placeholder="vip, monsoon" />
-              </Field>
-              <Field id="bulk-scope" label="On">
-                <Select id="bulk-scope" name="scope" defaultValue="ticked">
-                  <option value="ticked">The ones I ticked</option>
-                  <option value="all">{isNarrowed ? `All ${n(total)} that match` : `All ${n(total)}`}</option>
-                </Select>
-              </Field>
-            </fieldset>
-          </ActionForm>
+            {/* The ticks above join this form by its id. Once one is ticked the bar floats at the
+                bottom of the screen with the count, so a phone need not scroll past every row. */}
+            <TickedBar form={BULK} name="ids" one="contact" many="contacts">
+              <ActionForm
+                id={BULK}
+                action={retagContacts.bind(null, org, brand)}
+                submitLabel="Apply"
+                variant="secondary"
+                className="flex flex-col gap-3"
+              >
+                <input type="hidden" name="q" value={q} />
+                <input type="hidden" name="tag" value={tag} />
+                <input type="hidden" name="reach" value={filter.reach} />
+                <fieldset className="flex flex-wrap items-end gap-3" aria-label="Tag several at once">
+                  <Field id="bulk-op" label="Change">
+                    <Select id="bulk-op" name="op" defaultValue="add">
+                      <option value="add">Add</option>
+                      <option value="remove">Remove</option>
+                    </Select>
+                  </Field>
+                  <Field id="bulk-tags" label="Tag names">
+                    <Input id="bulk-tags" name="tags" maxLength={400} placeholder="vip, monsoon" />
+                  </Field>
+                  <Field id="bulk-scope" label="On">
+                    <Select id="bulk-scope" name="scope" defaultValue="ticked">
+                      <option value="ticked">The ones I ticked</option>
+                      <option value="all">{isNarrowed ? `All ${n(total)} that match` : `All ${n(total)}`}</option>
+                    </Select>
+                  </Field>
+                </fieldset>
+              </ActionForm>
+            </TickedBar>
+          </div>
         )}
       </Card>
 

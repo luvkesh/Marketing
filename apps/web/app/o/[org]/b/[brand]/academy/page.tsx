@@ -20,6 +20,7 @@ import {
   videoHref,
 } from "@/lib/academy";
 import { api, data } from "@/lib/api";
+import { landingHref } from "@/lib/land-on";
 import { preferences } from "@/lib/preferences-server";
 import { SITE_NAME } from "@/lib/site";
 
@@ -84,7 +85,7 @@ export default async function AcademyPage({
 
         <section aria-label="Find a lesson" className="flex flex-col gap-4">
           <form
-            action={`${base}/academy`}
+            action={`${base}/academy#results`}
             method="get"
             role="search"
             className="flex flex-wrap items-end gap-3"
@@ -115,7 +116,7 @@ export default async function AcademyPage({
               ) : (
                 <Link
                   key={lv ?? "all"}
-                  href={filterHref(base, filter, { level: lv })}
+                  href={landingHref(filterHref(base, filter, { level: lv }), "results")}
                 >
                   {lv ? (LEVEL_NAMES[lv] ?? lv) : "All levels"}
                 </Link>
@@ -126,9 +127,10 @@ export default async function AcademyPage({
             {chips.slice(0, TOP_CHIPS).map((t) => (
               <li key={t.id}>
                 <TagChip
-                  href={filterHref(base, filter, {
-                    tags: toggleTag(filter, t.id),
-                  })}
+                  href={landingHref(
+                    filterHref(base, filter, { tags: toggleTag(filter, t.id) }),
+                    "results",
+                  )}
                   on={filter.tags.includes(t.id)}
                 >
                   {t.label}
@@ -149,9 +151,10 @@ export default async function AcademyPage({
                 {chips.slice(TOP_CHIPS).map((t) => (
                   <li key={t.id}>
                     <TagChip
-                      href={filterHref(base, filter, {
-                        tags: toggleTag(filter, t.id),
-                      })}
+                      href={landingHref(
+                        filterHref(base, filter, { tags: toggleTag(filter, t.id) }),
+                        "results",
+                      )}
                       on={filter.tags.includes(t.id)}
                     >
                       {t.label}

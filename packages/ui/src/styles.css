@@ -24,6 +24,7 @@
 @import "./css/ai-search.css";
 @import "./css/currency.css";
 @import "./css/connect.css";
+@import "./css/ticked-bar.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */

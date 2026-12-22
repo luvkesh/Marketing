@@ -664,6 +664,22 @@ export default function CssLibrary() {
                 <HintBubble>Just fix what&apos;s off.</HintBubble>
                 <Button type="button">Continue</Button>
               </StepBar>
+              <div>
+                {/* Sticky only within its own box here, so the example stays in place. */}
+                <div className="mos-ticked-bar" data-ticked="">
+                  <p className="mos-ticked-count">3 contacts ticked</p>
+                  <p className="text-sm text-fg-muted">
+                    Ticked bar (mos-ticked-bar, mos-ticked-count; TickedBar in apps/web): the actions for the rows ticked in a long
+                    list. It sits at the end of the list and, once a row is ticked (data-ticked), floats at the bottom of the screen
+                    with the count.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="secondary">
+                      Apply
+                    </Button>
+                  </div>
+                </div>
+              </div>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>
                   <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit (mos-orbit-clip keeps its turning ring inside the page)</p>

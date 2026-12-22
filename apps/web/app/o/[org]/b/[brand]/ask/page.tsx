@@ -96,10 +96,12 @@ export default async function AskPage({
         </nav>
         {/* Sized to what is left under the page header (about 20rem with the top bar), so the
             message box is on screen without scrolling the page. Below lg, where the header
-            wraps taller, it is the screen under the top bar. */}
+            wraps taller, it is the screen under the top bar (5rem, the page's scroll padding),
+            and never taller: with the keyboard up or a phone sideways a floor would push the
+            newest messages under the top bar. On lg the floor is capped the same way. */}
         <section
           aria-label={conversation ? conversation.title : "New conversation"}
-          className="flex h-[calc(100dvh-5rem)] min-h-[22rem] flex-col lg:h-[calc(100dvh-21rem)] overflow-hidden rounded-lg border border-border bg-surface-raised shadow-xs"
+          className="flex h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-xs lg:h-[calc(100dvh-21rem)] lg:min-h-[min(22rem,calc(100dvh-5rem))]"
         >
           <AskConversation base={base} org={org} brand={brand} initial={conversation} />
         </section>

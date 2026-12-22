@@ -15790,6 +15790,27 @@
         "title": "CompetitorIn",
         "type": "object"
       },
+      "CompetitorLogoOut": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The logo's address on the competitor's own website (https), or null when it has no website, declares no logo or cannot be read: show a stand-in picture.",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "CompetitorLogoOut",
+        "type": "object"
+      },
       "CompetitorOut": {
         "properties": {
           "domains": {
@@ -78160,6 +78181,75 @@
           }
         ],
         "summary": "Put Competitor",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors/{competitor_id}/logo": {
+      "get": {
+        "description": "Reads the competitor's home page (public pages only, robots.txt obeyed) for the logo it\ndeclares. The address is kept for a day in this process; nothing is stored.",
+        "operationId": "competitor_logo_api_v1_orgs__org_id__brands__brand_id__competitors__competitor_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "competitor_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Competitor Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitorLogoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Competitor Logo",
         "tags": [
           "catalog"
         ]

@@ -82,17 +82,21 @@ chapters:
             title: { en: "Sunrise Holidays: Priya's first brief", hi: "Sunrise Holidays: प्रिया का पहला ब्रीफ़" }
             steps:
               - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, best: true, line: 0 }
-              - { icon: wallet, title: { en: "₹35,000 for Meta", hi: "मेटा के लिए ₹35,000" }, note: { en: "Of the ₹60,000 (example split)", hi: "₹60,000 में से (उदाहरण)" }, line: 0 }
-              - { icon: message-circle, title: { en: "“Promote our May holidays”", hi: "“हमारी मई की छुट्टियों का प्रचार करो”" }, note: { en: "Priya's brief", hi: "प्रिया का ब्रीफ़" }, line: 1 }
-              - { icon: compass, title: { en: "To do what?", hi: "ताकि लोग क्या करें?" }, note: { en: "It does not say", hi: "यह नहीं बताया" }, line: 1 }
+              - { icon: wallet, title: { en: "₹35,000 for Meta", hi: "मेटा के लिए ₹35,000" }, note: { en: "Of the ₹60,000 (example split)", hi: "₹60,000 में से (उदाहरण)" }, line: 1 }
+              - { icon: message-circle, title: { en: "“Promote our May holidays”", hi: "“हमारी मई की छुट्टियों का प्रचार करो”" }, note: { en: "Priya's brief", hi: "प्रिया का ब्रीफ़" }, line: 2 }
+              - { icon: compass, title: { en: "To do what?", hi: "ताकि लोग क्या करें?" }, note: { en: "It does not say", hi: "यह नहीं बताया" }, line: 3 }
             source: "Example business, example numbers"
         say:
-          - en: At Sunrise Holidays, you need thirty family bookings for May trips, by the fifteenth of April. Thirty five thousand rupees of your budget is planned for Meta. That split is our example.
-            hi: Sunrise Holidays में आपको पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग चाहिए। आपके बजट के पैंतीस हज़ार रुपये मेटा के लिए रखे हैं। यह बँटवारा हमारा उदाहरण है।
-            speak: { hi: "सनराइज़ हॉलिडेज़ में आपको पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग चाहिए। आपके बजट के पैंतीस हज़ार रुपये मेटा के लिए रखे हैं। यह बँटवारा हमारा उदाहरण है।" }
-          - en: Priya's brief says, promote our May holidays on Instagram and Facebook. It sounds fine. But it does not say what you want people to do.
-            hi: प्रिया का ब्रीफ़ कहता है, Instagram और Facebook पर हमारी मई की छुट्टियों का प्रचार करो। सुनने में ठीक है। पर यह नहीं बताता कि आप लोगों से क्या करवाना चाहते हैं।
-            speak: { en: "[Priya](/pɹˈiə/)'s brief says, promote our May holidays on Instagram and Facebook. It sounds fine. But it does not say what you want people to do.", hi: "प्रिया का ब्रीफ़ कहता है, इंस्टाग्राम और फ़ेसबुक पर हमारी मई की छुट्टियों का प्रचार करो। सुनने में ठीक है। पर यह नहीं बताता कि आप लोगों से क्या करवाना चाहते हैं।" }
+          - en: At Sunrise Holidays, you need thirty family bookings for May trips, by the fifteenth of April.
+            hi: Sunrise Holidays में आपको पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग चाहिए।
+            speak: { hi: "सनराइज़ हॉलिडेज़ में आपको पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग चाहिए।" }
+          - en: Thirty five thousand rupees of your budget is planned for Meta. That split is our example.
+            hi: आपके बजट के पैंतीस हज़ार रुपये मेटा के लिए रखे हैं। यह बँटवारा हमारा उदाहरण है।
+          - en: Priya's brief says, promote our May holidays on Instagram and Facebook.
+            hi: प्रिया का ब्रीफ़ कहता है, Instagram और Facebook पर हमारी मई की छुट्टियों का प्रचार करो।
+            speak: { en: "[Priya](/pɹˈiə/)'s brief says, promote our May holidays on Instagram and Facebook.", hi: "प्रिया का ब्रीफ़ कहता है, इंस्टाग्राम और फ़ेसबुक पर हमारी मई की छुट्टियों का प्रचार करो।" }
+          - en: It sounds fine. But it does not say what you want people to do.
+            hi: सुनने में ठीक है। पर यह नहीं बताता कि आप लोगों से क्या करवाना चाहते हैं।
 
   - id: concept
     title: { en: "The aim is an instruction", hi: "मक़सद एक हिदायत है" }

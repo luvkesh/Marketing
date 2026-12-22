@@ -19,6 +19,7 @@ from mos.api.bi_schemas import (
     ClaimOut,
     ClaimPatch,
     CompetitorIn,
+    CompetitorLogoOut,
     CompetitorOut,
     GuidelineIn,
     GuidelineOut,
@@ -42,10 +43,13 @@ from mos.brand.models import GUIDELINE_SECTIONS, ApprovedClaim
 from mos.brand.schemas import BrandStyle, CompanyProfileContent
 from mos.catalog import service as catalog
 from mos.catalog.models import AdAccountDetail, Competitor, Market, Product
+from mos.competitors import logos as competitor_logos
+from mos.core.config import get_settings
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.creative import brand_card
 from mos.languages import service as languages
+from mos.research.fetch import PageFetcher
 from mos.research.site import normalize_domain
 from mos.tenancy.models import Brand, Organization
 
@@ -375,6 +379,19 @@ def _competitor_fields(body: CompetitorIn) -> dict[str, Any]:
     fields = body.model_dump()
     fields["domains"] = list(dict.fromkeys(normalize_domain(d) for d in body.domains if d.strip()))
     return fields
+
+
+@router.get("/competitors/{competitor_id}/logo", response_model=CompetitorLogoOut, tags=["catalog"])
+async def competitor_logo(competitor_id: UUID, s: Read, maker: Maker) -> Any:
+    """Reads the competitor's home page (public pages only, robots.txt obeyed) for the logo it
+    declares. The address is kept for a day in this process; nothing is stored."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await crud.get_row(session, Competitor, s.brand_id, competitor_id)
+        domains = list(row.domains)
+    if not domains:
+        return CompetitorLogoOut(url=None)
+    fetcher = PageFetcher(allow_private=get_settings().research_fetch_allow_private)
+    return CompetitorLogoOut(url=await competitor_logos.find(fetcher, domains[0]))
 
 
 @router.post("/competitors", response_model=CompetitorOut, status_code=201, tags=["catalog"])

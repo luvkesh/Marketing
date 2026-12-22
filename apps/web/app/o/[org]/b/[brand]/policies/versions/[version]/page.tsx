@@ -107,7 +107,7 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
                 >
                   <p className="text-[13px] text-fg-muted">
                     Saves these rules as a new version, for every brand; history is kept. You confirm it&apos;s you with your
-                    second factor.
+                    sign-in code.
                   </p>
                 </ActionForm>
               ) : (

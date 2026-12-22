@@ -1,0 +1,218 @@
+format: 1
+id: academy-pick-social-channels
+kind: academy
+title:
+  en: "Ask AI which social channels deserve your time"
+  hi: "AI से पूछिए, कौन-से सोशल चैनल आपके समय के लायक हैं"
+summary:
+  en: "You do not need to be everywhere. Give AI your customer, your goal and your hours, judge the channels it picks and the ones it tells you to skip, and write the choice into your strategy in AutoGrow X."
+  hi: "हर जगह होना ज़रूरी नहीं। AI को अपना ग्राहक, लक्ष्य और समय बताइए, उसके चुने चैनल और छोड़ने वाले चैनल परखिए, और यह फ़ैसला AutoGrow X में अपनी रणनीति में लिखिए।"
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: bella
+icon: megaphone
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "Fourteen doors, two hours", hi: "चौदह दरवाज़े, दो घंटे" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "The AutoGrow X calendar", hi: "AutoGrow X कैलेंडर" }
+            title: { en: "Channels you could plan posts for", hi: "जितने चैनलों के लिए पोस्ट प्लान हो सकती हैं" }
+            value: 14
+            label: { en: "channels. You need two or three.", hi: "चैनल। आपको चाहिए दो या तीन।" }
+            accent: { en: two or three, hi: दो या तीन }
+            source: "AutoGrow X calendar"
+            line: 0
+        say:
+          - en: Instagram, Facebook, YouTube, WhatsApp, LinkedIn, X, email, your website, and more. The AutoGrow X calendar can plan posts for fourteen channels.
+            hi: इंस्टाग्राम, फ़ेसबुक, यूट्यूब, व्हाट्सऐप, लिंक्डइन, एक्स, ईमेल, आपकी वेबसाइट, और भी। AutoGrow X का कैलेंडर चौदह चैनलों के लिए पोस्ट प्लान कर सकता है।
+            speak: { hi: "इंस्टाग्राम, फ़ेसबुक, यूट्यूब, व्हाट्सऐप, लिंक्डइन, एक्स, ईमेल, आपकी वेबसाइट, और भी। ऑटोग्रो एक्स का कैलेंडर चौदह चैनलों के लिए पोस्ट प्लान कर सकता है।" }
+          - en: Here is the secret most small brands learn too late. You do not need fourteen. You need the two or three where your customers already are, done well.
+            hi: एक राज़ जो ज़्यादातर छोटे ब्रांड बहुत देर से सीखते हैं। आपको चौदह नहीं चाहिए। आपको वे दो या तीन चाहिए जहाँ आपके ग्राहक पहले से हैं, और वहाँ अच्छा काम।
+      - id: sunrise
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Sunrise Holidays, example numbers", hi: "Sunrise Holidays, उदाहरण के आँकड़े" }
+            lines:
+              - { text: { en: "Parents in Pune and Mumbai.", hi: "पुणे और मुंबई के माता-पिता।" }, line: 0 }
+              - { text: { en: "30 family bookings for May.", hi: "मई के लिए 30 फ़ैमिली बुकिंग।" }, accent: { en: 30 family bookings, hi: 30 फ़ैमिली बुकिंग }, line: 0 }
+              - { text: { en: "2 hours a week.", hi: "हफ़्ते में 2 घंटे।" }, accent: { en: 2 hours, hi: 2 घंटे }, line: 1 }
+        say:
+          - en: Our example agency, Sunrise Holidays, sells family trips to parents in Pune and Mumbai. It wants thirty bookings for May.
+            hi: हमारी उदाहरण वाली एजेंसी, Sunrise Holidays, पुणे और मुंबई के माता-पिता को फ़ैमिली ट्रिप बेचती है। उसे मई के लिए तीस बुकिंग चाहिए।
+          - en: The owner has two hours a week to review the AI team's work. These are example numbers. Every extra channel eats into those two hours.
+            hi: मालिक के पास AI टीम का काम जाँचने के लिए हफ़्ते में दो घंटे हैं। ये उदाहरण के आँकड़े हैं। हर अतिरिक्त चैनल उन दो घंटों में से हिस्सा खाता है।
+            speak: { hi: "मालिक के पास ए आई टीम का काम जाँचने के लिए हफ़्ते में दो घंटे हैं। ये उदाहरण के आँकड़े हैं। हर अतिरिक्त चैनल उन दो घंटों में से हिस्सा खाता है।" }
+
+  - id: concept
+    title: { en: "Every channel has a job", hi: "हर चैनल का एक काम है" }
+    scenes:
+      - id: channel-jobs
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The job each channel does", hi: "हर चैनल का काम" }
+            steps:
+              - { icon: sparkles, title: { en: Be discovered, hi: खोजे जाना }, note: { en: "Instagram, YouTube", hi: "इंस्टाग्राम, यूट्यूब" }, line: 0 }
+              - { icon: search, title: { en: Be compared, hi: तुलना में आना }, note: { en: "Your website, search", hi: "आपकी वेबसाइट, सर्च" }, line: 1 }
+              - { icon: message-circle, title: { en: Be talked to, hi: बातचीत }, note: { en: "WhatsApp, email", hi: "व्हाट्सऐप, ईमेल" }, best: true, line: 2 }
+            source: "Example for a travel agency"
+        say:
+          - en: Think of channels as jobs, not as places to be seen. Some channels help new people discover you. For a travel brand, think Instagram or YouTube.
+            hi: चैनलों को दिखने की जगह नहीं, काम की तरह सोचिए। कुछ चैनल नए लोगों को आप तक पहुँचाते हैं। ट्रैवल ब्रांड के लिए, जैसे इंस्टाग्राम या यूट्यूब।
+          - en: Some help people compare you with others before they decide. Your website, and what they find when they search.
+            hi: कुछ चैनल फ़ैसले से पहले लोगों को आपकी दूसरों से तुलना करने में मदद करते हैं। आपकी वेबसाइट, और सर्च करने पर जो उन्हें मिलता है।
+          - en: And some are for talking, once they are interested. WhatsApp and email. A good plan covers each job once, not every channel twice.
+            hi: और कुछ बातचीत के लिए हैं, जब उनकी दिलचस्पी जाग जाए। व्हाट्सऐप और ईमेल। अच्छा प्लान हर काम एक बार करता है, हर चैनल दो बार नहीं।
+      - id: three-tests
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Keep a channel only if", hi: "चैनल तभी रखिए जब" }
+            items:
+              - { icon: users, text: { en: "Your customers are really there", hi: "आपके ग्राहक सच में वहाँ हैं" }, accent: { en: really, hi: सच में }, tone: do, line: 0 }
+              - { icon: target, text: { en: "It does a job your goal needs", hi: "वह ऐसा काम करता है जो आपके लक्ष्य को चाहिए" }, tone: do, line: 1 }
+              - { icon: hourglass, text: { en: "You can review it every week", hi: "आप उसे हर हफ़्ते जाँच सकते हैं" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Joining because a competitor did", hi: "इसलिए जुड़ना कि प्रतियोगी जुड़ा" }, tone: dont, line: 3 }
+        say:
+          - en: So keep a channel only if it passes three tests. Your customers are really there, not just people in general.
+            hi: तो चैनल तभी रखिए जब वह तीन जाँच पास करे। आपके ग्राहक सच में वहाँ हों, सिर्फ़ आम लोग नहीं।
+          - en: It does a job your goal needs. Bookings need discovery and a conversation, so both must be covered.
+            hi: वह ऐसा काम करे जो आपके लक्ष्य को चाहिए। बुकिंग के लिए खोजे जाना और बातचीत, दोनों चाहिए।
+          - en: And you can review it every week. An AI team can post anywhere. Your time to check its work is the real limit.
+            hi: और आप उसे हर हफ़्ते जाँच सकें। AI टीम कहीं भी पोस्ट कर सकती है। असली सीमा है उसका काम जाँचने का आपका समय।
+            speak: { hi: "और आप उसे हर हफ़्ते जाँच सकें। ए आई टीम कहीं भी पोस्ट कर सकती है। असली सीमा है उसका काम जाँचने का आपका समय।" }
+          - en: Being on a channel because a competitor is there is not a reason. It is a guess about their goals.
+            hi: किसी चैनल पर इसलिए होना क्योंकि प्रतियोगी वहाँ है, कोई वजह नहीं। वह उनके लक्ष्यों का अंदाज़ा है।
+
+  - id: direct
+    title: { en: "Ask like a director", hi: "डायरेक्टर की तरह पूछिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same question, two answers", hi: "वही सवाल, दो जवाब" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“Which social media should we be on?”", hi: "“हमें किस सोशल मीडिया पर होना चाहिए?”" }
+              note: { en: "You get a list of everything", hi: "मिलती है हर चीज़ की लिस्ट" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“Customers: parents in Pune and Mumbai. Goal: 30 family bookings for May. I have 2 hours a week. Pick at most 3 channels, give the job of each, and tell me which to skip and why.”", hi: "“ग्राहक: पुणे और मुंबई के माता-पिता। लक्ष्य: मई के लिए 30 फ़ैमिली बुकिंग। मेरे पास हफ़्ते में 2 घंटे हैं। ज़्यादा से ज़्यादा 3 चैनल चुनिए, हर एक का काम बताइए, और कौन-से छोड़ें और क्यों।”" }
+              accent: { en: which to skip and why, hi: कौन-से छोड़ें और क्यों }
+              line: 1
+            verdict: { text: { en: "Customer, goal, time, a limit, the why", hi: "ग्राहक, लक्ष्य, समय, सीमा, वजह" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Ask which social media you should be on, and you get a list of everything. Every channel sounds useful in a list.
+            hi: पूछिए कि हमें किस सोशल मीडिया पर होना चाहिए, और आपको हर चीज़ की लिस्ट मिलेगी। लिस्ट में हर चैनल काम का लगता है।
+          - en: Now direct it. Name the customer, the goal and your hours. Set a limit of three channels. Ask for the job of each.
+            hi: अब दिशा दीजिए। ग्राहक, लक्ष्य और अपने घंटे बताइए। तीन चैनलों की सीमा रखिए। हर एक का काम पूछिए।
+          - en: And the most useful part. Ask which channels to skip, and why. A good skip list saves you more time than any post.
+            hi: और सबसे काम का हिस्सा। पूछिए कि कौन-से चैनल छोड़ें, और क्यों। एक अच्छी छोड़ने वाली लिस्ट किसी भी पोस्ट से ज़्यादा समय बचाती है।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: give it the whole picture", hi: "Ask: उसे पूरी तस्वीर दीजिए" }
+        say:
+          - en: In AutoGrow X, open Ask. It knows your brand's confirmed facts and research, and it can pass requests to the AI team. Nothing is done until you confirm.
+            hi: AutoGrow X में Ask खोलिए। यह आपके ब्रांड के पक्के तथ्य और रिसर्च जानता है, और AI टीम तक अनुरोध पहुँचा सकता है। आपकी पुष्टि के बिना कुछ नहीं होता।
+            speak: { hi: "ऑटोग्रो एक्स में Ask खोलिए। यह आपके ब्रांड के पक्के तथ्य और रिसर्च जानता है, और ए आई टीम तक अनुरोध पहुँचा सकता है। आपकी पुष्टि के बिना कुछ नहीं होता।" }
+          - en: Type the directed question. Customer, goal, hours, a limit of three, and the skip list.
+            hi: साफ़ दिशा वाला सवाल लिखिए। ग्राहक, लक्ष्य, घंटे, तीन की सीमा, और छोड़ने वाली लिस्ट।
+        steps:
+          - { do: ring, target: { text: "pass requests to the AI team" }, line: 0 }
+          - { do: type, target: { label: Message the assistant }, text: "Customers: parents in Pune and Mumbai. Goal: 30 family bookings for May. 2 hours a week. Pick at most 3 channels, the job of each, and which to skip and why.", line: 1 }
+
+  - id: evaluate
+    title: { en: "Judge the picks, and the skips", hi: "चुने हुए भी परखिए, छोड़े हुए भी" }
+    scenes:
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Picks, skips and what it cannot see", hi: "चुने, छोड़े, और जो उसे नहीं दिखता" }
+            handle: AutoGrow X
+            messages:
+              - { from: them, text: { en: "Instagram to be discovered, your website to compare trips, WhatsApp to talk. Skip LinkedIn and X for now: they are not where families plan holidays.", hi: "खोजे जाने के लिए इंस्टाग्राम, ट्रिप की तुलना के लिए आपकी वेबसाइट, बात के लिए व्हाट्सऐप। अभी लिंक्डइन और एक्स छोड़िए: परिवार वहाँ छुट्टियाँ प्लान नहीं करते।" }, time: "09:12", line: 0 }
+              - { from: them, text: { en: "I have no research on where your own customers are yet. Add a finding in Research to check this.", hi: "अभी मेरे पास कोई रिसर्च नहीं कि आपके अपने ग्राहक कहाँ हैं। इसे जाँचने के लिए Research में एक फ़ाइंडिंग जोड़िए।" }, time: "09:12", line: 2 }
+            callouts:
+              - { icon: list-checks, text: { en: "A job for each pick", hi: "हर चुने चैनल का काम" }, line: 0 }
+              - { icon: circle-pause, text: { en: "A reason for each skip", hi: "हर छोड़े चैनल की वजह" }, line: 1 }
+              - { icon: search, text: { en: "It says what it cannot see", hi: "जो नहीं दिखता, वह बताता है" }, accent: { en: cannot see, hi: नहीं दिखता }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Here is an example of a useful answer. Three picks, each with a job. Instagram to be discovered, the website to compare, WhatsApp to talk.
+            hi: यह एक काम के जवाब का उदाहरण है। तीन चुने चैनल, हर एक का काम। खोजे जाने के लिए इंस्टाग्राम, तुलना के लिए वेबसाइट, बात के लिए व्हाट्सऐप।
+          - en: Two skips, each with a reason. That reason is a claim about families, so you can test it.
+            hi: दो छोड़े गए, हर एक की वजह के साथ। वह वजह परिवारों के बारे में एक दावा है, इसलिए आप उसे परख सकते हैं।
+          - en: And the best part. It says what it cannot see. It has no research yet on where your own customers are. That honesty is worth more than confidence.
+            hi: और सबसे अच्छा हिस्सा। यह बताता है कि इसे क्या नहीं दिखता। इसके पास अभी कोई रिसर्च नहीं कि आपके अपने ग्राहक कहाँ हैं। यह ईमानदारी आत्मविश्वास से ज़्यादा क़ीमती है।
+      - id: review
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you accept a channel plan", hi: "चैनल प्लान मानने से पहले" }
+            items:
+              - { icon: target, text: { en: "Each pick does a job your goal needs", hi: "हर चुना चैनल लक्ष्य का कोई काम करता है" }, tone: do, line: 0 }
+              - { icon: users, text: { en: "Ask your own customers where they look", hi: "अपने ग्राहकों से पूछिए, वे कहाँ देखते हैं" }, accent: { en: your own customers, hi: अपने ग्राहकों }, tone: do, line: 1 }
+              - { icon: hourglass, text: { en: "It fits the hours you really have", hi: "यह आपके असली घंटों में समाता है" }, tone: do, line: 2 }
+        say:
+          - en: Before you accept a channel plan, check that each pick does a job your goal needs. If two picks do the same job, drop one.
+            hi: चैनल प्लान मानने से पहले देखिए कि हर चुना चैनल लक्ष्य का कोई काम करता है। अगर दो चैनल एक ही काम करते हैं, तो एक हटा दीजिए।
+          - en: Then test the claims with your own customers. Ask the last ten families who booked where they first found you. Their answers beat any guess.
+            hi: फिर दावों को अपने ग्राहकों से परखिए। पिछले दस बुकिंग वाले परिवारों से पूछिए कि उन्होंने आपको पहली बार कहाँ देखा। उनके जवाब किसी भी अंदाज़े से बेहतर हैं।
+          - en: And check that it fits the hours you really have. Three channels you review every week beat six you never look at.
+            hi: और देखिए कि यह आपके असली घंटों में समाता है। तीन चैनल जिन्हें आप हर हफ़्ते जाँचते हैं, उन छह से बेहतर हैं जिन्हें आप कभी नहीं देखते।
+
+  - id: apply
+    title: { en: "Write it down, then measure it", hi: "लिखिए, फिर मापिए" }
+    scenes:
+      - id: strategy-page
+        type: app
+        route: /strategy
+        caption: { en: "Strategy: what you will do, and why", hi: "Strategy: आप क्या करेंगे, और क्यों" }
+        say:
+          - en: Now write the choice down where the team will see it. Open Strategy. It is your marketing plan for a period, and someone other than its writer approves it.
+            hi: अब यह फ़ैसला वहाँ लिखिए जहाँ टीम उसे देखे। Strategy खोलिए। यह किसी अवधि के लिए आपकी मार्केटिंग योजना है, और इसे लिखने वाले के अलावा कोई और मंज़ूर करता है।
+          - en: In the summary, write what you will do and why. The three channels, the job of each, and what you are skipping. Here we only write. Nothing is saved.
+            hi: Summary में लिखिए कि आप क्या करेंगे और क्यों। तीन चैनल, हर एक का काम, और आप क्या छोड़ रहे हैं। यहाँ हम सिर्फ़ लिख रहे हैं। कुछ सेव नहीं होता।
+        steps:
+          - { do: ring, target: { text: "Someone other than its writer approves each version" }, line: 0 }
+          - { do: scroll, target: { label: Summary } }
+          - { do: type, target: { label: Summary }, text: "May: Instagram to be discovered, our website to compare trips, WhatsApp to talk. Skipping LinkedIn and X for now.", line: 1 }
+      - id: measure
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
+            lines:
+              - { text: { en: "Judge each channel by its job.", hi: "हर चैनल को उसके काम से परखिए।" }, accent: { en: its job, hi: उसके काम }, line: 0 }
+              - { text: { en: "Next: one brief, two posts, zero copy-paste.", hi: "अगला: एक ब्रीफ़, दो पोस्ट, कोई कॉपी-पेस्ट नहीं।" }, small: true, line: 1 }
+        say:
+          - en: After a month, judge each channel by its job. Did Instagram bring new people? Did WhatsApp turn chats into bookings? Keep what works, and drop what does not.
+            hi: एक महीने बाद, हर चैनल को उसके काम से परखिए। क्या इंस्टाग्राम नए लोग लाया? क्या व्हाट्सऐप ने बातचीत को बुकिंग में बदला? जो चले उसे रखिए, जो न चले उसे हटाइए।
+          - en: Next, one brief becomes an Instagram post and a Facebook post, each written for its own channel. Zero copy and paste.
+            hi: अगले पाठ में, एक ब्रीफ़ से बनती है एक इंस्टाग्राम पोस्ट और एक फ़ेसबुक पोस्ट, हर एक अपने चैनल के हिसाब से लिखी हुई। बिना कॉपी-पेस्ट।

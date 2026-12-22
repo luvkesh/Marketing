@@ -1,0 +1,230 @@
+format: 1
+id: academy-seo-health-check
+kind: academy
+title:
+  en: "Get an SEO health check, and know what to fix first"
+  hi: "SEO हेल्थ चेक करवाइए, और जानिए पहले क्या ठीक करना है"
+summary:
+  en: "AutoGrow X reads your website and checks every page it read for fifteen kinds of problem, from pages kept out of Google to broken links. How to start one safely, read what it finds, ask AI what matters most, and prove the fix worked."
+  hi: "AutoGrow X आपकी वेबसाइट पढ़ता है और पढ़े गए हर पेज को पंद्रह तरह की दिक़्क़तों के लिए जाँचता है, गूगल से बाहर रखे पेजों से लेकर टूटे लिंक तक। इसे सुरक्षित तरीक़े से कैसे शुरू करें, जो मिले उसे कैसे पढ़ें, AI से कैसे पूछें कि सबसे ज़रूरी क्या है, और कैसे साबित करें कि सुधार काम आया।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: aoede
+icon: shield-check
+sources:
+  - { title: "In-depth guide to how Google Search works (Google Search Central, updated 18 Dec 2025, read 22 Dec 2026)", url: "https://developers.google.com/search/docs/fundamentals/how-search-works" }
+
+chapters:
+  - id: challenge
+    title: { en: "Forty pages, where to start?", hi: "चालीस पेज, शुरुआत कहाँ से?" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "The AutoGrow X health check", hi: "AutoGrow X हेल्थ चेक" }
+            title: { en: "Every page it reads, checked for", hi: "हर पढ़ा गया पेज, इतनी चीज़ों के लिए जाँचा जाता है" }
+            value: 15
+            label: { en: "kinds of problem that can hide you from Google", hi: "तरह की दिक़्क़तें, जो आपको गूगल से छिपा सकती हैं" }
+            accent: { en: hide you, hi: छिपा }
+            source: "AutoGrow X Website health check"
+            line: 0
+        say:
+          - en: Fifteen kinds of problem. A page kept out of Google, a missing title, a broken link. Any one of them can quietly hide your best page.
+            hi: पंद्रह तरह की दिक़्क़तें। गूगल से बाहर रखा पेज, ग़ायब टाइटल, टूटा लिंक। इनमें से कोई भी एक, चुपचाप आपका सबसे अच्छा पेज छिपा सकती है।
+          - en: AutoGrow X checks for all fifteen, on every page it reads. You do not need to know how to find them. You need to know what to fix first.
+            hi: AutoGrow X हर पढ़े गए पेज पर ये पंद्रहों चीज़ें जाँचता है। आपको इन्हें ढूँढना नहीं आना चाहिए। आपको यह आना चाहिए कि पहले क्या ठीक करें।
+            speak: { hi: "ऑटोग्रो एक्स हर पढ़े गए पेज पर ये पंद्रहों चीज़ें जाँचता है। आपको इन्हें ढूँढना नहीं आना चाहिए। आपको यह आना चाहिए कि पहले क्या ठीक करें।" }
+      - id: sunrise
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Sunrise Holidays, example", hi: "Sunrise Holidays, उदाहरण" }
+            lines:
+              - { text: { en: "40 pages. No one has checked them.", hi: "40 पेज। किसी ने जाँचे नहीं।" }, accent: { en: No one, hi: किसी ने }, line: 0 }
+              - { text: { en: "One hour to fix things.", hi: "सुधार के लिए एक घंटा।" }, line: 1 }
+        say:
+          - en: Our example agency, Sunrise Holidays, has a website of about forty pages. Nobody has ever checked them.
+            hi: हमारी उदाहरण वाली एजेंसी, Sunrise Holidays, की वेबसाइट में क़रीब चालीस पेज हैं। उन्हें कभी किसी ने नहीं जाँचा।
+          - en: The owner has one hour this week for the website. One hour, so the order of fixes matters more than the number of them.
+            hi: इस हफ़्ते मालिक के पास वेबसाइट के लिए एक घंटा है। सिर्फ़ एक घंटा, इसलिए सुधारों की गिनती से ज़्यादा उनका क्रम मायने रखता है।
+
+  - id: concept
+    title: { en: "What a health check looks at", hi: "हेल्थ चेक क्या देखता है" }
+    scenes:
+      - id: what-it-checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What the health check looks at", hi: "हेल्थ चेक क्या देखता है" }
+            items:
+              - { icon: circle-pause, text: { en: "Pages that answer an error", hi: "ऐसे पेज जो एरर देते हैं" }, tone: do, line: 0 }
+              - { icon: shield-check, text: { en: "Pages kept out of Google (noindex)", hi: "गूगल से बाहर रखे पेज (noindex)" }, accent: { en: kept out of Google, hi: गूगल से बाहर }, tone: do, line: 1 }
+              - { icon: notebook-pen, text: { en: "Titles and search result descriptions", hi: "टाइटल और सर्च रिज़ल्ट वाले विवरण" }, tone: do, line: 2 }
+              - { icon: compass, text: { en: "Main addresses (canonical)", hi: "मुख्य पते (canonical)" }, tone: do, line: 3 }
+              - { icon: list-checks, text: { en: "Broken links and the list of pages (sitemap)", hi: "टूटे लिंक और पेजों की लिस्ट (sitemap)" }, tone: do, line: 4 }
+            source: "AutoGrow X Website health check"
+        say:
+          - en: Here is what it looks at, in plain words. Pages that answer an error, so visitors and Google hit a dead end.
+            hi: यह क्या देखता है, आसान शब्दों में। ऐसे पेज जो एरर देते हैं, जहाँ विज़िटर और गूगल दोनों अटक जाते हैं।
+          - en: Pages kept out of Google by a noindex tag. Often left behind by accident, after the site was built.
+            hi: ऐसे पेज जिन्हें noindex टैग ने गूगल से बाहर रखा है। अक्सर साइट बनने के बाद ग़लती से रह जाता है।
+            speak: { en: "Pages kept out of Google by a no index tag. Often left behind by accident, after the site was built." }
+          - en: Titles and the descriptions shown under them in search results. Missing, or the same on many pages.
+            hi: टाइटल, और सर्च रिज़ल्ट में उनके नीचे दिखने वाले विवरण। ग़ायब, या कई पेजों पर एक जैसे।
+          - en: The main address of each page, called the canonical, so Google knows which copy counts.
+            hi: हर पेज का मुख्य पता, जिसे कैनॉनिकल कहते हैं, ताकि गूगल जाने कि कौन-सी कॉपी मायने रखती है।
+            speak: { en: "The main address of each page, called the [canonical](/kənˈɑnɪkəl/), so Google knows which copy counts." }
+            say_as: { address: noun }
+          - en: And broken links, plus your sitemap, the list of your pages Google can use to find them.
+            hi: और टूटे लिंक, साथ में आपका साइटमैप, आपके पेजों की वह लिस्ट जिससे गूगल उन्हें ढूँढ सकता है।
+            speak: { en: "And broken links, plus your [sitemap](/sˈaɪtmæp/), the list of your pages Google can use to find them." }
+            say_as: { use: verb }
+      - id: what-first
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "How much it matters", hi: "यह कितना मायने रखता है" }
+            left:
+              label: { en: Low, hi: कम }
+              text: { en: "A page missing from the sitemap. No main address (canonical).", hi: "साइटमैप से छूटा पेज। कोई मुख्य पता (canonical) नहीं।" }
+              note: { en: "Fix when you have time", hi: "समय मिलने पर ठीक कीजिए" }
+              line: 0
+            right:
+              label: { en: High, hi: ज़्यादा }
+              text: { en: "Kept out of Google (noindex). No title. A broken link. A page that answers an error.", hi: "गूगल से बाहर (noindex)। कोई टाइटल नहीं। टूटा लिंक। एरर देने वाला पेज।" }
+              accent: { en: Kept out of Google, hi: गूगल से बाहर }
+              note: { en: "Fix these first", hi: "ये पहले ठीक कीजिए" }
+              line: 1
+            verdict: { text: { en: "High first, on the pages that bring enquiries", hi: "पहले ज़्यादा वाले, उन पेजों पर जो पूछताछ लाते हैं" }, line: 2 }
+            source: "AutoGrow X Website health check"
+        say:
+          - en: Every problem it finds says how much it matters. Low ones, like a page missing from the sitemap, can wait.
+            hi: इसे मिली हर दिक़्क़त बताती है कि वह कितनी मायने रखती है। कम वाली, जैसे साइटमैप से छूटा पेज, इंतज़ार कर सकती हैं।
+            speak: { en: "Every problem it finds says how much it matters. Low ones, like a page missing from the [sitemap](/sˈaɪtmæp/), can wait." }
+          - en: High ones cannot. A page kept out of Google, a page with no title, a broken link. These stop a page from being found or used.
+            hi: ज़्यादा वाली नहीं। गूगल से बाहर रखा पेज, बिना टाइटल का पेज, टूटा लिंक। ये पेज को मिलने या काम आने से रोकती हैं।
+            say_as: { used: verb }
+          - en: So here is the director's rule. High first, and on the pages that bring enquiries before any other.
+            hi: तो डायरेक्टर का नियम यह है। पहले ज़्यादा वाली, और सबसे पहले उन पेजों पर जो पूछताछ लाते हैं।
+
+  - id: direct
+    title: { en: "Start the check, safely", hi: "जाँच शुरू कीजिए, सुरक्षित तरीक़े से" }
+    scenes:
+      - id: read-website
+        type: app
+        route: /research/website
+        caption: { en: "Research, Our website: where the check starts", hi: "Research, Our website: जाँच यहीं से शुरू होती है" }
+        say:
+          - en: In AutoGrow X, the health check runs each time your site is read. Open Research, then Our website. Only pages your site's reading rules allow are read, and nothing on your site changes.
+            hi: AutoGrow X में हेल्थ चेक हर बार चलता है जब आपकी साइट पढ़ी जाती है। Research खोलिए, फिर Our website। सिर्फ़ वही पेज पढ़े जाते हैं जिनकी आपकी साइट के नियम इजाज़त देते हैं, और आपकी साइट पर कुछ नहीं बदलता।
+            speak: { hi: "ऑटोग्रो एक्स में हेल्थ चेक हर बार चलता है जब आपकी साइट पढ़ी जाती है। Research खोलिए, फिर Our website। सिर्फ़ वही पेज पढ़े जाते हैं जिनकी आपकी साइट के नियम इजाज़त देते हैं, और आपकी साइट पर कुछ नहीं बदलता।" }
+            say_as: { read: past }
+          - en: Type your own domain. Most pages sets how many are read, the home page first, up to fifty.
+            hi: अपना डोमेन लिखिए। Most pages तय करता है कि कितने पेज पढ़े जाएँ, पहले होम पेज, ज़्यादा से ज़्यादा पचास।
+            say_as: { read: past }
+          - en: And an owner confirms it is the brand's own website. Here we stop before reading anything. In your own business, Read the website starts it.
+            hi: और मालिक पुष्टि करता है कि यह ब्रांड की अपनी वेबसाइट है। यहाँ हम कुछ भी पढ़ने से पहले रुक रहे हैं। अपने बिज़नेस में, Read the website इसे शुरू करता है।
+            say_as: { read: present }
+        steps:
+          - { do: ring, target: { text: "Only pages your site's reading rules (robots.txt) allow are read" }, line: 0 }
+          - { do: scroll, target: { css: "#domain" } }
+          - { do: type, target: { css: "#domain" }, text: "sunriseholidays.example", line: 1 }
+          - { do: ring, target: { css: "#max_pages" }, line: 1 }
+          - { do: ring, target: { text: "This is the brand" }, line: 2 }
+          - { do: ring, target: { role: button, name: Read the website }, line: 2 }
+
+  - id: evaluate
+    title: { en: "Let AI explain, you decide the order", hi: "AI समझाए, क्रम आप तय करें" }
+    scenes:
+      - id: findings
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Example: what a health check might find", hi: "उदाहरण: हेल्थ चेक में क्या मिल सकता है" }
+            items:
+              - { icon: shield-check, text: { en: "High · Kept out of Google (noindex) · /kerala-monsoon", hi: "ज़्यादा · गूगल से बाहर (noindex) · /kerala-monsoon" }, accent: { en: High, hi: ज़्यादा }, tone: dont, line: 0 }
+              - { icon: notebook-pen, text: { en: "Medium · Same title as other pages · /goa, /munnar", hi: "मध्यम · दूसरे पेजों जैसा टाइटल · /goa, /munnar" }, tone: dont, line: 1 }
+              - { icon: list-checks, text: { en: "Low · Page missing from the sitemap · /about", hi: "कम · साइटमैप से छूटा पेज · /about" }, tone: dont, line: 2 }
+            source: "Example findings"
+        say:
+          - en: Here is an example of what it might find. A high one. The monsoon Kerala page is kept out of Google. That alone explains why nobody finds it!
+            hi: यह उदाहरण है कि इसमें क्या मिल सकता है। एक ज़्यादा वाली। मानसून केरल वाला पेज गूगल से बाहर रखा गया है। अकेले यही समझाता है कि उसे कोई क्यों नहीं ढूँढ पाता!
+          - en: A medium one. The Goa and Munnar pages share the same title, so Google cannot tell them apart.
+            hi: एक मध्यम वाली। गोवा और मुन्नार के पेजों का टाइटल एक जैसा है, तो गूगल उनमें फ़र्क़ नहीं कर पाता।
+          - en: And a low one. The about page is missing from the sitemap. Real, but it can wait.
+            hi: और एक कम वाली। About पेज साइटमैप से छूटा है। सच है, पर इंतज़ार कर सकता है।
+            speak: { en: "And a low one. The about page is missing from the [sitemap](/sˈaɪtmæp/). Real, but it can wait." }
+      - id: ask-ai
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Ask what to fix first, and why", hi: "पूछिए, पहले क्या ठीक करें, और क्यों" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "I have one hour. Which of these first, for enquiries, and why?", hi: "मेरे पास एक घंटा है। पूछताछ के लिए इनमें से पहले कौन-सा, और क्यों?" }, time: "10:30", line: 0 }
+              - { from: them, text: { en: "/kerala-monsoon first: noindex keeps it out of Google, and it is your page about monsoon trips. Then give /goa and /munnar their own titles. The sitemap can wait.", hi: "पहले /kerala-monsoon: noindex उसे गूगल से बाहर रखता है, और मानसून ट्रिप वाला आपका पेज यही है। फिर /goa और /munnar को अपने-अपने टाइटल दीजिए। साइटमैप इंतज़ार कर सकता है।" }, time: "10:30", line: 1 }
+            callouts:
+              - { icon: target, text: { en: "Ordered by your goal", hi: "आपके लक्ष्य के हिसाब से क्रम" }, line: 1 }
+              - { icon: lightbulb, text: { en: "A reason for each step", hi: "हर क़दम की वजह" }, accent: { en: A reason, hi: वजह }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Now let AI do what it does well. Explain, and put things in order. Tell it your time and your goal, and ask what comes first, and why.
+            hi: अब AI को वह करने दीजिए जिसमें वह अच्छा है। समझाना, और चीज़ों को क्रम में रखना। उसे अपना समय और लक्ष्य बताइए, और पूछिए कि पहले क्या, और क्यों।
+            speak: { hi: "अब ए आई को वह करने दीजिए जिसमें वह अच्छा है। समझाना, और चीज़ों को क्रम में रखना। उसे अपना समय और लक्ष्य बताइए, और पूछिए कि पहले क्या, और क्यों।" }
+          - en: A good answer, like this example, orders the fixes by your goal. The monsoon page first, because it is the one meant to bring those enquiries.
+            hi: एक अच्छा जवाब, इस उदाहरण की तरह, सुधारों को आपके लक्ष्य के हिसाब से क्रम में रखता है। पहले मानसून वाला पेज, क्योंकि वही पूछताछ लाने के लिए है।
+          - en: Check that every step has a reason you agree with. If you do not, ask why, or change the order yourself. The order is your decision.
+            hi: देखिए कि हर क़दम की ऐसी वजह हो जिससे आप सहमत हों। अगर न हों, तो पूछिए क्यों, या क्रम ख़ुद बदल दीजिए। क्रम तय करना आपका फ़ैसला है।
+
+  - id: apply
+    title: { en: "Fix it, then prove it", hi: "ठीक कीजिए, फिर साबित कीजिए" }
+    scenes:
+      - id: fix-loop
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "From finding to proof", hi: "दिक़्क़त से सबूत तक" }
+            steps:
+              - { icon: search, title: { en: Health check, hi: हेल्थ चेक }, note: { en: "On your site's page", hi: "आपकी साइट के पेज पर" }, line: 0 }
+              - { icon: notebook-pen, title: { en: Draft a change, hi: बदलाव ड्राफ़्ट }, note: { en: "Nothing goes live yet", hi: "अभी कुछ लाइव नहीं" }, line: 1 }
+              - { icon: badge-check, title: { en: Someone else approves, hi: कोई और मंज़ूर करे }, note: { en: "Not the writer", hi: "लिखने वाला नहीं" }, line: 1 }
+              - { icon: trending-up, title: { en: Read it again, hi: फिर से पढ़वाइए }, note: { en: "Fixed since the read before", hi: "पिछली बार के बाद ठीक हुआ" }, best: true, line: 2 }
+            source: "AutoGrow X Website"
+        say:
+          - en: Here is the safe path. The health check appears on your site's page under Website, the most serious problems first.
+            hi: सुरक्षित रास्ता यह है। हेल्थ चेक Website में आपकी साइट के पेज पर दिखता है, सबसे गंभीर दिक़्क़तें सबसे पहले।
+          - en: A problem on a page AutoGrow X may change has Draft a change. The change is checked, and approved by someone who did not write it, before it is published.
+            hi: जिस पेज को AutoGrow X बदल सकता है, उसकी दिक़्क़त के साथ Draft a change होता है। बदलाव जाँचा जाता है, और छपने से पहले उसे कोई ऐसा व्यक्ति मंज़ूर करता है जिसने उसे नहीं लिखा।
+            speak: { hi: "जिस पेज को ऑटोग्रो एक्स बदल सकता है, उसकी दिक़्क़त के साथ Draft a change होता है। बदलाव जाँचा जाता है, और छपने से पहले उसे कोई ऐसा व्यक्ति मंज़ूर करता है जिसने उसे नहीं लिखा।" }
+          - en: Then read the site again. What you fixed moves to Fixed since the read before. That is your proof, not a feeling.
+            hi: फिर साइट दोबारा पढ़वाइए। जो आपने ठीक किया, वह Fixed since the read before में चला जाता है। यही आपका सबूत है, कोई अंदाज़ा नहीं।
+            speak: { en: "Then [read](/ɹˈid/) the site again. What you fixed moves to Fixed since the [read](/ɹˈid/) before. That is your proof, not a feeling." }
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "The check finds. AI explains. You decide.", hi: "जाँच ढूँढती है। AI समझाता है। फ़ैसला आपका।" }, accent: { en: You decide, hi: फ़ैसला आपका }, line: 0 }
+              - { text: { en: "Next: tell AI what your landing page must achieve.", hi: "अगला: AI को बताइए, आपके लैंडिंग पेज को क्या हासिल करना है।" }, small: true, line: 1 }
+        say:
+          - en: The check finds the problems. AI explains them and suggests an order. You decide, and the next read proves it.
+            hi: जाँच दिक़्क़तें ढूँढती है। AI उन्हें समझाता है और क्रम सुझाता है। फ़ैसला आप लेते हैं, और अगली बार की पढ़ाई उसे साबित करती है।
+            speak: { en: "The check finds the problems. AI explains them and suggests an order. You decide, and the next [read](/ɹˈid/) proves it.", hi: "जाँच दिक़्क़तें ढूँढती है। ए आई उन्हें समझाता है और क्रम सुझाता है। फ़ैसला आप लेते हैं, और अगली बार की पढ़ाई उसे साबित करती है।" }
+          - en: Next, before AI writes a single word of a landing page, you will tell it the one thing that page must achieve. It changes everything the AI writes.
+            hi: अगले पाठ में, AI के लैंडिंग पेज का एक भी शब्द लिखने से पहले, आप उसे बताएँगे कि उस पेज को कौन-सी एक चीज़ हासिल करनी है। इससे AI का लिखा हर शब्द बदल जाता है।
+            speak: { hi: "अगले पाठ में, ए आई के लैंडिंग पेज का एक भी शब्द लिखने से पहले, आप उसे बताएँगे कि उस पेज को कौन-सी एक चीज़ हासिल करनी है। इससे ए आई का लिखा हर शब्द बदल जाता है।" }

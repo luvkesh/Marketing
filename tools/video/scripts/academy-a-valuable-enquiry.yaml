@@ -1,0 +1,270 @@
+format: 1
+id: academy-a-valuable-enquiry
+kind: academy
+title:
+  en: "Forty enquiries, three bookings: tell AI which ones matter"
+  hi: "चालीस पूछताछ, तीन बुकिंग: AI को बताइए कि कौन-सी मायने रखती हैं"
+summary:
+  en: "Write down what a valuable enquiry looks like, so your AI team aims at it. See what the Leads score counts, what it cannot know, and where your definition goes in AutoGrow X."
+  hi: "लिखिए कि एक कीमती पूछताछ कैसी दिखती है, ताकि आपकी AI टीम उसी पर निशाना लगाए। देखिए कि Leads का स्कोर क्या गिनता है, क्या नहीं जान सकता, और AutoGrow X में आपकी परिभाषा कहाँ जाती है।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: fenrir
+icon: magnet
+sources:
+  - { title: "The Short Life of Online Sales Leads (James B. Oldroyd, Kristina McElheran and David Elkington, Harvard Business Review, March 2011, read 22 Dec 2026)", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" }
+  - { title: "Digital Personal Data Protection Act 2023, section 6: consent limited to the personal data necessary for the purpose (dpdpa.com, read 22 Dec 2026)", url: "https://dpdpa.com/dpdpa2023/chapter-2/section6.html" }
+
+chapters:
+  - id: challenge
+    title: { en: "Busy is not booked", hi: "व्यस्त होना, बुक होना नहीं" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Sunrise Holidays, last month (example)", hi: "Sunrise Holidays, पिछला महीना (उदाहरण)" }
+            title: { en: "Forty enquiries came in", hi: "चालीस पूछताछ आईं" }
+            value: 40
+            label: { en: "enquiries, and only three became bookings", hi: "पूछताछ, और सिर्फ़ तीन बुकिंग बनीं" }
+            accent: { en: only three, hi: सिर्फ़ तीन }
+            line: 0
+            bars:
+              - { label: { en: "Enquiries", hi: "पूछताछ" }, value: 40, text: { en: "40", hi: "40" }, line: 1 }
+              - { label: { en: "Called back the same day", hi: "उसी दिन कॉल बैक" }, value: 12, text: { en: "12", hi: "12" }, line: 1 }
+              - { label: { en: "Booked", hi: "बुक हुईं" }, value: 3, text: { en: "3", hi: "3" }, best: true, line: 2 }
+            source: "Example numbers"
+        say:
+          - en: Forty enquiries in one month. That sounds like a great month for Sunrise Holidays, our example travel agency.
+            hi: एक महीने में चालीस पूछताछ। हमारी उदाहरण वाली ट्रैवल एजेंसी, Sunrise Holidays के लिए यह शानदार महीना लगता है।
+          - en: But two people answer the phones, so only twelve got a call back the same day.
+            hi: पर फ़ोन उठाने वाले दो ही लोग हैं, तो उसी दिन सिर्फ़ बारह को कॉल बैक मिला।
+          - en: And only three booked. These are example numbers, and the question they raise is real. Which enquiries should get that first call?
+            hi: और बुकिंग सिर्फ़ तीन ने की। ये उदाहरण के आँकड़े हैं, पर इनसे उठने वाला सवाल असली है। पहला कॉल किन पूछताछ को मिलना चाहिए?
+      - id: hbr
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "Our research shows that most companies are not responding nearly fast enough.", hi: "हमारी रिसर्च दिखाती है कि ज़्यादातर कंपनियाँ ज़रा भी उतनी जल्दी जवाब नहीं दे रहीं जितना देना चाहिए।" }
+            accent: { en: not responding nearly fast enough, hi: उतनी जल्दी जवाब नहीं दे रहीं }
+            who: "Oldroyd, McElheran and Elkington"
+            role: { en: "The Short Life of Online Sales Leads", hi: "The Short Life of Online Sales Leads" }
+            source: "Harvard Business Review, March 2011"
+            line: 0
+        say:
+          - en: Researchers writing in the Harvard Business Review put the problem in one line. Most companies are not responding nearly fast enough.
+            speak: { en: "Researchers writing in the [Harvard](/hˈɑɹvəɹd/) Business Review put the problem in one line. Most companies are not responding nearly fast enough." }
+            hi: हार्वर्ड बिज़नेस रिव्यू में लिखने वाले रिसर्चरों ने यह समस्या एक लाइन में कह दी। ज़्यादातर कंपनियाँ ज़रा भी उतनी जल्दी जवाब नहीं दे रहीं जितना देना चाहिए।
+          - en: You cannot call everyone first. So the real skill is knowing who to call first, and telling your AI team the same thing.
+            speak: { hi: "आप सबको सबसे पहले कॉल नहीं कर सकते। तो असली हुनर है यह जानना कि पहले किसे कॉल करें, और अपनी ए आई टीम को भी यही बताना।" }
+            hi: आप सबको सबसे पहले कॉल नहीं कर सकते। तो असली हुनर है यह जानना कि पहले किसे कॉल करें, और अपनी AI टीम को भी यही बताना।
+
+  - id: concept
+    title: { en: "Activity is not value", hi: "हलचल, क़ीमत नहीं" }
+    scenes:
+      - id: four-signs
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "A valuable enquiry, for a travel agency", hi: "ट्रैवल एजेंसी के लिए कीमती पूछताछ" }
+            items:
+              - { icon: users, text: { en: "Fits who you serve: a family of three or more", hi: "आपके ग्राहक जैसी: तीन या ज़्यादा लोगों का परिवार" }, accent: { en: Fits, hi: ग्राहक जैसी }, tone: do, line: 0 }
+              - { icon: calendar, text: { en: "Has a time: travel within ninety days", hi: "समय तय है: नब्बे दिन के अंदर यात्रा" }, tone: do, line: 1 }
+              - { icon: wallet, text: { en: "Has a budget you can meet", hi: "ऐसा बजट जिसमें आप काम कर सकें" }, tone: do, line: 1 }
+              - { icon: message-circle, text: { en: "Agreed to hear from you", hi: "आपसे बात करने की सहमति दी है" }, accent: { en: Agreed, hi: सहमति }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Just asked the price of Goa", hi: "बस गोवा का दाम पूछा" }, tone: dont, line: 3 }
+        say:
+          - en: A valuable enquiry is one you can turn into a sale you want. For Sunrise, it starts with fit. A family of three or more, because that is who it serves best.
+            hi: कीमती पूछताछ वह है जिसे आप अपनी मनचाही बिक्री में बदल सकें। Sunrise के लिए इसकी शुरुआत होती है फ़िट से। तीन या ज़्यादा लोगों का परिवार, क्योंकि उन्हीं की सेवा वह सबसे अच्छी करती है।
+          - en: Then timing and money. They want to travel within ninety days, and their budget is one Sunrise can meet.
+            hi: फिर समय और पैसा। वे नब्बे दिन के अंदर घूमना चाहते हैं, और उनका बजट ऐसा है जिसमें Sunrise काम कर सके।
+          - en: And permission. They agreed to be contacted, so a call back is welcome, not a surprise.
+            hi: और इजाज़त। उन्होंने संपर्क की सहमति दी है, तो कॉल बैक अच्छा लगेगा, अचानक नहीं।
+          - en: Someone who only asked the price of Goa may still book. But until you know more, that enquiry waits behind the others.
+            hi: जिसने सिर्फ़ गोवा का दाम पूछा, वह भी बुक कर सकता है। पर जब तक ज़्यादा पता न चले, वह पूछताछ बाक़ियों के पीछे इंतज़ार करती है।
+      - id: score-page
+        type: app
+        route: /leads
+        caption: { en: "Leads: what the score counts", hi: "Leads: स्कोर क्या गिनता है" }
+        say:
+          - en: Now look at what AutoGrow X already counts. The Leads page ranks people by what they did lately.
+            say_as: { leads: to-lead }
+            speak: { hi: "अब देखिए कि ऑटोग्रो एक्स पहले से क्या गिनता है। Leads पेज लोगों को इस हिसाब से क्रम देता है कि उन्होंने हाल में क्या किया।" }
+            hi: अब देखिए कि AutoGrow X पहले से क्या गिनता है। Leads पेज लोगों को इस हिसाब से क्रम देता है कि उन्होंने हाल में क्या किया।
+          - en: Open How the score works. A sign-up, a WhatsApp message, a broadcast they read. Each is worth points, worked out by a fixed rule, not by the AI.
+            say_as: { read: past }
+            speak: { hi: "How the score works खोलिए। एक साइन-अप, एक WhatsApp मैसेज, एक ब्रॉडकास्ट जो उन्होंने पढ़ा। हर एक के अंक तय हैं, एक तय नियम से गिने जाते हैं, ए आई से नहीं।" }
+            hi: How the score works खोलिए। एक साइन-अप, एक WhatsApp मैसेज, एक ब्रॉडकास्ट जो उन्होंने पढ़ा। हर एक के अंक तय हैं, एक तय नियम से गिने जाते हैं, AI से नहीं।
+          - en: That tells you who is active. It cannot tell you who is valuable. A busy browser with no dates scores the same as a family ready to book. That part is your definition.
+            hi: इससे पता चलता है कि कौन सक्रिय है। यह नहीं पता चलता कि कौन कीमती है। बिना तारीख़ वाला कोई बार-बार देखने वाला, बुक करने को तैयार परिवार जितने ही अंक पाता है। यह फ़र्क़ आपकी परिभाषा बताती है।
+        steps:
+          - { do: ring, target: { text: "The people most likely to buy" }, line: 0 }
+          - { do: click, target: { text: How the score works, exact: true }, line: 1 }
+          - { do: ring, target: { text: "A sign-up through a form is worth 20 points" }, line: 1 }
+          - { do: zoom, target: { text: "A sign-up through a form is worth 20 points" }, scale: 1.4, line: 2 }
+
+  - id: direct
+    title: { en: "Write it down once", hi: "एक बार लिख दीजिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to tell the AI", hi: "AI को बताने के दो तरीक़े" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“We want good leads.”", hi: "“हमें अच्छी लीड चाहिए।”" }
+              note: { en: "Good for whom? By when?", hi: "किसके लिए अच्छी? कब तक?" }
+              line: 0
+            right:
+              label: { en: Defined, hi: परिभाषित }
+              text: { en: "“A family of 3 or more, travelling within 90 days, with dates and a budget per person, who agreed to be contacted.”", hi: "“तीन या ज़्यादा लोगों का परिवार, 90 दिन के अंदर यात्रा, तारीख़ों और प्रति व्यक्ति बजट के साथ, जिसने संपर्क की सहमति दी।”" }
+              accent: { en: agreed to be contacted, hi: संपर्क की सहमति }
+              line: 1
+            verdict: { text: { en: "Fit, time, money, permission", hi: "फ़िट, समय, पैसा, इजाज़त" }, line: 2 }
+            source: "Example definition"
+        say:
+          - en: Tell an AI you want good leads, and it has to guess what good means.
+            say_as: { leads: to-lead }
+            speak: { hi: "ए आई से कहिए कि अच्छी लीड चाहिए, तो उसे अंदाज़ा लगाना पड़ेगा कि अच्छी का मतलब क्या है।" }
+            hi: AI से कहिए कि अच्छी लीड चाहिए, तो उसे अंदाज़ा लगाना पड़ेगा कि अच्छी का मतलब क्या है।
+          - en: Give it a definition instead. A family of three or more, travelling within ninety days, with dates and a budget, who agreed to be contacted.
+            hi: इसकी जगह उसे परिभाषा दीजिए। तीन या ज़्यादा लोगों का परिवार, नब्बे दिन के अंदर यात्रा, तारीख़ों और बजट के साथ, जिसने संपर्क की सहमति दी।
+          - en: Fit, time, money and permission. Four things anyone on your team can check in one call.
+            hi: फ़िट, समय, पैसा और इजाज़त। चार बातें जो आपकी टीम का कोई भी एक कॉल में जाँच सकता है।
+      - id: write-fact
+        type: app
+        route: /knowledge/facts
+        caption: { en: "Knowledge, Facts: where the definition lives", hi: "Knowledge, Facts: परिभाषा यहाँ रहती है" }
+        say:
+          - en: In AutoGrow X, a definition like this belongs in Knowledge, under Facts. The AI uses only facts a person has confirmed.
+            say_as: { uses: verb }
+            speak: { hi: "ऑटोग्रो एक्स में ऐसी परिभाषा Knowledge में, Facts के नीचे रहती है। ए आई सिर्फ़ उन्हीं तथ्यों का इस्तेमाल करता है जिनकी किसी व्यक्ति ने पुष्टि की हो।" }
+            hi: AutoGrow X में ऐसी परिभाषा Knowledge में, Facts के नीचे रहती है। AI सिर्फ़ उन्हीं तथ्यों का इस्तेमाल करता है जिनकी किसी व्यक्ति ने पुष्टि की हो।
+          - en: Give it a short name, valuable enquiry, joined by an underscore.
+            hi: इसे एक छोटा नाम दीजिए, valuable enquiry, बीच में अंडरस्कोर के साथ।
+          - en: Then the value, in plain words. Your writers and the Ask assistant can now read the same definition you use.
+            say_as: { read: present, use: verb }
+            hi: फिर उसकी वैल्यू, सीधे शब्दों में। अब आपके लेखक और Ask असिस्टेंट वही परिभाषा पढ़ सकते हैं जो आप इस्तेमाल करते हैं।
+          - en: Confirm fact saves it. In a lesson, we stop here, before saving anything.
+            hi: Confirm fact इसे सेव करता है। इस पाठ में हम यहीं रुकते हैं, कुछ भी सेव करने से पहले।
+        steps:
+          - { do: ring, target: { text: "The AI uses only confirmed ones" }, line: 0 }
+          - { do: type, target: { label: Short name }, text: valuable_enquiry, line: 1 }
+          - { do: type, target: { label: Value }, text: "Family of 3 or more, travel within 90 days, dates and budget per person given, agreed to be contacted", line: 2 }
+          - { do: ring, target: { role: button, name: Confirm fact }, line: 3 }
+
+  - id: evaluate
+    title: { en: "Make the AI show its working", hi: "AI से उसका हिसाब दिखवाइए" }
+    scenes:
+      - id: ask-form
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Turn the definition into questions", hi: "परिभाषा को सवालों में बदलिए" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Using our valuable enquiry fact, what should our enquiry form ask?", hi: "हमारे valuable enquiry वाले तथ्य से, हमारा पूछताछ फ़ॉर्म क्या पूछे?" }, time: "11:20", line: 0 }
+              - { from: them, text: { en: "Your fact names four things. So ask: when you want to travel, how many are going, a budget per person, and whether we may call you.", hi: "आपके तथ्य में चार बातें हैं। तो पूछिए: कब घूमना है, कितने लोग जा रहे हैं, प्रति व्यक्ति बजट, और क्या हम आपको कॉल कर सकते हैं।" }, time: "11:20", line: 1 }
+            callouts:
+              - { icon: search, text: { en: "Rests on your confirmed fact", hi: "आपके पुष्ट तथ्य पर टिका" }, line: 1 }
+              - { icon: shield-check, text: { en: "Asks only what you need", hi: "सिर्फ़ ज़रूरी बातें पूछता है" }, accent: { en: only, hi: सिर्फ़ }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Now put the AI to work on it. On Ask, for example, ask what your enquiry form should ask, using that fact.
+            speak: { hi: "अब ए आई को इस पर काम पर लगाइए। जैसे Ask पर पूछिए कि उस तथ्य के हिसाब से आपका पूछताछ फ़ॉर्म क्या पूछे।" }
+            hi: अब AI को इस पर काम पर लगाइए। जैसे Ask पर पूछिए कि उस तथ्य के हिसाब से आपका पूछताछ फ़ॉर्म क्या पूछे।
+          - en: A good answer points back to your fact, and turns each part of the definition into one simple question.
+            hi: अच्छा जवाब आपके तथ्य की ओर इशारा करता है, और परिभाषा के हर हिस्से को एक आसान सवाल में बदल देता है।
+          - en: Notice what it leaves out. No date of birth, no address. India's data protection law says consent covers only the personal data a purpose needs.
+            say_as: { address: noun }
+            hi: ग़ौर कीजिए कि उसने क्या छोड़ दिया। न जन्म की तारीख़, न पता। भारत का डेटा प्रोटेक्शन क़ानून कहता है कि सहमति सिर्फ़ उतने निजी डेटा के लिए है जितना उस मक़सद के लिए ज़रूरी हो।
+      - id: dpdp
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "…limited to such personal data as is necessary for such specified purpose.", hi: "…सिर्फ़ उतने निजी डेटा तक सीमित, जितना उस तय मक़सद के लिए ज़रूरी हो।" }
+            accent: { en: necessary, hi: ज़रूरी }
+            who: "Digital Personal Data Protection Act, 2023"
+            role: { en: "Section 6(1), on consent", hi: "धारा 6(1), सहमति पर" }
+            source: "DPDP Act 2023, section 6(1)"
+            line: 0
+        say:
+          - en: Those are the Act's own words, in section six. Consent is limited to the personal data necessary for the purpose.
+            hi: ये क़ानून के अपने शब्द हैं, धारा छह में। सहमति उतने ही निजी डेटा तक सीमित है जितना उस मक़सद के लिए ज़रूरी हो।
+          - en: So when an AI suggests a longer form, ask why each extra question is needed. If the answer does not help you sort enquiries, drop it.
+            speak: { hi: "तो जब ए आई लंबा फ़ॉर्म सुझाए, पूछिए कि हर अतिरिक्त सवाल क्यों ज़रूरी है। अगर उसका जवाब पूछताछ छाँटने में मदद नहीं करता, तो उसे हटा दीजिए।" }
+            hi: तो जब AI लंबा फ़ॉर्म सुझाए, पूछिए कि हर अतिरिक्त सवाल क्यों ज़रूरी है। अगर उसका जवाब पूछताछ छाँटने में मदद नहीं करता, तो उसे हटा दीजिए।
+      - id: review-checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you approve the AI's work", hi: "AI के काम को मंज़ूरी देने से पहले" }
+            items:
+              - { icon: target, text: { en: "Every question maps to fit, time, money or permission", hi: "हर सवाल फ़िट, समय, पैसे या इजाज़त से जुड़ता है" }, tone: do, line: 0 }
+              - { icon: search, text: { en: "It quotes your fact, not its own idea", hi: "यह आपका तथ्य बताता है, अपनी सोच नहीं" }, accent: { en: your fact, hi: आपका तथ्य }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "Asks for no data you do not need", hi: "बेज़रूरत डेटा नहीं माँगता" }, tone: do, line: 1 }
+              - { icon: circle-pause, text: { en: "Calling a high score a good lead", hi: "ऊँचे स्कोर को अच्छी लीड मान लेना" }, tone: dont, line: 2 }
+        say:
+          - en: So before you approve, check that every question maps to one of your four parts.
+            hi: तो मंज़ूरी से पहले जाँचिए कि हर सवाल आपकी चार बातों में से किसी एक से जुड़ता है।
+          - en: Check that it quotes your fact rather than its own idea of a good customer, and that it asks for nothing you do not need.
+            hi: जाँचिए कि वह आपका तथ्य बताता है, अच्छे ग्राहक के बारे में अपनी सोच नहीं, और कोई बेज़रूरत चीज़ नहीं माँगता।
+          - en: And never confuse a high activity score with a good lead. The score says hot. Only your definition says worth it.
+            say_as: { lead: to-lead }
+            hi: और ऊँचे एक्टिविटी स्कोर को कभी अच्छी लीड मत समझिए। स्कोर बताता है, गर्म। सिर्फ़ आपकी परिभाषा बताती है, कीमती।
+
+  - id: apply
+    title: { en: "Call the right family first", hi: "पहले सही परिवार को कॉल" }
+    scenes:
+      - id: loop
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your enquiry routine", hi: "आपकी पूछताछ वाली दिनचर्या" }
+            steps:
+              - { icon: notebook-pen, title: { en: Confirm the fact, hi: तथ्य की पुष्टि }, note: { en: "Knowledge, Facts", hi: "Knowledge, Facts" }, line: 0 }
+              - { icon: sparkles, title: { en: AI writes from it, hi: AI उससे लिखता है }, note: { en: "Forms, posts, replies", hi: "फ़ॉर्म, पोस्ट, जवाब" }, line: 0 }
+              - { icon: flame, title: { en: Check Leads, hi: Leads देखिए }, note: { en: "Who acted lately", hi: "हाल में किसने कुछ किया" }, line: 1 }
+              - { icon: target, title: { en: Call by your definition, hi: परिभाषा से कॉल }, note: { en: "Fit, time, money, permission", hi: "फ़िट, समय, पैसा, इजाज़त" }, best: true, line: 1 }
+              - { icon: chart-column, title: { en: Good leads, hi: Good leads }, note: { en: "In Results", hi: "Results में" }, line: 2 }
+        say:
+          - en: Here is the routine. Confirm the fact once, and let the AI team write your forms and posts from it.
+            speak: { hi: "यह रही दिनचर्या। तथ्य की पुष्टि एक बार कीजिए, और ए आई टीम को उसी से आपके फ़ॉर्म और पोस्ट लिखने दीजिए।" }
+            hi: यह रही दिनचर्या। तथ्य की पुष्टि एक बार कीजिए, और AI टीम को उसी से आपके फ़ॉर्म और पोस्ट लिखने दीजिए।
+          - en: Each morning, open Leads to see who acted lately, then call in the order your definition gives, not the score alone.
+            say_as: { leads: to-lead }
+            hi: हर सुबह Leads खोलिए, देखिए हाल में किसने कुछ किया, फिर उसी क्रम में कॉल कीजिए जो आपकी परिभाषा देती है, सिर्फ़ स्कोर से नहीं।
+          - en: To know it worked, watch Good leads and Cost per good lead in Results. They count leads your CRM marks as qualified, so mark them there.
+            say_as: { leads: to-lead, lead: to-lead }
+            hi: काम हुआ या नहीं, यह जानने के लिए Results में Good leads और Cost per good lead देखिए। ये वही लीड गिनते हैं जिन्हें आपका CRM क्वालिफ़ाइड मानता है, तो उन्हें वहाँ मार्क कीजिए।
+      - id: teaser
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "The score says who is busy.", hi: "स्कोर बताता है, कौन सक्रिय है।" }, line: 0 }
+              - { text: { en: "You say who is worth it.", hi: "आप बताते हैं, कौन कीमती है।" }, accent: { en: worth it, hi: कीमती }, line: 0 }
+              - { text: { en: "Next: ask AI where your leads came from", hi: "आगे: AI से पूछिए कि लीड कहाँ से आईं" }, small: true, line: 1 }
+        say:
+          - en: The score says who is busy. You say who is worth it.
+            hi: स्कोर बताता है कि कौन सक्रिय है। आप बताते हैं कि कौन कीमती है।
+          - en: Next, ask AI where those leads came from, and learn to spot the answer that is only a guess.
+            say_as: { leads: to-lead }
+            speak: { hi: "अगले पाठ में, ए आई से पूछिए कि ये लीड कहाँ से आईं, और पहचानना सीखिए कि कौन-सा जवाब बस एक अंदाज़ा है।" }
+            hi: अगले पाठ में, AI से पूछिए कि ये लीड कहाँ से आईं, और पहचानना सीखिए कि कौन-सा जवाब बस एक अंदाज़ा है।

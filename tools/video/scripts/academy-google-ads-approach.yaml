@@ -1,0 +1,265 @@
+format: 1
+id: academy-google-ads-approach
+kind: academy
+title:
+  en: "One sentence about your goal picks your Google campaign"
+  hi: "आपके लक्ष्य का एक वाक्य, आपका गूगल कैंपेन तय करता है"
+summary:
+  en: "Why Google asks for your goal before anything else, what the main campaign types are for in plain words, how to brief your AI team for a Google ad approach with the evidence it must give, and where the approach lands on the Ads page."
+  hi: "गूगल सबसे पहले आपका लक्ष्य क्यों पूछता है, मुख्य कैंपेन टाइप सीधे शब्दों में किसलिए हैं, गूगल ऐड के तरीक़े के लिए अपनी AI टीम को सबूत के साथ ब्रीफ़ कैसे करें, और वह तरीक़ा Ads पेज पर कहाँ पहुँचता है।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: aoede
+icon: search
+sources:
+  - { title: "Choose the right campaign type (Google Ads Help, read 22 Dec 2026)", url: "https://support.google.com/google-ads/answer/2567043?hl=en" }
+
+chapters:
+  - id: challenge
+    title: { en: "Searching now, or dreaming later?", hi: "अभी खोज रहे हैं, या बाद में सपना देखेंगे?" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: google
+            format: search
+            side: right
+            kicker: { en: "10:42 pm, Bengaluru", hi: "रात 10:42, बेंगलुरु" }
+            title: { en: "This family is ready to book", hi: "यह परिवार बुक करने को तैयार है" }
+            query: { en: "coorg family weekend package", hi: "coorg family weekend package" }
+            results:
+              - { url: "sunriseholidays.example", title: { en: "Coorg family weekends", hi: "कूर्ग फ़ैमिली वीकेंड" }, snippet: { en: "2 nights for 4, stay and transfers included.", hi: "4 लोगों के लिए 2 रातें, ठहरना और आना-जाना शामिल।" }, best: true, line: 1 }
+              - { url: "another-agency.example", title: { en: "Coorg holiday packages", hi: "कूर्ग हॉलिडे पैकेज" }, snippet: { en: "Packages from Bengaluru, every weekend.", hi: "बेंगलुरु से पैकेज, हर वीकेंड।" }, line: 1 }
+            callouts:
+              - { icon: search, text: { en: "Already looking", hi: "पहले से खोज रहा है" }, accent: { en: Already, hi: पहले से }, line: 0 }
+              - { icon: target, text: { en: "Be the answer", hi: "जवाब बनिए" }, line: 2 }
+            source: "Example search"
+        say:
+          - en: It is ten forty at night. A parent in Bengaluru types coorg family weekend package. They are not dreaming. They are ready.
+            hi: रात के पौने ग्यारह बजे हैं। बेंगलुरु में एक पिता टाइप करते हैं, कूर्ग फ़ैमिली वीकेंड पैकेज। वे सपना नहीं देख रहे। वे तैयार हैं।
+          - en: Another family will not think about Coorg until they see a photo of misty hills next month.
+            hi: एक दूसरा परिवार कूर्ग के बारे में तब तक नहीं सोचेगा, जब तक अगले महीने धुंध भरी पहाड़ियों की कोई तस्वीर न देख ले।
+          - en: Which one you want to reach decides the whole Google campaign. And it starts with one sentence about your goal.
+            hi: आप किस तक पहुँचना चाहते हैं, यही पूरा गूगल कैंपेन तय करता है। और इसकी शुरुआत आपके लक्ष्य के एक वाक्य से होती है।
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays on Google", hi: "गूगल पर Sunrise Holidays" }
+            steps:
+              - { icon: target, title: { en: "20 enquiries", hi: "20 पूछताछ" }, note: { en: "Coorg weekends", hi: "कूर्ग वीकेंड" }, best: true, line: 0 }
+              - { icon: users, title: { en: "Bengaluru families", hi: "बेंगलुरु के परिवार" }, note: { en: The audience, hi: दर्शक }, line: 0 }
+              - { icon: wallet, title: { en: "₹30,000", hi: "₹30,000" }, note: { en: "In total, by 31 May", hi: "कुल, 31 मई तक" }, line: 1 }
+            source: "Example business, example numbers"
+        say:
+          - en: Sunrise Holidays wants twenty enquiries for Coorg weekend trips, from families in Bengaluru.
+            hi: Sunrise Holidays को बेंगलुरु के परिवारों से कूर्ग वीकेंड ट्रिप के लिए बीस पूछताछ चाहिए।
+          - en: It has thirty thousand rupees in total, until the thirty first of May. Example numbers. The question is what kind of Google campaign that should buy.
+            hi: इसके पास इकतीस मई तक कुल तीस हज़ार रुपये हैं। ये उदाहरण के आँकड़े हैं। सवाल यह है कि इससे किस तरह का गूगल कैंपेन चलना चाहिए।
+
+  - id: concept
+    title: { en: "Goal first, campaign second", hi: "पहले लक्ष्य, फिर कैंपेन" }
+    scenes:
+      - id: google-says
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google_ads
+            text: { en: "“You'll choose a campaign type based on your marketing goals, brand strategy, and how much time you can invest.”", hi: "“आप कैंपेन टाइप अपने मार्केटिंग लक्ष्यों, ब्रांड रणनीति और इस आधार पर चुनेंगे कि आप कितना समय दे सकते हैं।”" }
+            accent: { en: your marketing goals, hi: मार्केटिंग लक्ष्यों }
+            who: Google Ads Help
+            role: { en: Choose the right campaign type, hi: सही कैंपेन टाइप चुनिए }
+            source: "Google Ads Help, Choose the right campaign type"
+            line: 0
+        say:
+          - en: Google itself puts the goal first. Its help pages say you choose a campaign type based on your marketing goals, your brand strategy and how much time you can invest.
+            hi: गूगल ख़ुद लक्ष्य को सबसे पहले रखता है। उसके हेल्प पेज कहते हैं कि कैंपेन टाइप आप अपने मार्केटिंग लक्ष्यों, अपनी ब्रांड रणनीति और अपने दिए जा सकने वाले समय के आधार पर चुनते हैं।
+          - en: So you do not need to know every setting. You need to know your goal well enough to judge the AI's choice.
+            hi: तो आपको हर सेटिंग जानने की ज़रूरत नहीं। आपको अपना लक्ष्य इतना अच्छी तरह पता होना चाहिए कि AI के चुनाव को परख सकें।
+            speak: { hi: "तो आपको हर सेटिंग जानने की ज़रूरत नहीं। आपको अपना लक्ष्य इतना अच्छी तरह पता होना चाहिए कि ए आई के चुनाव को परख सकें।" }
+      - id: types
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Google's main campaign types, in plain words", hi: "गूगल के मुख्य कैंपेन टाइप, सीधे शब्दों में" }
+            items:
+              - { icon: search, text: { en: "Search: text ads for people already looking", hi: "Search: पहले से खोज रहे लोगों के लिए टेक्स्ट ऐड" }, accent: { en: already looking, hi: पहले से खोज रहे }, tone: do, line: 0 }
+              - { icon: sparkles, text: { en: "Performance Max: Google's AI picks where, across all of Google", hi: "Performance Max: गूगल का AI चुनता है कहाँ, पूरे गूगल पर" }, tone: do, line: 1 }
+              - { icon: clapperboard, text: { en: "Video and Display: be seen before they search", hi: "Video और Display: खोज से पहले दिखिए" }, tone: do, line: 2 }
+              - { icon: shopping-bag, text: { en: "Shopping: product listings, for retailers", hi: "Shopping: प्रोडक्ट लिस्टिंग, दुकानदारों के लिए" }, tone: dont, line: 3 }
+            source: "Google Ads Help, Choose the right campaign type"
+        say:
+          - en: Search puts text ads on Google's results, for people already looking for what you offer.
+            hi: Search गूगल के नतीजों पर टेक्स्ट ऐड दिखाता है, उन लोगों के लिए जो पहले से वही खोज रहे हैं जो आप देते हैं।
+          - en: Performance Max is goal based. One campaign reaches all of Google's ad space, and Google's AI and Smart Bidding decide where.
+            hi: Performance Max लक्ष्य पर चलता है। एक ही कैंपेन गूगल की हर ऐड जगह तक पहुँचता है, और गूगल का AI और स्मार्ट बिडिंग तय करते हैं कि कहाँ।
+            speak: { hi: "Performance Max लक्ष्य पर चलता है। एक ही कैंपेन गूगल की हर ऐड जगह तक पहुँचता है, और गूगल का ए आई और स्मार्ट बिडिंग तय करते हैं कि कहाँ।" }
+          - en: Video and Display show your ads on YouTube and other websites, to be seen before anyone searches.
+            hi: Video और Display आपके ऐड यूट्यूब और दूसरी वेबसाइटों पर दिखाते हैं, ताकि किसी के खोजने से पहले ही आप दिखें।
+          - en: And Shopping lists products for retailers. A travel agency can skip it.
+            hi: और Shopping दुकानदारों के प्रोडक्ट दिखाता है। एक ट्रैवल एजेंसी इसे छोड़ सकती है।
+
+  - id: direct
+    title: { en: "Brief the approach, not the ad", hi: "ऐड नहीं, तरीक़ा ब्रीफ़ कीजिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask for a Google approach", hi: "गूगल के तरीक़े के लिए पूछने के दो ढंग" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“Run some Google ads for us.”", hi: "“हमारे लिए कुछ गूगल ऐड चला दो।”" }
+              note: { en: "No goal, no yardstick", hi: "न लक्ष्य, न पैमाना" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“Goal: 20 enquiries for Coorg weekends from Bengaluru families by 31 May. ₹30,000 in total. Recommend one campaign type, say why, which number judges it, and what you need from me.”", hi: "“लक्ष्य: 31 मई तक बेंगलुरु के परिवारों से कूर्ग वीकेंड की 20 पूछताछ। कुल ₹30,000। एक कैंपेन टाइप सुझाओ, वजह बताओ, कौन-सा आँकड़ा उसे परखेगा, और तुम्हें मुझसे क्या चाहिए।”" }
+              accent: { en: which number judges it, hi: कौन-सा आँकड़ा उसे परखेगा }
+              line: 1
+            verdict: { text: { en: "Goal, place, money, one choice, its yardstick", hi: "लक्ष्य, जगह, पैसा, एक चुनाव, उसका पैमाना" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Run some Google ads for us gives the AI no goal and no yardstick. You will get clicks, and no way to know if they mattered.
+            hi: “हमारे लिए कुछ गूगल ऐड चला दो” से AI को न लक्ष्य मिलता है, न पैमाना। आपको क्लिक मिलेंगे, पर यह जानने का कोई तरीक़ा नहीं कि उनका कोई मतलब था।
+            speak: { hi: "“हमारे लिए कुछ गूगल ऐड चला दो” से ए आई को न लक्ष्य मिलता है, न पैमाना। आपको क्लिक मिलेंगे, पर यह जानने का कोई तरीक़ा नहीं कि उनका कोई मतलब था।" }
+          - en: The directed brief names the outcome, the place, the money and the date. Then it asks for one recommendation, the reason, the number that will judge it, and what is missing.
+            hi: साफ़ ब्रीफ़ नतीजा, जगह, पैसा और तारीख़ बताता है। फिर एक सुझाव माँगता है, उसकी वजह, वह आँकड़ा जो उसे परखेगा, और जो कमी है।
+          - en: One choice, with its yardstick. That is what makes an approach something you can check.
+            hi: एक चुनाव, अपने पैमाने के साथ। यही किसी तरीक़े को जाँचने लायक बनाता है।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: write the objective in your own words", hi: "Ask: लक्ष्य अपने शब्दों में लिखिए" }
+        say:
+          - en: In AutoGrow X, you can ask in plain words on the Ask page. The assistant explains terms like ROAS and points you to the right page.
+            hi: AutoGrow X में आप Ask पेज पर सीधे शब्दों में पूछ सकते हैं। असिस्टेंट ROAS जैसे शब्द समझाता है और आपको सही पेज तक ले जाता है।
+            speak: { en: "In AutoGrow X, you can ask in plain words on the Ask page. The assistant explains terms like [ROAS](/ɹˈoʊæs/) and points you to the right page.", hi: "ऑटोग्रो एक्स में आप Ask पेज पर सीधे शब्दों में पूछ सकते हैं। असिस्टेंट रोआस जैसे शब्द समझाता है और आपको सही पेज तक ले जाता है।" }
+          - en: Type the objective, and ask what kind of Google campaign fits it, and why.
+            hi: अपना लक्ष्य लिखिए, और पूछिए कि उसके लिए किस तरह का गूगल कैंपेन ठीक है, और क्यों।
+        steps:
+          - { do: ring, target: { text: "explain your results and words like ROAS", exact: false }, line: 0 }
+          - { do: type, target: { label: Message the assistant }, text: "We want 20 enquiries for Coorg weekends from Bengaluru families by 31 May, with ₹30,000. What kind of Google campaign fits, and why?", line: 1 }
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "An approach you can check", hi: "ऐसा तरीक़ा जिसे जाँच सकें" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "What kind of Google campaign fits 20 Coorg enquiries?", hi: "कूर्ग की 20 पूछताछ के लिए कौन-सा गूगल कैंपेन ठीक है?" }, time: "10:15", line: 0 }
+              - { from: them, text: { en: "Search (text ads beside Google's results) fits people already looking for Coorg trips. Judge it by cost per lead. You can draft it on Ads.", hi: "Search (गूगल के नतीजों के पास टेक्स्ट ऐड) पहले से कूर्ग ट्रिप खोज रहे लोगों के लिए ठीक है। इसे हर लीड की लागत से परखिए। ड्राफ़्ट Ads पर बना सकते हैं।" }, button: { en: Go to Ads, hi: Go to Ads }, time: "10:15", line: 1 }
+            callouts:
+              - { icon: lightbulb, text: { en: "A reason tied to your goal", hi: "आपके लक्ष्य से जुड़ी वजह" }, line: 1 }
+              - { icon: chart-column, text: { en: "A result, not clicks", hi: "नतीजा, क्लिक नहीं" }, accent: { en: not clicks, hi: क्लिक नहीं }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Here is an example of a useful answer.
+            hi: यह रहा एक काम के जवाब का उदाहरण।
+          - en: It recommends Search, explains the term in brackets, and ties it to your goal. People already looking for Coorg trips.
+            hi: यह Search सुझाता है, शब्द को ब्रैकेट में समझाता है, और उसे आपके लक्ष्य से जोड़ता है। वे लोग जो पहले से कूर्ग ट्रिप खोज रहे हैं।
+          - en: It names cost per lead as the yardstick, a result, not clicks. And it points you to Ads, where you draft it yourself.
+            hi: यह हर लीड की लागत को पैमाना बताता है, यानी नतीजा, क्लिक नहीं। और आपको Ads तक भेजता है, जहाँ ड्राफ़्ट आप ख़ुद बनाते हैं।
+            say_as: { lead: to-lead }
+
+  - id: evaluate
+    title: { en: "Five questions before you say yes", hi: "हाँ कहने से पहले पाँच सवाल" }
+    scenes:
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Judge the approach", hi: "तरीक़े को परखिए" }
+            items:
+              - { icon: target, text: { en: "One type, tied to your goal", hi: "एक टाइप, आपके लक्ष्य से जुड़ा" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "Judged by a result: leads or bookings", hi: "नतीजे से परखा जाए: लीड या बुकिंग" }, accent: { en: a result, hi: नतीजे }, tone: do, line: 1 }
+              - { icon: wallet, text: { en: "Fits the money and the dates", hi: "पैसे और तारीख़ों में फ़िट" }, tone: do, line: 2 }
+              - { icon: lightbulb, text: { en: "Says what it needs from you", hi: "बताए कि आपसे क्या चाहिए" }, tone: do, line: 3 }
+              - { icon: circle-pause, text: { en: "A promised number of bookings", hi: "बुकिंग की पक्की गिनती का वादा" }, tone: dont, line: 4 }
+        say:
+          - en: Before you accept an approach, ask five questions. Does it pick one type, for a reason tied to your goal?
+            hi: किसी तरीक़े को मानने से पहले, पाँच सवाल पूछिए। क्या यह एक टाइप चुनता है, आपके लक्ष्य से जुड़ी वजह के साथ?
+          - en: Is it judged by a result, like leads or bookings, and not by clicks or views?
+            hi: क्या इसे नतीजे से परखा जाएगा, जैसे लीड या बुकिंग, न कि क्लिक या व्यू से?
+            say_as: { leads: to-lead }
+          - en: Does it fit your money and your dates?
+            hi: क्या यह आपके पैसे और आपकी तारीख़ों में फ़िट बैठता है?
+          - en: Does it say what it needs from you, such as a page to send people to?
+            hi: क्या यह बताता है कि आपसे क्या चाहिए, जैसे वह पेज जहाँ लोगों को भेजना है?
+          - en: And if it promises a number of bookings, be careful. Nobody can promise what an auction will do. Ask what it is based on.
+            hi: और अगर यह बुकिंग की पक्की गिनती का वादा करे, तो सावधान रहिए। नीलामी क्या करेगी, इसका वादा कोई नहीं कर सकता। पूछिए कि यह किस आधार पर है।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "No yardstick, no approval.", hi: "पैमाना नहीं, तो मंज़ूरी नहीं।" }, accent: { en: No yardstick, hi: पैमाना नहीं }, line: 0 }
+        say:
+          - en: One rule to remember. If the approach does not say how it will be judged, it is not ready for your approval.
+            hi: एक नियम याद रखिए। अगर तरीक़ा यह नहीं बताता कि उसे कैसे परखा जाएगा, तो वह आपकी मंज़ूरी के लिए तैयार नहीं है।
+
+  - id: apply
+    title: { en: "From approach to a draft", hi: "तरीक़े से ड्राफ़्ट तक" }
+    scenes:
+      - id: ads-page
+        type: app
+        route: /ads
+        caption: { en: "Ads: drafts built from posts you approved", hi: "Ads: आपकी मंज़ूर पोस्ट से बने ड्राफ़्ट" }
+        say:
+          - en: Now open Ads. Ads here are built from posts you approved, every change says why, and none can pass your rules or budgets.
+            hi: अब Ads खोलिए। यहाँ ऐड आपकी मंज़ूर की हुई पोस्ट से बनते हैं, हर बदलाव अपनी वजह बताता है, और कोई भी आपके नियमों या बजट से आगे नहीं जा सकता।
+          - en: Before a draft, three things must exist. An approved post, a connected ad account, and a budget. That order keeps money safe.
+            hi: ड्राफ़्ट से पहले तीन चीज़ें होनी चाहिए। एक मंज़ूर पोस्ट, एक जुड़ा हुआ ऐड अकाउंट, और एक बजट। यही क्रम पैसे को सुरक्षित रखता है।
+        steps:
+          - { do: ring, target: { text: "Every change says why", exact: false }, line: 0 }
+          - { do: zoom, target: { text: "No paid campaigns yet", exact: true }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }
+      - id: draft-fields
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your approach, in the draft's own fields", hi: "आपका तरीक़ा, ड्राफ़्ट के अपने फ़ील्ड में" }
+            steps:
+              - { icon: target, title: { en: "What the ads should achieve", hi: "What the ads should achieve" }, note: { en: "Show up in Google searches", hi: "Show up in Google searches" }, line: 0 }
+              - { icon: chart-column, title: { en: "Number that judges it", hi: "Number that judges it" }, note: { en: "Cost per lead", hi: "Cost per lead" }, best: true, line: 1 }
+              - { icon: lightbulb, title: { en: "The idea behind it", hi: "The idea behind it" }, note: { en: "A sentence or two", hi: "एक-दो वाक्य" }, line: 2 }
+              - { icon: wallet, title: { en: "Budget", hi: "Budget" }, note: { en: "Inside your limits", hi: "आपकी सीमाओं के अंदर" }, line: 3 }
+            source: "AutoGrow X, Ads, Draft a campaign"
+        say:
+          - en: When you draft a campaign, the approach goes into the form's own fields. What the ads should achieve, here Show up in Google searches.
+            hi: जब आप कैंपेन ड्राफ़्ट करते हैं, तो तरीक़ा फ़ॉर्म के अपने फ़ील्ड में जाता है। What the ads should achieve, यहाँ Show up in Google searches।
+          - en: The number that judges it, cost per lead. That is your yardstick, written down before a rupee is spent.
+            hi: Number that judges it, यानी हर लीड की लागत। यही आपका पैमाना है, एक भी रुपया ख़र्च होने से पहले लिखा हुआ।
+            say_as: { lead: to-lead }
+          - en: The idea behind it, in a sentence or two. What you expect these ads to do.
+            hi: The idea behind it, एक-दो वाक्य में। आप इन ऐड से क्या उम्मीद करते हैं।
+          - en: And a budget that stays inside the limits you set. Then you check the yardstick, not the clicks.
+            hi: और एक बजट जो आपकी तय सीमाओं के अंदर रहे। फिर आप पैमाना देखते हैं, क्लिक नहीं।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "A 100% optimization score…", hi: "100% ऑप्टिमाइज़ेशन स्कोर…" }, accent: { en: "100%", hi: "100%" }, line: 0 }
+              - { text: { en: "by dismissing every tip?", hi: "हर सुझाव ठुकराकर?" }, accent: { en: dismissing, hi: ठुकराकर }, line: 0 }
+        say:
+          - en: Next, a campaign says it is one hundred percent optimised, and you can get there by dismissing every recommendation. So how healthy is it, really?
+            hi: अगले पाठ में, एक कैंपेन कहता है कि वह सौ प्रतिशत ऑप्टिमाइज़्ड है, और वहाँ आप हर सुझाव ठुकराकर भी पहुँच सकते हैं। तो वह असल में कितना ठीक है?

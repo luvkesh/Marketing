@@ -1,0 +1,257 @@
+format: 1
+id: academy-suggest-ask-or-act
+kind: academy
+title:
+  en: "Suggest only, Ask first or Routine work alone?"
+  hi: "Suggest only, Ask first या Routine work alone?"
+summary:
+  en: "You would not hand a new hire the company card on day one. The five levels of AI permissions in AutoGrow X, how to tell routine work from unusual work, and how to raise a level one careful step at a time."
+  hi: "नए कर्मचारी को पहले ही दिन कंपनी का कार्ड कोई नहीं थमाता। AutoGrow X की AI permissions के पाँच लेवल, रोज़ के काम और असामान्य काम में फ़र्क़ कैसे करें, और लेवल एक-एक सावधान कदम से कैसे बढ़ाएँ।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: heart
+icon: key
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "SEC charges Knight Capital with violations of market access rule, press release 2013-222 (U.S. Securities and Exchange Commission, read 22 Dec 2026)", url: "https://www.sec.gov/news/press-release/2013-222" }
+
+chapters:
+  - id: challenge
+    title: { en: "Forty thank-yous a week", hi: "हफ़्ते में चालीस धन्यवाद" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "A question for every boss", hi: "हर बॉस से एक सवाल" }
+            lines:
+              - { text: { en: "Day one, new hire.", hi: "पहला दिन, नया कर्मचारी।" }, line: 0 }
+              - { text: { en: "Do you hand over the company card?", hi: "क्या आप कंपनी का कार्ड थमा देंगे?" }, accent: { en: company card, hi: कंपनी का कार्ड }, line: 0 }
+              - { text: { en: "Then why would you with AI?", hi: "तो AI को क्यों?" }, small: true, line: 1 }
+        say:
+          - en: Day one, a new hire walks in. Do you hand them the company card, and the password to your Instagram? Of course not.
+            hi: पहला दिन, एक नया कर्मचारी आता है। क्या आप उसे कंपनी का कार्ड और अपने इंस्टाग्राम का पासवर्ड थमा देंगे? बिल्कुल नहीं।
+          - en: You start them small, watch their work, and hand over more as they earn it. Your AI team deserves exactly the same treatment!
+            hi: आप छोटे काम से शुरू करवाते हैं, उनका काम देखते हैं, और जैसे-जैसे भरोसा बनता है, ज़्यादा सौंपते हैं। आपकी AI टीम के साथ भी ठीक यही होना चाहिए!
+            speak: { hi: "आप छोटे काम से शुरू करवाते हैं, उनका काम देखते हैं, और जैसे-जैसे भरोसा बनता है, ज़्यादा सौंपते हैं। आपकी ए आई टीम के साथ भी ठीक यही होना चाहिए!" }
+      - id: sunrise-load
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Sunrise Holidays · Example", hi: "Sunrise Holidays · उदाहरण" }
+            title: { en: "Replies to approve, every week", hi: "हर हफ़्ते मंज़ूर करने वाले जवाब" }
+            value: 40
+            label: { en: "review replies, almost all a simple thank you", hi: "रिव्यू के जवाब, लगभग सब सीधा-सा धन्यवाद" }
+            accent: { en: a simple thank you, hi: सीधा-सा धन्यवाद }
+            line: 0
+            bars:
+              - { label: { en: "Happy reviews, 4 or 5 stars", hi: "ख़ुश रिव्यू, 4 या 5 स्टार" }, value: 36, text: { en: "36", hi: "36" }, line: 1 }
+              - { label: { en: "Complaints", hi: "शिकायतें" }, value: 4, text: { en: "4", hi: "4" }, best: true, line: 2 }
+            source: "Example numbers"
+        say:
+          - en: Sunrise Holidays gets about forty reviews a week, an example number. The owner approves every reply by hand.
+            hi: Sunrise Holidays को हफ़्ते में क़रीब चालीस रिव्यू मिलते हैं, उदाहरण का आँकड़ा। मालिक हर जवाब हाथ से मंज़ूर करती हैं।
+          - en: Thirty six are happy four and five star reviews. A warm thank you is all they need.
+            hi: छत्तीस ख़ुश रिव्यू हैं, चार और पाँच स्टार वाले। उन्हें बस एक प्यारा-सा धन्यवाद चाहिए।
+          - en: Four are complaints. Those, she wants to handle herself. So how much should the AI do alone?
+            hi: चार शिकायतें हैं। उन्हें वे ख़ुद सँभालना चाहती हैं। तो AI अकेले कितना करे?
+            speak: { hi: "चार शिकायतें हैं। उन्हें वे ख़ुद सँभालना चाहती हैं। तो ए आई अकेले कितना करे?" }
+
+  - id: concept
+    title: { en: "Five levels of trust", hi: "भरोसे के पाँच लेवल" }
+    scenes:
+      - id: levels
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "AI permissions, in AutoGrow X's own words", hi: "AI permissions, AutoGrow X के अपने शब्दों में" }
+            steps:
+              - { icon: lightbulb, title: { en: Suggest only, hi: Suggest only }, note: { en: "It suggests. You do the rest.", hi: "वह सुझाता है। बाक़ी आप करते हैं।" }, line: 0 }
+              - { icon: clipboard-list, title: { en: Prepare for you, hi: Prepare for you }, note: { en: "Gets it ready. You start it.", hi: "तैयार करता है। आप शुरू करते हैं।" }, line: 1 }
+              - { icon: badge-check, title: { en: Ask first, hi: Ask first }, note: { en: "Goes ahead once someone says yes", hi: "किसी के हाँ कहने पर आगे बढ़ता है" }, line: 2 }
+              - { icon: history, title: { en: Routine work alone, hi: Routine work alone }, note: { en: "Unusual work still asks first", hi: "असामान्य काम में अब भी पूछता है" }, best: true, line: 3 }
+              - { icon: shield-check, title: { en: Act within limits, hi: Act within limits }, note: { en: "Inside your rules and budgets", hi: "आपके नियमों और बजट के अंदर" }, line: 4 }
+            source: "AutoGrow X, AI permissions"
+        say:
+          - en: AutoGrow X has five levels. A new business starts at Suggest only. Your AI team suggests, and you do the rest.
+            hi: AutoGrow X में पाँच लेवल हैं। नया बिज़नेस Suggest only से शुरू होता है। आपकी AI टीम सुझाव देती है, और बाक़ी आप करते हैं।
+            speak: { hi: "ऑटोग्रो एक्स में पाँच लेवल हैं। नया बिज़नेस Suggest only से शुरू होता है। आपकी ए आई टीम सुझाव देती है, और बाक़ी आप करते हैं।" }
+          - en: Prepare for you. It gets each job ready, and you start it.
+            hi: Prepare for you। वह हर काम तैयार करती है, और आप उसे शुरू करते हैं।
+          - en: Ask first. It goes ahead once someone on your team says yes.
+            hi: Ask first। आपकी टीम में कोई हाँ कहे, तो वह आगे बढ़ती है।
+          - en: Routine work alone. Everyday work runs by itself, and anything unusual still asks first.
+            hi: Routine work alone। रोज़ का काम अपने आप चलता है, और कुछ भी असामान्य हो, तो अब भी पहले पूछती है।
+          - en: And Act within limits. It works on its own, inside your rules and budgets.
+            hi: और Act within limits। वह अपने आप काम करती है, आपके नियमों और बजट के अंदर।
+      - id: routine-or-not
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Routine, or unusual?", hi: "रोज़ का, या असामान्य?" }
+            left:
+              label: { en: Never routine, hi: कभी रोज़ का नहीं }
+              text: { en: "A reply to a complaint, a new ad campaign, connecting an account", hi: "शिकायत का जवाब, नया विज्ञापन अभियान, अकाउंट जोड़ना" }
+              note: { en: "Always waits for a person", hi: "हमेशा किसी इंसान का इंतज़ार" }
+              line: 1
+            right:
+              label: { en: Routine, hi: रोज़ का }
+              text: { en: "A thank-you to a 4 or 5 star review that is not a complaint", hi: "4 या 5 स्टार वाले, बिना शिकायत के रिव्यू का धन्यवाद" }
+              accent: { en: not a complaint, hi: बिना शिकायत }
+              note: { en: "Can run alone at Routine work alone", hi: "Routine work alone पर अकेले चल सकता है" }
+              line: 0
+            verdict: { text: { en: "Plain rules in code decide what counts as routine, not the AI", hi: "क्या रोज़ का है, यह कोड के सीधे नियम तय करते हैं, AI नहीं" }, accent: { en: not the AI, hi: AI नहीं }, line: 2 }
+            source: "AutoGrow X, autonomy policy"
+        say:
+          - en: So what counts as routine? A thank-you to a four or five star review that is not a complaint. That can run alone.
+            hi: तो रोज़ का काम किसे मानें? चार या पाँच स्टार वाले, बिना शिकायत के रिव्यू का धन्यवाद। वह अकेले चल सकता है।
+          - en: A reply to a complaint is never routine. Nor is a new ad campaign below the top level, or connecting an account. Those wait for a person.
+            hi: शिकायत का जवाब कभी रोज़ का काम नहीं। न ही सबसे ऊँचे लेवल से नीचे नया विज्ञापन अभियान, या कोई अकाउंट जोड़ना। ये किसी इंसान का इंतज़ार करते हैं।
+          - en: And here is the part to trust. What counts as routine is decided by plain rules in code, not by the AI's own judgement.
+            hi: और भरोसे वाली बात यह है। क्या रोज़ का काम है, यह कोड के सीधे नियम तय करते हैं, AI की अपनी समझ नहीं।
+            speak: { hi: "और भरोसे वाली बात यह है। क्या रोज़ का काम है, यह कोड के सीधे नियम तय करते हैं, ए आई की अपनी समझ नहीं।" }
+
+  - id: direct
+    title: { en: "Set the level, on screen", hi: "स्क्रीन पर लेवल तय कीजिए" }
+    scenes:
+      - id: right-now
+        type: app
+        route: /autonomy
+        caption: { en: "AI permissions: where you stand right now", hi: "AI permissions: अभी आप कहाँ हैं" }
+        say:
+          - en: Open AI permissions, under AI controls. At the top, where things stand right now. Sunrise Holidays is at Suggest only.
+            hi: AI controls में AI permissions खोलिए। सबसे ऊपर, अभी की स्थिति। Sunrise Holidays Suggest only पर है।
+            speak: { hi: "ए आई controls में ए आई permissions खोलिए। सबसे ऊपर, अभी की स्थिति। Sunrise Holidays Suggest only पर है।" }
+          - en: Below it, the list that always asks you first, whatever the level. Connecting or disconnecting an account, and changing these permissions.
+            hi: उसके नीचे, वह सूची जो लेवल कुछ भी हो, हमेशा पहले आपसे पूछती है। अकाउंट जोड़ना या हटाना, और इन अनुमतियों को बदलना।
+        steps:
+          - { do: zoom, target: { role: region, name: Right now }, scale: 1.4, line: 0 }
+          - { do: ring, target: { role: list, name: Always asks you first }, line: 1 }
+          - { do: zoom, scale: 1 }
+      - id: change-it
+        type: app
+        caption: { en: "Change it: one level, for some work", hi: "Change it: एक लेवल, कुछ काम के लिए" }
+        say:
+          - en: Under Change it, the five levels. For Sunrise, the interesting one is Routine work alone.
+            hi: Change it में पाँचों लेवल हैं। Sunrise के लिए काम का लेवल है Routine work alone।
+          - en: You do not have to raise everything at once. Only for some work lets you pick one department, one channel, or one kind of action.
+            hi: सब कुछ एक साथ बढ़ाने की ज़रूरत नहीं। Only for some work से आप एक विभाग, एक चैनल, या एक तरह का काम चुन सकते हैं।
+          - en: And See what changes shows exactly which actions a new level unlocks, before anything is saved. Saving asks you to confirm it is you.
+            hi: और See what changes ठीक-ठीक दिखाता है कि नया लेवल कौन-से काम खोलता है, कुछ भी सेव होने से पहले। सेव करते समय आपसे पुष्टि करवाई जाती है कि यह आप ही हैं।
+        steps:
+          - { do: scroll, target: { role: region, name: Change it } }
+          - { do: zoom, target: { role: radiogroup, name: "How much may your AI team do on its own?" }, scale: 1.25, line: 0 }
+          - { do: hover, target: { text: Routine work alone, exact: true }, line: 0 }
+          - { do: ring, target: { text: Routine work alone, exact: true }, line: 0 }
+          - { do: zoom, scale: 1 }
+          - { do: ring, target: { role: button, name: "Only for some work (optional)" }, line: 1 }
+          - { do: ring, target: { role: button, name: See what changes }, line: 2 }
+      - id: match
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Sunrise's choice, work by work", hi: "Sunrise का फ़ैसला, काम के हिसाब से" }
+            items:
+              - { icon: star, text: { en: "Review thank-yous: Routine work alone", hi: "रिव्यू का धन्यवाद: Routine work alone" }, accent: { en: Routine work alone, hi: Routine work alone }, tone: do, line: 0 }
+              - { icon: megaphone, text: { en: "Social posts: Ask first", hi: "सोशल पोस्ट: Ask first" }, tone: do, line: 1 }
+              - { icon: wallet, text: { en: "Ads and money: stay careful", hi: "विज्ञापन और पैसा: सावधानी बनी रहे" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Raising every brand and channel at once", hi: "हर ब्रांड और चैनल एक साथ बढ़ाना" }, tone: dont, line: 3 }
+        say:
+          - en: So Sunrise sets review replies to Routine work alone. The thank-yous go out, and every complaint still comes to the owner.
+            hi: तो Sunrise रिव्यू के जवाबों को Routine work alone पर रखता है। धन्यवाद अपने आप जाते हैं, और हर शिकायत अब भी मालिक के पास आती है।
+          - en: Social posts stay at Ask first. The AI writes and checks, and someone on the team says yes.
+            hi: सोशल पोस्ट Ask first पर रहती हैं। AI लिखता और जाँचता है, और टीम में कोई हाँ कहता है।
+            speak: { hi: "सोशल पोस्ट Ask first पर रहती हैं। ए आई लिखता और जाँचता है, और टीम में कोई हाँ कहता है।" }
+          - en: Ads and money stay careful. For anything public or to do with money, the most careful setting that applies always wins.
+            hi: विज्ञापन और पैसा सावधानी पर रहते हैं। कोई भी सार्वजनिक या पैसे से जुड़ा काम हो, तो जो सबसे सावधान सेटिंग लागू होती है, वही जीतती है।
+          - en: What she does not do is raise every brand and every channel in one go.
+            hi: जो वे नहीं करतीं, वह है हर ब्रांड और हर चैनल को एक झटके में बढ़ा देना।
+
+  - id: evaluate
+    title: { en: "Has it earned the next level?", hi: "क्या उसने अगला लेवल कमाया?" }
+    scenes:
+      - id: app-words
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“Pick one. You see what changes before anything is saved.”", hi: "“एक चुनिए। कुछ भी सेव होने से पहले आप देखते हैं कि क्या बदलेगा।”" }
+            accent: { en: before anything is saved, hi: कुछ भी सेव होने से पहले }
+            who: AutoGrow X
+            role: { en: "AI permissions, Change it", hi: "AI permissions, Change it" }
+            source: "AutoGrow X, AI permissions"
+            line: 0
+        say:
+          - en: The page makes you look before you leap. Pick one, and you see what changes before anything is saved.
+            hi: पेज आपको छलाँग से पहले देखने को कहता है। एक चुनिए, और कुछ भी सेव होने से पहले आप देखते हैं कि क्या बदलेगा।
+          - en: Read that list like a contract. Every action on it is something the AI team may now do without you.
+            hi: उस सूची को किसी अनुबंध की तरह पढ़िए। उस पर लिखा हर काम ऐसा है जिसे AI टीम अब आपके बिना कर सकती है।
+            say_as: { read: present, contract: noun }
+            speak: { hi: "उस सूची को किसी अनुबंध की तरह पढ़िए। उस पर लिखा हर काम ऐसा है जिसे ए आई टीम अब आपके बिना कर सकती है।" }
+      - id: earned
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Raise a level only when", hi: "लेवल तभी बढ़ाइए जब" }
+            items:
+              - { icon: history, text: { en: "Weeks of its work, read by you", hi: "उसका हफ़्तों का काम, आपने पढ़ा" }, tone: do, line: 0 }
+              - { icon: badge-check, text: { en: "You almost never had to change it", hi: "आपको उसे लगभग कभी बदलना नहीं पड़ा" }, accent: { en: almost never, hi: लगभग कभी }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "Your rules cover the risky words", hi: "आपके नियम जोखिम वाले शब्द रोकते हैं" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Raising it because you are busy", hi: "इसलिए बढ़ाना क्योंकि आप व्यस्त हैं" }, tone: dont, line: 3 }
+        say:
+          - en: A good rule of thumb. Raise a level only after weeks of its work that you have read yourself.
+            hi: एक अच्छा नियम। लेवल तभी बढ़ाइए जब उसके हफ़्तों के काम को आपने ख़ुद पढ़ा हो।
+            say_as: { read: past }
+          - en: Work you almost never had to change.
+            hi: ऐसा काम जिसे आपको लगभग कभी बदलना नहीं पड़ा।
+          - en: And rules in place for the words you never want used, so a level never outruns your rules.
+            hi: और उन शब्दों के लिए नियम लगे हों जो आप कभी नहीं चाहते, ताकि लेवल आपके नियमों से आगे न निकले।
+            say_as: { used: verb }
+          - en: Never raise it just because you are busy. That is how mistakes go out at scale.
+            hi: सिर्फ़ इसलिए कभी मत बढ़ाइए कि आप व्यस्त हैं। ऐसे ही ग़लतियाँ बड़े पैमाने पर बाहर जाती हैं।
+
+  - id: apply
+    title: { en: "One step up, then watch", hi: "एक कदम ऊपर, फिर नज़र" }
+    scenes:
+      - id: step-up
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your safe next step", hi: "आपका सुरक्षित अगला कदम" }
+            steps:
+              - { icon: search, title: { en: Pick one kind of work, hi: एक तरह का काम }, note: { en: "Boring and frequent", hi: "उबाऊ और बार-बार वाला" }, line: 0 }
+              - { icon: key, title: { en: Raise one level, hi: एक लेवल ऊपर }, note: { en: "Only for that work", hi: "सिर्फ़ उसी काम के लिए" }, line: 0 }
+              - { icon: history, title: { en: Read a week of it, hi: एक हफ़्ते का काम पढ़िए }, note: { en: "What went out alone", hi: "जो अकेले बाहर गया" }, line: 1 }
+              - { icon: trending-up, title: { en: Count the hours, hi: घंटे गिनिए }, note: { en: "Saved, with no slips", hi: "बचे, बिना चूक के" }, best: true, line: 2 }
+        say:
+          - en: Your safe next step. Pick one boring, frequent kind of work, and raise it one level, only for that work.
+            hi: आपका सुरक्षित अगला कदम। एक उबाऊ, बार-बार होने वाला काम चुनिए, और सिर्फ़ उसी के लिए एक लेवल बढ़ाइए।
+          - en: Then read a week of what went out without you.
+            hi: फिर एक हफ़्ते तक पढ़िए कि आपके बिना क्या बाहर गया।
+            say_as: { read: present }
+          - en: It worked if you got hours back, and nothing went out that you would have stopped.
+            hi: बात तब बनी, जब आपके घंटे बचे, और ऐसा कुछ बाहर नहीं गया जिसे आप रोक देते।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "45 minutes. 4 million wrong orders.", hi: "45 मिनट। 40 लाख ग़लत ऑर्डर।" }, accent: { en: "4 million", hi: "40 लाख" }, line: 0 }
+              - { text: { en: "And 97 warnings nobody acted on.", hi: "और 97 चेतावनियाँ, जिन पर किसी ने कुछ नहीं किया।" }, small: true, line: 1 }
+        say:
+          - en: In twenty twelve, an automated system sent more than four million orders it was never meant to, in forty five minutes. The company lost more than four hundred and sixty million dollars.
+            hi: दो हज़ार बारह में, एक ऑटोमेटेड सिस्टम ने पैंतालीस मिनट में चालीस लाख से ज़्यादा ऐसे ऑर्डर भेज दिए जो उसे कभी नहीं भेजने थे। कंपनी को छियालीस करोड़ डॉलर से ज़्यादा का नुक़सान हुआ।
+          - en: Next, the warnings it sent that nobody acted on, and when to press pause on your own AI team.
+            hi: आगे, वे चेतावनियाँ जो उसने भेजीं पर किसी ने कुछ नहीं किया, और अपनी AI टीम पर पॉज़ कब दबाएँ।
+            speak: { hi: "आगे, वे चेतावनियाँ जो उसने भेजीं पर किसी ने कुछ नहीं किया, और अपनी ए आई टीम पर पॉज़ कब दबाएँ।" }

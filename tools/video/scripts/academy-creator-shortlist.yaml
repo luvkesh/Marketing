@@ -1,0 +1,252 @@
+format: 1
+id: academy-creator-shortlist
+kind: academy
+title_say_as: { perfect: adjective }
+title:
+  en: "A shortlist built on proof, not on a perfect score"
+  hi: "शॉर्टलिस्ट सबूत पर बनती है, परफ़ेक्ट स्कोर पर नहीं"
+summary:
+  en: "Why a perfect fit score can rest on half the evidence, how to read the proof behind every creator AutoGrow X finds, the shortlist rule a director writes, and how to shortlist on the Creators page."
+  hi: "परफ़ेक्ट फ़िट स्कोर आधे सबूत पर कैसे टिका हो सकता है, AutoGrow X को मिले हर क्रिएटर के पीछे का सबूत कैसे पढ़ें, डायरेक्टर कौन-सा शॉर्टलिस्ट नियम लिखता है, और Creators पेज पर शॉर्टलिस्ट कैसे करें।"
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: fenrir
+icon: list-checks
+sources:
+  - { title: "AutoGrow X Creators page: how creators are found and scored, and Why this fit (the app, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "Twelve creators, room for three", hi: "बारह क्रिएटर, जगह सिर्फ़ तीन की" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Creator shortlists", hi: "क्रिएटर शॉर्टलिस्ट" }
+            lines:
+              - { text: { en: "Fit 100 of 100.", hi: "100 में से 100 फ़िट।" }, accent: { en: "100 of 100", hi: "100 में से 100" }, line: 0 }
+              - { text: { en: "Checked on half the evidence.", hi: "जाँच सिर्फ़ आधे सबूत पर।" }, accent: { en: half, hi: आधे }, line: 1 }
+              - { text: { en: "Would you sign that cheque?", hi: "क्या आप उस पर पैसा लगाएँगे?" }, small: true, line: 2 }
+        say:
+          - en: A creator scores a perfect hundred out of a hundred. Sounds like the easiest yes of your year.
+            hi: एक क्रिएटर को सौ में से पूरे सौ मिलते हैं। लगता है, यह साल की सबसे आसान हाँ है।
+            say_as: { perfect: adjective }
+          - en: Then you look closer. Only half of the points could be checked. The rest the platform never shared.
+            hi: फिर आप ध्यान से देखते हैं। सिर्फ़ आधे पॉइंट ही जाँचे जा सके। बाक़ी प्लेटफ़ॉर्म ने कभी बताया ही नहीं।
+          - en: Would you put your money on that? This lesson is about the proof behind the score.
+            hi: क्या आप उस पर अपना पैसा लगाएँगे? यह पाठ स्कोर के पीछे के सबूत के बारे में है।
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays, monsoon push", hi: "Sunrise Holidays, मानसून अभियान" }
+            steps:
+              - { icon: search, title: { en: "12 creators found", hi: "12 क्रिएटर मिले" }, note: { en: "By topic", hi: "विषय से" }, line: 0 }
+              - { icon: wallet, title: { en: "₹40,000", hi: "₹40,000" }, note: { en: "Room for three", hi: "तीन की जगह" }, line: 1 }
+              - { icon: list-checks, title: { en: "Pick 3", hi: "3 चुनिए" }, note: { en: "On evidence", hi: "सबूत पर" }, best: true, line: 1 }
+            source: "Example business, example numbers"
+        say:
+          - en: Sunrise Holidays searched the Creators page by topic, family trips and hill stations, and twelve creators came back. These are example numbers.
+            hi: Sunrise Holidays ने Creators पेज पर विषय से खोजा, फ़ैमिली ट्रिप और हिल स्टेशन, और बारह क्रिएटर मिले। ये उदाहरण के आँकड़े हैं।
+          - en: The forty thousand rupees has room for three. So the question is which three, and on what proof.
+            hi: चालीस हज़ार रुपये में तीन की जगह है। तो सवाल है, कौन-से तीन, और किस सबूत पर।
+
+  - id: concept
+    title: { en: "What counts as evidence", hi: "सबूत किसे मानें" }
+    scenes:
+      - id: evidence
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Behind every fit score", hi: "हर फ़िट स्कोर के पीछे" }
+            items:
+              - { icon: chart-column, text: { en: "Counts from the platform itself", hi: "गिनती सीधे प्लेटफ़ॉर्म से" }, accent: { en: platform itself, hi: सीधे प्लेटफ़ॉर्म }, tone: do, line: 0 }
+              - { icon: message-circle, text: { en: "Likes and comments per 100 followers", hi: "हर 100 फ़ॉलोअर पर लाइक और कमेंट" }, tone: do, line: 1 }
+              - { icon: globe, text: { en: "Where the followers are, if shared", hi: "फ़ॉलोअर कहाँ हैं, अगर बताया गया" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "A missing count read as zero", hi: "ग़ायब गिनती को शून्य मानना" }, tone: dont, line: 3 }
+        say:
+          - en: In AutoGrow X, every creator's numbers come from the platform itself, Instagram or YouTube. Nobody types them in, and nothing is scraped.
+            hi: AutoGrow X में हर क्रिएटर के आँकड़े सीधे प्लेटफ़ॉर्म से आते हैं, इंस्टाग्राम या यूट्यूब। कोई उन्हें हाथ से नहीं भरता, और कुछ भी स्क्रेप नहीं होता।
+            speak: { hi: "ऑटोग्रो एक्स में हर क्रिएटर के आँकड़े सीधे प्लेटफ़ॉर्म से आते हैं, इंस्टाग्राम या यूट्यूब। कोई उन्हें हाथ से नहीं भरता, और कुछ भी स्क्रेप नहीं होता।" }
+          - en: Engagement is worked out from them. Likes and comments per post, for every hundred followers.
+            hi: जुड़ाव उन्हीं से गिना जाता है। हर पोस्ट के लाइक और कमेंट, हर सौ फ़ॉलोअर पर।
+          - en: Where the followers live counts only when the platform reports it.
+            hi: फ़ॉलोअर कहाँ रहते हैं, यह तभी गिना जाता है जब प्लेटफ़ॉर्म उसे बताता है।
+            say_as: { live: to-live }
+          - en: And when something is missing, it is left out, never counted as zero. That is why a score can say how much of it was checked.
+            hi: और जब कुछ ग़ायब हो, तो उसे छोड़ दिया जाता है, कभी शून्य नहीं माना जाता। इसीलिए स्कोर बता सकता है कि उसका कितना हिस्सा जाँचा गया।
+      - id: two-creators
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two creators, read closely (example)", hi: "दो क्रिएटर, ध्यान से (उदाहरण)" }
+            left:
+              label: { en: "Fit 100 of 100", hi: "Fit 100 of 100" }
+              text: { en: "Topics in common: 50 of 50. Engagement: left out. Followers in your markets: left out.", hi: "साझा विषय: 50 में से 50। जुड़ाव: छोड़ा गया। आपके बाज़ारों में फ़ॉलोअर: छोड़ा गया।" }
+              note: { en: "only 50 of 100 points could be checked", hi: "only 50 of 100 points could be checked" }
+              line: 0
+            right:
+              label: { en: "Fit 83 of 100", hi: "Fit 83 of 100" }
+              text: { en: "Topics in common: 33 of 50. Engagement: 30 of 30. Followers in your markets: 20 of 20.", hi: "साझा विषय: 50 में से 33। जुड़ाव: 30 में से 30। आपके बाज़ारों में फ़ॉलोअर: 20 में से 20।" }
+              accent: { en: "20 of 20", hi: "20 में से 20" }
+              note: { en: "Every point checked", hi: "हर पॉइंट जाँचा गया" }
+              line: 1
+            verdict: { text: { en: "A full check beats a high guess", hi: "पूरी जाँच, ऊँचे अंदाज़े से बेहतर" }, line: 2 }
+            source: "Example creators, in the app's own wording"
+        say:
+          - en: Here are two example creators. The first shows a perfect hundred, but only fifty of the hundred points could be checked. Engagement and location were left out.
+            hi: ये रहे दो उदाहरण वाले क्रिएटर। पहले का स्कोर पूरे सौ है, पर सौ में से सिर्फ़ पचास पॉइंट जाँचे जा सके। जुड़ाव और जगह छोड़ दिए गए।
+            say_as: { perfect: adjective }
+          - en: The second shows eighty three, and every point was checked. Its followers react, and they live where you sell.
+            hi: दूसरे का स्कोर तिरासी है, और हर पॉइंट जाँचा गया। उसके फ़ॉलोअर जुड़ते हैं, और वहीं रहते हैं जहाँ आप बेचते हैं।
+            say_as: { live: to-live }
+          - en: The lower score is the stronger case. A full check beats a high guess.
+            hi: कम स्कोर वाला ही मज़बूत दावेदार है। पूरी जाँच, ऊँचे अंदाज़े से बेहतर है।
+
+  - id: direct
+    title: { en: "Write the shortlist rule", hi: "शॉर्टलिस्ट का नियम लिखिए" }
+    scenes:
+      - id: rule-brief
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to pick three", hi: "तीन चुनने के दो तरीक़े" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“Take the top three scores.”", hi: "“सबसे ऊँचे तीन स्कोर ले लो।”" }
+              note: { en: "Rewards missing data", hi: "ग़ायब डेटा को इनाम मिलता है" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“Fit 70 or more, with every point checked. Followers mostly in India. Anything left out: read the counts again first. Show me why each one made it.”", hi: "“70 या ज़्यादा फ़िट, हर पॉइंट जाँचा हुआ। ज़्यादातर फ़ॉलोअर भारत में। जो छूटा, उसकी गिनती पहले दोबारा पढ़ो। हर एक के चुने जाने की वजह दिखाओ।”" }
+              accent: { en: every point checked, hi: हर पॉइंट जाँचा हुआ }
+              line: 1
+            verdict: { text: { en: "Threshold, full check, place, reasons", hi: "सीमा, पूरी जाँच, जगह, वजह" }, line: 2 }
+            source: "Example rule"
+        say:
+          - en: Take the top three scores sounds sensible. But it rewards the creators whose missing data made them look perfect.
+            hi: सबसे ऊँचे तीन स्कोर ले लो, सुनने में ठीक लगता है। पर इससे उन क्रिएटर को इनाम मिलता है जिनका ग़ायब डेटा उन्हें परफ़ेक्ट दिखाता है।
+            say_as: { perfect: adjective }
+          - en: A director writes a rule. Fit seventy or more, with every point checked, followers mostly in India, and the counts read again for anything left out.
+            hi: डायरेक्टर एक नियम लिखता है। सत्तर या ज़्यादा फ़िट, हर पॉइंट जाँचा हुआ, ज़्यादातर फ़ॉलोअर भारत में, और जो छूटा उसकी गिनती दोबारा पढ़ी जाए।
+            say_as: { read: past }
+          - en: Threshold, full check, place, and a reason for each pick. Write it once, and every search is judged the same way.
+            hi: सीमा, पूरी जाँच, जगह, और हर चुनाव की वजह। एक बार लिख दीजिए, और हर खोज एक ही तरह परखी जाएगी।
+      - id: creators-search
+        type: app
+        route: /creators
+        caption: { en: "Creators: the search and its options", hi: "Creators: खोज और उसके विकल्प" }
+        say:
+          - en: On the Creators page, your topics are the brief for the search. The fit you get is only as good as the topics you give.
+            hi: Creators पेज पर, आपके विषय ही खोज का ब्रीफ़ हैं। फ़िट उतना ही अच्छा होगा जितने अच्छे विषय आप देंगे।
+          - en: More options picks Instagram or YouTube. And test data is always badged Demo, so a practice creator is never mistaken for a real one.
+            hi: More options में इंस्टाग्राम या यूट्यूब चुनते हैं। और टेस्ट डेटा पर हमेशा Demo का बैज होता है, ताकि अभ्यास वाले क्रिएटर को कोई असली न समझ ले।
+          - en: Know a creator already? Add a creator you know takes their handle, and the same counts are read from the platform.
+            hi: किसी क्रिएटर को पहले से जानते हैं? Add a creator you know में उनका हैंडल डालिए, और वही गिनती प्लेटफ़ॉर्म से पढ़ी जाती है।
+            say_as: { read: past }
+        steps:
+          - { do: type, target: { label: Topics }, text: "family trips, hill stations", line: 0 }
+          - { do: click, target: { text: More options, exact: true }, line: 1 }
+          - { do: ring, target: { text: "Use test data (simulated creators, badged Demo)" }, line: 1 }
+          - { do: click, target: { text: Add a creator you know, exact: true }, line: 2 }
+          - { do: ring, target: { label: Handle }, line: 2 }
+
+  - id: evaluate
+    title: { en: "Read the proof, then decide", hi: "सबूत पढ़िए, फिर फ़ैसला" }
+    scenes:
+      - id: card-flow
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One creator, four moves", hi: "एक क्रिएटर, चार क़दम" }
+            steps:
+              - { icon: search, title: { en: Why this fit, hi: Why this fit }, note: { en: "Open the parts", hi: "हिस्से खोलिए" }, line: 0 }
+              - { icon: lightbulb, title: { en: "Left out?", hi: "कुछ छूटा?" }, note: { en: "Read the reason", hi: "वजह पढ़िए" }, line: 1 }
+              - { icon: history, title: { en: Read counts again, hi: Read counts again }, note: { en: "Ask the platform again", hi: "प्लेटफ़ॉर्म से दोबारा" }, line: 1 }
+              - { icon: badge-check, title: { en: "Shortlist or Not a fit", hi: "Shortlist या Not a fit" }, note: { en: "Your call", hi: "आपका फ़ैसला" }, best: true, line: 2 }
+        say:
+          - en: For each creator, open Why this fit. It lists every part of the score, with its points, or why it was left out.
+            hi: हर क्रिएटर के लिए Why this fit खोलिए। उसमें स्कोर का हर हिस्सा उसके पॉइंट के साथ है, या यह कि उसे क्यों छोड़ा गया।
+          - en: If a part was left out, read the reason. Sometimes the platform returned no counts that day, so Read counts again asks it once more.
+            hi: अगर कोई हिस्सा छूटा है, तो उसकी वजह पढ़िए। कभी उस दिन प्लेटफ़ॉर्म ने गिनती नहीं लौटाई, तो Read counts again उससे एक बार फिर पूछता है।
+            say_as: { read: present }
+          - en: Then make the call yourself. Shortlist, or Not a fit. The app never makes the shortlist for you.
+            hi: फिर फ़ैसला ख़ुद कीजिए। Shortlist, या Not a fit। ऐप आपके लिए कभी शॉर्टलिस्ट नहीं करता।
+      - id: red-flags
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Stop and look again when you see", hi: "इन्हें देखें तो रुकिए और फिर देखिए" }
+            items:
+              - { icon: circle-pause, text: { en: "Fit unknown", hi: "Fit unknown" }, tone: dont, line: 0 }
+              - { icon: circle-pause, text: { en: "“only 50 of 100 points could be checked”", hi: "“only 50 of 100 points could be checked”" }, accent: { en: only 50, hi: only 50 }, tone: dont, line: 1 }
+              - { icon: circle-pause, text: { en: "Followers mostly outside your markets", hi: "ज़्यादातर फ़ॉलोअर आपके बाज़ारों से बाहर" }, tone: dont, line: 2 }
+              - { icon: shield-check, text: { en: "Demo data: practice only, never a real pick", hi: "Demo data: सिर्फ़ अभ्यास, असली चुनाव नहीं" }, tone: do, line: 3 }
+        say:
+          - en: Four signs mean stop and look again. Fit unknown means nothing could be compared at all.
+            hi: चार निशान बताते हैं कि रुकिए और फिर देखिए। Fit unknown का मतलब है कि कुछ भी मिलाया ही नहीं जा सका।
+          - en: Only fifty of a hundred points could be checked means half the story is missing.
+            hi: सौ में से सिर्फ़ पचास पॉइंट जाँचे जा सके, यानी आधी कहानी ग़ायब है।
+          - en: Followers mostly in another country means a crowd that cannot book your trips.
+            hi: ज़्यादातर फ़ॉलोअर किसी दूसरे देश में, यानी ऐसी भीड़ जो आपकी ट्रिप बुक नहीं कर सकती।
+          - en: And a Demo data badge is for practice. Never pay a creator you only met in test data.
+            hi: और Demo data का बैज अभ्यास के लिए है। टेस्ट डेटा में मिले क्रिएटर को कभी पैसे मत दीजिए।
+
+  - id: apply
+    title: { en: "Three names, each with a reason", hi: "तीन नाम, हर एक की वजह" }
+    scenes:
+      - id: tabs
+        type: app
+        route: /creators
+        caption: { en: "Shortlisted: your evidence-backed three", hi: "Shortlisted: सबूत वाले आपके तीन" }
+        say:
+          - en: Your picks collect under Shortlisted. When you write to them, they move to Contacted.
+            speak: { en: "Your picks collect under [Shortlisted](/ʃˈɔɹtlɪstɪd/). When you write to them, they move to Contacted." }
+            hi: आपके चुने हुए Shortlisted में जमा होते हैं। जब आप उन्हें लिखते हैं, तो वे Contacted में चले जाते हैं।
+          - en: Messages stay drafts for you to send from your own account. AutoGrow X never sends one for you.
+            hi: मैसेज ड्राफ़्ट रहते हैं, जिन्हें आप अपने अकाउंट से भेजते हैं। AutoGrow X आपकी जगह कभी कोई मैसेज नहीं भेजता।
+            speak: { hi: "मैसेज ड्राफ़्ट रहते हैं, जिन्हें आप अपने अकाउंट से भेजते हैं। ऑटोग्रो एक्स आपकी जगह कभी कोई मैसेज नहीं भेजता।" }
+        steps:
+          - { do: ring, target: { role: link, name: Shortlisted }, line: 0 }
+          - { do: ring, target: { role: link, name: Contacted }, line: 0 }
+          - { do: ring, target: { text: "write to them yourself", exact: false }, line: 1 }
+      - id: measure
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "How you know the shortlist is good", hi: "कैसे पता चले कि शॉर्टलिस्ट अच्छी है" }
+            title: { en: "Shortlisted creators with every point checked", hi: "हर पॉइंट जाँचे हुए शॉर्टलिस्टेड क्रिएटर" }
+            value: 3
+            suffix: { en: "/3", hi: "/3" }
+            label: { en: "The goal: no pick rests on missing data", hi: "लक्ष्य: कोई चुनाव ग़ायब डेटा पर न टिके" }
+            accent: { en: missing data, hi: ग़ायब डेटा }
+            source: "Example target"
+            line: 0
+        say:
+          - en: Here is your measure. Every creator on the shortlist has every point checked, three out of three, and a reason you can say out loud.
+            hi: यह रहा आपका पैमाना। शॉर्टलिस्ट के हर क्रिएटर का हर पॉइंट जाँचा हुआ हो, तीन में से तीन, और ऐसी वजह जो आप खुलकर कह सकें।
+          - en: If one rests on missing data, it is a hope, not a pick.
+            hi: अगर कोई ग़ायब डेटा पर टिका है, तो वह उम्मीद है, चुनाव नहीं।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "One sentence about your goal…", hi: "आपके लक्ष्य का एक वाक्य…" }, line: 0 }
+              - { text: { en: "picks your whole Google campaign.", hi: "पूरा गूगल कैंपेन तय कर देता है।" }, accent: { en: whole Google campaign, hi: पूरा गूगल कैंपेन }, line: 0 }
+        say:
+          - en: Next, Google Ads. See how one sentence about your goal decides the whole kind of campaign the AI should propose.
+            hi: अगले पाठ में, गूगल ऐड्स। देखिए कैसे आपके लक्ष्य का एक वाक्य तय कर देता है कि AI किस तरह का पूरा कैंपेन सुझाए।
+            speak: { hi: "अगले पाठ में, गूगल ऐड्स। देखिए कैसे आपके लक्ष्य का एक वाक्य तय कर देता है कि ए आई किस तरह का पूरा कैंपेन सुझाए।" }

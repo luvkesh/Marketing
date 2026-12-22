@@ -1,0 +1,233 @@
+format: 1
+id: academy-draft-a-helpful-reply
+kind: academy
+title:
+  en: "The AI wrote a reply in three seconds. Check three things before it goes out as you"
+  hi: "AI ने तीन सेकंड में जवाब लिख दिया। आपके नाम से जाने से पहले तीन बातें जाँचिए"
+summary:
+  en: "A helpful reply acknowledges, answers with true facts and gives a clear next step, without promises you did not make. Brief AI for it, check facts, promises and tone, and see the rules AutoGrow X's AI keeps."
+  hi: "मददगार जवाब बात समझता है, सच्चे तथ्यों से जवाब देता है और आगे का साफ़ क़दम बताता है, बिना ऐसे वादों के जो आपने किए ही नहीं। इसके लिए AI को ब्रीफ़ दीजिए, तथ्य, वादे और लहजा जाँचिए, और देखिए कि AutoGrow X का AI कौन-से नियम मानता है।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: fenrir
+icon: message-circle
+sources:
+  - { title: "Pricing on the WhatsApp Business Platform: the 24-hour customer service window, non-template messages only while it is open (Meta for Developers, read 22 Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" }
+
+chapters:
+  - id: challenge
+    title: { en: "One upset customer", hi: "एक नाराज़ ग्राहक" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: whatsapp
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "8:47 p.m., a message arrives", hi: "रात 8:47, एक मैसेज आता है" }
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "We land in Goa tomorrow at 6 a.m. Your app still shows no hotel voucher. Are we even booked??", hi: "हम कल सुबह 6 बजे गोवा पहुँच रहे हैं। आपके ऐप में अब तक होटल वाउचर नहीं दिख रहा। हमारी बुकिंग हुई भी है या नहीं??" }, time: "20:47", line: 0 }
+            callouts:
+              - { icon: hourglass, text: { en: "Worried, and short on time", hi: "परेशान, और समय कम" }, line: 1 }
+              - { icon: sparkles, text: { en: "The AI drafts in seconds", hi: "AI सेकंड में ड्राफ़्ट बनाता है" }, accent: { en: seconds, hi: सेकंड }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Eight forty-seven at night. A family lands in Goa at six tomorrow morning, and they cannot see their hotel voucher.
+            hi: रात के आठ सैंतालीस। एक परिवार कल सुबह छह बजे गोवा पहुँच रहा है, और उन्हें अपना होटल वाउचर नहीं दिख रहा।
+          - en: They are worried, and short on time. This reply will decide whether Sunrise Holidays gets a thank you or a one-star review.
+            hi: वे परेशान हैं, और समय कम है। यही जवाब तय करेगा कि Sunrise Holidays को धन्यवाद मिलेगा या एक स्टार वाला रिव्यू।
+          - en: An AI can draft a reply in three seconds. Your job is the next thirty, deciding whether it is right.
+            speak: { hi: "ए आई तीन सेकंड में जवाब का ड्राफ़्ट बना सकता है। आपका काम है अगले तीस सेकंड, यह तय करना कि वह सही है या नहीं।" }
+            hi: AI तीन सेकंड में जवाब का ड्राफ़्ट बना सकता है। आपका काम है अगले तीस सेकंड, यह तय करना कि वह सही है या नहीं।
+
+  - id: concept
+    title: { en: "What helpful means", hi: "मददगार का मतलब" }
+    scenes:
+      - id: three-parts
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "A helpful reply, in three parts", hi: "मददगार जवाब, तीन हिस्सों में" }
+            steps:
+              - { icon: handshake, title: { en: Acknowledge, hi: बात समझिए }, note: { en: "Name their worry", hi: "उनकी चिंता का नाम लीजिए" }, line: 0 }
+              - { icon: search, title: { en: Answer, hi: जवाब }, note: { en: "Only facts you have", hi: "सिर्फ़ आपके पास के तथ्य" }, line: 1 }
+              - { icon: target, title: { en: Next step, hi: अगला क़दम }, note: { en: "Who does what, by when", hi: "कौन, क्या, कब तक" }, best: true, line: 2 }
+        say:
+          - en: A helpful reply has three parts. First, acknowledge. Name their worry, so they know a person understood.
+            hi: मददगार जवाब के तीन हिस्से होते हैं। पहला, बात समझिए। उनकी चिंता का नाम लीजिए, ताकि उन्हें लगे कि किसी ने समझा।
+          - en: Second, answer, using only facts you actually have. A guess, however kind, is worse than not knowing.
+            hi: दूसरा, जवाब, सिर्फ़ उन तथ्यों से जो आपके पास सच में हैं। अंदाज़ा, चाहे कितना भी प्यार से दिया जाए, न जानने से बुरा है।
+          - en: Third, a next step. Who does what, and by when. That is what lets a worried customer go to sleep.
+            hi: तीसरा, अगला क़दम। कौन क्या करेगा, और कब तक। यही एक परेशान ग्राहक को चैन की नींद देता है।
+      - id: two-drafts
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two AI drafts for the same message", hi: "एक ही मैसेज के दो AI ड्राफ़्ट" }
+            left:
+              label: { en: Sounds nice, hi: अच्छा लगता है }
+              text: { en: "“Don't worry, you are fully booked! We will refund you if anything goes wrong.”", hi: "“चिंता मत कीजिए, आपकी बुकिंग पक्की है! कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।”" }
+              note: { en: "Two promises nobody checked", hi: "दो वादे जो किसी ने जाँचे नहीं" }
+              line: 0
+            right:
+              label: { en: Helpful, hi: मददगार }
+              text: { en: "“I'm sorry for the worry before an early flight. A teammate is checking your hotel booking now and will message you here with the voucher.”", hi: "“सुबह की फ़्लाइट से पहले यह चिंता, इसके लिए माफ़ी। हमारी टीम का एक सदस्य अभी आपकी होटल बुकिंग देख रहा है और यहीं वाउचर भेजेगा।”" }
+              accent: { en: will message you here with the voucher, hi: यहीं वाउचर भेजेगा }
+              line: 1
+            verdict: { text: { en: "Acknowledge, answer what you know, next step", hi: "समझिए, जो पता है वह बताइए, अगला क़दम" }, line: 2 }
+            source: "Example drafts"
+        say:
+          - en: Here are two drafts. The first sounds lovely. You are fully booked, and we will refund you. But nobody checked the booking, and nobody approved a refund.
+            hi: ये रहे दो ड्राफ़्ट। पहला बहुत अच्छा लगता है। आपकी बुकिंग पक्की है, और हम पैसे लौटा देंगे। पर बुकिंग किसी ने जाँची नहीं, और रिफ़ंड किसी ने मंज़ूर नहीं किया।
+          - en: The second acknowledges the worry, says only what is true, and gives a next step. A teammate is checking now, and will send the voucher right here.
+            hi: दूसरा चिंता को समझता है, सिर्फ़ सच बताता है, और अगला क़दम देता है। टीम का एक सदस्य अभी देख रहा है, और वाउचर यहीं भेजेगा।
+          - en: Less comforting for one second. Far more comforting by six in the morning.
+            hi: एक पल के लिए कम तसल्ली। पर सुबह छह बजे तक कहीं ज़्यादा।
+
+  - id: direct
+    title: { en: "Brief the reply, not just the words", hi: "सिर्फ़ शब्द नहीं, जवाब का ब्रीफ़" }
+    scenes:
+      - id: brief
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "A reply brief in five lines", hi: "पाँच लाइन में जवाब का ब्रीफ़" }
+            items:
+              - { icon: message-circle, text: { en: "The customer's message, in full", hi: "ग्राहक का पूरा मैसेज" }, tone: do, line: 0 }
+              - { icon: search, text: { en: "The facts you have, and where they come from", hi: "आपके पास के तथ्य, और वे कहाँ से" }, accent: { en: facts you have, hi: आपके पास के तथ्य }, tone: do, line: 1 }
+              - { icon: target, text: { en: "The next step and who owns it", hi: "अगला क़दम, और किसकी ज़िम्मेदारी" }, tone: do, line: 2 }
+              - { icon: palette, text: { en: "Your tone: warm, short, no jargon", hi: "आपका लहजा: गर्मजोशी, छोटा, बिना भारी शब्दों के" }, tone: do, line: 3 }
+              - { icon: shield-check, text: { en: "No refund, discount, price or date unless you say so", hi: "आपके कहे बिना कोई रिफ़ंड, छूट, दाम या तारीख़ नहीं" }, tone: do, line: 4 }
+        say:
+          - en: Brief the reply in five lines. Give the AI the customer's message in full, not your summary of it.
+            speak: { hi: "जवाब का ब्रीफ़ पाँच लाइन में दीजिए। ए आई को ग्राहक का पूरा मैसेज दीजिए, उसका आपका सार नहीं।" }
+            hi: जवाब का ब्रीफ़ पाँच लाइन में दीजिए। AI को ग्राहक का पूरा मैसेज दीजिए, उसका आपका सार नहीं।
+          - en: Give it the facts you have, and where they come from. Here, that the booking is being checked, and nothing more.
+            hi: उसे वे तथ्य दीजिए जो आपके पास हैं, और वे कहाँ से आए। यहाँ, बस इतना कि बुकिंग जाँची जा रही है, इससे ज़्यादा कुछ नहीं।
+          - en: Name the next step, and who owns it.
+            hi: अगला क़दम बताइए, और वह किसकी ज़िम्मेदारी है।
+          - en: Set the tone. Warm, short, no jargon.
+            hi: लहजा तय कीजिए। गर्मजोशी भरा, छोटा, बिना भारी शब्दों के।
+          - en: And forbid promises. No refund, discount, price or date, unless you decide one.
+            hi: और वादों पर रोक लगाइए। कोई रिफ़ंड, छूट, दाम या तारीख़ नहीं, जब तक आप ख़ुद तय न करें।
+      - id: ai-rules
+        type: app
+        route: /community
+        caption: { en: "The rules AutoGrow X's AI already keeps", hi: "AutoGrow X का AI पहले से कौन-से नियम मानता है" }
+        say:
+          - en: In AutoGrow X, part of that brief is built in. The WhatsApp sales assistant answers only from your products, and hands the chat to you when it is not sure, when someone wants to book, or when someone is unhappy.
+            speak: { hi: "ऑटोग्रो एक्स में उस ब्रीफ़ का एक हिस्सा पहले से बना हुआ है। WhatsApp sales assistant सिर्फ़ आपके प्रोडक्ट से जवाब देता है, और चैट आपको सौंप देता है जब वह पक्का न हो, जब कोई बुक करना चाहे, या जब कोई नाराज़ हो।" }
+            hi: AutoGrow X में उस ब्रीफ़ का एक हिस्सा पहले से बना हुआ है। WhatsApp sales assistant सिर्फ़ आपके प्रोडक्ट से जवाब देता है, और चैट आपको सौंप देता है जब वह पक्का न हो, जब कोई बुक करना चाहे, या जब कोई नाराज़ हो।
+          - en: Open What the assistant may say and do. It never promises a discount, a refund or a date, and an answer with a price that is not in your products is thrown away.
+            hi: What the assistant may say and do खोलिए। यह कभी छूट, रिफ़ंड या तारीख़ का वादा नहीं करता, और जिस जवाब में ऐसा दाम हो जो आपके प्रोडक्ट में नहीं, वह फेंक दिया जाता है।
+        steps:
+          - { do: scroll, target: { text: "Answers customers who write to your WhatsApp number" } }
+          - { do: ring, target: { text: "Answers customers who write to your WhatsApp number" }, line: 0 }
+          - { do: click, target: { text: What the assistant may say and do, exact: true }, line: 1 }
+          - { do: ring, target: { text: "never promises a" }, line: 1 }
+
+  - id: evaluate
+    title: { en: "Three checks, thirty seconds", hi: "तीन जाँच, तीस सेकंड" }
+    scenes:
+      - id: three-checks
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Before you press send", hi: "भेजने से पहले" }
+            lines:
+              - { text: { en: "1. Is every fact true?", hi: "1. क्या हर तथ्य सच है?" }, line: 0 }
+              - { text: { en: "2. Did it promise anything?", hi: "2. क्या इसने कोई वादा किया?" }, accent: { en: promise, hi: वादा }, line: 1 }
+              - { text: { en: "3. Would you say it out loud?", hi: "3. क्या आप इसे ज़ोर से कह सकेंगे?" }, line: 2 }
+        say:
+          - en: Three checks, thirty seconds. One. Is every fact true? Check each against your own records, not against the AI's confidence.
+            say_as: { records: noun }
+            speak: { hi: "तीन जाँच, तीस सेकंड। एक। क्या हर तथ्य सच है? हर एक को अपने रिकॉर्ड से मिलाइए, ए आई के भरोसे से नहीं।" }
+            hi: तीन जाँच, तीस सेकंड। एक। क्या हर तथ्य सच है? हर एक को अपने रिकॉर्ड से मिलाइए, AI के भरोसे से नहीं।
+          - en: Two. Did it promise anything? A refund, a discount, a time. If you did not decide it, delete it.
+            hi: दो। क्या इसने कोई वादा किया? रिफ़ंड, छूट, कोई समय। अगर आपने तय नहीं किया, तो हटा दीजिए।
+          - en: Three. Would you say it out loud to this customer, in your own voice? If it sounds like a robot or a lawyer, rewrite it.
+            hi: तीन। क्या आप इसे इस ग्राहक से, अपनी आवाज़ में, ज़ोर से कह सकेंगे? अगर यह रोबोट या वकील जैसा लगे, तो दोबारा लिखिए।
+      - id: window
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "WhatsApp's rule", hi: "WhatsApp का नियम" }
+            title: { en: "The customer service window", hi: "कस्टमर सर्विस विंडो" }
+            value: 24
+            label: { en: "hours from the customer's last message, for a normal reply", hi: "घंटे, ग्राहक के आख़िरी मैसेज से, आम जवाब के लिए" }
+            accent: { en: last message, hi: आख़िरी मैसेज }
+            line: 0
+            source: "Meta for Developers, WhatsApp Business Platform pricing"
+        say:
+          - en: On WhatsApp, timing has a rule too. When a customer writes, Meta opens a twenty-four hour customer service window, and every new message from them resets it.
+            hi: WhatsApp पर समय का भी एक नियम है। जब ग्राहक लिखता है, Meta चौबीस घंटे की कस्टमर सर्विस विंडो खोलता है, और उनका हर नया मैसेज उसे फिर से शुरू कर देता है।
+          - en: Only while it is open can a business send an ordinary reply. After that, only an approved template reaches them. So a perfect draft sent too late is no reply at all.
+            say_as: { perfect: adjective }
+            hi: सिर्फ़ जब तक वह खुली है, बिज़नेस आम जवाब भेज सकता है। उसके बाद सिर्फ़ मंज़ूर टेम्पलेट ही पहुँचता है। तो देर से भेजा गया बढ़िया ड्राफ़्ट, जवाब ही नहीं।
+      - id: inbox-rule
+        type: app
+        route: /inbox
+        caption: { en: "Inbox: a reply goes out as you", hi: "Inbox: जवाब आपके नाम से जाता है" }
+        say:
+          - en: In the Inbox, a drafted reply waits in the reply box for your edit. And the rule is written on the page. A reply you send here goes out as you, once your rules allow it.
+            hi: Inbox में ड्राफ़्ट किया गया जवाब रिप्लाई बॉक्स में आपके बदलाव का इंतज़ार करता है। और नियम पेज पर लिखा है। यहाँ से भेजा गया जवाब आपके नाम से जाता है, जब आपके नियम इजाज़त दें।
+          - en: When the twenty-four hour window has closed, the Inbox says so, and tells you to answer in WhatsApp itself.
+            hi: जब चौबीस घंटे की विंडो बंद हो जाए, तो Inbox यह बता देता है, और कहता है कि WhatsApp में ही जवाब दीजिए।
+        steps:
+          - { do: click, target: { text: How the inbox is sorted, exact: true }, line: 0 }
+          - { do: ring, target: { text: "A reply you send here goes out as you" }, line: 0 }
+          - { do: zoom, target: { text: "A reply you send here goes out as you" }, scale: 1.4, line: 1 }
+
+  - id: apply
+    title: { en: "Make it your habit", hi: "इसे आदत बनाइए" }
+    scenes:
+      - id: after
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: whatsapp
+            format: chat
+            side: left
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "The reply that went out", hi: "जो जवाब गया" }
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "Are we even booked??", hi: "हमारी बुकिंग हुई भी है या नहीं??" }, time: "20:47", line: 0 }
+              - { from: us, text: { en: "I'm sorry for the worry before an early flight. A teammate is checking your hotel booking now and will message you here with the voucher.", hi: "सुबह की फ़्लाइट से पहले यह चिंता, इसके लिए माफ़ी। हमारी टीम का एक सदस्य अभी आपकी होटल बुकिंग देख रहा है और यहीं वाउचर भेजेगा।" }, time: "20:49", line: 0 }
+              - { from: them, text: { en: "Got it, thank you! 🙏", hi: "मिल गया, धन्यवाद! 🙏" }, time: "21:15", line: 1 }
+            callouts:
+              - { icon: hourglass, text: { en: "Answered in two minutes", hi: "दो मिनट में जवाब" }, line: 0 }
+              - { icon: badge-check, text: { en: "Then the promise was kept", hi: "फिर वादा निभाया गया" }, accent: { en: kept, hi: निभाया }, line: 1 }
+            source: "Example chat"
+        say:
+          - en: Here is the reply that went out, two minutes later, edited and sent by a person.
+            hi: यह रहा वह जवाब जो दो मिनट बाद गया, एक व्यक्ति ने बदला और भेजा।
+          - en: And then the next step really happened. The voucher arrived, and the thank you came back. A reply is only as good as the promise behind it.
+            hi: और फिर अगला क़दम सच में हुआ। वाउचर पहुँचा, और धन्यवाद लौटकर आया। जवाब उतना ही अच्छा है जितना उसके पीछे का वादा।
+      - id: teaser
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "True facts. No new promises.", hi: "सच्चे तथ्य। कोई नया वादा नहीं।" }, line: 0 }
+              - { text: { en: "A next step you will keep.", hi: "ऐसा अगला क़दम जो आप निभाएँ।" }, accent: { en: you will keep, hi: आप निभाएँ }, line: 0 }
+              - { text: { en: "Next: 200 reviews, summed up in one minute", hi: "आगे: 200 रिव्यू, एक मिनट में सार" }, small: true, line: 1 }
+        say:
+          - en: True facts, no new promises, and a next step you will keep. To know it works, watch how many waiting messages are left each evening, and the thank yous that come back.
+            hi: सच्चे तथ्य, कोई नया वादा नहीं, और ऐसा अगला क़दम जो आप निभाएँ। काम हो रहा है, यह जानने के लिए हर शाम देखिए कि कितने मैसेज इंतज़ार में बचे, और कितने धन्यवाद लौटकर आए।
+          - en: Next, two hundred reviews from Google and the app stores, summed up in a minute. And the one number in that summary that can fool you.
+            say_as: { minute: time }
+            hi: अगले पाठ में, गूगल और ऐप स्टोर के दो सौ रिव्यू, एक मिनट में सार। और उस सार का वह एक आँकड़ा जो आपको धोखा दे सकता है।

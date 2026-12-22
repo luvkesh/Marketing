@@ -1,0 +1,254 @@
+format: 1
+id: academy-why-customers-buy
+kind: academy
+title:
+  en: "Find out why customers really buy"
+  hi: "पता लगाइए, ग्राहक असल में क्यों ख़रीदते हैं"
+summary:
+  en: "Sunrise was about to cut prices. Its customers were asking about something else. Ask the AI researcher why people buy, feed it your customers' own words, and judge every finding by the grade of the source behind it."
+  hi: "Sunrise दाम घटाने वाला था। उसके ग्राहक कुछ और ही पूछ रहे थे। AI रिसर्चर से पूछिए कि लोग क्यों ख़रीदते हैं, उसे ग्राहकों के अपने शब्द दीजिए, और हर बात को उसके पीछे के स्रोत के ग्रेड से परखिए।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: heart
+icon: search
+sources:
+  - { title: "Beyond martech: building trust with consumers and engaging where sentiment is high (Nielsen, 2021 Trust in Advertising study, November 2021, read 22 Dec 2026)", url: "https://www.nielsen.com/insights/2021/beyond-martech-building-trust-with-consumers-and-engaging-where-sentiment-is-high/" }
+
+chapters:
+  - id: challenge
+    title: { en: "The discount nobody asked for", hi: "वह छूट जो किसी ने माँगी नहीं" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Nielsen, 40,000+ people surveyed online", hi: "नील्सन, 40,000+ लोगों का ऑनलाइन सर्वे" }
+            title: { en: "Who people trust most", hi: "लोग सबसे ज़्यादा किस पर भरोसा करते हैं" }
+            value: 88
+            suffix: { en: "%", hi: "%" }
+            label: { en: "trust recommendations from people they know, more than any other channel", hi: "जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं, किसी भी और चैनल से ज़्यादा" }
+            accent: { en: people they know, hi: जान-पहचान वालों }
+            source: "Nielsen, 2021 Trust in Advertising study"
+            line: 0
+        say:
+          - en: Nielsen asked more than forty thousand people online whom they trust. Eighty-eight percent trust recommendations from people they know, more than any other channel.
+            hi: नील्सन ने चालीस हज़ार से ज़्यादा लोगों से ऑनलाइन पूछा कि वे किस पर भरोसा करते हैं। अठासी प्रतिशत लोग जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं, किसी भी और चैनल से ज़्यादा।
+            speak: { en: "[Nielsen](/nˈilsən/) asked more than forty thousand people online whom they trust. Eighty-eight percent trust recommendations from people they know, more than any other channel." }
+          - en: So the best clue to why people buy is not in your ads. It is in what your customers say to each other, and to you.
+            hi: तो लोग क्यों ख़रीदते हैं, इसका सबसे अच्छा सुराग़ आपके विज्ञापनों में नहीं है। वह उसमें है जो आपके ग्राहक एक-दूसरे से, और आपसे कहते हैं।
+      - id: discount
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Sunrise Holidays, Monday", hi: "Sunrise Holidays, सोमवार" }
+            lines:
+              - { text: { en: "“Families want cheap. Cut 15%.”", hi: "“परिवारों को सस्ता चाहिए। 15% घटाओ।”" }, line: 0 }
+              - { text: { en: "A guess that costs real money.", hi: "एक अंदाज़ा, जिसकी क़ीमत असली पैसा है।" }, accent: { en: real money, hi: असली पैसा }, line: 1 }
+        say:
+          - en: At Sunrise Holidays, our example agency, the owner has a theory. Families want cheap, so let's cut fifteen percent off the May trips.
+            hi: हमारी उदाहरण वाली एजेंसी, Sunrise Holidays, में मालिक का एक ख़याल है। परिवारों को सस्ता चाहिए, तो मई की यात्राओं पर पंद्रह प्रतिशत घटा दो।
+            speak: { hi: "हमारी उदाहरण वाली एजेंसी, सनराइज़ हॉलिडेज़, में मालिक का एक ख़याल है। परिवारों को सस्ता चाहिए, तो मई की यात्राओं पर पंद्रह प्रतिशत घटा दो।" }
+          - en: That is a guess, and it costs real money on every booking. Before cutting a rupee, find out why families really buy.
+            hi: यह एक अंदाज़ा है, और इसकी क़ीमत हर बुकिंग पर असली पैसा है। एक भी रुपया घटाने से पहले, पता लगाइए कि परिवार असल में क्यों ख़रीदते हैं।
+
+  - id: concept
+    title: { en: "Listen before you guess", hi: "अंदाज़े से पहले, सुनिए" }
+    scenes:
+      - id: chats
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: whatsapp
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "What families actually asked last week", hi: "पिछले हफ़्ते परिवारों ने असल में क्या पूछा" }
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "Is the hotel pool safe for a four-year-old?", hi: "क्या होटल का पूल चार साल के बच्चे के लिए सुरक्षित है?" }, time: "10:14", line: 0 }
+              - { from: them, text: { en: "Can my mother manage the walk from the bus?", hi: "क्या मेरी माँ बस से होटल तक चल पाएँगी?" }, time: "12:40", line: 0 }
+              - { from: them, text: { en: "Is everything included? Last time there were extra charges.", hi: "क्या सब कुछ शामिल है? पिछली बार अलग से पैसे लगे थे।" }, time: "18:05", line: 1 }
+            callouts:
+              - { icon: shield-check, text: { en: "Safety for the children", hi: "बच्चों की सुरक्षा" }, line: 0 }
+              - { icon: users, text: { en: "Comfort for the grandparents", hi: "बुज़ुर्गों का आराम" }, line: 0 }
+              - { icon: receipt, text: { en: "No surprise costs", hi: "कोई अचानक ख़र्च नहीं" }, accent: { en: No surprise, hi: कोई अचानक }, line: 1 }
+            source: "Example chats"
+        say:
+          - en: Now look at what families actually asked Sunrise last week, in this example. Is the pool safe for a four-year-old? Can my mother manage the walk?
+            hi: अब देखिए, इस उदाहरण में, पिछले हफ़्ते परिवारों ने Sunrise से असल में क्या पूछा। क्या पूल चार साल के बच्चे के लिए सुरक्षित है? क्या मेरी माँ इतना चल पाएँगी?
+            speak: { hi: "अब देखिए, इस उदाहरण में, पिछले हफ़्ते परिवारों ने सनराइज़ से असल में क्या पूछा। क्या पूल चार साल के बच्चे के लिए सुरक्षित है? क्या मेरी माँ इतना चल पाएँगी?" }
+          - en: Is everything included? Not one of them asked for a cheaper trip. They asked for a safe, easy one, with no surprises.
+            hi: क्या सब कुछ शामिल है? किसी ने सस्ती ट्रिप नहीं माँगी। सबने सुरक्षित, आसान ट्रिप माँगी, बिना किसी अचानक ख़र्च के।
+      - id: three-layers
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Three layers of why people buy", hi: "लोग क्यों ख़रीदते हैं, इसकी तीन परतें" }
+            steps:
+              - { icon: package, title: { en: "The need", hi: "ज़रूरत" }, note: { en: "A holiday in May", hi: "मई में छुट्टी" }, line: 0 }
+              - { icon: shield-check, title: { en: "The worry", hi: "चिंता" }, note: { en: "Will the kids be safe? Will it cost more?", hi: "बच्चे सुरक्षित रहेंगे? ख़र्च बढ़ेगा?" }, best: true, line: 1 }
+              - { icon: sparkles, title: { en: "The feeling", hi: "एहसास" }, note: { en: "Being the parent who made it happen", hi: "वह माता-पिता बनना जिसने यह कर दिखाया" }, line: 2 }
+        say:
+          - en: Every purchase has layers. On top, the need. A family holiday in May. Every competitor can meet that.
+            hi: हर ख़रीद की परतें होती हैं। ऊपर, ज़रूरत। मई में परिवार की छुट्टी। यह तो हर प्रतियोगी पूरी कर सकता है।
+          - en: Underneath, the worry that stops them booking. Safety, effort, hidden costs. Take that away, and you win without a discount.
+            hi: उसके नीचे, वह चिंता जो उन्हें बुक करने से रोकती है। सुरक्षा, मेहनत, छिपे ख़र्च। उसे दूर कीजिए, और बिना छूट के जीत जाइए।
+          - en: And deepest, the feeling they want. Being the parent who gave everyone a holiday they will talk about for years.
+            hi: और सबसे गहरा, वह एहसास जो वे चाहते हैं। वह माता-पिता बनना जिसने सबको ऐसी छुट्टी दी, जिसकी बात सालों तक होगी।
+
+  - id: direct
+    title: { en: "Ask the researcher", hi: "रिसर्चर से पूछिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two questions about customers", hi: "ग्राहकों के बारे में दो सवाल" }
+            left:
+              label: { en: Asks for a guess, hi: अंदाज़ा माँगता है }
+              text: { en: "“Do families want cheaper trips?”", hi: "“क्या परिवारों को सस्ती ट्रिप चाहिए?”" }
+              note: { en: "A yes or no that confirms your theory", hi: "हाँ या ना, जो आपके ख़याल को ही सही ठहराए" }
+              line: 0
+            right:
+              label: { en: Asks for evidence, hi: सबूत माँगता है }
+              text: { en: "“From our sources, what do families with young children ask about or worry about before booking a beach trip? Cite each finding.”", hi: "“हमारे स्रोतों से बताइए, छोटे बच्चों वाले परिवार बीच ट्रिप बुक करने से पहले किस बारे में पूछते या चिंता करते हैं? हर बात का स्रोत दीजिए।”" }
+              accent: { en: "ask about or worry about", hi: "पूछते या चिंता करते हैं" }
+              line: 1
+            verdict: { text: { en: "Open questions find reasons. Closed ones confirm guesses.", hi: "खुले सवाल वजहें ढूँढते हैं। बंद सवाल अंदाज़े पक्के करते हैं।" }, line: 2 }
+            source: "Example questions"
+        say:
+          - en: Asking whether families want cheaper trips gets you a yes or a no that confirms what you already believe.
+            hi: यह पूछना कि क्या परिवारों को सस्ती ट्रिप चाहिए, आपको हाँ या ना देता है, जो वही पक्का करता है जो आप पहले से मानते हैं।
+          - en: Ask an open question instead. What do families with young children ask about or worry about before booking? From our sources, with each finding cited.
+            hi: इसकी जगह खुला सवाल पूछिए। छोटे बच्चों वाले परिवार बुक करने से पहले किस बारे में पूछते या चिंता करते हैं? हमारे स्रोतों से, हर बात के स्रोत के साथ।
+          - en: Open questions find reasons. Closed ones only confirm guesses.
+            hi: खुले सवाल वजहें ढूँढते हैं। बंद सवाल सिर्फ़ अंदाज़े पक्के करते हैं।
+      - id: research-page
+        type: app
+        route: /research
+        caption: { en: "Research: findings with their sources", hi: "Research: स्रोतों के साथ बातें" }
+        say:
+          - en: In AutoGrow X, open Research, under Create. What you know about your market and customers, with the sources behind each finding.
+            hi: AutoGrow X में Create के अंदर Research खोलिए। आप अपने बाज़ार और ग्राहकों के बारे में क्या जानते हैं, हर बात के पीछे के स्रोतों के साथ।
+            speak: { hi: "ऑटोग्रो एक्स में Create के अंदर रिसर्च खोलिए। आप अपने बाज़ार और ग्राहकों के बारे में क्या जानते हैं, हर बात के पीछे के स्रोतों के साथ।" }
+          - en: Ask the AI researcher takes your question. But first, give it something to read, because it reads only your brand's sources.
+            hi: Ask the AI researcher आपका सवाल लेता है। पर पहले उसे पढ़ने के लिए कुछ दीजिए, क्योंकि वह सिर्फ़ आपके ब्रांड के स्रोत पढ़ता है।
+            speak: { hi: "आस्क द ए आई रिसर्चर आपका सवाल लेता है। पर पहले उसे पढ़ने के लिए कुछ दीजिए, क्योंकि वह सिर्फ़ आपके ब्रांड के स्रोत पढ़ता है।" }
+            say_as: { read: present }
+          - en: A public web page, such as a forum where parents discuss beach trips, can be captured here. Evidence from it is grade C at best.
+            hi: कोई पब्लिक वेब पेज, जैसे कोई फ़ोरम जहाँ माता-पिता बीच ट्रिप की बात करते हैं, यहाँ कैप्चर हो सकता है। उससे मिला सबूत ज़्यादा से ज़्यादा ग्रेड C का होता है।
+            speak: { hi: "कोई पब्लिक वेब पेज, जैसे कोई फ़ोरम जहाँ माता-पिता बीच ट्रिप की बात करते हैं, यहाँ कैप्चर हो सकता है। उससे मिला सबूत ज़्यादा से ज़्यादा ग्रेड C का होता है।" }
+          - en: Your own documents, such as your customer FAQ, give grade B. And your own measured numbers from Results give grade A.
+            hi: आपके अपने दस्तावेज़, जैसे ग्राहकों के सवालों वाला FAQ, ग्रेड B देते हैं। और Results से आपके अपने मापे हुए आँकड़े ग्रेड A देते हैं।
+            speak: { hi: "आपके अपने दस्तावेज़, जैसे ग्राहकों के सवालों वाला FAQ, ग्रेड B देते हैं। और रिज़ल्ट्स से आपके अपने मापे हुए आँकड़े ग्रेड A देते हैं।" }
+        steps:
+          - { do: ring, target: { text: "with the sources behind each finding" }, line: 0 }
+          - { do: ring, target: { role: link, name: Ask the AI researcher }, line: 1 }
+          - { do: type, target: { label: Page address }, text: "https://forum.example/family-beach-trips", line: 2 }
+          - { do: ring, target: { text: "kept as it was read, up to 2 MB" }, line: 2 }
+          - { do: scroll, target: { text: "Evidence from it is grade B at best." } }
+          - { do: ring, target: { text: "Evidence from it is grade B at best." }, line: 3 }
+          - { do: ring, target: { text: "Measured and calculated values support grade A" }, line: 3 }
+
+  - id: evaluate
+    title: { en: "Weigh every finding", hi: "हर बात को तौलिए" }
+    scenes:
+      - id: researcher-quote
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“It answers with findings that cite what it read, graded no stronger than its sources allow. Nothing counts until a person accepts it.”", hi: "“यह ऐसी बातों से जवाब देता है जो बताती हैं कि उसने क्या पढ़ा, और उन्हें उतना ही मज़बूत ग्रेड मिलता है जितना उनके स्रोत इजाज़त दें। जब तक कोई इंसान न माने, कुछ नहीं गिना जाता।”" }
+            accent: { en: Nothing counts until a person accepts it, hi: जब तक कोई इंसान न माने }
+            who: AutoGrow X
+            role: { en: "Questions for the AI researcher", hi: "Questions for the AI researcher पेज" }
+            source: "AutoGrow X, Research questions"
+            line: 0
+        say:
+          - en: Here is the researcher's promise, in the app's own words. Its findings cite what it read, graded no stronger than the sources allow.
+            hi: यह रहा रिसर्चर का वादा, ऐप के अपने शब्दों में। इसकी बातें बताती हैं कि उसने क्या पढ़ा, और उन्हें उतना ही मज़बूत ग्रेड मिलता है जितना स्रोत इजाज़त दें।
+            say_as: { read: past }
+          - en: And nothing counts until a person accepts it. That person is you.
+            hi: और जब तक कोई इंसान न माने, कुछ नहीं गिना जाता। वह इंसान आप हैं।
+      - id: findings
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Example answer: three findings and a gap", hi: "उदाहरण जवाब: तीन बातें और एक कमी" }
+            items:
+              - { icon: shield-check, text: { en: "Parents ask about pool and beach safety for small children. Grade B, your FAQ", hi: "माता-पिता छोटे बच्चों के लिए पूल और बीच की सुरक्षा पूछते हैं। ग्रेड B, आपका FAQ" }, tone: do, line: 0 }
+              - { icon: receipt, text: { en: "Parents complain about extra charges on package trips. Grade C, a forum page", hi: "माता-पिता पैकेज ट्रिप में अलग से लगे पैसों की शिकायत करते हैं। ग्रेड C, एक फ़ोरम पेज" }, tone: do, line: 1 }
+              - { icon: users, text: { en: "Grandparents travelling often decides the hotel. Grade C, a forum page", hi: "दादा-दादी के साथ होने से अक्सर होटल तय होता है। ग्रेड C, एक फ़ोरम पेज" }, tone: do, line: 1 }
+              - { icon: search, text: { en: "Gap: no source says price is the main reason", hi: "कमी: किसी स्रोत में नहीं कि दाम ही मुख्य वजह है" }, accent: { en: no source, hi: किसी स्रोत में नहीं }, tone: dont, line: 2 }
+        say:
+          - en: For example, the answer might come back like this. Parents ask about safety for small children, grade B, from your own FAQ.
+            hi: उदाहरण के लिए, जवाब ऐसा आ सकता है। माता-पिता छोटे बच्चों की सुरक्षा के बारे में पूछते हैं, ग्रेड B, आपके अपने FAQ से।
+            speak: { hi: "उदाहरण के लिए, जवाब ऐसा आ सकता है। माता-पिता छोटे बच्चों की सुरक्षा के बारे में पूछते हैं, ग्रेड B, आपके अपने FAQ से।" }
+          - en: Extra charges and grandparents' comfort, grade C, from a forum. Worth testing, not yet worth betting the budget on.
+            hi: अलग से लगे पैसे और बुज़ुर्गों का आराम, ग्रेड C, एक फ़ोरम से। परखने लायक, पर अभी पूरा बजट दाँव पर लगाने लायक नहीं।
+            speak: { hi: "अलग से लगे पैसे और बुज़ुर्गों का आराम, ग्रेड C, एक फ़ोरम से। परखने लायक, पर अभी पूरा बजट दाँव पर लगाने लायक नहीं।" }
+          - en: And the most useful line of all, a gap. No source says price is the main reason. The researcher says what its sources could not answer, instead of filling the gap.
+            hi: और सबसे काम की लाइन, एक कमी। किसी स्रोत में नहीं लिखा कि दाम ही मुख्य वजह है। रिसर्चर बताता है कि उसके स्रोत किस बात का जवाब नहीं दे पाए, कमी को अपनी तरफ़ से भरने के बजाय।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The rule", hi: "नियम" }
+            lines:
+              - { text: { en: "A finding is only as strong", hi: "कोई बात उतनी ही मज़बूत है" }, line: 0 }
+              - { text: { en: "as its source.", hi: "जितना उसका स्रोत।" }, accent: { en: its source, hi: उसका स्रोत }, line: 0 }
+              - { text: { en: "Accept, or ask for more.", hi: "मानिए, या और माँगिए।" }, small: true, line: 1 }
+        say:
+          - en: So a finding is only as strong as its source. Open the source, read the passage it quotes, and see if it really says that.
+            hi: तो कोई बात उतनी ही मज़बूत है जितना उसका स्रोत। स्रोत खोलिए, जिस हिस्से का हवाला है उसे पढ़िए, और देखिए कि उसमें सच में यही लिखा है या नहीं।
+            say_as: { read: present }
+          - en: Accept what holds up. And where there is a gap, add a better source and ask again, before anyone touches the price.
+            hi: जो टिकता है, उसे मानिए। और जहाँ कमी है, वहाँ बेहतर स्रोत जोड़िए और दोबारा पूछिए, दाम को हाथ लगाने से पहले।
+
+  - id: apply
+    title: { en: "From reasons to results", hi: "वजहों से नतीजों तक" }
+    scenes:
+      - id: loop
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "This week at Sunrise", hi: "इस हफ़्ते Sunrise में" }
+            steps:
+              - { icon: library, title: { en: Add your sources, hi: स्रोत जोड़िए }, note: { en: "FAQ, chats, a forum page", hi: "FAQ, चैट, एक फ़ोरम पेज" }, line: 0 }
+              - { icon: message-circle, title: { en: Ask an open question, hi: खुला सवाल पूछिए }, note: { en: "Ask the AI researcher", hi: "Ask the AI researcher" }, line: 0 }
+              - { icon: badge-check, title: { en: "Accept what holds up", hi: "जो टिके, उसे मानिए" }, note: { en: "Grade and passage", hi: "ग्रेड और हवाला" }, line: 1 }
+              - { icon: trending-up, title: { en: Test the reason, hi: वजह परखिए }, note: { en: "A safety post, not a discount", hi: "छूट नहीं, सुरक्षा वाली पोस्ट" }, best: true, line: 2 }
+        say:
+          - en: Your safe next step. Add two or three sources, such as your FAQ and a public page parents use, then ask the researcher an open question.
+            hi: आपका सुरक्षित अगला कदम। दो-तीन स्रोत जोड़िए, जैसे आपका FAQ और कोई पब्लिक पेज जिस पर माता-पिता आते हैं, फिर रिसर्चर से खुला सवाल पूछिए।
+            speak: { hi: "आपका सुरक्षित अगला कदम। दो-तीन स्रोत जोड़िए, जैसे आपका FAQ और कोई पब्लिक पेज जिस पर माता-पिता आते हैं, फिर रिसर्चर से खुला सवाल पूछिए।" }
+            say_as: { use: verb }
+          - en: Accept only the findings whose source really says it.
+            hi: सिर्फ़ वही बातें मानिए जिनका स्रोत सच में यही कहता है।
+          - en: Then test the reason, not a discount. For example, a post that shows the hotel's shallow pool and says all costs are included. If enquiries rise, you found why they buy.
+            hi: फिर वजह को परखिए, छूट को नहीं। जैसे, एक पोस्ट जो होटल का कम गहरा पूल दिखाए और बताए कि सारे ख़र्च शामिल हैं। अगर पूछताछ बढ़े, तो आपने ढूँढ लिया कि वे क्यों ख़रीदते हैं।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "Your customers are not one crowd.", hi: "आपके ग्राहक एक भीड़ नहीं हैं।" }, line: 0 }
+              - { text: { en: "Find the groups hiding in your evidence.", hi: "अपने सबूतों में छिपे समूह ढूँढिए।" }, accent: { en: hiding, hi: छिपे }, line: 1 }
+        say:
+          - en: Young parents, grandparents, honeymooners. Your customers are not one crowd, and they do not buy for the same reason.
+            hi: युवा माता-पिता, दादा-दादी, हनीमून वाले जोड़े। आपके ग्राहक एक भीड़ नहीं हैं, और सब एक ही वजह से नहीं ख़रीदते।
+          - en: Next, how to find the groups hiding in your evidence, and tell the AI how to speak to each one.
+            hi: आगे, अपने सबूतों में छिपे समूह कैसे ढूँढें, और AI को कैसे बताएँ कि हर एक से कैसे बात करनी है।
+            speak: { hi: "आगे, अपने सबूतों में छिपे समूह कैसे ढूँढें, और ए आई को कैसे बताएँ कि हर एक से कैसे बात करनी है।" }

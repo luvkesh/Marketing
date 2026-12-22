@@ -1,0 +1,273 @@
+format: 1
+id: academy-what-changed-this-week
+kind: academy
+title:
+  en: "Ask AI what really changed this week"
+  hi: "AI से पूछिए, इस हफ़्ते असल में क्या बदला"
+summary:
+  en: "A scary drop on Monday is often half a day of missing data. Compare whole weeks, ask AutoGrow X for the biggest changes with where each number came from, and turn the weekly review into one decision."
+  hi: "सोमवार को दिखी डरावनी गिरावट अक्सर आधे दिन का अधूरा डेटा होती है। पूरे हफ़्तों की तुलना कीजिए, AutoGrow X से सबसे बड़े बदलाव पूछिए, हर आँकड़े के स्रोत के साथ, और वीकली रिव्यू को एक फ़ैसले में बदलिए।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: aoede
+icon: trending-up
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "Data freshness: data processing can take 24-48 hours (Google Analytics Help, read 22 Dec 2026)", url: "https://support.google.com/analytics/answer/11198161" }
+
+chapters:
+  - id: challenge
+    title: { en: "The Monday morning scare", hi: "सोमवार सुबह का डर" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Monday, 9 am · Example", hi: "सोमवार, सुबह 9 बजे · उदाहरण" }
+            lines:
+              - { text: { en: "Website visits: down 41%.", hi: "वेबसाइट विज़िट: 41% कम।" }, accent: { en: "down 41%", hi: "41% कम" }, line: 0 }
+              - { text: { en: "Cut the ads?", hi: "विज्ञापन बंद करें?" }, line: 1 }
+              - { text: { en: "Wait. Sunday isn't counted yet.", hi: "रुकिए। रविवार अभी गिना ही नहीं गया।" }, accent: { en: "isn't counted yet", hi: "गिना ही नहीं गया" }, small: true, line: 2 }
+        say:
+          - en: Monday, nine in the morning. The owner of Sunrise Holidays opens a report, and website visits are down forty one percent. That is an example number.
+            hi: सोमवार, सुबह नौ बजे। Sunrise Holidays की मालकिन रिपोर्ट खोलती हैं, और वेबसाइट विज़िट इकतालीस प्रतिशत कम दिखती हैं। यह उदाहरण का आँकड़ा है।
+          - en: The first instinct is to cut the ads, change the posts, do something!
+            hi: पहला मन करता है कि विज्ञापन बंद कर दें, पोस्ट बदल दें, कुछ तो करें!
+          - en: But look closer. The week in that report ends today, and Sunday's visits have not even been counted yet.
+            hi: पर ज़रा ग़ौर से देखिए। उस रिपोर्ट का हफ़्ता आज ख़त्म होता है, और रविवार की विज़िट अभी गिनी ही नहीं गईं।
+      - id: the-job
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays' Monday", hi: "Sunrise Holidays का सोमवार" }
+            steps:
+              - { icon: hourglass, title: { en: "15 minutes", hi: "15 मिनट" }, note: { en: "For the whole review", hi: "पूरे रिव्यू के लिए" }, line: 0 }
+              - { icon: search, title: { en: "What changed?", hi: "क्या बदला?" }, note: { en: "And is it real", hi: "और क्या यह सच है" }, line: 1 }
+              - { icon: lightbulb, title: { en: "Why?", hi: "क्यों?" }, note: { en: "A reason you can check", hi: "ऐसी वजह जो जाँच सकें" }, line: 1 }
+              - { icon: target, title: { en: One decision, hi: एक फ़ैसला }, note: { en: "For this week", hi: "इस हफ़्ते के लिए" }, best: true, line: 2 }
+            source: "Example business"
+        say:
+          - en: She has fifteen minutes on Monday for marketing, and no analyst.
+            hi: सोमवार को उनके पास मार्केटिंग के लिए पंद्रह मिनट हैं, और कोई एनालिस्ट नहीं।
+          - en: In those minutes she needs three answers. What changed, whether it is real, and why.
+            hi: उन मिनटों में उन्हें तीन जवाब चाहिए। क्या बदला, क्या वह सच है, और क्यों।
+          - en: And then one decision for the week. Today, she gets the AI to do the digging.
+            hi: और फिर इस हफ़्ते के लिए एक फ़ैसला। आज, खुदाई का काम वे AI से करवाएँगी।
+            speak: { hi: "और फिर इस हफ़्ते के लिए एक फ़ैसला। आज, खुदाई का काम वे ए आई से करवाएँगी।" }
+
+  - id: concept
+    title: { en: "Compared with what?", hi: "किसके मुक़ाबले?" }
+    scenes:
+      - id: data-freshness
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Google Analytics, in its own help pages", hi: "गूगल एनालिटिक्स, अपने हेल्प पेज में" }
+            title: { en: "Yesterday's numbers are still moving", hi: "कल के आँकड़े अभी बदल रहे हैं" }
+            value: 48
+            prefix: { en: "24-", hi: "24-" }
+            suffix: { en: " hours", hi: " घंटे" }
+            label: { en: "for data processing, while report data may change", hi: "डेटा प्रोसेस होने में, तब तक रिपोर्ट बदल सकती है" }
+            accent: { en: may change, hi: बदल सकती है }
+            line: 0
+            source: "Google Analytics Help, Data freshness"
+        say:
+          - en: Here is why. Google Analytics says in its own help pages that data processing can take twenty four to forty eight hours.
+            hi: वजह यह है। गूगल एनालिटिक्स अपने हेल्प पेज में ख़ुद कहता है कि डेटा प्रोसेस होने में चौबीस से अड़तालीस घंटे लग सकते हैं।
+          - en: And until then, the numbers in your reports may change. So the newest day almost always looks like a drop.
+            hi: और तब तक, आपकी रिपोर्ट के आँकड़े बदल सकते हैं। इसलिए सबसे नया दिन लगभग हमेशा गिरावट जैसा दिखता है।
+      - id: fair-compare
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "A fair comparison", hi: "सही तुलना" }
+            left:
+              label: { en: Unfair, hi: ग़लत }
+              text: { en: "This week so far, against all of last week", hi: "इस हफ़्ते के अब तक के दिन, पूरे पिछले हफ़्ते के मुक़ाबले" }
+              note: { en: "Part of a week always loses", hi: "आधा हफ़्ता हमेशा हारता है" }
+              line: 0
+            right:
+              label: { en: Fair, hi: सही }
+              text: { en: "Last whole week, Monday to Sunday, against the week before", hi: "पिछला पूरा हफ़्ता, सोमवार से रविवार, उससे पहले वाले हफ़्ते के मुक़ाबले" }
+              accent: { en: whole week, hi: पूरा हफ़्ता }
+              note: { en: "Same days, same length", hi: "वही दिन, उतनी ही लंबाई" }
+              line: 1
+            verdict: { text: { en: "Then ask: is the change big enough to matter?", hi: "फिर पूछिए: क्या बदलाव इतना बड़ा है कि फ़र्क़ पड़े?" }, line: 2 }
+        say:
+          - en: So the first rule of what changed is, compared with what? A part week against a whole week always loses.
+            hi: तो क्या बदला, उसका पहला नियम है, किसके मुक़ाबले? आधा हफ़्ता पूरे हफ़्ते के मुक़ाबले हमेशा हारेगा।
+          - en: Compare the last whole week, Monday to Sunday, with the week before. Same days, same length.
+            hi: पिछले पूरे हफ़्ते की, सोमवार से रविवार, उससे पहले वाले हफ़्ते से तुलना कीजिए। वही दिन, उतनी ही लंबाई।
+          - en: Then ask if the change is big enough to matter. Ten visits more on a small site is noise, not news.
+            hi: फिर पूछिए कि क्या बदलाव इतना बड़ा है कि फ़र्क़ पड़े। छोटी साइट पर दस विज़िट ज़्यादा होना शोर है, ख़बर नहीं।
+
+  - id: direct
+    title: { en: "Ask for the change, and the receipts", hi: "बदलाव पूछिए, और उसका सबूत भी" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask", hi: "पूछने के दो तरीक़े" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“How are we doing?”", hi: "“हम कैसा कर रहे हैं?”" }
+              note: { en: "Which week? Which numbers?", hi: "कौन-सा हफ़्ता? कौन-से आँकड़े?" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ }
+              text: { en: "“Compare last week, Monday to Sunday, with the week before. Give me the three biggest changes. Say where each number comes from, and what is missing.”", hi: "“पिछले हफ़्ते, सोमवार से रविवार, की तुलना उससे पहले वाले हफ़्ते से करो। तीन सबसे बड़े बदलाव बताओ। हर आँकड़ा कहाँ से आया, और क्या नहीं है, यह भी बताओ।”" }
+              accent: { en: what is missing, hi: क्या नहीं है }
+              line: 1
+            verdict: { text: { en: "Period, comparison, focus, evidence", hi: "अवधि, तुलना, फ़ोकस, सबूत" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Now direct the AI. How are we doing leaves it guessing which week, and which numbers you care about.
+            hi: अब AI को दिशा दीजिए। हम कैसा कर रहे हैं, पूछने पर उसे अंदाज़ा लगाना पड़ता है कि कौन-सा हफ़्ता, और आपको कौन-से आँकड़े चाहिए।
+            speak: { hi: "अब ए आई को दिशा दीजिए। हम कैसा कर रहे हैं, पूछने पर उसे अंदाज़ा लगाना पड़ता है कि कौन-सा हफ़्ता, और आपको कौन-से आँकड़े चाहिए।" }
+          - en: The directed version names the period and what to compare it with. It asks for only the three biggest changes, where each number comes from, and what is missing.
+            hi: साफ़ वर्ज़न अवधि बताता है और किससे तुलना करनी है। वह सिर्फ़ तीन सबसे बड़े बदलाव माँगता है, हर आँकड़े का स्रोत, और क्या नहीं है।
+          - en: Period, comparison, focus and evidence. Four things in two sentences.
+            hi: अवधि, तुलना, फ़ोकस और सबूत। दो वाक्यों में चार चीज़ें।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: write the question, read before you send", hi: "Ask: सवाल लिखिए, भेजने से पहले पढ़िए" }
+        say:
+          - en: In AutoGrow X, open Ask. There is even a ready question, How did we do last week.
+            hi: AutoGrow X में Ask खोलिए। वहाँ एक तैयार सवाल भी है, How did we do last week।
+            speak: { hi: "ऑटोग्रो एक्स में Ask खोलिए। वहाँ एक तैयार सवाल भी है, How did we do last week।" }
+          - en: Better still, write your own, with the period and the evidence you want.
+            hi: इससे भी अच्छा, अपना सवाल लिखिए, अवधि और जो सबूत आपको चाहिए, उसके साथ।
+          - en: Ask answers only from your brand's own data, and nothing happens until you confirm.
+            hi: Ask सिर्फ़ आपके ब्रांड के अपने डेटा से जवाब देता है, और आपके Confirm किए बिना कुछ नहीं होता।
+        steps:
+          - { do: ring, target: { text: "How did we do last week?", exact: true }, line: 0 }
+          - { do: type, target: { label: Message the assistant }, text: "Compare last week, Monday to Sunday, with the week before. The 3 biggest changes, where each number comes from, and what is missing.", line: 1 }
+          - { do: ring, target: { text: "Nothing happens until you confirm" }, line: 2 }
+
+  - id: evaluate
+    title: { en: "Read the answer like a director", hi: "जवाब को डायरेक्टर की तरह पढ़िए" }
+    scenes:
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "An answer you can check", hi: "ऐसा जवाब जिसे जाँच सकें" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Last whole week against the week before: the three biggest changes?", hi: "पिछला पूरा हफ़्ता, उससे पहले वाले के मुक़ाबले: तीन सबसे बड़े बदलाव?" }, time: "09:04", line: 0 }
+              - { from: them, text: { en: "Times shown rose from 8,200 to 11,900, from your connected Instagram. Website visits: 1,310, down from 1,460.", hi: "दिखने की संख्या 8,200 से 11,900 हुई, आपके जुड़े इंस्टाग्राम से। वेबसाइट विज़िट: 1,310, पहले 1,460।" }, time: "09:04", line: 1 }
+              - { from: them, text: { en: "Bookings are unavailable: no sales account is connected, so I can't say they fell.", hi: "बुकिंग उपलब्ध नहीं: कोई सेल्स अकाउंट जुड़ा नहीं, इसलिए मैं नहीं कह सकता कि वे घटीं।" }, time: "09:05", line: 2 }
+            callouts:
+              - { icon: chart-column, text: { en: "Each number names its source", hi: "हर आँकड़ा अपना स्रोत बताता है" }, line: 1 }
+              - { icon: search, text: { en: "Missing is said, never shown as zero", hi: "जो नहीं है, वह बताया जाता है, शून्य नहीं" }, accent: { en: never shown as zero, hi: शून्य नहीं }, line: 2 }
+            source: "Example chat, example numbers"
+        say:
+          - en: Here is the kind of answer to expect. For example, times shown rose, and the answer says the number came from the connected Instagram account.
+            hi: ऐसे जवाब की उम्मीद रखिए। जैसे, पोस्ट के दिखने की संख्या बढ़ी, और जवाब बताता है कि आँकड़ा जुड़े हुए इंस्टाग्राम अकाउंट से आया।
+          - en: Website visits dipped a little. A real change, but a small one.
+            hi: वेबसाइट विज़िट थोड़ी घटीं। असली बदलाव, पर छोटा।
+          - en: And bookings are unavailable, because no sales account is connected. Notice it does not say bookings were zero. Missing is never zero.
+            hi: और बुकिंग उपलब्ध नहीं हैं, क्योंकि कोई सेल्स अकाउंट जुड़ा नहीं है। ग़ौर कीजिए, यह नहीं कहता कि बुकिंग शून्य थीं। जो नहीं है, वह कभी शून्य नहीं होता।
+      - id: held-back
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Four questions before you act", hi: "कुछ करने से पहले चार सवाल" }
+            items:
+              - { icon: history, text: { en: "Whole weeks, same length?", hi: "पूरे हफ़्ते, बराबर लंबाई?" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "Where did each number come from?", hi: "हर आँकड़ा कहाँ से आया?" }, accent: { en: come from, hi: कहाँ से }, tone: do, line: 1 }
+              - { icon: lightbulb, text: { en: "Ask why: which posts or ads caused it?", hi: "पूछिए क्यों: किन पोस्ट या विज्ञापनों से?" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Acting on one day's dip", hi: "एक दिन की गिरावट पर कदम उठाना" }, tone: dont, line: 3 }
+        say:
+          - en: Before you act on any change, ask four things. Were the weeks whole, and the same length?
+            hi: किसी भी बदलाव पर कदम उठाने से पहले चार बातें पूछिए। क्या हफ़्ते पूरे थे, और बराबर लंबे?
+          - en: Where did each number come from? In AutoGrow X, every figure says whether it was measured, calculated or estimated.
+            hi: हर आँकड़ा कहाँ से आया? AutoGrow X में हर आँकड़ा बताता है कि वह मापा गया, गिना गया या अनुमान है।
+            speak: { hi: "हर आँकड़ा कहाँ से आया? ऑटोग्रो एक्स में हर आँकड़ा बताता है कि वह मापा गया, गिना गया या अनुमान है।" }
+          - en: Then ask why. Which posts or ads were behind it? A reason you can check beats a story that sounds good.
+            hi: फिर पूछिए क्यों। इसके पीछे कौन-सी पोस्ट या विज्ञापन थे? जाँचने लायक वजह, अच्छी लगने वाली कहानी से बेहतर है।
+          - en: And never act on one day's dip. Wait for the whole week.
+            hi: और एक दिन की गिरावट पर कभी कदम मत उठाइए। पूरे हफ़्ते का इंतज़ार कीजिए।
+
+  - id: apply
+    title: { en: "Make Monday a habit", hi: "सोमवार को आदत बनाइए" }
+    scenes:
+      - id: results-page
+        type: app
+        route: /analytics
+        caption: { en: "Results: your key numbers, period against period", hi: "Results: आपके मुख्य आँकड़े, अवधि के मुक़ाबले अवधि" }
+        say:
+          - en: To see the numbers yourself, open Results. Your key numbers always compare one period with the one before, and count full days only.
+            hi: आँकड़े ख़ुद देखने के लिए Results खोलिए। Your key numbers हमेशा एक अवधि की तुलना उससे पहले वाली से करता है, और सिर्फ़ पूरे दिन गिनता है।
+          - en: Pick seven days for a weekly look.
+            hi: हफ़्ते भर की नज़र के लिए सात दिन चुनिए।
+          - en: And Real keeps demo numbers out. Sample numbers are never added to real ones.
+            hi: और Real चुनने पर डेमो आँकड़े बाहर रहते हैं। सैंपल आँकड़े कभी असली आँकड़ों में नहीं जुड़ते।
+        steps:
+          - { do: ring, target: { text: "Full days only" }, line: 0 }
+          - { do: ring, target: { text: "7 days", exact: true }, line: 1 }
+          - { do: ring, target: { text: "Real", exact: true }, line: 2 }
+      - id: weekly-review
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“Get a weekly marketing review. Last week against the week before, and the top three things to do next.”", hi: "“हर हफ़्ते मार्केटिंग रिव्यू पाइए। पिछला हफ़्ता उससे पहले वाले के मुक़ाबले, और आगे करने की तीन सबसे ज़रूरी बातें।”" }
+            accent: { en: the top three things to do next, hi: आगे करने की तीन सबसे ज़रूरी बातें }
+            who: AutoGrow X
+            role: { en: "Scheduled tasks", hi: "Scheduled tasks" }
+            source: "AutoGrow X, Scheduled tasks"
+            line: 0
+        say:
+          - en: Or let it come to you. In Scheduled tasks, the weekly marketing review compares last week with the week before, and gives the top three things to do next.
+            hi: या इसे अपने पास आने दीजिए। Scheduled tasks में, वीकली मार्केटिंग रिव्यू पिछले हफ़्ते की तुलना उससे पहले वाले से करता है, और आगे करने की तीन सबसे ज़रूरी बातें देता है।
+          - en: Each action comes from a fact, such as a number that fell by a quarter or more, or approvals waiting for you. If a fact is missing, its action is never listed.
+            hi: हर काम किसी तथ्य से निकलता है, जैसे कोई आँकड़ा जो चौथाई या उससे ज़्यादा गिरा, या आपकी मंज़ूरी का इंतज़ार करते काम। अगर तथ्य नहीं है, तो उसका काम कभी सूची में नहीं आता।
+      - id: monday-loop
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your 15-minute Monday", hi: "आपका 15 मिनट का सोमवार" }
+            steps:
+              - { icon: history, title: { en: Whole week, hi: पूरा हफ़्ता }, note: { en: "Against the one before", hi: "पिछले वाले के मुक़ाबले" }, line: 0 }
+              - { icon: search, title: { en: Three changes, hi: तीन बदलाव }, note: { en: "Each with its source", hi: "हर एक स्रोत के साथ" }, line: 0 }
+              - { icon: lightbulb, title: { en: Ask why once, hi: एक बार पूछिए क्यों }, note: { en: "On the biggest one", hi: "सबसे बड़े पर" }, line: 1 }
+              - { icon: target, title: { en: One decision, hi: एक फ़ैसला }, note: { en: "Check it next Monday", hi: "अगले सोमवार जाँचिए" }, best: true, line: 2 }
+        say:
+          - en: So here is your Monday. One whole week against the one before, and three changes, each with its source.
+            hi: तो यह रहा आपका सोमवार। एक पूरा हफ़्ता, उससे पहले वाले के मुक़ाबले, और तीन बदलाव, हर एक अपने स्रोत के साथ।
+          - en: Ask why once, on the biggest change.
+            hi: सबसे बड़े बदलाव पर एक बार पूछिए, क्यों।
+          - en: Then make one decision, and next Monday, check whether that number moved. That is how you know it worked.
+            hi: फिर एक फ़ैसला लीजिए, और अगले सोमवार देखिए कि वह आँकड़ा हिला या नहीं। इसी से पता चलता है कि बात बनी।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "60+ numbers on one page.", hi: "एक पेज पर 60+ आँकड़े।" }, line: 0 }
+              - { text: { en: "Only three are yours.", hi: "आपके सिर्फ़ तीन हैं।" }, accent: { en: three, hi: तीन }, line: 1 }
+        say:
+          - en: The Results page can follow more than sixty different numbers.
+            hi: Results पेज साठ से ज़्यादा अलग-अलग आँकड़ों पर नज़र रख सकता है।
+          - en: Next, how to get the AI to pick the three that matter for your goal, and ignore the rest.
+            hi: आगे, AI से वे तीन आँकड़े कैसे चुनवाएँ जो आपके लक्ष्य के लिए मायने रखते हैं, और बाक़ी को छोड़ दें।
+            speak: { hi: "आगे, ए आई से वे तीन आँकड़े कैसे चुनवाएँ जो आपके लक्ष्य के लिए मायने रखते हैं, और बाक़ी को छोड़ दें।" }

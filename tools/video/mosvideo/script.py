@@ -26,7 +26,8 @@ def brand_keys() -> set[str]:
     text = BRANDS_FILE.read_text(encoding="utf-8")
     body = text[text.index("export const CHANNEL_BRANDS") :]
     body = body[: body.index("\n} ")] if "\n} " in body else body
-    return set(re.findall(r"^  ([a-z_]+): \{", body, flags=re.MULTILINE))
+    # autogrowx: the product's own logo (assets/autogrowx-logo.svg), for its chat and screens.
+    return set(re.findall(r"^  ([a-z_]+): \{", body, flags=re.MULTILINE)) | {"autogrowx"}
 
 
 class Strict(BaseModel):

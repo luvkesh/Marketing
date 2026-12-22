@@ -1,0 +1,269 @@
+format: 1
+id: academy-campaign-health
+kind: academy
+title:
+  en: "Is your campaign healthy? Ask the question a score can't answer"
+  hi: "आपका कैंपेन ठीक है? वह सवाल पूछिए जिसका जवाब कोई स्कोर नहीं देता"
+summary:
+  en: "Why a 100% optimization score is not health, the four questions that tell you if a running campaign is on track for your goal, how to ask your AI team for a health check with evidence, and how AutoGrow X shows spend, checks and suggestions."
+  hi: "100% ऑप्टिमाइज़ेशन स्कोर सेहत क्यों नहीं है, वे चार सवाल जो बताते हैं कि चलता कैंपेन आपके लक्ष्य की राह पर है या नहीं, सबूत के साथ हेल्थ चेक के लिए अपनी AI टीम से कैसे पूछें, और AutoGrow X ख़र्च, जाँच और सुझाव कैसे दिखाता है।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: michael
+icon: chart-column
+sources:
+  - { title: "About optimization score (Google Ads Help, read 22 Dec 2026)", url: "https://support.google.com/google-ads/answer/9061546?hl=en" }
+
+chapters:
+  - id: challenge
+    title: { en: "100% optimised, and still behind", hi: "100% ऑप्टिमाइज़्ड, फिर भी पीछे" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Campaign health", hi: "कैंपेन की सेहत" }
+            lines:
+              - { text: { en: "Score: 100%.", hi: "स्कोर: 100%।" }, accent: { en: "100%", hi: "100%" }, line: 0 }
+              - { text: { en: "Enquiries: behind plan.", hi: "पूछताछ: योजना से पीछे।" }, accent: { en: behind plan, hi: योजना से पीछे }, line: 1 }
+        say:
+          - en: Your ad account shows a perfect score. One hundred percent. Everything looks green.
+            hi: आपका ऐड अकाउंट परफ़ेक्ट स्कोर दिखाता है। सौ प्रतिशत। सब कुछ हरा-हरा दिखता है।
+            say_as: { perfect: adjective }
+          - en: And yet the enquiries are behind plan. How can both be true?
+            hi: फिर भी पूछताछ योजना से पीछे है। दोनों बातें एक साथ सच कैसे हो सकती हैं?
+      - id: google-score
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google_ads
+            text: { en: "“Your account can reach an optimization score of 100% by applying or dismissing all recommendations.”", hi: "“सभी सुझाव लागू करके या ठुकराकर आपका अकाउंट 100% ऑप्टिमाइज़ेशन स्कोर तक पहुँच सकता है।”" }
+            accent: { en: or dismissing, hi: या ठुकराकर }
+            who: Google Ads Help
+            role: { en: About optimization score, hi: ऑप्टिमाइज़ेशन स्कोर के बारे में }
+            source: "Google Ads Help, About optimization score"
+            line: 0
+        say:
+          - en: Google's own help page explains it. Optimization score is an estimate of how well your account is set to perform. And you can reach one hundred percent by applying, or dismissing, all recommendations.
+            hi: गूगल का अपना हेल्प पेज इसे समझाता है। ऑप्टिमाइज़ेशन स्कोर एक अनुमान है कि आपका अकाउंट कितनी अच्छी तरह सेट है। और सारे सुझाव लागू करके, या ठुकराकर भी, आप सौ प्रतिशत तक पहुँच सकते हैं।
+            say_as: { estimate: noun }
+          - en: So a score tells you how the settings look. It does not tell you whether you are getting the bookings you paid for.
+            hi: यानी स्कोर बताता है कि सेटिंग कैसी दिखती हैं। यह नहीं बताता कि जिन बुकिंग के लिए आपने पैसे दिए, वे मिल रही हैं या नहीं।
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Coorg weekends, day 14", hi: "कूर्ग वीकेंड, 14वाँ दिन" }
+            steps:
+              - { icon: target, title: { en: "Goal: 20 enquiries", hi: "लक्ष्य: 20 पूछताछ" }, note: { en: "₹30,000 by 31 May", hi: "31 मई तक ₹30,000" }, line: 0 }
+              - { icon: wallet, title: { en: "₹14,400 spent", hi: "₹14,400 ख़र्च" }, note: { en: "So far", hi: "अब तक" }, line: 1 }
+              - { icon: message-circle, title: { en: "6 enquiries", hi: "6 पूछताछ" }, note: { en: "So far", hi: "अब तक" }, best: true, line: 1 }
+            source: "Example campaign, example numbers"
+        say:
+          - en: Sunrise Holidays' Search campaign for Coorg weekends aims at twenty enquiries for thirty thousand rupees.
+            hi: Sunrise Holidays का कूर्ग वीकेंड वाला Search कैंपेन तीस हज़ार रुपये में बीस पूछताछ का लक्ष्य रखता है।
+          - en: After fourteen days it has spent fourteen thousand four hundred rupees and brought six enquiries. Example numbers. Is it healthy?
+            hi: चौदह दिन बाद यह चौदह हज़ार चार सौ रुपये ख़र्च कर चुका है और छह पूछताछ लाया है। ये उदाहरण के आँकड़े हैं। क्या यह ठीक चल रहा है?
+
+  - id: concept
+    title: { en: "Health means on track for your goal", hi: "सेहत का मतलब, लक्ष्य की राह पर" }
+    scenes:
+      - id: four-questions
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Four questions of campaign health", hi: "कैंपेन की सेहत के चार सवाल" }
+            items:
+              - { icon: target, text: { en: "Is the yardstick on track?", hi: "क्या पैमाना राह पर है?" }, accent: { en: yardstick, hi: पैमाना }, tone: do, line: 0 }
+              - { icon: wallet, text: { en: "Is it spending at the planned pace?", hi: "क्या ख़र्च तय रफ़्तार से हो रहा है?" }, tone: do, line: 1 }
+              - { icon: search, text: { en: "Are any days missing or still settling?", hi: "क्या कुछ दिन ग़ायब हैं या अभी पक्के नहीं?" }, tone: do, line: 2 }
+              - { icon: shield-check, text: { en: "Did any day spend past its limit?", hi: "क्या किसी दिन सीमा से ज़्यादा ख़र्च हुआ?" }, tone: do, line: 3 }
+        say:
+          - en: A healthy campaign answers four questions. First, is the yardstick on track? Here, cost per lead.
+            hi: ठीक चलता कैंपेन चार सवालों का जवाब देता है। पहला, क्या पैमाना राह पर है? यहाँ, हर लीड की लागत।
+            say_as: { lead: to-lead }
+          - en: Second, is it spending at the pace you planned, not faster and not slower?
+            hi: दूसरा, क्या यह आपकी तय रफ़्तार से ख़र्च कर रहा है, न ज़्यादा तेज़, न ज़्यादा धीमे?
+          - en: Third, are any days missing? Platforms often report recent days late, and a missing day is not a day of zero.
+            hi: तीसरा, क्या कुछ दिन ग़ायब हैं? प्लेटफ़ॉर्म अक्सर हाल के दिनों का डेटा देर से देते हैं, और ग़ायब दिन का मतलब शून्य वाला दिन नहीं।
+          - en: And fourth, did any day spend past what your budget allowed?
+            hi: और चौथा, क्या किसी दिन बजट की इजाज़त से ज़्यादा ख़र्च हुआ?
+      - id: cpl-chart
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Cost per lead against your ceiling (example)", hi: "आपकी सीमा के सामने हर लीड की लागत (उदाहरण)" }
+            kind: bar
+            points:
+              - { x: { en: Ceiling, hi: सीमा }, y: 1500, label: { en: "₹1,500", hi: "₹1,500" } }
+              - { x: { en: Week 1, hi: हफ़्ता 1 }, y: 2800, label: { en: "₹2,800", hi: "₹2,800" } }
+              - { x: { en: Week 2, hi: हफ़्ता 2 }, y: 2000, label: { en: "₹2,000", hi: "₹2,000" } }
+            highlight: { index: 2, text: { en: "Better, still over the ceiling", hi: "बेहतर, पर सीमा से ऊपर" }, line: 1 }
+            source: "Example numbers: ₹30,000 for 20 enquiries is ₹1,500 each"
+            line: 0
+        say:
+          - en: Thirty thousand rupees for twenty enquiries means each one can cost fifteen hundred rupees at most. That is your ceiling.
+            hi: बीस पूछताछ के लिए तीस हज़ार रुपये, यानी हर पूछताछ ज़्यादा से ज़्यादा पंद्रह सौ रुपये की हो सकती है। यही आपकी सीमा है।
+          - en: Week one cost twenty eight hundred a lead. Week two, two thousand. Getting better, but still over the ceiling. That is the real health report.
+            hi: पहले हफ़्ते में एक लीड अट्ठाईस सौ की पड़ी। दूसरे हफ़्ते, दो हज़ार की। बेहतर हो रहा है, पर अब भी सीमा से ऊपर। यही असली हेल्थ रिपोर्ट है।
+            say_as: { lead: to-lead }
+
+  - id: direct
+    title: { en: "Ask for a diagnosis, not a feeling", hi: "अंदाज़ा नहीं, जाँच माँगिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask about health", hi: "सेहत के बारे में पूछने के दो तरीक़े" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“How is my campaign doing?”", hi: "“मेरा कैंपेन कैसा चल रहा है?”" }
+              note: { en: "You get “good” or “bad”", hi: "जवाब मिलेगा “अच्छा” या “बुरा”" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“Is Coorg weekends on track for 20 enquiries at ₹1,500 each? Use cost per lead this week and last week, say which days are missing, and name one change with its reason.”", hi: "“क्या कूर्ग वीकेंड ₹1,500 प्रति पूछताछ पर 20 पूछताछ की राह पर है? इस और पिछले हफ़्ते की हर लीड की लागत लो, बताओ कौन-से दिन ग़ायब हैं, और वजह के साथ एक बदलाव बताओ।”" }
+              accent: { en: say which days are missing, hi: बताओ कौन-से दिन ग़ायब हैं }
+              line: 1
+            verdict: { text: { en: "Target, yardstick, two periods, gaps, one change", hi: "लक्ष्य, पैमाना, दो अवधि, कमियाँ, एक बदलाव" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Ask how is my campaign doing, and you get a feeling. Good, or not so good.
+            hi: “मेरा कैंपेन कैसा चल रहा है” पूछेंगे, तो एक अंदाज़ा मिलेगा। अच्छा, या उतना अच्छा नहीं।
+          - en: A director asks for a diagnosis. The target, the yardstick, this week against last week, which days are missing, and one change with its reason.
+            hi: डायरेक्टर जाँच माँगता है। लक्ष्य, पैमाना, इस हफ़्ते की तुलना पिछले हफ़्ते से, कौन-से दिन ग़ायब हैं, और वजह के साथ एक बदलाव।
+          - en: Now the answer has to show its numbers, and admit its gaps.
+            hi: अब जवाब को अपने आँकड़े दिखाने होंगे, और अपनी कमियाँ माननी होंगी।
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: left
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "A health check with its evidence", hi: "सबूत के साथ हेल्थ चेक" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Is Coorg weekends on track at ₹1,500 a lead?", hi: "क्या कूर्ग वीकेंड ₹1,500 प्रति लीड की राह पर है?" }, time: "09:05", line: 0 }
+              - { from: them, text: { en: "Cost per lead (what each enquiry cost) was ₹2,000 last week, down from ₹2,800. Yesterday is not reported yet, so it is left out.", hi: "हर लीड की लागत (हर पूछताछ कितने की पड़ी) पिछले हफ़्ते ₹2,000 रही, ₹2,800 से कम। कल का डेटा अभी नहीं आया, इसलिए उसे छोड़ा गया है।" }, button: { en: Go to Ads, hi: Go to Ads }, time: "09:05", line: 1 }
+            callouts:
+              - { icon: chart-column, text: { en: "Two periods, one yardstick", hi: "दो अवधि, एक पैमाना" }, line: 1 }
+              - { icon: search, text: { en: "Missing day said out loud", hi: "ग़ायब दिन साफ़ बताया" }, accent: { en: said out loud, hi: साफ़ बताया }, line: 2 }
+            source: "Example chat, example numbers"
+        say:
+          - en: Here is an example of a useful answer.
+            hi: यह रहा एक काम के जवाब का उदाहरण।
+          - en: It gives cost per lead for two weeks, explains the term in brackets, and shows the trend.
+            hi: यह दो हफ़्तों की हर लीड की लागत देता है, शब्द को ब्रैकेट में समझाता है, और रुझान दिखाता है।
+            say_as: { lead: to-lead }
+          - en: And it says out loud that yesterday is not reported yet, so it was left out, not counted as zero. That is an answer you can trust.
+            hi: और यह साफ़ बताता है कि कल का डेटा अभी नहीं आया, इसलिए उसे छोड़ा गया, शून्य नहीं माना गया। ऐसे जवाब पर भरोसा किया जा सकता है।
+
+  - id: evaluate
+    title: { en: "When the AI suggests a change", hi: "जब AI कोई बदलाव सुझाए" }
+    scenes:
+      - id: suggestion
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Suggested by your AI media buyer: read all four", hi: "Suggested by your AI media buyer: चारों पढ़िए" }
+            steps:
+              - { icon: wallet, title: { en: "The change", hi: "बदलाव" }, note: { en: "Budget change, pause or resume", hi: "बजट बदलाव, रोकना या फिर चलाना" }, line: 0 }
+              - { icon: search, title: { en: "Based on", hi: "Based on" }, note: { en: "The data it read", hi: "जो डेटा उसने पढ़ा" }, line: 1 }
+              - { icon: target, title: { en: "Expected", hi: "Expected" }, note: { en: "A number, a direction, a window", hi: "आँकड़ा, दिशा, समय" }, line: 2 }
+              - { icon: lightbulb, title: { en: "How sure", hi: "कितना पक्का" }, note: { en: "“The AI is not very sure”", hi: "“The AI is not very sure”" }, best: true, line: 3 }
+            source: "AutoGrow X, a campaign's page"
+        say:
+          - en: When your AI media buyer suggests a change to a campaign, AutoGrow X shows four things. The change itself, such as a budget change or a pause.
+            hi: जब आपका AI मीडिया बायर किसी कैंपेन में बदलाव सुझाता है, तो AutoGrow X चार चीज़ें दिखाता है। ख़ुद बदलाव, जैसे बजट बदलना या रोकना।
+            speak: { hi: "जब आपका ए आई मीडिया बायर किसी कैंपेन में बदलाव सुझाता है, तो ऑटोग्रो एक्स चार चीज़ें दिखाता है। ख़ुद बदलाव, जैसे बजट बदलना या रोकना।" }
+          - en: Based on, the data it read before suggesting it.
+            hi: Based on, यानी सुझाने से पहले उसने कौन-सा डेटा पढ़ा।
+            say_as: { read: past }
+          - en: Expected, the outcome it predicts, with a number and the days it needs.
+            hi: Expected, यानी वह कौन-सा नतीजा सोचता है, एक आँकड़े और उसके लिए ज़रूरी दिनों के साथ।
+          - en: And how sure it is. When it says it is not very sure, ask why before you approve.
+            hi: और वह कितना पक्का है। जब वह कहे कि वह बहुत पक्का नहीं है, तो मंज़ूरी से पहले पूछिए क्यों।
+      - id: approve-rule
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“Nothing happens until a person approves it; then it is checked like your own decision.”", hi: "“जब तक कोई व्यक्ति मंज़ूरी न दे, कुछ नहीं होता; फिर उसकी जाँच आपके अपने फ़ैसले की तरह होती है।”" }
+            accent: { en: until a person approves it, hi: जब तक कोई व्यक्ति मंज़ूरी न दे }
+            who: AutoGrow X
+            role: { en: "A campaign's page, Suggested by your AI media buyer", hi: "कैंपेन का पेज, Suggested by your AI media buyer" }
+            source: "AutoGrow X, a campaign's page"
+            line: 0
+        say:
+          - en: And remember who decides. In AutoGrow X, nothing happens until a person approves it. Then it is checked against your rules and budgets, like your own decision.
+            hi: और याद रखिए फ़ैसला कौन करता है। AutoGrow X में, जब तक कोई व्यक्ति मंज़ूरी न दे, कुछ नहीं होता। फिर उसकी जाँच आपके नियमों और बजट से होती है, आपके अपने फ़ैसले की तरह।
+            speak: { hi: "और याद रखिए फ़ैसला कौन करता है। ऑटोग्रो एक्स में, जब तक कोई व्यक्ति मंज़ूरी न दे, कुछ नहीं होता। फिर उसकी जाँच आपके नियमों और बजट से होती है, आपके अपने फ़ैसले की तरह।" }
+          - en: If the reason does not match the numbers you can see, reject it, and write why not.
+            hi: अगर वजह उन आँकड़ों से मेल न खाए जो आप देख सकते हैं, तो उसे ठुकराइए, और लिखिए क्यों नहीं।
+
+  - id: apply
+    title: { en: "Your weekly health check", hi: "आपका हफ़्तेवार हेल्थ चेक" }
+    scenes:
+      - id: ads-page
+        type: app
+        route: /ads
+        caption: { en: "Ads: spend checks guard every day", hi: "Ads: स्पेंड चेक हर दिन पहरा देते हैं" }
+        say:
+          - en: On the Ads page, Spend checks answer the fourth question for you.
+            hi: Ads पेज पर, Spend checks चौथे सवाल का जवाब आपको देते हैं।
+          - en: Each time an ad account's spending is read, every day is compared with the most its campaigns were allowed to spend.
+            hi: हर बार जब किसी ऐड अकाउंट का ख़र्च पढ़ा जाता है, तो हर दिन की तुलना उस सबसे ज़्यादा रक़म से होती है जितनी उसके कैंपेन को ख़र्च करने की इजाज़त थी।
+            say_as: { read: past }
+          - en: And a campaign made on Google or Meta directly, outside this app, is allowed nothing. So it shows up here at once.
+            hi: और जो कैंपेन सीधे गूगल या मेटा पर, इस ऐप के बाहर बना हो, उसे कुछ भी ख़र्च करने की इजाज़त नहीं। इसलिए वह यहाँ तुरंत दिख जाता है।
+        steps:
+          - { do: ring, target: { role: heading, name: Spend checks }, line: 0 }
+          - { do: click, target: { text: How spend checks work, exact: true }, line: 1 }
+          - { do: zoom, target: { role: region, name: Spend checks }, scale: 1.6, line: 1 }
+          - { do: ring, target: { text: "every day is compared with the most", exact: false }, line: 1 }
+          - { do: ring, target: { text: "outside this app, is allowed nothing", exact: false }, line: 2 }
+          - { do: zoom, scale: 1 }
+      - id: routine
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Your weekly check", hi: "आपका हफ़्तेवार चेक" }
+            title: { en: "Minutes a week to know if it is healthy", hi: "सेहत जानने के लिए हफ़्ते के मिनट" }
+            value: 10
+            label: { en: "Yardstick, pace, missing days, spend checks. Then keep, send back or pause.", hi: "पैमाना, रफ़्तार, ग़ायब दिन, स्पेंड चेक। फिर चलने दें, वापस भेजें या रोकें।" }
+            accent: { en: keep, hi: चलने दें }
+            source: "Example routine"
+            line: 0
+        say:
+          - en: Once a week, take about ten minutes. Yardstick, pace, missing days and spend checks.
+            hi: हफ़्ते में एक बार, क़रीब दस मिनट निकालिए। पैमाना, रफ़्तार, ग़ायब दिन और स्पेंड चेक।
+          - en: Then make one decision. Keep it running, send the AI's suggestion back, or pause. It worked if the cost per lead moves toward your ceiling.
+            hi: फिर एक फ़ैसला कीजिए। चलने दीजिए, AI का सुझाव वापस भेजिए, या रोकिए। काम हुआ, अगर हर लीड की लागत आपकी सीमा की ओर बढ़े।
+            speak: { hi: "फिर एक फ़ैसला कीजिए। चलने दीजिए, ए आई का सुझाव वापस भेजिए, या रोकिए। काम हुआ, अगर हर लीड की लागत आपकी सीमा की ओर बढ़े।" }
+            say_as: { lead: to-lead }
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "Meta asks one question first.", hi: "मेटा सबसे पहले एक सवाल पूछता है।" }, line: 0 }
+              - { text: { en: "Answer it wrong, and it finds the wrong people. Fast.", hi: "ग़लत जवाब, और वह ग़लत लोग ढूँढ लेगा। तेज़ी से।" }, accent: { en: wrong people, hi: ग़लत लोग }, line: 0 }
+        say:
+          - en: Next, Meta. It asks one question before anything else. Answer it wrong, and it will find you the wrong people, very efficiently.
+            hi: अगले पाठ में, मेटा। वह सबसे पहले एक सवाल पूछता है। ग़लत जवाब दिया, तो वह आपके लिए ग़लत लोग ढूँढ लेगा, बड़ी कुशलता से।

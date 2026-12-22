@@ -381,7 +381,7 @@
       const r = e.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       if (r.bottom > limit + 1 || r.right > lim.right + 2 || r.left < lim.left - 2) return true;
-      if (e.matches(".step-t, .side-text, .item-t") && e.scrollWidth > e.clientWidth + 1) return true;
+      if (e.matches(".step-t, .side-text, .item-t") && e.scrollWidth > e.clientWidth + 4) return true; // an italic accent overhangs a few px
       const card = e.parentElement === box ? null : e.closest(".glass");
       if (card && box.contains(card)) {
         const c = card.getBoundingClientRect();

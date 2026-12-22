@@ -1,0 +1,282 @@
+format: 1
+id: academy-incomplete-data
+kind: academy
+title:
+  en: "Know when your AI is working from missing or old data"
+  hi: "पहचानिए, कब आपका AI अधूरे या पुराने डेटा पर चल रहा है"
+summary:
+  en: "An AI answer is only as good as the data behind it. Spot the three gaps (not connected, not synced, still settling), read AutoGrow X's freshness labels, and why missing is never shown as zero. The last lesson of the series, with a send-off."
+  hi: "AI का जवाब उतना ही अच्छा है जितना उसके पीछे का डेटा। तीन कमियाँ पहचानिए (जुड़ा नहीं, सिंक नहीं हुआ, अभी पक रहा है), AutoGrow X के फ़्रेशनेस लेबल पढ़िए, और जानिए कि जो नहीं है उसे कभी शून्य क्यों नहीं दिखाया जाता। सीरीज़ का आख़िरी पाठ, एक विदाई के साथ।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: bella
+icon: plug
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "Data freshness: typical processing times, and data processing can take 24-48 hours (Google Analytics Help, read 22 Dec 2026)", url: "https://support.google.com/analytics/answer/11198161" }
+
+chapters:
+  - id: challenge
+    title: { en: "The week that never happened", hi: "वह हफ़्ता जो हुआ ही नहीं" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Example", hi: "उदाहरण" }
+            lines:
+              - { text: { en: "“Enquiries fell to zero this week.”", hi: "“इस हफ़्ते पूछताछ शून्य हो गई।”" }, accent: { en: zero, hi: शून्य }, line: 0 }
+              - { text: { en: "The phones were ringing all week.", hi: "पूरे हफ़्ते फ़ोन बजते रहे।" }, line: 1 }
+              - { text: { en: "The website form had stopped reporting.", hi: "वेबसाइट फ़ॉर्म ने बताना बंद कर दिया था।" }, small: true, line: 2 }
+        say:
+          - en: Picture a report that says enquiries fell to zero this week. A disaster!
+            hi: सोचिए, रिपोर्ट कहती है कि इस हफ़्ते पूछताछ शून्य हो गई। तबाही!
+          - en: Except the phones at Sunrise Holidays were ringing all week. This is an example.
+            hi: बस, Sunrise Holidays में पूरे हफ़्ते फ़ोन बजते रहे। यह एक उदाहरण है।
+          - en: The website form had simply stopped reporting. The enquiries were never zero. They were missing.
+            hi: वेबसाइट फ़ॉर्म ने बस बताना बंद कर दिया था। पूछताछ कभी शून्य नहीं थी। वह ग़ायब थी।
+      - id: three-gaps
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Three ways data goes wrong", hi: "डेटा तीन तरह से गड़बड़ाता है" }
+            steps:
+              - { icon: plug, title: { en: Not connected, hi: जुड़ा ही नहीं }, note: { en: "The AI can't see it at all", hi: "AI उसे देख ही नहीं सकता" }, line: 0 }
+              - { icon: hourglass, title: { en: Not synced, hi: सिंक नहीं हुआ }, note: { en: "Connected, but old", hi: "जुड़ा है, पर पुराना" }, line: 1 }
+              - { icon: history, title: { en: Still settling, hi: अभी पक रहा है }, note: { en: "The platform is still counting", hi: "प्लेटफ़ॉर्म अभी गिन रहा है" }, best: true, line: 2 }
+            source: "Example"
+        say:
+          - en: Data goes wrong in three ways. Not connected. The AI cannot see that account at all.
+            hi: डेटा तीन तरह से गड़बड़ाता है। जुड़ा ही नहीं। AI उस अकाउंट को देख ही नहीं सकता।
+            speak: { hi: "डेटा तीन तरह से गड़बड़ाता है। जुड़ा ही नहीं। ए आई उस अकाउंट को देख ही नहीं सकता।" }
+          - en: Not synced. It is connected, but the numbers stopped arriving days ago.
+            hi: सिंक नहीं हुआ। अकाउंट जुड़ा है, पर आँकड़े आने कई दिन पहले बंद हो गए।
+          - en: And still settling. The platform itself is still counting yesterday. Your job today is to spot all three before you act.
+            hi: और अभी पक रहा है। प्लेटफ़ॉर्म ख़ुद अभी कल को गिन रहा है। आज आपका काम है कदम उठाने से पहले तीनों को पहचानना।
+
+  - id: concept
+    title: { en: "Missing is never zero", hi: "जो नहीं है, वह शून्य नहीं" }
+    scenes:
+      - id: settling
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Google Analytics, typical processing times", hi: "गूगल एनालिटिक्स, आम प्रोसेसिंग समय" }
+            title: { en: "Even connected data arrives late", hi: "जुड़ा हुआ डेटा भी देर से आता है" }
+            value: 12
+            suffix: { en: " hours", hi: " घंटे" }
+            label: { en: "for daily data on a standard property", hi: "स्टैंडर्ड प्रॉपर्टी पर रोज़ के डेटा में" }
+            accent: { en: daily data, hi: रोज़ के डेटा }
+            line: 0
+            bars:
+              - { label: { en: "Intraday data, standard property", hi: "दिन के बीच का डेटा, स्टैंडर्ड प्रॉपर्टी" }, value: 6, text: { en: "2-6 hours", hi: "2-6 घंटे" }, line: 1 }
+              - { label: { en: "Daily data", hi: "रोज़ का डेटा" }, value: 12, text: { en: "12 hours", hi: "12 घंटे" }, best: true, line: 1 }
+            source: "Google Analytics Help, Data freshness"
+        say:
+          - en: Even data that is connected arrives late. Google Analytics lists twelve hours as the typical time to process daily data on a standard property.
+            hi: जुड़ा हुआ डेटा भी देर से आता है। गूगल एनालिटिक्स के मुताबिक़ स्टैंडर्ड प्रॉपर्टी पर रोज़ के डेटा को प्रोसेस होने में आम तौर पर बारह घंटे लगते हैं।
+          - en: Faster intraday data takes two to six hours, and is less complete. So the newest numbers are always the least finished.
+            hi: तेज़ वाला, दिन के बीच का डेटा दो से छह घंटे लेता है, और कम पूरा होता है। तो सबसे नए आँकड़े हमेशा सबसे अधूरे होते हैं।
+      - id: zero-vs-unavailable
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "The most dangerous number is a fake zero", hi: "सबसे ख़तरनाक आँकड़ा है नक़ली शून्य" }
+            left:
+              label: { en: Missing shown as zero, hi: ग़ायब को शून्य दिखाना }
+              text: { en: "“Bookings: 0”", hi: "“बुकिंग: 0”" }
+              note: { en: "You cut what was working", hi: "जो चल रहा था, उसे ही बंद कर देते हैं" }
+              line: 0
+            right:
+              label: { en: How AutoGrow X shows it, hi: AutoGrow X ऐसे दिखाता है }
+              text: { en: "“Bookings: unavailable. No sales account is connected.”", hi: "“बुकिंग: उपलब्ध नहीं। कोई सेल्स अकाउंट जुड़ा नहीं।”" }
+              accent: { en: unavailable, hi: उपलब्ध नहीं }
+              note: { en: "A gap, with its reason", hi: "कमी, अपनी वजह के साथ" }
+              line: 1
+            verdict: { text: { en: "Zero is a fact. Missing is a question.", hi: "शून्य एक तथ्य है। ग़ायब एक सवाल है।" }, line: 2 }
+            source: "Example values"
+        say:
+          - en: The most dangerous number in marketing is a fake zero. Bookings, zero, and you cut the very thing that was working.
+            hi: मार्केटिंग का सबसे ख़तरनाक आँकड़ा है नक़ली शून्य। बुकिंग, शून्य, और आप वही चीज़ बंद कर देते हैं जो चल रही थी।
+          - en: AutoGrow X never shows missing as zero. A number it cannot get says unavailable, with the reason. Here, no sales account is connected.
+            hi: AutoGrow X ग़ायब को कभी शून्य नहीं दिखाता। जो आँकड़ा उसे नहीं मिल सकता, उस पर उपलब्ध नहीं लिखा होता है, वजह के साथ। यहाँ, कोई सेल्स अकाउंट जुड़ा नहीं।
+            speak: { hi: "ऑटोग्रो एक्स ग़ायब को कभी शून्य नहीं दिखाता। जो आँकड़ा उसे नहीं मिल सकता, उस पर उपलब्ध नहीं लिखा होता है, वजह के साथ। यहाँ, कोई सेल्स अकाउंट जुड़ा नहीं।" }
+          - en: Zero is a fact. Missing is a question. Treat them differently.
+            hi: शून्य एक तथ्य है। ग़ायब एक सवाल है। दोनों से अलग बर्ताव कीजिए।
+      - id: how-got
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Every number says how it was got", hi: "हर आँकड़ा बताता है कि कैसे मिला" }
+            items:
+              - { icon: chart-column, text: { en: "Measured: read from the platform", hi: "Measured: प्लेटफ़ॉर्म से पढ़ा गया" }, tone: do, line: 0 }
+              - { icon: list-checks, text: { en: "Calculated: worked out in code from measured ones", hi: "Calculated: मापे गए आँकड़ों से कोड में निकाला गया" }, tone: do, line: 0 }
+              - { icon: lightbulb, text: { en: "Estimated or forecast: a best guess", hi: "Estimated या forecast: सबसे अच्छा अंदाज़ा" }, accent: { en: a best guess, hi: सबसे अच्छा अंदाज़ा }, tone: do, line: 1 }
+              - { icon: search, text: { en: "Proxy: a stand-in for what you really want", hi: "Proxy: असली चीज़ की जगह कोई और" }, tone: do, line: 1 }
+              - { icon: circle-pause, text: { en: "Unavailable: missing, with a reason", hi: "Unavailable: ग़ायब, वजह के साथ" }, tone: dont, line: 2 }
+        say:
+          - en: In AutoGrow X, every number also says how it was got. Measured means read from the platform. Calculated means worked out in code from measured numbers.
+            hi: AutoGrow X में हर आँकड़ा यह भी बताता है कि वह कैसे मिला। Measured यानी प्लेटफ़ॉर्म से पढ़ा गया। Calculated यानी मापे गए आँकड़ों से कोड में निकाला गया।
+            say_as: { read: past }
+            speak: { hi: "ऑटोग्रो एक्स में हर आँकड़ा यह भी बताता है कि वह कैसे मिला। Measured यानी प्लेटफ़ॉर्म से पढ़ा गया। Calculated यानी मापे गए आँकड़ों से कोड में निकाला गया।" }
+          - en: Estimated and forecast are best guesses, and a proxy is a stand-in for what you really want to know.
+            hi: Estimated और forecast सबसे अच्छे अंदाज़े हैं, और proxy उस चीज़ की जगह कोई और आँकड़ा है जो आप सच में जानना चाहते हैं।
+          - en: And unavailable means missing, with a reason. Never zero.
+            hi: और unavailable का मतलब है ग़ायब, वजह के साथ। कभी शून्य नहीं।
+
+  - id: direct
+    title: { en: "Ask about the data first", hi: "पहले डेटा के बारे में पूछिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Make the AI show its sources", hi: "AI से उसके स्रोत दिखवाइए" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“How are bookings going?”", hi: "“बुकिंग कैसी चल रही है?”" }
+              note: { en: "An answer, but from what?", hi: "जवाब मिलेगा, पर किस आधार पर?" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ }
+              text: { en: "“How are bookings going? Say which accounts each number comes from, how it was got, and what is unavailable or may be out of date.”", hi: "“बुकिंग कैसी चल रही है? बताओ हर आँकड़ा किस अकाउंट से आया, कैसे मिला, और क्या उपलब्ध नहीं है या पुराना हो सकता है।”" }
+              accent: { en: may be out of date, hi: पुराना हो सकता है }
+              line: 1
+            verdict: { text: { en: "Source, method, gaps, age", hi: "स्रोत, तरीक़ा, कमियाँ, उम्र" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: How are bookings going gets you an answer. But you cannot tell what it stands on.
+            hi: बुकिंग कैसी चल रही है, पूछेंगे तो जवाब मिल जाएगा। पर पता नहीं चलेगा कि वह किस पर टिका है।
+          - en: Add one sentence. Which accounts each number comes from, how it was got, and what is unavailable or may be out of date.
+            hi: एक वाक्य जोड़िए। हर आँकड़ा किस अकाउंट से आया, कैसे मिला, और क्या उपलब्ध नहीं है या पुराना हो सकता है।
+          - en: Source, method, gaps and age. Now the AI has to show its homework.
+            hi: स्रोत, तरीक़ा, कमियाँ और उम्र। अब AI को अपना होमवर्क दिखाना पड़ेगा।
+            speak: { hi: "स्रोत, तरीक़ा, कमियाँ और उम्र। अब ए आई को अपना होमवर्क दिखाना पड़ेगा।" }
+      - id: accounts-page
+        type: app
+        route: /integrations
+        caption: { en: "Connected accounts: what the AI can see", hi: "Connected accounts: AI क्या देख सकता है" }
+        say:
+          - en: Then check what the AI can actually see. Open Connected accounts, under Settings. Sunrise Holidays has none yet.
+            hi: फिर देखिए कि AI असल में क्या देख सकता है। Settings में Connected accounts खोलिए। Sunrise Holidays का अभी कोई नहीं है।
+            speak: { hi: "फिर देखिए कि ए आई असल में क्या देख सकता है। Settings में Connected accounts खोलिए। Sunrise Holidays का अभी कोई नहीं है।" }
+          - en: Connect one, and your AI team can read its numbers, and, only with your permission, post to it. Only a person connects or disconnects an account.
+            hi: एक जोड़िए, और आपकी AI टीम उसके आँकड़े पढ़ सकती है, और, सिर्फ़ आपकी अनुमति से, उस पर पोस्ट कर सकती है। अकाउंट सिर्फ़ कोई इंसान जोड़ता या हटाता है।
+            say_as: { read: present }
+            speak: { hi: "एक जोड़िए, और आपकी ए आई टीम उसके आँकड़े पढ़ सकती है, और, सिर्फ़ आपकी अनुमति से, उस पर पोस्ट कर सकती है। अकाउंट सिर्फ़ कोई इंसान जोड़ता या हटाता है।" }
+          - en: Demo accounts are badged, and never mixed with real numbers.
+            hi: डेमो अकाउंट पर बैज लगा होता है, और वे कभी असली आँकड़ों में नहीं मिलते।
+          - en: To connect one, you sign in on the platform's own page, then choose which accounts to connect.
+            hi: अकाउंट जोड़ने के लिए, आप प्लेटफ़ॉर्म के अपने पेज पर साइन इन करते हैं, फिर चुनते हैं कि कौन-से अकाउंट जोड़ने हैं।
+        steps:
+          - { do: ring, target: { text: No accounts connected, exact: true }, line: 0 }
+          - { do: ring, target: { text: "only with your permission, post to it" }, line: 1 }
+          - { do: ring, target: { text: "Demo accounts are badged and never mixed with real numbers." }, line: 2 }
+          - { do: ring, target: { text: "You sign in on the platform's own page, then choose which accounts to connect." }, line: 3 }
+
+  - id: evaluate
+    title: { en: "Read the freshness label", hi: "फ़्रेशनेस लेबल पढ़िए" }
+    scenes:
+      - id: labels
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Every connected account wears a label", hi: "हर जुड़े अकाउंट पर एक लेबल" }
+            steps:
+              - { icon: badge-check, title: { en: Fresh, hi: Fresh }, note: { en: "Synced within its target", hi: "अपने लक्ष्य के अंदर सिंक" }, best: true, line: 0 }
+              - { icon: hourglass, title: { en: Stale, hi: Stale }, note: { en: "Missed its sync target", hi: "सिंक का लक्ष्य चूका" }, line: 1 }
+              - { icon: plug, title: { en: Never synced, hi: Never synced }, note: { en: "Connected, no numbers yet", hi: "जुड़ा है, आँकड़े अभी नहीं" }, line: 2 }
+              - { icon: search, title: { en: No freshness target, hi: No freshness target }, note: { en: "Nobody said how fresh", hi: "किसी ने तय नहीं किया कितना ताज़ा" }, line: 2 }
+            source: "AutoGrow X, Connected accounts"
+        say:
+          - en: Once an account is connected, it wears a freshness label. Fresh means it synced within its target.
+            hi: अकाउंट जुड़ने के बाद, उस पर एक फ़्रेशनेस लेबल लगता है। Fresh का मतलब है कि वह अपने लक्ष्य के अंदर सिंक हुआ।
+          - en: Stale means it missed its target. The card says when it last synced, and how often it should.
+            hi: Stale का मतलब है कि वह लक्ष्य चूक गया। कार्ड बताता है कि आख़िरी बार कब सिंक हुआ, और कितनी बार होना चाहिए।
+          - en: Never synced, and No freshness target, are both a reason to look closer. And a status the app does not recognise is shown as stale, never as current by mistake.
+            hi: Never synced, और No freshness target, दोनों ग़ौर से देखने की वजह हैं। और जो स्थिति ऐप नहीं पहचानता, उसे stale दिखाया जाता है, ग़लती से कभी ताज़ा नहीं।
+      - id: warning
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“Google Analytics has not synced within the freshness target, so this value may be out of date.”", hi: "“Google Analytics फ़्रेशनेस लक्ष्य के अंदर सिंक नहीं हुआ, इसलिए यह आँकड़ा पुराना हो सकता है।”" }
+            accent: { en: may be out of date, hi: पुराना हो सकता है }
+            who: AutoGrow X
+            role: { en: "Next to a number fed by a stale account", hi: "Stale अकाउंट से आए आँकड़े के पास" }
+            source: "AutoGrow X; the account name is an example"
+            line: 0
+        say:
+          - en: And the warning follows the number. When a stale account fed a value, the app tells you right next to it. This value may be out of date.
+            hi: और चेतावनी आँकड़े के साथ चलती है। जब कोई stale अकाउंट किसी आँकड़े का स्रोत हो, तो ऐप उसके ठीक पास बताता है। यह आँकड़ा पुराना हो सकता है।
+          - en: When you see that, do not decide on that number yet. Fix the sync first, then ask again.
+            hi: जब यह दिखे, तो उस आँकड़े पर अभी फ़ैसला मत कीजिए। पहले सिंक ठीक कीजिए, फिर दोबारा पूछिए।
+      - id: trust
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you trust an AI answer", hi: "AI के जवाब पर भरोसा करने से पहले" }
+            items:
+              - { icon: plug, text: { en: "Every account it needs is connected", hi: "हर ज़रूरी अकाउंट जुड़ा है" }, tone: do, line: 0 }
+              - { icon: badge-check, text: { en: "Each one is Fresh", hi: "हर एक Fresh है" }, accent: { en: Fresh, hi: Fresh }, tone: do, line: 0 }
+              - { icon: history, text: { en: "Yesterday is treated as unfinished", hi: "कल को अधूरा माना गया है" }, tone: do, line: 1 }
+              - { icon: circle-pause, text: { en: "A gap read as a drop", hi: "कमी को गिरावट समझ लेना" }, tone: dont, line: 2 }
+        say:
+          - en: So before you trust an answer, check three things. Every account it needs is connected, and each one is Fresh.
+            hi: तो किसी जवाब पर भरोसा करने से पहले, तीन चीज़ें देखिए। हर ज़रूरी अकाउंट जुड़ा है, और हर एक Fresh है।
+          - en: Yesterday is treated as unfinished.
+            hi: कल को अधूरा माना गया है।
+          - en: And no gap was read as a drop. A missing number is a question to answer, not a result to react to.
+            hi: और किसी कमी को गिरावट नहीं समझा गया। ग़ायब आँकड़ा एक सवाल है जिसका जवाब ढूँढना है, ऐसा नतीजा नहीं जिस पर झट से कुछ करें।
+            say_as: { read: past }
+
+  - id: apply
+    title: { en: "Your data, every Monday", hi: "आपका डेटा, हर सोमवार" }
+    scenes:
+      - id: routine
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "A two-minute data check", hi: "दो मिनट की डेटा जाँच" }
+            steps:
+              - { icon: plug, title: { en: Connected accounts, hi: Connected accounts }, note: { en: "Any Stale or Never synced?", hi: "कोई Stale या Never synced?" }, line: 0 }
+              - { icon: users, title: { en: A person fixes it, hi: इंसान ठीक करता है }, note: { en: "Reconnect or sync", hi: "दोबारा जोड़ें या सिंक करें" }, line: 1 }
+              - { icon: message-circle, title: { en: Ask again, hi: दोबारा पूछिए }, note: { en: "Sources, method, gaps", hi: "स्रोत, तरीक़ा, कमियाँ" }, best: true, line: 2 }
+        say:
+          - en: Make it a habit. Every Monday, before any report, open Connected accounts and look for Stale or Never synced.
+            hi: इसे आदत बना लीजिए। हर सोमवार, किसी भी रिपोर्ट से पहले, Connected accounts खोलिए और Stale या Never synced ढूँढिए।
+          - en: If you find one, a person fixes it. The AI never connects accounts on its own.
+            hi: अगर कोई मिले, तो उसे कोई इंसान ठीक करता है। AI कभी अपने आप अकाउंट नहीं जोड़ता।
+            speak: { hi: "अगर कोई मिले, तो उसे कोई इंसान ठीक करता है। ए आई कभी अपने आप अकाउंट नहीं जोड़ता।" }
+          - en: Then ask your question again, with sources, method and gaps. It worked when every number in the answer says where it came from, and nothing says may be out of date.
+            hi: फिर अपना सवाल दोबारा पूछिए, स्रोत, तरीक़े और कमियों के साथ। बात तब बनी, जब जवाब का हर आँकड़ा बताए कि कहाँ से आया, और कहीं भी पुराना हो सकता है न लिखा हो।
+      - id: send-off
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "You made it to the end of the series", hi: "आपने सीरीज़ पूरी कर ली" }
+            lines:
+              - { text: { en: "Set the goal. Brief it well.", hi: "लक्ष्य तय कीजिए। अच्छा ब्रीफ़ दीजिए।" }, line: 0 }
+              - { text: { en: "Check the proof. Keep the final yes.", hi: "सबूत जाँचिए। आख़िरी हाँ अपने पास रखिए।" }, accent: { en: final yes, hi: आख़िरी हाँ }, line: 1 }
+              - { text: { en: "You are the director now.", hi: "अब डायरेक्टर आप हैं।" }, small: true, line: 2 }
+        say:
+          - en: And that is the end of the series. You know how to set a goal and brief your AI team well.
+            hi: और यहीं यह सीरीज़ पूरी होती है। अब आप जानते हैं कि लक्ष्य कैसे तय करें और अपनी AI टीम को अच्छा ब्रीफ़ कैसे दें।
+            speak: { hi: "और यहीं यह सीरीज़ पूरी होती है। अब आप जानते हैं कि लक्ष्य कैसे तय करें और अपनी ए आई टीम को अच्छा ब्रीफ़ कैसे दें।" }
+          - en: You know how to check its proof, when to pause it, and why the final yes stays with people.
+            hi: आप जानते हैं कि उसका सबूत कैसे जाँचें, उसे कब रोकें, और आख़िरी हाँ लोगों के पास ही क्यों रहती है।
+          - en: You do not need to know every detail of every channel. You need to direct well, and now you can. Open AutoGrow X, and give your AI team its first real brief today!
+            hi: आपको हर चैनल की हर बारीकी जानने की ज़रूरत नहीं। आपको अच्छी दिशा देनी है, और अब आप दे सकते हैं। AutoGrow X खोलिए, और आज ही अपनी AI टीम को उसका पहला असली ब्रीफ़ दीजिए!
+            speak: { hi: "आपको हर चैनल की हर बारीकी जानने की ज़रूरत नहीं। आपको अच्छी दिशा देनी है, और अब आप दे सकते हैं। ऑटोग्रो एक्स खोलिए, और आज ही अपनी ए आई टीम को उसका पहला असली ब्रीफ़ दीजिए!" }

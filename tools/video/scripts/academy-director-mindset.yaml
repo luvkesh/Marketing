@@ -1,0 +1,252 @@
+format: 1
+id: academy-director-mindset
+kind: academy
+title:
+  en: "Think like a marketing director, with an AI team"
+  hi: "AI टीम के साथ, मार्केटिंग डायरेक्टर की तरह सोचिए"
+summary:
+  en: "AI can make the work. Your job is to decide what it is for, set its limits, judge the proof and approve. The four decisions a director keeps, shown on Sunrise Holidays' Home page."
+  hi: "काम AI बना सकता है। आपका काम है तय करना कि वह किसलिए है, उसकी सीमाएँ बाँधना, सबूत परखना और मंज़ूरी देना। वे चार फ़ैसले जो डायरेक्टर अपने पास रखता है, Sunrise Holidays के Home पेज पर।"
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: heart
+icon: compass
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "A hundred drafts, one decision", hi: "सौ ड्राफ़्ट, एक फ़ैसला" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Marketing with an AI team", hi: "AI टीम के साथ मार्केटिंग" }
+            lines:
+              - { text: { en: "AI can draft a hundred posts tonight.", hi: "AI आज रात सौ पोस्ट तैयार कर सकता है।" }, accent: { en: a hundred posts, hi: सौ पोस्ट }, line: 0 }
+              - { text: { en: "Which one goes out is still your call.", hi: "कौन-सी बाहर जाएगी, यह अब भी आप तय करते हैं।" }, accent: { en: your call, hi: आप तय करते हैं }, line: 1 }
+        say:
+          - en: Today, an AI team can write a hundred posts, plan a month and draft every ad before you finish your tea.
+            hi: आज AI टीम आपकी चाय ख़त्म होने से पहले सौ पोस्ट लिख सकती है, पूरे महीने की योजना बना सकती है और हर विज्ञापन का ड्राफ़्ट तैयार कर सकती है।
+          - en: So the hard part of marketing has moved. It is no longer making things. It is deciding what is worth making, and what is good enough to go out.
+            hi: तो मार्केटिंग का मुश्किल हिस्सा अब बदल गया है। अब मुश्किल चीज़ें बनाना नहीं है। मुश्किल है यह तय करना कि क्या बनाने लायक है, और क्या बाहर जाने लायक अच्छा है।
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays, this May", hi: "Sunrise Holidays, इस मई" }
+            steps:
+              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: The outcome, hi: नतीजा }, best: true, line: 0 }
+              - { icon: wallet, title: { en: "₹60,000 to spend", hi: "₹60,000 का बजट" }, note: { en: The limit, hi: सीमा }, line: 1 }
+              - { icon: hourglass, title: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, note: { en: Your time, hi: आपका समय }, line: 1 }
+              - { icon: ai-team, title: { en: "An AI team", hi: "एक AI टीम" }, note: { en: Does the making, hi: बनाने का काम करती है }, line: 2 }
+            source: "Example business, example numbers"
+        say:
+          - en: Meet our example business, Sunrise Holidays, a travel agency. This May, it wants thirty family bookings.
+            hi: मिलिए हमारे उदाहरण वाले बिज़नेस से, Sunrise Holidays, एक ट्रैवल एजेंसी। इस मई उसे तीस फ़ैमिली बुकिंग चाहिए।
+          - en: It has sixty thousand rupees to spend, and the owner has about two hours a week for marketing. These are example numbers.
+            hi: ख़र्च के लिए साठ हज़ार रुपये हैं, और मालिक के पास मार्केटिंग के लिए हफ़्ते में क़रीब दो घंटे हैं। ये उदाहरण के आँकड़े हैं।
+          - en: The AI team will do the making. In those two hours, the owner has to direct it. That is the job of a marketing director.
+            hi: बनाने का काम AI टीम करेगी। उन दो घंटों में मालिक को उसे दिशा देनी है। यही एक मार्केटिंग डायरेक्टर का काम है।
+
+  - id: concept
+    title: { en: "What a director keeps", hi: "डायरेक्टर अपने पास क्या रखता है" }
+    scenes:
+      - id: maker-to-director
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Where your time goes", hi: "आपका समय कहाँ जाता है" }
+            left:
+              label: { en: Doing it all yourself, hi: सब ख़ुद करना }
+              text: { en: "Write the posts, design the pictures, set up the ads, pull the report.", hi: "पोस्ट लिखना, तस्वीरें बनाना, विज्ञापन सेट करना, रिपोर्ट निकालना।" }
+              note: { en: "Most hours go on making", hi: "ज़्यादातर घंटे बनाने में" }
+              line: 0
+            right:
+              label: { en: Directing an AI team, hi: AI टीम को दिशा देना }
+              text: { en: "Set the goal and the limits, judge the proof, approve what goes out.", hi: "लक्ष्य और सीमाएँ तय करना, सबूत परखना, जो बाहर जाए उसे मंज़ूरी देना।" }
+              accent: { en: judge the proof, hi: सबूत परखना }
+              note: { en: "Most hours go on deciding", hi: "ज़्यादातर घंटे फ़ैसलों में" }
+              line: 1
+            verdict: { text: { en: "Less making. Better deciding.", hi: "कम बनाना। बेहतर फ़ैसले।" }, line: 2 }
+        say:
+          - en: Doing it all yourself means your hours go on making. Writing, designing, setting up ads, pulling reports.
+            hi: सब ख़ुद करने का मतलब है कि आपके घंटे बनाने में जाते हैं। लिखना, डिज़ाइन करना, विज्ञापन सेट करना, रिपोर्ट निकालना।
+          - en: With an AI team, your hours go on deciding. You set the goal and the limits, you judge the proof, and you approve what goes out.
+            hi: AI टीम के साथ आपके घंटे फ़ैसलों में जाते हैं। आप लक्ष्य और सीमाएँ तय करते हैं, सबूत परखते हैं, और जो बाहर जाए उसे मंज़ूरी देते हैं।
+          - en: You do not need to know every detail of every channel. You need to decide well.
+            hi: आपको हर चैनल की हर बारीकी जानने की ज़रूरत नहीं है। आपको अच्छे फ़ैसले लेने हैं।
+      - id: four-decisions
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Four decisions you never hand over", hi: "चार फ़ैसले जो आप कभी नहीं सौंपते" }
+            items:
+              - { icon: target, text: { en: "What winning looks like", hi: "जीत कैसी दिखती है" }, accent: { en: winning, hi: जीत }, tone: do, line: 0 }
+              - { icon: shield-check, text: { en: "The limits: money, words, rules", hi: "सीमाएँ: पैसा, शब्द, नियम" }, tone: do, line: 1 }
+              - { icon: search, text: { en: "What counts as proof", hi: "सबूत किसे मानेंगे" }, tone: do, line: 2 }
+              - { icon: badge-check, text: { en: "The final yes", hi: "आख़िरी हाँ" }, accent: { en: final yes, hi: आख़िरी हाँ }, tone: do, line: 3 }
+        say:
+          - en: First, what winning looks like. Thirty bookings is a goal. More likes is not.
+            hi: पहला, जीत कैसी दिखती है। तीस बुकिंग एक लक्ष्य है। ज़्यादा लाइक्स नहीं।
+          - en: Second, the limits. How much money, which words are never used, and which rules always apply.
+            say_as: { used: verb }
+            hi: दूसरा, सीमाएँ। कितना पैसा, कौन-से शब्द कभी नहीं, और कौन-से नियम हमेशा लागू होंगे।
+          - en: Third, what counts as proof. A number with a source, not a feeling.
+            hi: तीसरा, सबूत किसे मानेंगे। स्रोत वाला आँकड़ा, अंदाज़ा नहीं।
+          - en: And fourth, the final yes. Nothing goes out to customers until someone with the right to approve says so.
+            hi: और चौथा, आख़िरी हाँ। जब तक मंज़ूरी देने का हक़ रखने वाला कोई हाँ न कहे, ग्राहकों तक कुछ नहीं जाता।
+
+  - id: direct
+    title: { en: "Point the team at the goal", hi: "टीम को लक्ष्य की ओर मोड़िए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same team, two directions", hi: "वही टीम, दो तरह की दिशा" }
+            left:
+              label: { en: Vague, hi: अधूरी }
+              text: { en: "“Get us more bookings.”", hi: "“हमें ज़्यादा बुकिंग दिलाओ।”" }
+              note: { en: "The AI has to guess everything", hi: "AI को सब अंदाज़ा लगाना पड़ता है" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“30 family bookings for May trips by 15 April. ₹60,000 at most. Parents in Pune and Mumbai. No discount above 10%. Show me the plan and why.”", hi: "“मई की यात्राओं के लिए 15 अप्रैल तक 30 फ़ैमिली बुकिंग। ज़्यादा से ज़्यादा ₹60,000। पुणे और मुंबई के माता-पिता। 10% से ज़्यादा छूट नहीं। प्लान और उसकी वजह दिखाओ।”" }
+              accent: { en: Show me the plan and why, hi: प्लान और उसकी वजह दिखाओ }
+              line: 1
+            verdict: { text: { en: "Outcome, limit, audience, rule, proof", hi: "नतीजा, सीमा, दर्शक, नियम, सबूत" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Here is the same AI team, given two kinds of direction. "Get us more bookings" leaves it guessing what, when, for whom, and at what cost.
+            hi: यह वही AI टीम है, दो तरह की दिशा के साथ। “हमें ज़्यादा बुकिंग दिलाओ” कहने पर उसे अंदाज़ा लगाना पड़ता है कि क्या, कब, किसके लिए, और कितने ख़र्च में।
+          - en: The directed version names the outcome and the date, the most it may spend, who to reach, a rule it must keep, and asks for the reasons.
+            hi: साफ़ दिशा वाला वर्ज़न नतीजा और तारीख़ बताता है, ज़्यादा से ज़्यादा ख़र्च, किन तक पहुँचना है, कौन-सा नियम मानना है, और वजह भी माँगता है।
+          - en: Outcome, limit, audience, rule and proof. Five things, and the AI stops guessing.
+            hi: नतीजा, सीमा, दर्शक, नियम और सबूत। बस पाँच चीज़ें, और AI का अंदाज़ा लगाना बंद।
+      - id: home-page
+        type: app
+        route: /home
+        caption: { en: "Home: where a director starts", hi: "Home: डायरेक्टर की शुरुआत यहीं से" }
+        say:
+          - en: In AutoGrow X, the Home page is your desk. Your AI team is waiting for what you sell, what you want and who you are up against.
+            hi: AutoGrow X में Home पेज आपकी डेस्क है। आपकी AI टीम इंतज़ार कर रही है कि आप क्या बेचते हैं, क्या चाहते हैं और आपका मुक़ाबला किससे है।
+          - en: The Goals card is where winning gets written down. Until a goal exists, the team has nothing to aim at.
+            hi: Goals कार्ड वह जगह है जहाँ जीत लिखी जाती है। जब तक कोई लक्ष्य नहीं, टीम के पास निशाना ही नहीं।
+          - en: And Brand setup is the rule book. The AI plans only from what you confirm there.
+            hi: और Brand setup नियमों की किताब है। AI सिर्फ़ उसी से योजना बनाता है जिसकी आप वहाँ पुष्टि करते हैं।
+        steps:
+          - { do: ring, target: { text: Meet your AI marketing team }, line: 0 }
+          - { do: scroll, target: { text: "Tell your AI team what winning looks like" } }
+          - { do: ring, target: { text: "Tell your AI team what winning looks like" }, line: 1 }
+          - { do: scroll, target: { text: "The AI plans only from what you confirm here." } }
+          - { do: ring, target: { text: "The AI plans only from what you confirm here." }, line: 2 }
+
+  - id: evaluate
+    title: { en: "Judge the work, not the effort", hi: "मेहनत नहीं, काम परखिए" }
+    scenes:
+      - id: ask-why
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Ask why before you say yes", hi: "हाँ कहने से पहले, पूछिए क्यों" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Why put most of the money on Instagram and not Google?", hi: "ज़्यादातर पैसा इंस्टाग्राम पर क्यों, गूगल पर क्यों नहीं?" }, time: "10:02", line: 0 }
+              - { from: them, text: { en: "Families plan May trips before they search for them. So I start where they scroll, then move money to search in April.", hi: "परिवार मई की यात्रा खोजने से पहले ही सोचने लगते हैं। इसलिए शुरुआत वहाँ, जहाँ वे स्क्रॉल करते हैं, फिर अप्रैल में पैसा सर्च पर।" }, time: "10:02", line: 1 }
+            callouts:
+              - { icon: lightbulb, text: { en: "A reason tied to your goal", hi: "आपके लक्ष्य से जुड़ी वजह" }, line: 1 }
+              - { icon: search, text: { en: "Then check it against the numbers", hi: "फिर आँकड़ों से मिलाइए" }, accent: { en: check it, hi: मिलाइए }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: When the plan comes back, a good director asks why. For example, why most of the money goes to Instagram first.
+            hi: जब योजना वापस आए, तो अच्छा डायरेक्टर पूछता है, क्यों। जैसे, ज़्यादातर पैसा पहले इंस्टाग्राम पर क्यों।
+          - en: A useful answer ties the choice back to your goal and your dates. Here, families start dreaming before they start searching.
+            hi: काम का जवाब फ़ैसले को आपके लक्ष्य और तारीख़ों से जोड़ता है। यहाँ, परिवार खोजने से पहले सपने देखना शुरू करते हैं।
+          - en: Then check the reason against the numbers you can see. A reason you cannot check is only a guess.
+            hi: फिर उस वजह को उन आँकड़ों से मिलाइए जो आप देख सकते हैं। जिस वजह को जाँच न सकें, वह बस एक अंदाज़ा है।
+      - id: review-list
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you approve", hi: "मंज़ूरी देने से पहले" }
+            items:
+              - { icon: target, text: { en: "It serves the goal you set", hi: "यह आपके तय लक्ष्य के काम आता है" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "Every number shows where it came from", hi: "हर आँकड़ा बताता है कि कहाँ से आया" }, accent: { en: where it came from, hi: कहाँ से आया }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "It stays inside your limits", hi: "यह आपकी सीमाओं के अंदर है" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Approving something you have not read", hi: "बिना पढ़े मंज़ूरी देना" }, tone: dont, line: 3 }
+        say:
+          - en: Before you approve anything, run four quick checks. Does it serve the goal you set?
+            hi: किसी भी चीज़ को मंज़ूरी देने से पहले, चार छोटी जाँच कीजिए। क्या यह आपके तय लक्ष्य के काम आता है?
+          - en: Does every number show where it came from? In AutoGrow X, each one says whether it was measured, calculated or only estimated.
+            hi: क्या हर आँकड़ा बताता है कि वह कहाँ से आया? AutoGrow X में हर आँकड़ा बताता है कि वह मापा गया, गिना गया, या सिर्फ़ अनुमान है।
+          - en: Does it stay inside your limits? Budgets in AutoGrow X are checked by plain rules, not by the AI's judgement.
+            hi: क्या यह आपकी सीमाओं के अंदर है? AutoGrow X में बजट सीधे नियमों से जाँचे जाते हैं, AI की समझ से नहीं।
+          - en: And never approve something you have not read. That one habit protects your brand more than any tool.
+            say_as: { read: past }
+            hi: और जो पढ़ा न हो, उसे कभी मंज़ूरी मत दीजिए। यह एक आदत आपके ब्रांड को किसी भी टूल से ज़्यादा बचाती है।
+
+  - id: apply
+    title: { en: "Your first two hours", hi: "आपके पहले दो घंटे" }
+    scenes:
+      - id: first-hours
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "A director's first week", hi: "डायरेक्टर का पहला हफ़्ता" }
+            steps:
+              - { icon: target, title: { en: Add one goal, hi: एक लक्ष्य जोड़ें }, note: { en: "Outcome and date", hi: "नतीजा और तारीख़" }, line: 0 }
+              - { icon: palette, title: { en: Confirm the brand, hi: ब्रांड की पुष्टि }, note: { en: "Words, tone, claims", hi: "शब्द, लहजा, दावे" }, line: 1 }
+              - { icon: list-checks, title: { en: Review the plan, hi: योजना जाँचें }, note: { en: Ask why, hi: पूछें क्यों }, line: 2 }
+              - { icon: badge-check, title: { en: Approve or send back, hi: मंज़ूरी या वापस }, note: { en: "In Waiting for you", hi: "Waiting for you में" }, best: true, line: 2 }
+              - { icon: trending-up, title: { en: Check the result, hi: नतीजा देखें }, note: { en: Against the goal, hi: लक्ष्य के सामने }, line: 3 }
+        say:
+          - en: So here is a director's first week. Add one goal, with an outcome and a date.
+            hi: तो यह रहा डायरेक्टर का पहला हफ़्ता। एक लक्ष्य जोड़िए, नतीजे और तारीख़ के साथ।
+          - en: Confirm the brand, so the team knows your words, your tone and the claims you can stand behind.
+            hi: ब्रांड की पुष्टि कीजिए, ताकि टीम आपके शब्द, आपका लहजा और वे दावे जाने जिन पर आप टिक सकते हैं।
+          - en: Review the plan it proposes, ask why, then approve or send it back.
+            hi: टीम जो योजना दे, उसे जाँचिए, पूछिए क्यों, फिर मंज़ूरी दीजिए या वापस भेजिए।
+          - en: And a week later, check the result against the goal, not against how busy everyone looked.
+            hi: और एक हफ़्ते बाद, नतीजे को लक्ष्य के सामने रखकर देखिए, इस पर नहीं कि सब कितने व्यस्त दिखे।
+      - id: waiting-for-you
+        type: app
+        route: /home
+        caption: { en: "Waiting for you, and the pause", hi: "Waiting for you, और रोकने का बटन" }
+        say:
+          - en: Back on Home, Waiting for you is where the team's work arrives for your yes or no.
+            hi: Home पर वापस, Waiting for you वह जगह है जहाँ टीम का काम आपकी हाँ या ना के लिए आता है।
+          - en: And if anything ever feels wrong, Pause the AI takes you to one button that stops the whole brand's AI work, until you lift the pause.
+            hi: और अगर कभी कुछ ठीक न लगे, तो Pause the AI आपको उस एक बटन तक ले जाता है जो पूरे ब्रांड का AI काम रोक देता है, जब तक आप रोक हटा न दें।
+        steps:
+          - { do: ring, target: { text: Waiting for you, exact: true }, line: 0 }
+          - { do: ring, target: { role: link, name: Pause the AI }, line: 1 }
+      - id: remember
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "The AI makes.", hi: "AI बनाता है।" }, line: 0 }
+              - { text: { en: "You decide.", hi: "आप तय करते हैं।" }, accent: { en: decide, hi: तय }, line: 0 }
+              - { text: { en: "Goal, limits, proof, yes.", hi: "लक्ष्य, सीमाएँ, सबूत, हाँ।" }, small: true, line: 1 }
+        say:
+          - en: The AI makes. You decide.
+            hi: AI बनाता है। आप तय करते हैं।
+          - en: Goal, limits, proof, and the final yes. Keep those four, and let the team do the rest.
+            hi: लक्ष्य, सीमाएँ, सबूत, और आख़िरी हाँ। ये चार अपने पास रखिए, बाक़ी टीम पर छोड़ दीजिए।

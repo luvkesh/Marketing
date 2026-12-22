@@ -1,0 +1,268 @@
+format: 1
+id: academy-adapt-a-message
+kind: academy
+title:
+  en: "Ask AI to adapt one post for another language"
+  hi: "AI से एक पोस्ट को दूसरी भाषा में ढलवाइए"
+summary:
+  en: "Word for word, a good English line can sound silly in Hindi. What must never change in another language, what should, how to brief the AI translator, and the five checks AutoGrow X runs before you can approve a version."
+  hi: "शब्दशः अनुवाद में अंग्रेज़ी की अच्छी लाइन हिंदी में अजीब लग सकती है। दूसरी भाषा में क्या कभी नहीं बदलना चाहिए, क्या बदलना चाहिए, AI अनुवादक को कैसे ब्रीफ़ करें, और वे पाँच जाँचें जो AutoGrow X किसी वर्ज़न को मंज़ूर करने से पहले करता है।"
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: michael
+icon: message-quote
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "A piece of cake, in Hindi", hi: "हिंदी में, केक का टुकड़ा" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Word for word · Example", hi: "शब्दशः · उदाहरण" }
+            lines:
+              - { text: { en: "“Planning Kerala is a piece of cake.”", hi: "“Planning Kerala is a piece of cake.”" }, line: 0 }
+              - { text: { en: "“केरल की योजना केक का टुकड़ा है।”", hi: "“केरल की योजना केक का टुकड़ा है।”" }, accent: { en: केक का टुकड़ा, hi: केक का टुकड़ा }, line: 1 }
+              - { text: { en: "Correct words. Wrong message.", hi: "शब्द सही। संदेश ग़लत।" }, small: true, line: 2 }
+        say:
+          - en: Here is an English line that works. Planning Kerala is a piece of cake.
+            hi: यह अंग्रेज़ी की एक लाइन है जो काम करती है। Planning Kerala is a piece of cake।
+          - en: Now translate it word for word into Hindi. Every word is correct, and families would laugh, because in Hindi, cake is just cake.
+            hi: अब इसका हिंदी में शब्दशः अनुवाद कीजिए। केरल की योजना केक का टुकड़ा है। हर शब्द सही है, फिर भी परिवार हँसेंगे, क्योंकि हिंदी में केक बस केक है।
+          - en: Correct words, wrong message. That is the trap of translation.
+            hi: शब्द सही, संदेश ग़लत। यही अनुवाद का जाल है।
+      - id: sunrise-job
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays' job for tomorrow", hi: "Sunrise Holidays का कल का काम" }
+            steps:
+              - { icon: badge-check, title: { en: One approved post, hi: एक मंज़ूर पोस्ट }, note: { en: "Kerala, in English", hi: "केरल, अंग्रेज़ी में" }, line: 0 }
+              - { icon: message-circle, title: { en: A Hindi version, hi: हिंदी वर्ज़न }, note: { en: "For families who think in Hindi", hi: "हिंदी में सोचने वाले परिवारों के लिए" }, line: 1 }
+              - { icon: shield-check, title: { en: Same promise, hi: वही वादा }, note: { en: "Same price, same dates", hi: "वही दाम, वही तारीख़ें" }, best: true, line: 2 }
+            source: "Example business"
+        say:
+          - en: Sunrise Holidays has one approved post about Kerala, in English.
+            hi: Sunrise Holidays के पास केरल पर एक मंज़ूर पोस्ट है, अंग्रेज़ी में।
+          - en: By tomorrow it wants a Hindi version, for families who think and talk in Hindi.
+            hi: कल तक उसे इसका हिंदी वर्ज़न चाहिए, उन परिवारों के लिए जो हिंदी में सोचते और बात करते हैं।
+          - en: The constraint is strict. Same promise, same price, same dates. Nothing added, nothing lost.
+            hi: शर्त सख़्त है। वही वादा, वही दाम, वही तारीख़ें। न कुछ जोड़ना, न कुछ खोना।
+
+  - id: concept
+    title: { en: "Keep the promise, change the words", hi: "वादा वही, शब्द नए" }
+    scenes:
+      - id: translate-adapt
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Translate, or adapt?", hi: "अनुवाद, या ढालना?" }
+            left:
+              label: { en: Translated, hi: अनुवाद }
+              text: { en: "Swaps each word for a word", hi: "हर शब्द के बदले एक शब्द" }
+              note: { en: "“केक का टुकड़ा”", hi: "“केक का टुकड़ा”" }
+              line: 0
+            right:
+              label: { en: Adapted, hi: ढाला हुआ }
+              text: { en: "Says the same thing the way people there say it", hi: "वही बात, जैसे वहाँ के लोग कहते हैं" }
+              accent: { en: the way people there say it, hi: जैसे वहाँ के लोग कहते हैं }
+              note: { en: "“केरल की प्लानिंग? चुटकियों में!”", hi: "“केरल की प्लानिंग? चुटकियों में!”" }
+              line: 1
+            verdict: { text: { en: "Same meaning, offer and call to action", hi: "वही मतलब, वही ऑफ़र, वही कॉल टू ऐक्शन" }, line: 2 }
+            source: "Example lines"
+        say:
+          - en: A translation swaps each word for another word.
+            hi: अनुवाद हर शब्द के बदले दूसरा शब्द रख देता है।
+          - en: An adaptation says the same thing the way people there say it. Kerala ki planning? Chutkiyon mein! In a snap.
+            hi: ढाला हुआ वर्ज़न वही बात कहता है, जैसे वहाँ के लोग कहते हैं। केरल की प्लानिंग? चुटकियों में!
+            speak: { en: "An adaptation says the same thing the way people there say it. Kerala key planning? [Chutkiyon](/ʧʊtkˈiˌjOn/) [mein](/mˈAn/)! In a snap." }
+          - en: The words change. The meaning, the offer and the call to action do not.
+            hi: शब्द बदलते हैं। मतलब, ऑफ़र और कॉल टू ऐक्शन नहीं बदलते।
+      - id: keep-change
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What changes, and what never does", hi: "क्या बदलता है, और क्या कभी नहीं" }
+            items:
+              - { icon: message-circle, text: { en: "Idioms, word order, everyday words", hi: "मुहावरे, शब्दों का क्रम, रोज़ के शब्द" }, accent: { en: everyday words, hi: रोज़ के शब्द }, tone: do, line: 0 }
+              - { icon: coins, text: { en: "Prices, numbers, dates", hi: "दाम, आँकड़े, तारीख़ें" }, tone: dont, line: 1 }
+              - { icon: badge-check, text: { en: "Brand and product names", hi: "ब्रांड और प्रोडक्ट के नाम" }, tone: dont, line: 2 }
+              - { icon: shield-check, text: { en: "A promise the original never made", hi: "ऐसा वादा जो मूल पोस्ट ने कभी किया ही नहीं" }, tone: dont, line: 3 }
+        say:
+          - en: So what may change? Idioms, word order and everyday words. That is where a version comes alive.
+            hi: तो क्या बदल सकता है? मुहावरे, शब्दों का क्रम और रोज़ के शब्द। यहीं वर्ज़न में जान आती है।
+          - en: What never changes? Prices, numbers and dates. A trip from twenty four thousand rupees stays twenty four thousand.
+            hi: क्या कभी नहीं बदलता? दाम, आँकड़े और तारीख़ें। चौबीस हज़ार रुपये से शुरू होने वाली ट्रिप चौबीस हज़ार की ही रहती है।
+          - en: Brand and product names stay exactly as written.
+            hi: ब्रांड और प्रोडक्ट के नाम ठीक वैसे ही रहते हैं जैसे लिखे हैं।
+          - en: And no new promise sneaks in. The AI translator in AutoGrow X is told to add nothing and leave nothing out.
+            hi: और कोई नया वादा चुपके से नहीं घुसता। AutoGrow X के AI अनुवादक को कहा गया है कि न कुछ जोड़े, न कुछ छोड़े।
+            speak: { hi: "और कोई नया वादा चुपके से नहीं घुसता। ऑटोग्रो एक्स के ए आई अनुवादक को कहा गया है कि न कुछ जोड़े, न कुछ छोड़े।" }
+
+  - id: direct
+    title: { en: "Brief the translator", hi: "अनुवादक को ब्रीफ़ कीजिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two briefs for the same post", hi: "एक ही पोस्ट के दो ब्रीफ़" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“Translate this into Hindi.”", hi: "“इसे हिंदी में अनुवाद कर दो।”" }
+              note: { en: "You get textbook Hindi", hi: "किताबी हिंदी मिलती है" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ }
+              text: { en: "“Hindi, the way families in Lucknow chat. Warm, not formal. Keep Sunrise Holidays, every price and date. Tell me which lines you changed and why.”", hi: "“हिंदी, जैसे लखनऊ के परिवार आपस में बात करते हैं। अपनापन, सरकारी नहीं। Sunrise Holidays, हर दाम और तारीख़ वैसी ही रहे। बताओ कौन-सी लाइनें बदलीं और क्यों।”" }
+              accent: { en: which lines you changed and why, hi: कौन-सी लाइनें बदलीं और क्यों }
+              line: 1
+            verdict: { text: { en: "Who reads it, tone, what stays, what to flag", hi: "कौन पढ़ेगा, लहजा, क्या रहेगा, क्या बताना है" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Translate this into Hindi gets you textbook Hindi. Correct, stiff, and forgotten in a second.
+            hi: इसे हिंदी में अनुवाद कर दो, कहेंगे तो किताबी हिंदी मिलेगी। सही, अकड़ी हुई, और पल भर में भूल जाने वाली।
+          - en: The directed brief says who reads it, the tone, what must stay, and asks the AI to flag every line it changed, and why.
+            hi: साफ़ ब्रीफ़ बताता है कि कौन पढ़ेगा, लहजा क्या हो, क्या वैसा ही रहे, और AI से कहता है कि हर बदली लाइन बताए, और क्यों बदली।
+            speak: { hi: "साफ़ ब्रीफ़ बताता है कि कौन पढ़ेगा, लहजा क्या हो, क्या वैसा ही रहे, और ए आई से कहता है कि हर बदली लाइन बताए, और क्यों बदली।" }
+          - en: Who, tone, what stays, and what to flag. Your translator now writes like a local.
+            hi: कौन, लहजा, क्या रहेगा, और क्या बताना है। अब आपका अनुवादक किसी स्थानीय की तरह लिखता है।
+      - id: languages-page
+        type: app
+        route: /languages
+        caption: { en: "Your languages: what the AI may write in", hi: "Your languages: AI किन भाषाओं में लिख सकता है" }
+        say:
+          - en: In AutoGrow X, set this up once, under Languages and markets. Posts are written in your main language first. Once approved, each can have a version in your other languages.
+            hi: AutoGrow X में यह एक बार Languages and markets में सेट कीजिए। पोस्ट पहले आपकी मुख्य भाषा में लिखी जाती हैं। मंज़ूरी के बाद, हर एक का वर्ज़न आपकी दूसरी भाषाओं में बन सकता है।
+            speak: { hi: "ऑटोग्रो एक्स में यह एक बार Languages and markets में सेट कीजिए। पोस्ट पहले आपकी मुख्य भाषा में लिखी जाती हैं। मंज़ूरी के बाद, हर एक का वर्ज़न आपकी दूसरी भाषाओं में बन सकता है।" }
+          - en: Tick the languages you write in. Hindi, Tamil, Bengali, and more.
+            hi: वे भाषाएँ चुनिए जिनमें आप लिखते हैं। हिंदी, तमिल, बंगाली, और भी।
+          - en: And Words never translated is your glossary. Your brand and package names, kept as written in every version.
+            hi: और Words never translated आपकी शब्दावली है। आपके ब्रांड और पैकेज के नाम, हर वर्ज़न में वैसे ही जैसे लिखे हैं।
+        steps:
+          - { do: zoom, target: { role: complementary, name: Your languages }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "Once approved, each one can have a version in your other languages" }, line: 0 }
+          - { do: hover, target: { text: "Hindi (हिन्दी)", exact: true }, line: 1 }
+          - { do: ring, target: { text: Languages you write in, exact: true }, line: 1 }
+          - { do: scroll, target: { label: Words never translated } }
+          - { do: type, target: { label: Words never translated }, text: "Sunrise Holidays - our name", line: 2 }
+
+  - id: evaluate
+    title: { en: "Five checks, then your eyes", hi: "पाँच जाँचें, फिर आपकी नज़र" }
+    scenes:
+      - id: five-checks
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Checked before you can approve", hi: "मंज़ूरी से पहले की जाँचें" }
+            steps:
+              - { icon: list-checks, title: { en: Same parts, hi: वही हिस्से }, note: { en: "As the original", hi: "जैसे मूल में" }, line: 0 }
+              - { icon: hourglass, title: { en: Fits the limits, hi: सीमा में }, note: { en: "The post's length limits", hi: "पोस्ट की लंबाई की सीमा" }, line: 0 }
+              - { icon: badge-check, title: { en: Brand words kept, hi: ब्रांड के शब्द वही }, note: { en: "As written", hi: "जैसे लिखे थे" }, line: 1 }
+              - { icon: calendar, title: { en: Numbers and dates, hi: आँकड़े और तारीख़ें }, note: { en: "Unchanged", hi: "बिना बदले" }, best: true, line: 1 }
+              - { icon: coins, title: { en: Prices, hi: दाम }, note: { en: "In the market's currency", hi: "बाज़ार की करेंसी में" }, line: 2 }
+            source: "AutoGrow X, Studio: Other languages and markets"
+        say:
+          - en: When a version comes back, AutoGrow X checks it in plain code first. Same parts as the original, and within the post's length limits.
+            hi: जब वर्ज़न वापस आता है, AutoGrow X पहले सीधे कोड से उसकी जाँच करता है। मूल वाले सारे हिस्से, और पोस्ट की लंबाई की सीमा के अंदर।
+            speak: { hi: "जब वर्ज़न वापस आता है, ऑटोग्रो एक्स पहले सीधे कोड से उसकी जाँच करता है। मूल वाले सारे हिस्से, और पोस्ट की लंबाई की सीमा के अंदर।" }
+          - en: Brand words kept as written, and numbers and dates unchanged.
+            hi: ब्रांड के शब्द जैसे लिखे थे, और आँकड़े व तारीख़ें बिना बदले।
+          - en: And for a market, prices in its currency. If a check fails, the Approve button does not even appear.
+            hi: और किसी बाज़ार के लिए, दाम उसकी करेंसी में। अगर कोई जाँच फ़ेल हो, तो Approve बटन दिखता ही नहीं।
+      - id: ai-note
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Then read what the AI flags", hi: "फिर पढ़िए, AI क्या बताता है" }
+            handle: AutoGrow X
+            messages:
+              - { from: them, text: { en: "केरल की प्लानिंग? चुटकियों में! 5 दिन, ₹24,000 से। Sunrise Holidays के साथ।", hi: "केरल की प्लानिंग? चुटकियों में! 5 दिन, ₹24,000 से। Sunrise Holidays के साथ।" }, time: "Drafted by AI", line: 0 }
+              - { from: them, text: { en: "The AI asks you to check: I replaced “a piece of cake” with “चुटकियों में”, a Hindi idiom. Price and name kept.", hi: "The AI asks you to check: मैंने “a piece of cake” की जगह हिंदी मुहावरा “चुटकियों में” रखा। दाम और नाम वही।" }, time: "Note", line: 1 }
+            callouts:
+              - { icon: badge-check, text: { en: "Checks passed: Approve appears", hi: "जाँचें पास: Approve दिखता है" }, line: 0 }
+              - { icon: lightbulb, text: { en: "The idiom it changed, and why", hi: "कौन-सा मुहावरा बदला, और क्यों" }, accent: { en: and why, hi: और क्यों }, line: 1 }
+              - { icon: users, text: { en: "Read it aloud, or ask a Hindi speaker", hi: "ज़ोर से पढ़िए, या किसी हिंदी बोलने वाले से पूछिए" }, line: 2 }
+            source: "Example version, example price"
+        say:
+          - en: Passing the checks is not the same as sounding right. For example, here is a Hindi version marked Drafted by AI.
+            hi: जाँचें पास होना और सही सुनाई देना एक बात नहीं है। जैसे, यह एक हिंदी वर्ज़न है, जिस पर Drafted by AI लिखा है।
+            speak: { hi: "जाँचें पास होना और सही सुनाई देना एक बात नहीं है। जैसे, यह एक हिंदी वर्ज़न है, जिस पर Drafted by ए आई लिखा है।" }
+          - en: Under it, the AI tells you what to check. Here, the idiom it swapped, and that the price and name are kept.
+            hi: उसके नीचे, AI बताता है कि क्या जाँचना है। यहाँ, कौन-सा मुहावरा बदला, और यह कि दाम और नाम वही हैं।
+            speak: { hi: "उसके नीचे, ए आई बताता है कि क्या जाँचना है। यहाँ, कौन-सा मुहावरा बदला, और यह कि दाम और नाम वही हैं।" }
+          - en: Now read it aloud. Would a mother in Lucknow say it this way? If you are not sure, ask someone who speaks Hindi at home.
+            hi: अब इसे ज़ोर से पढ़िए। क्या लखनऊ की कोई माँ ऐसे कहेगी? पक्का न हो, तो किसी ऐसे व्यक्ति से पूछिए जो घर पर हिंदी बोलता हो।
+            say_as: { read: present }
+
+  - id: apply
+    title: { en: "Approve, or send it back", hi: "मंज़ूर कीजिए, या वापस भेजिए" }
+    scenes:
+      - id: decide
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Your call on every version", hi: "हर वर्ज़न पर आपका फ़ैसला" }
+            items:
+              - { icon: badge-check, text: { en: "Approve: it says what the original says, as a local would", hi: "Approve: मूल वाली बात, स्थानीय अंदाज़ में" }, tone: do, line: 0 }
+              - { icon: notebook-pen, text: { en: "Send back, with What to change in one sentence", hi: "Send back, What to change में एक वाक्य" }, accent: { en: one sentence, hi: एक वाक्य }, tone: do, line: 1 }
+              - { icon: users, text: { en: "Approving a version you wrote yourself", hi: "अपना ही लिखा वर्ज़न मंज़ूर करना" }, tone: dont, line: 2 }
+        say:
+          - en: Then decide. Approve it when it says what the original says, the way a local would.
+            hi: फिर फ़ैसला कीजिए। Approve तब कीजिए जब यह वही कहे जो मूल कहता है, जैसे कोई स्थानीय कहेगा।
+          - en: Or send it back, and write what to change in one clear sentence, so whoever writes the next version knows exactly what to fix.
+            hi: या उसे वापस भेजिए, और What to change में एक साफ़ वाक्य लिखिए, ताकि अगला वर्ज़न लिखने वाले को ठीक-ठीक पता हो कि क्या सुधारना है।
+          - en: And if you wrote a version yourself, someone else approves it. AutoGrow X refuses a reviewer who wrote it.
+            hi: और अगर कोई वर्ज़न आपने ख़ुद लिखा, तो उसे कोई और मंज़ूर करता है। AutoGrow X लिखने वाले को ही समीक्षक नहीं बनने देता।
+            speak: { hi: "और अगर कोई वर्ज़न आपने ख़ुद लिखा, तो उसे कोई और मंज़ूर करता है। ऑटोग्रो एक्स लिखने वाले को ही समीक्षक नहीं बनने देता।" }
+      - id: measure
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "How to tell it worked · Example", hi: "कैसे पता चले कि बात बनी · उदाहरण" }
+            title: { en: "Same post, two languages, one week", hi: "एक पोस्ट, दो भाषाएँ, एक हफ़्ता" }
+            value: 14
+            label: { en: "enquiries from the Hindi version. Now compare the cost of each.", hi: "पूछताछ हिंदी वर्ज़न से। अब हर एक का ख़र्च मिलाइए।" }
+            accent: { en: the Hindi version, hi: हिंदी वर्ज़न }
+            line: 0
+            bars:
+              - { label: { en: "English version", hi: "अंग्रेज़ी वर्ज़न" }, value: 9, text: { en: "9 enquiries", hi: "9 पूछताछ" }, line: 1 }
+              - { label: { en: "Hindi version", hi: "हिंदी वर्ज़न" }, value: 14, text: { en: "14 enquiries", hi: "14 पूछताछ" }, best: true, line: 1 }
+            source: "Example numbers"
+        say:
+          - en: And to know it worked, compare two things after a week, for example with a tracked link on each version. The enquiries each one brought, and what each one cost.
+            hi: और यह जानने के लिए कि बात बनी, एक हफ़्ते बाद दो चीज़ें मिलाइए, जैसे हर वर्ज़न पर एक ट्रैक्ड लिंक लगाकर। हर वर्ज़न से कितनी पूछताछ आई, और हर एक पर कितना ख़र्च हुआ।
+          - en: In this example, the Hindi version brought fourteen enquiries to the English nine. One week is a hint, not proof, so keep watching.
+            hi: इस उदाहरण में, हिंदी वर्ज़न से चौदह पूछताछ आईं, अंग्रेज़ी से नौ। एक हफ़्ता इशारा है, सबूत नहीं, तो नज़र बनाए रखिए।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "Should the AI ask you first?", hi: "क्या AI पहले आपसे पूछे?" }, line: 0 }
+              - { text: { en: "Five levels. One choice.", hi: "पाँच लेवल। एक फ़ैसला।" }, accent: { en: One choice, hi: एक फ़ैसला }, line: 1 }
+        say:
+          - en: So far, you have approved every single thing. But should you have to?
+            hi: अब तक, आपने हर एक चीज़ ख़ुद मंज़ूर की है। पर क्या यह ज़रूरी है?
+          - en: Next, the five levels of how much your AI team may do on its own, and how to pick the right one for routine work.
+            hi: आगे, वे पाँच लेवल कि आपकी AI टीम अपने आप कितना कर सकती है, और रोज़ के काम के लिए सही लेवल कैसे चुनें।
+            speak: { hi: "आगे, वे पाँच लेवल कि आपकी ए आई टीम अपने आप कितना कर सकती है, और रोज़ के काम के लिए सही लेवल कैसे चुनें।" }

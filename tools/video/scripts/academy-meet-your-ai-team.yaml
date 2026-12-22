@@ -1,0 +1,198 @@
+format: 1
+id: academy-meet-your-ai-team
+kind: academy
+title:
+  en: "Meet your AI team, and hand over the right work"
+  hi: "अपनी AI टीम से मिलिए, और सही काम सौंपिए"
+summary:
+  en: "Who plans, who researches, who writes and who checks. How a real marketing department splits the work, the same split in AutoGrow X's AI team, and what each helper will never do on its own."
+  hi: "कौन योजना बनाता है, कौन रिसर्च करता है, कौन लिखता है और कौन जाँचता है। असली मार्केटिंग विभाग काम कैसे बाँटता है, AutoGrow X की AI टीम में वही बँटवारा, और हर हेल्पर ख़ुद से क्या कभी नहीं करता।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: michael
+icon: ai-team
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "Twenty helpers, one owner", hi: "बीस हेल्पर, एक मालिक" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Your AI team", hi: "आपकी AI टीम" }
+            lines:
+              - { text: { en: "A whole marketing department.", hi: "पूरा मार्केटिंग विभाग।" }, accent: { en: marketing department, hi: मार्केटिंग विभाग }, line: 0 }
+              - { text: { en: "No org chart in your head.", hi: "दिमाग़ में कोई ऑर्ग चार्ट नहीं।" }, line: 1 }
+              - { text: { en: "Who does what?", hi: "कौन क्या करता है?" }, accent: { en: what, hi: क्या }, line: 2 }
+        say:
+          - en: Sunrise Holidays has never had a marketing department. Now it has one, made of AI helpers.
+            hi: Sunrise Holidays के पास कभी मार्केटिंग विभाग नहीं था। अब है, AI हेल्पर्स से बना हुआ।
+          - en: The owner wants a big push for May holidays, but has never managed a team of planners, writers and analysts.
+            hi: मालिक मई की छुट्टियों के लिए बड़ा अभियान चाहता है, पर उसने कभी प्लानर, लेखक और एनालिस्ट की टीम नहीं सँभाली।
+          - en: So the first question is simple. Who does what, and what should you hand over?
+            hi: तो पहला सवाल सीधा है। कौन क्या करता है, और आपको क्या सौंपना चाहिए?
+
+  - id: concept
+    title: { en: "How a department splits the work", hi: "विभाग काम कैसे बाँटता है" }
+    scenes:
+      - id: work-flows
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One post, five pairs of hands", hi: "एक पोस्ट, पाँच जोड़ी हाथ" }
+            steps:
+              - { icon: compass, title: { en: AI CMO, hi: AI CMO }, note: { en: "Turns goals into work", hi: "लक्ष्यों को काम में बदलता है" }, line: 0 }
+              - { icon: binoculars, title: { en: Research, hi: रिसर्च }, note: { en: "Finds what is worth saying", hi: "कहने लायक बात ढूँढता है" }, line: 1 }
+              - { icon: notebook-pen, title: { en: Content creation, hi: कंटेंट बनाना }, note: { en: "Writes and reshapes", hi: "लिखता और ढालता है" }, line: 2 }
+              - { icon: shield-check, title: { en: Quality checks, hi: क्वालिटी जाँच }, note: { en: "Checks every draft", hi: "हर ड्राफ़्ट जाँचता है" }, line: 3 }
+              - { icon: badge-check, title: { en: You, hi: आप }, note: { en: "The final yes", hi: "आख़िरी हाँ" }, best: true, line: 4 }
+        say:
+          - en: Every good marketing department splits the work the same way. Someone turns goals into a plan. In AutoGrow X, that is the AI CMO.
+            hi: हर अच्छा मार्केटिंग विभाग काम एक ही तरह बाँटता है। कोई लक्ष्यों को योजना में बदलता है। AutoGrow X में यह AI CMO है।
+          - en: Research finds what is worth saying. Trends coming up, what customers search for, what competitors do.
+            hi: रिसर्च कहने लायक बात ढूँढता है। आने वाले ट्रेंड, ग्राहक क्या खोजते हैं, प्रतियोगी क्या करते हैं।
+          - en: Content creation writes the main version, then reshapes it for each channel.
+            hi: कंटेंट टीम मुख्य वर्ज़न लिखती है, फिर हर चैनल के हिसाब से उसे ढालती है।
+            say_as: { content: noun }
+          - en: Quality checks read every draft against your brand, like a demanding editor.
+            hi: क्वालिटी जाँच हर ड्राफ़्ट को आपके ब्रांड के हिसाब से पढ़ती है, एक सख़्त एडिटर की तरह।
+            say_as: { read: present }
+          - en: And you give the final yes. The one who makes the work never gets the last word on it.
+            hi: और आख़िरी हाँ आप देते हैं। जो काम बनाता है, उसे उस पर आख़िरी फ़ैसला कभी नहीं मिलता।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The rule good teams follow", hi: "अच्छी टीमों का नियम" }
+            lines:
+              - { text: { en: "The maker is never the final judge.", hi: "बनाने वाला कभी आख़िरी जज नहीं होता।" }, accent: { en: never, hi: कभी }, line: 0 }
+              - { text: { en: "Hand over the making. Keep the judging.", hi: "बनाना सौंपिए। परखना अपने पास रखिए।" }, small: true, line: 1 }
+        say:
+          - en: That is the oldest rule of a good team. A writer does not approve their own work. A second pair of eyes always does.
+            hi: यह अच्छी टीम का सबसे पुराना नियम है। लेखक अपना काम ख़ुद मंज़ूर नहीं करता। हमेशा कोई दूसरी नज़र करती है।
+          - en: AutoGrow X builds that rule in. So hand over the making, and keep the judging.
+            hi: AutoGrow X में यह नियम पहले से बना है। तो बनाना सौंपिए, और परखना अपने पास रखिए।
+
+  - id: direct
+    title: { en: "Meet the team on screen", hi: "स्क्रीन पर टीम से मिलिए" }
+    scenes:
+      - id: team-page
+        type: app
+        route: /workforce
+        caption: { en: "AI team: every helper and its job", hi: "AI team: हर हेल्पर और उसका काम" }
+        say:
+          - en: Open AI team, under AI controls. It counts the helpers at work for you, their runs and what they cost.
+            hi: AI controls में AI team खोलिए। यहाँ गिनती है कि कितने हेल्पर आपके लिए काम कर रहे हैं, उन्होंने कितना काम किया और उसका ख़र्च कितना है।
+          - en: Each card says what one helper does. The Copywriter writes only from your approved statements and confirmed facts.
+            hi: हर कार्ड बताता है कि एक हेल्पर क्या करता है। Copywriter सिर्फ़ आपके मंज़ूर बयानों और पक्के तथ्यों से लिखता है।
+          - en: The Brand guardian checks every draft before anyone approves it.
+            hi: Brand guardian हर ड्राफ़्ट को किसी की मंज़ूरी से पहले जाँचता है।
+          - en: And at the bottom, the honest part. Work that no AI helper does yet, which people still do.
+            hi: और सबसे नीचे, ईमानदार हिस्सा। वह काम जो अभी कोई AI हेल्पर नहीं करता, जिसे लोग ही करते हैं।
+        steps:
+          - { do: ring, target: { text: AI helpers in use }, line: 0 }
+          - { do: scroll, target: { text: Copywriter, exact: true } }
+          - { do: ring, target: { text: "Writes the main version of each piece" }, line: 1 }
+          - { do: scroll, target: { text: Brand guardian, exact: true } }
+          - { do: ring, target: { text: "Checks every draft against your brand guidelines" }, line: 2 }
+          - { do: scroll, target: { text: Still done by people } }
+          - { do: ring, target: { text: Still done by people }, line: 3 }
+      - id: delegate-well
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Hand over an outcome, not a chore", hi: "काम नहीं, नतीजा सौंपिए" }
+            left:
+              label: { en: A chore, hi: एक काम }
+              text: { en: "“Write a post about Goa.”", hi: "“गोवा पर एक पोस्ट लिखो।”" }
+              note: { en: "You get a post. Maybe the wrong one.", hi: "पोस्ट मिलेगी। शायद ग़लत वाली।" }
+              line: 0
+            right:
+              label: { en: An outcome, hi: एक नतीजा }
+              text: { en: "“Fill our May Goa trips for families. 12 seats left. Our promise: no hidden costs.”", hi: "“परिवारों के लिए मई की गोवा यात्राएँ भरनी हैं। 12 सीटें बाक़ी। हमारा वादा: कोई छिपा ख़र्च नहीं।”" }
+              accent: { en: 12 seats left, hi: 12 सीटें बाक़ी }
+              note: { en: "The team plans, writes and checks toward it", hi: "टीम उसी के लिए योजना, लेखन और जाँच करती है" }
+              line: 1
+            verdict: { text: { en: "The goal travels through the whole team", hi: "लक्ष्य पूरी टीम तक पहुँचता है" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: You do not need to give each helper its orders. Asking for a post about Goa gets you a post. Maybe not the one you need.
+            hi: आपको हर हेल्पर को अलग से आदेश देने की ज़रूरत नहीं। गोवा पर पोस्ट माँगेंगे तो पोस्ट मिल जाएगी। शायद वह नहीं जो आपको चाहिए।
+          - en: Hand over an outcome instead. Fill the May Goa trips for families, twelve seats left, with the promise you always keep.
+            hi: इसकी जगह नतीजा सौंपिए। परिवारों के लिए मई की गोवा यात्राएँ भरनी हैं, बारह सीटें बाक़ी, और वह वादा जो आप हमेशा निभाते हैं।
+          - en: Now the planner, the writers and the checkers all work toward the same thing.
+            hi: अब प्लानर, लेखक और जाँचने वाले, सब एक ही चीज़ की ओर काम करते हैं।
+
+  - id: evaluate
+    title: { en: "Know each helper's limits", hi: "हर हेल्पर की सीमा जानिए" }
+    scenes:
+      - id: limits
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What the helpers will not do alone", hi: "हेल्पर अकेले क्या नहीं करते" }
+            items:
+              - { icon: notebook-pen, text: { en: "Copywriter: no facts you have not confirmed", hi: "Copywriter: बिना पक्के तथ्य कुछ नहीं" }, tone: do, line: 0 }
+              - { icon: megaphone, text: { en: "Social writer: no new promises", hi: "Social writer: कोई नया वादा नहीं" }, accent: { en: no new promises, hi: कोई नया वादा नहीं }, tone: do, line: 1 }
+              - { icon: message-circle, text: { en: "Sales assistant: hands unsure chats to a person", hi: "Sales assistant: पक्का न हो तो चैट इंसान को" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "A helper marked Draft is not switched on yet", hi: "Draft लिखा हेल्पर अभी चालू नहीं है" }, tone: dont, line: 3 }
+        say:
+          - en: Read each helper's card the way you would read a job description. The Copywriter does not use facts you have not confirmed.
+            hi: हर हेल्पर का कार्ड वैसे पढ़िए जैसे नौकरी का विवरण पढ़ते हैं। Copywriter ऐसे तथ्य इस्तेमाल नहीं करता जिनकी आपने पुष्टि न की हो।
+            say_as: { read: present, use: verb }
+          - en: The Social writer reshapes a post for each channel without adding new promises.
+            hi: Social writer हर चैनल के लिए पोस्ट को ढालता है, बिना कोई नया वादा जोड़े।
+          - en: The Sales assistant answers WhatsApp chats from your catalog only, and hands over to a person whenever it is not sure.
+            hi: Sales assistant वॉट्सऐप चैट का जवाब सिर्फ़ आपके कैटलॉग से देता है, और जब भी पक्का न हो, चैट किसी इंसान को सौंप देता है।
+          - en: And a helper marked Draft has not been switched on yet. Do not count on it.
+            hi: और जिस हेल्पर पर Draft लिखा है, वह अभी चालू नहीं हुआ। उस पर भरोसा मत कीजिए।
+      - id: runs
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“They read, plan and draft. Nothing goes out until it passes your pauses, AI permissions and rules.”", hi: "“वे पढ़ते हैं, योजना बनाते हैं और ड्राफ़्ट करते हैं। आपके पॉज़, AI अनुमतियों और नियमों से गुज़रे बिना कुछ बाहर नहीं जाता।”" }
+            accent: { en: Nothing goes out, hi: कुछ बाहर नहीं जाता }
+            who: AutoGrow X
+            role: { en: "The AI team page", hi: "AI team पेज" }
+            source: "AutoGrow X, AI team page"
+            line: 0
+        say:
+          - en: The page says it plainly. Nothing goes out until it passes your pauses, AI permissions and rules. And each helper's runs are listed, with what it did and what it cost.
+            hi: पेज साफ़ कहता है। आपके पॉज़, AI अनुमतियों और नियमों से गुज़रे बिना कुछ बाहर नहीं जाता। और हर हेल्पर के रन की सूची होती है, कि उसने क्या किया और कितना ख़र्च हुआ।
+          - en: If a helper keeps getting sent back, that tells you what it needs. Usually, better facts and clearer rules from you.
+            hi: अगर किसी हेल्पर का काम बार-बार वापस भेजना पड़े, तो पता चलता है उसे क्या चाहिए। अक्सर, आपसे बेहतर तथ्य और साफ़ नियम।
+
+  - id: apply
+    title: { en: "Your first hand-over", hi: "आपका पहला काम सौंपना" }
+    scenes:
+      - id: handover
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Delegate like a director", hi: "डायरेक्टर की तरह सौंपिए" }
+            steps:
+              - { icon: target, title: { en: Name the outcome, hi: नतीजा बताइए }, note: { en: "And the date", hi: "और तारीख़" }, line: 0 }
+              - { icon: key, title: { en: Give the facts, hi: तथ्य दीजिए }, note: { en: "Prices, seats, promises", hi: "दाम, सीटें, वादे" }, line: 0 }
+              - { icon: list-checks, title: { en: Read the checks, hi: जाँच पढ़िए }, note: { en: "Before you approve", hi: "मंज़ूरी से पहले" }, line: 1 }
+              - { icon: trending-up, title: { en: Judge by results, hi: नतीजों से परखिए }, note: { en: "Not by volume", hi: "मात्रा से नहीं" }, best: true, line: 2 }
+        say:
+          - en: Your first hand-over has four parts. Name the outcome and its date, and give the facts the writers may use.
+            hi: पहली बार काम सौंपने के चार हिस्से हैं। नतीजा और उसकी तारीख़ बताइए, और वे तथ्य दीजिए जिनका लेखक इस्तेमाल कर सकें।
+            say_as: { use: verb }
+          - en: Read what the quality checks found before you approve.
+            hi: मंज़ूरी देने से पहले पढ़िए कि क्वालिटी जाँच में क्या मिला।
+            say_as: { read: present }
+          - en: And judge the team by results against your goal, never by how much it made. Next, we will brief the AI in our own words.
+            hi: और टीम को अपने लक्ष्य के सामने नतीजों से परखिए, इस बात से नहीं कि उसने कितना बनाया। आगे, हम अपने शब्दों में AI को ब्रीफ़ देंगे।

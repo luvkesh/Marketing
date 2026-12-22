@@ -1,0 +1,256 @@
+format: 1
+id: academy-sum-up-unread-chats
+kind: academy
+title:
+  en: "Forty messages by 9 a.m.: let AI sort them, and never miss the angry one"
+  hi: "सुबह 9 बजे तक चालीस मैसेज: AI से छँटवाइए, और नाराज़ ग्राहक को कभी मत चूकिए"
+summary:
+  en: "A good summary of customer messages is a sorted list, not a paragraph. Learn the triage order, how to tell AI what must reach a person untouched, and how AutoGrow X's Inbox and community manager do it."
+  hi: "ग्राहकों के मैसेज का अच्छा सार एक छँटी हुई सूची होता है, कोई पैराग्राफ़ नहीं। जानिए छँटाई का क्रम, AI को कैसे बताएँ कि क्या बिना छेड़े किसी व्यक्ति तक पहुँचे, और AutoGrow X का Inbox और कम्युनिटी मैनेजर यह कैसे करते हैं।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: heart
+icon: inbox
+sources:
+  - { title: "AutoGrow X product behaviour: Inbox sorting rules, Comments & messages community manager (AI suggestions), WhatsApp sales assistant", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "The one message in forty", hi: "चालीस में वह एक मैसेज" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Sunrise Holidays, Monday 9 a.m. (example)", hi: "Sunrise Holidays, सोमवार सुबह 9 बजे (उदाहरण)" }
+            title: { en: "Waiting since the weekend", hi: "वीकेंड से इंतज़ार में" }
+            value: 40
+            label: { en: "comments, WhatsApp messages and reviews", hi: "कमेंट, WhatsApp मैसेज और रिव्यू" }
+            line: 0
+            bars:
+              - { label: { en: "Thanks and likes", hi: "धन्यवाद और तारीफ़" }, value: 22, text: { en: "22", hi: "22" }, line: 1 }
+              - { label: { en: "Questions", hi: "सवाल" }, value: 14, text: { en: "14", hi: "14" }, line: 1 }
+              - { label: { en: "Complaints", hi: "शिकायतें" }, value: 3, text: { en: "3", hi: "3" }, line: 1 }
+              - { label: { en: "A stranded family", hi: "फँसा हुआ एक परिवार" }, value: 1, text: { en: "1", hi: "1" }, best: true, line: 2 }
+            source: "Example numbers"
+        say:
+          - en: Monday, nine in the morning. Forty comments, WhatsApp messages and reviews have piled up since Saturday. Example numbers, a very real morning.
+            hi: सोमवार, सुबह नौ बजे। शनिवार से चालीस कमेंट, WhatsApp मैसेज और रिव्यू जमा हो गए हैं। उदाहरण के आँकड़े, पर सुबह बिल्कुल असली।
+          - en: Most are thanks and simple questions. Three are complaints.
+            hi: ज़्यादातर धन्यवाद और आसान सवाल हैं। तीन शिकायतें हैं।
+          - en: And one is a family stranded at an airport, whose transfer never came. If a summary hides that one, it has failed, however neat it looks.
+            hi: और एक मैसेज एक ऐसे परिवार का है जो एयरपोर्ट पर फँसा है, क्योंकि उनकी गाड़ी आई ही नहीं। अगर सार उस एक को छिपा दे, तो वह नाकाम है, चाहे कितना भी साफ़-सुथरा दिखे।
+      - id: paragraph-vs-list
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two kinds of summary", hi: "दो तरह के सार" }
+            left:
+              label: { en: A paragraph, hi: एक पैराग्राफ़ }
+              text: { en: "“Customers are mostly happy. A few had questions about prices and one had a transfer issue.”", hi: "“ग्राहक ज़्यादातर ख़ुश हैं। कुछ के दाम पर सवाल थे और एक को गाड़ी की दिक़्क़त थी।”" }
+              note: { en: "The emergency became “an issue”", hi: "इमरजेंसी बन गई “एक दिक़्क़त”" }
+              line: 0
+            right:
+              label: { en: A sorted list, hi: छँटी हुई सूची }
+              text: { en: "Needs a person: 1, quoted in full. Complaints: 3. Questions: 14. Praise: 22.", hi: "व्यक्ति चाहिए: 1, पूरा शब्दशः। शिकायतें: 3। सवाल: 14। तारीफ़: 22।" }
+              accent: { en: quoted in full, hi: पूरा शब्दशः }
+              line: 1
+            verdict: { text: { en: "Sort first. Summarise the rest.", hi: "पहले छाँटिए। बाक़ी का सार बनाइए।" }, line: 2 }
+            source: "Example summaries"
+        say:
+          - en: Here is the trap. A paragraph summary sounds calm. Customers are mostly happy, and one had a transfer issue. The emergency has become an issue.
+            hi: यही जाल है। पैराग्राफ़ वाला सार शांत लगता है। ग्राहक ज़्यादातर ख़ुश हैं, और एक को गाड़ी की दिक़्क़त थी। इमरजेंसी बन गई एक दिक़्क़त।
+          - en: A sorted list puts the one that needs a person first, in the customer's own words, then counts the rest.
+            hi: छँटी हुई सूची उस मैसेज को सबसे ऊपर रखती है जिसे किसी व्यक्ति की ज़रूरत है, ग्राहक के अपने शब्दों में, फिर बाक़ियों को गिनती है।
+          - en: So the rule is simple. Sort first. Summarise only the rest.
+            hi: तो नियम सीधा है। पहले छाँटिए। सार सिर्फ़ बाक़ियों का।
+
+  - id: concept
+    title: { en: "The triage order", hi: "छँटाई का क्रम" }
+    scenes:
+      - id: order
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Most urgent first", hi: "सबसे ज़रूरी सबसे पहले" }
+            steps:
+              - { icon: bell, title: { en: Needs a person, hi: व्यक्ति चाहिए }, note: { en: "Legal, press, safety, refunds", hi: "क़ानूनी, प्रेस, सुरक्षा, रिफ़ंड" }, best: true, line: 0 }
+              - { icon: message-circle, title: { en: Complaints, hi: शिकायतें }, note: { en: "Someone unhappy", hi: "कोई नाराज़" }, line: 1 }
+              - { icon: lightbulb, title: { en: Questions, hi: सवाल }, note: { en: "A sale may wait", hi: "शायद बिक्री इंतज़ार में" }, line: 1 }
+              - { icon: star, title: { en: The rest, hi: बाक़ी }, note: { en: "Thanks, praise", hi: "धन्यवाद, तारीफ़" }, line: 2 }
+        say:
+          - en: Customer service teams call this triage. First, anything a person must handle. Legal threats, the press, safety, refunds and money owed.
+            hi: कस्टमर सर्विस टीमें इसे ट्राइएज कहती हैं, यानी छँटाई। सबसे पहले वह सब जो किसी व्यक्ति को ही सँभालना चाहिए। क़ानूनी धमकी, प्रेस, सुरक्षा, रिफ़ंड और बकाया पैसा।
+          - en: Then complaints, because an unhappy customer gets angrier with time. Then questions, because a sale may be waiting behind one.
+            hi: फिर शिकायतें, क्योंकि नाराज़ ग्राहक समय के साथ और नाराज़ होता है। फिर सवाल, क्योंकि किसी सवाल के पीछे बिक्री इंतज़ार कर रही हो सकती है।
+          - en: And last, the thanks and praise. Lovely to read, and safe to answer later.
+            say_as: { read: present }
+            hi: और आख़िर में धन्यवाद और तारीफ़। पढ़ने में अच्छे, और बाद में जवाब देने में कोई ख़तरा नहीं।
+      - id: inbox-page
+        type: app
+        route: /inbox
+        caption: { en: "Inbox: everything waiting, most urgent first", hi: "Inbox: सब कुछ जो इंतज़ार में है, सबसे ज़रूरी पहले" }
+        say:
+          - en: AutoGrow X's Inbox already works this way. Comments, WhatsApp messages, reviews and community threads, in one place, most urgent first.
+            speak: { hi: "ऑटोग्रो एक्स का Inbox पहले से इसी तरह काम करता है। कमेंट, WhatsApp मैसेज, रिव्यू और कम्युनिटी थ्रेड, एक जगह, सबसे ज़रूरी पहले।" }
+            hi: AutoGrow X का Inbox पहले से इसी तरह काम करता है। कमेंट, WhatsApp मैसेज, रिव्यू और कम्युनिटी थ्रेड, एक जगह, सबसे ज़रूरी पहले।
+          - en: Open How the inbox is sorted. Needs a person comes first, then complaints, then questions, then the rest.
+            hi: How the inbox is sorted खोलिए। Needs a person सबसे पहले, फिर शिकायतें, फिर सवाल, फिर बाक़ी।
+          - en: And one link shows only what needs a person. On a busy Monday, that is the first thing to open.
+            hi: और एक लिंक सिर्फ़ वह दिखाता है जिसे किसी व्यक्ति की ज़रूरत है। व्यस्त सोमवार को सबसे पहले यही खोलिए।
+        steps:
+          - { do: ring, target: { text: "most urgent first" }, line: 0 }
+          - { do: click, target: { text: How the inbox is sorted, exact: true }, line: 1 }
+          - { do: ring, target: { text: "Needs a person comes first" }, line: 1 }
+          - { do: ring, target: { text: "Only what needs a person" }, line: 2 }
+
+  - id: direct
+    title: { en: "Tell the AI what it must not touch", hi: "AI को बताइए कि किसे छूना नहीं है" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask for a summary", hi: "सार माँगने के दो तरीक़े" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“Summarise my messages.”", hi: "“मेरे मैसेज का सार बताओ।”" }
+              note: { en: "It decides what matters", hi: "क्या ज़रूरी है, यह वह तय करता है" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“Sort what is waiting into: needs a person, complaint, question, praise, spam. Quote every needs-a-person message in full. Count the rest. Promise nothing.”", hi: "“जो इंतज़ार में है, उसे छाँटो: व्यक्ति चाहिए, शिकायत, सवाल, तारीफ़, स्पैम। व्यक्ति चाहिए वाले हर मैसेज को पूरा शब्दशः दिखाओ। बाक़ी गिनो। कोई वादा मत करो।”" }
+              accent: { en: Quote every needs-a-person message in full, hi: पूरा शब्दशः दिखाओ }
+              line: 1
+            verdict: { text: { en: "Groups, order, untouched, counts", hi: "समूह, क्रम, बिना छेड़े, गिनती" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Summarise my messages lets the AI decide what matters. That is the one decision you should keep.
+            speak: { hi: "मेरे मैसेज का सार बताओ, कहने से तय करने का काम ए आई पर आ जाता है कि क्या ज़रूरी है। यही वह फ़ैसला है जो आपको अपने पास रखना चाहिए।" }
+            hi: मेरे मैसेज का सार बताओ, कहने से तय करने का काम AI पर आ जाता है कि क्या ज़रूरी है। यही वह फ़ैसला है जो आपको अपने पास रखना चाहिए।
+          - en: The directed version names the groups and their order, asks for every message that needs a person in full, untouched, and counts the rest.
+            hi: साफ़ दिशा वाला वर्ज़न समूह और उनका क्रम बताता है, व्यक्ति चाहिए वाला हर मैसेज पूरा और बिना छेड़े माँगता है, और बाक़ियों को गिनता है।
+          - en: And it says promise nothing. A summary is for you to read, not a reply to the customer.
+            say_as: { read: present }
+            hi: और यह कहता है, कोई वादा मत करो। सार आपके पढ़ने के लिए है, ग्राहक को जवाब नहीं।
+      - id: community-ai
+        type: app
+        route: /community
+        caption: { en: "Comments & messages: the community manager", hi: "Comments & messages: कम्युनिटी मैनेजर" }
+        say:
+          - en: In AutoGrow X, that brief is already built in. On Comments and messages, the community manager suggests a category for each new comment and drafts a reply.
+            speak: { hi: "ऑटोग्रो एक्स में यह ब्रीफ़ पहले से बना हुआ है। Comments and messages पर कम्युनिटी मैनेजर हर नए कमेंट के लिए एक श्रेणी सुझाता है और जवाब का ड्राफ़्ट बनाता है।" }
+            hi: AutoGrow X में यह ब्रीफ़ पहले से बना हुआ है। Comments and messages पर कम्युनिटी मैनेजर हर नए कमेंट के लिए एक श्रेणी सुझाता है और जवाब का ड्राफ़्ट बनाता है।
+          - en: Open What the AI may see and do. Comments a rule sent to a person are never given to it. And it cannot dismiss, handle or answer anything.
+            speak: { hi: "What the ए आई may see and do खोलिए। जो कमेंट किसी नियम ने व्यक्ति को भेज दिए, वे उसे कभी दिए ही नहीं जाते। और वह किसी को हटा, निपटा या जवाब नहीं दे सकता।" }
+            hi: What the AI may see and do खोलिए। जो कमेंट किसी नियम ने व्यक्ति को भेज दिए, वे उसे कभी दिए ही नहीं जाते। और वह किसी को हटा, निपटा या जवाब नहीं दे सकता।
+          - en: The button that starts it is Suggest categories and replies. In a lesson we only look. Pressing it runs the AI on real comments.
+            speak: { hi: "इसे शुरू करने वाला बटन है Suggest categories and replies। इस पाठ में हम सिर्फ़ देखते हैं। इसे दबाने से ए आई असली कमेंट पर चलता है।" }
+            hi: इसे शुरू करने वाला बटन है Suggest categories and replies। इस पाठ में हम सिर्फ़ देखते हैं। इसे दबाने से AI असली कमेंट पर चलता है।
+        steps:
+          - { do: ring, target: { text: "Suggests a category and drafts a reply" }, line: 0 }
+          - { do: click, target: { text: What the AI may see and do, exact: true }, line: 1 }
+          - { do: ring, target: { text: "Comments a rule sent to a person are never given to it" }, line: 1 }
+          - { do: ring, target: { role: button, name: Suggest categories and replies }, line: 2 }
+
+  - id: evaluate
+    title: { en: "Check the sorting, not the summary", hi: "सार नहीं, छँटाई जाँचिए" }
+    scenes:
+      - id: sorted
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Example: what the AI team suggested", hi: "उदाहरण: AI टीम ने क्या सुझाया" }
+            items:
+              - { icon: bell, text: { en: "Escalate: “Stuck at Goa airport, no driver, two kids”", hi: "व्यक्ति को: “गोवा एयरपोर्ट पर फँसे हैं, ड्राइवर नहीं, दो बच्चे”" }, accent: { en: Escalate, hi: व्यक्ति को }, tone: do, line: 0 }
+              - { icon: message-circle, text: { en: "Complaint: “Hotel room was not as shown”", hi: "शिकायत: “होटल का कमरा वैसा नहीं था जैसा दिखाया”" }, tone: do, line: 1 }
+              - { icon: lightbulb, text: { en: "Question: “Is Coorg good in June?”", hi: "सवाल: “क्या जून में कूर्ग अच्छा है?”" }, tone: do, line: 2 }
+              - { icon: star, text: { en: "Praise: “Best trip ever, thank you!”", hi: "तारीफ़: “अब तक की सबसे अच्छी यात्रा, धन्यवाद!”" }, tone: do, line: 2 }
+        say:
+          - en: Here is an example of what comes back. The stranded family is marked escalate, in their own words. The community manager's rule is, when in doubt, escalate.
+            hi: यह रहा उदाहरण कि क्या वापस आता है। फँसे हुए परिवार को व्यक्ति को भेजने वाला निशान मिला है, उन्हीं के शब्दों में। कम्युनिटी मैनेजर का नियम है, शक हो तो व्यक्ति को भेजो।
+          - en: The hotel room is a complaint. A reply can apologise and offer help, but a person decides what to put right.
+            hi: होटल का कमरा एक शिकायत है। जवाब माफ़ी माँग सकता है और मदद की पेशकश कर सकता है, पर क्या ठीक करना है, यह व्यक्ति तय करता है।
+          - en: The question and the praise get drafted replies, ready for you to edit and send.
+            hi: सवाल और तारीफ़ के लिए जवाब के ड्राफ़्ट बने हैं, आपके बदलने और भेजने के लिए तैयार।
+      - id: never-sends
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "It never sends anything: you edit a suggested reply and send it yourself.", hi: "यह कभी कुछ नहीं भेजता: आप सुझाए गए जवाब को बदलते हैं और ख़ुद भेजते हैं।" }
+            accent: { en: send it yourself, hi: ख़ुद भेजते हैं }
+            who: "AutoGrow X"
+            role: { en: "Comments & messages, the community manager", hi: "Comments & messages, कम्युनिटी मैनेजर" }
+            source: "AutoGrow X, Comments & messages page"
+            line: 0
+        say:
+          - en: And the page makes one promise in plain words. It never sends anything. You edit a suggested reply and send it yourself.
+            hi: और पेज सीधे शब्दों में एक वादा करता है। यह कभी कुछ नहीं भेजता। आप सुझाए गए जवाब को बदलते हैं और ख़ुद भेजते हैं।
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Three checks every morning", hi: "हर सुबह तीन जाँच" }
+            items:
+              - { icon: search, text: { en: "Read every “needs a person” item yourself", hi: "हर “व्यक्ति चाहिए” मैसेज ख़ुद पढ़िए" }, accent: { en: yourself, hi: ख़ुद }, tone: do, line: 0 }
+              - { icon: list-checks, text: { en: "Skim the praise for a hidden complaint", hi: "तारीफ़ में छिपी शिकायत ढूँढिए" }, tone: do, line: 1 }
+              - { icon: circle-pause, text: { en: "Trusting a count you did not check", hi: "बिना जाँची गिनती पर भरोसा" }, tone: dont, line: 2 }
+        say:
+          - en: Every morning, three checks. Read each needs-a-person item yourself. Those are never for the AI to settle.
+            say_as: { read: present }
+            speak: { hi: "हर सुबह, तीन जाँच। व्यक्ति चाहिए वाला हर मैसेज ख़ुद पढ़िए। उन्हें निपटाना कभी ए आई का काम नहीं।" }
+            hi: हर सुबह, तीन जाँच। व्यक्ति चाहिए वाला हर मैसेज ख़ुद पढ़िए। उन्हें निपटाना कभी AI का काम नहीं।
+          - en: Skim the praise for a hidden complaint. Great trip, but the hotel was dirty, is both.
+            hi: तारीफ़ में कोई छिपी शिकायत ढूँढिए। यात्रा शानदार थी, पर होटल गंदा था, यह दोनों है।
+          - en: And trust the counts the Inbox works out in code, not a total an AI typed into a paragraph.
+            speak: { hi: "और Inbox की उन गिनतियों पर भरोसा कीजिए जो कोड से निकलती हैं, उस कुल पर नहीं जो ए आई ने किसी पैराग्राफ़ में लिख दिया।" }
+            hi: और Inbox की उन गिनतियों पर भरोसा कीजिए जो कोड से निकलती हैं, उस कुल पर नहीं जो AI ने किसी पैराग्राफ़ में लिख दिया।
+
+  - id: apply
+    title: { en: "Your ten-minute morning", hi: "आपकी दस मिनट की सुबह" }
+    scenes:
+      - id: routine
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The morning routine", hi: "सुबह की दिनचर्या" }
+            steps:
+              - { icon: bell, title: { en: "Needs a person", hi: "Needs a person" }, note: { en: "Open it first", hi: "सबसे पहले खोलिए" }, best: true, line: 0 }
+              - { icon: message-circle, title: { en: "Complaints", hi: "शिकायतें" }, note: { en: "Answer before noon", hi: "दोपहर से पहले जवाब" }, line: 1 }
+              - { icon: sparkles, title: { en: "AI drafts", hi: "AI के ड्राफ़्ट" }, note: { en: "Edit and send", hi: "बदलिए और भेजिए" }, line: 1 }
+              - { icon: trending-up, title: { en: "Waiting count", hi: "इंतज़ार की गिनती" }, note: { en: "Lower by evening", hi: "शाम तक कम" }, line: 2 }
+        say:
+          - en: So here is your morning. Open Only what needs a person first, and handle each one yourself.
+            hi: तो यह रही आपकी सुबह। सबसे पहले Only what needs a person खोलिए, और हर एक को ख़ुद सँभालिए।
+          - en: Then answer complaints before noon, and use the AI's drafts for the questions and thanks, edited by you.
+            say_as: { use: verb }
+            speak: { hi: "फिर दोपहर से पहले शिकायतों का जवाब दीजिए, और सवालों व धन्यवाद के लिए ए आई के ड्राफ़्ट इस्तेमाल कीजिए, आपके बदलावों के साथ।" }
+            hi: फिर दोपहर से पहले शिकायतों का जवाब दीजिए, और सवालों व धन्यवाद के लिए AI के ड्राफ़्ट इस्तेमाल कीजिए, आपके बदलावों के साथ।
+          - en: To know it is working, watch the count at the top of the Inbox. Nothing needing a person should still be waiting by evening.
+            hi: काम ठीक चल रहा है, यह जानने के लिए Inbox के ऊपर की गिनती देखिए। शाम तक ऐसा कुछ इंतज़ार में नहीं रहना चाहिए जिसे व्यक्ति की ज़रूरत हो।
+      - id: teaser
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "Sort first.", hi: "पहले छाँटिए।" }, line: 0 }
+              - { text: { en: "Never summarise the emergency.", hi: "इमरजेंसी का सार कभी नहीं।" }, accent: { en: Never, hi: कभी नहीं }, line: 0 }
+              - { text: { en: "Next: the AI's reply is ready. Three things to check before it goes out as you", hi: "आगे: AI का जवाब तैयार है। आपके नाम से जाने से पहले तीन जाँच" }, small: true, line: 1 }
+        say:
+          - en: Sort first. Never summarise the emergency.
+            hi: पहले छाँटिए। इमरजेंसी का सार कभी नहीं।
+          - en: Next, the AI has drafted a reply in seconds. Learn the three things to check before it goes out in your name.
+            speak: { hi: "अगले पाठ में, ए आई ने कुछ ही सेकंड में जवाब का ड्राफ़्ट बना दिया है। जानिए वे तीन बातें जो आपके नाम से जाने से पहले जाँचनी हैं।" }
+            hi: अगले पाठ में, AI ने कुछ ही सेकंड में जवाब का ड्राफ़्ट बना दिया है। जानिए वे तीन बातें जो आपके नाम से जाने से पहले जाँचनी हैं।

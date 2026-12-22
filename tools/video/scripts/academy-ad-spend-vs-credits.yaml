@@ -1,0 +1,278 @@
+format: 1
+id: academy-ad-spend-vs-credits
+kind: academy
+title:
+  en: "Two meters: ad spend and AutoGrow X credits"
+  hi: "दो मीटर: ऐड ख़र्च और AutoGrow X क्रेडिट"
+summary:
+  en: "Where your ad money goes and where your credits go, what a credit buys, the safety limits on AI cost, how to ask your AI team to explain the difference, and why mixing the two makes your numbers lie."
+  hi: "आपका ऐड का पैसा कहाँ जाता है और आपके क्रेडिट कहाँ, एक क्रेडिट से क्या मिलता है, AI ख़र्च की सुरक्षा सीमाएँ, अपनी AI टीम से फ़र्क़ कैसे समझें, और दोनों को मिलाने से आपके आँकड़े झूठ क्यों बोलते हैं।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: aoede
+icon: coins
+sources:
+  - { title: "AutoGrow X pricing: plans, credit packs and what credits buy (marketing.aertrip.com, price list v1, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "Which bill is which?", hi: "कौन-सा बिल किसका?" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Money in AutoGrow X", hi: "AutoGrow X में पैसा" }
+            lines:
+              - { text: { en: "₹50,000 on ads.", hi: "ऐड पर ₹50,000।" }, line: 0 }
+              - { text: { en: "₹5,999 for the plan.", hi: "प्लान के ₹5,999।" }, line: 0 }
+              - { text: { en: "Add them up, and your numbers lie.", hi: "जोड़ दिया, तो आँकड़े झूठ बोलेंगे।" }, accent: { en: your numbers lie, hi: आँकड़े झूठ }, line: 1 }
+        say:
+          - en: Fifty thousand rupees on ads this month. Five thousand nine hundred and ninety nine for the AutoGrow X plan.
+            hi: इस महीने ऐड पर पचास हज़ार रुपये। AutoGrow X प्लान के पाँच हज़ार नौ सौ निन्यानवे।
+            speak: { hi: "इस महीने ऐड पर पचास हज़ार रुपये। ऑटोग्रो एक्स प्लान के पाँच हज़ार नौ सौ निन्यानवे।" }
+          - en: Most owners add them up and call it marketing cost. That one habit makes every return you calculate wrong.
+            hi: ज़्यादातर मालिक इन्हें जोड़कर मार्केटिंग का ख़र्च कह देते हैं। यही एक आदत आपके हर रिटर्न के हिसाब को ग़लत कर देती है।
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays' month", hi: "Sunrise Holidays का महीना" }
+            steps:
+              - { icon: megaphone, title: { en: "₹50,000 ad budget", hi: "₹50,000 ऐड बजट" }, note: { en: "Google and Meta", hi: "गूगल और मेटा" }, line: 0 }
+              - { icon: rocket, title: { en: "Growth plan", hi: "Growth प्लान" }, note: { en: "₹5,999 a month, before GST", hi: "₹5,999 हर महीने, GST से पहले" }, line: 1 }
+              - { icon: coins, title: { en: "6,500 credits", hi: "6,500 क्रेडिट" }, note: { en: "For the AI team's work", hi: "AI टीम के काम के लिए" }, best: true, line: 1 }
+            source: "AutoGrow X price list v1; example ad budget"
+        say:
+          - en: Sunrise Holidays has an example ad budget of fifty thousand rupees for Google and Meta.
+            hi: Sunrise Holidays का उदाहरण वाला ऐड बजट गूगल और मेटा के लिए पचास हज़ार रुपये का है।
+          - en: And it is on AutoGrow X's Growth plan, five thousand nine hundred and ninety nine rupees a month before GST, with six thousand five hundred credits.
+            hi: और वह AutoGrow X के Growth प्लान पर है, हर महीने पाँच हज़ार नौ सौ निन्यानवे रुपये GST से पहले, छह हज़ार पाँच सौ क्रेडिट के साथ।
+            speak: { hi: "और वह ऑटोग्रो एक्स के Growth प्लान पर है, हर महीने पाँच हज़ार नौ सौ निन्यानवे रुपये GST से पहले, छह हज़ार पाँच सौ क्रेडिट के साथ।" }
+
+  - id: concept
+    title: { en: "Two meters, two jobs", hi: "दो मीटर, दो काम" }
+    scenes:
+      - id: two-meters
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two meters, never one", hi: "दो मीटर, कभी एक नहीं" }
+            left:
+              label: { en: Ad spend, hi: ऐड ख़र्च }
+              text: { en: "Buys people's attention on Google and Meta. Paid to them directly. Held by your Budgets.", hi: "गूगल और मेटा पर लोगों का ध्यान ख़रीदता है। सीधे उन्हें दिया जाता है। आपके Budgets में बँधा।" }
+              note: { en: "Judged by bookings", hi: "बुकिंग से परखा जाता है" }
+              line: 0
+            right:
+              label: { en: AutoGrow X credits, hi: AutoGrow X क्रेडिट }
+              text: { en: "Pay for the AI team's work: posts, pictures, replies, plans and research.", hi: "AI टीम के काम का भुगतान: पोस्ट, तस्वीरें, जवाब, प्लान और रिसर्च।" }
+              accent: { en: the AI team's work, hi: AI टीम के काम }
+              note: { en: "Judged by work done", hi: "किए गए काम से परखे जाते हैं" }
+              line: 1
+            verdict: { text: { en: "Attention versus work", hi: "ध्यान बनाम काम" }, line: 2 }
+        say:
+          - en: Ad spend buys people's attention on Google and Meta. It is paid to them, and your Budgets hold it.
+            hi: ऐड ख़र्च गूगल और मेटा पर लोगों का ध्यान ख़रीदता है। यह उन्हें दिया जाता है, और आपके Budgets इसे बाँधकर रखते हैं।
+          - en: Credits pay for your AI team's work. Writing posts, making pictures, replying to customers, plans and research.
+            hi: क्रेडिट आपकी AI टीम के काम का भुगतान करते हैं। पोस्ट लिखना, तस्वीरें बनाना, ग्राहकों को जवाब देना, प्लान और रिसर्च।
+            speak: { hi: "क्रेडिट आपकी ए आई टीम के काम का भुगतान करते हैं। पोस्ट लिखना, तस्वीरें बनाना, ग्राहकों को जवाब देना, प्लान और रिसर्च।" }
+          - en: One buys attention. The other buys work. They answer different questions.
+            hi: एक ध्यान ख़रीदता है। दूसरा काम। दोनों अलग सवालों के जवाब हैं।
+      - id: nothing-added
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: autogrowx
+            text: { en: "“Ad spend and WhatsApp message fees are paid by you to Google and Meta directly, with nothing added by us.”", hi: "“ऐड ख़र्च और व्हाट्सऐप मैसेज की फ़ीस आप सीधे गूगल और मेटा को देते हैं, हमारी ओर से कुछ नहीं जोड़ा जाता।”" }
+            accent: { en: with nothing added by us, hi: हमारी ओर से कुछ नहीं जोड़ा जाता }
+            who: AutoGrow X
+            role: { en: Pricing, hi: Pricing }
+            source: "AutoGrow X pricing, read 22 Dec 2026"
+            line: 0
+        say:
+          - en: AutoGrow X's pricing says it plainly. Ad spend and WhatsApp message fees are paid by you to Google and Meta directly, with nothing added by us.
+            hi: AutoGrow X की प्राइसिंग इसे साफ़ कहती है। ऐड ख़र्च और व्हाट्सऐप मैसेज की फ़ीस आप सीधे गूगल और मेटा को देते हैं, हमारी ओर से कुछ नहीं जोड़ा जाता।
+            speak: { hi: "ऑटोग्रो एक्स की प्राइसिंग इसे साफ़ कहती है। ऐड ख़र्च और व्हाट्सऐप मैसेज की फ़ीस आप सीधे गूगल और मेटा को देते हैं, हमारी ओर से कुछ नहीं जोड़ा जाता।" }
+          - en: So every rupee of ad spend goes to the platform. Your credits never pay for an ad.
+            hi: यानी ऐड ख़र्च का हर रुपया प्लेटफ़ॉर्म को जाता है। आपके क्रेडिट कभी किसी ऐड का भुगतान नहीं करते।
+      - id: credit-costs
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "What a credit buys", hi: "एक क्रेडिट से क्या मिलता है" }
+            kind: bar
+            points:
+              - { x: { en: "A post", hi: "एक पोस्ट" }, y: 60, label: { en: "60", hi: "60" } }
+              - { x: { en: "A plan or weekly review", hi: "प्लान या साप्ताहिक समीक्षा" }, y: 60, label: { en: "60", hi: "60" } }
+              - { x: { en: "A picture", hi: "एक तस्वीर" }, y: 20, label: { en: "20", hi: "20" } }
+              - { x: { en: "A reply", hi: "एक जवाब" }, y: 12, label: { en: "12", hi: "12" } }
+              - { x: { en: "Publishing", hi: "पब्लिश करना" }, y: 0, label: { en: "Free", hi: "मुफ़्त" } }
+            highlight: { index: 4, text: { en: "Publishing and reading results: free", hi: "पब्लिश करना और नतीजे पढ़ना: मुफ़्त" }, line: 1 }
+            source: "AutoGrow X price list v1, credits per action"
+            line: 0
+        say:
+          - en: A post, written and checked, is sixty credits. A plan, research or a weekly review, also sixty. A picture is twenty, and a reply to a customer is twelve.
+            hi: एक पोस्ट, लिखी और जाँची हुई, साठ क्रेडिट की है। एक प्लान, रिसर्च या साप्ताहिक समीक्षा भी साठ। एक तस्वीर बीस की, और ग्राहक को एक जवाब बारह का।
+          - en: Publishing and reading results cost nothing. And work that fails gives its credits back.
+            hi: पब्लिश करना और नतीजे पढ़ना मुफ़्त है। और जो काम नाकाम हो, उसके क्रेडिट वापस मिल जाते हैं।
+
+  - id: direct
+    title: { en: "Ask the AI to separate them", hi: "AI से दोनों को अलग करवाइए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask about cost", hi: "ख़र्च के बारे में पूछने के दो तरीक़े" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“How much did marketing cost us?”", hi: "“मार्केटिंग का हमें कितना ख़र्च आया?”" }
+              note: { en: "One blended number", hi: "एक मिला-जुला आँकड़ा" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“For October, show ad spend and AI use separately. Which bookings came from our own orders? What did it cost to win each new customer, and what is left out of that number?”", hi: "“अक्टूबर के लिए ऐड ख़र्च और AI इस्तेमाल अलग-अलग दिखाओ। कौन-सी बुकिंग हमारे अपने ऑर्डर से आईं? हर नए ग्राहक को जीतने में कितना लगा, और उस आँकड़े में क्या शामिल नहीं है?”" }
+              accent: { en: separately, hi: अलग-अलग }
+              line: 1
+            verdict: { text: { en: "Separate meters, own orders, what is left out", hi: "अलग मीटर, अपने ऑर्डर, क्या छूटा" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Ask how much marketing cost, and you get one blended number you cannot act on.
+            hi: “मार्केटिंग का कितना ख़र्च आया” पूछेंगे, तो एक मिला-जुला आँकड़ा मिलेगा जिस पर कुछ नहीं कर सकते।
+          - en: A director asks for the meters separately. Ad spend and AI use, bookings from your own orders, the cost to win each new customer, and what that number leaves out.
+            hi: डायरेक्टर मीटर अलग-अलग माँगता है। ऐड ख़र्च और AI इस्तेमाल, अपने ऑर्डर से बुकिंग, हर नया ग्राहक जीतने की लागत, और उस आँकड़े में क्या छूटा है।
+            speak: { hi: "डायरेक्टर मीटर अलग-अलग माँगता है। ऐड ख़र्च और ए आई इस्तेमाल, अपने ऑर्डर से बुकिंग, हर नया ग्राहक जीतने की लागत, और उस आँकड़े में क्या छूटा है।" }
+            say_as: { use: noun }
+          - en: Then you can see which meter is doing the work.
+            hi: तब आप देख सकते हैं कि कौन-सा मीटर असल में काम कर रहा है।
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "An answer that keeps the meters apart", hi: "ऐसा जवाब जो मीटर अलग रखे" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Is my plan part of my ad spend?", hi: "क्या मेरा प्लान मेरे ऐड ख़र्च का हिस्सा है?" }, time: "12:05", line: 0 }
+              - { from: them, text: { en: "No. Ad spend is what Google and Meta charge you for ads. Your credits pay for your AI team's work. You see your credits on Plan & usage.", hi: "नहीं। ऐड ख़र्च वह है जो गूगल और मेटा आपसे ऐड के लिए लेते हैं। आपके क्रेडिट आपकी AI टीम के काम का भुगतान करते हैं। क्रेडिट Plan & usage पर दिखते हैं।" }, button: { en: "Go to Plan & usage", hi: "Go to Plan & usage" }, time: "12:05", line: 1 }
+            callouts:
+              - { icon: coins, text: { en: "Two meters, named", hi: "दो मीटर, नाम के साथ" }, line: 1 }
+              - { icon: search, text: { en: "Points to where each lives", hi: "बताता है हर एक कहाँ दिखता है" }, accent: { en: where each lives, hi: कहाँ दिखता है }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Here is an example of a clear answer from Ask.
+            hi: यह रहा Ask के एक साफ़ जवाब का उदाहरण।
+          - en: Ad spend is what Google and Meta charge you for ads. Credits pay for your AI team's work.
+            hi: ऐड ख़र्च वह है जो गूगल और मेटा आपसे ऐड के लिए लेते हैं। क्रेडिट आपकी AI टीम के काम का भुगतान करते हैं।
+            speak: { hi: "ऐड ख़र्च वह है जो गूगल और मेटा आपसे ऐड के लिए लेते हैं। क्रेडिट आपकी ए आई टीम के काम का भुगतान करते हैं।" }
+          - en: And it points you to Plan and usage, where your credits are shown, when your plan counts them.
+            hi: और यह आपको Plan & usage तक ले जाता है, जहाँ आपके क्रेडिट दिखते हैं, जब आपका प्लान उन्हें गिनता है।
+      - id: costs-page
+        type: app
+        route: /costs
+        caption: { en: "Costs: every AI call, counted", hi: "Costs: हर AI कॉल, गिनी हुई" }
+        say:
+          - en: Underneath the credits, the Costs page shows what the AI cost, by team, AI team member and task. Every try is counted, so every view adds up to the same total.
+            hi: क्रेडिट के नीचे, Costs पेज दिखाता है कि AI का ख़र्च कितना आया, टीम, AI टीम मेंबर और काम के हिसाब से। हर कोशिश गिनी जाती है, इसलिए हर व्यू का जोड़ एक ही आता है।
+            speak: { hi: "क्रेडिट के नीचे, Costs पेज दिखाता है कि ए आई का ख़र्च कितना आया, टीम, ए आई टीम मेंबर और काम के हिसाब से। हर कोशिश गिनी जाती है, इसलिए हर व्यू का जोड़ एक ही आता है।" }
+          - en: It is shown in US dollars, the currency the AI models are priced in. And Spend limits put a ceiling on it for the whole organization. The AI stops once one is reached.
+            hi: यह अमेरिकी डॉलर में दिखता है, जिस करेंसी में AI मॉडल की क़ीमत तय होती है। और Spend limits पूरी कंपनी के लिए इस पर एक छत लगाते हैं। उस तक पहुँचते ही AI रुक जाता है।
+            speak: { hi: "यह अमेरिकी डॉलर में दिखता है, जिस करेंसी में ए आई मॉडल की क़ीमत तय होती है। और Spend limits पूरी कंपनी के लिए इस पर एक छत लगाते हैं। उस तक पहुँचते ही ए आई रुक जाता है।" }
+        steps:
+          - { do: ring, target: { text: "Every try is counted", exact: false }, line: 0 }
+          - { do: zoom, target: { role: region, name: Spend limits }, scale: 1.6, line: 1 }
+          - { do: ring, target: { text: "The AI stops once one is reached.", exact: false }, line: 1 }
+          - { do: zoom, scale: 1 }
+
+  - id: evaluate
+    title: { en: "Keep the numbers honest", hi: "आँकड़ों को सच्चा रखिए" }
+    scenes:
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you trust a cost number", hi: "किसी ख़र्च के आँकड़े पर भरोसे से पहले" }
+            items:
+              - { icon: megaphone, text: { en: "Return on ad spend uses ad spend only", hi: "ऐड ख़र्च पर रिटर्न सिर्फ़ ऐड ख़र्च लेता है" }, tone: do, line: 0 }
+              - { icon: users, text: { en: "Cost to win a customer adds AI use", hi: "ग्राहक जीतने की लागत में AI इस्तेमाल भी जुड़ता है" }, accent: { en: adds AI use, hi: AI इस्तेमाल भी }, tone: do, line: 1 }
+              - { icon: search, text: { en: "It says what is not counted", hi: "यह बताता है कि क्या नहीं गिना गया" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "The plan fee added to ad spend", hi: "प्लान की फ़ीस को ऐड ख़र्च में जोड़ना" }, tone: dont, line: 3 }
+            source: "AutoGrow X, Money page"
+        say:
+          - en: Check which cost each number uses. On the Money page, marketing cost is ad spend only, so returns on your ads are not blurred by your plan.
+            hi: देखिए हर आँकड़ा कौन-सा ख़र्च लेता है। Money पेज पर मार्केटिंग का ख़र्च सिर्फ़ ऐड ख़र्च है, ताकि आपके ऐड का रिटर्न प्लान से धुँधला न हो।
+            say_as: { uses: verb }
+          - en: The cost to win a new customer counts ad spend and the brand's AI use, because both helped win them.
+            hi: नया ग्राहक जीतने की लागत ऐड ख़र्च और ब्रांड का AI इस्तेमाल, दोनों गिनती है, क्योंकि दोनों ने उसे जीतने में मदद की।
+            speak: { hi: "नया ग्राहक जीतने की लागत ऐड ख़र्च और ब्रांड का ए आई इस्तेमाल, दोनों गिनती है, क्योंकि दोनों ने उसे जीतने में मदद की।" }
+            say_as: { use: noun }
+          - en: A good number says what it leaves out. Here, people, agencies, tools and message fees are not counted.
+            hi: अच्छा आँकड़ा बताता है कि उसमें क्या छूटा है। यहाँ लोग, एजेंसियाँ, टूल और मैसेज फ़ीस नहीं गिनी गईं।
+          - en: And never add the plan fee into ad spend. It hides whether the ads themselves are working.
+            hi: और प्लान की फ़ीस को कभी ऐड ख़र्च में मत जोड़िए। इससे छिप जाता है कि ऐड ख़ुद काम कर रहे हैं या नहीं।
+      - id: how-far
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "How far 6,500 credits go", hi: "6,500 क्रेडिट कितनी दूर जाते हैं" }
+            title: { en: "Posts, written and checked", hi: "पोस्ट, लिखी और जाँची हुई" }
+            value: 108
+            prefix: { en: "about ", hi: "क़रीब " }
+            label: { en: "Or about 325 pictures. Mix them as the month needs.", hi: "या क़रीब 325 तस्वीरें। महीने की ज़रूरत के हिसाब से मिलाइए।" }
+            accent: { en: "325 pictures", hi: "325 तस्वीरें" }
+            source: "6,500 credits at 60 a post or 20 a picture (AutoGrow X price list v1)"
+            line: 0
+        say:
+          - en: So how far does a month of Growth credits go? Six thousand five hundred credits is enough for about a hundred and eight posts.
+            hi: तो Growth के एक महीने के क्रेडिट कितनी दूर जाते हैं? छह हज़ार पाँच सौ क्रेडिट क़रीब एक सौ आठ पोस्ट के लिए काफ़ी हैं।
+          - en: Or about three hundred and twenty five pictures. In practice you mix them, and Plan and usage shows what is left.
+            hi: या क़रीब तीन सौ पच्चीस तस्वीरें। असल में आप इन्हें मिलाते हैं, और Plan & usage दिखाता है कि कितना बचा है।
+
+  - id: apply
+    title: { en: "Your monthly money check", hi: "आपकी महीने की पैसे की जाँच" }
+    scenes:
+      - id: routine
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Once a month, three places", hi: "महीने में एक बार, तीन जगह" }
+            steps:
+              - { icon: wallet, title: { en: Budgets, hi: Budgets }, note: { en: "Ad spend: used and left", hi: "ऐड ख़र्च: कितना लगा, कितना बचा" }, line: 0 }
+              - { icon: coins, title: { en: "Plan & usage", hi: "Plan & usage" }, note: { en: "Credits: left and what used them", hi: "क्रेडिट: कितने बचे, किसने लिए" }, line: 1 }
+              - { icon: receipt, title: { en: Costs, hi: Costs }, note: { en: "AI cost against its limits", hi: "AI ख़र्च, सीमाओं के सामने" }, line: 1 }
+              - { icon: trending-up, title: { en: Money, hi: Money }, note: { en: "What it all brought back", hi: "सबने क्या लौटाया" }, best: true, line: 2 }
+        say:
+          - en: Once a month, check three places, then one more. Budgets for ad spend, used and left.
+            hi: महीने में एक बार, तीन जगह देखिए, फिर एक और। ऐड ख़र्च के लिए Budgets, कितना लगा और कितना बचा।
+            say_as: { used: verb }
+          - en: Plan and usage for credits, and Costs for the AI's own cost against its limits.
+            hi: क्रेडिट के लिए Plan & usage, और AI के अपने ख़र्च को उसकी सीमाओं के सामने देखने के लिए Costs।
+            speak: { hi: "क्रेडिट के लिए Plan & usage, और ए आई के अपने ख़र्च को उसकी सीमाओं के सामने देखने के लिए Costs।" }
+          - en: Then the Money page, for what it all brought back. It worked if you can say, in one sentence each, what your ads earned and what your credits made.
+            hi: फिर Money पेज, यह देखने के लिए कि सबने क्या लौटाया। काम हुआ, अगर आप एक-एक वाक्य में बता सकें कि आपके ऐड ने क्या कमाया और आपके क्रेडिट ने क्या बनाया।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "One question, every Monday.", hi: "एक सवाल, हर सोमवार।" }, line: 0 }
+              - { text: { en: "“What changed this week, and why?”", hi: "“इस हफ़्ते क्या बदला, और क्यों?”" }, accent: { en: and why, hi: और क्यों }, line: 0 }
+        say:
+          - en: Next, one question you can ask every Monday. What changed in my marketing this week, and why? Find out what a good answer looks like.
+            hi: अगले पाठ में, एक सवाल जो आप हर सोमवार पूछ सकते हैं। इस हफ़्ते मेरी मार्केटिंग में क्या बदला, और क्यों? जानिए अच्छा जवाब कैसा दिखता है।

@@ -1,0 +1,225 @@
+format: 1
+id: academy-landing-page-goal
+kind: academy
+title:
+  en: "Tell AI the one job your landing page must do"
+  hi: "AI को बताइए, आपके लैंडिंग पेज का एक काम क्या है"
+summary:
+  en: "A landing page has one job. Who arrives, what they need to believe, the one action and the number that proves it: how to tell AI all four before it writes, and where that goal lives in AutoGrow X."
+  hi: "लैंडिंग पेज का एक ही काम होता है। कौन आता है, उसे किस बात का भरोसा चाहिए, एक क़दम, और वह आँकड़ा जो इसे साबित करे: AI के लिखने से पहले उसे ये चारों कैसे बताएँ, और AutoGrow X में यह लक्ष्य कहाँ रहता है।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: fenrir
+icon: target
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "Clicks that go nowhere", hi: "क्लिक, जो कहीं नहीं पहुँचते" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Where your visitors land", hi: "आपके विज़िटर कहाँ पहुँचते हैं" }
+            left:
+              label: { en: The home page, hi: होम पेज }
+              text: { en: "Every trip, the team, the blog, offers, contact, careers. Forty ways to wander off.", hi: "हर ट्रिप, टीम, ब्लॉग, ऑफ़र, संपर्क, नौकरियाँ। भटकने के चालीस रास्ते।" }
+              note: { en: "Built for everyone", hi: "सबके लिए बना" }
+              line: 0
+            right:
+              label: { en: A landing page, hi: लैंडिंग पेज }
+              text: { en: "One trip, for the people who just tapped on it, and one thing to do next.", hi: "एक ट्रिप, उन लोगों के लिए जिन्होंने अभी उस पर टैप किया, और आगे करने की एक बात।" }
+              accent: { en: one thing to do next, hi: आगे करने की एक बात }
+              note: { en: "Built for one visitor, one job", hi: "एक विज़िटर, एक काम के लिए बना" }
+              line: 1
+            verdict: { text: { en: "One page. One job.", hi: "एक पेज। एक काम।" }, line: 2 }
+            source: "Example"
+        say:
+          - en: Someone taps your Instagram post about Kerala, and lands on your home page. Every trip, the team, the blog, offers, careers. Forty ways to wander off.
+            hi: कोई आपकी केरल वाली इंस्टाग्राम पोस्ट पर टैप करता है, और आपके होम पेज पर पहुँचता है। हर ट्रिप, टीम, ब्लॉग, ऑफ़र, नौकरियाँ। भटकने के चालीस रास्ते।
+          - en: A landing page is the opposite. One trip, for the people who just tapped on it, and one thing to do next.
+            hi: लैंडिंग पेज इसका उल्टा है। एक ट्रिप, उन लोगों के लिए जिन्होंने अभी उस पर टैप किया, और आगे करने की एक बात।
+          - en: One page, one job. And the most important thing you will ever tell an AI about a page is what that job is.
+            hi: एक पेज, एक काम। और किसी पेज के बारे में AI को आप जो सबसे ज़रूरी बात बताएँगे, वह यही है कि उसका काम क्या है।
+            speak: { hi: "एक पेज, एक काम। और किसी पेज के बारे में ए आई को आप जो सबसे ज़रूरी बात बताएँगे, वह यही है कि उसका काम क्या है।" }
+      - id: sunrise
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Sunrise Holidays, example", hi: "Sunrise Holidays, उदाहरण" }
+            lines:
+              - { text: { en: "Monsoon Kerala posts are getting taps.", hi: "मानसून केरल वाली पोस्ट पर टैप आ रहे हैं।" }, line: 0 }
+              - { text: { en: "The enquiries are not coming.", hi: "पूछताछ नहीं आ रही।" }, accent: { en: not coming, hi: नहीं आ रही }, line: 0 }
+              - { text: { en: "And no discounts allowed.", hi: "और छूट देना मना है।" }, small: true, line: 1 }
+        say:
+          - en: That is exactly Sunrise Holidays' problem, in our example. Its monsoon Kerala posts get taps, but the enquiries are not coming.
+            hi: हमारे उदाहरण में, Sunrise Holidays की यही समस्या है। उसकी मानसून केरल वाली पोस्ट पर टैप आते हैं, पर पूछताछ नहीं आ रही।
+          - en: The owner wants a landing page that turns those taps into WhatsApp enquiries, without giving any discount.
+            hi: मालिक को ऐसा लैंडिंग पेज चाहिए जो उन टैप को व्हाट्सऐप पूछताछ में बदले, बिना कोई छूट दिए।
+
+  - id: concept
+    title: { en: "The four things a page goal says", hi: "पेज के लक्ष्य की चार बातें" }
+    scenes:
+      - id: four-parts
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "A landing page goal, in four parts", hi: "लैंडिंग पेज का लक्ष्य, चार हिस्सों में" }
+            steps:
+              - { icon: users, title: { en: Who arrives, hi: कौन आता है }, note: { en: "Parents, from the Kerala post", hi: "माता-पिता, केरल वाली पोस्ट से" }, line: 0 }
+              - { icon: lightbulb, title: { en: What they must believe, hi: उन्हें किस बात का भरोसा हो }, note: { en: "It is easy with kids", hi: "बच्चों के साथ आसान है" }, line: 1 }
+              - { icon: message-circle, title: { en: One action, hi: एक क़दम }, note: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज" }, best: true, line: 2 }
+              - { icon: chart-column, title: { en: One number, hi: एक आँकड़ा }, note: { en: "Qualified leads", hi: "Qualified leads" }, line: 3 }
+            source: "Example"
+        say:
+          - en: Every landing page goal says four things. First, who arrives. Here, parents who just tapped the Kerala post. They already know what it is about.
+            hi: हर लैंडिंग पेज का लक्ष्य चार बातें कहता है। पहली, कौन आता है। यहाँ, माता-पिता जिन्होंने अभी केरल वाली पोस्ट पर टैप किया। उन्हें पता है कि बात किस बारे में है।
+          - en: Second, what they must believe before they act. That a monsoon trip is easy with kids.
+            hi: दूसरी, क़दम उठाने से पहले उन्हें किस बात का भरोसा होना चाहिए। कि मानसून की ट्रिप बच्चों के साथ आसान है।
+          - en: Third, the one action. Message us on WhatsApp. Not call, email and download a brochure. One.
+            hi: तीसरी, एक क़दम। व्हाट्सऐप पर हमें मैसेज करें। फ़ोन, ईमेल और ब्रोशर डाउनलोड, तीनों नहीं। एक।
+          - en: And fourth, the number that proves it worked. That action is called a conversion, and here the number is qualified leads.
+            hi: और चौथी, वह आँकड़ा जो साबित करे कि काम हुआ। उस क़दम को कन्वर्ज़न कहते हैं, और यहाँ आँकड़ा है क्वालिफ़ाइड लीड्स।
+            say_as: { leads: to-lead }
+      - id: one-action
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Why one action wins", hi: "एक क़दम क्यों जीतता है" }
+            items:
+              - { icon: target, text: { en: "Every line on the page points at it", hi: "पेज की हर लाइन उसी की ओर" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "You can tell if the page worked", hi: "पता चलता है कि पेज ने काम किया या नहीं" }, accent: { en: worked, hi: काम किया }, tone: do, line: 1 }
+              - { icon: circle-pause, text: { en: "Three buttons, three half-hearted choices", hi: "तीन बटन, तीन अधूरे फ़ैसले" }, tone: dont, line: 2 }
+        say:
+          - en: Why only one action? Because then every line on the page can point at it. The AI knows what each sentence is for.
+            hi: सिर्फ़ एक क़दम क्यों? क्योंकि तब पेज की हर लाइन उसी की ओर इशारा कर सकती है। AI जानता है कि हर वाक्य किसलिए है।
+            speak: { hi: "सिर्फ़ एक क़दम क्यों? क्योंकि तब पेज की हर लाइन उसी की ओर इशारा कर सकती है। ए आई जानता है कि हर वाक्य किसलिए है।" }
+          - en: Because you can tell whether the page worked. One action, one number, a clear answer.
+            hi: क्योंकि आप बता सकते हैं कि पेज ने काम किया या नहीं। एक क़दम, एक आँकड़ा, साफ़ जवाब।
+          - en: And because three buttons usually mean three half-hearted choices, and a visitor who leaves without making any.
+            hi: और क्योंकि तीन बटन का मतलब अक्सर होता है तीन अधूरे फ़ैसले, और ऐसा विज़िटर जो कोई भी चुने बिना चला जाए।
+
+  - id: direct
+    title: { en: "Write the goal where the team works", hi: "लक्ष्य वहाँ लिखिए जहाँ टीम काम करती है" }
+    scenes:
+      - id: calendar-entry
+        type: app
+        route: /calendar
+        setup:
+          - { do: goto, route: /objectives }
+          - { do: type, target: { css: "#name" }, text: "Monsoon Kerala enquiries" }
+          - { do: click, target: { role: button, name: Add goal } }
+          - { do: wait, target: { text: "Goal \"Monsoon Kerala enquiries\" added." } }
+        caption: { en: "Calendar: a landing page with a goal and a number", hi: "Calendar: लक्ष्य और आँकड़े के साथ एक लैंडिंग पेज" }
+        say:
+          - en: In AutoGrow X, a landing page starts as an entry on your calendar. Plan an entry, and give it a topic.
+            hi: AutoGrow X में लैंडिंग पेज कैलेंडर की एक एंट्री से शुरू होता है। Plan an entry में उसे एक विषय दीजिए।
+            speak: { hi: "ऑटोग्रो एक्स में लैंडिंग पेज कैलेंडर की एक एंट्री से शुरू होता है। Plan an entry में उसे एक विषय दीजिए।" }
+          - en: Choose Website landing page as the channel and format, and the goal it serves.
+            hi: चैनल और फ़ॉर्मैट में Website landing page चुनिए, और वह लक्ष्य जिसके लिए यह है।
+          - en: Then the number that shows if it worked. Here, Qualified leads. This is the page's one job, written where the whole team can see it.
+            hi: फिर वह आँकड़ा जो बताए कि काम हुआ या नहीं। यहाँ, Qualified leads। यही पेज का एक काम है, वहाँ लिखा जहाँ पूरी टीम देख सके।
+            say_as: { leads: to-lead }
+          - en: The rest goes in the brief. Who arrives, what they must believe, and what the page must never say. We only type here. Nothing is planned yet.
+            hi: बाक़ी ब्रीफ़ में जाता है। कौन आता है, उन्हें किस बात का भरोसा होना चाहिए, और पेज को क्या कभी नहीं कहना है। यहाँ हम सिर्फ़ टाइप कर रहे हैं। अभी कुछ प्लान नहीं हुआ।
+        steps:
+          - { do: scroll, target: { css: "#new-topic" } }
+          - { do: type, target: { css: "#new-topic" }, text: "Monsoon Kerala for families", line: 0 }
+          - { do: select, target: { css: "#new-placement" }, option: "Website landing page", line: 1 }
+          - { do: select, target: { css: "#new-objective" }, option: "Monsoon Kerala enquiries", line: 1 }
+          - { do: select, target: { css: "#new-kpi" }, option: "Qualified leads", line: 2 }
+          - { do: click, target: { text: "Brief, campaign, theme, customer group and idea" }, line: 3 }
+          - { do: type, target: { css: "#new-brief" }, text: "Visitors: parents who tapped our monsoon Kerala post. They must believe it is easy with kids. One action: message us on WhatsApp. No discounts.", line: 3 }
+
+  - id: evaluate
+    title: { en: "A good AI asks before it writes", hi: "अच्छा AI लिखने से पहले पूछता है" }
+    scenes:
+      - id: playback
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Ask it to play the goal back", hi: "उससे लक्ष्य दोहरवाइए" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Before anything is written: say this page's job back to me, and ask what you're missing.", hi: "कुछ भी लिखने से पहले: इस पेज का काम मुझे दोहराइए, और पूछिए कि आपको क्या पता नहीं।" }, time: "12:05", line: 0 }
+              - { from: them, text: { en: "Job: turn parents from the Kerala post into WhatsApp messages, judged by qualified leads. Missing: which trip dates can I mention, and what makes it easy with kids?", hi: "काम: केरल वाली पोस्ट से आए माता-पिता को व्हाट्सऐप मैसेज में बदलना, क्वालिफ़ाइड लीड्स से परखा जाए। पता नहीं: कौन-सी ट्रिप की तारीख़ें बता सकता हूँ, और बच्चों के साथ आसान क्या बनाता है?" }, time: "12:05", line: 1 }
+            callouts:
+              - { icon: target, text: { en: "The job, in its own words", hi: "काम, उसके अपने शब्दों में" }, line: 1 }
+              - { icon: search, text: { en: "Questions, not made-up facts", hi: "सवाल, गढ़े हुए तथ्य नहीं" }, accent: { en: not made-up, hi: गढ़े हुए नहीं }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Here is a director's trick. Before anything is written, ask the AI to say the page's job back to you, and to ask what it is missing.
+            hi: यह डायरेक्टर का एक तरीक़ा है। कुछ भी लिखने से पहले AI से कहिए कि पेज का काम आपको दोहराए, और पूछे कि उसे क्या पता नहीं।
+            speak: { hi: "यह डायरेक्टर का एक तरीक़ा है। कुछ भी लिखने से पहले ए आई से कहिए कि पेज का काम आपको दोहराए, और पूछे कि उसे क्या पता नहीं।" }
+          - en: In this example, it gets the job right. Parents from the Kerala post, WhatsApp messages, judged by qualified leads.
+            hi: इस उदाहरण में, वह काम सही समझता है। केरल वाली पोस्ट से आए माता-पिता, व्हाट्सऐप मैसेज, क्वालिफ़ाइड लीड्स से परखा हुआ।
+            say_as: { leads: to-lead }
+          - en: And it asks for what it does not know, like the trip dates and what makes it easy with kids, instead of making them up. That is the answer to trust.
+            hi: और जो उसे नहीं पता, जैसे ट्रिप की तारीख़ें और बच्चों के साथ आसानी किस बात से है, वह पूछता है, गढ़ता नहीं। ऐसे ही जवाब पर भरोसा कीजिए।
+      - id: review
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Check the goal before any page is written", hi: "कोई भी पेज लिखे जाने से पहले लक्ष्य जाँचिए" }
+            items:
+              - { icon: users, text: { en: "It names who arrives, and from where", hi: "बताता है कि कौन आता है, और कहाँ से" }, tone: do, line: 0 }
+              - { icon: message-circle, text: { en: "One action, not three", hi: "एक क़दम, तीन नहीं" }, accent: { en: One action, hi: एक क़दम }, tone: do, line: 1 }
+              - { icon: chart-column, text: { en: "The number measures that action", hi: "आँकड़ा उसी क़दम को मापता है" }, tone: do, line: 2 }
+              - { icon: shield-check, text: { en: "What it must never say is written down", hi: "जो कभी नहीं कहना, वह लिखा हुआ है" }, tone: do, line: 3 }
+        say:
+          - en: So before any page is written, check the goal. Does it name who arrives, and from where?
+            hi: तो कोई भी पेज लिखे जाने से पहले लक्ष्य जाँचिए। क्या यह बताता है कि कौन आता है, और कहाँ से?
+          - en: Is there one action, not three?
+            hi: क्या एक ही क़दम है, तीन नहीं?
+          - en: Does the number measure that action? Page views would not. Qualified leads do.
+            hi: क्या आँकड़ा उसी क़दम को मापता है? पेज व्यूज़ नहीं मापते। क्वालिफ़ाइड लीड्स मापते हैं।
+            say_as: { leads: to-lead }
+          - en: And is what it must never say written down? Here, no discounts. A rule the AI was never told is a rule it can break.
+            hi: और जो कभी नहीं कहना, क्या वह लिखा है? यहाँ, कोई छूट नहीं। जो नियम AI को कभी बताया ही नहीं गया, वह उसे तोड़ सकता है।
+            speak: { hi: "और जो कभी नहीं कहना, क्या वह लिखा है? यहाँ, कोई छूट नहीं। जो नियम ए आई को कभी बताया ही नहीं गया, वह उसे तोड़ सकता है।" }
+
+  - id: apply
+    title: { en: "Measure it, then test it", hi: "मापिए, फिर परखिए" }
+    scenes:
+      - id: page-tests
+        type: app
+        route: /page-tests
+        caption: { en: "Page tests: which version brings more enquiries", hi: "Page tests: कौन-सा वर्ज़न ज़्यादा पूछताछ लाता है" }
+        say:
+          - en: Once your page is live and counting, there is a next step. Page tests pits a new version of a page against the one you have, and shows which brings more enquiries or bookings.
+            hi: जब आपका पेज लाइव हो और गिनती शुरू हो जाए, तो एक अगला क़दम है। Page tests किसी पेज के नए वर्ज़न को मौजूदा वर्ज़न के सामने रखता है, और दिखाता है कि कौन ज़्यादा पूछताछ या बुकिंग लाता है।
+            say_as: { live: on-air }
+          - en: It needs your website connected through its website editor first. And because your page has one job, the test has one clear winner.
+            hi: इसके लिए पहले आपकी वेबसाइट उसके वेबसाइट एडिटर से जुड़ी होनी चाहिए। और क्योंकि आपके पेज का एक ही काम है, टेस्ट का विजेता भी साफ़ होता है।
+        steps:
+          - { do: ring, target: { text: "Pit a new version of a page against the one you have" }, line: 0 }
+          - { do: ring, target: { text: "Page tests need a website connected through its CMS" }, line: 1 }
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "Who arrives. What they believe. One action. One number.", hi: "कौन आता है। किस बात का भरोसा। एक क़दम। एक आँकड़ा।" }, accent: { en: One action, hi: एक क़दम }, line: 0 }
+              - { text: { en: "Next: watch AI draft the whole page from your brief.", hi: "अगला: आपके ब्रीफ़ से AI पूरा पेज ड्राफ़्ट करता है।" }, small: true, line: 1 }
+        say:
+          - en: Who arrives, what they must believe, one action and one number. Give the AI those four, and every word it writes has a job.
+            hi: कौन आता है, उसे किस बात का भरोसा हो, एक क़दम और एक आँकड़ा। AI को ये चार दीजिए, और उसके लिखे हर शब्द का एक काम होगा।
+            speak: { hi: "कौन आता है, उसे किस बात का भरोसा हो, एक क़दम और एक आँकड़ा। ए आई को ये चार दीजिए, और उसके लिखे हर शब्द का एक काम होगा।" }
+          - en: Next, you hand the AI a business brief, and watch it draft the whole landing page. Then you learn the three things to check before anyone approves it.
+            hi: अगले पाठ में, आप AI को एक बिज़नेस ब्रीफ़ देंगे, और देखेंगे कि वह पूरा लैंडिंग पेज कैसे ड्राफ़्ट करता है। फिर सीखेंगे वे तीन बातें जो किसी की मंज़ूरी से पहले जाँचनी हैं।
+            speak: { hi: "अगले पाठ में, आप ए आई को एक बिज़नेस ब्रीफ़ देंगे, और देखेंगे कि वह पूरा लैंडिंग पेज कैसे ड्राफ़्ट करता है। फिर सीखेंगे वे तीन बातें जो किसी की मंज़ूरी से पहले जाँचनी हैं।" }

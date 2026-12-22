@@ -1,0 +1,251 @@
+format: 1
+id: academy-write-a-video-brief
+kind: academy
+title:
+  en: "Turn one business idea into a video brief AI can film"
+  hi: "एक बिज़नेस आइडिया को ऐसे वीडियो ब्रीफ़ में बदलिए जिसे AI फ़िल्मा सके"
+summary:
+  en: "The AI films exactly what you write. The four parts of a video brief (one idea, the hook, the scenes, the ending), how to write them in AutoGrow X's Video maker, and what its checks catch before anything is made."
+  hi: "AI वही फ़िल्माता है जो आप लिखते हैं। वीडियो ब्रीफ़ के चार हिस्से (एक आइडिया, हुक, सीन, अंत), AutoGrow X के Video maker में उन्हें कैसे लिखें, और कुछ बनने से पहले उसकी जाँच क्या पकड़ती है।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: fenrir
+icon: notebook-pen
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "A good idea, a blank page", hi: "अच्छा आइडिया, ख़ाली पन्ना" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Video with AI", hi: "AI के साथ वीडियो" }
+            lines:
+              - { text: { en: "The AI films exactly what you write.", hi: "AI वही फ़िल्माता है जो आप लिखते हैं।" }, accent: { en: exactly, hi: वही }, line: 0 }
+              - { text: { en: "Write a vague brief, get a vague video.", hi: "अधूरा ब्रीफ़, अधूरा वीडियो।" }, line: 1 }
+        say:
+          - en: Here is the thing nobody tells you about AI video. It films exactly what you write. Nothing more, nothing less.
+            hi: AI वीडियो के बारे में एक बात कोई नहीं बताता। वह ठीक वही फ़िल्माता है जो आप लिखते हैं। न ज़्यादा, न कम।
+            speak: { hi: "ए आई वीडियो के बारे में एक बात कोई नहीं बताता। वह ठीक वही फ़िल्माता है जो आप लिखते हैं। न ज़्यादा, न कम।" }
+          - en: Write a vague brief, and you get a beautiful, vague video that sells nothing.
+            hi: अधूरा ब्रीफ़ लिखिए, और आपको मिलेगा एक सुंदर, अधूरा वीडियो, जो कुछ नहीं बेचता।
+      - id: sunrise
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: instagram
+            format: reel
+            side: right
+            kicker: { en: "The idea", hi: "आइडिया" }
+            title: { en: "Sunrise Holidays has a hunch", hi: "Sunrise Holidays का एक अंदाज़ा" }
+            handle: sunrise.holidays
+            image: hills
+            caption: { en: "Kerala in the monsoon", hi: "मानसून में केरल" }
+            overlays:
+              - { text: { en: "The calm holiday.", hi: "सुकून वाली छुट्टी।" }, accent: { en: calm, hi: सुकून }, big: true, top: 30, line: 0 }
+            likes: "1,208"
+            comments_count: "54"
+            shares: "230"
+            callouts:
+              - { icon: lightbulb, text: { en: "Monsoon Kerala is calm and green", hi: "मानसून में केरल शांत और हरा है" }, line: 0 }
+              - { icon: hourglass, text: { en: "15 seconds, tall", hi: "15 सेकंड, लंबा" }, line: 1 }
+              - { icon: users, text: { en: "No one on camera", hi: "कैमरे पर कोई नहीं" }, accent: { en: No one, hi: कोई नहीं }, line: 1 }
+            source: "Example business"
+        say:
+          - en: Our example agency, Sunrise Holidays, has a hunch. Kerala in the monsoon is the calm, green holiday people forget to book.
+            hi: हमारी उदाहरण वाली एजेंसी, Sunrise Holidays, का एक अंदाज़ा है। मानसून में केरल वह शांत, हरी-भरी छुट्टी है जिसे लोग बुक करना भूल जाते हैं।
+          - en: It wants a fifteen-second tall video, with no person on camera. A great idea. Now, how do you tell the AI?
+            hi: उसे पंद्रह सेकंड का लंबा वीडियो चाहिए, कैमरे पर कोई इंसान नहीं। आइडिया बढ़िया है। अब AI को बताएँ कैसे?
+            speak: { hi: "उसे पंद्रह सेकंड का लंबा वीडियो चाहिए, कैमरे पर कोई इंसान नहीं। आइडिया बढ़िया है। अब ए आई को बताएँ कैसे?" }
+
+  - id: concept
+    title: { en: "Four parts, every time", hi: "चार हिस्से, हर बार" }
+    scenes:
+      - id: four-parts
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Every short video brief", hi: "हर छोटे वीडियो का ब्रीफ़" }
+            steps:
+              - { icon: lightbulb, title: { en: One idea, hi: एक आइडिया }, note: { en: "What they leave with", hi: "दर्शक क्या लेकर जाए" }, best: true, line: 0 }
+              - { icon: flame, title: { en: The hook, hi: हुक }, note: { en: "The first 2 to 5 seconds", hi: "पहले 2 से 5 सेकंड" }, line: 1 }
+              - { icon: clapperboard, title: { en: The scenes, hi: सीन }, note: { en: "Each shot, its camera, its seconds", hi: "हर शॉट, उसका कैमरा, उसके सेकंड" }, line: 2 }
+              - { icon: message-circle, title: { en: The ending, hi: अंत }, note: { en: "One thing to do next", hi: "आगे क्या करना है, एक बात" }, line: 3 }
+            source: "AutoGrow X Video maker"
+        say:
+          - en: Every good short video brief has four parts. First, one idea. The single thought the viewer should leave with.
+            hi: हर अच्छे छोटे वीडियो ब्रीफ़ के चार हिस्से होते हैं। पहला, एक आइडिया। वह एक बात जो दर्शक साथ लेकर जाए।
+          - en: Second, the hook. The first two to five seconds, which decide whether anyone stays.
+            hi: दूसरा, हुक। पहले दो से पाँच सेकंड, जो तय करते हैं कि कोई रुकेगा या नहीं।
+          - en: Third, the scenes. What each shot shows, how the camera moves, and how long it lasts.
+            hi: तीसरा, सीन। हर शॉट क्या दिखाता है, कैमरा कैसे चलता है, और वह कितनी देर रहता है।
+          - en: And fourth, the ending. One thing to do next. That is the whole craft of storytelling in a short video.
+            hi: और चौथा, अंत। आगे करने के लिए एक बात। छोटे वीडियो में कहानी कहने की पूरी कला बस इतनी है।
+      - id: said-or-shown
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Say the idea, or show it", hi: "आइडिया कहिए, या दिखाइए" }
+            left:
+              label: { en: Said outright, hi: सीधे कहा }
+              text: { en: "Words on screen: “Monsoon Kerala. Calm and green.”", hi: "स्क्रीन पर शब्द: “मानसून केरल। शांत और हरा।”" }
+              note: { en: "Clear and quick", hi: "साफ़ और तेज़" }
+              line: 0
+            right:
+              label: { en: "Shown, not said", hi: "दिखाया, कहा नहीं" }
+              text: { en: "Slow shots of rain on a houseboat roof, a quiet type, few words.", hi: "हाउसबोट की छत पर बारिश के धीमे शॉट, शांत टाइपफ़ेस, कम शब्द।" }
+              accent: { en: few words, hi: कम शब्द }
+              note: { en: "The look and pace carry it", hi: "लुक और रफ़्तार बात कहते हैं" }
+              line: 1
+            verdict: { text: { en: "Choose one on purpose", hi: "सोच-समझकर एक चुनिए" }, line: 2 }
+            source: "Example"
+        say:
+          - en: Then one choice that changes everything. You can say the idea outright, in words on screen. Clear and quick.
+            hi: फिर एक फ़ैसला जो सब बदल देता है। आप आइडिया सीधे कह सकते हैं, स्क्रीन पर शब्दों में। साफ़ और तेज़।
+          - en: Or you can show it, not say it. Slow shots, a quiet typeface, few words. The look and the pace say calm for you.
+            hi: या आप उसे दिखा सकते हैं, कहे बिना। धीमे शॉट, शांत टाइपफ़ेस, कम शब्द। लुक और रफ़्तार आपकी जगह सुकून कह देते हैं।
+          - en: Both work. What does not work is leaving it to the AI to guess.
+            hi: दोनों चलते हैं। जो नहीं चलता, वह है इसे AI के अंदाज़े पर छोड़ देना।
+            speak: { hi: "दोनों चलते हैं। जो नहीं चलता, वह है इसे ए आई के अंदाज़े पर छोड़ देना।" }
+
+  - id: direct
+    title: { en: "Write the brief on screen", hi: "स्क्रीन पर ब्रीफ़ लिखिए" }
+    scenes:
+      - id: plan-idea
+        type: app
+        route: /videos/new
+        caption: { en: "Plan a video: the idea and the hook", hi: "Plan a video: आइडिया और हुक" }
+        say:
+          - en: In AutoGrow X, open Video maker and Plan a video. The plan is your brief. Start with the idea, in one sentence.
+            hi: AutoGrow X में Video maker खोलिए और Plan a video। यह प्लान ही आपका ब्रीफ़ है। आइडिया से शुरू कीजिए, एक वाक्य में।
+            speak: { hi: "ऑटोग्रो एक्स में Video maker खोलिए और Plan a video। यह प्लान ही आपका ब्रीफ़ है। आइडिया से शुरू कीजिए, एक वाक्य में।" }
+          - en: Then choose how it comes across. Here, shown, not said.
+            hi: फिर चुनिए कि वह कैसे पहुँचे। यहाँ, दिखाया, कहा नहीं।
+          - en: Now the hook. Pick its kind, such as a surprise, and write a few words that are on screen from the very first frame.
+            hi: अब हुक। उसका प्रकार चुनिए, जैसे कोई सरप्राइज़, और कुछ शब्द लिखिए जो पहले ही फ़्रेम से स्क्रीन पर हों।
+          - en: And describe what the first shot shows. This is exactly what the AI will film, so be specific.
+            hi: और लिखिए कि पहला शॉट क्या दिखाता है। AI ठीक यही फ़िल्माएगा, इसलिए साफ़-साफ़ लिखिए।
+            speak: { hi: "और लिखिए कि पहला शॉट क्या दिखाता है। ए आई ठीक यही फ़िल्माएगा, इसलिए साफ़-साफ़ लिखिए।" }
+        steps:
+          - { do: scroll, target: { css: "#idea" } }
+          - { do: type, target: { css: "#idea" }, text: "Monsoon Kerala is the calm holiday people forget to book.", line: 0 }
+          - { do: click, target: { text: "Shown, not said", exact: true }, line: 1 }
+          - { do: scroll, target: { label: Kind of hook } }
+          - { do: select, target: { label: Kind of hook }, option: "A surprise", line: 2 }
+          - { do: type, target: { css: "#hook_words" }, text: "Rain. Silence. Green.", line: 2 }
+          - { do: type, target: { css: "#hook_visual" }, text: "Heavy rain on a quiet backwater, a houseboat drifting past", line: 3 }
+      - id: ask-for-scenes
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: left
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Let AI draft the scenes, you direct", hi: "सीन AI लिखे, दिशा आप दें" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Idea: monsoon Kerala is calm. 15 s, shown not said. Suggest 3 scenes after the hook, each with camera and seconds.", hi: "आइडिया: मानसून में केरल शांत है। 15 सेकंड, दिखाया, कहा नहीं। हुक के बाद 3 सीन सुझाइए, हर एक का कैमरा और सेकंड।" }, time: "16:05", line: 0 }
+              - { from: them, text: { en: "1. Chai steaming on a balcony, slow push in, 4 s. 2. Tea hills in mist, pan across, 3 s. 3. A boat on still water, from above, 3 s.", hi: "1. बालकनी पर भाप उड़ाती चाय, धीरे पास जाता कैमरा, 4 सेकंड। 2. धुंध में चाय के बाग़, एक ओर घूमता कैमरा, 3 सेकंड। 3. शांत पानी पर नाव, ऊपर से, 3 सेकंड।" }, time: "16:05", line: 1 }
+            callouts:
+              - { icon: clapperboard, text: { en: "The camera changes every shot", hi: "हर शॉट में कैमरा बदलता है" }, line: 1 }
+              - { icon: hourglass, text: { en: "Shots of different lengths", hi: "अलग-अलग लंबाई के शॉट" }, accent: { en: different lengths, hi: अलग-अलग लंबाई }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: You do not have to invent every scene yourself. Give Ask the idea, the length and the choice you made, and ask for scenes with a camera and seconds each.
+            hi: हर सीन आपको ख़ुद नहीं सोचना। Ask को आइडिया, लंबाई और अपना फ़ैसला बताइए, और हर सीन के लिए कैमरा और सेकंड माँगिए।
+          - en: For example, it might suggest chai on a balcony, tea hills in mist, and a boat seen from above.
+            hi: उदाहरण के लिए, वह बालकनी पर चाय, धुंध में चाय के बाग़, और ऊपर से दिखती नाव सुझा सकता है।
+          - en: Notice what makes it good. The camera changes every shot, and the shots are not all the same length. That keeps fifteen seconds alive.
+            hi: देखिए इसे अच्छा क्या बनाता है। हर शॉट में कैमरा बदलता है, और सारे शॉट एक जितने लंबे नहीं। इसी से पंद्रह सेकंड ज़िंदा लगते हैं।
+
+  - id: evaluate
+    title: { en: "Let the checks be your first critic", hi: "जाँच को अपना पहला आलोचक बनने दीजिए" }
+    scenes:
+      - id: hook-rule
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "A Video maker check", hi: "Video maker की एक जाँच" }
+            title: { en: "The hook must land within", hi: "हुक को इतने में असर करना है" }
+            value: 5
+            suffix: { en: " seconds", hi: " सेकंड" }
+            label: { en: "with at most 8 words on screen", hi: "स्क्रीन पर बस ज़्यादा से ज़्यादा 8 शब्द" }
+            accent: { en: at most 8 words, hi: ज़्यादा से ज़्यादा 8 शब्द }
+            source: "AutoGrow X Video maker checks"
+            line: 0
+        say:
+          - en: When you save the plan, the Video maker checks it before anything is made. The hook must land within five seconds, with no more than eight words on screen.
+            hi: जब आप प्लान सेव करते हैं, तो Video maker कुछ भी बनने से पहले उसे जाँचता है। हुक को पाँच सेकंड के अंदर असर करना है, और स्क्रीन पर आठ से ज़्यादा शब्द नहीं।
+          - en: These checks are plain rules written in code. No AI judges your plan, so the same plan always gets the same answer.
+            hi: ये जाँच कोड में लिखे सीधे नियम हैं। आपका प्लान कोई AI नहीं परखता, इसलिए एक ही प्लान को हमेशा एक ही जवाब मिलता है।
+            speak: { hi: "ये जाँच कोड में लिखे सीधे नियम हैं। आपका प्लान कोई ए आई नहीं परखता, इसलिए एक ही प्लान को हमेशा एक ही जवाब मिलता है।" }
+      - id: what-checks-catch
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What the checks catch", hi: "जाँच क्या पकड़ती है" }
+            items:
+              - { icon: hourglass, text: { en: "Words too many to read in the shot's seconds", hi: "शॉट के सेकंड में पढ़े न जा सकें, इतने शब्द" }, tone: dont, line: 0 }
+              - { icon: clapperboard, text: { en: "The same camera move shot after shot", hi: "शॉट दर शॉट एक ही कैमरा मूव" }, accent: { en: same camera, hi: एक ही कैमरा }, tone: dont, line: 1 }
+              - { icon: lightbulb, text: { en: "A “shown” idea whose words are on screen", hi: "“दिखाया” आइडिया, जिसके शब्द स्क्रीन पर हों" }, tone: dont, line: 2 }
+              - { icon: badge-check, text: { en: "What they cannot judge: is the idea true?", hi: "जो वे नहीं परख सकतीं: क्या आइडिया सच है?" }, accent: { en: is the idea true, hi: क्या आइडिया सच है }, tone: do, line: 3 }
+        say:
+          - en: The checks catch screens with more words than anyone can read in that many seconds.
+            hi: जाँच उन स्क्रीन को पकड़ती है जिन पर इतने शब्द हों कि उतने सेकंड में कोई पढ़ न सके।
+            say_as: { read: present }
+          - en: They stop the same camera move shot after shot, so a long video never feels flat.
+            hi: वे शॉट दर शॉट एक ही कैमरा मूव को रोकती हैं, ताकि लंबा वीडियो भी कभी फीका न लगे।
+          - en: And if you chose shown, not said, they flag the idea's own words when they appear on screen.
+            hi: और अगर आपने दिखाया, कहा नहीं चुना है, तो आइडिया के अपने शब्द स्क्रीन पर आते ही वे बता देती हैं।
+          - en: What no check can judge is whether the idea is true and right for your customers. That part is yours.
+            hi: कोई जाँच यह नहीं परख सकती कि आइडिया सच है और आपके ग्राहकों के लिए सही है। वह हिस्सा आपका है।
+
+  - id: apply
+    title: { en: "From brief to video, safely", hi: "ब्रीफ़ से वीडियो तक, सुरक्षित" }
+    scenes:
+      - id: next-steps
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "What happens after the brief", hi: "ब्रीफ़ के बाद क्या होता है" }
+            steps:
+              - { icon: list-checks, title: { en: Save and check, hi: सेव और जाँच }, note: { en: "Fix what it found", hi: "जो मिला, ठीक कीजिए" }, line: 0 }
+              - { icon: clapperboard, title: { en: Make the video, hi: वीडियो बनाइए }, note: { en: "Made once, cut to each size", hi: "एक बार बना, हर साइज़ में कटा" }, line: 1 }
+              - { icon: images, title: { en: Media library, hi: मीडिया लाइब्रेरी }, note: { en: "Nothing is posted", hi: "कुछ पोस्ट नहीं होता" }, line: 2 }
+              - { icon: badge-check, title: { en: Approve to post, hi: पोस्ट के लिए मंज़ूरी }, note: { en: "Like any other post", hi: "बाक़ी पोस्ट की तरह" }, best: true, line: 2 }
+        say:
+          - en: So the safe path looks like this. Save and check the plan, and fix what it found.
+            hi: तो सुरक्षित रास्ता ऐसा दिखता है। प्लान सेव करके जाँचिए, और जो मिला उसे ठीक कीजिए।
+          - en: Then make the video. It is made once and cut to each size you ticked.
+            hi: फिर वीडियो बनाइए। वह एक बार बनता है और हर उस साइज़ में कटता है जिस पर आपने टिक किया।
+          - en: The cuts land in your Media library. Nothing is posted until it goes through approvals, like any other post.
+            hi: कटे हुए वीडियो आपकी मीडिया लाइब्रेरी में आते हैं। मंज़ूरी से गुज़रे बिना कुछ पोस्ट नहीं होता, बाक़ी पोस्ट की तरह।
+      - id: remember
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "One idea. A hook. Scenes. One ask.", hi: "एक आइडिया। हुक। सीन। एक माँग।" }, accent: { en: One idea, hi: एक आइडिया }, line: 0 }
+              - { text: { en: "Next: which social channels deserve your time?", hi: "अगला: कौन-से सोशल चैनल आपके समय के लायक हैं?" }, small: true, line: 1 }
+        say:
+          - en: One idea, a hook, the scenes, and one ask. Write those four, and the AI films the video you meant. Then judge it by the enquiries it brings.
+            hi: एक आइडिया, एक हुक, सीन, और एक माँग। ये चार लिखिए, और AI वही वीडियो फ़िल्माएगा जो आपके मन में था। फिर उसे उससे आई पूछताछ से परखिए।
+            speak: { hi: "एक आइडिया, एक हुक, सीन, और एक माँग। ये चार लिखिए, और ए आई वही वीडियो फ़िल्माएगा जो आपके मन में था। फिर उसे उससे आई पूछताछ से परखिए।" }
+          - en: Next, a question that saves hours every week. Which social channels deserve your time, and which ones can you skip? Your AI has an answer.
+            hi: अगले पाठ में, एक सवाल जो हर हफ़्ते घंटों बचाता है। कौन-से सोशल चैनल आपके समय के लायक हैं, और किन्हें छोड़ सकते हैं? आपके AI के पास जवाब है।
+            speak: { hi: "अगले पाठ में, एक सवाल जो हर हफ़्ते घंटों बचाता है। कौन-से सोशल चैनल आपके समय के लायक हैं, और किन्हें छोड़ सकते हैं? आपके ए आई के पास जवाब है।" }

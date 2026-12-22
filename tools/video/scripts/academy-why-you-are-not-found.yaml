@@ -1,0 +1,223 @@
+format: 1
+id: academy-why-you-are-not-found
+kind: academy
+title:
+  en: "Ask AI why Google may not be finding your site"
+  hi: "AI से पूछिए, गूगल शायद आपकी साइट क्यों नहीं ढूँढ पा रहा"
+summary:
+  en: "A page can be perfect and still invisible. The three stages every page must pass in Google (crawl, index, serve), how to ask AI which one is failing and for what evidence, and where AutoGrow X shows you the proof."
+  hi: "पेज बढ़िया होकर भी दिखाई न दे, ऐसा हो सकता है। गूगल में हर पेज को तीन पड़ाव पार करने होते हैं (क्रॉल, इंडेक्स, सर्व), AI से कैसे पूछें कि कौन-सा अटका है और उसका सबूत क्या होगा, और AutoGrow X सबूत कहाँ दिखाता है।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: heart
+icon: search
+sources:
+  - { title: "In-depth guide to how Google Search works (Google Search Central, updated 18 Dec 2025, read 22 Dec 2026)", url: "https://developers.google.com/search/docs/fundamentals/how-search-works" }
+
+chapters:
+  - id: challenge
+    title: { en: "A great page nobody finds", hi: "बढ़िया पेज, जिसे कोई नहीं ढूँढता" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Search", hi: "सर्च" }
+            lines:
+              - { text: { en: "Your page can be perfect,", hi: "आपका पेज बढ़िया हो सकता है," }, line: 0 }
+              - { text: { en: "and still invisible.", hi: "और फिर भी दिखाई न दे।" }, accent: { en: invisible, hi: दिखाई न दे }, line: 0 }
+              - { text: { en: "The question is where it got stuck.", hi: "सवाल है, वह अटका कहाँ।" }, small: true, line: 1 }
+        say:
+          - en: Here is something that surprises most business owners. Your page can be beautiful, true and useful, and still be invisible on Google.
+            hi: एक बात जो ज़्यादातर बिज़नेस मालिकों को हैरान करती है। आपका पेज सुंदर, सच्चा और काम का हो सकता है, और फिर भी गूगल पर दिखाई न दे।
+          - en: Not because it is bad. Because it got stuck somewhere on the way. The trick is knowing where.
+            hi: इसलिए नहीं कि वह ख़राब है। इसलिए कि वह रास्ते में कहीं अटक गया। असली बात है जानना, कहाँ।
+      - id: sunrise
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: google
+            format: search
+            side: right
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "Sunrise Holidays is not on the page", hi: "Sunrise Holidays पेज पर नहीं है" }
+            query: { en: kerala monsoon family trip, hi: केरल मानसून फ़ैमिली ट्रिप }
+            results:
+              - { url: "travelguide.example › kerala", title: { en: "Kerala in the monsoon: a guide", hi: "मानसून में केरल: एक गाइड" }, snippet: { en: "When to go, where to stay…", hi: "कब जाएँ, कहाँ रुकें…" }, line: 0 }
+              - { url: "holidaysite.example › kerala-tours", title: { en: "Kerala tour packages", hi: "केरल टूर पैकेज" }, snippet: { en: "Compare packages for every budget…", hi: "हर बजट के पैकेज की तुलना…" } }
+            callouts:
+              - { icon: search, text: { en: "Their Kerala page: live for a month", hi: "उनका केरल पेज: एक महीने से लाइव" }, line: 0 }
+              - { icon: circle-pause, text: { en: "Enquiries from Google: none", hi: "गूगल से पूछताछ: एक भी नहीं" }, accent: { en: none, hi: एक भी नहीं }, line: 1 }
+            source: "Example search"
+        say:
+          - en: Our example agency, Sunrise Holidays, put up a page about monsoon Kerala trips for families a month ago. Search for it, and it is not there.
+            hi: हमारी उदाहरण वाली एजेंसी, Sunrise Holidays, ने एक महीने पहले परिवारों के लिए मानसून केरल ट्रिप पर एक पेज डाला। उसे सर्च कीजिए, और वह वहाँ नहीं है।
+          - en: Not one enquiry has come from Google. The owner wants to know why, without becoming an SEO expert.
+            hi: गूगल से एक भी पूछताछ नहीं आई। मालिक जानना चाहता है क्यों, बिना SEO एक्सपर्ट बने।
+            speak: { hi: "गूगल से एक भी पूछताछ नहीं आई। मालिक जानना चाहता है क्यों, बिना एस ई ओ एक्सपर्ट बने।" }
+
+  - id: concept
+    title: { en: "Three gates every page passes", hi: "तीन दरवाज़े, जिनसे हर पेज गुज़रता है" }
+    scenes:
+      - id: three-stages
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "How a page reaches a search", hi: "पेज सर्च तक कैसे पहुँचता है" }
+            steps:
+              - { icon: binoculars, title: { en: Crawl, hi: क्रॉल }, note: { en: "Google finds and downloads it", hi: "गूगल उसे ढूँढकर डाउनलोड करता है" }, line: 0 }
+              - { icon: library, title: { en: Index, hi: इंडेक्स }, note: { en: "Google understands and stores it", hi: "गूगल उसे समझकर रखता है" }, line: 1 }
+              - { icon: search, title: { en: Serve, hi: सर्व }, note: { en: "It matches someone's search", hi: "वह किसी की खोज से मेल खाता है" }, best: true, line: 2 }
+            source: "Google Search Central, How Search works"
+        say:
+          - en: Google explains it in three stages. First, crawling. Google finds your page, through a link from a page it knows, or through your sitemap, the list of your pages, and downloads it.
+            speak: { en: "Google explains it in three stages. First, crawling. Google finds your page, through a link from a page it knows, or through your [sitemap](/sˈaɪtmæp/), the list of your pages, and downloads it." }
+            hi: गूगल इसे तीन पड़ावों में समझाता है। पहला, क्रॉलिंग। गूगल आपका पेज ढूँढता है, किसी जाने-पहचाने पेज के लिंक से, या आपके साइटमैप से, यानी आपके पेजों की लिस्ट से, और उसे डाउनलोड करता है।
+          - en: Second, indexing. Google reads what the page is about, and stores it in its index.
+            hi: दूसरा, इंडेक्सिंग। गूगल पढ़ता है कि पेज किस बारे में है, और उसे अपने इंडेक्स में रख लेता है।
+          - en: Third, serving. When someone searches, Google shows the pages that are relevant to their words.
+            hi: तीसरा, सर्विंग। जब कोई सर्च करता है, तो गूगल वे पेज दिखाता है जो उसके शब्दों से मेल खाते हैं।
+      - id: no-guarantee
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google
+            text: { en: "Google doesn't guarantee that it will crawl, index, or serve your page.", hi: "गूगल इस बात की गारंटी नहीं देता कि वह आपके पेज को क्रॉल, इंडेक्स या सर्व करेगा।" }
+            accent: { en: doesn't guarantee, hi: गारंटी नहीं देता }
+            who: Google Search Central
+            role: { en: "In-depth guide to how Google Search works", hi: "गूगल सर्च कैसे काम करता है, इस पर विस्तृत गाइड" }
+            source: "Google Search Central, updated 18 December 2025"
+            line: 1
+        say:
+          - en: And Google says, in its own words, that not every page makes it through every stage.
+            hi: और गूगल ख़ुद अपने शब्दों में कहता है कि हर पेज हर पड़ाव पार नहीं करता।
+          - en: Google doesn't guarantee that it will crawl, index, or serve your page. So anyone who promises you the top spot is guessing.
+            hi: गूगल इस बात की गारंटी नहीं देता कि वह आपके पेज को क्रॉल, इंडेक्स या सर्व करेगा। तो जो भी आपको सबसे ऊपर आने का वादा करे, वह अंदाज़ा लगा रहा है।
+
+  - id: direct
+    title: { en: "Ask which gate is shut", hi: "पूछिए, कौन-सा दरवाज़ा बंद है" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to ask about search", hi: "सर्च के बारे में पूछने के दो तरीक़े" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“Why aren't we on Google? Fix our SEO.”", hi: "“हम गूगल पर क्यों नहीं हैं? हमारा SEO ठीक करो।”" }
+              note: { en: "You get a generic checklist", hi: "मिलती है एक आम चेकलिस्ट" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“Our page /kerala-monsoon went up a month ago. It does not show for ‘kerala monsoon family trip’. For crawl, index and serve: what could stop it, and what evidence would show which one it is?”", hi: "“हमारा पेज /kerala-monsoon एक महीने पहले डला। वह ‘kerala monsoon family trip’ पर नहीं दिखता। क्रॉल, इंडेक्स और सर्व, हर एक में: उसे क्या रोक सकता है, और कौन-सा सबूत बताएगा कि अटका कहाँ है?”" }
+              accent: { en: what evidence, hi: कौन-सा सबूत }
+              line: 1
+            verdict: { text: { en: "The page, the search, the stages, the evidence", hi: "पेज, खोज, पड़ाव, सबूत" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Ask why you are not on Google, and the AI gives you a generic checklist of fifty things. Useful to nobody.
+            hi: पूछिए कि हम गूगल पर क्यों नहीं हैं, और AI आपको पचास चीज़ों की आम चेकलिस्ट दे देगा। किसी के काम की नहीं।
+            speak: { hi: "पूछिए कि हम गूगल पर क्यों नहीं हैं, और ए आई आपको पचास चीज़ों की आम चेकलिस्ट दे देगा। किसी के काम की नहीं।" }
+          - en: Now direct it. Name the page, when it went up, and the exact search it should appear for. Then ask it to go stage by stage, and say what evidence would prove each one.
+            hi: अब दिशा दीजिए। पेज का नाम, वह कब डला, और वह ठीक कौन-सी खोज पर दिखना चाहिए। फिर कहिए कि एक-एक पड़ाव पर चले, और बताए कि हर एक का सबूत क्या होगा।
+          - en: The page, the search, the stages and the evidence. Now you get a diagnosis, not a lecture.
+            hi: पेज, खोज, पड़ाव और सबूत। अब आपको भाषण नहीं, जाँच मिलती है।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: one page, one search, three stages", hi: "Ask: एक पेज, एक खोज, तीन पड़ाव" }
+        say:
+          - en: In AutoGrow X, open Ask and type it in. It answers in plain words, and explains terms like these in brackets.
+            hi: AutoGrow X में Ask खोलिए और यह लिखिए। यह आसान शब्दों में जवाब देता है, और ऐसे शब्दों को ब्रैकेट में समझाता है।
+            speak: { hi: "ऑटोग्रो एक्स में Ask खोलिए और यह लिखिए। यह आसान शब्दों में जवाब देता है, और ऐसे शब्दों को ब्रैकेट में समझाता है।" }
+        steps:
+          - { do: type, target: { label: Message the assistant }, text: "Our page /kerala-monsoon went up a month ago but does not show for 'kerala monsoon family trip'. For crawl, index and serve: what could stop it, and what evidence would show which?" }
+
+  - id: evaluate
+    title: { en: "A diagnosis, not a promise", hi: "जाँच, वादा नहीं" }
+    scenes:
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: left
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Three places to look", hi: "देखने की तीन जगहें" }
+            handle: AutoGrow X
+            messages:
+              - { from: them, text: { en: "Crawl: is the page linked from your home page, and in your sitemap? Index: is it marked noindex (kept out of Google)? Serve: do its title and words say kerala monsoon family trip?", hi: "क्रॉल: क्या पेज होम पेज से लिंक है, और साइटमैप में है? इंडेक्स: क्या उस पर noindex (गूगल से बाहर रखो) लगा है? सर्व: क्या उसका टाइटल और शब्द kerala monsoon family trip कहते हैं?" }, time: "14:20", line: 0 }
+              - { from: them, text: { en: "I can't see your site's health check from here. Read your website in Research, and its page on Website will show what it found.", hi: "यहाँ से मुझे आपकी साइट का हेल्थ चेक नहीं दिखता। Research में अपनी वेबसाइट पढ़वाइए, और Website पर उसका पेज बताएगा कि क्या मिला।" }, time: "14:20", line: 2 }
+            callouts:
+              - { icon: list-checks, text: { en: "One check for each stage", hi: "हर पड़ाव की एक जाँच" }, line: 0 }
+              - { icon: search, text: { en: "Points to where the evidence is", hi: "बताता है, सबूत कहाँ है" }, accent: { en: evidence, hi: सबूत }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Here is an example of a good answer. One check for each stage. Is the page linked and in the sitemap? Is it marked noindex, which keeps it out of Google? Do its words match the search?
+            hi: यह एक अच्छे जवाब का उदाहरण है। हर पड़ाव की एक जाँच। क्या पेज लिंक है और साइटमैप में है? क्या उस पर noindex लगा है, जो उसे गूगल से बाहर रखता है? क्या उसके शब्द खोज से मेल खाते हैं?
+            speak: { en: "Here is an example of a good answer. One check for each stage. Is the page linked and in the [sitemap](/sˈaɪtmæp/)? Is it marked no index, which keeps it out of Google? Do its words match the search?", hi: "यह एक अच्छे जवाब का उदाहरण है। हर पड़ाव की एक जाँच। क्या पेज लिंक है और साइटमैप में है? क्या उस पर नो इंडेक्स लगा है, जो उसे गूगल से बाहर रखता है? क्या उसके शब्द खोज से मेल खाते हैं?" }
+          - en: Notice it does not claim to know which one it is. These are questions, each with something you can check.
+            hi: ग़ौर कीजिए, यह दावा नहीं करता कि अटका कहाँ है। ये सवाल हैं, हर एक के साथ कुछ ऐसा जो आप जाँच सकते हैं।
+          - en: And it says what it cannot see from where it is, and points you to where the evidence lives. That is the answer to trust.
+            hi: और यह बताता है कि इसे यहाँ से क्या नहीं दिखता, और आपको वहाँ भेजता है जहाँ सबूत है। भरोसा ऐसे ही जवाब पर कीजिए।
+            say_as: { lives: to-live }
+      - id: review
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Trust a search answer when", hi: "सर्च वाले जवाब पर भरोसा तब कीजिए जब" }
+            items:
+              - { icon: list-checks, text: { en: "It names the stage that may be failing", hi: "वह बताए कि कौन-सा पड़ाव अटका हो सकता है" }, tone: do, line: 0 }
+              - { icon: search, text: { en: "Each guess comes with a check", hi: "हर अंदाज़े के साथ एक जाँच हो" }, accent: { en: a check, hi: एक जाँच }, tone: do, line: 1 }
+              - { icon: circle-pause, text: { en: "It promises you the top spot", hi: "वह सबसे ऊपर आने का वादा करे" }, tone: dont, line: 2 }
+        say:
+          - en: So trust a search answer when it names the stage that may be failing, not just SEO in general.
+            hi: तो सर्च वाले जवाब पर भरोसा तब कीजिए जब वह बताए कि कौन-सा पड़ाव अटका हो सकता है, सिर्फ़ आम SEO नहीं।
+            speak: { en: "So trust a search answer when it names the stage that may be failing, not just S E O in general.", hi: "तो सर्च वाले जवाब पर भरोसा तब कीजिए जब वह बताए कि कौन-सा पड़ाव अटका हो सकता है, सिर्फ़ आम एस ई ओ नहीं।" }
+          - en: When each guess comes with a check you can run. A guess without a check is just an opinion.
+            hi: जब हर अंदाज़े के साथ ऐसी जाँच हो जो आप कर सकें। जाँच के बिना अंदाज़ा, बस एक राय है।
+          - en: And never trust an answer that promises the top spot. Google itself does not guarantee it.
+            hi: और ऐसे जवाब पर कभी भरोसा मत कीजिए जो सबसे ऊपर आने का वादा करे। गूगल ख़ुद इसकी गारंटी नहीं देता।
+
+  - id: apply
+    title: { en: "Get the evidence, then measure", hi: "सबूत लाइए, फिर मापिए" }
+    scenes:
+      - id: website-page
+        type: app
+        route: /website
+        caption: { en: "Website: add your site to see the evidence", hi: "Website: सबूत देखने के लिए साइट जोड़िए" }
+        say:
+          - en: The safe next step is getting the evidence. In AutoGrow X, open Website. Every change here is drafted, checked and approved before it goes up.
+            hi: सुरक्षित अगला क़दम है सबूत लाना। AutoGrow X में Website खोलिए। यहाँ हर बदलाव पहले ड्राफ़्ट होता है, जाँचा जाता है, और ऊपर जाने से पहले मंज़ूर होता है।
+            speak: { hi: "सुरक्षित अगला क़दम है सबूत लाना। ऑटोग्रो एक्स में Website खोलिए। यहाँ हर बदलाव पहले ड्राफ़्ट होता है, जाँचा जाता है, और ऊपर जाने से पहले मंज़ूर होता है।" }
+          - en: Add your site with its address. Its page then has a health check and page speed, and search suggestions once its website editor is connected. Here we only type the address. Nothing is added.
+            hi: अपनी साइट उसके पते के साथ जोड़िए। फिर उसके पेज पर हेल्थ चेक और पेज की स्पीड होती है, और वेबसाइट एडिटर जुड़ने पर सर्च के सुझाव भी। यहाँ हम सिर्फ़ पता लिख रहे हैं। कुछ नहीं जुड़ा।
+            say_as: { address: noun }
+        steps:
+          - { do: ring, target: { text: "Every change is drafted, checked and approved" }, line: 0 }
+          - { do: scroll, target: { label: Address (only without an editor account) } }
+          - { do: type, target: { label: Address (only without an editor account) }, text: "https://www.sunriseholidays.example", line: 1 }
+      - id: measure
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
+            lines:
+              - { text: { en: "Found. Indexed. Shown. Clicked.", hi: "मिला। इंडेक्स हुआ। दिखा। क्लिक हुआ।" }, accent: { en: Clicked, hi: क्लिक हुआ }, line: 0 }
+              - { text: { en: "Next: a health check of your whole site.", hi: "अगला: पूरी साइट का हेल्थ चेक।" }, small: true, line: 1 }
+        say:
+          - en: Then measure stage by stage. Is the page found and indexed? Is it shown for the search? And does anyone click, and enquire?
+            hi: फिर एक-एक पड़ाव पर मापिए। क्या पेज मिला और इंडेक्स हुआ? क्या वह खोज पर दिखता है? और क्या कोई क्लिक करके पूछताछ करता है?
+          - en: Next, you will ask AutoGrow X for a health check of your whole site, and learn which of its findings to fix first.
+            hi: अगले पाठ में, आप AutoGrow X से अपनी पूरी साइट का हेल्थ चेक माँगेंगे, और सीखेंगे कि उसकी कौन-सी बातें पहले ठीक करनी हैं।
+            speak: { hi: "अगले पाठ में, आप ऑटोग्रो एक्स से अपनी पूरी साइट का हेल्थ चेक माँगेंगे, और सीखेंगे कि उसकी कौन-सी बातें पहले ठीक करनी हैं।" }

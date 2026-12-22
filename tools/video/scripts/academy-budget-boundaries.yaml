@@ -1,0 +1,249 @@
+format: 1
+id: academy-budget-boundaries
+kind: academy
+title:
+  en: "Don't tell the AI your budget. Lock it."
+  hi: "AI को अपना बजट बताइए मत। उसे लॉक कीजिए।"
+summary:
+  en: "Why a spending limit typed into a chat is a wish and a budget checked by code is a guarantee, the four parts of every spending boundary, how the assistant hands budget changes back to you, and how to set hard limits on the Budgets page."
+  hi: "चैट में लिखी ख़र्च की सीमा बस एक इच्छा क्यों है और कोड से जाँचा गया बजट एक गारंटी क्यों, हर ख़र्च सीमा के चार हिस्से, असिस्टेंट बजट के बदलाव आपको वापस कैसे सौंपता है, और Budgets पेज पर पक्की सीमाएँ कैसे लगाएँ।"
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: fenrir
+icon: wallet
+sources:
+  - { title: "AutoGrow X Budgets, Ask and AI permissions pages (the app, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "₹50,000, and not a rupee more", hi: "₹50,000, एक रुपया भी ज़्यादा नहीं" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Budgets", hi: "बजट" }
+            lines:
+              - { text: { en: "“Never spend more than ₹50,000.”", hi: "“₹50,000 से ज़्यादा कभी ख़र्च मत करना।”" }, line: 0 }
+              - { text: { en: "Would you bet the business on a sentence?", hi: "क्या आप एक वाक्य पर बिज़नेस दाँव पर लगाएँगे?" }, accent: { en: a sentence, hi: एक वाक्य }, line: 1 }
+              - { text: { en: "Lock it instead.", hi: "उसकी जगह, लॉक कीजिए।" }, small: true, line: 2 }
+        say:
+          - en: Imagine telling an AI, never spend more than fifty thousand rupees.
+            hi: सोचिए, आप किसी AI से कहते हैं, पचास हज़ार रुपये से ज़्यादा कभी ख़र्च मत करना।
+            speak: { hi: "सोचिए, आप किसी ए आई से कहते हैं, पचास हज़ार रुपये से ज़्यादा कभी ख़र्च मत करना।" }
+          - en: Would you bet your business on it remembering that sentence, every day, in every campaign?
+            hi: क्या आप इस पर अपना बिज़नेस दाँव पर लगाएँगे कि उसे यह वाक्य हर दिन, हर कैंपेन में याद रहेगा?
+          - en: You should not have to. In AutoGrow X, you do not tell the AI your budget. You lock it.
+            hi: आपको लगाना भी नहीं चाहिए। AutoGrow X में आप AI को अपना बजट बताते नहीं। आप उसे लॉक करते हैं।
+            speak: { hi: "आपको लगाना भी नहीं चाहिए। ऑटोग्रो एक्स में आप ए आई को अपना बजट बताते नहीं। आप उसे लॉक करते हैं।" }
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays' October money", hi: "Sunrise Holidays का अक्टूबर का पैसा" }
+            steps:
+              - { icon: wallet, title: { en: "₹50,000 a month", hi: "₹50,000 हर महीने" }, note: { en: "All marketing spend", hi: "सारा मार्केटिंग ख़र्च" }, best: true, line: 0 }
+              - { icon: megaphone, title: { en: "₹35,000 on Meta", hi: "मेटा पर ₹35,000" }, note: { en: "At most", hi: "ज़्यादा से ज़्यादा" }, line: 1 }
+              - { icon: shield-check, title: { en: "Never over", hi: "कभी ज़्यादा नहीं" }, note: { en: "Not even by a rupee", hi: "एक रुपया भी नहीं" }, line: 1 }
+            source: "Example business, example numbers"
+        say:
+          - en: Sunrise Holidays can spend fifty thousand rupees a month on marketing. Example numbers.
+            hi: Sunrise Holidays हर महीने मार्केटिंग पर पचास हज़ार रुपये ख़र्च कर सकता है। ये उदाहरण के आँकड़े हैं।
+          - en: At most thirty five thousand of it may go to Meta ads. And the owner needs to sleep knowing neither number can ever be passed.
+            hi: उसमें से ज़्यादा से ज़्यादा पैंतीस हज़ार मेटा ऐड पर जा सकते हैं। और मालिक को इस भरोसे के साथ सोना है कि इनमें से कोई भी आँकड़ा कभी पार नहीं होगा।
+
+  - id: concept
+    title: { en: "A wish, or a lock?", hi: "इच्छा, या ताला?" }
+    scenes:
+      - id: wish-lock
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to set a limit", hi: "सीमा लगाने के दो तरीक़े" }
+            left:
+              label: { en: A sentence in a chat, hi: चैट में एक वाक्य }
+              text: { en: "The AI reads it, and may weigh it against everything else it reads.", hi: "AI उसे पढ़ता है, और बाक़ी पढ़ी हुई बातों के साथ तौल सकता है।" }
+              note: { en: "A wish", hi: "एक इच्छा" }
+              line: 0
+            right:
+              label: { en: A budget in AutoGrow X, hi: AutoGrow X में बजट }
+              text: { en: "Plain code checks it before any money moves. The AI cannot change it.", hi: "पैसा हिलने से पहले सीधा कोड उसे जाँचता है। AI उसे बदल नहीं सकता।" }
+              accent: { en: The AI cannot change it, hi: AI उसे बदल नहीं सकता }
+              note: { en: "A lock", hi: "एक ताला" }
+              line: 1
+            verdict: { text: { en: "Limits belong in code, not in conversation", hi: "सीमाएँ बातचीत में नहीं, कोड में होती हैं" }, line: 2 }
+        say:
+          - en: A sentence in a chat is something the AI reads, and may weigh against everything else it reads. That is a wish.
+            hi: चैट का वाक्य ऐसी चीज़ है जिसे AI पढ़ता है, और बाक़ी पढ़ी हुई बातों के साथ तौल सकता है। वह एक इच्छा है।
+            speak: { hi: "चैट का वाक्य ऐसी चीज़ है जिसे ए आई पढ़ता है, और बाक़ी पढ़ी हुई बातों के साथ तौल सकता है। वह एक इच्छा है।" }
+          - en: A budget in AutoGrow X is checked by plain code before any money moves, and no AI can change it. That is a lock.
+            hi: AutoGrow X में बजट को पैसा हिलने से पहले सीधा कोड जाँचता है, और कोई भी AI उसे बदल नहीं सकता। वह एक ताला है।
+            speak: { hi: "ऑटोग्रो एक्स में बजट को पैसा हिलने से पहले सीधा कोड जाँचता है, और कोई भी ए आई उसे बदल नहीं सकता। वह एक ताला है।" }
+          - en: That is the principle. Limits belong in code, not in conversation.
+            hi: यही सिद्धांत है। सीमाएँ बातचीत में नहीं, कोड में होती हैं।
+      - id: four-parts
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Every spending boundary has four parts", hi: "हर ख़र्च सीमा के चार हिस्से" }
+            items:
+              - { icon: banknote-arrow-up, text: { en: "How much: the limit, in rupees", hi: "कितना: सीमा, रुपयों में" }, tone: do, line: 0 }
+              - { icon: calendar, text: { en: "How often: a day, a month, or in total", hi: "कितनी बार: रोज़, हर महीने, या कुल" }, tone: do, line: 1 }
+              - { icon: target, text: { en: "What it covers: brand, channel or campaign", hi: "किस पर लागू: ब्रांड, चैनल या कैंपेन" }, tone: do, line: 2 }
+              - { icon: shield-check, text: { en: "At the edge: hard, or soft", hi: "किनारे पर: हार्ड, या सॉफ़्ट" }, accent: { en: hard, hi: हार्ड }, tone: do, line: 3 }
+        say:
+          - en: Every spending boundary has four parts. How much, the limit in rupees.
+            hi: हर ख़र्च सीमा के चार हिस्से होते हैं। कितना, यानी रुपयों में सीमा।
+          - en: How often. Each day, each month, or in total from a first day to a last.
+            hi: कितनी बार। हर दिन, हर महीने, या पहले दिन से आख़िरी दिन तक कुल।
+          - en: What it covers. The whole organization, one brand, one channel or one campaign.
+            hi: किस पर लागू। पूरी कंपनी, एक ब्रांड, एक चैनल या एक कैंपेन।
+          - en: And what happens at the edge. Hard means nothing passes it. Soft means going over needs someone to approve.
+            hi: और किनारे पर क्या होगा। हार्ड का मतलब, इसके पार कुछ नहीं जाता। सॉफ़्ट का मतलब, इसके पार जाने के लिए किसी की मंज़ूरी चाहिए।
+
+  - id: direct
+    title: { en: "When you tell the AI anyway", hi: "जब आप फिर भी AI को बता दें" }
+    scenes:
+      - id: chat
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "The AI hands the limit back to you", hi: "AI सीमा आपको वापस सौंपता है" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Keep our ads under ₹50,000 a month.", hi: "हमारे ऐड हर महीने ₹50,000 के अंदर रखो।" }, time: "09:30", line: 0 }
+              - { from: them, text: { en: "I can't change budgets from the chat. This change needs a second sign-in step, so you make it on its own page.", hi: "मैं चैट से बजट नहीं बदल सकता। इस बदलाव के लिए दूसरा साइन-इन क़दम चाहिए, इसलिए आप इसे इसके अपने पेज पर करते हैं।" }, button: { en: Open Budgets, hi: Open Budgets }, time: "09:30", line: 1 }
+            callouts:
+              - { icon: key, text: { en: "Budgets need a second sign-in", hi: "बजट के लिए दूसरा साइन-इन" }, line: 1 }
+              - { icon: shield-check, text: { en: "The AI never sets its own limits", hi: "AI अपनी सीमा ख़ुद कभी तय नहीं करता" }, accent: { en: never, hi: कभी }, line: 2 }
+            source: "Example chat, in the app's own words"
+        say:
+          - en: So what happens if you type your budget into Ask anyway? Here is an example.
+            hi: तो अगर आप फिर भी Ask में अपना बजट लिख दें, तो क्या होगा? यह रहा एक उदाहरण।
+          - en: The assistant cannot change budgets from the chat. The change needs a second sign-in step, so it gives you a link to Open Budgets.
+            hi: असिस्टेंट चैट से बजट नहीं बदल सकता। इस बदलाव के लिए दूसरा साइन-इन क़दम चाहिए, इसलिए वह आपको Open Budgets का लिंक देता है।
+          - en: That is the point. The AI can read your budgets and plan inside them. It can never set or raise its own.
+            hi: यही असली बात है। AI आपके बजट पढ़ सकता है और उनके अंदर योजना बना सकता है। वह अपना बजट ख़ुद कभी तय नहीं कर सकता, न बढ़ा सकता।
+            speak: { hi: "यही असली बात है। ए आई आपके बजट पढ़ सकता है और उनके अंदर योजना बना सकता है। वह अपना बजट ख़ुद कभी तय नहीं कर सकता, न बढ़ा सकता।" }
+            say_as: { read: present }
+      - id: budgets-form
+        type: app
+        route: /budgets
+        caption: { en: "Budgets: write the boundary once", hi: "Budgets: सीमा एक बार लिखिए" }
+        say:
+          - en: On the Budgets page, money is set aside before anything runs, and a hard limit is never passed.
+            hi: Budgets पेज पर, कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, और हार्ड सीमा कभी पार नहीं होती।
+          - en: Under Make a budget, give it a name and the limit. Here, fifty thousand rupees each month, for this brand.
+            hi: Make a budget में उसका नाम और सीमा लिखिए। यहाँ, इस ब्रांड के लिए हर महीने पचास हज़ार रुपये।
+          - en: When it is reached, choose Hard, nothing passes it. And before it is saved, you confirm it is you.
+            hi: When it is reached में Hard चुनिए, यानी इसके पार कुछ नहीं। और सेव होने से पहले, आप पुष्टि करते हैं कि यह आप ही हैं।
+        steps:
+          - { do: ring, target: { text: "a hard limit is never passed", exact: false }, line: 0 }
+          - { do: type, target: { label: Name }, text: "Monthly marketing", line: 1 }
+          - { do: type, target: { label: Limit, exact: true }, text: "50000", line: 1 }
+          - { do: ring, target: { label: When it is reached }, line: 2 }
+          - { do: ring, target: { text: "You confirm it's you before it is saved.", exact: false }, line: 2 }
+
+  - id: evaluate
+    title: { en: "Budgets that stack", hi: "एक के ऊपर एक बजट" }
+    scenes:
+      - id: stack
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One ad, every budget that covers it", hi: "एक ऐड, उस पर लागू हर बजट" }
+            steps:
+              - { icon: building, title: { en: "Organization", hi: "कंपनी" }, note: { en: "₹80,000 a month", hi: "₹80,000 हर महीने" }, line: 0 }
+              - { icon: house, title: { en: "Brand", hi: "ब्रांड" }, note: { en: "₹50,000 a month", hi: "₹50,000 हर महीने" }, line: 0 }
+              - { icon: megaphone, title: { en: "Channel: meta_ads", hi: "चैनल: meta_ads" }, note: { en: "₹35,000 a month", hi: "₹35,000 हर महीने" }, line: 1 }
+              - { icon: badge-check, title: { en: "Every one has room", hi: "हर एक में जगह" }, note: { en: "Or nothing is spent", hi: "वरना कुछ ख़र्च नहीं" }, best: true, line: 2 }
+            source: "Example budgets"
+        say:
+          - en: Budgets stack. Anything that costs money counts against every budget that covers it. The organization's, the brand's, a channel's and a campaign's.
+            hi: बजट एक के ऊपर एक लगते हैं। जिस भी चीज़ में पैसा लगे, वह उस पर लागू हर बजट में गिनी जाती है। कंपनी का, ब्रांड का, चैनल का और कैंपेन का।
+          - en: So a Meta ad is checked against all three of these example budgets at once.
+            hi: तो एक मेटा ऐड इन तीनों उदाहरण वाले बजट से एक साथ जाँचा जाता है।
+          - en: And the rule is strict. Nothing can be spent until a budget covers it, in the same currency. No budget, no ads.
+            hi: और नियम सख़्त है। जब तक कोई बजट उसे कवर न करे, उसी करेंसी में, कुछ भी ख़र्च नहीं हो सकता। बजट नहीं, तो ऐड नहीं।
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you save a budget", hi: "बजट सेव करने से पहले" }
+            items:
+              - { icon: banknote-arrow-up, text: { en: "Currency is INR, the same as the ad account", hi: "करेंसी INR, ऐड अकाउंट वाली ही" }, tone: do, line: 0 }
+              - { icon: calendar, text: { en: "The period matches how you think", hi: "अवधि वैसी, जैसे आप सोचते हैं" }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "Hard for money you cannot lose", hi: "जो पैसा खो नहीं सकते, उसके लिए हार्ड" }, accent: { en: Hard, hi: हार्ड }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Trusting a limit you only said out loud", hi: "सिर्फ़ बोलकर बताई सीमा पर भरोसा" }, tone: dont, line: 3 }
+        say:
+          - en: Before you save, check the currency. Rupees, the same as the ad account, or the budget will not cover the spend.
+            hi: सेव करने से पहले, करेंसी देखिए। रुपये, वही जो ऐड अकाउंट में है, वरना बजट उस ख़र्च को कवर नहीं करेगा।
+          - en: Check the period matches how you think about money. Monthly, or a total for one festival campaign.
+            hi: देखिए कि अवधि वैसी है जैसे आप पैसे के बारे में सोचते हैं। महीने की, या किसी एक त्योहार वाले कैंपेन का कुल।
+          - en: Use Hard for money you cannot afford to lose. Soft only when someone will really review the overspend.
+            hi: जो पैसा खोना आप झेल नहीं सकते, उसके लिए Hard रखिए। Soft तभी, जब कोई सच में ज़्यादा ख़र्च की जाँच करेगा।
+            say_as: { use: verb }
+          - en: And never trust a limit you only said out loud. If it is not on the Budgets page, it is not a limit.
+            hi: और सिर्फ़ बोलकर बताई सीमा पर कभी भरोसा मत कीजिए। अगर वह Budgets पेज पर नहीं है, तो वह सीमा नहीं है।
+
+  - id: apply
+    title: { en: "Then let the AI work inside it", hi: "फिर AI को इसके अंदर काम करने दीजिए" }
+    scenes:
+      - id: permissions
+        type: app
+        route: /autonomy
+        caption: { en: "AI permissions: inside your rules and budgets", hi: "AI permissions: आपके नियमों और बजट के अंदर" }
+        say:
+          - en: Once the boundaries exist, AI permissions decides how much your AI team does on its own.
+            hi: सीमाएँ बन जाने के बाद, AI permissions तय करता है कि आपकी AI टीम ख़ुद से कितना करे।
+            speak: { hi: "सीमाएँ बन जाने के बाद, ए आई permissions तय करता है कि आपकी ए आई टीम ख़ुद से कितना करे।" }
+          - en: Even the highest level, Act within limits, works on its own only inside your rules and budgets. Your limits stay the outer wall.
+            hi: सबसे ऊँचा स्तर भी, Act within limits, ख़ुद से सिर्फ़ आपके नियमों और बजट के अंदर काम करता है। आपकी सीमाएँ ही बाहरी दीवार रहती हैं।
+        steps:
+          - { do: ring, target: { text: "How much your AI team does on its own." }, line: 0 }
+          - { do: scroll, target: { text: "It works on its own, inside your rules and budgets." } }
+          - { do: ring, target: { text: "It works on its own, inside your rules and budgets." }, line: 1 }
+      - id: measure
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
+            title: { en: "Rupees spent past a hard limit", hi: "हार्ड सीमा के पार ख़र्च हुए रुपये" }
+            value: 0
+            prefix: { en: "₹", hi: "₹" }
+            label: { en: "Check the Budgets page each week: used, left, and the pace.", hi: "हर हफ़्ते Budgets पेज देखिए: कितना लगा, कितना बचा, और रफ़्तार।" }
+            accent: { en: each week, hi: हर हफ़्ते }
+            source: "Your target"
+            line: 0
+        say:
+          - en: Your measure is simple. Zero rupees past a hard limit, ever.
+            hi: आपका पैमाना सीधा है। हार्ड सीमा के पार शून्य रुपये, कभी भी।
+          - en: Each week, look at the Budgets page. How much is used, how much is left, and whether the pace fits the month.
+            hi: हर हफ़्ते, Budgets पेज देखिए। कितना लग चुका, कितना बचा है, और क्या रफ़्तार महीने के हिसाब से ठीक है।
+            say_as: { used: verb }
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "₹50,000 to Meta. Credits to AutoGrow X.", hi: "₹50,000 मेटा को। क्रेडिट AutoGrow X को।" }, line: 0 }
+              - { text: { en: "Two meters. Never mix them up.", hi: "दो मीटर। कभी आपस में मत मिलाइए।" }, accent: { en: Two meters, hi: दो मीटर }, line: 0 }
+        say:
+          - en: Next, two different meters. The money you pay Google and Meta for ads, and the credits that pay for your AI team's work. Mix them up, and your numbers lie.
+            hi: अगले पाठ में, दो अलग मीटर। वह पैसा जो आप ऐड के लिए गूगल और मेटा को देते हैं, और वे क्रेडिट जो आपकी AI टीम के काम का भुगतान करते हैं। इन्हें मिला दिया, तो आपके आँकड़े झूठ बोलेंगे।
+            speak: { hi: "अगले पाठ में, दो अलग मीटर। वह पैसा जो आप ऐड के लिए गूगल और मेटा को देते हैं, और वे क्रेडिट जो आपकी ए आई टीम के काम का भुगतान करते हैं। इन्हें मिला दिया, तो आपके आँकड़े झूठ बोलेंगे।" }

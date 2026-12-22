@@ -42,7 +42,9 @@ export function brandSvg(key) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${parts.join("")}</svg>`;
 }
 export const icon = (name) =>
-  name.startsWith("brand:")
+  name === "brand:autogrowx"
+    ? logo()
+    : name.startsWith("brand:")
     ? `data:image/svg+xml;base64,${Buffer.from(brandSvg(name.slice(6))).toString("base64")}`
     : `data:image/webp;base64,${b64(path.join(ROOT, "apps/web/public/art/icons", `${name}.webp`))}`;
 export const logo = () => `data:image/svg+xml;base64,${b64(path.join(HERE, "assets/autogrowx-logo.svg"))}`;

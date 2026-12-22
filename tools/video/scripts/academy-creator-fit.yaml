@@ -1,0 +1,272 @@
+format: 1
+id: academy-creator-fit
+kind: academy
+title:
+  en: "Fit beats fame: ask AI which creator suits your goal"
+  hi: "मशहूर नहीं, सही: AI से पूछिए कौन-सा क्रिएटर आपके लक्ष्य के लिए ठीक है"
+summary:
+  en: "Why the biggest creator is rarely the right one, the three signals that make a creator fit, how to ask your AI team for a creator profile tied to your goal, and how AutoGrow X scores fit on the Creators page."
+  hi: "सबसे बड़ा क्रिएटर अक्सर सही क्यों नहीं होता, वे तीन संकेत जो क्रिएटर को सही बनाते हैं, अपनी AI टीम से अपने लक्ष्य के हिसाब से क्रिएटर की प्रोफ़ाइल कैसे माँगें, और AutoGrow X Creators पेज पर फ़िट कैसे गिनता है।"
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: bella
+icon: magnet
+sources:
+  - { title: "AutoGrow X Creators page: how creators are found and scored (the app, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "A million followers, no bookings", hi: "दस लाख फ़ॉलोअर, बुकिंग एक भी नहीं" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Creator marketing", hi: "क्रिएटर मार्केटिंग" }
+            lines:
+              - { text: { en: "A million followers.", hi: "दस लाख फ़ॉलोअर।" }, accent: { en: million, hi: दस लाख }, line: 0 }
+              - { text: { en: "Not one of them in Pune.", hi: "पुणे में एक भी नहीं।" }, accent: { en: Not one, hi: एक भी नहीं }, line: 1 }
+              - { text: { en: "Fame is not fit.", hi: "मशहूर होना, सही होना नहीं है।" }, small: true, line: 2 }
+        say:
+          - en: Picture a travel creator with a million followers. Beautiful videos, huge numbers.
+            hi: सोचिए एक ट्रैवल क्रिएटर, दस लाख फ़ॉलोअर के साथ। ख़ूबसूरत वीडियो, बड़े-बड़े आँकड़े।
+          - en: Now picture that almost none of those followers live where your customers live. You would pay for a crowd that can never book.
+            hi: अब सोचिए कि उनमें से लगभग कोई भी वहाँ नहीं रहता जहाँ आपके ग्राहक रहते हैं। आप ऐसी भीड़ के पैसे देंगे जो कभी बुकिंग कर ही नहीं सकती।
+            say_as: { live: to-live }
+          - en: That is the first lesson of creator marketing. Fame is not fit.
+            hi: क्रिएटर मार्केटिंग का पहला सबक यही है। मशहूर होना, सही होना नहीं है।
+      - id: sunrise
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays wants a creator", hi: "Sunrise Holidays को एक क्रिएटर चाहिए" }
+            steps:
+              - { icon: target, title: { en: "15 family bookings", hi: "15 फ़ैमिली बुकिंग" }, note: { en: "Monsoon hill trips", hi: "मानसून में हिल ट्रिप" }, best: true, line: 0 }
+              - { icon: users, title: { en: "Parents in Pune", hi: "पुणे के माता-पिता" }, note: { en: The audience, hi: दर्शक }, line: 0 }
+              - { icon: wallet, title: { en: "₹40,000", hi: "₹40,000" }, note: { en: "For creators", hi: "क्रिएटर्स के लिए" }, line: 1 }
+              - { icon: hourglass, title: { en: "No time to scroll", hi: "स्क्रॉल का समय नहीं" }, note: { en: The constraint, hi: दिक़्क़त }, line: 1 }
+            source: "Example business, example numbers"
+        say:
+          - en: Our example business, Sunrise Holidays, wants fifteen family bookings for monsoon hill trips, from parents in Pune.
+            hi: हमारा उदाहरण वाला बिज़नेस, Sunrise Holidays, मानसून की हिल ट्रिप के लिए पुणे के माता-पिता से पंद्रह फ़ैमिली बुकिंग चाहता है।
+          - en: It has forty thousand rupees for creators, an example number, and no time to scroll through hundreds of profiles. So it asks the AI team first.
+            hi: क्रिएटर्स के लिए चालीस हज़ार रुपये हैं, यह उदाहरण का आँकड़ा है, और सैकड़ों प्रोफ़ाइल स्क्रॉल करने का समय नहीं। इसलिए पहले AI टीम से पूछा जाता है।
+            speak: { hi: "क्रिएटर्स के लिए चालीस हज़ार रुपये हैं, यह उदाहरण का आँकड़ा है, और सैकड़ों प्रोफ़ाइल स्क्रॉल करने का समय नहीं। इसलिए पहले ए आई टीम से पूछा जाता है।" }
+
+  - id: concept
+    title: { en: "What makes a creator fit", hi: "क्रिएटर सही कब होता है" }
+    scenes:
+      - id: fame-fit
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to pick a creator", hi: "क्रिएटर चुनने के दो तरीक़े" }
+            left:
+              label: { en: Picked for fame, hi: मशहूरी देखकर }
+              text: { en: "Most followers, best-looking videos, a famous name.", hi: "सबसे ज़्यादा फ़ॉलोअर, सबसे सुंदर वीडियो, बड़ा नाम।" }
+              note: { en: "Looks great in a report", hi: "रिपोर्ट में अच्छा दिखता है" }
+              line: 0
+            right:
+              label: { en: Picked for fit, hi: सही फ़िट देखकर }
+              text: { en: "Talks about your kind of trip, to people who react, in the cities you sell to.", hi: "आपकी तरह की यात्रा की बात करता है, ऐसे लोगों से जो जुड़ते हैं, उन शहरों में जहाँ आप बेचते हैं।" }
+              accent: { en: in the cities you sell to, hi: उन शहरों में जहाँ आप बेचते हैं }
+              note: { en: "Brings bookings", hi: "बुकिंग लाता है" }
+              line: 1
+            verdict: { text: { en: "Topic, engagement, place", hi: "विषय, जुड़ाव, जगह" }, line: 2 }
+        say:
+          - en: Most people pick creators for fame. The most followers, the prettiest videos, a name everyone knows.
+            hi: ज़्यादातर लोग क्रिएटर को मशहूरी देखकर चुनते हैं। सबसे ज़्यादा फ़ॉलोअर, सबसे सुंदर वीडियो, ऐसा नाम जिसे सब जानते हैं।
+          - en: A director picks for fit. Someone who talks about your kind of trip, to followers who really react, in the cities you sell to.
+            hi: एक डायरेक्टर फ़िट देखकर चुनता है। ऐसा कोई जो आपकी तरह की यात्रा की बात करे, ऐसे फ़ॉलोअर से जो सच में जुड़ते हैं, उन शहरों में जहाँ आप बेचते हैं।
+          - en: Topic, engagement and place. Those three decide whether a post can turn into bookings.
+            hi: विषय, जुड़ाव और जगह। यही तीन तय करते हैं कि कोई पोस्ट बुकिंग में बदल सकती है या नहीं।
+      - id: fit-points
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "How AutoGrow X scores fit", hi: "AutoGrow X फ़िट कैसे गिनता है" }
+            title: { en: "A fit score out of 100", hi: "100 में से फ़िट स्कोर" }
+            value: 100
+            label: { en: "Points, worked out by a fixed rule, not by the AI", hi: "पॉइंट, एक तय नियम से गिने जाते हैं, AI से नहीं" }
+            accent: { en: not by the AI, hi: AI से नहीं }
+            source: "AutoGrow X, Creators page"
+            line: 0
+            bars:
+              - { label: { en: Topics in common, hi: साझा विषय }, value: 50, text: { en: "50", hi: "50" }, best: true, line: 1 }
+              - { label: { en: Engagement, hi: जुड़ाव }, value: 30, text: { en: "30", hi: "30" }, line: 2 }
+              - { label: { en: Followers in your markets, hi: आपके बाज़ारों में फ़ॉलोअर }, value: 20, text: { en: "20", hi: "20" }, line: 3 }
+        say:
+          - en: AutoGrow X turns those three into a fit score out of a hundred, worked out by a fixed rule, not by the AI's opinion.
+            hi: AutoGrow X इन तीनों को सौ में से एक फ़िट स्कोर में बदलता है, जो एक तय नियम से गिना जाता है, AI की राय से नहीं।
+            speak: { hi: "ऑटोग्रो एक्स इन तीनों को सौ में से एक फ़िट स्कोर में बदलता है, जो एक तय नियम से गिना जाता है, ए आई की राय से नहीं।" }
+          - en: Topics in common count the most, up to fifty points.
+            hi: साझा विषयों के सबसे ज़्यादा पॉइंट हैं, पचास तक।
+          - en: Engagement, the likes and comments per post for every hundred followers, gives up to thirty.
+            hi: जुड़ाव, यानी हर सौ फ़ॉलोअर पर हर पोस्ट के लाइक और कमेंट, तीस पॉइंट तक देता है।
+          - en: And followers in your markets give up to twenty. So the topics you give decide half the score.
+            hi: और आपके बाज़ारों में फ़ॉलोअर बीस पॉइंट तक देते हैं। यानी आप जो विषय देते हैं, वही आधा स्कोर तय करते हैं।
+
+  - id: direct
+    title: { en: "Ask for a profile, not a name", hi: "नाम नहीं, प्रोफ़ाइल माँगिए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same question, two briefs", hi: "एक सवाल, दो तरह के ब्रीफ़" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“Find me some travel influencers.”", hi: "“मुझे कुछ ट्रैवल इन्फ़्लुएंसर ढूँढ दो।”" }
+              note: { en: "You get famous names", hi: "आपको बस मशहूर नाम मिलेंगे" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“Goal: 15 family bookings for monsoon hill trips. Audience: parents in Pune. What kind of creator do they follow, which topics, and what proof should I ask for?”", hi: "“लक्ष्य: मानसून हिल ट्रिप की 15 फ़ैमिली बुकिंग। दर्शक: पुणे के माता-पिता। वे किस तरह के क्रिएटर को फ़ॉलो करते हैं, कौन-से विषय, और मैं कौन-सा सबूत माँगूँ?”" }
+              accent: { en: what proof should I ask for, hi: मैं कौन-सा सबूत माँगूँ }
+              line: 1
+            verdict: { text: { en: "Goal, audience, topics, proof", hi: "लक्ष्य, दर्शक, विषय, सबूत" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Ask the AI to find you some travel influencers, and it can only guess. You will get famous names.
+            hi: AI से बस कुछ ट्रैवल इन्फ़्लुएंसर ढूँढने को कहेंगे, तो वह सिर्फ़ अंदाज़ा लगा सकता है। आपको मशहूर नाम ही मिलेंगे।
+            speak: { hi: "ए आई से बस कुछ ट्रैवल इन्फ़्लुएंसर ढूँढने को कहेंगे, तो वह सिर्फ़ अंदाज़ा लगा सकता है। आपको मशहूर नाम ही मिलेंगे।" }
+          - en: A director asks for a profile instead. The goal, the audience, and the question that matters. What kind of creator do these parents follow, and what proof should I ask for?
+            hi: डायरेक्टर इसके बजाय एक प्रोफ़ाइल माँगता है। लक्ष्य, दर्शक, और असली सवाल। ये माता-पिता किस तरह के क्रिएटर को फ़ॉलो करते हैं, और मुझे कौन-सा सबूत माँगना चाहिए?
+          - en: Goal, audience, topics and proof. Now the answer is about your bookings, not about who is popular.
+            hi: लक्ष्य, दर्शक, विषय और सबूत। अब जवाब आपकी बुकिंग के बारे में है, इस बारे में नहीं कि कौन मशहूर है।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: brief your AI team in plain words", hi: "Ask: अपनी AI टीम को सीधे शब्दों में ब्रीफ़ कीजिए" }
+        say:
+          - en: In AutoGrow X, open Ask. Nothing happens here until you confirm it.
+            hi: AutoGrow X में Ask खोलिए। यहाँ आपकी पुष्टि के बिना कुछ नहीं होता।
+            speak: { hi: "ऑटोग्रो एक्स में Ask खोलिए। यहाँ आपकी पुष्टि के बिना कुछ नहीं होता।" }
+          - en: Write your brief the way you would tell a colleague. Your goal, your audience, and what kind of creator you are looking for.
+            hi: अपना ब्रीफ़ वैसे ही लिखिए जैसे किसी साथी को बताते। आपका लक्ष्य, आपके दर्शक, और आप किस तरह का क्रिएटर ढूँढ रहे हैं।
+        steps:
+          - { do: ring, target: { text: "Nothing happens until you confirm", exact: false }, line: 0 }
+          - { do: type, target: { label: Message the assistant }, text: "Goal: 15 family bookings for monsoon hill trips, from parents in Pune. What kind of creator do these parents follow, and what proof should I ask for?", line: 1 }
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "The answer comes back as a request", hi: "जवाब एक अनुरोध बनकर आता है" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "What kind of creator do Pune parents follow for family trips?", hi: "फ़ैमिली ट्रिप के लिए पुणे के माता-पिता किस तरह के क्रिएटर को फ़ॉलो करते हैं?" }, time: "11:20", line: 0 }
+              - { from: them, text: { en: "I can ask the research agent to look into it from your research sources. It suggests findings for you to accept.", hi: "मैं रिसर्च एजेंट से आपके रिसर्च स्रोतों से इसकी पड़ताल करवा सकता हूँ। वह नतीजे सुझाएगा, जिन्हें आप मंज़ूर करेंगे।" }, button: { en: Confirm, hi: Confirm }, time: "11:20", line: 1 }
+            callouts:
+              - { icon: search, text: { en: "Research, not a guess", hi: "रिसर्च, अंदाज़ा नहीं" }, line: 1 }
+              - { icon: badge-check, text: { en: "You confirm before it runs", hi: "चलने से पहले आप पुष्टि करते हैं" }, accent: { en: You confirm, hi: आप पुष्टि }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Here is an example of what comes back. The assistant does not invent a list of names.
+            hi: यह रहा एक उदाहरण कि जवाब कैसा आता है। असिस्टेंट नामों की कोई मनगढ़ंत लिस्ट नहीं बनाता।
+          - en: It offers to ask the research agent, who reads your research sources and suggests findings.
+            hi: वह रिसर्च एजेंट से पूछने की पेशकश करता है, जो आपके रिसर्च स्रोत पढ़कर नतीजे सुझाता है।
+          - en: And it runs only when you press Confirm. You stay the one who decides.
+            hi: और वह तभी चलता है जब आप Confirm दबाते हैं। फ़ैसला आपके ही हाथ में रहता है।
+
+  - id: evaluate
+    title: { en: "Judge the profile before the people", hi: "लोगों से पहले प्रोफ़ाइल परखिए" }
+    scenes:
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you accept a creator profile", hi: "क्रिएटर प्रोफ़ाइल मानने से पहले" }
+            items:
+              - { icon: target, text: { en: "It names your audience and city", hi: "इसमें आपके दर्शक और शहर का नाम है" }, tone: do, line: 0 }
+              - { icon: search, text: { en: "Each finding shows its source", hi: "हर नतीजा अपना स्रोत बताता है" }, accent: { en: its source, hi: अपना स्रोत }, tone: do, line: 1 }
+              - { icon: lightbulb, text: { en: "It says what is still unknown", hi: "यह बताता है कि अभी क्या पता नहीं" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Follower count as the only reason", hi: "सिर्फ़ फ़ॉलोअर गिनती को वजह मानना" }, tone: dont, line: 3 }
+        say:
+          - en: When the findings arrive, check four things. Does the profile name your audience and your city, not just travel lovers?
+            hi: जब नतीजे आएँ, तो चार चीज़ें देखिए। क्या प्रोफ़ाइल में आपके दर्शक और आपका शहर है, या बस घूमने के शौक़ीन?
+          - en: Does each finding show where it came from? A claim with no source is only a guess.
+            hi: क्या हर नतीजा बताता है कि वह कहाँ से आया? बिना स्रोत का दावा बस एक अंदाज़ा है।
+          - en: Does it say what is still unknown? An honest answer admits its gaps.
+            hi: क्या यह बताता है कि अभी क्या पता नहीं है? सच्चा जवाब अपनी कमियाँ मानता है।
+          - en: And if the only reason given is a big follower count, send it back and ask why.
+            hi: और अगर वजह सिर्फ़ बड़ी फ़ॉलोअर गिनती है, तो उसे वापस भेजिए और पूछिए क्यों।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The director's question", hi: "डायरेक्टर का सवाल" }
+            lines:
+              - { text: { en: "Not “who is famous?”", hi: "“कौन मशहूर है?” नहीं" }, line: 0 }
+              - { text: { en: "“Who do my customers trust?”", hi: "“मेरे ग्राहक किस पर भरोसा करते हैं?”" }, accent: { en: trust, hi: भरोसा }, line: 0 }
+              - { text: { en: "Then turn the answer into topics.", hi: "फिर जवाब को विषयों में बदलिए।" }, small: true, line: 1 }
+        say:
+          - en: Keep asking the director's question. Not who is famous, but who do my customers trust?
+            hi: डायरेक्टर वाला सवाल पूछते रहिए। कौन मशहूर है, यह नहीं, बल्कि मेरे ग्राहक किस पर भरोसा करते हैं?
+          - en: Then turn the answer into a few topics, because topics are what the Creators page searches and scores.
+            hi: फिर जवाब को कुछ विषयों में बदलिए, क्योंकि Creators पेज इन्हीं विषयों से खोजता और स्कोर देता है।
+
+  - id: apply
+    title: { en: "Turn the profile into a search", hi: "प्रोफ़ाइल को खोज में बदलिए" }
+    scenes:
+      - id: creators-page
+        type: app
+        route: /creators
+        caption: { en: "Creators: topics in, fit out", hi: "Creators: विषय डालिए, फ़िट पाइए" }
+        say:
+          - en: Now open Creators. Under Find creators, the topics from your profile go in, separated by commas.
+            hi: अब Creators खोलिए। Find creators में, आपकी प्रोफ़ाइल के विषय डालिए, कॉमा लगाकर।
+          - en: Open How creators are found and scored. Counts come from the platform itself, and anything it does not share is left out, never counted as zero.
+            hi: How creators are found and scored खोलिए। गिनती सीधे प्लेटफ़ॉर्म से आती है, और जो वह नहीं बताता उसे छोड़ दिया जाता है, कभी शून्य नहीं माना जाता।
+          - en: And messages are only drafts. You send them yourself, and a paid post must carry a label such as Advertisement.
+            hi: और मैसेज सिर्फ़ ड्राफ़्ट होते हैं। उन्हें आप ख़ुद भेजते हैं, और पैसे वाली पोस्ट पर Advertisement जैसा लेबल होना ज़रूरी है।
+        steps:
+          - { do: type, target: { label: Topics }, text: "family trips, hill stations, monsoon travel", line: 0 }
+          - { do: click, target: { text: How creators are found and scored }, line: 1 }
+          - { do: ring, target: { text: "left out rather than counted as zero", exact: false }, line: 1 }
+          - { do: ring, target: { text: "ASCI guidelines", exact: false }, line: 2 }
+      - id: measure
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
+            steps:
+              - { icon: message-circle, title: { en: Ask for a profile, hi: प्रोफ़ाइल माँगिए }, note: { en: "Goal and audience", hi: "लक्ष्य और दर्शक" }, line: 0 }
+              - { icon: search, title: { en: Check the sources, hi: स्रोत जाँचिए }, note: { en: Accept or send back, hi: मानिए या वापस भेजिए }, line: 0 }
+              - { icon: list-checks, title: { en: Search by topic, hi: विषय से खोजिए }, note: { en: "Fit out of 100", hi: "100 में से फ़िट" }, line: 1 }
+              - { icon: trending-up, title: { en: "Fit 70 or more", hi: "70 या ज़्यादा फ़िट" }, note: { en: "Your own bar (example)", hi: "आपका अपना पैमाना (उदाहरण)" }, best: true, line: 2 }
+        say:
+          - en: So, ask for a profile tied to your goal, and check its sources before you accept it.
+            hi: तो, अपने लक्ष्य से जुड़ी प्रोफ़ाइल माँगिए, और मानने से पहले उसके स्रोत जाँचिए।
+          - en: Turn it into topics and search. Every creator found gets a fit out of a hundred.
+            hi: उसे विषयों में बदलिए और खोजिए। हर मिले क्रिएटर को सौ में से एक फ़िट स्कोर मिलता है।
+          - en: The profile worked if most of the creators it finds score high on fit. Set your own bar, for example seventy.
+            hi: प्रोफ़ाइल काम की थी अगर उससे मिले ज़्यादातर क्रिएटर का फ़िट स्कोर ऊँचा हो। अपना पैमाना ख़ुद तय कीजिए, जैसे सत्तर।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "A perfect 100. Half the evidence.", hi: "पूरे 100। सबूत आधा।" }, accent: { en: Half the evidence, hi: सबूत आधा }, line: 0 }
+              - { text: { en: "Build a shortlist on evidence.", hi: "सबूत पर शॉर्टलिस्ट बनाइए।" }, small: true, line: 1 }
+        say:
+          - en: Next, a creator scores a perfect hundred, but only half the points could be checked. Would you still pick them?
+            hi: अगले पाठ में, एक क्रिएटर का स्कोर पूरे सौ है, पर सिर्फ़ आधे पॉइंट ही जाँचे जा सके। क्या आप फिर भी उसे चुनेंगे?
+            say_as: { perfect: adjective }
+          - en: Find out how to build a creator shortlist on evidence, not on hope.
+            hi: जानिए कि उम्मीद पर नहीं, सबूत पर क्रिएटर की शॉर्टलिस्ट कैसे बनती है।

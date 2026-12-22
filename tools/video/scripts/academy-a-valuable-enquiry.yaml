@@ -133,12 +133,14 @@ chapters:
             speak: { en: "[Asha](/ˈɑʃə/) is on top, marked Hot. Open Why this score, and every point shows its reason.", hi: "सबसे ऊपर आशा हैं, हॉट के निशान के साथ। वाय दिस स्कोर खोलिए, हर पॉइंट की वजह सामने है।" }
             hi: सबसे ऊपर आशा हैं, Hot के निशान के साथ। Why this score खोलिए, हर पॉइंट की वजह सामने है।
         steps:
+          - { do: zoom, target: { text: "The people most likely to buy" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "The people most likely to buy" }, line: 0 }
           - { do: click, target: { text: How the score works, exact: true }, line: 1 }
           - { do: zoom, target: { text: "A sign-up through a form is worth 20 points" }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: "A sign-up through a form is worth 20 points" }, line: 1 }
           - { do: click, target: { text: Why this score, exact: true, nth: 0 }, line: 2 }
           - { do: zoom, target: { text: "Sent the brand a WhatsApp message" }, scale: 1.4, line: 2 }
+          - { do: hover, target: { text: Hide the reasons, exact: true, nth: 0 }, line: 2 }
       - id: hot-or-valuable
         type: motion
         motion:
@@ -206,8 +208,10 @@ chapters:
             speak: { hi: "कन्फ़र्म फ़ैक्ट इसे सेव कर देता है। पाठ में हम यहीं रुकते हैं।" }
             hi: Confirm fact इसे सेव कर देता है। पाठ में हम यहीं रुकते हैं।
         steps:
-          - { do: ring, target: { text: "The AI uses only confirmed ones" }, line: 0 }
-          - { do: zoom, target: { text: "No discount above 10%" }, scale: 1.5, line: 1 }
+          - { do: zoom, target: { text: Facts, exact: true }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: Facts, exact: true }, line: 0 }
+          - { do: ring, target: { text: "The AI uses only confirmed ones" }, line: 1 }
+          - { do: ring, target: { css: "table tbody" }, line: 1 }
           - { do: zoom, target: { label: Short name }, scale: 1.6, line: 2 }
           - { do: type, target: { label: Short name }, text: valuable_enquiry, line: 2 }
           - { do: type, target: { label: Value }, text: "Family of 3+, in May, budget, call OK", line: 3 }

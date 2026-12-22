@@ -8,7 +8,7 @@ import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
 import { BackToDraft, WaitingForApprover } from "@/components/version-decision";
-import { decisionNoteLabel } from "@/lib/qa-words";
+import { decisionNoteLabel, decisionNoteText } from "@/lib/qa-words";
 import { teamOf, writtenBy } from "@/lib/team-names";
 import { qaTeamOf } from "@/lib/qa-team";
 import { api, data } from "@/lib/api";
@@ -16,7 +16,8 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
 import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
-import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge, versionListBadge } from "@/lib/studio";
+import { FAILED_CHECKS_NOTE, qaStanding, versionBadge, versionListBadge } from "@/lib/studio";
+import { listBadgeOf, standingsOf } from "@/lib/studio-standings";
 
 import { moveMaster, reviseFailedMaster } from "../../actions";
 
@@ -65,9 +66,12 @@ export default async function MasterContentPage({
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canWrite = WRITER_ROLES.includes(role);
   const canApprove = REVIEWER_ROLES.includes(role);
-  const [qaTeam, people] = await Promise.all([
+  const [qaTeam, people, versionStandings, adaptationStandings] = await Promise.all([
     qaTeamOf(client, org, brand, "master_content", master.id),
     teamOf(client, org, brand, me.id),
+    // Every version and channel version in QA reads as its own page reads it.
+    standingsOf(client, org, brand, "master_content", versions.filter((v) => v.id !== master.id)),
+    standingsOf(client, org, brand, "channel_adaptation", adaptations),
   ]);
   // The writer, or whoever sent it to QA, does not decide on it (ADR-030), unless nobody
   // else can and they tick that they approve their own work.
@@ -149,11 +153,12 @@ export default async function MasterContentPage({
             </section>
             {master.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">{decisionNoteLabel(master.decision_note)}:</span> {master.decision_note}
+                <span className="font-medium">{decisionNoteLabel(master.decision_note)}:</span> {decisionNoteText(master.decision_note)}
               </p>
             ) : null}
           </Card>
           <DraftNotesPanel
+            names={people.names}
             where={[org, brand, "master_content", master.id]}
             status={master.status}
             notes={notes}
@@ -184,7 +189,7 @@ export default async function MasterContentPage({
                       <Link className="text-accent hover:underline" href={`${base}/adaptations/${a.id}`}>
                         {placement(a)}, version {a.version}
                       </Link>
-                      <Badge tone={CONTENT_TONE[a.status] ?? "neutral"}>{STATUS_LABEL[a.status] ?? a.status}</Badge>
+                      <Badge tone={listBadgeOf(adaptationStandings, a).tone}>{listBadgeOf(adaptationStandings, a).label}</Badge>
                     </li>
                   ))}
                 </ul>
@@ -305,7 +310,7 @@ export default async function MasterContentPage({
                     {v.id === master.id ? (
                       <Badge tone={listBadge.tone}>{listBadge.label}</Badge>
                     ) : (
-                      <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>
+                      <Badge tone={listBadgeOf(versionStandings, v).tone}>{listBadgeOf(versionStandings, v).label}</Badge>
                     )}
                   </li>
                 ))}

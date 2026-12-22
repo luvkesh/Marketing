@@ -77,12 +77,12 @@ const CHECK_LABEL: Record<string, string> = {
   claims_usable: "Claims approved and valid on the day",
   figures_from_claims: "Figures come from approved claims",
   format_limits: "Within the format's limits",
-  assets_usable: "Assets stored and usable",
+  assets_usable: "Pictures and videos stored and usable",
   disclosures_present: "Required disclosures present",
-  licences_valid: "Asset licences valid on the day",
+  licences_valid: "Right to use each picture on the day",
   text_contrast: "Readable text contrast",
   logo_present: "Brand logo on rendered images",
-  adaptation_mode: "Text matches how it was adapted",
+  adaptation_mode: "Text stays as close to the main version as chosen",
   brand_fit: "Suits the brand's position",
 };
 

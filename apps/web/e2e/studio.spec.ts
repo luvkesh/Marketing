@@ -22,7 +22,7 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await expect(writer.getByTestId("inspiration").filter({ hasText: "A GTA 6 style meme" })).toBeVisible();
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away\nCool weather all season");
+  await writer.getByLabel("Key messages", { exact: true }).fill("Hill stations are a short flight away\nCool weather all season");
   await writer.getByLabel("What readers should do (optional)").fill("Plan your trip");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);

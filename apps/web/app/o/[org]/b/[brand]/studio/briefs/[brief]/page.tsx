@@ -10,11 +10,12 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { QaPanel } from "@/components/qa-panel";
 import { BackToDraft, WaitingForApprover } from "@/components/version-decision";
-import { decisionNoteLabel } from "@/lib/qa-words";
+import { decisionNoteLabel, decisionNoteText } from "@/lib/qa-words";
 import { teamOf } from "@/lib/team-names";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { placement } from "@/lib/calendar";
+import { placement, when } from "@/lib/calendar";
+import { kpiName as plainKpiName } from "@/lib/kpi-names";
 import { dayLabel } from "@/lib/periods";
 import {
   BRIEF_FAILED_CHECKS_NOTE,
@@ -25,6 +26,7 @@ import {
   qaStanding,
   versionBadge,
 } from "@/lib/studio";
+import { standingsOf } from "@/lib/studio-standings";
 import { dateTime } from "@/lib/when";
 
 import { askCopywriter, editBrief, moveBrief, newBriefVersion } from "../../actions";
@@ -42,7 +44,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       params: { path: { ...path, brief_id: briefId } },
     })
     .then((r) => data(r));
-  const [timeZone, brief, reviews, history, allClaims, masters, productions, kpis, me, inspirations] = await Promise.all([
+  const [timeZone, brief, reviews, history, allClaims, masters, productions, kpis, me, inspirations, entry, objectives] = await Promise.all([
     brandTimeZone(org, brand),
     loadBrief,
     client
@@ -71,6 +73,20 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", { params: { path } }).then((r) => data(r)),
+    // The post's calendar entry and goal, for its day and time and the way back to it. Both
+    // are context only: the brief still shows when either cannot be read.
+    loadBrief.then((b) =>
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", {
+          params: { path: { ...path, entry_id: b.calendar_entry_id } },
+        })
+        .then((r) => r.data ?? null)
+        .catch(() => null),
+    ),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
   // Writers edit and send; approvers decide. Each sees only the controls they can use.
   const role = roleIn(me, org);
@@ -81,23 +97,17 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
   // decide on it (ADR-030), unless nobody else can and they tick that they approve it.
   const yours = brief.created_by_id === me.id || brief.submitted_by_id === me.id;
   const claims = allClaims.filter((c) => c.status === "approved");
-  const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
+  // The number is named as the calendar and the goal name it (lib/kpi-names), not by its
+  // registry name.
+  const kpiName = plainKpiName(brief.kpi_key, kpis.find((k) => k.key === brief.kpi_key)?.name);
+  const goal = objectives.find((o) => o.id === brief.objective_id);
+  const entryHref = `/o/${org}/b/${brand}/calendar/${brief.calendar_entry_id}`;
+  // The newest approved main version: once there is one, the brief's work is done.
+  const approvedMaster = masters.find((m) => m.status === "approved");
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
   // A version in QA reads as the version page reads it: "Did not pass the checks" once its
   // newest checks failed, not "Being checked" (versionBadge, lib/studio.ts).
-  const standings = new Map(
-    await Promise.all(
-      masters
-        .filter((m) => m.status === "in_qa")
-        .map((m) =>
-          client
-            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews", {
-              params: { path, query: { subject_type: "master_content", subject_id: m.id } },
-            })
-            .then((r) => [m.id, qaStanding(data(r))] as const),
-        ),
-    ),
-  );
+  const standings = await standingsOf(client, org, brand, "master_content", masters);
   const badgeOf = (m: { id: string; status: string }) => versionBadge(m.status, standings.get(m.id) ?? "pending");
   const openFailed = open?.status === "in_qa" && standings.get(open.id) === "failed";
   const working = productions.some((p) => WORKING.has(p.status));
@@ -111,7 +121,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title={brief.topic}
-        description={`Brief, version ${brief.version} · ${placement(brief)} · tracks ${kpiName}${brief.due_on ? ` · due ${dayLabel(brief.due_on)}` : ""}`}
+        description={`Brief, version ${brief.version} · ${placement(brief)}${entry ? ` · ${when(entry)}` : ""} · tracks ${kpiName}${brief.due_on ? ` · due ${dayLabel(brief.due_on)}` : ""}`}
         actions={
           failed ? (
             <Badge tone="danger">Did not pass the checks</Badge>
@@ -120,15 +130,32 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
           )
         }
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 flex flex-wrap gap-4 text-[13px]">
         <Link className="text-accent hover:underline" href={base}>
           ← Studio
+        </Link>
+        <Link className="text-accent hover:underline" href={entryHref} data-testid="brief-entry-link">
+          Its calendar entry
         </Link>
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3" data-testid="brief-detail">
             {brief.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+            <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+              <dt className="text-fg-muted">Goal</dt>
+              <dd>{goal?.name ?? "Unknown"}</dd>
+              <dt className="text-fg-muted">
+                <GlossaryTerm id="kpi">Number to track</GlossaryTerm>
+              </dt>
+              <dd>{kpiName}</dd>
+              <dt className="text-fg-muted">Goes out</dt>
+              <dd>
+                <Link className="text-accent hover:underline" href={entryHref}>
+                  {entry ? when(entry) : "Open the calendar entry"}
+                </Link>
+              </dd>
+            </dl>
             <section>
               <h2 className="text-[13px] font-medium text-fg-muted">Key messages</h2>
               {brief.key_messages.length ? (
@@ -179,7 +206,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             {brief.notes ? <p className="whitespace-pre-line text-[13px]">{brief.notes}</p> : null}
             {brief.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">{decisionNoteLabel(brief.decision_note)}:</span> {brief.decision_note}
+                <span className="font-medium">{decisionNoteLabel(brief.decision_note)}:</span> {decisionNoteText(brief.decision_note)}
               </p>
             ) : null}
           </Card>
@@ -282,7 +309,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 <p className="text-[13px] text-fg-muted">
                   {openFailed
                     ? `Main version ${open.version} did not pass the checks: open it and make a new version from it.`
-                    : `Main version ${open.version} is ${(STATUS_LABEL[open.status] ?? open.status).toLowerCase()}. Finish it before starting another.`}
+                    : open.status === "in_qa" && standings.get(open.id) === "passed"
+                      ? `Main version ${open.version} passed its checks and waits for approval. Decide on it before starting another.`
+                      : `Main version ${open.version} is ${(STATUS_LABEL[open.status] ?? open.status).toLowerCase()}. Finish it before starting another.`}
                 </p>
               ) : null}
               {productions.length ? (
@@ -296,7 +325,13 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                           {p.cycles ? ` · ${p.cycles} round${p.cycles > 1 ? "s" : ""} of edits` : ""}
                           {p.reason ? <span className="block text-fg-muted">{p.reason}</span> : null}
                         </span>
-                        <Badge tone={PRODUCTION_TONE[p.status] ?? "neutral"}>{PRODUCTION_LABEL[p.status] ?? p.status}</Badge>
+                        {/* A request the AI gave up on is settled once a main version is approved:
+                            a person finished the work, so it no longer "needs a person". */}
+                        {approvedMaster && (p.status === "escalated" || p.status === "failed") ? (
+                          <Badge tone="neutral">A person took over</Badge>
+                        ) : (
+                          <Badge tone={PRODUCTION_TONE[p.status] ?? "neutral"}>{PRODUCTION_LABEL[p.status] ?? p.status}</Badge>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -316,6 +351,11 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             ) : null}
             {canWrite && brief.status === "draft" ? (
               <ActionForm action={move("in_review")} submitLabel="Send for review">
+                {brief.key_messages.length === 0 ? (
+                  <p className="text-[13px]" data-testid="brief-needs-key-message">
+                    Add at least one key message (Edit the brief) before you send it.
+                  </p>
+                ) : null}
                 <p className="text-[13px] text-fg-muted">
                   {people.otherApprovers?.length === 0
                     ? "You are the only one who can approve it, so you approve it yourself with a tick."
@@ -360,7 +400,18 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             ) : null}
             {brief.status === "approved" ? (
               <p className="text-[13px] text-fg-muted">
-                Approved. The main version can be written now.{brief.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
+                {approvedMaster ? (
+                  <>
+                    Approved, and{" "}
+                    <Link className="text-accent hover:underline" href={`${base}/content/${approvedMaster.id}`}>
+                      main version {approvedMaster.version}
+                    </Link>{" "}
+                    is approved too. Make the channel versions from it.
+                  </>
+                ) : (
+                  "Approved. The main version can be written now."
+                )}
+                {brief.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
               </p>
             ) : null}
             {canWrite && (brief.status === "rejected" || brief.status === "approved") ? (

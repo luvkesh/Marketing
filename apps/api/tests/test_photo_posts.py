@@ -142,7 +142,8 @@ async def test_a_picture_becomes_a_post_through_every_approval(t: Team, test_db:
         asset_version_ids=[picture],
     )
     assert r.status_code == 201, r.text
-    assert (await shown(t, post))["stage"] == "post_writing"
+    # A person's draft waits for them to send it: nobody is "writing" it.
+    assert (await shown(t, post))["stage"] == "post_draft"
     assert (await move_post(t, "marketer", r.json(), "in_qa")).status_code == 200
     assert (await shown(t, post))["stage"] == "post_review"
     assert (await move_post(t, "approver", r.json(), "approved")).status_code == 200
@@ -209,7 +210,10 @@ async def test_what_is_refused(t: Team, test_db: DbHandles) -> None:
     bare = await stored_image(t, test_db, 1080, 1080, licensed=False)
     r = await t.call("marketer", "POST", "/photo-posts", body(t, bare))
     assert problem(r) == (422, "picture_unfit")
-    assert "No licence recorded for the asset" in r.text
+    assert (
+        "No right to use this picture is recorded: record it on its page in the Media library"
+        in r.text
+    )
     # A format that takes no picture.
     r = await t.call(
         "marketer", "POST", "/photo-posts", body(t, square, channel="youtube", format="short")

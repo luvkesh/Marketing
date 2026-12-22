@@ -13,6 +13,7 @@ import { can, rightsIn } from "@/lib/roles";
 import { UsedMeter } from "../budgets/used-meter";
 import { PlanChoices } from "./plan-choices";
 import { count } from "@/lib/numbers";
+import { aiCurrencyNote, unmeteredText } from "@/lib/plan";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -60,7 +61,7 @@ export default async function PlanPage({
   const canAsk = me ? can(rightsIn(me, org), "org.update") : false;
   const left = credits ? leftShare(credits.grants) : null;
   const reached = plan.limits.filter((l) => l.reached);
-  const since = plan.since ? new Date(plan.since).toLocaleDateString("en-IN", { dateStyle: "medium" }) : null;
+  const since = plan.since ? day(plan.since) : null;
 
   return (
     <>
@@ -164,6 +165,9 @@ export default async function PlanPage({
             </div>
           </>
         ) : null}
+        {credits && !credits.metered ? (
+          <p className="text-[13px] text-fg-muted">{unmeteredText(plan.key === "unlimited" && !plan.since)}</p>
+        ) : null}
         {reached.length > 0 ? (
           <InlineAlert tone="warning" title="A limit is reached">
             {reached.map((l) => LIMIT_LABEL[l.limit]).join(", ")}: new work of this kind waits until there is room
@@ -182,14 +186,17 @@ export default async function PlanPage({
                   </span>
                   <span>{usageText(l, plan.ai_currency)}</span>
                   {share !== null ? <UsedMeter label={`${LIMIT_LABEL[l.limit]} used`} percent={share} /> : null}
-                  <span className="text-[13px] text-fg-muted">{LIMIT_HINT[l.limit]}</span>
+                  <span className="text-[13px] text-fg-muted">
+                    {LIMIT_HINT[l.limit]}
+                    {l.limit === "ai_spend_month_minor" ? ` ${aiCurrencyNote(plan.ai_currency)}` : ""}
+                  </span>
                 </li>
               );
             })}
           </ul>
         </Card>
         <p className="text-[13px] text-fg-muted">
-          Monthly limits start again on {new Date(plan.month_resets_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{" "}
+          Monthly limits start again on {day(plan.month_resets_at)}{" "}
           (UTC). Counts are measured from what the app has recorded.
         </p>
         {choices ? (

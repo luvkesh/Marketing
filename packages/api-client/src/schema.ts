@@ -20542,15 +20542,21 @@ export interface components {
          *     not measured, so there is no winner.
          */
         EmailVariantOut: {
-            /** Bounced */
-            bounced: number;
+            /**
+             * Bounced
+             * @description None until the provider has reported on the campaign (missing is not zero).
+             */
+            bounced: number | null;
             /**
              * Complained
-             * @description Marked as spam.
+             * @description Marked as spam. None until the provider has reported on the campaign (missing is not zero).
              */
-            complained: number;
-            /** Delivered */
-            delivered: number;
+            complained: number | null;
+            /**
+             * Delivered
+             * @description None until the provider has reported on the campaign (missing is not zero).
+             */
+            delivered: number | null;
             /** Recipients */
             recipients: number;
             /**
@@ -22039,10 +22045,10 @@ export interface components {
             kind: "comment" | "message" | "review" | "thread";
             /**
              * Progress
-             * @description draft: a reply draft waits for approval (threads). replying: a reply is on its way and not confirmed yet.
+             * @description draft: a reply draft that passed the checks waits for approval (threads). replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages).
              * @enum {string}
              */
-            progress: "none" | "draft" | "replying";
+            progress: "none" | "draft" | "replying" | "failed";
             /**
              * Rating
              * @description Reviews: 1 to 5 stars.
@@ -22088,7 +22094,7 @@ export interface components {
         InboxOut: {
             /**
              * Counts
-             * @description Waiting items by kind and by urgency, and in all, before any filter.
+             * @description Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency.
              */
             counts: {
                 [key: string]: number;
@@ -33820,6 +33826,12 @@ export interface components {
             address: string;
             /** Brand */
             brand: string;
+            /**
+             * Organization
+             * @description The organization: unsubscribing stops email from all its brands.
+             * @default
+             */
+            organization: string;
             /** Unsubscribed */
             unsubscribed: boolean;
         };

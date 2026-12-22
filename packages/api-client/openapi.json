@@ -21091,17 +21091,40 @@
         "description": "One subject line's half of a campaign that tests two: counts, not rates. Opens are\nnot measured, so there is no winner.",
         "properties": {
           "bounced": {
-            "title": "Bounced",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None until the provider has reported on the campaign (missing is not zero).",
+            "title": "Bounced"
           },
           "complained": {
-            "description": "Marked as spam.",
-            "title": "Complained",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Marked as spam. None until the provider has reported on the campaign (missing is not zero).",
+            "title": "Complained"
           },
           "delivered": {
-            "title": "Delivered",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None until the provider has reported on the campaign (missing is not zero).",
+            "title": "Delivered"
           },
           "recipients": {
             "title": "Recipients",
@@ -24838,11 +24861,12 @@
             "type": "string"
           },
           "progress": {
-            "description": "draft: a reply draft waits for approval (threads). replying: a reply is on its way and not confirmed yet.",
+            "description": "draft: a reply draft that passed the checks waits for approval (threads). replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages).",
             "enum": [
               "none",
               "draft",
-              "replying"
+              "replying",
+              "failed"
             ],
             "title": "Progress",
             "type": "string"
@@ -24968,7 +24992,7 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "Waiting items by kind and by urgency, and in all, before any filter.",
+            "description": "Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency.",
             "title": "Counts",
             "type": "object"
           },
@@ -54381,6 +54405,12 @@
           },
           "brand": {
             "title": "Brand",
+            "type": "string"
+          },
+          "organization": {
+            "default": "",
+            "description": "The organization: unsubscribing stops email from all its brands.",
+            "title": "Organization",
             "type": "string"
           },
           "unsubscribed": {

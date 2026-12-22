@@ -18,7 +18,7 @@ from mos.connectors.simulated.publishing import SimulatedPublisher
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
-from mos.governance.models import ActionExecution, ActionRequest
+from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.integrations.service import TokenConfig
 from mos.outbox.models import OutboxEvent
 from mos.publishing import engine
@@ -138,7 +138,10 @@ async def test_an_unknown_outcome_is_read_before_any_retry(
     assert second.status == "published"
     assert twin().sent(ref, pub["id"]) == 1
     assert len(twin().posts(ref, pub["id"])) == 1
-    assert await executions(test_db, t, pub) == ["1:unknown", "2:succeeded"]
+    # The read settles the lost send: no second request, and it went out on try 1.
+    assert await executions(test_db, t, pub) == ["1:succeeded"]
+    row = await get(t, pub)
+    assert (row["attempts"], row["reason"]) == (1, engine.FOUND)
 
     # The first send never arrived: reading finds nothing, so it is sent once more.
     ref = f"ig-{uuid4().hex[:8]}:lost_once"
@@ -285,3 +288,131 @@ async def test_pre_publish_qa_and_cancellation_stop_it(
     assert held.status == "held"
     assert (await get(t, pub))["reason"] == 'Pre-publish QA failed: text: Prohibited term "hills"'
     assert twin().sent(ref, pub["id"]) == 0
+
+
+async def ask_approval_for_posts(t: Team, client: AsyncClient) -> None:
+    rules = [
+        {
+            "id": "posts",
+            "description": "Every post needs approval",
+            "scope": {"action_types": ["content.publish"]},
+            # A missing number matches: every post.
+            "when": {"kind": "number_above", "path": "not_there", "value": 0},
+            "effect": "require_approval",
+        }
+    ]
+    r = await client.put(
+        f"/api/v1/orgs/{t.org}/governance/policies",
+        json={"rules": rules},
+        headers=auth(t.subs["owner"], mfa=True),
+    )
+    assert r.status_code == 201, r.text
+
+
+async def pending(t: Team, test_db: DbHandles, pub: dict[str, Any]) -> list[Approval]:
+    async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
+        return list(
+            await s.scalars(
+                select(Approval)
+                .join(ActionRequest, ActionRequest.id == Approval.action_request_id)
+                .where(
+                    Approval.status == "pending",
+                    ActionRequest.target_ref["publication_id"].astext == pub["id"],
+                )
+            )
+        )
+
+
+async def decide(t: Team, test_db: DbHandles, pub: dict[str, Any], decision: str) -> None:
+    (approval,) = await pending(t, test_db, pub)
+    body = {"decision": decision, **({"comment": "not this"} if decision == "reject" else {})}
+    r = await t.call("approver", "POST", f"/approvals/{approval.id}/decision", body)
+    assert r.status_code == 200, r.text
+
+
+async def test_a_lost_answer_under_an_approval_rule_is_read_not_asked_or_sent_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    # t4-1: the post is made but the answer is lost. The check reads the account: it needs
+    # no new approval and sends nothing.
+    await ask_approval_for_posts(t, client)
+    ref = f"ig-{uuid4().hex[:8]}:unknown"
+    pub = await scheduled(t, test_db, ref)
+    assert pub["status"] == "awaiting_approval"
+    await decide(t, test_db, pub, "approve")
+    assert (await attempt(t, test_db, s3_store, pub)).status == "unknown"
+    found = await attempt(t, test_db, s3_store, pub)
+    assert (found.status, found.final) == ("published", True)
+    assert await pending(t, test_db, pub) == []
+    assert twin().sent(ref, pub["id"]) == 1
+    assert len(twin().posts(ref, pub["id"])) == 1
+    assert await executions(test_db, t, pub) == ["1:succeeded"]
+    row = await get(t, pub)
+    assert (row["attempts"], row["reason"]) == (1, engine.FOUND)
+
+
+async def test_a_rejected_resend_is_held_only_when_nothing_went_out_and_can_be_asked_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    await ask_approval_for_posts(t, client)
+    # The first send never arrived. The read finds nothing, so the resend is a new request
+    # and needs its own approval.
+    ref = f"ig-{uuid4().hex[:8]}:lost_once"
+    pub = await scheduled(t, test_db, ref)
+    await decide(t, test_db, pub, "approve")
+    assert (await attempt(t, test_db, s3_store, pub)).status == "unknown"
+    asked = await attempt(t, test_db, s3_store, pub)
+    assert (asked.status, asked.final) == ("awaiting_approval", False)
+    # The lost send is settled as not made, so a hold now is true (t4-2).
+    assert await executions(test_db, t, pub) == ["1:failed"]
+    await decide(t, test_db, pub, "reject")
+    held = await attempt(t, test_db, s3_store, pub)
+    assert (held.status, held.final) == ("held", True)
+    assert (await get(t, pub))["reason"] == "The approval was rejected."
+    assert twin().posts(ref, pub["id"]) == []
+
+    # t4-3: "Try again" asks again with a new request instead of reusing the rejected one.
+    moved = await t.call(
+        "marketer",
+        "POST",
+        f"/publications/{pub['id']}/reschedule",
+        {"scheduled_at": (datetime.now(UTC) + timedelta(hours=1)).isoformat()},
+    )
+    assert moved.status_code == 200, moved.text
+    again = await attempt(t, test_db, s3_store, pub)
+    assert (again.status, again.final) == ("awaiting_approval", False)
+    assert len(await pending(t, test_db, pub)) == 1
+    await decide(t, test_db, pub, "approve")
+    done = await attempt(t, test_db, s3_store, pub)
+    assert (done.status, done.final) == ("published", True)
+    assert len(twin().posts(ref, pub["id"])) == 1
+    # Send 2 went out on its second ask (key publication:<id>:2:2).
+    assert await executions(test_db, t, pub) == ["1:failed", "2:succeeded"]
+    async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
+        keys = await s.scalars(
+            select(ActionRequest.idempotency_key)
+            .where(ActionRequest.target_ref["publication_id"].astext == pub["id"])
+            .order_by(ActionRequest.created_at)
+        )
+        assert [k.removeprefix(f"publication:{pub['id']}:") for k in keys] == ["1", "2", "2:2"]
+
+
+async def test_a_rejected_first_ask_can_be_asked_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    await ask_approval_for_posts(t, client)
+    ref = f"ig-{uuid4().hex[:8]}"
+    pub = await scheduled(t, test_db, ref)
+    await decide(t, test_db, pub, "reject")
+    assert (await attempt(t, test_db, s3_store, pub)).status == "held"
+    moved = await t.call(
+        "marketer",
+        "POST",
+        f"/publications/{pub['id']}/reschedule",
+        {"scheduled_at": (datetime.now(UTC) + timedelta(hours=1)).isoformat()},
+    )
+    assert moved.status_code == 200, moved.text
+    assert (await attempt(t, test_db, s3_store, pub)).status == "awaiting_approval"
+    await decide(t, test_db, pub, "approve")
+    assert (await attempt(t, test_db, s3_store, pub)).status == "published"
+    assert twin().sent(ref, pub["id"]) == 1

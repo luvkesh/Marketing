@@ -7,22 +7,36 @@ scheduling). The connector worker then sends it with a single-use execution toke
 counts as published only once the platform's own read returns the post.
 
 Every attempt is its own gateway request (``publication:<id>:<n>``) with its own execution
-record. An outcome nobody knows (a timeout after sending) is never retried blindly: the
-next attempt reads the account first and records the post it finds instead of sending
-again, so one publication makes at most one post (constraint 10).
+record. An outcome nobody knows (a timeout after sending) is never retried blindly: before
+anything else the next attempt reads the account (a read has no side effect, so it needs no
+gateway request and no new approval) and settles the lost execution from what it finds
+(``execution.settle``). Found, the publication is published on that first send; not there,
+a new request is asked (with an approval if a rule says so) and the worker reads once more
+before it sends. So one publication makes at most one post (constraint 10), and a refused
+re-ask never hides a post that may be live. A refused or expired request is never reused:
+"Try again" asks again under a new key (``publication:<id>:<n>:<k>``).
 """
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import cast
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
 from mos.audit.models import AuditEvent
 from mos.connectors.ratelimit import RateLimiter
+from mos.connectors.sdk import (
+    Account,
+    ApprovedAction,
+    Connector,
+    ExecutionResult,
+    Publisher,
+    Verification,
+)
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
@@ -79,6 +93,8 @@ def _final(row: Publication) -> Attempt:
 # words (often written for developers) go to the audit log with the event.
 REFUSED = "The platform refused it. Check the post and the account, then schedule it again."
 NO_ANSWER = "The platform did not answer in time. We check whether it went out before trying again."
+# A post found by that check: it went out on the send whose answer was lost.
+FOUND = "The platform's answer was lost; our check found the post, so it was not sent again."
 
 
 async def _set(
@@ -216,7 +232,8 @@ async def _request(
     session: AsyncSession, row: Publication, account: IntegrationAccount
 ) -> ActionRequest | ProblemError:
     """The gateway request for this attempt: the newest one while it has not been executed
-    (a rate limit before sending leaves it usable), otherwise a new one asked as the person
+    or refused (a rate limit before sending leaves it usable), otherwise a new one asked as
+    the person
     who scheduled the publication, with their permissions as they are now."""
     if row.action_request_id is not None:
         current = await session.get(ActionRequest, row.action_request_id)
@@ -225,7 +242,13 @@ async def _request(
                 ActionExecution.action_request_id == row.action_request_id
             )
         )
-        if current is not None and used is None:
+        # A refused one (denied, rejected, expired) is never reused: "Try again" asks again.
+        if (
+            current is not None
+            and used is None
+            and current.decision != "deny"
+            and (await _approval(session, current)).state != "refused"
+        ):
             return current
     try:
         person = await iam.context_for(session, row.organization_id, row.scheduled_by)
@@ -240,7 +263,7 @@ async def _request(
             brand_id=row.brand_id,
             action_type="content.publish",
             department=DEPARTMENT,
-            idempotency_key=attempt_key(row, row.attempts + 1),
+            idempotency_key=await _ask_key(session, row),
             payload=row.content,
             channel=row.channel,
             target_ref={
@@ -254,6 +277,143 @@ async def _request(
     )
     row.action_request_id = submitted.request.id
     return submitted.request
+
+
+async def _ask_key(session: AsyncSession, row: Publication) -> str:
+    """The key of a new request for the next send: ``publication:<id>:<n>`` the first time,
+    with ``:<k>`` after it when the same send is asked again (a refused request keeps its
+    key, and the gateway answers a used key with its first decision)."""
+    base = attempt_key(row, row.attempts + 1)
+    asked = await session.scalar(
+        select(func.count())
+        .select_from(ActionRequest)
+        .where(
+            ActionRequest.organization_id == row.organization_id,
+            (ActionRequest.idempotency_key == base)
+            | ActionRequest.idempotency_key.startswith(f"{base}:", autoescape=True),
+        )
+    )
+    return base if not asked else f"{base}:{asked + 1}"
+
+
+async def _lost(session: AsyncSession, row: Publication) -> ActionExecution | None:
+    """The newest send of this publication whose outcome is not known: no answer, or an
+    answer the platform's read did not confirm. Found from the executions themselves, so a
+    status written later (awaiting approval, held) cannot hide it."""
+    return await session.scalar(
+        select(ActionExecution)
+        .join(ActionRequest, ActionRequest.id == ActionExecution.action_request_id)
+        .where(
+            ActionRequest.organization_id == row.organization_id,
+            ActionRequest.action_type == "content.publish",
+            ActionRequest.target_ref["publication_id"].astext == str(row.id),
+            (ActionExecution.status == "unknown")
+            | ((ActionExecution.status == "succeeded") & ActionExecution.verified.is_(False)),
+        )
+        .order_by(ActionExecution.started_at.desc())
+        .limit(1)
+    )
+
+
+def _sent_as(request: ActionRequest) -> ApprovedAction:
+    """The lost send's action as it went out, for reading the platform for it. Only a read:
+    nothing is sent with it, and the request was allowed and redeemed already."""
+    return ApprovedAction(
+        action_request_id=request.id,
+        action_type=request.action_type,
+        payload=dict(request.payload),
+        payload_hash=request.payload_hash,
+        idempotency_key=request.idempotency_key,
+    )
+
+
+async def _look(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    row: Publication,
+    account: IntegrationAccount,
+    lost: ActionExecution,
+    limiter: RateLimiter | None,
+) -> Attempt | None:
+    """Read the account for what the lost send made, before anything is asked or sent
+    again. None: it is not there, so the next send may go (asked through the gateway)."""
+    sent = await session.get(ActionRequest, lost.action_request_id)
+    assert sent is not None  # noqa: S101 (FK)
+    action = _sent_as(sent)
+
+    async def call(
+        connector: Connector, platform: Account
+    ) -> tuple[str, ExecutionResult | None, Verification | None]:
+        publisher = cast("Publisher", connector)
+        found = await publisher.find_published(platform, action)
+        resend = connector.profile.publishing.resend if connector.profile.publishing else "find"
+        if found is None or found.status != "succeeded":
+            return resend, found, None
+        return resend, found, await connector.verify_execution(platform, action, found)
+
+    try:
+        resend, found, verification = await integrations.read(
+            session, ctx, account, call, limiter=limiter
+        )
+    except ProblemError as problem:
+        if problem.status in (429, 503):
+            detail = problem.detail if isinstance(problem.detail, dict) else {}
+            wait = float(detail.get("retry_after_seconds", RATE_LIMIT_FLOOR))
+            return Attempt(row.status, row.scheduled_at, retry_after_seconds=max(wait, 1.0))
+        await _set(
+            session,
+            ctx,
+            row,
+            "held",
+            f"It may already be out, and the {account.display_name} account could not be "
+            f"read ({problem.title}). Look there first; trying again reads it before sending.",
+        )
+        return _final(row)
+    if found is not None and found.status == "unknown":
+        # The platform can't be searched (a Discord webhook): a person looks.
+        await _set(
+            session,
+            ctx,
+            row,
+            "unknown",
+            f"The platform's answer was lost and {account.display_name} cannot be read back: "
+            "look for the post there before doing anything else.",
+        )
+        return Attempt(row.status, row.scheduled_at, final=True)
+    if found is None:
+        if resend != "same_key" and lost.status == "unknown":
+            # Nothing there: the lost send made nothing (a same-key platform may still
+            # answer a resend with the first post, so its outcome stays open).
+            await execution.settle(
+                session,
+                ctx,
+                store,
+                lost.id,
+                ExecutionResult("failed", None, b"", "not made: the platform has no such post"),
+                None,
+            )
+        return None
+    verified = verification is not None and verification.verified
+    if lost.status == "unknown":
+        await execution.settle(session, ctx, store, lost.id, found, verification)
+    if not verified:
+        await _set(
+            session,
+            ctx,
+            row,
+            "unknown",
+            "The platform has a post for it, but its read does not confirm it: check the "
+            "account before doing anything else.",
+            external_id=found.platform_ref,
+        )
+        return Attempt(row.status, row.scheduled_at, final=True)
+    assert verification is not None  # noqa: S101 (verified)
+    row.external_id = found.platform_ref
+    row.url = verification.url
+    row.verified_at = row.published_at = datetime.now(UTC)
+    await _set(session, ctx, row, "published", FOUND, external_id=row.external_id, url=row.url)
+    return _final(row)
 
 
 async def attempt(
@@ -291,8 +451,26 @@ async def attempt(
     if row.scheduled_at > now + LEEWAY:
         return Attempt(row.status, row.scheduled_at)
 
-    # After an unknown outcome, read before sending again; QA ran before the first send.
-    reconcile = row.status == "unknown"
+    if account.status != "connected":
+        lost = await _lost(session, row)
+        maybe = "It may already be out. " if lost is not None else ""
+        await _set(
+            session,
+            ctx,
+            row,
+            "held",
+            f"{maybe}The {account.display_name} account is {account.status}: reconnect it, "
+            "then reschedule.",
+        )
+        return _final(row)
+    # A send whose outcome is not known is looked for first, with no new request.
+    lost = await _lost(session, row)
+    if lost is not None:
+        looked = await _look(session, ctx, store, row, account, lost, limiter)
+        if looked is not None:
+            return looked
+    # After any send the worker reads again before sending; QA ran before the first send.
+    reconcile = row.attempts > 0
     if not reconcile:
         review = await creative_qa.review(
             session, ctx, row.brand_id, "channel_adaptation", row.adaptation_id, pre_publish=True
@@ -302,16 +480,6 @@ async def attempt(
                 session, ctx, row, "held", _qa_reason(review.checks), qa_review_id=str(review.id)
             )
             return _final(row)
-    if account.status != "connected":
-        await _set(
-            session,
-            ctx,
-            row,
-            "held",
-            f"The {account.display_name} account is {account.status}: reconnect it, then "
-            "reschedule.",
-        )
-        return _final(row)
 
     request = await _request(session, row, account)
     if isinstance(request, ProblemError):

@@ -127,7 +127,8 @@ test("studio: one creation box makes a picture with the effort picked, and takes
   await expect(box.getByText("35 credits a picture", { exact: false })).toBeVisible();
   await expect(box.getByRole("radio", { name: /Standard/ })).toBeChecked();
   await expect(box.getByTestId("model-quality")).toContainText("What to expect");
-  await box.getByRole("radio", { name: /Best/ }).check();
+  await box.getByText("Best", { exact: true }).click();
+  await expect(box.getByRole("radio", { name: /Best/ })).toBeChecked();
   await expect(box.getByText("Uses 35 credits.")).toBeVisible();
 
   // Files and links can be added and taken out again.

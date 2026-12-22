@@ -66,7 +66,9 @@ describe("the creation box", () => {
 
   it("starts a video from the first JPEG or PNG, never a WebP or a video", () => {
     const f = (kind: "picture" | "video", type: string, id: string) => ({ kind, type, assetId: id, versionId: id });
-    expect(startPicture([f("video", "video/mp4", "1"), f("picture", "image/webp", "2"), f("picture", "image/jpeg", "3")])?.versionId).toBe("3");
+    expect(startPicture([f("video", "video/mp4", "1"), f("picture", "image/webp", "2"), f("picture", "image/jpeg", "3")])?.versionId).toBe(
+      "3",
+    );
     expect(startPicture([f("picture", "image/webp", "2")])).toBeUndefined();
   });
 

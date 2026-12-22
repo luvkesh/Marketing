@@ -18,8 +18,7 @@ export const MAKES = [
   { value: "video", label: "A video" },
 ] as const;
 export type Make = (typeof MAKES)[number]["value"];
-export const isMake = (v: string): v is Make =>
-  MAKES.some((m) => m.value === v);
+export const isMake = (v: string): v is Make => MAKES.some((m) => m.value === v);
 
 /** Files the box takes: pictures (PNG, JPEG, WebP) and MP4 videos. */
 export const VIDEO_TYPE = "video/mp4";
@@ -32,10 +31,7 @@ export const MAX_INSPIRATIONS = 5;
 export const MAX_WORDS = 4000;
 
 export type FileKind = "picture" | "video";
-export function fileKind(file: {
-  name: string;
-  type: string;
-}): FileKind | null {
+export function fileKind(file: { name: string; type: string }): FileKind | null {
   const type = file.type || (/\.mp4$/i.test(file.name) ? VIDEO_TYPE : "");
   if (type === VIDEO_TYPE) return "video";
   if ((IMAGE_TYPES as readonly string[]).includes(type)) return "picture";
@@ -50,27 +46,17 @@ export interface Sent {
   assetId: string;
   versionId: string;
 }
-export const sentValue = (f: Sent) =>
-  [f.kind, f.type, f.assetId, f.versionId].join("|");
+export const sentValue = (f: Sent) => [f.kind, f.type, f.assetId, f.versionId].join("|");
 export function parseSent(value: string): Sent | null {
   const [kind, type, assetId, versionId] = value.split("|");
-  if (
-    (kind !== "picture" && kind !== "video") ||
-    !type ||
-    !assetId ||
-    !versionId
-  )
-    return null;
+  if ((kind !== "picture" && kind !== "video") || !type || !assetId || !versionId) return null;
   return { kind, type, assetId, versionId };
 }
 
 /** A link a person typed: http(s) only, trimmed of the punctuation that ends a sentence. */
 export function cleanLink(raw: string): string | null {
   const found = linksIn(raw.trim());
-  return found.length === 1 &&
-    found[0] === raw.trim().replace(/[).,;:!?]+$/, "")
-    ? found[0]!
-    : null;
+  return found.length === 1 && found[0] === raw.trim().replace(/[).,;:!?]+$/, "") ? found[0]! : null;
 }
 
 /** Every link given: the ones added as links and the ones in the words, once each. */
@@ -99,18 +85,11 @@ export function titleOf(words: string, fallback: string): string {
 
 /** The picture a video starts from: the first JPEG or PNG given (the video models take no WebP). */
 export function startPicture(files: readonly Sent[]): Sent | undefined {
-  return files.find(
-    (f) =>
-      f.kind === "picture" &&
-      (f.type === "image/jpeg" || f.type === "image/png"),
-  );
+  return files.find((f) => f.kind === "picture" && (f.type === "image/jpeg" || f.type === "image/png"));
 }
 
 /** The models for what is made, in the order the API lists them, and the one chosen first. */
-export function modelsFor(
-  models: readonly MediaModel[],
-  make: Make,
-): { list: MediaModel[]; first: string | undefined } {
+export function modelsFor(models: readonly MediaModel[], make: Make): { list: MediaModel[]; first: string | undefined } {
   if (make === "post") return { list: [], first: undefined };
   const list = models.filter((m) => m.kind === make);
   return { list, first: (list.find((m) => m.default) ?? list[0])?.key };
@@ -123,10 +102,6 @@ export function modelLine(m: MediaModel): string {
 }
 
 /** How many inspirations a post from the box needs: the words, each link and each picture. */
-export function inspirationCount(
-  words: string,
-  links: number,
-  pictures: number,
-): number {
+export function inspirationCount(words: string, links: number, pictures: number): number {
   return (words.trim() ? 1 : 0) + links + pictures;
 }

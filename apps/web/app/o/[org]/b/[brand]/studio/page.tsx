@@ -1,15 +1,4 @@
-import {
-  Badge,
-  Button,
-  Card,
-  Disclosure,
-  EmptyState,
-  Field,
-  Input,
-  PageHeader,
-  Select,
-  Textarea,
-} from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import { PenLine } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -42,20 +31,10 @@ import {
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
 import { can, roleIn } from "@/lib/roles";
-import {
-  BRIEF_TONE,
-  STATUS_LABEL,
-  byAttention,
-  entryWindow,
-  wallClock,
-} from "@/lib/studio";
+import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 import { isWorkingFile } from "@/lib/video-maker";
 
-import {
-  assetVersionStatus,
-  completeAssetUpload,
-  startAssetUpload,
-} from "../assets/actions";
+import { assetVersionStatus, completeAssetUpload, keptVersion, startAssetUpload } from "../assets/actions";
 import {
   addInspiration,
   addPictureInspiration,
@@ -92,28 +71,9 @@ export default async function Studio({
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
-  const [
-    allBriefs,
-    entries,
-    autoPosts,
-    inspirations,
-    caught,
-    tools,
-    inspirationPictures,
-    pictures,
-    scout,
-    me,
-    publications,
-    formats,
-    objectives,
-    channels,
-    brandRow,
-    mediaModels,
-  ] = await Promise.all([
+  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me, publications, formats, objectives, channels, brandRow, mediaModels] = await Promise.all([
     client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
-        params: { path, query: { limit: 200 } },
-      })
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
@@ -127,32 +87,13 @@ export default async function Studio({
         },
       })
       .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
-        params: { path },
-      })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
-        params: { path },
-      })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/caught", {
-        params: { path },
-      })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools", {
-        params: { path },
-      })
-      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/caught", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools", { params: { path } }).then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
-        params: {
-          path,
-          query: { tag: INSPIRATION_TAG, kind: "image", limit: 200 },
-        },
+        params: { path, query: { tag: INSPIRATION_TAG, kind: "image", limit: 200 } },
       })
       .then((r) => data(r)),
     client
@@ -160,40 +101,14 @@ export default async function Studio({
         params: { path, query: { kind: "image", licence: "valid", limit: 24 } },
       })
       .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest", {
-        params: { path },
-      })
-      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
-        params: { path },
-      })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/format-limits", {
-        params: { path },
-      })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", {
-        params: { path },
-      })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels", {
-        params: { path },
-      })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/media-models", {
-        params: { path },
-      })
-      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/format-limits", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/media-models", { params: { path } }).then((r) => data(r)),
   ]);
   // What Publishing says about each calendar entry's post, so an approved post that is
   // already scheduled or out says so instead of "Ready to schedule".
@@ -203,16 +118,10 @@ export default async function Studio({
   // A new post is planned on the calendar first, which is for roles that plan.
   const canPlan = canWrite && can(roleIn(me, org), "planning.write");
   const briefs = byAttention(allBriefs);
-  const briefed = new Set(
-    briefs
-      .filter((b) => b.status !== "superseded")
-      .map((b) => b.calendar_entry_id),
-  );
+  const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
   const pictureOf = new Map(
-    inspirationPictures
-      .filter((a) => a.current_version)
-      .map((a) => [a.id, a.current_version!.id]),
+    inspirationPictures.filter((a) => a.current_version).map((a) => [a.id, a.current_version!.id]),
   );
   const usable = pictures.filter(
     (a) =>
@@ -223,9 +132,7 @@ export default async function Studio({
       !isWorkingFile(a.tags),
   );
   const kept = new Set(inspirations.map((i) => i.caught_ref).filter(Boolean));
-  const scouting =
-    scout.latest !== null &&
-    ["requested", "scouting"].includes(scout.latest.status);
+  const scouting = scout.latest !== null && ["requested", "scouting"].includes(scout.latest.status);
   const working = autoPosts.some((p) => AUTO_BUSY.has(p.stage)) || scouting;
   // An inspiration's "Make a post" opens the box with its words and covers it.
   const from = inspirations.find((i) => i.id === make);
@@ -259,19 +166,13 @@ export default async function Studio({
             <div>
               <h2 className="font-medium">Make something</h2>
               <p className="text-[13px] text-fg-muted">
-                A post, a picture or a video. Add your pictures, videos and
-                links, say what you want, and your AI team makes it. You
-                approve.
+                A post, a picture or a video. Add your pictures, videos and links, say what you want, and your AI team makes it. You approve.
               </p>
             </div>
           </div>
           {from ? (
-            <p
-              className="mb-3 text-[13px] text-fg-muted wrap-anywhere"
-              data-testid="make-from"
-            >
-              From your inspiration:{" "}
-              <span className="font-medium text-fg">{from.title}</span>
+            <p className="mb-3 text-[13px] text-fg-muted wrap-anywhere" data-testid="make-from">
+              From your inspiration: <span className="font-medium text-fg">{from.title}</span>
             </p>
           ) : null}
           <CreateBox
@@ -280,6 +181,7 @@ export default async function Studio({
               start: startAssetUpload.bind(null, org, brand, null),
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
+              kept: keptVersion.bind(null, org, brand),
               owned: markOwned.bind(null, org, brand),
               make: makeFromBox.bind(null, org, brand),
             }}
@@ -299,68 +201,35 @@ export default async function Studio({
             inspirationId={from?.id}
           />
           {open.length > 0 ? (
-            <div className="mt-4">
-              <Disclosure
-                label="Or make a post already on your calendar"
-                openLabel="Hide your calendar's posts"
-                defaultOpen={!canPlan}
-              >
-                <ActionForm
-                  action={startAutoPost.bind(null, org, brand)}
-                  submitLabel="Make it for me"
-                  pendingLabel="Asking…"
-                >
+            <div className="mt-4" data-testid="from-calendar">
+              <Disclosure label="Or make a post already on your calendar" openLabel="Hide your calendar's posts" defaultOpen={!canPlan}>
+                <ActionForm action={startAutoPost.bind(null, org, brand)} submitLabel="Make it for me" pendingLabel="Asking…">
                   <Field id="auto-entry" label="Which post">
-                    <Select
-                      id="auto-entry"
-                      name="calendar_entry_id"
-                      required
-                      defaultValue={open[0]?.id ?? ""}
-                    >
+                    <Select id="auto-entry" name="calendar_entry_id" required defaultValue={open[0]?.id ?? ""}>
                       {open.map((e) => (
                         <option key={e.id} value={e.id}>
-                          {wallClock(e.planned_local)} · {placement(e)} ·{" "}
-                          {e.topic}
+                          {wallClock(e.planned_local)} · {placement(e)} · {e.topic}
                         </option>
                       ))}
                     </Select>
                   </Field>
-                  <Field
-                    id="auto-say"
-                    label="Anything to say (optional)"
-                    hint="An offer, an occasion, a line you want in it. A price, a discount or another number must already be one of your approved statements."
-                  >
+                  <Field id="auto-say" label="Anything to say (optional)" hint="An offer, an occasion, a line you want in it. A price, a discount or another number must already be one of your approved statements.">
                     <Input id="auto-say" name="say" maxLength={300} />
                   </Field>
                   {inspirations.length > 0 ? (
                     <fieldset className="flex min-w-0 flex-col gap-1.5">
-                      <legend className="mb-1 text-[13px] font-medium">
-                        Make it cover (up to five)
-                      </legend>
+                      <legend className="mb-1 text-[13px] font-medium">Make it cover (up to five)</legend>
                       {inspirations.slice(0, 12).map((i) => (
-                        <label
-                          key={i.id}
-                          className="flex items-start gap-2 text-[13px]"
-                        >
-                          <input
-                            type="checkbox"
-                            name="inspiration_ids"
-                            value={i.id}
-                          />
+                        <label key={i.id} className="flex items-start gap-2 text-[13px]">
+                          <input type="checkbox" name="inspiration_ids" value={i.id} />
                           <span className="min-w-0 wrap-anywhere">
-                            {i.title}{" "}
-                            <span className="text-fg-muted">
-                              ({i.source_label})
-                            </span>
+                            {i.title} <span className="text-fg-muted">({i.source_label})</span>
                           </span>
                         </label>
                       ))}
                     </fieldset>
                   ) : (
-                    <p className="text-[13px] text-fg-muted">
-                      Add inspirations below, and your AI team will make the
-                      post cover them.
-                    </p>
+                    <p className="text-[13px] text-fg-muted">Add inspirations below, and your AI team will make the post cover them.</p>
                   )}
                 </ActionForm>
               </Disclosure>
@@ -372,10 +241,7 @@ export default async function Studio({
       <div className="grid gap-6">
         <section aria-labelledby="made-by-ai" className="mp-section">
           <h2 id="made-by-ai">Made by your AI team</h2>
-          <p>
-            What your AI team is making, newest first. Each one waits for your
-            approval before it goes anywhere.
-          </p>
+          <p>What your AI team is making, newest first. Each one waits for your approval before it goes anywhere.</p>
           {autoPosts.length === 0 ? (
             <Card>
               <EmptyState title="Nothing in the making yet">
@@ -385,41 +251,24 @@ export default async function Studio({
           ) : (
             <ul className="flex flex-col gap-3">
               {autoPosts.map((p) => {
-                const inPublishing =
-                  p.stage === "ready"
-                    ? posted.get(p.calendar_entry_id)
-                    : undefined;
+                const inPublishing = p.stage === "ready" ? posted.get(p.calendar_entry_id) : undefined;
                 // Only pictures in a file type this kind of post takes are offered.
-                const limits = formats.find(
-                  (f) => f.channel === p.channel && f.format === p.format,
-                );
+                const limits = formats.find((f) => f.channel === p.channel && f.format === p.format);
                 const offered = picturesFor(usable, limits?.images?.types);
                 const stage = autoStage(p.stage, p.checks_failed, inPublishing);
                 return (
                   <li key={p.id}>
-                    <Card
-                      className="flex flex-col gap-2"
-                      data-testid="auto-post"
-                      aria-label={`AI post: ${p.topic ?? ""}`}
-                    >
+                    <Card className="flex flex-col gap-2" data-testid="auto-post" aria-label={`AI post: ${p.topic ?? ""}`}>
                       <div className="flex flex-wrap items-center gap-2">
-                        {p.channel ? (
-                          <ChannelTile channel={p.channel} size={22} />
-                        ) : null}
+                        {p.channel ? <ChannelTile channel={p.channel} size={22} /> : null}
                         <span className="font-medium">{p.topic}</span>
                         <Badge tone={stage.tone}>{stage.label}</Badge>
-                        {p.data_realm === "demo" ? (
-                          <Badge tone="warning">Demo data</Badge>
-                        ) : null}
+                        {p.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                       </div>
                       <p className="text-[13px] text-fg-muted">
-                        {p.planned_local
-                          ? `${wallClock(p.planned_local)} · `
-                          : ""}
-                        {p.channel && p.format
-                          ? placement({ channel: p.channel, format: p.format })
-                          : ""}{" "}
-                        · Step {Math.max(stage.step, 1)} of {AUTO_STEPS}
+                        {p.planned_local ? `${wallClock(p.planned_local)} · ` : ""}
+                        {p.channel && p.format ? placement({ channel: p.channel, format: p.format }) : ""} · Step{" "}
+                        {Math.max(stage.step, 1)} of {AUTO_STEPS}
                       </p>
                       {p.picture_ids[0] ? (
                         <Image
@@ -440,10 +289,7 @@ export default async function Studio({
                       {inPublishing ? (
                         <p className="text-[13px]">
                           It is approved and in{" "}
-                          <Link
-                            className="text-accent hover:underline"
-                            href={`${base}/publishing`}
-                          >
+                          <Link className="text-accent hover:underline" href={`${base}/publishing`}>
                             Publishing
                           </Link>
                           .
@@ -463,65 +309,34 @@ export default async function Studio({
                       ) : null}
                       <p className="flex flex-wrap gap-3 text-[13px]">
                         {p.adaptation_id ? (
-                          <Link
-                            className="font-medium text-accent hover:underline"
-                            href={`${base}/adaptations/${p.adaptation_id}`}
-                          >
+                          <Link className="font-medium text-accent hover:underline" href={`${base}/adaptations/${p.adaptation_id}`}>
                             Review the post: comment, ask for changes or redo
                           </Link>
                         ) : null}
                         {p.master_content_id ? (
-                          <Link
-                            className="text-accent hover:underline"
-                            href={`${base}/content/${p.master_content_id}`}
-                          >
-                            {p.adaptation_id
-                              ? "Main version"
-                              : "See what it wrote"}
+                          <Link className="text-accent hover:underline" href={`${base}/content/${p.master_content_id}`}>
+                            {p.adaptation_id ? "Main version" : "See what it wrote"}
                           </Link>
                         ) : null}
                         {p.brief_id ? (
-                          <Link
-                            className="text-accent hover:underline"
-                            href={`${base}/briefs/${p.brief_id}`}
-                          >
+                          <Link className="text-accent hover:underline" href={`${base}/briefs/${p.brief_id}`}>
                             Brief
                           </Link>
                         ) : null}
                       </p>
-                      {!canWrite ? null : p.next_step &&
-                        p.stage === "post_to_write" &&
-                        p.needs_picture ? (
-                        <Disclosure
-                          label="Pick the pictures"
-                          openLabel="Pick the pictures"
-                        >
-                          {offered.leftOut ? (
-                            <p className="text-[13px] text-fg-muted">
-                              {offered.leftOut}
-                            </p>
-                          ) : null}
+                      {!canWrite ? null : p.next_step && p.stage === "post_to_write" && p.needs_picture ? (
+                        <Disclosure label="Pick the pictures" openLabel="Pick the pictures">
+                          {offered.leftOut ? <p className="text-[13px] text-fg-muted">{offered.leftOut}</p> : null}
                           {offered.usable.length === 0 ? (
                             <p className="text-[13px] text-fg-muted">
                               No pictures you may use yet.{" "}
-                              <Link
-                                className="text-accent hover:underline"
-                                href={assetsBase}
-                              >
+                              <Link className="text-accent hover:underline" href={assetsBase}>
                                 Make one with AI or upload one
                               </Link>
                               .
                             </p>
                           ) : (
-                            <ActionForm
-                              action={proceedAutoPost.bind(
-                                null,
-                                org,
-                                brand,
-                                p.id,
-                              )}
-                              submitLabel="Make the post"
-                            >
+                            <ActionForm action={proceedAutoPost.bind(null, org, brand, p.id)} submitLabel="Make the post">
                               <ul className="mos-inspos">
                                 {offered.usable.map((a) => (
                                   <li key={a.id}>
@@ -535,14 +350,8 @@ export default async function Studio({
                                         className="aspect-square w-full rounded-xl object-cover"
                                       />
                                       <span className="flex items-center gap-2">
-                                        <input
-                                          type="checkbox"
-                                          name="asset_version_ids"
-                                          value={a.current_version!.id}
-                                        />
-                                        <span className="mos-inspo-title">
-                                          {a.title}
-                                        </span>
+                                        <input type="checkbox" name="asset_version_ids" value={a.current_version!.id} />
+                                        <span className="mos-inspo-title">{a.title}</span>
                                       </span>
                                     </label>
                                   </li>
@@ -574,82 +383,49 @@ export default async function Studio({
             </ul>
           )}
         </section>
+
       </div>
 
       <section aria-labelledby="inspirations" className="mp-section mt-8">
         <h2 id="inspirations">Inspirations</h2>
         <p>
-          Drop in what you want your posts to take after: a competitor&apos;s
-          post, an idea from another industry, something trending. Your AI team
-          is told to cover each one you tick, in your own voice and without
-          copying anyone.
+          Drop in what you want your posts to take after: a competitor&apos;s post, an idea from another industry, something
+          trending. Your AI team is told to cover each one you tick, in your own voice and without copying anyone.
         </p>
         {canWrite ? (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <InspirationDrop
-              maxBytes={MAX_BYTES}
-              actions={{
-                start: startAssetUpload.bind(null, org, brand, null),
-                complete: completeAssetUpload.bind(null, org, brand),
-                status: assetVersionStatus.bind(null, org, brand),
-                keep: addPictureInspiration.bind(null, org, brand),
-              }}
-            />
-            <ActionForm
-              action={addInspiration.bind(null, org, brand)}
-              submitLabel="Add it"
-              resetOnSuccess
-              variant="secondary"
-            >
-              <Field
-                id="inspo-title"
-                label="Your idea"
-                hint="In a few words. A link goes in the next field."
-              >
-                <Input
-                  id="inspo-title"
-                  name="title"
-                  maxLength={200}
-                  required
-                  placeholder="A GTA 6 style meme"
-                />
-              </Field>
-              <Field
-                id="inspo-url"
-                label="Link (optional)"
-                hint="A post, a reel or a page to take after."
-              >
-                <Input
-                  id="inspo-url"
-                  name="url"
-                  type="url"
-                  maxLength={2000}
-                  placeholder="https://"
-                />
-              </Field>
-              <Field id="inspo-source" label="Where it comes from">
-                <Select id="inspo-source" name="source" defaultValue="trend">
-                  {SOURCES.map(([k, label]) => (
-                    <option key={k} value={k}>
-                      {label}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field id="inspo-note" label="What to take from it (optional)">
-                <Input
-                  id="inspo-note"
-                  name="note"
-                  maxLength={1000}
-                  placeholder="The bold caption over a game-style scene"
-                />
-              </Field>
-            </ActionForm>
-          </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <InspirationDrop
+            maxBytes={MAX_BYTES}
+            actions={{
+              start: startAssetUpload.bind(null, org, brand, null),
+              complete: completeAssetUpload.bind(null, org, brand),
+              status: assetVersionStatus.bind(null, org, brand),
+              keep: addPictureInspiration.bind(null, org, brand),
+            }}
+          />
+          <ActionForm action={addInspiration.bind(null, org, brand)} submitLabel="Add it" resetOnSuccess variant="secondary">
+            <Field id="inspo-title" label="Your idea" hint="In a few words. A link goes in the next field.">
+              <Input id="inspo-title" name="title" maxLength={200} required placeholder="A GTA 6 style meme" />
+            </Field>
+            <Field id="inspo-url" label="Link (optional)" hint="A post, a reel or a page to take after.">
+              <Input id="inspo-url" name="url" type="url" maxLength={2000} placeholder="https://" />
+            </Field>
+            <Field id="inspo-source" label="Where it comes from">
+              <Select id="inspo-source" name="source" defaultValue="trend">
+                {SOURCES.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field id="inspo-note" label="What to take from it (optional)">
+              <Input id="inspo-note" name="note" maxLength={1000} placeholder="The bold caption over a game-style scene" />
+            </Field>
+          </ActionForm>
+        </div>
         ) : inspirations.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
-            No inspirations yet. People who write posts add them.
-          </p>
+          <p className="text-[13px] text-fg-muted">No inspirations yet. People who write posts add them.</p>
         ) : null}
         {inspirations.length > 0 ? (
           <ul className="mos-inspos mt-5" aria-label="Your inspirations">
@@ -671,12 +447,7 @@ export default async function Studio({
                   <span className="mos-inspo-title">{i.title}</span>
                   {i.note ? <span>{i.note}</span> : null}
                   {i.url ? (
-                    <a
-                      className="truncate text-accent hover:underline"
-                      href={i.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a className="truncate text-accent hover:underline" href={i.url} target="_blank" rel="noopener noreferrer">
                       {i.url}
                     </a>
                   ) : null}
@@ -684,10 +455,7 @@ export default async function Studio({
                     <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
                       {canPlan ? (
                         <Button asChild>
-                          <Link
-                            href={`${base}?make=${i.id}#make-a-post`}
-                            aria-label={`Make a post from ${i.title}`}
-                          >
+                          <Link href={`${base}?make=${i.id}#make-a-post`} aria-label={`Make a post from ${i.title}`}>
                             Make a post
                           </Link>
                         </Button>
@@ -710,10 +478,9 @@ export default async function Studio({
       <section aria-labelledby="caught" className="mp-section mt-8">
         <h2 id="caught">Caught for you</h2>
         <p>
-          What your AI team noticed by itself: big events and viral trends
-          coming up in the world and where you sell, festivals and seasons
-          ahead, searches rising for you, and changes at the competitors you
-          watch. Keep one as an inspiration to make a post about it.
+          What your AI team noticed by itself: big events and viral trends coming up in the world and where you sell,
+          festivals and seasons ahead, searches rising for you, and changes at the competitors you watch. Keep one as an
+          inspiration to make a post about it.
         </p>
         <div className="mos-scout" data-testid="trend-scout">
           <Art name="sparkles" size={40} />
@@ -734,32 +501,20 @@ export default async function Studio({
           {canWrite && scout.ready && !scouting ? (
             <ActionForm
               action={askTrendScout.bind(null, org, brand)}
-              submitLabel={
-                scout.latest?.status === "found"
-                  ? "Look again"
-                  : "Ask what's coming up"
-              }
+              submitLabel={scout.latest?.status === "found" ? "Look again" : "Ask what's coming up"}
               pendingLabel="Asking…"
-              variant={
-                scout.latest?.status === "found" ? "secondary" : "primary"
-              }
+              variant={scout.latest?.status === "found" ? "secondary" : "primary"}
             />
           ) : null}
         </div>
         {caught.length === 0 ? (
           <p className="text-[13px] text-fg-muted">
             Nothing new right now. Add{" "}
-            <Link
-              className="text-accent hover:underline"
-              href={`/o/${org}/b/${brand}/festivals`}
-            >
+            <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/festivals`}>
               festivals and seasons
             </Link>{" "}
             or{" "}
-            <Link
-              className="text-accent hover:underline"
-              href={`/o/${org}/b/${brand}/competitors`}
-            >
+            <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/competitors`}>
               competitors to watch
             </Link>
             , and connect Search Console to catch rising searches.
@@ -769,9 +524,7 @@ export default async function Studio({
             {caught.map((c) => (
               <li key={c.ref} className="mp-tile" data-testid="caught">
                 <Art name={CAUGHT_ART[c.kind] ?? "sparkles"} size={40} />
-                <span className="mos-inspo-kind">
-                  {CAUGHT_LABEL[c.kind] ?? c.kind}
-                </span>
+                <span className="mos-inspo-kind">{CAUGHT_LABEL[c.kind] ?? c.kind}</span>
                 <span className="mp-tile-title">{c.title}</span>
                 <span className="mp-tile-sub">
                   {c.kind === "scout" ? `${placeLabel(c.where)} · ` : ""}
@@ -779,18 +532,10 @@ export default async function Studio({
                 </span>
                 {c.kind === "scout" ? (
                   <>
-                    {c.post_idea ? (
-                      <span className="mp-tile-sub">
-                        Post idea: {c.post_idea}
-                      </span>
-                    ) : null}
+                    {c.post_idea ? <span className="mp-tile-sub">Post idea: {c.post_idea}</span> : null}
                     <span className="flex flex-wrap gap-1">
                       <Badge tone="info">AI&apos;s suggestion: check it</Badge>
-                      {c.sure ? (
-                        <Badge tone={c.sure === "high" ? "success" : "warning"}>
-                          {SCOUT_SURE[c.sure]}
-                        </Badge>
-                      ) : null}
+                      {c.sure ? <Badge tone={c.sure === "high" ? "success" : "warning"}>{SCOUT_SURE[c.sure]}</Badge> : null}
                     </span>
                   </>
                 ) : null}
@@ -814,16 +559,11 @@ export default async function Studio({
 
       <section aria-labelledby="ai-tools" className="mp-section mt-8">
         <h2 id="ai-tools">Your AI tools</h2>
-        <p>
-          The models and libraries your AI team works with, and whether each is
-          on here.
-        </p>
+        <p>The models and libraries your AI team works with, and whether each is on here.</p>
         <ul className="mos-tools">
           {tools.map((tool) => (
             <li key={tool.key} className="mos-tool" data-testid="ai-tool">
-              <span className="mos-inspo-kind">
-                {TOOL_KIND[tool.kind] ?? tool.kind}
-              </span>
+              <span className="mos-inspo-kind">{TOOL_KIND[tool.kind] ?? tool.kind}</span>
               <span className="mos-tool-name">{tool.name}</span>
               <span>
                 {tool.maker !== tool.name ? `${tool.maker}. ` : ""}
@@ -839,18 +579,8 @@ export default async function Studio({
 
       <section aria-labelledby="by-hand" className="mp-section mt-8">
         <h2 id="by-hand">Your briefs</h2>
-        <p>
-          {canWrite
-            ? "Every brief, whoever wrote it. You can also write one yourself."
-            : "Every brief, whoever wrote it."}
-        </p>
-        <div
-          className={
-            canWrite
-              ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
-              : "grid gap-6"
-          }
-        >
+        <p>{canWrite ? "Every brief, whoever wrote it. You can also write one yourself." : "Every brief, whoever wrote it."}</p>
+        <div className={canWrite ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]" : "grid gap-6"}>
           <Card className="overflow-x-auto p-0">
             {briefs.length === 0 ? (
               <div className="p-5">
@@ -874,30 +604,19 @@ export default async function Studio({
                   {briefs.map((b) => (
                     <tr key={b.id} data-testid="brief">
                       <td className="px-4 py-2">
-                        <Link
-                          className="font-medium hover:underline"
-                          href={`${base}/briefs/${b.id}`}
-                        >
+                        <Link className="font-medium hover:underline" href={`${base}/briefs/${b.id}`}>
                           {b.topic}
                         </Link>
                         <p className="flex items-center gap-1.5 text-[12px] text-fg-muted">
                           Version {b.version}
-                          {b.data_realm === "demo" ? (
-                            <Badge tone="warning">Demo data</Badge>
-                          ) : null}
+                          {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                         </p>
                       </td>
-                      <td className="px-4 py-2 text-fg-muted">
-                        {placement(b)}
-                      </td>
+                      <td className="px-4 py-2 text-fg-muted">{placement(b)}</td>
                       <td className="px-4 py-2">
-                        <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>
-                          {STATUS_LABEL[b.status] ?? b.status}
-                        </Badge>
+                        <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
                       </td>
-                      <td className="px-4 py-2 tabular-nums text-fg-muted">
-                        {b.due_on ? dayLabel(b.due_on) : "–"}
-                      </td>
+                      <td className="px-4 py-2 tabular-nums text-fg-muted">{b.due_on ? dayLabel(b.due_on) : "–"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -905,92 +624,58 @@ export default async function Studio({
             )}
           </Card>
           {canWrite ? (
-            <Card className="self-start">
-              <Disclosure
-                label="Write a brief yourself"
-                openLabel="Write a brief yourself"
-              >
-                <p className="mb-4 text-[13px] text-fg-muted">
-                  The brief takes its topic, goal, number to track, channel and
-                  format from the calendar entry.
+          <Card className="self-start">
+            <Disclosure label="Write a brief yourself" openLabel="Write a brief yourself">
+              <p className="mb-4 text-[13px] text-fg-muted">
+                The brief takes its topic, goal, number to track, channel and format from the calendar entry.
+              </p>
+              {open.length === 0 ? (
+                <p className="text-[13px] text-fg-muted">
+                  Every calendar entry in the next six months has a brief.{" "}
+                  <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/calendar`}>
+                    Plan an entry
+                  </Link>
+                  .
                 </p>
-                {open.length === 0 ? (
-                  <p className="text-[13px] text-fg-muted">
-                    Every calendar entry in the next six months has a brief.{" "}
-                    <Link
-                      className="text-accent hover:underline"
-                      href={`/o/${org}/b/${brand}/calendar`}
-                    >
-                      Plan an entry
-                    </Link>
-                    .
-                  </p>
-                ) : (
-                  <ActionForm
-                    action={startBrief.bind(null, org, brand)}
-                    submitLabel="Start brief"
-                  >
-                    <Field id="entry" label="Calendar entry">
-                      <Select
-                        id="entry"
-                        name="calendar_entry_id"
-                        required
-                        defaultValue=""
-                      >
-                        <option value="" disabled>
-                          Choose…
+              ) : (
+                <ActionForm action={startBrief.bind(null, org, brand)} submitLabel="Start brief">
+                  <Field id="entry" label="Calendar entry">
+                    <Select id="entry" name="calendar_entry_id" required defaultValue="">
+                      <option value="" disabled>
+                        Choose…
+                      </option>
+                      {open.map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {wallClock(e.planned_local)} · {placement(e)} · {e.topic}
                         </option>
-                        {open.map((e) => (
-                          <option key={e.id} value={e.id}>
-                            {wallClock(e.planned_local)} · {placement(e)} ·{" "}
-                            {e.topic}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                    <Field
-                      id="key-messages"
-                      label="Key messages (optional)"
-                      hint="One per line. You can add them later, but a brief needs at least one before it goes for review."
-                    >
-                      <Textarea
-                        id="key-messages"
-                        name="key_messages"
-                        rows={3}
-                        maxLength={5000}
-                      />
-                    </Field>
-                    <Field
-                      id="cta"
-                      label="What readers should do (optional)"
-                      hint="A call to action, such as Book now."
-                    >
-                      <Input id="cta" name="cta" maxLength={200} />
-                    </Field>
-                    {inspirations.length > 0 ? (
-                      <fieldset className="flex flex-col gap-1.5">
-                        <legend className="mb-1 text-[13px] font-medium">
-                          Inspirations it must cover (optional)
-                        </legend>
-                        {inspirations.slice(0, 12).map((i) => (
-                          <label
-                            key={i.id}
-                            className="flex items-start gap-2 text-[13px]"
-                          >
-                            <input
-                              type="checkbox"
-                              name="inspiration_ids"
-                              value={i.id}
-                            />
-                            <span>{i.title}</span>
-                          </label>
-                        ))}
-                      </fieldset>
-                    ) : null}
-                  </ActionForm>
-                )}
-              </Disclosure>
-            </Card>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field
+                    id="key-messages"
+                    label="Key messages (optional)"
+                    hint="One per line. You can add them later, but a brief needs at least one before it goes for review."
+                  >
+                    <Textarea id="key-messages" name="key_messages" rows={3} maxLength={5000} />
+                  </Field>
+                  <Field id="cta" label="What readers should do (optional)" hint="A call to action, such as Book now.">
+                    <Input id="cta" name="cta" maxLength={200} />
+                  </Field>
+                  {inspirations.length > 0 ? (
+                    <fieldset className="flex flex-col gap-1.5">
+                      <legend className="mb-1 text-[13px] font-medium">Inspirations it must cover (optional)</legend>
+                      {inspirations.slice(0, 12).map((i) => (
+                        <label key={i.id} className="flex items-start gap-2 text-[13px]">
+                          <input type="checkbox" name="inspiration_ids" value={i.id} />
+                          <span>{i.title}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  ) : null}
+                </ActionForm>
+              )}
+            </Disclosure>
+          </Card>
           ) : null}
         </div>
       </section>

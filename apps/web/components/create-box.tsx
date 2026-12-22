@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  Button,
-  Disclosure,
-  Field,
-  InlineAlert,
-  Input,
-  OptionTiles,
-  Segmented,
-  Select,
-} from "@mos/ui";
+import { Button, Disclosure, Field, InlineAlert, Input, OptionTiles, Segmented, Select } from "@mos/ui";
 import { Film, Link2, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -62,6 +53,7 @@ interface Actions {
   }) => Promise<Ticket>;
   complete: (versionId: string) => Promise<string | null>;
   status: (versionId: string) => Promise<string>;
+  kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
   owned: (assetId: string) => Promise<string | null>;
   make: (prev: FormState, form: FormData) => Promise<FormState>;
 }
@@ -119,14 +111,8 @@ export function CreateBox({
   inspirationId?: string;
 }) {
   const router = useRouter();
-  const makes = MAKES.filter((m) =>
-    m.value === "post" ? canPlan : models.some((x) => x.kind === m.value),
-  );
-  const [make, setMake] = useState<Make>(
-    makes.some((m) => m.value === initialMake)
-      ? initialMake
-      : (makes[0]?.value ?? "post"),
-  );
+  const makes = MAKES.filter((m) => (m.value === "post" ? canPlan : models.some((x) => x.kind === m.value)));
+  const [make, setMake] = useState<Make>(makes.some((m) => m.value === initialMake) ? initialMake : (makes[0]?.value ?? "post"));
   const [words, setWords] = useState(initialWords);
   const [files, setFiles] = useState<Added[]>([]);
   const [links, setLinks] = useState<string[]>([]);
@@ -155,22 +141,11 @@ export function CreateBox({
   const problem = check();
 
   function check(): string | null {
-    if (make === "picture" && pictures > MAX_REFERENCES)
-      return `A picture can follow up to ${MAX_REFERENCES} of your pictures.`;
-    if (
-      make === "picture" &&
-      pictures > 0 &&
-      chosen &&
-      !chosen.takes_pictures
-    ) {
+    if (make === "picture" && pictures > MAX_REFERENCES) return `A picture can follow up to ${MAX_REFERENCES} of your pictures.`;
+    if (make === "picture" && pictures > 0 && chosen && !chosen.takes_pictures) {
       return `${chosen.label} draws from words only. Pick another to use your pictures.`;
     }
-    if (
-      make === "post" &&
-      inspirationCount(words, every.length, pictures) +
-        (inspirationId ? 1 : 0) >
-        MAX_INSPIRATIONS
-    ) {
+    if (make === "post" && inspirationCount(words, every.length, pictures) + (inspirationId ? 1 : 0) > MAX_INSPIRATIONS) {
       return `A post covers your words plus up to ${MAX_INSPIRATIONS - 1} links and pictures.`;
     }
     return null;
@@ -178,17 +153,14 @@ export function CreateBox({
 
   function add(list: FileList | null | undefined) {
     setDone(null);
+    // Copied first: clearing the input empties its live FileList.
+    const picked = list ? Array.from(list) : [];
     if (input.current) input.current.value = "";
-    if (!list) return;
     const next: Added[] = [];
-    for (const file of Array.from(list)) {
+    for (const file of picked) {
       const kind = fileKind(file);
-      if (!kind)
-        return setError(
-          `${file.name} is not a PNG, JPEG or WebP picture or an MP4 video.`,
-        );
-      if (file.size > maxBytes)
-        return setError(`${file.name} is larger than the upload limit.`);
+      if (!kind) return setError(`${file.name} is not a PNG, JPEG or WebP picture or an MP4 video.`);
+      if (file.size > maxBytes) return setError(`${file.name} is larger than the upload limit.`);
       const preview = URL.createObjectURL(file);
       previews.current.add(preview);
       next.push({
@@ -198,8 +170,7 @@ export function CreateBox({
         preview,
       });
     }
-    if (files.length + next.length > MAX_FILES)
-      return setError(`Add up to ${MAX_FILES} files.`);
+    if (files.length + next.length > MAX_FILES) return setError(`Add up to ${MAX_FILES} files.`);
     setError(null);
     setFiles((f) => [...f, ...next]);
   }
@@ -218,18 +189,14 @@ export function CreateBox({
   function addLink() {
     const link = cleanLink(draftLink);
     if (!link) return setError("A link starts with https:// or http://.");
-    if (links.length >= MAX_LINKS)
-      return setError(`Add up to ${MAX_LINKS} links.`);
+    if (links.length >= MAX_LINKS) return setError(`Add up to ${MAX_LINKS} links.`);
     setError(null);
     if (!links.includes(link)) setLinks((l) => [...l, link]);
     setDraftLink("");
   }
 
   async function upload(f: Added, ours: boolean): Promise<Sent | string> {
-    const type =
-      f.kind === "video"
-        ? VIDEO_TYPE
-        : (f.file.type as "image/png" | "image/jpeg" | "image/webp");
+    const type = f.kind === "video" ? VIDEO_TYPE : (f.file.type as "image/png" | "image/jpeg" | "image/webp");
     const ticket = await actions.start({
       title: f.file.name.slice(0, 200),
       kind: f.kind === "video" ? "video" : "image",
@@ -242,11 +209,8 @@ export function CreateBox({
     const body = new FormData();
     for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
     body.append("file", f.file);
-    const sent = await fetch(ticket.url, { method: "POST", body }).catch(
-      () => null,
-    );
-    if (!sent?.ok)
-      return `${f.file.name} could not be sent to storage. Try again.`;
+    const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
+    if (!sent?.ok) return `${f.file.name} could not be sent to storage. Try again.`;
     const problem = await actions.complete(ticket.versionId);
     if (problem) return problem;
     let status = "verifying";
@@ -255,19 +219,20 @@ export function CreateBox({
       status = await actions.status(ticket.versionId);
     }
     if (status !== "stored" && status !== "duplicate") {
-      return status === "rejected"
-        ? `The checks refused ${f.file.name}.`
-        : `${f.file.name} could not be checked. Try again.`;
+      return status === "rejected" ? `The checks refused ${f.file.name}.` : `${f.file.name} could not be checked. Try again.`;
     }
+    // A file the brand already had is kept once: the earlier copy is the one to use.
+    const kept = await actions.kept(ticket.versionId);
+    if (!kept) return `${f.file.name} could not be checked. Try again.`;
     if (ours) {
-      const kept = await actions.owned(ticket.assetId);
-      if (kept) return kept;
+      const problem = await actions.owned(kept.assetId);
+      if (problem) return problem;
     }
     return {
       kind: f.kind,
       type,
-      assetId: ticket.assetId,
-      versionId: ticket.versionId,
+      assetId: kept.assetId,
+      versionId: kept.versionId,
     };
   }
 
@@ -281,11 +246,7 @@ export function CreateBox({
     try {
       const sent: Sent[] = [];
       for (const [i, f] of files.entries()) {
-        setBusy(
-          files.length > 1
-            ? `Adding file ${i + 1} of ${files.length}…`
-            : "Adding your file…",
-        );
+        setBusy(files.length > 1 ? `Adding file ${i + 1} of ${files.length}…` : "Adding your file…");
         const r = await upload(f, ours);
         if (typeof r === "string") return setError(r);
         sent.push(r);
@@ -362,9 +323,7 @@ export function CreateBox({
         onDrop={dropped}
       >
         <strong>Drop pictures and videos here</strong>
-        <span className="text-[13px]">
-          or tap to choose. PNG, JPEG, WebP or MP4, up to {MAX_FILES}.
-        </span>
+        <span className="text-[13px]">or tap to choose. PNG, JPEG, WebP or MP4, up to {MAX_FILES}.</span>
         <input
           ref={input}
           type="file"
@@ -380,13 +339,7 @@ export function CreateBox({
           {files.map((f) => (
             <li key={f.key} className="mos-create-file">
               {f.kind === "picture" ? (
-                <Image
-                  src={f.preview}
-                  alt=""
-                  width={88}
-                  height={88}
-                  unoptimized
-                />
+                <Image src={f.preview} alt="" width={88} height={88} unoptimized />
               ) : (
                 <span className="mos-create-file-video" aria-hidden="true">
                   <Film className="size-6" />
@@ -395,12 +348,7 @@ export function CreateBox({
               <span className="mos-create-file-name" title={f.file.name}>
                 {f.file.name}
               </span>
-              <button
-                type="button"
-                className="mos-create-file-remove"
-                aria-label={`Remove ${f.file.name}`}
-                onClick={() => remove(f.key)}
-              >
+              <button type="button" className="mos-create-file-remove" aria-label={`Remove ${f.file.name}`} onClick={() => remove(f.key)}>
                 <X className="size-3.5" />
               </button>
             </li>
@@ -429,12 +377,7 @@ export function CreateBox({
               />
             </Field>
           </div>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={addLink}
-            disabled={!draftLink.trim()}
-          >
+          <Button type="button" variant="secondary" onClick={addLink} disabled={!draftLink.trim()}>
             Add link
           </Button>
         </div>
@@ -493,15 +436,9 @@ export function CreateBox({
             onValueChange={(v) => setModel(v)}
           />
           {chosen ? (
-            <p
-              className="text-[13px] text-fg-muted"
-              data-testid="model-quality"
-            >
-              <span className="font-medium text-fg">What to expect:</span>{" "}
-              {chosen.quality}{" "}
-              {chosen.models.length > 0 ? (
-                <>Made with {chosen.models.join(", then ")}.</>
-              ) : null}
+            <p className="text-[13px] text-fg-muted" data-testid="model-quality">
+              <span className="font-medium text-fg">What to expect:</span> {chosen.quality}{" "}
+              {chosen.models.length > 0 ? <>Made with {chosen.models.join(", then ")}.</> : null}
             </p>
           ) : null}
         </div>
@@ -539,8 +476,7 @@ export function CreateBox({
       ) : null}
       {make === "video" && videos > 0 && !start ? (
         <p className="text-[13px] text-fg-muted">
-          Your videos go to your media library. A new video starts from a
-          picture, so add a JPEG or PNG to start from one.
+          Your videos go to your media library. A new video starts from a picture, so add a JPEG or PNG to start from one.
         </p>
       ) : null}
 
@@ -550,18 +486,10 @@ export function CreateBox({
             Every post works toward one of your goals.
           </InlineAlert>
         ) : (
-          <Disclosure
-            label="Where and when"
-            openLabel="Hide where and when"
-            keepMounted
-          >
+          <Disclosure label="Where and when" openLabel="Hide where and when" keepMounted>
             <div className="flex flex-col gap-3">
               <Field id="create-placement" label="Where does it go?">
-                <Select
-                  id="create-placement"
-                  name="placement"
-                  defaultValue={channels[0]?.value}
-                >
+                <Select id="create-placement" name="placement" defaultValue={channels[0]?.value}>
                   {[...new Set(channels.map((c) => c.group))].map((g) => (
                     <optgroup key={g} label={g}>
                       {channels
@@ -577,28 +505,14 @@ export function CreateBox({
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field id="create-date" label="Day">
-                  <Input
-                    id="create-date"
-                    name="date"
-                    type="date"
-                    defaultValue={day}
-                  />
+                  <Input id="create-date" name="date" type="date" defaultValue={day} />
                 </Field>
                 <Field id="create-time" label="Time">
-                  <Input
-                    id="create-time"
-                    name="time"
-                    type="time"
-                    defaultValue="10:00"
-                  />
+                  <Input id="create-time" name="time" type="time" defaultValue="10:00" />
                 </Field>
               </div>
               <Field id="create-goal" label="Which goal is it for?">
-                <Select
-                  id="create-goal"
-                  name="objective_id"
-                  defaultValue={goals[0]?.id}
-                >
+                <Select id="create-goal" name="objective_id" defaultValue={goals[0]?.id}>
                   {goals.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.name}
@@ -611,16 +525,11 @@ export function CreateBox({
         )
       ) : null}
 
-      {inspirationId && make === "post" ? (
-        <input type="hidden" name="inspiration_ids" value={inspirationId} />
-      ) : null}
+      {inspirationId && make === "post" ? <input type="hidden" name="inspiration_ids" value={inspirationId} /> : null}
       {files.length > 0 ? (
         <label className="flex items-start gap-2 text-[13px]">
           <input type="checkbox" name="ours" />
-          <span>
-            These files are our own (or we have the right to post them), so they
-            can go out in posts.
-          </span>
+          <span>These files are our own (or we have the right to post them), so they can go out in posts.</span>
         </label>
       ) : null}
 
@@ -628,20 +537,8 @@ export function CreateBox({
       {error ? <InlineAlert tone="danger" title={error} /> : null}
       {done ? <InlineAlert tone="success" title={done} /> : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="submit"
-          disabled={
-            busy !== null ||
-            problem !== null ||
-            (make === "post" && goals.length === 0)
-          }
-        >
-          {busy ??
-            (make === "post"
-              ? "Make it for me"
-              : make === "picture"
-                ? "Make the picture"
-                : "Make the video")}
+        <Button type="submit" disabled={busy !== null || problem !== null || (make === "post" && goals.length === 0)}>
+          {busy ?? (make === "post" ? "Make it for me" : make === "picture" ? "Make the picture" : "Make the video")}
         </Button>
         {chosen ? (
           <span className="text-[13px] text-fg-muted">

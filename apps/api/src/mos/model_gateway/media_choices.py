@@ -79,7 +79,10 @@ CHOICES: Final[tuple[MediaChoice, ...]] = (
         label="Standard",
         models=(NANO_BANANA_2, SD35_LARGE, FAKE_IMAGE),
         action="image",
-        quality="Sharp, true to life pictures for everyday posts. Short words on the picture come out right.",
+        quality=(
+            "Sharp, true to life pictures for everyday posts. "
+            "Short words on the picture come out right."
+        ),
         speed="About 10 to 20 seconds",
         takes_pictures=True,
     ),
@@ -90,7 +93,10 @@ CHOICES: Final[tuple[MediaChoice, ...]] = (
         label="Best",
         models=(NANO_BANANA_PRO, FAKE_IMAGE),
         action="image_best",
-        quality="Our finest: fine detail, your product and people kept as they are, clean words on the picture.",
+        quality=(
+            "Our finest: fine detail, your product and people kept as they are, "
+            "clean words on the picture."
+        ),
         speed="Up to a minute",
         takes_pictures=True,
     ),

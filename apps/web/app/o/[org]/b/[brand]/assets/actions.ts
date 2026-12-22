@@ -176,3 +176,15 @@ export async function setAssetStatus(
   revalidatePath(root(org, brand), "layout");
   return { ok: status === "archived" ? "Archived." : "Restored." };
 }
+
+/** The version a file's bytes are kept in: itself, or the one the brand already had (a duplicate). */
+export async function keptVersion(org: string, brand: string, versionId: string): Promise<{ assetId: string; versionId: string } | null> {
+  const client = await api(root(org, brand));
+  const get = (id: string) =>
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}", {
+      params: { path: { ...path(org, brand), version_id: id } },
+    });
+  let found = (await get(versionId)).data;
+  if (found?.status === "duplicate" && found.duplicate_of_id) found = (await get(found.duplicate_of_id)).data;
+  return found && found.status === "stored" ? { assetId: found.asset_id, versionId: found.id } : null;
+}

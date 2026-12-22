@@ -11,13 +11,7 @@ import { copyOf } from "@/lib/adaptation";
 import { api } from "@/lib/api";
 import { selfApproveTicked } from "@/lib/approvals";
 import { entryFields } from "@/lib/calendar";
-import {
-  type FormState,
-  lines,
-  optional,
-  problemState,
-  text,
-} from "@/lib/form";
+import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { withOffset } from "@/lib/publishing";
 import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS } from "@/lib/assets";
 import {
@@ -54,45 +48,29 @@ function briefFields(form: FormData) {
   };
 }
 
-export async function startBrief(
-  org: string,
-  brand: string,
-  _prev: FormState,
-  form: FormData,
-): Promise<FormState> {
+export async function startBrief(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const entry = text(form, "calendar_entry_id");
   if (!entry) return { error: "Choose a calendar entry." };
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        calendar_entry_id: entry,
-        ...briefFields(form),
-        inspiration_ids: form.getAll("inspiration_ids").map(String),
-      } as NewBrief,
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+    params: { path: path(org, brand) },
+    body: {
+      calendar_entry_id: entry,
+      ...briefFields(form),
+      inspiration_ids: form.getAll("inspiration_ids").map(String),
+    } as NewBrief,
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
   redirect(`${root(org, brand)}/briefs/${result.data.id}`);
 }
 
-export async function newBriefVersion(
-  org: string,
-  brand: string,
-  entry: string,
-  basedOn: string,
-): Promise<FormState> {
+export async function newBriefVersion(org: string, brand: string, entry: string, basedOn: string): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs",
-    {
-      params: { path: path(org, brand) },
-      body: { calendar_entry_id: entry, based_on_id: basedOn } as NewBrief,
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+    params: { path: path(org, brand) },
+    body: { calendar_entry_id: entry, based_on_id: basedOn } as NewBrief,
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
   redirect(`${root(org, brand)}/briefs/${result.data.id}`);
@@ -106,13 +84,10 @@ export async function editBrief(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.PATCH(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}",
-    {
-      params: { path: { ...path(org, brand), brief_id: brief } },
-      body: { topic: text(form, "topic"), ...briefFields(form) },
-    },
-  );
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
+    params: { path: { ...path(org, brand), brief_id: brief } },
+    body: { topic: text(form, "topic"), ...briefFields(form) },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: "Brief saved." };
@@ -127,25 +102,13 @@ export async function moveBrief(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}/status",
-    {
-      params: { path: { ...path(org, brand), brief_id: brief } },
-      body: {
-        status,
-        note: optional(form, "note"),
-        self_approve: status === "approved" && selfApproveTicked(form),
-      },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}/status", {
+    params: { path: { ...path(org, brand), brief_id: brief } },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
-  const done = {
-    draft: "Back to draft.",
-    in_review: "Sent for review.",
-    approved: "Approved.",
-    rejected: "Rejected.",
-  };
+  const done = { draft: "Back to draft.", in_review: "Sent for review.", approved: "Approved.", rejected: "Rejected." };
   return { ok: done[status] };
 }
 
@@ -161,45 +124,33 @@ export async function writeMaster(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/master-content",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        brief_id: brief,
-        based_on_id: basedOn,
-        concept: text(form, "concept"),
-        headline: text(form, "headline"),
-        core_message: text(form, "core_message"),
-        body: text(form, "body"),
-        claim_ids: form.getAll("claim_ids").map(String),
-        cta: optional(form, "cta"),
-      } as NewMaster,
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", {
+    params: { path: path(org, brand) },
+    body: {
+      brief_id: brief,
+      based_on_id: basedOn,
+      concept: text(form, "concept"),
+      headline: text(form, "headline"),
+      core_message: text(form, "core_message"),
+      body: text(form, "body"),
+      claim_ids: form.getAll("claim_ids").map(String),
+      cta: optional(form, "cta"),
+    } as NewMaster,
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   redirect(`${root(org, brand)}/content/${result.data.id}`);
 }
 
-export async function askCopywriter(
-  org: string,
-  brand: string,
-  brief: string,
-): Promise<FormState> {
+export async function askCopywriter(org: string, brand: string, brief: string): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions",
-    {
-      params: { path: path(org, brand) },
-      body: { brief_id: brief },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions", {
+    params: { path: path(org, brand) },
+    body: { brief_id: brief },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
-  return {
-    ok: "The AI copywriter is writing. Its version appears here once it passes the checks.",
-  };
+  return { ok: "The AI copywriter is writing. Its version appears here once it passes the checks." };
 }
 
 type Move = "draft" | "in_qa" | "approved" | "rejected";
@@ -219,45 +170,29 @@ export async function moveMaster(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status",
-    {
-      params: { path: { ...path(org, brand), master_id: master } },
-      body: {
-        status,
-        note: optional(form, "note"),
-        self_approve: status === "approved" && selfApproveTicked(form),
-      },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status", {
+    params: { path: { ...path(org, brand), master_id: master } },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
 }
 
 /** The note on a version sent back to draft because it did not pass its checks. */
-const FAILED_NOTE =
-  "It did not pass the checks. A new version is being written with the changes.";
+const FAILED_NOTE = "It did not pass the checks. A new version is being written with the changes.";
 
 /**
  * "Edit as a new version" on a main version that did not pass its checks. A new version can
  * only start from a draft (the API answers `content_in_progress` for one still in QA), so the
  * failed version goes back to draft first, then the editor opens on it.
  */
-export async function reviseFailedMaster(
-  org: string,
-  brand: string,
-  master: string,
-  brief: string,
-): Promise<FormState> {
+export async function reviseFailedMaster(org: string, brand: string, master: string, brief: string): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status",
-    {
-      params: { path: { ...path(org, brand), master_id: master } },
-      body: { status: "draft", note: FAILED_NOTE, self_approve: false },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status", {
+    params: { path: { ...path(org, brand), master_id: master } },
+    body: { status: "draft", note: FAILED_NOTE, self_approve: false },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   redirect(`${root(org, brand)}/briefs/${brief}/write?from=${master}`);
@@ -271,13 +206,10 @@ export async function reviseFailedAdaptation(
   master: string,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status",
-    {
-      params: { path: { ...path(org, brand), adaptation_id: adaptation } },
-      body: { status: "draft", note: FAILED_NOTE, self_approve: false },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { status: "draft", note: FAILED_NOTE, self_approve: false },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   redirect(`${root(org, brand)}/content/${master}/adapt?from=${adaptation}`);
@@ -297,21 +229,18 @@ export async function writeAdaptation(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        master_content_id: master,
-        based_on_id: basedOn,
-        channel,
-        format,
-        mode: text(form, "mode"),
-        copy: copyOf(fields, (f) => String(form.get(`copy.${f}`) ?? "")),
-        asset_version_ids: form.getAll("asset_version_ids").map(String),
-      } as NewAdaptation,
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", {
+    params: { path: path(org, brand) },
+    body: {
+      master_content_id: master,
+      based_on_id: basedOn,
+      channel,
+      format,
+      mode: text(form, "mode"),
+      copy: copyOf(fields, (f) => String(form.get(`copy.${f}`) ?? "")),
+      asset_version_ids: form.getAll("asset_version_ids").map(String),
+    } as NewAdaptation,
+  });
   if (result.error) return problemState(plainFieldNames(result.error));
   revalidatePath(root(org, brand), "layout");
   redirect(`${root(org, brand)}/adaptations/${result.data.id}`);
@@ -326,17 +255,10 @@ export async function moveAdaptation(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status",
-    {
-      params: { path: { ...path(org, brand), adaptation_id: adaptation } },
-      body: {
-        status,
-        note: optional(form, "note"),
-        self_approve: status === "approved" && selfApproveTicked(form),
-      },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
@@ -345,8 +267,7 @@ export async function moveAdaptation(
 // Publishing (backlog 5.4.7). Times are typed as the brand's wall clock and sent with the
 // zone's offset; an empty time means the calendar entry's time.
 
-const publications = (org: string, brand: string) =>
-  `${root(org, brand)}/publishing`;
+const publications = (org: string, brand: string) => `${root(org, brand)}/publishing`;
 
 function revalidatePublishing(org: string, brand: string, adaptation: string) {
   revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
@@ -366,25 +287,20 @@ export async function schedulePublication(
   if (local && !when) return { error: "Choose a date and time." };
   const account = text(form, "integration_account_id");
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        adaptation_id: adaptation,
-        integration_account_id: account || null,
-        scheduled_at: when,
-        idempotency_key: `pub-${randomUUID()}`,
-      },
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+    params: { path: path(org, brand) },
+    body: {
+      adaptation_id: adaptation,
+      integration_account_id: account || null,
+      scheduled_at: when,
+      idempotency_key: `pub-${randomUUID()}`,
     },
-  );
+  });
   if (result.error) return problemState(result.error);
   revalidatePublishing(org, brand, adaptation);
   const done = result.data;
-  if (done.status === "awaiting_approval")
-    return { ok: "Scheduled. It goes out once someone approves it." };
-  if (done.mode === "assisted")
-    return { ok: "Added to the posts a person makes by hand." };
+  if (done.status === "awaiting_approval") return { ok: "Scheduled. It goes out once someone approves it." };
+  if (done.mode === "assisted") return { ok: "Added to the posts a person makes by hand." };
   return { ok: "Scheduled." };
 }
 
@@ -402,10 +318,7 @@ export async function reschedulePublication(
   const client = await api(root(org, brand));
   const result = await client.POST(
     "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/reschedule",
-    {
-      params: { path: { ...path(org, brand), publication_id: publication } },
-      body: { scheduled_at: when },
-    },
+    { params: { path: { ...path(org, brand), publication_id: publication } }, body: { scheduled_at: when } },
   );
   if (result.error) return problemState(result.error);
   revalidatePublishing(org, brand, adaptation);
@@ -419,12 +332,9 @@ export async function cancelPublication(
   publication: string,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/cancel",
-    {
-      params: { path: { ...path(org, brand), publication_id: publication } },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/cancel", {
+    params: { path: { ...path(org, brand), publication_id: publication } },
+  });
   if (result.error) return problemState(result.error);
   revalidatePublishing(org, brand, adaptation);
   return { ok: "Cancelled." };
@@ -439,13 +349,10 @@ export async function markPosted(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/posted",
-    {
-      params: { path: { ...path(org, brand), publication_id: publication } },
-      body: { url: text(form, "url") },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/posted", {
+    params: { path: { ...path(org, brand), publication_id: publication } },
+    body: { url: text(form, "url") },
+  });
   if (result.error) return problemState(result.error);
   revalidatePublishing(org, brand, adaptation);
   return { ok: "Marked as posted." };
@@ -461,30 +368,20 @@ export async function changePost(
   kind: "edit" | "delete",
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changes",
-    {
-      params: { path: { ...path(org, brand), publication_id: publication } },
-      body: { kind, idempotency_key: `change-${randomUUID()}` },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changes", {
+    params: { path: { ...path(org, brand), publication_id: publication } },
+    body: { kind, idempotency_key: `change-${randomUUID()}` },
+  });
   if (result.error) return problemState(result.error);
   revalidatePublishing(org, brand, adaptation);
-  return {
-    ok: "Asked. The app's safety checks look at it now; this page shows when the platform confirms it.",
-  };
+  return { ok: "Asked. The app's safety checks look at it now; this page shows when the platform confirms it." };
 }
 
 // Notes on a draft (backlog R.1.2): comments and suggested changes on the main version or a
 // channel version. Putting suggestions in saves a new version and opens it.
 
 type NoteSubject = "master_content" | "channel_adaptation";
-const versionPage = (
-  org: string,
-  brand: string,
-  subject: NoteSubject,
-  id: string,
-) =>
+const versionPage = (org: string, brand: string, subject: NoteSubject, id: string) =>
   `${root(org, brand)}/${subject === "master_content" ? "content" : "adaptations"}/${id}`;
 
 export async function addDraftNote(
@@ -499,22 +396,18 @@ export async function addDraftNote(
   // Kept exactly as written: the words must match the draft, spaces included.
   const quote = String(form.get("quote") ?? "");
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        subject_type: subject,
-        subject_id: version,
-        field: text(form, "field"),
-        kind,
-        quote: quote.trim() ? quote : null,
-        replacement:
-          kind === "suggestion" ? String(form.get("replacement") ?? "") : null,
-        body: optional(form, "body"),
-      },
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes", {
+    params: { path: path(org, brand) },
+    body: {
+      subject_type: subject,
+      subject_id: version,
+      field: text(form, "field"),
+      kind,
+      quote: quote.trim() ? quote : null,
+      replacement: kind === "suggestion" ? String(form.get("replacement") ?? "") : null,
+      body: optional(form, "body"),
     },
-  );
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(versionPage(org, brand, subject, version));
   return { ok: kind === "suggestion" ? "Suggestion added." : "Comment added." };
@@ -528,33 +421,22 @@ export async function applyDraftNotes(
   notes: string[],
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/apply",
-    {
-      params: { path: path(org, brand) },
-      body: { subject_type: subject, subject_id: version, note_ids: notes },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/apply", {
+    params: { path: path(org, brand) },
+    body: { subject_type: subject, subject_id: version, note_ids: notes },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   redirect(versionPage(org, brand, subject, result.data.subject_id));
 }
 
 /** Ask the AI writer to handle the open notes on a draft: it changes the text or answers. */
-export async function askAiForNotes(
-  org: string,
-  brand: string,
-  subject: NoteSubject,
-  version: string,
-): Promise<FormState> {
+export async function askAiForNotes(org: string, brand: string, subject: NoteSubject, version: string): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/runs",
-    {
-      params: { path: path(org, brand) },
-      body: { subject_type: subject, subject_id: version },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/runs", {
+    params: { path: path(org, brand) },
+    body: { subject_type: subject, subject_id: version },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(versionPage(org, brand, subject, version));
   return { ok: "The AI writer has started on the notes." };
@@ -570,13 +452,10 @@ export async function answerDraftNote(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/reply",
-    {
-      params: { path: { ...path(org, brand), note_id: note } },
-      body: { reply: text(form, "reply") },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/reply", {
+    params: { path: { ...path(org, brand), note_id: note } },
+    body: { reply: text(form, "reply") },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(versionPage(org, brand, subject, version));
   return { ok: "Answer sent." };
@@ -591,13 +470,10 @@ export async function settleDraftNote(
   status: "dismissed" | "open",
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/status",
-    {
-      params: { path: { ...path(org, brand), note_id: note } },
-      body: { status },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/status", {
+    params: { path: { ...path(org, brand), note_id: note } },
+    body: { status },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(versionPage(org, brand, subject, version));
   return { ok: status === "dismissed" ? "Set aside." : "Open again." };
@@ -605,81 +481,51 @@ export async function settleDraftNote(
 
 /** Your AI team makes the post for a calendar entry: code drafts the brief (covering the
  * inspirations ticked) and sends it for review; each approval starts the next writer. */
-export async function startAutoPost(
-  org: string,
-  brand: string,
-  _prev: FormState,
-  form: FormData,
-): Promise<FormState> {
+export async function startAutoPost(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const entry = text(form, "calendar_entry_id");
   if (!entry) return { error: "Choose the post from your calendar." };
   const chosen = form.getAll("inspiration_ids").map(String);
   if (chosen.length > 5) return { error: "Pick up to five inspirations." };
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        calendar_entry_id: entry,
-        inspiration_ids: chosen,
-        say: optional(form, "say"),
-      },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
+    params: { path: path(org, brand) },
+    body: { calendar_entry_id: entry, inspiration_ids: chosen, say: optional(form, "say") },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
-  return {
-    ok: "Your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post.",
-  };
+  return { ok: "Your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post." };
 }
 
 /**
  * A post that is not on the calendar yet, made from an inspiration or an idea. Every post has
  * a place on the calendar, so it is planned there first, then the AI team is asked to make it.
  */
-export async function startNewAutoPost(
-  org: string,
-  brand: string,
-  _prev: FormState,
-  form: FormData,
-): Promise<FormState> {
+export async function startNewAutoPost(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const fields = entryFields(form);
   if (!fields.topic) return { error: "Say what the post is about." };
-  if (!fields.channel || !fields.format)
-    return { error: "Choose where the post goes." };
+  if (!fields.channel || !fields.format) return { error: "Choose where the post goes." };
   if (!text(form, "date")) return { error: "Choose the day it goes out." };
   if (!fields.objective_id) return { error: "Choose the goal it is for." };
   const chosen = form.getAll("inspiration_ids").map(String);
   if (chosen.length > 5) return { error: "Pick up to five inspirations." };
   const client = await api(root(org, brand));
-  const planned = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        topic: fields.topic,
-        objective_id: fields.objective_id,
-        kpi_key: NEW_POST_KPI,
-        channel: fields.channel,
-        format: fields.format,
-        planned_local: fields.planned_local,
-        status: "planned",
-      },
+  const planned = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+    params: { path: path(org, brand) },
+    body: {
+      topic: fields.topic,
+      objective_id: fields.objective_id,
+      kpi_key: NEW_POST_KPI,
+      channel: fields.channel,
+      format: fields.format,
+      planned_local: fields.planned_local,
+      status: "planned",
     },
-  );
+  });
   if (planned.error) return problemState(planned.error);
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        calendar_entry_id: planned.data.id,
-        inspiration_ids: chosen,
-        say: optional(form, "say"),
-      },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
+    params: { path: path(org, brand) },
+    body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen, say: optional(form, "say") },
+  });
   revalidatePath(`/o/${org}/b/${brand}`, "layout");
   if (result.error) {
     const why = problemState(result.error).error ?? "Try again.";
@@ -701,49 +547,28 @@ export async function proceedAutoPost(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}/proceed",
-    {
-      params: { path: { ...path(org, brand), auto_post_id: post } },
-      body: { asset_version_ids: form.getAll("asset_version_ids").map(String) },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}/proceed", {
+    params: { path: { ...path(org, brand), auto_post_id: post } },
+    body: { asset_version_ids: form.getAll("asset_version_ids").map(String) },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: "Your AI team is on it." };
 }
 
 /** A link or a note to take after. */
-export async function addInspiration(
-  org: string,
-  brand: string,
-  _prev: FormState,
-  form: FormData,
-): Promise<FormState> {
+export async function addInspiration(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const source = text(form, "source");
-  if (!isSource(source))
-    return { error: "Say what kind of inspiration it is." };
+  if (!isSource(source)) return { error: "Say what kind of inspiration it is." };
   const url = optional(form, "url");
   const title = text(form, "title");
   // The idea is said in words: a link on its own names nothing a post can be about.
-  if (isBareLink(title))
-    return {
-      error: "Say the idea in a few words, and put the link in the Link field.",
-    };
+  if (isBareLink(title)) return { error: "Say the idea in a few words, and put the link in the Link field." };
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        kind: url ? "link" : "note",
-        source,
-        title,
-        note: optional(form, "note"),
-        url,
-      },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+    params: { path: path(org, brand) },
+    body: { kind: url ? "link" : "note", source, title, note: optional(form, "note"), url },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: "Added. Tick it when you ask your AI team for a post." };
@@ -757,21 +582,11 @@ export async function addPictureInspiration(
 ): Promise<string | null> {
   if (!isSource(file.source)) return "Say what kind of inspiration it is.";
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        kind: "picture",
-        source: file.source,
-        title: file.title,
-        note: file.note,
-        asset_id: file.assetId,
-      },
-    },
-  );
-  if (result.error)
-    return problemState(result.error).error ?? "Could not add the picture.";
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+    params: { path: path(org, brand) },
+    body: { kind: "picture", source: file.source, title: file.title, note: file.note, asset_id: file.assetId },
+  });
+  if (result.error) return problemState(result.error).error ?? "Could not add the picture.";
   revalidatePath(root(org, brand), "layout");
   return null;
 }
@@ -786,41 +601,23 @@ export async function keepCaught(
   _form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        kind: "note",
-        source: "caught",
-        title: title.slice(0, 200),
-        caught_ref: ref,
-      },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+    params: { path: path(org, brand) },
+    body: { kind: "note", source: "caught", title: title.slice(0, 200), caught_ref: ref },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: "Kept as an inspiration." };
 }
 
-export async function askTrendScout(
-  org: string,
-  brand: string,
-  _prev: FormState,
-  _form: FormData,
-): Promise<FormState> {
+export async function askTrendScout(org: string, brand: string, _prev: FormState, _form: FormData): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts",
-    {
-      params: { path: path(org, brand) },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts", {
+    params: { path: path(org, brand) },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
-  return {
-    ok: "Your AI team is looking at what is coming up. It takes a minute.",
-  };
+  return { ok: "Your AI team is looking at what is coming up. It takes a minute." };
 }
 
 export async function removeInspiration(
@@ -831,12 +628,9 @@ export async function removeInspiration(
   _form: FormData,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.DELETE(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}",
-    {
-      params: { path: { ...path(org, brand), inspiration_id: id } },
-    },
-  );
+  const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}", {
+    params: { path: { ...path(org, brand), inspiration_id: id } },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: "Removed." };
@@ -857,33 +651,19 @@ export async function writeTranslation(
 ): Promise<FormState> {
   const choice = text(form, "target");
   const [language = "", market = ""] = choice.split("|");
-  if (!language)
-    return { error: "Choose the language, or the market, of the version." };
-  const copy = copyOf(fields, (field) =>
-    String(form.get(`copy_${field}`) ?? ""),
-  );
+  if (!language) return { error: "Choose the language, or the market, of the version." };
+  const copy = copyOf(fields, (field) => String(form.get(`copy_${field}`) ?? ""));
   if (!Object.keys(copy).length) return { error: "Write the version's text." };
   const client = await api(`${root(org, brand)}/adaptations/${adaptation}`);
-  const made = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations",
-    {
-      params: { path: { ...path(org, brand), adaptation_id: adaptation } },
-      body: {
-        language:
-          language as components["schemas"]["TranslationIn"]["language"],
-        market_id: market || null,
-        copy,
-      },
-    },
-  );
+  const made = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { language: language as components["schemas"]["TranslationIn"]["language"], market_id: market || null, copy },
+  });
   if (made.error) return problemState(made.error);
   revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
   return made.data.checks.passed
     ? { ok: "Version saved. Someone else approves it." }
-    : {
-        error:
-          "Saved, but some checks did not pass. Fix what they found and save again.",
-      };
+    : { error: "Saved, but some checks did not pass. Fix what they found and save again." };
 }
 
 /** Ask the AI translator for a first draft of a version (backlog L.4). */
@@ -895,24 +675,15 @@ export async function askTranslationDraft(
   form: FormData,
 ): Promise<FormState> {
   const [language = "", market = ""] = text(form, "target").split("|");
-  if (!language)
-    return { error: "Choose the language, or the market, of the version." };
+  if (!language) return { error: "Choose the language, or the market, of the version." };
   const client = await api(`${root(org, brand)}/adaptations/${adaptation}`);
-  const asked = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts",
-    {
-      params: { path: { ...path(org, brand), adaptation_id: adaptation } },
-      body: {
-        language: language as components["schemas"]["DraftAskIn"]["language"],
-        market_id: market || null,
-      },
-    },
-  );
+  const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { language: language as components["schemas"]["DraftAskIn"]["language"], market_id: market || null },
+  });
   if (asked.error) return problemState(asked.error);
   revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
-  return {
-    ok: "The AI is writing a draft. It appears here in a minute, checked, for someone to approve.",
-  };
+  return { ok: "The AI is writing a draft. It appears here in a minute, checked, for someone to approve." };
 }
 
 /** Approve a version (every check passed) or send it back with why. */
@@ -928,33 +699,22 @@ export async function decideTranslation(
   const note = optional(form, "note");
   if (decision === "reject" && !note) return { error: "Say what to change." };
   const client = await api(`${root(org, brand)}/adaptations/${adaptation}`);
-  const done = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}/decision",
-    {
-      params: { path: { ...path(org, brand), translation_id: translation } },
-      body: { decision, note },
-    },
-  );
+  const done = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}/decision", {
+    params: { path: { ...path(org, brand), translation_id: translation } },
+    body: { decision, note },
+  });
   if (done.error) return problemState(done.error);
   revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
   return { ok: decision === "approve" ? "Approved." : "Sent back." };
 }
 
 /** A person asks the QA team (the Brand Guardian and the content critic) to review a draft. */
-export async function askQaTeam(
-  org: string,
-  brand: string,
-  subject: NoteSubject,
-  version: string,
-): Promise<FormState> {
+export async function askQaTeam(org: string, brand: string, subject: NoteSubject, version: string): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-team/runs",
-    {
-      params: { path: path(org, brand) },
-      body: { subject_type: subject, subject_id: version },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-team/runs", {
+    params: { path: path(org, brand) },
+    body: { subject_type: subject, subject_id: version },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(versionPage(org, brand, subject, version));
   return { ok: "Your QA team is reviewing it." };
@@ -973,25 +733,15 @@ export async function fixQaFindings(
   ai: boolean,
 ): Promise<FormState> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews/{review_id}/fixes",
-    {
-      params: { path: { ...path(org, brand), review_id: review } },
-      body: { ai },
-    },
-  );
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews/{review_id}/fixes", {
+    params: { path: { ...path(org, brand), review_id: review } },
+    body: { ai },
+  });
   if (result.error) return problemState(result.error);
   revalidatePath(versionPage(org, brand, subject, version));
-  if (ai)
-    return {
-      ok: "The AI writer is making the fixes. Your QA team reviews the new version next.",
-    };
+  if (ai) return { ok: "The AI writer is making the fixes. Your QA team reviews the new version next." };
   const added = result.data.note_ids.length;
-  return {
-    ok: added
-      ? `${added} ${added === 1 ? "note" : "notes"} added.`
-      : "These are already in the notes.",
-  };
+  return { ok: added ? `${added} ${added === 1 ? "note" : "notes"} added.` : "These are already in the notes." };
 }
 
 /**
@@ -1000,12 +750,7 @@ export async function fixQaFindings(
  * a video starts from the first picture; a post covers the words, the links and the pictures
  * as inspirations, and goes on the calendar for the day chosen.
  */
-export async function makeFromBox(
-  org: string,
-  brand: string,
-  _prev: FormState,
-  form: FormData,
-): Promise<FormState> {
+export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const make = text(form, "make");
   if (!isMake(make)) return { error: "Choose what to make." };
   const words = text(form, "words");
@@ -1023,10 +768,7 @@ export async function makeFromBox(
   const pictures = files.filter((f) => f.kind === "picture");
   const model = optional(form, "model") ?? undefined;
   const client = await api(root(org, brand));
-  const title = titleOf(
-    words,
-    make === "video" ? "A video from the Studio" : "A picture from the Studio",
-  );
+  const title = titleOf(words, make === "video" ? "A video from the Studio" : "A picture from the Studio");
 
   if (make === "picture") {
     if (pictures.length > MAX_REFERENCES)
@@ -1034,23 +776,19 @@ export async function makeFromBox(
         error: `A picture can follow up to ${MAX_REFERENCES} of your pictures.`,
       };
     const ratio = text(form, "aspect_ratio") || "1:1";
-    if (!(ASPECT_RATIOS as readonly string[]).includes(ratio))
-      return { error: "Choose a shape." };
-    const result = await client.POST(
-      "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/generations",
-      {
-        params: { path: path(org, brand) },
-        body: {
-          title,
-          prompt: words.slice(0, 2000),
-          aspect_ratio: ratio as (typeof ASPECT_RATIOS)[number],
-          seed: 0,
-          output_format: "png",
-          model,
-          reference_version_ids: pictures.map((p) => p.versionId),
-        },
+    if (!(ASPECT_RATIOS as readonly string[]).includes(ratio)) return { error: "Choose a shape." };
+    const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/generations", {
+      params: { path: path(org, brand) },
+      body: {
+        title,
+        prompt: words.slice(0, 2000),
+        aspect_ratio: ratio as (typeof ASPECT_RATIOS)[number],
+        seed: 0,
+        output_format: "png",
+        model,
+        reference_version_ids: pictures.map((p) => p.versionId),
       },
-    );
+    });
     if (result.error) return problemState(result.error);
     revalidatePath(`/o/${org}/b/${brand}`, "layout");
     return {
@@ -1063,28 +801,23 @@ export async function makeFromBox(
   if (make === "video") {
     const ratio = text(form, "aspect_ratio") || "9:16";
     const seconds = Number.parseInt(text(form, "seconds") || "5", 10);
-    if (!(VIDEO_RATIOS as readonly string[]).includes(ratio))
-      return { error: "Choose a shape." };
-    if (!(VIDEO_SECONDS as readonly number[]).includes(seconds))
-      return { error: "A video is 5 or 9 seconds." };
+    if (!(VIDEO_RATIOS as readonly string[]).includes(ratio)) return { error: "Choose a shape." };
+    if (!(VIDEO_SECONDS as readonly number[]).includes(seconds)) return { error: "A video is 5 or 9 seconds." };
     const start = startPicture(files);
-    const result = await client.POST(
-      "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/videos",
-      {
-        params: { path: path(org, brand) },
-        body: {
-          title,
-          prompt: words.slice(0, 2000),
-          aspect_ratio: ratio as (typeof VIDEO_RATIOS)[number],
-          seconds: seconds as (typeof VIDEO_SECONDS)[number],
-          // The model picked sets the size; 720p when none is picked.
-          resolution: "720p",
-          loop: false,
-          model,
-          start_version_id: start?.versionId,
-        },
+    const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/videos", {
+      params: { path: path(org, brand) },
+      body: {
+        title,
+        prompt: words.slice(0, 2000),
+        aspect_ratio: ratio as (typeof VIDEO_RATIOS)[number],
+        seconds: seconds as (typeof VIDEO_SECONDS)[number],
+        // The model picked sets the size; 720p when none is picked.
+        resolution: "720p",
+        loop: false,
+        model,
+        start_version_id: start?.versionId,
       },
-    );
+    });
     if (result.error) return problemState(result.error);
     revalidatePath(`/o/${org}/b/${brand}`, "layout");
     if (result.data.version)
@@ -1100,90 +833,71 @@ export async function makeFromBox(
 
   // A post: the words, each link and each picture become inspirations it must cover.
   const covered = form.getAll("inspiration_ids").map(String).slice(0, 1);
-  if (
-    inspirationCount(words, links.length, pictures.length) + covered.length >
-    MAX_INSPIRATIONS
-  ) {
+  if (inspirationCount(words, links.length, pictures.length) + covered.length > MAX_INSPIRATIONS) {
     return {
       error: `A post covers up to ${MAX_INSPIRATIONS} things: your words plus up to ${MAX_INSPIRATIONS - 1} links and pictures.`,
     };
   }
   const fields = entryFields(form);
-  if (!fields.channel || !fields.format)
-    return { error: "Choose where the post goes." };
+  if (!fields.channel || !fields.format) return { error: "Choose where the post goes." };
   if (!text(form, "date")) return { error: "Choose the day it goes out." };
   if (!fields.objective_id) return { error: "Choose the goal it is for." };
   const topic = topicOf(words);
   const chosen: string[] = [...covered];
-  const asked = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations",
-    {
-      params: { path: path(org, brand) },
-      body: {
-        kind: "note",
-        source: "own",
-        title: titleOf(words, "What you asked for").slice(0, 200),
-        note: words.slice(0, 1000),
-      },
+  const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+    params: { path: path(org, brand) },
+    body: {
+      kind: "note",
+      source: "own",
+      title: titleOf(words, "What you asked for").slice(0, 200),
+      note: words.slice(0, 1000),
     },
-  );
+  });
   if (asked.error) return problemState(asked.error);
   chosen.push(asked.data.id);
   for (const url of links) {
-    const r = await client.POST(
-      "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations",
-      {
-        params: { path: path(org, brand) },
-        body: {
-          kind: "link",
-          source: "own",
-          title: `A link for: ${topic}`.slice(0, 200),
-          url,
-        },
-      },
-    );
-    if (r.error) return problemState(r.error);
-    chosen.push(r.data.id);
-  }
-  for (const p of pictures) {
-    const r = await client.POST(
-      "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations",
-      {
-        params: { path: path(org, brand) },
-        body: {
-          kind: "picture",
-          source: "own",
-          title: `A picture for: ${topic}`.slice(0, 200),
-          asset_id: p.assetId,
-        },
-      },
-    );
-    if (r.error) return problemState(r.error);
-    chosen.push(r.data.id);
-  }
-  const planned = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries",
-    {
+    const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
       params: { path: path(org, brand) },
       body: {
-        topic,
-        objective_id: fields.objective_id,
-        kpi_key: NEW_POST_KPI,
-        channel: fields.channel,
-        format: fields.format,
-        planned_local: fields.planned_local,
-        status: "planned",
+        kind: "link",
+        source: "own",
+        title: `Link: ${url.replace(/^https?:\/\/(www\.)?/, "")}`.slice(0, 200),
+        url,
       },
-    },
-  );
-  if (planned.error) return problemState(planned.error);
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts",
-    {
+    });
+    if (r.error) return problemState(r.error);
+    chosen.push(r.data.id);
+  }
+  for (const [n, p] of pictures.entries()) {
+    const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
       params: { path: path(org, brand) },
-      body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen },
+      body: {
+        kind: "picture",
+        source: "own",
+        title: pictures.length > 1 ? `Your picture ${n + 1}` : "Your picture",
+        asset_id: p.assetId,
+      },
+    });
+    if (r.error) return problemState(r.error);
+    chosen.push(r.data.id);
+  }
+  const planned = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+    params: { path: path(org, brand) },
+    body: {
+      topic,
+      objective_id: fields.objective_id,
+      kpi_key: NEW_POST_KPI,
+      channel: fields.channel,
+      format: fields.format,
+      planned_local: fields.planned_local,
+      status: "planned",
     },
-  );
+  });
+  if (planned.error) return problemState(planned.error);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
+    params: { path: path(org, brand) },
+    body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen },
+  });
   revalidatePath(`/o/${org}/b/${brand}`, "layout");
   if (result.error) {
     const why = problemState(result.error).error ?? "Try again.";
@@ -1197,24 +911,14 @@ export async function makeFromBox(
 }
 
 /** A file put in the creation box is the brand's own to post: its licence says so. */
-export async function markOwned(
-  org: string,
-  brand: string,
-  assetId: string,
-): Promise<string | null> {
+export async function markOwned(org: string, brand: string, assetId: string): Promise<string | null> {
   const client = await api(root(org, brand));
-  const result = await client.POST(
-    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences",
-    {
-      params: { path: { ...path(org, brand), asset_id: assetId } },
-      body: {
-        basis: "owned",
-        scope:
-          "Added in the Studio by a member who said it is the business's own.",
-      },
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", {
+    params: { path: { ...path(org, brand), asset_id: assetId } },
+    body: {
+      basis: "owned",
+      scope: "Added in the Studio by a member who said it is the business's own.",
     },
-  );
-  return result.error
-    ? (problemState(result.error).error ?? "Could not record that it is yours.")
-    : null;
+  });
+  return result.error ? (problemState(result.error).error ?? "Could not record that it is yours.") : null;
 }

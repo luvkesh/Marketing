@@ -333,7 +333,7 @@ async def test_a_picked_model_costs_its_own_credits(
 
     owner, ctx = await on_plan(client, "starter_v1")
     g = gateway(FakeMediaProvider())
-    for key, price in (("picture_best", 35), ("picture_fast", 10), ("picture_standard", 20)):
+    for key in ("picture_best", "picture_fast", "picture_standard"):
         async with tenant_session(ctx, test_db.app_maker) as session:
             assert (await g.image(session, ctx, HILLS, choice=BY_KEY[key])).image is not None
     body = await read(client, ctx, owner)

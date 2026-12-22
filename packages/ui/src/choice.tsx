@@ -199,7 +199,7 @@ export function Segmented(props: ChoiceProps) {
             className={cn(
               "relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium text-fg-muted",
               "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg motion-reduce:transition-none",
-              "has-[:checked]:bg-surface-raised has-[:checked]:text-fg has-[:checked]:shadow-sm has-[:checked]:[box-shadow:var(--mos-liquid-shine),0_0_0_0.5px_var(--mos-liquid-edge),0_2px_8px_rgb(0_0_0/0.12)]",
+              "has-[:checked]:bg-surface-raised has-[:checked]:text-fg has-[:checked]:shadow-sm has-[:checked]:[box-shadow:var(--mos-liquid-shine),0_0_0_1px_color-mix(in_oklab,var(--mos-liquid-edge)_50%,transparent),0_2px_8px_rgb(0_0_0/0.12)]",
               "has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus/40",
               "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
             )}

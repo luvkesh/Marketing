@@ -7,12 +7,12 @@ import { config } from "@/lib/config";
 /**
  * A business's logo for the account menu's switcher: a redirect to the short-lived link of
  * its first active brand's logo (the media library's, else the website scan's copy), read as
- * the signed-in account that belongs to the business. 404 when there is none, and the menu
+ * the signed-in account that belongs to the business. No content (204, not a 404 that browsers log as an error) when there is none, and the menu
  * shows the business's coloured letter instead.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ org: string }> }) {
   const { org } = await params;
-  const none = () => new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, max-age=300" } });
+  const none = () => new NextResponse(null, { status: 204, headers: { "Cache-Control": "private, max-age=300" } });
   const session = await readSession(org);
   if (!session) return none();
   const client = createApiClient(config().apiUrl, session.accessToken);

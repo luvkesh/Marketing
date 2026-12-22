@@ -153,7 +153,11 @@ async def _check(
             422,
             "outside_parent_dates",
             "a campaign runs inside its parent's dates",
-            {"start_date": str(parent.start_date), "end_date": str(parent.end_date)},
+            {
+                "start_date": str(parent.start_date),
+                "end_date": str(parent.end_date) if parent.end_date else None,
+                "name": parent.name,
+            },
         )
 
 

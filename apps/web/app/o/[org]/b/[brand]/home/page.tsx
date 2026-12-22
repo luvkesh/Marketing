@@ -9,6 +9,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { RefreshWebsite } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
+import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
@@ -402,7 +403,7 @@ export default async function BrandHome({
                             <p className="text-[13px] text-fg-muted">
                               {target ? (
                                 <>
-                                  <GlossaryTerm id={target.kpi_key}>{kpi?.name ?? target.kpi_key}</GlossaryTerm>: aim for{" "}
+                                  <GlossaryTerm id={target.kpi_key}>{kpiName(target.kpi_key, kpi?.name)}</GlossaryTerm>: aim for{" "}
                                   <span className="tabular-nums">
                                     {withoutPadding(target.target_value)}
                                     {target.currency ? ` ${target.currency}` : ""}

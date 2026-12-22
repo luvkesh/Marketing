@@ -9,6 +9,9 @@ import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { QaPanel } from "@/components/qa-panel";
+import { BackToDraft, WaitingForApprover } from "@/components/version-decision";
+import { decisionNoteLabel } from "@/lib/qa-words";
+import { teamOf } from "@/lib/team-names";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
@@ -16,11 +19,11 @@ import { dayLabel } from "@/lib/periods";
 import {
   BRIEF_FAILED_CHECKS_NOTE,
   BRIEF_TONE,
-  CONTENT_TONE,
   PRODUCTION_LABEL,
   PRODUCTION_TONE,
   STATUS_LABEL,
   qaStanding,
+  versionBadge,
 } from "@/lib/studio";
 import { dateTime } from "@/lib/when";
 
@@ -73,9 +76,30 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
   const role = roleIn(me, org);
   const canWrite = can(role, "creative.write");
   const canApprove = can(role, "content.approve");
+  const people = await teamOf(client, org, brand, me.id);
+  // The person who wrote or sent the brief (an AI-drafted one is sent in their name) does not
+  // decide on it (ADR-030), unless nobody else can and they tick that they approve it.
+  const yours = brief.created_by_id === me.id || brief.submitted_by_id === me.id;
   const claims = allClaims.filter((c) => c.status === "approved");
   const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
+  // A version in QA reads as the version page reads it: "Did not pass the checks" once its
+  // newest checks failed, not "Being checked" (versionBadge, lib/studio.ts).
+  const standings = new Map(
+    await Promise.all(
+      masters
+        .filter((m) => m.status === "in_qa")
+        .map((m) =>
+          client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews", {
+              params: { path, query: { subject_type: "master_content", subject_id: m.id } },
+            })
+            .then((r) => [m.id, qaStanding(data(r))] as const),
+        ),
+    ),
+  );
+  const badgeOf = (m: { id: string; status: string }) => versionBadge(m.status, standings.get(m.id) ?? "pending");
+  const openFailed = open?.status === "in_qa" && standings.get(open.id) === "failed";
   const working = productions.some((p) => WORKING.has(p.status));
   // A brief in review that did not pass its checks cannot be approved (the API answers
   // `qa_not_passed`): the page says so and shows what the checks found, instead of offering
@@ -140,7 +164,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 <ul className="list-disc pl-5">
                   {brief.inspiration_ids.map((id) => {
                     const i = inspirations.find((x) => x.id === id);
-                    return <li key={id}>{i ? `${i.title} (${i.source_label})${i.note ? `: ${i.note}` : ""}` : "An inspiration since taken off the list"}</li>;
+                    // The note is left out when it only repeats the title.
+                    const note = i?.note && i.note.trim() !== i.title.trim() ? `: ${i.note}` : "";
+                    return <li key={id}>{i ? `${i.title} (${i.source_label})${note}` : "An inspiration since taken off the list"}</li>;
                   })}
                 </ul>
               </section>
@@ -153,7 +179,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             {brief.notes ? <p className="whitespace-pre-line text-[13px]">{brief.notes}</p> : null}
             {brief.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">Reviewer&apos;s note:</span> {brief.decision_note}
+                <span className="font-medium">{decisionNoteLabel(brief.decision_note)}:</span> {brief.decision_note}
               </p>
             ) : null}
           </Card>
@@ -221,11 +247,11 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   {masters.map((m) => (
                     <li key={m.id} className="flex items-center justify-between gap-2">
                       <Link className="text-accent hover:underline" href={`${base}/content/${m.id}`}>
-                        Version {m.version}: {m.headline}
+                        Main version {m.version}: {m.headline}
                       </Link>
                       <span className="flex items-center gap-2">
                         <span className="text-fg-muted">{m.author_type === "agent" ? "AI writer" : "A person"}</span>
-                        <Badge tone={CONTENT_TONE[m.status] ?? "neutral"}>{STATUS_LABEL[m.status] ?? m.status}</Badge>
+                        <Badge tone={badgeOf(m).tone}>{badgeOf(m).label}</Badge>
                       </span>
                     </li>
                   ))}
@@ -254,7 +280,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               ) : null}
               {open ? (
                 <p className="text-[13px] text-fg-muted">
-                  Version {open.version} is {(STATUS_LABEL[open.status] ?? open.status).toLowerCase()}. Finish it before starting another.
+                  {openFailed
+                    ? `Main version ${open.version} did not pass the checks: open it and make a new version from it.`
+                    : `Main version ${open.version} is ${(STATUS_LABEL[open.status] ?? open.status).toLowerCase()}. Finish it before starting another.`}
                 </p>
               ) : null}
               {productions.length ? (
@@ -285,7 +313,11 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             ) : null}
             {canWrite && brief.status === "draft" ? (
               <ActionForm action={move("in_review")} submitLabel="Send for review">
-                <p className="text-[13px] text-fg-muted">Someone who can approve, and who did not write it, decides.</p>
+                <p className="text-[13px] text-fg-muted">
+                  {people.otherApprovers?.length === 0
+                    ? "You are the only one who can approve it, so you approve it yourself with a tick."
+                    : "Someone who can approve, and who did not write it, decides."}
+                </p>
               </ActionForm>
             ) : null}
             {failed ? (
@@ -298,26 +330,29 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             ) : null}
             {(canApprove || canWrite) && brief.status === "in_review" ? (
               <>
-                {canApprove && !failed ? (
+                {canApprove && yours && !failed && !brief.you_may_self_approve ? (
+                  <WaitingForApprover approvers={people.otherApprovers} what="brief" />
+                ) : null}
+                {canApprove && !failed && (!yours || brief.you_may_self_approve) ? (
                 <>
                 <ActionForm action={move("approved")} submitLabel="Approve brief">
                   <Field id="approve-note" label="Note (optional)">
                     <Input id="approve-note" name="note" maxLength={2000} />
                   </Field>
-                  {brief.you_may_self_approve ? <SelfApproveTick id="self-approve" /> : null}
+                  {/* A brief is often made from the person's words by the Studio or the AI team, so the
+                      tick says they checked it, not that they wrote it. */}
+                  {brief.you_may_self_approve ? <SelfApproveTick id="self-approve" drafted /> : null}
                 </ActionForm>
+                {!yours ? (
                 <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
                   <Field id="reject-note" label="Why">
                     <Input id="reject-note" name="note" maxLength={2000} required />
                   </Field>
                 </ActionForm>
+                ) : null}
                 </>
                 ) : null}
-                <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
-                  <Field id="return-note" label="Note" hint="Needed when it is someone else's version.">
-                    <Input id="return-note" name="note" maxLength={2000} />
-                  </Field>
-                </ActionForm>
+                <BackToDraft action={move("draft")} yours={yours} />
               </>
             ) : null}
             {brief.status === "approved" ? (
@@ -341,7 +376,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </Link>
             ) : null}
           </Card>
-          {reviews.length ? <QaPanel reviews={reviews} timeZone={timeZone} /> : null}
+          {reviews.length ? <QaPanel reviews={reviews} timeZone={timeZone} names={people.names} /> : null}
           {history.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

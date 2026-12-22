@@ -53,7 +53,7 @@ export default async function KnowledgeSearch({
         <>
           <p className="mb-3 text-[13px] text-fg-muted">
             {result.results.length} result{result.results.length === 1 ? "" : "s"}
-            {wordsOnly ? " · searched by words only (local setup)" : ""}
+            {wordsOnly ? " · searched by words only" : ""}
           </p>
           {result.results.length === 0 ? (
             <EmptyState title="Nothing found">Try other words, or upload more documents.</EmptyState>

@@ -107,6 +107,14 @@
   text-transform: uppercase;
   color: var(--mos-accent-strong);
 }
+/* A long note shows four lines; the whole of it is in the card's tooltip. */
+.mos-inspo-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
 label.mos-inspo {
   cursor: pointer;
 }
@@ -259,4 +267,18 @@ label.mos-inspo:has(input:checked) {
 .mos-create-file-remove:focus-visible {
   outline: 2px solid var(--mos-focus);
   outline-offset: 2px;
+}
+
+/* The creation box's "How much effort" tiles share the whole row, and each tile's model,
+   credits and time sit one to a line (a "·"-joined line wrapped mid-phrase in a narrow tile). */
+.mos-create-effort {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.mos-create-effort [data-slot="option-tiles"] > div {
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+}
+.mos-create-effort [data-slot="option-tile"] [id$="-hint"] {
+  white-space: pre-line;
 }

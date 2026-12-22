@@ -17,6 +17,8 @@ export type MadeState = FormState & {
   campaignId?: string;
   posts?: number;
   leftOut?: string[];
+  /** What else changed (the campaign's end day moved), said as its own sentence. */
+  notes?: string[];
 };
 
 /** The days, topics and notes the posts would get. Plans nothing. */
@@ -43,6 +45,7 @@ export async function createSeries(org: string, brand: string, body: CampaignSer
     campaignId: r.data.campaign.id,
     posts: r.data.posts_planned,
     leftOut: r.data.left_out,
+    notes: r.data.notes,
   };
 }
 
@@ -69,5 +72,6 @@ export async function addFollowUp(org: string, brand: string, campaign: string, 
     campaignId: r.data.campaign.id,
     posts: r.data.posts_planned,
     leftOut: r.data.left_out,
+    notes: r.data.notes,
   };
 }

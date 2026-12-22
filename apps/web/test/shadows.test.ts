@@ -62,6 +62,19 @@ function token(name: string): string {
   return found[1];
 }
 
+/**
+ * A token's value in a dark block: the chosen dark theme or the device's dark mode. The two blocks
+ * carry the same values (preferences.test.ts), but both are read so neither can slip.
+ */
+function darkToken(name: string, block: string): string {
+  const at = css.indexOf(`${block} {`);
+  if (at < 0) throw new Error(`${block} has no rule in styles.css`);
+  const body = css.slice(at, css.indexOf("}", at));
+  const found = new RegExp(`${name}:\\s*([^;]+);`).exec(body);
+  if (!found?.[1]) throw new Error(`${name} is not set in ${block}`);
+  return found[1];
+}
+
 /** The declarations of the first rule for a selector. */
 function rule(selector: string): string {
   const at = css.indexOf(`${selector} {`);
@@ -83,6 +96,16 @@ describe("a card's shadow fades out before the next card", () => {
     expect(darkness(token(name), 12)).toBeLessThan(0.01);
     // ...and is still a shadow right under it.
     expect(darkness(token(name), 1)).toBeGreaterThan(0.02);
+  });
+
+  it.each(
+    ["--mos-lift", "--mos-shadow-xs", "--mos-shadow-sm", "--mos-shadow-md"].flatMap((name) =>
+      [':root[data-theme="dark"]', ':root:not([data-theme="light"])'].map((block) => [name, block]),
+    ),
+  )("%s in %s (dark) is gone 12px from the card", (name, block) => {
+    const value = darkToken(name, block);
+    expect(darkness(value, 12)).toBeLessThan(0.01);
+    expect(darkness(value, 1)).toBeGreaterThan(0.02);
   });
 
   it.each([".mos-liquid", ".mos-glass", ".tile"])("%s uses the lift, not a shadow of its own", (selector) => {

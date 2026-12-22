@@ -38,7 +38,7 @@ test("calendar proposals: an AI agent's changes wait for a person, who accepts o
   await plan.getByLabel("Time").fill("09:30");
   await plan.getByLabel("Channel and format").selectOption({ label: "Instagram reel" });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Bookings" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText('"Goa in the rains" planned.')).toBeVisible();
   await page.getByRole("link", { name: /Goa in the rains/ }).first().click();
@@ -62,7 +62,7 @@ test("calendar proposals: an AI agent's changes wait for a person, who accepts o
   await expect(advice).toContainText("Accepted by a person on");
   await page.getByRole("button", { name: /^Show every change/ }).click();
   const v2 = page.getByRole("listitem", { name: "Version 2" });
-  await expect(v2).toContainText("Changed topic · by a person, accepting the AI's suggestion");
+  await expect(v2).toContainText("Changed topic · by you, accepting the AI's suggestion");
   await expect(v2).toContainText("Why: Searches for monsoon getaways are rising");
 
   // A second proposal is rejected with a note; the entry keeps its status.
@@ -72,6 +72,11 @@ test("calendar proposals: an AI agent's changes wait for a person, who accepts o
   await expect(early).toContainText("Status: Planned → In production");
   // After a reload the form only sends once React has hydrated it; a click before that is lost.
   const reject = early.getByRole("button", { name: "Reject suggestion" });
+  // Let the page's entry animation end first: a click during it, on the reloaded and scrolled
+  // page, once waited for a stable target until the test ended (locally, 2026-12-22).
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => !(a instanceof CSSAnimation) || a.animationName !== "enter" || a.playState !== "running"),
+  );
   await early.getByText("Reject…").click();
   await hydrated(reject);
   await early.getByLabel("Why (optional)").fill("The crew is booked for March 10");

@@ -12033,6 +12033,14 @@
             "title": "Left Out",
             "type": "array"
           },
+          "notes": {
+            "description": "What else changed, such as the campaign's end day moving to its last post.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
           "posts_planned": {
             "title": "Posts Planned",
             "type": "integer"
@@ -34905,6 +34913,14 @@
             "description": "What a short upright video from a picture costs, charged once it is made; null where video is not turned on.",
             "title": "Video Cost Nanos"
           },
+          "video_second_nanos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "What a second of video costs at each size (540p, 720p), charged once it is made; empty where video is not turned on.",
+            "title": "Video Second Nanos",
+            "type": "object"
+          },
           "video_seconds": {
             "title": "Video Seconds",
             "type": "integer"
@@ -34917,7 +34933,8 @@
           "shapes",
           "looks",
           "video_cost_nanos",
-          "video_seconds"
+          "video_seconds",
+          "video_second_nanos"
         ],
         "title": "PhotoLooksOut",
         "type": "object"
@@ -34950,11 +34967,18 @@
             "type": "string"
           },
           "kpi_key": {
-            "default": "er_impressions",
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Kpi Key",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The KPI the post is judged by. Default: the goal's main KPI.",
+            "title": "Kpi Key"
           },
           "objective_id": {
             "format": "uuid",
@@ -39139,6 +39163,12 @@
       },
       "QaCheckOut": {
         "properties": {
+          "applied": {
+            "default": true,
+            "description": "False when the version gave the check nothing to look at (no pictures, no named claims...); it then passed without checking anything.",
+            "title": "Applied",
+            "type": "boolean"
+          },
           "check": {
             "description": "A check's key, or the reviewing agent's id (AI review).",
             "title": "Check",
@@ -41792,6 +41822,19 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "created_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person who recorded it, when a person did.",
+            "title": "Created By Id"
           },
           "created_by_type": {
             "title": "Created By Type",
@@ -50161,12 +50204,18 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "to_add": {
+            "description": "Dates of the list the brand does not have yet (a removed one counts as had).",
+            "title": "To Add",
+            "type": "integer"
           }
         },
         "required": [
           "key",
           "label",
-          "events"
+          "events",
+          "to_add"
         ],
         "title": "StarterListOut",
         "type": "object"
@@ -51013,6 +51062,12 @@
             "description": "Required to send someone else's version back to draft.",
             "title": "Note"
           },
+          "self_approve": {
+            "default": false,
+            "description": "The writer approves their own version: only when no other active member who can see the brand may approve strategies (ADR-030). Recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -51133,6 +51188,12 @@
             ],
             "title": "Review Note"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by its own writer.",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -51207,6 +51268,12 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "The caller wrote this version in review and nobody else may approve it: approve it with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -59319,13 +59386,14 @@
         "properties": {
           "definition": {
             "additionalProperties": true,
-            "default": {},
+            "maxProperties": 40,
             "title": "Definition",
             "type": "object"
           },
           "description": {
             "anyOf": [
               {
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -61514,7 +61582,7 @@
             "type": "string"
           },
           "rule": {
-            "default": "season-plan@1",
+            "default": "season-plan@2",
             "title": "Rule",
             "type": "string"
           }
@@ -91651,6 +91719,77 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/objectives/{objective_id}/targets/{kpi}": {
+      "delete": {
+        "description": "Removes the goal's target for one number (audited ``kpi_target.deleted``).",
+        "operationId": "delete_target_api_v1_orgs__org_id__brands__brand_id__objectives__objective_id__targets__kpi__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Objective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kpi",
+            "required": true,
+            "schema": {
+              "title": "Kpi",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Target",
+        "tags": [
+          "objectives"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities": {
       "get": {
         "description": "Ranked: scored first by score, then coverage, then oldest; unscored last.",
@@ -98026,7 +98165,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews/{review_id}/fixes": {
       "post": {
-        "description": "Turns findings of an AI review into notes on the version, in the asking person's name\n(``creative.write`` or ``content.approve``): a suggested change where the exact words\nare known, else a comment. With ``ai`` (``creative.write``), the version goes back to\ndraft when it is in QA and the AI note editor handles every open note; its new version\nis reviewed by the QA team again. 422 ``not_a_team_review`` or ``no_findings``; 409\n``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.",
+        "description": "Turns findings of an AI review or of the rule checks into notes on the version, in the\nasking person's name (``creative.write`` or ``content.approve``): a suggested change\nwhere the exact words are known, else a comment. With ``ai`` (``creative.write``), the\nversion goes back to draft when it is in QA and the AI note editor handles every open\nnote; its new version is reviewed by the QA team again. 422 ``not_a_team_review`` or\n``no_findings``; 409 ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.",
         "operationId": "fix_qa_findings_api_v1_orgs__org_id__brands__brand_id__qa_reviews__review_id__fixes_post",
         "parameters": [
           {

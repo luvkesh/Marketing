@@ -7,7 +7,8 @@ import { useId, useState, type ReactNode } from "react";
 import { cn } from "./cn";
 
 const TRIGGER = cn(
-  "group inline-flex items-center gap-1 rounded-sm text-sm font-medium text-accent",
+  // text-left: a label that wraps in a narrow column stays left-aligned beside its chevron.
+  "group inline-flex items-center gap-1 rounded-sm text-left text-sm font-medium text-accent",
   "transition-colors duration-150 hover:text-accent-strong",
 );
 
@@ -15,7 +16,7 @@ function Chevron() {
   return (
     <ChevronRight
       aria-hidden="true"
-      className="size-4 transition-transform duration-200 ease-soft group-data-[state=open]:rotate-90"
+      className="size-4 shrink-0 transition-transform duration-200 ease-soft group-data-[state=open]:rotate-90"
     />
   );
 }

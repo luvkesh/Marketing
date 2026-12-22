@@ -29,7 +29,7 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
   const row = page.getByRole("row").filter({ hasText: "Refund policy" });
   await expect(row.getByText("Ready", { exact: true })).toBeVisible();
   // Local runs have no malware scanner, and the list says so rather than implying "clean".
-  await expect(row.getByText("Not checked (local setup)")).toBeVisible();
+  await expect(row.getByText("Not virus-scanned")).toBeVisible();
 
   // Downloads are short-lived signed links to the stored object.
   const href = await row.getByRole("link", { name: "Download" }).getAttribute("href");
@@ -41,7 +41,7 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
   await page.getByLabel("Search", { exact: true }).fill("refund cancelled bookings");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Refund policy" }).first()).toBeVisible();
-  await expect(page.getByText("searched by words only (local setup)")).toBeVisible();
+  await expect(page.getByText("searched by words only")).toBeVisible();
 
   // A file whose bytes are not what its name claims is refused before anything reads it.
   await page.getByRole("link", { name: "Documents", exact: true }).click();

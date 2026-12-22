@@ -27,17 +27,15 @@ test("research: every finding cites dated sources, and its grade is capped by th
   // Unsourced cannot be saved.
   await record.getByLabel("Topic").fill("Demand");
   await record.getByLabel("Finding").fill("Domestic leisure trips grow fastest in the first quarter.");
-  await record.getByLabel("How strong the evidence is").selectOption({ value: "A" });
+  await record.getByLabel("How strong the evidence is").selectOption({ value: "C" });
   await record.getByRole("button", { name: "Record finding" }).click();
   await expect(record.getByText("Choose at least one source. A finding cannot be saved without one.")).toBeVisible();
 
-  // A published reference cannot carry grade A.
+  // A published reference cannot carry grade A: no source supports it, so it is not offered.
+  await expect(record.getByRole("option", { name: /^A: / })).toBeDisabled();
+  await expect(record.getByRole("option", { name: /^B: / })).toBeDisabled();
   await record.getByRole("checkbox", { name: /India travel outlook 2026/ }).check();
-  await record.getByRole("button", { name: "Record finding" }).click();
-  await expect(record.getByText("The grade is stronger than the chosen sources support.")).toBeVisible();
-  await expect(record.getByText("These sources allow grade C at best.")).toBeVisible();
 
-  await record.getByLabel("How strong the evidence is").selectOption({ value: "C" });
   await record.getByLabel("How much it matters (%)").fill("80");
   await record.getByText("Page or quote").first().click();
   await record.getByLabel("Page or section in India travel outlook 2026").fill("p. 4");
@@ -53,7 +51,7 @@ test("research: every finding cites dated sources, and its grade is capped by th
   await expect(finding.getByText("Demo data")).toHaveCount(0);
 
   // Archive with a reason; it leaves the active list and keeps the reason.
-  await finding.getByText("Archive", { exact: true }).click();
+  await finding.getByRole("button", { name: "Archive…" }).click();
   await finding.getByLabel("Why it no longer holds").fill("Superseded by the 2027 outlook");
   await finding.getByRole("button", { name: "Archive finding" }).click();
   await expect(page.getByText("No findings yet")).toBeVisible();

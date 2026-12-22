@@ -237,9 +237,10 @@ async def test_people_ask_for_a_month_and_approve_what_waits(
         d.item("next-month", 3, day=day(3, NEXT)),
     )
     assert [bool(i["issues"]) for i in plan.items] == [False, True, True]
+    outside = svc.day_label(date.fromisoformat(day(3, NEXT)))
     assert svc.feedback(plan.items) == [
         "Item 'wrong-format': instagram takes post, carousel, reel, story",
-        f"Item 'next-month': {day(3, NEXT)} is not in {svc.month_label(MONTH)}",
+        f"Item 'next-month': {outside} is not in {svc.month_label(MONTH)}.",
     ]
     async with tenant_session(d.system, test_db.app_maker) as session:
         request = await svc.planner_input(session, plan, svc.feedback(plan.items))
@@ -345,7 +346,7 @@ async def test_plans_that_break_the_rules_or_lack_delegation_never_reach_the_cal
     escalated = await d.escalate(asked["id"])
     assert (escalated.status, escalated.reason) == (
         "escalated",
-        "1 of 2 items still break the calendar's rules after a retry",
+        "1 of 2 items still breaks the calendar's rules after a retry.",
     )
     approved = await d.t.made("marketer", "POST", f"/monthly-plans/{asked['id']}/approve", {})
     assert [bool(i["entry_id"]) for i in approved["items"]] == [True, False]

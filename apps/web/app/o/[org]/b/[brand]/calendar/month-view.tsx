@@ -127,6 +127,7 @@ export function useFilters() {
 export function MonthView({
   anchor,
   today,
+  now,
   entries,
   base,
   marks = {},
@@ -134,6 +135,8 @@ export function MonthView({
 }: {
   anchor: string;
   today: string;
+  /** The brand's wall clock now: planned entries before it show as missed. */
+  now?: string;
   entries: Entry[];
   /** The calendar's address; an entry's page is `${base}/${id}`. */
   base: string;
@@ -154,7 +157,9 @@ export function MonthView({
 
   return (
     <div className="flex flex-col gap-3">
-      <Filters entries={shown} {...filters} />
+      {/* The counts are the month's own: the grid's days of the months around it are left out,
+          as in the List and Board for the same month. */}
+      <Filters entries={shown.filter((e) => e.planned_local.slice(0, 7) === month)} {...filters} />
 
       <div className="cal-month mos-liquid">
         <table className="w-full table-fixed border-collapse text-left">
@@ -229,7 +234,7 @@ export function MonthView({
                       <ul className="hidden flex-col gap-[3px] sm:flex">
                         {list.slice(0, visible).map((e) => (
                           <li key={e.id} className="min-w-0">
-                            <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} {...dragProps(e)} />
+                            <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} now={now} {...dragProps(e)} />
                           </li>
                         ))}
                         {list.length > visible || open ? (
@@ -260,7 +265,7 @@ export function MonthView({
         <ul className="flex flex-col gap-1.5">
           {selectedList.map((e) => (
             <li key={e.id} className="min-w-0">
-              <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="row" />
+              <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="row" now={now} />
             </li>
           ))}
         </ul>

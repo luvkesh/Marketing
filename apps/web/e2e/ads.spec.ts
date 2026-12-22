@@ -42,7 +42,7 @@ async function adsOrg(browser: Browser, stamp: number, name: string): Promise<Pa
   await openPage(owner, "Budgets");
   const make = owner.getByRole("region", { name: "Make a budget" });
   const fill = async () => {
-    await make.getByLabel("Name").fill("Paid media");
+    await make.getByLabel("Name", { exact: true }).fill("Paid media");
     await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
     await make.getByLabel("First day").fill(today);
     await make.getByLabel("Last day (optional)").fill(dayFromNow(60));
@@ -230,7 +230,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "LinkedIn post" });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText('"Misty mornings" planned.')).toBeVisible();
   await approvedAdaptation(owner, writer, "Misty mornings two hours away, from 2,999 rupees.", ["Hill station"]);

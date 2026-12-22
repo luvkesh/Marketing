@@ -193,13 +193,31 @@ async def review(
     subject_id: UUID,
     *,
     pre_publish: bool = False,
+    rerun: bool = False,
 ) -> QaReview:
     """Runs the checks on the version as it is now and records the result. ``pre_publish``
-    records it as the check made when an adaptation is about to go out (backlog 5.3.2)."""
+    records it as the check made when an adaptation is about to go out (backlog 5.3.2).
+    ``rerun`` (the QA team checking again) keeps the version's newest review when the checks
+    found exactly the same, so asking again does not pile up copies of one result."""
     if pre_publish and subject_type != "channel_adaptation":
         raise ValueError("only channel adaptations are published")
     subject = await _subject(session, brand_id, subject_type, subject_id)
     result = checks.run(await material(session, subject))
+    if rerun and not pre_publish:
+        column = getattr(QaReview, _SUBJECT_COLUMN[subject_type])
+        newest = await session.scalar(
+            select(QaReview)
+            .where(QaReview.brand_id == brand_id, column == subject.id, QaReview.stage != AI_STAGE)
+            .order_by(QaReview.created_at.desc(), QaReview.id.desc())
+            .limit(1)
+        )
+        if (
+            newest is not None
+            and newest.stage == STAGE_OF[subject_type]
+            and newest.checks == result.checks
+            and sorted(newest.check_versions) == result.registry
+        ):
+            return newest
     row = QaReview(
         organization_id=ctx.org_id,
         brand_id=brand_id,

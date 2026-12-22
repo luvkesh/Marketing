@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type DraftNote, type NoteRun, applicable, noteFieldLabel, noteFields, noteStatus, runMessage, segments } from "@/lib/draft-notes";
+import { type DraftNote, type NoteRun, applicable, failedWhy, noteFieldLabel, noteFields, noteStatus, runMessage, segments } from "@/lib/draft-notes";
 
 const note = (over: Partial<DraftNote>): DraftNote =>
   ({ id: "n1", kind: "suggestion", status: "open", quote: "Five", replacement: "Six", fits: true, ...over }) as DraftNote;
@@ -65,5 +65,12 @@ describe("draft notes", () => {
     expect(runMessage(run({ outcome: { n2: "answered" }, result_version_id: null }), {})?.text).toBe("The AI writer answered 1 note.");
     expect(runMessage(run({ status: "working" }), {})?.working).toBe(true);
     expect(runMessage(run({ status: "failed", reason: "no_output" }), {})?.tone).toBe("warning");
+    // r2 F11: a failure says why in plain words and what to do next.
+    expect(runMessage(run({ status: "failed", reason: "The AI could not handle the notes. validation_failed" }), {})?.text).toBe(
+      "The AI writer could not handle the notes this time: it gave no answer it could use. Nothing was changed and your notes are still open: ask it again, or make the changes yourself.",
+    );
+    expect(failedWhy("The draft and its notes do not fit the note editor's input.")).toBe(
+      "the text and its notes were too long for it to take in at once",
+    );
   });
 });

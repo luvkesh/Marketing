@@ -158,6 +158,8 @@ const ITEM_NAME: Record<string, string> = {
   media: "Picture",
   claim_ids: "Statement",
   posts: "Post",
+  buttons: "Button",
+  tags: "Tag",
 };
 
 /**

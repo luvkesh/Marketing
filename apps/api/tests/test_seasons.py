@@ -1,6 +1,6 @@
 """Festivals and seasons (growth backlog EG.6): starter dates are data a person adds and
 then changes or removes like any other (a removed one is not added again); for events in
-the next 120 days ``season-plan@1`` says when to plan, brief and publish, and counts the
+the next 120 days ``season-plan@2`` says when to plan, brief and publish, and counts the
 calendar entries already planned for it; other organizations never see the list."""
 
 from collections.abc import AsyncIterator
@@ -72,8 +72,20 @@ async def test_starter_dates_can_be_changed_and_removed_and_stay_removed(t: Team
         403,
         "forbidden",
     )
+    lists = {
+        x["key"]: x for x in (await t.call("viewer", "GET", "/season-events/starter-lists")).json()
+    }
+    assert (lists["india_holidays_2027"]["events"], lists["india_holidays_2027"]["to_add"]) == (
+        17,
+        17,
+    )
     added = await t.made("marketer", "POST", "/season-events/starter", body)
     assert added == {"added": 17}
+    # Bug sweep (T1-24): once added, the list has nothing left to add.
+    lists = {
+        x["key"]: x for x in (await t.call("viewer", "GET", "/season-events/starter-lists")).json()
+    }
+    assert lists["india_holidays_2027"]["to_add"] == 0
     assert await t.made("marketer", "POST", "/season-events/starter", body) == {"added": 0}
     listed = (await t.call("viewer", "GET", "/season-events")).json()
     by_name = {e["name"]: e for e in listed}
@@ -127,10 +139,16 @@ async def test_upcoming_events_count_the_posts_planned_for_them(t: Team) -> None
     plan = upcoming["plan"]
     assert plan["plan_from"] == (starts - timedelta(days=30)).isoformat()
     assert plan["publish_by"] == (starts - timedelta(days=7)).isoformat()
-    assert (plan["planned_entries"], plan["behind"], plan["rule"]) == (0, None, "season-plan@1")
+    assert (plan["planned_entries"], plan["behind"], plan["rule"]) == (0, None, "season-plan@2")
 
     when = f"{(starts - timedelta(days=5)).isoformat()}T10:00:00"
-    planned = await t.plan(topic="Winter sale is coming", planned_local=when)
+    # Bug sweep (t6 #7): a post in the window that is about something else is not planned
+    # for the event; one that names it is.
+    other = await t.plan(topic="Hill-station guide", planned_local=when)
+    assert other.status_code == 201, other.text
+    (upcoming,) = (await t.call("viewer", "GET", "/season-events/upcoming")).json()
+    assert upcoming["plan"]["planned_entries"] == 0
+    planned = await t.plan(topic="The big winter sale is coming", planned_local=when)
     assert planned.status_code == 201, planned.text
     (upcoming,) = (await t.call("viewer", "GET", "/season-events/upcoming")).json()
     assert upcoming["plan"]["planned_entries"] == 1

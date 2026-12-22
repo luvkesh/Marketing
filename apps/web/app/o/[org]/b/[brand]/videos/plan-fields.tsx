@@ -14,6 +14,7 @@ import {
   type Storyboard,
   type TrendingSounds,
   type VideoOptions,
+  wordsOnScreen,
 } from "@/lib/video-maker";
 
 import { SceneRows } from "./scene-rows";
@@ -137,7 +138,15 @@ export function PlanFields({
         description={`The first ${hookMin}–${hookMax} seconds decide whether people stay. Its words are on screen from the very first frame.`}
       >
         <Field id="hook_words" label="Words on screen" hint="A few words that make people stay.">
-          <Input id="hook_words" name="hook_words" defaultValue={board.hook.on_screen} maxLength={80} required />
+          {/* Words the AI did not write are left empty to write, never put on screen. */}
+          <Input
+            id="hook_words"
+            name="hook_words"
+            defaultValue={wordsOnScreen(board.hook.on_screen)}
+            placeholder="Write the hook's words"
+            maxLength={80}
+            required
+          />
         </Field>
         <Field id="hook_visual" label="What people see">
           <Textarea id="hook_visual" name="hook_visual" defaultValue={board.hook.visual} maxLength={800} rows={2} required />
@@ -184,7 +193,14 @@ export function PlanFields({
 
       <FieldGroup title="The ending" description="What people should do next. Your logo appears with it, as part of the frame.">
         <Field id="ending_words" label="Words on screen" hint="For example: Book your Christmas trip.">
-          <Input id="ending_words" name="ending_words" defaultValue={board.ending.on_screen} maxLength={80} required />
+          <Input
+            id="ending_words"
+            name="ending_words"
+            defaultValue={wordsOnScreen(board.ending.on_screen)}
+            placeholder="Write the ending's words"
+            maxLength={80}
+            required
+          />
         </Field>
         <Disclosure label="Fine-tune the ending and the logo" openLabel="Hide" keepMounted>
           <div className="flex flex-col gap-3 pt-3">

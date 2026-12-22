@@ -16,6 +16,8 @@ import { withOffset } from "@/lib/publishing";
 import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS } from "@/lib/assets";
 import {
   allLinks,
+  type BoxState,
+  earlyFields,
   inspirationCount,
   isMake,
   MAX_INSPIRATIONS,
@@ -28,10 +30,23 @@ import {
   topicOf,
 } from "@/lib/create-box";
 import { isBareLink, isSource, NEW_POST_KPI } from "@/lib/inspirations";
+import { FAILED_NOTE } from "@/lib/qa-words";
 import { plainFieldNames } from "@/lib/studio";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/studio`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
+
+/**
+ * A refusal of a decision in words for the form it came from: a note left out says what that
+ * form's own field asks for ("What to change" on Back to draft, "Why" on Reject).
+ */
+function moveProblem(status: string, error: unknown): FormState {
+  const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
+  if (code === "note_required" && status === "draft") return { error: "Say what to change: it is someone else's version." };
+  if (code === "note_required" && status === "rejected") return { error: "Say why you reject it." };
+  if (code === "creator_cannot_approve") return { error: "You wrote or sent this version, so someone else on your team decides on it." };
+  return problemState(error);
+}
 
 // Fields left out of a new brief come from the calendar entry or the version it is based
 // on; the generated type marks defaulted fields as required.
@@ -106,7 +121,7 @@ export async function moveBrief(
     params: { path: { ...path(org, brand), brief_id: brief } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   const done = { draft: "Back to draft.", in_review: "Sent for review.", approved: "Approved.", rejected: "Rejected." };
   return { ok: done[status] };
@@ -174,13 +189,11 @@ export async function moveMaster(
     params: { path: { ...path(org, brand), master_id: master } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
 }
 
-/** The note on a version sent back to draft because it did not pass its checks. */
-const FAILED_NOTE = "It did not pass the checks. A new version is being written with the changes.";
 
 /**
  * "Edit as a new version" on a main version that did not pass its checks. A new version can
@@ -259,7 +272,7 @@ export async function moveAdaptation(
     params: { path: { ...path(org, brand), adaptation_id: adaptation } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
 }
@@ -520,6 +533,8 @@ export async function addInspiration(org: string, brand: string, _prev: FormStat
   if (!isSource(source)) return { error: "Say what kind of inspiration it is." };
   const url = optional(form, "url");
   const title = text(form, "title");
+  // Spaces only are no idea; the field is "Your idea", not the API's "title".
+  if (!title) return { error: "Write your idea in a few words." };
   // The idea is said in words: a link on its own names nothing a post can be about.
   if (isBareLink(title)) return { error: "Say the idea in a few words, and put the link in the Link field." };
   const client = await api(root(org, brand));
@@ -708,7 +723,7 @@ export async function fixQaFindings(
  * a video starts from the first picture; a post covers the words, the links and the pictures
  * as inspirations, and goes on the calendar for the day chosen.
  */
-export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<BoxState> {
   const make = text(form, "make");
   if (!isMake(make)) return { error: "Choose what to make." };
   const words = text(form, "words");
@@ -750,6 +765,7 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
     if (result.error) return problemState(result.error);
     revalidatePath(`/o/${org}/b/${brand}`, "layout");
     return {
+      made: { href: `/o/${org}/b/${brand}/assets/${result.data.asset.id}`, label: "See the picture" },
       ok: result.data.reused
         ? `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`
         : `Made "${result.data.asset.title}". It is in your media library once its checks finish.`,
@@ -778,11 +794,14 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
     });
     if (result.error) return problemState(result.error);
     revalidatePath(`/o/${org}/b/${brand}`, "layout");
+    const made = { href: `/o/${org}/b/${brand}/assets/${result.data.asset.id}`, label: "See the video" };
     if (result.data.version)
       return {
+        made,
         ok: `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`,
       };
     return {
+      made,
       ok: result.data.reused
         ? `"${result.data.asset.title}" is already being made from the same words.`
         : `Started "${result.data.asset.title}". A video takes a few minutes; it shows in your media library once it is made and checked.`,
@@ -866,6 +885,19 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
   return {
     ok: "It is on your calendar, and your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post.",
   };
+}
+
+/**
+ * The creation box pressed before the page's scripts were ready: the browser posts the form by
+ * itself (no files can be in it yet), and this does the same as the page's own submit. On a
+ * problem the words come back, so nothing typed is lost when the page is shown again.
+ */
+export async function makeFromBoxEarly(org: string, brand: string, _prev: BoxState, form: FormData): Promise<BoxState> {
+  const fields = earlyFields(form);
+  const result = await makeFromBox(org, brand, {}, fields);
+  // The box stays on what was made ("A picture"), also when it worked.
+  if (result.ok) return { ...result, make: text(fields, "make") };
+  return { ...result, words: text(fields, "words"), make: text(fields, "make") };
 }
 
 /** A file put in the creation box is the brand's own to post: its licence says so. */

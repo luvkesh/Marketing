@@ -7,6 +7,7 @@
 import type { components } from "@mos/api-client";
 
 import { IMAGE_TYPES } from "./assets";
+import type { FormState } from "./form";
 import { linksIn } from "./prompt-box";
 
 export type MediaModel = components["schemas"]["MediaModelOut"];
@@ -19,6 +20,13 @@ export const MAKES = [
 ] as const;
 export type Make = (typeof MAKES)[number]["value"];
 export const isMake = (v: string): v is Make => MAKES.some((m) => m.value === v);
+
+/**
+ * What the box's action answers: a form's message, plus a link to what was made (a picture or
+ * a video), and, after a press made before the page was ready that did not work, the words and
+ * the kind sent, so the box shows them again.
+ */
+export type BoxState = FormState & { made?: { href: string; label: string }; words?: string; make?: string };
 
 /** Files the box takes: pictures (PNG, JPEG, WebP) and MP4 videos. */
 export const VIDEO_TYPE = "video/mp4";
@@ -95,13 +103,41 @@ export function modelsFor(models: readonly MediaModel[], make: Make): { list: Me
   return { list, first: (list.find((m) => m.default) ?? list[0])?.key };
 }
 
-/** One line on a model: which model makes it, what it costs in credits and how long it takes. */
+/**
+ * What a model tile says under its name: which model makes it, what it costs in credits and how
+ * long it takes, one to a line (a narrow tile wrapped a "·"-joined line mid-phrase).
+ */
 export function modelLine(m: MediaModel): string {
-  const per = m.credits_per === "picture" ? "a picture" : "each 5 seconds";
-  return [m.models[0], `${m.credits.toLocaleString("en-IN")} credits ${per}`, m.speed].filter(Boolean).join(" · ");
+  const per = m.credits_per === "picture" ? "a picture" : "for each 5 seconds";
+  return [m.models[0], `${m.credits.toLocaleString("en-IN")} credits ${per}`, m.speed].filter(Boolean).join("\n");
+}
+
+/** Credits a make uses in all: a picture, or each started 5 seconds of a video (9 seconds is two). */
+export function creditsFor(m: Pick<MediaModel, "credits" | "credits_per">, seconds: number): number {
+  return m.credits_per === "picture" ? m.credits : m.credits * Math.max(1, Math.ceil(seconds / 5));
 }
 
 /** How many inspirations a post from the box needs: the words, each link and each picture. */
 export function inspirationCount(words: string, links: number, pictures: number): number {
   return (words.trim() ? 1 : 0) + links + pictures;
+}
+
+/**
+ * The box's fields as the browser sends them by itself, for a press made before the page's
+ * scripts are ready, in the shape the page's own submit sends: what to make and the model come
+ * from the choices on screen, and a link typed but not yet added goes with the others. No file
+ * comes this way: files can only be added once the page is ready.
+ */
+export function earlyFields(form: FormData): FormData {
+  const out = new FormData();
+  for (const [k, v] of form.entries()) if (typeof v === "string" && !k.startsWith("$ACTION")) out.append(k, v);
+  const make = String(form.get("make_choice") ?? "");
+  out.set("make", isMake(make) ? make : "post");
+  const model = String(form.get("model_choice") ?? "");
+  if (model) out.set("model", model);
+  else out.delete("model");
+  const typed = cleanLink(String(form.get("link_draft") ?? ""));
+  if (typed && !out.getAll("links").includes(typed)) out.append("links", typed);
+  out.delete("files");
+  return out;
 }

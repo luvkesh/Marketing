@@ -31,7 +31,7 @@ export default async function KnowledgeDocuments({
     <>
       <PageHeader
         title="Knowledge"
-        description="Your own documents the AI may quote, such as brochures and FAQs. Every file is virus-checked before it is read."
+        description="Your own documents the AI may quote, such as brochures and FAQs. Every file is checked before it is read; the list shows whether it was virus-scanned."
       />
       <KnowledgeTabs base={base} active="" />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -74,7 +74,7 @@ export default async function KnowledgeDocuments({
                         // Refused before the virus check ran: it never will.
                         <span className="text-[13px] text-fg-muted">Not needed</span>
                       ) : d.scan_status === "not_scanned" ? (
-                        <Badge tone="warning">Not checked (local setup)</Badge>
+                        <Badge tone="warning">Not virus-scanned</Badge>
                       ) : (
                         <Badge tone={d.scan_status === "clean" ? "success" : d.scan_status === "infected" ? "danger" : "neutral"}>
                           {SCAN_LABEL[d.scan_status] ?? d.scan_status}

@@ -30,7 +30,7 @@ export const MONEY_PAGE_KPIS: ReadonlySet<string> = new Set([
 
 export const KPI_WORDS: Record<string, KpiWords> = {
   avg_search_position: {
-    plain: "Average place in Google results",
+    plain: "Place in Google, whole site",
     explanation: "Where your pages appear in Google's unpaid results on average; 1 is the top.",
   },
   branded_search_impressions: {
@@ -110,6 +110,10 @@ export const KPI_WORDS: Record<string, KpiWords> = {
     plain: "Your own sales for each unit spent on ads",
     explanation: "Your own sales credited to an ad channel, divided by what that channel spent.",
   },
+  first_party_attributed_revenue: {
+    plain: "Sales credited to marketing",
+    explanation: "Sales from your own records that your tracking credits to a post, ad or email.",
+  },
   first_party_revenue: { plain: "Revenue from your own records", explanation: "Sales as your own systems record them, not as an ad platform claims them." },
   gsc_clicks_non_brand: {
     plain: "Clicks from Google, not for your name",
@@ -142,18 +146,27 @@ export const KPI_WORDS: Record<string, KpiWords> = {
   page_clicks: { plain: "Clicks from Google to a page", explanation: "Unpaid clicks from Google search results to one page." },
   page_ctr: { plain: "Click rate from Google to a page", explanation: "Of every 100 times a page was shown in Google, how many led to a click." },
   page_impressions: { plain: "Times a page was shown in Google", explanation: "How often one page appeared in Google's unpaid results." },
-  page_search_position: { plain: "A page's place in Google results", explanation: "Where one page appears in Google's results on average; 1 is the top." },
+  page_search_position: { plain: "Place in Google, one page", explanation: "Where one page appears in Google's results on average; 1 is the top." },
   payback_days: { plain: "Days to earn back a customer's cost", explanation: "How long a new customer takes to bring in what it cost to win them." },
   publishing_success_rate: { plain: "Posts published without a problem", explanation: "The share of posts that the platform confirmed as published." },
   qa_first_pass_rate: { plain: "Content approved first time", explanation: "The share of content approved without being sent back for changes." },
   qualified_leads: { plain: "Good leads", explanation: "Enquiries your team judged worth following up." },
+  query_page_clicks: { plain: "Clicks from a Google search to a page", explanation: "Unpaid clicks from one search phrase to one page of your site." },
+  query_page_impressions: {
+    plain: "Times a page was shown for a Google search",
+    explanation: "How often one page of your site appeared for one search phrase.",
+  },
+  query_page_position: {
+    plain: "Place in Google, one page for one search",
+    explanation: "Where one page appears on average for one search phrase; 1 is the top.",
+  },
   repeat_purchase_rate: { plain: "Customers who buy again", explanation: "The share of customers who bought more than once." },
   review_rating: { plain: "Average review rating", explanation: "The average star rating in your reviews." },
   roas: { plain: "Sales for each unit spent on ads", explanation: "Revenue the platforms credit to ads divided by what the ads cost." },
   search_query_clicks: { plain: "Clicks from a Google search", explanation: "Unpaid clicks to your site from one search phrase." },
   search_query_ctr: { plain: "Click rate for a Google search", explanation: "Of every 100 times you were shown for a phrase, how many led to a click." },
   search_query_impressions: { plain: "Times shown for a Google search", explanation: "How often your site appeared for one search phrase." },
-  search_query_position: { plain: "Place for a Google search", explanation: "Where your site appears on average for one search phrase; 1 is the top." },
+  search_query_position: { plain: "Place in Google, one search", explanation: "Where your site appears on average for one search phrase; 1 is the top." },
   sessions: { plain: "Website visits", explanation: "Visits to your website; one person can make several." },
   share_of_voice: { plain: "Your share of the conversation", explanation: "Your mentions or ad views as a share of yours and your competitors' together." },
   unique_reach: { plain: "People reached", explanation: "How many different people saw it at least once, counted per platform." },
@@ -174,20 +187,18 @@ export const KPI_CATEGORY: Record<string, string> = {
   traffic: "Website visits",
 };
 
-/** The plain name of a registry number, or its registry name when there is none. */
-export function kpiName(key: string, registryName?: string): string {
-  return KPI_WORDS[key]?.plain ?? registryName ?? key;
-}
-
 /**
- * A number's name as Results shows it: its plain words when it has them, else its glossary
- * name, else the registry's. Saved reports and their picker use this, so a number is called
- * the same thing everywhere.
+ * The one name of a registry number, used everywhere a number is shown or picked (goals,
+ * campaigns, the calendar, the campaign creator, scheduled tasks, Results): its plain words
+ * when it has them, else its glossary name, else the registry's.
  */
-export function resultsName(key: string, registryName?: string): string {
+export function kpiName(key: string, registryName?: string): string {
   const own = (GLOSSARY as Record<string, { plain: string }>)[key];
   return KPI_WORDS[key]?.plain ?? own?.plain ?? registryName ?? glossaryEntry(key)?.plain ?? key.replaceAll("_", " ");
 }
+
+/** The same name as `kpiName` (saved reports and their picker call it this). */
+export const resultsName = kpiName;
 
 export function categoryName(category: string): string {
   return KPI_CATEGORY[category] ?? category.replaceAll("_", " ");

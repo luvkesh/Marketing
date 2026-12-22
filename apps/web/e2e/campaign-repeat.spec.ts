@@ -9,7 +9,7 @@ test("campaigns: repeat a campaign on the same dates in a later year", async ({ 
   await openPage(page, "Campaigns");
   await page.waitForURL(/\/campaigns$/);
   const form = page.getByRole("region", { name: "New campaign" });
-  await form.getByLabel("Name").fill("Monsoon");
+  await form.getByLabel("Name", { exact: true }).fill("Monsoon");
   await form.getByLabel("Starts").fill("2027-01-01");
   await form.getByLabel("Ends (included)").fill("2027-01-31");
   await form.getByRole("button", { name: "Add campaign" }).click();

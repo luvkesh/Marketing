@@ -335,6 +335,10 @@ class CampaignSeriesOut(BaseModel):
     series: list[PostSeriesOut]
     posts_planned: int
     left_out: list[str] = Field(description="Posts that could not be planned, each with why.")
+    notes: list[str] = Field(
+        default_factory=list,
+        description="What else changed, such as the campaign's end day moving to its last post.",
+    )
 
 
 def _part(body: PostSeriesPartIn) -> series_svc.Part:
@@ -418,6 +422,7 @@ async def _made_out(session: Any, s: BrandScope, made: series_svc.Made) -> Campa
         series=[_series_out(x, entries) for x, entries in rows if x.id in new],
         posts_planned=made.posts_planned,
         left_out=made.left_out,
+        notes=made.notes,
     )
 
 

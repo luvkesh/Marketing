@@ -9,6 +9,15 @@ import { type PreviewState, previewPercentages } from "@/lib/weights";
 
 const PALETTE = ["#2f5bea", "#1a7f4b", "#9a6200", "#c42b2b", "#2463a6", "#7a4cc2", "#0f7c80", "#a33d7a"];
 
+/**
+ * One item's share as shown beside its slider: its own value over the total, to one
+ * decimal. Equal values always show the same share (bug sweep T1-15); the saved split is
+ * rounded so it totals exactly 100%, so a share can differ from it by 0.1.
+ */
+export function shareShown(value: number, total: number): string {
+  return (Math.round((value / total) * 1000) / 10).toFixed(1);
+}
+
 export interface AllocatorItem {
   id: string;
   name: string;
@@ -40,8 +49,13 @@ export function WeightAllocator({
   savedLabel?: string;
   previewRanking?: (state: PreviewState, formData: FormData) => Promise<PreviewState>;
 }) {
-  const [raw, setRaw] = useState<Record<string, number>>(
-    Object.fromEntries(objectives.map((o) => [o.id, o.raw])),
+  const [moved, setRaw] = useState<Record<string, number>>({});
+  // What the sliders show: a value the person moved, else the item's own (saved or default).
+  // An item that arrives after the page loaded (a goal just added) starts at its own value,
+  // not at 0, and an item that went away is left out (bug sweep T1-01).
+  const raw = useMemo(
+    () => Object.fromEntries(objectives.map((o) => [o.id, moved[o.id] ?? o.raw])),
+    [objectives, moved],
   );
   const [state, formAction, pending] = useActionState(action, {});
   const [previewed, previewAction, previewing] = useActionState(
@@ -81,17 +95,17 @@ export function WeightAllocator({
       </div>
       <ul className="flex flex-col gap-4">
         {objectives.map((o, i) => (
-          <li key={o.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1">
-            <label htmlFor={`range-${o.id}`} className="flex items-center gap-2 text-sm font-medium">
+          <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
+            <label htmlFor={`range-${o.id}`} className="flex min-w-0 items-center gap-2 text-sm font-medium wrap-anywhere">
               <span
                 aria-hidden
-                className="inline-block size-2.5 rounded-full"
+                className="inline-block size-2.5 shrink-0 rounded-full"
                 style={{ background: PALETTE[i % PALETTE.length] }}
               />
               {o.name}
             </label>
             <span className="text-right text-sm tabular-nums text-fg-muted">
-              {preview ? `${(preview[o.id] ?? 0).toFixed(1)}%` : "-"}
+              {total > 0 ? `${shareShown(raw[o.id] ?? 0, total)}%` : "-"}
             </span>
             {o.hint ? <p className="col-span-2 text-[12px] text-fg-muted">{o.hint}</p> : null}
             <input

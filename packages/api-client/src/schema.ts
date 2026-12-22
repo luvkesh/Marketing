@@ -6396,6 +6396,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/objectives/{objective_id}/targets/{kpi}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Target
+         * @description Removes the goal's target for one number (audited ``kpi_target.deleted``).
+         */
+        delete: operations["delete_target_api_v1_orgs__org_id__brands__brand_id__objectives__objective_id__targets__kpi__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities": {
         parameters: {
             query?: never;
@@ -7792,12 +7812,12 @@ export interface paths {
         put?: never;
         /**
          * Fix Qa Findings
-         * @description Turns findings of an AI review into notes on the version, in the asking person's name
-         *     (``creative.write`` or ``content.approve``): a suggested change where the exact words
-         *     are known, else a comment. With ``ai`` (``creative.write``), the version goes back to
-         *     draft when it is in QA and the AI note editor handles every open note; its new version
-         *     is reviewed by the QA team again. 422 ``not_a_team_review`` or ``no_findings``; 409
-         *     ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.
+         * @description Turns findings of an AI review or of the rule checks into notes on the version, in the
+         *     asking person's name (``creative.write`` or ``content.approve``): a suggested change
+         *     where the exact words are known, else a comment. With ``ai`` (``creative.write``), the
+         *     version goes back to draft when it is in QA and the AI note editor handles every open
+         *     note; its new version is reviewed by the QA team again. 422 ``not_a_team_review`` or
+         *     ``no_findings``; 409 ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.
          */
         post: operations["fix_qa_findings_api_v1_orgs__org_id__brands__brand_id__qa_reviews__review_id__fixes_post"];
         delete?: never;
@@ -16935,6 +16955,11 @@ export interface components {
              * @description Posts that could not be planned, each with why.
              */
             left_out: string[];
+            /**
+             * Notes
+             * @description What else changed, such as the campaign's end day moving to its last post.
+             */
+            notes?: string[];
             /** Posts Planned */
             posts_planned: number;
             /** Series */
@@ -26011,6 +26036,13 @@ export interface components {
              * @description What a short upright video from a picture costs, charged once it is made; null where video is not turned on.
              */
             video_cost_nanos: number | null;
+            /**
+             * Video Second Nanos
+             * @description What a second of video costs at each size (540p, 720p), charged once it is made; empty where video is not turned on.
+             */
+            video_second_nanos: {
+                [key: string]: number;
+            };
             /** Video Seconds */
             video_seconds: number;
         };
@@ -26033,9 +26065,9 @@ export interface components {
             format: string;
             /**
              * Kpi Key
-             * @default er_impressions
+             * @description The KPI the post is judged by. Default: the goal's main KPI.
              */
-            kpi_key: string;
+            kpi_key?: string | null;
             /**
              * Objective Id
              * Format: uuid
@@ -27683,6 +27715,12 @@ export interface components {
         /** QaCheckOut */
         QaCheckOut: {
             /**
+             * Applied
+             * @description False when the version gave the check nothing to look at (no pictures, no named claims...); it then passed without checking anything.
+             * @default true
+             */
+            applied: boolean;
+            /**
              * Check
              * @description A check's key, or the reviewing agent's id (AI review).
              */
@@ -28751,6 +28789,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Created By Id
+             * @description The person who recorded it, when a person did.
+             */
+            created_by_id?: string | null;
             /** Created By Type */
             created_by_type: string;
             /** Data Realm */
@@ -32199,6 +32242,11 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+            /**
+             * To Add
+             * @description Dates of the list the brand does not have yet (a removed one counts as had).
+             */
+            to_add: number;
         };
         /** StatementOut */
         StatementOut: {
@@ -32510,6 +32558,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description The writer approves their own version: only when no other active member who can see the brand may approve strategies (ADR-030). Recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -32556,6 +32610,12 @@ export interface components {
             /** Review Note */
             review_note: string | null;
             /**
+             * Self Approved
+             * @description Approved by its own writer.
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -32579,6 +32639,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description The caller wrote this version in review and nobody else may approve it: approve it with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** StrategyPatch */
         StrategyPatch: {
@@ -35745,11 +35811,8 @@ export interface components {
         };
         /** AudienceIn */
         mos__api__bi_schemas__AudienceIn: {
-            /**
-             * Definition
-             * @default {}
-             */
-            definition: {
+            /** Definition */
+            definition?: {
                 [key: string]: unknown;
             };
             /** Description */
@@ -36619,7 +36682,7 @@ export interface components {
             publish_by: string;
             /**
              * Rule
-             * @default season-plan@1
+             * @default season-plan@2
              */
             rule: string;
         };
@@ -50518,6 +50581,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["mos__api__objective_routes__TargetOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_target_api_v1_orgs__org_id__brands__brand_id__objectives__objective_id__targets__kpi__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                objective_id: string;
+                kpi: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

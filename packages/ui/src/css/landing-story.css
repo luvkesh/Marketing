@@ -1301,6 +1301,7 @@
   background: none;
   border: 0;
   box-shadow: none;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 .sgd-setup-answers {

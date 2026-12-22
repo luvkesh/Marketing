@@ -79,7 +79,12 @@ const words = (key: string) => {
 };
 export const channelLabel = (key: string) => CHANNEL_LABEL[key] ?? words(key);
 export const formatLabel = (key: string) => FORMAT_LABEL[key] ?? words(key);
-export const placement = (e: { channel: string; format: string }) => `${channelLabel(e.channel)} ${formatLabel(e.format).toLowerCase()}`;
+export const placement = (e: { channel: string; format: string }) => {
+  const format = formatLabel(e.format);
+  // "Campaign email", not "Email campaign email".
+  if (format.toLowerCase().split(" ").includes(channelLabel(e.channel).toLowerCase())) return format;
+  return `${channelLabel(e.channel)} ${format.toLowerCase()}`;
+};
 
 /** Channels with a colour of their own on the calendar (packages/ui/src/css/calendar.css); the rest share one. */
 const CHANNEL_COLOURS = new Set(Object.keys(CHANNEL_LABEL));
@@ -293,9 +298,11 @@ export function revisionSummary(r: Revision): string {
   return `Changed ${listed}`;
 }
 
-export function actorLabel(r: Revision): string {
+/** Who made a change: the person's name when `person` knows it (the team list), else "a person". */
+export function actorLabel(r: Revision, person: (userId: string) => string | undefined = () => undefined): string {
   if (r.actor_type === "agent") return r.proposal_id ? "the AI, on its own" : "the AI";
-  return r.proposal_id ? "a person, accepting the AI's suggestion" : "a person";
+  const who = (r.user_id ? person(r.user_id) : undefined) ?? "a person";
+  return r.proposal_id ? `${who}, accepting the AI's suggestion` : who;
 }
 
 export const PROPOSAL_STATUS: Record<Proposal["status"], { label: string; tone: Tone }> = {

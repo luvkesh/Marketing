@@ -178,7 +178,11 @@ async def test_a_person_asks_for_formats_the_assets_fit(
     r = await ask(t, master, target("instagram", "post"), target("linkedin", "post", unlicensed))
     assert problem(r) == (422, "assets_unfit")
     assert r.json()["detail"] == [
-        {"target": "instagram/post", "field": "media", "rule": "Needs at least 1 media (0)"},
+        {
+            "target": "instagram/post",
+            "field": "media",
+            "rule": "Needs at least 1 picture or video (has 0)",
+        },
         {
             "target": "linkedin/post",
             "field": "asset_version_ids[0]",

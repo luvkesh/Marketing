@@ -7,12 +7,14 @@ import { type DragEvent, useOptimistic, useState, useTransition } from "react";
 import { ChannelTile } from "@/components/channel-logo";
 import { channelColour, type Entry, ENTRY_STATUS, onDay, placement, timeOf } from "@/lib/calendar";
 import { STATUS_ICON } from "@/lib/calendar-icons";
+import { isOverdue, TIME_PASSED, TIME_PASSED_WORDS } from "@/lib/calendar-past";
 import type { FormState } from "@/lib/form";
 import type { PostMark } from "@/lib/publishing";
 
 export type Marks = Readonly<Record<string, PostMark>>;
 export type Reschedule = (entry: string, version: number, plannedLocal: string) => Promise<FormState>;
 
+const MISSED = TIME_PASSED_WORDS;
 const DRAG_TYPE = "application/x-mos-calendar-entry";
 const byTime = (a: Entry, b: Entry) => a.planned_local.localeCompare(b.planned_local);
 
@@ -29,8 +31,26 @@ type DragProps = {
 };
 
 /** An entry as a chip linking to its page, with its channel's tile; the accessible name says when, where and what. */
-export function Chip({ e, href, mark, layout = "cell", dragging = false, onDragStart, onDragEnd }: { e: Entry; href: string; mark?: PostMark; layout?: ChipLayout } & DragProps) {
+export function Chip({
+  e,
+  href,
+  mark,
+  layout = "cell",
+  now,
+  dragging = false,
+  onDragStart,
+  onDragEnd,
+}: {
+  e: Entry;
+  href: string;
+  mark?: PostMark;
+  layout?: ChipLayout;
+  /** The brand's wall clock now (lib/calendar-past nowIn): a planned entry before it is missed. */
+  now?: string;
+} & DragProps) {
   const status = ENTRY_STATUS[e.status];
+  const overdue = now !== undefined && isOverdue(e, now);
+  const missed = overdue ? `, ${MISSED}` : "";
   const StatusIcon = STATUS_ICON[e.status];
   const words = layout !== "cell";
   const realm =
@@ -44,21 +64,33 @@ export function Chip({ e, href, mark, layout = "cell", dragging = false, onDragS
       {words ? mark.label : mark.label.replace(/^Post /, "").replace(/^./, (c) => c.toUpperCase())}
     </span>
   ) : null;
-  const statusTag = words ? (
-    <span className="cal-chip-tag" data-tone={status.tone}>
-      <StatusIcon aria-hidden="true" className="cal-chip-tag-icon" />
-      {status.label}
+  // A missed entry says so in words in every layout, a month day's one-line chip too.
+  const passedTag = overdue ? (
+    <span className="cal-chip-tag" data-tone="warning">
+      {TIME_PASSED}
     </span>
   ) : null;
+  const statusTag = words ? (
+    <>
+      <span className="cal-chip-tag" data-tone={status.tone}>
+        <StatusIcon aria-hidden="true" className="cal-chip-tag-icon" />
+        {status.label}
+      </span>
+      {passedTag}
+    </>
+  ) : (
+    passedTag
+  );
   return (
     <Link
       href={href}
-      aria-label={`${timeOf(e)} ${e.topic}, ${placement(e)}, ${status.label}${mark ? `, ${mark.label}` : ""}${e.data_realm === "demo" ? ", demo" : ""}`}
-      title={`${timeOf(e)} · ${e.topic} · ${placement(e)} · ${status.label}${mark ? ` · ${mark.label}` : ""}`}
+      aria-label={`${timeOf(e)} ${e.topic}, ${placement(e)}, ${status.label}${missed}${mark ? `, ${mark.label}` : ""}${e.data_realm === "demo" ? ", demo" : ""}`}
+      title={`${timeOf(e)} · ${e.topic} · ${placement(e)} · ${status.label}${overdue ? ` · ${MISSED}` : ""}${mark ? ` · ${mark.label}` : ""}`}
       className="cal-chip"
       data-layout={layout}
       data-channel={channelColour(e.channel)}
       data-status={e.status}
+      data-overdue={overdue}
       data-dragging={dragging}
       draggable={onDragStart ? true : undefined}
       onDragStart={onDragStart}

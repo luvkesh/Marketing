@@ -44,4 +44,16 @@ describe("free libraries page", () => {
     ];
     expect(uniqueItems(items).map((i) => `${i.source}:${i.id}`)).toEqual(["pexels:1", "unsplash:1"]);
   });
+
+  it("lists the same picture once when a library gives it two ids (r2 B23)", () => {
+    const rocks = { source: "pexels", title: "Brown Rocks During Golden Hour", creator: "Joey Farina", width: 3024, height: 3024 };
+    const items = [
+      { ...rocks, id: "2014422" },
+      { ...rocks, id: "2" },
+      { ...rocks, id: "3", width: 1200 },
+      { source: "pexels", id: "4", title: "Beach", creator: null },
+      { source: "pexels", id: "5", title: "Beach", creator: null },
+    ];
+    expect(uniqueItems(items).map((i) => i.id)).toEqual(["2014422", "3", "4", "5"]);
+  });
 });

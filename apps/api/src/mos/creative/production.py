@@ -191,6 +191,10 @@ def _without_findings(check: dict[str, Any]) -> str:
     """Why a review that listed nothing to fix failed, in words a person can act on: a
     score under the bar for the AI team's work, or the reviewer's verdict."""
     score, verdict = check.get("score"), check.get("verdict")
+    # A score of 0 with nothing that works and nothing to fix is no score at all (missing is
+    # not zero); the version page says the same (apps/web/lib/qa-words.ts scoreGiven).
+    if score == 0 and verdict == "pass" and not check.get("strengths"):
+        return "The review gave no score and named nothing to fix: ask the QA team again"
     if isinstance(score, int) and verdict == "pass":
         return (
             f"The content review scored it {score} out of 100; your AI team's work needs "

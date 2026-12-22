@@ -30,7 +30,7 @@ from tests.test_master_content import approved_brief, move, written
 def material(**fields: Any) -> checks.Material:
     return checks.Material(
         subject_type="channel_adaptation",
-        texts=[("text", "Cool hills")],
+        texts=fields.pop("texts", [("text", "Cool hills")]),
         claim_ids=[],
         claim_texts={},
         unusable=[],
@@ -46,6 +46,7 @@ def test_a_check_with_nothing_to_look_at_is_recorded_as_not_applied() -> None:
         "text_contrast",
         "logo_present",
         "claims_usable",
+        "figures_from_claims",  # r2 N12: "Cool hills" has no figure
     ):
         assert (ran[key]["outcome"], ran[key].get("applied")) == ("passed", False), key
     assert ran["prohibited_terms"].get("applied") is None  # it read the text
@@ -54,6 +55,9 @@ def test_a_check_with_nothing_to_look_at_is_recorded_as_not_applied() -> None:
         c["check"]: c for c in checks.run(material(licences=[Shown(0, "valid", None, None)])).checks
     }
     assert shown["licences_valid"].get("applied") is None
+    priced = {c["check"]: c for c in checks.run(material(texts=[("text", "Save 40%")])).checks}
+    assert priced["figures_from_claims"]["outcome"] == "failed"
+    assert priced["figures_from_claims"].get("applied") is None
 
 
 def test_findings_quote_the_statement_and_name_days_as_people_write_them() -> None:
@@ -89,6 +93,9 @@ def test_a_failed_review_that_named_nothing_says_why() -> None:
         "It named nothing to fix: make it clearer and stronger"
     ]
     assert not any("asked to pass" in line for line in low)
+    assert problems_of(failed(verdict="pass", score=0, strictness="strict")) == [
+        "The review gave no score and named nothing to fix: ask the QA team again"
+    ]
     assert problems_of(failed(verdict="reject"))[0].startswith("The review turned it down")
     assert problems_of(failed(verdict="revise"))[0].startswith("The review asked for changes")
 

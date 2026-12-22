@@ -568,6 +568,9 @@ async def picture(
             "source_asset_id": str(photo_asset.id),
             "source_version_id": str(photo.id),
             "cutout_version_id": str(cut.id),
+            # Who cut the product out, so a picture drawn here from a practice cut-out is a
+            # practice file too (apps/web/lib/assets.ts isPractice).
+            "cutout_provider": made_from.get("provider"),
             "inputs_hash": _key("picture", {**facts, "route": route}),
             "generation_id": str(generation_id) if generation_id else None,
             "provider_request_id": request_id,

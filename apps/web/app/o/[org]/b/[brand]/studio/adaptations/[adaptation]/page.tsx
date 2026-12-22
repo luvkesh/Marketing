@@ -308,7 +308,7 @@ export default async function AdaptationPage({
                     <Field id="approve-note" label="Note (optional)">
                       <Input id="approve-note" name="note" maxLength={2000} />
                     </Field>
-                    {adaptation.you_may_self_approve ? <SelfApproveTick id="self-approve" /> : null}
+                    {adaptation.you_may_self_approve ? <SelfApproveTick id="self-approve" drafted={adaptation.author_type === "agent"} /> : null}
                   </ActionForm>
                 ) : null}
                 {canApprove && !yours ? (

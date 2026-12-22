@@ -351,6 +351,12 @@ _ADAPTATION: Final = frozenset({"channel_adaptation"})
 _COPY: Final = frozenset({"master_content", "channel_adaptation"})
 
 
+def _has_figures(m: Material) -> bool:
+    """Whether the text has a percentage, multiplier or price at all; without one the check
+    has nothing to look at (r2 N12)."""
+    return any(unapproved_figures(normal(value), []) for _, value in m.texts)
+
+
 def _shows_media(m: Material) -> bool:
     return bool(m.media) or bool(m.unusable_assets)
 
@@ -358,7 +364,7 @@ def _shows_media(m: Material) -> bool:
 REGISTRY: Final[tuple[Check, ...]] = (
     Check("prohibited_terms", 1, _ALL, _prohibited_terms),
     Check("claims_usable", 1, _ALL, _claims_usable, lambda m: bool(m.claim_ids)),
-    Check("figures_from_claims", 1, _ALL, _figures_from_claims),
+    Check("figures_from_claims", 1, _ALL, _figures_from_claims, _has_figures),
     Check("format_limits", 1, _ADAPTATION, _format_limits),
     Check("assets_usable", 1, _ADAPTATION, _assets_usable, _shows_media),
     Check("disclosures_present", 1, _COPY, _disclosures, lambda m: bool(m.disclosures)),

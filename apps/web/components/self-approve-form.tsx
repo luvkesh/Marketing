@@ -1,5 +1,5 @@
 import type { FormState } from "@/lib/form";
-import { SELF_APPROVE_LABEL, SELF_APPROVE_NOTE } from "@/lib/approvals";
+import { SELF_APPROVE_CHECKED_LABEL, SELF_APPROVE_LABEL, SELF_APPROVE_NOTE } from "@/lib/approvals";
 
 import { ActionForm } from "./action-form";
 
@@ -25,14 +25,16 @@ export function SelfApproveForm({
   );
 }
 
-/** The same tick inside an existing Approve form (Studio briefs, content, channel versions). */
-export function SelfApproveTick({ id, note = SELF_APPROVE_NOTE }: { id: string; note?: string }) {
+/** The same tick inside an existing Approve form (Studio briefs, content, channel versions).
+ * `drafted`: the person did not write it themselves, so the tick does not say "I wrote this
+ * myself". */
+export function SelfApproveTick({ id, note = SELF_APPROVE_NOTE, drafted = false }: { id: string; note?: string; drafted?: boolean }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="text-[13px] text-fg-muted">{note}</p>
       <label htmlFor={id} className="flex items-center gap-2 text-sm">
         <input id={id} type="checkbox" name="self_approve" value="yes" required className="size-4" />
-        {SELF_APPROVE_LABEL}
+        {drafted ? SELF_APPROVE_CHECKED_LABEL : SELF_APPROVE_LABEL}
       </label>
     </div>
   );

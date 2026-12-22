@@ -55,13 +55,17 @@ export function sourcesFor(sources: readonly StockSource[], kind: StockKind): St
   return sources.filter((s) => s.kinds.includes(kind));
 }
 
-/** Each result once: a library can list the same file twice on one page. */
-export function uniqueItems<T extends Pick<StockItem, "source" | "id">>(items: readonly T[]): T[] {
+/** Each result once: a library can list the same file twice on one page, also under two
+ * ids (the same title, maker and size would read as the same picture twice). */
+export function uniqueItems<T extends Pick<StockItem, "source" | "id"> & Partial<Pick<StockItem, "title" | "creator" | "width" | "height">>>(
+  items: readonly T[],
+): T[] {
   const seen = new Set<string>();
   return items.filter((item) => {
-    const key = `${item.source}:${item.id}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
+    const keys = [`${item.source}:${item.id}`];
+    if (item.title && item.creator) keys.push(`${item.source}|${item.title}|${item.creator}|${item.width ?? ""}x${item.height ?? ""}`);
+    if (keys.some((k) => seen.has(k))) return false;
+    for (const k of keys) seen.add(k);
     return true;
   });
 }

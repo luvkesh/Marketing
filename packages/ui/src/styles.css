@@ -410,6 +410,7 @@ em.mos-premium {
   border-radius: 18px;
   border: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
   background: color-mix(in srgb, var(--mos-surface-raised) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 }
 

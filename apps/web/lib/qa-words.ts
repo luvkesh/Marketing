@@ -126,7 +126,14 @@ export function teamRunNote(run: Pick<TeamRun, "status" | "reason">): string | n
  * ("Edit as a new version"); no reviewer wrote it, so it is not shown as a reviewer's note. */
 export const FAILED_NOTE = "It did not pass the checks. A new version is being written with the changes.";
 
-/** The label of a version's decision note. */
+/** The note a version gets when "Fix it for me" takes it back to draft for the AI writer
+ * (mos.creative.qa_team.fixes), and the words older versions carry for the same. */
+export const FIX_NOTE = "Sent to the AI writer to fix what the checks found";
+const FIX_NOTES = new Set([FIX_NOTE, "Fixing what the QA team found"]);
+
+/** The label of a version's decision note: only a person's note is a reviewer's note. */
 export function decisionNoteLabel(note: string): string {
-  return note === FAILED_NOTE ? "Why it was replaced" : "Reviewer's note";
+  if (note === FAILED_NOTE) return "Why it was replaced";
+  if (FIX_NOTES.has(note)) return "Why it went back to draft";
+  return "Reviewer's note";
 }

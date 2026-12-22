@@ -47,13 +47,15 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(auto.getByText("scheduled", { exact: true })).toBeVisible();
   await expect(auto.getByText("Demo data", { exact: true })).toBeVisible();
 
-  // A second one there is refused; one by hand is fine.
-  await panel.getByRole("button", { name: "Schedule" }).click();
-  await expect(panel.getByText("This channel version is already going out there. Cancel that one first.")).toBeVisible();
+  // A second one there is not offered (r2 N10); one by hand is fine.
+  await expect(panel.getByLabel("Where").locator("option")).toHaveText(["No account: a person posts it"]);
   await panel.getByLabel("Where").selectOption({ label: "No account: a person posts it" });
   await panel.getByRole("button", { name: "Schedule" }).click();
-  await expect(panel.getByText("Added to the posts a person makes by hand.")).toBeVisible();
   const byHand = panel.getByTestId("publication").filter({ hasText: "By hand" });
+  // With every place taken, the form gives way to a line saying so.
+  await expect(panel.getByTestId("schedule-taken")).toHaveText(
+    "Already scheduled everywhere it can go. Cancel one above to schedule it again.",
+  );
   await expect(byHand.getByText("to post by hand")).toBeVisible();
   // The person sees what to post, exactly as approved: the copy to paste and the media.
   const task = byHand.getByTestId("post-by-hand");

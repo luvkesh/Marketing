@@ -66,7 +66,8 @@ function CheckRow({ check }: { check: Check }) {
         </span>
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
-      {critic && check.score != null ? (
+      {/* One sentence, not two: a failed review that named nothing says it all in `why`. */}
+      {critic && check.score != null && !why ? (
         <p className="ml-[37px] text-[12px] text-fg-muted" data-testid="qa-score">
           {scoreNote(check, scoreWords(check.score))}
         </p>

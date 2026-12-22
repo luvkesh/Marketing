@@ -4,6 +4,7 @@ import type { components } from "@mos/api-client";
 
 import {
   FAILED_NOTE,
+  FIX_NOTE,
   checkBadge,
   decisionNoteLabel,
   failedWithoutFindings,
@@ -111,5 +112,7 @@ describe("Quality checks in plain words", () => {
   it("does not call the system's own note a reviewer's", () => {
     expect(decisionNoteLabel(FAILED_NOTE)).toBe("Why it was replaced");
     expect(decisionNoteLabel("Shorter, please")).toBe("Reviewer's note");
+    expect(decisionNoteLabel(FIX_NOTE)).toBe("Why it went back to draft");
+    expect(decisionNoteLabel("Fixing what the QA team found")).toBe("Why it went back to draft");
   });
 });

@@ -10,6 +10,7 @@ summary:
   en: "Your AI copywriter sat a test before it wrote a word for you. How a real marketing department splits the work, how to read each AI helper's job description and test record in AutoGrow X, and why the one who makes the work never gives it the final yes."
   hi: "आपके AI कॉपीराइटर ने आपके लिए एक शब्द लिखने से पहले टेस्ट दिया। असली मार्केटिंग विभाग काम कैसे बाँटता है, AutoGrow X में हर AI हेल्पर का काम और उसके टेस्ट का नतीजा कैसे पढ़ें, और बनाने वाला अपने काम को आख़िरी हाँ क्यों नहीं देता।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: michael
@@ -73,10 +74,9 @@ chapters:
           data:
             title: { en: "Pins made in a day, by each worker", hi: "एक दिन में बनी पिनें, हर कारीगर के हिस्से" }
             kind: bar
-            unit: { en: pins, hi: पिनें }
             points:
               - { x: { en: "Working alone", hi: "अकेले काम करके" }, y: 20, label: { en: "under 20", hi: "20 से कम" } }
-              - { x: { en: "Ten people, splitting the job", hi: "दस लोग, काम बाँटकर" }, y: 4800, label: { en: "4,800", hi: "4,800" } }
+              - { x: { en: "Ten, splitting the job", hi: "दस लोग, काम बाँटकर" }, y: 4800, label: { en: "4,800", hi: "4,800" } }
             highlight: { index: 1, text: { en: "240 times more", hi: "240 गुना ज़्यादा" }, line: 1 }
             source: "Adam Smith, The Wealth of Nations, 1776"
             line: 0

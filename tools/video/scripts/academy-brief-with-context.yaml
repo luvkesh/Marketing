@@ -8,6 +8,7 @@ summary:
   en: "The most successful AI prompts average around 21 words; people usually type fewer than nine. Add the five parts every good brief has: context, goal, limits, the output you want and the proof you expect. Then check that the request AutoGrow X writes from it really carries your words."
   hi: "सबसे कामयाब AI प्रॉम्प्ट औसतन क़रीब 21 शब्दों के होते हैं; लोग आमतौर पर नौ से कम लिखते हैं। हर अच्छे ब्रीफ़ के पाँच हिस्से जोड़िए: संदर्भ, लक्ष्य, सीमाएँ, नतीजे का रूप और सबूत। फिर जाँचिए कि AutoGrow X उससे जो रिक्वेस्ट बनाता है, उसमें सच में आपकी बात है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-research-sources
 music: upbeat
 narrator: aoede

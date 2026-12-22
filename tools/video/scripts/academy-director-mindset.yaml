@@ -8,6 +8,7 @@ summary:
   en: "An airline's chatbot made a promise, and the airline had to pay for it. AI can make the work; you stay responsible for it. The four decisions a director keeps, on Sunrise Holidays' Home page, and the campaign you will run through the whole course."
   hi: "एक एयरलाइन के चैटबॉट ने वादा किया, और क़ीमत एयरलाइन को चुकानी पड़ी। काम AI बना सकता है; ज़िम्मेदारी आपकी रहती है। वे चार फ़ैसले जो डायरेक्टर अपने पास रखता है, Sunrise Holidays के Home पेज पर, और वह कैंपेन जो आप पूरे कोर्स में चलाएँगे।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-may-campaign
 music: bright
 narrator: heart

@@ -8,6 +8,7 @@ summary:
   en: "Sunrise was about to give every family a discount. Its customers were asking about something else. Ask the AI researcher an open question, give it your customers' own words, and judge every finding by the grade of the source behind it."
   hi: "Sunrise हर परिवार को छूट देने वाला था। उसके ग्राहक कुछ और ही पूछ रहे थे। AI रिसर्चर से खुला सवाल पूछिए, उसे ग्राहकों के अपने शब्द दीजिए, और हर बात को उसके पीछे के स्रोत के ग्रेड से परखिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-research-sources
 music: bright
 narrator: heart
@@ -43,8 +44,8 @@ chapters:
             kind: bar
             unit: { en: rupees, hi: रुपये }
             points:
-              - { x: { en: "10% off 30 bookings of ₹45,000", hi: "₹45,000 की 30 बुकिंग पर 10% छूट" }, y: 135000, label: { en: "₹1,35,000", hi: "₹1,35,000" } }
-              - { x: { en: "Your whole campaign budget", hi: "आपके पूरे कैंपेन का बजट" }, y: 60000, label: { en: "₹60,000", hi: "₹60,000" } }
+              - { x: { en: "10% off 30 bookings", hi: "30 बुकिंग पर 10% छूट" }, y: 135000, label: { en: "₹1,35,000", hi: "₹1,35,000" } }
+              - { x: { en: "Your whole budget", hi: "पूरे कैंपेन का बजट" }, y: 60000, label: { en: "₹60,000", hi: "₹60,000" } }
             highlight: { index: 0, text: { en: "Over twice your budget", hi: "आपके बजट के दुगुने से ज़्यादा" }, line: 1 }
             source: "Example trip price; goal and budget from the Sunrise Holidays example"
             line: 0
@@ -156,16 +157,22 @@ chapters:
           - en: In AutoGrow X, open Research, under Create. What you know about your customers, with the sources behind each finding.
             hi: AutoGrow X में Create के अंदर Research खोलिए। अपने ग्राहकों के बारे में आप जो जानते हैं, और हर बात के पीछे का स्रोत।
             speak: { hi: "ऑटोग्रो एक्स में क्रिएट के अंदर रिसर्च खोलिए। अपने ग्राहकों के बारे में आप जो जानते हैं, और हर बात के पीछे का स्रोत।" }
-          - en: Sunrise has made a start. Two sources. Its own notes of what parents asked, and the Nielsen study.
-            hi: Sunrise ने शुरुआत कर दी है। दो स्रोत। माता-पिता ने क्या पूछा, इसके अपने नोट्स। और Nielsen की स्टडी।
-            speak: { en: "Sunrise has made a start. Two sources. Its own notes of what parents asked, and the [Nielsen](/nˈilsən/) study.", hi: "सनराइज़ ने शुरुआत कर दी है। दो स्रोत। माता-पिता ने क्या पूछा, इसके अपने नोट्स। और नील्सन की स्टडी।" }
-          - en: And two findings, recorded by hand. Each one shows its sources, and a grade.
-            hi: और हाथ से दर्ज की गई दो बातें। हर एक के साथ उसके स्रोत हैं, और एक ग्रेड।
+          - en: Sunrise has made a start. Two findings, recorded by hand. Each one shows its sources, and a grade.
+            hi: Sunrise ने शुरुआत कर दी है। हाथ से दर्ज की गई दो बातें। हर एक के साथ उसके स्रोत हैं, और एक ग्रेड।
+            speak: { hi: "सनराइज़ ने शुरुआत कर दी है। हाथ से दर्ज की गई दो बातें। हर एक के साथ उसके स्रोत हैं, और एक ग्रेड।" }
+          - en: Below them, the two sources they rest on. Its own notes of what parents asked, and the Nielsen study.
+            hi: उनके नीचे, वे दो स्रोत जिन पर ये टिकी हैं। माता-पिता ने क्या पूछा, इसके अपने नोट्स। और Nielsen की स्टडी।
+            speak: { en: "Below them, the two sources they rest on. Its own notes of what parents asked, and the [Nielsen](/nˈilsən/) study.", hi: "उनके नीचे, वे दो स्रोत जिन पर ये टिकी हैं। माता-पिता ने क्या पूछा, इसके अपने नोट्स। और नील्सन की स्टडी।" }
         steps:
+          - { do: zoom, target: { text: "with the sources behind" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "with the sources behind" }, line: 0 }
-          - { do: ring, target: { role: table }, line: 1 }
-          - { do: ring, target: { text: "Parents ask about pool safety and extra charges before they ask about the price." }, line: 2 }
-          - { do: ring, target: { text: "Grade C", exact: true, nth: 1 }, line: 2 }
+          - { do: scroll, target: { role: article, name: "Parents ask about pool safety and extra charges" }, line: 1 }
+          - { do: zoom, target: { role: heading, name: Why families hesitate }, scale: 1.3, line: 1 }
+          - { do: ring, target: { role: article, name: "People trust recommendations from people they know" }, line: 1 }
+          - { do: ring, target: { role: article, name: "Parents ask about pool safety and extra charges" }, line: 1 }
+          - { do: scroll, target: { role: region, name: Sources, exact: true }, line: 2 }
+          - { do: zoom, target: { role: table }, scale: 1.6, line: 2 }
+          - { do: ring, target: { role: table }, line: 2 }
       - id: grades
         type: app
         caption: { en: "Research: how strong is each source?", hi: "Research: हर स्रोत कितना मज़बूत है?" }
@@ -174,16 +181,25 @@ chapters:
             hi: ग्रेड बताता है कि किसी बात पर आप कितना टिक सकते हैं। कहीं पढ़ी हुई रिपोर्ट या लेख ज़्यादा से ज़्यादा ग्रेड C तक ले जाता है।
             speak: { hi: "ग्रेड बताता है कि किसी बात पर आप कितना टिक सकते हैं। कहीं पढ़ी हुई रिपोर्ट या लेख ज़्यादा से ज़्यादा ग्रेड सी तक ले जाता है।" }
             say_as: { read: past }
-          - en: Your own checked documents can reach grade B. And your own measured numbers, grade A.
-            hi: आपके अपने जाँचे हुए दस्तावेज़ ग्रेड B तक पहुँच सकते हैं। और आपके अपने मापे हुए आँकड़े, ग्रेड A तक।
-            speak: { hi: "आपके अपने जाँचे हुए दस्तावेज़ ग्रेड बी तक पहुँच सकते हैं। और आपके अपने मापे हुए आँकड़े, ग्रेड ए तक।" }
+          - en: Your own checked documents can reach grade B.
+            hi: आपके अपने जाँचे हुए दस्तावेज़ ग्रेड B तक पहुँच सकते हैं।
+            speak: { hi: "आपके अपने जाँचे हुए दस्तावेज़ ग्रेड बी तक पहुँच सकते हैं।" }
+          - en: And your own measured numbers, grade A.
+            hi: और आपके अपने मापे हुए आँकड़े, ग्रेड A तक।
+            speak: { hi: "और आपके अपने मापे हुए आँकड़े, ग्रेड ए तक।" }
           - en: So something you read somewhere is never treated as a fact about your business.
             hi: यानी कहीं पढ़ी हुई बात को कभी आपके बिज़नेस का तथ्य नहीं मान लिया जाता।
             say_as: { read: past }
         steps:
-          - { do: ring, target: { text: "A report, article or published figure you read." }, line: 0 }
-          - { do: ring, target: { text: "Evidence from it is grade B at best." }, line: 1 }
-          - { do: ring, target: { text: "Measured and calculated values support grade A" }, line: 1 }
+          - { do: scroll, target: { label: How strong the evidence is }, line: 0 }
+          - { do: click, target: { text: "What the grades mean", exact: true }, line: 0 }
+          - { do: zoom, target: { css: "details:has(> summary:text-is('What the grades mean'))" }, scale: 1.7, line: 0 }
+          - { do: hover, target: { text: "published references, estimates and proxies" }, line: 0 }
+          - { do: hover, target: { text: "the brand's own verified documents, or numbers a source may still revise" }, line: 1 }
+          - { do: hover, target: { text: "measured or calculated from the brand's own data" }, line: 2 }
+          - { do: scroll, target: { role: heading, name: Whom buyers trust }, line: 3 }
+          - { do: zoom, target: { role: article, name: "People trust recommendations from people they know" }, scale: 1.5, line: 3 }
+          - { do: hover, target: { text: "Grade C", exact: true, nth: 0 }, line: 3 }
       - id: ask-researcher
         type: app
         route: /research/questions
@@ -197,11 +213,11 @@ chapters:
           - en: We stop before the button. In your own business, that click is yours.
             hi: हम बटन से पहले रुकते हैं। अपने बिज़नेस में वह क्लिक आपका है।
         steps:
+          - { do: zoom, target: { label: Question, exact: true }, scale: 1.6, line: 0 }
           - { do: type, target: { label: Question, exact: true }, text: "What do families with young children ask about or worry about before they book a beach trip?", line: 0 }
-          - { do: ring, target: { text: "Sources it may read", exact: true }, line: 1 }
           - { do: click, target: { role: checkbox, name: "Enquiry notes: what parents asked us last season" }, line: 1 }
           - { do: click, target: { role: checkbox, name: "2021 Trust in Advertising study" }, line: 1 }
-          - { do: ring, target: { role: button, name: Ask the AI researcher }, line: 2 }
+          - { do: hover, target: { role: button, name: Ask the AI researcher }, line: 2 }
 
   - id: evaluate
     title: { en: "Weigh every finding", hi: "हर बात को तौलिए" }

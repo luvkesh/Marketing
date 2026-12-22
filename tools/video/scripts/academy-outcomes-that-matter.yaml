@@ -8,6 +8,7 @@ summary:
   en: "A bank's staff opened accounts nobody asked for, to hit a sales target. AI is brilliant at hitting targets too, even the wrong ones. Name outcomes only a customer can create, give each a number the app measures and a limit, then split how much each goal matters, and check that the AI's plan follows your split."
   hi: "एक बैंक के कर्मचारियों ने बिक्री का टारगेट पूरा करने के लिए ऐसे खाते खोल दिए, जो किसी ने माँगे ही नहीं थे। AI भी निशाने साधने में कमाल है, ग़लत निशाने भी। ऐसे नतीजे लिखिए जो सिर्फ़ ग्राहक दे सकता है, हर एक को ऐसा आँकड़ा दीजिए जिसे ऐप मापता है और एक सीमा, फिर बाँटिए कि कौन-सा लक्ष्य कितना ज़रूरी है, और जाँचिए कि AI की योजना उसी बँटवारे पर चलती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-three-goals
 music: bright
 narrator: bella
@@ -25,7 +26,7 @@ chapters:
         motion:
           template: kinetic
           data:
-            kicker: { en: "A true story · US consumer regulator, 2016", hi: "एक सच्ची कहानी · अमेरिकी उपभोक्ता नियामक, 2016" }
+            kicker: { en: "A true story · US regulator, 2016", hi: "एक सच्ची कहानी · अमेरिकी उपभोक्ता नियामक, 2016" }
             lines:
               - { text: { en: "A bank set sales targets.", hi: "एक बैंक ने बिक्री के टारगेट दिए।" }, line: 0 }
               - { text: { en: "Staff secretly opened accounts to hit them.", hi: "कर्मचारियों ने चुपके से खाते खोल दिए।" }, accent: { en: secretly opened accounts, hi: चुपके से खाते खोल दिए }, line: 1 }
@@ -185,7 +186,7 @@ chapters:
         motion:
           template: stat
           data:
-            kicker: { en: "Example · work backwards from the outcome", hi: "उदाहरण · नतीजे से पीछे की तरफ़ गिनिए" }
+            kicker: { en: "Example · work backwards", hi: "उदाहरण · नतीजे से पीछे की तरफ़ गिनिए" }
             title: { en: "Why ninety?", hi: "नब्बे क्यों?" }
             value: 90
             label: { en: "serious enquiries for 30 bookings, if 1 in 3 books", hi: "पक्की पूछताछ, 30 बुकिंग के लिए, अगर 3 में से 1 बुक करे" }

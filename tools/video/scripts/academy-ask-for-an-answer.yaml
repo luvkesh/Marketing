@@ -8,6 +8,7 @@ summary:
   en: "ChatGPT once invented six court cases, and the lawyers who trusted it were fined. AutoGrow X holds a reply back rather than show you a number it cannot check. Turn a business worry into one question that asks for a decision, then read the reply like a director: its numbers, its gaps, and the request that waits for your Confirm."
   hi: "ChatGPT ने एक बार छह अदालती फ़ैसले गढ़ दिए, और उस पर भरोसा करने वाले वकीलों पर जुर्माना लगा। AutoGrow X ऐसा आँकड़ा दिखाने के बजाय पूरा जवाब रोक लेता है जिसे वह जाँच न सके। अपनी चिंता को ऐसे एक सवाल में बदलिए जो फ़ैसला माँगे, फिर जवाब डायरेक्टर की तरह पढ़िए: उसके आँकड़े, उसकी कमियाँ, और वह रिक्वेस्ट जो आपके Confirm का इंतज़ार करती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: fenrir

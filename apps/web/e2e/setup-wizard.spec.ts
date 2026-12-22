@@ -93,5 +93,5 @@ test("a new business is walked through setup and its answers are saved", async (
   await expect(page.getByRole("link", { name: "Fill the Goa tours" })).toBeVisible();
   await page.goto(page.url().replace(/\/objectives$/, "/company"));
   await expect(page.getByLabel("Kind of business")).toHaveValue("Online travel agency");
-  await expect(page.getByLabel("Languages")).toHaveValue(/English, Hindi/);
+  await expect(page.getByText(/^English, Hindi/)).toBeVisible();
 });

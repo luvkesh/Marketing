@@ -15,7 +15,7 @@ test("claims: evidence is required before sending, and the writer never approves
   await claim.getByRole("button", { name: "Send for approval" }).click();
   await expect(claim.getByText("Add evidence, or tick that there is none, before sending it for approval.", { exact: false })).toBeVisible();
 
-  await claim.getByText("Edit").click();
+  await claim.getByText("Edit", { exact: true }).click();
   await claim.getByLabel("Evidence", { exact: true }).fill("https://example.test/survey-2026\nstudy: Traveller survey 2026 — 2,000 respondents");
   await claim.getByRole("button", { name: "Where and when it applies" }).click();
   await claim.getByLabel("Countries (optional)").fill("in");

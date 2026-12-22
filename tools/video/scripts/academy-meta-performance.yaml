@@ -8,6 +8,7 @@ summary:
   en: "Reach is not bookings, and each ad platform counts sales by its own rules. Learn the three kinds of ad numbers, ask AI for a diagnosis that names its estimates and its gaps, and see where AutoGrow X keeps the yardstick you set at launch, your own orders and the platforms' counts apart."
   hi: "पहुँच बुकिंग नहीं है, और हर विज्ञापन प्लैटफ़ॉर्म बिक्री अपने नियमों से गिनता है। विज्ञापन के आँकड़ों की तीन क़िस्में सीखिए, AI से ऐसी जाँच माँगिए जो अपने अनुमान और अपनी कमियाँ बताए, और देखिए कि AutoGrow X लॉन्च पर तय किया पैमाना, आपके अपने ऑर्डर और प्लैटफ़ॉर्म की गिनती, कहाँ अलग-अलग रखता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-paid-ads
 music: bright
 narrator: bella
@@ -56,8 +57,28 @@ chapters:
         say:
           - en: How? Here is a clue, in Meta's own reference for developers. One of its counting windows is named, one day after viewing the ad.
             hi: कैसे? एक सुराग़ मेटा के अपने डेवलपर रेफ़रेंस में है। उसकी गिनती की एक अवधि का नाम है, विज्ञापन देखने के एक दिन बाद।
-          - en: Viewing. No click needed! If that window is in your settings, a family that only saw your ad, and booked within a day, counts for Meta. Even if a Google ad brought them back.
-            hi: देखने के। क्लिक ज़रूरी नहीं! अगर यह अवधि आपकी सेटिंग में है, तो जिस परिवार ने आपका विज्ञापन बस देखा, और एक दिन के अंदर बुकिंग कर ली, वह मेटा के खाते में गिना जाता है। भले ही उसे गूगल का विज्ञापन वापस लाया हो।
+          - en: Viewing. No click needed!
+            hi: देखने के। क्लिक ज़रूरी नहीं!
+      # The double count as a story, one step per line (was one long line under the quote).
+      - id: twice
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One family, two claims (example)", hi: "एक परिवार, दो दावे (उदाहरण)" }
+            steps:
+              - { icon: "brand:meta", title: { en: "Sees your Meta ad", hi: "मेटा पर विज्ञापन देखा" }, note: { en: "Scrolls past, no click", hi: "आगे बढ़ गए, क्लिक नहीं" }, line: 0 }
+              - { icon: "brand:google_ads", title: { en: "Clicks a Google ad", hi: "गूगल का विज्ञापन क्लिक किया" }, note: { en: "That evening", hi: "उसी शाम" }, line: 1 }
+              - { icon: receipt, title: { en: "Books once", hi: "बुकिंग एक बार" }, note: { en: "One paid order", hi: "एक ही ऑर्डर" }, line: 1 }
+              - { icon: users, title: { en: "Two claims", hi: "दो दावे" }, note: { en: "Meta: 1. Google: 1", hi: "मेटा: 1। गूगल: 1" }, best: true, line: 2 }
+            source: "Example. The window: Meta for Developers, Ads Action Stats (1d_view)"
+        say:
+          - en: Picture one family. They see your Meta ad, and scroll past.
+            hi: एक परिवार की सोचिए। वे मेटा पर आपका विज्ञापन देखते हैं, और आगे बढ़ जाते हैं।
+          - en: That evening, a Google ad brings them back, and they book.
+            hi: उसी शाम गूगल का एक विज्ञापन उन्हें वापस लाता है, और वे बुकिंग कर लेते हैं।
+          - en: If that window is in your settings, Meta counts the booking. Google counts it too. One family, two claims.
+            hi: अगर यह अवधि आपकी सेटिंग में है, तो मेटा यह बुकिंग अपने खाते में गिनता है। गूगल भी गिनता है। एक परिवार, दो दावे।
       - id: priya
         type: motion
         motion:

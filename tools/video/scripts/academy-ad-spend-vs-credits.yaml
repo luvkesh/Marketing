@@ -8,6 +8,7 @@ summary:
   en: "Your ad money goes to Google and Meta; AutoGrow X adds nothing to it. Your credits pay for work: posts, pictures, plans and answers. Learn what each meter buys, ask AI for two lists instead of one total, and see where each is counted: Budgets and Money for ad spend, Plan & usage for credits, and the safety limits on what the AI itself may cost."
   hi: "आपका विज्ञापन का पैसा गूगल और मेटा को जाता है; AutoGrow X उसमें कुछ नहीं जोड़ता। आपके क्रेडिट काम के लिए हैं: पोस्ट, तस्वीरें, योजनाएँ और जवाब। सीखिए कि हर मीटर क्या ख़रीदता है, AI से एक जोड़ की जगह दो लिस्ट माँगिए, और देखिए कि हर एक कहाँ गिना जाता है: विज्ञापन का ख़र्च Budgets और Money पर, क्रेडिट Plan & usage पर, और AI के अपने ख़र्च की सुरक्षा सीमाएँ।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-paid-ads
 music: bright
 narrator: aoede
@@ -100,22 +101,35 @@ chapters:
         motion:
           template: stat
           data:
-            kicker: { en: "The Growth plan (Sunrise's plan in this story)", hi: "Growth प्लान (इस कहानी में Sunrise का प्लान)" }
+            kicker: { en: "Sunrise's plan: Growth", hi: "Sunrise का प्लान: Growth" }
             title: { en: "Credits each month", hi: "हर महीने के क्रेडिट" }
             value: 6500
-            label: { en: "₹5,999 a month before GST: a finished post is about ₹55", hi: "GST से पहले ₹5,999 महीना: एक तैयार पोस्ट क़रीब ₹55 की" }
-            accent: { en: "about ₹55", hi: "क़रीब ₹55" }
-            source: "AutoGrow X pricing page. ₹55 = ₹5,999 ÷ 6,500 × 60"
+            label: { en: "for ₹5,999 a month before GST: under ₹1 a credit", hi: "GST से पहले ₹5,999 महीने में: एक क्रेडिट ₹1 से भी कम का" }
+            accent: { en: "under ₹1 a credit", hi: "₹1 से भी कम का" }
+            source: "AutoGrow X pricing page. ₹5,999 ÷ 6,500 = ₹0.92"
             line: 0
-            bars:
-              - { label: { en: "A finished post", hi: "एक तैयार पोस्ट" }, value: 60, text: { en: "60 credits", hi: "60 क्रेडिट" }, best: true, line: 1 }
-              - { label: { en: "A picture", hi: "एक तस्वीर" }, value: 20, text: { en: "20 credits", hi: "20 क्रेडिट" }, line: 1 }
-              - { label: { en: "A question to the assistant", hi: "असिस्टेंट से एक सवाल" }, value: 10, text: { en: "10 credits", hi: "10 क्रेडिट" }, line: 1 }
-              - { label: { en: "Publishing, reading results", hi: "पब्लिश करना, नतीजे पढ़ना" }, value: 0, text: { en: "free", hi: "मुफ़्त" }, line: 2 }
         say:
           - en: Sunrise Holidays is on the Growth plan. Six thousand five hundred credits a month, for about six thousand rupees before GST. So one credit costs under a rupee.
             hi: Sunrise Holidays Growth प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, GST से पहले क़रीब छह हज़ार रुपये में। यानी एक क्रेडिट एक रुपये से भी कम का।
             speak: { hi: "सनराइज़ हॉलिडेज़ ग्रोथ प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, जी एस टी से पहले क़रीब छह हज़ार रुपये में। यानी एक क्रेडिट एक रुपये से भी कम का।" }
+      # What the credits buy, in its own scene so it also fits the vertical film.
+      - id: what-costs
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "On the Growth plan", hi: "Growth प्लान पर" }
+            title: { en: "A finished post costs", hi: "एक तैयार पोस्ट की क़ीमत" }
+            value: 60
+            label: { en: "credits, about ₹55", hi: "क्रेडिट, यानी क़रीब ₹55" }
+            accent: { en: "about ₹55", hi: "क़रीब ₹55" }
+            source: "AutoGrow X pricing page. ₹55 = ₹5,999 ÷ 6,500 × 60"
+            line: 0
+            bars:
+              - { label: { en: "A picture", hi: "एक तस्वीर" }, value: 20, text: { en: "20 credits", hi: "20 क्रेडिट" } }
+              - { label: { en: "A question to the assistant", hi: "असिस्टेंट से एक सवाल" }, value: 10, text: { en: "10 credits", hi: "10 क्रेडिट" } }
+              - { label: { en: "Publishing, reading results", hi: "पब्लिश करना, नतीजे पढ़ना" }, value: 0, text: { en: "free", hi: "मुफ़्त" }, line: 1 }
+        say:
           - en: A finished post costs sixty credits, about fifty five rupees. A picture, twenty credits. A question to the assistant, ten.
             hi: एक तैयार पोस्ट साठ क्रेडिट की है, यानी क़रीब पचपन रुपये। एक तस्वीर, बीस क्रेडिट। असिस्टेंट से एक सवाल, दस।
           - en: Publishing, and reading your results, are free. And work that fails gives its credits back.

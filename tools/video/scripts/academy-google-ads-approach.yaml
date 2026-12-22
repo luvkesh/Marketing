@@ -8,6 +8,7 @@ summary:
   en: "Google asks for your goal before any setting. Learn its main campaign types in plain words, brief AI for one recommended type with the number that will judge it, check the answer, and see where the approach goes on the Ads page in AutoGrow X."
   hi: "गूगल किसी भी सेटिंग से पहले आपका लक्ष्य पूछता है। उसके मुख्य कैंपेन टाइप सीधे शब्दों में समझिए, AI से एक सुझाया हुआ टाइप और उसे परखने वाला आँकड़ा माँगिए, जवाब जाँचिए, और देखिए कि AutoGrow X के Ads पेज पर यह तरीक़ा कहाँ जाता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-paid-ads
 music: bright
 narrator: aoede

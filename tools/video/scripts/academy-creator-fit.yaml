@@ -8,6 +8,7 @@ summary:
   en: "Why the biggest creator is rarely the right one, the three things that make a creator fit, how to ask AI for a creator profile tied to your goal, and how the Creators page in AutoGrow X scores fit by a fixed rule and shows its working."
   hi: "सबसे बड़ा क्रिएटर अक्सर सही क्यों नहीं होता, वे तीन बातें जो क्रिएटर को सही बनाती हैं, AI से अपने लक्ष्य के हिसाब से क्रिएटर की प्रोफ़ाइल कैसे माँगें, और AutoGrow X का Creators पेज फ़िट को एक तय नियम से कैसे गिनता है और अपना हिसाब कैसे दिखाता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-creators
 music: upbeat
 narrator: bella

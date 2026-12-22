@@ -9,6 +9,7 @@ summary:
   en: "A fit score can read 100 while part of it could not be checked. Learn to read the proof behind each creator on the Creators page in AutoGrow X, write a shortlist rule, ask AI what proof to request, and shortlist only what is checked or proven."
   hi: "फ़िट स्कोर 100 दिख सकता है, जबकि उसका एक हिस्सा जाँचा ही नहीं जा सका। AutoGrow X के Creators पेज पर हर क्रिएटर के पीछे का सबूत पढ़ना सीखिए, शॉर्टलिस्ट का नियम लिखिए, AI से पूछिए कि कौन-सा सबूत माँगें, और वही शॉर्टलिस्ट कीजिए जो जाँचा या साबित हो चुका है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-creators
 music: bright
 narrator: fenrir

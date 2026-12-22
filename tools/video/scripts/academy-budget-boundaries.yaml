@@ -8,6 +8,7 @@ summary:
   en: "A daily ad budget is an average, not a wall: Google itself may spend up to twice it in a day. Learn the three parts of a real spending boundary, why a limit typed into a chat is only a request, and how hard budgets in AutoGrow X are checked by code, never by the AI: money is set aside before a campaign runs, and a campaign is paused when reported spend reaches the limit."
   hi: "विज्ञापन का रोज़ का बजट एक औसत है, दीवार नहीं: गूगल ख़ुद एक दिन में उसका दोगुना तक ख़र्च कर सकता है। ख़र्च की असली सीमा के तीन हिस्से सीखिए, समझिए कि चैट में लिखी सीमा सिर्फ़ एक गुज़ारिश क्यों है, और देखिए कि AutoGrow X में पक्के बजट को कोड जाँचता है, AI कभी नहीं: कैंपेन चलने से पहले पैसा अलग रखा जाता है, और जब बताया गया ख़र्च सीमा तक पहुँचता है तो कैंपेन रोक दिया जाता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-paid-ads
 music: upbeat
 narrator: fenrir
@@ -36,12 +37,28 @@ chapters:
               - { x: { en: "Fri", hi: "शुक्र" }, y: 900, label: { en: "₹900", hi: "₹900" } }
               - { x: { en: "Sat", hi: "शनि" }, y: 700, label: { en: "₹700", hi: "₹700" } }
               - { x: { en: "Sun", hi: "रवि" }, y: 1000, label: { en: "₹1,000", hi: "₹1,000" } }
-            highlight: { index: 3, text: { en: "Up to twice the daily budget", hi: "रोज़ के बजट का दोगुना तक" }, line: 0 }
+            highlight: { index: 3, text: { en: "2× the daily budget", hi: "रोज़ के बजट का दोगुना तक" }, line: 0 }
             source: "Rule: Google Ads Help, About overdelivery and your average daily budget. The daily amounts are an example."
             line: 0
         say:
           - en: Set a Google campaign to a thousand rupees a day. On a busy day, Google may spend two thousand. That is Google's own rule. Up to twice your average daily budget.
             hi: गूगल के किसी कैंपेन का बजट हज़ार रुपये रोज़ रखिए। जिस दिन ज़्यादा लोग खोज रहे हों, उस दिन गूगल दो हज़ार ख़र्च कर सकता है। यह गूगल का अपना नियम है। आपके औसत रोज़ के बजट का दोगुना तक।
+      # The monthly side of the same rule, as a number (was one long line under the chart).
+      - id: average
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Google's own rule", hi: "गूगल का अपना नियम" }
+            title: { en: "Over a month, Google may spend up to", hi: "महीने भर में गूगल इतना तक ख़र्च कर सकता है" }
+            value: 30.4
+            decimals: 1
+            suffix: { en: "×", hi: "×" }
+            label: { en: "your daily budget, and no more. An average, not a wall", hi: "आपके रोज़ के बजट का, इससे ज़्यादा नहीं। यह औसत है, दीवार नहीं" }
+            accent: { en: "not a wall", hi: "दीवार नहीं" }
+            source: "Google Ads Help, About overdelivery and your average daily budget"
+            line: 0
+        say:
           - en: Over a month it evens out, to no more than thirty point four times the daily figure. So a daily budget is an average. It is not a wall!
             hi: महीने भर में हिसाब बराबर हो जाता है, रोज़ के बजट के तीस पॉइंट चार गुना से ज़्यादा नहीं। यानी रोज़ का बजट एक औसत है। दीवार नहीं!
       - id: priya

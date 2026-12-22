@@ -8,6 +8,7 @@ summary:
   en: "Google's optimization score can reach 100% by dismissing every recommendation, so it cannot tell you if a campaign is healthy. Learn the four questions that can, how to ask AI for a diagnosis that admits its gaps, and where AutoGrow X shows settling in, final and estimated spend, your yardstick and spend checks."
   hi: "गूगल का ऑप्टिमाइज़ेशन स्कोर हर सुझाव ठुकराकर भी 100% हो सकता है, इसलिए वह नहीं बता सकता कि कैंपेन सेहतमंद है या नहीं। वे चार सवाल सीखिए जो यह बताते हैं, AI से ऐसी जाँच कैसे माँगें जो अपनी कमियाँ भी माने, और AutoGrow X कहाँ दिखाता है सेटलिंग इन, पक्का और अनुमानित ख़र्च, आपका पैमाना और स्पेंड चेक।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-paid-ads
 music: bright
 narrator: michael
@@ -53,9 +54,31 @@ chapters:
         say:
           - en: That is not a rumour. It is Google's own help page. Your account can reach an optimization score of one hundred percent by applying or dismissing all recommendations.
             hi: यह कोई अफ़वाह नहीं है। यह गूगल का अपना हेल्प पेज है। सभी सुझावों को लागू करके या ख़ारिज करके आपका अकाउंट सौ प्रतिशत ऑप्टिमाइज़ेशन स्कोर तक पहुँच सकता है।
-          - en: Google calls the score an estimate of how well your account is set to perform. It does not say whether you are getting the bookings you paid for.
-            hi: गूगल इस स्कोर को एक अनुमान कहता है, कि आपका अकाउंट अच्छा चलने के लिए कितना तैयार है। यह नहीं बताता कि आपको वे बुकिंग मिल रही हैं या नहीं, जिनके लिए आपने पैसे दिए।
+      # What the score measures against what the owner needs (was one long line under the quote).
+      - id: score-says
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "What the score can tell you", hi: "स्कोर आपको क्या बता सकता है" }
+            left:
+              label: { en: "The score says", hi: "स्कोर बताता है" }
+              text: { en: "How well your account is set to perform", hi: "अकाउंट अच्छा चलने के लिए कितना तैयार है" }
+              note: { en: "Google's own word for it: an estimate", hi: "गूगल का अपना शब्द: अनुमान" }
+              line: 0
+            right:
+              label: { en: "You need to know", hi: "आपको जानना है" }
+              text: { en: "Am I getting the bookings I paid for?", hi: "जिन बुकिंग के पैसे दिए, वे मिल रही हैं?" }
+              note: { en: "The score does not say", hi: "यह स्कोर नहीं बताता" }
+              line: 1
+            verdict: { text: { en: "Settings are not bookings.", hi: "सेटिंग, बुकिंग नहीं होतीं।" }, line: 1 }
+            source: "Google Ads Help, About optimization score"
+        say:
+          - en: Google calls the score an estimate of how well your account is set to perform.
+            hi: गूगल इस स्कोर को एक अनुमान कहता है, कि आपका अकाउंट अच्छा चलने के लिए कितना तैयार है।
             say_as: { estimate: noun }
+          - en: It does not say whether you are getting the bookings you paid for.
+            hi: यह नहीं बताता कि आपको वे बुकिंग मिल रही हैं या नहीं, जिनके लिए आपने पैसे दिए।
 
   - id: concept
     title: { en: "Health means on track for your goal", hi: "सेहत यानी लक्ष्य की राह पर होना" }

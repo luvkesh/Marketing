@@ -8,6 +8,7 @@ summary:
   en: "The aim you pick is an instruction the ad platform follows exactly. Turn a business goal into a six-part Meta brief with AI, check that the aim, the people and the yardstick match, and see where each part goes in a campaign draft on the Ads page in AutoGrow X."
   hi: "आप जो मक़सद चुनते हैं, वह एक हिदायत है जिसे विज्ञापन प्लैटफ़ॉर्म हूबहू मानता है। AI के साथ अपने बिज़नेस के लक्ष्य को छह हिस्सों वाले मेटा ब्रीफ़ में बदलिए, जाँचिए कि मक़सद, लोग और पैमाना आपस में मेल खाते हैं, और देखिए कि AutoGrow X के Ads पेज पर कैंपेन ड्राफ़्ट में हर हिस्सा कहाँ जाता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-paid-ads
 music: upbeat
 narrator: heart
@@ -52,8 +53,27 @@ chapters:
         say:
           - en: If that choice sounds confusing, you are in good company. Meta itself wrote, advertiser confusion around objectives has been a noted pain point.
             hi: अगर यह चुनाव उलझाने वाला लगे, तो आप अकेले नहीं हैं। मेटा ने ख़ुद लिखा था, ऑब्जेक्टिव को लेकर विज्ञापन देने वालों की उलझन एक जानी-पहचानी परेशानी रही है।
-          - en: Back then, Meta offered eleven objectives. It announced it would merge them into six. Those six are the crowds you choose from today.
-            hi: उस समय मेटा के पास ग्यारह ऑब्जेक्टिव थे। उसने एलान किया कि इन्हें मिलाकर छह कर दिया जाएगा। आज आप उन्हीं छह तरह की भीड़ में से चुनते हैं।
+      # The merge as a number, shown as it is said (was one long line under the quote).
+      - id: eleven-to-six
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Meta for Developers, 21 December 2021", hi: "Meta for Developers, 21 दिसंबर 2021" }
+            title: { en: "Objectives Meta lets you choose from", hi: "मेटा के ऑब्जेक्टिव, जिनमें से आप चुनते हैं" }
+            value: 6
+            label: { en: "down from 11: the six crowds you choose from today", hi: "पहले 11 थे: आज की छह तरह की भीड़ यही हैं" }
+            accent: { en: "six crowds", hi: "छह तरह की भीड़" }
+            source: "Meta for Developers blog, 21 Dec 2021"
+            line: 1
+            bars:
+              - { label: { en: "Before", hi: "पहले" }, value: 11, text: { en: "11 objectives", hi: "11 ऑब्जेक्टिव" }, line: 0 }
+              - { label: { en: "Today", hi: "आज" }, value: 6, text: { en: "6", hi: "6" }, best: true, line: 1 }
+        say:
+          - en: Back then, Meta offered eleven objectives.
+            hi: उस समय मेटा के पास ग्यारह ऑब्जेक्टिव थे।
+          - en: It announced it would merge them into six. Those six are the crowds you choose from today.
+            hi: उसने एलान किया कि इन्हें मिलाकर छह कर दिया जाएगा। आज आप उन्हीं छह तरह की भीड़ में से चुनते हैं।
       - id: priya
         type: motion
         motion:
@@ -289,8 +309,22 @@ chapters:
         say:
           - en: So your brief maps straight onto the form. Result, people, money and dates, idea, yardstick.
             hi: तो आपका ब्रीफ़ सीधे फ़ॉर्म पर बैठ जाता है। नतीजा, लोग, पैसा और तारीख़ें, आइडिया, पैमाना।
-          - en: You will know the brief worked when the draft fills in without a single question. And later, when cost per click meets what you expected, and enquiries from Pune and Mumbai start to arrive.
-            hi: आपको पता चलेगा कि ब्रीफ़ काम आया, जब ड्राफ़्ट बिना एक भी सवाल के भर जाए। और बाद में, जब हर क्लिक की क़ीमत आपकी उम्मीद पर खरी उतरे, और पुणे और मुंबई से पूछताछ आने लगे।
+      # The proof the brief worked, one tick per clause (was one long line under the flow).
+      - id: worked
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "The brief worked when", hi: "ब्रीफ़ काम आया, जब" }
+            items:
+              - { icon: badge-check, text: { en: "The draft fills in without a single question", hi: "ड्राफ़्ट बिना एक भी सवाल के भर जाए" }, accent: { en: "without a single question", hi: "बिना एक भी सवाल के" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "Cost per click meets what you expected", hi: "हर क्लिक की क़ीमत उम्मीद पर खरी उतरे" }, tone: do, line: 1 }
+              - { icon: message-circle, text: { en: "Enquiries arrive from Pune and Mumbai", hi: "पुणे और मुंबई से पूछताछ आने लगे" }, accent: { en: "Pune and Mumbai", hi: "पुणे और मुंबई" }, tone: do, line: 1 }
+        say:
+          - en: You will know the brief worked when the draft fills in without a single question.
+            hi: आपको पता चलेगा कि ब्रीफ़ काम आया, जब ड्राफ़्ट बिना एक भी सवाल के भर जाए।
+          - en: And later, when cost per click meets what you expected, and enquiries from Pune and Mumbai start to arrive.
+            hi: और बाद में, जब हर क्लिक की क़ीमत आपकी उम्मीद पर खरी उतरे, और पुणे और मुंबई से पूछताछ आने लगे।
       - id: next
         type: motion
         motion:

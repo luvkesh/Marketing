@@ -5,7 +5,7 @@ import { Art } from "@/components/art";
 import { ChangeBadge } from "@/components/change-badge";
 import { formatDay } from "@/lib/budgets";
 import { type Drops, channelLabel, dropHref, dropMark, dropNote, dropsHeading } from "@/lib/drops";
-import { formatMetric } from "@/lib/metrics";
+import { usualLine } from "@/lib/metrics";
 import { kpiName } from "@/lib/kpi-names";
 
 /**
@@ -100,9 +100,7 @@ function dropRows(org: string, brand: string, found: Drops, days: Drops["unusual
             </span>
             <span className="mos-drop-note">
               Unusually {u.direction === "down" ? "low" : "high"} on {formatDay(u.day)}:{" "}
-              {formatMetric(u.value, u.unit, u.currency ?? null)}, usually{" "}
-              {formatMetric(u.expected_low, u.unit, u.currency ?? null)} to{" "}
-              {formatMetric(u.expected_high, u.unit, u.currency ?? null)}
+              {usualLine(u)}
             </span>
           </span>
           <span className="mos-drop-go">

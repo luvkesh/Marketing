@@ -7,7 +7,7 @@ import type { Schemas } from "@mos/api-client";
 
 import { formatMinor, moneyLocale } from "./money";
 import { MODELS } from "./sales";
-import { count } from "@/lib/numbers";
+import { count, countOf } from "@/lib/numbers";
 
 export type Commercial = Schemas["CommercialOut"];
 /** The MetricValue fields the page reads (the generated type, loosened for what `data` returns). */
@@ -110,5 +110,5 @@ export function customersLine(c: Commercial["customers"]): string {
   // No orders at all: missing, not "0 new, 0 returning".
   if (c.new + c.returning + c.orders_without_customer === 0) return "not known, no orders in these days";
   const base = `${count(c.new)} new, ${count(c.returning)} returning`;
-  return c.orders_without_customer ? `${base}; ${count(c.orders_without_customer)} orders name no customer` : base;
+  return c.orders_without_customer ? `${base}; ${countOf(c.orders_without_customer, "order")} ${c.orders_without_customer === 1 ? "names" : "name"} no customer` : base;
 }

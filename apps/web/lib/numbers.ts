@@ -23,3 +23,6 @@ export const countLocale = (): string => kept().locale;
 
 /** 100000 → "1,00,000" in India, "100,000" elsewhere. */
 export const count = (n: number): string => n.toLocaleString(countLocale());
+
+/** 1 → "1 order", 3 → "3 orders"; the plural is the word plus "s" unless given. */
+export const countOf = (n: number, one: string, many = `${one}s`): string => `${count(n)} ${n === 1 ? one : many}`;

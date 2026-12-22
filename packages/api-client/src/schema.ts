@@ -33938,6 +33938,11 @@ export interface components {
             /** Made At */
             made_at: string | null;
             /**
+             * Seconds
+             * @description What the shots add up to.
+             */
+            seconds: number;
+            /**
              * Status
              * @enum {string}
              */

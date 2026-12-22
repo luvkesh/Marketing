@@ -459,6 +459,8 @@ async def test_a_plan_is_checked_priced_and_only_made_when_nothing_blocks(
     assert [(str(e.entity_id), e.data) for e in events] == [(out["id"], {"run": 1})]
     listed = (await t.call("viewer", "GET", "/video-projects")).json()
     assert [p["id"] for p in listed] == [out["id"]]
+    # The list says how long the video runs, as its own page does, beside what was asked.
+    assert (listed[0]["seconds"], listed[0]["target_seconds"]) == (made["seconds"], 13)
     assert (await t.call("viewer", "GET", f"/video-projects/{uuid7()}")).status_code == 404
 
 

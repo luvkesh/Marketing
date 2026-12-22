@@ -69,9 +69,18 @@ const NEEDS_A_CHANGE: Record<string, string> = {
   post_review: "Channel post needs a change",
 };
 
-/** A post's stage in words; `checksFailed` says its waiting version did not pass the checks. */
-export function autoStage(stage: string, checksFailed = false): { label: string; tone: Tone; step: number } {
+/**
+ * A post's stage in words; `checksFailed` says its waiting version did not pass the checks,
+ * and `posted` is what Publishing says about an approved post once it is scheduled or out
+ * (`postMarks` in lib/publishing), so a scheduled post no longer reads "Ready to schedule".
+ */
+export function autoStage(
+  stage: string,
+  checksFailed = false,
+  posted?: { label: string; tone: Tone },
+): { label: string; tone: Tone; step: number } {
   const known = AUTO_STAGE[stage] ?? { label: stage, tone: "neutral" as const, step: 0 };
+  if (stage === "ready" && posted) return { ...known, ...posted };
   const change = checksFailed ? NEEDS_A_CHANGE[stage] : undefined;
   return change ? { ...known, label: change, tone: "danger" } : known;
 }

@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
 import { autoStage } from "@/lib/inspirations";
+import { postMarks } from "@/lib/publishing";
 import { plainZone } from "@/lib/sites";
-import { plainFieldNames, qaStanding, versionBadge } from "@/lib/studio";
+import { plainFieldNames, qaStanding, versionBadge, versionListBadge } from "@/lib/studio";
 
 describe("a version's standing with its checks (bug sweep)", () => {
   const at = (minute: number) => `2026-12-20T10:${String(minute).padStart(2, "0")}:00Z`;
@@ -77,5 +78,28 @@ describe("a post the AI team makes whose waiting version did not pass its checks
     // Only a version waiting for a yes can fail its checks.
     expect(autoStage("content_writing", true)).toEqual({ label: "AI is writing", tone: "info", step: 2 });
     expect(autoStage("somewhere_new")).toEqual({ label: "somewhere_new", tone: "neutral", step: 0 });
+  });
+});
+
+describe("an approved post that is already in Publishing", () => {
+  it("says what Publishing says, not that it is ready to schedule", () => {
+    const marks = postMarks([
+      { calendar_entry_id: "e1", status: "awaiting_person" },
+      { calendar_entry_id: "e2", status: "cancelled" },
+    ]);
+    expect(autoStage("ready", false, marks.get("e1"))).toEqual({ label: "To post by hand", tone: "warning", step: 5 });
+    // A cancelled post is ready to schedule again.
+    expect(autoStage("ready", false, marks.get("e2"))).toEqual({ label: "Ready to schedule", tone: "success", step: 5 });
+    // An older post of the same calendar entry says nothing about a version still being made.
+    expect(autoStage("post_review", false, marks.get("e1")).label).toBe("Channel post to approve");
+  });
+});
+
+describe("the open version in the list of versions", () => {
+  it("agrees with the page's header about its checks", () => {
+    expect(versionListBadge("in_qa", "passed")).toEqual({ label: "Checks passed", tone: "info" });
+    expect(versionListBadge("in_qa", "failed")).toEqual({ label: "Did not pass", tone: "danger" });
+    expect(versionListBadge("in_qa", "pending").label).toBe("Being checked");
+    expect(versionListBadge("approved", "passed").label).toBe(versionBadge("approved", "passed").label);
   });
 });

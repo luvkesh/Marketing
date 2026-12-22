@@ -55511,6 +55511,11 @@
             ],
             "title": "Made At"
           },
+          "seconds": {
+            "description": "What the shots add up to.",
+            "title": "Seconds",
+            "type": "number"
+          },
           "status": {
             "enum": [
               "draft",
@@ -55536,6 +55541,7 @@
           "title",
           "status",
           "target_seconds",
+          "seconds",
           "formats",
           "created_at",
           "made_at"

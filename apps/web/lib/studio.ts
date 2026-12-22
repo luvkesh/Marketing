@@ -191,6 +191,16 @@ export function versionBadge(status: string, standing: "pending" | "passed" | "f
   return { label: STATUS_LABEL[status] ?? status, tone: CONTENT_TONE[status] ?? "neutral" };
 }
 
+/** The same in the short list of versions, for the version whose checks the page has read. */
+export function versionListBadge(
+  status: string,
+  standing: "pending" | "passed" | "failed",
+): { label: string; tone: Tone } {
+  if (status === "in_qa" && standing === "failed") return { label: "Did not pass", tone: "danger" };
+  if (status === "in_qa" && standing === "passed") return { label: "Checks passed", tone: "info" };
+  return { label: STATUS_LABEL[status] ?? status, tone: CONTENT_TONE[status] ?? "neutral" };
+}
+
 /** What the Decision card says on a version that did not pass its checks. */
 export const FAILED_CHECKS_NOTE =
   "It did not pass the checks, so it cannot be approved. See what the checks found, then make a new version with the changes.";

@@ -60,7 +60,7 @@ export default async function AssetLibrary({
   const status = pick(search.status, ["active", "archived"] as const) ?? "active";
   const client = await api(base);
   // Video jobs: shown only where video generation is turned on (the list answers either way).
-  const [assets, jobs, me] = await Promise.all([
+  const [assets, jobs, me, prices] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
         params: {
@@ -75,7 +75,18 @@ export default async function AssetLibrary({
       })
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/photo-shoots/looks", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => data(r)),
   ]);
+  // What a short video costs here, from the price of the video service in use (it differs
+  // between services, so the page never states a fixed price).
+  const videoPrice =
+    prices.video_cost_nanos != null && prices.currency
+      ? ` (about ${formatNanos(prices.video_cost_nanos, prices.currency)} for ${prices.video_seconds} seconds at 720p)`
+      : "";
   // Uploading and making pictures is for roles that write content.
   const canWrite = can(roleIn(me, org), "creative.write");
   const filtered = Boolean(q || kind || licence || status !== "active");
@@ -335,8 +346,7 @@ export default async function AssetLibrary({
             <h2 className="mb-1 font-medium">Make a short video</h2>
             <p className="mb-4 text-[13px] text-fg-muted">
               A 5 or 9 second clip, made in a few minutes and checked like an upload. It is charged per second only once
-              it is made (about $7.50 for 5 seconds at 720p, half that at 540p) and counts toward your AI spending
-              limit.
+              it is made{videoPrice} and counts toward your AI spending limit.
             </p>
             <ActionForm action={generateVideo.bind(null, org, brand)} submitLabel="Make video" pendingLabel="Starting…">
               <Field id="vid-title" label="Title">

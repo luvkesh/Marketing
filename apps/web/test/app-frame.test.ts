@@ -58,7 +58,14 @@ describe("the app frame", () => {
   });
 
   it("draws one clear focus ring in the top bar and the menu", () => {
-    expect(read("../../packages/ui/src/styles.css")).toMatch(/\.mos-bar :focus-visible \{\s*outline: 2px solid var\(--mos-focus\)/);
+    expect(read("../../packages/ui/src/styles.css")).toMatch(
+      /\.mos-bar :focus-visible:not\(input\):not\(textarea\) \{\s*outline: 2px solid var\(--mos-focus\)/,
+    );
+  });
+
+  it("draws no ring around the search box inside the search panel (no box in a box)", () => {
+    // The search box draws no outline of its own, and the bar's ring leaves text boxes out.
+    expect(read("components/command-palette.tsx")).toContain('className="w-full bg-transparent text-sm outline-none"');
   });
 
   it("has every word of the search box, the account menu and the menu button in Hindi", () => {

@@ -30,6 +30,7 @@ export const hi: Record<MessageKey, string> = {
   "shell.ask.close": "पूछें बंद करें",
   "shell.pause.status": "रोक की स्थिति: {status}",
   "shell.account": "आपका अकाउंट",
+  "shell.role": "भूमिका",
   "shell.switch_business": "दूसरा व्यवसाय खोलें",
   "shell.no_businesses": "अभी कोई व्यवसाय नहीं",
   "shell.signed_out": "साइन आउट है · फिर से साइन इन करें",

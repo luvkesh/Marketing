@@ -342,8 +342,10 @@ em.mos-premium {
   box-shadow: var(--mos-liquid-shine);
 }
 /* One clear focus ring for everything in the bars (links, menu groups, buttons), in both themes:
-   the Button's soft ring alone is too faint on a frosted dark bar. Unlayered, so it wins. */
-.mos-bar :focus-visible {
+   the Button's soft ring alone is too faint on a frosted dark bar. Unlayered, so it wins.
+   Text boxes keep their own look: the search box sits inside the rounded search panel, and a
+   ring around it would draw a box inside that box. */
+.mos-bar :focus-visible:not(input):not(textarea) {
   outline: 2px solid var(--mos-focus);
   outline-offset: 2px;
 }

@@ -85,6 +85,8 @@ export function switchTargets(
 /** The account menu's words, in the person's language. */
 export interface AccountLabels {
   yourAccount: string;
+  /** "Role", before the person's role in this business. */
+  role: string;
   switchBusiness: string;
   noBusinesses: string;
   signedOut: string;
@@ -358,7 +360,9 @@ export function AppShell({
                     <span className="block truncate text-fg" title={email}>
                       {email}
                     </span>
-                    <span className="block">Role: {roleName}</span>
+                    <span className="block">
+                      {labels.account.role}: {roleName}
+                    </span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{labels.theme.label}</DropdownMenuLabel>

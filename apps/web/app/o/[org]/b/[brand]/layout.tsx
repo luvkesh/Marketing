@@ -160,6 +160,7 @@ export default async function BrandShell({
         menu: { narrow: t("shell.menu.narrow"), widen: t("shell.menu.widen") },
         account: {
           yourAccount: t("shell.account"),
+          role: t("shell.role"),
           switchBusiness: t("shell.switch_business"),
           noBusinesses: t("shell.no_businesses"),
           signedOut: t("shell.signed_out"),

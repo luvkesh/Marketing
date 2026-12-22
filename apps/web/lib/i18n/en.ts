@@ -28,6 +28,7 @@ export const en = {
   "shell.ask.close": "Close Ask",
   "shell.pause.status": "Pause status: {status}",
   "shell.account": "Your account",
+  "shell.role": "Role",
   "shell.switch_business": "Switch business",
   "shell.no_businesses": "No businesses yet",
   "shell.signed_out": "Signed out · sign in again",

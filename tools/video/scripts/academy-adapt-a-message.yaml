@@ -8,6 +8,7 @@ summary:
   en: "Word for word, “this package is a steal” becomes theft in Hindi. What must never change in another language, how to brief the AI translator through your tone of voice, and the checks AutoGrow X runs before anyone can approve a version."
   hi: "शब्दशः अनुवाद में “this package is a steal” हिंदी में चोरी बन जाता है। दूसरी भाषा में क्या कभी नहीं बदलना चाहिए, Tone of voice के ज़रिए AI अनुवादक को कैसे ब्रीफ़ करें, और वे जाँचें जो AutoGrow X किसी वर्ज़न की मंज़ूरी से पहले करता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-language-versions
 music: bright
 narrator: michael
@@ -126,7 +127,7 @@ chapters:
             hi: तो क्या बदल सकता है? मुहावरे, शब्दों का क्रम और रोज़ के शब्द। यहीं वर्ज़न में जान आती है।
           - en: What never changes? Prices, numbers and dates. Forty thousand rupees stays forty thousand. The fifteenth of April stays the fifteenth.
             hi: क्या कभी नहीं बदलता? दाम, आँकड़े और तारीख़ें। चालीस हज़ार रुपये, चालीस हज़ार ही रहते हैं। पंद्रह अप्रैल, पंद्रह अप्रैल ही रहती है।
-          - en: Brand and product names stay as written.
+          - en: Brand names and product names stay exactly as written.
             hi: ब्रांड और प्रोडक्ट के नाम जैसे लिखे हैं, वैसे ही रहते हैं।
           - en: And no new promise sneaks in. The AI translator in AutoGrow X is told to add nothing and leave nothing out.
             hi: और कोई नया वादा चुपके से नहीं घुसता। AutoGrow X के AI अनुवादक को कहा गया है कि न कुछ जोड़े, न कुछ छोड़े।
@@ -144,15 +145,15 @@ chapters:
             lines:
               - { text: { en: "Not in a chat.", hi: "चैट में नहीं।" }, line: 0 }
               - { text: { en: "It reads your brand guidelines first.", hi: "वह पहले आपकी ब्रांड गाइडलाइन पढ़ता है।" }, small: true, line: 1 }
-              - { text: { en: "Your tone-of-voice note is the brief.", hi: "लहजे का आपका नोट ही ब्रीफ़ है।" }, accent: { en: the brief, hi: ब्रीफ़ }, line: 2 }
+              - { text: { en: "Tone of voice: that note is the brief.", hi: "लहजे का आपका नोट ही ब्रीफ़ है।" }, accent: { en: the brief, hi: ब्रीफ़ }, line: 2 }
         say:
           - en: So how do you brief the AI translator? Not in a chat. It takes no message from you.
             hi: तो AI अनुवादक को ब्रीफ़ कैसे करें? चैट में नहीं। वह आपसे कोई संदेश नहीं लेता।
             speak: { hi: "तो ए आई अनुवादक को ब्रीफ़ कैसे करें? चैट में नहीं। वह आपसे कोई संदेश नहीं लेता।" }
           - en: Before it writes, it reads your brand guidelines, starting with your tone of voice.
             hi: लिखने से पहले वह आपकी ब्रांड गाइडलाइन पढ़ता है, सबसे पहले आपका लहजा।
-          - en: So that note is your brief.
-            hi: तो वही नोट आपका ब्रीफ़ है।
+          - en: And that one note is your whole brief.
+            hi: और वही एक नोट आपका पूरा ब्रीफ़ है।
       - id: weak-strong
         type: motion
         motion:

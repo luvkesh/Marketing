@@ -8,6 +8,7 @@ summary:
   en: "Before one firm lost more than $460 million in 45 minutes, its own system sent 97 warning emails. What a pause in AutoGrow X stops, when to pull it, how to write the reason, how to review and lift it safely, and the emergency stop anyone on your team can use."
   hi: "एक कंपनी ने 45 मिनट में 46 करोड़ डॉलर से ज़्यादा गँवाए, और उससे पहले उसके अपने सिस्टम ने 97 चेतावनी ईमेल भेजे थे। AutoGrow X में पॉज़ क्या रोकता है, ब्रेक कब लगाएँ, वजह कैसे लिखें, जाँचकर पॉज़ सुरक्षित तरीक़े से कैसे हटाएँ, और वह इमरजेंसी स्टॉप जो आपकी टीम का कोई भी सदस्य दबा सकता है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: fenrir
@@ -35,7 +36,7 @@ chapters:
         say:
           - en: Ninety seven emails.
             hi: सत्तानवे ईमेल।
-          - en: That is how many warnings a trading firm's own system sent its staff, before the market opened on the first of August, twenty twelve.
+          - en: That is how many warnings a trading firm's own system sent its staff, before the market opened, one morning in August twenty twelve.
             hi: एक अगस्त, दो हज़ार बारह को बाज़ार खुलने से पहले, एक ट्रेडिंग कंपनी के अपने सिस्टम ने अपने ही लोगों को इतनी चेतावनियाँ भेजी थीं।
           - en: Nobody acted on them in time.
             hi: समय रहते किसी ने कुछ नहीं किया।

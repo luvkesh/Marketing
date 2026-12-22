@@ -8,6 +8,7 @@ summary:
   en: "A customer asks a price at 10:40 pm and you are asleep. The five levels of AI permissions in AutoGrow X, shown on one real helper, the WhatsApp sales assistant: what counts as routine, what always comes to you, and how to raise one level for one kind of work."
   hi: "रात 10:40 पर एक ग्राहक दाम पूछता है, और आप सो रहे हैं। AutoGrow X की AI permissions के पाँच लेवल, एक असली हेल्पर, WhatsApp sales assistant पर: रोज़ का काम क्या है, क्या हमेशा आपके पास आता है, और सिर्फ़ एक तरह के काम के लिए एक लेवल कैसे बढ़ाएँ।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-whatsapp-assistant
 music: bright
 narrator: heart

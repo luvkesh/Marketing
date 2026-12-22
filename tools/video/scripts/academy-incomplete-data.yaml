@@ -8,6 +8,7 @@ summary:
   en: "In 2020 a spreadsheet ran out of rows and 15,841 cases dropped out of England's daily count. The three ways data lets you down, how AutoGrow X labels fresh, never synced and unavailable numbers, how to make any number show how it was worked out, and a send-off for finishing all 48 lessons."
   hi: "2020 में एक स्प्रेडशीट की लाइनें ख़त्म हो गईं, और इंग्लैंड की रोज़ की गिनती से 15,841 मामले छूट गए। डेटा किन तीन तरह से धोखा देता है, AutoGrow X ताज़ा, कभी सिंक न हुए और उपलब्ध न होने वाले आँकड़ों पर क्या लिखता है, किसी भी आँकड़े का हिसाब कैसे देखें, और सभी 48 पाठ पूरे करने पर एक विदाई।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-data-gaps
 music: upbeat
 narrator: bella
@@ -45,7 +46,7 @@ chapters:
         motion:
           template: stat
           data:
-            kicker: { en: "Public Health England · 25 September to 2 October 2020", hi: "पब्लिक हेल्थ इंग्लैंड · 25 सितंबर से 2 अक्टूबर 2020" }
+            kicker: { en: "England · 25 September to 2 October 2020", hi: "पब्लिक हेल्थ इंग्लैंड · 25 सितंबर से 2 अक्टूबर 2020" }
             title: { en: "The sheet was full. Nobody was told.", hi: "शीट भर चुकी थी। किसी को पता नहीं चला।" }
             value: 65536
             label: { en: "rows: all an old .XLS sheet can hold", hi: "लाइनें: पुरानी .XLS शीट में बस इतनी ही आती हैं" }
@@ -192,9 +193,9 @@ chapters:
           - en: And a note, May still change.
             hi: साथ में एक नोट, May still change।
             speak: { hi: "साथ में एक नोट, मे स्टिल चेंज।" }
-          - en: Press How it was worked out.
-            hi: How it was worked out दबाइए।
-            speak: { hi: "हाउ इट वॉज़ वर्क्ड आउट दबाइए।" }
+          - en: Now press the button below it, How it was worked out.
+            hi: अब उसके नीचे का बटन दबाइए, How it was worked out।
+            speak: { hi: "अब उसके नीचे का बटन दबाइए, हाउ इट वॉज़ वर्क्ड आउट।" }
           - en: The formula. The numbers it used.
             hi: फ़ॉर्मूला। और जिन आँकड़ों से यह बना।
             say_as: { used: verb }

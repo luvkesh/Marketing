@@ -8,6 +8,7 @@ summary:
   en: "Three enquiries arrive from Dubai, asking for a price in dirhams. What a market is in AutoGrow X, the three facts your AI team is told about it, and why the dirham price must come from a statement you approved, never from a conversion."
   hi: "दुबई से तीन पूछताछ आती हैं, और तीनों दिरहम में दाम पूछती हैं। AutoGrow X में बाज़ार क्या होता है, आपकी AI टीम को उसके बारे में कौन-से तीन तथ्य बताए जाते हैं, और दिरहम का दाम आपके मंज़ूर बयान से ही क्यों आना चाहिए, किसी हिसाब से नहीं।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-markets
 music: upbeat
 narrator: bella

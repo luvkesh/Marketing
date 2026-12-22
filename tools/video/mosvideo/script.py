@@ -26,7 +26,8 @@ def brand_keys() -> set[str]:
     text = BRANDS_FILE.read_text(encoding="utf-8")
     body = text[text.index("export const CHANNEL_BRANDS") :]
     body = body[: body.index("\n} ")] if "\n} " in body else body
-    return set(re.findall(r"^  ([a-z_]+): \{", body, flags=re.MULTILINE))
+    # autogrowx: the product's own app icon (assets/autogrowx-icon.svg), for its chat and screens.
+    return set(re.findall(r"^  ([a-z_]+): \{", body, flags=re.MULTILINE)) | {"autogrowx"}
 
 
 class Strict(BaseModel):
@@ -218,6 +219,10 @@ class Chapter(Strict):
     _t = field_validator("title", mode="before")(_text)
 
 
+# The film shape each social format is drawn in (film.py SHAPES).
+SHAPE_OF = {"vertical": "tall", "square": "square"}
+
+
 class Script(Strict):
     format: Literal[1]
     id: str
@@ -226,6 +231,9 @@ class Script(Strict):
     summary: Text
     languages: list[str] = Field(min_length=1)
     fixture: str = "demo-business"
+    # Which sign-in the recording goes through: the stack's dev sign-in, or the app's own
+    # sign-in screens (a video that films them; the stack's second web server shows them).
+    sign_in: Literal["dev", "own"] = "dev"
     music: Literal["calm", "bright", "upbeat", "none"] = "calm"
     # Who narrates (mosvideo.voice.NARRATORS); empty picks one from the id, so videos vary.
     narrator: str = ""
@@ -237,6 +245,14 @@ class Script(Strict):
     chapters: list[Chapter] = Field(min_length=1)
     # What the lesson was written from: [{title, url}] (official docs, studies, the platform).
     sources: list[dict[str, str]] = Field(default_factory=list)
+    # Files made besides the 1080p film the app plays: `uhd` (the 16:9 master in 4K UHD),
+    # `vertical` (9:16) and `square` (1:1) for social media. Each shape is laid out afresh, so
+    # a script asks for one only once its scenes have been looked at in that shape.
+    formats: list[Literal["uhd", "vertical", "square"]] = Field(default_factory=list)
+
+    def shapes(self) -> list[str]:
+        """The film shapes this script is drawn in: wide always, then what `formats` asks."""
+        return ["wide"] + [SHAPE_OF[f] for f in ("vertical", "square") if f in self.formats]
 
     def spoken_title(self, lang: str) -> str:
         return Line.model_validate(
@@ -262,6 +278,10 @@ class Script(Strict):
                 seen.add(scene.id)
         if self.chapters[0].scenes[0].type == "app" and self.chapters[0].scenes[0].route is None:
             raise ValueError("the first app scene needs a route")
+        if len(set(self.formats)) != len(self.formats):
+            raise ValueError("formats names a format twice")
+        if len(self.shapes()) > 1 and any(s.type == "card" for c in self.chapters for s in c.scenes):
+            raise ValueError("vertical and square films have no card scenes: use motion scenes")
         return self
 
     def scenes(self) -> list[Scene]:

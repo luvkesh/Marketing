@@ -201,6 +201,14 @@ def problems(template: str, data: dict[str, Any], n_lines: int) -> list[str]:
             out.append(f"a {data.get('format')} phone needs image")
         if data.get("format") == "carousel" and len(data.get("slides") or []) < 2:
             out.append("a carousel phone needs two or more slides")
+    if template == "kinetic" and n_lines > 1 and isinstance(data.get("lines"), list):
+        first = [it.get("line", 0) for it in data["lines"] if isinstance(it, dict)]
+        if first and min(first) > 0:
+            # Owner, 2026-12-21: no empty screens. Seen in two lessons: six seconds of a kicker alone.
+            out.append(
+                "kinetic shows nothing but its kicker while line 0 is spoken: "
+                "give one of its lines `line: 0` (or no line)"
+            )
     if template == "chart" and isinstance(data.get("highlight"), dict):
         hi = data["highlight"].get("index")
         if not isinstance(hi, int) or not 0 <= hi < len(data.get("points") or []):

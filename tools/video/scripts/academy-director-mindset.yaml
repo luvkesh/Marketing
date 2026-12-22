@@ -1,0 +1,306 @@
+format: 1
+id: academy-director-mindset
+kind: academy
+title:
+  en: "You are the marketing director now"
+  hi: "अब मार्केटिंग डायरेक्टर आप हैं"
+summary:
+  en: "An airline's chatbot made a promise, and the airline had to pay for it. AI can make the work; you stay responsible for it. The four decisions a director keeps, on Sunrise Holidays' Home page, and the campaign you will run through the whole course."
+  hi: "एक एयरलाइन के चैटबॉट ने वादा किया, और क़ीमत एयरलाइन को चुकानी पड़ी। काम AI बना सकता है; ज़िम्मेदारी आपकी रहती है। वे चार फ़ैसले जो डायरेक्टर अपने पास रखता है, Sunrise Holidays के Home पेज पर, और वह कैंपेन जो आप पूरे कोर्स में चलाएँगे।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-may-campaign
+music: bright
+narrator: heart
+icon: compass
+sources:
+  - { title: "Air Canada found liable for chatbot's bad advice on plane tickets (Jason Proctor, CBC News, 15 Feb 2024, read 22 Dec 2026)", url: "https://amp.cbc.ca/lite/story/1.7116416" }
+
+chapters:
+  - id: challenge
+    title: { en: "The chatbot that made a promise", hi: "वह चैटबॉट जिसने वादा कर दिया" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "A true story · CBC News, February 2024", hi: "एक सच्ची कहानी · CBC News, फ़रवरी 2024" }
+            lines:
+              - { text: { en: "An airline's chatbot gave wrong advice.", hi: "एक एयरलाइन के चैटबॉट ने ग़लत सलाह दी।" }, accent: { en: wrong advice, hi: ग़लत सलाह }, line: 0 }
+              - { text: { en: "The airline blamed the chatbot.", hi: "एयरलाइन ने दोष चैटबॉट पर डाला।" }, line: 1 }
+              - { text: { en: "The tribunal made the airline pay.", hi: "ट्रिब्यूनल ने पैसे एयरलाइन से भरवाए।" }, accent: { en: the airline pay, hi: एयरलाइन से भरवाए }, line: 2 }
+        say:
+          - en: In 2022, an airline's chatbot told a grieving customer to buy a ticket now, and claim the discount within ninety days. The advice was wrong.
+            hi: साल 2022 में एक एयरलाइन के चैटबॉट ने शोक में डूबे एक ग्राहक से कहा, टिकट अभी ले लीजिए, छूट नब्बे दिन के अंदर माँग लीजिएगा। सलाह ग़लत थी।
+          - en: When the customer asked for the money, the airline argued that the chatbot was responsible for its own actions.
+            hi: जब ग्राहक ने पैसे माँगे, तो एयरलाइन ने दलील दी कि अपने किए का ज़िम्मेदार चैटबॉट ख़ुद है।
+          - en: In February 2024, a tribunal in Canada called that a remarkable argument, and made the airline pay!
+            hi: फ़रवरी 2024 में कनाडा के एक ट्रिब्यूनल ने इस दलील को हैरान करने वाला बताया, और पैसे एयरलाइन से ही भरवाए!
+      - id: verdict
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "“It should be obvious to Air Canada that it is responsible for all the information on its website.”", hi: "“एयर कनाडा के लिए यह साफ़ होना चाहिए कि अपनी वेबसाइट की हर जानकारी का ज़िम्मेदार वही है।”" }
+            accent: { en: responsible for all the information, hi: ज़िम्मेदार वही है }
+            who: Christopher Rivers
+            role: { en: "Tribunal member, Civil Resolution Tribunal of British Columbia", hi: "ट्रिब्यूनल सदस्य, सिविल रेज़ोल्यूशन ट्रिब्यूनल, ब्रिटिश कोलंबिया" }
+            source: "Quoted by CBC News, 15 Feb 2024"
+            line: 0
+        say:
+          - en: "The tribunal said it should be obvious. The airline is responsible for all the information on its website."
+            hi: "ट्रिब्यूनल ने कहा, यह तो साफ़ होना चाहिए। अपनी वेबसाइट की हर जानकारी की ज़िम्मेदार एयरलाइन ख़ुद है।"
+          - en: "So AI can write the words. It cannot carry the responsibility. That stays with you. And that is good news."
+            hi: "तो शब्द AI लिख सकता है। ज़िम्मेदारी नहीं उठा सकता। वह आपके पास रहती है। और यह अच्छी ख़बर है।"
+            speak: { hi: "तो शब्द ए आई लिख सकता है। ज़िम्मेदारी नहीं उठा सकता। वह आपके पास रहती है। और यह अच्छी ख़बर है।" }
+      - id: new-job
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Your new job", hi: "आपका नया काम" }
+            lines:
+              - { text: { en: "The AI team does the making.", hi: "बनाने का काम AI टीम करती है।" }, line: 0 }
+              - { text: { en: "You do the directing.", hi: "दिशा आप देते हैं।" }, accent: { en: directing, hi: दिशा }, line: 1 }
+              - { text: { en: "Marketing director. In this course, that is you.", hi: "मार्केटिंग डायरेक्टर। इस कोर्स में, वह आप हैं।" }, small: true, line: 2 }
+        say:
+          - en: "Because tonight, an AI team can write a hundred posts and draft every ad before your tea goes cold."
+            hi: "क्योंकि आज रात AI टीम आपकी चाय ठंडी होने से पहले सौ पोस्ट लिख सकती है और हर विज्ञापन का ड्राफ़्ट बना सकती है।"
+            speak: { hi: "क्योंकि आज रात ए आई टीम आपकी चाय ठंडी होने से पहले सौ पोस्ट लिख सकती है और हर विज्ञापन का ड्राफ़्ट बना सकती है।" }
+          - en: "The hard part is no longer making. It is deciding what is worth making, and what is good enough to go out."
+            hi: "अब मुश्किल बनाना नहीं है। मुश्किल है तय करना कि क्या बनाने लायक है, और क्या बाहर जाने लायक।"
+          - en: That job has a name. Marketing director. In this course, it is yours.
+            hi: इस काम का एक नाम है। मार्केटिंग डायरेक्टर। इस कोर्स में यह काम आपका है।
+      - id: sunrise
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: instagram
+            format: post
+            side: right
+            kicker: { en: "Your business for this course", hi: "इस कोर्स में आपका बिज़नेस" }
+            title: { en: "Sunrise Holidays, Pune", hi: "Sunrise Holidays, पुणे" }
+            handle: sunrise.holidays
+            image: beach
+            overlay: { en: "Goa with the kids this May", hi: "इस मई, बच्चों के साथ गोवा" }
+            likes: "318"
+            caption: { en: "Four nights by the beach. One price. No hidden costs.", hi: "समंदर किनारे चार रातें। एक दाम। कोई छिपा ख़र्च नहीं।" }
+            callouts:
+              - { icon: target, text: { en: "30 family bookings by 15 April", hi: "15 अप्रैल तक 30 फ़ैमिली बुकिंग" }, accent: { en: 30 family bookings, hi: 30 फ़ैमिली बुकिंग }, line: 0 }
+              - { icon: wallet, text: { en: "₹60,000 for the whole campaign", hi: "पूरे कैंपेन के लिए ₹60,000" }, line: 1 }
+              - { icon: hourglass, text: { en: "2 hours a week of your time", hi: "हफ़्ते में आपके 2 घंटे" }, line: 1 }
+              - { icon: handshake, text: { en: "The promise: no hidden costs", hi: "वादा: कोई छिपा ख़र्च नहीं" }, line: 2 }
+            source: "Example business, example numbers"
+        say:
+          - en: "You will learn it on one example business. Sunrise Holidays, a small travel agency in Pune. This season it wants thirty family bookings for May trips, by the fifteenth of April."
+            hi: "यह सब आप एक ही उदाहरण वाले बिज़नेस पर सीखेंगे। Sunrise Holidays, पुणे की एक छोटी ट्रैवल एजेंसी। इस सीज़न उसे मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग चाहिए, पंद्रह अप्रैल तक।"
+            speak: { hi: "यह सब आप एक ही उदाहरण वाले बिज़नेस पर सीखेंगे। सनराइज़ हॉलिडेज़, पुणे की एक छोटी ट्रैवल एजेंसी। इस सीज़न उसे मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग चाहिए, पंद्रह अप्रैल तक।" }
+          - en: It has sixty thousand rupees for the whole campaign. And you, the owner, have about two hours a week.
+            hi: पूरे कैंपेन के लिए साठ हज़ार रुपये हैं। और आपके पास, यानी मालिक के पास, हफ़्ते में क़रीब दो घंटे।
+          - en: One promise is never broken. No hidden costs. Every lesson moves this one campaign forward.
+            hi: एक वादा कभी नहीं टूटता। कोई छिपा ख़र्च नहीं। हर पाठ इसी एक कैंपेन को आगे बढ़ाता है।
+
+  - id: concept
+    title: { en: "What a director keeps", hi: "डायरेक्टर अपने पास क्या रखता है" }
+    scenes:
+      - id: maker-to-director
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Where your two hours go", hi: "आपके दो घंटे कहाँ जाते हैं" }
+            left:
+              label: { en: Doing it all yourself, hi: सब ख़ुद करना }
+              text: { en: "Write the posts, design the pictures, set up the ads, pull the report.", hi: "पोस्ट लिखना, तस्वीरें बनाना, विज्ञापन सेट करना, रिपोर्ट निकालना।" }
+              note: { en: "The hours go on making", hi: "घंटे बनाने में जाते हैं" }
+              line: 0
+            right:
+              label: { en: Directing an AI team, hi: AI टीम को दिशा देना }
+              text: { en: "Set the goal and the limits, judge the proof, approve what goes out.", hi: "लक्ष्य और सीमाएँ तय करना, सबूत परखना, जो बाहर जाए उसे मंज़ूरी देना।" }
+              accent: { en: judge the proof, hi: सबूत परखना }
+              note: { en: "The hours go on deciding", hi: "घंटे फ़ैसलों में जाते हैं" }
+              line: 1
+            verdict: { text: { en: "You judge the work. You do not have to do it.", hi: "काम आप परखते हैं। करना आपको नहीं है।" }, line: 2 }
+        say:
+          - en: "Do everything yourself, and your two hours vanish into making."
+            hi: "सब कुछ ख़ुद कीजिए, तो आपके दो घंटे बनाने में ही निकल जाते हैं।"
+          - en: Direct an AI team, and the same two hours go on deciding. What to aim at, where the limits are, and what goes out.
+            hi: AI टीम को दिशा दीजिए, तो वही दो घंटे फ़ैसलों में लगते हैं। निशाना क्या है, सीमाएँ कहाँ हैं, और बाहर क्या जाएगा।
+            speak: { hi: "ए आई टीम को दिशा दीजिए, तो वही दो घंटे फ़ैसलों में लगते हैं। निशाना क्या है, सीमाएँ कहाँ हैं, और बाहर क्या जाएगा।" }
+          - en: You do not need every setting of every channel. The AI knows those. You need to judge its work.
+            hi: आपको हर चैनल की हर सेटिंग जानने की ज़रूरत नहीं। वह AI जानता है। आपको उसका काम परखना है।
+            speak: { hi: "आपको हर चैनल की हर सेटिंग जानने की ज़रूरत नहीं। वह ए आई जानता है। आपको उसका काम परखना है।" }
+      - id: four-decisions
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Four decisions you never hand over", hi: "चार फ़ैसले जो आप कभी नहीं सौंपते" }
+            items:
+              - { icon: target, text: { en: "What winning looks like", hi: "जीत कैसी दिखती है" }, accent: { en: winning, hi: जीत }, tone: do, line: 0 }
+              - { icon: shield-check, text: { en: "The limits: money, words, rules", hi: "सीमाएँ: पैसा, शब्द, नियम" }, accent: { en: limits, hi: सीमाएँ }, tone: do, line: 1 }
+              - { icon: search, text: { en: "What counts as proof", hi: "सबूत किसे मानेंगे" }, accent: { en: proof, hi: सबूत }, tone: do, line: 2 }
+              - { icon: badge-check, text: { en: "The final yes", hi: "आख़िरी हाँ" }, accent: { en: final yes, hi: आख़िरी हाँ }, tone: do, line: 3 }
+        say:
+          - en: "A director keeps four decisions. One, what winning looks like. Thirty bookings is a goal. More likes is not."
+            hi: "डायरेक्टर चार फ़ैसले अपने पास रखता है। पहला, जीत कैसी दिखती है। तीस बुकिंग एक लक्ष्य है। ज़्यादा लाइक्स नहीं।"
+          - en: Two, the limits. How much money, which words are never said, which rules always hold.
+            hi: दूसरा, सीमाएँ। कितना पैसा, कौन-से शब्द कभी नहीं बोले जाएँगे, कौन-से नियम हमेशा लागू रहेंगे।
+          - en: Three, what counts as proof. A number with a source, not a feeling.
+            hi: तीसरा, सबूत किसे मानेंगे। स्रोत वाला आँकड़ा, अंदाज़ा नहीं।
+          - en: And four, the final yes. Nothing reaches a customer until a person with the right to approve says so!
+            hi: और चौथा, आख़िरी हाँ। जब तक मंज़ूरी देने का हक़ रखने वाला कोई इंसान हाँ न कहे, ग्राहक तक कुछ नहीं पहुँचता!
+
+  - id: direct
+    title: { en: "Point the team at the goal", hi: "टीम को लक्ष्य की ओर मोड़िए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same AI team, two directions", hi: "वही AI टीम, दो तरह की दिशा" }
+            left:
+              label: { en: Vague, hi: धुँधली }
+              text: { en: "“Get us more bookings.”", hi: "“हमें ज़्यादा बुकिंग दिलाओ।”" }
+              note: { en: "How many? By when? For whom?", hi: "कितनी? कब तक? किसके लिए?" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ दिशा }
+              text: { en: "“30 family bookings for May trips by 15 April. ₹60,000 at most. Parents in Pune and Mumbai. No discount above 10%. Show me the plan, and why.”", hi: "“मई की यात्राओं के लिए 15 अप्रैल तक 30 फ़ैमिली बुकिंग। ज़्यादा से ज़्यादा ₹60,000। पुणे और मुंबई के माता-पिता। 10% से ज़्यादा छूट नहीं। योजना दिखाइए, और वजह भी।”" }
+              accent: { en: "Show me the plan, and why.", hi: "योजना दिखाइए, और वजह भी।" }
+              line: 1
+            verdict: { text: { en: "Outcome, limit, audience, rule, proof", hi: "नतीजा, सीमा, ग्राहक, नियम, सबूत" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: "Watch what direction does. Get us more bookings. Now the AI must guess how many, by when, and for whom."
+            hi: "देखिए, दिशा क्या कर देती है। हमें ज़्यादा बुकिंग दिलाओ। अब AI को अंदाज़ा लगाना पड़ेगा कि कितनी, कब तक, और किसके लिए।"
+            speak: { hi: "देखिए, दिशा क्या कर देती है। हमें ज़्यादा बुकिंग दिलाओ। अब ए आई को अंदाज़ा लगाना पड़ेगा कि कितनी, कब तक, और किसके लिए।" }
+          - en: "The directed version names the outcome and the date, the most it may spend, who to reach, one rule, and asks for the reasons."
+            hi: "साफ़ दिशा वाला ब्रीफ़ नतीजा और तारीख़ बताता है, ज़्यादा से ज़्यादा ख़र्च, किन तक पहुँचना है, एक नियम, और वजह भी माँगता है।"
+          - en: Outcome, limit, audience, rule, proof. Five short lines, and the guessing stops.
+            hi: नतीजा, सीमा, ग्राहक, नियम, सबूत। पाँच छोटी लाइनें, और अंदाज़े ख़त्म।
+      - id: home-page
+        type: app
+        route: /home
+        caption: { en: "Home: the four decisions on one page", hi: "Home: चारों फ़ैसले एक ही पेज पर" }
+        say:
+          - en: In AutoGrow X, Home is your desk. Waiting for you holds what needs your yes. Right now, two requests to publish.
+            hi: AutoGrow X में Home आपकी डेस्क है। Waiting for you में वह सब है जिसे आपकी हाँ चाहिए। अभी, पब्लिश करने की दो रिक्वेस्ट।
+            speak: { hi: "ऑटोग्रो एक्स में होम आपकी डेस्क है। वेटिंग फ़ॉर यू में वह सब है जिसे आपकी हाँ चाहिए। अभी, पब्लिश करने की दो रिक्वेस्ट।" }
+          - en: "AI status says the team is on, inside the permissions and rules you set."
+            hi: "AI status बताता है कि टीम चालू है, आपकी दी हुई अनुमतियों और नियमों के अंदर।"
+            speak: { hi: "ए आई स्टेटस बताता है कि टीम चालू है, आपकी दी हुई अनुमतियों और नियमों के अंदर।" }
+          - en: "Lower down sits your goal. It still needs a number to track. You will add one soon."
+            hi: "नीचे आपका लक्ष्य है। इसे अभी ट्रैक करने वाला एक आँकड़ा चाहिए। वह आप जल्द जोड़ेंगे।"
+          - en: And What the AI did lately is your record. Each request, with what your controls decided.
+            hi: और What the AI did lately आपका रिकॉर्ड है। हर रिक्वेस्ट, और उस पर आपके कंट्रोल का फ़ैसला।
+            speak: { hi: "और व्हॉट द ए आई डिड लेटली आपका रिकॉर्ड है। हर रिक्वेस्ट, और उस पर आपके कंट्रोल का फ़ैसला।" }
+            say_as: { record: noun }
+        steps:
+          - { do: zoom, target: { role: region, name: Waiting for you, exact: true }, scale: 1.5, line: 0 }
+          - { do: ring, target: { role: region, name: Waiting for you, exact: true }, line: 0 }
+          - { do: ring, target: { role: region, name: AI status, exact: true }, line: 1 }
+          - { do: scroll, target: { text: "What the AI did lately" }, line: 2 }
+          - { do: zoom, target: { role: region, name: Goals, exact: true }, scale: 1.5, line: 2 }
+          - { do: ring, target: { role: region, name: Goals, exact: true }, line: 2 }
+          - { do: ring, target: { role: region, name: What the AI did lately, exact: true }, line: 3 }
+
+  - id: evaluate
+    title: { en: "Read before you say yes", hi: "हाँ कहने से पहले पढ़िए" }
+    scenes:
+      - id: approvals
+        type: app
+        route: /approvals
+        caption: { en: "Approvals: who asked, why, and the exact words", hi: "Approvals: किसने माँगा, क्यों, और ठीक कौन-से शब्द" }
+        say:
+          - en: Open Approvals. Each request says who asked, and why it waits for you.
+            hi: Approvals खोलिए। हर रिक्वेस्ट बताती है कि किसने माँगा, और वह आपका इंतज़ार क्यों कर रही है।
+            speak: { hi: "अप्रूवल्स खोलिए। हर रिक्वेस्ट बताती है कि किसने माँगा, और वह आपका इंतज़ार क्यों कर रही है।" }
+          - en: "Then it shows exactly what you are approving, word for word. This post repeats your promise. One price, no hidden costs."
+            hi: "फिर वह दिखाती है कि आप ठीक किस चीज़ को मंज़ूरी दे रहे हैं, शब्द-दर-शब्द। यह पोस्ट आपका वादा दोहराती है। एक दाम, कोई छिपा ख़र्च नहीं।"
+          - en: Is that true for this trip? If it is, Approve. If not, Reject, and give a reason. The AI and the team see why.
+            hi: क्या इस ट्रिप के लिए यह सच है? अगर हाँ, तो Approve। अगर नहीं, तो Reject, और वजह लिखिए। AI और टीम, दोनों वजह देखते हैं।
+            speak: { hi: "क्या इस ट्रिप के लिए यह सच है? अगर हाँ, तो अप्रूव। अगर नहीं, तो रिजेक्ट, और वजह लिखिए। ए आई और टीम, दोनों वजह देखते हैं।" }
+        steps:
+          - { do: scroll, target: { text: "What you are approving", nth: 0 } }
+          - { do: scroll, y: 240 }
+          - { do: zoom, target: { text: "Munnar in May" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { css: "dl:has(> dt:text-is('Asked by'))", nth: 0 }, line: 0 }
+          - { do: ring, target: { css: "section[aria-label='Content to approve']", nth: 0 }, line: 1 }
+          - { do: ring, target: { role: button, name: Approve, exact: true, nth: 0 }, line: 2 }
+          - { do: ring, target: { text: "The AI and the team see why.", nth: 0 }, line: 2 }
+      - id: review-list
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before any yes", hi: "किसी भी हाँ से पहले" }
+            items:
+              - { icon: target, text: { en: "It serves the goal you set", hi: "यह आपके तय लक्ष्य के काम आता है" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "Every number says where it came from", hi: "हर आँकड़ा बताता है कि कहाँ से आया" }, accent: { en: where it came from, hi: कहाँ से आया }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "It stays inside your limits", hi: "यह आपकी सीमाओं के अंदर है" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Approving what you have not read", hi: "बिना पढ़े मंज़ूरी देना" }, tone: dont, line: 3 }
+        say:
+          - en: Before any yes, four quick checks. Does it serve the goal you set?
+            hi: किसी भी हाँ से पहले, चार छोटी जाँच। क्या यह आपके तय लक्ष्य के काम आता है?
+          - en: "Does every number say where it came from? AutoGrow X labels each one. Measured, calculated, or an estimate."
+            hi: "क्या हर आँकड़ा बताता है कि वह कहाँ से आया? AutoGrow X हर आँकड़े पर लिखता है। मापा हुआ, गिना हुआ, या अनुमान।"
+            speak: { hi: "क्या हर आँकड़ा बताता है कि वह कहाँ से आया? ऑटोग्रो एक्स हर आँकड़े पर लिखता है। मापा हुआ, गिना हुआ, या अनुमान।" }
+            say_as: { estimate: noun }
+          - en: "Does it stay inside your limits? Here, budgets are checked by fixed rules, never by an AI's opinion."
+            hi: "क्या यह आपकी सीमाओं के अंदर है? यहाँ बजट तय नियमों से जाँचे जाते हैं, AI की राय से कभी नहीं।"
+            speak: { hi: "क्या यह आपकी सीमाओं के अंदर है? यहाँ बजट तय नियमों से जाँचे जाते हैं, ए आई की राय से कभी नहीं।" }
+          - en: "And never approve what you have not read. That is how a chatbot ends up in the news."
+            hi: "और जो पढ़ा नहीं, उसे कभी मंज़ूरी मत दीजिए। चैटबॉट ऐसे ही ख़बरों में आते हैं।"
+            say_as: { read: past }
+
+  - id: apply
+    title: { en: "The road ahead", hi: "आगे का रास्ता" }
+    scenes:
+      - id: road-ahead
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One campaign, from first question to final result", hi: "एक कैंपेन, पहले सवाल से आख़िरी नतीजे तक" }
+            steps:
+              - { icon: search, title: { en: Know your customers, hi: ग्राहकों को जानिए }, note: { en: "Research, groups, searches", hi: "रिसर्च, समूह, खोज" }, line: 0 }
+              - { icon: palette, title: { en: Teach your brand, hi: ब्रांड सिखाइए }, note: { en: "Voice, words, claims", hi: "आवाज़, शब्द, दावे" }, line: 1 }
+              - { icon: notebook-pen, title: { en: Direct the work, hi: काम को दिशा दीजिए }, note: { en: "Posts, pictures, video", hi: "पोस्ट, तस्वीरें, वीडियो" }, line: 1 }
+              - { icon: megaphone, title: { en: Reach people, hi: लोगों तक पहुँचिए }, note: { en: "Email, WhatsApp, ads", hi: "ईमेल, वॉट्सऐप, विज्ञापन" }, line: 2 }
+              - { icon: trending-up, title: { en: Prove it worked, hi: साबित कीजिए }, note: { en: "Budget, results, control", hi: "बजट, नतीजे, कंट्रोल" }, best: true, line: 3 }
+        say:
+          - en: "Here is the road ahead. First, find out who your customers are, and what they search for."
+            hi: "यह रहा आगे का रास्ता। पहले, पता लगाइए कि आपके ग्राहक कौन हैं, और वे क्या खोजते हैं।"
+          - en: "Teach the AI your brand, then direct posts, pictures and video."
+            hi: "AI को अपना ब्रांड सिखाइए, फिर पोस्ट, तस्वीरों और वीडियो को दिशा दीजिए।"
+            speak: { hi: "ए आई को अपना ब्रांड सिखाइए, फिर पोस्ट, तस्वीरों और वीडियो को दिशा दीजिए।" }
+          - en: "Reach people by email, WhatsApp and ads, inside your sixty thousand rupees."
+            hi: "ईमेल, वॉट्सऐप और विज्ञापनों से लोगों तक पहुँचिए, अपने साठ हज़ार रुपये के अंदर।"
+          - en: "Then read the results, and decide what changes. Each lesson takes about four minutes, and ends with something to do in the app."
+            hi: "फिर नतीजे पढ़िए, और तय कीजिए कि क्या बदलना है। हर पाठ क़रीब चार मिनट का है, और ऐप में करने लायक एक काम पर ख़त्म होता है।"
+            say_as: { read: present }
+      - id: remember
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "The AI makes.", hi: "AI बनाता है।" }, line: 0 }
+              - { text: { en: "You decide.", hi: "फ़ैसला आपका।" }, accent: { en: decide, hi: फ़ैसला }, line: 0 }
+              - { text: { en: "Goal, limits, proof, yes.", hi: "लक्ष्य, सीमाएँ, सबूत, हाँ।" }, small: true, line: 1 }
+              - { text: { en: "Next: meet your AI team.", hi: "आगे: अपनी AI टीम से मिलिए।" }, small: true, line: 2 }
+        say:
+          - en: The AI makes. You decide.
+            hi: AI बनाता है। फ़ैसला आपका।
+            speak: { hi: "ए आई बनाता है। फ़ैसला आपका।" }
+          - en: "You can now look at any AI work and ask the director's questions. Does it serve my goal, inside my limits, with proof?"
+            hi: "अब आप AI के किसी भी काम को देखकर डायरेक्टर वाले सवाल पूछ सकते हैं। क्या यह मेरे लक्ष्य के काम का है, मेरी सीमाओं के अंदर, सबूत के साथ?"
+            speak: { hi: "अब आप ए आई के किसी भी काम को देखकर डायरेक्टर वाले सवाल पूछ सकते हैं। क्या यह मेरे लक्ष्य के काम का है, मेरी सीमाओं के अंदर, सबूत के साथ?" }
+          - en: "Next, meet your AI team, helper by helper, and the one thing none of them may do."
+            hi: "आगे, अपनी AI टीम से मिलिए, एक-एक हेल्पर से, और जानिए वह एक काम जो उनमें से कोई नहीं कर सकता।"
+            speak: { hi: "आगे, अपनी ए आई टीम से मिलिए, एक-एक हेल्पर से, और जानिए वह एक काम जो उनमें से कोई नहीं कर सकता।" }

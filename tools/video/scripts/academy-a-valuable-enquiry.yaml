@@ -1,0 +1,336 @@
+format: 1
+id: academy-a-valuable-enquiry
+kind: academy
+title:
+  en: "Forty enquiries, two hours: tell AI who gets the first call"
+  hi: "चालीस पूछताछ, दो घंटे: AI को बताइए पहला कॉल किसे जाए"
+summary:
+  en: "Not every enquiry deserves the first call. Define a valuable enquiry in four parts, see what the Leads score counts and what it cannot know, and put your definition where your AI team works from it."
+  hi: "हर पूछताछ पहले कॉल की हक़दार नहीं होती। काम की पूछताछ को चार बातों में तय कीजिए, देखिए कि Leads का स्कोर क्या गिनता है और क्या नहीं जान सकता, और अपनी परिभाषा वहाँ रखिए जहाँ से आपकी AI टीम काम करती है।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-enquiries
+music: bright
+narrator: fenrir
+icon: magnet
+sources:
+  - { title: "The Short Life of Online Sales Leads (James B. Oldroyd, Kristina McElheran and David Elkington, Harvard Business Review, March 2011; opening of the article, read 22 Dec 2026)", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" }
+  - { title: "Digital Personal Data Protection Act 2023, section 6(1): consent is limited to the personal data necessary for the specified purpose (dpdpa.com, read 22 Dec 2026)", url: "https://dpdpa.com/dpdpa2023/chapter-2/section6.html" }
+
+chapters:
+  - id: challenge
+    title: { en: "Forty enquiries, two hours", hi: "चालीस पूछताछ, दो घंटे" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Sunrise Holidays, this month (example)", hi: "Sunrise Holidays, इस महीने (उदाहरण)" }
+            lines:
+              - { text: { en: "40 enquiries.", hi: "40 पूछताछ।" }, line: 0 }
+              - { text: { en: "2 hours a week.", hi: "हफ़्ते में 2 घंटे।" }, line: 1 }
+              - { text: { en: "Who gets the first call?", hi: "पहला कॉल किसे?" }, accent: { en: first call, hi: पहला कॉल }, line: 2 }
+        say:
+          - en: Your landing page worked. Say forty enquiries came in this month.
+            hi: आपका लैंडिंग पेज चल निकला। मान लीजिए इस महीने चालीस पूछताछ आईं।
+          - en: You have two hours a week for marketing.
+            hi: और मार्केटिंग के लिए आपके पास हफ़्ते में बस दो घंटे हैं।
+          - en: So who gets the first call?
+            hi: तो पहला कॉल किसे जाए?
+      - id: first-come
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Calling in the order they came (example)", hi: "जिस क्रम में आईं, उसी में कॉल (उदाहरण)" }
+            title: { en: "One month of enquiries", hi: "एक महीने की पूछताछ" }
+            value: 40
+            label: { en: "enquiries, and only three became bookings", hi: "पूछताछ, और बुकिंग बनीं सिर्फ़ तीन" }
+            accent: { en: only three, hi: सिर्फ़ तीन }
+            line: 0
+            bars:
+              - { label: { en: "Enquiries", hi: "पूछताछ" }, value: 40, text: { en: "40", hi: "40" }, line: 0 }
+              - { label: { en: "Called back the same day", hi: "उसी दिन कॉल बैक" }, value: 12, text: { en: "12", hi: "12" }, line: 1 }
+              - { label: { en: "Booked", hi: "बुकिंग" }, value: 3, text: { en: "3", hi: "3" }, best: true, line: 1 }
+            source: "Example numbers"
+        say:
+          - en: Call them in the order they arrived, and a month can look like this. These are example numbers.
+            hi: जिस क्रम में आईं, उसी में कॉल करते जाइए, तो महीना कुछ ऐसा दिख सकता है। ये उदाहरण के आँकड़े हैं।
+          - en: Twelve get a call back the same day. Three book.
+            hi: बारह को उसी दिन कॉल बैक मिला। बुकिंग हुईं सिर्फ़ तीन।
+          - en: And your goal is thirty family bookings by the fifteenth of April.
+            hi: और आपका लक्ष्य है पंद्रह अप्रैल तक तीस फ़ैमिली बुकिंग।
+      - id: hbr
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "Our research shows that most companies are not responding nearly fast enough.", hi: "हमारी रिसर्च दिखाती है कि ज़्यादातर कंपनियाँ उतनी जल्दी जवाब देती ही नहीं, जितनी जल्दी देना चाहिए।" }
+            accent: { en: not responding nearly fast enough, hi: उतनी जल्दी जवाब देती ही नहीं }
+            who: "Oldroyd, McElheran and Elkington"
+            role: { en: "The Short Life of Online Sales Leads", hi: "The Short Life of Online Sales Leads" }
+            source: "Harvard Business Review, March 2011"
+            line: 0
+        say:
+          - en: Researchers writing in the Harvard Business Review put it in one line. Most companies are not responding nearly fast enough.
+            speak: { en: "Researchers writing in the [Harvard](/hˈɑɹvəɹd/) Business Review put it in one line. Most companies are not responding nearly fast enough." }
+            hi: हार्वर्ड बिज़नेस रिव्यू में रिसर्चरों ने यह बात एक लाइन में कह दी। ज़्यादातर कंपनियाँ उतनी जल्दी जवाब देती ही नहीं, जितनी जल्दी देना चाहिए।
+      - id: right-ones
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "So choose who comes first", hi: "तो तय कीजिए कि पहले कौन" }
+            lines:
+              - { text: { en: "Not fast for everyone.", hi: "सबके लिए फ़ौरन नहीं।" }, line: 0 }
+              - { text: { en: "Fast for the right ones.", hi: "सही लोगों के लिए फ़ौरन।" }, accent: { en: the right ones, hi: सही लोगों }, line: 1 }
+        say:
+          - en: You cannot be fast for everyone.
+            hi: आप हर किसी को फ़ौरन जवाब नहीं दे सकते।
+          - en: So be fast for the right ones, and teach your AI team who they are.
+            speak: { hi: "तो सही लोगों को फ़ौरन दीजिए, और अपनी ए आई टीम को सिखाइए कि सही लोग कौन हैं।" }
+            hi: तो सही लोगों को फ़ौरन दीजिए, और अपनी AI टीम को सिखाइए कि सही लोग कौन हैं।
+
+  - id: concept
+    title: { en: "Busy is not valuable", hi: "एक्टिव होना, काम का होना नहीं" }
+    scenes:
+      - id: four-parts
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "A valuable enquiry, for Sunrise Holidays", hi: "Sunrise Holidays के लिए काम की पूछताछ" }
+            items:
+              - { icon: users, text: { en: "Fit: a family of three or more", hi: "फ़िट: तीन या ज़्यादा लोगों का परिवार" }, accent: { en: "Fit:", hi: "फ़िट:" }, tone: do, line: 0 }
+              - { icon: calendar, text: { en: "Time: wants to travel in May", hi: "समय: मई में जाना चाहते हैं" }, accent: { en: "Time:", hi: "समय:" }, tone: do, line: 1 }
+              - { icon: wallet, text: { en: "Money: a budget your trips can meet", hi: "पैसा: बजट आपके ट्रिप से मेल खाता है" }, accent: { en: "Money:", hi: "पैसा:" }, tone: do, line: 1 }
+              - { icon: badge-check, text: { en: "Permission: said yes to a call back", hi: "इजाज़त: कॉल बैक के लिए हाँ कहा" }, accent: { en: "Permission:", hi: "इजाज़त:" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "Only asked: how much is Goa?", hi: "बस पूछा: गोवा कितने का है?" }, tone: dont, line: 3 }
+        say:
+          - en: A valuable enquiry is one you can turn into a booking you want. For Sunrise, that starts with fit. A family of three or more.
+            speak: { hi: "काम की पूछताछ वह है जो ऐसी बुकिंग में बदल सके जो आपको चाहिए। सनराइज़ के लिए पहली बात है फ़िट। तीन या ज़्यादा लोगों का परिवार।" }
+            hi: काम की पूछताछ वह है जो ऐसी बुकिंग में बदल सके जो आपको चाहिए। Sunrise के लिए पहली बात है फ़िट। तीन या ज़्यादा लोगों का परिवार।
+          - en: Then time and money. They want to travel in May, and their budget is one your trips can meet.
+            hi: फिर समय और पैसा। उन्हें मई में जाना है, और उनका बजट आपके ट्रिप से मेल खाता है।
+          - en: And permission. They said yes to a call back, so your call is welcome.
+            hi: और इजाज़त। उन्होंने कॉल बैक के लिए हाँ कहा है, तो आपका कॉल उन्हें खटकेगा नहीं।
+          - en: Someone who only asked the price of Goa may still book. Until you know more, they wait behind the others.
+            hi: जिसने बस गोवा का दाम पूछा, वह भी बुक कर सकता है। पर जब तक और पता न चले, उसकी बारी बाक़ियों के बाद।
+      - id: score-page
+        type: app
+        route: /leads
+        caption: { en: "Leads: ranked by what people did lately", hi: "Leads: हाल में किसने क्या किया, उसी क्रम में" }
+        say:
+          - en: AutoGrow X already ranks people for you. The Leads page puts them in order of what they did lately.
+            say_as: { leads: to-lead }
+            speak: { hi: "ऑटोग्रो एक्स लोगों को पहले से क्रम में लगा देता है। लीड्स पेज पर सबसे ऊपर वे हैं जिन्होंने हाल में कुछ किया।" }
+            hi: AutoGrow X लोगों को पहले से क्रम में लगा देता है। Leads पेज पर सबसे ऊपर वे हैं जिन्होंने हाल में कुछ किया।
+          - en: Open How the score works. A sign-up is worth twenty points, a WhatsApp message fifteen. A fixed rule does the sum, not the AI.
+            speak: { hi: "हाउ द स्कोर वर्क्स खोलिए। साइन-अप के बीस पॉइंट, व्हाट्सऐप मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, ए आई नहीं।" }
+            hi: How the score works खोलिए। साइन-अप के बीस पॉइंट, WhatsApp मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, AI नहीं।
+          - en: Asha is on top, marked Hot. Open Why this score, and every point shows its reason.
+            speak: { en: "[Asha](/ˈɑʃə/) is on top, marked Hot. Open Why this score, and every point shows its reason.", hi: "सबसे ऊपर आशा हैं, हॉट के निशान के साथ। वाय दिस स्कोर खोलिए, हर पॉइंट की वजह सामने है।" }
+            hi: सबसे ऊपर आशा हैं, Hot के निशान के साथ। Why this score खोलिए, हर पॉइंट की वजह सामने है।
+        steps:
+          - { do: ring, target: { text: "The people most likely to buy" }, line: 0 }
+          - { do: click, target: { text: How the score works, exact: true }, line: 1 }
+          - { do: zoom, target: { text: "A sign-up through a form is worth 20 points" }, scale: 1.5, line: 1 }
+          - { do: ring, target: { text: "A sign-up through a form is worth 20 points" }, line: 1 }
+          - { do: click, target: { text: Why this score, exact: true, nth: 0 }, line: 2 }
+          - { do: zoom, target: { text: "Sent the brand a WhatsApp message" }, scale: 1.4, line: 2 }
+      - id: hot-or-valuable
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Hot is not the same as valuable", hi: "Hot होना, काम का होना नहीं" }
+            left:
+              label: { en: "Hot, score 65", hi: "Hot, स्कोर 65" }
+              text: { en: "“Do you have fares to Shimla this weekend?”", hi: "“क्या इस वीकेंड शिमला का किराया मिलेगा?”" }
+              note: { en: "This weekend, not your May trip", hi: "इसी वीकेंड, आपका मई वाला ट्रिप नहीं" }
+              line: 0
+            right:
+              label: { en: "Cool, score 20", hi: "Cool, स्कोर 20" }
+              text: { en: "“Goa in May, two adults and two children. What does it cost per person?”", hi: "“मई में गोवा, दो बड़े और दो बच्चे। प्रति व्यक्ति कितना ख़र्च आएगा?”" }
+              accent: { en: Goa in May, hi: मई में गोवा }
+              note: { en: "A family, in May: call first", hi: "परिवार, मई में: पहला कॉल" }
+              line: 1
+            verdict: { text: { en: "The score says busy. You say valuable.", hi: "स्कोर बताता है एक्टिव। आप बताते हैं काम का।" }, line: 2 }
+            source: "Example enquiries"
+        say:
+          - en: But look at what Asha asked. Fares to Shimla, this weekend. That is not your May family trip.
+            speak: { en: "But look at what [Asha](/ˈɑʃə/) asked. Fares to Shimla, this weekend. That is not your May family trip." }
+            hi: पर देखिए आशा ने पूछा क्या था। शिमला का किराया, इसी वीकेंड के लिए। यह आपका मई वाला फ़ैमिली ट्रिप नहीं है।
+          - en: Now an example from lower down the page. Score twenty, marked Cool. A family of four, asking about Goa in May.
+            speak: { hi: "अब पेज पर नीचे से एक उदाहरण। स्कोर बीस, निशान कूल। चार लोगों का परिवार, मई में गोवा के बारे में पूछ रहा है।" }
+            hi: अब पेज पर नीचे से एक उदाहरण। स्कोर बीस, निशान Cool। चार लोगों का परिवार, मई में गोवा के बारे में पूछ रहा है।
+          - en: The score tells you who is busy. Only you can say who is valuable!
+            hi: स्कोर बताता है कि कौन एक्टिव है। काम का कौन है, यह सिर्फ़ आप बता सकते हैं!
+
+  - id: direct
+    title: { en: "Write it down once", hi: "एक बार लिख दीजिए" }
+    scenes:
+      - id: write-fact
+        type: app
+        route: /knowledge/facts
+        setup:
+          - { do: type, target: { label: Short name }, text: promise }
+          - { do: type, target: { label: Value }, text: "No hidden costs" }
+          - { do: click, target: { role: button, name: Confirm fact } }
+          - { do: wait, target: { text: "No hidden costs" } }
+          - { do: type, target: { label: Short name }, text: discount_limit }
+          - { do: type, target: { label: Value }, text: "No discount above 10%" }
+          - { do: click, target: { role: button, name: Confirm fact } }
+          - { do: wait, target: { text: "No discount above 10%" } }
+          - { do: type, target: { label: Short name }, text: may_goal }
+          - { do: type, target: { label: Value }, text: "30 family bookings for May trips by 15 April" }
+          - { do: click, target: { role: button, name: Confirm fact } }
+          - { do: wait, target: { text: "30 family bookings for May trips by 15 April" } }
+        caption: { en: "Knowledge, Facts: where your definition lives", hi: "Knowledge, Facts: आपकी परिभाषा यहाँ रहती है" }
+        say:
+          - en: Tell an AI you want good leads, and it has to guess. So write your definition down once, in Knowledge, under Facts.
+            say_as: { leads: to-lead }
+            speak: { hi: "ए आई से बस इतना कहिए कि अच्छी लीड चाहिए, तो वह अंदाज़ा लगाएगा। इसलिए अपनी परिभाषा एक बार लिख दीजिए, नॉलेज में, फ़ैक्ट्स के नीचे।" }
+            hi: AI से बस इतना कहिए कि अच्छी लीड चाहिए, तो वह अंदाज़ा लगाएगा। इसलिए अपनी परिभाषा एक बार लिख दीजिए, Knowledge में, Facts के नीचे।
+          - en: The AI uses only facts a person has confirmed. Here are three, already in place.
+            say_as: { uses: verb }
+            speak: { hi: "ए आई सिर्फ़ वही तथ्य इस्तेमाल करता है जिन्हें किसी इंसान ने पक्का किया हो। यहाँ तीन पहले से मौजूद हैं।" }
+            hi: AI सिर्फ़ वही तथ्य इस्तेमाल करता है जिन्हें किसी इंसान ने पक्का किया हो। यहाँ तीन पहले से मौजूद हैं।
+          - en: Give it a short name. Valuable enquiry, joined by an underscore.
+            speak: { hi: "इसे एक छोटा नाम दीजिए। वैल्युएबल एन्क्वायरी, बीच में अंडरस्कोर।" }
+            hi: इसे एक छोटा नाम दीजिए। valuable enquiry, बीच में अंडरस्कोर।
+          - en: Then the value, in plain words. Family of three or more, travelling in May, budget given, agreed to a call back.
+            hi: फिर सीधे शब्दों में लिखिए। तीन या ज़्यादा लोगों का परिवार, मई में यात्रा, बजट बताया, कॉल बैक के लिए हाँ।
+          - en: Confirm fact saves it. In a lesson, we stop here.
+            speak: { hi: "कन्फ़र्म फ़ैक्ट इसे सेव कर देता है। पाठ में हम यहीं रुकते हैं।" }
+            hi: Confirm fact इसे सेव कर देता है। पाठ में हम यहीं रुकते हैं।
+        steps:
+          - { do: ring, target: { text: "The AI uses only confirmed ones" }, line: 0 }
+          - { do: zoom, target: { text: "No discount above 10%" }, scale: 1.5, line: 1 }
+          - { do: zoom, target: { label: Short name }, scale: 1.6, line: 2 }
+          - { do: type, target: { label: Short name }, text: valuable_enquiry, line: 2 }
+          - { do: type, target: { label: Value }, text: "Family of 3+, in May, budget, call OK", line: 3 }
+          - { do: ring, target: { role: button, name: Confirm fact }, line: 4 }
+
+  - id: evaluate
+    title: { en: "Make the AI show its working", hi: "AI से उसका हिसाब दिखवाइए" }
+    scenes:
+      - id: ask-form
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "Turn the definition into questions", hi: "परिभाषा को सवालों में बदलिए" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Using our valuable_enquiry fact, what should our enquiry form ask?", hi: "हमारे valuable_enquiry तथ्य के हिसाब से, पूछताछ फ़ॉर्म में क्या पूछें?" }, time: "11:20", line: 0 }
+              - { from: them, text: { en: "Your fact names four things, so ask four questions: who is travelling, which month, your budget per person, and may we call you back?", hi: "आपके तथ्य में चार बातें हैं, तो चार सवाल पूछिए: कौन-कौन जा रहा है, किस महीने, प्रति व्यक्ति बजट, और क्या हम आपको कॉल कर सकते हैं?" }, time: "11:20", line: 1 }
+            callouts:
+              - { icon: search, text: { en: "Starts from your confirmed fact", hi: "आपके पक्के तथ्य से शुरू" }, line: 1 }
+              - { icon: shield-check, text: { en: "Four questions, nothing extra", hi: "चार सवाल, कुछ फ़ालतू नहीं" }, accent: { en: nothing extra, hi: कुछ फ़ालतू नहीं }, line: 2 }
+            source: "Example chat"
+        say:
+          - en: Now put the AI to work. On Ask, for example, ask what your enquiry form should ask, using that fact.
+            speak: { hi: "अब ए आई को काम पर लगाइए। जैसे आस्क पर पूछिए कि उस तथ्य के हिसाब से आपके पूछताछ फ़ॉर्म में क्या पूछा जाए।" }
+            hi: अब AI को काम पर लगाइए। जैसे Ask पर पूछिए कि उस तथ्य के हिसाब से आपके पूछताछ फ़ॉर्म में क्या पूछा जाए।
+          - en: A good answer starts from your fact, and turns each part into one simple question.
+            hi: अच्छा जवाब आपके तथ्य से शुरू होता है, और उसके हर हिस्से को एक आसान सवाल बना देता है।
+          - en: Notice what is missing. No date of birth, no home address.
+            say_as: { address: noun }
+            hi: ग़ौर कीजिए, इसमें क्या नहीं है। न जन्म की तारीख़, न घर का पता।
+      - id: only-what-you-need
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "…limited to such personal data as is necessary for such specified purpose.", hi: "…सिर्फ़ उतने निजी डेटा तक सीमित, जितना उस तय मक़सद के लिए ज़रूरी हो।" }
+            accent: { en: necessary, hi: ज़रूरी }
+            who: "Digital Personal Data Protection Act, 2023"
+            role: { en: "Section 6(1), on consent", hi: "धारा 6(1), सहमति पर" }
+            source: "DPDP Act 2023, section 6(1)"
+            line: 0
+        say:
+          - en: That is not only good manners. India's data protection Act limits consent to the personal data the purpose needs.
+            hi: यह सिर्फ़ तमीज़ की बात नहीं है। भारत का डेटा प्रोटेक्शन क़ानून कहता है कि सहमति उतने ही निजी डेटा की होती है, जितना उस मक़सद के लिए ज़रूरी हो।
+      - id: one-test
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One test for every extra question", hi: "हर नए सवाल की एक ही कसौटी" }
+            steps:
+              - { icon: sparkles, title: { en: "AI adds a question", hi: "AI एक सवाल जोड़ता है" }, note: { en: "The form gets longer", hi: "फ़ॉर्म लंबा हो जाता है" } }
+              - { icon: search, title: { en: "Ask why it is there", hi: "पूछिए, यह क्यों है" }, note: { en: "Every single one", hi: "हर सवाल पर" } }
+              - { icon: scroll-text, title: { en: "No help sorting? Cut it", hi: "छाँटने में मदद नहीं? हटाइए" }, note: { en: "Keep only what you need", hi: "सिर्फ़ ज़रूरी सवाल रखिए" }, best: true, line: 1 }
+        say:
+          - en: So when an AI suggests a longer form, ask why each extra question is there.
+            speak: { hi: "तो जब ए आई लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों?" }
+            hi: तो जब AI लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों?
+          - en: If it does not help you sort enquiries, cut it.
+            hi: अगर इससे पूछताछ छाँटने में मदद नहीं मिलती, तो उसे हटा दीजिए।
+      - id: review-checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you approve the AI's work", hi: "AI के काम को मंज़ूरी देने से पहले" }
+            items:
+              - { icon: target, text: { en: "Every question checks fit, time, money or permission", hi: "हर सवाल फ़िट, समय, पैसा या इजाज़त जाँचता है" }, tone: do, line: 0 }
+              - { icon: search, text: { en: "It rests on your fact, not its own idea", hi: "आपके तथ्य पर टिका है, अपनी राय पर नहीं" }, accent: { en: your fact, hi: आपके तथ्य }, tone: do, line: 1 }
+              - { icon: shield-check, text: { en: "It asks for nothing extra", hi: "कुछ भी फ़ालतू नहीं माँगता" }, tone: do, line: 1 }
+              - { icon: circle-pause, text: { en: "A high score standing in for your definition", hi: "ऊँचा स्कोर, आपकी परिभाषा की जगह" }, tone: dont, line: 2 }
+        say:
+          - en: Before you approve, check three things. Every question maps to one of your four parts.
+            hi: मंज़ूरी देने से पहले तीन बातें जाँचिए। हर सवाल आपकी चार बातों में से किसी एक से जुड़ा हो।
+          - en: It rests on your fact, not on its own idea of a good customer. And it asks for nothing extra.
+            hi: जवाब आपके तथ्य पर टिका हो, अच्छे ग्राहक के बारे में अपनी राय पर नहीं। और कुछ भी फ़ालतू न माँगे।
+          - en: And never let a high score stand in for your definition.
+            hi: और ऊँचे स्कोर को कभी अपनी परिभाषा की जगह मत लेने दीजिए।
+
+  - id: apply
+    title: { en: "Call the right family first", hi: "पहला कॉल सही परिवार को" }
+    scenes:
+      - id: routine
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your two-hour routine", hi: "आपके दो घंटे का रूटीन" }
+            steps:
+              - { icon: notebook-pen, title: { en: Confirm the fact, hi: तथ्य पक्का कीजिए }, note: { en: "Once, in Knowledge", hi: "एक बार, Knowledge में" }, line: 0 }
+              - { icon: flame, title: { en: Open Leads, hi: Leads खोलिए }, note: { en: "Who acted lately", hi: "हाल में किसने कुछ किया" }, line: 0 }
+              - { icon: target, title: { en: Call by your definition, hi: परिभाषा से कॉल }, note: { en: "Fit, time, money, permission", hi: "फ़िट, समय, पैसा, इजाज़त" }, best: true, line: 1 }
+              - { icon: chart-column, title: { en: Watch Good leads, hi: Good leads देखिए }, note: { en: "In Results", hi: "Results में" }, line: 2 }
+        say:
+          - en: Here is your routine. Confirm the fact once. Then, each time you sit down, open Leads to see who acted lately.
+            say_as: { leads: to-lead }
+            speak: { hi: "तो आपका रूटीन यह रहा। तथ्य एक बार पक्का कीजिए। फिर जब भी बैठें, लीड्स खोलिए और देखिए कि हाल में किसने कुछ किया।" }
+            hi: तो आपका रूटीन यह रहा। तथ्य एक बार पक्का कीजिए। फिर जब भी बैठें, Leads खोलिए और देखिए कि हाल में किसने कुछ किया।
+          - en: Call in the order your definition gives, not the score alone.
+            hi: कॉल उस क्रम में कीजिए जो आपकी परिभाषा बताए, सिर्फ़ स्कोर के भरोसे नहीं।
+          - en: To see it working, watch Good leads in Results. That is the count of enquiries your team judged worth following up.
+            say_as: { leads: to-lead }
+            speak: { hi: "असर हुआ या नहीं, यह रिज़ल्ट्स में गुड लीड्स से दिखेगा। यह उन पूछताछ की गिनती है जिन्हें आपकी टीम ने आगे बढ़ाने लायक़ माना।" }
+            hi: असर हुआ या नहीं, यह Results में Good leads से दिखेगा। यह उन पूछताछ की गिनती है जिन्हें आपकी टीम ने आगे बढ़ाने लायक़ माना।
+      - id: teaser
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Remember", hi: "याद रखिए" }
+            lines:
+              - { text: { en: "The score says who is busy.", hi: "स्कोर बताता है, कौन एक्टिव है।" }, line: 0 }
+              - { text: { en: "You say who is worth the call.", hi: "आप बताते हैं, कॉल किसे जाए।" }, accent: { en: worth the call, hi: कॉल किसे जाए }, line: 0 }
+              - { text: { en: "Next: where did those enquiries come from?", hi: "आगे: ये पूछताछ आईं कहाँ से?" }, small: true, line: 1 }
+        say:
+          - en: The score says who is busy. You say who is worth the call. And now your AI team knows the difference.
+            speak: { hi: "स्कोर बताता है कि कौन एक्टिव है। आप बताते हैं कि कॉल किसे जाए। और अब आपकी ए आई टीम भी यह फ़र्क़ जानती है।" }
+            hi: स्कोर बताता है कि कौन एक्टिव है। आप बताते हैं कि कॉल किसे जाए। और अब आपकी AI टीम भी यह फ़र्क़ जानती है।
+          - en: Next, those forty enquiries came from somewhere. Ask AI where, and catch the answer that is only a guess.
+            speak: { hi: "आगे, ये चालीस पूछताछ कहीं से तो आईं। ए आई से पूछिए कहाँ से, और वह जवाब पकड़िए जो बस अंदाज़ा है।" }
+            hi: आगे, ये चालीस पूछताछ कहीं से तो आईं। AI से पूछिए कहाँ से, और वह जवाब पकड़िए जो बस अंदाज़ा है।

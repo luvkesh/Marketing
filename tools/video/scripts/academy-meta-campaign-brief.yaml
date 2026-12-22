@@ -1,0 +1,345 @@
+format: 1
+id: academy-meta-campaign-brief
+kind: academy
+title:
+  en: "Tell Meta what you want, or it finds the wrong people"
+  hi: "मेटा को बताइए आप क्या चाहते हैं, वरना वह ग़लत लोग ढूँढ लाएगा"
+summary:
+  en: "The aim you pick is an instruction the ad platform follows exactly. Turn a business goal into a six-part Meta brief with AI, check that the aim, the people and the yardstick match, and see where each part goes in a campaign draft on the Ads page in AutoGrow X."
+  hi: "आप जो मक़सद चुनते हैं, वह एक हिदायत है जिसे विज्ञापन प्लैटफ़ॉर्म हूबहू मानता है। AI के साथ अपने बिज़नेस के लक्ष्य को छह हिस्सों वाले मेटा ब्रीफ़ में बदलिए, जाँचिए कि मक़सद, लोग और पैमाना आपस में मेल खाते हैं, और देखिए कि AutoGrow X के Ads पेज पर कैंपेन ड्राफ़्ट में हर हिस्सा कहाँ जाता है।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-paid-ads
+music: upbeat
+narrator: heart
+icon: megaphone
+sources:
+  - { title: "Simplifying campaign objectives with Outcome-Driven Ad Experiences (Meta for Developers blog, 21 Dec 2021, read 22 Dec 2026)", url: "https://developers.facebook.com/blog/post/2021/12/21/simplifying-campaign-objectives-outcome-driven-ad-experiences/" }
+  - { title: "AutoGrow X, Ads page: Draft a campaign, What the ads should achieve and Who sees the ads (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "One budget, six crowds", hi: "एक बजट, छह तरह की भीड़" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Meta ads", hi: "मेटा विज्ञापन" }
+            lines:
+              - { text: { en: "₹35,000 on Meta.", hi: "मेटा पर ₹35,000।" }, line: 0 }
+              - { text: { en: "Six different crowds.", hi: "छह अलग-अलग भीड़।" }, accent: { en: "Six", hi: "छह" }, line: 0 }
+              - { text: { en: "One line of your brief picks the crowd.", hi: "आपके ब्रीफ़ की एक लाइन भीड़ चुनती है।" }, small: true, line: 2 }
+        say:
+          - en: Your thirty five thousand rupees on Meta can buy six completely different crowds.
+            hi: मेटा पर आपके पैंतीस हज़ार रुपये छह बिलकुल अलग तरह की भीड़ ख़रीद सकते हैं।
+          - en: People who look and scroll on. People who click. People who ask. People who book.
+            hi: वे लोग जो देखकर आगे बढ़ जाते हैं। वे जो क्लिक करते हैं। वे जो पूछते हैं। वे जो बुक करते हैं।
+          - en: And one line in your brief decides which crowd you get!
+            hi: और आपके ब्रीफ़ की एक लाइन तय करती है कि आपको कौन-सी भीड़ मिलेगी!
+      - id: confusion
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: meta
+            text: { en: "“Advertiser confusion around Objectives has been a noted pain point.”", hi: "“ऑब्जेक्टिव को लेकर विज्ञापन देने वालों की उलझन एक जानी-पहचानी परेशानी रही है।”" }
+            accent: { en: "confusion", hi: "उलझन" }
+            who: Meta for Developers
+            role: { en: "21 December 2021, announcing 11 objectives would become 6", hi: "21 दिसंबर 2021, जब 11 ऑब्जेक्टिव को 6 करने का एलान हुआ" }
+            source: "Meta for Developers blog, 21 Dec 2021"
+            line: 0
+        say:
+          - en: If that choice sounds confusing, you are in good company. Meta itself wrote, advertiser confusion around objectives has been a noted pain point.
+            hi: अगर यह चुनाव उलझाने वाला लगे, तो आप अकेले नहीं हैं। मेटा ने ख़ुद लिखा था, ऑब्जेक्टिव को लेकर विज्ञापन देने वालों की उलझन एक जानी-पहचानी परेशानी रही है।
+      # The merge as a number, shown as it is said (was one long line under the quote).
+      - id: eleven-to-six
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Meta for Developers, 21 December 2021", hi: "Meta for Developers, 21 दिसंबर 2021" }
+            title: { en: "Objectives Meta lets you choose from", hi: "मेटा के ऑब्जेक्टिव, जिनमें से आप चुनते हैं" }
+            value: 6
+            label: { en: "down from 11: the six crowds you choose from today", hi: "पहले 11 थे: आज की छह तरह की भीड़ यही हैं" }
+            accent: { en: "six crowds", hi: "छह तरह की भीड़" }
+            source: "Meta for Developers blog, 21 Dec 2021"
+            line: 1
+            bars:
+              - { label: { en: "Before", hi: "पहले" }, value: 11, text: { en: "11 objectives", hi: "11 ऑब्जेक्टिव" }, line: 0 }
+              - { label: { en: "Today", hi: "आज" }, value: 6, text: { en: "6", hi: "6" }, best: true, line: 1 }
+        say:
+          - en: Back then, Meta offered eleven objectives.
+            hi: उस समय मेटा के पास ग्यारह ऑब्जेक्टिव थे।
+          - en: It announced it would merge them into six. Those six are the crowds you choose from today.
+            hi: उसने एलान किया कि इन्हें मिलाकर छह कर दिया जाएगा। आज आप उन्हीं छह तरह की भीड़ में से चुनते हैं।
+      - id: priya
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Sunrise Holidays: Priya's first brief", hi: "Sunrise Holidays: प्रिया का पहला ब्रीफ़" }
+            steps:
+              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, best: true, line: 0 }
+              - { icon: wallet, title: { en: "₹35,000 for Meta", hi: "मेटा के लिए ₹35,000" }, note: { en: "Of the ₹60,000 (example split)", hi: "₹60,000 में से (उदाहरण)" }, line: 1 }
+              - { icon: message-circle, title: { en: "“Promote our May holidays”", hi: "“हमारी मई की छुट्टियों का प्रचार करो”" }, note: { en: "Priya's brief", hi: "प्रिया का ब्रीफ़" }, line: 2 }
+              - { icon: compass, title: { en: "To do what?", hi: "ताकि लोग क्या करें?" }, note: { en: "It does not say", hi: "यह नहीं बताया" }, line: 3 }
+            source: "Example business, example numbers"
+        say:
+          - en: At Sunrise Holidays, you need thirty family bookings for May trips, by the fifteenth of April.
+            hi: Sunrise Holidays में आपको पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग चाहिए।
+            speak: { hi: "सनराइज़ हॉलिडेज़ में आपको पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग चाहिए।" }
+          - en: Thirty five thousand rupees of your budget is planned for Meta. That split is our example.
+            hi: आपके बजट के पैंतीस हज़ार रुपये मेटा के लिए रखे हैं। यह बँटवारा हमारा उदाहरण है।
+          - en: Priya's brief says, promote our May holidays on Instagram and Facebook.
+            hi: प्रिया का ब्रीफ़ कहता है, Instagram और Facebook पर हमारी मई की छुट्टियों का प्रचार करो।
+            speak: { en: "[Priya](/pɹˈiə/)'s brief says, promote our May holidays on Instagram and Facebook.", hi: "प्रिया का ब्रीफ़ कहता है, इंस्टाग्राम और फ़ेसबुक पर हमारी मई की छुट्टियों का प्रचार करो।" }
+          - en: It sounds fine. But it does not say what you want people to do.
+            hi: सुनने में ठीक है। पर यह नहीं बताता कि आप लोगों से क्या करवाना चाहते हैं।
+
+  - id: concept
+    title: { en: "The aim is an instruction", hi: "मक़सद एक हिदायत है" }
+    scenes:
+      - id: instruction
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same ad, two aims", hi: "एक ही विज्ञापन, दो मक़सद" }
+            left:
+              label: { en: "Be seen by more people", hi: "Be seen by more people" }
+              text: { en: "“The platform shows the ad to as many people as it can for the budget.”", hi: "“प्लैटफ़ॉर्म बजट में जितने ज़्यादा लोगों को हो सके, विज्ञापन दिखाता है।”" }
+              note: { en: "A big crowd", hi: "बड़ी भीड़" }
+              line: 0
+            right:
+              label: { en: "Visits to your website", hi: "Visits to your website" }
+              text: { en: "“The platform shows the ad to people likely to click through to your link.”", hi: "“प्लैटफ़ॉर्म विज्ञापन उन लोगों को दिखाता है, जो आपके लिंक पर क्लिक कर सकते हैं।”" }
+              accent: { en: "likely to click through", hi: "क्लिक कर सकते हैं" }
+              note: { en: "A crowd that acts", hi: "भीड़, जो कुछ करती है" }
+              line: 1
+            verdict: { text: { en: "The platform follows the aim exactly", hi: "प्लैटफ़ॉर्म मक़सद को हूबहू मानता है" }, line: 2 }
+            source: "AutoGrow X, Ads: What the ads should achieve"
+        say:
+          - en: Here is why that matters. An aim is an instruction to the platform. AutoGrow X spells it out. Be seen by more people. The platform shows the ad to as many people as it can for the budget.
+            hi: यह क्यों मायने रखता है, देखिए। मक़सद, प्लैटफ़ॉर्म के लिए एक हिदायत है। AutoGrow X इसे साफ़ लिखता है। ज़्यादा लोगों को दिखना। प्लैटफ़ॉर्म बजट में जितने ज़्यादा लोगों को हो सके, विज्ञापन दिखाता है।
+            speak: { hi: "यह क्यों मायने रखता है, देखिए। मक़सद, प्लैटफ़ॉर्म के लिए एक हिदायत है। ऑटोग्रो एक्स इसे साफ़ लिखता है। ज़्यादा लोगों को दिखना। प्लैटफ़ॉर्म बजट में जितने ज़्यादा लोगों को हो सके, विज्ञापन दिखाता है।" }
+          - en: Visits to your website. The platform shows the ad to people likely to click through to your link.
+            hi: आपकी वेबसाइट पर विज़िट। प्लैटफ़ॉर्म विज्ञापन उन लोगों को दिखाता है, जो आपके लिंक पर क्लिक कर सकते हैं।
+          - en: Same ad, same money, different people. The platform follows the aim exactly.
+            hi: वही विज्ञापन, वही पैसा, अलग लोग। प्लैटफ़ॉर्म मक़सद को हूबहू मानता है।
+      - id: six
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Six aims for a Meta campaign, in plain words", hi: "मेटा कैंपेन के छह मक़सद, सीधे शब्दों में" }
+            items:
+              - { icon: megaphone, text: { en: "Be seen by more people", hi: "ज़्यादा लोगों को दिखना" }, tone: do, line: 0 }
+              - { icon: globe, text: { en: "Visits to your website", hi: "आपकी वेबसाइट पर विज़िट" }, tone: do, line: 0 }
+              - { icon: message-circle, text: { en: "Likes, comments and messages", hi: "लाइक, कमेंट और मैसेज" }, tone: do, line: 1 }
+              - { icon: contact, text: { en: "Enquiries from possible customers", hi: "संभावित ग्राहकों की पूछताछ" }, accent: { en: "Enquiries", hi: "पूछताछ" }, tone: do, line: 1 }
+              - { icon: shopping-bag, text: { en: "Sales and bookings", hi: "बिक्री और बुकिंग" }, tone: do, line: 2 }
+              - { icon: smartphone, text: { en: "Installs of your app", hi: "आपके ऐप के इंस्टॉल" }, tone: dont, line: 2 }
+            source: "AutoGrow X, Ads: Draft a campaign"
+        say:
+          - en: For a Meta ad account, the draft form lists those six aims, in plain words. Be seen by more people. Visits to your website.
+            hi: मेटा के ऐड अकाउंट के लिए ड्राफ़्ट फ़ॉर्म में यही छह मक़सद हैं, सीधे शब्दों में। ज़्यादा लोगों को दिखना। आपकी वेबसाइट पर विज़िट।
+          - en: Likes, comments and messages. Enquiries from possible customers.
+            hi: लाइक, कमेंट और मैसेज। संभावित ग्राहकों की पूछताछ।
+          - en: Sales and bookings. And installs of your app, which a travel agency without an app can skip.
+            hi: बिक्री और बुकिंग। और आपके ऐप के इंस्टॉल, जिसे बिना ऐप वाली ट्रैवल एजेंसी छोड़ सकती है।
+
+  - id: direct
+    title: { en: "From a wish to a brief", hi: "इच्छा से ब्रीफ़ तक" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "A wish, or a brief?", hi: "इच्छा, या ब्रीफ़?" }
+            left:
+              label: { en: "A wish", hi: "बस एक इच्छा" }
+              text: { en: "“Promote our May holidays on Instagram and Facebook.”", hi: "“Instagram और Facebook पर हमारी मई की छुट्टियों का प्रचार करो।”" }
+              note: { en: "The platform will chase something", hi: "प्लैटफ़ॉर्म किसी न किसी चीज़ के पीछे भागेगा" }
+              line: 0
+            right:
+              label: { en: "A Meta brief", hi: "मेटा ब्रीफ़" }
+              text: { en: "“Result: 30 family bookings for May trips by 15 April. Who: parents in Pune and Mumbai, 28 to 50. Money: ₹35,000 over 28 days. Which aim fits, which number judges it, and what is the idea in one sentence?”", hi: "“नतीजा: 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग। कौन: पुणे और मुंबई के माता-पिता, 28 से 50 साल। पैसा: 28 दिन में ₹35,000। कौन-सा मक़सद सही है, कौन-सा आँकड़ा इसे परखेगा, और एक वाक्य में आइडिया क्या है?”" }
+              accent: { en: "Which aim fits", hi: "कौन-सा मक़सद सही है" }
+              line: 1
+            verdict: { text: { en: "Result, who, money, dates, aim, yardstick", hi: "नतीजा, कौन, पैसा, तारीख़ें, मक़सद, पैमाना" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: So turn Priya's wish into a brief. Promote our May holidays leaves the platform to chase something. Maybe not bookings.
+            hi: तो प्रिया की इच्छा को ब्रीफ़ में बदलिए। हमारी मई की छुट्टियों का प्रचार करो, इतना कहने पर प्लैटफ़ॉर्म किसी न किसी चीज़ के पीछे भागेगा। शायद बुकिंग के नहीं।
+            speak: { en: "So turn [Priya](/pɹˈiə/)'s wish into a brief. Promote our May holidays leaves the platform to chase something. Maybe not bookings." }
+          - en: A Meta brief names the result, who should see it, the money and the dates. Then it asks AI which aim fits, which number will judge it, and the idea in one sentence.
+            hi: मेटा ब्रीफ़ में होता है नतीजा, किसे दिखे, पैसा और तारीख़ें। फिर वह AI से पूछता है कि कौन-सा मक़सद सही है, कौन-सा आँकड़ा इसे परखेगा, और एक वाक्य में आइडिया क्या है।
+            speak: { hi: "मेटा ब्रीफ़ में होता है नतीजा, किसे दिखे, पैसा और तारीख़ें। फिर वह ए आई से पूछता है कि कौन-सा मक़सद सही है, कौन-सा आँकड़ा इसे परखेगा, और एक वाक्य में आइडिया क्या है।" }
+          - en: Six parts. And each one becomes a field in the campaign draft.
+            hi: छह हिस्से। और हर हिस्सा कैंपेन ड्राफ़्ट के फ़ॉर्म का एक खाना बन जाता है।
+      - id: ask-page
+        type: app
+        route: /ask
+        caption: { en: "Ask: the six parts, in your own words", hi: "Ask: छह हिस्से, आपके अपने शब्दों में" }
+        say:
+          - en: Type it on Ask, in your own words.
+            hi: इसे Ask पर लिखिए, अपने शब्दों में।
+            speak: { hi: "इसे आस्क पर लिखिए, अपने शब्दों में।" }
+        steps:
+          - { do: type, target: { label: "Message the assistant" }, text: "Result: 30 family bookings for May trips by 15 April. Who: parents in Pune and Mumbai, 28 to 50. Money: Rs 35,000 over 28 days on Meta. Which aim fits, which number judges it, and what is the idea in one sentence?" }
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "AI turns the goal into choices", hi: "AI लक्ष्य को ठोस फ़ैसलों में बदलता है" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "Which Meta aim fits our May bookings goal, and which number judges it?", hi: "हमारे मई की बुकिंग के लक्ष्य के लिए मेटा का कौन-सा मक़सद सही है, और कौन-सा आँकड़ा इसे परखेगा?" }, time: "16:40", line: 0 }
+              - { from: them, text: { en: "For bookings, choose the aim closest to the result: enquiries, or sales if your website can tell the platform when someone books. Judge it by what each enquiry costs, not by likes. You draft the campaign on the Ads page.", hi: "बुकिंग के लिए वह मक़सद चुनिए जो नतीजे के सबसे क़रीब हो: पूछताछ, या बिक्री, अगर आपकी वेबसाइट प्लैटफ़ॉर्म को बता सकती है कि किसी ने बुक किया। इसे हर पूछताछ की क़ीमत से परखिए, लाइक से नहीं। कैंपेन का ड्राफ़्ट आप Ads पेज पर बनाते हैं।" }, button: { en: "Go to Ads", hi: "Go to Ads" }, time: "16:40", line: 0 }
+            callouts:
+              - { icon: target, text: { en: "The aim closest to the result", hi: "नतीजे के सबसे क़रीब का मक़सद" }, line: 0 }
+              - { icon: chart-column, text: { en: "Judged by a result, not by likes", hi: "नतीजे से परखिए, लाइक से नहीं" }, accent: { en: "not by likes", hi: "लाइक से नहीं" }, line: 1 }
+            source: "Example chat"
+        say:
+          - en: Here is an example answer. For bookings, choose the aim closest to the result. Enquiries, or sales if your website can tell the platform when someone books.
+            hi: यह रहा जवाब का एक उदाहरण। बुकिंग के लिए वह मक़सद चुनिए जो नतीजे के सबसे क़रीब हो। पूछताछ, या बिक्री, अगर आपकी वेबसाइट प्लैटफ़ॉर्म को बता सकती है कि किसी ने बुक किया।
+          - en: Judge it by what each enquiry costs, not by likes. Then it sends you to Ads, to draft it yourself.
+            hi: इसे हर पूछताछ की क़ीमत से परखिए, लाइक से नहीं। फिर वह आपको Ads पर भेजता है, ताकि ड्राफ़्ट आप ख़ुद बनाएँ।
+            speak: { hi: "इसे हर पूछताछ की क़ीमत से परखिए, लाइक से नहीं। फिर वह आपको ऐड्स पर भेजता है, ताकि ड्राफ़्ट आप ख़ुद बनाएँ।" }
+
+  - id: evaluate
+    title: { en: "Check the brief before the platform does", hi: "प्लैटफ़ॉर्म से पहले ब्रीफ़ जाँचिए" }
+    scenes:
+      - id: checks
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before the brief becomes a draft", hi: "ब्रीफ़ के ड्राफ़्ट बनने से पहले" }
+            items:
+              - { icon: target, text: { en: "The aim matches the result you want", hi: "मक़सद उस नतीजे से मेल खाता है जो आप चाहते हैं" }, accent: { en: "matches", hi: "मेल खाता है" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "The yardstick matches the aim", hi: "पैमाना मक़सद से मेल खाता है" }, tone: do, line: 1 }
+              - { icon: users, text: { en: "The people are where you sell", hi: "लोग वहीं हैं जहाँ आप बेचते हैं" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "“Be seen”, then judged by bookings", hi: "मक़सद “दिखना”, और परख बुकिंग से" }, tone: dont, line: 3 }
+        say:
+          - en: Before the brief becomes a draft, check it. Does the aim match the result you want?
+            hi: ब्रीफ़ के ड्राफ़्ट बनने से पहले उसे जाँचिए। क्या मक़सद उस नतीजे से मेल खाता है जो आप चाहते हैं?
+          - en: Does the yardstick match the aim?
+            hi: क्या पैमाना मक़सद से मेल खाता है?
+          - en: Are the people where you sell? Pune and Mumbai, not all of India.
+            hi: क्या लोग वहीं हैं जहाँ आप बेचते हैं? पुणे और मुंबई, पूरा भारत नहीं।
+          - en: And watch for the classic mismatch. A campaign told to be seen, then judged by bookings. It was never asked to find bookers!
+            hi: और एक आम ग़लती से बचिए। कैंपेन को कहा गया कि बस दिखो, और फिर उसे बुकिंग से परखा गया। उससे बुक करने वाले ढूँढने को कभी कहा ही नहीं गया था!
+      - id: form-aim
+        type: app
+        route: /ads
+        caption: { en: "Draft a campaign: the aim, and what the app makes", hi: "Draft a campaign: मक़सद, और ऐप क्या बनाता है" }
+        say:
+          - en: Now the draft, on Ads. Under What the ads should achieve, choose Enquiries from possible customers. The line below says, the platform looks for people likely to leave their details or ask about you.
+            hi: अब ड्राफ़्ट, Ads पर। What the ads should achieve में Enquiries from possible customers चुनिए। नीचे की लाइन कहती है, प्लैटफ़ॉर्म उन लोगों को ढूँढता है जो अपनी जानकारी छोड़ सकते हैं या आपके बारे में पूछ सकते हैं।
+            speak: { hi: "अब ड्राफ़्ट, ऐड्स पर। व्हाट दि ऐड्स शुड अचीव में एन्क्वायरीज़ फ़्रॉम पॉसिबल कस्टमर्स चुनिए। नीचे की लाइन कहती है, प्लैटफ़ॉर्म उन लोगों को ढूँढता है जो अपनी जानकारी छोड़ सकते हैं या आपके बारे में पूछ सकते हैं।" }
+          - en: And one honest line. For this aim, AutoGrow X makes the campaign only. You add its ads on Meta.
+            hi: और एक सच्ची बात। इस मक़सद के लिए AutoGrow X सिर्फ़ कैंपेन बनाता है। उसके विज्ञापन आप मेटा पर जोड़ते हैं।
+            speak: { hi: "और एक सच्ची बात। इस मक़सद के लिए ऑटोग्रो एक्स सिर्फ़ कैंपेन बनाता है। उसके विज्ञापन आप मेटा पर जोड़ते हैं।" }
+          - en: Choose Visits to your website, and it makes the campaign and its ad from your approved post.
+            hi: Visits to your website चुनिए, तो वह कैंपेन भी बनाता है, और आपकी मंज़ूर की हुई पोस्ट से उसका विज्ञापन भी।
+            speak: { hi: "विज़िट्स टु योर वेबसाइट चुनिए, तो वह कैंपेन भी बनाता है, और आपकी मंज़ूर की हुई पोस्ट से उसका विज्ञापन भी।" }
+        steps:
+          # Scrolls to the middle of the form, so nothing has to scroll after a choice is made.
+          - { do: scroll, target: { label: "The idea behind it" }, line: 0 }
+          - { do: select, target: { label: "What the ads should achieve" }, option: "Enquiries from possible customers", line: 0 }
+          - { do: zoom, target: { text: "This app makes the campaign only; you add its ads on the platform." }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "The platform looks for people likely to leave their details or ask about you." }, line: 0 }
+          - { do: ring, target: { text: "This app makes the campaign only; you add its ads on the platform." }, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: select, target: { label: "What the ads should achieve" }, option: "Visits to your website", line: 2 }
+          - { do: ring, target: { text: "This app makes the campaign and its ad from your approved post." }, line: 2 }
+      - id: form-who
+        type: app
+        caption: { en: "Draft a campaign: who sees it, and what judges it", hi: "Draft a campaign: कौन देखेगा, और क्या परखेगा" }
+        say:
+          - en: Open Who sees the ads. The form gives its own advice. Pick a state or a city instead of all of India to promote locally.
+            hi: Who sees the ads खोलिए। फ़ॉर्म अपनी सलाह ख़ुद देता है। आसपास प्रचार के लिए पूरे भारत की जगह कोई राज्य या शहर चुनिए।
+            speak: { hi: "हू सीज़ दि ऐड्स खोलिए। फ़ॉर्म अपनी सलाह ख़ुद देता है। आसपास प्रचार के लिए पूरे भारत की जगह कोई राज्य या शहर चुनिए।" }
+          - en: And the number that judges it. Today the form offers click and view numbers. Enquiries and bookings, you count from your own records.
+            hi: और वह आँकड़ा जो इसे परखेगा। आज फ़ॉर्म में क्लिक और व्यू के आँकड़े मिलते हैं। पूछताछ और बुकिंग आप अपने रिकॉर्ड से गिनते हैं।
+            say_as: { records: noun }
+        steps:
+          # Scrolls down first, so the part that opens has room in the window.
+          - { do: scroll, target: { label: "Why" }, line: 0 }
+          - { do: click, target: { text: "Who sees the ads", exact: true }, line: 0 }
+          - { do: ring, target: { text: "Pick a state or a city instead of all of India to promote locally.", exact: false }, line: 0 }
+          - { do: scroll, target: { label: "Number that judges it" }, line: 1 }
+          - { do: ring, target: { label: "Number that judges it" }, line: 1 }
+
+  - id: apply
+    title: { en: "Brief in, campaign out", hi: "ब्रीफ़ अंदर, कैंपेन बाहर" }
+    scenes:
+      - id: running
+        type: app
+        route: /ads
+        caption: { en: "The brief, running as a practice campaign", hi: "वही ब्रीफ़, अभ्यास के कैंपेन के रूप में चलता हुआ" }
+        say:
+          - en: Here is the brief, running in practice, badged Demo data. Sunrise chose Visits to your website for its first campaign, so the ad comes straight from Priya's approved post.
+            hi: यह रहा वही ब्रीफ़, अभ्यास में चलता हुआ, Demo data के बैज के साथ। Sunrise ने अपने पहले कैंपेन के लिए Visits to your website चुना, इसलिए विज्ञापन सीधे प्रिया की मंज़ूर हुई पोस्ट से बना है।
+            speak: { en: "Here is the brief, running in practice, badged Demo data. Sunrise chose Visits to your website for its first campaign, so the ad comes straight from [Priya](/pɹˈiə/)'s approved post.", hi: "यह रहा वही ब्रीफ़, अभ्यास में चलता हुआ, डेमो डेटा के बैज के साथ। सनराइज़ ने अपने पहले कैंपेन के लिए विज़िट्स टु योर वेबसाइट चुना, इसलिए विज्ञापन सीधे प्रिया की मंज़ूर हुई पोस्ट से बना है।" }
+          - en: Open the details. Mumbai and Pune, ages twenty eight to fifty, a thousand rupees a day, judged by cost per click.
+            hi: ब्योरा खोलिए। मुंबई और पुणे, उम्र अट्ठाईस से पचास, रोज़ एक हज़ार रुपये, और परख हर क्लिक की क़ीमत से।
+        steps:
+          - { do: click, target: { role: link, name: "May family holidays", exact: true }, line: 0 }
+          - { do: ring, target: { text: "facebook post:", exact: false }, line: 0 }
+          - { do: click, target: { text: "Show details" }, line: 1 }
+          - { do: ring, target: { text: "ages 28 to 50", exact: false, nth: 0 }, line: 1 }
+      - id: measure
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your brief, field by field", hi: "आपका ब्रीफ़, फ़ॉर्म के हर खाने में" }
+            steps:
+              - { icon: target, title: { en: "Result", hi: "नतीजा" }, note: { en: "What the ads should achieve", hi: "What the ads should achieve" }, line: 0 }
+              - { icon: users, title: { en: "People", hi: "लोग" }, note: { en: "Who sees the ads", hi: "Who sees the ads" }, line: 0 }
+              - { icon: wallet, title: { en: "Money and dates", hi: "पैसा और तारीख़ें" }, note: { en: "Budget, First day, Last day", hi: "Budget, First day, Last day" }, line: 0 }
+              - { icon: lightbulb, title: { en: "Idea", hi: "आइडिया" }, note: { en: "The idea behind it", hi: "The idea behind it" }, line: 0 }
+              - { icon: chart-column, title: { en: "Yardstick", hi: "पैमाना" }, note: { en: "Number that judges it", hi: "Number that judges it" }, best: true, line: 0 }
+        say:
+          - en: So your brief maps straight onto the form. Result, people, money and dates, idea, yardstick.
+            hi: तो आपका ब्रीफ़ सीधे फ़ॉर्म पर बैठ जाता है। नतीजा, लोग, पैसा और तारीख़ें, आइडिया, पैमाना।
+      # The proof the brief worked, one tick per clause (was one long line under the flow).
+      - id: worked
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "The brief worked when", hi: "ब्रीफ़ काम आया, जब" }
+            items:
+              - { icon: badge-check, text: { en: "The draft fills in without a single question", hi: "ड्राफ़्ट बिना एक भी सवाल के भर जाए" }, accent: { en: "without a single question", hi: "बिना एक भी सवाल के" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "Cost per click meets what you expected", hi: "हर क्लिक की क़ीमत उम्मीद पर खरी उतरे" }, tone: do, line: 1 }
+              - { icon: message-circle, text: { en: "Enquiries arrive from Pune and Mumbai", hi: "पुणे और मुंबई से पूछताछ आने लगे" }, accent: { en: "Pune and Mumbai", hi: "पुणे और मुंबई" }, tone: do, line: 1 }
+        say:
+          - en: You will know the brief worked when the draft fills in without a single question.
+            hi: आपको पता चलेगा कि ब्रीफ़ काम आया, जब ड्राफ़्ट बिना एक भी सवाल के भर जाए।
+          - en: And later, when cost per click meets what you expected, and enquiries from Pune and Mumbai start to arrive.
+            hi: और बाद में, जब हर क्लिक की क़ीमत आपकी उम्मीद पर खरी उतरे, और पुणे और मुंबई से पूछताछ आने लगे।
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Say what you want", hi: "साफ़ कहिए, क्या चाहिए" }
+            lines:
+              - { text: { en: "The platform finds exactly who you ask for.", hi: "प्लैटफ़ॉर्म ठीक वही लोग ढूँढता है, जो आप माँगते हैं।" }, accent: { en: "exactly", hi: "ठीक वही" }, line: 0 }
+              - { text: { en: "Next: Meta says the ads are a hit. Your bookings disagree.", hi: "आगे: मेटा कहता है विज्ञापन हिट हैं। आपकी बुकिंग नहीं मानती।" }, small: true, line: 1 }
+        say:
+          - en: Tell the platform exactly what you want. It will find exactly those people.
+            hi: प्लैटफ़ॉर्म को साफ़ बताइए कि आपको क्या चाहिए। वह ठीक वही लोग ढूँढ लाएगा।
+          - en: Next, Meta's report says your ads are a hit. Your bookings say something else. Who is right?
+            hi: अगले पाठ में, मेटा की रिपोर्ट कहती है कि आपके विज्ञापन हिट हैं। आपकी बुकिंग कुछ और कहती है। सही कौन है?

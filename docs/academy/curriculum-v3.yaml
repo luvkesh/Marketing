@@ -2,7 +2,9 @@
 # 21 December 2026): 240 AI-first lessons, 24 topic families of ten, phases 1 to 3.
 # app_page is the nav segment (apps/web/lib/nav.ts) each lesson's scope destination maps to;
 # the sub-feature it names is checked against the released app when the lesson is written.
-# A lesson moves into apps/api/src/mos/academy/course.yaml once its video script exists.
+# A lesson moves into apps/api/src/mos/academy/course.yaml once its video script exists: its
+# status is then in_course and "lesson" is its id there (tests/test_academy.py checks both
+# files agree). The lesson's own title and the page it teaches on are in course.yaml.
 lessons:
 - ref: '01.01'
   topic: AI native marketing and AutoGrow X
@@ -17,7 +19,8 @@ lessons:
   - AI adoption
   - marketing leadership
   - human oversight
-  status: planned
+  status: in_course
+  lesson: director-mindset
 - ref: '01.02'
   topic: AI native marketing and AutoGrow X
   level: beginner
@@ -31,7 +34,8 @@ lessons:
   - AI specialists
   - delegation
   - team roles
-  status: planned
+  status: in_course
+  lesson: meet-your-ai-team
 - ref: '01.03'
   topic: AI native marketing and AutoGrow X
   level: beginner
@@ -157,7 +161,8 @@ lessons:
   - AI assistant
   - question framing
   - business problem
-  status: planned
+  status: in_course
+  lesson: ask-for-an-answer
 - ref: '02.02'
   topic: Briefing AI and managing AI outputs
   level: beginner
@@ -172,7 +177,8 @@ lessons:
   - context
   - constraints
   - objectives
-  status: planned
+  status: in_course
+  lesson: brief-with-context
 - ref: '02.03'
   topic: Briefing AI and managing AI outputs
   level: beginner
@@ -300,7 +306,8 @@ lessons:
   - business goals
   - KPI selection
   - objectives
-  status: planned
+  status: in_course
+  lesson: outcomes-that-matter
 - ref: '03.02'
   topic: Business goals and AI led marketing strategy
   level: beginner
@@ -314,7 +321,8 @@ lessons:
   - growth planning
   - business stage
   - monthly plan
-  status: planned
+  status: in_course
+  lesson: plan-for-your-stage
 - ref: '03.03'
   topic: Business goals and AI led marketing strategy
   level: beginner
@@ -440,7 +448,8 @@ lessons:
   - customer insights
   - buying behaviour
   - customer needs
-  status: planned
+  status: in_course
+  lesson: why-customers-buy
 - ref: '04.02'
   topic: AI powered customer and competitor intelligence
   level: beginner
@@ -454,7 +463,8 @@ lessons:
   - audience research
   - segmentation
   - evidence
-  status: planned
+  status: in_course
+  lesson: find-your-audience
 - ref: '04.03'
   topic: AI powered customer and competitor intelligence
   level: beginner
@@ -580,7 +590,8 @@ lessons:
   - keywords
   - customer intent
   - search behaviour
-  status: planned
+  status: in_course
+  lesson: what-buyers-search
 - ref: '05.02'
   topic: AI search intelligence trends and opportunities
   level: beginner
@@ -594,7 +605,8 @@ lessons:
   - trend discovery
   - emerging topics
   - research
-  status: planned
+  status: in_course
+  lesson: topics-worth-exploring
 - ref: '05.03'
   topic: AI search intelligence trends and opportunities
   level: beginner
@@ -720,7 +732,8 @@ lessons:
   - brand voice
   - tone of voice
   - brand identity
-  status: planned
+  status: in_course
+  lesson: how-your-brand-sounds
 - ref: '06.02'
   topic: Teaching AI your brand
   level: beginner
@@ -734,7 +747,8 @@ lessons:
   - brand rules
   - approved claims
   - messaging
-  status: planned
+  status: in_course
+  lesson: words-and-claims
 - ref: '06.03'
   topic: Teaching AI your brand
   level: beginner
@@ -860,7 +874,8 @@ lessons:
   - headlines
   - copy brief
   - objectives
-  status: planned
+  status: in_course
+  lesson: headline-with-a-goal
 - ref: '07.02'
   topic: AI copywriting and content direction
   level: beginner
@@ -874,7 +889,8 @@ lessons:
   - product facts
   - value proposition
   - benefits
-  status: planned
+  status: in_course
+  lesson: facts-and-benefits
 - ref: '07.03'
   topic: AI copywriting and content direction
   level: beginner
@@ -1000,7 +1016,8 @@ lessons:
   - creative brief
   - image generation
   - visual concept
-  status: planned
+  status: in_course
+  lesson: describe-a-concept
 - ref: '08.02'
   topic: AI creative direction and graphic design
   level: beginner
@@ -1014,7 +1031,8 @@ lessons:
   - visual references
   - brand assets
   - usage rights
-  status: planned
+  status: in_course
+  lesson: references-and-limits
 - ref: '08.03'
   topic: AI creative direction and graphic design
   level: beginner
@@ -1140,7 +1158,8 @@ lessons:
   - video formats
   - objectives
   - creative strategy
-  status: planned
+  status: in_course
+  lesson: pick-a-video-format
 - ref: '09.02'
   topic: AI video direction and motion content
   level: beginner
@@ -1154,7 +1173,8 @@ lessons:
   - video brief
   - scripting
   - storytelling
-  status: planned
+  status: in_course
+  lesson: write-a-video-brief
 - ref: '09.03'
   topic: AI video direction and motion content
   level: beginner
@@ -1280,7 +1300,8 @@ lessons:
   - channel strategy
   - organic marketing
   - platform selection
-  status: planned
+  status: in_course
+  lesson: pick-social-channels
 - ref: '10.02'
   topic: AI organic social and content operations
   level: beginner
@@ -1294,7 +1315,8 @@ lessons:
   - Instagram
   - Facebook
   - social posts
-  status: planned
+  status: in_course
+  lesson: one-brief-two-posts
 - ref: '10.03'
   topic: AI organic social and content operations
   level: beginner
@@ -1421,7 +1443,8 @@ lessons:
   - organic visibility
   - discoverability
   - diagnostics
-  status: planned
+  status: in_course
+  lesson: why-you-are-not-found
 - ref: '11.02'
   topic: AI guided SEO and organic visibility
   level: beginner
@@ -1435,7 +1458,8 @@ lessons:
   - SEO audit
   - website health
   - website review
-  status: planned
+  status: in_course
+  lesson: seo-health-check
 - ref: '11.03'
   topic: AI guided SEO and organic visibility
   level: beginner
@@ -1561,7 +1585,8 @@ lessons:
   - landing pages
   - objectives
   - conversion
-  status: planned
+  status: in_course
+  lesson: landing-page-goal
 - ref: '12.02'
   topic: AI website improvements and conversion testing
   level: beginner
@@ -1575,7 +1600,8 @@ lessons:
   - landing page copy
   - business brief
   - page creation
-  status: planned
+  status: in_course
+  lesson: draft-a-landing-page
 - ref: '12.03'
   topic: AI website improvements and conversion testing
   level: beginner
@@ -1701,7 +1727,8 @@ lessons:
   - lead qualification
   - enquiry quality
   - business goals
-  status: planned
+  status: in_course
+  lesson: a-valuable-enquiry
 - ref: '13.02'
   topic: AI assisted lead management
   level: beginner
@@ -1715,7 +1742,8 @@ lessons:
   - lead sources
   - attribution
   - lead tracking
-  status: planned
+  status: in_course
+  lesson: where-leads-came-from
 - ref: '13.03'
   topic: AI assisted lead management
   level: beginner
@@ -1841,7 +1869,8 @@ lessons:
   - campaign types
   - objectives
   - campaign planning
-  status: planned
+  status: in_course
+  lesson: pick-an-email-campaign
 - ref: '14.02'
   topic: AI email campaign management
   level: beginner
@@ -1855,7 +1884,8 @@ lessons:
   - email campaigns
   - consent
   - AI briefing
-  status: planned
+  status: in_course
+  lesson: first-permission-email
 - ref: '14.03'
   topic: AI email campaign management
   level: beginner
@@ -1981,7 +2011,8 @@ lessons:
   - unified inbox
   - conversation summary
   - customer service
-  status: planned
+  status: in_course
+  lesson: sum-up-unread-chats
 - ref: '15.02'
   topic: AI messaging and customer conversations
   level: beginner
@@ -1995,7 +2026,8 @@ lessons:
   - reply drafting
   - customer service
   - tone
-  status: planned
+  status: in_course
+  lesson: draft-a-helpful-reply
 - ref: '15.03'
   topic: AI messaging and customer conversations
   level: beginner
@@ -2122,7 +2154,8 @@ lessons:
   - reviews
   - customer feedback
   - summarisation
-  status: planned
+  status: in_course
+  lesson: sum-up-reviews
 - ref: '16.02'
   topic: AI reputation and customer feedback intelligence
   level: beginner
@@ -2136,7 +2169,8 @@ lessons:
   - review themes
   - voice of customer
   - insights
-  status: planned
+  status: in_course
+  lesson: review-topics
 - ref: '16.03'
   topic: AI reputation and customer feedback intelligence
   level: beginner
@@ -2262,7 +2296,8 @@ lessons:
   - influencer discovery
   - brand fit
   - objectives
-  status: planned
+  status: in_course
+  lesson: creator-fit
 - ref: '17.02'
   topic: AI creator research and partnership management
   level: beginner
@@ -2276,7 +2311,8 @@ lessons:
   - creator shortlist
   - evidence
   - influencer research
-  status: planned
+  status: in_course
+  lesson: creator-shortlist
 - ref: '17.03'
   topic: AI creator research and partnership management
   level: beginner
@@ -2402,7 +2438,8 @@ lessons:
   - Google Ads
   - campaign objectives
   - ad strategy
-  status: planned
+  status: in_course
+  lesson: google-ads-approach
 - ref: '18.02'
   topic: AI managed Google advertising
   level: beginner
@@ -2416,7 +2453,8 @@ lessons:
   - Google Ads
   - campaign health
   - diagnostics
-  status: planned
+  status: in_course
+  lesson: campaign-health
 - ref: '18.03'
   topic: AI managed Google advertising
   level: beginner
@@ -2543,7 +2581,8 @@ lessons:
   - Meta Ads
   - campaign brief
   - objectives
-  status: planned
+  status: in_course
+  lesson: meta-campaign-brief
 - ref: '19.02'
   topic: AI managed Meta advertising
   level: beginner
@@ -2557,7 +2596,8 @@ lessons:
   - Meta Ads
   - campaign performance
   - analytics
-  status: planned
+  status: in_course
+  lesson: meta-performance
 - ref: '19.03'
   topic: AI managed Meta advertising
   level: beginner
@@ -2683,7 +2723,8 @@ lessons:
   - budget limits
   - spend controls
   - delegation
-  status: planned
+  status: in_course
+  lesson: budget-boundaries
 - ref: '20.02'
   topic: AI budgeting financial performance and efficiency
   level: beginner
@@ -2697,7 +2738,8 @@ lessons:
   - ad spend
   - AI credits
   - cost tracking
-  status: planned
+  status: in_course
+  lesson: ad-spend-vs-credits
 - ref: '20.03'
   topic: AI budgeting financial performance and efficiency
   level: beginner
@@ -2823,7 +2865,8 @@ lessons:
   - weekly review
   - trend analysis
   - performance reporting
-  status: planned
+  status: in_course
+  lesson: what-changed-this-week
 - ref: '21.02'
   topic: AI analytics insight and decision science
   level: beginner
@@ -2837,7 +2880,8 @@ lessons:
   - KPIs
   - objectives
   - measurement planning
-  status: planned
+  status: in_course
+  lesson: metrics-for-your-goal
 - ref: '21.03'
   topic: AI analytics insight and decision science
   level: beginner
@@ -2963,7 +3007,8 @@ lessons:
   - market setup
   - currencies
   - languages
-  status: planned
+  status: in_course
+  lesson: add-a-market
 - ref: '22.02'
   topic: AI multilingual and international marketing
   level: beginner
@@ -2977,7 +3022,8 @@ lessons:
   - translation
   - content adaptation
   - messaging
-  status: planned
+  status: in_course
+  lesson: adapt-a-message
 - ref: '22.03'
   topic: AI multilingual and international marketing
   level: beginner
@@ -3103,7 +3149,8 @@ lessons:
   - automation levels
   - delegation
   - human oversight
-  status: planned
+  status: in_course
+  lesson: suggest-ask-or-act
 - ref: '23.02'
   topic: Autonomous AI marketing and human oversight
   level: beginner
@@ -3117,7 +3164,8 @@ lessons:
   - pause automation
   - human oversight
   - monitoring
-  status: planned
+  status: in_course
+  lesson: when-to-pause
 - ref: '23.03'
   topic: Autonomous AI marketing and human oversight
   level: beginner
@@ -3243,7 +3291,8 @@ lessons:
   - team roles
   - delegation
   - responsibilities
-  status: planned
+  status: in_course
+  lesson: human-and-ai-roles
 - ref: '24.02'
   topic: AI marketing director capstones and team workflows
   level: beginner
@@ -3257,7 +3306,8 @@ lessons:
   - integrations
   - stale data
   - data quality
-  status: planned
+  status: in_course
+  lesson: incomplete-data
 - ref: '24.03'
   topic: AI marketing director capstones and team workflows
   level: beginner

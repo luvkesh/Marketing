@@ -10237,6 +10237,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/sounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trending Sounds
+         * @description The music trending on Instagram now, read by the brand's connected Instagram account.
+         *     A plan may name one (``storyboard.platform_sound``): it is added in Instagram when the
+         *     Reel is posted, never mixed into the video file.
+         */
+        get: operations["trending_sounds_api_v1_orgs__org_id__brands__brand_id__video_maker_sounds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans": {
         parameters: {
             query?: never;
@@ -26138,6 +26160,25 @@ export interface components {
              */
             start: string;
         };
+        /**
+         * PlatformSound
+         * @description A sound trending on Instagram (mos.creative.sounds), added in Instagram when the Reel
+         *     is posted. It is never mixed into our own file.
+         */
+        PlatformSound: {
+            /** Artist */
+            artist?: string | null;
+            /** Audio Id */
+            audio_id: string;
+            /**
+             * Platform
+             * @default instagram
+             * @constant
+             */
+            platform: "instagram";
+            /** Title */
+            title: string;
+        };
         /** PoliciesOut */
         PoliciesOut: {
             /**
@@ -32098,6 +32139,7 @@ export interface components {
              * @enum {string}
              */
             pace: "slow" | "comfortable" | "fast";
+            platform_sound?: components["schemas"]["PlatformSound"] | null;
             /** Scenes */
             scenes: components["schemas"]["Scene"][];
             /**
@@ -33408,6 +33450,55 @@ export interface components {
             /** Summary */
             summary: string | null;
         };
+        /** TrendingSoundOut */
+        TrendingSoundOut: {
+            /**
+             * Ads Eligible
+             * @description Instagram lets it be used in an ad.
+             */
+            ads_eligible: boolean;
+            /** Artist */
+            artist: string | null;
+            /** Audio Id */
+            audio_id: string;
+            /**
+             * Cover
+             * @description The cover picture, on Instagram's servers.
+             */
+            cover: string | null;
+            /**
+             * Preview
+             * @description Where to hear it in Instagram.
+             */
+            preview: string | null;
+            /** Seconds */
+            seconds: number | null;
+            /** Title */
+            title: string;
+        };
+        /** TrendingSoundsOut */
+        TrendingSoundsOut: {
+            /**
+             * Account
+             * @description The Instagram account they were read with.
+             */
+            account: string | null;
+            /**
+             * Platform
+             * @default instagram
+             * @constant
+             */
+            platform: "instagram";
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Reason
+             * @description Why there are none, in words; none when listed.
+             */
+            reason: string | null;
+            /** Sounds */
+            sounds: components["schemas"]["TrendingSoundOut"][];
+        };
         /** TriageOut */
         TriageOut: {
             /** Agent Execution Id */
@@ -34077,6 +34168,7 @@ export interface components {
              * @enum {string}
              */
             pace: "slow" | "comfortable" | "fast";
+            platform_sound?: components["schemas"]["PlatformSound"] | null;
             /** Presenter Id */
             presenter_id?: string | null;
             /** Product Version Id */
@@ -58205,6 +58297,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trending_sounds_api_v1_orgs__org_id__brands__brand_id__video_maker_sounds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendingSoundsOut"];
                 };
             };
             /** @description Validation Error */

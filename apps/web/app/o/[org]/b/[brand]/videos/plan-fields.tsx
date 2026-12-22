@@ -10,7 +10,9 @@ import {
   type Presenter,
   SCENE_CAMERAS,
   SCENE_ROWS,
+  soundValue,
   type Storyboard,
+  type TrendingSounds,
   type VideoOptions,
 } from "@/lib/video-maker";
 
@@ -29,6 +31,7 @@ export function PlanFields({
   people,
   products,
   sounds,
+  trending,
   board,
   title,
   target,
@@ -43,6 +46,7 @@ export function PlanFields({
   people: Presenter[];
   products: Picture[];
   sounds: Picture[];
+  trending: TrendingSounds;
   board: Storyboard;
   title: string;
   target: number;
@@ -328,7 +332,8 @@ export function PlanFields({
             <Field id="music_mood" label="Music mood" hint="For example: soft piano, slow.">
               <Input id="music_mood" name="music_mood" defaultValue={cues.music_mood ?? ""} maxLength={120} />
             </Field>
-            <Field id="music_version_id" label="Music" hint="A licensed sound from your Media library or the free libraries.">
+            <TrendingSoundPicker trending={trending} chosen={board.platform_sound ?? null} />
+            <Field id="music_version_id" label="Music" hint="A licensed sound from your Media library or the free libraries. Left out when a trending sound is picked.">
               <Select id="music_version_id" name="music_version_id" defaultValue={musicId ?? ""}>
                 <option value="">No music</option>
                 {sounds.map((p) => (
@@ -342,6 +347,42 @@ export function PlanFields({
         </div>
       </Disclosure>
     </div>
+  );
+}
+
+/** A sound trending on Instagram, added in Instagram when the Reel is posted. */
+export function TrendingSoundPicker({
+  trending,
+  chosen,
+  prefix = "",
+}: {
+  trending: TrendingSounds;
+  chosen: Storyboard["platform_sound"];
+  prefix?: string;
+}) {
+  const listed = trending.sounds.map((x) => ({ value: soundValue(x), label: x.artist ? `${x.title} · ${x.artist}` : x.title }));
+  // A sound the plan names that is no longer trending stays a choice.
+  if (chosen && !trending.sounds.some((x) => x.audio_id === chosen.audio_id)) {
+    listed.unshift({ value: soundValue(chosen), label: chosen.artist ? `${chosen.title} · ${chosen.artist}` : chosen.title });
+  }
+  return (
+    <Field
+      id={`${prefix}platform_sound`}
+      label="Trending sound on Instagram"
+      hint={
+        trending.reason ??
+        "Added in Instagram when you post the Reel: Instagram's licence covers it there only, so it is not in the video file."
+      }
+    >
+      <Select id={`${prefix}platform_sound`} name="platform_sound" defaultValue={chosen ? soundValue(chosen) : ""} disabled={!listed.length}>
+        <option value="">No trending sound</option>
+        {listed.map((x) => (
+          <option key={x.value} value={x.value}>
+            {x.label}
+          </option>
+        ))}
+      </Select>
+    </Field>
   );
 }
 

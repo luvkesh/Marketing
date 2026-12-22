@@ -1,8 +1,8 @@
 import { Disclosure, Field, FieldGroup, Input, Segmented, Select } from "@mos/ui";
 
-import type { FormatId, Presenter, VideoOptions } from "@/lib/video-maker";
+import type { FormatId, Presenter, TrendingSounds, VideoOptions } from "@/lib/video-maker";
 
-import { VideoBasics } from "./plan-fields";
+import { TrendingSoundPicker, VideoBasics } from "./plan-fields";
 import { VoicePicker } from "./voice-picker";
 
 type Picture = { versionId: string; title: string };
@@ -17,11 +17,13 @@ export function DirectorFields({
   people,
   products,
   sounds,
+  trending,
 }: {
   options: Pick<VideoOptions, "min_seconds" | "max_seconds" | "paces" | "voice_overs" | "languages" | "voices">;
   people: Presenter[];
   products: Picture[];
   sounds: Picture[];
+  trending: TrendingSounds;
 }) {
   const formats: FormatId[] = ["reel", "post"];
   return (
@@ -92,7 +94,8 @@ export function DirectorFields({
                 ))}
               </Select>
             </Field>
-            <Field id="ai_music_version_id" label="Music">
+            <TrendingSoundPicker trending={trending} chosen={null} prefix="ai_" />
+            <Field id="ai_music_version_id" label="Music" hint="Left out when a trending sound is picked.">
               <Select id="ai_music_version_id" name="music_version_id" defaultValue="">
                 <option value="">No music</option>
                 {sounds.map((p) => (

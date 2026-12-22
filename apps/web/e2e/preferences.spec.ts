@@ -25,11 +25,19 @@ test("preferences: theme, language and the organization's currency", async ({ br
 
   // Currency: the organization's default pre-fills new budgets.
   const currency = page.getByRole("region", { name: "Currency" });
-  await currency.getByLabel("Default currency").selectOption("USD");
+  // The picker opens its own panel: type a sign, code or name and pick from the list.
+  await expect(currency.getByLabel("Default currency")).toContainText("Indian Rupee");
+  await currency.getByLabel("Default currency").click();
+  const panel = page.getByRole("dialog", { name: "Default currency" });
+  await panel.getByRole("combobox", { name: "Search currencies" }).fill("us dollar");
+  await panel.getByRole("option", { name: /USD/ }).click();
+  await expect(panel).toBeHidden();
+  await expect(currency.getByLabel("Default currency")).toContainText("USD");
   await currency.getByRole("button", { name: "Save" }).click();
   await expect(currency.getByText("The default currency is now USD.")).toBeVisible();
   await openPage(page, "Budgets");
-  await expect(page.locator("#currency")).toHaveValue("USD");
+  await expect(page.locator('input[name="currency"]')).toHaveValue("USD");
+  await expect(page.getByLabel("Currency", { exact: true })).toContainText("US Dollar");
   await openPage(page, "Preferences");
 
   // Country: plain numbers are grouped its way, and a bare phone number gets its code.

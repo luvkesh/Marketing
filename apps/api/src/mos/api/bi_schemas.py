@@ -259,6 +259,13 @@ class CompetitorOut(Orm, CompetitorIn):
     id: UUID
 
 
+class CompetitorLogoOut(BaseModel):
+    url: str | None = Field(
+        description="The logo's address on the competitor's own website (https), or null when "
+        "it has no website, declares no logo or cannot be read: show a stand-in picture."
+    )
+
+
 class AdAccountDetailIn(BaseModel):
     """A brand's ad account as the company gives it: identifiers only, never a credential.
 

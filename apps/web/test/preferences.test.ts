@@ -8,8 +8,6 @@ import { NAV, NAV_GROUPS } from "@/lib/nav";
 import {
   asTheme,
   chosenLocale,
-  CURRENCIES,
-  currencyChoices,
   currencyName,
   themeAttribute,
   themeColors,
@@ -85,15 +83,9 @@ describe("language", () => {
 });
 
 describe("currency", () => {
-  it("offers common currencies and keeps one saved earlier", () => {
-    expect(CURRENCIES[0]).toBe("INR");
-    expect(currencyChoices("USD")).toEqual([...CURRENCIES]);
-    expect(currencyChoices("CHF")).toEqual(["CHF", ...CURRENCIES]);
-  });
-
   it("names a currency in the person's language", () => {
-    expect(currencyName("INR", "en-IN")).toBe("Indian Rupee (INR)");
-    expect(currencyName("INR", "hi-IN")).toMatch(/\(INR\)$/);
+    expect(currencyName("INR", "en-IN")).toBe("Indian Rupee (₹ INR)");
+    expect(currencyName("INR", "hi-IN")).toMatch(/\(₹ INR\)$/);
     expect(currencyName("XYZ", "en-IN")).toBe("XYZ");
   });
 });

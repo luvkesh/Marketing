@@ -14688,7 +14688,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_draft" | "content_review" | "post_to_write" | "post_writing" | "post_draft" | "post_review" | "ready" | "cancelled";
             /**
              * Started At
              * Format: date-time
@@ -26144,7 +26144,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_draft" | "content_review" | "post_to_write" | "post_writing" | "post_draft" | "post_review" | "ready" | "cancelled";
             /**
              * Started At
              * Format: date-time

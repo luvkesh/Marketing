@@ -9,12 +9,16 @@
  *   no longer exists on the server (Next.js "Failed to find Server Action"). The page reloads
  *   and puts back what was typed; the person presses Save again.
  *
- * The browser's session storage holds one entry per tab, for ten minutes. A form takes an
- * entry back only on the same page and when its own identity (its button and the values the
- * server put in its hidden fields) is the same, so it never lands in another form.
+ * What was typed never goes into the browser's own storage (Semgrep mos-web-no-browser-storage):
+ * the web server keeps it for ten minutes in a sealed, httpOnly cookie (app/form-resume/route.ts),
+ * next to a flag cookie that says only that something is waiting. A form takes it back only on
+ * the same page and when its own identity (its button and the values the server put in its
+ * hidden fields) is the same, so it never lands in another form.
  */
 
-export const RESUME_KEY = "mos.form-resume";
+/** The sealed cookie that keeps the form, and the flag the page can read. */
+export const RESUME_COOKIE = "mos_form_resume";
+export const RESUME_FLAG = "mos_form_resume_waiting";
 export const RESUME_MAX_AGE_MS = 10 * 60 * 1000;
 
 export type ResumeReason = "step_up" | "update";
@@ -48,61 +52,37 @@ export function typedFields(
   return out;
 }
 
-type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-
-export function saveResume(store: Store, entry: ResumeEntry): void {
-  try {
-    store.setItem(RESUME_KEY, JSON.stringify(entry));
-  } catch {
-    // Storage full or switched off: the person types again, as before.
-  }
-}
-
-function read(store: Store): ResumeEntry | null {
-  try {
-    const raw = store.getItem(RESUME_KEY);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as Partial<ResumeEntry>;
-    if (
-      (value.reason !== "step_up" && value.reason !== "update") ||
-      typeof value.path !== "string" ||
-      typeof value.identity !== "string" ||
-      typeof value.at !== "number" ||
-      !Array.isArray(value.fields) ||
-      !value.fields.every((f) => Array.isArray(f) && f.length === 2 && f.every((x) => typeof x === "string"))
-    ) {
-      return null;
-    }
-    const submitter =
-      Array.isArray(value.submitter) && value.submitter.length === 2 && value.submitter.every((x) => typeof x === "string")
-        ? (value.submitter as [string, string])
-        : undefined;
-    return {
-      reason: value.reason,
-      path: value.path,
-      identity: value.identity,
-      fields: value.fields as [string, string][],
-      at: value.at,
-      ...(submitter ? { submitter } : {}),
-    };
-  } catch {
+/** A kept form as the browser sent it, or null when it is not one. */
+export function parseEntry(value: unknown): ResumeEntry | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Partial<ResumeEntry>;
+  const pair = (x: unknown): x is [string, string] =>
+    Array.isArray(x) && x.length === 2 && x.every((y) => typeof y === "string");
+  if (
+    (v.reason !== "step_up" && v.reason !== "update") ||
+    typeof v.path !== "string" ||
+    !v.path.startsWith("/") ||
+    typeof v.identity !== "string" ||
+    typeof v.at !== "number" ||
+    !Array.isArray(v.fields) ||
+    v.fields.length > 200 ||
+    !v.fields.every(pair)
+  ) {
     return null;
   }
+  return {
+    reason: v.reason,
+    path: v.path,
+    identity: v.identity,
+    fields: v.fields,
+    at: v.at,
+    ...(pair(v.submitter) ? { submitter: v.submitter } : {}),
+  };
 }
 
-/**
- * The entry for this form on this page, taken out of storage so it is used once. An old or
- * unreadable entry is dropped; one for another form is left for that form.
- */
-export function takeResume(store: Store, path: string, identity: string, now = Date.now()): ResumeEntry | null {
-  const entry = read(store);
-  if (!entry || now - entry.at > RESUME_MAX_AGE_MS || now < entry.at - 60_000) {
-    if (entry || store.getItem(RESUME_KEY) !== null) store.removeItem(RESUME_KEY);
-    return null;
-  }
-  if (entry.path !== path || entry.identity !== identity) return null;
-  store.removeItem(RESUME_KEY);
-  return entry;
+/** Whether a kept form is still fresh and belongs to this form on this page. */
+export function belongsHere(entry: ResumeEntry, path: string, identity: string, now = Date.now()): boolean {
+  return now - entry.at <= RESUME_MAX_AGE_MS && now >= entry.at - 60_000 && entry.path === path && entry.identity === identity;
 }
 
 /** Next.js's message when the page's save is from another build of the app. */

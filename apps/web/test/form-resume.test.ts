@@ -1,16 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { NextRequest } from "next/server";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { RESUME_KEY, RESUME_MAX_AGE_MS, formIdentity, isOldPageError, saveResume, takeResume, typedFields, type ResumeEntry } from "@/lib/form-resume";
-
-function memory() {
-  const map = new Map<string, string>();
-  return {
-    map,
-    getItem: (k: string) => map.get(k) ?? null,
-    setItem: (k: string, v: string) => void map.set(k, v),
-    removeItem: (k: string) => void map.delete(k),
-  };
-}
+import {
+  RESUME_COOKIE,
+  RESUME_FLAG,
+  RESUME_MAX_AGE_MS,
+  belongsHere,
+  formIdentity,
+  isOldPageError,
+  parseEntry,
+  typedFields,
+  type ResumeEntry,
+} from "@/lib/form-resume";
 
 const identity = formIdentity("Save: Ask first", [
   ["level", "3"],
@@ -52,33 +53,22 @@ describe("keeping a form across a reload", () => {
     ]);
   });
 
-  it("gives the entry back once, to the same form on the same page", () => {
-    const store = memory();
-    saveResume(store, entry());
-    expect(takeResume(store, "/o/1/b/2/pauses", identity, 1_000_500)).toBeNull();
-    expect(takeResume(store, "/o/1/b/2/autonomy", formIdentity("Save: Ask first", []), 1_000_500)).toBeNull();
-    // Another form's entry stays for that form.
-    expect(store.map.has(RESUME_KEY)).toBe(true);
-    expect(takeResume(store, "/o/1/b/2/autonomy", identity, 1_000_500)?.fields).toEqual(entry().fields);
-    expect(takeResume(store, "/o/1/b/2/autonomy", identity, 1_000_600)).toBeNull();
+  it("reads only well-formed entries", () => {
+    expect(parseEntry(entry())).toEqual(entry());
+    expect(parseEntry(entry({ submitter: ["intent", "sent"] }))?.submitter).toEqual(["intent", "sent"]);
+    expect(parseEntry({ ...entry(), reason: "other" })).toBeNull();
+    expect(parseEntry({ ...entry(), path: "https://elsewhere.test/x" })).toBeNull();
+    expect(parseEntry({ ...entry(), fields: [["a", 1]] })).toBeNull();
+    expect(parseEntry("nope")).toBeNull();
+    expect(parseEntry(null)).toBeNull();
   });
 
-  it("drops old or broken entries", () => {
-    const store = memory();
-    saveResume(store, entry());
-    expect(takeResume(store, "/o/1/b/2/autonomy", identity, 1_000_000 + RESUME_MAX_AGE_MS + 1)).toBeNull();
-    expect(store.map.has(RESUME_KEY)).toBe(false);
-    store.setItem(RESUME_KEY, "{not json");
-    expect(takeResume(store, "/o/1/b/2/autonomy", identity, 1_000_500)).toBeNull();
-    expect(store.map.has(RESUME_KEY)).toBe(false);
-    store.setItem(RESUME_KEY, JSON.stringify({ ...entry(), reason: "other" }));
-    expect(takeResume(store, "/o/1/b/2/autonomy", identity, 1_000_500)).toBeNull();
-  });
-
-  it("keeps the button pressed when it had its own value", () => {
-    const store = memory();
-    saveResume(store, entry({ submitter: ["intent", "sent"] }));
-    expect(takeResume(store, "/o/1/b/2/autonomy", identity, 1_000_500)?.submitter).toEqual(["intent", "sent"]);
+  it("belongs only to the same form on the same page, for ten minutes", () => {
+    const e = entry();
+    expect(belongsHere(e, "/o/1/b/2/autonomy", identity, 1_000_500)).toBe(true);
+    expect(belongsHere(e, "/o/1/b/2/pauses", identity, 1_000_500)).toBe(false);
+    expect(belongsHere(e, "/o/1/b/2/autonomy", formIdentity("Save: Ask first", []), 1_000_500)).toBe(false);
+    expect(belongsHere(e, "/o/1/b/2/autonomy", identity, 1_000_000 + RESUME_MAX_AGE_MS + 1)).toBe(false);
   });
 
   it("knows Next.js's message for a save from an older version of the app", () => {
@@ -89,5 +79,48 @@ describe("keeping a form across a reload", () => {
     expect(isOldPageError(named)).toBe(true);
     expect(isOldPageError(new Error("Network down"))).toBe(false);
     expect(isOldPageError("Server Action x was not found on the server")).toBe(false);
+  });
+});
+
+describe("the web server keeps the form in a sealed cookie", () => {
+  let POST: (request: NextRequest) => Promise<Response>;
+  beforeAll(async () => {
+    vi.stubEnv("MOS_SESSION_SECRET", "s".repeat(40));
+    vi.stubEnv("MOS_WEB_URL", "https://app.test");
+    ({ POST } = await import("@/app/form-resume/route"));
+  });
+  const call = (body: unknown, cookie = "", origin = "https://app.test") =>
+    POST(
+      new NextRequest("https://app.test/form-resume", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin, cookie },
+        body: JSON.stringify(body),
+      }),
+    );
+  const cookieOf = (response: Response) =>
+    response.headers
+      .getSetCookie()
+      .map((c) => c.split(";")[0]!)
+      .join("; ");
+
+  it("keeps it httpOnly, gives it back once to the same form, and refuses other sites", async () => {
+    const kept = await call({ keep: { ...entry(), at: Date.now() } });
+    expect(await kept.json()).toEqual({ kept: true });
+    const setCookies = kept.headers.getSetCookie();
+    const sealed = setCookies.find((c) => c.startsWith(`${RESUME_COOKIE}=`))!;
+    expect(sealed).toMatch(/HttpOnly/i);
+    // The typed words are not readable in the cookie.
+    expect(sealed).not.toContain("Pilot");
+    expect(setCookies.find((c) => c.startsWith(`${RESUME_FLAG}=1`))).not.toMatch(/HttpOnly/i);
+    const jar = cookieOf(kept);
+
+    const other = await call({ take: { path: "/o/1/b/2/pauses", identity } }, jar);
+    expect(await other.json()).toEqual({ entry: null });
+    const mine = await call({ take: { path: "/o/1/b/2/autonomy", identity } }, jar);
+    expect((await mine.json()).entry.fields).toEqual(entry().fields);
+    expect(mine.headers.getSetCookie().some((c) => c.startsWith(`${RESUME_COOKIE}=;`))).toBe(true);
+
+    expect((await call({ keep: entry() }, "", "https://elsewhere.test")).status).toBe(403);
+    expect((await call({ keep: { ...entry(), reason: "x" } })).status).toBe(422);
   });
 });

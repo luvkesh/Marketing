@@ -6,7 +6,7 @@ import { useActionState, useEffect, useRef, useState, useTransition, type ReactN
 
 import type { FormState } from "@/lib/form";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
-import { formIdentity, isOldPageError, saveResume, takeResume, typedFields, type ResumeReason } from "@/lib/form-resume";
+import { RESUME_FLAG, formIdentity, isOldPageError, typedFields, type ResumeEntry, type ResumeReason } from "@/lib/form-resume";
 import { stepUpHref } from "@/lib/step-up";
 
 import { CopyField } from "./copy-field";
@@ -94,19 +94,28 @@ export function ActionForm({
   // Saved again by itself after confirming: if the API still asks, the link is shown instead
   // of going round again.
   const [confirmedOnce, setConfirmedOnce] = useState(false);
-  /** Keeps what was typed, to put back after the page is left and opened again. */
-  const keep = (reason: ResumeReason) => {
+  /**
+   * Has the web server keep what was typed (a sealed cookie, never the browser's storage), to
+   * put back after the page is left and opened again. Resolves either way: when it could not
+   * be kept the person types again, as before.
+   */
+  const keep = async (reason: ResumeReason): Promise<void> => {
     const form = ref.current;
     if (!form) return;
     const hidden = hiddenOf(form);
-    saveResume(window.sessionStorage, {
+    const entry: ResumeEntry = {
       reason,
       path: pathname,
       identity: formIdentity(mark, hidden),
       fields: typedFields(ownFields(new FormData(form)).entries(), new Set(hidden.map(([n]) => n))),
       ...(lastSubmitter.current ? { submitter: lastSubmitter.current } : {}),
       at: Date.now(),
-    });
+    };
+    await fetch("/form-resume", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ keep: entry }),
+    }).catch(() => undefined);
   };
   // A press before the page was ready: the server answered with this form's result.
   const [posted, postedAction] = useActionState(action, {});
@@ -118,7 +127,7 @@ export function ActionForm({
       // A new version of the app went live while this page was open: its save is gone from
       // the server. Reload into the new version and put back what was typed.
       if (unstable_isUnrecognizedActionError(error) || isOldPageError(error)) {
-        keep("update");
+        await keep("update");
         window.location.reload();
         return { error: "The app was just updated. Reloading the page…" };
       }
@@ -138,9 +147,9 @@ export function ActionForm({
   // Save asked for a fresh sign-in: go there now, and save again on the way back.
   const stepUpTo = confirmOnSave && !alike && state.stepUp ? stepUpHref(here, state.stepUp.maxAge) : null;
   useEffect(() => {
-    if (!stepUpTo || confirmedOnce) return;
-    keep("step_up");
-    window.location.assign(stepUpTo);
+    const form = ref.current;
+    if (!stepUpTo || confirmedOnce || !form || twinsOf(form, mark).length) return;
+    void keep("step_up").then(() => window.location.assign(stepUpTo));
     // `keep` reads the form as it is now; it is not a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepUpTo, confirmedOnce]);
@@ -148,26 +157,33 @@ export function ActionForm({
   useEffect(() => {
     const form = ref.current;
     if (!form) return;
-    const identity = formIdentity(mark, hiddenOf(form));
-    const twins = [...document.querySelectorAll<HTMLFormElement>("form[data-action-form]")].filter(
-      (f) => f !== form && formIdentity(f.dataset.actionForm ?? "", hiddenOf(f)) === identity,
-    );
-    if (twins.length) {
+    if (twinsOf(form, mark).length) {
       // Another form here looks the same: never guess which one to save again.
       setAlike(true);
       return;
     }
-    const entry = takeResume(window.sessionStorage, pathname, identity);
-    if (!entry) return;
-    putBack(form, entry.fields);
-    setRestored(entry.reason);
-    if (entry.reason === "step_up") {
-      setConfirmedOnce(true);
-      const button = entry.submitter
-        ? [...form.querySelectorAll("button")].find((b) => b.name === entry.submitter![0] && b.value === entry.submitter![1])
-        : undefined;
-      form.requestSubmit(button ?? null);
-    }
+    // Only the flag is readable here; the fields come back from the web server, once.
+    if (!document.cookie.split("; ").some((c) => c === `${RESUME_FLAG}=1`)) return;
+    const identity = formIdentity(mark, hiddenOf(form));
+    void fetch("/form-resume", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ take: { path: pathname, identity } }),
+    })
+      .then((r) => (r.ok ? (r.json() as Promise<{ entry: ResumeEntry | null }>) : { entry: null }))
+      .catch(() => ({ entry: null }))
+      .then(({ entry }) => {
+        if (!entry || !form.isConnected) return;
+        putBack(form, entry.fields);
+        setRestored(entry.reason);
+        if (entry.reason === "step_up") {
+          setConfirmedOnce(true);
+          const button = entry.submitter
+            ? [...form.querySelectorAll("button")].find((b) => b.name === entry.submitter![0] && b.value === entry.submitter![1])
+            : undefined;
+          form.requestSubmit(button ?? null);
+        }
+      });
     // Once, when the form first shows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -273,6 +289,14 @@ export function ActionForm({
         </>
       )}
     </form>
+  );
+}
+
+/** Other forms on the page with the same button and hidden fields as `form`. */
+function twinsOf(form: HTMLFormElement, mark: string): HTMLFormElement[] {
+  const identity = formIdentity(mark, hiddenOf(form));
+  return [...document.querySelectorAll<HTMLFormElement>("form[data-action-form]")].filter(
+    (f) => f !== form && formIdentity(f.dataset.actionForm ?? "", hiddenOf(f)) === identity,
   );
 }
 

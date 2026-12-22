@@ -80,6 +80,7 @@ describe("money", () => {
     expect(spendSplit({ ...line, confirmed_minor: 30_000, estimated_minor: 0 })).toBe("₹300.00 confirmed");
     expect(customersLine({ new: 1, returning: 3, orders_without_customer: 0 })).toBe("1 new, 3 returning");
     expect(customersLine({ new: 0, returning: 0, orders_without_customer: 2 })).toBe("0 new, 0 returning; 2 orders name no customer");
+    expect(customersLine({ new: 1, returning: 0, orders_without_customer: 1 })).toBe("1 new, 0 returning; 1 order names no customer");
     expect(customersLine({ new: 0, returning: 0, orders_without_customer: 0 })).toBe("not known, no orders in these days");
   });
 

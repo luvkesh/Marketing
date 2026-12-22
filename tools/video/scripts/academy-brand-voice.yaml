@@ -260,7 +260,8 @@ chapters:
         say:
           - en: So borrow a trick from Mailchimp's humour trait, smart but not snobbish. Write three traits, each with a but not. For example, warm, but not gushing.
             hi: इसलिए मेलचिम्प की मज़ाक वाली खूबी से एक तरकीब लीजिए, स्मार्ट पर घमंडी नहीं। तीन खूबियाँ लिखिए, हर एक के साथ एक “पर नहीं”। जैसे, गर्मजोशी, पर चापलूसी नहीं।
-            speak: { en: "So borrow a trick from [Mailchimp's](/mˈAlʧˌɪmps/) humour trait, smart but not snobbish. Write three traits, each with a but not. For example, warm, but not gushing." }
+            # The voice ran "So borrow a trick" into one word: a comma after "So" gives it a breath.
+            speak: { en: "So, borrow a trick from [Mailchimp's](/mˈAlʧˌɪmps/) humour trait, smart but not snobbish. Write three traits, each with a but not. For example, warm, but not gushing." }
           - en: Say where each of the four dials sits on a normal day.
             hi: बताइए कि आम दिन पर चारों डायल कहाँ रहते हैं।
           - en: List the words you always use, like stay instead of accommodation, and the words you never use.

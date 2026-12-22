@@ -157,8 +157,8 @@ chapters:
           - { do: click, target: { role: tab, name: What it does }, line: 0 }
           - { do: zoom, target: { text: "Use only the claims the brief gives" }, scale: 1.5, line: 1 }
           - { do: hover, target: { text: "Use only the claims the brief gives" }, line: 1 }
-          - { do: hover, target: { text: "Every action", exact: true }, line: 2 }
-          - { do: hover, target: { text: "Unsure:" }, line: 3 }
+          - { do: hover, target: { css: "dt:text-is('Never asks for')" }, line: 2 }
+          - { do: hover, target: { css: "dt:text-is('Hands over to')" }, line: 3 }
       - id: delegate-well
         type: motion
         motion:
@@ -243,8 +243,21 @@ chapters:
           - en: The page puts it plainly. Nothing goes out until it passes your pauses, AI permissions and rules.
             hi: पेज साफ़ कहता है। आपके पॉज़, AI अनुमतियों और नियमों से गुज़रे बिना कुछ बाहर नहीं जाता।
             speak: { hi: "पेज साफ़ कहता है। आपके पॉज़, ए आई अनुमतियों और नियमों से गुज़रे बिना कुछ बाहर नहीं जाता।" }
-          - en: So if a draft surprises you, nothing is lost. It was never going anywhere without you.
-            hi: इसलिए अगर कोई ड्राफ़्ट आपको चौंका दे, तो कुछ बिगड़ा नहीं। आपके बिना वह कहीं जाने वाला था ही नहीं।
+      - id: nothing-lost
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "What that means for you", hi: "आपके लिए इसका मतलब" }
+            lines:
+              - { text: { en: "A draft surprises you?", hi: "कोई ड्राफ़्ट चौंका दे?" }, line: 0 }
+              - { text: { en: "Nothing is lost.", hi: "कुछ नहीं बिगड़ा।" }, accent: { en: Nothing, hi: कुछ नहीं }, line: 0 }
+              - { text: { en: "It goes nowhere without you.", hi: "आपके बिना वह कहीं नहीं जाता।" }, small: true, line: 1 }
+        say:
+          - en: So if a draft surprises you, nothing is lost.
+            hi: इसलिए अगर कोई ड्राफ़्ट आपको चौंका दे, तो कुछ बिगड़ा नहीं।
+          - en: It was never going anywhere without you.
+            hi: आपके बिना वह कहीं जाने वाला था ही नहीं।
 
   - id: apply
     title: { en: "Your first hand-over", hi: "पहली बार काम सौंपना" }

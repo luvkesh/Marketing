@@ -19,14 +19,16 @@ import {
   MAX_INSPIRATIONS,
   MAX_LINKS,
   MAX_REFERENCES,
-  MAX_WORDS,
+  maxWordsFor,
   type MediaModel,
   modelLine,
   modelsFor,
   type Sent,
   sentValue,
   startPicture,
+  SEND_FAILED,
   VIDEO_TYPE,
+  wordsLimitProblem,
 } from "@/lib/create-box";
 import type { FormState } from "@/lib/form";
 
@@ -141,6 +143,8 @@ export function CreateBox({
   const problem = check();
 
   function check(): string | null {
+    // A box switched from a video to a post can hold more than a post takes: said, never cut.
+    if (words.length > maxWordsFor(make)) return wordsLimitProblem(make, words.length);
     if (make === "picture" && pictures > MAX_REFERENCES) return `A picture can follow up to ${MAX_REFERENCES} of your pictures.`;
     if (make === "picture" && pictures > 0 && chosen && !chosen.takes_pictures) {
       return `${chosen.label} draws from words only. Pick another to use your pictures.`;
@@ -259,13 +263,16 @@ export function CreateBox({
       for (const s of sent) data.append("files", sentValue(s));
       if (model) data.set("model", model);
       const result = await actions.make({}, data);
-      if (result.error) return setError(result.error);
+      if (result.error) return setError([result.error, ...(result.details ?? [])].join(" "));
       setDone(result.ok ?? "Done.");
       setWords("");
       setLinks([]);
       for (const f of files) URL.revokeObjectURL(f.preview);
       setFiles([]);
       router.refresh();
+    } catch {
+      // The server could not be reached (a dropped connection, a restart): said, words kept.
+      setError(SEND_FAILED);
     } finally {
       setBusy(null);
     }
@@ -414,7 +421,7 @@ export function CreateBox({
               ? "Say what the picture shows. Your pictures above are kept as they are in it."
               : "Say what happens in the video. It starts from your first JPEG or PNG picture, if you added one."
         }
-        maxLength={MAX_WORDS}
+        maxLength={maxWordsFor(make)}
         rows={4}
         required
         value={words}

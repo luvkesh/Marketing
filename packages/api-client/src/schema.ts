@@ -10557,6 +10557,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Waiting Decisions
+         * @description What waits for a person's decision in the Studio and in planning, newest first: briefs
+         *     in review and main or channel versions in checks whose checks passed (so they can be
+         *     approved now), strategy versions in review and month plans ready for approval. A strategy
+         *     that a ready month plan approves is listed with the month plan only. Each says whether
+         *     the caller may decide it: never their own work, except under ADR-030.
+         */
+        get: operations["waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
         parameters: {
             query?: never;
@@ -35008,6 +35032,60 @@ export interface components {
             /** Themes */
             themes: components["schemas"]["VocThemeCountOut"][];
         };
+        /** WaitingDecisionOut */
+        WaitingDecisionOut: {
+            /** Brief Id */
+            brief_id: string | null;
+            /** Channel */
+            channel: string | null;
+            /** Format */
+            format: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brief" | "master_content" | "channel_adaptation" | "strategy" | "month_kit";
+            /** Master Content Id */
+            master_content_id: string | null;
+            /**
+             * Month
+             * @description A month plan's month.
+             */
+            month: string | null;
+            /**
+             * Since
+             * Format: date-time
+             * @description When it was sent for review (or drafted).
+             */
+            since: string;
+            /**
+             * Title
+             * @description The brief's topic, the main version's headline (a channel version's main version), the strategy's title; empty for a month plan (see month).
+             */
+            title: string;
+            /** Version */
+            version: number | null;
+            /**
+             * You May Decide
+             * @description The caller holds the permission that decides it and is not its writer, or is its writer under the one-person exception (ADR-030). Checked in code; the workflow checks again.
+             */
+            you_may_decide: boolean;
+            /**
+             * You May Self Approve
+             * @description Yours, and nobody else who can see the brand may approve it (ADR-030).
+             */
+            you_may_self_approve: boolean;
+            /**
+             * Yours
+             * @description The caller wrote it or sent it on.
+             */
+            yours: boolean;
+        };
         /** WatchChangeIn */
         WatchChangeIn: {
             /**
@@ -59438,6 +59516,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceMessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingDecisionOut"][];
                 };
             };
             /** @description Validation Error */

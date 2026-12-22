@@ -57472,6 +57472,139 @@
         "title": "VoiceOut",
         "type": "object"
       },
+      "WaitingDecisionOut": {
+        "properties": {
+          "brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Id"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "brief",
+              "master_content",
+              "channel_adaptation",
+              "strategy",
+              "month_kit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "master_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Content Id"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A month plan's month.",
+            "title": "Month"
+          },
+          "since": {
+            "description": "When it was sent for review (or drafted).",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "title": {
+            "description": "The brief's topic, the main version's headline (a channel version's main version), the strategy's title; empty for a month plan (see month).",
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "you_may_decide": {
+            "description": "The caller holds the permission that decides it and is not its writer, or is its writer under the one-person exception (ADR-030). Checked in code; the workflow checks again.",
+            "title": "You May Decide",
+            "type": "boolean"
+          },
+          "you_may_self_approve": {
+            "description": "Yours, and nobody else who can see the brand may approve it (ADR-030).",
+            "title": "You May Self Approve",
+            "type": "boolean"
+          },
+          "yours": {
+            "description": "The caller wrote it or sent it on.",
+            "title": "Yours",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "version",
+          "channel",
+          "format",
+          "month",
+          "brief_id",
+          "master_content_id",
+          "since",
+          "yours",
+          "you_may_decide",
+          "you_may_self_approve"
+        ],
+        "title": "WaitingDecisionOut",
+        "type": "object"
+      },
       "WatchChangeIn": {
         "additionalProperties": false,
         "properties": {
@@ -111036,6 +111169,69 @@
         "summary": "Voice Messages",
         "tags": [
           "voice of customer"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions": {
+      "get": {
+        "description": "What waits for a person's decision in the Studio and in planning, newest first: briefs\nin review and main or channel versions in checks whose checks passed (so they can be\napproved now), strategy versions in review and month plans ready for approval. A strategy\nthat a ready month plan approves is listed with the month plan only. Each says whether\nthe caller may decide it: never their own work, except under ADR-030.",
+        "operationId": "waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WaitingDecisionOut"
+                  },
+                  "title": "Response Waiting Decisions Api V1 Orgs  Org Id  Brands  Brand Id  Waiting Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Waiting Decisions",
+        "tags": [
+          "governance"
         ]
       }
     },

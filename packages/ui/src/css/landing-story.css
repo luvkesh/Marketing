@@ -197,7 +197,7 @@
   white-space: nowrap;
 }
 /* On a phone the circle is too small for every channel: the centre on top, the channels in a grid. */
-@media (max-width: 639px) {
+@media (max-width: 899px) {
   .sgs-hub {
     display: flex;
     flex-direction: column;
@@ -299,7 +299,7 @@
   height: 20px;
   box-shadow: none;
 }
-@media (max-width: 639px) {
+@media (max-width: 899px) {
   .sgs-hub-ring {
     display: contents;
   }

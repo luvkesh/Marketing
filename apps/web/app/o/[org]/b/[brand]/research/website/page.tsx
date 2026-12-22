@@ -148,7 +148,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card role="region" aria-labelledby="read" className="self-start">
+          <Card role="region" aria-labelledby="read">
             <h2 id="read" className="mb-3 font-medium">
               Read our website
             </h2>
@@ -170,7 +170,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             )}
           </Card>
 
-          <Card role="region" aria-labelledby="ask" className="self-start">
+          <Card role="region" aria-labelledby="ask">
             <h2 id="ask" className="mb-3 font-medium">
               Ask for guideline proposals
             </h2>

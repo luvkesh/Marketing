@@ -120,7 +120,7 @@ export function AssistantDrawer({
         <Button type="button" variant="ghost" size="sm" className="gap-1.5" aria-keyshortcuts="Control+J Meta+J">
           <Sparkles aria-hidden="true" />
           {label}
-          <Kbd aria-hidden="true" className="hidden md:inline-flex">
+          <Kbd aria-hidden="true" className="hidden md:inline-flex pointer-coarse:hidden!">
             {shortcut}
           </Kbd>
         </Button>

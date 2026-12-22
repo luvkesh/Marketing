@@ -63,7 +63,7 @@ export default async function AskPage({
           </>
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid gap-6 @[52rem]/main:grid-cols-[17rem_minmax(0,1fr)]">
         <nav aria-label="Your conversations" className="min-w-0">
           <h2 className="mb-2 text-[13px] font-medium text-fg-muted">Your conversations</h2>
           {conversations.length ? (

@@ -170,7 +170,7 @@ export function CommandPalette({
         <Search aria-hidden="true" className="size-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate text-left">{label}</span>
         {/* Phones have no keyboard shortcut, and the top bar has no room for one. */}
-        <Kbd className="hidden sm:inline-flex">{shortcut}</Kbd>
+        <Kbd className="hidden sm:inline-flex pointer-coarse:hidden!">{shortcut}</Kbd>
       </button>
       <dialog
         ref={dialog}

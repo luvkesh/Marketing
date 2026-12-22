@@ -290,6 +290,9 @@ export default function CssLibrary() {
                 <option value="leads">More enquiries</option>
               </Select>
             </Field>
+            <Field id="lib-file" label="A file" hint='A file field (mos-file) shows a rounded "Choose file" button a finger can tap.'>
+              <Input id="lib-file" type="file" />
+            </Field>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />
             </Field>

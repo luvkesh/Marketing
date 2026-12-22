@@ -137,12 +137,18 @@
   border-radius: 999px;
   background: var(--sg-soft);
 }
+/* A finger needs a bigger theme button than a mouse. */
+@media (pointer: coarse) {
+  .sg-theme {
+    --sg-theme-btn: 38px;
+  }
+}
 .sg-theme-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: var(--sg-theme-btn, 30px);
+  height: var(--sg-theme-btn, 30px);
   border-radius: 999px;
   color: var(--sg-dim);
   transition:

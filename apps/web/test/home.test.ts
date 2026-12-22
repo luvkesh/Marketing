@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { guidedSetup, nextThings, setupSummary, waitingCounts } from "@/lib/home";
+import { guidedSetup, nextThings, retryWebsite, setupSummary, waitingCounts } from "@/lib/home";
 import { progressOf, setupProgress, stepsLeft } from "@/lib/onboarding";
 
 
@@ -53,5 +53,19 @@ describe("Home", () => {
     expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 2, total: 2 });
     expect(waitingCounts([{}], [])).toEqual({ approvals: 1, statements: 0, total: 1 });
     expect(waitingCounts(null, null)).toEqual({ approvals: null, statements: null, total: 0 });
+  });
+});
+
+describe("Home's Try again after a failed read (V1-N1)", () => {
+  it("reads the business's website now, not the failed old address", () => {
+    expect(retryWebsite("aertrip.in", "aertrip.com")).toEqual({ website: "aertrip.in", changed: true });
+  });
+  it("is the same read when the website did not change", () => {
+    expect(retryWebsite("aertrip.com", "aertrip.com")).toEqual({ website: "aertrip.com", changed: false });
+    expect(retryWebsite("https://www.aertrip.com/", "aertrip.com").changed).toBe(false);
+  });
+  it("falls back to the last read's address when no website is saved", () => {
+    expect(retryWebsite(null, "aertrip.com")).toEqual({ website: "aertrip.com", changed: false });
+    expect(retryWebsite("  ", "aertrip.com")).toEqual({ website: "aertrip.com", changed: false });
   });
 });

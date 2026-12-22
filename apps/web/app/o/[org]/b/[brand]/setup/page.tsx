@@ -34,7 +34,9 @@ import { WebsiteScanReview } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
 import { GOAL_ART, STEP_ART, type ArtName } from "@/lib/art";
 import { brandTimeZone } from "@/lib/brand-time";
+import { languageNames } from "@/lib/company-profile";
 import { platformLabel, platformLogo, statusLabel, statusTone } from "@/lib/integrations";
+import { notWrittenNotice } from "@/lib/languages";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   AD_PLATFORMS,
@@ -148,7 +150,7 @@ export default async function Setup({
   searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ step?: string; reading?: string; edit?: string }>;
+  searchParams: Promise<{ step?: string; reading?: string; edit?: string; not_added?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -157,7 +159,7 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft] = await Promise.all([
+  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
@@ -170,6 +172,7 @@ export default async function Setup({
       .then((r) => r.data ?? []),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path).then((r) => r.data ?? null),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/business-drafts/latest", path).then((r) => r.data ?? null),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", path).then((r) => r.data ?? null),
   ]);
   const read = reads[0] ?? null;
   const state = scanState(read, scan);
@@ -208,7 +211,12 @@ export default async function Setup({
     />
   );
 
-  const prefill = businessPrefill(profile?.content, found, markets.map((m) => m.country), ai);
+  // Languages and markets keeps the one list of languages; setup's chips start from it once it is set.
+  const profileContent = profile?.content && languageSetting?.languages.length
+    ? { ...profile.content, languages: languageNames(languageSetting.languages) }
+    : profile?.content;
+  const prefill = businessPrefill(profileContent, found, markets.map((m) => m.country), ai);
+  const notAdded = notWrittenNotice(query.not_added);
   const instagram = instagramPrefill(profile?.content, found);
   const badge = (...fills: Filled<unknown>[]) => {
     const by = filledBy(...fills);
@@ -889,6 +897,11 @@ export default async function Setup({
               : `${left} of ${setup.total} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`}
           </p>
         </header>
+        {notAdded ? (
+          <div className="mt-4">
+            <InlineAlert tone="info" title={notAdded} />
+          </div>
+        ) : null}
       </div>
       <div className="min-w-0">{body}</div>
     </div>

@@ -5,7 +5,7 @@
  */
 import type { Tone } from "@mos/ui";
 
-import { type SetupProgress, type StepKey } from "./onboarding";
+import { domainOf, type SetupProgress, type StepKey } from "./onboarding";
 import { todayIn } from "./when";
 
 /**
@@ -152,6 +152,22 @@ export function waitingCounts(
     statements,
     total: (approvals?.length ?? 0) + (statements ?? 0),
   };
+}
+
+/**
+ * What Home's "Try again" after a failed website read reads: the website the business has now
+ * (Your business), falling back to the failed read's address. Never the old address when the
+ * person gave a new one, since reading a website also saves it as the business's website.
+ * `changed` is true when that differs from the failed read, so the button can name it.
+ */
+export function retryWebsite(
+  currentWebsite: string | null | undefined,
+  lastReadDomain: string,
+): { website: string; changed: boolean } {
+  const current = currentWebsite?.trim() ? currentWebsite.trim() : null;
+  if (!current) return { website: lastReadDomain, changed: false };
+  const now = domainOf(current) ?? current;
+  return { website: current, changed: now !== (domainOf(lastReadDomain) ?? lastReadDomain) };
 }
 
 /** How the controls decided something the AI asked to do. */

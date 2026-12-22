@@ -14,12 +14,12 @@ import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
 import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, setupSummary, waitingCounts } from "@/lib/home";
+import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, waitingCounts } from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
 import { targetValue } from "@/lib/objectives";
-import { setupProgress } from "@/lib/onboarding";
+import { domainOf, setupProgress } from "@/lib/onboarding";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
@@ -165,6 +165,7 @@ export default async function BrandHome({
   const lastRead = siteReads[0] ?? null;
   const site = scanState(lastRead, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
+  const retry = lastRead ? retryWebsite(profile?.content.website, lastRead.domain) : null;
 
   const attention = attentionItems(publications, accounts, base, comments, spend, stops);
   // The guided setup's own steps and rules (lib/onboarding.ts), so Home counts what it counts.
@@ -366,15 +367,15 @@ export default async function BrandHome({
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {site === "reading" ? <PollRefresh seconds={10} /> : null}
-            {site === "failed" && lastRead ? (
+            {site === "failed" && retry ? (
               <ActionForm
                 action={readWebsite.bind(null, org, brand, `${base}/home`)}
-                submitLabel="Try again"
+                submitLabel={retry.changed ? `Read ${domainOf(retry.website) ?? retry.website}` : "Try again"}
                 pendingLabel="Starting…"
                 variant="secondary"
                 className="flex items-center gap-2"
               >
-                <input type="hidden" name="website" value={lastRead.domain} />
+                <input type="hidden" name="website" value={retry.website} />
                 <input type="hidden" name="confirm_website" value="on" />
               </ActionForm>
             ) : scan && site !== "reading" ? (

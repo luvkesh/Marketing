@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { languageCodesOf } from "@/lib/languages";
+import { andList, languageCodesOf, languageNamesOf, languagesFromSetup, languagesNotWritten } from "@/lib/languages";
 import { CATEGORIES, oneOf } from "@/lib/objectives";
 import { MAX_PAGES } from "@/lib/website";
 import {
@@ -114,6 +114,16 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
 export async function saveBusiness(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const client = await api(at(org, brand, "business"));
   const params = { params: { path: { org_id: org, brand_id: brand } } };
+  // Languages and markets keeps the one list of languages, and it always has at least one.
+  const picked = chips(form, "languages");
+  if (languageCodesOf(picked).length === 0) {
+    const notWritten = languagesNotWritten(picked);
+    return {
+      error: notWritten.length
+        ? `Your AI team can't write in ${andList(notWritten)} yet. Add at least one language it can, such as English or Hindi.`
+        : "Add at least one language you speak to customers in, such as English.",
+    };
+  }
   const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
   const models = form
     .getAll("business_models")
@@ -125,7 +135,8 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
     business_category: optional(form, "business_category"),
     products_and_services_summary: optional(form, "products_and_services_summary"),
     business_models: models,
-    languages: chips(form, "languages"),
+    // Only languages the app writes in, as on Languages and markets (the rest are named on the next step).
+    languages: languageNamesOf(picked),
     sales_channels: chips(form, "sales_channels"),
     unique_selling_propositions: chips(form, "unique_selling_propositions"),
     marketing_budget_summary: spendAnswer(form, current.data?.content.marketing_budget_summary),
@@ -133,16 +144,16 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);
 
-  // The languages picked here are the ones Languages and markets writes in, so the two pages agree.
-  const codes = languageCodesOf(content.languages ?? []);
-  if (codes.length) {
-    const setting = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", params);
-    const now = setting.data;
-    const languages = [...new Set([...(now?.languages ?? []), ...codes])];
-    const main = now?.main_language && languages.includes(now.main_language) ? now.main_language : codes.includes("en-IN") ? "en-IN" : codes[0]!;
+  // Languages and markets keeps the one list of languages; setup shows it and saving here makes
+  // it what was picked (removing one here removes it there too).
+  const setting = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", params);
+  const next = languagesFromSetup(picked, setting.data?.main_language);
+  const same =
+    next && setting.data && next.main_language === setting.data.main_language && next.languages.join() === setting.data.languages.join();
+  if (next && !same) {
     const languagesSaved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", {
       ...params,
-      body: { languages: languages as Language[], main_language: main as Language, glossary: now?.glossary ?? [] },
+      body: { languages: next.languages as Language[], main_language: next.main_language as Language, glossary: setting.data?.glossary ?? [] },
     });
     if (languagesSaved.error) return problemState(languagesSaved.error, "Your business was saved, but its languages could not be.");
   }
@@ -153,12 +164,18 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   for (const country of COUNTRIES.filter((c) => ticked.has(c.code) && !have.has(c.code))) {
     const added = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
       ...params,
-      body: { country: country.code, currency: country.currency, languages: codes as Language[], places: [], region: "", status: "active" },
+      body: { country: country.code, currency: country.currency, languages: (next?.languages ?? setting.data?.languages ?? []) as Language[], places: [], region: "", status: "active" },
     });
     if (added.error) return problemState(added.error, `Your business was saved, but ${country.name} could not be added.`);
   }
   revalidatePath(base(org, brand));
-  redirect(at(org, brand, nextStep("business")));
+  // A typed language the app cannot write in is not added; the next step says so in plain words.
+  const notWritten = languagesNotWritten(picked);
+  redirect(
+    notWritten.length
+      ? `${at(org, brand, nextStep("business"))}&not_added=${encodeURIComponent(notWritten.join(","))}`
+      : at(org, brand, nextStep("business")),
+  );
 }
 
 /** The goals step: each ticked goal, and one of the person's own, become goals for the next twelve months. */

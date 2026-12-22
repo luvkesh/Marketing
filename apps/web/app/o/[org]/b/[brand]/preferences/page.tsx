@@ -26,6 +26,7 @@ import {
   setLanguage,
   setName,
 } from "./actions";
+import { TimeZoneCard } from "./time-zone-card";
 
 
 /**
@@ -264,6 +265,14 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
             </ul>
           </Card>
         ) : null}
+
+        <TimeZoneCard
+          org={org}
+          brand={data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }), base)}
+          locale={locale}
+          me={me}
+          current={organization}
+        />
 
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.currency.title")}>
           <h2 className="text-base font-semibold">{t("prefs.currency.title")}</h2>

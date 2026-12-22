@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
@@ -51,7 +51,7 @@ export default async function PlanMyMonth({
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // Asking for a month needs planning.write: approvers and viewers see the months only.
-  const canWrite = can(roleIn(me, org), "planning.write");
+  const canWrite = can(rightsIn(me, org), "planning.write");
   const goals = objectives.filter((o) => o.status === "active");
   const chosen = goals.find((o) => o.id === goal)?.id ?? goals[0]?.id;
   const today = todayIn(brandRow.timezone);

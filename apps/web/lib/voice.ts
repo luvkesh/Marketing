@@ -1,7 +1,5 @@
 /** Plain words for "What customers say" (growth backlog G.8.1, G.8.3). */
 
-export const THEME_ROLES = ["owner", "admin", "marketer"];
-
 export const PERIODS = [
   { days: 7, label: "Last 7 days" },
   { days: 30, label: "Last 30 days" },

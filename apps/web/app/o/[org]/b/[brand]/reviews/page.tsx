@@ -9,7 +9,6 @@ import { api, data } from "@/lib/api";
 import { inZone } from "@/lib/publishing";
 import {
   FILTERS,
-  REVIEW_ROLES,
   channelLabel,
   flagLabel,
   maxReply,
@@ -17,6 +16,7 @@ import {
   reviewStatus,
   stars,
 } from "@/lib/reviews";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideReview, replyToReview } from "./actions";
 
@@ -48,8 +48,8 @@ export default async function Reviews({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/numbers", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/review-replies", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = REVIEW_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const byReview = new Map<string, Reply[]>();
   for (const r of [...replies].sort((a, b) => a.created_at.localeCompare(b.created_at))) {

@@ -9,10 +9,8 @@ import { dateTime } from "@/lib/when";
 import { actionName } from "@/lib/names";
 import {
   adChannelLabel,
-  BUDGET_OWNER_ROLES,
   budgetMessage,
   countedLine,
-  GOVERNING_ROLES,
   leftLine,
   periodLabel,
   reachedLine,
@@ -26,6 +24,7 @@ import {
   windowLabel,
 } from "@/lib/budgets";
 import { formatMinor, minorToDecimal } from "@/lib/money";
+import { can, rightsIn } from "@/lib/roles";
 
 import { changeBudget, retireBudget } from "../actions";
 import { UsedMeter } from "../used-meter";
@@ -77,10 +76,10 @@ export default async function BudgetDetail({
       .then((r) => data(r, base)),
   ]);
   const accountName = (x: string | null) => (x ? accounts.find((a) => a.id === x)?.display_name : undefined);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const active = b.status === "active";
-  const canChange = active && GOVERNING_ROLES.includes(role);
-  const isOwner = BUDGET_OWNER_ROLES.includes(role);
+  const canChange = active && can(rights, "governance.manage");
+  const isOwner = can(rights, "budget.manage");
   const brandName = (x: string) => brands.find((v) => v.id === x)?.name;
   const campaignName = (x: string) => campaigns.find((c) => c.id === x)?.name;
   const person = (x: string) => {

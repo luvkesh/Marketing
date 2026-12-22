@@ -17,7 +17,6 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { defaultCurrency } from "@/lib/preferences-server";
 import {
-  BUDGET_OWNER_ROLES,
   CHANNEL_PATTERN,
   leftLine,
   periodLabel,
@@ -28,6 +27,7 @@ import {
   windowLabel,
 } from "@/lib/budgets";
 import { isOpen } from "@/lib/campaigns";
+import { can, rightsIn } from "@/lib/roles";
 
 import { createBudget } from "./actions";
 import { UsedMeter } from "./used-meter";
@@ -67,9 +67,8 @@ export default async function Budgets({
     defaultCurrency(client, org),
     brandTimeZone(org, brand),
   ]);
-  const role =
-    me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canCreate = BUDGET_OWNER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canCreate = can(rights, "budget.manage");
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const campaignName = (id: string) => campaigns.find((c) => c.id === id)?.name;
   const here = brandName(brand) ?? "this brand";

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import {
   type DataExport,
   dataMessage,
@@ -28,9 +29,9 @@ const made = (status: DataExport["status"]): DataExport => ({
 
 describe("data export", () => {
   it("is in the navigation for owners only", () => {
-    expect(visibleNav("owner").find((i) => i.segment === "export")?.label).toBe("Export & delete");
+    expect(visibleNav(ROLE_PERMISSIONS["owner"]!).find((i) => i.segment === "export")?.label).toBe("Export & delete");
     for (const role of ["admin", "marketer", "approver", "analyst", "viewer"]) {
-      expect(visibleNav(role).map((i) => i.segment)).not.toContain("export");
+      expect(visibleNav(ROLE_PERMISSIONS[role]!).map((i) => i.segment)).not.toContain("export");
     }
   });
 

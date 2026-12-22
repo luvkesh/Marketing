@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
 import { SelfApproveTick } from "@/components/self-approve-form";
 import { SELF_APPROVED_NOTE } from "@/lib/approvals";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { QaPanel } from "@/components/qa-panel";
@@ -70,9 +70,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", { params: { path } }).then((r) => data(r)),
   ]);
   // Writers edit and send; approvers decide. Each sees only the controls they can use.
-  const role = roleIn(me, org);
-  const canWrite = can(role, "creative.write");
-  const canApprove = can(role, "content.approve");
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "creative.write");
+  const canApprove = can(rights, "content.approve");
   const claims = allClaims.filter((c) => c.status === "approved");
   const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");

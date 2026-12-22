@@ -14,9 +14,6 @@ export type ChannelState = Schemas["ChannelStateOut"];
 export type Suppression = Schemas["SuppressionOut"];
 export type Channel = "email" | "whatsapp";
 
-/** People's details: `contacts.read` and `contacts.manage`. */
-export const CONTACT_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 export const CHANNEL_LABEL: Record<Channel, string> = { email: "Email", whatsapp: "WhatsApp" };
 
 export const SUPPRESSION_REASON: Record<string, string> = {
@@ -86,9 +83,6 @@ export function summaryLine(total: number, reachable: Record<string, number>): s
   if (reachable.whatsapp !== undefined) parts.push(`${n(reachable.whatsapp)} on WhatsApp`);
   return parts.join(", ");
 }
-
-/** Exporting contacts as a file: `contacts.export`, owners and admins only. */
-export const EXPORT_ROLES: readonly string[] = ["owner", "admin"];
 
 /** Contacts shown on one page of the list. */
 export const CONTACTS_PER_PAGE = 100;

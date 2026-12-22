@@ -2,7 +2,7 @@ import { Badge, Card, Disclosure, Field, Input, PageHeader, Textarea } from "@mo
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 const CREATED_BY: Record<string, string> = { user: "saved by a person", agent: "written by the AI", system: "made by the app" };
 import { api, data } from "@/lib/api";
@@ -55,7 +55,7 @@ export default async function CompanyProfile({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Everyone reads the profile; only roles that may change it get working fields.
-  const canWrite = can(roleIn(me, org), "company.write");
+  const canWrite = can(rightsIn(me, org), "company.write");
   const p = current?.content;
   const compareVersion = Number(compare);
   // A version that does not exist (an old link) compares nothing; the page still opens.

@@ -22,7 +22,6 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   CHANNEL_LABEL,
-  CONTACT_ROLES,
   methodLabel,
   ORDER_STATUS,
   reach,
@@ -33,6 +32,7 @@ import {
 } from "@/lib/contacts";
 import { formatMinor } from "@/lib/money";
 import { dateOnly, dateTime } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { recordConsent } from "../actions";
 
@@ -46,8 +46,8 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
   const here = `${base}/contacts/${contact}`;
   const client = await api(here);
   const me = await client.GET("/api/v1/me").then(data);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  if (!CONTACT_ROLES.includes(role)) notFound();
+  const rights = rightsIn(me, org);
+  if (!can(rights, "contacts.read")) notFound();
   const path = { org_id: org, brand_id: brand, contact_id: contact };
   const [found, timeline, zone] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}", { params: { path } }).then((r) => data(r, here)),

@@ -27,9 +27,6 @@ export const STATUS_TONE: Record<ApprovalStatus, Tone> = {
   void: "neutral",
 };
 
-/** Roles with `approvals.decide` (mos.iam.permissions); the API checks it again. */
-export const DECIDING_ROLES: readonly string[] = ["owner", "admin", "approver"];
-
 /** The status tab from the query string; anything unknown shows what is waiting. */
 export function statusFrom(value: string | string[] | undefined): ApprovalStatus {
   const v = Array.isArray(value) ? value[0] : value;

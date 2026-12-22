@@ -9,7 +9,8 @@ import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
-import { PERIODS, SOURCES, THEME_ROLES, periodDays, sourcesLine } from "@/lib/voice";
+import { PERIODS, SOURCES, periodDays, sourcesLine } from "@/lib/voice";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addTheme, archiveTheme } from "./actions";
 
@@ -58,8 +59,8 @@ export default async function Voice({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/voice-of-customer", { params: { path, query: { days, realm } } })
       .then((r) => data(r, base)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canEdit = THEME_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canEdit = can(rights, "knowledge.write");
   const open = voice.themes.find((t) => t.key === search.theme);
   const messages = open
     ? await client

@@ -14,7 +14,7 @@ from sqlalchemy import select, text
 from mos.core.db import OrgContext, tenant_session, user_session
 from mos.core.errors import ProblemError
 from mos.iam import roles
-from mos.iam.models import CustomRole
+from mos.iam.models import CustomRole, Membership
 from mos.iam.permissions import (
     OWNER_ONLY_PERMISSIONS,
     PERMISSIONS,
@@ -365,3 +365,39 @@ async def test_another_organizations_roles_stay_out_of_reach(
     async with user_session(b_person, test_db.app_maker) as session:
         names = (await session.scalars(select(CustomRole.name).order_by(CustomRole.name))).all()
     assert names == ["B only"]
+
+
+@pytest.mark.integration
+async def test_me_lists_each_organizations_own_rights(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """GET /me gives each membership the member's effective permissions (and the own role's
+    name), so pages follow the rights the Super Admin gave, never another organization's."""
+    owner_a, org_a, owner_a_id = await _org(client)
+    owner_b, org_b, owner_b_id = await _org(client)
+    safety = await _create(
+        client, org_a, owner_a, ["org.read", "brand.read", "governance.manage"], name="Safety"
+    )
+    # Org B has a wider own role that this person does not hold.
+    await _create(client, org_b, owner_b, ["org.read", "members.manage"], name="B wide")
+    sub, _ = await add_member(
+        test_db, org_a, owner_a_id, "custom", custom_role_id=UUID(str(safety["id"]))
+    )
+    person = await user_id_of(client, sub)
+    ctx = OrgContext(org_id=org_b, actor_type="user", actor_id=owner_b_id, user_id=owner_b_id)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        session.add(
+            Membership(organization_id=org_b, user_id=person, role="viewer", status="active")
+        )
+
+    me = (await client.get("/api/v1/me", headers=auth(sub))).json()
+    by_org = {m["organization_id"]: m for m in me["memberships"]}
+    assert by_org[str(org_a)]["role"] == "custom"
+    assert by_org[str(org_a)]["role_name"] == "Safety"
+    assert by_org[str(org_a)]["permissions"] == ["brand.read", "governance.manage", "org.read"]
+    assert by_org[str(org_b)]["role"] == "viewer"
+    assert by_org[str(org_b)]["role_name"] is None
+    assert by_org[str(org_b)]["permissions"] == sorted(ROLE_PERMISSIONS["viewer"])
+    # The owners of A and B see only their own organization.
+    mine = (await client.get("/api/v1/me", headers=auth(owner_a))).json()["memberships"]
+    assert [m["organization_id"] for m in mine] == [str(org_a)]

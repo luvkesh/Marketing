@@ -22,10 +22,10 @@ import { problemState } from "@/lib/form";
 import { channelName } from "@/lib/inbox";
 import { actionName, departmentName } from "@/lib/names";
 import { dateOnly } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { saveLevel } from "./actions";
 
-const MANAGERS = ["owner", "admin"];
 const LEVEL_NUMBERS = [1, 2, 3, 4, 5] as const;
 
 /** An action with its own picture, or its brand's official logo (WhatsApp). */
@@ -87,8 +87,8 @@ export default async function Autonomy({
     client.GET("/api/v1/orgs/{org_id}/governance/action-types", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, base)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canManage = MANAGERS.includes(role);
+  const rights = rightsIn(me, org);
+  const canManage = can(rights, "autonomy.manage");
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const departments = [...new Set(actionTypes.flatMap((a) => a.departments))].sort();
   const delegable = actionTypes.filter((a) => !a.always_human);

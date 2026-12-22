@@ -3,7 +3,7 @@ import { Target } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
@@ -36,7 +36,7 @@ export default async function Objectives({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "objectives.write");
+  const canWrite = can(rightsIn(me, org), "objectives.write");
   const active = objectives.filter((o) => o.status === "active");
   const savedRaw = new Map(weights.items.map((i) => [i.objective_id, i.raw_weight]));
   const timeframe = defaultTimeframe(todayIn(timeZone));

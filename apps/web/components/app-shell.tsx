@@ -44,7 +44,6 @@ import { pageArtUrl } from "@/lib/art";
 import { initial } from "@/lib/names";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
-import { can } from "@/lib/roles";
 import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
@@ -106,7 +105,8 @@ export function AppShell({
   pause,
   waiting,
   email,
-  role,
+  roleName,
+  mayAddBrand,
   accounts = [],
   accountSlot = null,
   canAddAccount = false,
@@ -127,7 +127,10 @@ export function AppShell({
   /** Approvals waiting on this brand, or null when they could not be read. */
   waiting: number | null;
   email: string;
-  role: string;
+  /** The member's role in words ("Super Admin", or the business's own role's name). */
+  roleName: string;
+  /** Whether they may add a brand (`brand.manage`). */
+  mayAddBrand: boolean;
   /** Every account signed in on this browser (Google-style switching, at most five). */
   accounts?: readonly ShellAccount[];
   /** Which of them this page is opened with. */
@@ -164,7 +167,6 @@ export function AppShell({
   const signedOutAccounts = accounts.filter((a) => a.signedOut);
   const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
   const others = brands.filter((b) => b.id !== brand.id);
-  const mayAddBrand = can(role, "brand.manage");
   const waitingText = waitingLabel(waiting);
   // The page's 3D picture, shown beside its title and in its empty states (packages/ui/src/css/app.css).
   const pageArt = pageArtUrl(segmentOf(pathname, base));
@@ -327,7 +329,7 @@ export function AppShell({
                     <span className="block truncate text-fg" title={email}>
                       {email}
                     </span>
-                    <span className="block">Role: {role}</span>
+                    <span className="block">Role: {roleName}</span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{labels.theme.label}</DropdownMenuLabel>

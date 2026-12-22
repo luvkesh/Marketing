@@ -1,7 +1,7 @@
 import { Badge, Card, EmptyState, Field, Input, PageHeader } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { ClaimFields } from "@/components/claim-fields";
 import { api, data } from "@/lib/api";
 import { CLAIM_STATUS_TONE, evidenceText, validLine } from "@/lib/claims";
@@ -20,9 +20,9 @@ export default async function Claims({ params }: { params: Promise<{ org: string
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Writers draft and send statements; approvers decide them.
-  const role = roleIn(me, org);
-  const canWrite = can(role, "guidelines.write");
-  const canApprove = can(role, "claims.approve");
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "guidelines.write");
+  const canApprove = can(rights, "claims.approve");
   const claims = [...listed].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
   return (
     <>

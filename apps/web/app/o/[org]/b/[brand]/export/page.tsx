@@ -6,12 +6,13 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { DownloadButton } from "@/components/download-button";
 import { api, data } from "@/lib/api";
-import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
+import { dataMessage, deletionNotice, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
 
 import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 
 export default async function DataExportPage({
@@ -31,14 +32,14 @@ export default async function DataExportPage({
   const kept = (Array.isArray(doneParam) ? doneParam[0] : doneParam) === "deletion_cancelled";
   const client = await api(base);
   const me = data(await client.GET("/api/v1/me"), base);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const header = (
     <PageHeader
       title="Export and deletion"
       description="Download everything this organization holds in AutoGrow X, or delete the organization and its data."
     />
   );
-  if (!EXPORT_ROLES.includes(role)) {
+  if (!can(rights, "org.export")) {
     return (
       <>
         {header}

@@ -24023,11 +24023,15 @@ export interface components {
              * @enum {string}
              */
             organization_status: "active" | "suspended";
+            /** Permissions */
+            permissions?: string[];
             /**
              * Role
              * @enum {string}
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
+            /** Role Name */
+            role_name?: string | null;
         };
         /**
          * Narration

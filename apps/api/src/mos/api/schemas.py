@@ -98,6 +98,12 @@ class MembershipSummary(BaseModel):
 class MyMembership(MembershipSummary):
     # "suspended" while the platform operator has closed the organization.
     organization_status: Literal["active", "suspended"]
+    # The organization's own role's name when ``role`` is "custom" (None for built-in roles
+    # or a retired own role).
+    role_name: str | None = None
+    # Every permission the member holds here (built-in matrix or own role), sorted. Pages use
+    # it to show only the controls the member can use; the API still checks every request.
+    permissions: list[str] = Field(default_factory=list)
 
 
 class MeOut(BaseModel):

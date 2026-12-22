@@ -8,13 +8,6 @@ export type PaymentLink = Schemas["LinkOut"];
 export type Payment = Schemas["PaymentOut"];
 export type Placement = PaymentLink["placement"];
 
-/** Who may name the UPI ID money goes to (`payments.manage`). */
-export const PAYEE_ROLES: readonly string[] = ["owner"];
-/** Who may make and archive links (`planning.write`). */
-export const LINK_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-/** Who may record a payment or undo one (`data.manage`). */
-export const RECORD_ROLES: readonly string[] = ["owner", "admin", "analyst"];
-
 export const PLACEMENTS: readonly { key: Placement; label: string }[] = [
   { key: "whatsapp", label: "WhatsApp message" },
   { key: "instagram", label: "Instagram" },

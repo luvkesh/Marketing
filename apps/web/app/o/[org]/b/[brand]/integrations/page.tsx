@@ -4,7 +4,7 @@ import { Plug } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
 import { ConnectTiles } from "@/components/connect-tiles";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
@@ -36,9 +36,9 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Connecting and syncing are for the roles that may: others read the page only.
-  const role = roleIn(me, org);
-  const canManage = can(role, "integrations.manage");
-  const canSync = can(role, "data.manage");
+  const rights = rightsIn(me, org);
+  const canManage = can(rights, "integrations.manage");
+  const canSync = can(rights, "data.manage");
   const byPlatform = new Map(connectors.map((c) => [c.platform, c]));
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);

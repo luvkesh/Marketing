@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -62,7 +62,7 @@ export default async function MonthPlan({
   );
   const studio = `${base}/studio`;
   // Deciding a month plan needs planning.write: approvers and viewers read it.
-  const canDecide = can(roleIn(me, org), "planning.write");
+  const canDecide = can(rightsIn(me, org), "planning.write");
   const month = monthLabel(k.month);
   const status = KIT_STATUS[k.status];
   const working = KIT_IN_PROGRESS.includes(k.status);

@@ -6,7 +6,7 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { day } from "@/lib/research";
 import { OPEN, proposalSummary, SEO_STATUS, STRATEGIST } from "@/lib/seo";
-import { WRITER_ROLES } from "@/lib/sites";
+import { can, rightsIn } from "@/lib/roles";
 
 import { askSeo } from "../../actions";
 
@@ -34,9 +34,9 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
       })
       .then((r) => data(r, returnTo)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const ready = strategist.current_version !== null;
-  const canAsk = WRITER_ROLES.includes(role) && site.status === "active" && site.mode === "cms";
+  const canAsk = can(rights, "creative.write") && site.status === "active" && site.mode === "cms";
   const working = asked.some((s) => OPEN.includes(s.status));
 
   return (

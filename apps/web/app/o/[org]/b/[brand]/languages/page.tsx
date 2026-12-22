@@ -8,7 +8,7 @@ import { api, data } from "@/lib/api";
 import { countryChoices, countryName } from "@/lib/countries";
 import { BRAND_LANGUAGES, glossaryText, languageLabel, marketName } from "@/lib/languages";
 import { placeLabel } from "@/lib/places";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addMarket, saveLanguages, saveMarket } from "./actions";
 
@@ -115,9 +115,9 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", path).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const role = roleIn(me, org);
-  const canLanguages = can(role, "guidelines.write");
-  const canMarkets = can(role, "catalog.write");
+  const rights = rightsIn(me, org);
+  const canLanguages = can(rights, "guidelines.write");
+  const canMarkets = can(rights, "catalog.write");
   const chosen = settings?.languages ?? ["en-IN"];
   const main = settings?.main_language ?? "en-IN";
   const supported = new Set(settings?.supported ?? BRAND_LANGUAGES.map((l) => l.code));

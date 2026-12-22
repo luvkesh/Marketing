@@ -87,5 +87,3 @@ export function currencyName(code: string, locale: Locale): string {
   }
 }
 
-/** Roles that may change the organization's default currency (the API's `org.update`). */
-export const CURRENCY_ROLES: readonly string[] = ["owner", "admin"];

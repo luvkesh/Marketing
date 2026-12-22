@@ -23,7 +23,7 @@ import {
   VIEW_STATUSES,
 } from "@/lib/campaigns";
 import { dateRange } from "@/lib/periods";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { type Series, seriesLine } from "@/lib/post-series";
 
 import { createCampaign, editCampaign, moveCampaign, repeatCampaign } from "./actions";
@@ -72,7 +72,7 @@ export default async function Campaigns({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Viewers, approvers and analysts read campaigns; only people who plan change them.
-  const canPlan = can(roleIn(me, org), "planning.write");
+  const canPlan = can(rightsIn(me, org), "planning.write");
   // Each open campaign's post series (campaign creator), for the line on its tile.
   const seriesOf = new Map<string, Series[]>(
     await Promise.all(

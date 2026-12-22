@@ -3,7 +3,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } f
 import { MoreFields } from "@/components/more-fields";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { formatMinor, minorToDecimal } from "@/lib/money";
@@ -29,7 +29,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "catalog.write");
+  const canWrite = can(rightsIn(me, org), "catalog.write");
   const currency = await defaultCurrency(client, org);
   const active = products.filter((p) => p.status === "active");
   const archived = products.filter((p) => p.status !== "active");

@@ -17,10 +17,6 @@ export type ProfileProposal = Schemas["ResearchProfileProposalOut"];
 export const PROFILER = "d2.brand_profiler";
 /** Most pages one read takes (mos.research.site.MAX_PAGES). */
 export const MAX_PAGES = 50;
-/** Who may have the site read (`brand.site_read`): owners only, not admins. */
-export const SITE_READ_ROLES: readonly string[] = ["owner"];
-/** Who may ask for guideline proposals (`guidelines.write`). */
-export const GUIDELINE_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 export const READ_STATUS: Record<SiteRead["status"], { label: string; tone: Tone }> = {
   requested: { label: "Waiting", tone: "info" },

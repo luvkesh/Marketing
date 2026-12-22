@@ -13,9 +13,6 @@ export type Pause = components["schemas"]["PauseOut"];
 export type Pauses = components["schemas"]["PausesOut"];
 export type PauseScope = components["schemas"]["PauseIn"]["scope_type"];
 
-/** Roles with `governance.manage` (mos.iam.permissions); the API checks it again. */
-export const PAUSING_ROLES: readonly string[] = ["owner", "admin"];
-
 /**
  * Channel keys as the field takes them: the API's lower-case keys, but a capital (phones
  * write "Instagram") or a stray space is let through and fixed by `channelKey`.

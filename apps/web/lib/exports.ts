@@ -9,9 +9,6 @@ export type DataExport = components["schemas"]["DataExportOut"];
 export type ExportStatus = DataExport["status"];
 export type OrgDeletion = components["schemas"]["OrgDeletionOut"];
 
-/** Roles with `org.export` (mos.iam.permissions): owners only. */
-export const EXPORT_ROLES: readonly string[] = ["owner"];
-
 export const STATUS: Record<ExportStatus, { label: string; tone: Tone }> = {
   queued: { label: "Queued", tone: "info" },
   running: { label: "Being made", tone: "info" },

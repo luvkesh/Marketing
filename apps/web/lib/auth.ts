@@ -186,6 +186,8 @@ export interface AccountBusiness {
   id: string;
   name: string;
   role: string;
+  /** The business's own role's name, when `role` is "custom". */
+  roleName?: string | null;
   suspended: boolean;
 }
 
@@ -221,6 +223,7 @@ export async function accountDirectory(): Promise<AccountEntry[]> {
             id: m.organization_id,
             name: m.organization_name,
             role: m.role,
+            roleName: m.role_name ?? null,
             suspended: m.organization_status === "suspended",
           })),
         };

@@ -13,11 +13,6 @@ export type Revenue = Schemas["RevenueOut"];
 export type IngestionKey = Schemas["IngestionKeyOut"];
 export type ImportResult = Schemas["SalesImportOut"];
 
-/** Who may import files and add sample orders (`data.manage`). */
-export const IMPORT_ROLES: readonly string[] = ["owner", "admin", "analyst"];
-/** Who may make and revoke keys (`ingestion_keys.manage`). */
-export const KEY_ROLES: readonly string[] = ["owner"];
-
 export type Realm = "live" | "demo";
 export const realmOf = (value: string | string[] | undefined): Realm =>
   (Array.isArray(value) ? value[0] : value) === "demo" ? "demo" : "live";

@@ -10,7 +10,7 @@ import { PlanNotice } from "@/components/plan-notice";
 import { canAddAccount } from "@/lib/accounts";
 import { api, data } from "@/lib/api";
 import { accountDirectory, readAccounts, readSession } from "@/lib/auth";
-import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
+import { deletionNotice } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
@@ -18,6 +18,8 @@ import { PATH_HEADER, pageTitle } from "@/lib/page-title";
 import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
 import { navCookies, preferences } from "@/lib/preferences-server";
+import { can, rightsIn } from "@/lib/roles";
+import { roleLabel } from "@/lib/team";
 
 /** Approvals counted for the top bar; more reads "99+". */
 const WAITING_LIMIT = 100;
@@ -100,7 +102,8 @@ export default async function BrandShell({
   const state = pauseState(pauses, brand);
   const status = { tone: state.tone, label: t(state.key, { n: state.n }) };
   const needs = planNeeds(plan?.missing_features ?? []);
-  const localized = localizeNav(visibleNav(membership.role), NAV_GROUPS, locale);
+  const rights = rightsIn(me, org);
+  const localized = localizeNav(visibleNav(rights), NAV_GROUPS, locale);
   const menu = {
     groups: localized.groups,
     items: localized.items.map((item) =>
@@ -120,7 +123,8 @@ export default async function BrandShell({
       pause={status}
       waiting={waiting}
       email={me.email}
-      role={membership.role}
+      roleName={roleLabel(membership.role, membership.role_name)}
+      mayAddBrand={can(rights, "brand.manage")}
       accounts={directory.map((a) => ({
         slot: a.slot,
         email: a.email,
@@ -149,12 +153,12 @@ export default async function BrandShell({
       {deletion ? (
         <div className="mb-6" role="region" aria-label="Scheduled deletion">
           <InlineAlert tone="warning" title={deletionNotice(deletion)}>
-            {EXPORT_ROLES.includes(membership.role) ? (
+            {can(rights, "org.export") ? (
               <Link className="font-medium underline" href={`${base}/export`}>
                 Review or cancel the deletion
               </Link>
             ) : (
-              "If this is a mistake, ask an owner to cancel it."
+              "If this is a mistake, ask your Super Admin to cancel it."
             )}
           </InlineAlert>
         </div>

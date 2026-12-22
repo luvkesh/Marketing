@@ -9,9 +9,9 @@ import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateOnly } from "@/lib/when";
-import { CONTACT_ROLES } from "@/lib/contacts";
 import { platformLabel } from "@/lib/integrations";
 import { CRM_PLATFORMS, leadBand, pointsText, syncStatus } from "@/lib/leads";
+import { can, rightsIn } from "@/lib/roles";
 
 import { sendToCrm } from "./actions";
 
@@ -40,9 +40,9 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/leads`);
   const me = await client.GET("/api/v1/me").then(data);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   // People's details: the page is not listed for other roles, and the API refuses them.
-  if (!CONTACT_ROLES.includes(role)) notFound();
+  if (!can(rights, "contacts.read")) notFound();
   const path = { org_id: org, brand_id: brand };
   const [leads, accounts, syncs]: [Lead[], Awaited<ReturnType<typeof accountsOf>>, Awaited<ReturnType<typeof syncsOf>>] =
     await Promise.all([

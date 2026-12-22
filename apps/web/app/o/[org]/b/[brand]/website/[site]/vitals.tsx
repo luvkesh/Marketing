@@ -6,8 +6,6 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { GLOSSARY } from "@/lib/glossary";
 import { inZone } from "@/lib/publishing";
 import {
-  CONNECT_ROLES,
-  DATA_ROLES,
   FIELD_ORDER,
   FORM_FACTOR_LABEL,
   LAB_ORDER,
@@ -23,6 +21,7 @@ import {
   shown,
   valueFor,
 } from "@/lib/vitals";
+import { can, type Rights } from "@/lib/roles";
 
 import { connectVitals, runLab, trackPages } from "../actions";
 
@@ -123,7 +122,7 @@ export function Vitals({
   siteId,
   found,
   platforms,
-  role,
+  rights,
   zone,
   active,
 }: {
@@ -132,13 +131,13 @@ export function Vitals({
   siteId: string;
   found: SiteVitals;
   platforms: { platform: string; label: string }[];
-  role: string;
+  rights: Rights;
   zone: string;
   active: boolean;
 }) {
   const account = found.account;
-  const canConnect = CONNECT_ROLES.includes(role) && active;
-  const canMeasure = DATA_ROLES.includes(role) && active;
+  const canConnect = can(rights, "integrations.manage") && active;
+  const canMeasure = can(rights, "data.manage") && active;
   const tracked = account?.tracked_urls ?? [];
   const relative = (url: string) => (url.startsWith(found.origin) ? url.slice(found.origin.length) || "/" : url);
   return (

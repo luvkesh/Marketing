@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import {
   actorLabel,
   addDays,
@@ -36,7 +37,7 @@ const entry = (over: Partial<Entry>): Entry =>
 describe("calendar", () => {
   it("is in the navigation for every role, after Campaigns", () => {
     for (const role of ["owner", "viewer"]) {
-      const segments = visibleNav(role).map((n) => n.segment);
+      const segments = visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment);
       expect(segments.indexOf("calendar")).toBe(segments.indexOf("campaigns") + 1);
     }
   });

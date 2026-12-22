@@ -10,8 +10,9 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { callingCode, countryChoices, countryName } from "@/lib/countries";
 import { formatDay, LOCALES, translator } from "@/lib/i18n";
 import { count } from "@/lib/numbers";
-import { CURRENCY_ROLES, PENDING_CODE_COOKIE, currencyChoices, currencyName } from "@/lib/preferences";
+import { PENDING_CODE_COOKIE, currencyChoices, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
+import { can, rightsIn } from "@/lib/roles";
 
 import {
   cancelPhoneCode,
@@ -45,7 +46,7 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
   // Text and WhatsApp codes this deployment can send, and a code waiting to be typed back.
   const channels = secondStep?.channels ?? [];
   const [pendingChannel, , pendingTo] = ((await cookies()).get(PENDING_CODE_COOKIE)?.value ?? "").split(":");
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const currency = organization.default_currency;
   const country = organization.country;
   const code = callingCode(country);
@@ -243,7 +244,7 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.currency.title")}>
           <h2 className="text-base font-semibold">{t("prefs.currency.title")}</h2>
           <p className="text-sm text-fg-muted">{t("prefs.currency.body", { org: organization.name })}</p>
-          {CURRENCY_ROLES.includes(role) ? (
+          {can(rights, "org.update") ? (
             <ActionForm
               action={setCurrency.bind(null, org, brand)}
               submitLabel={t("prefs.save")}
@@ -272,7 +273,7 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
           <p className="text-sm text-fg-muted" data-testid="number-example">
             {t("prefs.country.example", { number: count(100000) })}
           </p>
-          {CURRENCY_ROLES.includes(role) ? (
+          {can(rights, "org.update") ? (
             <ActionForm
               action={setCountry.bind(null, org, brand)}
               submitLabel={t("prefs.save")}

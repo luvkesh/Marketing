@@ -5,11 +5,12 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { departmentName } from "@/lib/names";
-import { CHANNEL_PATTERN, forBrand, pauseMessage, PAUSING_ROLES, scopeLabel } from "@/lib/pauses";
+import { CHANNEL_PATTERN, forBrand, pauseMessage, scopeLabel } from "@/lib/pauses";
 
 import { activatePause, releasePause } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 
 export default async function PauseSwitches({
@@ -33,8 +34,8 @@ export default async function PauseSwitches({
     client.GET("/api/v1/orgs/{org_id}/members", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/governance/action-types", orgPath).then((r) => data(r, base)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canPause = PAUSING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canPause = can(rights, "governance.manage");
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const person = (id: string) => {
     const m = members.find((x) => x.user_id === id);

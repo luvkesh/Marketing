@@ -7,7 +7,7 @@ import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { UsedMeter } from "../budgets/used-meter";
 import { PlanChoices } from "./plan-choices";
@@ -56,7 +56,7 @@ export default async function PlanPage({
     .GET("/api/v1/me")
     .then((r) => r.data ?? null)
     .catch(() => null);
-  const canAsk = me ? can(roleIn(me, org), "org.update") : false;
+  const canAsk = me ? can(rightsIn(me, org), "org.update") : false;
   const left = credits ? leftShare(credits.grants) : null;
   const reached = plan.limits.filter((l) => l.reached);
   const since = plan.since ? new Date(plan.since).toLocaleDateString("en-IN", { dateStyle: "medium" }) : null;

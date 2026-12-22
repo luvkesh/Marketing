@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
-import { roleIn } from "@/lib/roles";
-import { FIELD_LABEL, FIELDS, type FieldName, WRITER_ROLES, zoneWhy } from "@/lib/sites";
+import { can, rightsIn } from "@/lib/roles";
+import { FIELD_LABEL, FIELDS, type FieldName, zoneWhy } from "@/lib/sites";
 
 import { draftChange } from "../../actions";
 
@@ -40,8 +40,8 @@ export default async function DraftChange({
       ? "This site has no website editor account connected: a person changes its pages, so there is nothing to draft here."
       : site.status !== "active"
         ? "This site is archived, so its pages are not changed here."
-        : !WRITER_ROLES.includes(roleIn(me, org))
-          ? "Only owners, admins and marketers can draft page changes."
+        : !can(rightsIn(me, org), "creative.write")
+          ? "Your role can’t draft page changes: it needs permission to write content."
           : null;
   const page = ref && !blocked
     ? await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages/{ref}", {

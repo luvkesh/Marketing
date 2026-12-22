@@ -12,12 +12,11 @@ import { proposalSummary, SEO_STATUS } from "@/lib/seo";
 import {
   CHANGE_STATUS,
   type SiteChange,
-  WRITER_ROLES,
-  ZONE_ROLES,
   changeKindLabel,
   zoneText,
   zoneWhy,
 } from "@/lib/sites";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addZone, removeZone } from "../actions";
 import { SiteAudit } from "./audit";
@@ -63,9 +62,9 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
     site.mode === "cms"
       ? await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages", { params: { path } })
       : null;
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canWrite = WRITER_ROLES.includes(role) && site.status === "active" && site.mode === "cms";
-  const canGovern = ZONE_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "creative.write") && site.status === "active" && site.mode === "cms";
+  const canGovern = can(rights, "governance.manage");
   const writable = new Set(site.cms?.kinds ?? []);
   const zone = brandRow.timezone;
   // The newest change per page that is not settled, to show beside it.
@@ -188,7 +187,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         siteId={siteId}
         found={vitals}
         platforms={vitalsPlatforms}
-        role={role}
+        rights={rights}
         zone={zone}
         active={site.status === "active"}
       />
@@ -198,7 +197,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         brand={brand}
         siteId={siteId}
         found={pageAccounts}
-        role={role}
+        rights={rights}
         active={site.status === "active"}
       />
 

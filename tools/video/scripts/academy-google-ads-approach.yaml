@@ -82,9 +82,25 @@ chapters:
         say:
           - en: Google itself puts the goal first. Its help pages say, you'll choose a campaign type based on your marketing goals, brand strategy, and how much time you can invest.
             hi: गूगल ख़ुद लक्ष्य को सबसे पहले रखता है। उसके हेल्प पेज कहते हैं, आप कैंपेन टाइप अपने मार्केटिंग लक्ष्यों, ब्रांड की रणनीति, और आप कितना समय दे सकते हैं, इसके आधार पर चुनेंगे।
-          - en: For you, that time is two hours a week. So you do not need every setting. You need your goal, said clearly enough to judge the AI's choice.
-            hi: आपके पास वह समय है, हफ़्ते में दो घंटे। इसलिए आपको हर सेटिंग जानने की ज़रूरत नहीं। आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप AI की पसंद को परख सकें।
-            speak: { hi: "आपके पास वह समय है, हफ़्ते में दो घंटे। इसलिए आपको हर सेटिंग जानने की ज़रूरत नहीं। आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप ए आई की पसंद को परख सकें।" }
+      # The quote's lesson for this owner, word by word as it is said (was one long line under the quote).
+      - id: two-hours
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "For you", hi: "आपके लिए" }
+            lines:
+              - { text: { en: "Your time: two hours a week.", hi: "आपका समय: हफ़्ते में दो घंटे।" }, accent: { en: "two hours a week", hi: "हफ़्ते में दो घंटे" }, line: 0 }
+              - { text: { en: "You don't need every setting.", hi: "हर सेटिंग जानना ज़रूरी नहीं।" }, line: 1 }
+              - { text: { en: "You need your goal, said clearly.", hi: "ज़रूरी है आपका लक्ष्य, साफ़ शब्दों में।" }, accent: { en: "your goal", hi: "आपका लक्ष्य" }, line: 2 }
+        say:
+          - en: For you, that time is two hours a week.
+            hi: आपके पास वह समय है, हफ़्ते में दो घंटे।
+          - en: So you do not need every setting.
+            hi: इसलिए आपको हर सेटिंग जानने की ज़रूरत नहीं।
+          - en: You need your goal, said clearly enough to judge the AI's choice.
+            hi: आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप AI की पसंद को परख सकें।
+            speak: { hi: "आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप ए आई की पसंद को परख सकें।" }
       - id: types
         type: motion
         motion:

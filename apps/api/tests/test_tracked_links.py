@@ -164,14 +164,20 @@ async def test_a_link_sends_visitors_on_with_its_own_utm_values_and_counts_click
         actions = list(
             await s.scalars(
                 select(AuditEvent.action)
-                .where(AuditEvent.action.like("tracked_link.%"))
+                .where(
+                    AuditEvent.action.like("tracked_link.%"),
+                    AuditEvent.organization_id == UUID(t.org),
+                )
                 .order_by(AuditEvent.seq)
             )
         )
         made_short = await s.scalar(
             select(func.count())
             .select_from(AuditEvent)
-            .where(AuditEvent.action == "short_address.created")
+            .where(
+                AuditEvent.action == "short_address.created",
+                AuditEvent.organization_id == UUID(t.org),
+            )
         )
     assert actions == ["tracked_link.created", "tracked_link.archived"]
     assert made_short == 1

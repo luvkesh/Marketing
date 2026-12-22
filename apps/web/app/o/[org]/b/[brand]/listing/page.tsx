@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import {
   Badge,
   Button,
@@ -324,7 +326,7 @@ function Account({
           {tile.key === "offer" ? (
             <>
               <ActionForm
-                action={postOffer.bind(null, org, brand, id)}
+                action={postOffer.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Post offer"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -406,7 +408,7 @@ function Account({
           ) : tile.key === "update" ? (
             <>
               <ActionForm
-                action={postUpdate.bind(null, org, brand, id)}
+                action={postUpdate.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Post update"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -452,7 +454,7 @@ function Account({
           ) : tile.key === "hours" ? (
             <>
               <ActionForm
-                action={setHours.bind(null, org, brand, id)}
+                action={setHours.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Save hours"
                 className="flex flex-col gap-2 pt-2"
               >
@@ -488,7 +490,7 @@ function Account({
           ) : tile.key === "special" ? (
             <>
               <ActionForm
-                action={setSpecialDay.bind(null, org, brand, id)}
+                action={setSpecialDay.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Save special day"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -543,7 +545,7 @@ function Account({
                 </p>
               ) : (
                 <ActionForm
-                  action={addPhoto.bind(null, org, brand, id)}
+                  action={addPhoto.bind(null, org, brand, id, randomUUID())}
                   submitLabel="Add photo"
                   resetOnSuccess
                   className="flex flex-col gap-3 pt-2"

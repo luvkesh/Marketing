@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
 import Link from "next/link";
 
@@ -320,7 +322,7 @@ function CommentItem({
           </p>
         ) : null}
         {canReply ? (
-          <ActionForm action={replyToComment.bind(null, org, brand, c.id)} submitLabel="Send reply" resetOnSuccess>
+          <ActionForm action={replyToComment.bind(null, org, brand, c.id, randomUUID())} submitLabel="Send reply" resetOnSuccess>
             <Field
               id={`reply-${c.id}`}
               label="Reply"

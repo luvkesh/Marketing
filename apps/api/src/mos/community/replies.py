@@ -132,6 +132,16 @@ async def _event(
     await outbox.emit(session, ctx, event, "community_reply", row.id, body, brand_id=row.brand_id)
 
 
+async def _by_key(session: AsyncSession, key: str) -> CommunityReply | None:
+    return await session.scalar(select(CommunityReply).where(CommunityReply.idempotency_key == key))
+
+
+def _replay(existing: CommunityReply, brand_id: UUID, comment_id: UUID, text: str) -> Requested:
+    if (existing.brand_id, existing.comment_id, existing.text) != (brand_id, comment_id, text):
+        raise ProblemError(409, "idempotency_conflict", "this key was used for a different reply")
+    return Requested(existing, created=False)
+
+
 async def request(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_id: UUID, body: ReplyIn
 ) -> Requested:
@@ -140,15 +150,9 @@ async def request(
     if ctx.user_id is None:
         raise ProblemError(403, "person_required", "a person writes and sends a reply")
     text = body.text.strip()
-    existing = await session.scalar(
-        select(CommunityReply).where(CommunityReply.idempotency_key == body.idempotency_key)
-    )
+    existing = await _by_key(session, body.idempotency_key)
     if existing is not None:
-        if (existing.brand_id, existing.comment_id, existing.text) != (brand_id, comment_id, text):
-            raise ProblemError(
-                409, "idempotency_conflict", "this key was used for a different reply"
-            )
-        return Requested(existing, created=False)
+        return _replay(existing, brand_id, comment_id, text)
     if not text:
         raise ProblemError(422, "validation_failed", "write the reply first")
     if len(text) > MAX_REPLY:
@@ -193,11 +197,16 @@ async def request(
         data_realm=account.data_realm,
         requested_by=ctx.user_id,
     )
-    session.add(row)
     try:
+        # Added inside the savepoint, so a clash leaves the transaction usable.
         async with session.begin_nested():
+            session.add(row)
             await session.flush()
     except IntegrityError:
+        # Two presses that crossed: the other one saved first, and is this reply.
+        first = await _by_key(session, body.idempotency_key)
+        if first is not None:
+            return _replay(first, brand_id, comment_id, text)
         raise ProblemError(
             409, "idempotency_conflict", "this key is being used for another reply"
         ) from None

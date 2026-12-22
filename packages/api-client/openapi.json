@@ -76440,7 +76440,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}/approve": {
       "post": {
-        "description": "A person other than its writer approves a draft that passed QA, for posting. The same\nkey returns the same reply.",
+        "description": "A person other than its writer approves a draft that passed QA, for posting. The same\nkey returns the same reply (200).",
         "operationId": "approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post",
         "parameters": [
           {
@@ -76485,6 +76485,16 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityExternalReplyOut"
+                }
+              }
+            },
+            "description": "Replay of the same key."
+          },
           "201": {
             "content": {
               "application/json": {

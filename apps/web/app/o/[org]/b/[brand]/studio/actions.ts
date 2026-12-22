@@ -1,7 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -12,6 +10,7 @@ import { api } from "@/lib/api";
 import { selfApproveTicked } from "@/lib/approvals";
 import { entryFields } from "@/lib/calendar";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
+import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 import { withOffset } from "@/lib/publishing";
 import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS } from "@/lib/assets";
 import {
@@ -279,12 +278,16 @@ export async function schedulePublication(
   brand: string,
   adaptation: string,
   timeZone: string,
+  pageKey: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   const local = text(form, "scheduled_local");
   const when = local ? withOffset(local, timeZone) : null;
   if (local && !when) return { error: "Choose a date and time." };
+  // Made when the page was shown, so pressing again schedules it once.
+  const key = keyFor("pub", pageKey);
+  if (!key) return STALE_PAGE;
   const account = text(form, "integration_account_id");
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
@@ -293,11 +296,12 @@ export async function schedulePublication(
       adaptation_id: adaptation,
       integration_account_id: account || null,
       scheduled_at: when,
-      idempotency_key: `pub-${randomUUID()}`,
+      idempotency_key: key,
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return sentProblem(result.error);
   revalidatePublishing(org, brand, adaptation);
+  if (replayed(result)) return { ok: ALREADY_SENT };
   const done = result.data;
   if (done.status === "awaiting_approval") return { ok: "Scheduled. It goes out once someone approves it." };
   if (done.mode === "assisted") return { ok: "Added to the posts a person makes by hand." };
@@ -366,14 +370,19 @@ export async function changePost(
   adaptation: string,
   publication: string,
   kind: "edit" | "delete",
+  pageKey: string,
 ): Promise<FormState> {
+  // Made when the page was shown, so pressing again asks once.
+  const key = keyFor("change", pageKey);
+  if (!key) return STALE_PAGE;
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changes", {
     params: { path: { ...path(org, brand), publication_id: publication } },
-    body: { kind, idempotency_key: `change-${randomUUID()}` },
+    body: { kind, idempotency_key: key },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return sentProblem(result.error);
   revalidatePublishing(org, brand, adaptation);
+  if (replayed(result)) return { ok: ALREADY_SENT };
   return { ok: "Asked. The app's safety checks look at it now; this page shows when the platform confirms it." };
 }
 

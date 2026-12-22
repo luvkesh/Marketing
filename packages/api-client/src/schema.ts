@@ -3230,7 +3230,7 @@ export interface paths {
         /**
          * Approve Draft
          * @description A person other than its writer approves a draft that passed QA, for posting. The same
-         *     key returns the same reply.
+         *     key returns the same reply (200).
          */
         post: operations["approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post"];
         delete?: never;
@@ -43589,6 +43589,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Replay of the same key. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {

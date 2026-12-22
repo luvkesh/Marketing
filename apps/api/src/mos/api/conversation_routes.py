@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
@@ -421,12 +421,19 @@ class CommunityExternalReplyOut(BaseModel):
     "/brands/{brand_id}/community-drafts/{draft_id}/approve",
     response_model=CommunityExternalReplyOut,
     status_code=201,
+    responses={200: {"model": CommunityExternalReplyOut, "description": "Replay of the same key."}},
 )
-async def approve_draft(draft_id: UUID, body: CommunityApproveIn, s: Manage, maker: Maker) -> Any:
+async def approve_draft(
+    draft_id: UUID, body: CommunityApproveIn, s: Manage, maker: Maker, response: Response
+) -> Any:
     """A person other than its writer approves a draft that passed QA, for posting. The same
-    key returns the same reply."""
+    key returns the same reply (200)."""
     async with tenant_session(s.ctx, maker) as session:
-        return await external.approve(session, s.ctx, s.brand_id, draft_id, body.idempotency_key)
+        seen = await external.by_key(session, body.idempotency_key) is not None
+        row = await external.approve(session, s.ctx, s.brand_id, draft_id, body.idempotency_key)
+    if seen:
+        response.status_code = 200
+    return row
 
 
 @router.get("/brands/{brand_id}/external-replies", response_model=list[CommunityExternalReplyOut])

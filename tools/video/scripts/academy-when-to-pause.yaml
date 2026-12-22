@@ -29,13 +29,18 @@ chapters:
             kicker: { en: "1 August 2012 · before the market opened", hi: "1 अगस्त 2012 · बाज़ार खुलने से पहले" }
             lines:
               - { text: { en: "97 warning emails.", hi: "97 चेतावनी ईमेल।" }, accent: { en: "97", hi: "97" }, line: 0 }
-              - { text: { en: "Nobody acted in time.", hi: "समय रहते किसी ने कुछ नहीं किया।" }, small: true, line: 1 }
-              - { text: { en: "Then the market opened.", hi: "फिर बाज़ार खुल गया।" }, line: 1 }
+              - { text: { en: "From the firm's own system, to its own staff.", hi: "कंपनी के अपने सिस्टम से, अपने ही लोगों को।" }, small: true, line: 1 }
+              - { text: { en: "Nobody acted in time.", hi: "समय रहते किसी ने कुछ नहीं किया।" }, small: true, line: 2 }
+              - { text: { en: "Then the market opened.", hi: "फिर बाज़ार खुल गया।" }, line: 3 }
         say:
-          - en: Ninety seven emails. That is how many warnings a trading firm's own system sent its staff, before the market opened on the first of August, twenty twelve.
-            hi: सत्तानवे ईमेल। एक अगस्त, दो हज़ार बारह को बाज़ार खुलने से पहले, एक ट्रेडिंग कंपनी के अपने सिस्टम ने अपने ही लोगों को इतनी चेतावनियाँ भेजी थीं।
-          - en: Nobody acted on them in time. Then the market opened.
-            hi: समय रहते किसी ने कुछ नहीं किया। फिर बाज़ार खुल गया।
+          - en: Ninety seven emails.
+            hi: सत्तानवे ईमेल।
+          - en: That is how many warnings a trading firm's own system sent its staff, before the market opened on the first of August, twenty twelve.
+            hi: एक अगस्त, दो हज़ार बारह को बाज़ार खुलने से पहले, एक ट्रेडिंग कंपनी के अपने सिस्टम ने अपने ही लोगों को इतनी चेतावनियाँ भेजी थीं।
+          - en: Nobody acted on them in time.
+            hi: समय रहते किसी ने कुछ नहीं किया।
+          - en: Then the market opened.
+            hi: फिर बाज़ार खुल गया।
       - id: knight
         type: motion
         motion:
@@ -45,19 +50,34 @@ chapters:
             title: { en: "45 minutes with no brake", hi: "बिना ब्रेक के 45 मिनट" }
             value: 4
             suffix: { en: " million+", hi: " मिलियन+" }
-            label: { en: "orders in 45 minutes, to fill just 212 customer orders", hi: "ऑर्डर 45 मिनट में, जबकि भरने थे सिर्फ़ 212" }
+            label: { en: "orders in 45 minutes, to fill just 212 customer orders", hi: "यानी 40 लाख से ज़्यादा ऑर्डर, 45 मिनट में, जबकि भरने थे सिर्फ़ 212" }
             accent: { en: just 212, hi: सिर्फ़ 212 }
-            line: 0
+            line: 1
             bars:
-              - { label: { en: "Lost", hi: "नुक़सान" }, value: 460, text: { en: "$460 million+", hi: "46 करोड़ डॉलर+" }, best: true, line: 1 }
+              - { label: { en: "Lost", hi: "नुक़सान" }, value: 460, text: { en: "$460 million+", hi: "46 करोड़ डॉलर+" }, best: true, line: 2 }
             source: "U.S. SEC, press release 2013-222"
         say:
-          - en: The firm was Knight Capital. In the first forty five minutes, its system sent more than four million orders, while trying to fill just two hundred and twelve.
-            hi: कंपनी थी नाइट कैपिटल। पहले पैंतालीस मिनट में उसके सिस्टम ने चालीस लाख से ज़्यादा ऑर्डर भेज दिए, जबकि भरने थे सिर्फ़ दो सौ बारह।
+          - en: The firm was Knight Capital.
+            hi: कंपनी थी नाइट कैपिटल।
+          - en: In the first forty five minutes, its system sent more than four million orders, while trying to fill just two hundred and twelve.
+            hi: पहले पैंतालीस मिनट में उसके सिस्टम ने चालीस लाख से ज़्यादा ऑर्डर भेज दिए, जबकि भरने थे सिर्फ़ दो सौ बारह।
           - en: The loss was more than four hundred and sixty million dollars. That is the American regulator's own account.
             hi: नुक़सान हुआ छियालीस करोड़ डॉलर से ज़्यादा। यह अमेरिकी रेगुलेटर का अपना ब्योरा है।
-          - en: The lesson is not, never automate. It is, know the signs, and know where the brake is!
-            hi: सबक़ यह नहीं कि ऑटोमेशन कभी मत करो। सबक़ है, संकेत पहचानो, और जानो कि ब्रेक कहाँ है!
+      - id: the-lesson
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The lesson", hi: "सबक़" }
+            lines:
+              - { text: { en: "Not “never automate”.", hi: "“ऑटोमेशन कभी मत करो” नहीं।" }, small: true, line: 0 }
+              - { text: { en: "Know the signs.", hi: "संकेत पहचानो।" }, line: 1 }
+              - { text: { en: "Know where the brake is.", hi: "जानो कि ब्रेक कहाँ है।" }, accent: { en: the brake, hi: ब्रेक }, line: 1 }
+        say:
+          - en: The lesson is not, never automate.
+            hi: सबक़ यह नहीं कि ऑटोमेशन कभी मत करो।
+          - en: It is, know the signs, and know where the brake is!
+            hi: सबक़ है, संकेत पहचानो, और जानो कि ब्रेक कहाँ है!
       - id: sunrise
         type: motion
         motion:
@@ -93,20 +113,24 @@ chapters:
         route: /pauses
         caption: { en: "Pause: the brake for everything that goes out", hi: "Pause: बाहर जाने वाली हर चीज़ का ब्रेक" }
         say:
-          - en: AutoGrow X has a brake for exactly this. Open Pause, under AI controls. Right now, nothing is paused.
-            hi: AutoGrow X में ठीक इसी के लिए एक ब्रेक है। AI controls में Pause खोलिए। अभी कुछ भी रुका नहीं है।
-            speak: { hi: "ऑटोग्रो एक्स में ठीक इसी के लिए एक ब्रेक है। ए आई कंट्रोल्स में पॉज़ खोलिए। अभी कुछ भी रुका नहीं है।" }
+          - en: AutoGrow X has a brake for exactly this. Open Pause, under AI controls.
+            hi: AutoGrow X में ठीक इसी के लिए एक ब्रेक है। AI controls में Pause खोलिए।
+            speak: { hi: "ऑटोग्रो एक्स में ठीक इसी के लिए एक ब्रेक है। ए आई कंट्रोल्स में पॉज़ खोलिए।" }
+          - en: Right now, nothing is paused.
+            hi: अभी कुछ भी रुका नहीं है।
           - en: A pause stops anything new from going out. Posts, replies, messages, ads and budget changes, whoever asks. The AI team, or a person.
             hi: पॉज़ हर नई चीज़ को बाहर जाने से रोकता है। पोस्ट, जवाब, मैसेज, विज्ञापन और बजट में बदलाव, चाहे कोई भी कहे। AI टीम, या कोई इंसान।
             speak: { hi: "पॉज़ हर नई चीज़ को बाहर जाने से रोकता है। पोस्ट, जवाब, मैसेज, विज्ञापन और बजट में बदलाव, चाहे कोई भी कहे। ए आई टीम, या कोई इंसान।" }
-          - en: Work under way stops at its next step. And you choose how much to stop. This brand, the whole organization, or only a part.
-            hi: जो काम चल रहा है, वह अपने अगले कदम पर रुक जाता है। और कितना रोकना है, यह आप चुनते हैं। यह ब्रांड, पूरा संगठन, या सिर्फ़ एक हिस्सा।
+          - en: Work under way stops at its next step. And you choose how much to stop.
+            hi: जो काम चल रहा है, वह अपने अगले कदम पर रुक जाता है। और कितना रोकना है, यह आप चुनते हैं।
+          - en: This brand, or the whole organization. Or only a part.
+            hi: यह ब्रांड, या पूरी कंपनी। या सिर्फ़ एक हिस्सा।
         steps:
-          - { do: ring, target: { text: Nothing is paused, exact: true }, line: 0 }
-          - { do: zoom, target: { text: "Stop anything new from going out" }, scale: 1.5, line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
-          - { do: ring, target: { role: region, name: Pause this brand }, line: 2 }
-          - { do: ring, target: { role: region, name: Pause the organization }, line: 2 }
+          - { do: ring, target: { text: Nothing is paused, exact: true }, line: 1 }
+          - { do: zoom, target: { text: "Stop anything new from going out" }, scale: 1.5, line: 2 }
+          - { do: zoom, scale: 1, line: 4 }
+          - { do: ring, target: { role: region, name: Pause this brand }, line: 4 }
+          - { do: ring, target: { role: region, name: Pause the organization }, line: 4 }
       - id: triggers
         type: motion
         motion:
@@ -117,15 +141,17 @@ chapters:
               - { icon: coins, text: { en: "A wrong price or fact may be going out", hi: "ग़लत दाम या तथ्य बाहर जा रहा हो" }, accent: { en: wrong price or fact, hi: ग़लत दाम या तथ्य }, tone: do, line: 0 }
               - { icon: bell, text: { en: "Sad or serious news makes any post feel wrong", hi: "दुखद या गंभीर ख़बर में हर पोस्ट बेतुकी लगे" }, tone: do, line: 1 }
               - { icon: key, text: { en: "An account looks hacked or odd", hi: "कोई अकाउंट हैक या अजीब लगे" }, tone: do, line: 2 }
-              - { icon: wallet, text: { en: "Spend runs faster than you planned", hi: "ख़र्च योजना से तेज़ भागे" }, tone: do, line: 2 }
-              - { icon: notebook-pen, text: { en: "One post you dislike: send it back instead", hi: "एक पोस्ट पसंद नहीं: बस उसे वापस भेजिए" }, tone: dont, line: 3 }
+              - { icon: wallet, text: { en: "Spend runs faster than you planned", hi: "ख़र्च योजना से तेज़ भागे" }, tone: do, line: 3 }
+              - { icon: notebook-pen, text: { en: "One post you dislike: send it back instead", hi: "एक पोस्ट पसंद नहीं: बस उसे वापस भेजिए" }, tone: dont, line: 4 }
         say:
           - en: So when do you pull it? When a wrong price or fact may be going out, and you cannot yet see how far it has spread.
             hi: तो ब्रेक कब लगाएँ? जब कोई ग़लत दाम या तथ्य बाहर जा रहा हो, और आपको अभी पता न हो कि वह कहाँ तक फैल चुका है।
           - en: When sad or serious news makes any cheerful post feel wrong.
             hi: जब कोई दुखद या गंभीर ख़बर हर ख़ुशनुमा पोस्ट को बेतुका बना दे।
-          - en: When an account looks hacked, or spend runs faster than you planned.
-            hi: जब कोई अकाउंट हैक हुआ लगे, या ख़र्च आपकी योजना से तेज़ भागे।
+          - en: When an account looks hacked, or just odd.
+            hi: जब कोई अकाउंट हैक हुआ लगे, या बस अजीब लगे।
+          - en: Or when spend runs faster than you planned.
+            hi: या जब ख़र्च आपकी योजना से तेज़ भागे।
           - en: But one post you simply dislike is not a pause. Send that one back.
             hi: पर जो एक पोस्ट बस आपको पसंद नहीं, उसके लिए पॉज़ नहीं। उसे वापस भेज दीजिए।
 
@@ -139,21 +165,24 @@ chapters:
           - en: Tonight you cannot see the edges. So pause the brand, and write the reason here.
             hi: आज रात आपको गड़बड़ी का दायरा नहीं दिख रहा। इसलिए पूरा ब्रांड रोकिए, और वजह यहाँ लिखिए।
           - en: Tick this, and the ad campaigns are paused on the ad platforms too. Lifting the pause later does not turn them back on.
-            hi: इसे चुनिए, तो विज्ञापन प्लेटफ़ॉर्म पर चल रहे कैंपेन भी रुक जाते हैं। बाद में पॉज़ हटाने से वे अपने आप चालू नहीं होते।
+            hi: इस पर टिक लगाइए, तो विज्ञापन प्लेटफ़ॉर्म पर चल रहे कैंपेन भी रुक जाते हैं। बाद में पॉज़ हटाने से वे अपने आप चालू नहीं होते।
           - en: Then press Pause brand. It asks for no code. Stopping is meant to be fast.
             hi: फिर Pause brand दबाइए। यह कोई कोड नहीं माँगता। रोकना तेज़ होना ही चाहिए।
             speak: { hi: "फिर पॉज़ ब्रैंड दबाइए। यह कोई कोड नहीं माँगता। रोकना तेज़ होना ही चाहिए।" }
-          - en: And when you know exactly where the trouble is, Pause only part of the work stops just one department, or one channel.
-            hi: और जब आपको ठीक-ठीक पता हो कि गड़बड़ी कहाँ है, तो Pause only part of the work सिर्फ़ एक विभाग या एक चैनल रोकता है।
-            speak: { hi: "और जब आपको ठीक-ठीक पता हो कि गड़बड़ी कहाँ है, तो पॉज़ ओनली पार्ट ऑफ़ द वर्क सिर्फ़ एक विभाग या एक चैनल रोकता है।" }
+          - en: And when you know exactly where the trouble is, open Pause only part of the work.
+            hi: और जब आपको ठीक-ठीक पता हो कि गड़बड़ी कहाँ है, तो Pause only part of the work खोलिए।
+            speak: { hi: "और जब आपको ठीक-ठीक पता हो कि गड़बड़ी कहाँ है, तो पॉज़ ओनली पार्ट ऑफ़ द वर्क खोलिए।" }
+          - en: It stops just one department, or one channel.
+            hi: यह सिर्फ़ एक विभाग रोकता है, या सिर्फ़ एक चैनल।
         steps:
           - { do: zoom, target: { role: region, name: Pause this brand }, scale: 1.4, line: 0 }
-          - { do: type, target: { label: Reason, nth: 0 }, text: "Wrong Kerala price. Checking every post, ad and email.", line: 0 }
+          - { do: type, target: { label: Reason, nth: 0 }, text: "Wrong Kerala price. Checking posts, ads, emails.", line: 0 }
           - { do: ring, target: { role: checkbox, name: Also pause the ad campaigns, nth: 0 }, line: 1 }
           - { do: ring, target: { role: button, name: Pause brand }, line: 2 }
           - { do: zoom, scale: 1, line: 3 }
           - { do: click, target: { role: button, name: Pause only part of the work }, line: 3 }
-          - { do: ring, target: { role: region, name: Pause a channel }, line: 3 }
+          - { do: ring, target: { role: region, name: Pause a department }, line: 4 }
+          - { do: ring, target: { role: region, name: Pause a channel }, line: 4 }
       - id: reason
         type: motion
         motion:
@@ -167,7 +196,7 @@ chapters:
               line: 0
             right:
               label: { en: Clear, hi: साफ़ }
-              text: { en: "“Wrong Kerala price. Checking every post, ad and email.”", hi: "“केरल का ग़लत दाम। हर पोस्ट, विज्ञापन और ईमेल जाँच रहे हैं।”" }
+              text: { en: "“Wrong Kerala price. Checking posts, ads, emails.”", hi: "“केरल का ग़लत दाम। हर पोस्ट, विज्ञापन और ईमेल जाँच रहे हैं।”" }
               accent: { en: Wrong Kerala price, hi: केरल का ग़लत दाम }
               note: { en: "What went wrong, what happens next", hi: "क्या ग़लत हुआ, आगे क्या होगा" }
               line: 1
@@ -184,7 +213,7 @@ chapters:
         type: app
         route: /pauses
         setup:
-          - { do: type, target: { label: Reason, nth: 0 }, text: "Wrong Kerala price. Checking every post, ad and email." }
+          - { do: type, target: { label: Reason, nth: 0 }, text: "Wrong Kerala price. Checking posts, ads, emails." }
           - { do: click, target: { role: checkbox, name: Also pause the ad campaigns, nth: 0 } }
           - { do: click, target: { role: button, name: Pause brand } }
           - { do: wait, target: { text: "Stops this brand" } }
@@ -192,9 +221,12 @@ chapters:
         say:
           - en: Now the page shows the pause. What it stops, your reason, who paused it, and when.
             hi: अब पेज पर पॉज़ दिख रहा है। क्या रुका है, आपकी वजह, किसने रोका, और कब।
-          - en: "Every page now carries the same badge. Paused, this brand. Nothing new goes out, not from the AI team, and not from Priya either. Plain code checks the pause, not an AI."
-            hi: "अब हर पेज पर एक ही बैज है। Paused: this brand। कुछ भी नया बाहर नहीं जाता, न AI टीम से, न प्रिया से। पॉज़ की जाँच सीधा कोड करता है, AI नहीं।"
-            speak: { en: "Every page now carries the same badge. Paused, this brand. Nothing new goes out, not from the AI team, and not from [Priya](/pɹˈiə/) either. Plain code checks the pause, not an AI.", hi: "अब हर पेज पर एक ही बैज है। पॉज़्ड, दिस ब्रैंड। कुछ भी नया बाहर नहीं जाता, न ए आई टीम से, न प्रिया से। पॉज़ की जाँच सीधा कोड करता है, ए आई नहीं।" }
+          - en: "Every page now carries the same badge. Paused, this brand."
+            hi: "अब हर पेज पर एक ही बैज है। Paused: this brand।"
+            speak: { hi: "अब हर पेज पर एक ही बैज है। पॉज़्ड, दिस ब्रैंड।" }
+          - en: Nothing new goes out, not from the AI team, and not from Priya either. Plain code checks the pause, not an AI.
+            hi: कुछ भी नया बाहर नहीं जाता, न AI टीम से, न प्रिया से। पॉज़ की जाँच सीधा कोड करता है, AI नहीं।
+            speak: { en: "Nothing new goes out, not from the AI team, and not from [Priya](/pɹˈiə/) either. Plain code checks the pause, not an AI.", hi: "कुछ भी नया बाहर नहीं जाता, न ए आई टीम से, न प्रिया से। पॉज़ की जाँच सीधा कोड करता है, ए आई नहीं।" }
           - en: Lifting it is slower, on purpose. It needs your sign-in code.
             hi: इसे हटाना जानबूझकर धीमा है। इसके लिए आपका साइन-इन कोड चाहिए।
         steps:
@@ -202,8 +234,8 @@ chapters:
           - { do: ring, target: { text: Stops this brand, exact: true }, line: 0 }
           - { do: zoom, scale: 1, line: 1 }
           - { do: ring, target: { text: "Paused: this brand" }, line: 1 }
-          - { do: ring, target: { role: button, name: Lift this pause }, line: 2 }
-          - { do: ring, target: { text: "Lifting a pause needs your sign-in code" }, line: 2 }
+          - { do: ring, target: { role: button, name: Lift this pause }, line: 3 }
+          - { do: ring, target: { text: "Lifting a pause needs your sign-in code" }, line: 3 }
 
   - id: evaluate
     title: { en: "Review while it is quiet", hi: "जब सब शांत हो, तब जाँचिए" }
@@ -221,7 +253,7 @@ chapters:
             handle: AutoGrow X
             messages:
               - { from: us, text: { en: "What is paused right now, and why? What is waiting for my approval? Change nothing.", hi: "अभी क्या रुका है, और क्यों? मेरी मंज़ूरी के इंतज़ार में क्या है? कुछ बदलना मत।" }, time: "9:20 pm", line: 0 }
-              - { from: them, text: { en: "Sunrise Holidays is paused since 9:14 pm. Reason: “Wrong Kerala price. Checking every post, ad and email.” Two items wait for your approval: a WhatsApp message and a Facebook post.", hi: "Sunrise Holidays रात 9:14 से रुका है। वजह: “Wrong Kerala price. Checking every post, ad and email.” दो चीज़ें आपकी मंज़ूरी के इंतज़ार में हैं: एक WhatsApp मैसेज और एक Facebook पोस्ट।" }, time: "9:20 pm", line: 1 }
+              - { from: them, text: { en: "Sunrise Holidays is paused since 9:14 pm. Reason: “Wrong Kerala price. Checking posts, ads, emails.” Two items wait for your approval: a WhatsApp message and a Facebook post.", hi: "Sunrise Holidays रात 9:14 से रुका है। वजह: “Wrong Kerala price. Checking posts, ads, emails.” दो चीज़ें आपकी मंज़ूरी के इंतज़ार में हैं: एक WhatsApp मैसेज और एक Facebook पोस्ट।" }, time: "9:20 pm", line: 1 }
             callouts:
               - { icon: circle-pause, text: { en: "The pause and its reason", hi: "पॉज़ और उसकी वजह" }, line: 1 }
               - { icon: inbox, text: { en: "What still waits for you", hi: "क्या अब भी आपके इंतज़ार में है" }, accent: { en: waits for you, hi: आपके इंतज़ार में }, line: 1 }
@@ -241,20 +273,25 @@ chapters:
             title: { en: "Find it, fix the cause, then lift", hi: "ढूँढिए, जड़ ठीक कीजिए, फिर हटाइए" }
             steps:
               - { icon: history, title: { en: What went out, hi: क्या बाहर गया }, note: { en: "Activity history", hi: "Activity history" }, line: 0 }
-              - { icon: inbox, title: { en: What is waiting, hi: क्या रुका है }, note: { en: "Approvals", hi: "Approvals" }, line: 0 }
-              - { icon: shield-check, title: { en: Fix the cause, hi: जड़ ठीक कीजिए }, note: { en: "Approved statements: ₹40,000", hi: "Approved statements: ₹40,000" }, best: true, line: 1 }
-              - { icon: key, title: { en: Lift the pause, hi: पॉज़ हटाइए }, note: { en: "With your sign-in code", hi: "अपने साइन-इन कोड से" }, line: 2 }
-              - { icon: megaphone, title: { en: Ads back on, hi: विज्ञापन दोबारा चालू }, note: { en: "By you, one by one", hi: "ख़ुद, एक-एक करके" }, line: 2 }
+              - { icon: inbox, title: { en: What is waiting, hi: क्या रुका है }, note: { en: "Approvals", hi: "Approvals" }, line: 1 }
+              - { icon: shield-check, title: { en: Fix the cause, hi: जड़ ठीक कीजिए }, note: { en: "Approved statements: ₹40,000", hi: "Approved statements: ₹40,000" }, best: true, line: 2 }
+              - { icon: key, title: { en: Lift the pause, hi: पॉज़ हटाइए }, note: { en: "With your sign-in code", hi: "अपने साइन-इन कोड से" }, line: 3 }
+              - { icon: megaphone, title: { en: Ads back on, hi: विज्ञापन दोबारा चालू }, note: { en: "By you, one by one", hi: "ख़ुद, एक-एक करके" }, line: 4 }
             source: "AutoGrow X · example price"
         say:
-          - en: Then work through it. Activity history shows what already went out. Approvals shows what is waiting.
-            hi: फिर एक-एक करके देखिए। Activity history बताता है कि क्या पहले ही बाहर जा चुका है। Approvals बताता है कि क्या रुका है।
-            speak: { hi: "फिर एक-एक करके देखिए। ऐक्टिविटी हिस्ट्री बताता है कि क्या पहले ही बाहर जा चुका है। अप्रूवल्स बताता है कि क्या रुका है।" }
+          - en: Then work through it. Activity history shows what already went out.
+            hi: फिर एक-एक करके देखिए। Activity history बताता है कि क्या पहले ही बाहर जा चुका है।
+            speak: { hi: "फिर एक-एक करके देखिए। ऐक्टिविटी हिस्ट्री बताता है कि क्या पहले ही बाहर जा चुका है।" }
+          - en: Approvals shows what is waiting.
+            hi: Approvals बताता है कि क्या रुका है।
+            speak: { hi: "अप्रूवल्स बताता है कि क्या रुका है।" }
           - en: Fix the cause, not just the post. In Approved statements, retire the wrong price and approve the right one, so the slip cannot come back.
             hi: सिर्फ़ पोस्ट नहीं, जड़ ठीक कीजिए। Approved statements में ग़लत दाम हटाइए और सही दाम मंज़ूर कीजिए, ताकि वही चूक लौटकर न आए।
             speak: { hi: "सिर्फ़ पोस्ट नहीं, जड़ ठीक कीजिए। अप्रूव्ड स्टेटमेंट्स में ग़लत दाम हटाइए और सही दाम मंज़ूर कीजिए, ताकि वही चूक लौटकर न आए।" }
-          - en: Only then lift the pause. And turn the ads back on yourself, one by one.
-            hi: तभी पॉज़ हटाइए। और विज्ञापन ख़ुद दोबारा चालू कीजिए, एक-एक करके।
+          - en: Only then lift the pause.
+            hi: उसके बाद ही पॉज़ हटाइए।
+          - en: And turn the ads back on yourself, one by one.
+            hi: और विज्ञापन ख़ुद दोबारा चालू कीजिए, एक-एक करके।
 
   - id: apply
     title: { en: "Know where the brake is", hi: "जानिए, ब्रेक कहाँ है" }
@@ -266,29 +303,34 @@ chapters:
           - en: One job for today. On the Pause page, open the emergency stop.
             hi: आज का एक काम। Pause पेज पर emergency stop खोलिए।
             speak: { hi: "आज का एक काम। पॉज़ पेज पर इमरजेंसी स्टॉप खोलिए।" }
-          - en: From here, anyone on your team can stop the whole organization, after confirming with their sign-in code. Even Priya, who cannot pause from the Pause page.
-            hi: यहाँ से आपकी टीम का कोई भी सदस्य पूरा संगठन रोक सकता है, अपने साइन-इन कोड से पुष्टि करके। प्रिया भी, जो Pause पेज से कुछ नहीं रोक सकती।
-            speak: { en: "From here, anyone on your team can stop the whole organization, after confirming with their sign-in code. Even [Priya](/pɹˈiə/), who cannot pause from the Pause page.", hi: "यहाँ से आपकी टीम का कोई भी सदस्य पूरा संगठन रोक सकता है, अपने साइन-इन कोड से पुष्टि करके। प्रिया भी, जो पॉज़ पेज से कुछ नहीं रोक सकती।" }
+          - en: From here, anyone on your team can stop the whole organization, after confirming with their sign-in code.
+            hi: यहाँ से आपकी टीम का कोई भी सदस्य पूरी कंपनी का काम रोक सकता है, अपने साइन-इन कोड से कन्फ़र्म करके।
+          - en: Even Priya, who cannot pause from the Pause page.
+            hi: प्रिया भी, जो Pause पेज से कुछ नहीं रोक सकतीं।
+            speak: { en: "Even [Priya](/pɹˈiə/), who cannot pause from the Pause page.", hi: "प्रिया भी, जो पॉज़ पेज से कुछ नहीं रोक सकतीं।" }
           - en: Bookmark it, and ask her to bookmark it too. A team should know where the brake is, before it ever needs it!
             hi: इसे बुकमार्क कीजिए, और प्रिया से भी करवाइए। ज़रूरत पड़ने से पहले ही टीम को पता होना चाहिए कि ब्रेक कहाँ है!
         steps:
           - { do: ring, target: { role: link, name: emergency stop }, line: 0 }
           - { do: click, target: { role: link, name: emergency stop }, line: 0 }
+          - { do: zoom, target: { role: button, name: Stop everything }, scale: 1.8, line: 0 }
           - { do: ring, target: { text: "Anyone in the team can use this" }, line: 1 }
-          - { do: ring, target: { role: button, name: Stop everything }, line: 2 }
+          - { do: ring, target: { role: button, name: Stop everything }, line: 1 }
       - id: next
         type: motion
         motion:
           template: kinetic
           data:
-            kicker: { en: "Next lesson · 1995", hi: "अगला पाठ · 1995" }
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
             lines:
-              - { text: { en: "The best brake is a team that catches the slip.", hi: "सबसे अच्छा ब्रेक वह टीम है, जो चूक को पहले ही पकड़ ले।" }, small: true, line: 0 }
+              - { text: { en: "The best brake is a team.", hi: "सबसे अच्छा ब्रेक है एक टीम।" }, accent: { en: a team, hi: एक टीम }, small: true, line: 0 }
               - { text: { en: "A bank, more than 230 years old.", hi: "एक बैंक, 230 साल से ज़्यादा पुराना।" }, accent: { en: "230 years", hi: "230 साल" }, line: 1 }
               - { text: { en: "One trader on both sides.", hi: "एक ट्रेडर, दोनों तरफ़।" }, line: 1 }
-              - { text: { en: "Who writes? Who approves?", hi: "कौन लिखता है? कौन मंज़ूर करता है?" }, small: true, line: 1 }
+              - { text: { en: "Who writes? Who approves?", hi: "कौन लिखता है? कौन मंज़ूर करता है?" }, small: true, line: 2 }
         say:
           - en: A pause is your brake. But the best brake is a team that catches the slip before it goes out.
             hi: पॉज़ आपका ब्रेक है। पर सबसे अच्छा ब्रेक वह टीम है, जो चूक को बाहर जाने से पहले ही पकड़ ले।
-          - en: Next, a bank more than two hundred and thirty years old, and the one rule it broke. Who writes, who checks, and who approves.
-            hi: आगे, दो सौ तीस साल से ज़्यादा पुराना एक बैंक, और वह एक नियम जो उसने तोड़ा। कौन लिखता है, कौन जाँचता है, और कौन मंज़ूर करता है।
+          - en: Next, a bank more than two hundred and thirty years old, and the one rule it broke.
+            hi: आगे, दो सौ तीस साल से ज़्यादा पुराना एक बैंक, और वह एक नियम जो उसने तोड़ा।
+          - en: Who writes, who checks, and who approves.
+            hi: कौन लिखता है, कौन जाँचता है, और कौन मंज़ूर करता है।

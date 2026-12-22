@@ -4634,6 +4634,19 @@
         "title": "AspectRatio",
         "type": "object"
       },
+      "AssetCountOut": {
+        "properties": {
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "title": "AssetCountOut",
+        "type": "object"
+      },
       "AssetDetailOut": {
         "properties": {
           "created_at": {
@@ -69360,7 +69373,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets": {
       "get": {
-        "description": "Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose\nlicence is in that state today.",
+        "description": "Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose\nlicence is in that state today. ``offset`` skips that many (the next page); GET\n/assets/count says how many there are in all.",
         "operationId": "list_assets_api_v1_orgs__org_id__brands__brand_id__assets_get",
         "parameters": [
           {
@@ -69490,6 +69503,18 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -69591,6 +69616,161 @@
           }
         ],
         "summary": "Start Asset Upload",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/count": {
+      "get": {
+        "description": "How many assets GET /assets finds with the same filters, on every page.",
+        "operationId": "count_assets_api_v1_orgs__org_id__brands__brand_id__assets_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "image",
+                    "logo",
+                    "video",
+                    "template",
+                    "audio"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "licence",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "valid",
+                    "expiring",
+                    "expired",
+                    "not_started",
+                    "missing"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Licence"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Assets",
         "tags": [
           "assets"
         ]

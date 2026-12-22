@@ -1753,7 +1753,8 @@ export interface paths {
         /**
          * List Assets
          * @description Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose
-         *     licence is in that state today.
+         *     licence is in that state today. ``offset`` skips that many (the next page); GET
+         *     /assets/count says how many there are in all.
          */
         get: operations["list_assets_api_v1_orgs__org_id__brands__brand_id__assets_get"];
         put?: never;
@@ -1763,6 +1764,26 @@ export interface paths {
          *     with ``fields``, then call ``.../complete``.
          */
         post: operations["start_asset_upload_api_v1_orgs__org_id__brands__brand_id__assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Assets
+         * @description How many assets GET /assets finds with the same filters, on every page.
+         */
+        get: operations["count_assets_api_v1_orgs__org_id__brands__brand_id__assets_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -14145,6 +14166,11 @@ export interface components {
             label: string;
             /** Width */
             width: number;
+        };
+        /** AssetCountOut */
+        AssetCountOut: {
+            /** Total */
+            total: number;
         };
         /** AssetDetailOut */
         AssetDetailOut: {
@@ -40391,6 +40417,7 @@ export interface operations {
                 tag?: string | null;
                 licence?: ("valid" | "expiring" | "expired" | "not_started" | "missing") | null;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -40444,6 +40471,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetUploadStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_assets_api_v1_orgs__org_id__brands__brand_id__assets_count_get: {
+        parameters: {
+            query?: {
+                status?: "active" | "archived";
+                kind?: ("image" | "logo" | "video" | "template" | "audio") | null;
+                q?: string | null;
+                tag?: string | null;
+                licence?: ("valid" | "expiring" | "expired" | "not_started" | "missing") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCountOut"];
                 };
             };
             /** @description Validation Error */

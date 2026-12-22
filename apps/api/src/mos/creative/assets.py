@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import Select, func, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -112,19 +112,16 @@ async def current_versions(
     return {v.asset_id: v for v in rows}
 
 
-async def list_assets(
+async def _filtered(
     session: AsyncSession,
     brand_id: UUID,
     *,
-    status: str = "active",
-    kind: str | None = None,
-    q: str | None = None,
-    tag: str | None = None,
-    licence: licences.LicenceState | None = None,
-    limit: int = 50,
-) -> list[CreativeAsset]:
-    """Newest first. ``q`` matches the title or a tag, in any case; ``licence`` keeps assets
-    whose current licence is in that state today, in the brand's time zone."""
+    status: str,
+    kind: str | None,
+    q: str | None,
+    tag: str | None,
+    licence: licences.LicenceState | None,
+) -> Select[CreativeAsset]:
     query = select(CreativeAsset).where(
         CreativeAsset.brand_id == brand_id, CreativeAsset.status == status
     )
@@ -143,10 +140,50 @@ async def list_assets(
         )
     if licence is not None:
         query = licences.where_state(query, licence, await licences.today(session, brand_id))
+    return query
+
+
+async def list_assets(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str = "active",
+    kind: str | None = None,
+    q: str | None = None,
+    tag: str | None = None,
+    licence: licences.LicenceState | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[CreativeAsset]:
+    """Newest first. ``q`` matches the title or a tag, in any case; ``licence`` keeps assets
+    whose current licence is in that state today, in the brand's time zone. ``offset``
+    skips that many, for the next page."""
+    query = await _filtered(
+        session, brand_id, status=status, kind=kind, q=q, tag=tag, licence=licence
+    )
     rows = await session.scalars(
-        query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc()).limit(limit)
+        query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc())
+        .offset(offset)
+        .limit(limit)
     )
     return list(rows)
+
+
+async def count_assets(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str = "active",
+    kind: str | None = None,
+    q: str | None = None,
+    tag: str | None = None,
+    licence: licences.LicenceState | None = None,
+) -> int:
+    """How many assets :func:`list_assets` finds with the same filters, on every page."""
+    query = await _filtered(
+        session, brand_id, status=status, kind=kind, q=q, tag=tag, licence=licence
+    )
+    return int(await session.scalar(select(func.count()).select_from(query.subquery())) or 0)
 
 
 async def _new_version(

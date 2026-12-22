@@ -59,7 +59,7 @@ chapters:
           - { do: zoom, target: { text: "Your marketing department, switched on." }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Your marketing department, switched on." }, line: 0 }
           - { do: zoom, target: { text: AI helpers in use }, scale: 1.6, line: 1 }
-          - { do: ring, target: { text: AI helpers in use }, line: 1 }
+          - { do: ring, target: { css: "dl[aria-label='Summary'] > div:has(dt:text-is('AI helpers in use'))" }, line: 1 }
           - { do: zoom, scale: 1 }
           - { do: scroll, target: { css: "li[aria-label='Copywriter']" }, line: 2 }
           - { do: zoom, target: { css: "li[aria-label='Copywriter']" }, scale: 1.6, line: 2 }
@@ -156,9 +156,9 @@ chapters:
           - { do: click, target: { role: link, name: Copywriter, exact: true }, line: 0 }
           - { do: click, target: { role: tab, name: What it does }, line: 0 }
           - { do: zoom, target: { text: "Use only the claims the brief gives" }, scale: 1.5, line: 1 }
-          - { do: ring, target: { css: "ul.list-disc:has-text('Use only the claims the brief gives')" }, line: 1 }
-          - { do: ring, target: { text: "Every action", exact: true }, line: 2 }
-          - { do: ring, target: { css: "ul:has(> li:has-text('Unsure:'))" }, line: 3 }
+          - { do: hover, target: { text: "Use only the claims the brief gives" }, line: 1 }
+          - { do: hover, target: { text: "Every action", exact: true }, line: 2 }
+          - { do: hover, target: { text: "Unsure:" }, line: 3 }
       - id: delegate-well
         type: motion
         motion:
@@ -206,7 +206,7 @@ chapters:
           - { do: click, target: { role: tab, name: Versions and tests }, line: 0 }
           - { do: zoom, target: { text: "A version is used only after scoring at least 80%" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "A version is used only after scoring at least 80%" }, line: 0 }
-          - { do: ring, target: { text: "Passed its tests" }, line: 1 }
+          - { do: ring, target: { css: "li:has(:text-is('Passed its tests'))" }, line: 1 }
       - id: honest
         type: app
         route: /workforce

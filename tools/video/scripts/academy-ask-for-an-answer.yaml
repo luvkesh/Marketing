@@ -60,9 +60,10 @@ chapters:
             hi: अंदाज़े को तथ्य बनाकर नहीं दिखाया। ऐसे ही असिस्टेंट को आप भरोसे के साथ दिशा दे सकते हैं।
         steps:
           - { do: click, target: { role: link, name: "How many enquiries did we get for May trips last month?" }, line: 0 }
+          - { do: ring, target: { css: "p.rounded-tr-sm:has-text('How many enquiries did we get')" }, line: 0 }
           - { do: zoom, target: { text: "My answer had a number I could not check against your data" }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "Held back", exact: true }, line: 1 }
-          - { do: ring, target: { text: "My answer had a number I could not check against your data" }, line: 2 }
+          - { do: ring, target: { css: "div.rounded-tl-sm:has-text('Held back')" }, line: 1 }
+          - { do: ring, target: { css: "div.rounded-tl-sm:has-text('Held back')" }, line: 2 }
       - id: tips
         type: motion
         motion:

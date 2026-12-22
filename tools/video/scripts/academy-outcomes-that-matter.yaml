@@ -48,7 +48,7 @@ chapters:
             who: { en: "Goodhart's law", hi: "गुडहार्ट का नियम" }
             role: { en: "Named after economist Charles Goodhart · this wording: Marilyn Strathern, 1997", hi: "अर्थशास्त्री चार्ल्स गुडहार्ट के नाम पर · ये शब्द: मैरिलिन स्ट्रैदर्न, 1997" }
             source: "Wikipedia, Goodhart's law"
-            line: 1
+            line: 0
         say:
           - en: Economists have a name for this trap. Goodhart's law.
             hi: अर्थशास्त्रियों ने इस जाल को एक नाम दिया है। गुडहार्ट का नियम।
@@ -150,7 +150,7 @@ chapters:
           - { do: zoom, target: { css: "li:has(a:text-is('30 family bookings for May trips'))" }, scale: 1.6, line: 1 }
           - { do: ring, target: { css: "li:has(a:text-is('30 family bookings for May trips'))" }, line: 1 }
           - { do: ring, target: { text: "Needs a target", exact: true }, line: 2 }
-          - { do: ring, target: { text: "Needs limits", exact: true }, line: 2 }
+          - { do: hover, target: { text: "Needs limits", exact: true, nth: 0 }, line: 2 }
       - id: target
         type: app
         caption: { en: "A goal: the number that proves it", hi: "एक लक्ष्य: उसे साबित करने वाला आँकड़ा" }
@@ -180,7 +180,7 @@ chapters:
           - { do: type, target: { label: Starting point, exact: true }, text: "27", line: 0 }
           - { do: type, target: { label: Target, exact: true }, text: "90", line: 0 }
           - { do: click, target: { label: "No starting point? Say why" }, line: 1 }
-          - { do: ring, target: { text: "A missing starting point is never treated as zero." }, line: 1 }
+          - { do: ring, target: { css: "div:has(> label:has-text('No starting point? Say why'))" }, line: 1 }
       - id: funnel-math
         type: motion
         motion:

@@ -1,17 +1,26 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { can, roleIn } from "@/lib/roles";
 import { ClaimFields } from "@/components/claim-fields";
+import { MoreFields } from "@/components/more-fields";
 import { api, data } from "@/lib/api";
-import { CLAIM_STATUS_TONE, evidenceText, validLine } from "@/lib/claims";
+import { CLAIM_DONE, CLAIM_STATUS_LABEL, CLAIM_STATUS_TONE, evidenceKindLabel, evidenceText, validLine } from "@/lib/claims";
+import { doneNotice } from "@/lib/done-notice";
 
 import { createClaim, decideClaim, editClaim, submitClaim } from "./actions";
 
 const ORDER = ["pending_approval", "draft", "rejected", "approved", "retired"];
 
-export default async function Claims({ params }: { params: Promise<{ org: string; brand: string }> }) {
+export default async function Claims({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
+}) {
   const { org, brand } = await params;
+  const done = doneNotice((await searchParams).done, CLAIM_DONE);
   const client = await api(`/o/${org}/b/${brand}/claims`);
   const [listed, me] = await Promise.all([
     client
@@ -32,6 +41,7 @@ export default async function Claims({ params }: { params: Promise<{ org: string
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-3">
+          {done ? <InlineAlert tone="success" title={done} /> : null}
           {claims.length === 0 ? (
             <Card>
               <EmptyState title="No approved statements yet">Add statements such as awards, guarantees or price promises.</EmptyState>
@@ -41,14 +51,14 @@ export default async function Claims({ params }: { params: Promise<{ org: string
             <Card key={c.id} className="flex flex-col gap-3" data-testid="claim">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="min-w-0 max-w-prose wrap-anywhere">{c.claim_text}</p>
-                <Badge tone={CLAIM_STATUS_TONE[c.status] ?? "neutral"}>{c.status.replaceAll("_", " ")}</Badge>
+                <Badge tone={CLAIM_STATUS_TONE[c.status] ?? "neutral"}>{CLAIM_STATUS_LABEL[c.status] ?? c.status}</Badge>
               </div>
               <div className="text-[13px] text-fg-muted">
                 {c.evidence.length > 0 ? (
                   <ul className="list-disc pl-5">
                     {c.evidence.map((e, i) => (
                       <li key={i} className="wrap-anywhere">
-                        <span className="font-medium">{String(e.kind).replaceAll("_", " ")}:</span> {String(e.ref)}
+                        <span className="font-medium">{evidenceKindLabel(String(e.kind))}:</span> {String(e.ref)}
                         {e.description ? ` — ${String(e.description)}` : ""}
                       </li>
                     ))}
@@ -70,9 +80,8 @@ export default async function Claims({ params }: { params: Promise<{ org: string
               {canWrite && (c.status === "draft" || c.status === "rejected") ? (
                 <div className="flex flex-col gap-3">
                   <ActionForm action={submitClaim.bind(null, org, brand, c.id)} submitLabel="Send for approval" className="flex flex-col gap-2" />
-                  <details>
-                    <summary className="cursor-pointer text-[13px] text-accent">Edit</summary>
-                    <div className="mt-3">
+                  <MoreFields label="Edit">
+                    <div>
                       <ActionForm action={editClaim.bind(null, org, brand, c.id)} submitLabel="Save changes" variant="secondary">
                         <ClaimFields
                           id={`edit-${c.id}`}
@@ -88,7 +97,7 @@ export default async function Claims({ params }: { params: Promise<{ org: string
                         />
                       </ActionForm>
                     </div>
-                  </details>
+                  </MoreFields>
                 </div>
               ) : null}
               {canApprove && c.status === "pending_approval" ? (

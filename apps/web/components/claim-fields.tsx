@@ -49,7 +49,7 @@ export function ClaimFields({
       <Field
         id={`${id}-evidence`}
         label="Evidence"
-        hint="One per line: a link, or kind: name — details, e.g. study: Traveller survey 2026 — 2,000 people. Kinds: document, study, certification, internal_data, note."
+        hint="One per line: a link, or kind: name — details, e.g. study: Traveller survey 2026 — 2,000 people. Kinds: document, study, certification, internal data, note."
       >
         <Textarea
           id={`${id}-evidence`}
@@ -79,7 +79,7 @@ export function ClaimFields({
           <Field
             id={`${id}-markets`}
             label="Countries (optional)"
-            hint="Country codes separated by commas, e.g. IN, AE. Empty means everywhere."
+            hint="Two-letter country codes separated by commas, such as IN, AE. Empty means everywhere."
           >
             <Input
               id={`${id}-markets`}

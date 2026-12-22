@@ -791,7 +791,9 @@ def test_what_to_fix_is_found_in_code() -> None:
     # One full stop between the problems and the next sentence, and one item for the page
     # however many questions it answered to.
     assert ".." not in fix.text
-    assert fix.text.endswith("open problems: The page has no description. Fix them so what they quote is right.")
+    assert fix.text.endswith(
+        "open problems: The page has no description. Fix them so what they quote is right."
+    )
     again = [*fine, _a(6, "gemini", True, cited=True, sources=own, q="q2", question="Goa trips")]
     (one,) = advising.advise(again, pages, issues, names)
     assert (one.kind, one.answer_ids) == ("fix_cited_page", ["a4", "a6"])

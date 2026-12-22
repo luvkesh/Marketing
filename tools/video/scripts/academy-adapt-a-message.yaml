@@ -79,7 +79,7 @@ chapters:
           - { do: click, target: { role: link, name: "Kerala in May, with the kids" }, line: 0 }
           - { do: click, target: { role: link, name: "Version 1: Kerala in May, no hidden costs" }, line: 0 }
           - { do: click, target: { role: link, name: "Facebook post, version 1" }, line: 0 }
-          - { do: ring, target: { text: "Kerala this May, with no hidden costs.", nth: 0 }, line: 1 }
+          - { do: ring, target: { css: "section:has(> h2:text-is('Text'))" }, line: 1 }
 
   - id: concept
     title: { en: "Keep the promise, change the words", hi: "वादा वही, शब्द नए" }
@@ -190,12 +190,13 @@ chapters:
             speak: { hi: "योर बिज़नेस में ब्रैंड गाइडलाइन्स खोलिए, और टोन ऑफ़ वॉइस ढूँढ़िए।" }
           - en: Type your note, the way you would brief a new writer.
             hi: अपना नोट लिखिए, वैसे ही जैसे किसी नए लेखक को समझाते।
-          - en: After that, press Confirm section.
-            hi: उसके बाद Confirm section दबाइए।
-            speak: { hi: "उसके बाद कन्फ़र्म सेक्शन दबाइए।" }
-          - en: Because the page is clear. The AI follows only confirmed sections.
-            hi: क्योंकि पेज पर साफ़ लिखा है। AI सिर्फ़ कन्फ़र्म किए गए सेक्शन मानता है।
-            speak: { hi: "क्योंकि पेज पर साफ़ लिखा है। ए आई सिर्फ़ कन्फ़र्म किए गए सेक्शन मानता है।" }
+          - en: After that, press Confirm section. Until you do, the AI will not use it.
+            hi: उसके बाद Confirm section दबाइए। जब तक आप यह नहीं करते, AI उसे नहीं मानेगा।
+            speak: { hi: "उसके बाद कन्फ़र्म सेक्शन दबाइए। जब तक आप यह नहीं करते, ए आई उसे नहीं मानेगा।" }
+            say_as: { use: verb }
+          - en: The page says it plainly. The AI follows only confirmed sections.
+            hi: पेज पर साफ़ लिखा है। AI सिर्फ़ कन्फ़र्म किए गए सेक्शन मानता है।
+            speak: { hi: "पेज पर साफ़ लिखा है। ए आई सिर्फ़ कन्फ़र्म किए गए सेक्शन मानता है।" }
         steps:
           - { do: click, target: { text: Tone of voice, exact: true }, line: 0 }
           - { do: zoom, target: { label: Tone of voice guideline }, scale: 1.4, line: 0 }
@@ -255,7 +256,7 @@ chapters:
           - { do: zoom, target: { css: "[data-testid=translations] section:nth-of-type(1)" }, scale: 2, line: 0 }
           - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(1) ul" }, line: 1 }
           - { do: zoom, target: { css: "[data-testid=translations] section:nth-of-type(2)" }, scale: 2, line: 2 }
-          - { do: ring, target: { text: "Prices in the market's currency" }, line: 2 }
+          - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(2) ul" }, line: 2 }
           - { do: click, target: { css: "[data-testid=translations] section:nth-of-type(2) summary" }, line: 4 }
           - { do: type, target: { css: "[data-testid=translations] section:nth-of-type(2) textarea[name=note]" }, text: "The price is still in rupees. Use our approved AED price.", line: 4 }
       - id: your-ears

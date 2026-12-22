@@ -130,8 +130,8 @@ chapters:
           - en: AutoGrow X does this for you. On Results, your key numbers set the last seven days against the seven before.
             hi: AutoGrow X यह काम ख़ुद करता है। Results पर आपके मुख्य आँकड़े पिछले सात दिनों को उनसे पहले के सात दिनों के सामने रखते हैं।
             speak: { hi: "ऑटोग्रो एक्स यह काम ख़ुद करता है। रिज़ल्ट्स पर आपके मुख्य आँकड़े पिछले सात दिनों को उनसे पहले के सात दिनों के सामने रखते हैं।" }
-          - en: Full days only.
-            hi: सिर्फ़ पूरे दिन।
+          - en: Full days only, so half a week never meets a whole one.
+            hi: सिर्फ़ पूरे दिन, ताकि आधा हफ़्ता कभी पूरे हफ़्ते के सामने न आए।
           - en: These are sample numbers. Each one shows its change, and where it stood the week before.
             hi: ये सैंपल आँकड़े हैं। हर आँकड़ा अपना बदलाव दिखाता है, और यह भी कि पिछले हफ़्ते वह कहाँ था।
           - en: And see the small note, May still change.
@@ -140,7 +140,7 @@ chapters:
           - en: The platform has not finished counting the last few days.
             hi: प्लेटफ़ॉर्म ने पिछले कुछ दिनों की गिनती अभी पूरी नहीं की।
         steps:
-          - { do: ring, target: { text: "Full days only" }, line: 1 }
+          - { do: ring, target: { css: "div:has(> p:text('Full days only'))" }, line: 1 }
           - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 2 }
           - { do: ring, target: { text: "May still change", nth: 0 }, line: 3 }
 
@@ -256,7 +256,7 @@ chapters:
           - { do: zoom, target: { testid: channels }, scale: 1.5, line: 2 }
           - { do: ring, target: { testid: channels }, line: 2 }
           - { do: zoom, target: { text: "Places to start, not a found cause" }, scale: 1.5, line: 3 }
-          - { do: ring, target: { text: "Places to start, not a found cause" }, line: 3 }
+          - { do: ring, target: { css: "div:has(> h2#fixes-heading)" }, line: 3 }
           - { do: zoom, scale: 1, line: 4 }
       - id: before-you-act
         type: motion

@@ -265,7 +265,7 @@ chapters:
           - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
           - { do: zoom, target: { text: "Main number", exact: true }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "Main number", exact: true }, line: 2 }
-          - { do: ring, target: { text: "The enquiry form is not connected yet" }, line: 3 }
+          - { do: ring, target: { css: "tr:has-text('Qualified leads') td:nth-child(2) > span" }, line: 3 }
       - id: set-the-guard
         type: app
         caption: { en: "Set a target: add the cost guard", hi: "Set a target: ख़र्च का पहरेदार जोड़िए" }
@@ -301,8 +301,9 @@ chapters:
           - en: Until the account that feeds one is connected, you get a dash and the reason. Never a zero.
             hi: जब तक उसे आँकड़े देने वाला अकाउंट नहीं जुड़ता, आपको एक डैश और वजह दिखती है। शून्य कभी नहीं।
         steps:
+          - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Your goal", exact: true, nth: 0 }, line: 1 }
-          - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { css: "[data-testid=overview] li:first-child article > span:text('No readings for these days')" }, line: 2 }
       - id: weekly-glance
         type: motion
         motion:

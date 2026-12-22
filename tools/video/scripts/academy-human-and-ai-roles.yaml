@@ -110,9 +110,9 @@ chapters:
           - en: AutoGrow X builds its AI team the same way. Open AI team, under AI controls.
             hi: AutoGrow X अपनी AI टीम भी इसी तरह बनाता है। AI controls में AI team खोलिए।
             speak: { hi: "ऑटोग्रो एक्स अपनी ए आई टीम भी इसी तरह बनाता है। ए आई कंट्रोल्स में ए आई टीम खोलिए।" }
-          - en: The Copywriter writes the main version of each piece.
-            hi: Copywriter हर चीज़ का मुख्य वर्ज़न लिखता है।
-            speak: { hi: "कॉपीराइटर हर चीज़ का मुख्य वर्ज़न लिखता है।" }
+          - en: The Copywriter writes the main version of each piece, using only your approved statements and facts.
+            hi: Copywriter हर चीज़ का मुख्य वर्ज़न लिखता है, सिर्फ़ आपके मंज़ूर बयानों और तथ्यों से।
+            speak: { hi: "कॉपीराइटर हर चीज़ का मुख्य वर्ज़न लिखता है, सिर्फ़ आपके मंज़ूर बयानों और तथ्यों से।" }
           - en: Two other helpers check it. The Brand guardian checks every draft against your brand guidelines and approved statements.
             hi: दो दूसरे हेल्पर उसे जाँचते हैं। Brand guardian हर ड्राफ़्ट को आपकी Brand guidelines और Approved statements से मिलाकर जाँचता है।
             speak: { hi: "दो दूसरे हेल्पर उसे जाँचते हैं। ब्रैंड गार्डियन हर ड्राफ़्ट को आपकी ब्रैंड गाइडलाइन्स और अप्रूव्ड स्टेटमेंट्स से मिलाकर जाँचता है।" }
@@ -127,16 +127,16 @@ chapters:
             hi: इस सूची में Controls भी है। AI टीम अपनी सीमा ख़ुद तय नहीं करती।
             speak: { hi: "इस सूची में कंट्रोल्स भी है। ए आई टीम अपनी सीमा ख़ुद तय नहीं करती।" }
         steps:
-          - { do: scroll, target: { text: "Writes the main version of each piece" }, line: 1 }
-          - { do: ring, target: { text: "Writes the main version of each piece" }, line: 1 }
-          - { do: zoom, target: { text: "Writes the main version of each piece" }, scale: 1.5, line: 1 }
-          - { do: scroll, target: { text: "Checks every draft against your brand guidelines" }, line: 2 }
-          - { do: ring, target: { text: "Checks every draft against your brand guidelines" }, line: 2 }
-          - { do: zoom, target: { text: "Checks every draft against your brand guidelines" }, scale: 1.5, line: 2 }
-          - { do: ring, target: { text: "Reads every draft like a demanding editor" }, line: 3 }
+          - { do: scroll, target: { css: "li:has-text('Writes the main version of each piece')" }, line: 1 }
+          - { do: ring, target: { css: "li:has-text('Writes the main version of each piece')" }, line: 1 }
+          - { do: zoom, target: { css: "li:has-text('Writes the main version of each piece')" }, scale: 1.5, line: 1 }
+          - { do: scroll, target: { css: "li:has-text('Checks every draft against your brand guidelines')" }, line: 2 }
+          - { do: ring, target: { css: "li:has-text('Checks every draft against your brand guidelines')" }, line: 2 }
+          - { do: zoom, target: { css: "li:has-text('Checks every draft against your brand guidelines')" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { css: "li:has-text('Reads every draft like a demanding editor')" }, line: 3 }
           - { do: scroll, target: { text: Still done by people, exact: true }, line: 4 }
           - { do: ring, target: { text: Still done by people, exact: true }, line: 4 }
-          - { do: ring, target: { text: Controls, exact: true }, line: 5 }
+          - { do: ring, target: { role: region, name: Controls, exact: true }, line: 5 }
       - id: roles
         type: motion
         motion:
@@ -179,9 +179,12 @@ chapters:
           - en: Open Team, under Settings. Two people.
             hi: Settings में Team खोलिए। दो लोग।
             speak: { hi: "सेटिंग्स में टीम खोलिए। दो लोग।" }
-          - en: You, the Super Admin. And Priya, a Marketer.
-            hi: आप, Super Admin। और प्रिया, Marketer।
-            speak: { en: "You, the Super Admin. And [Priya](/pɹˈiə/), a Marketer.", hi: "आप, सुपर ऐडमिन। और प्रिया, मार्केटर।" }
+          - en: You, the Super Admin.
+            hi: आप, Super Admin।
+            speak: { hi: "आप, सुपर ऐडमिन।" }
+          - en: And Priya, a Marketer. She makes, but she cannot approve.
+            hi: और प्रिया, Marketer। वे बनाती हैं, पर मंज़ूरी नहीं दे सकतीं।
+            speak: { en: "And [Priya](/pɹˈiə/), a Marketer. She makes, but she cannot approve.", hi: "और प्रिया, मार्केटर। वे बनाती हैं, पर मंज़ूरी नहीं दे सकतीं।" }
           - en: To add a second approver, go down to Invite someone, and choose Approver here.
             hi: मंज़ूरी देने वाला एक और व्यक्ति जोड़ना हो, तो नीचे Invite someone में, यहाँ Approver चुनिए।
             speak: { hi: "मंज़ूरी देने वाला एक और व्यक्ति जोड़ना हो, तो नीचे इनवाइट समवन में, यहाँ अप्रूवर चुनिए।" }
@@ -190,11 +193,11 @@ chapters:
             speak: { hi: "ऑटोग्रो एक्स पहले पक्का करता है कि यह आप ही हैं। अप्रूवर की हाँ का वज़न होता है।" }
         steps:
           - { do: ring, target: { role: row, name: owner@sunriseholidays.example }, line: 1 }
-          - { do: ring, target: { role: row, name: priya@sunriseholidays.example }, line: 1 }
-          - { do: scroll, target: { role: region, name: Invite someone }, line: 2 }
-          - { do: zoom, target: { label: Role }, scale: 1.4, line: 2 }
-          - { do: select, target: { label: Role }, option: "Approver: Decides approvals, approves statements and facts, reads the activity history.", line: 2 }
-          - { do: ring, target: { text: "need you to confirm it's you first" }, line: 3 }
+          - { do: ring, target: { role: row, name: priya@sunriseholidays.example }, line: 2 }
+          - { do: scroll, target: { role: region, name: Invite someone }, line: 3 }
+          - { do: zoom, target: { label: Role }, scale: 1.4, line: 3 }
+          - { do: select, target: { label: Role }, option: "Approver: Decides approvals, approves statements and facts, reads the activity history.", line: 3 }
+          - { do: ring, target: { text: "need you to confirm it's you first" }, line: 4 }
       - id: priya-view
         type: app
         as: priya@sunriseholidays.example
@@ -239,7 +242,7 @@ chapters:
           - { do: zoom, target: { role: button, name: Approve brief }, scale: 1.4, line: 0 }
           - { do: ring, target: { role: button, name: Approve brief }, line: 1 }
           - { do: ring, target: { role: button, name: Reject }, line: 1 }
-          - { do: ring, target: { text: "Five days in Kerala for the family, with no hidden costs" }, line: 2 }
+          - { do: ring, target: { css: "[data-testid=brief-detail] section:has(> h2:text('Key messages'))" }, line: 2 }
       - id: alone
         type: app
         setup:
@@ -261,8 +264,8 @@ chapters:
             speak: { hi: "ए आई टीम को यह छूट कभी नहीं मिलती। और असली हल है, मंज़ूरी देने वाला एक और व्यक्ति।" }
         steps:
           - { do: zoom, target: { text: "nobody else on your team can approve it" }, scale: 1.5, line: 0 }
-          - { do: ring, target: { text: "nobody else on your team can approve it" }, line: 0 }
-          - { do: ring, target: { text: "I wrote this myself and I'm the only approver" }, line: 2 }
+          - { do: ring, target: { css: "div:has(> p:text('nobody else on your team can approve it'))" }, line: 0 }
+          - { do: hover, target: { css: "input[name=self_approve]" }, line: 2 }
 
   - id: evaluate
     title: { en: "Is your split working?", hi: "क्या आपका बँटवारा काम कर रहा है?" }

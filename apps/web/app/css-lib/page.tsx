@@ -1231,7 +1231,7 @@ export default function CssLibrary() {
             sgd-slide-end · sgd-slide-fill · sgd-slide-pano · sgd-slide-start · sgd-slide-word · sgd-week · sgd-week-day ·
             sgd-week-drop · sgd-week-name · sgd-week-over · sgd-week-post · sgs-badge · sgs-badge-name · sgs-badge-role ·
             sgs-chip · sgs-cloud · sgs-demand · sgs-demands · sgs-fig · sgs-hub · sgs-hub-check · sgs-hub-check-key ·
-            sgs-hub-core · sgs-hub-key · sgs-hub-line · sgs-hub-lines · sgs-hub-logo · sgs-hub-mark · sgs-hub-name ·
+            sgs-hub-core · sgs-hub-key · sgs-hub-logo · sgs-hub-mark · sgs-hub-name ·
             sgs-hub-node · sgs-hub-node-soon · sgs-hub-ring · sgs-hub-soon · sgs-hub-soon-title · sgs-hub-upright · sgs-mark ·
             sgs-mark-initial · sgs-mark-more · sgs-mark-web · sgs-proof · sgs-proof-head · sgs-proof-says · sgs-proof-source
           </code>

@@ -284,7 +284,7 @@ chapters:
           - { do: scroll, target: { text: "You can reply on WhatsApp until" }, line: 0 }
           - { do: zoom, target: { text: "You can reply on WhatsApp until" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "You can reply on WhatsApp until" }, line: 0 }
-          - { do: type, target: { label: Reply, nth: 0 }, text: "Hello Asha, thank you for asking. A teammate is checking this weekend's Shimla options and will message you here by 6 p.m. today.", line: 1 }
+          - { do: type, target: { label: Reply, nth: 0 }, text: "Hello Asha, thank you for asking. A teammate is checking this weekend's Shimla options and will message you here within the hour.", line: 1 }
           - { do: ring, target: { text: "Sent as you to the customer's WhatsApp" }, line: 2 }
           - { do: hover, target: { role: button, name: Send reply, nth: 0 }, line: 2 }
 

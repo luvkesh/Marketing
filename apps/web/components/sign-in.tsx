@@ -40,6 +40,7 @@ export function SignInPanel({
   titleAs: Title = "h1",
   own = false,
   ownInitial,
+  add = false,
 }: {
   returnTo: string;
   id: string;
@@ -51,6 +52,8 @@ export function SignInPanel({
   own?: boolean;
   /** Where a sign-in left off (a code or the authenticator app still to come). */
   ownInitial?: OwnSignInState;
+  /** "Add another account": the sign-in is added beside the accounts already here. */
+  add?: boolean;
 }) {
   const [ownStep, setOwnStep] = useState<OwnSignInState["step"]>(ownInitial?.step ?? "email");
   const others = !own || ownStep === "email";
@@ -81,7 +84,7 @@ export function SignInPanel({
         {providers.map((provider) => (
           <a
             key={provider}
-            href={`/auth/login?${new URLSearchParams({ provider, returnTo }).toString()}`}
+            href={`/auth/login?${new URLSearchParams({ provider, returnTo, ...(add ? { add: "1" } : {}) }).toString()}`}
             className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full gap-2.5")}
           >
             <ProviderLogo provider={provider} />
@@ -100,7 +103,7 @@ export function SignInPanel({
       {own ? (
         <>
           {providers.length > 0 && others ? <p className="mos-signin-or">or</p> : null}
-          <OwnSignIn id={id} returnTo={returnTo} initial={ownInitial} onStep={setOwnStep} />
+          <OwnSignIn id={id} returnTo={returnTo} initial={ownInitial} onStep={setOwnStep} add={add} />
         </>
       ) : null}
 
@@ -155,7 +158,7 @@ export function SignInLink({
   className,
   children,
   providers,
-  returnTo = "/o",
+  returnTo = "/o?open=1",
   own = false,
 }: {
   className?: string;

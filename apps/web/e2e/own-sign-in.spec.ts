@@ -55,7 +55,7 @@ test("a new account: password, email check, authenticator app, then signed in", 
   await page.screenshot({ path: "test-results/own-enrol.png" });
   await dialog.getByLabel("Code from your authenticator app").fill("123456");
   await dialog.getByRole("button", { name: "Turn on two-step and sign in" }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
   await expect(page.getByLabel("Company name")).toBeVisible();
 
   // Signing in again asks for the app's code only (no QR code this time).
@@ -73,7 +73,7 @@ test("a new account: password, email check, authenticator app, then signed in", 
   await expect(again.getByRole("img", { name: /QR code/ })).toHaveCount(0);
   await again.getByLabel("Code from your authenticator app").fill("123456");
   await again.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
 });
 
 test("an emailed code instead of a password, and a forgotten password", async ({ page }) => {
@@ -89,7 +89,7 @@ test("an emailed code instead of a password, and a forgotten password", async ({
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
   await dialog.getByLabel("Code from your authenticator app").fill("123456");
   await dialog.getByRole("button", { name: "Turn on two-step and sign in" }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
 
   // Forgot password: the email's link opens the page to choose a new one.
   await signOut(page);
@@ -110,7 +110,7 @@ test("an emailed code instead of a password, and a forgotten password", async ({
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByLabel("Code from your authenticator app").fill("123456");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
 });
 
 test("Continue with Google ends on the two-step screen, then signs in", async ({ page }) => {
@@ -127,5 +127,5 @@ test("Continue with Google ends on the two-step screen, then signs in", async ({
     await page.getByLabel("Code from your authenticator app").fill("123456");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
   }
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
 });

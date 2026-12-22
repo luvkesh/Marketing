@@ -24,14 +24,19 @@ export const metadata: Metadata = {
 export default async function SignIn({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string; again?: string }>;
+  searchParams: Promise<{ returnTo?: string; again?: string; add?: string; hint?: string }>;
 }) {
   const params = await searchParams;
   const again = params.again === "1";
+  // "Add another account", or "Sign in again" for one that is signed out: someone else may be
+  // signed in already, and that is no reason to send them away.
+  const add = params.add === "1";
+  const rawHint = (params.hint ?? "").trim().toLowerCase();
+  const hint = rawHint.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(rawHint) ? rawHint : undefined;
   const cfg = config();
   let returnTo = safeReturnTo(params.returnTo);
-  if (!again && (await readSession())) redirect(returnTo);
-  let ownInitial: OwnSignInState | undefined;
+  if (!again && !add && !hint && (await readSession())) redirect(returnTo);
+  let ownInitial: OwnSignInState | undefined = hint ? { step: "email", email: hint } : undefined;
   if (cfg.ownSignIn) {
     const pending = await readPending();
     if (pending?.pending.kind === "second_step") {
@@ -54,7 +59,16 @@ export default async function SignIn({
           providers={cfg.signInProviders}
           own={cfg.ownSignIn !== null}
           ownInitial={ownInitial}
-          intro={again ? "Please sign in again to confirm it's you." : undefined}
+          add={add}
+          intro={
+            again
+              ? "Please sign in again to confirm it's you."
+              : add
+                ? "Sign in with another email. It is added beside the accounts already here."
+                : hint
+                  ? `Sign in again as ${hint}.`
+                  : undefined
+          }
         />
       </div>
     </WelcomeFrame>

@@ -112,7 +112,8 @@ function pendingOrError(body: unknown): Outcome {
 function message(code: string): string {
   switch (code) {
     case "invalid_credentials":
-      return "That email and password don't match. Try again, or email yourself a code.";
+      // WorkOS says the same for an address with no account, so this names both ways on.
+      return "That email and password don't match. Try again or email yourself a code. New here? Create an account below.";
     case "invalid_one_time_code":
     case "mfa_verification_failed":
       return "That code isn't right, or it has run out. Check it and try again.";

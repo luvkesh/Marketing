@@ -21,13 +21,10 @@ export default async function EmergencyStop({
   searchParams,
 }: {
   params: Promise<{ org: string }>;
-  searchParams: Promise<{ stopped?: string; reason?: string | string[] }>;
+  searchParams: Promise<{ stopped?: string }>;
 }) {
   const { org } = await params;
-  const query = await searchParams;
-  const stopped = query.stopped === "1";
-  // The reason typed before confirming it's them comes back in the address (keepOnStepUp).
-  const typed = (Array.isArray(query.reason) ? query.reason[0] : query.reason)?.slice(0, 500) ?? "";
+  const stopped = (await searchParams).stopped === "1";
   const path = `/o/${org}/stop`;
   const client = await api(path);
   const orgPath = { params: { path: { org_id: org } } };
@@ -76,9 +73,9 @@ export default async function EmergencyStop({
         </Card>
       ) : (
         <Card role="region" aria-label="Stop everything" className="flex flex-col gap-3">
-          <ActionForm action={stopEverything.bind(null, org)} submitLabel="Stop everything" variant="danger" keepOnStepUp={["reason"]}>
+          <ActionForm action={stopEverything.bind(null, org)} submitLabel="Stop everything" variant="danger">
             <Field id="stop-reason" label="What is going wrong?" hint="A few words, so the team knows why everything stopped.">
-              <Input id="stop-reason" name="reason" minLength={3} maxLength={500} required defaultValue={typed} />
+              <Input id="stop-reason" name="reason" minLength={3} maxLength={500} required />
             </Field>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" name="pause_platform" className="mt-1" />

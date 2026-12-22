@@ -33,7 +33,7 @@ test("budgets: an owner makes one with a second factor, spends are held against 
   };
   await fill();
   await make.getByRole("button", { name: "Make budget" }).click();
-  await expect(make.getByText("Confirm it's you with your sign-in code, then press “Make budget” again. Nothing was changed.")).toBeVisible();
+  await expect(make.getByText("Confirm it's you with your sign-in code, then try again. Nothing was changed.")).toBeVisible();
   await make.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();

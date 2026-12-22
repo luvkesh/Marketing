@@ -33,7 +33,7 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   await preview.getByLabel("Why the change?").fill("Pilot with approvals");
   await preview.getByRole("checkbox").check();
   await preview.getByRole("button", { name: "Save: Ask first" }).click();
-  await expect(preview.getByText("Confirm it's you with your sign-in code, then press “Save: Ask first” again. Nothing was changed.")).toBeVisible();
+  await expect(preview.getByText("Confirm it's you with your sign-in code, then try again. Nothing was changed.")).toBeVisible();
   await preview.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
@@ -52,7 +52,7 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   // The finer choices stay open after saving, so they are not opened again.
   await expect(page.getByLabel("Kind of work", { exact: true })).toBeVisible();
   await page.getByLabel("Kind of work", { exact: true }).selectOption({ label: "Social posts" });
-  await page.getByLabel("Channel", { exact: true }).fill("instagram");
+  await page.getByLabel("Channel", { exact: true }).selectOption("instagram");
   await page.getByRole("button", { name: "See what changes" }).click();
   await expect(preview.getByTestId("change-group").filter({ hasText: "Publish content" })).toContainText("Prepare for a person");
   await expect(preview.getByRole("checkbox")).toHaveCount(0);

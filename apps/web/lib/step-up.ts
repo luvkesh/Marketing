@@ -36,24 +36,6 @@ export function stepUpMessage(buttonLabel?: string): string {
   return `Confirm it's you with your sign-in code, then ${again}. Nothing was changed.`;
 }
 
-/**
- * `returnTo` with what the person typed in `names`, so the page can fill it in again after the
- * sign-in code (an emergency stop's reason should not have to be typed twice). Empty values and
- * anything past 500 characters are left out.
- */
-export function withKept(returnTo: string, data: FormData | null | undefined, names: readonly string[]): string {
-  if (!data || names.length === 0) return returnTo;
-  const [path, search = ""] = returnTo.split("?", 2);
-  const query = new URLSearchParams(search);
-  for (const name of names) {
-    const value = data.get(name);
-    if (typeof value === "string" && value.trim() && value.length <= 500) query.set(name, value);
-    else query.delete(name);
-  }
-  const rest = query.toString();
-  return rest ? `${path}?${rest}` : path!;
-}
-
 /** Where "Confirm it's you" leads: sign-in again, then back to `returnTo`. */
 export function stepUpHref(returnTo: string, maxAge: number): string {
   const query = new URLSearchParams({ step_up: "1", max_age: String(maxAge), returnTo: withoutResult(returnTo) });

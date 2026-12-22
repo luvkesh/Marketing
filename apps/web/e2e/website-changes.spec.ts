@@ -60,7 +60,7 @@ test("website: protected pages say why; a page change is drafted, checked, appro
   await zones.getByLabel("Path").fill("/flights-*");
   await zones.getByLabel("Why").fill("Fares come from the booking engine.");
   await zones.getByRole("button", { name: "Add protected area" }).click();
-  await expect(zones.getByText("Confirm it's you with your sign-in code, then press “Add protected area” again. Nothing was changed.")).toBeVisible();
+  await expect(zones.getByText("Confirm it's you with your sign-in code, then try again. Nothing was changed.")).toBeVisible();
   await zones.getByRole("link", { name: "Confirm it's you" }).click();
   await owner.getByLabel("Authentication code").fill("123456");
   await owner.getByRole("button", { name: "Confirm" }).click();

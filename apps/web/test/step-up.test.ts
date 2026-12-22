@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readConfig } from "@/lib/config";
 import { problemState } from "@/lib/form";
 import { minorToDecimal } from "@/lib/money";
-import { DEV_CODE, parseMaxAge, stepUpHref, stepUpMaxAge, stepUpMessage, withKept } from "@/lib/step-up";
+import { DEV_CODE, parseMaxAge, stepUpHref, stepUpMaxAge, stepUpMessage } from "@/lib/step-up";
 
 const challenge = (detail: unknown) => ({
   type: "about:blank",
@@ -28,18 +28,6 @@ describe("MFA step-up", () => {
     expect(stepUpMessage("Stop everything")).toBe(
       "Confirm it's you with your sign-in code, then press “Stop everything” again. Nothing was changed.",
     );
-  });
-
-  it("keeps what was typed in the chosen fields for the way back", () => {
-    const form = new FormData();
-    form.set("reason", "Wrong prices going out");
-    form.set("secret", "not kept");
-    expect(withKept("/o/a/stop", form, ["reason"])).toBe("/o/a/stop?reason=Wrong+prices+going+out");
-    expect(withKept("/o/a/stop?reason=old", new FormData(), ["reason"])).toBe("/o/a/stop");
-    expect(withKept("/o/a/stop", form, [])).toBe("/o/a/stop");
-    expect(withKept("/o/a/stop", null, ["reason"])).toBe("/o/a/stop");
-    form.set("reason", "x".repeat(501));
-    expect(withKept("/o/a/stop", form, ["reason"])).toBe("/o/a/stop");
   });
 
   it("signs in again and comes back to the same page", () => {

@@ -23,6 +23,11 @@ async function oldBuildOnce(page: Page): Promise<void> {
 
 test("after an update: a calendar drag reloads instead of crashing", async ({ browser }) => {
   const page = await onboard(browser, `update-cal-${Date.now()}@example.test`, "Update Cal Co", "Main");
+  await openPage(page, "Goals");
+  await page.waitForURL(/\/objectives$/);
+  await page.getByLabel("Name", { exact: true }).fill("Revenue growth");
+  await page.getByRole("button", { name: "Add goal" }).click();
+  await expect(page.getByText('Goal "Revenue growth" added.')).toBeVisible();
   await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   await page.goto(`${page.url()}?date=2027-01-01`);
@@ -31,6 +36,8 @@ test("after an update: a calendar drag reloads instead of crashing", async ({ br
   await plan.getByLabel("Day").fill("2027-01-05");
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "Instagram carousel" });
+  await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText('"Drag me" planned.')).toBeVisible();
 

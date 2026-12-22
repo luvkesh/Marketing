@@ -296,9 +296,11 @@ export default async function BrandHome({
           >
             <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
             <p className="mt-2 text-[13px] text-fg-muted">
-              {running
-                ? "Your AI team is at work, inside the permissions and rules you set."
-                : "Nothing new starts where it is paused, whether the AI or a person asks."}
+              {pauses === null
+                ? "We couldn't check what is paused just now. Open Pauses to see it."
+                : running
+                  ? "Your AI team is at work, inside the permissions and rules you set."
+                  : "Nothing new starts where it is paused, whether the AI or a person asks."}
             </p>
           </Tile>
           <Tile

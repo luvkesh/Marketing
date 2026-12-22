@@ -8,10 +8,12 @@ import {
   destinations,
   inZone,
   localInput,
+  needingAttention,
   postCopy,
   postMarks,
   postMedia,
   publicationStatus,
+  supersededIds,
   withOffset,
 } from "@/lib/publishing";
 
@@ -48,9 +50,10 @@ describe("publishing helpers", () => {
       },
     ];
     expect(destinations(accounts, "instagram", "post").map((d) => d.label)).toEqual([
-      "Aertrip IG (demo): publish automatically",
-      "No account: a person posts it",
+      "Automatically: Aertrip IG (demo)",
+      "A person posts it: no account",
     ]);
+    expect(destinations(accounts, "instagram", "post").map((d) => d.name)).toEqual(["Aertrip IG (demo)", "No account"]);
   });
 });
 
@@ -68,12 +71,12 @@ describe("byUrgency", () => {
 
   it("marks each calendar entry with its most urgent post", () => {
     const marks = postMarks([
-      { calendar_entry_id: "a", status: "published" },
-      { calendar_entry_id: "a", status: "held" },
-      { calendar_entry_id: "b", status: "scheduled" },
-      { calendar_entry_id: "b", status: "posted_by_person" },
-      { calendar_entry_id: "c", status: "cancelled" },
-      { calendar_entry_id: "d", status: "awaiting_person" },
+      { id: "1", calendar_entry_id: "a", status: "published" },
+      { id: "2", calendar_entry_id: "a", status: "held" },
+      { id: "3", calendar_entry_id: "b", status: "scheduled" },
+      { id: "4", calendar_entry_id: "b", status: "posted_by_person" },
+      { id: "5", calendar_entry_id: "c", status: "cancelled" },
+      { id: "6", calendar_entry_id: "d", status: "awaiting_person" },
     ]);
     expect(marks.get("a")).toEqual({ label: "Post needs a person", tone: "danger" });
     expect(marks.get("b")).toEqual({ label: "Post scheduled", tone: "info" });
@@ -85,7 +88,30 @@ describe("byUrgency", () => {
     expect(attemptsText({ attempts: 0, status: "scheduled" })).toBeNull();
     expect(attemptsText({ attempts: 1, status: "published" })).toBeNull();
     expect(attemptsText({ attempts: 1, status: "unknown" })).toBe("Tried once");
-    expect(attemptsText({ attempts: 3, status: "published" })).toBe("Tried 3 times (at most 5)");
+    expect(attemptsText({ attempts: 3, status: "published" })).toBe("Went out on try 3");
+    expect(attemptsText({ attempts: 2, status: "unknown" })).toBe("Tried 2 of at most 5 times");
+    expect(attemptsText({ attempts: 2, status: "failed" })).toBe("Tried 2 times");
+  });
+
+  it("stops counting a failure once it was scheduled again on the same account", () => {
+    const failed = {
+      id: "f",
+      calendar_entry_id: "e",
+      adaptation_id: "ad",
+      integration_account_id: "acc",
+      status: "failed",
+      created_at: "2027-01-01T10:00:00Z",
+      scheduled_at: "2027-01-01T10:00:00Z",
+    };
+    const again = { ...failed, id: "g", status: "published", created_at: "2027-01-01T11:00:00Z" };
+    const elsewhere = { ...failed, id: "h", integration_account_id: "other", status: "scheduled", created_at: "2027-01-01T12:00:00Z" };
+    expect([...supersededIds([failed, again])]).toEqual(["f"]);
+    expect(needingAttention([failed, again])).toEqual([]);
+    expect(postMarks([failed, again]).get("e")).toEqual({ label: "Posted", tone: "success" });
+    // Another account, or a retry that was cancelled, leaves the failure standing.
+    expect(needingAttention([failed, elsewhere]).map((r) => r.id)).toEqual(["f"]);
+    expect(needingAttention([failed, { ...again, status: "cancelled" }]).map((r) => r.id)).toEqual(["f"]);
+    expect(byUrgency([again, failed]).map((r) => r.id)).toEqual(["g", "f"]);
   });
 
   it("lays out an assisted post's copy and media as approved", () => {
@@ -111,10 +137,11 @@ describe("changeText", () => {
       tone: "info",
     });
     expect(changeText(change("edit", "awaiting_approval"), 3).text).toBe("Update the post to v3: waiting for an approval.");
-    expect(changeText(change("delete", "unknown", "Outcome unknown: no answer."), null)).toEqual({
-      text: "Delete the post: Outcome unknown: no answer. Trying again.",
+    expect(changeText(change("delete", "unknown", "The platform did not answer in time."), null)).toEqual({
+      text: "Delete the post: The platform did not answer in time.",
       tone: "warning",
     });
+    expect(changeText(change("delete", "unknown"), null).text).toBe("Delete the post: no answer yet. Trying again.");
     expect(changeText(change("edit", "done"), 3)).toEqual({ text: "Updated to v3 (checked).", tone: "success" });
     expect(changeText(change("delete", "done"), null).text).toBe("Deleted from the platform (checked).");
     expect(changeText(change("delete", "failed", "Your controls stopped it: paused"), null)).toEqual({

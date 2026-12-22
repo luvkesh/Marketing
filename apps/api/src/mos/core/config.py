@@ -310,6 +310,10 @@ class Settings(BaseSettings):
     stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
     # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
     stock_twin: bool = False
+    # Simulated (practice) platforms keep their state in Redis, so the API and every worker
+    # read the same practice account (mos.connectors.simulated.shared). Tests that run
+    # everything in one process turn it off.
+    simulated_shared_state: bool = True
     # Kling 3.0 video through the Higgsfield API ("<key id>:<key secret>"), routed before
     # Luma Ray2 when the chosen provider is Bedrock (owner, 2026-12-20).
     media_higgsfield_api_key: SecretStr | None = None

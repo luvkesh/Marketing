@@ -292,6 +292,7 @@ const MESSAGES: Record<string, string> = {
   duplicate_asset: "Each image can be used once.",
   adaptation_not_approved: "Only an approved channel version can go out.",
   already_scheduled: "This channel version is already going out there. Cancel that one first.",
+  already_posted: "It is already posted there. Delete that post first, or update it.",
   channel_mismatch: "That account is on another channel.",
   realm_mismatch: "Content made on demo data goes only to demo accounts.",
   account_revoked: "That account is no longer connected.",

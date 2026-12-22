@@ -134,6 +134,10 @@ def _realm(value: str) -> Realm:
     raise ValueError(f"unknown realm {value!r}")
 
 
+# What an account shows as its last problem once its sign-in expired.
+EXPIRED = "The sign-in expired. Reconnect the account."
+
+
 def account_for(row: IntegrationAccount) -> Account:
     return Account(
         row.organization_id,
@@ -632,7 +636,7 @@ async def sync(
     except AuthExpiredError:
         # Kept (committed by the caller) so the gateway sees the expiry from now on.
         row.status = "expired"
-        row.last_error = "credential expired; reconnect the account"
+        row.last_error = EXPIRED
         await session.flush()
         await audit.record(session, ctx, "integration.expired", "integration_account", row.id, {})
         await _changed(session, ctx, row, "integration.expired")

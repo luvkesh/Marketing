@@ -20,6 +20,11 @@ import {
   StepRail,
   Card,
   Carousel,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
   EmptyState,
   Field,
   FieldGroup,
@@ -678,12 +683,29 @@ export default function CssLibrary() {
               <SignInLink className={buttonVariants({ variant: "secondary" })} returnTo="/css-lib" providers={["google", "apple", "microsoft"]}>
                 Open the pop-up
               </SignInLink>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="secondary">Open a form dialog</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <div className="mos-dialog-body">
+                    <DialogTitle className="text-lg font-semibold">Connect Telegram</DialogTitle>
+                    <DialogDescription className="text-[13px] text-fg-muted">
+                      A dialog that holds a form pads its inside with mos-dialog-body.
+                    </DialogDescription>
+                    <Field id="css-lib-dialog-token" label="Bot token">
+                      <Input id="css-lib-dialog-token" />
+                    </Field>
+                    <Button>Connect Telegram</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-dialog-body (the padded inside of a dialog that holds a form, its first row clear of the close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
           </p>
-          <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>`}</Code>
+          <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>\n<DialogContent><div className="mos-dialog-body">…form…</div></DialogContent>`}</Code>
         </Section>
 
         <Section

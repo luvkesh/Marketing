@@ -11,6 +11,7 @@ import {
   NOT_YET,
   STATE_LABEL,
   STEP_INFO,
+  type Step,
   STEPS,
   type StepState,
   stepWords,
@@ -22,8 +23,8 @@ import {
  * readers and on hover, and an open row says each step in a few words.
  */
 
-export function FlowDot({ state }: { state: StepState }) {
-  const label = STATE_LABEL[state];
+export function FlowDot({ state, step }: { state: StepState; step?: Step }) {
+  const label = step ? `${STEP_INFO[step].label}: ${STATE_LABEL[state]}` : STATE_LABEL[state];
   return (
     <span className="mos-flow-dot" data-state={state} title={label}>
       {state === "live" ? <Check aria-hidden="true" strokeWidth={3.5} /> : null}
@@ -112,7 +113,11 @@ function Detail({ row, base }: { row: FlowRow; base: string }) {
           <>
             <Art name="plug" size={36} />
             <Link className="text-accent hover:underline" href={`${base}/integrations`}>
-              {connection === "none" ? `Connect ${channel.name}` : `Reconnect ${channel.name}`}
+              {connection === "broken"
+                ? `Reconnect ${channel.name}`
+                : row.realOpen === false
+                  ? `Try ${channel.name} with a practice account`
+                  : `Connect ${channel.name}`}
             </Link>
           </>
         ) : null}
@@ -123,7 +128,7 @@ function Detail({ row, base }: { row: FlowRow; base: string }) {
           </>
         ) : null}
         <Link className="text-accent hover:underline" href={`${base}/${channel.page}`}>
-          Open {channel.name}
+          {channel.page === "calendar" ? `Plan ${channel.name} posts on the calendar` : `Open ${channel.name}`}
         </Link>
       </div>
     </div>
@@ -148,7 +153,9 @@ export function FlowMap({
       <div className="mos-flow-head" aria-hidden="true">
         <span />
         {STEPS.map((step) => (
-          <Art key={step} name={STEP_INFO[step].art} size={32} small />
+          <span key={step} className="flex" title={STEP_INFO[step].label}>
+            <Art name={STEP_INFO[step].art} size={32} small />
+          </span>
         ))}
       </div>
       {rows.map((row) => (
@@ -162,7 +169,7 @@ export function FlowMap({
               </span>
             </span>
             {row.steps.map((state, i) => (
-              <FlowDot key={STEPS[i]} state={state} />
+              <FlowDot key={STEPS[i]} state={state} step={STEPS[i]} />
             ))}
           </summary>
           <Detail row={row} base={base} />

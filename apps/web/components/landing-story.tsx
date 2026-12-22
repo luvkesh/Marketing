@@ -25,7 +25,7 @@ function Mark({ c, size }: { c: StoryChannel; size: number }) {
 /** "Your customers are everywhere": every channel, and what each one asks of you. Pinned. */
 export function EverywhereSection() {
   return (
-    <section id="problem" aria-labelledby="everywhere-title" className="sgs-everywhere sgm-pin2 px-5 pt-28 md:pt-36">
+    <section id="everywhere" aria-labelledby="everywhere-title" className="sgs-everywhere sgm-pin2 px-5 pt-28 md:pt-36">
       <div className="sgm-pin2-stage mx-auto max-w-6xl text-center">
         <p className="sg-eyebrow">The problem</p>
         <h2 id="everywhere-title" className="sgm-p2-title sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">

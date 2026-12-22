@@ -14,7 +14,7 @@ import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
-import { PATH_HEADER, pageTitle } from "@/lib/page-title";
+import { PATH_HEADER, URL_HEADER, pageTitle } from "@/lib/page-title";
 import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
 import { navCookies, preferences } from "@/lib/preferences-server";
@@ -42,19 +42,23 @@ export default async function BrandShell({
 }) {
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
-  const client = await api(`${base}/home`);
+  // The page asked for (with its query), so a sign-in that has ended brings the person back
+  // to it rather than to Home: this layout's check runs before the page's own.
+  const asked = (await headers()).get(URL_HEADER) ?? "";
+  const here = asked === base || asked.startsWith(`${base}/`) || asked.startsWith(`${base}?`) ? asked : `${base}/home`;
+  const client = await api(here);
   // Cookies only: which accounts are signed in here and which one this page acts as.
   const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
   const [me, organization, brands, pauses, deletion, waiting, plan, logo, others] = await Promise.all([
-    client.GET("/api/v1/me").then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r, here)),
+    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
     client
       .GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } })
-      .then((r) => data(r)),
+      .then((r) => data(r, here)),
     client
       .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
-      .then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } }).then((r) => data(r)),
+      .then((r) => data(r, here)),
+    client.GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
     // Only a count for the top bar: a failure shows no number rather than failing the page.
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {

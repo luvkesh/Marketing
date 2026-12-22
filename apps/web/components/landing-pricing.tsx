@@ -17,7 +17,9 @@ import {
   rupees,
 } from "@/lib/site-pricing";
 
-const SIGN_IN = "/auth/login";
+// The sign-in page, with every way to sign in (Google, Apple, Microsoft, company sign-in),
+// not the email sign-in straight away.
+const SIGN_IN = "/sign-in";
 
 function Lines({ lines }: { lines: readonly SiteLine[] }) {
   return (

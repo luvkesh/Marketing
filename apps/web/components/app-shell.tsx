@@ -160,6 +160,9 @@ export function AppShell({
   const orgId = base.split("/")[2] ?? "";
   const org = `/o/${orgId}`;
   const several = accounts.length > 1;
+  // Sign-out choices count only accounts still signed in: with every other one already
+  // signed out, "Sign out of this account" would sign out of everything.
+  const severalLive = accounts.filter((a) => !a.signedOut).length > 1;
   const switchTo = switchTargets(accounts, orgId);
   const signedOutAccounts = accounts.filter((a) => a.signedOut);
   const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
@@ -411,7 +414,7 @@ export function AppShell({
                     <Link href="/o">All businesses and accounts</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  {several && accountSlot !== null ? (
+                  {severalLive && accountSlot !== null ? (
                     <DropdownMenuItem asChild>
                       <button type="submit" form="sign-out-one">
                         <LogOut aria-hidden="true" />
@@ -422,13 +425,13 @@ export function AppShell({
                   <DropdownMenuItem asChild>
                     <button type="submit" form="sign-out">
                       <LogOut aria-hidden="true" />
-                      {several ? "Sign out of all accounts" : "Sign out"}
+                      {severalLive ? "Sign out of all accounts" : "Sign out"}
                     </button>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <form id="sign-out" action="/auth/logout" method="post" className="hidden" />
-              {several && accountSlot !== null ? (
+              {severalLive && accountSlot !== null ? (
                 <form id="sign-out-one" action={`/auth/logout?account=${accountSlot}`} method="post" className="hidden" />
               ) : null}
             </div>

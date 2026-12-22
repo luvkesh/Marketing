@@ -116,7 +116,8 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   expect(ads(writer, "launch", writer.url().split("/").at(-1)!)).toBe("active");
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
-  await expect(writer.getByText(/Settling in until/)).toBeVisible();
+  // Five days, shorter than the platform settles in: it settles in to its last day.
+  await expect(writer.getByText(/Settling in to its last day/)).toBeVisible();
   // Its default objective gets no ad group made here, and the page says so.
   await expect(writer.getByRole("region", { name: "Who sees it and what they see" })).toContainText("No ad group was made here");
   const decisions = writer.getByRole("region", { name: "Decisions" }).getByTestId("ad-decision");

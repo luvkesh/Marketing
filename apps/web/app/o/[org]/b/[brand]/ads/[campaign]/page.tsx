@@ -24,8 +24,10 @@ import {
   DECISION_KIND,
   decisionKinds,
   decisionStatus,
+  endsWhileLearning,
   expectedLine,
   LAUNCH_STATE,
+  judgedLine,
   learning,
   interestsValue,
   linkHost,
@@ -233,7 +235,19 @@ function Groups({
   );
 }
 
-function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: string; creatives: Map<string, Creative>; when: When }) {
+function Decision({
+  d,
+  currency,
+  lastDay,
+  creatives,
+  when,
+}: {
+  d: AdDecision;
+  currency: string;
+  lastDay: string;
+  creatives: Map<string, Creative>;
+  when: When;
+}) {
   const s = decisionStatus(d.status);
   const observed = observedLine(d.observed_outcome);
   const change = changeLine(d, currency, creatives);
@@ -261,7 +275,7 @@ function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: s
           <Badge tone={observed.tone}>What happened</Badge> {observed.text}
         </p>
       ) : d.evaluate_after ? (
-        <p className="text-[13px] text-fg-muted">Judged from the numbers after {formatDay(d.evaluate_after.slice(0, 10))}.</p>
+        <p className="text-[13px] text-fg-muted">{judgedLine(d.evaluate_after, lastDay)}</p>
       ) : null}
     </li>
   );
@@ -322,6 +336,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const account = accounts.find((a) => a.id === c.integration_account_id);
   const inFlight = c.status === "launching" || decisions.some((d) => d.status === "requested");
   const stillLearning = learning(c);
+  // Settling in to its last day or past it: only a pause or a resume, ever.
+  const endsFirst = stillLearning && endsWhileLearning(c);
   const group = groups.find((g) => g.status !== "removed");
   const shownAd = group?.ads.filter((a) => a.replaced_by_id === null).at(-1);
   const kinds = decisionKinds(c.status, stillLearning, { group: group !== undefined, ad: shownAd !== undefined });
@@ -372,6 +388,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const notes = notOffered(c.status, stillLearning && c.learning_until ? when(c.learning_until) : null, {
     group: group !== undefined,
     ad: shownAd !== undefined,
+    endsFirst,
   });
   const current = (group?.audience ?? c.audience) as Audience;
   const gone = accountGoneNote(account, c);
@@ -396,7 +413,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               <Term term={GLOSSARY.learning_phase.term} explanation={GLOSSARY.learning_phase.explanation}>
                 Settling in
               </Term>{" "}
-              until {when(c.learning_until)}
+              {endsFirst ? "to its last day" : `until ${when(c.learning_until)}`}
             </Badge>
           ) : null}
         </div>
@@ -601,7 +618,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           <ul className="flex flex-col gap-3">
             {history.map((h) =>
               h.kind === "decision" ? (
-                <Decision key={h.d.id} d={h.d} currency={c.currency} creatives={creatives} when={when} />
+                <Decision key={h.d.id} d={h.d} currency={c.currency} lastDay={c.last_day} creatives={creatives} when={when} />
               ) : (
                 <Automatic key={`auto-${h.p.requested_at}`} p={h.p} when={when} />
               ),
@@ -617,7 +634,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </h2>
           {stillLearning ? (
             <p className="text-[13px] text-fg-muted">
-              {stillLearningNote(c.status)}
+              {stillLearningNote(c.status, endsFirst)}
             </p>
           ) : null}
           {notes.map((n) => (

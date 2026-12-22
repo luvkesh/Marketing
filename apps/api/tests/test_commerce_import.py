@@ -94,6 +94,28 @@ async def test_a_file_is_read_exactly_once_and_its_bad_rows_are_named(
     assert [(e.data["created"], e.data["invalid"]) for e in events] == [(2, 3), (0, 3)]
 
 
+async def test_a_file_names_unknown_currencies_negative_values_and_early_refunds(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    csv = (
+        "order_id,ordered_at,currency,value,refund_id,refund_amount,refunded_at\n"
+        "D-6,2026-12-10T12:00:00+05:30,XXX,500.00,,,\n"
+        "D-7,2026-12-10,INR,-50,,,\n"
+        "D-1,2026-12-10,INR,500,RD1,100.00,2026-12-01\n"
+        "D-2,2026-12-10,JPY,1500,,,\n"
+        "D-3,2026-12-10,INR,500,RD3,0,2026-12-11\n"
+    )
+    result = await upload(s, csv)
+    assert result["created"] == 1
+    assert {p["line"]: p["reason"] for p in result["invalid"]} == {
+        2: "'XXX' is not a currency code (ISO 4217), for example INR or USD",
+        3: "value cannot be negative",
+        4: "refunded_at is before the order was placed",
+        6: "a refund must be more than zero",
+    }
+
+
 async def test_conversions_from_a_file_and_who_may_import(
     client: AsyncClient, test_db: DbHandles
 ) -> None:

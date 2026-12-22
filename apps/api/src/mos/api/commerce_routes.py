@@ -24,7 +24,7 @@ from mos.commerce import comparison as money_comparison
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.measurement.values import MetricValue
-from mos.tenancy.models import Brand
+from mos.tenancy.models import Brand, Organization
 from mos.vault.secrets import Keyring, SecretStatus
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["commerce"])
@@ -370,6 +370,8 @@ async def seed_demo_orders(
     keyring: Keyring = request.app.state.secret_keyring
     async with tenant_session(scope.ctx, maker) as session:
         zone = await _time_zone(session, scope.brand_id)
+        org = await session.get(Organization, scope.ctx.org_id)
+        currency = org.default_currency if org is not None else demo.CURRENCY
         seeded = await demo.seed(
             session,
             scope.ctx,
@@ -378,6 +380,7 @@ async def seed_demo_orders(
             days=body.days,
             time_zone=zone,
             now=datetime.now(UTC),
+            currency=currency,
         )
         orders, leads = seeded.orders.summary(), seeded.conversions.summary()
         await audit.record(
@@ -386,7 +389,7 @@ async def seed_demo_orders(
             "commerce.demo_seeded",
             "brand",
             scope.brand_id,
-            {"days": body.days, "orders": orders, "conversions": leads},
+            {"days": body.days, "currency": currency, "orders": orders, "conversions": leads},
         )
     return {
         "orders_created": orders["created"],

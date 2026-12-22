@@ -32,7 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.commerce import customers, ingest
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
-from mos.core.money import to_minor
+from mos.core.money import KNOWN_CURRENCIES, to_minor
 from mos.vault import secrets
 
 Kind = Literal["orders", "conversions"]
@@ -139,11 +139,14 @@ def _when(value: str, zone: ZoneInfo, what: str) -> datetime:
     return found if found.tzinfo is not None else found.replace(tzinfo=zone)
 
 
-def _money(value: str, currency: str, what: str) -> int:
+def _money(value: str, currency: str, what: str, *, allow_negative: bool = False) -> int:
     try:
-        return to_minor(value, currency)
+        found = to_minor(value, currency)
     except ValueError:
         raise RowError(f"{what} {value[:40]!r} is not an amount in {currency}") from None
+    if found < 0 and not allow_negative:
+        raise RowError(f"{what} cannot be negative")
+    return found
 
 
 def _customer(cells: dict[str, str], calling_code: str) -> customers.CustomerIn | None:
@@ -158,8 +161,10 @@ def _customer(cells: dict[str, str], calling_code: str) -> customers.CustomerIn 
 
 def _currency(cells: dict[str, str]) -> str:
     code = cells.get("currency", "").upper()
-    if len(code) != 3 or not code.isalpha():
-        raise RowError(f"currency {code[:10]!r} is not an ISO 4217 code like INR")
+    if not code:
+        raise RowError("currency is empty")
+    if code not in KNOWN_CURRENCIES:
+        raise RowError(f"{code[:10]!r} is not a currency code (ISO 4217), for example INR or USD")
     return code
 
 
@@ -190,7 +195,7 @@ def _parse_orders(
                 ordered_at,
                 currency,
                 _money(cells.get("value", ""), currency, "value"),
-                _money(margin, currency, "margin") if margin else None,
+                _money(margin, currency, "margin", allow_negative=True) if margin else None,
                 _customer(cells, calling_code),
                 touchpoints=touch,
             )

@@ -19,8 +19,9 @@ between them, every number from the versioned KPI registry and computed when rea
   last touch, linear; ``mos.commerce.attribution``) to the ad channels that spent, over what
   they spent, overall and per channel. Never the platforms' own conversion counts, which stay
   per platform (P7 exit 4).
-- **Left after costs** (``contribution_after_ad_spend@1``): the orders' margin less ad spend,
-  only when every order has a margin.
+- **Left after costs** (``contribution_after_ad_spend@1``): the orders' margin after refunds
+  (a refund takes its share of the order's margin) less ad spend, only when every order has
+  a margin.
 
 Every value names its model and window in its context. Missing or zero inputs give
 ``unavailable`` with the reason, never zero. There is no exchange rate: amounts are per
@@ -39,7 +40,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.budget import spend as budget_spend
 from mos.commerce import attribution
-from mos.commerce.models import CustomerOrder
+from mos.commerce.models import CustomerOrder, counted
 from mos.core.money import exponent
 from mos.core.timezones import known_zone
 from mos.measurement.engine import InputRow, calculate, unavailable
@@ -209,6 +210,7 @@ async def _customers(session: AsyncSession, brand_id: UUID, win: Window, realm: 
         o.data_realm == realm,
         o.ordered_at >= win.start,
         o.ordered_at < win.end,
+        counted(),
     )
     without = await session.scalar(select(func.count()).where(*in_window, o.customer_ref.is_(None)))
     seen = select(o.customer_ref).where(*in_window, o.customer_ref.is_not(None)).distinct()
@@ -320,14 +322,18 @@ async def summary(
     provisional = any(s.value.provisional for s in spend_lines)
     cost = _context(win, NO_ATTRIBUTION, cost_scope=COST_SCOPE)
     # Why no ratio can be given, before any formula runs (plain words, not the engine's).
+    # No spend at all is said first: that is what is missing, whatever the sales' currencies.
+    mixed = (
+        f"Sales or ad spend are in more than one currency ({', '.join(currencies)}); "
+        "no exchange rate is used, so they are not divided."
+        if len(currencies) > 1
+        else None
+    )
     why: str | None = None
-    if len(currencies) > 1:
-        why = (
-            f"Sales or ad spend are in more than one currency ({', '.join(currencies)}); "
-            "no exchange rate is used, so they are not divided."
-        )
-    elif not spend_lines:
+    if not spend_lines:
         why = "No ad spend was recorded for these days."
+    elif mixed is not None:
+        why = mixed
     elif spend_lines[0].confirmed_minor + spend_lines[0].estimated_minor == 0:
         why = "The ads spent nothing on these days, so there is nothing to divide by."
     spend_minor = (
@@ -375,13 +381,16 @@ async def summary(
         )
         if customers.orders_without_customer:
             value.notes.append(
-                f"{customers.orders_without_customer} orders without a customer are not counted."
+                f"{customers.orders_without_customer} order without a customer is not counted."
+                if customers.orders_without_customer == 1
+                else f"{customers.orders_without_customer} orders without a customer are not "
+                "counted."
             )
         return value
 
     who: str | None = None
-    if len(currencies) > 1:
-        who = why
+    if mixed is not None:
+        who = mixed
     elif not sales:
         who = "No orders from your own shop in these days."
     elif customers.new == 0:

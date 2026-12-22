@@ -13,6 +13,8 @@ count it with every other order, and it is never counted a second way.
 
 A mistake is undone, not deleted: the order is refunded in full (refund id ``undone``),
 the payment is marked ``undone`` with who, when and why, and it leaves the link's total.
+A fully refunded payment-link order is no order at all (``mos.commerce.models.counted``):
+not an order, not a refund and not a sale anywhere in Sales or Money.
 A link's total is ``None`` until it has a counted payment: unknown is not zero.
 """
 

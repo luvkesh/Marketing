@@ -135,9 +135,10 @@ export default async function BrandHome({
       .catch(() => null),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests", {
-        params: { ...path.params, query: { limit: 20 } },
+        // The AI's own requests, filtered on the server: people's requests never push them out (r1-N1).
+        params: { ...path.params, query: { requester_type: "agent", limit: RECENT_SHOWN } },
       })
-      .then((r) => (r.data ? r.data.filter((a) => a.requester_type === "agent").slice(0, RECENT_SHOWN) : null))
+      .then((r) => r.data ?? null)
       .catch(() => null),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents", { params: { ...path.params, query: { days: 7 } } })

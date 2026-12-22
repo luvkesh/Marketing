@@ -16,6 +16,7 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement, when } from "@/lib/calendar";
 import { kpiName as plainKpiName } from "@/lib/kpi-names";
+import { isOpen } from "@/lib/campaigns";
 import { dayLabel } from "@/lib/periods";
 import {
   BRIEF_FAILED_CHECKS_NOTE,
@@ -24,8 +25,7 @@ import {
   PRODUCTION_TONE,
   STATUS_LABEL,
   qaStanding,
-  versionBadge,
-} from "@/lib/studio";
+  versionBadge, latestVersionId } from "@/lib/studio";
 import { standingsOf } from "@/lib/studio-standings";
 import { dateTime } from "@/lib/when";
 
@@ -101,6 +101,15 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
   // registry name.
   const kpiName = plainKpiName(brief.kpi_key, kpis.find((k) => k.key === brief.kpi_key)?.name);
   const goal = objectives.find((o) => o.id === brief.objective_id);
+  // The campaign the post is part of, named with the way to it (context only, r1-N7).
+  const campaign = entry?.campaign_id
+    ? await client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}", {
+          params: { path: { ...path, campaign_id: entry.campaign_id } },
+        })
+        .then((r) => r.data ?? null)
+        .catch(() => null)
+    : null;
   const entryHref = `/o/${org}/b/${brand}/calendar/${brief.calendar_entry_id}`;
   // The newest approved main version: once there is one, the brief's work is done.
   const approvedMaster = masters.find((m) => m.status === "approved");
@@ -149,6 +158,20 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 <GlossaryTerm id="kpi">Number to track</GlossaryTerm>
               </dt>
               <dd>{kpiName}</dd>
+              {campaign ? (
+                <>
+                  <dt className="text-fg-muted">Campaign</dt>
+                  <dd>
+                    <Link
+                      className="text-accent hover:underline"
+                      href={`/o/${org}/b/${brand}/campaigns${isOpen(campaign) ? "" : "?view=finished"}#campaign-${campaign.id}`}
+                      data-testid="brief-campaign"
+                    >
+                      {campaign.name}
+                    </Link>
+                  </dd>
+                </>
+              ) : null}
               <dt className="text-fg-muted">Goes out</dt>
               <dd>
                 <Link className="text-accent hover:underline" href={entryHref}>
@@ -425,8 +448,8 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               />
             ) : null}
             {brief.status === "superseded" && brief.superseded_by_id ? (
-              <Link className="text-[13px] text-accent hover:underline" href={`${base}/briefs/${brief.superseded_by_id}`}>
-                Open the newer version
+              <Link className="text-[13px] text-accent hover:underline" href={`${base}/briefs/${latestVersionId(history, brief.superseded_by_id)}`}>
+                Open the latest version
               </Link>
             ) : null}
           </Card>

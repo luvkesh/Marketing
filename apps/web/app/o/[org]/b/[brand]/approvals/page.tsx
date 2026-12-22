@@ -179,7 +179,7 @@ export default async function Approvals({
         {status === "pending" && work.others > 0 && work.mine.length === 0 && approvals.length === 0 ? (
           <p className="text-[13px] text-fg-muted">
             {work.others === 1 ? "1 brief, version or plan of yours waits" : `${work.others} of your briefs, versions or plans wait`} for
-            someone else on your team to approve it.
+            someone else on your team to approve {work.others === 1 ? "it" : "them"}.
           </p>
         ) : null}
         {approvals.length === 0 && !(status === "pending" && work.mine.length > 0) ? (

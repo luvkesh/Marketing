@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AdaptationEditor, type AssetChoice } from "@/components/adaptation-editor";
 import { api, data } from "@/lib/api";
 import { DEFAULT_MODE, editable, fieldsOf, formatSummary, placementKey, startingCopy } from "@/lib/adaptation";
-import { VIEWABLE, dimensions, licenceBadge } from "@/lib/assets";
+import { VIEWABLE, dimensions, licenceBadge, pickBlocked } from "@/lib/assets";
 import { channelLabel, placement } from "@/lib/calendar";
 import { isWorkingFile } from "@/lib/video-maker";
 
@@ -127,6 +127,7 @@ export default async function AdaptPage({
         size: dimensions(v),
         // The same badge as the Media library: a practice file never reads "OK to use".
         licence: licenceBadge(a),
+        blocked: pickBlocked(a),
       },
     ];
   });
@@ -137,7 +138,7 @@ export default async function AdaptPage({
     inspirations.filter((i) => brief.inspiration_ids.includes(i.id) && i.asset_id).map((i) => i.asset_id as string),
   );
   const givenVersions = images
-    .filter((a) => briefPictures.has(a.id) && a.current_version && offered.has(a.current_version.id))
+    .filter((a) => briefPictures.has(a.id) && a.current_version && offered.has(a.current_version.id) && !pickBlocked(a))
     .map((a) => a.current_version!.id);
   const types = limits.images?.types ?? [];
   const fitting = givenVersions.filter((id) => {

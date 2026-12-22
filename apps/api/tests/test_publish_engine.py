@@ -334,6 +334,19 @@ async def test_a_rejected_resend_is_held_only_when_nothing_went_out_and_can_be_a
     assert (asked.status, asked.final) == ("awaiting_approval", False)
     # The lost send is settled as not made, so a hold now is true (t4-2).
     assert await executions(test_db, t, pub) == ["1:failed"]
+    # The new request says it is a resend after nothing was found, and the time it is for;
+    # the post says why it waits (r2-N2, r2-N3).
+    async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
+        targets = list(
+            await s.scalars(
+                select(ActionRequest.target_ref)
+                .where(ActionRequest.target_ref["publication_id"].astext == pub["id"])
+                .order_by(ActionRequest.created_at)
+            )
+        )
+    assert [x.get("resend") for x in targets] == [None, engine.RESEND_LOST]
+    assert all(x["scheduled_at"] == targets[0]["scheduled_at"] for x in targets)
+    assert (await get(t, pub))["reason"] == engine.RESEND_WAITING
     await decide(t, test_db, pub, "reject")
     held = await attempt(t, test_db, s3_store, pub)
     assert (held.status, held.final) == ("held", True)

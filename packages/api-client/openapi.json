@@ -64673,6 +64673,30 @@
             }
           },
           {
+            "description": "Only requests of this kind of requester (the AI's: agent).",
+            "in": "query",
+            "name": "requester_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "user",
+                    "agent",
+                    "pause",
+                    "budget"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only requests of this kind of requester (the AI's: agent).",
+              "title": "Requester Type"
+            }
+          },
+          {
             "in": "query",
             "name": "limit",
             "required": false,

@@ -12,6 +12,7 @@ import {
   localInput,
   retryAt,
   needingAttention,
+  attentionHeadline,
   postCopy,
   postHeadline,
   calendarInput,
@@ -88,6 +89,14 @@ describe("publishing helpers", () => {
       "A person posts it: no account",
     ]);
     expect(destinations(accounts, "instagram", "post").map((d) => d.name)).toEqual(["Aertrip IG (demo)", "No account"]);
+
+    // An expired account a person would post on comes after the working ones (r2-N4).
+    const mixed = [
+      { account_id: "e", display_name: "LI expired", channel: "linkedin", data_realm: "live", formats: [{ format: "post", mode: "assisted" as const, reason: "The account is expired." }] },
+      { account_id: "h", display_name: "LI by hand", channel: "linkedin", data_realm: "live", formats: [{ format: "post", mode: "assisted" as const, reason: "" }] },
+      { account_id: "w", display_name: "LI works", channel: "linkedin", data_realm: "live", formats: [{ format: "post", mode: "api" as const, reason: "" }] },
+    ];
+    expect(destinations(mixed, "linkedin", "post").map((d) => d.value)).toEqual(["w", "h", "e", ""]);
   });
 
   it("offers only the places it is not already going out to (r2 N10)", () => {
@@ -233,5 +242,22 @@ describe("changeBadge", () => {
     expect(changeBadge(change("delete", "queued"))).toEqual({ label: "On its way", tone: "info" });
     expect(changeBadge(change("edit", "done"))).toEqual({ label: "Updated", tone: "success" });
     expect(changeBadge(change("edit", "failed")).label).toBe("Failed");
+  });
+});
+
+describe("attentionHeadline", () => {
+  it("counts only what a person must act on, and says the rest apart (t4-8)", () => {
+    const row = (id: string, status: string) => ({ id, status });
+    expect(attentionHeadline([row("a", "held"), row("b", "failed"), row("c", "awaiting_person")])).toBe(
+      "3 publications need a person.",
+    );
+    expect(attentionHeadline([row("a", "unknown"), row("b", "awaiting_approval")])).toBe(
+      "1 waits for an approval. 1 is being checked: we are finding out whether it went out.",
+    );
+    expect(attentionHeadline([row("a", "failed"), row("b", "awaiting_approval"), row("c", "awaiting_approval")])).toBe(
+      "1 publication needs a person. 2 wait for an approval.",
+    );
+    expect(attentionHeadline([row("a", "scheduled"), row("b", "published")])).toBeNull();
+    expect(needingAttention([row("a", "unknown"), row("b", "awaiting_approval")])).toEqual([]);
   });
 });

@@ -652,14 +652,27 @@ export function requestPlace(
   if (account) out.push(["Account", `${account.display_name} (${platformWords(account.platform)})`]);
   const publicationId = target.publication_id;
   const publication = typeof publicationId === "string" ? publications.find((p) => p.id === publicationId) : undefined;
-  if (publication) out.push(["Goes out", when(publication.scheduled_at)]);
+  // The time this request was asked for (r2-N2); the post's own time when it moved since. An
+  // older request that does not name its time shows the post's time as "Now goes out".
+  const askedFor = typeof target.scheduled_at === "string" ? target.scheduled_at : null;
+  if (askedFor) out.push(["Goes out", when(askedFor)]);
+  if (publication && (!askedFor || Date.parse(askedFor) !== Date.parse(publication.scheduled_at))) {
+    out.push(["Now goes out", when(publication.scheduled_at)]);
+  }
+  if (target.resend === RESEND_LOST) out.push(["Why it is asked again", RESEND_WORDS]);
   return out;
 }
 
+/** A publish request asked again after a lost answer that the account's read did not find
+ * (mos.publishing.engine.RESEND_LOST). */
+const RESEND_LOST = "lost_answer_not_found";
+const RESEND_WORDS =
+  "This is a resend. The first try's answer was lost; we checked the account and the post is not there, so it is asked again before it is sent.";
+
 /** The keys that `requestPlace` puts in words, left out of the target's content (platform too, which the account names). */
 export function withoutPlace(target: Record<string, unknown>, placed: boolean): Record<string, unknown> {
-  if (!placed) return target;
-  return Object.fromEntries(Object.entries(target).filter(([key]) => key !== "platform"));
+  const said = new Set(["scheduled_at", "resend", ...(placed ? ["platform"] : [])]);
+  return Object.fromEntries(Object.entries(target).filter(([key]) => !said.has(key)));
 }
 
 /** Publication states that mean the post is out. */

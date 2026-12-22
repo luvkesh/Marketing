@@ -340,10 +340,31 @@ describe("where a request goes and what became of it", () => {
     const pubs = [{ id: "p1", scheduled_at: "2026-12-23T04:30:00Z", status: "scheduled" }];
     expect(requestPlace(target, accounts, pubs, when)).toEqual([
       ["Account", "X practice (X)"],
-      ["Goes out", "at 2026-12-23T04:30:00Z"],
+      ["Now goes out", "at 2026-12-23T04:30:00Z"],
     ]);
     expect(requestPlace(target, [], [], when)).toEqual([]);
     expect(withoutPlace(target, true)).toEqual({ publication_id: "p1", integration_account_id: "a1" });
+  });
+
+  it("shows the time the request was for, and the post's new time when it moved (r2-N2)", () => {
+    const pubs = [{ id: "p1", scheduled_at: "2026-12-22T19:31:00Z", status: "published" }];
+    const asked = { ...target, scheduled_at: "2026-12-22T19:27:00+00:00" };
+    expect(requestPlace(asked, accounts, pubs, when)).toEqual([
+      ["Account", "X practice (X)"],
+      ["Goes out", "at 2026-12-22T19:27:00+00:00"],
+      ["Now goes out", "at 2026-12-22T19:31:00Z"],
+    ]);
+    const same = { ...target, scheduled_at: "2026-12-22T19:31:00+00:00" };
+    expect(requestPlace(same, accounts, pubs, when).map(([k]) => k)).toEqual(["Account", "Goes out"]);
+    expect(withoutPlace(asked, false)).toEqual({ publication_id: "p1", integration_account_id: "a1", platform: "x" });
+  });
+
+  it("says a second request after a lost answer is a resend (r2-N3)", () => {
+    const resent = { ...target, scheduled_at: "2026-12-22T19:27:00+00:00", resend: "lost_answer_not_found" };
+    const place = requestPlace(resent, accounts, [], when);
+    expect(place.at(-1)?.[0]).toBe("Why it is asked again");
+    expect(place.at(-1)?.[1]).toContain("This is a resend");
+    expect(withoutPlace(resent, true)).toEqual({ publication_id: "p1", integration_account_id: "a1" });
   });
 
   it("says a post went out on a later try instead of 'being checked' for ever", () => {

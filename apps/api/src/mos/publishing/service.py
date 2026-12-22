@@ -269,6 +269,8 @@ async def schedule(
                     "publication_id": str(publication_id),
                     "integration_account_id": str(account.id),
                     "platform": account.platform,
+                    # The time it is asked for: the post may be moved later (r2-N2).
+                    "scheduled_at": when.astimezone(UTC).isoformat(),
                 },
             ),
             gateway.user_requester(ctx),
@@ -388,6 +390,25 @@ async def follow_entry(
         )
     )
     return [await reschedule(session, ctx, brand_id, row.id, now) for row in list(rows)]
+
+
+async def went_out(
+    session: AsyncSession, brand_id: UUID, entry_id: UUID, *, channel: str
+) -> Publication | None:
+    """The entry's first post on its own channel that already went out (published, or posted
+    by hand), if any: the entry stays on the day it went out (r2-N1)."""
+    row: Publication | None = await session.scalar(
+        select(Publication)
+        .where(
+            Publication.brand_id == brand_id,
+            Publication.calendar_entry_id == entry_id,
+            Publication.channel == channel,
+            Publication.status.in_(["published", "posted_by_person"]),
+        )
+        .order_by(Publication.published_at.asc().nulls_last(), Publication.id)
+        .limit(1)
+    )
+    return row
 
 
 async def _entry_follows(

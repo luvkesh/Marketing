@@ -445,7 +445,7 @@ function CampaignCard({
   const goals = c.objective_ids.map((id) => names.objective.get(id) ?? "Unknown");
   const numbers = c.kpi_keys.map((k) => names.kpi.get(k) ?? k);
   return (
-    <article aria-label={c.name} className={`camp-tile ${indent(c.depth)}`} data-finished={!isOpen(c)}>
+    <article id={`campaign-${c.id}`} aria-label={c.name} className={`camp-tile ${indent(c.depth)}`} data-finished={!isOpen(c)}>
       <div className="camp-art">
         <Art name={TYPE_ART[c.campaign_type]} size={56} />
       </div>
@@ -478,16 +478,19 @@ function CampaignCard({
         {c.status_reason ? <p className="text-[13px] text-fg-muted">Why: {c.status_reason}</p> : null}
         {goals.length || numbers.length || c.strategy_id ? (
           <dl className="camp-chips">
-            <dt className="sr-only">Goals</dt>
+            {goals.length ? <dt className="sr-only">Goals</dt> : null}
             {goals.map((g) => (
               <dd key={`g-${g}`} className="camp-chip">
                 <Target aria-hidden />
                 {g}
               </dd>
             ))}
-            <dt className="sr-only">
-              <GlossaryTerm id="kpi">Numbers to track</GlossaryTerm>
-            </dt>
+            {/* No heading over nothing: a campaign without numbers leaves it out (r1-N7). */}
+            {numbers.length ? (
+              <dt className="sr-only">
+                <GlossaryTerm id="kpi">Numbers to track</GlossaryTerm>
+              </dt>
+            ) : null}
             {numbers.map((n) => (
               <dd key={`n-${n}`} className="camp-chip">
                 <ChartColumn aria-hidden />

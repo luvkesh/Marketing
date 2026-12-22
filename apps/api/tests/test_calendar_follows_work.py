@@ -5,8 +5,10 @@ to its post's time when the post is scheduled or moved to another time. Each mov
 revision with its reason and an audit event."""
 
 from collections.abc import AsyncIterator
+from datetime import datetime
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient
@@ -190,3 +192,32 @@ async def test_moving_the_entry_moves_its_post(t: Team, test_db: DbHandles) -> N
             )
         )
     assert kinds[-1] == "publishing.publication.rescheduled"
+
+
+async def test_an_entry_whose_post_went_out_stays_on_that_day(t: Team, test_db: DbHandles) -> None:
+    """Its post on the entry's channel already went out (posted by hand here): moving the
+    entry is refused with the day it went out, so the calendar never shows "Posted" on a day
+    nothing went out (r2-N1). Other changes still go through."""
+    a = await approved_adaptation(t, test_db)
+    made = await schedule(t, a, None)
+    assert made.status_code == 201, made.text
+    pub = made.json()
+    posted = {"url": "https://www.instagram.com/p/C1a2b3c4d5e/"}
+    r = await t.call("marketer", "POST", f"/publications/{pub['id']}/posted", posted)
+    assert r.status_code == 200, r.text
+    entry = await entry_of(t, a["calendar_entry_id"])
+    edit = {
+        "version": entry["version"],
+        "planned_local": "2027-01-09T10:00:00",
+        "reason": "Move it.",
+    }
+    refused = await t.call("marketer", "PATCH", f"/calendar-entries/{entry['id']}", edit)
+    assert refused.status_code == 409, refused.text
+    assert refused.json()["code"] == "already_posted"
+    day = datetime.fromisoformat(r.json()["published_at"]).astimezone(ZoneInfo("Asia/Kolkata"))
+    assert f"already went out on {day.day} {day:%b %Y}" in refused.json()["title"]
+    after = await entry_of(t, entry["id"])
+    assert (after["planned_local"], after["version"]) == (entry["planned_local"], entry["version"])
+    renamed = {"version": entry["version"], "topic": "A new name", "reason": "Clearer."}
+    ok = await t.call("marketer", "PATCH", f"/calendar-entries/{entry['id']}", renamed)
+    assert ok.status_code == 200, ok.text

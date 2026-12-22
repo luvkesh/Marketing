@@ -351,3 +351,57 @@ export function licenceTerms(terms: string): string {
     ? "Practice file made on a test setup; not for posting."
     : terms;
 }
+
+/** Why a file cannot be ticked for a post: no right to use it is recorded, it ended or it has
+ * not started (the checks would stop the post). Null when it may be ticked. */
+export function pickBlocked(asset: Pick<Asset, "licence_state">): string | null {
+  if (asset.licence_state === "missing")
+    return "No right to use is recorded: record it on the picture's page in the Media library first.";
+  if (asset.licence_state === "expired") return "The right to use it has ended.";
+  if (asset.licence_state === "not_started") return "The right to use it has not started yet.";
+  return null;
+}
+
+/** A picture to tick on the Studio card: its badge (a practice file says it is not for
+ * posting), and why it cannot be ticked. */
+export interface CardPicture {
+  id: string;
+  title: string;
+  src: string;
+  note: string | null;
+  blocked: string | null;
+}
+
+/**
+ * The pictures the Studio card offers for one post, and the ones ticked already: the pictures
+ * attached in the box come first and are ticked (as the channel version's editor does),
+ * as many as the post takes (r1-N4). A file that may not be used is listed but cannot be
+ * ticked, with the reason.
+ */
+export function cardPictures(
+  usable: readonly Asset[],
+  attached: readonly Asset[],
+  takes: number | null,
+  src: (versionId: string) => string,
+): { pictures: CardPicture[]; initial: string[] } {
+  const seen = new Set<string>();
+  const ordered: Asset[] = [];
+  for (const a of [...attached, ...usable]) {
+    if (!a.current_version || seen.has(a.id)) continue;
+    seen.add(a.id);
+    ordered.push(a);
+  }
+  const pictures = ordered.map((a) => {
+    const badge = licenceBadge(a);
+    return {
+      id: a.current_version!.id,
+      title: a.title,
+      src: src(a.current_version!.id),
+      note: badge.label === LICENCE_LABEL.valid ? null : badge.label,
+      blocked: pickBlocked(a),
+    };
+  });
+  const attachedIds = new Set(attached.map((a) => a.current_version?.id));
+  const initial = pictures.filter((p) => attachedIds.has(p.id) && !p.blocked).map((p) => p.id);
+  return { pictures, initial: takes == null ? initial : initial.slice(0, takes) };
+}

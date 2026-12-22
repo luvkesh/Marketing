@@ -18,7 +18,7 @@ import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
 import { PUBLISHING_ROLES } from "@/lib/publishing";
 import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
-import { FAILED_CHECKS_NOTE, qaStanding, versionBadge, versionListBadge } from "@/lib/studio";
+import { FAILED_CHECKS_NOTE, qaStanding, versionBadge, versionListBadge, latestVersionId } from "@/lib/studio";
 import { listBadgeOf, standingsOf } from "@/lib/studio-standings";
 import { SUBMITTER_ROLES } from "@/lib/whatsapp";
 
@@ -385,9 +385,9 @@ export default async function AdaptationPage({
             {adaptation.status === "superseded" && adaptation.superseded_by_id ? (
               <Link
                 className="text-[13px] text-accent hover:underline"
-                href={`${base}/adaptations/${adaptation.superseded_by_id}`}
+                href={`${base}/adaptations/${latestVersionId(versions, adaptation.superseded_by_id)}`}
               >
-                Open the newer version
+                Open the latest version
               </Link>
             ) : null}
           </Card>

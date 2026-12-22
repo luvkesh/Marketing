@@ -7,6 +7,7 @@ import { CopyField } from "@/components/copy-field";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessOf } from "@/lib/freshness";
 import { formatMetric } from "@/lib/metrics";
 import { dayLabel } from "@/lib/periods";
+import { zoneName } from "@/lib/when";
 import {
   CANCELLABLE,
   CHANGE_OPEN,
@@ -325,7 +326,7 @@ export function PublishingPanel({
                   submitLabel={p.status === "held" ? "Try again at" : "Move"}
                   variant="secondary"
                 >
-                  <Field id={`when-${p.id}`} label={`New time (${timeZone})`}>
+                  <Field id={`when-${p.id}`} label={`New time (${zoneName(timeZone)})`}>
                     <Input
                       id={`when-${p.id}`}
                       name="scheduled_local"
@@ -344,7 +345,7 @@ export function PublishingPanel({
                   variant="secondary"
                 >
                   <input type="hidden" name="integration_account_id" value={p.integration_account_id ?? ""} />
-                  <Field id={`again-${p.id}`} label={`New time (${timeZone})`}>
+                  <Field id={`again-${p.id}`} label={`New time (${zoneName(timeZone)})`}>
                     <Input
                       id={`again-${p.id}`}
                       name="scheduled_local"
@@ -378,7 +379,7 @@ export function PublishingPanel({
           className="flex flex-col gap-4 border-t border-border pt-3"
         >
           <Field id="destination" label="Where">
-            <Select id="destination" name="integration_account_id" defaultValue={choices[0]?.value ?? ""}>
+            <Select id="destination" name="integration_account_id" defaultValue={(choices.find((c) => !c.reason) ?? choices[0])?.value ?? ""}>
               {choices.map((c) => (
                 <option key={c.value || "by-hand"} value={c.value}>
                   {c.label}
@@ -395,7 +396,7 @@ export function PublishingPanel({
             ))}
           <Field
             id="scheduled_local"
-            label={`When (${timeZone})`}
+            label={`When (${zoneName(timeZone)})`}
             hint={`${
               calendarAt ? `Leave empty for the calendar's time: ${inZone(calendarAt, timeZone)}.` : "Leave empty for the calendar's time."
             } The checks and your AI permissions are applied again at that time.`}

@@ -63,6 +63,15 @@ function briefFields(form: FormData) {
   };
 }
 
+/** Only the fields a new brief's form filled in: one left empty (or not on the form, like
+ * the due day and notes) is left out, so the API takes it from the calendar entry: due on
+ * its planned day, with its notes (r1-N3). */
+function givenFields<T extends Record<string, unknown>>(fields: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)),
+  ) as Partial<T>;
+}
+
 export async function startBrief(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const entry = text(form, "calendar_entry_id");
   if (!entry) return { error: "Choose a calendar entry." };
@@ -71,7 +80,7 @@ export async function startBrief(org: string, brand: string, _prev: FormState, f
     params: { path: path(org, brand) },
     body: {
       calendar_entry_id: entry,
-      ...briefFields(form),
+      ...givenFields(briefFields(form)),
       inspiration_ids: form.getAll("inspiration_ids").map(String),
     } as NewBrief,
   });

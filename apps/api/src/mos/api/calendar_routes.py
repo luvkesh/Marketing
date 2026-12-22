@@ -280,6 +280,21 @@ async def edit_entry(
             changes=changes,
             reason=body.reason,
         )
+        # A post of the entry already went out: the entry stays on the day it went out, or
+        # the calendar would show "Posted" on a day nothing went out (r2-N1). Raising here
+        # rolls the change back.
+        if entry.planned_at != was:
+            out = await publications.went_out(session, s.brand_id, entry.id, channel=entry.channel)
+            if out is not None:
+                at = (out.published_at or out.scheduled_at).astimezone(ZoneInfo(entry.timezone))
+                day = f"{at.day} {at:%b %Y}"
+                raise ProblemError(
+                    409,
+                    "already_posted",
+                    f"Its post already went out on {day}, so the entry stays on that day. "
+                    "Plan a new entry for another post.",
+                    {"posted_on": at.date().isoformat()},
+                )
         # Its scheduled posts follow the new day, for people who may move posts (the same
         # right as the publishing page's Move); others move only the plan.
         if entry.planned_at != was and "actions.execute" in s.ctx.permissions:

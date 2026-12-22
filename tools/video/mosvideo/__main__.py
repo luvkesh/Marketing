@@ -36,6 +36,11 @@ def main(argv: list[str] | None = None) -> int:
     st = sub.add_parser("stills", help="one still of each motion scene at its end, to look at the layout")
     st.add_argument("ids", nargs="+")
     st.add_argument("--languages", default="en,hi")
+    rh = sub.add_parser("rehearse", help="everything a build refuses, without drawing the film")
+    rh.add_argument("ids", nargs="+")
+    rh.add_argument("--languages", default="en,hi")
+    rh.add_argument("--web", default="http://localhost:3000")
+    rh.add_argument("--skip-record", action="store_true", help="reuse the last recording")
     m = sub.add_parser("merge", help="one manifest from the shards' manifests")
     m.add_argument("parts", nargs="+", type=Path)
     m.add_argument("--out", type=Path, required=True)
@@ -58,6 +63,11 @@ def main(argv: list[str] | None = None) -> int:
         from mosvideo.build import stills
 
         return stills(args.ids, args.languages.split(","))
+
+    if args.command == "rehearse":
+        from mosvideo.build import rehearse
+
+        return rehearse(args.ids, args.languages.split(","), args.web, args.skip_record)
 
     if args.command == "record":
         from mosvideo.build import record_only

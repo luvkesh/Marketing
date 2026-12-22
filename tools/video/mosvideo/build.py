@@ -29,7 +29,7 @@ from mosvideo.film import FPS, Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.plan import sync_problems
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
-from mosvideo.voice import RATE, narrator_for, speak, take_path
+from mosvideo.voice import RATE, narrator_for, polly_ready, speak, take_path
 
 HERE = Path(__file__).resolve().parents[1]
 MB_PER_MINUTE = 4.0
@@ -352,6 +352,95 @@ def record_only(script_id: str, web: str) -> int:
     for what in seen:
         print(f"bug on screen: {what}")
     return 1 if seen else 0
+
+
+def _plan_problems(
+    p: Any, lang: str, rec: dict[str, Any] | None, rec_dir: Path | None, work: Path
+) -> list[str]:
+    """Steps out of step with their lines, targets the camera cuts off, and motion text that
+    does not fit, for one language's plan."""
+    from mosvideo.film import AppScene
+
+    seen = sync_problems(p)
+    if rec is not None and rec_dir is not None:
+        for sp in p.scenes:
+            if sp.scene.type == "app" and sp.rec is not None:
+                seen += AppScene(sp, rec_dir, float(rec["dsf"])).framing_problems()
+    if any(sp.scene.type == "motion" for sp in p.scenes):
+        os.environ["MOSVIDEO_MOTION_STILL"] = "end"
+        try:
+            seen += [f"{lang} {x}" for x in film_motion(p, lang, work / lang / "stills")]
+        finally:
+            del os.environ["MOSVIDEO_MOTION_STILL"]
+    return seen
+
+
+def rehearse(ids: list[str], langs: list[str], web: str, skip_record: bool) -> int:
+    """Everything a build refuses, without drawing the film: the script's check, bugs on the
+    recorded screens, every English take listened to, steps out of step with their lines,
+    targets the camera cuts off and motion scenes whose text does not fit, at the real line
+    times. Minutes instead of the build's tens of minutes; the takes it speaks are cached for
+    the build. Returns 1 when anything is wrong."""
+    bad = 0
+    for sid in ids:
+        path = HERE / "scripts" / f"{sid}.yaml"
+        problems = check(path, HERE / "fixtures")
+        if problems:
+            print("\n".join(problems))
+            bad += len(problems)
+            continue
+        script = load(path)
+        work = HERE / "work" / script.id
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "script.json").write_text(script.model_dump_json(by_alias=True))
+        has_app = any(s.type == "app" for s in script.scenes())
+        rec_dir = work / "rec" if has_app else None
+        if rec_dir is not None and not (skip_record and (rec_dir / "rec.json").exists()):
+            if rec_dir.exists():
+                shutil.rmtree(rec_dir)
+            log(f"{script.id}: recording")
+            _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", web)
+        rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
+        seen = screen_problems(rec, rec_dir) if rec is not None and rec_dir is not None else []
+        who = narrator_for(script.id, script.narrator)
+        for lang in [x for x in script.languages if x in langs]:
+            title_said = script.spoken_title(lang) if lang == "en" else script.title[lang]
+            if lang == "en" and title_said[-1:] not in ".!?":
+                title_said += "."
+            if lang != "en" and not polly_ready():
+                # The stand-in voice's timings are not the real voice's either: guess them
+                # from the words, as `stills` does, and save the minutes of speaking.
+                guessed = {
+                    s.id: [0.4 + len(line.texts()[lang]) / 15 for line in s.say] for s in script.scenes()
+                }
+                p = make_plan(script, lang, guessed, 2.0, rec)
+                seen += _plan_problems(p, lang, rec, rec_dir, work)
+                log(f"{script.id}/{lang}: about {p.total:.0f} s (timings guessed from the words)")
+                continue
+            title_audio = speak(title_said, lang, who, script.music)
+            lines = {
+                s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say]
+                for s in script.scenes()
+            }
+            if lang == "en":
+                seen += [
+                    f"{s.id} line {i}: {m}"
+                    for s in script.scenes()
+                    for i, line in enumerate(s.say)
+                    if (m := heard_wrong(line.spoken(lang), lines[s.id][i], who, script.music))
+                ]
+                if m := heard_wrong(title_said, title_audio, who, script.music):
+                    seen.append(f"title: {m}")
+            durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
+            p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
+            seen += _plan_problems(p, lang, rec, rec_dir, work)
+            longest = max((sp.end - sp.start, sp.scene.id) for sp in p.scenes)
+            log(f"{script.id}/{lang}: {p.total:.0f} s, longest scene {longest[1]} {longest[0]:.0f} s")
+        for what in seen:
+            log(f"{script.id}: PROBLEM: {what}")
+        log(f"{script.id}: {'rehearsal clean' if not seen else f'{len(seen)} problems'}")
+        bad += len(seen)
+    return 1 if bad else 0
 
 
 def _poster(film: Film, p: Any, path: Path) -> None:

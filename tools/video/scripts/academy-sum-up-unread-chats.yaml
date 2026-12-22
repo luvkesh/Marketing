@@ -280,9 +280,9 @@ chapters:
         steps:
           - { do: click, target: { role: link, name: Only what needs a person }, line: 0 }
           - { do: ring, target: { text: "Showing only what needs a person" }, line: 0 }
-          - { do: scroll, target: { text: "Why a person:", nth: 2 }, line: 1 }
-          - { do: zoom, target: { text: "Why a person:", nth: 2 }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "Why a person:", nth: 2 }, line: 1 }
+          - { do: scroll, target: { text: "Why a person:", nth: 1 }, line: 1 }
+          - { do: zoom, target: { text: "Why a person:", nth: 1 }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "Why a person:", nth: 1 }, line: 1 }
       - id: teaser
         type: motion
         motion:

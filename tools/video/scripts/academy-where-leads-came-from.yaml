@@ -87,7 +87,7 @@ chapters:
         say:
           - en: Here is an honest answer, in example numbers. Fourteen came through an Instagram link.
             hi: यह रहा एक ईमानदार जवाब, उदाहरण के आँकड़ों में। चौदह इंस्टाग्राम के लिंक से आईं।
-          - en: Nine wrote on WhatsApp.
+          - en: Nine came as WhatsApp messages.
             speak: { hi: "नौ ने व्हाट्सऐप पर लिखा।" }
             hi: नौ ने WhatsApp पर लिखा।
           - en: Five came from the Google listing.

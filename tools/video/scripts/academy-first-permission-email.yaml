@@ -123,7 +123,7 @@ chapters:
               line: 1
             source: "Google, Email sender guidelines (Gmail Help)"
         say:
-          - en: Miss its requirements, and your email might be marked as spam.
+          - en: If you miss its requirements, your email might be marked as spam.
             hi: उसकी शर्तें पूरी न हों, तो आपका ईमेल स्पैम में जा सकता है।
           - en: And its advice is simple. Make sure recipients opt in.
             hi: और उसकी सलाह सीधी है। पक्का कीजिए कि पाने वालों ने ख़ुद हाँ कहा हो।

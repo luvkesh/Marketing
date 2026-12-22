@@ -63,7 +63,7 @@ export default async function PlanMyMonth({
   return (
     <>
       <p className="mb-4 text-sm">
-        <Link href={`${base}/calendar`} className="text-accent hover:underline">
+        <Link href={`${base}/calendar`} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-accent hover:underline">
           Back to the calendar
         </Link>
       </p>
@@ -139,7 +139,7 @@ export default async function PlanMyMonth({
                 ))}
               </select>
             </div>
-            <fieldset>
+            <fieldset className="w-full min-w-0 sm:w-auto">
               <legend className="mp-label">How much to post</legend>
               <div className="mp-pills">
                 {PACES.map((p) => (

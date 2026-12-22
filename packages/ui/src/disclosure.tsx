@@ -10,8 +10,9 @@ const TRIGGER = cn(
   // text-left: a label that wraps in a narrow column stays left-aligned beside its chevron.
   "group inline-flex items-center gap-1 rounded-sm text-left text-sm font-medium text-accent",
   // A finger needs more than the 20px line: on touch screens the toggle is taller (its
-  // padding is given back by the margin, so nothing around it moves).
-  "pointer-coarse:-my-2.5 pointer-coarse:py-2.5",
+  // padding is given back by the margin, so nothing around it moves). A narrow screen gets a
+  // finger-sized target too; on a desktop it stays a line of text.
+  "pointer-coarse:-my-2.5 pointer-coarse:py-2.5 max-sm:min-h-11",
   "transition-colors duration-150 hover:text-accent-strong",
 );
 

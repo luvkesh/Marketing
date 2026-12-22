@@ -77,7 +77,7 @@ export default async function MonthPlan({
       <p className="mb-4 text-sm">
         <Link
           href={`${base}/calendar/month-plan`}
-          className="text-accent hover:underline"
+          className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-accent hover:underline"
         >
           Back to Plan my month
         </Link>

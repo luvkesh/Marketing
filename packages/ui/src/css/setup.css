@@ -417,7 +417,12 @@
 }
 .mos-chip-remove {
   display: inline-flex;
-  margin-right: -0.3rem;
+  align-items: center;
+  justify-content: center;
+  /* A finger-sized target (28px, WCAG 2.5.8 asks 24) that does not grow the chip. */
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  margin: -0.35rem -0.55rem -0.35rem -0.2rem;
   padding: 0.15rem;
   border-radius: 999px;
   color: var(--mos-text-muted);

@@ -1,13 +1,13 @@
 "use client";
 
-import { type KeyboardEvent, type PointerEvent, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 
 import { formatMetric } from "@/lib/metrics";
 import {
   axisLabel,
   bucketLabel,
+  chartHeight,
   describePoint,
-  END_LABEL_ROOM,
   type Granularity,
   layout,
   nearest,
@@ -34,7 +34,24 @@ export function TrendChart({
   unit: string;
   by: Granularity;
 }) {
-  const l = layout(points);
+  // Laid out at the card's real width, so 11px labels stay 11px on a phone. The server
+  // render (and the first paint) uses 720 wide and scales; the observer then measures.
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      const w = Math.round(el.getBoundingClientRect().width);
+      if (w > 0) setWidth(w);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const l = width === null ? layout(points) : layout(points, width, chartHeight(width));
   const [active, setActive] = useState<number | null>(null);
   const currency = points.find((p) => p.currency)?.currency ?? null;
   const path = (run: number[]) => run.map((i, k) => `${k ? "L" : "M"}${l.xs[i]!.toFixed(1)} ${l.ys[i]!.toFixed(1)}`).join(" ");
@@ -62,7 +79,7 @@ export function TrendChart({
 
   return (
     <figure className="flex flex-col gap-2">
-      <div className="relative">
+      <div ref={box} className="relative">
         <svg
           viewBox={`0 0 ${l.width} ${l.height}`}
           className="h-auto w-full touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-focus"
@@ -167,8 +184,8 @@ export function TrendChart({
             />
           ) : null}
           {endLabel && l.last !== null && active === null ? (
-            // The value at the end of the line, beside its dot; above it when too long to fit.
-            endLabel.length * 7 <= END_LABEL_ROOM - 14 || l.xs[l.last]! < l.plot.right ? (
+            // The value at the end of the line, beside its dot; above it when it would not fit.
+            endLabel.length * 7 <= l.endRoom - 14 || l.xs[l.last]! + 10 + endLabel.length * 7 <= l.width ? (
               <text
                 x={l.xs[l.last]! + 10}
                 y={l.ys[l.last]!}

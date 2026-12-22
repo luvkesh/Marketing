@@ -165,14 +165,14 @@ export default async function Conversations({
               </div>
               <fieldset className="flex flex-wrap gap-4 text-[13px]">
                 <legend className="mb-1 font-medium">Its rules, as written there</legend>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="links_allowed" /> Links allowed
+                <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
+                  <input type="checkbox" name="links_allowed" className="shrink-0" /> Links allowed
                 </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="replies_welcome" /> Brand replies welcome
+                <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
+                  <input type="checkbox" name="replies_welcome" className="shrink-0" /> Brand replies welcome
                 </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="ai_replies_allowed" /> AI-written replies allowed
+                <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
+                  <input type="checkbox" name="ai_replies_allowed" className="shrink-0" /> AI-written replies allowed
                 </label>
               </fieldset>
               <div className="grid gap-3 sm:grid-cols-2">

@@ -168,9 +168,15 @@ export function SignInLink({
         {children}
       </a>
       <Dialog open={open} onOpenChange={setOpen}>
-        {/* No field is focused on open: on a tablet that brought up the keyboard over the
-            pop-up before the visitor had picked how to sign in. */}
-        <DialogContent onOpenAutoFocus={(event) => event.preventDefault()}>
+        {/* No field is focused on open: on a tablet or phone that brought up the keyboard over
+            the pop-up before the visitor had picked how to sign in. The pop-up itself takes the
+            focus instead (Radix would skip the "Continue with email" link for the email box). */}
+        <DialogContent
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement | null)?.focus();
+          }}
+        >
           <DialogDescription className="sr-only">Sign in or create your AutoGrow X account.</DialogDescription>
           {open ? <SignInPanel id="signin-pop" returnTo={returnTo} providers={providers} titleAs={DialogTitle} own={own} /> : null}
         </DialogContent>

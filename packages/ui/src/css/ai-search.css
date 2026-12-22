@@ -156,6 +156,7 @@
 .ais-dot {
   width: 0.5rem;
   height: 0.5rem;
+  flex-shrink: 0;
   border-radius: 999px;
   background: var(--mos-text-muted);
   opacity: 0.5;
@@ -241,7 +242,8 @@ a.ais-source:hover {
   flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: 999px;
+  /* Half of one row's height: a pill on one row, a rounded box once the tabs wrap on a phone. */
+  border-radius: 1.3125rem;
   border: 1px solid var(--mos-border);
   background: var(--mos-surface-muted);
 }

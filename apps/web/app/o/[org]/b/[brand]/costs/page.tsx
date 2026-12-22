@@ -136,7 +136,7 @@ export default async function Costs({
           <Card>
             <h2 className="mb-4 font-medium">Show costs</h2>
             <form method="get" action={base} className="flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                 <Field id="start" label="From">
                   <Input id="start" name="start" type="date" defaultValue={query.start} required />
                 </Field>

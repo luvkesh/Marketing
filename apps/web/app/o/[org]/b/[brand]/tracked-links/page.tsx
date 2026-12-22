@@ -85,8 +85,8 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
                 </Select>
               </Field>
             </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="on_bio" disabled={pageFull} />
+            <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
+              <input type="checkbox" name="on_bio" disabled={pageFull} className="shrink-0" />
               Show it on my link page
             </label>
             <p className="text-[13px] text-fg-muted">
@@ -113,7 +113,7 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
                   {l.status === "archived" ? <Badge tone="neutral">archived</Badge> : null}
                   {l.on_bio ? <Badge tone="success">on link page</Badge> : null}
                 </div>
-                <p className="text-sm text-fg-muted">
+                <p className="text-sm text-fg-muted wrap-anywhere">
                   {placementLabel(l.placement)}
                   {l.campaign_id ? `, ${campaignName.get(l.campaign_id) ?? "a campaign"}` : ""}. Leads to {shortAddress(l.url)}.
                 </p>

@@ -192,7 +192,7 @@ export default async function Contacts({
         }
       />
 
-      <div role="region" aria-label="Summary" className="mb-4 flex flex-wrap gap-3">
+      <div role="region" aria-label="Summary" className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <span className="sr-only" data-testid="contacts-summary">
           {`${people(summary.total)}, ${n(summary.reachable.email ?? 0)} can be emailed, ${n(summary.reachable.whatsapp ?? 0)} on WhatsApp`}
         </span>
@@ -290,8 +290,11 @@ export default async function Contacts({
                 const label = c.name || c.email || c.phone || "Contact";
                 const sub = c.name ? c.email || c.phone : c.email && c.phone ? c.phone : null;
                 return (
-                  <li key={c.id} className="flex items-center gap-3 py-2.5">
-                    <input type="checkbox" name="ids" value={c.id} aria-label={`Choose ${label}`} className="shrink-0" />
+                  <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 sm:flex-nowrap">
+                    {/* The padding makes a bigger tap area on phones; the negative margin keeps the row's layout. */}
+                    <label className="-m-3 flex shrink-0 cursor-pointer items-center p-3 sm:m-0 sm:p-0">
+                      <input type="checkbox" name="ids" value={c.id} aria-label={`Choose ${label}`} className="shrink-0" />
+                    </label>
                     <span className="min-w-0 flex-1">
                       <Link className="block truncate font-medium hover:underline" href={`${base}/contacts/${c.id}`}>
                         {label}
@@ -304,7 +307,7 @@ export default async function Contacts({
                       ))}
                       {c.tags.length > 3 ? <Badge>+{c.tags.length - 3}</Badge> : null}
                     </span>
-                    <span className="flex shrink-0 gap-1">
+                    <span className="flex shrink-0 basis-full flex-wrap gap-1 pl-7 sm:basis-auto sm:flex-nowrap sm:pl-0">
                       {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                       {c.channels.email?.reachable ? <Badge tone="success">Email</Badge> : null}
                       {c.channels.whatsapp?.reachable ? <Badge tone="success">WhatsApp</Badge> : null}

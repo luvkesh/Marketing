@@ -13,6 +13,7 @@ import {
   NOT_KEPT,
   ORIGIN_LABEL,
   VIEWABLE,
+  type AssetVersion,
   dayLabel,
   dimensions,
   isAudio,
@@ -157,10 +158,10 @@ export default async function AssetDetail({
               <thead className="border-b border-border text-left text-[13px] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Version</th>
-                  <th className="px-4 py-2 font-medium">How it was made</th>
-                  <th className="px-4 py-2 font-medium">File</th>
+                  <th className="hidden px-4 py-2 font-medium sm:table-cell">How it was made</th>
+                  <th className="hidden px-4 py-2 font-medium sm:table-cell">File</th>
                   <th className="px-4 py-2 font-medium">Checks</th>
-                  <th className="px-4 py-2 font-medium" />
+                  <th className="hidden px-4 py-2 font-medium sm:table-cell" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -179,19 +180,25 @@ export default async function AssetDetail({
                       <p className="text-[12px] text-fg-muted">
                         {dateTime(v.created_at, timeZone)}
                       </p>
+                      {/* On phones how it was made, the file and the download go here. */}
+                      <p className="text-[12px] text-fg-muted sm:hidden">
+                        {ORIGIN_LABEL[v.origin] ?? v.origin} · {v.detected_type ?? v.declared_type} · {formatBytes(v.size_bytes)}
+                        {dimensions(v) ? ` · ${dimensions(v)}` : ""}
+                      </p>
+                      <div className="sm:hidden">
+                        <Made version={v} />
+                      </div>
+                      {VIEWABLE.has(v.status) ? (
+                        <a className="text-[13px] text-accent hover:underline sm:hidden" href={`${base}/versions/${v.id}/file`}>
+                          Download
+                        </a>
+                      ) : null}
                     </td>
-                    <td className="px-4 py-2 align-top">
+                    <td className="hidden px-4 py-2 align-top sm:table-cell">
                       <Badge tone={v.origin === "uploaded" ? "neutral" : "info"}>{ORIGIN_LABEL[v.origin] ?? v.origin}</Badge>
-                      {v.origin === "uploaded" ? null : <p className="mt-1 max-w-xs text-[12px] text-fg-muted">{provenance(v)}</p>}
-                      {v.origin === "rendered"
-                        ? ((v.generation?.findings as { slot: string; rule: string }[] | undefined) ?? []).map((f) => (
-                            <p key={f.slot} className="text-[12px] text-warning">
-                              {f.slot}: {f.rule}
-                            </p>
-                          ))
-                        : null}
+                      <Made version={v} />
                     </td>
-                    <td className="px-4 py-2 align-top text-[12px] text-fg-muted">
+                    <td className="hidden px-4 py-2 align-top text-[12px] text-fg-muted sm:table-cell">
                       <p>{v.detected_type ?? v.declared_type}</p>
                       <p>
                         {formatBytes(v.size_bytes)}
@@ -226,7 +233,7 @@ export default async function AssetDetail({
                         </p>
                       ) : null}
                     </td>
-                    <td className="px-4 py-2 text-right align-top">
+                    <td className="hidden px-4 py-2 text-right align-top sm:table-cell">
                       {VIEWABLE.has(v.status) ? (
                         <a className="text-[13px] text-accent hover:underline" href={`${base}/versions/${v.id}/file`}>
                           Download
@@ -382,6 +389,22 @@ export default async function AssetDetail({
           ) : null}
         </div>
       </div>
+    </>
+  );
+}
+
+/** Where a version came from, and what the render checks found: in its column, and on phones under the version. */
+function Made({ version: v }: { version: AssetVersion }) {
+  return (
+    <>
+      {v.origin === "uploaded" ? null : <p className="mt-1 max-w-xs text-[12px] text-fg-muted">{provenance(v)}</p>}
+      {v.origin === "rendered"
+        ? ((v.generation?.findings as { slot: string; rule: string }[] | undefined) ?? []).map((f) => (
+            <p key={f.slot} className="text-[12px] text-warning">
+              {f.slot}: {f.rule}
+            </p>
+          ))
+        : null}
     </>
   );
 }

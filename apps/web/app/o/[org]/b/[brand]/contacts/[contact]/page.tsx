@@ -115,14 +115,14 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
         }
       />
 
-      <div role="region" aria-label="At a glance" className="mb-4 flex flex-wrap gap-3">
+      <div role="region" aria-label="At a glance" className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         {channels.map((ch) => {
           const r = reach(found.channels[ch]);
           return (
             <div key={ch} className="mos-glass-stat">
               <p className="glass-stat-label">{CHANNEL_LABEL[ch]}</p>
               <p className="mt-1.5" data-testid={`reach-${ch}`}>
-                <Badge tone={r.tone}>{r.label}</Badge>
+                <Badge tone={r.tone} wrap>{r.label}</Badge>
               </p>
             </div>
           );

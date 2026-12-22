@@ -20,7 +20,7 @@ import {
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import { dayLabel } from "@/lib/periods";
 
-import { Chip, type Marks, planOn, type Reschedule, useMoves } from "./chip";
+import { Chip, type Marks, MoveTo, planOn, type Reschedule, useMoves } from "./chip";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -122,7 +122,8 @@ export function useFilters() {
  * The month as a grid of days, each entry a chip with its channel's app-style tile. Dragging a
  * chip to another day moves the entry there at the same time (the change is kept in its
  * history, like an edit on its page, which is also the way to move one without a mouse). On a
- * phone the days show the tiles and the chosen day's entries are listed below the grid.
+ * phone, and on a touch phone turned sideways, the days show the tiles and the chosen day's
+ * entries are listed below the grid, each with a Move button (dragging needs a mouse).
  */
 export function MonthView({
   anchor,
@@ -145,7 +146,7 @@ export function MonthView({
   reschedule: Reschedule | null;
 }) {
   const month = anchor.slice(0, 7);
-  const { shown, dragProps, dropProps, line } = useMoves(entries, reschedule);
+  const { shown, dragProps, dropProps, line, moveTo } = useMoves(entries, reschedule);
   const filters = useFilters();
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -192,7 +193,7 @@ export function MonthView({
                       data-weekend={col > 4}
                       data-past={day < today}
                       data-picked={day === selected}
-                      className={`cal-cell relative h-16 p-0.5 align-top sm:h-32 sm:p-1.5 ${row > 0 ? "border-t" : ""} ${col > 0 ? "border-l" : ""}`}
+                      className={`cal-cell cal-cell-month relative align-top ${row > 0 ? "border-t" : ""} ${col > 0 ? "border-l" : ""}`}
                     >
                       {/* Phone: the whole day is one button that lists its entries below. */}
                       <button
@@ -200,16 +201,16 @@ export function MonthView({
                         onClick={() => setPicked(day)}
                         aria-label={`Show ${dayLabel(day)}${list.length ? `, ${count(list.length)}` : ""}`}
                         aria-pressed={day === selected}
-                        className="absolute inset-0 rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:hidden"
+                        className="cal-cell-pick absolute inset-0 rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                       />
-                      <div className="mb-1 flex items-center justify-center gap-1 sm:justify-end">
+                      <div className="cal-cell-head mb-1 flex items-center gap-1">
                         {reschedule ? (
                           <button
                             type="button"
                             onClick={() => planOn(day)}
                             aria-label={`Plan an entry on ${dayLabel(day)}`}
                             title="Plan an entry on this day"
-                            className="cal-add mr-auto hidden sm:inline-flex"
+                            className="cal-add mr-auto"
                           >
                             <Plus aria-hidden="true" className="size-3.5" />
                           </button>
@@ -220,18 +221,18 @@ export function MonthView({
                         </span>
                       </div>
                       {list.length > 0 ? (
-                        <div aria-hidden="true" className="flex flex-wrap items-center justify-center gap-[3px] sm:hidden">
+                        <div aria-hidden="true" className="cal-cell-dots flex-wrap items-center justify-center gap-[3px]">
                           {list.slice(0, shownInCell(list.length)).map((e) => (
                             <span key={e.id} className="cal-dot" data-status={e.status}>
                               <ChannelTile channel={e.channel} size={14} />
                             </span>
                           ))}
                           {list.length > 3 ? (
-                            <span className="text-[10px] leading-[14px] font-medium text-fg-muted">+{list.length - shownInCell(list.length)}</span>
+                            <span className="cal-cell-more">+{list.length - shownInCell(list.length)}</span>
                           ) : null}
                         </div>
                       ) : null}
-                      <ul className="hidden flex-col gap-[3px] sm:flex">
+                      <ul className="cal-cell-chips flex-col gap-[3px]">
                         {list.slice(0, visible).map((e) => (
                           <li key={e.id} className="min-w-0">
                             <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} now={now} {...dragProps(e)} />
@@ -256,7 +257,7 @@ export function MonthView({
 
       {line}
 
-      <section aria-label={`Entries on ${dayLabel(selected)}`} className="flex flex-col gap-2 sm:hidden">
+      <section aria-label={`Entries on ${dayLabel(selected)}`} className="cal-day-list flex-col gap-2">
         <h3 className="text-sm font-semibold">
           {dayHeading(selected)}
           {selected === today ? <span className="font-normal text-fg-muted"> · Today</span> : null}
@@ -264,8 +265,9 @@ export function MonthView({
         {selectedList.length === 0 ? <p className="text-[13px] text-fg-muted">Nothing planned</p> : null}
         <ul className="flex flex-col gap-1.5">
           {selectedList.map((e) => (
-            <li key={e.id} className="min-w-0">
+            <li key={e.id} className="flex min-w-0 flex-col">
               <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="row" now={now} />
+              {reschedule ? <MoveTo e={e} onMove={moveTo} /> : null}
             </li>
           ))}
         </ul>
@@ -273,7 +275,7 @@ export function MonthView({
           <button
             type="button"
             onClick={() => planOn(selected)}
-            className="inline-flex items-center gap-1 self-start rounded-full px-1 py-1 text-[13px] font-medium text-accent"
+            className="inline-flex min-h-11 items-center gap-1 self-start rounded-full px-1 py-1 text-[13px] font-medium text-accent"
           >
             <Plus aria-hidden="true" className="size-4" /> Plan an entry on this day
           </button>

@@ -252,7 +252,7 @@ function CampaignFields({ idPrefix, choices, c }: { idPrefix: string; choices: C
           ))}
         </Select>
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <Field id={id("start")} label="Starts">
           <Input id={id("start")} name="start_date" type="date" required defaultValue={c?.start_date} />
         </Field>

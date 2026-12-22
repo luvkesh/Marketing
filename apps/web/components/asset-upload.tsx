@@ -140,7 +140,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
         <Input id="upload-file" name="file" type="file" accept={IMAGE_TYPES.join(",")} required className="py-1.5" />
       </Field>
       <div>
-        <Button type="submit" disabled={!ready || step !== "idle"} aria-busy={!ready || undefined}>
+        <Button type="submit" disabled={!ready || step !== "idle"} aria-busy={!ready || step !== "idle" || undefined}>
           {!ready
             ? GETTING_READY
             : step === "uploading"

@@ -149,7 +149,7 @@ export function PostFromPicture({
         </InlineAlert>
       ) : null}
       <div>
-        <Button type="submit" size="sm" className="rounded-full" disabled={!ready || busy} aria-busy={!ready || undefined}>
+        <Button type="submit" size="sm" className="rounded-full" disabled={!ready || busy} aria-busy={!ready || busy || undefined}>
           {!ready ? GETTING_READY : busy ? "Planning…" : "Plan the post"}
         </Button>
       </div>

@@ -140,6 +140,13 @@ label.mp-tile {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+/* A phone: the paces as an even two-by-two grid, not four ragged pills. */
+@media (max-width: 639.98px) {
+  .mp-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .mp-pill {
   position: relative;
   display: flex;

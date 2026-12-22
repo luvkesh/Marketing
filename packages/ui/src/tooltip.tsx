@@ -32,6 +32,7 @@ export function TooltipTrigger(props: ComponentProps<typeof TooltipPrimitive.Tri
 export function TooltipContent({
   className,
   sideOffset = 6,
+  collisionPadding = 12,
   children,
   ...props
 }: ComponentProps<typeof TooltipPrimitive.Content>) {
@@ -40,8 +41,9 @@ export function TooltipContent({
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
-          "z-50 max-w-xs origin-(--radix-tooltip-content-transform-origin) rounded-xl bg-fg px-3 py-2 text-[13px] leading-snug text-surface shadow-md",
+          "z-50 max-w-[min(20rem,calc(100vw-1.5rem))] origin-(--radix-tooltip-content-transform-origin) rounded-xl bg-fg px-3 py-2 text-[13px] leading-snug text-surface shadow-md",
           "animate-in fade-in-0 zoom-in-95 duration-150",
           "data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1",
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",

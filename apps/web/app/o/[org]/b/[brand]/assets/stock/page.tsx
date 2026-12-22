@@ -226,7 +226,7 @@ function StockTile({
         )}
         {item.kind === "video" && length ? (
           <span className="absolute bottom-2 right-2">
-            <Badge tone="neutral">▶ {length}</Badge>
+            <Badge tone="neutral">Video · {length}</Badge>
           </span>
         ) : null}
       </div>

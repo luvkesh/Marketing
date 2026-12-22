@@ -33,6 +33,7 @@ import {
 } from "@/lib/create-box";
 import type { FormState } from "@/lib/form";
 import { fieldsOf } from "@/lib/form-fields";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { PromptBox } from "./prompt-box";
 
@@ -144,6 +145,7 @@ export function CreateBox({
   const [draftLink, setDraftLink] = useState("");
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(early.error ?? null);
   const [done, setDone] = useState<string | null>(early.ok ?? null);
   const [made, setMade] = useState<BoxState["made"]>(early.made);
@@ -354,7 +356,7 @@ export function CreateBox({
       />
 
       <div
-        className="mos-drop"
+        className="mos-dropzone"
         data-over={over ? "true" : "false"}
         data-testid="create-drop"
         onDragOver={(e) => {
@@ -565,7 +567,7 @@ export function CreateBox({
                   ))}
                 </Select>
               </Field>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field id="create-date" label="Day">
                   <Input id="create-date" name="date" type="date" defaultValue={day} />
                 </Field>
@@ -607,7 +609,11 @@ export function CreateBox({
         </InlineAlert>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={busy !== null || problem !== null || (make === "post" && goals.length === 0)}>
+        <Button
+          type="submit"
+          disabled={!hydrated || busy !== null || problem !== null || (make === "post" && goals.length === 0)}
+          aria-busy={!hydrated || busy !== null}
+        >
           {busy ?? (make === "post" ? "Make it for me" : make === "picture" ? "Make the picture" : "Make the video")}
         </Button>
         {chosen ? (

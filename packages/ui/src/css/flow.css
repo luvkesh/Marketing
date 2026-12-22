@@ -131,6 +131,7 @@
 .mos-flow-map {
   border-radius: 22px;
   overflow: hidden;
+  container-type: inline-size;
 }
 .mos-flow-head,
 .mos-flow-row > summary {
@@ -270,6 +271,26 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 13px;
+  }
+}
+
+/* A narrow map (Home's card on a phone, or the page on a 320-360px phone): the name column
+   would be a letter or two wide, so the name gets its own line above the eight dots. */
+@container (max-width: 26rem) {
+  .mos-flow-head,
+  .mos-flow-row > summary {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    row-gap: 0.4rem;
+  }
+  .mos-flow-head > span:first-child {
+    display: none;
+  }
+  .mos-flow-row .mos-flow-channel {
+    grid-column: 1 / -1;
+    max-width: 100%;
+  }
+  .mos-flow-row .mos-flow-logo {
+    display: grid;
   }
 }
 

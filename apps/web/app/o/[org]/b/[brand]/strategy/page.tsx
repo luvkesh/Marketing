@@ -165,7 +165,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
               Saved as a draft. To change an approved strategy, start its next version on it instead.
             </p>
             <ActionForm action={createStrategy.bind(null, org, brand)} submitLabel="Save draft" resetOnSuccess>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <Field id="period_start" label="From">
                   <Input id="period_start" name="period_start" type="date" required />
                 </Field>
@@ -229,8 +229,8 @@ function StrategyCard({
   return (
     <Card id={`strategy-${s.id}`} role="article" aria-label={`Version ${s.version}`} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className="font-medium">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 className="font-medium wrap-anywhere">
             <span className="text-fg-muted">Version {s.version} · </span>
             {s.title}
           </h3>
@@ -246,7 +246,7 @@ function StrategyCard({
         </div>
       </div>
       {s.review_note ? <p className="text-[13px]">Review note: {s.review_note}</p> : null}
-      <p className="max-w-prose whitespace-pre-line text-sm">{s.summary}</p>
+      <p className="max-w-prose whitespace-pre-line text-sm wrap-anywhere">{s.summary}</p>
       {s.pillars.length > 0 ? (
         <table className="w-full text-[13px]">
           <caption className="mb-1 text-left text-[13px] font-medium">

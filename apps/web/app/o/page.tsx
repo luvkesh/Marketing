@@ -35,7 +35,7 @@ export default async function Organizations({
         {live.length > 1 ? `${live.length} accounts signed in` : `Signed in as ${live[0]?.email ?? ""}`}
       </span>
       <button
-        className="rounded-full px-3 py-1.5 font-medium text-fg transition-colors duration-150 hover:bg-fg/5"
+        className="shrink-0 rounded-full px-3 py-1.5 font-medium whitespace-nowrap text-fg transition-colors duration-150 hover:bg-fg/5"
         type="submit"
       >
         {live.length > 1 ? "Sign out of all" : "Sign out"}
@@ -100,7 +100,7 @@ export default async function Organizations({
             </InlineAlert>
           </div>
         ) : null}
-        <div className={first ? "" : "grid items-start gap-5 md:grid-cols-2"}>
+        <div className={first ? "" : "grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2"}>
           {first ? null : (
             <section aria-labelledby="open-business" className="mos-liquid welcome-card p-3">
               <h2 id="open-business" className="px-3 pt-3 pb-2 text-[13px] font-medium text-fg-muted">
@@ -169,6 +169,7 @@ export default async function Organizations({
             </h2>
             <CreateOrganizationForm
               accounts={live.length > 1 ? live.map((a) => ({ slot: a.slot, email: a.email })) : []}
+              defaultSlot={(live.find((a) => a.businesses?.length === 0) ?? live[0])?.slot}
             />
           </section>
         </div>

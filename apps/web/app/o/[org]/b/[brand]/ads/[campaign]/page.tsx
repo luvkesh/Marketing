@@ -459,9 +459,11 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </h2>
           <ul className="flex flex-col gap-1 text-sm" data-testid="ad-checks">
             {c.checks.map((k) => (
-              <li key={k.code} className="flex flex-wrap items-center gap-2">
-                <Badge tone={k.passed ? "success" : "danger"}>{k.passed ? "Passes" : "Fails"}</Badge>
-                <span>{k.message}</span>
+              <li key={k.code} className="flex items-start gap-2">
+                <span className="shrink-0">
+                  <Badge tone={k.passed ? "success" : "danger"}>{k.passed ? "Passes" : "Fails"}</Badge>
+                </span>
+                <span className="min-w-0">{k.message}</span>
               </li>
             ))}
           </ul>

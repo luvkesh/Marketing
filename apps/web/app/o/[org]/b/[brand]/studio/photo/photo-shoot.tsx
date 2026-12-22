@@ -251,7 +251,7 @@ export function PhotoShoot({
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[26rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
       <form
         className="flex flex-col gap-6"
         action={earlyAction}
@@ -412,7 +412,7 @@ export function PhotoShoot({
             <Button
               type="submit"
               disabled={!ready || step !== null || chosen.size === 0}
-              aria-busy={!ready || undefined}
+              aria-busy={!ready || step !== null || undefined}
               className="rounded-full px-6 py-2.5 text-[15px]"
             >
               <Sparkles aria-hidden="true" className="mr-1.5 size-4" />

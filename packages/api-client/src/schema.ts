@@ -25180,7 +25180,9 @@ export interface components {
         };
         /**
          * PaceOut
-         * @description A straight-line forecast from what is used so far: never a measured number.
+         * @description A straight-line forecast from what is used so far: never a measured number. Money set
+         *     aside for days still to come (a running campaign's reservation up to its last day) is
+         *     counted once and not carried forward as a daily rate.
          */
         PaceOut: {
             /**
@@ -25191,7 +25193,7 @@ export interface components {
             classification: "forecast";
             /**
              * Daily Rate Minor
-             * @description Used so far for each day gone.
+             * @description Used so far for each day gone, without money set aside for days still to come. Null when there is no rate: nothing is used, or all of it is set aside for later days.
              */
             daily_rate_minor: number | null;
             /**

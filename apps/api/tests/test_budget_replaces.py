@@ -116,6 +116,40 @@ def test_a_reservation_kept_without_its_spend_counts_in_full() -> None:
     assert counted(legacy, entry(daily(day(15), day(31), 50, replaces=day(16)))) == 3_100 + 850
 
 
+def ahead(today: date, *rows: ledger.Entry) -> tuple[int, int]:
+    """What counts, and how much of it is set aside for days still to come."""
+    w = ledger.weigh(rows, MONTH, IST, today)
+    assert w.counted_minor == counted(*rows)  # knowing the day changes nothing that counts
+    return w.counted_minor, w.ahead_minor
+
+
+def test_a_running_campaigns_reservation_is_for_days_still_to_come() -> None:
+    # Launched on the 1st for the whole month: that day, all 3,100 is set aside for later.
+    assert ahead(day(1), entry(LAUNCH)) == (3_100, 3_100)
+    assert ahead(day(30), entry(LAUNCH)) == (3_100, 3_100)
+    # On its last day and after, none of it is.
+    assert ahead(day(31), entry(LAUNCH)) == (3_100, 0)
+    short = daily(day(1), day(10), 100)
+    assert ahead(day(9), entry(short)) == (1_000, 1_000)
+    assert ahead(day(10), entry(short)) == (1_000, 0)
+    # One that runs into February: January's part is gone once January is.
+    long = daily(day(20), date(2027, 2, 20), 100)
+    assert ahead(day(25), entry(long)) == (1_200, 1_200)
+    assert ahead(date(2027, 2, 5), entry(long)) == (1_200, 0)
+    # A reservation kept without its spend names no days, so none of it is for later.
+    assert ahead(day(1), ledger.Entry(0, "committed", True, 3_100, None, None)) == (3_100, 0)
+    # Without a day, nothing is said to lie ahead.
+    assert ledger.weigh([entry(LAUNCH)], MONTH, IST).ahead_minor == 0
+
+
+def test_a_replaced_budget_lies_ahead_only_up_to_the_day_it_stops_counting() -> None:
+    raise_ = daily(day(15), day(31), 150, replaces=day(16))  # 15 days at 100, 17 at 150
+    rows = (entry(LAUNCH), entry(raise_))
+    assert ahead(day(10), *rows) == (4_050, 4_050)
+    # After the 15th the old budget's days are gone; only the new one's lie ahead.
+    assert ahead(day(20), *rows) == (4_050, 17 * 150)
+
+
 @pytest.mark.parametrize(
     ("money", "message"),
     [

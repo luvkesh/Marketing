@@ -302,15 +302,21 @@ chapters:
   - id: apply
     title: { en: "Know where the brake is", hi: "जानिए, ब्रेक कहाँ है" }
     scenes:
-      - id: emergency
+      - id: find-the-brake
         type: app
-        caption: { en: "The emergency stop: bookmark it", hi: "इमरजेंसी स्टॉप: बुकमार्क कीजिए" }
         say:
           - en: One job for today, while everything is calm.
             hi: आज का एक काम, जब सब कुछ शांत है।
           - en: On the Pause page, open the emergency stop.
             hi: Pause पेज पर emergency stop खोलिए।
             speak: { hi: "पॉज़ पेज पर इमरजेंसी स्टॉप खोलिए।" }
+        steps:
+          - { do: zoom, target: { css: "p:has(> a:text-is('emergency stop'))" }, scale: 1.6, line: 0 }
+          - { do: click, target: { role: link, name: emergency stop }, line: 1 }
+      - id: emergency
+        type: app
+        caption: { en: "The emergency stop: bookmark it", hi: "इमरजेंसी स्टॉप: बुकमार्क कीजिए" }
+        say:
           - en: From here, anyone on your team can stop the whole organization, after confirming with their sign-in code.
             hi: यहाँ से आपकी टीम का कोई भी सदस्य पूरी कंपनी का काम रोक सकता है, अपने साइन-इन कोड से कन्फ़र्म करके।
           - en: Even Priya, who cannot pause from the Pause page.
@@ -319,13 +325,11 @@ chapters:
           - en: Bookmark it, and ask her to bookmark it too. A team should know where the brake is, before it ever needs it!
             hi: इसे बुकमार्क कीजिए, और प्रिया से भी करवाइए। ज़रूरत पड़ने से पहले ही टीम को पता होना चाहिए कि ब्रेक कहाँ है!
         steps:
-          - { do: zoom, target: { css: "p:has(> a:text-is('emergency stop'))" }, scale: 1.6, line: 0 }
-          - { do: click, target: { role: link, name: emergency stop }, line: 1 }
-          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.5, line: 1 }
-          - { do: ring, target: { role: button, name: Stop everything }, line: 2 }
-          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.75, line: 3 }
-          - { do: ring, target: { text: "Anyone in the team can use this" }, line: 3 }
-          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.5, line: 4 }
+          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { role: button, name: Stop everything }, line: 0 }
+          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.75, line: 1 }
+          - { do: ring, target: { text: "Anyone in the team can use this" }, line: 1 }
+          - { do: zoom, target: { text: "Anyone in the team can use this" }, scale: 1.5, line: 2 }
       - id: next
         type: motion
         motion:

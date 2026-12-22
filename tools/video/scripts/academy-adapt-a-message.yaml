@@ -67,7 +67,12 @@ chapters:
             hi: यानी कमज़ोर वर्ज़न भी, न होने से बेहतर है। अब सोचिए, ऐसा वर्ज़न जो घर जैसा लगे!
       - id: the-post
         type: app
-        route: /studio
+        setup:
+          - { do: goto, route: /studio }
+          - { do: click, target: { role: link, name: "Kerala in May, with the kids" } }
+          - { do: click, target: { role: link, name: "Version 1: Kerala in May, no hidden costs" } }
+          - { do: click, target: { role: link, name: "Facebook post, version 1" } }
+          - { do: wait, target: { css: "section:has(> h2:text-is('Text'))" } }
         caption: { en: "Studio: one approved post", hi: "Studio: एक मंज़ूर पोस्ट" }
         say:
           - en: Here is the job. In Studio, Sunrise Holidays has one approved Facebook post, written by Priya.
@@ -80,9 +85,7 @@ chapters:
           - en: So this post needs a Hindi version, with the same promise, the same price and the same date.
             hi: तो इस पोस्ट को हिंदी वर्ज़न चाहिए, उसी वादे, उसी दाम और उसी तारीख़ के साथ।
         steps:
-          - { do: click, target: { role: link, name: "Kerala in May, with the kids" }, line: 0 }
-          - { do: click, target: { role: link, name: "Version 1: Kerala in May, no hidden costs" }, line: 0 }
-          - { do: click, target: { role: link, name: "Facebook post, version 1" }, line: 0 }
+          - { do: ring, target: { text: Approved, exact: true, nth: 0 }, line: 0 }
           - { do: zoom, target: { css: "section:has(> h2:text-is('Text'))" }, scale: 1.7, line: 1 }
           - { do: ring, target: { css: "section:has(> h2:text-is('Text'))" }, line: 3 }
 

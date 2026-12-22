@@ -77,17 +77,21 @@ chapters:
             value: 12
             label: { en: "of the 40 have no known source", hi: "का कोई स्रोत पता नहीं (40 में से)" }
             accent: { en: no known source, hi: स्रोत पता नहीं }
-            line: 1
+            line: 3
             bars:
               - { label: { en: "Instagram link", hi: "इंस्टाग्राम लिंक" }, value: 14, text: { en: "14", hi: "14" }, line: 0 }
-              - { label: { en: "WhatsApp message", hi: "WhatsApp मैसेज" }, value: 9, text: { en: "9", hi: "9" }, line: 0 }
-              - { label: { en: "Google listing", hi: "गूगल लिस्टिंग" }, value: 5, text: { en: "5", hi: "5" }, line: 0 }
-              - { label: { en: "Unknown", hi: "पता नहीं" }, value: 12, text: { en: "12", hi: "12" }, best: true, line: 1 }
+              - { label: { en: "WhatsApp message", hi: "WhatsApp मैसेज" }, value: 9, text: { en: "9", hi: "9" }, line: 1 }
+              - { label: { en: "Google listing", hi: "गूगल लिस्टिंग" }, value: 5, text: { en: "5", hi: "5" }, line: 2 }
+              - { label: { en: "Unknown", hi: "पता नहीं" }, value: 12, text: { en: "12", hi: "12" }, best: true, line: 3 }
             source: "Example numbers"
         say:
-          - en: Here is an honest answer, in example numbers. Fourteen came through an Instagram link, nine wrote on WhatsApp, five came from the Google listing.
-            speak: { hi: "यह रहा एक ईमानदार जवाब, उदाहरण के आँकड़ों में। चौदह इंस्टाग्राम के लिंक से आईं, नौ ने व्हाट्सऐप पर लिखा, पाँच गूगल लिस्टिंग से आईं।" }
-            hi: यह रहा एक ईमानदार जवाब, उदाहरण के आँकड़ों में। चौदह इंस्टाग्राम के लिंक से आईं, नौ ने WhatsApp पर लिखा, पाँच गूगल लिस्टिंग से आईं।
+          - en: Here is an honest answer, in example numbers. Fourteen came through an Instagram link.
+            hi: यह रहा एक ईमानदार जवाब, उदाहरण के आँकड़ों में। चौदह इंस्टाग्राम के लिंक से आईं।
+          - en: Nine came as WhatsApp messages.
+            speak: { hi: "नौ ने व्हाट्सऐप पर लिखा।" }
+            hi: नौ ने WhatsApp पर लिखा।
+          - en: Five came from the Google listing.
+            hi: पाँच गूगल लिस्टिंग से आईं।
           - en: And twelve are unknown. Not zero, and not quietly handed to Instagram. That bar is the most useful one, because it shows you what to fix.
             hi: और बारह का पता नहीं। न शून्य, न चुपचाप इंस्टाग्राम के खाते में। यही बार सबसे काम का है, क्योंकि यही दिखाता है कि ठीक क्या करना है।
       - id: source-rule
@@ -216,9 +220,21 @@ chapters:
           - en: And if the AI ever reaches for a number it cannot prove? In AutoGrow X, you see this instead. My answer had a number I could not check against your data, so I did not show it.
             speak: { hi: "और अगर ए आई कभी ऐसा आँकड़ा दे दे जिसका सबूत ही नहीं? तब ऑटोग्रो एक्स में आपको जवाब की जगह यह दिखता है। मेरे जवाब में एक आँकड़ा था जिसे मैं आपके डेटा से जाँच नहीं सका, इसलिए मैंने उसे नहीं दिखाया।" }
             hi: और अगर AI कभी ऐसा आँकड़ा दे दे जिसका सबूत ही नहीं? तब AutoGrow X में आपको जवाब की जगह यह दिखता है। मेरे जवाब में एक आँकड़ा था जिसे मैं आपके डेटा से जाँच नहीं सका, इसलिए मैंने उसे नहीं दिखाया।
-          - en: A number no tool gave never reaches your screen. Hold every AI answer to that standard!
-            speak: { hi: "जो आँकड़ा किसी टूल ने नहीं दिया, वह आपकी स्क्रीन तक पहुँचता ही नहीं। हर ए आई के जवाब को इसी कसौटी पर परखिए!" }
-            hi: जो आँकड़ा किसी टूल ने नहीं दिया, वह आपकी स्क्रीन तक पहुँचता ही नहीं। हर AI के जवाब को इसी कसौटी पर परखिए!
+      - id: standard
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The standard to hold any AI to", hi: "हर AI के लिए कसौटी" }
+            lines:
+              - { text: { en: "No proof?", hi: "सबूत नहीं?" }, line: 0 }
+              - { text: { en: "Then no number.", hi: "तो आँकड़ा भी नहीं।" }, accent: { en: no number, hi: आँकड़ा भी नहीं }, line: 1 }
+        say:
+          - en: A number no tool gave never reaches your screen.
+            hi: जो आँकड़ा किसी टूल ने नहीं दिया, वह आपकी स्क्रीन तक पहुँचता ही नहीं।
+          - en: Hold every AI answer to that standard!
+            speak: { hi: "हर ए आई के जवाब को इसी कसौटी पर परखिए!" }
+            hi: हर AI के जवाब को इसी कसौटी पर परखिए!
       - id: checks
         type: motion
         motion:

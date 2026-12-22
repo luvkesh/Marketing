@@ -57,16 +57,19 @@ chapters:
             steps:
               - { icon: message-circle, title: { en: A customer asks, hi: ग्राहक पूछता है }, note: { en: "Why am I logged out?", hi: "मैं लॉग आउट क्यों हुआ?" }, line: 0 }
               - { icon: bot, title: { en: The AI support bot, hi: AI सपोर्ट बॉट }, note: { en: "One device per subscription", hi: "एक सब्सक्रिप्शन, एक डिवाइस" }, line: 1 }
-              - { icon: search, title: { en: The truth, hi: सच }, note: { en: "No such policy", hi: "ऐसी कोई पॉलिसी नहीं" }, line: 1 }
-              - { icon: receipt, title: { en: The cost, hi: क़ीमत }, note: { en: "An apology, and refunds", hi: "माफ़ी, और रिफ़ंड" }, best: true, line: 2 }
+              - { icon: search, title: { en: The truth, hi: सच }, note: { en: "No such policy", hi: "ऐसी कोई पॉलिसी नहीं" }, line: 2 }
+              - { icon: receipt, title: { en: The cost, hi: क़ीमत }, note: { en: "An apology, and refunds", hi: "माफ़ी, और रिफ़ंड" }, best: true, line: 3 }
             source: "eWeek, 22 April 2025"
         say:
           - en: Here is why that matters. In April 2025, users of Cursor, an AI coding tool, kept getting logged out. One of them asked support why.
             speak: { hi: "यह क्यों ज़रूरी है, सुनिए। अप्रैल 2025 में कर्सर नाम के एक ए आई कोडिंग टूल के यूज़र बार-बार लॉग आउट होने लगे। एक ने सपोर्ट से वजह पूछी।" }
             hi: यह क्यों ज़रूरी है, सुनिए। अप्रैल 2025 में Cursor नाम के एक AI कोडिंग टूल के यूज़र बार-बार लॉग आउट होने लगे। एक ने सपोर्ट से वजह पूछी।
-          - en: The answer came from Sam, an AI support bot. Cursor is designed to work with one device per subscription. That policy did not exist. The AI made it up.
-            speak: { hi: "जवाब सैम नाम के एक ए आई सपोर्ट बॉट ने दिया। कर्सर एक सब्सक्रिप्शन पर एक ही डिवाइस के लिए बना है। ऐसी कोई पॉलिसी थी ही नहीं। ए आई ने उसे अपनी तरफ़ से गढ़ लिया था।" }
-            hi: जवाब सैम नाम के एक AI सपोर्ट बॉट ने दिया। Cursor एक सब्सक्रिप्शन पर एक ही डिवाइस के लिए बना है। ऐसी कोई पॉलिसी थी ही नहीं। AI ने उसे अपनी तरफ़ से गढ़ लिया था।
+          - en: The answer came from Sam, an AI support bot. Cursor is designed to work with one device per subscription.
+            speak: { hi: "जवाब सैम नाम के एक ए आई सपोर्ट बॉट ने दिया। कर्सर एक सब्सक्रिप्शन पर एक ही डिवाइस के लिए बना है।" }
+            hi: जवाब सैम नाम के एक AI सपोर्ट बॉट ने दिया। Cursor एक सब्सक्रिप्शन पर एक ही डिवाइस के लिए बना है।
+          - en: That policy did not exist. The AI made it up.
+            speak: { hi: "ऐसी कोई पॉलिसी थी ही नहीं। ए आई ने उसे अपनी तरफ़ से गढ़ लिया था।" }
+            hi: ऐसी कोई पॉलिसी थी ही नहीं। AI ने उसे अपनी तरफ़ से गढ़ लिया था।
           - en: Customers threatened to cancel. The company apologised, and refunded the people affected.
             hi: ग्राहक सब्सक्रिप्शन रद्द करने की धमकी देने लगे। कंपनी को माफ़ी माँगनी पड़ी, और जिन पर असर पड़ा उनके पैसे लौटाने पड़े।
       - id: co-founder
@@ -84,6 +87,17 @@ chapters:
           - en: The co-founder had to answer in public. Hey! We have no such policy. This is an incorrect response from a front-line AI support bot.
             speak: { hi: "को-फ़ाउंडर को सबके सामने जवाब देना पड़ा। अरे! हमारी ऐसी कोई पॉलिसी नहीं है। यह एक फ़्रंट-लाइन ए आई सपोर्ट बॉट का ग़लत जवाब है।" }
             hi: को-फ़ाउंडर को सबके सामने जवाब देना पड़ा। अरे! हमारी ऐसी कोई पॉलिसी नहीं है। यह एक फ़्रंट-लाइन AI सपोर्ट बॉट का ग़लत जवाब है।
+      - id: your-promise
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Who keeps an AI's promise?", hi: "AI का वादा कौन निभाता है?" }
+            lines:
+              - { text: { en: "The airline paid for its chatbot's promise", hi: "एयरलाइन ने अपने चैटबॉट के वादे के पैसे चुकाए" }, small: true, line: 0 }
+              - { text: { en: "Every AI draft is", hi: "AI का हर ड्राफ़्ट" }, line: 1 }
+              - { text: { en: "your own promise.", hi: "आपका अपना वादा है।" }, accent: { en: your own promise, hi: आपका अपना वादा }, line: 1 }
+        say:
           - en: Remember the airline from the start of this course? It had to pay for a promise its chatbot made.
             hi: कोर्स की शुरुआत वाली एयरलाइन याद है? उसे अपने चैटबॉट के किए वादे के पैसे चुकाने पड़े थे।
           - en: So treat every AI draft as your own promise. Because the moment it is sent, it is!
@@ -110,6 +124,25 @@ chapters:
             hi: दूसरा, जवाब दीजिए, सिर्फ़ उन तथ्यों से जो आपके पास हैं। मीठे अंदाज़े से बेहतर है यह कहना कि मैं पता कर रहा हूँ।
           - en: Third, a next step. Who does what, and by when. That is what lets a worried parent sleep.
             hi: तीसरा, अगला क़दम। कौन, क्या करेगा, और कब तक। इसी से परेशान माँ-बाप चैन से सो पाते हैं।
+      - id: nice-draft
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "The draft that sounds lovely (example)", hi: "जो ड्राफ़्ट सुनने में अच्छा है (उदाहरण)" }
+            items:
+              - { icon: message-circle, text: { en: "“Don't worry, you are fully booked!”", hi: "“चिंता मत कीजिए, आपकी बुकिंग पक्की है!”" }, tone: dont, line: 0 }
+              - { icon: banknote-arrow-up, text: { en: "“We will refund you if anything goes wrong.”", hi: "“कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।”" }, tone: dont, line: 1 }
+              - { icon: search, text: { en: "Nobody checked the booking", hi: "बुकिंग किसी ने जाँची नहीं" }, accent: { en: Nobody checked, hi: किसी ने जाँची नहीं }, tone: dont, line: 2 }
+              - { icon: badge-check, text: { en: "Nobody approved a refund", hi: "रिफ़ंड किसी ने मंज़ूर नहीं किया" }, accent: { en: Nobody approved, hi: मंज़ूर नहीं किया }, tone: dont, line: 2 }
+        say:
+          - en: Two AI drafts for that family. The first sounds lovely. You are fully booked.
+            speak: { hi: "उस परिवार के लिए ए आई के दो ड्राफ़्ट। पहला सुनने में बहुत अच्छा है। आपकी बुकिंग पक्की है।" }
+            hi: उस परिवार के लिए AI के दो ड्राफ़्ट। पहला सुनने में बहुत अच्छा है। आपकी बुकिंग पक्की है।
+          - en: And we will refund you if anything goes wrong.
+            hi: और कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।
+          - en: But nobody checked the booking, and nobody approved a refund. That is the support bot's mistake, waiting to happen.
+            hi: पर बुकिंग किसी ने जाँची नहीं, और रिफ़ंड किसी ने मंज़ूर नहीं किया। यह वही सपोर्ट बॉट वाली ग़लती है, बस होने की देर है।
       - id: two-drafts
         type: motion
         motion:
@@ -125,17 +158,13 @@ chapters:
               label: { en: Helpful, hi: मददगार }
               text: { en: "“I'm sorry for the worry before an early flight. A teammate is checking your hotel booking now and will message you here by 9:30 tonight.”", hi: "“सुबह की फ़्लाइट से पहले यह चिंता, इसके लिए माफ़ी। हमारी टीम का एक साथी अभी आपकी होटल बुकिंग जाँच रहा है और आज रात 9:30 तक यहीं मैसेज करेगा।”" }
               accent: { en: "by 9:30 tonight", hi: "आज रात 9:30 तक" }
-              line: 2
-            verdict: { text: { en: "Acknowledge, say what is true, next step", hi: "समझिए, जो सच है वह कहिए, अगला क़दम" }, line: 2 }
+            verdict: { text: { en: "Acknowledge, say what is true, next step", hi: "समझिए, जो सच है वह कहिए, अगला क़दम" }, line: 1 }
             source: "Example drafts"
         say:
-          - en: Two AI drafts for that family. The first sounds lovely. You are fully booked, and we will refund you if anything goes wrong.
-            speak: { hi: "उस परिवार के लिए ए आई के दो ड्राफ़्ट। पहला सुनने में बहुत अच्छा है। आपकी बुकिंग पक्की है, और कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।" }
-            hi: उस परिवार के लिए AI के दो ड्राफ़्ट। पहला सुनने में बहुत अच्छा है। आपकी बुकिंग पक्की है, और कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।
-          - en: But nobody checked the booking, and nobody approved a refund. That is the support bot's mistake, waiting to happen.
-            hi: पर बुकिंग किसी ने जाँची नहीं, और रिफ़ंड किसी ने मंज़ूर नहीं किया। यह वही सपोर्ट बॉट वाली ग़लती है, बस होने की देर है।
-          - en: The second says sorry, says only what is true, and names a next step with a time.
-            hi: दूसरा माफ़ी माँगता है, सिर्फ़ वही कहता है जो सच है, और समय के साथ अगला क़दम बताता है।
+          - en: Now put the second one next to it. It says sorry, and it says only what is true. A teammate is checking the booking now.
+            hi: अब उसके बग़ल में दूसरा रखिए। वह माफ़ी माँगता है, और सिर्फ़ वही कहता है जो सच है। एक साथी अभी बुकिंग जाँच रहा है।
+          - en: And it names a next step, with a time. Nine thirty tonight.
+            hi: और वह अगला क़दम बताता है, समय के साथ। आज रात साढ़े नौ बजे।
 
   - id: direct
     title: { en: "Brief the reply, not just the words", hi: "सिर्फ़ शब्द नहीं, जवाब का ब्रीफ़" }
@@ -148,14 +177,19 @@ chapters:
             kicker: { en: "Brief the reply", hi: "जवाब का ब्रीफ़" }
             lines:
               - { text: { en: "Their message, in full.", hi: "उनका पूरा मैसेज।" }, line: 0 }
-              - { text: { en: "Your facts. Your next step.", hi: "आपके तथ्य। आपका अगला क़दम।" }, line: 0 }
-              - { text: { en: "No new promises.", hi: "कोई नया वादा नहीं।" }, accent: { en: "No new promises", hi: "कोई नया वादा नहीं" }, line: 1 }
+              - { text: { en: "Your facts.", hi: "आपके तथ्य।" }, line: 1 }
+              - { text: { en: "Your next step.", hi: "आपका अगला क़दम।" }, line: 2 }
+              - { text: { en: "No new promises.", hi: "कोई नया वादा नहीं।" }, accent: { en: "No new promises", hi: "कोई नया वादा नहीं" }, line: 3 }
         say:
-          - en: You get the second draft by asking for it. Give the AI the customer's message in full, and the facts you have. Here, only that the booking is being checked.
-            speak: { hi: "दूसरा ड्राफ़्ट माँगने से मिलता है। ए आई को ग्राहक का पूरा मैसेज दीजिए, और वे तथ्य जो आपके पास हैं। यहाँ बस इतना, कि बुकिंग जाँची जा रही है।" }
-            hi: दूसरा ड्राफ़्ट माँगने से मिलता है। AI को ग्राहक का पूरा मैसेज दीजिए, और वे तथ्य जो आपके पास हैं। यहाँ बस इतना, कि बुकिंग जाँची जा रही है।
-          - en: Name the next step, and who owns it. And forbid new promises. No refund, discount, price or date, unless you decide one.
-            hi: अगला क़दम बताइए, और यह कि वह किसकी ज़िम्मेदारी है। और नए वादों पर रोक लगाइए। न रिफ़ंड, न छूट, न दाम, न तारीख़, जब तक आप ख़ुद तय न करें।
+          - en: You get the second draft by asking for it. Give the AI the customer's message, in full.
+            speak: { hi: "दूसरा ड्राफ़्ट माँगने से मिलता है। ए आई को ग्राहक का पूरा मैसेज दीजिए।" }
+            hi: दूसरा ड्राफ़्ट माँगने से मिलता है। AI को ग्राहक का पूरा मैसेज दीजिए।
+          - en: Give it the facts you have. Here, only that the booking is being checked.
+            hi: वे तथ्य दीजिए जो आपके पास हैं। यहाँ बस इतना, कि बुकिंग जाँची जा रही है।
+          - en: Name the next step, and who owns it.
+            hi: अगला क़दम बताइए, और यह कि वह किसकी ज़िम्मेदारी है।
+          - en: And forbid new promises. No refund, discount, price or date, unless you decide one.
+            hi: और नए वादों पर रोक लगाइए। न रिफ़ंड, न छूट, न दाम, न तारीख़, जब तक आप ख़ुद तय न करें।
       - id: ai-rules
         type: app
         route: /community
@@ -213,9 +247,25 @@ chapters:
           - en: On WhatsApp, timing has a rule too. When a customer messages you, a twenty-four hour customer service window opens. Each new message from them resets it.
             speak: { hi: "व्हाट्सऐप पर समय का भी एक नियम है। ग्राहक आपको मैसेज करता है, तो चौबीस घंटे की कस्टमर सर्विस विंडो खुलती है। उसका हर नया मैसेज इसे फिर से चौबीस घंटे कर देता है।" }
             hi: WhatsApp पर समय का भी एक नियम है। ग्राहक आपको मैसेज करता है, तो चौबीस घंटे की कस्टमर सर्विस विंडो खुलती है। उसका हर नया मैसेज इसे फिर से चौबीस घंटे कर देता है।
-          - en: Only while it is open can a business send an ordinary reply. After that, only a pre-approved template gets through. A perfect draft sent too late is no reply at all.
+      - id: window-closes
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "What gets through, and when", hi: "क्या पहुँचता है, और कब" }
+            steps:
+              - { icon: message-circle, title: { en: "Window open", hi: "विंडो खुली है" }, note: { en: "Your ordinary reply", hi: "आपका आम जवाब" }, best: true, line: 0 }
+              - { icon: hourglass, title: { en: "After 24 hours", hi: "24 घंटे बाद" }, note: { en: "Only a pre-approved template", hi: "सिर्फ़ पहले से मंज़ूर टेम्पलेट" }, line: 1 }
+              - { icon: circle-pause, title: { en: "A perfect draft, too late", hi: "बढ़िया ड्राफ़्ट, पर देर से" }, note: { en: "No reply at all", hi: "जवाब है ही नहीं" }, line: 2 }
+            source: "Meta for Developers, WhatsApp Business Platform pricing"
+        say:
+          - en: Only while it is open can a business send an ordinary reply.
+            hi: बिज़नेस आम जवाब सिर्फ़ तभी भेज सकता है जब यह खुली हो।
+          - en: After that, only a pre-approved template gets through.
+            hi: उसके बाद सिर्फ़ पहले से मंज़ूर टेम्पलेट ही पहुँचता है।
+          - en: A perfect draft sent too late is no reply at all.
             say_as: { perfect: adjective }
-            hi: बिज़नेस आम जवाब सिर्फ़ तभी भेज सकता है जब यह खुली हो। उसके बाद सिर्फ़ पहले से मंज़ूर टेम्पलेट ही पहुँचता है। देर से भेजा गया बढ़िया ड्राफ़्ट, जवाब है ही नहीं।
+            hi: देर से भेजा गया बढ़िया ड्राफ़्ट, जवाब है ही नहीं।
       - id: reply-box
         type: app
         route: /community?status=new
@@ -255,7 +305,7 @@ chapters:
               - { from: them, text: { en: "Are we even booked??", hi: "हमारी बुकिंग हुई भी है या नहीं??" }, time: "20:47", line: 0 }
               - { from: us, text: { en: "I'm sorry for the worry before an early flight. A teammate is checking your hotel booking now and will message you here by 9:30 tonight.", hi: "सुबह की फ़्लाइट से पहले यह चिंता, इसके लिए माफ़ी। हमारी टीम का एक साथी अभी आपकी होटल बुकिंग जाँच रहा है और आज रात 9:30 तक यहीं मैसेज करेगा।" }, time: "20:49", line: 0 }
               - { from: us, text: { en: "Your hotel voucher is here. Have a lovely trip!", hi: "यह रहा आपका होटल वाउचर। यात्रा शुभ हो!" }, time: "21:12", line: 1 }
-              - { from: them, text: { en: "Got it. Thank you so much!", hi: "मिल गया। बहुत-बहुत धन्यवाद!" }, time: "21:15", line: 1 }
+              - { from: them, text: { en: "Got it. Thank you so much!", hi: "मिल गया। बहुत-बहुत धन्यवाद!" }, time: "21:15", line: 2 }
             callouts:
               - { icon: hourglass, text: { en: "Answered in two minutes", hi: "दो मिनट में जवाब" }, line: 0 }
               - { icon: badge-check, text: { en: "Then the promise was kept", hi: "फिर वादा निभाया गया" }, accent: { en: kept, hi: निभाया }, line: 1 }
@@ -263,8 +313,10 @@ chapters:
         say:
           - en: Back to the family. Here is the reply that went out, two minutes later, edited and sent by a person.
             hi: वापस उस परिवार पर। यह रहा वह जवाब जो दो मिनट बाद गया, जिसे एक इंसान ने सुधारा और भेजा।
-          - en: And then the next step really happened. The voucher arrived before nine thirty, and the thank you came back. A reply is only as good as the promise behind it.
-            hi: और फिर अगला क़दम सच में हुआ। वाउचर साढ़े नौ से पहले पहुँचा, और धन्यवाद वापस आया। जवाब उतना ही अच्छा है, जितना उसके पीछे का वादा।
+          - en: And then the next step really happened. The voucher arrived before nine thirty.
+            hi: और फिर अगला क़दम सच में हुआ। वाउचर साढ़े नौ से पहले पहुँचा।
+          - en: And the thank you came back. A reply is only as good as the promise behind it.
+            hi: और धन्यवाद वापस आया। जवाब उतना ही अच्छा है, जितना उसके पीछे का वादा।
       - id: teaser
         type: motion
         motion:

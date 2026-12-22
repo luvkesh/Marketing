@@ -240,6 +240,11 @@ type Asset = components["schemas"]["AssetOut"];
  */
 const WORKING_TAGS = new Set(["presenter", "video-maker", "voice-over"]);
 
+/** Whether a file with these tags is one the video maker keeps for itself, not one to post. */
+export function isWorkingFile(tags: readonly string[]): boolean {
+  return tags.some((t) => WORKING_TAGS.has(t));
+}
+
 /** Checked, licensed files of one kind, as choices for a plan (product pictures, music). */
 export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { versionId: string; title: string }[] {
   return assets
@@ -249,7 +254,7 @@ export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { 
         a.status === "active" &&
         a.current_version?.status === "stored" &&
         (a.licence_state === "valid" || a.licence_state === "expiring") &&
-        !a.tags.some((t) => WORKING_TAGS.has(t)),
+        !isWorkingFile(a.tags),
     )
     .map((a) => ({ versionId: a.current_version?.id ?? "", title: a.title }));
 }

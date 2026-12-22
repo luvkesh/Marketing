@@ -67,6 +67,18 @@ _CHECKS_FAILED: Final = {
 }
 
 
+_TRY_FAILED: Final = {
+    "content_to_write": "Your AI team could not finish writing the post last time. Ask it "
+    "again, or write it yourself from the brief.",
+    "post_to_write": "Your AI team could not finish the channel post last time.",
+}
+
+
+def _stopped(made: object | None) -> bool:
+    """Whether the newest request to a writer ended without a version to review."""
+    return getattr(made, "status", None) == "failed"
+
+
 @dataclass(frozen=True)
 class StartIn:
     calendar_entry_id: UUID
@@ -197,6 +209,12 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
         step = "have the channel post written"
         if needs_picture:
             waiting = _WAITING["post_needs_picture"]
+    # The AI team tried and could not go on (the writer's answer was refused, say): say so,
+    # or the post would silently be back where it was.
+    if stage.stage == "content_to_write" and _stopped(stage.production):
+        waiting = _TRY_FAILED["content_to_write"]
+    elif stage.stage == "post_to_write" and _stopped(stage.post_production):
+        waiting = _TRY_FAILED["post_to_write"] + (f" {waiting}" if waiting else "")
     checks_failed = False
     in_review = {
         "brief_review": ("content_brief", stage.brief),

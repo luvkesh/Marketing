@@ -233,6 +233,10 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
         assert str(made.requested_by) == post["started_by"]
         production_id = str(made.id)
     await stop(test_db, t, ContentProduction, production_id)
+    # The writer stopped without a version: the post says so instead of going quiet.
+    stopped = await shown(t, post)
+    assert stopped["stage"] == "content_to_write"
+    assert stopped["waiting"].startswith("Your AI team could not finish writing the post")
     master = await written(t, approved.json())
     assert (await move_master(t, "marketer", master, "in_qa")).status_code == 200
     assert (await shown(t, post))["stage"] == "content_review"
@@ -259,6 +263,7 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
             )
         )
         assert asked is not None
+        production_of_post = str(asked.id)
         assert [(x["channel"], x["format"], x["asset_version_ids"]) for x in asked.targets] == [
             ("instagram", "carousel", pictures)
         ]
@@ -279,6 +284,14 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
     assert problem(await t.call("marketer", "POST", f"/auto-posts/{post['id']}/proceed")) == (
         409,
         "waiting",
+    )
+    # The social writer stops without a post: the pictures are asked for again, with why.
+    await stop(test_db, t, AdaptationProduction, production_of_post)
+    again = await shown(t, post)
+    assert again["stage"] == "post_to_write"
+    assert again["waiting"] == (
+        "Your AI team could not finish the channel post last time. "
+        "Pick or make the picture for this post: your AI team then writes it."
     )
 
 

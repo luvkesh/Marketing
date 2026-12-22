@@ -27,6 +27,7 @@ import {
 import { dayLabel } from "@/lib/periods";
 import { can, roleIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
+import { isWorkingFile } from "@/lib/video-maker";
 
 import { assetVersionStatus, completeAssetUpload, startAssetUpload } from "../assets/actions";
 import {
@@ -96,7 +97,12 @@ export default async function Studio({ params }: { params: Promise<{ org: string
     inspirationPictures.filter((a) => a.current_version).map((a) => [a.id, a.current_version!.id]),
   );
   const usable = pictures.filter(
-    (a) => a.current_version && a.current_version.status === "stored" && !a.tags.includes(INSPIRATION_TAG),
+    (a) =>
+      a.current_version &&
+      a.current_version.status === "stored" &&
+      !a.tags.includes(INSPIRATION_TAG) &&
+      // A person's portrait or a video's working shots are not pictures for a post.
+      !isWorkingFile(a.tags),
   );
   const kept = new Set(inspirations.map((i) => i.caught_ref).filter(Boolean));
   const scouting = scout.latest !== null && ["requested", "scouting"].includes(scout.latest.status);

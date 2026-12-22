@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { ART } from "@/lib/art";
-import { FIX_ART, channelLabel, channelLogoKey, dropHref, fixBrand, fixHref } from "@/lib/drops";
+import { FIX_ART, channelLabel, channelLogoKey, dropHref, dropMark, dropNote, dropsHeading, fixBrand, fixHref } from "@/lib/drops";
 
 // The API's playbook of fixes (mos.reports.dips.PLAYBOOK): every fix it can suggest has an icon.
 const playbook = readFileSync(fileURLToPath(new URL("../../api/src/mos/reports/dips.py", import.meta.url)), "utf8");
@@ -51,5 +51,16 @@ describe("drops and fixes", () => {
     expect(channelLogoKey("website")).toBe("website");
     expect(fixBrand("whatsapp")).toBe("whatsapp");
     expect(fixBrand("email")).toBeNull();
+  });
+});
+
+describe("drop wording", () => {
+  it("says a cost that rose got worse, not that it dropped", () => {
+    expect(dropsHeading(1)).toBe("One number got worse");
+    expect(dropsHeading(3)).toBe("3 numbers got worse");
+    expect(dropNote({ severity: "drop", movement: "up" }, 7)).toBe("Worse than the 7 days before: it went up, and lower is better");
+    expect(dropNote({ severity: "big", movement: "down" }, 30)).toBe("Much worse than the 30 days before");
+    expect(dropMark("up")).toBe("↑");
+    expect(dropMark("down")).toBe("↓");
   });
 });

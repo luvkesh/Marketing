@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,7 +31,7 @@ vi.mock("@/lib/api", () => ({
   }),
 }));
 
-const KEY = "6f1c2a8e-3b4d-4e5f-9a6b-7c8d9e0f1a2b";
+const PRESS_ID = randomUUID();
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
   for (const [name, value] of Object.entries(fields)) data.set(name, value);
@@ -46,11 +47,11 @@ beforeEach(() => {
 
 describe("keyFor", () => {
   it("takes the page's UUID and says what it is for", () => {
-    expect(keyFor("reply", KEY)).toBe(`reply-${KEY}`);
-    expect(keyFor("reply", KEY.toUpperCase())).toBe(`reply-${KEY}`);
+    expect(keyFor("reply", PRESS_ID)).toBe(`reply-${PRESS_ID}`);
+    expect(keyFor("reply", PRESS_ID.toUpperCase())).toBe(`reply-${PRESS_ID}`);
   });
   it("refuses anything that is not a UUID", () => {
-    for (const bad of ["", "abc", `${KEY}x`, `x${KEY}`, "6f1c2a8e3b4d4e5f9a6b7c8d9e0f1a2b", undefined, null, 7]) {
+    for (const bad of ["", "abc", `${PRESS_ID}x`, `x${PRESS_ID}`, PRESS_ID.replaceAll("-", ""), undefined, null, 7]) {
       expect(keyFor("reply", bad)).toBeNull();
     }
   });
@@ -68,10 +69,10 @@ describe("sentProblem", () => {
 describe("a reply sent twice from the same page", () => {
   it("sends the page's key both times, and the second answer reads Already sent", async () => {
     const { replyToComment } = await import("@/app/o/[org]/b/[brand]/community/actions");
-    const first = await replyToComment("o", "b", "c", KEY, {}, form({ text: "Thanks!" }));
+    const first = await replyToComment("o", "b", "c", PRESS_ID, {}, form({ text: "Thanks!" }));
     status = 200; // the API found the first reply
-    const second = await replyToComment("o", "b", "c", KEY, {}, form({ text: "Thanks!" }));
-    expect(keys()).toEqual([`reply-${KEY}`, `reply-${KEY}`]);
+    const second = await replyToComment("o", "b", "c", PRESS_ID, {}, form({ text: "Thanks!" }));
+    expect(keys()).toEqual([`reply-${PRESS_ID}`, `reply-${PRESS_ID}`]);
     expect(first.ok).toMatch(/^Queued/);
     expect(second).toEqual({ ok: ALREADY_SENT });
   });
@@ -79,7 +80,7 @@ describe("a reply sent twice from the same page", () => {
   it("a key used for other words is the first reply, not an error", async () => {
     const { replyToReview } = await import("@/app/o/[org]/b/[brand]/reviews/actions");
     problem = { status: 409, code: "idempotency_conflict", title: "this key was used for another reply" };
-    expect(await replyToReview("o", "b", "r", KEY, {}, form({ text: "Changed words" }))).toEqual({ ok: ALREADY_SENT });
+    expect(await replyToReview("o", "b", "r", PRESS_ID, {}, form({ text: "Changed words" }))).toEqual({ ok: ALREADY_SENT });
   });
 
   it("sends nothing when the page gave no proper key", async () => {
@@ -95,17 +96,17 @@ describe("a reply sent twice from the same page", () => {
     const website = await import("@/app/o/[org]/b/[brand]/website/actions");
     const conversations = await import("@/app/o/[org]/b/[brand]/conversations/actions");
     const inbox = await import("@/app/o/[org]/b/[brand]/inbox/actions");
-    await inbox.replyFromInbox("o", "b", "review", "r", KEY, {}, form({ text: "Hi" }));
-    await studio.schedulePublication("o", "b", "a", "UTC", KEY, {}, form({}));
-    await studio.changePost("o", "b", "a", "p", "delete", KEY);
-    await listing.postUpdate("o", "b", "acc", KEY, {}, form({ summary: "Open late today" }));
-    await leads.sendToCrm("o", "b", KEY, {}, form({ account: "acc", min_score: "30" }));
-    await website.changeStep("o", "b", "s", "ch", "publish", KEY, {}, form({}));
-    await website.changeStep("o", "b", "s", "ch", "rollback", KEY, {}, form({}));
-    await website.connectVitals("o", "b", "s", KEY, {}, form({ platform: "simulated_web_vitals" }));
-    await conversations.approveDraft("o", "b", "d", KEY, {}, form({}));
+    await inbox.replyFromInbox("o", "b", "review", "r", PRESS_ID, {}, form({ text: "Hi" }));
+    await studio.schedulePublication("o", "b", "a", "UTC", PRESS_ID, {}, form({}));
+    await studio.changePost("o", "b", "a", "p", "delete", PRESS_ID);
+    await listing.postUpdate("o", "b", "acc", PRESS_ID, {}, form({ summary: "Open late today" }));
+    await leads.sendToCrm("o", "b", PRESS_ID, {}, form({ account: "acc", min_score: "30" }));
+    await website.changeStep("o", "b", "s", "ch", "publish", PRESS_ID, {}, form({}));
+    await website.changeStep("o", "b", "s", "ch", "rollback", PRESS_ID, {}, form({}));
+    await website.connectVitals("o", "b", "s", PRESS_ID, {}, form({ platform: "simulated_web_vitals" }));
+    await conversations.approveDraft("o", "b", "d", PRESS_ID, {}, form({}));
     expect(keys()).toEqual(
-      ["review-reply", "pub", "change", "listing", "crm", "site-publish", "site-rollback", "vitals", "approve"].map((w) => `${w}-${KEY}`),
+      ["review-reply", "pub", "change", "listing", "crm", "site-publish", "site-rollback", "vitals", "approve"].map((w) => `${w}-${PRESS_ID}`),
     );
   });
 });

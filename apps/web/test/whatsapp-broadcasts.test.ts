@@ -6,6 +6,7 @@ import {
   costLine,
   countedNote,
   deliveryParts,
+  metaError,
   outcomeOf,
   type BroadcastCost,
 } from "@/lib/whatsapp-broadcasts";
@@ -98,5 +99,17 @@ describe("whatsapp broadcasts", () => {
       tone: "danger",
       text: "Your controls stopped it: no INR budget",
     });
+  });
+
+  it("says Meta's errors in plain words, without the code", () => {
+    expect(metaError("(131049) This message was not delivered to maintain healthy ecosystem engagement.")).toBe(
+      "WhatsApp held it back: this person has had many business messages lately. Try again in a few days.",
+    );
+    expect(metaError("(132001) Template name does not exist in the translation")).toMatch(/could not find the template/);
+    expect(metaError("(999999) Something new")).toBe("Something new");
+    expect(metaError("(999999)")).toBe("WhatsApp could not deliver it.");
+    expect(metaError("Refused: rate limit")).toBe("Refused: rate limit");
+    expect(metaError(null)).toBeNull();
+    expect(metaError("")).toBeNull();
   });
 });

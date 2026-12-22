@@ -90,3 +90,24 @@ export function outcomeOf(b: Pick<Broadcast, "status" | "reason" | "recipient_co
     text: `Queued for ${count(b.recipient_count)} ${b.recipient_count === 1 ? "person" : "people"}. It goes out in batches.`,
   };
 }
+
+// Meta's common error codes on a message, in plain words (developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes).
+const META_ERRORS: Record<string, string> = {
+  "131049": "WhatsApp held it back: this person has had many business messages lately. Try again in a few days.",
+  "131050": "This person has stopped marketing messages from you on WhatsApp.",
+  "131026": "Could not be delivered: the number may not be on WhatsApp, or the app needs an update.",
+  "131009": "WhatsApp refused a value in the message. Check the template's fields.",
+  "132001": "WhatsApp could not find the template in this language.",
+  "132015": "WhatsApp paused the template because of its quality. Try again after it is active.",
+  "132016": "WhatsApp turned the template off because of its quality.",
+  "130472": "WhatsApp left this number out of a test it is running.",
+};
+
+/** What went wrong with a message, in plain words: Meta's "(131049) ..." without the code. */
+export function metaError(text: string | null | undefined): string | null {
+  if (!text) return null;
+  const match = /^\((\d+)\)\s*(.*)$/s.exec(text.trim());
+  if (!match) return text;
+  const [, code, rest] = match as unknown as [string, string, string];
+  return META_ERRORS[code] ?? (rest || "WhatsApp could not deliver it.");
+}

@@ -10,6 +10,7 @@ import { platformLabel } from "@/lib/integrations";
 import {
   broadcastLabel,
   CATEGORIES,
+  CATEGORY_HINT,
   LANGUAGES,
   languageLabel,
   NAME_PATTERN,
@@ -166,7 +167,7 @@ export default async function WhatsApp({
                   ))}
                 </Select>
               </Field>
-              <Field id="category" label="Message type" hint="Marketing for offers and news. The type sets what Meta charges.">
+              <Field id="category" label="Message type" hint={CATEGORY_HINT}>
                 <Select id="category" name="category" defaultValue="MARKETING">
                   {CATEGORIES.map((c) => (
                     <option key={c.code} value={c.code}>

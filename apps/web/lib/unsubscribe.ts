@@ -9,7 +9,18 @@ import { config } from "./config";
  * account here: the signed token in the link is all the API needs, and grants nothing but
  * reading whose address it is and unsubscribing it.
  */
-export type UnsubscribeState = Schemas["UnsubscribeOut"];
+export type UnsubscribeState = Schemas["UnsubscribeOut"] & { organization?: string };
+
+/**
+ * Who the stop covers, as the page names it: the suppression is the organization's, so
+ * "T4 Travel (Main)", or one name when they match. Empty when neither is known.
+ */
+export function senderName(found: Pick<UnsubscribeState, "brand" | "organization">): string {
+  const brand = found.brand.trim();
+  const org = (found.organization ?? "").trim();
+  if (!org || org === brand) return brand;
+  return brand ? `${org} (${brand})` : org;
+}
 
 /** The shape the API signs; anything else is not one of our links. */
 const TOKEN = /^[A-Za-z0-9_-]{10,100}$/;

@@ -29,6 +29,7 @@ from tests.test_email_campaigns import (
     twin,
     until_done,
 )
+from tests.test_email_events import sync_events
 from tests.test_publications import connect
 from tests.test_publish_engine import TOKENS
 
@@ -177,6 +178,16 @@ async def test_two_subject_lines_split_the_recipients_in_halves(
     assert found[1]["subject"] == "Rain, hills and 2,499 rupees"
     assert sum(v["recipients"] for v in found) == 5
     assert sum(v["sent"] for v in found) == 5
+    # Before the provider reports, its counts are unknown, not zero.
+    assert all(v[k] is None for v in found for k in ("delivered", "bounced", "complained"))
+    assert all(v["unsubscribed"] == 0 for v in found)
+
+    synced = await sync_events(t, account)
+    assert synced.status_code == 201, synced.text
+    found = (await t.call("viewer", "GET", f"/email-campaigns/{row['id']}/subjects")).json()
+    assert sum(v["delivered"] for v in found) == 5
+    assert sum(v["complained"] for v in found) == 1
+    assert all(v["bounced"] == 0 for v in found)
 
 
 async def test_one_subject_line_has_no_halves(t: Team, test_db: DbHandles) -> None:

@@ -8,7 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { inZone } from "@/lib/publishing";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import { formatMinor } from "@/lib/money";
 import {
@@ -17,6 +17,7 @@ import {
   countedNote,
   deliveryParts,
   IN_FLIGHT,
+  metaError,
   outcomeOf,
   SENDER_ROLES,
 } from "@/lib/whatsapp-broadcasts";
@@ -45,7 +46,7 @@ export default async function BroadcastPage({
 }) {
   const { org, brand, broadcast } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
+  const when = (iso: string | null | undefined) => (iso ? inZone(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/whatsapp/broadcasts/${broadcast}`;
   const client = await api(here);
@@ -77,6 +78,7 @@ export default async function BroadcastPage({
     : [null, []];
   const status = broadcastStatus(row.status);
   const flying = IN_FLIGHT.has(row.status);
+  const draft = row.status === "draft";
   const parts = deliveryParts(row.counts, row.delivery);
   return (
     <>
@@ -219,15 +221,19 @@ export default async function BroadcastPage({
         </Card>
       ) : null}
 
-      {flying && sender ? (
+      {(flying || draft) && sender ? (
         <Card className="mb-4">
           <ActionForm
-            action={cancelBroadcast.bind(null, org, brand, broadcast)}
-            submitLabel="Cancel broadcast"
+            action={cancelBroadcast.bind(null, org, brand, broadcast, draft)}
+            submitLabel={draft ? "Cancel this draft" : "Cancel broadcast"}
             pendingLabel="Cancelling…"
             variant="danger"
           >
-            <p className="text-[13px] text-fg-muted">People not reached yet are skipped. What went cannot be called back.</p>
+            <p className="text-[13px] text-fg-muted">
+              {draft
+                ? "Nothing has gone: the draft is marked cancelled and can no longer be sent."
+                : "People not reached yet are skipped. What went cannot be called back."}
+            </p>
           </ActionForm>
         </Card>
       ) : null}
@@ -268,7 +274,7 @@ export default async function BroadcastPage({
                           : ""}
                     </td>
                     <td className="px-3 py-2 text-[13px] text-fg-muted">
-                      {m.skip_reason ?? m.delivery_error ?? m.error ?? when(m.read_at ?? m.delivered_at ?? m.sent_at)}
+                      {m.skip_reason ?? metaError(m.delivery_error ?? m.error) ?? when(m.read_at ?? m.delivered_at ?? m.sent_at)}
                     </td>
                   </tr>
                 ))}

@@ -24,6 +24,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
+import { AdAccountFields } from "@/components/ad-account-fields";
 import { Art } from "@/components/art";
 import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -34,7 +35,6 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { platformLabel, platformLogo, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
-  AD_PLATFORMS,
   BUSINESS_MODELS,
   COUNTRIES,
   QUICK_GOALS,
@@ -672,40 +672,17 @@ export default async function Setup({
             <p className="text-sm text-fg-muted">No ad accounts yet. Skip this step if you don&apos;t run ads.</p>
           )}
           <ActionForm action={addAdAccount.bind(null, org, brand)} submitLabel="Add ad account" resetOnSuccess variant="secondary">
-            <PictureChoice
-              name="platform"
-              legend="Where you advertise"
-              defaultValue="meta_ads"
-              options={AD_PLATFORMS.map((p) => ({
-                value: p.key,
-                label: p.key === "meta_ads" ? "Facebook and Instagram" : "Google",
-                hint: p.key === "meta_ads" ? "Meta ads" : "Google Ads",
-                glow: p.key === "meta_ads" ? "blue" : "gold",
-                icon: <PlatformPicture platform={p.key} size={56} />,
-              }))}
+            <AdAccountFields
+              icons={{
+                meta_ads: <PlatformPicture platform="meta_ads" size={56} />,
+                google_ads: <PlatformPicture platform="google_ads" size={56} />,
+              }}
+              currencies={[...new Set(COUNTRIES.map((c) => c.currency))]}
+              currency={currency}
             />
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field id="ad_account_ref" label="Ad account ID" hint={AD_PLATFORMS.map((p) => p.account).join(" ")}>
-                <Input id="ad_account_ref" name="account_ref" required maxLength={40} placeholder="e.g. 123-456-7890" />
-              </Field>
-              <Field id="ad_manager_ref" label="Business or manager account ID (optional)" hint={AD_PLATFORMS.map((p) => p.manager).join(" ")}>
-                <Input id="ad_manager_ref" name="manager_ref" maxLength={40} />
-              </Field>
-              <Field id="ad_display_name" label="Name (optional)" hint="What you call it, e.g. Main ads account.">
-                <Input id="ad_display_name" name="display_name" maxLength={200} />
-              </Field>
-              <Field id="ad_currency" label="Currency the account pays in">
-                <Select id="ad_currency" name="currency" defaultValue={currency}>
-                  {[...new Set(COUNTRIES.map((c) => c.currency))].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </Select>
-              </Field>
-            </div>
           </ActionForm>
           <p className="text-[13px] text-fg-muted">
-            The accounts connect through Meta&apos;s and Google&apos;s own sign-in once this app&apos;s ads access is approved. That
-            approval is a one-time setup by whoever runs this app, not something you do. Spending limits are set on the{" "}
+            Approving this app&apos;s ads access is a one-time setup by whoever runs this app, not something you do. Spending limits are set on the{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/budgets`}>
               Budgets
             </Link>{" "}

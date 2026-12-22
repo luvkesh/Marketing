@@ -344,6 +344,13 @@ export default async function AiSearch({
         </section>
       ) : null}
 
+      {tab === "overview" && !latest ? (
+        // Before the first check the tab would be blank: say what will show here.
+        <p className="mb-6 text-[13px] text-fg-muted" data-testid="ais-overview-empty">
+          After the first check, what to fix first and where the answers come from show here.
+        </p>
+      ) : null}
+
       {tab === "fixes" && (!advice || advice.suggestions.length === 0) ? (
         <div className="ais-panel">
           <EmptyState title="Nothing to fix yet">Fixes show here after a check finds an answer that left you out.</EmptyState>

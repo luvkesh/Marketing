@@ -56,7 +56,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
     : [];
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
-  const window = defaultWindow(new Date());
+  const window = defaultWindow(new Date(), 30, zone);
   // The platform has no numbers for days still to come.
   const today = todayIn(zone);
   const offers = connectOffers(connectors);

@@ -1,11 +1,16 @@
+import { todayIn } from "./when";
+
 const iso = (d: Date): string => d.toISOString().slice(0, 10);
 
 /**
- * The last `days` complete days before `today` (UTC). Today is left out because
+ * The last `days` complete days before today in the business's time zone (as Money and
+ * "Your key numbers" count them): just after midnight in Kolkata it already ends on the
+ * day that just closed, not a day earlier as UTC would. Today is left out because
  * platforms keep revising the current day's numbers.
  */
-export function defaultWindow(today: Date, days = 30): { start: string; end: string } {
-  const end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 1));
+export function defaultWindow(now: Date, days = 30, timeZone = "UTC"): { start: string; end: string } {
+  const end = new Date(`${todayIn(timeZone, now)}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() - 1);
   const start = new Date(end);
   start.setUTCDate(end.getUTCDate() - (days - 1));
   return { start: iso(start), end: iso(end) };

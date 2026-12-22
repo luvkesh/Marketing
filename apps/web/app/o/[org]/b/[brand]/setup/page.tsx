@@ -208,7 +208,8 @@ export default async function Setup({
       steps={[
         ...STEPS.map((s) => ({
           key: s.key,
-          label: s.label,
+          // An optional step is not in the count beside the list, so it says so here.
+          label: s.optional ? `${s.label} (optional)` : s.label,
           href: `${base}?step=${s.key}`,
           state: stepState.get(s.key)?.done ? ("done" as const) : ("todo" as const),
           current: s.key === step,
@@ -924,7 +925,7 @@ export default async function Setup({
           <p className="text-[15px] text-fg-muted">
             {left === 0
               ? "Every step is done. Come back any time to change an answer."
-              : `${left} of ${setup.total} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`}
+              : `${left} of ${setup.total} short steps left, plus one optional. Each one saves as you go, so you can stop any time and pick up where you left off.`}
           </p>
         </header>
         {notAdded ? (

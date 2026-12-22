@@ -9,6 +9,7 @@ summary:
   en: "A new business and an old one need opposite plans, even for the same goal. Tell the AI planner your stage in a few plain rules, ask for only as much as you can check, and read every entry's goal, number and reason before you approve the month."
   hi: "नए और पुराने बिज़नेस को उलटी योजनाएँ चाहिए, लक्ष्य एक हो तब भी। AI प्लानर को कुछ सीधे नियमों में अपना दौर बताइए, उतना ही माँगिए जितना आप जाँच सकें, और महीने को मंज़ूरी देने से पहले हर एंट्री का लक्ष्य, आँकड़ा और वजह पढ़िए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-three-goals
 music: bright
 narrator: michael
@@ -150,22 +151,27 @@ chapters:
           - en: In AutoGrow X, open your goal, and press Plan a month for this goal. Plan my month opens, with thirty family bookings for May trips already picked.
             hi: AutoGrow X में अपना लक्ष्य खोलिए, और Plan a month for this goal दबाइए। Plan my month खुलता है, और मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग पहले से चुनी हुई है।
             speak: { hi: "ऑटोग्रो एक्स में अपना लक्ष्य खोलिए, और प्लान अ मंथ फ़ॉर दिस गोल दबाइए। प्लान माय मंथ खुलता है, और मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग पहले से चुनी हुई है।" }
-          - en: Then choose how much to post. Light is eight posts, about two a week. Daily is thirty. With two hours a week, Light is the honest choice.
-            hi: फिर चुनिए कि कितना पोस्ट करना है। Light यानी आठ पोस्ट, हफ़्ते में क़रीब दो। Daily यानी तीस। हफ़्ते में दो घंटे हों, तो Light ही ईमानदार चुनाव है।
-            speak: { hi: "फिर चुनिए कि कितना पोस्ट करना है। लाइट यानी आठ पोस्ट, हफ़्ते में क़रीब दो। डेली यानी तीस। हफ़्ते में दो घंटे हों, तो लाइट ही ईमानदार चुनाव है।" }
+          - en: Then choose how much to post. Light is eight posts, about two a week. Daily is thirty.
+            hi: फिर चुनिए कि कितना पोस्ट करना है। Light यानी आठ पोस्ट, हफ़्ते में क़रीब दो। Daily यानी तीस।
+            speak: { hi: "फिर चुनिए कि कितना पोस्ट करना है। लाइट यानी आठ पोस्ट, हफ़्ते में क़रीब दो। डेली यानी तीस।" }
+          - en: With two hours a week, Light is the honest choice.
+            hi: हफ़्ते में दो घंटे हों, तो Light ही ईमानदार चुनाव है।
+            speak: { hi: "हफ़्ते में दो घंटे हों, तो लाइट ही ईमानदार चुनाव है।" }
           - en: Your AI team then drafts the ideas, the strategy and every post, and you approve it all once. We stop before that button here.
             hi: फिर आपकी AI टीम आइडिया, रणनीति और हर पोस्ट का ड्राफ़्ट बनाती है, और आप सबको एक बार में मंज़ूरी देते हैं। यहाँ हम उस बटन से पहले रुकते हैं।
             speak: { hi: "फिर आपकी ए आई टीम आइडिया, रणनीति और हर पोस्ट का ड्राफ़्ट बनाती है, और आप सबको एक बार में मंज़ूरी देते हैं। यहाँ हम उस बटन से पहले रुकते हैं।" }
         steps:
           - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
           - { do: click, target: { role: link, name: Plan a month for this goal }, line: 0 }
-          - { do: ring, target: { text: "30 family bookings for May trips", exact: true }, line: 0 }
-          - { do: click, target: { role: radio, name: Light }, line: 1 }
-          - { do: ring, target: { text: "30 posts, one a day", exact: true }, line: 1 }
-          - { do: ring, target: { role: button, name: Plan my month }, line: 2 }
+          - { do: zoom, target: { css: "label.mp-tile:has-text('30 family bookings for May trips')" }, scale: 1.4, line: 0 }
+          - { do: ring, target: { css: "label.mp-tile:has-text('30 family bookings for May trips')" }, line: 0 }
+          - { do: hover, target: { css: "label.mp-pill:has-text('Light')" }, line: 1 }
+          - { do: hover, target: { css: "label.mp-pill:has-text('Daily')" }, line: 1 }
+          - { do: click, target: { role: radio, name: Light }, line: 2 }
+          - { do: ring, target: { role: button, name: Plan my month }, line: 3 }
       - id: rules
         type: app
-        route: /calendar/plans
+        route: /calendar
         caption: { en: "Monthly plans: your stage, in plain rules", hi: "Monthly plans: आपका दौर, सीधे नियमों में" }
         say:
           - en: For more control, open Calendar, then All monthly plans. Ask for only as many entries as you can check. Eight. Then the box that matters most. Rules for this month.
@@ -177,10 +183,11 @@ chapters:
             hi: सिर्फ़ Instagram और WhatsApp। और वह नियम जो Sunrise कभी नहीं तोड़ता। दस प्रतिशत से ज़्यादा छूट नहीं।
             speak: { hi: "सिर्फ़ इंस्टाग्राम और वॉट्सऐप। और वह नियम जो सनराइज़ कभी नहीं तोड़ता। दस प्रतिशत से ज़्यादा छूट नहीं।" }
         steps:
+          - { do: click, target: { role: link, name: All monthly plans }, line: 0 }
+          - { do: zoom, target: { label: How many entries }, scale: 1.6, line: 0 }
           - { do: type, target: { label: How many entries }, text: "8", line: 0 }
-          - { do: ring, target: { label: "Rules for this month (optional)" }, line: 0 }
-          - { do: type, target: { label: "Rules for this month (optional)" }, text: "We are 2 years old with few reviews: show real trips and real customer words.\nOnly Instagram and WhatsApp.\nNo discount above 10%.", line: 1 }
-          - { do: ring, target: { label: "Rules for this month (optional)" }, line: 2 }
+          - { do: type, target: { label: "Rules for this month (optional)" }, text: "We are 2 years old, with few reviews.\nShow real trips and customer words.\nOnly Instagram and WhatsApp.\nNo discount above 10%.", line: 1 }
+          - { do: hover, target: { text: "One per line, for example: No posts on Sundays." }, line: 2 }
       - id: plan-quote
         type: motion
         motion:

@@ -10,12 +10,14 @@ summary:
   en: "Your AI copywriter sat a test before it wrote a word for you. How a real marketing department splits the work, how to read each AI helper's job description and test record in AutoGrow X, and why the one who makes the work never gives it the final yes."
   hi: "आपके AI कॉपीराइटर ने आपके लिए एक शब्द लिखने से पहले टेस्ट दिया। असली मार्केटिंग विभाग काम कैसे बाँटता है, AutoGrow X में हर AI हेल्पर का काम और उसके टेस्ट का नतीजा कैसे पढ़ें, और बनाने वाला अपने काम को आख़िरी हाँ क्यों नहीं देता।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: demo-business
 music: bright
 narrator: michael
 icon: ai-team
 sources:
   - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "An Inquiry into the Nature and Causes of the Wealth of Nations, Book I, Chapter I: Of the Division of Labour (Adam Smith, 1776; Cannan edition, Econlib, read 22 Dec 2026)", url: "https://www.econlib.org/library/Smith/smWN.html?chapter_num=4" }
 
 chapters:
   - id: challenge
@@ -54,16 +56,37 @@ chapters:
           - en: Each card is one helper, with its job in one sentence.
             hi: हर कार्ड एक हेल्पर है, और उसका काम एक वाक्य में।
         steps:
+          - { do: zoom, target: { text: "Your marketing department, switched on." }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Your marketing department, switched on." }, line: 0 }
-          - { do: zoom, target: { text: AI helpers in use }, scale: 1.4, line: 1 }
+          - { do: zoom, target: { text: AI helpers in use }, scale: 1.6, line: 1 }
           - { do: ring, target: { text: AI helpers in use }, line: 1 }
           - { do: zoom, scale: 1 }
-          - { do: scroll, target: { text: Copywriter, exact: true } }
-          - { do: ring, target: { text: "Writes the main version of each piece" }, line: 2 }
+          - { do: scroll, target: { css: "li[aria-label='Copywriter']" }, line: 2 }
+          - { do: zoom, target: { css: "li[aria-label='Copywriter']" }, scale: 1.6, line: 2 }
 
   - id: concept
     title: { en: "How a department splits the work", hi: "विभाग काम कैसे बाँटता है" }
     scenes:
+      - id: pins
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Pins made in a day, by each worker", hi: "एक दिन में बनी पिनें, हर कारीगर के हिस्से" }
+            kind: bar
+            points:
+              - { x: { en: "Working alone", hi: "अकेले काम करके" }, y: 20, label: { en: "under 20", hi: "20 से कम" } }
+              - { x: { en: "Ten, splitting the job", hi: "दस लोग, काम बाँटकर" }, y: 4800, label: { en: "4,800", hi: "4,800" } }
+            highlight: { index: 1, text: { en: "240 times more", hi: "240 गुना ज़्यादा" }, line: 1 }
+            source: "Adam Smith, The Wealth of Nations, 1776"
+            line: 0
+        say:
+          - en: Back in seventeen seventy-six, the economist Adam Smith described a small pin factory. Working alone, he wrote, a man could not make twenty pins in a day.
+            hi: सन सत्रह सौ छिहत्तर में अर्थशास्त्री एडम स्मिथ ने पिन बनाने के एक छोटे कारख़ाने के बारे में लिखा। उनके मुताबिक़, अकेला कारीगर दिन भर में बीस पिनें भी नहीं बना सकता था।
+          - en: Ten men who split the job into steps made forty-eight thousand. Four thousand eight hundred each!
+            hi: पर दस कारीगरों ने काम को हिस्सों में बाँटा, तो एक दिन में अड़तालीस हज़ार पिनें बनीं। यानी हर एक के हिस्से चार हज़ार आठ सौ!
+          - en: A good marketing department works the same way. It splits one job into five.
+            hi: अच्छा मार्केटिंग विभाग भी यही करता है। एक काम को पाँच हिस्सों में बाँटता है।
       - id: work-flows
         type: motion
         motion:
@@ -77,9 +100,9 @@ chapters:
               - { icon: shield-check, title: { en: Quality checks, hi: क्वालिटी जाँच }, note: { en: "Reads every draft", hi: "हर ड्राफ़्ट पढ़ती है" }, line: 3 }
               - { icon: badge-check, title: { en: You, hi: आप }, note: { en: "The final yes", hi: "आख़िरी हाँ" }, best: true, line: 4 }
         say:
-          - en: A good marketing department splits one job into five. Someone plans. Here, the AI CMO turns your goals into work for the team.
-            hi: अच्छा मार्केटिंग विभाग एक काम को पाँच हिस्सों में बाँटता है। कोई योजना बनाता है। यहाँ AI CMO आपके लक्ष्यों को टीम के काम में बदलता है।
-            speak: { hi: "अच्छा मार्केटिंग विभाग एक काम को पाँच हिस्सों में बाँटता है। कोई योजना बनाता है। यहाँ ए आई सी एम ओ आपके लक्ष्यों को टीम के काम में बदलता है।" }
+          - en: Someone plans. Here, the AI CMO turns your goals into work for the team.
+            hi: कोई योजना बनाता है। यहाँ AI CMO आपके लक्ष्यों को टीम के काम में बदलता है।
+            speak: { hi: "कोई योजना बनाता है। यहाँ ए आई सी एम ओ आपके लक्ष्यों को टीम के काम में बदलता है।" }
           - en: Research finds what is worth saying. What customers search for, and what is coming up.
             hi: रिसर्च ढूँढती है कि कहने लायक क्या है। ग्राहक क्या खोजते हैं, और आगे क्या आने वाला है।
           - en: Content creation writes it, then reshapes it for each channel.
@@ -110,19 +133,19 @@ chapters:
             speak: { en: "[Priya](/pɹˈiə/) writes, you approve. The Copywriter writes, the Brand guardian checks, and a person approves. Hand over the making. Keep the judging!", hi: "प्रिया लिखती हैं, मंज़ूरी आप देते हैं। कॉपीराइटर लिखता है, ब्रैंड गार्डियन जाँचता है, और मंज़ूरी एक इंसान देता है। बनाना सौंपिए। परखना अपने पास रखिए!" }
 
   - id: direct
-    title: { en: "Read a helper like a job description", hi: "हेल्पर को नौकरी के विवरण की तरह पढ़िए" }
+    title: { en: "Read a helper like a job description", hi: "हेल्पर को जॉब डिस्क्रिप्शन की तरह पढ़िए" }
     scenes:
       - id: job-card
         type: app
         caption: { en: "Copywriter: what it does, and what it never asks for", hi: "Copywriter: क्या करता है, और क्या कभी नहीं माँगता" }
         say:
           - en: Now click a helper, and open What it does. Read it like a job description.
-            hi: अब किसी हेल्पर पर क्लिक कीजिए, और What it does खोलिए। इसे नौकरी के विवरण की तरह पढ़िए।
-            speak: { hi: "अब किसी हेल्पर पर क्लिक कीजिए, और व्हॉट इट डज़ खोलिए। इसे नौकरी के विवरण की तरह पढ़िए।" }
+            hi: अब किसी हेल्पर पर क्लिक कीजिए, और What it does खोलिए। इसे जॉब डिस्क्रिप्शन की तरह पढ़िए।
+            speak: { hi: "अब किसी हेल्पर पर क्लिक कीजिए, और व्हॉट इट डज़ खोलिए। इसे जॉब डिस्क्रिप्शन की तरह पढ़िए।" }
             say_as: { read: present }
-          - en: For any figure, price or promise, the Copywriter may use only the claims in your brief and your confirmed facts.
-            hi: किसी भी आँकड़े, दाम या वादे के लिए Copywriter सिर्फ़ आपके ब्रीफ़ के दावे और आपके पक्के तथ्य इस्तेमाल कर सकता है।
-            speak: { hi: "किसी भी आँकड़े, दाम या वादे के लिए कॉपीराइटर सिर्फ़ आपके ब्रीफ़ के दावे और आपके पक्के तथ्य इस्तेमाल कर सकता है।" }
+          - en: Its responsibilities are spelled out. For any figure, price or promise, the Copywriter may use only the claims in your brief and your confirmed facts.
+            hi: इसकी ज़िम्मेदारियाँ साफ़ लिखी हैं। किसी भी आँकड़े, दाम या वादे के लिए Copywriter सिर्फ़ आपके ब्रीफ़ के दावे और आपके पक्के तथ्य इस्तेमाल कर सकता है।
+            speak: { hi: "इसकी ज़िम्मेदारियाँ साफ़ लिखी हैं। किसी भी आँकड़े, दाम या वादे के लिए कॉपीराइटर सिर्फ़ आपके ब्रीफ़ के दावे और आपके पक्के तथ्य इस्तेमाल कर सकता है।" }
             say_as: { use: verb }
           - en: Look at Never asks for. Every action. It can write, but it cannot publish, send or spend.
             hi: Never asks for देखिए। Every action। यानी यह लिख सकता है, पर पब्लिश नहीं कर सकता, भेज नहीं सकता, ख़र्च नहीं कर सकता।
@@ -132,9 +155,10 @@ chapters:
         steps:
           - { do: click, target: { role: link, name: Copywriter, exact: true }, line: 0 }
           - { do: click, target: { role: tab, name: What it does }, line: 0 }
-          - { do: ring, target: { text: "Use only the claims the brief gives" }, line: 1 }
+          - { do: zoom, target: { text: "Use only the claims the brief gives" }, scale: 1.5, line: 1 }
+          - { do: ring, target: { css: "ul.list-disc:has-text('Use only the claims the brief gives')" }, line: 1 }
           - { do: ring, target: { text: "Every action", exact: true }, line: 2 }
-          - { do: ring, target: { text: "Unsure: A person (marketer)" }, line: 3 }
+          - { do: ring, target: { css: "ul:has(> li:has-text('Unsure:'))" }, line: 3 }
       - id: delegate-well
         type: motion
         motion:
@@ -180,6 +204,7 @@ chapters:
             speak: { hi: "यह कॉपीराइटर पास है। अगर किसी हेल्पर के पेज पर नॉट इवैल्युएटेड येट लिखा हो, तो उसका काम ज़्यादा ध्यान से जाँचिए।" }
         steps:
           - { do: click, target: { role: tab, name: Versions and tests }, line: 0 }
+          - { do: zoom, target: { text: "A version is used only after scoring at least 80%" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "A version is used only after scoring at least 80%" }, line: 0 }
           - { do: ring, target: { text: "Passed its tests" }, line: 1 }
       - id: honest
@@ -194,9 +219,11 @@ chapters:
             hi: और सबसे नीचे, Still done by people। सोशल पोस्ट, टेस्ट और कंट्रोल। यहाँ अभी कोई AI हेल्पर नहीं है।
             speak: { hi: "और सबसे नीचे, स्टिल डन बाय पीपल। सोशल पोस्ट, टेस्ट और कंट्रोल। यहाँ अभी कोई ए आई हेल्पर नहीं है।" }
         steps:
-          - { do: scroll, target: { text: Media buyer, exact: true } }
-          - { do: ring, target: { text: Draft, exact: true, nth: 0 }, line: 0 }
-          - { do: scroll, target: { text: Still done by people } }
+          - { do: scroll, target: { css: "li[aria-label='Media buyer']" } }
+          - { do: zoom, target: { css: "li[aria-label='Media buyer'] >> text=Draft" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { css: "li[aria-label='Media buyer'] >> text=Draft" }, line: 0 }
+          - { do: scroll, target: { text: Still done by people }, line: 1 }
+          - { do: zoom, target: { text: Still done by people }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: Still done by people }, line: 1 }
       - id: gate
         type: motion

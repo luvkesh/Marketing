@@ -39,12 +39,20 @@ GOAL_YEARS = 10
 class ObjectiveIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     category: Category
-    description: str | None = None
+    # As long as the form allows: the goal goes into agent context.
+    description: str | None = Field(default=None, max_length=2000)
     priority: int = Field(ge=1, le=5)
     timeframe_start: date
     timeframe_end: date
     constraints: list[Constraint] = []
     status: Literal["active", "paused", "achieved", "archived"] = "active"
+    expected_updated_at: datetime | None = Field(
+        default=None,
+        description=(
+            "On a change: the goal's updated_at as it was loaded. When the goal was saved "
+            "since, the change is refused with 409 version_conflict."
+        ),
+    )
 
     def check_timeframe(self, today: date | None = None) -> None:
         """The goal's period: it ends after it starts (422 ``invalid_period``, which has a
@@ -64,7 +72,7 @@ class ObjectiveIn(BaseModel):
 
     def to_fields(self) -> dict[str, Any]:
         """Column values: dates stay dates, constraints become plain JSON."""
-        fields = self.model_dump(exclude={"constraints"})
+        fields = self.model_dump(exclude={"constraints", "expected_updated_at"})
         fields["constraints"] = [c.model_dump() for c in self.constraints]
         return fields
 
@@ -74,7 +82,7 @@ Amount = Annotated[Decimal, Field(max_digits=20, decimal_places=6, allow_inf_nan
 
 
 class TargetIn(BaseModel):
-    kpi_key: str
+    kpi_key: str = Field(min_length=1, max_length=100)
     is_primary: bool = False
     baseline_value: Amount | None = None
     baseline_period_start: date | None = None
@@ -104,6 +112,7 @@ class ObjectiveOut(BaseModel):
     timeframe_end: date
     constraints: list[dict[str, Any]]
     status: str
+    updated_at: datetime
     targets: list[TargetOut] = []
     missing: list[str] = []
 
@@ -190,6 +199,7 @@ async def create_objective(body: ObjectiveIn, s: Write, maker: Maker) -> Objecti
         if await session.get(Brand, s.brand_id) is None:
             raise not_found("brand")
         obj = await crud.create_row(session, s.ctx, BusinessObjective, s.brand_id, body.to_fields())
+        await session.refresh(obj, ["updated_at"])
     return _out(obj, [])
 
 
@@ -200,7 +210,14 @@ async def put_objective(
     body.check_timeframe()
     async with tenant_session(s.ctx, maker) as session:
         obj = await crud.update_row(
-            session, s.ctx, BusinessObjective, s.brand_id, objective_id, body.to_fields()
+            session,
+            s.ctx,
+            BusinessObjective,
+            s.brand_id,
+            objective_id,
+            body.to_fields(),
+            expected_updated_at=body.expected_updated_at,
+            what="goal",
         )
         targets = (await svc.targets_for(session, [obj.id]))[obj.id]
     return _out(obj, targets)

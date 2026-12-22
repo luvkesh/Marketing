@@ -4,6 +4,7 @@ import type { Schemas } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { changedMeanwhile, expectedVersion } from "@/lib/edit-conflict";
 import { type FormState, csv, lines, optional, problemState } from "@/lib/form";
 
 type Profile = Schemas["CompanyProfileContent"];
@@ -40,10 +41,13 @@ export async function saveProfile(
     marketing_budget_summary: optional(form, "marketing_budget_summary"),
   };
   const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", {
-    ...params,
+    params: { ...params.params, query: { expected_version: expectedVersion(form) } },
     body: content,
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) {
+    const conflict = changedMeanwhile(result.error, "profile");
+    return conflict ? { error: conflict } : problemState(result.error);
+  }
   revalidatePath(path(org, brand));
   return {
     ok:

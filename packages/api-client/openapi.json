@@ -30642,6 +30642,7 @@
           "description": {
             "anyOf": [
               {
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -30649,6 +30650,19 @@
               }
             ],
             "title": "Description"
+          },
+          "expected_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "On a change: the goal's updated_at as it was loaded. When the goal was saved since, the change is refused with 409 version_conflict.",
+            "title": "Expected Updated At"
           },
           "name": {
             "maxLength": 200,
@@ -30761,6 +30775,11 @@
             "format": "date",
             "title": "Timeframe Start",
             "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
           }
         },
         "required": [
@@ -30772,7 +30791,8 @@
           "timeframe_start",
           "timeframe_end",
           "constraints",
-          "status"
+          "status",
+          "updated_at"
         ],
         "title": "ObjectiveOut",
         "type": "object"
@@ -60717,6 +60737,8 @@
             "type": "boolean"
           },
           "kpi_key": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Kpi Key",
             "type": "string"
           },
@@ -60821,6 +60843,8 @@
             "type": "boolean"
           },
           "kpi_key": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Kpi Key",
             "type": "string"
           },
@@ -84502,6 +84526,26 @@
               "title": "Brand Id",
               "type": "string"
             }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
+            }
           }
         ],
         "requestBody": {
@@ -96344,6 +96388,26 @@
               "title": "Brand Id",
               "type": "string"
             }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
+            }
           }
         ],
         "requestBody": {
@@ -107956,6 +108020,26 @@
               "format": "uuid",
               "title": "Brand Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
             }
           }
         ],

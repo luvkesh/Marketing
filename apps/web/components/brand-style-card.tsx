@@ -40,6 +40,7 @@ export function BrandStyleCard({
     >
       {canWrite ? (
         <ActionForm action={action} submitLabel="Save the style">
+          <input type="hidden" name="expected_version" value={out.profile_version ?? 0} />
           <PictureChoice
             name="tier"
             legend="Where does your brand sit?"

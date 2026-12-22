@@ -24325,6 +24325,11 @@ export interface components {
             constraints: components["schemas"]["Constraint"][];
             /** Description */
             description?: string | null;
+            /**
+             * Expected Updated At
+             * @description On a change: the goal's updated_at as it was loaded. When the goal was saved since, the change is refused with 409 version_conflict.
+             */
+            expected_updated_at?: string | null;
             /** Name */
             name: string;
             /** Priority */
@@ -24387,6 +24392,11 @@ export interface components {
              * Format: date
              */
             timeframe_start: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** ObservationIn */
         ObservationIn: {
@@ -47153,7 +47163,10 @@ export interface operations {
     };
     put_guideline_api_v1_orgs__org_id__brands__brand_id__guidelines__section__put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since. */
+                expected_version?: number | null;
+            };
             header?: never;
             path: {
                 section: string;
@@ -52699,7 +52712,10 @@ export interface operations {
     };
     put_profile_api_v1_orgs__org_id__brands__brand_id__profile_put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since. */
+                expected_version?: number | null;
+            };
             header?: never;
             path: {
                 org_id: string;
@@ -57951,7 +57967,10 @@ export interface operations {
     };
     put_style_api_v1_orgs__org_id__brands__brand_id__style_put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since. */
+                expected_version?: number | null;
+            };
             header?: never;
             path: {
                 org_id: string;

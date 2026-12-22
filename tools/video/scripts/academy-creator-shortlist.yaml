@@ -180,6 +180,7 @@ chapters:
             speak: { hi: "अब ए आई से वह काम लीजिए जिसमें वह अच्छा है। आस्क खोलिए, और पूछिए कि पैसे देने से पहले कौन-सा सबूत माँगना चाहिए।" }
             say_as: { use: verb }
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Before I pay a creator, what proof should I ask them for? My customers are parents in Pune and Mumbai." }
       - id: answer
         type: motion

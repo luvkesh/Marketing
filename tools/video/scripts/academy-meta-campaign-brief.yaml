@@ -189,6 +189,7 @@ chapters:
             hi: इसे Ask पर लिखिए, अपने शब्दों में।
             speak: { hi: "इसे आस्क पर लिखिए, अपने शब्दों में।" }
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Result: 30 family bookings for May trips by 15 April. Who: parents in Pune and Mumbai, 28 to 50. Money: Rs 35,000 over 28 days on Meta. Which aim fits, which number judges it, and what is the idea in one sentence?" }
       - id: answer
         type: motion
@@ -276,8 +277,11 @@ chapters:
           # Scrolls down first, so the part that opens has room in the window.
           - { do: scroll, target: { label: "Why" }, line: 0 }
           - { do: click, target: { text: "Who sees the ads", exact: true }, line: 0 }
+          - { do: zoom, target: { text: "Pick a state or a city instead of all of India to promote locally.", exact: false }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Pick a state or a city instead of all of India to promote locally.", exact: false }, line: 0 }
-          - { do: scroll, target: { label: "Number that judges it" }, line: 1 }
+          # To the field above it, so its label is not under the top bar.
+          - { do: scroll, target: { label: "Name", exact: true }, line: 1 }
+          - { do: zoom, target: { label: "Number that judges it" }, scale: 1.4, line: 1 }
           - { do: ring, target: { label: "Number that judges it" }, line: 1 }
 
   - id: apply
@@ -295,6 +299,7 @@ chapters:
             hi: ब्योरा खोलिए। मुंबई और पुणे, उम्र अट्ठाईस से पचास, रोज़ एक हज़ार रुपये, और परख हर क्लिक की क़ीमत से।
         steps:
           - { do: click, target: { role: link, name: "May family holidays", exact: true }, line: 0 }
+          - { do: zoom, target: { text: "facebook post:", exact: false }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "facebook post:", exact: false }, line: 0 }
           - { do: click, target: { text: "Show details" }, line: 1 }
           - { do: ring, target: { text: "ages 28 to 50", exact: false, nth: 0 }, line: 1 }

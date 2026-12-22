@@ -165,7 +165,9 @@ chapters:
           - en: The assistant explains its terms and takes you to the right page. Nothing is done until you confirm it.
             hi: असिस्टेंट अपने शब्द समझाता है और आपको सही पेज पर ले जाता है। आपकी हाँ के बिना कुछ नहीं किया जाता।
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5, line: 0 }
           - { do: type, target: { label: "Message the assistant" }, text: "Goal: 30 family bookings for May trips by 15 April, from parents in Pune and Mumbai. Rs 15,000 in total for Google. Which one campaign type fits, why, and which number should judge it?", line: 0 }
+          - { do: zoom, target: { text: "Nothing is done until you confirm it", exact: false }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "Nothing is done until you confirm it", exact: false }, line: 1 }
       - id: answer
         type: motion

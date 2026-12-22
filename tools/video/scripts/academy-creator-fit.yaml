@@ -163,6 +163,7 @@ chapters:
             speak: { en: "Type the brief the way you would say it to [Priya](/pɹˈiə/)." }
         steps:
           - { do: ring, target: { text: "Nothing happens until you confirm", exact: false }, line: 0 }
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5, line: 1 }
           - { do: type, target: { label: "Message the assistant" }, text: "Goal: 30 family bookings for May trips by 15 April. Customers: parents in Pune and Mumbai planning the summer school holidays. What kind of creator do they trust, which topics do they follow, and what proof should I ask a creator for?", line: 1 }
       - id: answer
         type: motion

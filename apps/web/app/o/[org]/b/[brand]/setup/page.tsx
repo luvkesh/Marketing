@@ -49,9 +49,8 @@ import {
   logoSourcesOf,
   nextStep,
   previousStep,
-  progressOf,
+  setupProgress,
   stepOf,
-  stepsLeft,
 } from "@/lib/onboarding";
 import {
   CHANNEL_PICKS,
@@ -64,7 +63,8 @@ import {
   filledBy,
   flagOf,
   instagramPrefill,
-  spendStops,
+  readingStart,
+  spendChoice,
   suggestedGoals,
 } from "@/lib/setup-prefill";
 import { readFailure, readProgress, scanState } from "@/lib/website-scan";
@@ -181,10 +181,15 @@ export default async function Setup({
   // "Use a different address" on the reading screen opens the form again.
   const editing = step === "start" && query.edit === "1";
   if (waiting && state === "ready" && !aiWriting) redirect(`${base}?step=business`);
-  const found = scan && scan.status === "scanned" ? scan.found : null;
+  // A scan of a site that is no longer the business's website fills in nothing.
+  const site = profile?.content.website ?? null;
+  const found = scan && scan.status === "scanned" && (!site || scan.domain === site) ? scan.found : null;
 
-  const progress = progressOf({ profile, objectives, competitors, adAccounts, accounts, scan });
-  const left = stepsLeft(progress);
+  const setup = setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan });
+  // "/setup" with no step picks up where the person left off: the first step not done, else the summary.
+  if (query.step === undefined && setup.next !== "start") redirect(`${base}?step=${setup.next}`);
+  const left = setup.left;
+  const stepState = new Map(setup.steps.map((s) => [s.key, s]));
   const info = STEPS.find((s) => s.key === step);
   const rail = (
     <StepRail
@@ -195,7 +200,7 @@ export default async function Setup({
           key: s.key,
           label: s.label,
           href: `${base}?step=${s.key}`,
-          state: progress[s.key] ? ("done" as const) : ("todo" as const),
+          state: stepState.get(s.key)?.done ? ("done" as const) : ("todo" as const),
           current: s.key === step,
           art: <Art name={STEP_ART[s.key] ?? "sparkles"} size={20} small eager />,
         })),
@@ -211,18 +216,16 @@ export default async function Setup({
   };
   // The main market's currency: the first of the business's countries in the step's own order.
   const currency = COUNTRIES.find((c) => prefill.countries.value.includes(c.code))?.currency ?? "INR";
-  const stops = spendStops(currency);
-  const savedSpend = profile?.content.marketing_budget_summary ?? "";
-  const spendAt = Math.max(
-    stops.findIndex((s) => s.value === savedSpend),
-    0,
-  );
+  const { stops, index: spendAt } = spendChoice(currency, profile?.content.marketing_budget_summary);
 
   let body: ReactNode;
-  if (step === "start" && !editing && (waiting || (state === "reading" && !progress.business))) {
+  if (step === "start" && !editing && (waiting || (state === "reading" && !stepState.get("business")?.done))) {
     // Reading the website: the orbit spins while each part of the scan ticks off.
     const reading = state === "reading" && read?.status !== "read";
     const scanning = state === "reading" && read?.status === "read";
+    // Nothing is ticked until a page came back; an unreachable site is retried for minutes, and the screen says so.
+    const reached = readingStart(read, new Date());
+    const where = read?.domain ?? profile?.content.website ?? "your website";
     body =
       state === "failed" || state === "unreadable" ? (
         <QuestionCard title="We couldn't read your website" art={<Art name="globe" size={72} eager />} stacked>
@@ -247,8 +250,12 @@ export default async function Setup({
         </QuestionCard>
       ) : (
         <QuestionCard
-          title={`Reading ${read?.domain ?? profile?.content.website ?? "your website"}`}
-          hint="Your AI team is reading your pages and filling in your setup. This takes a minute or two."
+          title={`Reading ${where}`}
+          hint={
+            reached.slow
+              ? `Still trying to reach ${where}. A site that is slow to answer can take several minutes. You don't need to wait: carry on and we'll fill in what we find.`
+              : "Your AI team is reading your pages and filling in your setup. This usually takes a minute or two."
+          }
           stacked
           aria-live="polite"
         >
@@ -257,8 +264,13 @@ export default async function Setup({
             <ScanChecklist
               label="What your AI team is doing"
               items={[
-                { label: "Found your website", state: "done" },
-                { label: read ? readProgress(read) : "Looking for your pages", state: reading ? "working" : "done" },
+                reached.found
+                  ? { label: "Found your website", state: "done" }
+                  : { label: reached.slow ? `Still trying to reach ${where}` : `Reaching ${where}`, state: "working" },
+                {
+                  label: read ? readProgress(read) : "Looking for your pages",
+                  state: !reached.found ? "waiting" : reading ? "working" : "done",
+                },
                 { label: "Picking out your name, colours, logo and products", state: scanning ? "working" : reading ? "waiting" : "done" },
                 { label: "Filling in your answers", state: aiWriting && state === "ready" ? "working" : "waiting" },
               ]}
@@ -316,7 +328,8 @@ export default async function Setup({
                 <input name="instagram" placeholder="yourinstagram" defaultValue={instagram.value} maxLength={100} autoComplete="off" />
               </label>
               <label className="mos-chip self-start">
-                <input type="checkbox" name="confirm_website" defaultChecked={Boolean(profile?.content.website)} />
+                {/* Never ticked for the person: a changed address needs a fresh yes. The saved site was confirmed already. */}
+                <input type="checkbox" name="confirm_website" />
                 <span aria-hidden="true" className="mos-chip-box" />
                 This is our own website, and the AI may read it
               </label>
@@ -420,7 +433,15 @@ export default async function Setup({
 
         <QuestionCard
           title="Where are your customers?"
-          hint="Other countries, and removing one, are on the Products page."
+          hint={
+            <>
+              Add other countries, or stop selling in one, on{" "}
+              <Link className="text-accent hover:underline" href={`${brandBase}/languages`}>
+                Languages and markets
+              </Link>
+              .
+            </>
+          }
           art={<Art name="globe" size={72} />}
           badge={badge(prefill.countries)}
         >
@@ -483,7 +504,7 @@ export default async function Setup({
     body = (
       <div className="flex flex-col gap-6">
         <QuestionCard title="Your look" hint={info?.intro} art={<Art name="palette" size={72} eager />} stacked>
-          <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} />
+          <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} website={profile?.content.website} />
         </QuestionCard>
         <ContinueBar base={base} step="website" hint={HINT.website} />
       </div>
@@ -527,13 +548,40 @@ export default async function Setup({
             multiple
             round
             defaultValue={[...objectives.map((o) => o.name), ...suggested]}
-            options={QUICK_GOALS.map((g) => ({
-              value: g.name,
-              label: g.name,
-              icon: <Art name={GOAL_ART[g.name] ?? "sparkles"} size={64} />,
-              disabled: objectives.some((o) => o.name.toLowerCase() === g.name.toLowerCase()),
-            }))}
+            options={QUICK_GOALS.map((g) => {
+              const saved = objectives.some((o) => o.name.toLowerCase() === g.name.toLowerCase());
+              return {
+                value: g.name,
+                label: g.name,
+                icon: <Art name={GOAL_ART[g.name] ?? "sparkles"} size={64} />,
+                disabled: saved,
+                badge: saved ? <Badge tone="success">Saved</Badge> : undefined,
+              };
+            })}
           />
+          {objectives.some((o) => !QUICK_GOALS.some((g) => g.name.toLowerCase() === o.name.toLowerCase())) ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-[13px] font-medium">Your own goals, saved</p>
+              <ul className="mos-chips" aria-label="Your own goals">
+                {objectives
+                  .filter((o) => !QUICK_GOALS.some((g) => g.name.toLowerCase() === o.name.toLowerCase()))
+                  .map((o) => (
+                    <li key={o.id} className="mos-chip" data-on="">
+                      {o.name}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : null}
+          {objectives.length ? (
+            <p className="text-[13px] text-fg-muted">
+              Saved goals are changed or removed on the{" "}
+              <Link className="text-accent hover:underline" href={`${brandBase}/objectives`}>
+                Goals
+              </Link>{" "}
+              page.
+            </p>
+          ) : null}
         </QuestionCard>
         <QuestionCard title="Something more specific?" hint="Optional. Exact targets can wait." art={<Art name="lightbulb" size={72} />}>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
@@ -604,12 +652,18 @@ export default async function Setup({
                 <li key={c.id} className="flex items-center gap-3 py-3">
                   <SiteLogo sources={logoSourcesOf(c.domains[0], competitorLogoPath(org, brand, c.id))} fallback={<Art name="binoculars" size={40} />} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{c.name}</p>
+                    <p className="truncate font-semibold" title={c.name}>
+                      {c.name}
+                    </p>
                     <p className="truncate text-[13px] text-fg-muted">
                       {[...c.domains, ...(c.social_handles.instagram ? [`Instagram @${c.social_handles.instagram}`] : [])].join(" · ") ||
                         "No website given"}
                     </p>
+                    {c.notes ? <p className="line-clamp-2 text-[13px] text-fg-muted">{c.notes}</p> : null}
                   </div>
+                  <Link className="text-sm font-medium text-accent hover:underline" href={`${brandBase}/competitors`}>
+                    Change
+                  </Link>
                   <ActionForm
                     action={removeCompetitor.bind(null, org, brand, c.id)}
                     submitLabel="Remove"
@@ -762,27 +816,31 @@ export default async function Setup({
       <QuestionCard
         role="region"
         aria-label="Setup summary"
-        title={left === 0 ? "You're all set" : "Nearly there"}
+        title={left === 0 ? "You're all set" : setup.started ? "Nearly there" : "Let's get you set up"}
         hint={
           left === 0
             ? "Your AI team now knows your business, your goals and who you compete with. Let's grow."
-            : "Great start. Finish the steps you skipped whenever you like."
+            : setup.started
+              ? "Great start. Finish the steps you skipped whenever you like."
+              : "Every step was skipped so far. Each one takes about a minute, and you can do them in any order."
         }
         stacked
       >
         <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
           <ul className="flex flex-col divide-y divide-border">
-            {STEPS.map((s) => (
+            {setup.steps.map((s) => (
               <li key={s.key} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="flex items-center gap-2.5">
                   <Art name={STEP_ART[s.key] ?? "sparkles"} size={28} small />
                   {s.label}
                 </span>
-                {progress[s.key] ? (
+                {s.state === "done" ? (
                   <Badge tone="success">Done</Badge>
+                ) : s.state === "not_needed" ? (
+                  <Badge>Not needed: no website</Badge>
                 ) : (
                   <Link className="font-medium text-accent hover:underline" href={`${base}?step=${s.key}`}>
-                    Finish this step
+                    {s.state === "optional" ? "Optional: add if you run ads" : "Finish this step"}
                   </Link>
                 )}
               </li>
@@ -828,7 +886,7 @@ export default async function Setup({
           <p className="text-[15px] text-fg-muted">
             {left === 0
               ? "Every step is done. Come back any time to change an answer."
-              : `${left} of ${STEPS.length} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`}
+              : `${left} of ${setup.total} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`}
           </p>
         </header>
       </div>

@@ -71,12 +71,14 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
   if (website && !domain) return { error: "Write the website as an address, such as example.com." };
   const handle = instagram ? instagramHandleOf(instagram) : null;
   if (instagram && !handle) return { error: "Write the Instagram username, such as @example." };
-  if (domain && form.get("confirm_website") !== "on") {
-    return { error: "Tick that the website is your own so your AI team may read it." };
-  }
   const client = await api(at(org, brand, "start"));
   const params = { params: { path: { org_id: org, brand_id: brand } } };
   const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
+  const before = current.data?.content.website ? domainOf(current.data.content.website) : null;
+  // The saved website was confirmed when it was given; a new address needs a fresh tick.
+  if (domain && domain !== before && form.get("confirm_website") !== "on") {
+    return { error: "Tick that the website is your own so your AI team may read it." };
+  }
   const content: Profile = { ...carried(current.data?.content), website: domain, instagram: handle };
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);
@@ -88,11 +90,10 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
     // A read already running is fine when the person is coming back to this step. A new address
     // waits for it: one read runs at a time, and it is not stopped half-way.
     const running = read.error && isProblem(read.error) && read.error.code === "site_read_in_progress";
-    const before = current.data?.content.website ? domainOf(current.data.content.website) : null;
     if (running && before && before !== domain) {
       revalidatePath(base(org, brand));
       return {
-        ok: `Saved ${domain}. We're still reading ${before}, so read the new address on Your look once that read is done (a minute or two).`,
+        ok: `Saved ${domain}. We're still trying ${before}, and only one website is read at a time. Once that stops, Your look offers to read ${domain}.`,
       };
     }
     if (read.error && !running) {
@@ -192,6 +193,13 @@ export async function addCompetitor(org: string, brand: string, _prev: FormState
   const handle = instagram ? instagramHandleOf(instagram) : null;
   if (instagram && !handle) return { error: "Write the Instagram username, such as @example." };
   const client = await api(at(org, brand, "competitors"));
+  if (domain) {
+    const listed = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", {
+      params: { path: { org_id: org, brand_id: brand } },
+    });
+    const same = (listed.data ?? []).find((c) => c.domains.some((d) => domainOf(d) === domain));
+    if (same) return { error: `${domain} is already on your list, as ${same.name}.` };
+  }
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", {
     params: { path: { org_id: org, brand_id: brand } },
     body: {
@@ -260,19 +268,38 @@ export async function readWebsite(org: string, brand: string, back: string, _pre
   if (!domain) return { error: "Write the website as an address, such as example.com." };
   if (form.get("confirm_website") !== "on") return { error: "Tick that the website is your own so we may read it." };
   const client = await api(back);
+  const params = { params: { path: { org_id: org, brand_id: brand } } };
+  // The address read is the business's website from now on, as on Start here.
+  const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
+  if (current.data?.content.website !== domain) {
+    const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", {
+      ...params,
+      body: { ...carried(current.data?.content), website: domain },
+    });
+    if (saved.error) return problemState(saved.error);
+  }
   const read = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
-    params: { path: { org_id: org, brand_id: brand } },
+    ...params,
     body: { domain, confirm: true, max_pages: MAX_PAGES },
   });
   if (read.error) {
-    if (isProblem(read.error) && read.error.code === "site_read_in_progress") return { ok: "We're already reading your website." };
+    if (isProblem(read.error) && read.error.code === "site_read_in_progress") {
+      revalidatePath(back);
+      const reading = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
+        params: { ...params.params, query: { limit: 1 } },
+      });
+      const other = reading.data?.[0]?.domain;
+      return other && other !== domain
+        ? { ok: `Saved ${domain}. We're still trying ${other}, and only one website is read at a time. Read ${domain} here once that stops.` }
+        : { ok: "We're already reading your website." };
+    }
     if (isProblem(read.error) && read.error.code === "forbidden") {
       return { error: "Only the account's owner can ask us to read the website." };
     }
     return problemState(read.error, "Your website could not be read just now.");
   }
   revalidatePath(back);
-  return { ok: "Reading your website. This takes a minute or two." };
+  return { ok: "Reading your website. This usually takes a minute or two." };
 }
 
 /** Keeps what the person ticked: colours, fonts and logos for the brand guidelines, products for Products. */

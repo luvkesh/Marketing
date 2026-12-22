@@ -11,10 +11,11 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.waitForURL("**/o");
   await page.getByLabel("Company name").fill(`Setup ${run}`);
   await page.getByLabel("First brand").fill("Setup Travels");
-  await page.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await page.waitForURL("**/setup");
   await expect(page.getByRole("heading", { name: "Set up your business" })).toBeVisible();
-  await expect(page.getByText("7 of 7 short steps left")).toBeVisible();
+  // Your ads is optional, so six steps count.
+  await expect(page.getByText("6 of 6 short steps left")).toBeVisible();
 
   // 1. Start here: an Instagram page only (website-scan.spec.ts covers reading a website).
   await page.getByLabel("Your Instagram page").fill("@SetupTravels");
@@ -75,7 +76,9 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.waitForURL("**/setup?step=done");
   const summary = page.getByRole("region", { name: "Setup summary" });
   await expect(summary.getByText("Done")).toHaveCount(5);
-  await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(2);
+  // Only an Instagram page was given, so there is no website to take a look from.
+  await expect(summary.getByText("Not needed: no website")).toBeVisible();
+  await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(1);
 
   // The answers are on the full pages too.
   await page.getByRole("link", { name: "Go to Home" }).click();

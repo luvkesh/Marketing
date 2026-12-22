@@ -8,6 +8,7 @@ summary:
   en: "An airline's chatbot made a promise, and the airline had to pay for it. AI can make the work; you stay responsible for it. The four decisions a director keeps, on Sunrise Holidays' Home page, and the campaign you will run through the whole course."
   hi: "एक एयरलाइन के चैटबॉट ने वादा किया, और क़ीमत एयरलाइन को चुकानी पड़ी। काम AI बना सकता है; ज़िम्मेदारी आपकी रहती है। वे चार फ़ैसले जो डायरेक्टर अपने पास रखता है, Sunrise Holidays के Home पेज पर, और वह कैंपेन जो आप पूरे कोर्स में चलाएँगे।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-may-campaign
 music: bright
 narrator: heart
@@ -199,14 +200,13 @@ chapters:
             speak: { hi: "और व्हॉट द ए आई डिड लेटली आपका रिकॉर्ड है। हर रिक्वेस्ट, और उस पर आपके कंट्रोल का फ़ैसला।" }
             say_as: { record: noun }
         steps:
-          - { do: zoom, target: { text: "approvals wait for a person" }, scale: 1.5, line: 0 }
-          - { do: ring, target: { text: "approvals wait for a person" }, line: 0 }
-          - { do: ring, target: { text: "Your AI team is at work, inside the permissions and rules you set." }, line: 1 }
-          - { do: zoom, scale: 1 }
-          - { do: scroll, target: { text: "What the AI did lately" } }
-          - { do: ring, target: { text: "30 family bookings for May trips" }, line: 2 }
-          - { do: ring, target: { text: "Add a target" }, line: 2 }
-          - { do: ring, target: { text: "Asked for approval", nth: 0 }, line: 3 }
+          - { do: zoom, target: { role: region, name: Waiting for you, exact: true }, scale: 1.5, line: 0 }
+          - { do: ring, target: { role: region, name: Waiting for you, exact: true }, line: 0 }
+          - { do: ring, target: { role: region, name: AI status, exact: true }, line: 1 }
+          - { do: scroll, target: { text: "What the AI did lately" }, line: 2 }
+          - { do: zoom, target: { role: region, name: Goals, exact: true }, scale: 1.5, line: 2 }
+          - { do: ring, target: { role: region, name: Goals, exact: true }, line: 2 }
+          - { do: ring, target: { role: region, name: What the AI did lately, exact: true }, line: 3 }
 
   - id: evaluate
     title: { en: "Read before you say yes", hi: "हाँ कहने से पहले पढ़िए" }
@@ -226,8 +226,10 @@ chapters:
             speak: { hi: "क्या इस ट्रिप के लिए यह सच है? अगर हाँ, तो अप्रूव। अगर नहीं, तो रिजेक्ट, और वजह लिखिए। ए आई और टीम, दोनों वजह देखते हैं।" }
         steps:
           - { do: scroll, target: { text: "What you are approving", nth: 0 } }
-          - { do: ring, target: { text: "Your autonomy setting asks a person to approve this before it goes ahead.", nth: 0 }, line: 0 }
-          - { do: ring, target: { text: "Munnar in May" }, line: 1 }
+          - { do: scroll, y: 240 }
+          - { do: zoom, target: { text: "Munnar in May" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { css: "dl:has(> dt:text-is('Asked by'))", nth: 0 }, line: 0 }
+          - { do: ring, target: { css: "section[aria-label='Content to approve']", nth: 0 }, line: 1 }
           - { do: ring, target: { role: button, name: Approve, exact: true, nth: 0 }, line: 2 }
           - { do: ring, target: { text: "The AI and the team see why.", nth: 0 }, line: 2 }
       - id: review-list
@@ -291,6 +293,7 @@ chapters:
               - { text: { en: "The AI makes.", hi: "AI बनाता है।" }, line: 0 }
               - { text: { en: "You decide.", hi: "फ़ैसला आपका।" }, accent: { en: decide, hi: फ़ैसला }, line: 0 }
               - { text: { en: "Goal, limits, proof, yes.", hi: "लक्ष्य, सीमाएँ, सबूत, हाँ।" }, small: true, line: 1 }
+              - { text: { en: "Next: meet your AI team.", hi: "आगे: अपनी AI टीम से मिलिए।" }, small: true, line: 2 }
         say:
           - en: The AI makes. You decide.
             hi: AI बनाता है। फ़ैसला आपका।

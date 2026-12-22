@@ -8,6 +8,7 @@ summary:
   en: "Netflix threw age and city on the garbage heap, and grouped people by what they do. Ask the AI researcher which groups your real evidence shows, keep the ones that hold up, and write them on Customer groups, where every post follows them."
   hi: "Netflix ने उम्र और शहर को कूड़े के ढेर में डाला, और लोगों को उनके काम से बाँटा। AI रिसर्चर से पूछिए कि आपके असली सबूतों में कौन-से समूह दिखते हैं, जो टिकें उन्हें रखिए, और Customer groups पर लिखिए, जहाँ हर पोस्ट उन्हीं पर चलती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-customer-groups
 music: upbeat
 narrator: fenrir
@@ -22,6 +23,24 @@ chapters:
       - id: hook
         type: motion
         motion:
+          template: kinetic
+          data:
+            kicker: { en: "How does Netflix guess?", hi: "Netflix अंदाज़ा कैसे लगाता है?" }
+            lines:
+              - { text: { en: "What will you watch next?", hi: "आप अगली बार क्या देखेंगे?" }, accent: { en: watch next, hi: क्या देखेंगे }, line: 0 }
+              - { text: { en: "Your age? Your city?", hi: "आपकी उम्र? आपका शहर?" }, line: 1 }
+              - { text: { en: "Man or woman?", hi: "पुरुष या महिला?" }, line: 2 }
+        say:
+          - en: How does Netflix guess what you will watch next?
+            hi: Netflix कैसे अंदाज़ा लगाता है कि आप अगली बार क्या देखेंगे?
+            speak: { hi: "नेटफ़्लिक्स कैसे अंदाज़ा लगाता है कि आप अगली बार क्या देखेंगे?" }
+          - en: By your age? Your city?
+            hi: आपकी उम्र से? आपके शहर से?
+          - en: Whether you are a man or a woman?
+            hi: इस बात से कि आप पुरुष हैं या महिला?
+      - id: garbage-heap
+        type: motion
+        motion:
           template: quote
           data:
             text: { en: "“Geography, age, and gender? We put that in the garbage heap.”", hi: "“जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया।”" }
@@ -29,11 +48,8 @@ chapters:
             who: Todd Yellin
             role: { en: "VP of product, Netflix, 2016", hi: "Netflix के VP, प्रोडक्ट, 2016" }
             source: "Quoted by Fortune, 27 March 2016"
-            line: 1
+            line: 0
         say:
-          - en: How does Netflix guess what you will watch next? By your age? Your city? Whether you are a man or a woman?
-            hi: Netflix कैसे अंदाज़ा लगाता है कि आप अगली बार क्या देखेंगे? आपकी उम्र से? आपके शहर से? इस बात से कि आप पुरुष हैं या महिला?
-            speak: { hi: "नेटफ़्लिक्स कैसे अंदाज़ा लगाता है कि आप अगली बार क्या देखेंगे? आपकी उम्र से? आपके शहर से? इस बात से कि आप पुरुष हैं या महिला?" }
           - en: A Netflix product chief answered that in twenty sixteen. Geography, age and gender? We put that in the garbage heap!
             hi: दो हज़ार सोलह में Netflix के एक प्रोडक्ट प्रमुख ने इसका जवाब दिया। जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया!
             speak: { hi: "दो हज़ार सोलह में नेटफ़्लिक्स के एक प्रोडक्ट प्रमुख ने इसका जवाब दिया। जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया!" }
@@ -66,10 +82,10 @@ chapters:
             kind: bar
             unit: { en: bookings, hi: बुकिंग }
             points:
-              - { x: { en: "Families, small children", hi: "छोटे बच्चों वाले परिवार" }, y: 22, label: { en: "22", hi: "22" } }
+              - { x: { en: "Young families", hi: "बच्चों वाले" }, y: 22, label: { en: "22", hi: "22" } }
               - { x: { en: "Couples", hi: "जोड़े" }, y: 10, label: { en: "10", hi: "10" } }
-              - { x: { en: "Friends' groups", hi: "दोस्तों के ग्रुप" }, y: 6, label: { en: "6", hi: "6" } }
-              - { x: { en: "Three generations", hi: "तीन पीढ़ियाँ साथ" }, y: 4, label: { en: "4", hi: "4" } }
+              - { x: { en: "Friends", hi: "दोस्त" }, y: 6, label: { en: "6", hi: "6" } }
+              - { x: { en: "3 generations", hi: "तीन पीढ़ियाँ" }, y: 4, label: { en: "4", hi: "4" } }
             highlight: { index: 3, text: { en: "Small, but a clear need", hi: "छोटा, पर ज़रूरत साफ़" }, line: 1 }
             source: "Example booking list"
             line: 0
@@ -144,11 +160,12 @@ chapters:
           - en: It reads only the sources you added. So the groups come from your customers, not from the internet's average traveller.
             hi: यह सिर्फ़ वही स्रोत पढ़ता है जो आपने जोड़े हैं। इसलिए समूह आपके ग्राहकों से निकलते हैं, इंटरनेट के औसत यात्री से नहीं।
         steps:
+          - { do: zoom, target: { role: article, name: "What do families with young children ask about or worry about before they book a beach trip?" }, scale: 1.5, line: 0 }
           - { do: ring, target: { role: article, name: "What do families with young children ask about or worry about before they book a beach trip?" }, line: 0 }
-          - { do: ring, target: { text: "2 findings proposed, 2 waiting for a person" }, line: 0 }
+          - { do: zoom, target: { label: Question, exact: true }, scale: 1.6, line: 1 }
           - { do: type, target: { label: Question, exact: true }, text: "Which groups of customers show up in our sources, what does each one need, and which groups are only guesses?", line: 1 }
-          - { do: ring, target: { text: "Sources it may read", exact: true }, line: 2 }
-          - { do: ring, target: { text: "Enquiry notes: what parents asked us last season" }, line: 2 }
+          - { do: ring, target: { role: group, name: Sources it may read }, line: 2 }
+          - { do: hover, target: { text: "About the market, competitors or customers." }, line: 2 }
       - id: answer
         type: motion
         motion:
@@ -177,18 +194,21 @@ chapters:
           - en: Sunrise has two. Young families on their first beach trip are its main customers. Most posts speak to them.
             hi: Sunrise के दो समूह हैं। पहली बार बीच जा रहे छोटे परिवार इसके Main customers हैं। ज़्यादातर पोस्ट इन्हीं से बात करती हैं।
             speak: { hi: "सनराइज़ के दो समूह हैं। पहली बार बीच जा रहे छोटे परिवार इसके मेन कस्टमर्स हैं। ज़्यादातर पोस्ट इन्हीं से बात करती हैं।" }
-          - en: Each group says what they need, how to speak to them, and how they should feel. Calm and practical. Relaxed, and sure they chose well.
-            hi: हर समूह बताता है कि उन्हें क्या चाहिए, उनसे कैसे बात करनी है, और उन्हें कैसा महसूस होना चाहिए। शांत और काम की बात। बेफ़िक्र, और अपने चुनाव पर पूरा भरोसा।
+          - en: Each group says what they need, how to speak to them, and how they should feel.
+            hi: हर समूह बताता है कि उन्हें क्या चाहिए, उनसे कैसे बात करनी है, और उन्हें कैसा महसूस होना चाहिए।
+          - en: Calm and practical. Relaxed, and sure they chose well.
+            hi: शांत और काम की बात। बेफ़िक्र, और अपने चुनाव पर पूरा भरोसा।
           - en: And the page makes a promise. Every post follows it.
             hi: और पेज एक वादा करता है। हर पोस्ट इसी पर चलती है।
         steps:
-          - { do: ring, target: { text: "Who you are speaking to, by their needs and situation." }, line: 0 }
-          - { do: ring, target: { text: "Young families, first beach trip", exact: true }, line: 1 }
-          - { do: ring, target: { text: "Main customers", exact: true }, line: 1 }
-          - { do: ring, target: { text: "A safe, easy beach week with small children" }, line: 2 }
-          - { do: ring, target: { text: "Calm and practical, like a parent who has done this trip" }, line: 2 }
-          - { do: ring, target: { text: "Relaxed, and sure they chose well" }, line: 2 }
-          - { do: ring, target: { text: "every post follows it" }, line: 3 }
+          - { do: hover, target: { role: link, name: Customer groups, exact: true }, line: 0 }
+          - { do: zoom, target: { role: heading, name: "Three generations, one trip" }, scale: 1.6, line: 1 }
+          - { do: ring, target: { css: "div.mos-liquid:has(> div > h2:text-is('Young families, first beach trip'))" }, line: 1 }
+          - { do: hover, target: { text: "Main customers", exact: true }, line: 1 }
+          - { do: hover, target: { text: "A safe, easy beach week with small children" }, line: 2 }
+          - { do: hover, target: { text: "Calm and practical, like a parent who has done this trip" }, line: 3 }
+          - { do: hover, target: { text: "Relaxed, and sure they chose well" }, line: 3 }
+          - { do: ring, target: { text: "Who you are speaking to, by their needs and situation." }, line: 4 }
 
   - id: evaluate
     title: { en: "What a group may never say", hi: "समूह में क्या कभी नहीं लिखा जाता" }
@@ -202,6 +222,7 @@ chapters:
           - { do: type, target: { label: Needs, exact: true }, text: "A slow, easy trip" }
           - { do: click, target: { role: button, name: Save group } }
           - { do: wait, target: { text: "Leave it out." } }
+          - { do: scroll, target: { text: "Customer groups cannot use sensitive personal details" } }
         say:
           - en: Now look at the form. Someone at Sunrise tried to save a group with a health detail in its name.
             hi: अब फ़ॉर्म देखिए। Sunrise में किसी ने ऐसा समूह सेव करने की कोशिश की, जिसके नाम में सेहत की एक बात थी।
@@ -213,9 +234,11 @@ chapters:
           - en: The app catches the obvious words. The rest is on you. Describe people by what they need, never by who they are.
             hi: ऐप साफ़ दिखने वाले शब्द पकड़ लेता है। बाक़ी ज़िम्मेदारी आपकी है। लोगों को उनकी ज़रूरत से बताइए, इससे नहीं कि वे कौन हैं।
         steps:
+          - { do: zoom, target: { label: Name, exact: true }, scale: 1.5, line: 0 }
           - { do: ring, target: { label: Name, exact: true }, line: 0 }
-          - { do: ring, target: { text: "Customer groups cannot use sensitive personal details" }, line: 1 }
-          - { do: ring, target: { text: "is about health. Leave it out." }, line: 1 }
+          - { do: zoom, target: { role: alert }, scale: 1.7, line: 1 }
+          - { do: ring, target: { role: alert }, line: 1 }
+          - { do: hover, target: { label: Name, exact: true }, line: 2 }
       - id: main-niche
         type: motion
         motion:

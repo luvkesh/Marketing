@@ -1,0 +1,184 @@
+"""Asking for another plan (owner, 2026-12-22: "option to upgrade plan is not visible even for
+super admin"). Paying online is not built, so the Super Admin asks on Plan & usage and the
+platform operator sets the plan in the back office, which closes the ask."""
+
+from collections.abc import AsyncIterator
+from uuid import UUID
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from mos.audit.models import AuditEvent
+from mos.core.config import Settings
+from mos.core.db import OrgContext, tenant_session
+from mos.plans import price_list
+from tests.conftest import DbHandles
+from tests.helpers import admin_auth, auth, make_client, new_org, new_sub
+from tests.test_invitations import accept, email_of, invite, link
+
+pytestmark = pytest.mark.integration
+
+ADMIN = "plan-request-operator"
+
+
+@pytest.fixture
+async def client(
+    test_db: DbHandles, platform_maker: async_sessionmaker[AsyncSession]
+) -> AsyncIterator[AsyncClient]:
+    settings = Settings(environment="ci", platform_admin_subjects=(ADMIN,))
+    async for c in make_client(test_db, settings=settings, platform_maker=platform_maker):
+        yield c
+
+
+async def sync_prices(client: AsyncClient) -> str:
+    """Puts the newest price list's plans in the catalogue (as `mos.cli plans-sync` does) and
+    returns Growth's catalogue key."""
+    prices = price_list.load()
+    listed = {
+        p["key"] for p in (await client.get("/admin/v1/plans", headers=admin_auth(ADMIN))).json()
+    }
+    for p in prices.plans:
+        key = prices.catalogue_key(p)
+        if key in listed:
+            continue
+        r = await client.post(
+            "/admin/v1/plans",
+            json={
+                "key": key,
+                "name": p.name,
+                "seats": p.seats,
+                "brands": p.brands,
+                "posts_month": p.posts_month,
+                "ai_spend_month_minor": p.ai_spend_month_cents,
+            },
+            headers=admin_auth(ADMIN),
+        )
+        assert r.status_code in (201, 409), r.text
+    return prices.catalogue_key(prices.plan("growth"))
+
+
+async def events(test_db: DbHandles, org_id: str, action: str) -> list[AuditEvent]:
+    ctx = OrgContext(org_id=UUID(org_id), actor_type="system", actor_id=None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        rows = await session.scalars(
+            select(AuditEvent).where(
+                AuditEvent.organization_id == ctx.org_id, AuditEvent.action == action
+            )
+        )
+        return list(rows)
+
+
+async def test_the_owner_sees_the_plans_and_asks_for_one(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner = new_sub()
+    org = await new_org(client, owner)
+    base = f"/api/v1/orgs/{org['id']}/plan"
+    r = await client.get(f"{base}/choices", headers=auth(owner))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert [p["key"] for p in body["plans"]] == ["payg", "starter", "growth", "scale"]
+    # On the default (unlimited) plan, none of the price list's plans is the current one.
+    assert not any(p["current"] for p in body["plans"])
+    assert body["request"] is None
+    assert body["pay_online"] is False
+    growth = next(p for p in body["plans"] if p["key"] == "growth")
+    assert growth["price_month_minor"] == 599900
+    assert growth["price_month_with_gst_minor"] == 707882
+    assert growth["price_year_minor"] == 5999000
+    assert growth["features"] == ["campaigns", "ads", "insights"]
+
+    asked = await client.put(
+        f"{base}/request", json={"plan": "growth", "note": "Ads next month"}, headers=auth(owner)
+    )
+    assert asked.status_code == 200, asked.text
+    assert asked.json()["status"] == "open"
+    assert asked.json()["billing"] == "monthly"
+    # Asking again changes the open ask; there is still only one.
+    again = await client.put(
+        f"{base}/request", json={"plan": "scale", "billing": "yearly"}, headers=auth(owner)
+    )
+    assert again.status_code == 200, again.text
+    assert again.json()["id"] == asked.json()["id"]
+    shown = (await client.get(f"{base}/choices", headers=auth(owner))).json()["request"]
+    assert shown["plan"] == "scale"
+    assert shown["billing"] == "yearly"
+    assert shown["note"] is None
+    # Nothing changed about the plan itself.
+    assert (await client.get(base, headers=auth(owner))).json()["key"] == "unlimited"
+    assert len(await events(test_db, org["id"], "org.plan_requested")) == 2
+
+    gone = await client.delete(f"{base}/request", headers=auth(owner))
+    assert gone.status_code == 204
+    assert (await client.get(f"{base}/choices", headers=auth(owner))).json()["request"] is None
+    assert (await client.delete(f"{base}/request", headers=auth(owner))).status_code == 404
+    assert len(await events(test_db, org["id"], "org.plan_request_withdrawn")) == 1
+
+
+async def test_bad_asks_are_refused(client: AsyncClient) -> None:
+    owner = new_sub()
+    org = await new_org(client, owner)
+    url = f"/api/v1/orgs/{org['id']}/plan/request"
+    unknown = await client.put(url, json={"plan": "platinum"}, headers=auth(owner))
+    assert unknown.status_code == 404
+    yearly_payg = await client.put(
+        url, json={"plan": "payg", "billing": "yearly"}, headers=auth(owner)
+    )
+    assert yearly_payg.status_code == 422
+
+
+async def test_only_people_who_manage_the_business_may_ask(client: AsyncClient) -> None:
+    owner, marketer = new_sub(), new_sub()
+    org = await new_org(client, owner)
+    created = await invite(client, org["id"], owner, email_of(marketer), "marketer")
+    assert created.status_code == 201, created.text
+    assert (await accept(client, marketer, link(org["id"], created))).status_code == 200
+    base = f"/api/v1/orgs/{org['id']}/plan"
+    # Anyone in the business may see the plans; only managers may ask.
+    assert (await client.get(f"{base}/choices", headers=auth(marketer))).status_code == 200
+    r = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(marketer))
+    assert r.status_code == 403
+    # Another business cannot see or touch this one's.
+    stranger = new_sub()
+    await new_org(client, stranger)
+    assert (await client.get(f"{base}/choices", headers=auth(stranger))).status_code in (403, 404)
+    r = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(stranger))
+    assert r.status_code in (403, 404)
+
+
+async def test_the_operator_sees_the_ask_and_setting_the_plan_closes_it(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    growth_key = await sync_prices(client)
+    owner = new_sub()
+    org = await new_org(client, owner)
+    other = await new_org(client, new_sub())
+    base = f"/api/v1/orgs/{org['id']}/plan"
+    asked = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(owner))
+    assert asked.status_code == 200, asked.text
+
+    listed = (await client.get("/admin/v1/tenants", headers=admin_auth(ADMIN))).json()
+    mine = next(t for t in listed if t["id"] == org["id"])
+    assert mine["plan_request"]["plan"] == "growth"
+    assert mine["plan_request"]["name"] == "Growth"
+    assert mine["plan_request"]["catalogue_key"] == growth_key
+    assert next(t for t in listed if t["id"] == other["id"])["plan_request"] is None
+    detail = (await client.get(f"/admin/v1/tenants/{org['id']}", headers=admin_auth(ADMIN))).json()
+    assert detail["tenant"]["plan_request"]["billing"] == "monthly"
+
+    r = await client.put(
+        f"/admin/v1/tenants/{org['id']}/plan",
+        json={"plan_key": growth_key, "reason": "Asked on Plan & usage"},
+        headers=admin_auth(ADMIN),
+    )
+    assert r.status_code == 200, r.text
+    choices = (await client.get(f"{base}/choices", headers=auth(owner))).json()
+    assert choices["request"] is None
+    assert next(p for p in choices["plans"] if p["key"] == "growth")["current"] is True
+    # On Growth already: asking for it again is refused.
+    same = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(owner))
+    assert same.status_code == 409
+    (set_event,) = await events(test_db, org["id"], "org.plan_set")
+    assert set_event.data["request"] == asked.json()["id"]

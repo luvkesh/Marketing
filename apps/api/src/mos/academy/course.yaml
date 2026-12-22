@@ -66,7 +66,7 @@ modules:
       - ref: "01.01"
         id: director-mindset
         title: "You are the marketing director now"
-        summary: "An airline's chatbot gave wrong advice, and a tribunal made the airline pay. AI can make the work; you stay responsible for it. The four decisions a director keeps, on the Home page, and the one campaign you will run through the whole course."
+        summary: "An airline's chatbot made a promise, and the airline had to pay for it. AI can make the work; you stay responsible for it. The four decisions a director keeps, on Sunrise Holidays' Home page, and the campaign you will run through the whole course."
         try: home
         level: beginner
         tags: [ai-direction, strategy, compliance]
@@ -91,7 +91,7 @@ modules:
       - ref: "01.02"
         id: meet-your-ai-team
         title: "Meet your AI team, and the rule it never breaks"
-        summary: "Your AI copywriter sat a test before it wrote a word for you. How a marketing department splits the work, how to read each AI helper's job description and test record, and why the one who makes the work never gives it the final yes."
+        summary: "Your AI copywriter sat a test before it wrote a word for you. How a real marketing department splits the work, how to read each AI helper's job description and test record in AutoGrow X, and why the one who makes the work never gives it the final yes."
         try: workforce
         level: beginner
         tags: [ai-direction, strategy, content, compliance]
@@ -124,7 +124,7 @@ modules:
       - ref: "02.01"
         id: ask-for-an-answer
         title: "Ask a question that ends in a decision"
-        summary: "AutoGrow X would rather hold a reply back than show you a number it cannot check. Turn a business worry into one question that asks for a decision, then read the reply like a director: the numbers behind it, what it cannot see, and the request that waits for your Confirm."
+        summary: "ChatGPT once invented six court cases, and the lawyers who trusted it were fined. AutoGrow X holds a reply back rather than show you a number it cannot check. Turn a business worry into one question that asks for a decision, then read the reply like a director: its numbers, its gaps, and the request that waits for your Confirm."
         try: ask
         level: beginner
         tags: [ai-direction, analytics, strategy]
@@ -182,7 +182,7 @@ modules:
       - ref: "03.01"
         id: outcomes-that-matter
         title: "Tell the AI what winning means"
-        summary: "AI is brilliant at hitting targets, even the wrong ones. Name outcomes only a customer can create, give each a number the app measures and a limit, then split how much each goal matters, and check that the AI's plan follows your split."
+        summary: "A bank's staff opened accounts nobody asked for, to hit a sales target. AI is brilliant at hitting targets too, even the wrong ones. Name outcomes only a customer can create, give each a number the app measures and a limit, then split how much each goal matters, and check that the AI's plan follows your split."
         try: objectives
         level: beginner
         tags: [strategy, analytics, ai-direction, conversion]
@@ -387,7 +387,7 @@ modules:
       - ref: "06.02"
         id: words-and-claims
         title: "The one sentence your AI must never write"
-        summary: "A chatbot's wrong answer about a refund ended with a tribunal making the airline pay. Your AI writes just as confidently. Give it a never list and a short list of statements you can prove, then watch the rule checks refuse a draft that breaks them."
+        summary: "A toothpaste called itself the world's No.1. India's consumer protection authority asked for proof, stopped the ads and set a ₹10 lakh penalty. Your AI writes just as confidently. Give it a never list and a short list of statements you can prove, then watch the rule checks refuse a draft that breaks them."
         try: claims
         level: beginner
         tags: [brand, compliance, ai-direction, content]
@@ -407,10 +407,10 @@ modules:
           - en: "Someone other than the writer approves it."
             hi: "मंज़ूरी लिखने वाले के अलावा कोई और देता है।"
           - en: "When the checks stop a draft, read which word or figure, then fix the draft or the list."
-            hi: "जाँच ड्राफ़्ट रोके, तो देखिए कौन-सा शब्द या आँकड़ा, फिर ड्राफ़्ट या सूची ठीक कीजिए।"
+            hi: "जाँच ड्राफ़्ट रोके, तो देखिए कौन-सा शब्द या आँकड़ा, फिर ड्राफ़्ट या लिस्ट ठीक कीजिए।"
         practice:
-          en: "In Brand guidelines, open Prohibited terminology and write your never words, separated by commas. On Approved statements, write one statement exactly as it may appear in marketing, with its small print and its evidence. Confirm the section and send the statement for approval only when they are true for your business. The brief fits Anything to say, in Studio, under Make a post for me."
-          hi: "Brand guidelines में Prohibited terminology खोलिए और अपने “कभी नहीं” वाले शब्द कॉमा लगाकर लिखिए। Approved statements पर एक बात ठीक वैसे लिखिए जैसे वह मार्केटिंग में दिखेगी, उसकी बारीक शर्त और सबूत के साथ। सेक्शन तभी पक्का कीजिए और बात तभी मंज़ूरी के लिए भेजिए जब वे आपके कारोबार के लिए सच हों। ब्रीफ़ Studio में Make a post for me के Anything to say में पूरा आ जाता है।"
+          en: "In Brand guidelines, open Prohibited terminology and write your never words, separated by commas. On Approved statements, write one statement exactly as it may appear in marketing, with its small print and its evidence. Confirm the section and send the statement for approval only when they are true for your business. The brief fits the What do you want? box, in Studio, under Make something."
+          hi: "Brand guidelines में Prohibited terminology खोलिए और अपने “कभी नहीं” वाले शब्द कॉमा लगाकर लिखिए। Approved statements पर एक बात ठीक वैसे लिखिए जैसे वह मार्केटिंग में दिखेगी, उसकी बारीक शर्त और सबूत के साथ। सेक्शन तभी पक्का कीजिए और बात तभी मंज़ूरी के लिए भेजिए जब वे आपके कारोबार के लिए सच हों। ब्रीफ़ Studio में Make something के What do you want? बॉक्स में पूरा आ जाता है।"
   - id: copywriting
     course: ai-director
     title: "AI copywriting and content direction"
@@ -442,8 +442,8 @@ modules:
           - en: "When a headline is vague, read the brief before you blame the AI."
             hi: "हेडलाइन अधूरी लगे, तो AI को दोष देने से पहले ब्रीफ़ पढ़िए।"
         practice:
-          en: "In Studio, find Make a post for me, choose a post from your calendar and type the brief into Anything to say. Then open Write a brief yourself and draft the key messages, one per line, and what readers should do. Press Make it for me or Start brief only when the brief has all four parts."
-          hi: "Studio में Make a post for me ढूँढिए, कैलेंडर की एक पोस्ट चुनिए और ब्रीफ़ को Anything to say में लिखिए। फिर Write a brief yourself खोलिए और Key messages, हर लाइन में एक, और What readers should do का ड्राफ़्ट बनाइए। Make it for me या Start brief तभी दबाइए जब ब्रीफ़ में चारों हिस्से हों।"
+          en: "In Studio, find Make something and type the brief into What do you want? Open Where and when and choose the goal it is for. Then open Write a brief yourself and draft the key messages, one per line, and what readers should do. Press Make it for me or Start brief only when the brief has all four parts."
+          hi: "Studio में Make something ढूँढिए और ब्रीफ़ को What do you want? में लिखिए। Where and when खोलकर चुनिए कि यह किस लक्ष्य के लिए है। फिर Write a brief yourself खोलिए और Key messages, हर लाइन में एक, और What readers should do का ड्राफ़्ट बनाइए। Make it for me या Start brief तभी दबाइए जब ब्रीफ़ में चारों हिस्से हों।"
       - ref: "07.02"
         id: facts-and-benefits
         title: "Facts tell, benefits sell: feed AI both"
@@ -469,8 +469,8 @@ modules:
           - en: "If a detail is wrong, fix the fact, not just the post."
             hi: "कोई बात ग़लत हो, तो सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए।"
         practice:
-          en: "Open Knowledge, then Facts. In Confirm a fact, write one fact customers ask about: a short name, its value and where it is documented. Then write its benefit with so that. Press Confirm fact only when the fact is true for your business. The brief fits Anything to say, in Studio, under Make a post for me."
-          hi: "Knowledge खोलिए, फिर Facts। Confirm a fact में एक ऐसा तथ्य लिखिए जो ग्राहक पूछते हैं: छोटा नाम, उसकी वैल्यू, और वह कहाँ दर्ज है। फिर “ताकि” लगाकर उसका फ़ायदा लिखिए। Confirm fact तभी दबाइए जब तथ्य आपके कारोबार के लिए सच हो। ब्रीफ़ Studio में Make a post for me के Anything to say में पूरा आ जाता है।"
+          en: "Open Knowledge, then Facts. In Confirm a fact, write one fact customers ask about: a short name, its value and where it is documented. Then write its benefit with so that. Press Confirm fact only when the fact is true for your business. The brief fits the What do you want? box, in Studio, under Make something."
+          hi: "Knowledge खोलिए, फिर Facts। Confirm a fact में एक ऐसा तथ्य लिखिए जो ग्राहक पूछते हैं: छोटा नाम, उसकी वैल्यू, और वह कहाँ दर्ज है। फिर “ताकि” लगाकर उसका फ़ायदा लिखिए। Confirm fact तभी दबाइए जब तथ्य आपके कारोबार के लिए सच हो। ब्रीफ़ Studio में Make something के What do you want? बॉक्स में पूरा आ जाता है।"
   - id: creative-direction
     course: ai-director
     title: "AI creative direction and graphic design"
@@ -527,8 +527,8 @@ modules:
           - en: "No real person is shown without their yes."
             hi: "किसी असली इंसान को उसकी हाँ के बिना नहीं दिखाया गया।"
         practice:
-          en: "In Studio, go to Inspirations. In A link or an idea, describe a post you love, choose where it comes from, and paste the brief into What to take from it. Then open the Media library and read the right to use on each picture. Press Add it only when the note says what to take and what to leave."
-          hi: "Studio में Inspirations पर जाइए। A link or an idea में उस पोस्ट के बारे में लिखिए जो आपको पसंद है, चुनिए कि वह कहाँ से आई, और ब्रीफ़ को What to take from it में डालिए। फिर Media library खोलिए और हर तस्वीर का right to use देखिए। Add it तभी दबाइए जब नोट में लिखा हो कि क्या लेना है और क्या छोड़ना है।"
+          en: "In Studio, go to Inspirations. In Your idea, describe a post you love, choose where it comes from, and paste the brief into What to take from it. Then open the Media library and read the right to use on each picture. Press Add it only when the note says what to take and what to leave."
+          hi: "Studio में Inspirations पर जाइए। Your idea में उस पोस्ट के बारे में लिखिए जो आपको पसंद है, चुनिए कि वह कहाँ से आई, और ब्रीफ़ को What to take from it में डालिए। फिर Media library खोलिए और हर तस्वीर का right to use देखिए। Add it तभी दबाइए जब नोट में लिखा हो कि क्या लेना है और क्या छोड़ना है।"
   - id: video-direction
     course: ai-director
     title: "AI video direction and motion content"
@@ -560,12 +560,12 @@ modules:
           - en: "\"It's trending\" is not accepted as a reason; you asked why."
             hi: "\"यह ट्रेंड में है\" को वजह नहीं माना गया; आपने पूछा, क्यों।"
         practice:
-          en: "Put the brief above to Ask, with your own goal in it. Then open Video maker, choose Plan a video, and fill in the name, the length and the sizes it suggested, ticking only the places you post. Save the plan only in a demo business, and do not make the video."
-          hi: "ऊपर वाला ब्रीफ़ अपने लक्ष्य के साथ Ask में पूछिए। फिर Video maker खोलिए, Plan a video चुनिए, और नाम, लंबाई और सुझाए गए साइज़ भरिए; सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करते हैं। योजना सिर्फ़ डेमो बिज़नेस में सेव कीजिए, और वीडियो मत बनाइए।"
+          en: "Put the brief above to Ask, with your own goal in it. Then open Video maker, choose Plan a video, and fill in the name, the one idea, and the sizes and length it suggested, ticking only the places you post. In a demo business only, press Plan it for me to read the plan the AI writes, or open Or write the plan yourself. Do not make the video."
+          hi: "ऊपर वाला ब्रीफ़ अपने लक्ष्य के साथ Ask में पूछिए। फिर Video maker खोलिए, Plan a video चुनिए, और नाम, एक आइडिया, और सुझाए गए साइज़ और लंबाई भरिए; सिर्फ़ वहीं टिक कीजिए जहाँ आप पोस्ट करते हैं। सिर्फ़ डेमो बिज़नेस में Plan it for me दबाकर पढ़िए कि AI कैसी योजना लिखता है, या Or write the plan yourself खोलिए। वीडियो मत बनाइए।"
       - ref: "09.02"
         id: write-a-video-brief
         title: "Turn one business idea into a video brief AI can film"
-        summary: "AI films exactly what you write. Learn the four parts of a video brief (one idea, the hook, the scenes, the ending), write them in Video maker, and watch its checks catch a wordy hook and a flat camera before anything is made."
+        summary: "AI films exactly what you write. Learn the four parts of a video brief (one idea, the hook, the scenes, the ending), write them in Video maker, and watch its checks catch a wordy hook and a video that runs short, before anything is made."
         try: videos
         level: beginner
         tags: [ai-direction, video, content, instagram, youtube]
@@ -573,8 +573,8 @@ modules:
           en: "Sunrise Holidays has its idea, a Goa family holiday with no hidden costs, and its format, one 15-second tall video for parents who have never heard of it. Now it has to hand that idea to an AI that films exactly what is written."
           hi: "Sunrise Holidays के पास आइडिया है, बिना किसी छिपे ख़र्च की गोवा फ़ैमिली छुट्टी, और फ़ॉर्मैट भी, उन माता-पिता के लिए 15 सेकंड का एक खड़ा वीडियो जिन्होंने उसका नाम नहीं सुना। अब यह आइडिया ऐसे AI को सौंपना है जो ठीक वही फ़िल्माता है जो लिखा गया हो।"
         brief:
-          en: "Name: Goa with the kids, in May. Length: 15 seconds, for YouTube Shorts and Instagram Reel. The idea, said outright: a Goa family holiday with no hidden costs. Hook (3 seconds, a question): words on screen \"Goa with kids. The real price?\"; the shot shows a family of four walking onto an empty Goa beach at sunrise, seen from behind, camera slowly pushing in. Scene 1 (3 seconds, handheld): two children run into the shallow waves, their parents laughing behind them; words \"Flights, hotel, breakfast\". Scene 2 (3 seconds, from above): a hotel breakfast table by the pool, a child reaching for fruit; words \"One price for everything\". Scene 3 (3 seconds, pull back): the family watches the sunset from the beach; words \"No hidden costs\". Ending (3 seconds): \"Message us for May dates\"."
-          hi: "नाम: Goa with the kids, in May। लंबाई: 15 सेकंड, YouTube Shorts और Instagram Reel के लिए। आइडिया, सीधे कहा हुआ: बिना किसी छिपे ख़र्च की गोवा फ़ैमिली छुट्टी। हुक (3 सेकंड, एक सवाल): स्क्रीन पर शब्द \"Goa with kids. The real price?\"; शॉट में चार लोगों का परिवार सूर्योदय के समय गोवा के ख़ाली बीच पर चलता हुआ, पीछे से दिखता हुआ, कैमरा धीरे-धीरे पास जाता हुआ। सीन 1 (3 सेकंड, हाथ में पकड़ा कैमरा): दो बच्चे हल्की लहरों में दौड़ते हैं, पीछे माता-पिता हँस रहे हैं; शब्द \"Flights, hotel, breakfast\"। सीन 2 (3 सेकंड, ऊपर से): पूल के किनारे होटल के नाश्ते की मेज़, एक बच्चा फल की ओर हाथ बढ़ाता हुआ; शब्द \"One price for everything\"। सीन 3 (3 सेकंड, कैमरा पीछे हटता हुआ): परिवार बीच से सूर्यास्त देखता है; शब्द \"No hidden costs\"। अंत (3 सेकंड): \"Message us for May dates\"।"
+          en: "Name: Goa with the kids, in May. Length: 15 seconds, for YouTube Shorts and Instagram Reel. The idea, said outright: a Goa family holiday with no hidden costs. Hook (3 seconds, a question): words on screen \"Goa with kids. The real price?\"; the shot shows a family of four walking onto an empty Goa beach at sunrise, seen from behind, camera slowly pushing in. Scene 1 (3 seconds, handheld): two children run into the shallow waves, their parents laughing behind them; words \"No hidden costs\". Scene 2 (3 seconds, from above): a hotel breakfast table by the pool, a child reaching for fruit; words \"One price for everything\". Scene 3 (3 seconds, pull back): the family watches the sunset from the beach; words \"Flights, hotel, breakfast\". Ending (3 seconds): \"Message us for May dates\"."
+          hi: "नाम: Goa with the kids, in May। लंबाई: 15 सेकंड, YouTube Shorts और Instagram Reel के लिए। आइडिया, सीधे कहा हुआ: बिना किसी छिपे ख़र्च की गोवा फ़ैमिली छुट्टी। हुक (3 सेकंड, एक सवाल): स्क्रीन पर शब्द \"Goa with kids. The real price?\"; शॉट में चार लोगों का परिवार सूर्योदय के समय गोवा के ख़ाली बीच पर चलता हुआ, पीछे से दिखता हुआ, कैमरा धीरे-धीरे पास जाता हुआ। सीन 1 (3 सेकंड, हाथ में पकड़ा कैमरा): दो बच्चे हल्की लहरों में दौड़ते हैं, पीछे माता-पिता हँस रहे हैं; शब्द \"No hidden costs\"। सीन 2 (3 सेकंड, ऊपर से): पूल के किनारे होटल के नाश्ते की मेज़, एक बच्चा फल की ओर हाथ बढ़ाता हुआ; शब्द \"One price for everything\"। सीन 3 (3 सेकंड, कैमरा पीछे हटता हुआ): परिवार बीच से सूर्यास्त देखता है; शब्द \"Flights, hotel, breakfast\"। अंत (3 सेकंड): \"Message us for May dates\"।"
         review:
           - en: "The video says or shows one idea, not three."
             hi: "वीडियो एक ही आइडिया कहता या दिखाता है, तीन नहीं।"
@@ -582,13 +582,13 @@ modules:
             hi: "हर शॉट बताता है: कौन, कहाँ, क्या करते हुए, और कहाँ से दिखता हुआ।"
           - en: "The hook's words can be read in its seconds, and What the checks found shows no Fix."
             hi: "हुक के शब्द उसके सेकंड में पढ़े जा सकते हैं, और What the checks found में कोई Fix नहीं है।"
-          - en: "The camera and the shot length change from scene to scene."
-            hi: "हर सीन में कैमरा और शॉट की लंबाई बदलती है।"
+          - en: "The shots add up to the length you chose, and an idea that is meant to be shown has none of its words on screen."
+            hi: "सारे शॉट मिलकर उतने ही सेकंड के हैं जितनी लंबाई आपने चुनी, और जो आइडिया दिखाकर कहना है, उसके शब्द स्क्रीन पर नहीं हैं।"
           - en: "The idea is true, you can deliver every shot it shows, and the ending asks for one thing."
             hi: "आइडिया सच है, आप हर दिखाया गया शॉट निभा सकते हैं, और अंत एक ही चीज़ माँगता है।"
         practice:
-          en: "In Video maker, open Plan a video and write the idea, the hook, three scenes and the ending from the brief, in your own words for your own business. In a demo business, press Save and check the plan and clear every Fix. Do not press Make the video."
-          hi: "Video maker में Plan a video खोलिए और ब्रीफ़ की तरह आइडिया, हुक, तीन सीन और अंत लिखिए, अपने बिज़नेस के लिए अपने शब्दों में। डेमो बिज़नेस में Save and check the plan दबाइए और हर Fix ठीक कीजिए। Make the video मत दबाइए।"
+          en: "In Video maker, open Plan a video, then Or write the plan yourself, and write the idea, the hook, three scenes (Add a scene gives you the second and third) and the ending from the brief, in your own words for your own business. In a demo business, press Save and check the plan and clear every Fix. Do not press Make the video."
+          hi: "Video maker में Plan a video खोलिए, फिर Or write the plan yourself, और ब्रीफ़ की तरह आइडिया, हुक, तीन सीन (दूसरा और तीसरा Add a scene से जुड़ता है) और अंत लिखिए, अपने बिज़नेस के लिए अपने शब्दों में। डेमो बिज़नेस में Save and check the plan दबाइए और हर Fix ठीक कीजिए। Make the video मत दबाइए।"
   - id: organic-social
     course: ai-director
     title: "AI organic social and content operations"
@@ -647,8 +647,8 @@ modules:
           - en: "The Instagram version is inside the limits the editor counts (2,200 characters, 30 hashtags), and the rule checks passed."
             hi: "इंस्टाग्राम वर्शन उन सीमाओं के भीतर है जो एडिटर गिनता है (2,200 अक्षर, 30 हैशटैग), और नियमों की जाँचें पास हैं।"
         practice:
-          en: "In a demo business, plan one Instagram post on the Calendar for a goal. In Studio, choose it in Make a post for me and write the message and the next step in Anything to say. When the main version is approved, open it, choose Make a channel version, pick Facebook post and rewrite the words for Facebook. Ask someone who did not write it to approve each version, and approve nothing that goes to a real account."
-          hi: "किसी डेमो बिज़नेस में, Calendar पर एक लक्ष्य के लिए एक इंस्टाग्राम पोस्ट प्लान कीजिए। Studio में Make a post for me में उसे चुनिए और Anything to say में संदेश और अगला क़दम लिखिए। जब मुख्य वर्शन को मंज़ूरी मिल जाए, तो उसे खोलिए, Make a channel version चुनिए, Facebook post लीजिए और शब्दों को फ़ेसबुक के हिसाब से दोबारा लिखिए। हर वर्शन को मंज़ूरी ऐसे व्यक्ति से दिलवाइए जिसने उसे लिखा नहीं, और किसी असली अकाउंट पर जाने वाली चीज़ को मंज़ूरी मत दीजिए।"
+          en: "In a demo business, open Studio and write the message and the next step in What do you want. Under Where and when, choose Instagram post and the goal it serves, then press Make it for me. When the main version is approved, open it, choose Make a channel version, pick Facebook post and rewrite the words for Facebook. Ask someone who did not write it to approve each version, and approve nothing that goes to a real account."
+          hi: "किसी डेमो बिज़नेस में Studio खोलिए और What do you want में संदेश और अगला क़दम लिखिए। Where and when में Instagram post और वह लक्ष्य चुनिए जिसके लिए पोस्ट है, फिर Make it for me दबाइए। जब मुख्य वर्शन को मंज़ूरी मिल जाए, तो उसे खोलिए, Make a channel version चुनिए, Facebook post लीजिए और शब्दों को फ़ेसबुक के हिसाब से दोबारा लिखिए। हर वर्शन को मंज़ूरी ऐसे व्यक्ति से दिलवाइए जिसने उसे लिखा नहीं, और किसी असली अकाउंट पर जाने वाली चीज़ को मंज़ूरी मत दीजिए।"
   - id: seo-visibility
     course: ai-director
     title: "AI guided SEO and organic visibility"
@@ -716,7 +716,7 @@ modules:
       - ref: "12.01"
         id: landing-page-goal
         title: "Give your landing page one job before AI writes a word"
-        summary: "One campaign changed the picture and the button on a single sign-up page, and got 40.6% more sign-ups from the same visitors. It could tell because the page had one job and one number. Learn the four parts of a landing page's job (who arrives, what they must believe, one action, one number), write them on the calendar entry your AI team works from, and see where a live page is tested against a new version."
+        summary: "One campaign changed the picture and the button on a sign-up page, and got 40.6% more sign-ups from the same visitors. Learn the four parts of a landing page's job (who arrives, what they must believe, one action, one number), and write them on the calendar entry your AI team works from."
         try: calendar
         level: beginner
         tags: [ai-direction, website, conversion, experiments]
@@ -743,7 +743,7 @@ modules:
       - ref: "12.02"
         id: draft-a-landing-page
         title: "Let AI draft your landing page, then check three things before it goes live"
-        summary: "The Obama campaign's staff favoured a video for their sign-up page; when the page was tested, every video did worse than every picture. So do not judge a landing page by taste. See the three parts of a page that does its job, hand the job to your AI team in Studio, make three checks on the draft (the promise, the facts, the one action), and follow it from approved words to a checked page that someone other than its writer approves."
+        summary: "The Obama campaign's staff favoured a video for their sign-up page. When the page was tested, every video did worse than every picture. So do not judge a landing page by taste. Hand the job to your AI team in Studio, then make three checks on the draft: the promise, the facts, the one action."
         try: studio
         level: beginner
         tags: [ai-direction, website, content, conversion]
@@ -765,8 +765,8 @@ modules:
           - en: "After it goes live, you judge it by its number (qualified leads), not by whether you like it."
             hi: "लाइव होने के बाद आप उसे उसके आँकड़े (Qualified leads) से परखते हैं, इस बात से नहीं कि वह आपको पसंद है या नहीं।"
         practice:
-          en: "In a demo business, plan a Website landing page on the Calendar with its goal and number. In Studio, choose it in Make a post for me and write the promise and the one action in Anything to say. When a draft is ready, make the three checks: the promise in the title, the facts, the one action. Open On the website to see how an approved version becomes a draft page, and approve nothing that reaches a real site."
-          hi: "किसी डेमो बिज़नेस में, Calendar पर एक Website landing page उसके लक्ष्य और आँकड़े के साथ प्लान कीजिए। Studio में Make a post for me में उसे चुनिए और Anything to say में वादा और वह एक क़दम लिखिए। जब ड्राफ़्ट तैयार हो, तो तीन जाँचें कीजिए: टाइटल में वादा, तथ्य, और एक क़दम। On the website खोलकर देखिए कि मंज़ूर किया गया वर्शन ड्राफ़्ट पेज कैसे बनता है, और किसी असली साइट तक पहुँचने वाली चीज़ को मंज़ूरी मत दीजिए।"
+          en: "In a demo business, plan a Website landing page on the Calendar with its goal and number. In Studio, open Or make a post already on your calendar, choose the page under Which post, and write the promise and the one action in Anything to say. When a draft is ready, make the three checks: the promise in the title, the facts, the one action. Open On the website to see how an approved version becomes a draft page, and approve nothing that reaches a real site."
+          hi: "किसी डेमो बिज़नेस में, Calendar पर एक Website landing page उसके लक्ष्य और आँकड़े के साथ प्लान कीजिए। Studio में Or make a post already on your calendar खोलिए, Which post में वह पेज चुनिए, और Anything to say में वादा और वह एक क़दम लिखिए। जब ड्राफ़्ट तैयार हो, तो तीन जाँचें कीजिए: टाइटल में वादा, तथ्य, और एक क़दम। On the website खोलकर देखिए कि मंज़ूर किया गया वर्शन ड्राफ़्ट पेज कैसे बनता है, और किसी असली साइट तक पहुँचने वाली चीज़ को मंज़ूरी मत दीजिए।"
   - id: lead-management
     course: ai-director
     title: "AI assisted lead management"
@@ -819,9 +819,9 @@ modules:
           - en: "Missing data is called unavailable, with a reason. It is not shown as zero."
             hi: "ग़ायब डेटा को वजह के साथ उपलब्ध नहीं कहा गया है। उसे शून्य नहीं दिखाया गया।"
           - en: "No channel gets credit without a trace: a tracked link, a form or a message."
-            hi: "किसी चैनल को बिना निशान के श्रेय नहीं मिला: ट्रैक किया लिंक, फ़ॉर्म या मैसेज।"
+            hi: "किसी चैनल को बिना निशान के क्रेडिट नहीं मिला: ट्रैक किया लिंक, फ़ॉर्म या मैसेज।"
           - en: "Leads with no known source stay unknown. Nothing adds up to a neat 100% by guesswork."
-            hi: "जिन लीड का स्रोत पता नहीं, वे अज्ञात ही रहीं। अंदाज़े से कुछ भी पूरा 100% नहीं बनाया गया।"
+            hi: "जिन लीड का स्रोत पता नहीं, वे “पता नहीं” में ही रहीं। अंदाज़े से कुछ भी पूरा 100% नहीं बनाया गया।"
         practice:
           en: "On Leads, open Why this score on one lead and read which action left the trace. On Ask, type the brief and check the answer against Results. Then on Links & bio page, write a link name and choose where you will use it. Stop before Make link unless you are in a demo business."
           hi: "Leads पर किसी एक लीड का Why this score खोलिए और पढ़िए कि निशान किस काम से छूटा। Ask पर ब्रीफ़ लिखिए और जवाब को Results से मिलाइए। फिर Links & bio page पर लिंक का नाम लिखिए और चुनिए कि उसे कहाँ इस्तेमाल करेंगे। डेमो बिज़नेस के अलावा Make link से पहले रुक जाइए।"
@@ -840,7 +840,7 @@ modules:
         tags: [email, ai-direction, strategy, conversion]
         challenge:
           en: "Sunrise Holidays needs 30 family bookings for May trips by 15 April. Say 380 people agreed to its email, and there is room for only two or three sends before the date. Which kind of email earns a place?"
-          hi: "Sunrise Holidays को 15 अप्रैल तक मई के ट्रिप की 30 फ़ैमिली बुकिंग चाहिए। मान लीजिए 380 लोगों ने इसके ईमेल के लिए हाँ कहा है, और तारीख़ से पहले सिर्फ़ दो-तीन ईमेल की गुंजाइश है। किस तरह के ईमेल को जगह मिलनी चाहिए?"
+          hi: "Sunrise Holidays को 15 अप्रैल तक मई के ट्रिप की 30 फ़ैमिली बुकिंग चाहिए। मान लीजिए 380 लोगों ने इसके ईमेल के लिए हाँ कहा है, और तारीख़ से पहले सिर्फ़ दो-तीन ईमेल की गुंजाइश है। किस क़िस्म के ईमेल को जगह मिलनी चाहिए?"
         brief:
           en: "Goal: 30 family bookings for May trips by 15 April. Readers: people who agreed to get our email. Choose a newsletter or a campaign email and say why it fits this goal and this date. Name the one action the email asks for, and the number in Results that will show whether it worked. Do not judge it by opens. Use no offer above our 10% discount rule, and no promise that is not in our approved claims."
           hi: "लक्ष्य: 15 अप्रैल तक मई के ट्रिप की 30 फ़ैमिली बुकिंग। पाठक: जिन्होंने हमारे ईमेल के लिए हाँ कहा। न्यूज़लेटर या कैंपेन ईमेल चुनिए और बताइए कि यह इस लक्ष्य और इस तारीख़ के लिए क्यों सही है। बताइए कि ईमेल कौन-सा एक क़दम माँगेगा, और Results का कौन-सा आँकड़ा दिखाएगा कि काम हुआ। इसे ओपन से मत परखिए। हमारे 10% छूट के नियम से ऊपर कोई ऑफ़र नहीं, और ऐसा कोई वादा नहीं जो हमारे मंज़ूर दावों में नहीं है।"
@@ -865,10 +865,10 @@ modules:
         tags: [email, compliance, ai-direction, content]
         challenge:
           en: "Say Sunrise Holidays has 1,200 email addresses on file, and only 380 of those people agreed to trip ideas and offers. The May campaign email must reach the yeses, and nobody else."
-          hi: "मान लीजिए Sunrise Holidays के रिकॉर्ड में 1,200 ईमेल पते हैं, और उनमें से सिर्फ़ 380 लोगों ने यात्रा आइडिया और ऑफ़र के लिए हाँ कहा। मई कैंपेन का ईमेल हाँ कहने वालों तक पहुँचे, और किसी तक नहीं।"
+          hi: "मान लीजिए Sunrise Holidays के रिकॉर्ड में 1,200 ईमेल पते हैं, और उनमें से सिर्फ़ 380 लोगों ने ट्रिप आइडिया और ऑफ़र के लिए हाँ कहा। मई कैंपेन का ईमेल हाँ कहने वालों तक पहुँचे, और किसी तक नहीं।"
         brief:
           en: "Write our May campaign email for people who agreed to receive trip ideas and offers, and no one else. Open with one line reminding them why they get this email. Make one offer, Goa in May for families, with one button. Use only promises from our approved claims, such as no hidden costs. No discount above 10%, and no urgency that is not true. Draft the subject, preheader and text."
-          hi: "हमारे मई कैंपेन का ईमेल सिर्फ़ उन लोगों के लिए लिखिए जिन्होंने यात्रा आइडिया और ऑफ़र के लिए हाँ कहा, किसी और के लिए नहीं। शुरुआत एक लाइन से कीजिए जो याद दिलाए कि उन्हें यह ईमेल क्यों मिल रहा है। एक ऑफ़र, परिवारों के लिए मई में गोवा, और एक बटन। सिर्फ़ हमारे मंज़ूर दावों वाले वादे, जैसे कोई छिपा ख़र्च नहीं। 10% से ज़्यादा छूट नहीं, और ऐसी कोई जल्दबाज़ी नहीं जो सच न हो। सब्जेक्ट, प्रीहेडर और टेक्स्ट का ड्राफ़्ट बनाइए।"
+          hi: "हमारे मई कैंपेन का ईमेल सिर्फ़ उन लोगों के लिए लिखिए जिन्होंने ट्रिप आइडिया और ऑफ़र के लिए हाँ कहा, किसी और के लिए नहीं। शुरुआत एक लाइन से कीजिए जो याद दिलाए कि उन्हें यह ईमेल क्यों मिल रहा है। एक ऑफ़र, परिवारों के लिए मई में गोवा, और एक बटन। सिर्फ़ हमारे मंज़ूर दावों वाले वादे, जैसे कोई छिपा ख़र्च नहीं। 10% से ज़्यादा छूट नहीं, और ऐसी कोई जल्दबाज़ी नहीं जो सच न हो। सब्जेक्ट, प्रीहेडर और टेक्स्ट का ड्राफ़्ट बनाइए।"
         review:
           - en: "It speaks only to people who agreed, for the purpose they agreed to."
             hi: "यह सिर्फ़ हाँ कहने वालों से बात करता है, उसी मक़सद के लिए जिसकी उन्होंने हाँ कही।"
@@ -889,7 +889,7 @@ modules:
     lessons:
       - ref: "15.01"
         id: sum-up-unread-chats
-        title: "Forty messages by 9 a.m.: let AI sort them, and never miss the one that cannot wait"
+        title: "Forty messages, one emergency: let AI sort them so it comes first"
         summary: "A good summary of customer messages is a sorted list, not a paragraph. Learn the order to sort in, see what a word rule catches and what it misses, and direct AI so everything urgent reaches a person untouched."
         try: inbox
         level: beginner
@@ -899,10 +899,10 @@ modules:
           hi: "मई वाला ईमेल शुक्रवार को गया। मान लीजिए सोमवार सुबह Sunrise Holidays के पास 40 कमेंट, WhatsApp मैसेज और रिव्यू इंतज़ार में हैं, और उनमें से एक गोवा एयरपोर्ट पर खड़े उस परिवार का है जिनका ड्राइवर आया ही नहीं। मालिक के पास हफ़्ते में दो घंटे हैं: वह एक मैसेज सबसे पहले मिलना चाहिए।"
         brief:
           en: "Sort everything waiting into these groups, in this order: needs a person (legal, press, safety, refunds or money, or anyone stranded or in trouble), complaint, question, praise, spam. Quote every needs-a-person message in full and do not summarise it. Give only a count for each other group. If you are in doubt, put the message under needs a person. Promise nothing to any customer."
-          hi: "जो कुछ इंतज़ार में है, उसे इन समूहों में, इसी क्रम में छाँटिए: व्यक्ति चाहिए (क़ानूनी, प्रेस, सुरक्षा, रिफ़ंड या पैसा, या कोई जो कहीं अटका है या मुसीबत में है), शिकायत, सवाल, तारीफ़, स्पैम। व्यक्ति चाहिए वाला हर मैसेज पूरा शब्दशः दिखाइए, उसका सार मत बनाइए। बाक़ी हर समूह की सिर्फ़ गिनती दीजिए। शक हो, तो मैसेज को व्यक्ति चाहिए में रखिए। किसी ग्राहक से कोई वादा मत कीजिए।"
+          hi: "जो कुछ इंतज़ार में है, उसे इन समूहों में, इसी क्रम में छाँटिए: इंसान चाहिए (क़ानूनी, प्रेस, सुरक्षा, रिफ़ंड या पैसा, या कोई जो कहीं अटका है या मुसीबत में है), शिकायत, सवाल, तारीफ़, स्पैम। इंसान चाहिए वाला हर मैसेज हूबहू दिखाइए, उसका सार मत बनाइए। बाक़ी हर समूह की सिर्फ़ गिनती दीजिए। शक हो, तो मैसेज को इंसान चाहिए में रखिए। किसी ग्राहक से कोई वादा मत कीजिए।"
         review:
           - en: "Every needs-a-person message comes first, in the customer's own words."
-            hi: "व्यक्ति चाहिए वाला हर मैसेज सबसे पहले है, ग्राहक के अपने शब्दों में।"
+            hi: "इंसान चाहिए वाला हर मैसेज सबसे पहले है, ग्राहक के अपने शब्दों में।"
           - en: "You skimmed the rest for trouble that uses no alarm word."
             hi: "आपने बाक़ी मैसेज पर नज़र दौड़ाई, कहीं बिना ख़तरे के शब्द वाली मुसीबत न हो।"
           - en: "No complaint is hiding inside praise."
@@ -916,8 +916,8 @@ modules:
           hi: "Inbox खोलिए और How the inbox is sorted पढ़िए, फिर Only what needs a person खोलिए और हर मैसेज पर Why a person पढ़िए। Comments & messages पर What the AI may see and do पढ़िए। डेमो बिज़नेस के बाहर Suggest categories and replies मत दबाइए।"
       - ref: "15.02"
         id: draft-a-helpful-reply
-        title: "The AI wrote a reply in three seconds. Check three things before it goes out as you"
-        summary: "A helpful reply acknowledges, answers with true facts and names a next step, without promises you did not make. See what one chatbot's answer cost an airline, brief AI for the reply, and check facts, promises and timing before you send."
+        title: "An AI reply in three seconds: three checks before it goes out as you"
+        summary: "A helpful reply acknowledges, answers with true facts and names a next step, without promises you did not make. See how a support bot invented a company policy, brief AI for the reply, and check facts, promises and timing before you send."
         try: inbox
         level: beginner
         tags: [ai-direction, customers, whatsapp, brand]
@@ -935,7 +935,7 @@ modules:
           - en: "It gives one clear next step, with a time, that someone will keep."
             hi: "यह समय के साथ एक साफ़ अगला क़दम देता है, जिसे कोई निभाएगा।"
           - en: "You would say it out loud to this customer."
-            hi: "आप यही बात इस ग्राहक से ज़ोर से कह पाएँगे।"
+            hi: "आप यही बात इस ग्राहक से आमने-सामने कह पाएँगे।"
           - en: "On WhatsApp, the 24-hour reply window is still open."
             hi: "WhatsApp पर 24 घंटे की जवाब वाली विंडो अभी खुली है।"
         practice:
@@ -981,7 +981,7 @@ modules:
         tags: [reviews, customers, ai-direction, analytics]
         challenge:
           en: "Say Sunrise Holidays' real rating is 3.44, not four. An AI says the top complaint is price, but nobody can see which reviews that comes from. The owner has two hours a week to fix one thing before the May bookings: which topic is really behind the low stars?"
-          hi: "मान लीजिए Sunrise Holidays की असली रेटिंग 3.44 है, चार नहीं। एक AI कहता है कि सबसे बड़ी शिकायत दाम की है, पर कोई नहीं देख सकता कि यह किन रिव्यू से आया। मई की बुकिंग से पहले मालिक के पास हफ़्ते में दो घंटे हैं, और ठीक करने के लिए एक ही चीज़ चुननी है: कम स्टार के पीछे असल में कौन-सा विषय है?"
+          hi: "मान लीजिए Sunrise Holidays की असली रेटिंग 3.44 है, चार नहीं। एक AI कहता है कि सबसे बड़ी शिकायत दाम की है, पर कोई नहीं देख सकता कि यह किन रिव्यू से आया। मई की बुकिंग से पहले मालिक के पास हफ़्ते में दो घंटे हैं, और ठीक करने के लिए एक ही चीज़ चुननी है: कम स्टार के पीछे असल में कौन-सा मुद्दा है?"
         brief:
           en: "Suggest five complaint themes for a family travel agency. For each, give a short name and up to ten words or phrases customers really use, in English, Hindi and Hinglish. Avoid words that match almost everything, such as bad or problem. Do not guess how common any theme is."
           hi: "एक फ़ैमिली ट्रैवल एजेंसी के लिए शिकायत की पाँच थीम सुझाइए। हर एक के लिए एक छोटा नाम दीजिए, और दस तक ऐसे शब्द या वाक्यांश जो ग्राहक सच में लिखते हैं, अंग्रेज़ी, हिंदी और हिंग्लिश में। ऐसे शब्दों से बचिए जो लगभग हर चीज़ से मिल जाते हैं, जैसे bad या problem। कौन-सी थीम कितनी आम है, इसका अंदाज़ा मत लगाइए।"
@@ -1015,7 +1015,7 @@ modules:
           hi: "Sunrise Holidays को 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग चाहिए। ₹60,000 के बजट में से ₹10,000 क्रिएटर के लिए रखे हैं (उदाहरण का बँटवारा), और प्रिया को 4.5 लाख फ़ॉलोअर वाला एक ट्रैवल क्रिएटर मिला है। क्या आप हाँ कहेंगे?"
         brief:
           en: "Goal: 30 family bookings for May trips by 15 April. Customers: parents in Pune and Mumbai planning the summer school holidays. Our promise: no hidden costs. What kind of creator do these parents trust? Give me three to five topics to search for, the proof I should ask a creator for, and say plainly what you could not find out."
-          hi: "लक्ष्य: 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग। ग्राहक: पुणे और मुंबई के माता-पिता, जो गर्मी की छुट्टियों की योजना बना रहे हैं। हमारा वादा: कोई छिपा ख़र्च नहीं। ये माता-पिता कैसे क्रिएटर पर भरोसा करते हैं? मुझे खोजने के लिए तीन से पाँच विषय दीजिए, वह सबूत बताइए जो मुझे क्रिएटर से माँगना चाहिए, और साफ़ बताइए कि आप क्या पता नहीं कर पाए।"
+          hi: "लक्ष्य: 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग। ग्राहक: पुणे और मुंबई के माता-पिता, जो गर्मी की छुट्टियों की योजना बना रहे हैं। हमारा वादा: कोई छिपा ख़र्च नहीं। ये माता-पिता किस तरह के क्रिएटर पर भरोसा करते हैं? मुझे खोजने के लिए तीन से पाँच विषय दीजिए, वह सबूत बताइए जो मुझे क्रिएटर से माँगना चाहिए, और साफ़ बताइए कि आप क्या पता नहीं कर पाए।"
         review:
           - en: "The profile names your customers and your cities, not just people who love travel."
             hi: "प्रोफ़ाइल में आपके ग्राहक और आपके शहर हैं, सिर्फ़ घूमने के शौक़ीन लोग नहीं।"
@@ -1032,7 +1032,7 @@ modules:
           hi: "Ask पर ऊपर वाला ब्रीफ़ लिखिए; किसी भी रिक्वेस्ट पर Confirm मत दबाइए। फिर Creators पर How creators are found and scored खोलिए, और किसी एक क्रिएटर का Why this fit खोलकर बताइए कि तीन में से किस हिस्से से उसे पॉइंट मिले। डेमो बिज़नेस में आप Use test data से अभ्यास के क्रिएटर जोड़ सकते हैं (उन पर Demo data का बैज रहता है)।"
       - ref: "17.02"
         id: creator-shortlist
-        title: "A perfect 100, with 20 points nobody checked: shortlist creators on proof"
+        title: "A perfect 100, 20 points unchecked: shortlist creators on proof"
         summary: "A fit score can read 100 of 100 while 20 of its points could not be checked. Read the proof behind each creator on the Creators page, write a shortlist rule, ask AI what proof to request, and shortlist only what is checked or proven."
         try: creators
         level: beginner
@@ -1051,7 +1051,7 @@ modules:
           - en: "Followers are mostly in the markets you sell to."
             hi: "फ़ॉलोअर ज़्यादातर उन बाज़ारों में हैं जहाँ आप बेचते हैं।"
           - en: "Engagement is not under one reaction per 100 followers."
-            hi: "जुड़ाव हर 100 फ़ॉलोअर पर एक से कम नहीं है।"
+            hi: "एंगेजमेंट हर 100 फ़ॉलोअर पर एक लाइक या कमेंट से कम नहीं है।"
           - en: "Nothing with a Demo data badge is treated as a real pick."
             hi: "Demo data बैज वाले किसी क्रिएटर को असली चुनाव नहीं माना गया।"
         practice:
@@ -1099,13 +1099,13 @@ modules:
         tags: [ai-direction, google-ads, analytics, budgets]
         challenge:
           en: "One week in, the Google search campaign for Sunrise Holidays' May family trips is running on ₹15,000 (an example split of the ₹60,000 budget). The ad account shows a score near 100%. The owner has two hours a week: is the campaign really healthy, and is it on track for the yardstick set at launch?"
-          hi: "एक हफ़्ते बाद, Sunrise Holidays की मई की फ़ैमिली ट्रिप का गूगल सर्च कैंपेन ₹15,000 पर चल रहा है (₹60,000 के बजट का उदाहरण बँटवारा)। विज्ञापन अकाउंट में स्कोर 100% के पास दिखता है। मालिक के पास हफ़्ते में दो घंटे हैं: क्या कैंपेन सच में सेहतमंद है, और क्या वह लॉन्च पर तय किए पैमाने की राह पर है?"
+          hi: "एक हफ़्ते बाद, Sunrise Holidays की मई की फ़ैमिली ट्रिप का गूगल सर्च कैंपेन ₹15,000 पर चल रहा है (₹60,000 के बजट का उदाहरण बँटवारा)। ऐड अकाउंट में स्कोर 100% के पास दिखता है। मालिक के पास हफ़्ते में दो घंटे हैं: क्या कैंपेन सच में सेहतमंद है, और क्या वह लॉन्च पर तय किए पैमाने पर खरा उतर रहा है?"
         brief:
           en: "What is our cost per click on Google this week, against last week? Use measured numbers only. Which days are still estimates? Say what you cannot see, and do not guess. My yardstick is a cost per click of at most ₹25 within 7 days."
           hi: "इस हफ़्ते गूगल पर हमारा हर क्लिक का ख़र्च कितना है, पिछले हफ़्ते के मुक़ाबले? सिर्फ़ मापे हुए आँकड़े इस्तेमाल कीजिए। कौन-से दिन अभी अनुमान हैं? जो आप नहीं देख सकते, वह साफ़ बताइए, और अंदाज़ा मत लगाइए। मेरा पैमाना है: 7 दिन के अंदर हर क्लिक का ख़र्च ज़्यादा से ज़्यादा ₹25।"
         review:
           - en: "It answers with your yardstick, set against the ceiling you chose at launch, not with a score."
-            hi: "जवाब आपके पैमाने से है, लॉन्च पर चुनी सीमा के सामने, किसी स्कोर से नहीं।"
+            hi: "जवाब आपके पैमाने से है, लॉन्च पर चुनी सीमा के मुक़ाबले, किसी स्कोर से नहीं।"
           - en: "Days that are still estimates are named, and missing numbers are called missing, not zero."
             hi: "जो दिन अभी अनुमान हैं, उनके नाम हैं, और ग़ायब आँकड़ों को ग़ायब कहा गया है, शून्य नहीं।"
           - en: "While the campaign says Settling in, nothing is judged and nothing but a pause is changed."
@@ -1114,7 +1114,7 @@ modules:
             hi: "Spend checks में कोई दिन तय रक़म से आगे नहीं गया।"
         practice:
           en: "On Ads, open a campaign and find four things: the Settling in badge, the line with Expected under Decisions, Show spend by day with its Final and Estimate days, and Spend checks on the Ads list. Then type the brief above on Ask and read the answer; change nothing."
-          hi: "Ads पर कोई कैंपेन खोलिए और चार चीज़ें ढूँढिए: Settling in का बैज, Decisions के नीचे Expected वाली लाइन, Show spend by day में Final और Estimate वाले दिन, और Ads की सूची पर Spend checks। फिर Ask पर ऊपर वाला ब्रीफ़ लिखिए और जवाब पढ़िए; कुछ भी मत बदलिए।"
+          hi: "Ads पर कोई कैंपेन खोलिए और चार चीज़ें ढूँढिए: Settling in का बैज, Decisions के नीचे Expected वाली लाइन, Show spend by day में Final और Estimate वाले दिन, और Ads पेज की लिस्ट पर Spend checks। फिर Ask पर ऊपर वाला ब्रीफ़ लिखिए और जवाब पढ़िए; कुछ भी मत बदलिए।"
   - id: meta-advertising
     course: ai-director
     title: "AI managed Meta advertising"
@@ -1130,13 +1130,13 @@ modules:
         tags: [ai-direction, meta-ads, strategy, customers]
         challenge:
           en: "Sunrise Holidays has ₹35,000 planned for Meta ads (an example split of the ₹60,000 budget) to help win 30 family bookings for May trips by 15 April. Priya is about to pick the aim that reaches the most people. Which aim really matches the goal, who should see the ads, and which number will judge them?"
-          hi: "Sunrise Holidays ने मेटा के विज्ञापनों के लिए ₹35,000 रखे हैं (₹60,000 के बजट का उदाहरण बँटवारा), ताकि 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग मिलें। प्रिया वह लक्ष्य चुनने वाली है जो सबसे ज़्यादा लोगों तक पहुँचता है। कौन-सा लक्ष्य सच में काम से मेल खाता है, विज्ञापन कौन देखे, और कौन-सा आँकड़ा उन्हें परखेगा?"
+          hi: "Sunrise Holidays ने मेटा के विज्ञापनों के लिए ₹35,000 रखे हैं (₹60,000 के बजट का उदाहरण बँटवारा), ताकि 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग मिलें। प्रिया वह मक़सद चुनने वाली है जो सबसे ज़्यादा लोगों तक पहुँचता है। कौन-सा मक़सद सच में लक्ष्य से मेल खाता है, विज्ञापन कौन देखे, और कौन-सा आँकड़ा उन्हें परखेगा?"
         brief:
           en: "Result: 30 family bookings for May trips by 15 April. Who: parents in Pune and Mumbai, aged 28 to 50. Money: ₹35,000 over 28 days on Meta. Write a six-part campaign brief: the result, the aim to pick and why, who sees the ads, the money and dates, the number that judges it, and the idea in one sentence. Our promise is no hidden costs; never offer a discount above 10%. Do not promise a number of bookings."
-          hi: "नतीजा: 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग। कौन: पुणे और मुंबई के माता-पिता, उम्र 28 से 50। पैसा: मेटा पर 28 दिन में ₹35,000। छह हिस्सों का कैंपेन ब्रीफ़ लिखिए: नतीजा, कौन-सा लक्ष्य चुनें और क्यों, विज्ञापन कौन देखेगा, पैसा और तारीख़ें, परखने वाला आँकड़ा, और एक वाक्य में आइडिया। हमारा वादा है कोई छिपा ख़र्च नहीं; 10% से ज़्यादा छूट कभी मत दीजिए। बुकिंग की किसी गिनती का वादा मत कीजिए।"
+          hi: "नतीजा: 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग। कौन: पुणे और मुंबई के माता-पिता, उम्र 28 से 50। पैसा: मेटा पर 28 दिन में ₹35,000। छह हिस्सों का कैंपेन ब्रीफ़ लिखिए: नतीजा, कौन-सा मक़सद चुनें और क्यों, विज्ञापन कौन देखेगा, पैसा और तारीख़ें, परखने वाला आँकड़ा, और एक वाक्य में आइडिया। हमारा वादा है कोई छिपा ख़र्च नहीं; 10% से ज़्यादा छूट कभी मत दीजिए। बुकिंग की किसी गिनती का वादा मत कीजिए।"
         review:
           - en: "The aim matches the result you want, not just the biggest crowd."
-            hi: "लक्ष्य उस नतीजे से मेल खाता है जो आपको चाहिए, सिर्फ़ सबसे बड़ी भीड़ से नहीं।"
+            hi: "मक़सद उस नतीजे से मेल खाता है जो आपको चाहिए, सिर्फ़ सबसे बड़ी भीड़ से नहीं।"
           - en: "Who sees the ads is your real customer: the place, the ages, the language."
             hi: "विज्ञापन देखने वाला आपका असली ग्राहक है: जगह, उम्र, भाषा।"
           - en: "One number judges it, named before any money is spent."
@@ -1147,10 +1147,10 @@ modules:
             hi: "आइडिया आपका वादा और आपके नियम निभाता है, और बुकिंग का कोई वादा नहीं करता।"
         practice:
           en: "On Ads, in Draft a campaign, pick each aim in turn under What the ads should achieve and read the line that appears below it. Open Who sees the ads and set a city. Then choose Number that judges it. Do not press Draft campaign."
-          hi: "Ads पर, Draft a campaign में, What the ads should achieve के नीचे हर लक्ष्य बारी-बारी चुनिए और उसके नीचे आने वाली लाइन पढ़िए। Who sees the ads खोलकर एक शहर चुनिए। फिर Number that judges it चुनिए। Draft campaign मत दबाइए।"
+          hi: "Ads पर, Draft a campaign में, What the ads should achieve के नीचे हर मक़सद बारी-बारी चुनिए और उसके नीचे आने वाली लाइन पढ़िए। Who sees the ads खोलकर एक शहर चुनिए। फिर Number that judges it चुनिए। Draft campaign मत दबाइए।"
       - ref: "19.02"
         id: meta-performance
-        title: "Meta claims 9 bookings, Google claims 7, you got 11: ask how your ad is really doing"
+        title: "Meta claims 9 bookings, Google 7, you got 11: ask how your ad is doing"
         summary: "Reach is not bookings, and each ad platform counts sales by its own rules, so their reports can claim more bookings than you had. Learn the three kinds of ad numbers, ask AI for a diagnosis that names its estimates and its gaps, and see where AutoGrow X keeps your yardstick, your own orders and the platforms' counts apart."
         try: money
         level: beginner
@@ -1160,7 +1160,7 @@ modules:
           hi: "मई के कैंपेन के छह दिन बाद, प्रिया बताती है कि मेटा पर 40,000 लोगों तक पहुँच हुई। मेटा की रिपोर्ट 9 बुकिंग का दावा करती है और गूगल की 7 का, पर ऑर्डर बुक में 11 परिवारों ने पैसे दिए (उदाहरण के आँकड़े)। हफ़्ते में दो घंटे हैं, तो तय कीजिए: मेटा का विज्ञापन चलने दें, सुधारें, या रोकें?"
         brief:
           en: "What is our cost per click on Meta this week, against last week? Use measured numbers only. Which days are still estimates? Do not use Meta's own count of sales: count sales from our own orders. Say what you cannot see, and do not guess. My yardstick is a cost per click of at most ₹15 within 7 days."
-          hi: "इस हफ़्ते मेटा पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के सामने? सिर्फ़ मापे हुए आँकड़े इस्तेमाल कीजिए। कौन-से दिन अभी अनुमान हैं? मेटा की अपनी बिक्री की गिनती मत लीजिए: बिक्री हमारे अपने ऑर्डर से गिनिए। जो आप नहीं देख सकते, वह बताइए, और अंदाज़ा मत लगाइए। मेरा पैमाना है: 7 दिन के अंदर हर क्लिक की क़ीमत ज़्यादा से ज़्यादा ₹15।"
+          hi: "इस हफ़्ते मेटा पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के मुक़ाबले? सिर्फ़ मापे हुए आँकड़े इस्तेमाल कीजिए। कौन-से दिन अभी अनुमान हैं? मेटा की अपनी बिक्री की गिनती मत लीजिए: बिक्री हमारे अपने ऑर्डर से गिनिए। जो आप नहीं देख सकते, वह बताइए, और अंदाज़ा मत लगाइए। मेरा पैमाना है: 7 दिन के अंदर हर क्लिक की क़ीमत ज़्यादा से ज़्यादा ₹15।"
         review:
           - en: "It is judged against the yardstick you set at launch, not against reach."
             hi: "इसे उस पैमाने से परखा गया है जो आपने लॉन्च पर तय किया था, पहुँच से नहीं।"
@@ -1220,7 +1220,7 @@ modules:
           hi: "प्रिया के महीने के नोट में लिखा है “मार्केटिंग का ख़र्च ₹55,999”: विज्ञापन के ₹50,000 और AutoGrow X प्लान के ₹5,999 (उदाहरण के आँकड़े)। दोनों बिल अलग कंपनियों को जाते हैं और अलग चीज़ें ख़रीदते हैं। नोट कैसे लिखा जाए कि हर आँकड़े का एक ही मतलब हो?"
         brief:
           en: "Give me two lists for this month. One: what we paid ad platforms, in rupees, and which days are still estimates. Two: AutoGrow X credits used, and the work they bought. Do not add the two together. For each list, tell me which page shows it. If you cannot see one of them, say so."
-          hi: "मुझे इस महीने की दो सूचियाँ दीजिए। पहली: हमने विज्ञापन प्लैटफ़ॉर्म को कितना दिया, रुपयों में, और कौन-से दिन अभी अनुमान हैं। दूसरी: AutoGrow X के कितने क्रेडिट लगे, और उनसे क्या काम हुआ। दोनों को आपस में मत जोड़िए। हर सूची के लिए बताइए कि वह किस पेज पर दिखती है। अगर कोई एक आप नहीं देख सकते, तो साफ़ बताइए।"
+          hi: "मुझे इस महीने की दो लिस्ट दीजिए। पहली: हमने विज्ञापन प्लैटफ़ॉर्म को कितना दिया, रुपयों में, और कौन-से दिन अभी अनुमान हैं। दूसरी: AutoGrow X के कितने क्रेडिट लगे, और उनसे क्या काम हुआ। दोनों को आपस में मत जोड़िए। हर लिस्ट के लिए बताइए कि वह किस पेज पर दिखती है। अगर कोई एक आप नहीं देख सकते, तो साफ़ बताइए।"
         review:
           - en: "Ad spend is in rupees, with estimated days named."
             hi: "विज्ञापन का ख़र्च रुपयों में है, और अनुमान वाले दिन बताए गए हैं।"
@@ -1229,7 +1229,7 @@ modules:
           - en: "The two are not added into one total; any total says what is inside it."
             hi: "दोनों को एक जोड़ में नहीं मिलाया गया; हर जोड़ बताता है कि उसमें क्या है।"
           - en: "Each list names the page that shows it, and a gap is admitted, not guessed."
-            hi: "हर सूची अपना पेज बताती है, और कमी मानी गई है, अंदाज़ा नहीं लगाया गया।"
+            hi: "हर लिस्ट अपना पेज बताती है, और कमी मानी गई है, अंदाज़ा नहीं लगाया गया।"
         practice:
           en: "Open Plan & usage and note three things: Credits left, one line of What things cost, and Latest activity. Then open Budgets and note what is used of one limit. Write a two-line cost note: one line for each meter. Change nothing."
           hi: "Plan & usage खोलकर तीन चीज़ें लिखिए: Credits left, What things cost की एक लाइन, और Latest activity। फिर Budgets खोलकर लिखिए कि किसी एक सीमा में से कितना इस्तेमाल हुआ। ख़र्च का दो लाइन का नोट लिखिए: हर मीटर की एक लाइन। कुछ भी मत बदलिए।"
@@ -1309,7 +1309,7 @@ modules:
           hi: "दुबई से तीन पूछताछ आती हैं, और तीनों दिरहम में दाम पूछती हैं (उदाहरण)। आपकी पोस्ट अंग्रेज़ी में हैं, दाम रुपये में हैं और आपके ₹60,000 पुणे और मुंबई के लिए तय हैं। दुबई को एक बाज़ार के रूप में खोलिए, ताकि आपकी AI टीम जगह, भाषाएँ और करेंसी जाने, और कोई भी दाम का हिसाब ख़ुद न लगाए।"
         brief:
           en: "List our approved statements that state a price, word for word, with the currency of each. Tell me which sections of our brand guidelines are confirmed and which are not written yet. Do not work out or suggest a converted price: if no approved statement gives a price in AED, say so plainly. Then give me the links to Approved statements and to Languages and markets."
-          hi: "हमारे वे मंज़ूर बयान शब्दशः बताओ जिनमें कोई दाम है, और हर एक की करेंसी। बताओ कि हमारी ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं और कौन-से अभी लिखे नहीं गए। दाम का कोई हिसाब मत लगाओ और न बदला हुआ दाम सुझाओ: अगर किसी मंज़ूर बयान में AED का दाम नहीं है, तो साफ़ कह दो। फिर मुझे Approved statements और Languages and markets के लिंक दो।"
+          hi: "हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी। बताओ कि हमारी ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं और कौन-से अभी लिखे नहीं गए। दाम का कोई हिसाब मत लगाओ और न बदला हुआ दाम सुझाओ: अगर किसी मंज़ूर बयान में AED का दाम नहीं है, तो साफ़ कह दो। फिर मुझे Approved statements और Languages and markets के लिंक दो।"
         review:
           - en: "The market has the right country, a clear name and the country's own currency."
             hi: "बाज़ार में सही देश, साफ़ नाम और उस देश की अपनी करेंसी है।"
@@ -1357,7 +1357,7 @@ modules:
     lessons:
       - ref: "23.01"
         id: suggest-ask-or-act
-        title: "Suggest only, Ask first or Routine work alone?"
+        title: "Asleep, or reckless? How much may your AI team do alone?"
         summary: "A customer asks a price at 10:40 pm and you are asleep. The five levels of AI permissions in AutoGrow X, shown on one real helper, the WhatsApp sales assistant: what counts as routine, what always comes to you, and how to raise one level for one kind of work."
         try: autonomy
         level: beginner
@@ -1434,12 +1434,12 @@ modules:
           - en: "Nobody approves their own work, except behind the self-approval tick when no one else can."
             hi: "कोई अपना काम ख़ुद मंज़ूर नहीं करता, सिवाय उस टिक के साथ, जब कोई और कर ही न सके।"
           - en: "Each person has only the role they need: a writer is a Marketer, a second pair of eyes is an Approver."
-            hi: "हर व्यक्ति के पास सिर्फ़ ज़रूरी भूमिका है: लिखने वाला Marketer है, दूसरी जोड़ी आँखें Approver हैं।"
+            hi: "हर व्यक्ति के पास सिर्फ़ ज़रूरी रोल है: लिखने वाला Marketer है, दूसरी नज़र Approver की है।"
           - en: "Approvals do not wait for days, and approvers sometimes send work back."
             hi: "मंज़ूरी दिनों तक नहीं रुकती, और मंज़ूर करने वाले कभी-कभी काम लौटाते हैं।"
         practice:
           en: "In your demo business, open Team under Settings and read the six roles in the Role list. Write your split on one page: who makes, who checks, who decides. Then open AI team under AI controls and find the Copywriter, the Brand guardian and the Content critic: one writes, two check."
-          hi: "अपने डेमो बिज़नेस में Settings में Team खोलिए और Role सूची की छह भूमिकाएँ पढ़िए। अपना बँटवारा एक पन्ने पर लिखिए: कौन बनाता है, कौन जाँचता है, कौन फ़ैसला करता है। फिर AI controls में AI team खोलिए और Copywriter, Brand guardian और Content critic ढूँढ़िए: एक लिखता है, दो जाँचते हैं।"
+          hi: "अपने डेमो बिज़नेस में Settings में Team खोलिए और Role सूची के छह रोल पढ़िए। अपना बँटवारा एक पन्ने पर लिखिए: कौन बनाता है, कौन जाँचता है, कौन फ़ैसला करता है। फिर AI controls में AI team खोलिए और Copywriter, Brand guardian और Content critic ढूँढ़िए: एक लिखता है, दो जाँचते हैं।"
       - ref: "24.02"
         id: incomplete-data
         title: "Missing is not zero: catch thin or old data before you decide"

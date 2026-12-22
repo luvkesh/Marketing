@@ -6,10 +6,11 @@ title:
   hi: "लैंडिंग पेज AI से लिखवाइए, और लाइव होने से पहले तीन चीज़ें जाँचिए"
 title_speak: { hi: "लैंडिंग पेज ए आई से लिखवाइए, और लाइव होने से पहले तीन चीज़ें जाँचिए" }
 summary:
-  en: "The Obama campaign's staff favoured a video for their sign-up page; when the page was tested, every video did worse than every picture. So do not judge a landing page by taste. See the three parts of a page that does its job, hand the job to your AI team in Studio, make three checks on the draft (the promise, the facts, the one action), and follow it from approved words to a checked page that someone other than its writer approves."
-  hi: "ओबामा के चुनाव अभियान की टीम को साइन-अप पेज के लिए एक वीडियो पसंद था; जब पेज परखा गया, तो हर वीडियो हर तस्वीर से पीछे रहा। इसलिए लैंडिंग पेज को पसंद से मत परखिए। देखिए कि काम करने वाले पेज के तीन हिस्से क्या हैं, Studio में यह काम अपनी AI टीम को सौंपिए, ड्राफ़्ट पर तीन जाँचें कीजिए (वादा, तथ्य, एक क़दम), और देखिए कि मंज़ूर किए गए शब्द कैसे एक जाँचा हुआ पेज बनते हैं, जिसे लिखने वाले के अलावा कोई और मंज़ूरी देता है।"
+  en: "The Obama campaign's staff favoured a video for their sign-up page. When the page was tested, every video did worse than every picture. So do not judge a landing page by taste. Hand the job to your AI team in Studio, then make three checks on the draft: the promise, the facts, the one action."
+  hi: "ओबामा के चुनाव अभियान की टीम को साइन-अप पेज के लिए एक वीडियो पसंद था। पेज परखा गया, तो हर वीडियो हर तस्वीर से पीछे रहा। इसलिए लैंडिंग पेज को पसंद से मत परखिए। Studio में काम अपनी AI टीम को सौंपिए, फिर ड्राफ़्ट पर तीन जाँचें कीजिए: वादा, तथ्य, एक क़दम।"
 title_say_as: { live: on-air }
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-landing-page
 music: bright
 narrator: bella
@@ -128,19 +129,21 @@ chapters:
         route: /studio
         caption: { en: "One short line starts a whole page", hi: "एक छोटी पंक्ति से पूरा पेज शुरू होता है" }
         say:
-          - en: In AutoGrow X, open Studio. In Make a post for me, your AI team drafts the brief, writes the post and checks it. For a landing page, that post is the whole page.
-            hi: AutoGrow X में Studio खोलिए। Make a post for me में आपकी AI टीम ब्रीफ़ का ड्राफ़्ट बनाती है, पोस्ट लिखती है और उसे जाँचती है। लैंडिंग पेज के मामले में वह पोस्ट पूरा पेज होती है।
-            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। मेक अ पोस्ट फ़ॉर मी में आपकी ए आई टीम ब्रीफ़ का ड्राफ़्ट बनाती है, पोस्ट लिखती है और उसे जाँचती है। लैंडिंग पेज के मामले में वह पोस्ट पूरा पेज होती है।" }
-          - en: Your next landing page is already chosen. Add the promise the post made, and the one action.
-            hi: कैलेंडर का आपका अगला लैंडिंग पेज पहले से चुना हुआ है। वह वादा जोड़िए जो पोस्ट ने किया था, और वह एक क़दम।
+          - en: In AutoGrow X, open Studio. This page is already on your calendar, so below the box, open Or make a post already on your calendar. For a landing page, that post is the whole page.
+            hi: AutoGrow X में Studio खोलिए। यह पेज पहले से आपके कैलेंडर में है, इसलिए बॉक्स के नीचे, Or make a post already on your calendar खोलिए। लैंडिंग पेज के मामले में वह पोस्ट पूरा पेज होती है।
+            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। यह पेज पहले से आपके कैलेंडर में है, इसलिए बॉक्स के नीचे, ऑर मेक अ पोस्ट ऑलरेडी ऑन योर कैलेंडर खोलिए। लैंडिंग पेज के मामले में वह पोस्ट पूरा पेज होती है।" }
+          - en: Your Munnar page is already chosen. Add the promise the post made, and the one action.
+            hi: आपका मुन्नार वाला पेज पहले से चुना हुआ है। वह वादा जोड़िए जो पोस्ट ने किया था, और वह एक क़दम।
           - en: Make it for me starts the work. You approve the brief, then the message, then the page. We only type here, so nothing has started.
             hi: Make it for me से काम शुरू होता है। आप ब्रीफ़ को मंज़ूरी देते हैं, फिर संदेश को, फिर पेज को। यहाँ हम सिर्फ़ टाइप कर रहे हैं, इसलिए कुछ शुरू नहीं हुआ।
             speak: { hi: "मेक इट फ़ॉर मी से काम शुरू होता है। आप ब्रीफ़ को मंज़ूरी देते हैं, फिर संदेश को, फिर पेज को। यहाँ हम सिर्फ़ टाइप कर रहे हैं, इसलिए कुछ शुरू नहीं हुआ।" }
         steps:
-          - { do: ring, target: { text: "Your AI team drafts the brief, writes the post and checks it. You approve." }, line: 0 }
-          - { do: zoom, target: { css: "#auto-say" }, scale: 1.5, line: 1 }
+          - { do: click, target: { text: "Or make a post already on your calendar" }, line: 0 }
+          - { do: scroll, y: -70, line: 0 }
+          - { do: zoom, target: { css: "#auto-entry" }, scale: 1.4, line: 0 }
+          - { do: ring, target: { css: "#auto-entry" }, line: 1 }
           - { do: type, target: { css: "#auto-say" }, text: "One clear price. Message us on WhatsApp.", line: 1 }
-          - { do: ring, target: { role: button, name: Make it for me }, line: 2 }
+          - { do: ring, target: { role: button, name: Make it for me, nth: 1 }, line: 2 }
 
   - id: evaluate
     title: { en: "Three checks before your yes", hi: "हाँ कहने से पहले तीन जाँचें" }
@@ -186,6 +189,7 @@ chapters:
           - en: Check three. One action. Message us on WhatsApp.
             hi: तीसरी जाँच। एक क़दम। हमें व्हाट्सऐप पर मैसेज कीजिए।
         steps:
+          - { do: zoom, target: { text: "written by a person" }, scale: 1.35, line: 0 }
           - { do: ring, target: { text: "written by a person" }, line: 0 }
           - { do: zoom, target: { text: "Munnar with the kids: one clear price", exact: true }, scale: 1.35, line: 1 }
           - { do: ring, target: { text: "Munnar with the kids: one clear price", exact: true }, line: 1 }
@@ -227,6 +231,7 @@ chapters:
             hi: प्रिया पेज का ड्राफ़्ट बनाती है और उसे जाँच के लिए भेजती है। अब उसकी स्क्रीन देखिए। उस पर लिखा है कि आपने इसे लिखा है, इसलिए मंज़ूरी या नामंज़ूरी कोई और देगा। बनाने वाला आख़िरी हाँ कभी नहीं देता।
             speak: { en: "[Priya](/pɹˈiə/) drafts the page and sends it for review. Now look at her screen. You wrote it, so someone else approves or rejects it. The maker never gives the final yes." }
         steps:
+          - { do: zoom, target: { text: "You wrote it, so someone else approves or rejects it." }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "In review", exact: true } }
           - { do: ring, target: { text: "You wrote it, so someone else approves or rejects it." } }
       - id: your-yes
@@ -245,18 +250,23 @@ chapters:
             hi: Preview दिखाता है कि पेज पढ़ने में कैसा लगेगा। ऊपर वादा। दाम में क्या शामिल है। और एक अगला क़दम।
             say_as: { read: present }
             speak: { hi: "प्रीव्यू दिखाता है कि पेज पढ़ने में कैसा लगेगा। ऊपर वादा। दाम में क्या शामिल है। और एक अगला क़दम।" }
-          - en: And nine more checks ran in code. Safe links. No words the brand avoids. Title and description length. All passed. This is a practice site, so nothing reaches a real website.
-            hi: और नौ जाँचें कोड ने और चलाईं। सुरक्षित लिंक। ब्रांड जिन शब्दों से बचता है, वे नहीं। टाइटल और डिस्क्रिप्शन की लंबाई। सब पास। यह एक अभ्यास साइट है, इसलिए असली वेबसाइट तक कुछ नहीं पहुँचता।
+          - en: Below it are nine more checks. The app ran them in code. Open Show each check, and look down the list.
+            hi: उसके नीचे नौ और जाँचें हैं। ऐप ने इन्हें कोड से चलाया। Show each check खोलिए, और पूरी सूची देखिए।
+            speak: { hi: "उसके नीचे नौ और जाँचें हैं। ऐप ने इन्हें कोड से चलाया। शो ईच चेक खोलिए, और पूरी सूची देखिए।" }
+          - en: Safe links. No words the brand avoids. Title and description length. All passed. This is a practice site, so nothing reaches a real website.
+            hi: सुरक्षित लिंक। ब्रांड जिन शब्दों से बचता है, वे नहीं। टाइटल और डिस्क्रिप्शन की लंबाई। सब पास। यह एक अभ्यास साइट है, इसलिए असली वेबसाइट तक कुछ नहीं पहुँचता।
         steps:
+          - { do: zoom, target: { role: button, name: Approve, exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { role: button, name: Approve, exact: true }, line: 0 }
           - { do: scroll, target: { css: "iframe" }, line: 1 }
           - { do: zoom, target: { css: "iframe" }, scale: 1.2, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { text: "Show each check" }, line: 2 }
           - { do: scroll, target: { text: "Title and description length" }, line: 2 }
-          - { do: ring, target: { text: "Safe links and images" }, line: 2 }
-          - { do: ring, target: { text: "No words the brand avoids" }, line: 2 }
-          - { do: ring, target: { text: "Title and description length" }, line: 2 }
+          - { do: zoom, target: { text: "Title and description length" }, scale: 1.4, line: 2 }
+          - { do: ring, target: { text: "Safe links and images" }, line: 3 }
+          - { do: ring, target: { text: "No words the brand avoids" }, line: 3 }
+          - { do: ring, target: { text: "Title and description length" }, line: 3 }
       - id: next
         type: motion
         motion:

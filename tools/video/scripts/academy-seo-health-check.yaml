@@ -10,6 +10,7 @@ summary:
   en: "You cannot pay Google to rank you higher, so clear what stands in your own way. AutoGrow X reads your site and checks every page for fifteen kinds of problem. Learn to start a read safely, sort the findings by how much they matter, spot two findings with one cause, draft the fix, and prove it with the next read."
   hi: "आप गूगल को पैसे देकर ऊपर नहीं आ सकते, इसलिए अपने ही रास्ते की रुकावटें हटाइए। AutoGrow X आपकी साइट पढ़ता है और हर पेज को पंद्रह तरह की दिक़्क़तों के लिए जाँचता है। सीखिए कि साइट को सुरक्षित तरीक़े से कैसे पढ़वाएँ, नतीजों को उनकी गंभीरता से कैसे छाँटें, एक ही वजह वाली दो दिक़्क़तें कैसे पहचानें, सुधार का ड्राफ़्ट कैसे बनाएँ, और अगली बार पढ़वाकर उसे साबित कैसे करें।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-site-health
 music: bright
 narrator: aoede
@@ -67,8 +68,7 @@ chapters:
             kicker: { en: "The AutoGrow X health check", hi: "AutoGrow X का Health check" }
             title: { en: "On every page it reads, it looks for", hi: "जो भी पेज यह पढ़ता है, उसमें ढूँढता है" }
             value: 15
-            suffix: { en: " kinds", hi: " तरह" }
-            label: { en: "of problem. Checked by code, the same way every time.", hi: "की दिक़्क़तें। जाँच कोड से, हर बार एक ही तरह।" }
+            label: { en: "kinds of problem. Checked by code, the same way every time.", hi: "तरह की दिक़्क़तें। जाँच कोड से, हर बार एक ही तरह।" }
             accent: { en: "by code", hi: "कोड से" }
             source: "AutoGrow X, Website health check"
             line: 0
@@ -115,25 +115,25 @@ chapters:
         route: /research/website
         caption: { en: "Research, Our website: each read runs the check", hi: "Research, Our website: हर बार पढ़ने पर जाँच चलती है" }
         say:
-          - en: The check runs each time your site is read. Open Research, then Our website. Only pages your site's own reading rules allow are read, and nothing on your site changes.
-            hi: जब भी आपकी साइट पढ़ी जाती है, जाँच चलती है। Research खोलिए, फिर Our website। सिर्फ़ वही पेज पढ़े जाते हैं जिनकी इजाज़त आपकी साइट के अपने नियम देते हैं, और आपकी साइट पर कुछ नहीं बदलता।
+          - en: The check runs each time your site is read. Open Research, then Our website.
+            hi: जब भी आपकी साइट पढ़ी जाती है, जाँच चलती है। Research खोलिए, फिर Our website।
             say_as: { read: past }
-            speak: { hi: "जब भी आपकी साइट पढ़ी जाती है, जाँच चलती है। रिसर्च खोलिए, फिर आवर वेबसाइट। सिर्फ़ वही पेज पढ़े जाते हैं जिनकी इजाज़त आपकी साइट के अपने नियम देते हैं, और आपकी साइट पर कुछ नहीं बदलता।" }
-          - en: Type your domain, choose how many pages, up to fifty, and confirm that the site is yours. We stop here, because this practice site has been read already.
-            hi: अपना डोमेन टाइप कीजिए, चुनिए कि कितने पेज पढ़ने हैं, ज़्यादा से ज़्यादा पचास, और पुष्टि कीजिए कि साइट आपकी है। हम यहीं रुकते हैं, क्योंकि यह अभ्यास साइट पहले ही पढ़ी जा चुकी है।
-            say_as: { read: past }
-          - en: Below is that read. Three pages listed. Two captured. One refused, because it answered an error.
-            hi: नीचे वही नतीजा है। तीन पेज सूची में। दो पढ़ लिए गए। एक नहीं पढ़ा गया, क्योंकि उसने एरर दिया।
+            speak: { hi: "जब भी आपकी साइट पढ़ी जाती है, जाँच चलती है। रिसर्च खोलिए, फिर आवर वेबसाइट।" }
+          - en: Type your domain, choose how many pages, up to fifty, and confirm that the site is yours.
+            hi: अपना डोमेन टाइप कीजिए, चुनिए कि कितने पेज पढ़ने हैं, ज़्यादा से ज़्यादा पचास, और पुष्टि कीजिए कि साइट आपकी है।
+          - en: It starts with the home page, then the pages closest to it, and it opens only the pages your site's own reading rules allow. Nothing on your site changes.
+            hi: यह होम पेज से शुरू करता है, फिर उसके सबसे पास वाले पेज लेता है, और सिर्फ़ वही पेज खोलता है जिनकी इजाज़त आपकी साइट के अपने नियम देते हैं। आपकी साइट पर कुछ नहीं बदलता।
+          - en: We stop here, because this practice site has been read already. Press the button only for a site that is yours.
+            hi: हम यहीं रुकते हैं, क्योंकि यह अभ्यास साइट पहले ही पढ़ी जा चुकी है। बटन सिर्फ़ उसी साइट के लिए दबाइए जो आपकी अपनी हो।
             say_as: { read: past }
         steps:
-          - { do: ring, target: { text: "Only pages your site's reading rules (robots.txt) allow are read" }, line: 0 }
-          - { do: zoom, target: { role: region, name: Read our website }, scale: 1.9, line: 1 }
-          - { do: type, target: { css: "#domain" }, text: "sunriseholidays.wordpress.simulated.invalid", line: 1 }
-          - { do: ring, target: { text: "This is the brand" }, line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
-          - { do: scroll, target: { text: "Pages of the latest read" }, line: 2 }
-          - { do: ring, target: { text: "2 pages read" }, line: 2 }
-          - { do: ring, target: { text: "The site answered with an error (status 404)." }, line: 2 }
+          - { do: ring, target: { role: heading, name: Our website }, line: 0 }
+          - { do: zoom, target: { role: region, name: Read our website }, scale: 2.3, line: 0 }
+          - { do: type, target: { css: "#domain" }, text: "sunriseholidays.example", line: 1 }
+          - { do: ring, target: { label: Most pages }, line: 1 }
+          - { do: click, target: { label: "This is the brand" }, line: 1 }
+          - { do: ring, target: { text: "The home page first, then the shallowest pages" }, line: 2 }
+          - { do: ring, target: { role: button, name: Read the website }, line: 3 }
 
   - id: evaluate
     title: { en: "Read the findings like a director", hi: "नतीजों को डायरेक्टर की तरह पढ़िए" }
@@ -146,9 +146,13 @@ chapters:
           - en: Now open Website, and your site. The Health check has the result. Two pages checked, three issues. Two high, one medium.
             hi: अब Website खोलिए, और अपनी साइट। नतीजा Health check में है। दो पेज जाँचे गए, तीन दिक़्क़तें। दो ज़्यादा ज़रूरी, एक मध्यम।
             speak: { hi: "अब वेबसाइट खोलिए, और अपनी साइट। नतीजा हेल्थ चेक में है। दो पेज जाँचे गए, तीन दिक़्क़तें। दो ज़्यादा ज़रूरी, एक मध्यम।" }
-          - en: High. A page answers an error. High. The home page links to that dead page. Medium. The About page has no description for search results.
-            hi: ज़्यादा ज़रूरी। एक पेज एरर देता है। ज़्यादा ज़रूरी। होम पेज उसी बंद पेज का लिंक देता है। मध्यम। About पेज पर सर्च नतीजों के लिए कोई डिस्क्रिप्शन नहीं है।
-            speak: { hi: "ज़्यादा ज़रूरी। एक पेज एरर देता है। ज़्यादा ज़रूरी। होम पेज उसी बंद पेज का लिंक देता है। मध्यम। अबाउट पेज पर सर्च नतीजों के लिए कोई डिस्क्रिप्शन नहीं है।" }
+          - en: High. A page answers an error.
+            hi: ज़्यादा ज़रूरी। एक पेज एरर देता है।
+          - en: High. The home page links to that dead page.
+            hi: ज़्यादा ज़रूरी। होम पेज उसी बंद पेज का लिंक देता है।
+          - en: Medium. The About page has no description for search results.
+            hi: मध्यम। About पेज पर सर्च नतीजों के लिए कोई डिस्क्रिप्शन नहीं है।
+            speak: { hi: "मध्यम। अबाउट पेज पर सर्च नतीजों के लिए कोई डिस्क्रिप्शन नहीं है।" }
           - en: You do not have to know how to fix any of them. You only have to decide which one comes first.
             hi: इनमें से किसी को ठीक करना आपको आना ज़रूरी नहीं। आपको बस यह तय करना है कि पहले कौन-सी।
         steps:
@@ -157,8 +161,8 @@ chapters:
           - { do: zoom, target: { role: region, name: Health check }, scale: 1.25, line: 0 }
           - { do: ring, target: { text: "3 open: 2 high, 1 medium, 0 low." }, line: 0 }
           - { do: ring, target: { text: "The page answered 404." }, line: 1 }
-          - { do: ring, target: { text: "Broken link", exact: true }, line: 1 }
-          - { do: ring, target: { text: "The page has no meta description." }, line: 1 }
+          - { do: ring, target: { text: "Broken link", exact: true }, line: 2 }
+          - { do: ring, target: { text: "The page has no meta description." }, line: 3 }
       - id: one-cause
         type: motion
         motion:
@@ -191,11 +195,14 @@ chapters:
         steps:
           - { do: zoom, scale: 1, line: 0 }
           - { do: scroll, target: { role: region, name: Search suggestions }, line: 0 }
+          - { do: zoom, target: { testid: seo-latest }, scale: 1.4, line: 0 }
           - { do: ring, target: { testid: seo-latest }, line: 0 }
           - { do: click, target: { role: link, name: Draft a change, nth: 1 }, line: 1 }
           - { do: scroll, target: { label: Meta description }, line: 1 }
+          - { do: zoom, target: { label: Meta description }, scale: 1.4, line: 1 }
           - { do: type, target: { label: Meta description }, text: "Sunrise Holidays is a Pune travel agency that plans family holidays with no hidden costs.", line: 1 }
           - { do: scroll, target: { text: "A draft changes nothing on your site." }, line: 2 }
+          - { do: zoom, target: { text: "A draft changes nothing on your site." }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "A draft changes nothing on your site." }, line: 2 }
 
   - id: apply
@@ -214,16 +221,18 @@ chapters:
           - en: Here is the same practice site, after the fixes went live and the site was read again.
             hi: यह रही वही अभ्यास साइट, सुधार लाइव होने और साइट दोबारा पढ़े जाने के बाद।
             say_as: { read: past, live: on-air }
-          - en: No open issues. And below, Fixed since the read before. The error page, the broken link, the description. That list is your proof, not a feeling.
-            hi: कोई खुली दिक़्क़त नहीं। और नीचे, Fixed since the read before। एरर वाला पेज, टूटा लिंक, डिस्क्रिप्शन। यह सूची आपका सबूत है, कोई एहसास नहीं।
+          - en: No open issues.
+            hi: कोई खुली दिक़्क़त नहीं।
+          - en: And below, Fixed since the read before. The error page, the broken link, the description. That list is your proof, not a feeling.
+            hi: और नीचे, Fixed since the read before। एरर वाला पेज, टूटा लिंक, डिस्क्रिप्शन। यह सूची आपका सबूत है, कोई एहसास नहीं।
             say_as: { read: past }
-            speak: { hi: "कोई खुली दिक़्क़त नहीं। और नीचे, फ़िक्स्ड सिंस द रीड बिफ़ोर। एरर वाला पेज, टूटा लिंक, डिस्क्रिप्शन। यह सूची आपका सबूत है, कोई एहसास नहीं।" }
+            speak: { hi: "और नीचे, फ़िक्स्ड सिंस द रीड बिफ़ोर। एरर वाला पेज, टूटा लिंक, डिस्क्रिप्शन। यह सूची आपका सबूत है, कोई एहसास नहीं।" }
           - en: And if a fix had not worked, its issue would still be open. The check does not flatter you.
             hi: और अगर कोई सुधार काम न करता, तो उसकी दिक़्क़त खुली ही रहती। यह जाँच किसी का मन रखने के लिए कुछ नहीं कहती।
         steps:
           - { do: zoom, target: { role: region, name: Health check }, scale: 1.25, line: 0 }
           - { do: ring, target: { text: "No open issues." }, line: 1 }
-          - { do: ring, target: { testid: audit-fixed }, line: 1 }
+          - { do: ring, target: { testid: audit-fixed }, line: 2 }
       - id: remember
         type: motion
         motion:

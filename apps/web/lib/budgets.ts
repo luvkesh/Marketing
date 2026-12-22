@@ -24,7 +24,9 @@ export type Period = BudgetBody["period"];
 /**
  * How fast the budget is going, in words: the day it runs out at this rate, or what is left
  * on its last day. A forecast from the days so far, said as one; nothing when there is
- * nothing to forecast from.
+ * nothing to forecast from. Money set aside for days still to come is not a daily rate (a
+ * campaign launched today holds the most it can spend up to its last day): when that is all
+ * that is used, the line says so instead of naming a rate.
  */
 export function paceLine(pace: Pace | null | undefined, w: Pick<BudgetWindow, "end" | "limit_minor">, currency: string): string | null {
   if (!pace) return null;
@@ -36,7 +38,16 @@ export function paceLine(pace: Pace | null | undefined, w: Pick<BudgetWindow, "e
     const left = w.limit_minor - pace.projected_used_minor;
     return `At this rate (about ${formatMinor(pace.daily_rate_minor, currency)} a day) about ${formatMinor(Math.max(left, 0), currency)} is left on ${formatDay(dayBefore(w.end))}.`;
   }
+  if (pace.status === "on_track" && pace.projected_used_minor !== null) {
+    const left = w.limit_minor - pace.projected_used_minor;
+    return `What is used here is set aside for days still to come, so it is not a daily rate. ${formatMinor(Math.max(left, 0), currency)} is left for anything new.`;
+  }
   return null;
+}
+
+/** Whether the pace line is read from a daily rate, so it is said to be a forecast. */
+export function paceIsForecast(pace: Pace | null | undefined): boolean {
+  return pace?.daily_rate_minor != null && (pace.status === "runs_out_early" || pace.status === "on_track");
 }
 
 /** "80% used" once half, four fifths or all of the limit is used; the tone warns as it nears. */

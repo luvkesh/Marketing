@@ -2433,6 +2433,11 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
   - Shares of a whole on a number card ("76%") are drawn against 100%; the longest bar used to fill the width whatever it said. Small rates and changes are still drawn against each other.
   - In the vertical film a quote's opening mark stands clear of the frame's edge. Lesson 23.01 starts its five levels with the first one on screen.
   - Verified: the eight videos rehearsed on main with #511; the touched cards drawn in English and Hindi in the shapes they are made in and looked at.
+- PR "Download the videos from the back office" (2026-12-22; owner: "Export the master video in 4K UHD, 16:9. Create additional 9:16 and 1:1 versions for social media."; no migration, two new admin API routes).
+  - `/admin/videos` lists every Academy lesson in the order of its course, made or not, then the explainer videos, with a link to each file there is: the 4K master, the phone version, the square version and the 1080p film the app plays, for each language, with its size. The admin header now links to Businesses and Videos.
+  - `GET /admin/v1/guide-videos` and `GET /admin/v1/guide-videos/{video_id}/{language}/{shape}`: operator sign-in only (`CurrentAdmin`), read-only, so not audited, as the other admin reads. A link is given only for a file the manifest lists, is signed, works for a few hours and downloads under a name that says the video, language and size. The page's own links ask for a fresh one at each press, so they do not go stale.
+  - Tests: `tests/test_admin_videos.py` (who may see it, order, a file from an earlier build keeps its path, the download name, files that do not exist), the black-box list of operator routes, `test/guide-videos.test.ts`, and `e2e/platform-admin.spec.ts`.
+  - Verified locally with lesson 1's real films in a local bucket: the 170 MB 4K file downloaded whole through the page, in light and dark and at phone width. Not tried on the live app: its bucket has no 4K, phone or square file until the first Videos run with `formats`.
 
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).

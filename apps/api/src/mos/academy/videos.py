@@ -87,19 +87,20 @@ class GuideVideos:
             self._cached = (now, found)
         return found
 
-    async def link(self, key: str, content_type: str) -> str:
+    async def link(self, key: str, content_type: str, download_as: str | None = None) -> str:
+        """A short-lived link to a file; with ``download_as`` the browser saves it under that
+        name instead of playing it."""
         if self._bucket is None:
             raise RuntimeError("no guide videos bucket is set")
+        params = {"Bucket": self._bucket, "Key": key, "ResponseContentType": content_type}
+        if download_as is not None:
+            params["ResponseContentDisposition"] = f'attachment; filename="{download_as}"'
 
         def call() -> str:
             return str(
                 self._client.generate_presigned_url(
                     "get_object",
-                    Params={
-                        "Bucket": self._bucket,
-                        "Key": key,
-                        "ResponseContentType": content_type,
-                    },
+                    Params=params,
                     ExpiresIn=LINK_SECONDS,
                 )
             )

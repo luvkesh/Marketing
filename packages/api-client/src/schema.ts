@@ -68,6 +68,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/price-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listed Plans
+         * @description The newest price list's plans, the ones a business can ask for on Plan & usage, with
+         *     whether each is in the catalogue yet.
+         */
+        get: operations["listed_plans_admin_v1_price_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/tenants": {
         parameters: {
             query?: never;
@@ -166,6 +187,27 @@ export interface paths {
          */
         put: operations["set_plan_admin_v1_tenants__org_id__plan_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/plan-request/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline Plan Request
+         * @description Close a business's open ask for a plan without changing its plan, with a reason kept
+         *     in its audit log (404 when none is open).
+         */
+        post: operations["decline_plan_request_admin_v1_tenants__org_id__plan_request_decline_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14054,6 +14096,12 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Has Fee
+             * @description False for a plan with no monthly fee: billing means nothing.
+             * @default true
+             */
+            has_fee: boolean;
             /** Name */
             name: string;
             /** Note */
@@ -19627,6 +19675,12 @@ export interface components {
             /** Size Bytes */
             size_bytes: number | null;
             /**
+             * Stalled
+             * @description Queued or running far longer than usual: asking again stops it.
+             * @default false
+             */
+            stalled: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -22209,6 +22263,11 @@ export interface components {
         /** InvitationCreated */
         InvitationCreated: {
             invitation: components["schemas"]["InvitationOut"];
+            /**
+             * Replaced
+             * @default false
+             */
+            replaced: boolean;
             /** Token */
             token: string;
         };
@@ -22953,6 +23012,26 @@ export interface components {
              */
             placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
             received: components["schemas"]["MetricValue"];
+        };
+        /** ListedPlanOut */
+        ListedPlanOut: {
+            /**
+             * Catalogue Key
+             * @description The plan's key once in the catalogue (growth_v2).
+             */
+            catalogue_key: string;
+            /**
+             * In Catalogue
+             * @description False: setting it adds it to the catalogue first, as plans-sync would.
+             */
+            in_catalogue: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Plan
+             * @description The price list's plan key (growth).
+             */
+            plan: string;
         };
         /** ListingUpdateIn */
         ListingUpdateIn: {
@@ -26153,6 +26232,11 @@ export interface components {
              * @description Paying yearly, before GST (`yearly_months_charged` months for twelve).
              */
             price_year_minor: number;
+            /**
+             * Price Year With Gst Minor
+             * @default 0
+             */
+            price_year_with_gst_minor: number;
             /** Seats */
             seats: number;
         };
@@ -26182,6 +26266,11 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /** PlanRequestClose */
+        PlanRequestClose: {
+            /** Reason */
+            reason: string;
         };
         /** PlanRequestIn */
         PlanRequestIn: {
@@ -36802,6 +36891,26 @@ export interface operations {
             };
         };
     };
+    listed_plans_admin_v1_price_list_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListedPlanOut"][];
+                };
+            };
+        };
+    };
     list_tenants_admin_v1_tenants_get: {
         parameters: {
             query?: never;
@@ -36947,6 +37056,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AssignedOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_plan_request_admin_v1_tenants__org_id__plan_request_decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequestClose"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

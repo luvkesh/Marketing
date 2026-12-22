@@ -10,6 +10,13 @@ import { invitationLink, parseRoleChoice, type Role, ROLES } from "@/lib/team";
 
 const path = (org: string, brand: string) => `/o/${org}/b/${brand}/team`;
 
+/** What the inviter is told: a new link, or an invitation that replaced an open one, says the old link is dead. */
+function inviteMessage(email: string, renew: boolean, replaced: boolean): string {
+  if (renew) return `New link for ${email} made. The earlier link no longer works.`;
+  if (replaced) return `Invitation for ${email} created. It replaces the earlier invitation to this address, whose link no longer works.`;
+  return `Invitation for ${email} created.`;
+}
+
 /** Creates an invitation and shows its link once: no email is sent yet. */
 export async function invite(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const email = text(form, "email");
@@ -27,8 +34,9 @@ export async function invite(org: string, brand: string, _prev: FormState, form:
   if (result.error) return problemState(result.error);
   revalidatePath(path(org, brand));
   const created = result.data;
+  const address = created.invitation.email;
   return {
-    ok: `Invitation for ${created.invitation.email} created.`,
+    ok: inviteMessage(address, text(form, "renew") === "1", created.replaced ?? false),
     reveal: {
       label: "Invitation link",
       value: invitationLink(config().webUrl, org, created.invitation.id, created.token),

@@ -328,6 +328,15 @@ export default function CssLibrary() {
                   { value: "dark", label: "Dark" },
                 ]}
               />
+              <Segmented
+                name="lib-billing"
+                legend="Segmented with a hint"
+                defaultValue="monthly"
+                options={[
+                  { value: "monthly", label: "Monthly" },
+                  { value: "yearly", label: "Yearly", hint: "Pay for 10 months, get 12" },
+                ]}
+              />
             </FieldGroup>
             <Card className="flex flex-col gap-4">
               <div>

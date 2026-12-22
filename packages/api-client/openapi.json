@@ -4579,6 +4579,12 @@
             "title": "Created At",
             "type": "string"
           },
+          "has_fee": {
+            "default": true,
+            "description": "False for a plan with no monthly fee: billing means nothing.",
+            "title": "Has Fee",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -18883,6 +18889,12 @@
             ],
             "title": "Size Bytes"
           },
+          "stalled": {
+            "default": false,
+            "description": "Queued or running far longer than usual: asking again stops it.",
+            "title": "Stalled",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "queued",
@@ -25317,6 +25329,11 @@
           "invitation": {
             "$ref": "#/components/schemas/InvitationOut"
           },
+          "replaced": {
+            "default": false,
+            "title": "Replaced",
+            "type": "boolean"
+          },
           "token": {
             "title": "Token",
             "type": "string"
@@ -27282,6 +27299,37 @@
           "received"
         ],
         "title": "LinkTotalOut",
+        "type": "object"
+      },
+      "ListedPlanOut": {
+        "properties": {
+          "catalogue_key": {
+            "description": "The plan's key once in the catalogue (growth_v2).",
+            "title": "Catalogue Key",
+            "type": "string"
+          },
+          "in_catalogue": {
+            "description": "False: setting it adds it to the catalogue first, as plans-sync would.",
+            "title": "In Catalogue",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The price list's plan key (growth).",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalogue_key",
+          "plan",
+          "name",
+          "in_catalogue"
+        ],
+        "title": "ListedPlanOut",
         "type": "object"
       },
       "ListingUpdateIn": {
@@ -35325,6 +35373,11 @@
             "title": "Price Year Minor",
             "type": "integer"
           },
+          "price_year_with_gst_minor": {
+            "default": 0,
+            "title": "Price Year With Gst Minor",
+            "type": "integer"
+          },
           "seats": {
             "title": "Seats",
             "type": "integer"
@@ -35417,6 +35470,21 @@
           "message"
         ],
         "title": "PlanIssueOut",
+        "type": "object"
+      },
+      "PlanRequestClose": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PlanRequestClose",
         "type": "object"
       },
       "PlanRequestIn": {
@@ -61907,6 +61975,37 @@
         ]
       }
     },
+    "/admin/v1/price-list": {
+      "get": {
+        "description": "The newest price list's plans, the ones a business can ask for on Plan & usage, with\nwhether each is in the catalogue yet.",
+        "operationId": "listed_plans_admin_v1_price_list_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListedPlanOut"
+                  },
+                  "title": "Response Listed Plans Admin V1 Price List Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listed Plans",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
     "/admin/v1/tenants": {
       "get": {
         "description": "Every organization, newest first, with its plan, this month's AI spend and last\nactivity.",
@@ -62198,6 +62297,58 @@
           }
         ],
         "summary": "Set Plan",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/plan-request/decline": {
+      "post": {
+        "description": "Close a business's open ask for a plan without changing its plan, with a reason kept\nin its audit log (404 when none is open).",
+        "operationId": "decline_plan_request_admin_v1_tenants__org_id__plan_request_decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequestClose"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline Plan Request",
         "tags": [
           "platform admin"
         ]

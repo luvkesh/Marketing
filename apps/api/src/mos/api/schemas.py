@@ -150,6 +150,8 @@ class InvitationCreated(BaseModel):
     invitation: InvitationOut
     # The invitation's secret, shown only in this answer: the link to share carries it.
     token: str
+    # True when this replaced an open invitation to the same address (its link no longer works).
+    replaced: bool = False
 
 
 class InvitationToken(BaseModel):

@@ -286,7 +286,7 @@ async def create_invitation(
         if body.role in PRIVILEGED_ROLES:
             sign_in.require("membership.grant_privileged_role")
         out = _invitation_out(created.invitation, principal.email, now)
-    return InvitationCreated(invitation=out, token=created.token)
+    return InvitationCreated(invitation=out, token=created.token, replaced=created.replaced)
 
 
 @router.post(

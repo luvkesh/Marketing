@@ -36,6 +36,7 @@ export function ActionForm({
   also,
   wrapLabel = false,
   submitAriaLabel,
+  size,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -59,6 +60,8 @@ export function ActionForm({
   wrapLabel?: boolean;
   /** The submit button's name for screen readers when its short label needs context ("Connect" → "Connect Instagram"). */
   submitAriaLabel?: string;
+  /** The submit button's size: `sm` lines it up with the small buttons of a table row. */
+  size?: "sm" | "md";
 }) {
   const wrap = wrapLabel ? "h-auto min-h-10 max-w-full whitespace-normal py-2" : undefined;
   const [state, formAction, pending] = useActionState(action, {});
@@ -94,7 +97,7 @@ export function ActionForm({
     >
       {lone ? (
         <>
-          <Button type="submit" variant={variant} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
+          <Button type="submit" variant={variant} size={size} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
             {pending ? pendingLabel : submitLabel}
           </Button>
           {state.error ? <InlineAlert compact tone="danger" title={state.error} /> : null}
@@ -135,7 +138,7 @@ export function ActionForm({
           {children}
           {(() => {
             const button = (
-              <Button type="submit" variant={variant} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
+              <Button type="submit" variant={variant} size={size} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
                 {pending ? pendingLabel : submitLabel}
               </Button>
             );

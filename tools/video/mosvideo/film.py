@@ -1,12 +1,21 @@
 """Draws the film for one language from the recording, the overlays and the plan, and pipes
 the frames to ffmpeg. The app pictures are the recorder's photographs; the camera, pointer,
 click ripples, rings, captions and title cards are drawn here.
+
+A film has a shape and a pixel density. The wide shape (16:9) is the film the app plays, at
+one device pixel per layout pixel (1920 x 1080), and the 4K UHD master at two (3840 x 2160).
+The tall (9:16) and square (1:1) shapes are for social media: the motion scenes are laid out
+afresh for them (motion/motion.css), and an app scene shows a column of the window on a dark
+backdrop, with the camera following each step's target, and the caption in its own band.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import subprocess
+from bisect import bisect_left
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -16,13 +25,56 @@ import numpy as np
 
 from mosvideo.plan import POINTER, POINTER_MOVE, Plan, ScenePlan, card_reveals, typing_time
 
-W, H, FPS = 1920, 1080, 30
-VW, VH = 1600, 900  # the recorder's window in CSS pixels (16:9, like the film)
+FPS = 30
+VW, VH = 1600, 900  # the recorder's window in CSS pixels (16:9)
 FULL = (0.0, 0.0, float(VW), float(VH))
 CROSS = 0.4  # scene to scene
 SWAP = 0.22  # picture to picture inside a scene
 GREEN = (55, 90, 11)  # BGR of #0b5a37
 GOLD = (60, 170, 227)  # BGR of #e3aa3c
+PAGE = (242, 246, 244)  # BGR of the app's page colour, behind a picture that does not fill its frame
+
+Rect = tuple[float, float, float, float]
+# The films are HD and larger, which players read as BT.709: the frames are converted with
+# that matrix and the file says so (left to itself, ffmpeg converts with BT.601 and says
+# nothing, and the app's greens come out a shade off).
+COLOUR = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+
+
+@dataclass(frozen=True)
+class Shape:
+    """A film's layout, in layout pixels (the film's own pixels at density 1)."""
+
+    name: str
+    w: int
+    h: int
+    # Where an app scene's picture sits (x, y, w, h); the whole frame in the wide film.
+    view: tuple[int, int, int, int]
+    # The band a caption or chapter pill is centred in (top, height). The wide film's pill
+    # sits over the picture, 48 px above the bottom edge, and has no band.
+    band: tuple[int, int] | None
+    radius: int  # the picture's rounded corners, 0 for none
+    # How near the camera stands in an app scene, against the view that shows the window's
+    # whole height: 1 in the wide film, which is watched on a large screen. A narrow film is
+    # watched on a phone, where the app's 14 px words would be 6 pt at that distance.
+    close: float = 1.0
+    # The camera keeps a step's target together with its label and card when that still
+    # shows at this nearness or more; a wider card would be unreadably far, and the camera
+    # then keeps the target alone.
+    least: float = 0.0
+    # A target too wide even alone is read as a line of text is: the camera stands this
+    # near at its start and travels to its end.
+    pan: float = 0.0
+
+
+# The tall film keeps its words between 220 px from the top and 330 px from the bottom: social
+# apps draw their own buttons and captions over the rest (the same bands as motion.css).
+SHAPES = {
+    "wide": Shape("wide", 1920, 1080, (0, 0, 1920, 1080), None, 0),
+    "tall": Shape("tall", 1080, 1920, (40, 500, 1000, 1060), (236, 240), 36, 1.5, 1.15, 1.3),
+    "square": Shape("square", 1080, 1080, (30, 30, 1020, 800), (846, 204), 30, 1.8, 1.4, 1.6),
+}
+W, H = SHAPES["wide"].w, SHAPES["wide"].h  # the wide film's size, for the poster
 
 
 def ease(x: float) -> float:
@@ -56,10 +108,10 @@ def _over(dst: np.ndarray, rgba: np.ndarray, x: int, y: int, alpha: float = 1.0)
     dst[y0:y1, x0:x1] = (roi * (1 - a) + src[:, :, :3].astype(np.float32) * a).astype(np.uint8)
 
 
-def _pointer_sprite() -> np.ndarray:
+@lru_cache(maxsize=4)
+def _pointer_sprite(size: int = 44) -> np.ndarray:
     s = 4  # draw large, then shrink, for smooth edges
-    size = 44
-    img = np.zeros((size * s, size * s, 4), np.uint8)
+    img = np.zeros((44 * s, 44 * s, 4), np.uint8)
     pts = np.array([[4, 2], [4, 32], [12, 25], [18, 38], [24, 35], [18, 23], [29, 23]], np.int32) * s
     shadow: np.ndarray = img.copy()
     cv2.fillPoly(shadow, [pts + 3 * s], (0, 0, 0, 90), cv2.LINE_AA)
@@ -72,45 +124,22 @@ def _pointer_sprite() -> np.ndarray:
     return cv2.resize(out, (size, size), interpolation=cv2.INTER_AREA)
 
 
-POINTER_IMG = _pointer_sprite()
-
-
-def _camera_matrix(rect: tuple[float, float, float, float], dsf: float) -> np.ndarray:
-    rx, ry, rw, _ = rect
-    k = W / rw
-    return np.array([[k / dsf, 0, -rx * k], [0, k / dsf, -ry * k]], np.float32)
-
-
-def _view(path: str, rect: tuple[float, float, float, float], dsf: float) -> np.ndarray:
+@lru_cache(maxsize=6)
+def _view(path: str, rect: Rect, dsf: float, size: tuple[int, int]) -> np.ndarray:
+    """The part of a recorded picture the camera sees, at the size it is shown. A camera that
+    stands still asks for the same view frame after frame, so the last few are kept."""
     img = _read(path)
-    if rect == FULL:
-        return _full(path)
-    return cv2.warpAffine(
-        img, _camera_matrix(rect, dsf), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
-    )
-
-
-@lru_cache(maxsize=8)
-def _full(path: str) -> np.ndarray:
-    return cv2.resize(_read(path), (W, H), interpolation=cv2.INTER_AREA)
-
-
-def _to_screen(p: tuple[float, float], rect: tuple[float, float, float, float]) -> tuple[int, int]:
+    w, h = size
+    if rect == FULL and abs(w / h - VW / VH) < 0.01:
+        return cv2.resize(img, size, interpolation=cv2.INTER_AREA)
     rx, ry, rw, _ = rect
-    k = W / rw
-    return int((p[0] - rx) * k), int((p[1] - ry) * k)
-
-
-def _zoom_rect(box: list[float], scale: float) -> tuple[float, float, float, float]:
-    # Never zoom so far that the target itself is cut: its whole box, with a margin, stays on
-    # screen (owner, 2026-12-21, of a zoomed form: "The screen is not displaying the content").
-    margin = 48
-    scale = max(1.0, min(scale, VW / (box[2] + 2 * margin), VH / (box[3] + 2 * margin)))
-    w, h = VW / scale, VH / scale
-    cx, cy = box[0] + box[2] / 2, box[1] + box[3] / 2
-    x = min(max(0.0, cx - w / 2), VW - w)
-    y = min(max(0.0, cy - h / 2), VH - h)
-    return (x, y, w, h)
+    k = w / rw
+    m = np.array([[k / dsf, 0, -rx * k], [0, k / dsf, -ry * k]], np.float32)
+    # A rectangle taller than the window (a wide target in a narrow film) leaves bands above
+    # and below, in the page's own colour.
+    return cv2.warpAffine(
+        img, m, size, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=PAGE
+    )
 
 
 def _union(a: list[float], b: list[float]) -> list[float]:
@@ -119,7 +148,7 @@ def _union(a: list[float], b: list[float]) -> list[float]:
     return [x1, y1, x2 - x1, y2 - y1]
 
 
-def _inside(box: list[float], rect: tuple[float, float, float, float], slack: float = -24) -> bool:
+def _inside(box: list[float], rect: Rect, slack: float = -24) -> bool:
     """Whether box is wholly in rect; a negative slack asks for that much room around it."""
     x, y, w, h = rect
     return (
@@ -135,22 +164,51 @@ CAMERA_MOVE = 0.95  # how long the camera takes to move
 # How long the chapter pill shows at the start of a chapter, before the caption comes in.
 CHAPTER_SHOWN = 4.1
 
+# Where the camera looks in a narrow film when a scene names no target: the middle of the
+# page's own column, right of the menu.
+PAGE_MIDDLE = 930.0
+# In a narrow film, steps this close in time are framed together when they fit, so the
+# camera does not hop between neighbours.
+GROUP = 4.0
+# A narrow film's app scene opens on the page's whole height for this long, then moves in.
+OPENING = 1.3
+# How long a ring shows. A narrow film's camera, coming from the step before, may reach it
+# LATE seconds after it appears.
+RING = 2.4
+# How far outside its target a ring is drawn (window pixels): close, because the app's lists
+# and labels sit 4 to 8 apart and a wider ring strikes through the next line of words.
+RING_GAP = 5
+# A target smaller than this either way is not something a viewer can see (words kept for
+# screen readers are one pixel square).
+RING_LEAST = 8
+LATE = 0.9
+# How fast a narrow film's camera travels along a target too wide to show whole (window
+# pixels a second), and the least and most time it takes.
+PAN_SPEED, PAN_LEAST, PAN_MOST = 110.0, 1.2, 3.5
+
 
 class AppScene:
     """Everything that changes over time in a recorded scene, worked out once."""
 
-    def __init__(self, sp: ScenePlan, rec_dir: Path, dsf: float):
+    def __init__(self, sp: ScenePlan, rec_dir: Path, dsf: float, shape: Shape = SHAPES["wide"], px: int = 1):
         self.sp, self.dir, self.dsf = sp, rec_dir, dsf
+        self.shape, self.px = shape, px
+        self.size = (shape.view[2] * px, shape.view[3] * px)  # the picture, in film pixels
+        # What the camera shows when it is not zoomed in: the whole window in the wide film, a
+        # column of it at full height in a narrow one (`home`).
+        aspect = shape.view[2] / shape.view[3]
+        self.home_w = min(float(VW), VH * aspect)
+        self.home_h = self.home_w / aspect
+        self.narrow = self.home_w < VW - 1
         rec = sp.rec or {}
         self.pictures: list[tuple[float, str]] = [(sp.start - 1, rec.get("start", ""))]
         # When the camera starts to move, where to, and how long it takes (0 is a cut).
-        self.cameras: list[tuple[float, tuple[float, float, float, float], float]] = [
-            (sp.start - 1, FULL, 0.0)
-        ]
+        self.cameras: list[tuple[float, Rect, float]] = [(sp.start - 1, FULL, 0.0)]
         self.moves: list[tuple[float, float, tuple[float, float]]] = []  # t0, t1, to
         self.ripples: list[tuple[float, tuple[float, float]]] = []
         self.rings: list[tuple[float, list[float]]] = []
-        self.pointer_start = (VW * 0.62, VH * 0.78)
+        # When the page under the picture moves: it scrolls, or another page opens.
+        self.moved: list[float] = []
         # When a step opens another page, the caption (about the page before) goes with it.
         self.leave: float | None = None
         # Pictures shown whole, without a cross-fade: typing shots, whose letters would blend
@@ -159,7 +217,13 @@ class AppScene:
         for cue in sp.events:
             ev, t = cue.ev, cue.t
             if ev.get("before"):
-                self.pictures.append((t - POINTER_MOVE - 0.35, ev["before"]))
+                at = t - POINTER_MOVE - 0.35
+                if self.rings and t > self.rings[-1][0]:
+                    # Not ahead of a ring of the page as it was: that ring gets at least half
+                    # the time between the two steps.
+                    at = max(at, (self.rings[-1][0] + t) / 2)
+                self._show(at, ev["before"])
+                self.moved.append(self.pictures[-1][0])
             box = ev.get("box")
             center = (box[0] + box[2] / 2, box[1] + box[3] / 2) if box else None
             if ev["do"] == "type" and box:
@@ -172,13 +236,15 @@ class AppScene:
                 shots = ev.get("typing", [])
                 dur = typing_time(ev.get("text", ""))
                 for i, shot in enumerate(shots):
-                    self.pictures.append((t + 0.1 + dur * (i + 1) / (len(shots) + 1), shot["file"]))
                     self.cuts.add(shot["file"])
+                    self._show(t + 0.1 + dur * (i + 1) / (len(shots) + 1), shot["file"])
                 if ev.get("after"):
-                    self.pictures.append((t + dur, ev["after"]))
                     self.cuts.add(ev["after"])
+                    self._show(t + dur, ev["after"])
             elif ev.get("after"):
-                self.pictures.append((t + 0.12, ev["after"]))
+                self._show(t + 0.12, ev["after"])
+            if ev.get("after") and (ev["do"] == "scroll" or ev.get("navigated")):
+                self.moved.append(self.pictures[-1][0])
             if ev.get("after"):
                 # The scene's last change of picture opens another page: the caption leaves.
                 self.leave = self.pictures[-1][0] if ev.get("navigated") else None
@@ -188,22 +254,107 @@ class AppScene:
                 self.leave = max(tp for tp, _ in self.pictures)
             if ev["do"] == "ring" and box:
                 self.rings.append((t, box))
-        self.pictures.sort(key=lambda p: p[0])
         self.has_pointer = bool(self.moves)
-        self._follow()
+        if self.narrow:
+            self._follow_narrow()
+        else:
+            self._follow()
+        first = self.cameras[0][1]
+        self.pointer_start = (first[0] + first[2] * 0.62, first[1] + first[3] * 0.78)
 
-    def _move_camera(self, t: float, rect: tuple[float, float, float, float], cut: bool = False) -> None:
+    def _show(self, t: float, name: str) -> None:
+        """The next picture, never before the one taken before it has faded in. A step that
+        needs a scroll shows its scrolled page a moment before it happens; right after a
+        click, that moment lay before the click's own picture, which then replaced the
+        scrolled page for good, with every later ring drawn where things no longer were."""
+        last = self.pictures[-1][0]
+        self.pictures.append((max(t, last + (0.02 if name in self.cuts else SWAP + 0.05)), name))
+
+    def ring_end(self, tr: float) -> float:
+        """A ring shows for RING seconds, or until the page moves away from under it: left
+        where it was, it would mark whatever came there."""
+        return min([tr + RING, *(tm for tm in self.moved if tm > tr)])
+
+    def _fit(self, box: list[float], margin: float) -> float:
+        """How near the camera can stand and still show all of box, with a margin around it."""
+        return min(self.home_w / (box[2] + 2 * margin), self.home_h / (box[3] + 2 * margin))
+
+    def _subject(self, ev: dict[str, Any]) -> list[float] | None:
+        """What the camera keeps in view for a step: its target with its label and card. In a
+        narrow film, the target alone when the card would put the camera too far to read."""
+        frame: list[float] | None = ev.get("frame")
+        box: list[float] | None = ev.get("box")
+        if self.narrow and frame and box and self._fit(frame, self.margin) < self.shape.least:
+            return box
+        return frame or box
+
+    @property
+    def margin(self) -> float:
+        return 28.0 if self.narrow else 48.0
+
+    def _zoom_rect(self, box: list[float], scale: float, context: list[float] | None = None) -> Rect:
+        """The camera's view of box at `scale`, or as near as still shows all of it. With a
+        `context` (the card box sits in), the view takes in as much of the card as it holds
+        without losing box; without one, box is in the middle."""
+        # Never zoom so far that the target itself is cut: its whole box, with a margin, stays on
+        # screen (owner, 2026-12-21, of a zoomed form: "The screen is not displaying the content").
+        # A narrow film may step back from its column, as far as the window's whole width, for
+        # a target wider than the column.
+        m = self.margin
+        scale = max(self.home_w / VW, min(scale, self._fit(box, m)))
+        w, h = self.home_w / scale, self.home_h / scale
+
+        def place(lo: float, size: float, view: float, limit: float, c_lo: float, c_size: float) -> float:
+            at = lo + size / 2 - view / 2
+            if context is not None and size + 2 * m <= view:
+                if c_size <= view:
+                    at = c_lo + c_size / 2 - view / 2
+                else:
+                    at = min(max(at, c_lo), c_lo + c_size - view)
+                at = min(max(at, lo + size + m - view), lo - m)
+            return min(max(0.0, at), limit - view) if view <= limit else (limit - view) / 2
+
+        cx, cy, cw, ch = context or box
+        return (place(box[0], box[2], w, VW, cx, cw), place(box[1], box[3], h, VH, cy, ch), w, h)
+
+    def _shots(self, box: list[float], context: list[float] | None) -> tuple[Rect, Rect | None]:
+        """Where a narrow film's camera stands for a subject; and for one too large to read
+        whole, where it then travels to, from the subject's start to its end."""
+        m = self.margin
+        if self._fit(box, m) >= self.shape.least:
+            return self._zoom_rect(box, self.shape.close, context), None
+        w, h = self.home_w / self.shape.pan, self.home_h / self.shape.pan
+
+        def span(lo: float, size: float, view: float, limit: float) -> tuple[float, float]:
+            if size + 2 * m <= view:
+                at = min(max(0.0, lo + size / 2 - view / 2), limit - view)
+                return at, at
+            first = min(max(0.0, lo - m), limit - view)
+            return first, min(max(0.0, lo + size + m - view), limit - view)
+
+        (x0, x1), (y0, y1) = span(box[0], box[2], w, VW), span(box[1], box[3], h, VH)
+        return (x0, y0, w, h), (x1, y1, w, h)
+
+    def _move_camera(self, t: float, rect: Rect, cut: bool = False, by: float | None = None) -> None:
+        """The camera goes to rect, from t or from the end of its last move. With `by`, it is
+        there by then: a move with less time than it likes is quicker, and with none, a cut."""
         last_t, last, took = self.cameras[-1]
         if rect == last:
             return
-        self.cameras.append((max(t, last_t + took), rect, 0.0 if cut else CAMERA_MOVE))
+        start = max(t, last_t + took)
+        took = 0.0 if cut else CAMERA_MOVE
+        if by is not None and start + took > by:
+            took = max(0.0, by - start)
+            if took < 0.25:
+                start, took = min(start, by), 0.0
+        self.cameras.append((start, rect, took))
 
     def _follow(self) -> None:
-        """The camera: a zoom frames its target with its label and heading, and while zoomed
-        in, the camera keeps every later step's target (and its label) in view. A scroll or
-        another page brings the whole window back first, since the zoom was framed on the page
-        as it was. The owner, 2026-12-21: zooms cut the main labels, and "the user cannot
-        fully see what's being spoken about"."""
+        """The wide film's camera: a zoom frames its target with its label and heading, and
+        while zoomed in, the camera keeps every later step's target (and its label) in view. A
+        scroll or another page brings the whole window back first, since the zoom was framed on
+        the page as it was. The owner, 2026-12-21: zooms cut the main labels, and "the user
+        cannot fully see what's being spoken about"."""
         zoomed: tuple[list[float], float] | None = None  # the frame zoomed on, and the scale
         for cue in self.sp.events:
             ev, t = cue.ev, cue.t
@@ -218,11 +369,11 @@ class AppScene:
                     self._move_camera(t, FULL)
                     zoomed = None
                 else:
-                    self._move_camera(t, _zoom_rect(frame, scale))
+                    self._move_camera(t, self._zoom_rect(frame, scale))
                     zoomed = (frame, scale)
             elif zoomed and frame and not _inside(frame, self.cameras[-1][1]):
                 both = _union(zoomed[0], frame)
-                self._move_camera(t - POINTER_MOVE - CAMERA_MOVE, _zoom_rect(both, zoomed[1]))
+                self._move_camera(t - POINTER_MOVE - CAMERA_MOVE, self._zoom_rect(both, zoomed[1]))
                 zoomed = (both, zoomed[1])
             if ev.get("navigated") and zoomed:
                 # Another page: it shows whole from its first picture.
@@ -230,37 +381,159 @@ class AppScene:
                 self._move_camera(shown, FULL, cut=True)
                 zoomed = None
 
+    def _aim(self, start: int) -> tuple[list[float], list[float] | None, float] | None:
+        """What a narrow film's camera frames next: the subject of the first step from `start`
+        on that has one, together with the steps that follow it closely on the same page when
+        they still fit near enough to read; the card or cards they sit in; and when that first
+        step happens."""
+        aim: list[float] | None = None
+        context: list[float] | None = None
+        t0 = 0.0
+        for cue in self.sp.events[start:]:
+            subject = self._subject(cue.ev)
+            if aim is None:
+                if subject is not None:
+                    aim, t0, context = subject, cue.t, cue.ev.get("frame")
+            else:
+                if cue.t - t0 > GROUP or cue.ev.get("before"):
+                    break
+                if subject is not None:
+                    both = _union(aim, subject)
+                    if self._fit(both, self.margin) < self.shape.least:
+                        break
+                    aim = both
+                    if context and cue.ev.get("frame"):
+                        context = _union(context, cue.ev["frame"])
+            if cue.ev.get("navigated"):
+                break
+        return (aim, context, t0) if aim is not None else None
+
+    def _column(self, box: list[float] | None) -> Rect:
+        """A narrow film's widest look at the page: the window's whole height, around box."""
+        if box is not None:
+            return self._zoom_rect(box, 1.0)
+        x = min(max(0.0, PAGE_MIDDLE - self.home_w / 2), VW - self.home_w)
+        return (x, 0.0, self.home_w, self.home_h)
+
+    def _follow_narrow(self) -> None:
+        """A narrow film's camera stands close (the film is watched on a phone) and goes from
+        each step's subject to the next. It is in place before a click or a typed word; a
+        ring, which stays for a while, it may reach a little late, so that it does not leave
+        the step before too soon. A subject too wide to read whole, it travels along. A scene
+        opens on the page's whole height, so the viewer sees where they are, and then moves in."""
+        start, events = self.sp.start, self.sp.events
+        first = self._aim(0)
+        if first is None:
+            self.cameras = [(start - 1, self._column(None), 0.0)]
+        else:
+            rect, _ = self._shots(first[0], first[1])
+            if first[2] - POINTER_MOVE - CAMERA_MOVE < start + OPENING + CAMERA_MOVE:
+                self.cameras = [(start - 1, rect, 0.0)]
+            else:
+                self.cameras = [(start - 1, self._column(first[0]), 0.0)]
+                self._move_camera(start + OPENING, rect)
+        held = start  # the camera stays with the step before until then
+        for i, cue in enumerate(events):
+            ev, t = cue.ev, cue.t
+            subject = self._subject(ev)
+            if subject is not None:
+                if not _inside(subject, self.cameras[-1][1], slack=-8):
+                    aim = self._aim(i)
+                    assert aim is not None
+                    rect, end = self._shots(aim[0], aim[1])
+                    if ev["do"] == "zoom":
+                        begin, by = t, t + CAMERA_MOVE
+                    else:
+                        # A step after a scroll: the camera is on its way before the page moves.
+                        begin = t - POINTER_MOVE - CAMERA_MOVE - (0.35 if ev.get("before") else 0.0)
+                        by = t + LATE if ev["do"] == "ring" else t
+                    self._move_camera(max(begin, held), rect, by=by)
+                    if end is not None:
+                        held = max(held, self._travel(i, end, max(by, t + LATE)))
+                stays = typing_time(ev.get("text", "")) + 0.3 if ev["do"] == "type" else 0.35
+                held = max(held, t + (CAMERA_MOVE if ev["do"] == "zoom" else stays))
+            if ev.get("navigated"):
+                # Another page: the camera is at its first subject from its first picture.
+                shown = cue.t + (typing_time(ev.get("text", "")) if ev["do"] == "type" else 0.12)
+                nxt = self._aim(i + 1)
+                where = self._shots(nxt[0], nxt[1])[0] if nxt else self._column(None)
+                self._move_camera(shown, where, cut=True)
+                held = shown
+
+    def _travel(self, i: int, end: Rect, after: float) -> float:
+        """The camera travels along the subject of step i to `end`, once the step has been
+        seen, if there is time before the next step needs it; returns when it is done (0 if
+        it does not travel)."""
+        last_t, last, took = self.cameras[-1]
+        begin = max(after, last_t + took) + 0.4
+        nxt = next((c.t for c in self.sp.events[i + 1 :] if self._subject(c.ev) is not None), self.sp.end)
+        free = nxt - POINTER_MOVE - CAMERA_MOVE - begin
+        want = math.hypot(end[0] - last[0], end[1] - last[1]) / PAN_SPEED
+        took = min(max(want, PAN_LEAST), PAN_MOST, free)
+        if took < PAN_LEAST or end == last:
+            return 0.0
+        self.cameras.append((begin, end, took))
+        return begin + took
+
+    def _must_show(self, ev: dict[str, Any]) -> list[float] | None:
+        """The part of a step's subject that has to be on screen when it happens: all of it,
+        or, in a narrow film, the start of one that is too wide to read whole."""
+        subject = self._subject(ev)
+        if subject is None or not self.narrow or self._fit(subject, self.margin) >= self.shape.least:
+            return subject
+        w = self.home_w / self.shape.pan - 2 * self.margin
+        h = self.home_h / self.shape.pan - 2 * self.margin
+        return [subject[0], subject[1], min(subject[2], w), min(subject[3], h)]
+
     def framing_problems(self) -> list[str]:
-        """Steps whose target (with its label) is not wholly on screen when it happens."""
+        """Steps whose target (with its label) is not wholly on screen when it happens, and rings
+        around something nobody can see."""
         problems = []
         for cue in self.sp.events:
             ev = cue.ev
-            frame = ev.get("frame") or ev.get("box")
+            box = ev.get("box")
+            if ev["do"] == "ring" and box and min(box[2], box[3]) < RING_LEAST:
+                problems.append(
+                    f"{self.sp.scene.id}: step {ev.get('step')} (ring) marks something too small to see"
+                )
+            frame = self._must_show(ev)
             if not frame or (ev["do"] not in POINTER and ev["do"] not in ("ring", "zoom")):
                 continue
             at = cue.t + (CAMERA_MOVE if ev["do"] == "zoom" else 0.0)
-            if not _inside(frame, self.camera(at), slack=2):
+            seen = _inside(frame, self.camera(at), slack=2)
+            if self.narrow and ev["do"] == "ring" and not seen:
+                seen = _inside(frame, self.camera(cue.t + LATE), slack=2)
+            if not seen:
                 problems.append(
                     f"{self.sp.scene.id}: step {ev.get('step')} ({ev['do']}) is cut off by the camera"
                 )
         return problems
 
     def caption_room(self, t: float) -> float:
-        """1, or less while a step works near the bottom of the screen, where the caption sits."""
+        """1, or less while a step works near the bottom of the screen, where the caption sits,
+        and for as long as the narrator is still on that step's line."""
         rect = self.camera(t)
         room = 1.0
         if self.leave is not None and t > self.leave - 0.3:
             room = 1 - ease((t - self.leave + 0.3) / 0.3)
-        for cue in self.sp.events:
-            box = cue.ev.get("frame") or cue.ev.get("box")
-            if not box:
-                continue
-            _, bottom = _to_screen((box[0], box[1] + box[3]), rect)
-            if bottom > H - 170 and cue.t - 1.4 < t < cue.t + 1.8:
-                room = min(room, 1 - ease(min(t - (cue.t - 1.4), (cue.t + 1.8) - t) / 0.35))
+        if self.shape.band is not None:
+            return room  # the caption has its own band, clear of the picture
+        steps = [c for c in self.sp.events if c.ev.get("frame") or c.ev.get("box")]
+        for i, cue in enumerate(steps):
+            box = cue.ev.get("frame") or cue.ev["box"]
+            since, until = cue.t - 1.4, cue.t + 1.8
+            n = cue.ev.get("line")
+            if n is not None and n < len(self.sp.lines):
+                # The line is about this target until it ends, or the next step takes over.
+                spoken = self.sp.lines[n].start + self.sp.lines[n].dur
+                then = steps[i + 1].t if i + 1 < len(steps) else spoken
+                until = max(until, min(spoken, then))
+            _, bottom = self._to_view((box[0], box[1] + box[3]), rect)
+            if bottom > (self.shape.h - 170) * self.px and since < t < until:
+                room = min(room, 1 - ease(min(t - since, until - t) / 0.35))
         return room
 
-    def camera(self, t: float) -> tuple[float, float, float, float]:
+    def camera(self, t: float) -> Rect:
         cur = self.cameras[0][1]
         for i, (tc, rect, took) in enumerate(self.cameras[1:], start=1):
             if t < tc:
@@ -270,19 +543,24 @@ class AppScene:
             cur = lerp(prev, rect, k) if k < 1 else rect
         return cur
 
-    def picture(self, t: float, rect: tuple[float, float, float, float]) -> np.ndarray:
+    def _to_view(self, p: tuple[float, float], rect: Rect) -> tuple[int, int]:
+        """A point of the window, in the picture's film pixels."""
+        k = self.size[0] / rect[2]
+        return int((p[0] - rect[0]) * k), int((p[1] - rect[1]) * k)
+
+    def picture(self, t: float, rect: Rect) -> np.ndarray:
         idx = 0
         for i, (tp, _) in enumerate(self.pictures):
             if t >= tp:
                 idx = i
         path = str(self.dir / self.pictures[idx][1])
-        img = _view(path, rect, self.dsf)
+        img = _view(path, rect, self.dsf, self.size)
         tp = self.pictures[idx][0]
         if idx > 0 and t - tp < SWAP and self.pictures[idx][1] not in self.cuts:
-            prev = _view(str(self.dir / self.pictures[idx - 1][1]), rect, self.dsf)
+            prev = _view(str(self.dir / self.pictures[idx - 1][1]), rect, self.dsf, self.size)
             k = ease((t - tp) / SWAP)
-            img = cv2.addWeighted(prev, 1 - k, img, k, 0)
-        return img
+            return cv2.addWeighted(prev, 1 - k, img, k, 0)
+        return img.copy()
 
     def pointer(self, t: float) -> tuple[float, float]:
         pos = self.pointer_start
@@ -294,32 +572,48 @@ class AppScene:
         return pos
 
     def draw(self, t: float) -> np.ndarray:
+        """The scene's picture at t (the whole frame in the wide film), with the ring, ripple
+        and pointer on it."""
         rect = self.camera(t)
-        frame = self.picture(t, rect).copy()
-        k = W / rect[2]
+        frame = self.picture(t, rect)
+        px = self.px
+        k = self.size[0] / rect[2]
         for tr, box in self.rings:
-            if tr <= t < tr + 2.4:
-                a = ease((t - tr) / 0.3) * (1 - ease((t - tr - 1.9) / 0.5))
-                x, y = _to_screen((box[0] - 10, box[1] - 10), rect)
-                x2, y2 = _to_screen((box[0] + box[2] + 10, box[1] + box[3] + 10), rect)
-                overlay = frame.copy()
-                r = int(min(28, (y2 - y) / 2))
-                _rounded(overlay, (x, y, x2, y2), r, GOLD, max(4, int(2.4 * k)))
-                cv2.addWeighted(overlay, a, frame, 1 - a, 0, frame)
+            gone = self.ring_end(tr)
+            if tr <= t < gone:
+                a = ease((t - tr) / 0.3) * (1 - ease((t - gone + 0.5) / 0.5))
+                x, y = self._to_view((box[0] - RING_GAP, box[1] - RING_GAP), rect)
+                x2, y2 = self._to_view((box[0] + box[2] + RING_GAP, box[1] + box[3] + RING_GAP), rect)
+                th = max(4 * px, int(2.4 * k))
+                # Only the ring's own patch of the picture is blended, not the whole frame.
+                x0, y0 = max(0, x - th), max(0, y - th)
+                x1, y1 = min(frame.shape[1], x2 + th), min(frame.shape[0], y2 + th)
+                if x0 < x1 and y0 < y1:
+                    patch = frame[y0:y1, x0:x1]
+                    overlay = patch.copy()
+                    r = int(min(28 * px, (y2 - y) / 2))
+                    _rounded(overlay, (x - x0, y - y0, x2 - x0, y2 - y0), r, GOLD, th)
+                    cv2.addWeighted(overlay, a, patch, 1 - a, 0, patch)
         for tr, p in self.ripples:
             if tr <= t < tr + 0.55:
                 q = (t - tr) / 0.55
-                c = _to_screen(p, rect)
-                overlay = frame.copy()
-                cv2.circle(overlay, c, int(10 + 40 * ease(q)), GREEN, 4, cv2.LINE_AA)
-                cv2.circle(overlay, c, int(6 + 16 * ease(q)), (255, 255, 255), -1, cv2.LINE_AA)
-                a = 0.75 * (1 - q)
-                cv2.addWeighted(overlay, a, frame, 1 - a, 0, frame)
+                cx, cy = self._to_view(p, rect)
+                big = int((10 + 40 * ease(q)) * px)
+                x0, y0 = max(0, cx - big - 6 * px), max(0, cy - big - 6 * px)
+                x1 = min(frame.shape[1], cx + big + 6 * px)
+                y1 = min(frame.shape[0], cy + big + 6 * px)
+                if x0 < x1 and y0 < y1:
+                    patch = frame[y0:y1, x0:x1]
+                    overlay = patch.copy()
+                    c = (cx - x0, cy - y0)
+                    cv2.circle(overlay, c, big, GREEN, 4 * px, cv2.LINE_AA)
+                    cv2.circle(overlay, c, int((6 + 16 * ease(q)) * px), (255, 255, 255), -1, cv2.LINE_AA)
+                    a = 0.75 * (1 - q)
+                    cv2.addWeighted(overlay, a, patch, 1 - a, 0, patch)
         if self.has_pointer:
-            x, y = _to_screen(self.pointer(t), rect)
+            x, y = self._to_view(self.pointer(t), rect)
             press = any(tr - 0.05 <= t < tr + 0.12 for tr, _ in self.ripples)
-            sprite = POINTER_IMG if not press else cv2.resize(POINTER_IMG, (40, 40))
-            _over(frame, sprite, x - 4, y - 2)
+            _over(frame, _pointer_sprite((40 if press else 44) * px), x - 4 * px, y - 2 * px)
         return frame
 
 
@@ -341,35 +635,93 @@ def _rounded(
         cv2.ellipse(img, (cx, cy), (r, r), a0, 0, 90, color, th, cv2.LINE_AA)
 
 
+@lru_cache(maxsize=4)
+def _corner(r: int) -> np.ndarray:
+    """How much of the picture shows in its top left corner: 1 inside the rounding, 0 outside."""
+    s = 4
+    big = np.zeros((r * s, r * s), np.uint8)
+    cv2.circle(big, (r * s, r * s), r * s, 255, -1, cv2.LINE_AA)
+    small = cv2.resize(big, (r, r), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
+    return np.asarray(small[:, :, None], np.float32)
+
+
+def _place(dst: np.ndarray, img: np.ndarray, x: int, y: int, r: int) -> None:
+    """Puts img on dst at (x, y) with rounded corners (dst shows through outside them)."""
+    h, w = img.shape[:2]
+    if r <= 0:
+        dst[y : y + h, x : x + w] = img
+        return
+    a = _corner(r)
+    corners = (
+        (slice(0, r), slice(0, r), a),
+        (slice(0, r), slice(w - r, w), a[:, ::-1]),
+        (slice(h - r, h), slice(0, r), a[::-1]),
+        (slice(h - r, h), slice(w - r, w), a[::-1, ::-1]),
+    )
+    under = [dst[y : y + h, x : x + w][ys, xs].astype(np.float32) for ys, xs, _ in corners]
+    dst[y : y + h, x : x + w] = img
+    for (ys, xs, m), below in zip(corners, under, strict=True):
+        patch = dst[y : y + h, x : x + w][ys, xs]
+        patch[:] = (patch.astype(np.float32) * m + below * (1 - m)).astype(np.uint8)
+
+
 class MotionScene:
-    """A motion graphics scene: its clip (motion.mjs), filmed at the plan's own times."""
+    """A motion graphics scene: its clip (motion.mjs), filmed at the plan's own times.
 
-    def __init__(self, sp: ScenePlan, clip: Path):
-        self.sp, self.clip = sp, clip
+    The clip holds every frame of the scene's busy stretches and only some of the calm ones
+    (motion.mjs, `kept`); a calm frame that was not filmed is a blend of the two filmed ones
+    around it, a fifth of a second apart at most, in which nothing moved but the slow light."""
+
+    def __init__(self, sp: ScenePlan, clip: Path, size: tuple[int, int]):
+        self.sp, self.clip, self.size = sp, clip, size
+        info_path = Path(f"{clip}.json")
+        info = json.loads(info_path.read_text()) if info_path.exists() else {}
+        # Which film frame each frame of the clip is; a clip without the list holds them all.
+        self.kept: list[int] = info.get("kept") or []
         self.cap: Any = None
-        self.at = -1
-        self.frame: np.ndarray | None = None
+        self.at = -1  # the clip frame read last
+        self.frames: dict[int, np.ndarray] = {}  # the last two clip frames read
 
-    def draw(self, t: float) -> np.ndarray:
-        want = max(0, round((t - self.sp.start) * FPS))
-        if self.cap is None or want < self.at:
+    def _clip_frame(self, j: int) -> np.ndarray:
+        if j in self.frames:
+            return self.frames[j]
+        if self.cap is None or j <= self.at:
             if self.cap is not None:
                 self.cap.release()
             self.cap = cv2.VideoCapture(str(self.clip))
-            if want:
-                self.cap.set(cv2.CAP_PROP_POS_FRAMES, want)
-            self.at = want - 1
-        while self.at < want:
-            ok, img = self.cap.read()
+            if j:
+                self.cap.set(cv2.CAP_PROP_POS_FRAMES, j)
+            self.at = j - 1
+        img: np.ndarray | None = None
+        while self.at < j:
+            ok, got = self.cap.read()
             if not ok:
                 break  # past the clip's end: hold its last frame
             self.at += 1
-            self.frame = (
-                img if img.shape[:2] == (H, W) else cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
-            )
-        if self.frame is None:
-            raise RuntimeError(f"no frames in {self.clip}")
-        return self.frame
+            img = got
+        if img is None:
+            if not self.frames:
+                raise RuntimeError(f"no frames in {self.clip}")
+            return self.frames[max(self.frames)]
+        if (img.shape[1], img.shape[0]) != self.size:
+            img = cv2.resize(img, self.size, interpolation=cv2.INTER_AREA)
+        self.frames = {k: v for k, v in self.frames.items() if k == self.at - 1}
+        self.frames[self.at] = img
+        return img
+
+    def draw(self, t: float) -> np.ndarray:
+        want = max(0, round((t - self.sp.start) * FPS))
+        if not self.kept:
+            return self._clip_frame(want)
+        j = bisect_left(self.kept, want)
+        if j >= len(self.kept):
+            return self._clip_frame(len(self.kept) - 1)
+        if self.kept[j] == want or j == 0:
+            return self._clip_frame(j)
+        a, b = self.kept[j - 1], self.kept[j]
+        k = (want - a) / (b - a)
+        before = self._clip_frame(j - 1)
+        return cv2.addWeighted(before, 1 - k, self._clip_frame(j), k, 0)
 
 
 class Film:
@@ -381,15 +733,19 @@ class Film:
         layout: dict[str, Any],
         dsf: float = 2,
         motion_dir: Path | None = None,
+        shape: str = "wide",
+        px: int = 1,
     ):
         self.plan, self.ov, self.layout = plan, ov_dir, layout
+        self.shape, self.px = SHAPES[shape], px
+        self.size = (self.shape.w * px, self.shape.h * px)  # the film's frame, in its own pixels
         self.motions = {
-            sp.scene.id: MotionScene(sp, motion_dir / f"{sp.scene.id}.mp4")
+            sp.scene.id: MotionScene(sp, motion_dir / f"{sp.scene.id}.mp4", self.size)
             for sp in plan.scenes
             if sp.scene.type == "motion" and motion_dir is not None
         }
         self.apps = {
-            sp.scene.id: AppScene(sp, rec_dir, dsf)
+            sp.scene.id: AppScene(sp, rec_dir, dsf, self.shape, px)
             for sp in plan.scenes
             if sp.scene.type == "app" and sp.rec is not None and rec_dir is not None
         }
@@ -397,6 +753,7 @@ class Film:
         self._from: np.ndarray | None = None
 
     def _card(self, key: str, t0: float, t: float, reveal: list[float]) -> np.ndarray:
+        px = self.px
         frame = _read(str(self.ov / f"{key}.png")).copy()
         pts_path = self.ov / f"{key}-points.png"
         if reveal and pts_path.exists():
@@ -405,16 +762,33 @@ class Film:
                 if t < tr:
                     continue
                 k = ease((t - tr) / 0.5)
-                crop = pts[max(0, y) : y + h, max(0, x) : x + w]
-                _over(frame, crop, x, int(y + 34 * (1 - k)), k)
+                crop = pts[max(0, y) * px : (y + h) * px, max(0, x) * px : (x + w) * px]
+                _over(frame, crop, x * px, int((y + 34 * (1 - k)) * px), k)
         return frame
 
-    def _pill(self, frame: np.ndarray, key: str, x: int, y: int, a: float) -> None:
+    def _pill(self, frame: np.ndarray, key: str, a: float) -> None:
+        """A caption or chapter pill: centred, over the picture's foot in the wide film and in
+        its own band in a narrow one."""
         p = self.ov / f"{key}.png"
-        if a > 0 and p.exists():
-            # (x, y) is the pill's own corner; its picture also holds the shadow around it.
-            pad = int(self.layout.get(key, {}).get("pad", 0))
-            _over(frame, _read(str(p), alpha=True), x - pad, y - pad, a)
+        lay = self.layout.get(key)
+        if a <= 0 or not lay or not p.exists():
+            return
+        x = (self.shape.w - lay["w"]) // 2
+        band = self.shape.band
+        y = self.shape.h - 48 - lay["h"] if band is None else band[0] + (band[1] - lay["h"]) // 2
+        # (x, y) is the pill's own corner; its picture also holds the shadow around it.
+        pad = int(lay.get("pad", 0))
+        _over(frame, _read(str(p), alpha=True), (x - pad) * self.px, (y - pad) * self.px, a)
+
+    def _app(self, sp: ScenePlan, t: float) -> np.ndarray:
+        picture = self.apps[sp.scene.id].draw(t)
+        if self.shape.band is None:
+            return picture
+        # A narrow film: the picture in its place on the backdrop, with rounded corners.
+        frame = _read(str(self.ov / "backdrop.png")).copy()
+        x, y = self.shape.view[0] * self.px, self.shape.view[1] * self.px
+        _place(frame, picture, x, y, self.shape.radius * self.px)
+        return frame
 
     def frame(self, t: float) -> np.ndarray:
         plan = self.plan
@@ -432,7 +806,7 @@ class Film:
         elif sp.scene.id in self.motions:
             frame = self.motions[sp.scene.id].draw(t)
         elif sp.scene.id in self.apps:
-            frame = self.apps[sp.scene.id].draw(t)
+            frame = self._app(sp, t)
             a = ease((t - sp.start - 0.5) / 0.4) * (1 - ease((t - sp.end + 0.6) / 0.4))
             a *= self.apps[sp.scene.id].caption_room(t)
             if sp.first_in_chapter:
@@ -440,18 +814,15 @@ class Film:
                 # labels never stand one above the other (owner, 2026-12-20: "Some labels are
                 # appearing twice").
                 a *= ease((t - sp.start - CHAPTER_SHOWN - 0.1) / 0.4)
-            lay = self.layout.get(f"cap-{sp.scene.id}")
-            if lay:
-                self._pill(frame, f"cap-{sp.scene.id}", (W - lay["w"]) // 2, H - 48 - lay["h"], a)
+            self._pill(frame, f"cap-{sp.scene.id}", a)
         else:
-            frame = np.full((H, W, 3), 245, np.uint8)
+            frame = np.full((self.size[1], self.size[0], 3), 245, np.uint8)
         # A card's own heading names its chapter, and a chapter pill on it ran into that
         # heading (and, cross-fading, into the title card's): the pill is for app scenes.
         if sp.first_in_chapter and sp.scene.type == "app":
             a = ease((t - sp.start - 0.3) / 0.4) * (1 - ease((t - sp.start - CHAPTER_SHOWN + 0.5) / 0.5))
-            lay = self.layout.get(f"chapter-{sp.chapter}", {"w": 0, "h": 0})
             # Where the caption will sit: the caption waits until the chapter pill has gone.
-            self._pill(frame, f"chapter-{sp.chapter}", (W - lay["w"]) // 2, H - 48 - lay["h"], a)
+            self._pill(frame, f"chapter-{sp.chapter}", a)
         # Cross-fade from wherever the film was when this scene began.
         start_frame = self._from
         if t - sp.start < CROSS and start_frame is not None:
@@ -459,7 +830,7 @@ class Film:
             frame = cv2.addWeighted(start_frame, 1 - k, frame, k, 0)
         return frame
 
-    def render(self, out: Path, audio: Path, crf: int) -> None:
+    def render(self, out: Path, audio: Path, crf: int, preset: str = "slow") -> None:
         total = self.plan.total
         n = math.ceil(total * FPS)
         cmd = [
@@ -472,7 +843,7 @@ class Film:
             "-pix_fmt",
             "bgr24",
             "-s",
-            f"{W}x{H}",
+            f"{self.size[0]}x{self.size[1]}",
             "-r",
             str(FPS),
             "-i",
@@ -482,19 +853,22 @@ class Film:
             "-c:v",
             "libx264",
             "-preset",
-            "slow",
+            preset,
             "-crf",
             str(crf),
             "-g",
             str(FPS * 10),
+            "-vf",
+            "scale=out_color_matrix=bt709:out_range=tv",
             "-pix_fmt",
             "yuv420p",
             "-profile:v",
             "high",
+            *COLOUR,
             "-c:a",
             "aac",
             "-b:a",
-            "128k",
+            "128k" if self.px == 1 else "192k",
             "-ar",
             "48000",
             "-movflags",
@@ -506,12 +880,13 @@ class Film:
         assert proc.stdin is not None
         bounds = [s.start for s in self.plan.scenes] + [self.plan.end_start]
         self._from = None
+        self.last = None
         for i in range(n):
             t = i / FPS
             if any(abs(t - b) < 0.5 / FPS for b in bounds):
                 self._from = self.last
             frame = self.frame(t)
-            proc.stdin.write(frame.tobytes())
+            proc.stdin.write(np.ascontiguousarray(frame).data)
             self.last = frame
         proc.stdin.close()
         if proc.wait() != 0:

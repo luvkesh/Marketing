@@ -1,0 +1,334 @@
+format: 1
+id: academy-metrics-for-your-goal
+kind: academy
+title:
+  en: "Ask AI which numbers prove your goal"
+  hi: "AI से पूछिए, कौन-से आँकड़े आपका लक्ष्य साबित करते हैं"
+summary:
+  en: "Nine hundred new followers and four bookings: the wrong number can fool you. A goal needs one main number, two early signals and one cost guard. Ask the AI to shortlist them, check its picks and set them on Goals, so Results shows them first."
+  hi: "नौ सौ नए फ़ॉलोअर और चार बुकिंग: ग़लत आँकड़ा आपको धोखा दे सकता है। एक लक्ष्य को चाहिए एक मुख्य आँकड़ा, दो शुरुआती संकेत और ख़र्च का एक पहरेदार। AI से इन्हें छँटवाइए, उसकी पसंद जाँचिए और Goals पर लगाइए, ताकि Results इन्हें सबसे पहले दिखाए।"
+languages: [en, hi]
+fixture: academy-goal-numbers
+music: bright
+narrator: fenrir
+icon: target
+sources:
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
+chapters:
+  - id: challenge
+    title: { en: "900 followers, four bookings", hi: "900 फ़ॉलोअर, चार बुकिंग" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Last Diwali · Example", hi: "पिछली दिवाली · उदाहरण" }
+            lines:
+              - { text: { en: "900 new followers.", hi: "900 नए फ़ॉलोअर।" }, line: 0 }
+              - { text: { en: "You celebrated.", hi: "आपने जश्न मनाया।" }, small: true, line: 1 }
+              - { text: { en: "4 bookings.", hi: "4 बुकिंग।" }, accent: { en: "4 bookings", hi: "4 बुकिंग" }, line: 2 }
+              - { text: { en: "You were watching the wrong number.", hi: "आपकी नज़र ग़लत आँकड़े पर थी।" }, accent: { en: wrong number, hi: ग़लत आँकड़े }, small: true, line: 3 }
+        say:
+          - en: Last Diwali, in this example, your campaign for Sunrise Holidays won nine hundred new followers.
+            hi: मान लीजिए, पिछली दिवाली पर Sunrise Holidays के आपके कैंपेन ने नौ सौ नए फ़ॉलोअर जोड़े।
+            speak: { hi: "मान लीजिए, पिछली दिवाली पर सनराइज़ हॉलिडेज़ के आपके कैंपेन ने नौ सौ नए फ़ॉलोअर जोड़े।" }
+          - en: You celebrated.
+            hi: आपने जश्न मनाया।
+          - en: Then you counted the bookings. Four.
+            hi: फिर आपने बुकिंग गिनीं। चार।
+          - en: The campaign did not fail quietly. You were watching the wrong number!
+            hi: कैंपेन चुपचाप नहीं डूबा। आपकी नज़र ही ग़लत आँकड़े पर थी!
+      - id: sixty-seven
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "AutoGrow X, Results", hi: "AutoGrow X, Results" }
+            title: { en: "Numbers you could check", hi: "जिन आँकड़ों को आप जाँच सकते हैं" }
+            value: 67
+            label: { en: "numbers, in one list", hi: "आँकड़े, एक ही सूची में" }
+            line: 0
+            bars:
+              - { label: { en: "Results can check", hi: "Results जाँच सकता है" }, value: 67, text: { en: "67", hi: "67" }, line: 0 }
+              - { label: { en: "Your goal needs", hi: "आपके लक्ष्य को चाहिए" }, value: 4, text: { en: "4", hi: "4" }, best: true, line: 1 }
+            source: "AutoGrow X, Results page, Check a number"
+        say:
+          - en: And there are plenty of wrong numbers to watch. The Results page in AutoGrow X can check sixty seven of them.
+            hi: और ग़लत आँकड़ों की कोई कमी नहीं। AutoGrow X का Results पेज सड़सठ आँकड़े जाँच सकता है।
+            speak: { hi: "और ग़लत आँकड़ों की कोई कमी नहीं। ऑटोग्रो एक्स का रिज़ल्ट्स पेज सड़सठ आँकड़े जाँच सकता है।" }
+          - en: Your goal needs just four.
+            hi: आपके लक्ष्य को बस चार चाहिए।
+      - id: which-four
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Your goal this May", hi: "इस मई का आपका लक्ष्य" }
+            lines:
+              - { text: { en: "30 family bookings.", hi: "30 फ़ैमिली बुकिंग।" }, line: 0 }
+              - { text: { en: "By 15 April, on ₹60,000.", hi: "15 अप्रैल तक, ₹60,000 में।" }, small: true, line: 0 }
+              - { text: { en: "Which four numbers prove it?", hi: "कौन-से चार आँकड़े इसे साबित करेंगे?" }, accent: { en: four numbers, hi: चार आँकड़े }, line: 1 }
+        say:
+          - en: Your goal this May is thirty family bookings by the fifteenth of April, on a budget of sixty thousand rupees.
+            hi: इस मई का आपका लक्ष्य है, पंद्रह अप्रैल तक तीस फ़ैमिली बुकिंग, साठ हज़ार रुपये के बजट में।
+          - en: The trick is knowing which four numbers prove it.
+            hi: असली हुनर यह जानना है कि कौन-से चार आँकड़े इसे साबित करेंगे।
+
+  - id: concept
+    title: { en: "One proof, two signals, one guard", hi: "एक सबूत, दो संकेत, एक पहरेदार" }
+    scenes:
+      - id: four-numbers
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The four numbers a goal needs", hi: "वे चार आँकड़े जो हर लक्ष्य को चाहिए" }
+            steps:
+              - { icon: badge-check, title: { en: Main number, hi: मुख्य आँकड़ा }, note: { en: "Proves the goal", hi: "लक्ष्य साबित करता है" }, best: true, line: 0 }
+              - { icon: message-circle, title: { en: Early signal, hi: शुरुआती संकेत }, note: { en: "Enquiries worth a call", hi: "काम की पूछताछ" }, line: 1 }
+              - { icon: magnet, title: { en: Early signal, hi: शुरुआती संकेत }, note: { en: "Visits that become enquiries", hi: "विज़िट जो पूछताछ बनीं" }, line: 1 }
+              - { icon: shield-check, title: { en: Guard, hi: पहरेदार }, note: { en: "Cost of each enquiry", hi: "हर पूछताछ का ख़र्च" }, line: 2 }
+        say:
+          - en: Every goal needs one main number that proves it. It is the score at the end of the match.
+            hi: हर लक्ष्य को एक मुख्य आँकड़ा चाहिए जो उसे साबित करे। यह मैच के आख़िर का स्कोर है।
+          - en: Then two early signals that move before the score does. Enquiries worth a call, and how many website visits turn into one.
+            hi: फिर दो शुरुआती संकेत, जो स्कोर से पहले हिलते हैं। काम की पूछताछ, और कितनी वेबसाइट विज़िट पूछताछ में बदलती हैं।
+          - en: And one guard, so you do not win by overspending. The cost of each enquiry.
+            hi: और एक पहरेदार, ताकि आप ज़्यादा ख़र्च करके न जीतें। हर पूछताछ का ख़र्च।
+      - id: lead-lag
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Why you need both kinds", hi: "दोनों तरह के आँकड़े क्यों चाहिए" }
+            left:
+              label: { en: Only the main number, hi: सिर्फ़ मुख्य आँकड़ा }
+              text: { en: "You learn in June that May failed", hi: "जून में पता चलता है कि मई हाथ से गया" }
+              note: { en: "True, but too late", hi: "सच, पर बहुत देर से" }
+              line: 0
+            right:
+              label: { en: With early signals, hi: शुरुआती संकेतों के साथ }
+              text: { en: "By day ten, enquiries say if the plan is working", hi: "दसवें दिन तक पूछताछ बता देती है कि योजना चल रही है या नहीं" }
+              accent: { en: By day ten, hi: दसवें दिन तक }
+              note: { en: "Time to change course", hi: "रास्ता बदलने का समय बचा है" }
+              line: 1
+            verdict: { text: { en: "Signals steer. The main number decides.", hi: "संकेत रास्ता दिखाते हैं। फ़ैसला मुख्य आँकड़ा करता है।" }, line: 2 }
+        say:
+          - en: Watch only the main number, and you learn in June that May failed. True, but useless.
+            hi: सिर्फ़ मुख्य आँकड़ा देखेंगे, तो जून में पता चलेगा कि मई हाथ से गया। सच, पर किसी काम का नहीं।
+          - en: Early signals bring the news while you can still act. By day ten, enquiries tell you whether the plan is working.
+            hi: शुरुआती संकेत ख़बर तब देते हैं जब आप कुछ कर सकते हैं। दसवें दिन तक पूछताछ बता देती है कि योजना चल रही है या नहीं।
+          - en: But a signal is only a hint. Lots of enquiries and no bookings is still a miss. The main number has the last word.
+            hi: पर संकेत बस इशारा है। ढेर सारी पूछताछ और एक भी बुकिंग नहीं, तो भी चूक ही है। आख़िरी बात मुख्य आँकड़ा ही कहता है।
+      - id: goal-in-numbers
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Your goal, in numbers (example)", hi: "आपका लक्ष्य, आँकड़ों में (उदाहरण)" }
+            steps:
+              - { icon: wallet, title: { en: Budget, hi: बजट }, value: "₹60,000", note: { en: "For the campaign", hi: "पूरे कैंपेन के लिए" }, line: 0 }
+              - { icon: message-circle, title: { en: Enquiries, hi: पूछताछ }, value: "120", note: { en: "₹500 each, at most", hi: "हर एक ज़्यादा से ज़्यादा ₹500" }, line: 1 }
+              - { icon: badge-check, title: { en: Bookings, hi: बुकिंग }, value: "30", note: { en: "If 1 in 4 books", hi: "अगर 4 में से 1 बुक करे" }, line: 1 }
+              - { icon: banknote-arrow-up, title: { en: Revenue, hi: कमाई }, value: "₹13,50,000", note: { en: "At ₹45,000 a booking", hi: "₹45,000 प्रति बुकिंग पर" }, best: true, line: 3 }
+            source: "Example rate and price"
+        say:
+          - en: Now put numbers on them. The budget is sixty thousand rupees.
+            hi: अब इनमें आँकड़े भरिए। बजट है साठ हज़ार रुपये।
+          - en: If one enquiry in four books, an example rate, thirty bookings need a hundred and twenty enquiries.
+            hi: मान लीजिए, चार में से एक पूछताछ बुकिंग बनती है। तो तीस बुकिंग के लिए एक सौ बीस पूछताछ चाहिए।
+          - en: So on that budget, each enquiry can cost five hundred rupees at most.
+            hi: यानी इस बजट में, हर पूछताछ ज़्यादा से ज़्यादा पाँच सौ रुपये की पड़ सकती है।
+          - en: And thirty bookings at about forty five thousand rupees each, an example price, is thirteen and a half lakh rupees.
+            hi: और तीस बुकिंग, क़रीब पैंतालीस हज़ार रुपये की एक, यह भी उदाहरण का दाम है, यानी साढ़े तेरह लाख रुपये।
+
+  - id: direct
+    title: { en: "Let the AI shortlist, you decide", hi: "AI छाँटे, फ़ैसला आप करें" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Ask for a shortlist, with reasons", hi: "छोटी सूची माँगिए, वजहों के साथ" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“What should I track?”", hi: "“मुझे किन आँकड़ों पर नज़र रखनी चाहिए?”" }
+              note: { en: "You get a list of twenty", hi: "बीस की सूची मिलती है" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ }
+              text: { en: "“My goal: 30 family bookings for May trips by 15 April, on ₹60,000. From the numbers you can measure for this brand, pick one main number, two early signals and one cost guard. Say why, and which are unavailable today.”", hi: "“मेरा लक्ष्य: 15 अप्रैल तक मई की यात्राओं की 30 फ़ैमिली बुकिंग, ₹60,000 में। इस ब्रांड के जो आँकड़े तुम माप सकते हो, उनमें से एक मुख्य आँकड़ा, दो शुरुआती संकेत और ख़र्च का एक पहरेदार चुनो। वजह बताओ, और कौन-से आज उपलब्ध नहीं हैं।”" }
+              accent: { en: "which are unavailable today", hi: "कौन-से आज उपलब्ध नहीं हैं" }
+              line: 1
+            verdict: { text: { en: "Goal, shape of the answer, reasons, gaps", hi: "लक्ष्य, जवाब का ढाँचा, वजहें, कमियाँ" }, line: 2 }
+            source: "Example brief"
+        say:
+          - en: Now let the AI shortlist. Ask, what should I track, and you get a list of twenty, all sounding important.
+            hi: अब छाँटने का काम AI को दीजिए। पूछेंगे, किन आँकड़ों पर नज़र रखूँ, तो बीस की सूची मिलेगी, और सब ज़रूरी लगेंगे।
+            speak: { hi: "अब छाँटने का काम ए आई को दीजिए। पूछेंगे, किन आँकड़ों पर नज़र रखूँ, तो बीस की सूची मिलेगी, और सब ज़रूरी लगेंगे।" }
+          - en: Instead, give it your goal and the shape of the answer. One main number, two early signals, one cost guard. Ask why, and which ones are unavailable today.
+            hi: इसके बजाय, उसे अपना लक्ष्य बताइए, और जवाब का ढाँचा भी। एक मुख्य आँकड़ा, दो शुरुआती संकेत, ख़र्च का एक पहरेदार। वजह पूछिए, और यह भी कि कौन-से आज उपलब्ध नहीं हैं।
+          - en: Goal, shape, reasons, gaps. Now it has to choose, not list.
+            hi: लक्ष्य, ढाँचा, वजहें, कमियाँ। अब उसे सूची नहीं बनानी, चुनना है।
+
+  - id: evaluate
+    title: { en: "Check the AI's picks", hi: "AI की पसंद जाँचिए" }
+    scenes:
+      - id: answer
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: autogrowx
+            format: chat
+            side: left
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "A shortlist with reasons", hi: "वजहों के साथ छोटी सूची" }
+            handle: AutoGrow X
+            messages:
+              - { from: them, text: { en: "Main number: Revenue (first-party), the money from your own orders.", hi: "मुख्य आँकड़ा: Revenue (first-party), आपके अपने ऑर्डर का पैसा।" }, time: "11:40", line: 0 }
+              - { from: them, text: { en: "Unavailable today: no readings for these days.", hi: "आज उपलब्ध नहीं: इन दिनों की कोई रीडिंग नहीं।" }, time: "11:40", line: 2 }
+              - { from: them, text: { en: "Early signals: Qualified leads and Conversion rate. Guard: Cost per lead.", hi: "शुरुआती संकेत: Qualified leads और Conversion rate। पहरेदार: Cost per lead।" }, time: "11:40", line: 3 }
+              - { from: us, text: { en: "Why qualified leads and not all leads?", hi: "सारी लीड क्यों नहीं, सिर्फ़ qualified leads क्यों?" }, time: "11:42", line: 4 }
+              - { from: them, text: { en: "A pile of weak enquiries looks like success, and fills no seats.", hi: "कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।" }, time: "11:42", line: 5 }
+            callouts:
+              - { icon: wallet, text: { en: "Goals counts sales in money, not bookings", hi: "Goals बिक्री पैसों में गिनता है, बुकिंग में नहीं" }, line: 1 }
+              - { icon: search, text: { en: "It says what it can't measure yet", hi: "यह बताता है कि अभी क्या नहीं माप सकता" }, accent: { en: "can't measure yet", hi: "अभी क्या नहीं माप सकता" }, line: 2 }
+              - { icon: lightbulb, text: { en: "Push back with why", hi: "क्यों पूछकर परखिए" }, line: 4 }
+            source: "Example chat, the app's own number names"
+        say:
+          - en: Here is an example shortlist, in the app's own names. The main number is Revenue, first-party, the money from your own orders.
+            hi: छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में। मुख्य आँकड़ा है Revenue, first-party, यानी आपके अपने ऑर्डर का पैसा।
+            speak: { hi: "छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में। मुख्य आँकड़ा है रेवेन्यू, फ़र्स्ट पार्टी, यानी आपके अपने ऑर्डर का पैसा।" }
+          - en: Goals counts sales in money, not bookings.
+            hi: Goals पर बिक्री पैसों में गिनी जाती है, बुकिंग की गिनती में नहीं।
+            speak: { hi: "गोल्स पर बिक्री पैसों में गिनी जाती है, बुकिंग की गिनती में नहीं।" }
+          - en: And the answer admits it is unavailable today.
+            hi: और जवाब मानता है कि यह आज उपलब्ध नहीं है।
+          - en: Two early signals, Qualified leads and Conversion rate. And Cost per lead as the guard.
+            hi: दो शुरुआती संकेत, Qualified leads और Conversion rate। और पहरेदार के तौर पर Cost per lead।
+            speak: { hi: "दो शुरुआती संकेत, क्वालिफ़ाइड लीड्स और कन्वर्ज़न रेट। और पहरेदार के तौर पर कॉस्ट पर लीड।" }
+            say_as: { leads: to-lead, lead: to-lead }
+          - en: Now push back. Why qualified leads, and not all leads?
+            hi: अब पलटकर सवाल कीजिए। सारी लीड क्यों नहीं, सिर्फ़ qualified leads क्यों?
+            speak: { hi: "अब पलटकर सवाल कीजिए। सारी लीड क्यों नहीं, सिर्फ़ क्वालिफ़ाइड लीड्स क्यों?" }
+            say_as: { leads: to-lead }
+          - en: A good answer says a pile of weak enquiries looks like success, and fills no seats.
+            hi: अच्छा जवाब कहेगा कि कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।
+      - id: review
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you accept the four", hi: "चारों को मानने से पहले" }
+            items:
+              - { icon: target, text: { en: "Each one links to the goal", hi: "हर एक लक्ष्य से जुड़ा है" }, tone: do, line: 0 }
+              - { icon: plug, text: { en: "You can measure it, or know what to connect", hi: "आप इसे माप सकते हैं, या जानते हैं क्या जोड़ना है" }, accent: { en: what to connect, hi: क्या जोड़ना है }, tone: do, line: 1 }
+              - { icon: history, text: { en: "A starting point, or a reason why not", hi: "शुरुआती स्थिति, या न होने की वजह" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "A number you would never act on", hi: "ऐसा आँकड़ा जिस पर आप कभी कुछ नहीं करेंगे" }, tone: dont, line: 3 }
+        say:
+          - en: Before you accept the four, check each one. Does it link straight to the goal?
+            hi: चारों को मानने से पहले, हर एक को जाँचिए। क्या वह सीधे लक्ष्य से जुड़ा है?
+          - en: Can you measure it today? If not, you now know which account to connect.
+            hi: क्या आप उसे आज माप सकते हैं? अगर नहीं, तो अब आपको पता है कि कौन-सा अकाउंट जोड़ना है।
+          - en: Does it have a starting point, or an honest reason why not?
+            hi: क्या उसकी शुरुआती स्थिति है, या न होने की ईमानदार वजह?
+          - en: And drop any number you would never act on. If it moved and you would do nothing, it is decoration.
+            hi: और ऐसा हर आँकड़ा हटाइए जिस पर आप कभी कुछ नहीं करेंगे। वह हिले और आप कुछ न करें, तो वह बस सजावट है।
+
+  - id: apply
+    title: { en: "Put the four to work", hi: "चारों को काम पर लगाइए" }
+    scenes:
+      - id: goal-page
+        type: app
+        route: /objectives
+        caption: { en: "Goals: the goal, and the numbers that prove it", hi: "Goals: लक्ष्य, और उसे साबित करने वाले आँकड़े" }
+        say:
+          - en: Now set them where your AI team plans from. On Goals, open your goal.
+            hi: अब इन्हें वहाँ लगाइए जहाँ से आपकी AI टीम योजना बनाती है। Goals पर अपना लक्ष्य खोलिए।
+            speak: { hi: "अब इन्हें वहाँ लगाइए जहाँ से आपकी ए आई टीम योजना बनाती है। गोल्स पर अपना लक्ष्य खोलिए।" }
+          - en: Here are its targets.
+            hi: ये रहे उसके टारगेट।
+          - en: Revenue is marked Main number, with the two signals beside it.
+            hi: Revenue पर Main number लिखा है, और दोनों संकेत उसके साथ हैं।
+            speak: { hi: "रेवेन्यू पर मेन नंबर लिखा है, और दोनों संकेत उसके साथ हैं।" }
+          - en: Where a starting point is not known, the page shows your reason instead.
+            hi: जहाँ शुरुआती स्थिति पता नहीं, वहाँ पेज उसकी जगह आपकी लिखी वजह दिखाता है।
+        steps:
+          - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
+          - { do: zoom, target: { text: "Main number", exact: true }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "Main number", exact: true }, line: 2 }
+          - { do: ring, target: { text: "The enquiry form is not connected yet" }, line: 3 }
+      - id: set-the-guard
+        type: app
+        caption: { en: "Set a target: add the cost guard", hi: "Set a target: ख़र्च का पहरेदार जोड़िए" }
+        say:
+          - en: Add the guard. Under Number to track, choose Cost per lead.
+            hi: अब पहरेदार जोड़िए। Number to track में Cost per lead चुनिए।
+            speak: { hi: "अब पहरेदार जोड़िए। नंबर टू ट्रैक में कॉस्ट पर लीड चुनिए।" }
+            say_as: { lead: to-lead }
+          - en: Set the target, five hundred. And the currency, rupees.
+            hi: टारगेट रखिए, पाँच सौ। और करेंसी, रुपये।
+          - en: There is no starting point yet, so you say why, in your own words.
+            hi: शुरुआती स्थिति अभी नहीं है, तो उसकी वजह अपने शब्दों में लिखिए।
+          - en: And the page promises, a missing starting point is never treated as zero.
+            hi: और पेज का वादा है, जो शुरुआती स्थिति दी ही नहीं गई, उसे कभी शून्य नहीं माना जाता।
+        steps:
+          - { do: zoom, target: { label: Number to track }, scale: 1.5, line: 0 }
+          - { do: select, target: { label: Number to track }, option: "Cost per lead (lower is better)", line: 0 }
+          - { do: type, target: { label: Target, exact: true }, text: "500", line: 1 }
+          - { do: type, target: { label: Currency }, text: "INR", line: 1 }
+          - { do: type, target: { label: "No starting point? Say why" }, text: "First campaign: no enquiries from ads yet", line: 2 }
+          - { do: ring, target: { text: "A missing starting point is never treated as zero.", exact: true }, line: 3 }
+      - id: results-page
+        type: app
+        route: /analytics?days=7&sample=1
+        caption: { en: "Results: your goal's numbers come first", hi: "Results: आपके लक्ष्य के आँकड़े सबसे पहले" }
+        say:
+          - en: Back on Results, shown here with sample numbers, the numbers your goal tracks come first.
+            hi: अब वापस Results पर, जहाँ अभी सैंपल आँकड़े दिख रहे हैं। आपके लक्ष्य के आँकड़े सबसे पहले आते हैं।
+            speak: { hi: "अब वापस रिज़ल्ट्स पर, जहाँ अभी सैंपल आँकड़े दिख रहे हैं। आपके लक्ष्य के आँकड़े सबसे पहले आते हैं।" }
+          - en: Each one carries the words, Your goal.
+            hi: हर एक पर लिखा है, Your goal।
+            speak: { hi: "हर एक पर लिखा है, योर गोल।" }
+          - en: Until the account that feeds one is connected, you get a dash and the reason. Never a zero.
+            hi: जब तक उसे आँकड़े देने वाला अकाउंट नहीं जुड़ता, आपको एक डैश और वजह दिखती है। शून्य कभी नहीं।
+        steps:
+          - { do: ring, target: { text: "Your goal", exact: true, nth: 0 }, line: 1 }
+          - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 2 }
+      - id: weekly-glance
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Your weekly glance", hi: "हर हफ़्ते एक नज़र" }
+            items:
+              - { icon: trending-up, text: { en: "Signals up, main number flat? Wait a week", hi: "संकेत ऊपर, मुख्य आँकड़ा वहीं? एक हफ़्ता रुकिए" }, tone: do, line: 0 }
+              - { icon: search, text: { en: "Signals flat for two weeks? Ask the AI why", hi: "दो हफ़्ते से संकेत वहीं? AI से पूछिए क्यों" }, tone: do, line: 1 }
+              - { icon: wallet, text: { en: "Guard over its limit? Stop and review", hi: "पहरेदार सीमा के पार? रुककर जाँचिए" }, accent: { en: Stop and review, hi: रुककर जाँचिए }, tone: do, line: 2 }
+        say:
+          - en: Then once a week, glance at the four. Signals up, but the main number flat? Give it a week. Bookings lag.
+            hi: फिर हफ़्ते में एक बार चारों पर नज़र डालिए। संकेत ऊपर, पर मुख्य आँकड़ा वहीं? एक हफ़्ता दीजिए। बुकिंग देर से आती हैं।
+          - en: Signals flat for two weeks? Ask the AI why, and what it would change.
+            hi: दो हफ़्ते से संकेत वहीं के वहीं? AI से पूछिए क्यों, और वह क्या बदलेगा।
+            speak: { hi: "दो हफ़्ते से संकेत वहीं के वहीं? ए आई से पूछिए क्यों, और वह क्या बदलेगा।" }
+          - en: And if the guard goes over its limit, stop and review before you spend another rupee. Now every number on your screen has a job!
+            hi: और अगर पहरेदार अपनी सीमा पार कर जाए, तो एक और रुपया लगाने से पहले रुककर जाँचिए। अब आपकी स्क्रीन के हर आँकड़े के पास एक काम है!
+      - id: next
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "Three enquiries from Dubai.", hi: "दुबई से तीन पूछताछ।" }, accent: { en: Dubai, hi: दुबई }, line: 0 }
+              - { text: { en: "New country. New currency. Same AI team.", hi: "नया देश। नई करेंसी। वही AI टीम।" }, small: true, line: 1 }
+        say:
+          - en: One more thing in this week's numbers. In our example, three enquiries came from Dubai.
+            hi: इस हफ़्ते के आँकड़ों में एक और बात है। हमारे उदाहरण में, तीन पूछताछ दुबई से आईं।
+          - en: Next, what to tell the AI about a new market, its language and its currency, before it writes a single word.
+            hi: आगे, AI के एक भी शब्द लिखने से पहले, उसे नए बाज़ार, उसकी भाषा और उसकी करेंसी के बारे में क्या बताना है।
+            speak: { hi: "आगे, ए आई के एक भी शब्द लिखने से पहले, उसे नए बाज़ार, उसकी भाषा और उसकी करेंसी के बारे में क्या बताना है।" }

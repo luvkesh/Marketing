@@ -133,6 +133,37 @@ async def test_robots_txt_is_honoured_for_our_agent() -> None:
         await web.fetcher().fetch("https://example.test/report?x=1")
 
 
+async def test_a_file_a_person_picked_is_fetched_whatever_robots_txt_says() -> None:
+    """ADR-040: the one exception, and what it leaves in place."""
+    rules = "User-agent: *\nDisallow: /report\n"
+    web = web_with_page(robots=rules)
+    page = await web.fetcher().fetch("https://example.test/report?x=1", waive_robots=True)
+    assert (page.body, page.robots_waived) == (HTML, True)
+    # robots.txt is still read first, so the page can say the rule was set aside.
+    assert web.paths() == ["example.test/robots.txt", "example.test/report?x=1"]
+    # Where robots.txt allows the address, nothing was set aside.
+    allowed = (
+        await web_with_page().fetcher().fetch("https://example.test/report?x=1", waive_robots=True)
+    )
+    assert allowed.robots_waived is False
+    # Without the exception the same address is refused, as ever.
+    with pytest.raises(FetchRefusedError, match="robots_txt"):
+        await web_with_page(robots=rules).fetcher().fetch("https://example.test/report?x=1")
+    # A robots.txt that cannot be reached means the same as "stay out", so it is set aside too.
+    unreachable = (
+        await web_with_page(robots=503)
+        .fetcher()
+        .fetch("https://example.test/report?x=1", waive_robots=True)
+    )
+    assert (unreachable.body, unreachable.robots_waived) == (HTML, True)
+    # Every other rule holds: a private address is refused before any request.
+    inside = FakeWeb()
+    inside.site("intranet.test", "10.0.0.5", robots=rules)
+    with pytest.raises(FetchRefusedError, match="private_address"):
+        await inside.fetcher().fetch("http://intranet.test/report", waive_robots=True)
+    assert inside.requests == []
+
+
 async def test_a_missing_robots_txt_allows_and_an_unreachable_one_waits() -> None:
     for status in (404, 401, 403, 410):
         assert (

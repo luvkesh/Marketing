@@ -4,6 +4,8 @@ kind: academy
 title:
   en: "YouTube: what the recommendations really reward"
   hi: "यूट्यूब: रिकमेंडेशन असल में किस चीज़ को इनाम देते हैं"
+# The voice ran "what the" together and was heard saying "with the": "what" is spelled out.
+title_speak: { en: "YouTube: [what](/wˈʌt/) the recommendations really reward." }
 summary:
   en: Why YouTube asks viewers to rate videos, what it says clickbait does to recommendations, the TV screen your thumbnail now lands on, Test and Compare judged on watch time, and how to read the four key moments of a retention graph.
   hi: यूट्यूब दर्शकों से वीडियो को रेटिंग क्यों दिलवाता है, क्लिकबेट के बारे में वह क्या कहता है, वह टीवी स्क्रीन जिस पर अब आपका थंबनेल दिखता है, वॉच टाइम से तय होने वाला टेस्ट एंड कम्पेयर, और रिटेंशन ग्राफ़ के चार अहम पल कैसे पढ़ें।
@@ -251,14 +253,15 @@ chapters:
           - en: In AutoGrow X, open Studio. Your AI team writes each post, checks it and lays it out for each channel, and you approve it.
             hi: ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी AI टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।
             speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी ए आई टीम हर पोस्ट लिखती है, उसकी जाँच करती है और हर चैनल के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।" }
-          - en: Under Make a post for me, you pick a post from your calendar and add a line you want in it, like the honest promise of your next video.
-            hi: “मेक अ पोस्ट फ़ॉर मी” में आप अपने कैलेंडर से एक पोस्ट चुनते हैं और वह लाइन जोड़ते हैं जो आप उसमें चाहते हैं, जैसे आपके अगले वीडियो का सच्चा वादा।
+          - en: Under Make something, you say what the post is about and add a line you want in it, like the honest promise of your next video.
+            hi: “मेक समथिंग” में आप बताते हैं कि पोस्ट किस बारे में है, और वह लाइन जोड़ते हैं जो आप उसमें चाहते हैं, जैसे आपके अगले वीडियो का सच्चा वादा।
           - en: Saw a title and thumbnail you admire? Add it under Inspirations, and your AI team covers it in your own voice, without copying anyone.
             hi: कोई टाइटल और थंबनेल अच्छा लगा? उसे इंस्पिरेशन्स में जोड़िए, और आपकी AI टीम उसे आपकी अपनी आवाज़ में अपनाती है, किसी की नकल किए बिना।
             speak: { hi: "कोई टाइटल और थंबनेल अच्छा लगा? उसे इंस्पिरेशन्स में जोड़िए, और आपकी ए आई टीम उसे आपकी अपनी आवाज़ में अपनाती है, किसी की नकल किए बिना।" }
         steps:
           - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
-          - { do: zoom, target: { role: heading, name: Make a post for me }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: heading, name: Make something }, line: 1 }
+          - { do: zoom, target: { label: "What do you want?" }, scale: 1.4, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
           - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }

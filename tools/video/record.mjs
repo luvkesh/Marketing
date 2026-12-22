@@ -3,7 +3,7 @@
  * running stack, then performs every scene's steps with Playwright and photographs the
  * window after each one. Writes <out>/rec.json and the pictures; draws nothing.
  *
- *   node record.mjs <script.json> <out dir> [--web http://localhost:3000]
+ *   node record.mjs <script.json> <out dir> [--web http://localhost:3000] [--dsf 2]
  *
  * Playwright comes from apps/web (the same version the e2e tests use).
  */
@@ -19,7 +19,9 @@ const require = createRequire(path.join(ROOT, "apps/web/package.json"));
 const { chromium } = require("@playwright/test");
 
 export const VIEWPORT = { width: 1600, height: 900 };
-export const DSF = 2;
+// Device pixels per window pixel: 2 fills the 1080p film even when zoomed in; the build asks
+// for 3 (--dsf 3) when it makes a 4K master.
+const DSF = 2;
 const MAX_TYPING_SHOTS = 6;
 
 function arg(name, fallback) {
@@ -214,6 +216,8 @@ function runPy(script, args, env = {}) {
 async function main() {
   const [scriptPath, outDir] = process.argv.slice(2);
   const web = arg("--web", "http://localhost:3000");
+  const dsf = Number(arg("--dsf", DSF));
+  if (![1, 2, 3].includes(dsf)) throw new Error(`--dsf ${dsf}: 1, 2 or 3`);
   const script = JSON.parse(readFileSync(scriptPath, "utf8"));
   mkdirSync(outDir, { recursive: true });
 
@@ -222,7 +226,7 @@ async function main() {
     const context = await browser.newContext({
       baseURL: web,
       viewport: VIEWPORT,
-      deviceScaleFactor: DSF,
+      deviceScaleFactor: dsf,
       locale: "en-IN",
       colorScheme: "light",
       reducedMotion: "no-preference",
@@ -436,7 +440,7 @@ async function main() {
   }
   writeFileSync(
     path.join(outDir, "rec.json"),
-    JSON.stringify({ viewport: VIEWPORT, dsf: DSF, scenes, glitches }, null, 1),
+    JSON.stringify({ viewport: VIEWPORT, dsf, scenes, glitches }, null, 1),
   );
   await browser.close();
 }

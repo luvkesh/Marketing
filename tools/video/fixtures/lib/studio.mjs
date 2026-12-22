@@ -70,6 +70,8 @@ export async function marketer(browser, owner, email) {
 export async function approvedAdaptation(owner, writer, { idea, headline, message, text, channelText, media = [] }) {
   const base = brandPath(writer);
   await writer.goto(`${base}/studio`);
+  // Today's Studio leads with the AI's creation box: writing by hand sits under "Your briefs".
+  await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill(message);
   await writer.getByRole("button", { name: "Start brief" }).click();
@@ -81,7 +83,7 @@ export async function approvedAdaptation(owner, writer, { idea, headline, messag
   await owner.getByText("Approved. The main version can be written now.").waitFor();
 
   await writer.reload();
-  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByRole("link", { name: "Write it yourself" }).click();
   await writer.getByLabel("The idea").fill(idea);
   await writer.getByLabel("Headline").fill(headline);
   await writer.getByLabel("Main message").fill(message);

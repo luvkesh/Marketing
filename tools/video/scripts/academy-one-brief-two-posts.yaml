@@ -1,0 +1,295 @@
+format: 1
+id: academy-one-brief-two-posts
+kind: academy
+title:
+  en: "One brief, two posts: Instagram and Facebook without copy and paste"
+  hi: "एक ब्रीफ़, दो पोस्ट: इंस्टाग्राम और फ़ेसबुक, बिना कॉपी-पेस्ट के"
+summary:
+  en: "A pasted post gives itself away. Write the brief once, keep the facts in one main version, and give each channel its own telling. See Instagram's own limits counted live in AutoGrow X's Studio, and learn what to check before you approve each version."
+  hi: "कॉपी-पेस्ट की हुई पोस्ट ख़ुद अपनी पोल खोल देती है। ब्रीफ़ एक बार लिखिए, तथ्य एक मुख्य वर्शन में रखिए, और हर चैनल को उसका अपना अंदाज़ दीजिए। AutoGrow X के Studio में इंस्टाग्राम की अपनी सीमाएँ लिखते-लिखते गिनती हुई देखिए, और सीखिए कि हर वर्शन को मंज़ूरी देने से पहले क्या जाँचना है।"
+languages: [en, hi]
+formats: [uhd, vertical, square]
+fixture: academy-two-posts
+music: upbeat
+narrator: michael
+icon: messages-square
+sources:
+  - { title: "IG User Media: caption limits (Meta for Developers, Instagram Platform reference, read 22 Dec 2026)", url: "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media" }
+
+chapters:
+  - id: challenge
+    title: { en: "The post that gives itself away", hi: "वह पोस्ट जो अपनी पोल ख़ुद खोल देती है" }
+    scenes:
+      - id: hook
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: facebook
+            format: post
+            side: left
+            kicker: { en: "Example post", hi: "उदाहरण पोस्ट" }
+            title: { en: "Spot the copy and paste", hi: "कॉपी-पेस्ट पहचानिए" }
+            handle: Sunrise Holidays
+            image: hills
+            likes: "12"
+            caption: { en: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust", hi: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust" }
+            callouts:
+              - { icon: search, text: { en: "“Link in bio”, on Facebook", hi: "फ़ेसबुक पर “Link in bio”" }, accent: { en: on Facebook, hi: फ़ेसबुक पर }, line: 0 }
+              - { icon: list-checks, text: { en: "A wall of hashtags", hi: "हैशटैग की पूरी दीवार" }, line: 0 }
+              - { icon: clipboard-list, text: { en: "Written for Instagram, pasted here", hi: "इंस्टाग्राम के लिए लिखी, यहाँ चिपका दी" }, line: 1 }
+            source: "Example post"
+        say:
+          - en: You have seen this post. It is on Facebook, but it says link in bio, and it ends in a wall of hashtags.
+            hi: यह पोस्ट आपने ज़रूर देखी होगी। है फ़ेसबुक पर, पर कहती है लिंक इन बायो, और आख़िर में हैशटैग की पूरी दीवार खड़ी है।
+          - en: It was written for Instagram, then pasted. Every reader can tell. And with an AI team, copy and paste has no excuse left!
+            hi: यह इंस्टाग्राम के लिए लिखी गई थी, फिर यहाँ चिपका दी गई। हर पढ़ने वाला पहचान लेता है। और जब AI टीम साथ हो, तो कॉपी-पेस्ट का कोई बहाना नहीं बचता!
+            speak: { hi: "यह इंस्टाग्राम के लिए लिखी गई थी, फिर यहाँ चिपका दी गई। हर पढ़ने वाला पहचान लेता है। और जब ए आई टीम साथ हो, तो कॉपी-पेस्ट का कोई बहाना नहीं बचता!" }
+      - id: sunrise
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
+            lines:
+              - { text: { en: "Two channels.", hi: "दो चैनल।" }, line: 0 }
+              - { text: { en: "One message.", hi: "एक संदेश।" }, line: 1 }
+              - { text: { en: "One brief.", hi: "एक ब्रीफ़।" }, accent: { en: One brief, hi: एक ब्रीफ़ }, line: 1 }
+              - { text: { en: "Munnar with the kids, one clear price.", hi: "बच्चों के साथ मुन्नार, एक साफ़ दाम।" }, small: true, line: 1 }
+        say:
+          - en: Sunrise Holidays has chosen its channels. Instagram and Facebook, to be discovered by parents in Pune and Mumbai.
+            hi: Sunrise Holidays ने अपने चैनल चुन लिए हैं। इंस्टाग्राम और फ़ेसबुक, ताकि पुणे और मुंबई के माता-पिता की नज़र में आए।
+            speak: { hi: "सनराइज़ हॉलिडेज़ ने अपने चैनल चुन लिए हैं। इंस्टाग्राम और फ़ेसबुक, ताकि पुणे और मुंबई के माता-पिता की नज़र में आए।" }
+          - en: This week's message fits in one line. Munnar with the kids, at one clear price. Two channels, one message, and you have two hours. So you write one brief.
+            hi: इस हफ़्ते का संदेश एक पंक्ति में आ जाता है। बच्चों के साथ मुन्नार, एक साफ़ दाम पर। दो चैनल, एक संदेश, और आपके पास दो घंटे। इसलिए आप ब्रीफ़ एक ही लिखते हैं।
+
+  - id: concept
+    title: { en: "One truth, many tellings", hi: "एक सच, कई अंदाज़" }
+    scenes:
+      - id: master-and-versions
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "How one brief becomes two posts", hi: "एक ब्रीफ़ से दो पोस्ट कैसे बनती हैं" }
+            steps:
+              - { icon: notebook-pen, title: { en: "The brief", hi: "ब्रीफ़" }, note: { en: "Goal, message, next step", hi: "लक्ष्य, संदेश, अगला क़दम" }, line: 0 }
+              - { icon: badge-check, title: { en: "Main version", hi: "मुख्य वर्शन" }, note: { en: "The facts, written once", hi: "तथ्य, एक बार लिखे हुए" }, best: true, line: 1 }
+              - { icon: "brand:instagram", title: { en: "Instagram version", hi: "इंस्टाग्राम वर्शन" }, note: { en: "Its own telling", hi: "अपना अंदाज़" }, line: 2 }
+              - { icon: "brand:facebook", title: { en: "Facebook version", hi: "फ़ेसबुक वर्शन" }, note: { en: "Its own telling", hi: "अपना अंदाज़" }, line: 2 }
+            source: "How Studio works in AutoGrow X"
+        say:
+          - en: Here is how professionals do it, and AutoGrow X is built the same way. Start with one brief. The goal, the message, and the next step.
+            hi: पेशेवर लोग इसे ऐसे करते हैं, और AutoGrow X भी इसी तरह बना है। शुरुआत एक ब्रीफ़ से। लक्ष्य, संदेश, और अगला क़दम।
+            speak: { hi: "पेशेवर लोग इसे ऐसे करते हैं, और ऑटोग्रो एक्स भी इसी तरह बना है। शुरुआत एक ब्रीफ़ से। लक्ष्य, संदेश, और अगला क़दम।" }
+          - en: From the brief comes a main version. The message and its facts, written once. It is your single source of truth.
+            hi: ब्रीफ़ से एक मुख्य वर्शन बनता है। संदेश और उसके तथ्य, एक बार लिखे हुए। सच का एक ही ठिकाना।
+          - en: Then each channel gets its own version, told in that channel's style, from the same facts.
+            hi: फिर हर चैनल को उसका अपना वर्शन मिलता है, उसी चैनल के अंदाज़ में, उन्हीं तथ्यों से।
+      - id: what-changes
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Instagram's own rulebook", hi: "इंस्टाग्राम की अपनी नियम-पुस्तिका" }
+            title: { en: "One caption can hold at most", hi: "एक कैप्शन में ज़्यादा से ज़्यादा" }
+            value: 2200
+            label: { en: "characters, 30 hashtags and 20\u00A0@\u00A0tags. The facts never change.", hi: "अक्षर, 30 हैशटैग और 20\u00A0@\u00A0टैग। तथ्य कभी नहीं बदलते।" }
+            accent: { en: "The facts never change", hi: "तथ्य कभी नहीं बदलते" }
+            source: "Meta for Developers, IG User Media reference"
+            line: 0
+        say:
+          - en: Every channel has its own rulebook. Meta's documents give an Instagram caption at most twenty-two hundred characters, thirty hashtags and twenty tags.
+            hi: हर चैनल की अपनी नियम-पुस्तिका होती है। मेटा के दस्तावेज़ों के मुताबिक़, इंस्टाग्राम के एक कैप्शन में ज़्यादा से ज़्यादा बाईस सौ अक्षर, तीस हैशटैग और बीस टैग आ सकते हैं।
+          - en: So the telling changes with the channel. The length, the first line, the hashtags. The facts, the price and the promise do not. Adapt the telling, never the truth!
+            hi: इसलिए कहने का अंदाज़ चैनल के साथ बदलता है। लंबाई, पहली पंक्ति, हैशटैग। तथ्य, दाम और वादा नहीं बदलते। अंदाज़ बदलिए, सच कभी नहीं!
+
+  - id: direct
+    title: { en: "A brief two posts can share", hi: "ऐसा ब्रीफ़ जो दोनों पोस्ट के काम आए" }
+    scenes:
+      - id: weak-strong
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two briefs for the same posts", hi: "उन्हीं पोस्ट के लिए दो ब्रीफ़" }
+            left:
+              label: { en: A wish, hi: एक ख़्वाहिश }
+              text: { en: "“Post about Munnar on Insta and FB. Make it viral.”", hi: "“इंस्टा और FB पर मुन्नार की पोस्ट डालो। वायरल कर दो।”" }
+              note: { en: "Nothing to check the post against", hi: "पोस्ट को जाँचने का कोई पैमाना नहीं" }
+              line: 0
+            right:
+              label: { en: A brief, hi: एक ब्रीफ़ }
+              text: { en: "“Goal: bookings for May family trips. Message: Munnar with the kids, one clear price, no hidden costs. Next step on both: message us on WhatsApp.”", hi: "“लक्ष्य: मई की फ़ैमिली ट्रिप की बुकिंग। संदेश: बच्चों के साथ मुन्नार, एक साफ़ दाम, कोई छिपा ख़र्च नहीं। दोनों पर अगला क़दम: हमें व्हाट्सऐप पर मैसेज करें।”" }
+              accent: { en: "Next step on both", hi: "दोनों पर अगला क़दम" }
+              line: 1
+            verdict: { text: { en: "Goal, message, one next step", hi: "लक्ष्य, संदेश, एक अगला क़दम" }, line: 2 }
+            source: "Example briefs"
+        say:
+          - en: It starts with the brief. Most people write this. Post about Munnar on Instagram and Facebook, and make it viral. That is a wish. Nobody can check a post against a wish.
+            hi: शुरुआत ब्रीफ़ से होती है। ज़्यादातर लोग यह लिखते हैं। इंस्टा और फ़ेसबुक पर मुन्नार की पोस्ट डालो, और वायरल कर दो। यह ख़्वाहिश है। ख़्वाहिश के सामने रखकर कोई पोस्ट जाँची नहीं जा सकती।
+          - en: Now direct it. The goal, bookings for May family trips. The message, in one line. Munnar with the kids, one clear price, no hidden costs.
+            hi: अब साफ़ निर्देश दीजिए। लक्ष्य, मई की फ़ैमिली ट्रिप की बुकिंग। संदेश, एक पंक्ति में। बच्चों के साथ मुन्नार, एक साफ़ दाम, कोई छिपा ख़र्च नहीं।
+          - en: And one next step, the same on both channels. Message us on WhatsApp. Goal, message, next step.
+            hi: और एक अगला क़दम, दोनों चैनलों पर एक जैसा। हमें व्हाट्सऐप पर मैसेज करें। लक्ष्य, संदेश, अगला क़दम।
+      - id: studio
+        type: app
+        route: /studio
+        caption: { en: "Studio: hand the post to your AI team", hi: "Studio: पोस्ट अपनी AI टीम को सौंपिए" }
+        say:
+          - en: In AutoGrow X, open Studio. One box takes the whole job. A post, a picture or a video. Say what you want, and your AI team makes it. You approve.
+            hi: AutoGrow X में Studio खोलिए। यहाँ एक ही बॉक्स पूरा काम सँभालता है। पोस्ट, तस्वीर या वीडियो। बताइए कि आपको क्या चाहिए, और आपकी AI टीम उसे बना देती है। मंज़ूरी आप देते हैं।
+            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। यहाँ एक ही बॉक्स पूरा काम सँभालता है। पोस्ट, तस्वीर या वीडियो। बताइए कि आपको क्या चाहिए, और आपकी ए आई टीम उसे बना देती है। मंज़ूरी आप देते हैं।" }
+          - en: Direct it in one line. The message, and the one next step.
+            hi: एक पंक्ति में निर्देश दीजिए। संदेश, और वह एक अगला क़दम।
+          - en: Under Where and when, you pick the first channel, and the goal the post serves. We only type here. Nothing is sent to the team.
+            hi: Where and when के नीचे आप पहला चैनल चुनते हैं, और वह लक्ष्य जिसके लिए पोस्ट काम करेगी। यहाँ हम सिर्फ़ टाइप कर रहे हैं। टीम को कुछ नहीं भेजा जा रहा।
+            speak: { hi: "वेयर ऐंड वेन के नीचे आप पहला चैनल चुनते हैं, और वह लक्ष्य जिसके लिए पोस्ट काम करेगी। यहाँ हम सिर्फ़ टाइप कर रहे हैं। टीम को कुछ नहीं भेजा जा रहा।" }
+        steps:
+          - { do: zoom, target: { text: "say what you want, and your AI team makes it" }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "say what you want, and your AI team makes it" }, line: 0 }
+          - { do: zoom, target: { css: "#create-words" }, scale: 1.4, line: 1 }
+          - { do: type, target: { css: "#create-words" }, text: "Munnar with the kids, one clear price, no hidden costs. Next step: message us on WhatsApp.", line: 1 }
+          - { do: click, target: { text: "Where and when" }, line: 2 }
+          - { do: scroll, y: 300, line: 2 }
+          - { do: zoom, target: { css: "#create-placement" }, scale: 1.4, line: 2 }
+          - { do: ring, target: { css: "#create-placement" }, line: 2 }
+          - { do: ring, target: { css: "#create-goal" }, line: 2 }
+
+  - id: evaluate
+    title: { en: "Two versions, one truth", hi: "दो वर्शन, एक सच" }
+    scenes:
+      - id: brief-to-versions
+        type: app
+        setup:
+          - { do: goto, route: /studio }
+          - { do: click, target: { role: link, name: "Munnar with the kids: one clear price" } }
+          - { do: wait, target: { text: Key messages } }
+        caption: { en: "One brief, one main version, two channel versions", hi: "एक ब्रीफ़, एक मुख्य वर्शन, दो चैनल वर्शन" }
+        say:
+          - en: Here is a brief Priya wrote by hand, so you can see every part. Four short lines, ending in one next step. You approved it.
+            hi: यह रहा एक ब्रीफ़ जो प्रिया ने ख़ुद लिखा, ताकि आप हर हिस्सा देख सकें। चार छोटी पंक्तियाँ, और आख़िर में एक अगला क़दम। इसे मंज़ूरी आपने दी।
+            speak: { en: "Here is a brief [Priya](/pɹˈiə/) wrote by hand, so you can see every part. Four short lines, ending in one next step. You approved it." }
+          - en: From it comes the main version. The message and its facts, written once.
+            hi: इसी से मुख्य वर्शन बनता है। संदेश और उसके तथ्य, एक बार लिखे हुए।
+          - en: And below it, a version for each channel. Instagram, approved. Facebook, being checked.
+            hi: और उसके नीचे, हर चैनल का अपना वर्शन। इंस्टाग्राम वाला मंज़ूर हो चुका है। फ़ेसबुक वाले की जाँच चल रही है।
+        steps:
+          - { do: zoom, target: { text: "Next step: message us on WhatsApp" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: "Next step: message us on WhatsApp" }, line: 0 }
+          - { do: click, target: { role: link, name: "Version 1: Munnar with the kids, one clear price" }, line: 1 }
+          - { do: zoom, target: { text: "Main message" }, scale: 1.4, line: 1 }
+          - { do: ring, target: { css: "section:has(> h2:text-is('Main message'))" }, line: 1 }
+          - { do: zoom, target: { testid: adaptations }, scale: 1.6, line: 2 }
+          - { do: ring, target: { testid: adaptations }, line: 2 }
+      - id: counted
+        type: app
+        caption: { en: "The platform's limits, counted as you write", hi: "प्लेटफ़ॉर्म की सीमाएँ, लिखते-लिखते गिनी जाती हैं" }
+        say:
+          - en: Open Make a channel version, and continue with Instagram.
+            hi: Make a channel version खोलिए, और इंस्टाग्राम के साथ आगे बढ़िए।
+            speak: { hi: "मेक अ चैनल वर्ज़न खोलिए, और इंस्टाग्राम के साथ आगे बढ़िए।" }
+          - en: The editor starts from the approved words, and counts the platform's limits while you write.
+            hi: एडिटर मंज़ूर किए गए शब्दों से शुरू होता है, और आपके लिखते-लिखते प्लेटफ़ॉर्म की सीमाएँ गिनता जाता है।
+          - en: Twenty-two hundred characters. Thirty hashtags. And beside them, the platform's own page those numbers came from, with the day it was checked.
+            hi: बाईस सौ अक्षर। तीस हैशटैग। और बग़ल में, प्लेटफ़ॉर्म का वह अपना पेज जहाँ से ये आँकड़े आए, और वह दिन जब उसे जाँचा गया।
+        steps:
+          - { do: click, target: { role: link, name: Make a channel version }, line: 0 }
+          - { do: click, target: { role: button, name: Continue }, line: 0 }
+          - { do: wait, target: { text: "/ 2200 characters" } }
+          - { do: click, target: { label: "Use Misty hill road at sunrise" }, line: 1 }
+          - { do: zoom, target: { css: "#copy-text" }, scale: 1.45, line: 1 }
+          - { do: zoom, target: { text: "/ 2200 characters" }, scale: 1.7, line: 2 }
+          - { do: ring, target: { text: "/ 2200 characters" }, line: 2 }
+          - { do: ring, target: { text: "/ 30 hashtags" }, line: 2 }
+          - { do: zoom, target: { role: link, name: "Instagram Platform: IG User Media" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { role: link, name: "Instagram Platform: IG User Media" }, line: 2 }
+      - id: two-tellings
+        type: motion
+        motion:
+          template: phone
+          data:
+            platform: instagram
+            format: post
+            side: right
+            kicker: { en: "Example post", hi: "उदाहरण पोस्ट" }
+            title: { en: "One truth, two tellings", hi: "एक सच, दो अंदाज़" }
+            handle: sunrise.holidays
+            image: hills
+            likes: "48"
+            caption: { en: "Tea hills. Cool air. No surprises on the bill. Message us on WhatsApp for the day-by-day plan.", hi: "Tea hills. Cool air. No surprises on the bill. Message us on WhatsApp for the day-by-day plan." }
+            callouts:
+              - { icon: "brand:instagram", text: { en: "Instagram: short, the picture leads", hi: "इंस्टाग्राम: छोटी, तस्वीर आगे" }, line: 0 }
+              - { icon: "brand:facebook", text: { en: "Facebook: longer, talks to the planner", hi: "फ़ेसबुक: लंबी, योजना बनाने वाले से बात" }, line: 1 }
+              - { icon: badge-check, text: { en: "Same facts, same promise, same next step", hi: "वही तथ्य, वही वादा, वही अगला क़दम" }, accent: { en: Same facts, hi: वही तथ्य }, line: 2 }
+            source: "Example post, the same words as in the app scenes"
+        say:
+          - en: Now judge the result. On Instagram, the picture leads and the words stay short. Tea hills. Cool air. No surprises on the bill.
+            say_as: { leads: to-lead }
+            hi: अब नतीजा परखिए। इंस्टाग्राम पर तस्वीर आगे रहती है और शब्द कम। चाय के बाग़ान। ठंडी हवा। बिल में कोई चौंकाने वाली बात नहीं।
+          - en: On Facebook, the post talks to the parent who is planning. Planning the summer school holidays? Here is a Munnar trip planned for families, with one clear price.
+            hi: फ़ेसबुक पर पोस्ट उस माता-पिता से बात करती है जो योजना बना रहा है। गर्मी की छुट्टियों की योजना बना रहे हैं? यह रही परिवारों के लिए बनी मुन्नार की ट्रिप, एक साफ़ दाम पर।
+          - en: Different words. Same facts, same promise, same next step.
+            hi: शब्द अलग। तथ्य वही, वादा वही, अगला क़दम वही।
+      - id: review
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Before you approve each version", hi: "हर वर्शन को मंज़ूरी देने से पहले" }
+            items:
+              - { icon: badge-check, text: { en: "Same facts as the main version", hi: "तथ्य वही जो मुख्य वर्शन में हैं" }, accent: { en: Same facts, hi: तथ्य वही }, line: 0 }
+              - { icon: shield-check, text: { en: "No new price, discount or promise", hi: "कोई नया दाम, छूट या वादा नहीं" }, line: 1 }
+              - { icon: message-circle, text: { en: "The same next step on both", hi: "दोनों पर वही अगला क़दम" }, line: 2 }
+              - { text: { en: "Rewriting it yourself, in silence", hi: "चुपचाप ख़ुद दोबारा लिख देना" }, tone: dont, line: 3 }
+        say:
+          - en: Before you approve a version, check three things. Its facts match the main version.
+            hi: किसी भी वर्शन को मंज़ूरी देने से पहले तीन बातें जाँचिए। उसके तथ्य मुख्य वर्शन से मेल खाते हैं।
+          - en: No new price, discount or promise has crept in. Your own rule says no discount above ten percent, and no post may break it.
+            hi: कोई नया दाम, छूट या वादा चुपके से नहीं घुस आया है। आपका अपना नियम है, दस प्रतिशत से ज़्यादा छूट नहीं, और कोई पोस्ट इसे नहीं तोड़ सकती।
+          - en: Both posts ask for the same next step, so every enquiry lands in one place.
+            hi: दोनों पोस्ट एक ही अगला क़दम माँगती हैं, ताकि हर पूछताछ एक ही जगह पहुँचे।
+          - en: And if something is off, do not quietly rewrite it. Send it back with a note that says exactly what to change.
+            hi: और अगर कुछ ठीक न लगे, तो चुपचाप ख़ुद दोबारा मत लिखिए। एक नोट के साथ वापस भेजिए, जिसमें साफ़ लिखा हो कि क्या बदलना है।
+
+  - id: apply
+    title: { en: "Your yes, then the numbers", hi: "पहले आपकी हाँ, फिर आँकड़े" }
+    scenes:
+      - id: facebook-version
+        type: app
+        setup:
+          - { do: goto, route: /studio }
+          - { do: click, target: { role: link, name: "Munnar with the kids: one clear price" } }
+          - { do: click, target: { role: link, name: "Version 1: Munnar with the kids, one clear price" } }
+          - { do: click, target: { role: link, name: "Facebook post, version 1" } }
+          - { do: wait, target: { role: button, name: Approve channel version } }
+        caption: { en: "The Facebook version waits for your yes", hi: "फ़ेसबुक वर्शन आपकी हाँ के इंतज़ार में है" }
+        say:
+          - en: Here is the Facebook version, waiting for you. The preview shows roughly how it will look on Facebook.
+            hi: यह रहा फ़ेसबुक वर्शन, आपके इंतज़ार में। Preview दिखाता है कि फ़ेसबुक पर यह मोटे तौर पर कैसा दिखेगा।
+            speak: { hi: "यह रहा फ़ेसबुक वर्शन, आपके इंतज़ार में। प्रीव्यू दिखाता है कि फ़ेसबुक पर यह मोटे तौर पर कैसा दिखेगा।" }
+          - en: On the right, the rule checks. Within the format's limits. Figures come from approved claims. Code runs these checks, not opinion, and every one passed.
+            hi: दाईं ओर, नियमों की जाँच। Within the format's limits। Figures come from approved claims। ये जाँचें कोड चलाता है, किसी की राय नहीं, और हर जाँच पास हुई है।
+            speak: { hi: "दाईं ओर, नियमों की जाँच। विदिन द फ़ॉर्मैट्स लिमिट्स। फ़िगर्स कम फ़्रॉम अप्रूव्ड क्लेम्स। ये जाँचें कोड चलाता है, किसी की राय नहीं, और हर जाँच पास हुई है।" }
+          - en: Your marketer wrote it, so the final yes is yours. Approve channel version.
+            hi: इसे आपकी मार्केटर प्रिया ने लिखा है, इसलिए आख़िरी हाँ आपकी है। Approve channel version।
+            speak: { hi: "इसे आपकी मार्केटर प्रिया ने लिखा है, इसलिए आख़िरी हाँ आपकी है। अप्रूव चैनल वर्ज़न।" }
+        steps:
+          - { do: zoom, target: { role: region, name: Preview }, scale: 1.3, line: 0 }
+          - { do: zoom, target: { testid: qa-panel }, scale: 1.3, line: 1 }
+          - { do: zoom, target: { role: button, name: Approve channel version }, scale: 1.4, line: 2 }
+          - { do: ring, target: { role: button, name: Approve channel version }, line: 2 }
+      - id: measure
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
+            lines:
+              - { text: { en: "Same message. Compare the channels.", hi: "संदेश वही। चैनलों की तुलना कीजिए।" }, accent: { en: Compare, hi: तुलना }, line: 0 }
+              - { text: { en: "Next: is Google even finding your website?", hi: "आगे: क्या गूगल को आपकी वेबसाइट मिल भी रही है?" }, small: true, line: 1 }
+        say:
+          - en: And here is the bonus. Both posts carry the same message and the same next step, so you can compare the channels fairly. Which one brought more enquiries?
+            hi: और यह रहा बोनस। दोनों पोस्ट में संदेश वही है और अगला क़दम भी वही, इसलिए आप चैनलों की सही तुलना कर सकते हैं। किससे ज़्यादा पूछताछ आई?
+          - en: Next, a question many owners never ask. Is Google even finding your website? The answer may surprise you.
+            hi: आगे, एक ऐसा सवाल जो कई मालिक कभी पूछते ही नहीं। क्या गूगल को आपकी वेबसाइट मिल भी रही है? जवाब आपको चौंका सकता है।

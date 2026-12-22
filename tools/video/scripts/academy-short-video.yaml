@@ -41,6 +41,9 @@ chapters:
         say:
           - en: On the thirty-first of March 2025, Shorts all over YouTube suddenly showed more views.
             hi: इकतीस मार्च 2025 को, यूट्यूब पर हर जगह शॉर्ट्स के व्यूज़ अचानक बढ़ गए।
+            # Said as written. The listening check writes a spoken date as "31 March", so the
+            # date is given to it in figures, with the same words spelled out for the voice.
+            speak: { en: "On [31](/ðə θˈɜɹɾi fˈɜɹst ʌv/) March 2025, Shorts all over YouTube suddenly showed more views." }
           - en: Not one video had changed. YouTube had changed what it calls a view.
             hi: एक भी वीडियो नहीं बदला था। यूट्यूब ने बदल दिया था कि वह व्यू किसे कहता है।
       - id: scale

@@ -7,7 +7,9 @@ import {
   adPlatformLabel,
   QUICK_GOALS,
   STEPS,
+  competitorLogoPath,
   domainOf,
+  logoSourcesOf,
   instagramHandleOf,
   nextStep,
   nextTwelveMonths,
@@ -122,5 +124,26 @@ describe("spendAnswer", () => {
     expect(spendAnswer(form("₹5L+"), "₹1L–₹5L")).toBe("₹5L+");
     expect(spendAnswer(form(), "₹1L–₹5L")).toBe("₹1L–₹5L");
     expect(spendAnswer(form(), undefined)).toBeNull();
+  });
+});
+
+describe("logoSourcesOf", () => {
+  it("reads the logo from the company's own site, phone icon first", () => {
+    expect(logoSourcesOf("https://www.MakeMyTrip.com/flights")).toEqual([
+      "https://makemytrip.com/apple-touch-icon.png",
+      "https://makemytrip.com/favicon.ico",
+    ]);
+  });
+  it("tries the logo the home page declares first, through this app", () => {
+    const path = competitorLogoPath("o 1", "b1", "c1");
+    expect(path).toBe("/o/o%201/b/b1/competitors/c1/logo");
+    expect(logoSourcesOf("rival.com", path)[0]).toBe(path);
+    expect(logoSourcesOf(null, path)).toEqual([]);
+  });
+  it("gives nothing for a missing or broken address, so the stand-in picture shows", () => {
+    expect(logoSourcesOf(null)).toEqual([]);
+    expect(logoSourcesOf("")).toEqual([]);
+    expect(logoSourcesOf("not a site")).toEqual([]);
+    expect(logoSourcesOf("javascript:alert(1)")).toEqual([]);
   });
 });

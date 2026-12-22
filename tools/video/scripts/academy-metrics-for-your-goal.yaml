@@ -248,12 +248,18 @@ chapters:
     scenes:
       - id: goal-page
         type: app
-        route: /objectives
+        setup:
+          - { do: goto, route: /objectives }
+          - { do: click, target: { role: link, name: "30 family bookings for May trips" } }
+          - { do: wait, target: { text: "Main number", exact: true } }
         caption: { en: "Goals: the goal, and the numbers that prove it", hi: "Goals: लक्ष्य, और उसे साबित करने वाले आँकड़े" }
         say:
-          - en: Now set them where your AI team plans from. On Goals, open your goal.
-            hi: अब इन्हें वहाँ लगाइए जहाँ से आपकी AI टीम योजना बनाती है। Goals पर अपना लक्ष्य खोलिए।
-            speak: { hi: "अब इन्हें वहाँ लगाइए जहाँ से आपकी ए आई टीम योजना बनाती है। गोल्स पर अपना लक्ष्य खोलिए।" }
+          - en: Now set them where your AI team plans from.
+            hi: अब इन्हें वहाँ लगाइए जहाँ से आपकी AI टीम योजना बनाती है।
+            speak: { hi: "अब इन्हें वहाँ लगाइए जहाँ से आपकी ए आई टीम योजना बनाती है।" }
+          - en: This is your goal, on the Goals page.
+            hi: Goals पेज पर, यह रहा आपका लक्ष्य।
+            speak: { hi: "गोल्स पेज पर, यह रहा आपका लक्ष्य।" }
           - en: Here are its targets.
             hi: ये रहे उसके टारगेट।
           - en: Revenue is marked Main number, with the two signals beside it.
@@ -262,10 +268,10 @@ chapters:
           - en: Where a starting point is not known, the page shows your reason instead.
             hi: जहाँ शुरुआती स्थिति पता नहीं, वहाँ पेज उसकी जगह आपकी लिखी वजह दिखाता है।
         steps:
-          - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
-          - { do: zoom, target: { text: "Main number", exact: true }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "Main number", exact: true }, line: 2 }
-          - { do: ring, target: { css: "tr:has-text('Qualified leads') td:nth-child(2) > span" }, line: 3 }
+          - { do: ring, target: { role: heading, name: "30 family bookings for May trips" }, line: 1 }
+          - { do: zoom, target: { text: "Main number", exact: true }, scale: 1.4, line: 2 }
+          - { do: ring, target: { text: "Main number", exact: true }, line: 3 }
+          - { do: ring, target: { css: "tr:has-text('Qualified leads') td:nth-child(2) > span" }, line: 4 }
       - id: set-the-guard
         type: app
         caption: { en: "Set a target: add the cost guard", hi: "Set a target: ख़र्च का पहरेदार जोड़िए" }

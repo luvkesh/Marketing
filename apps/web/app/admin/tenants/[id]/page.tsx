@@ -539,19 +539,31 @@ async function Audit({
   const base = `/admin/tenants/${id}?view=audit${prefix ? `&action=${prefix}` : ""}`;
   return (
     <div className="flex flex-col gap-4">
-      <form method="get" className="flex flex-wrap items-end gap-3" role="search" aria-label="Filter the audit trail">
+      <form method="get" className="flex flex-col gap-1.5" role="search" aria-label="Filter the audit trail">
         <input type="hidden" name="view" value="audit" />
-        <Field id="action" label="Action starts with" hint="For example org., publication. or membership.">
-          <Input id="action" name="action" defaultValue={prefix ?? ""} pattern="[A-Za-z0-9_.]+" />
-        </Field>
-        <Button type="submit" variant="secondary">
-          Filter
-        </Button>
-        {prefix || invalid ? (
-          <Button asChild variant="secondary">
-            <Link href={`/admin/tenants/${id}?view=audit`}>Clear</Link>
+        {/* The hint sits under the whole row, so the buttons line up with the box, not with the hint. */}
+        <div className="flex flex-wrap items-end gap-3">
+          <Field id="action" label="Action starts with">
+            <Input
+              id="action"
+              name="action"
+              defaultValue={prefix ?? ""}
+              pattern="[A-Za-z0-9_.]+"
+              aria-describedby="action-hint"
+            />
+          </Field>
+          <Button type="submit" variant="secondary">
+            Filter
           </Button>
-        ) : null}
+          {prefix || invalid ? (
+            <Button asChild variant="secondary">
+              <Link href={`/admin/tenants/${id}?view=audit`}>Clear</Link>
+            </Button>
+          ) : null}
+        </div>
+        <p id="action-hint" className="text-[13px] text-fg-muted">
+          For example org., publication. or membership.
+        </p>
       </form>
       {invalid ? (
         <InlineAlert

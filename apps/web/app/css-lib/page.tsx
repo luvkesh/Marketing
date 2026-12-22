@@ -22,6 +22,7 @@ import {
   Card,
   Carousel,
   CurrencyPicker,
+  DateInput,
   EmptyState,
   Field,
   FieldGroup,
@@ -304,6 +305,9 @@ export default function CssLibrary() {
             </Field>
             <Field id="lib-currency-empty" label="Currency that may be left empty" hint="emptyLabel adds the empty choice at the top of the list.">
               <CurrencyPicker id="lib-currency-empty" name="lib_currency_empty" emptyLabel="Not money" describedBy="lib-currency-empty-hint" />
+            </Field>
+            <Field id="lib-date" label="Date that may be left empty (DateInput)" hint="Leave empty for no limit. mos-date with data-empty: Safari's painted-in date is hidden until focus.">
+              <DateInput id="lib-date" name="lib_date" />
             </Field>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />
@@ -702,7 +706,7 @@ export default function CssLibrary() {
             </div>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-dialog-body (the padded inside of any other dialog, such as a connect form) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
           </p>
           <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>`}</Code>
         </Section>

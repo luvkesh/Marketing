@@ -391,7 +391,11 @@ function words(text: string): string {
 
 /** A service's own reason as a sentence a person reads. */
 export function plainReason(text: string): string {
-  return sentence(words(text.replace(/^Value error, /, "")));
+  // A field the form calls something else ("account_ref: …" is the Ad account ID) by its label.
+  const labelled = text
+    .replace(/^Value error, /, "")
+    .replace(/\b[a-z]+(?:_[a-z0-9]+)+\b/g, (m) => (Object.hasOwn(FIELD_LABEL, m) ? FIELD_LABEL[m]! : m));
+  return sentence(words(labelled));
 }
 
 /**
@@ -419,13 +423,19 @@ const PYDANTIC: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Extra inputs are not permitted$/, () => "is not expected here"],
 ];
 
+/** Fields whose name, made into words, is not what the form calls them. */
+const FIELD_LABEL: Record<string, string> = {
+  account_ref: "Ad account ID",
+  manager_ref: "Manager account ID",
+};
+
 function fieldReason(loc: unknown[], msg: string): string {
   const reason = msg.replace(/^Value error, /, "");
   const path = loc.filter((p) => p !== "body" && p !== "query" && p !== "path" && typeof p === "string") as string[];
   const field = path.at(-1);
   if (!field) return plainReason(reason);
   const name = words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
-  const label = name.charAt(0).toUpperCase() + name.slice(1);
+  const label = FIELD_LABEL[field] ?? name.charAt(0).toUpperCase() + name.slice(1);
   for (const [pattern, say] of PYDANTIC) {
     const m = reason.match(pattern);
     if (m) return `${label} ${say(m)}.`;

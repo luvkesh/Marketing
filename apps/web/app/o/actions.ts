@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { api, data } from "@/lib/api";
 import { readAccounts, rememberOrg } from "@/lib/auth";
 import { config } from "@/lib/config";
+import { sameName } from "@/lib/names";
 
 export interface FormState {
   error?: string;
@@ -19,11 +20,16 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   const slot = Number(formData.get("account") ?? "");
   const chosen = (await readAccounts()).find((a) => a.slot === slot && !a.signedOut);
   const client = chosen ? createApiClient(config().apiUrl, chosen.accessToken) : await api("/o");
+  // Two businesses with one name can't be told apart in "Open a business".
+  const me = await client.GET("/api/v1/me");
+  if (sameName(name, (me.data?.memberships ?? []).map((m) => m.organization_name))) {
+    return { error: `You already have a business called ${name}. Give this one a name you can tell apart.` };
+  }
   const result = await client.POST("/api/v1/orgs", {
     body: { name, brand_name: brandName, default_currency: "INR", country: "IN", timezone: "Asia/Kolkata" },
   });
   if (!result.data) {
-    return { error: "The organization could not be created. Check the names and try again." };
+    return { error: "The business could not be created. Check the names and try again." };
   }
   const org = result.data;
   const owner = chosen ?? (await readAccounts()).find((a) => !a.signedOut);

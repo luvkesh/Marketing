@@ -9,6 +9,7 @@ import {
   flowRows,
   homeRows,
   pageLinkLabel,
+  realOpen,
   STEP_INFO,
   STEPS,
   stepsFor,
@@ -79,6 +80,23 @@ describe("how it works", () => {
     const rows = flowRows([account("email"), account("whatsapp", "demo")]);
     expect(rows).toHaveLength(FLOW_CHANNELS.length);
     expect(homeRows(rows, 3).map((r) => r.channel.key)).toEqual(["email", "whatsapp", "instagram"]);
+  });
+
+  it("speaks to the business, not the platform operator", () => {
+    for (const c of FLOW_CHANNELS) {
+      expect(c.toGoLive, c.key).not.toMatch(/\bAPI\b|app review|token|developer|credits|access/i);
+    }
+  });
+
+  it("offers a practice account, not the real one, while the real link is not open", () => {
+    const ig = channel("instagram");
+    const closed = [{ channel: "instagram", simulated: false, connectable: false }, { channel: "instagram", simulated: true, connectable: true }];
+    expect(realOpen(ig, closed)).toBe(false);
+    expect(realOpen(ig, [{ channel: "instagram", simulated: false, connectable: true }])).toBe(true);
+    // A channel with no real connection in the app never offers one.
+    expect(realOpen(channel("linkedin"), [{ channel: "linkedin", simulated: false, connectable: true }])).toBe(false);
+    expect(flowRows([], closed).find((r) => r.channel.key === "instagram")?.realOpen).toBe(false);
+    expect(flowRows([])[0]?.realOpen).toBeNull();
   });
 });
 

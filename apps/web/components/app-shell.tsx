@@ -18,10 +18,11 @@ import {
   type Tone,
 } from "@mos/ui";
 import {
+  Building2,
   Check,
   ChevronsUpDown,
   CircleUserRound,
-  Inbox,
+  ClipboardCheck,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -339,7 +340,7 @@ export function AppShell({
                   href={`${base}/approvals`}
                   aria-label={waitingText ? `Approvals: ${waitingText} waiting` : "Approvals"}
                 >
-                  <Inbox aria-hidden="true" />
+                  <ClipboardCheck aria-hidden="true" />
                   {waitingText ? (
                     <span className="rounded-full bg-accent-fill px-1.5 text-[11px] font-semibold leading-5 text-white">
                       {waitingText}
@@ -457,7 +458,10 @@ export function AppShell({
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
-                    <Link href="/o">{labels.account.allBusinesses}</Link>
+                    <Link href="/o">
+                      <Building2 aria-hidden="true" />
+                      {labels.account.allBusinesses}
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   {severalLive && accountSlot !== null ? (

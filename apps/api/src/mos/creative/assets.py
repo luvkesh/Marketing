@@ -34,7 +34,7 @@ from mos.knowledge.documents import UploadLimits
 
 # Kinds a person can upload now; video arrives with the media provider (backlog 4.2.4) and
 # templates with rendering (4.2.3).
-UPLOADABLE: Final = ("image", "logo")
+UPLOADABLE: Final = ("image", "logo", "video")
 MAX_SIMILAR: Final = 10
 
 
@@ -56,13 +56,16 @@ def clean_tags(tags: list[str]) -> list[str]:
     return seen
 
 
-def _check_file(limits: UploadLimits, content_type: str, size_bytes: int) -> None:
-    if content_type not in images.IMAGE_TYPES:
+def _check_file(limits: UploadLimits, kind: str, content_type: str, size_bytes: int) -> None:
+    allowed = (video_inspect.MP4,) if kind == "video" else images.IMAGE_TYPES
+    if content_type not in allowed:
         raise ProblemError(
             415,
             "unsupported_type",
-            "only PNG, JPEG and WebP images can be uploaded",
-            {"allowed": list(images.IMAGE_TYPES)},
+            "a video is uploaded as an MP4"
+            if kind == "video"
+            else "only PNG, JPEG and WebP images can be uploaded",
+            {"allowed": list(allowed)},
         )
     if size_bytes > limits.max_bytes:
         raise ProblemError(
@@ -219,10 +222,10 @@ async def start_upload(
         raise ProblemError(
             422,
             "kind_not_uploadable",
-            "only images and logos can be uploaded for now",
+            "only pictures, logos and videos can be uploaded",
             {"allowed": list(UPLOADABLE)},
         )
-    _check_file(limits, content_type, size_bytes)
+    _check_file(limits, kind, content_type, size_bytes)
     actor_type, actor_id = actor(ctx)
     asset = CreativeAsset(
         organization_id=ctx.org_id,
@@ -272,10 +275,10 @@ async def start_version(
     size_bytes: int,
 ) -> tuple[AssetVersion, PresignedUpload]:
     """The asset's next version, waiting for the upload."""
-    _check_file(limits, content_type, size_bytes)
     asset = await session.get(CreativeAsset, asset_id, with_for_update=True)
     if asset is None or asset.brand_id != brand_id:
         raise not_found("asset")
+    _check_file(limits, asset.kind, content_type, size_bytes)
     if asset.status != "active":
         raise ProblemError(409, "asset_archived", "restore the asset before adding a version")
     if asset.kind not in UPLOADABLE:
@@ -358,7 +361,7 @@ async def _check(
 
 
 async def _check_video(scanner: Scanner, data: bytes) -> _Outcome:
-    """Generated videos only (uploads take images): MP4 from the bytes, malware scan,
+    """Generated and uploaded videos: MP4 from the bytes, malware scan,
     size and length from the file's boxes."""
     try:
         video_inspect.detect(data)

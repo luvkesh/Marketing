@@ -11,6 +11,7 @@ import { lessonHref, lessonIdOf, lessonOfTotal, pickLanguage, said, share } from
 import { api, data } from "@/lib/api";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
+import { rightsIn } from "@/lib/roles";
 import { preferences } from "@/lib/preferences-server";
 
 import { setFinished } from "../actions";
@@ -100,10 +101,10 @@ async function LessonView({
   const summary = film?.summary[lang] ?? lesson.summary;
 
   // "Try it" opens a page of the person's own menu, under the name their menu gives it.
-  const role = me.memberships.find((m) => m.organization_id === org)?.role;
+  const membership = me.memberships.find((m) => m.organization_id === org);
   const menu = localizeNav(NAV, NAV_GROUPS, locale).items;
   const tryItem = menu.find((n) => n.segment === lesson.try_segment);
-  const allowed = role ? visibleNav(role).some((n) => n.segment === lesson.try_segment) : false;
+  const allowed = membership ? visibleNav(rightsIn(me, org)).some((n) => n.segment === lesson.try_segment) : false;
   const tryPage = tryItem
     ? {
         label: tryItem.label,

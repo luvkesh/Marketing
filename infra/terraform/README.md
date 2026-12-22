@@ -43,6 +43,15 @@ The Claude API key is a **repository** secret, `ANTHROPIC_API_KEY` (Settings, Se
 
 Optional secrets for the AI search check (repository or `staging-infra` secrets): `OPENAI_API_KEY`, `GEMINI_API_KEY` (paid tier), `PERPLEXITY_API_KEY`, `DEEPSEEK_API_KEY`. Claude is asked with `ANTHROPIC_API_KEY` (web search must be on for the organization in the Claude Console). Each one that is set is stored in Secrets Manager and given to the API and the connectors worker; one that is missing leaves that assistant "not connected yet". After adding or changing one, run **Apply staging infrastructure** (`step=apply`) so the services pick it up.
 
+Platform sign-in on Connected accounts (optional; each missing provider leaves its tiles on "Coming soon"). Each needs a client you register once with the provider, with the redirect URL `https://<DOMAIN_NAME>/integrations/callback` written exactly so:
+
+| Provider | `staging-infra` variables | `staging-infra` secrets | Opens |
+| --- | --- | --- | --- |
+| Google (Google Cloud console, APIs & Services: OAuth consent screen, then Credentials, OAuth client ID, type Web application; enable the Google Analytics Admin, Google Analytics Data, Search Console and Google Ads APIs) | `GOOGLE_OAUTH_CLIENT_ID`; `GOOGLE_ADS_ENABLED=true` once the project has Google Ads API Explorer access | `GOOGLE_OAUTH_CLIENT_SECRET` | Google Analytics 4, Google Search Console, Google Ads |
+| Meta (developers.facebook.com: a Business app with Facebook Login for Business; Valid OAuth Redirect URIs) | `META_APP_ID`; optional `META_LOGIN_CONFIG_ID` | `META_APP_SECRET` | Facebook Pages, Instagram |
+
+Until Google verifies the consent screen (sensitive scopes) only its test users can sign in; until Meta grants Advanced Access after app review only people with a role on the app can. Then run **Apply staging infrastructure** (`step=apply`).
+
 ## 3. Infrastructure
 Run the **Apply staging infrastructure** workflow (Actions tab) three times:
 1. `step=certificate`: requests the certificate and lists the DNS record to add. Add it.

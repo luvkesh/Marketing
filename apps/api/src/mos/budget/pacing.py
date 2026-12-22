@@ -4,6 +4,14 @@ out if spending goes on at the same daily rate.
 A straight-line forecast in integer arithmetic, never a measured number: what was used so
 far, divided by the days gone (today included), carried forward. It says nothing when
 nothing is used yet or the window has not started, rather than guess from no days.
+
+Money set aside for days still to come is not a rate. A campaign launched today holds the
+most it can spend up to its last day; read as one day's spending, a month of it looked
+"spent by tomorrow". So that part (``ahead_minor``, from ``ledger.Use``) is counted once,
+in full, and only the rest is carried forward: spending the platforms report beyond what
+was set aside, and money set aside for days already gone. When all that is used is set
+aside for later days there is no rate at all, and what is used now is what is used on the
+window's last day.
 """
 
 from dataclasses import dataclass
@@ -26,18 +34,24 @@ class Pace:
     threshold: int | None
     """The highest of 50, 80 and 100 percent the use has reached."""
     daily_rate_minor: int | None
-    """Used so far for each day gone, rounded down."""
+    """Used so far for each day gone, rounded down, without what is set aside for days
+    still to come. None when there is nothing to read a rate from."""
     runs_out_on: date | None
     """The day the limit is reached at this rate, when that is before the window's last."""
     projected_used_minor: int | None
     """What is used by the window's last day at this rate."""
 
 
-def pace(*, start: date, end: date, limit_minor: int, used_minor: int, today: date) -> Pace:
-    """``end`` is excluded, as in a budget window."""
+def pace(
+    *, start: date, end: date, limit_minor: int, used_minor: int, today: date, ahead_minor: int = 0
+) -> Pace:
+    """``end`` is excluded, as in a budget window. ``ahead_minor`` is the part of
+    ``used_minor`` set aside for days still to come."""
     days_total = (end - start).days
     days_elapsed = min(max((today - start).days + 1, 0), days_total)
     used = max(used_minor, 0)
+    ahead = min(max(ahead_minor, 0), used)
+    gone = used - ahead
     percent = used * 100 // limit_minor if limit_minor > 0 else (100 if used else 0)
     threshold = next((t for t in THRESHOLDS if percent >= t), None)
 
@@ -52,16 +66,19 @@ def pace(*, start: date, end: date, limit_minor: int, used_minor: int, today: da
         )
 
     if used >= limit_minor and used > 0:
-        return out("spent", used // days_elapsed if days_elapsed else None)
+        return out("spent", gone // days_elapsed if days_elapsed and gone else None)
     if days_elapsed == 0:
         return out("not_started")
     if used == 0:
         return out("nothing_used")
-    rate = used // days_elapsed
-    projected = used * days_total // days_elapsed
-    # Days from today until the rest is used: ceil(remaining / (used / days_elapsed)).
+    if gone == 0:
+        # All of it is set aside for later days: nothing grows by the day.
+        return out("on_track", None, None, used)
+    rate = gone // days_elapsed
+    projected = ahead + gone * days_total // days_elapsed
+    # Days from today until the rest is used: ceil(remaining / (gone / days_elapsed)).
     remaining = limit_minor - used
-    days_left = -(-remaining * days_elapsed // used)
+    days_left = -(-remaining * days_elapsed // gone)
     last_day = end - timedelta(days=1)
     if days_left > (last_day - today).days:
         # Lasts past the window's end. Never build that date: at a slow rate it can be

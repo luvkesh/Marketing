@@ -4,16 +4,25 @@ import { count } from "@/lib/numbers";
 type Grant = Schemas["GrantOut"];
 type Entry = Schemas["CreditEntryOut"];
 
-/** What a credit pays for, in plain words, in the order shown on "Plan and usage". */
+/**
+ * What a credit pays for, in plain words, in the order shown on "Plan and usage". Every action
+ * of every price list (`apps/api/src/mos/plans/price_list.v*.yaml`) has a name here, checked by
+ * `test/credits.test.ts`: one without a name would show its key, such as "image_best". Fast and
+ * Best are the levels the Studio offers for a picture or a video; a picture or video made
+ * without a choice is the plain one.
+ */
 export const ACTION_LABEL: Record<string, string> = {
   post: "A finished post",
   channel_version: "The same post for one more channel",
+  image_fast: "A picture, Fast",
   image: "A picture",
+  image_best: "A picture, Best",
   report: "A plan, research or weekly review",
   reply: "A reply to a customer",
   assistant_question: "A question to the assistant",
   video_5s_540p: "5 seconds of video",
   video_5s_720p: "5 seconds of video in HD",
+  video_5s_kling: "5 seconds of video, Best",
 };
 
 export const GRANT_LABEL: Record<Grant["source"], string> = {

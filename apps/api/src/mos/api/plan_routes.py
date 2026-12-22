@@ -3,8 +3,9 @@ read it (``org.read``); plans are assigned by the platform operator (``/admin/v1
 
 from datetime import datetime
 from typing import Annotated, Literal
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
 from mos.api.deps import Maker, require
@@ -12,11 +13,12 @@ from mos.billing import plans as plan_usage
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.model_gateway import quota
-from mos.plans import credits, features
-from mos.plans.models import CreditEntry
+from mos.plans import credits, features, requests
+from mos.plans.models import CreditEntry, PlanRequest
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["plan"])
 Read = Annotated[OrgContext, Depends(require("org.read"))]
+Manage = Annotated[OrgContext, Depends(require("org.update"))]
 
 
 class LimitOut(BaseModel):
@@ -150,3 +152,108 @@ async def get_credits(ctx: Read, maker: Maker) -> CreditsOut:
             price_list_version=s.prices.version,
             recent=[_entry(e) for e in latest],
         )
+
+
+# --- asking for another plan (until paying online is built, backlog 9.2.3) ---------------
+
+
+class PlanChoiceOut(BaseModel):
+    key: str = Field(description="The price list's plan key (payg, starter, growth, scale).")
+    name: str
+    price_month_minor: int = Field(description="Before GST, in minor units of `currency`.")
+    price_month_with_gst_minor: int
+    price_year_minor: int = Field(
+        description="Paying yearly, before GST (`yearly_months_charged` months for twelve)."
+    )
+    credits_month: int
+    seats: int
+    brands: int
+    posts_month: int
+    autopilot: bool = Field(description="False: work runs only when asked, never on a schedule.")
+    features: list[str] = Field(description="What it adds: campaigns, ads, insights, team_tools.")
+    current: bool = Field(description="The organization is on this plan now.")
+
+
+class PlanRequestOut(BaseModel):
+    id: UUID
+    plan: str
+    billing: Literal["monthly", "yearly"]
+    note: str | None
+    status: Literal["open", "done", "withdrawn"]
+    requested_by: UUID
+    created_at: datetime
+
+
+class PlanChoicesOut(BaseModel):
+    currency: str
+    gst_basis_points: int
+    yearly_months_charged: int
+    price_list_version: int
+    plans: list[PlanChoiceOut]
+    request: PlanRequestOut | None = Field(description="The open ask for another plan, if any.")
+    pay_online: bool = Field(
+        description="False: paying online is not built yet; an ask goes to the provider, who "
+        "sets the plan up."
+    )
+
+
+class PlanRequestIn(BaseModel):
+    plan: str = Field(pattern=r"^[a-z][a-z0-9_]{1,30}$")
+    billing: Literal["monthly", "yearly"] = "monthly"
+    note: str | None = Field(default=None, max_length=500)
+
+
+def request_out(r: PlanRequest) -> PlanRequestOut:
+    return PlanRequestOut.model_validate(r, from_attributes=True)
+
+
+@router.get("/plan/choices", response_model=PlanChoicesOut)
+async def plan_choices(ctx: Read, maker: Maker) -> PlanChoicesOut:
+    """The plans the organization can move to, from the newest price list, with the one it
+    is on marked, and its open ask for another plan."""
+    async with tenant_session(ctx, maker) as session:
+        prices, found = await requests.choices(session, ctx.org_id)
+        asked = await requests.open_request(session, ctx.org_id)
+        return PlanChoicesOut(
+            currency=prices.currency,
+            gst_basis_points=prices.gst_basis_points,
+            yearly_months_charged=prices.yearly_months_charged,
+            price_list_version=prices.version,
+            plans=[
+                PlanChoiceOut(
+                    key=c.plan.key,
+                    name=c.plan.name,
+                    price_month_minor=c.plan.price_month_minor,
+                    price_month_with_gst_minor=prices.with_gst(c.plan.price_month_minor),
+                    price_year_minor=prices.yearly_minor(c.plan),
+                    credits_month=c.plan.credits_month,
+                    seats=c.plan.seats,
+                    brands=c.plan.brands,
+                    posts_month=c.plan.posts_month,
+                    autopilot=c.plan.autopilot,
+                    features=list(c.plan.features),
+                    current=c.current,
+                )
+                for c in found
+            ],
+            request=request_out(asked) if asked is not None else None,
+            pay_online=False,
+        )
+
+
+@router.put("/plan/request", response_model=PlanRequestOut)
+async def ask_for_plan(body: PlanRequestIn, ctx: Manage, maker: Maker) -> PlanRequestOut:
+    """Ask the provider to move the organization to a plan from the price list (``org.update``:
+    the Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the
+    price list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan."""
+    async with tenant_session(ctx, maker) as session:
+        row = await requests.ask(session, ctx, plan=body.plan, billing=body.billing, note=body.note)
+        return request_out(row)
+
+
+@router.delete("/plan/request", status_code=204)
+async def withdraw_plan_request(ctx: Manage, maker: Maker) -> Response:
+    """Take back the open ask (404 when there is none)."""
+    async with tenant_session(ctx, maker) as session:
+        await requests.withdraw(session, ctx)
+    return Response(status_code=204)

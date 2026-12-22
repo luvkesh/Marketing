@@ -72,6 +72,14 @@ jobs:
       # WorkOS API key (sk_...): the two-step sign-in card in Preferences and company sign-in
       # (SSO) in the sign-in pop-up. Unset: both are off.
       TF_VAR_workos_api_key: ${{ secrets.WORKOS_API_KEY }}
+      # Platform sign-in on Connected accounts. Google (Analytics, Search Console, Ads) and
+      # Meta (Facebook Pages, Instagram); unset leaves those tiles on "Coming soon".
+      TF_VAR_google_oauth_client_id: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
+      TF_VAR_google_oauth_client_secret: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+      TF_VAR_google_ads_enabled: ${{ vars.GOOGLE_ADS_ENABLED || 'false' }}
+      TF_VAR_meta_app_id: ${{ vars.META_APP_ID }}
+      TF_VAR_meta_app_secret: ${{ secrets.META_APP_SECRET }}
+      TF_VAR_meta_login_config_id: ${{ vars.META_LOGIN_CONFIG_ID }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the environment's settings

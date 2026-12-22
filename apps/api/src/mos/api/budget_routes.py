@@ -91,7 +91,9 @@ class WindowOut(BaseModel):
 
 
 class PaceOut(BaseModel):
-    """A straight-line forecast from what is used so far: never a measured number."""
+    """A straight-line forecast from what is used so far: never a measured number. Money set
+    aside for days still to come (a running campaign's reservation up to its last day) is
+    counted once and not carried forward as a daily rate."""
 
     model_config = ConfigDict(from_attributes=True)
     classification: Literal["forecast"] = "forecast"
@@ -103,7 +105,11 @@ class PaceOut(BaseModel):
     days_elapsed: int = Field(description="Days of the window gone, today included.")
     used_percent: int = Field(description="Whole percent of the limit used, rounded down.")
     threshold: int | None = Field(description="The highest of 50, 80 and 100 reached.")
-    daily_rate_minor: int | None = Field(description="Used so far for each day gone.")
+    daily_rate_minor: int | None = Field(
+        description="Used so far for each day gone, without money set aside for days still "
+        "to come. Null when there is no rate: nothing is used, or all of it is set aside "
+        "for later days."
+    )
     runs_out_on: date | None = Field(
         description="The day the limit is reached at this rate, when before the last day."
     )
@@ -236,6 +242,7 @@ async def _outs(session: AsyncSession, budgets: list[Budget]) -> list[BudgetOut]
                     end=u.window.end,
                     limit_minor=u.limit_minor,
                     used_minor=u.used_minor,
+                    ahead_minor=u.ahead_minor,
                     today=usage.today(b.time_zone, now),
                 )
             )

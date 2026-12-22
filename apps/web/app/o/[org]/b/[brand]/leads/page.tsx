@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -77,7 +79,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
             first.
           </p>
         ) : (
-          <ActionForm action={sendToCrm.bind(null, org, brand)} submitLabel="Send to CRM" className="flex flex-col gap-3">
+          <ActionForm action={sendToCrm.bind(null, org, brand, randomUUID())} submitLabel="Send to CRM" className="flex flex-col gap-3">
             <Field id="crm-account" label="CRM">
               <Select id="crm-account" name="account" required>
                 {crms.map((a) => (

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader, type Tone } from "@mos/ui";
 import Link from "next/link";
 
@@ -61,7 +63,8 @@ export default async function ChangePage({
   const diff = diffFields(change.before?.fields, change.fields);
   const takenDown = change.kind === "rollback" && Object.keys(change.fields).length === 0;
   const rollbacks = all.filter((c) => c.rollback_of_id === change.id);
-  const step = (name: "submit" | "publish" | "rollback") => changeStep.bind(null, org, brand, siteId, change.id, name);
+  // Each button gets its key when the page is shown, so pressing it again asks once.
+  const step = (name: "submit" | "publish" | "rollback") => changeStep.bind(null, org, brand, siteId, change.id, name, randomUUID());
   const ownReview = change.status === "in_review" && change.created_by === me.id;
   return (
     <>

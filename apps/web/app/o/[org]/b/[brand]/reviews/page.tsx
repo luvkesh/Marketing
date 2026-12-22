@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -215,7 +217,7 @@ function ReviewItem({
           </ul>
         ) : null}
         {canAct && !pending ? (
-          <ActionForm action={replyToReview.bind(null, org, brand, r.id)} submitLabel="Send reply" resetOnSuccess>
+          <ActionForm action={replyToReview.bind(null, org, brand, r.id, randomUUID())} submitLabel="Send reply" resetOnSuccess>
             <Field
               id={`reply-${r.id}`}
               label={r.reply_text ? "Change your reply" : "Reply"}

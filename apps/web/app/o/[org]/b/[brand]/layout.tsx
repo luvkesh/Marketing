@@ -15,8 +15,10 @@ import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { PATH_HEADER, pageTitle } from "@/lib/page-title";
+import { paletteLabels } from "@/lib/palette";
 import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
+import { SITE_NAME } from "@/lib/site";
 import { navCookies, preferences } from "@/lib/preferences-server";
 
 /** Approvals counted for the top bar; more reads "99+". */
@@ -30,7 +32,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await preferences();
   const { items } = localizeNav(NAV, NAV_GROUPS, locale);
   const title = pageTitle((await headers()).get(PATH_HEADER) ?? "", items);
-  return { ...(title ? { title } : {}), robots: { index: false, follow: false } };
+  // A template, so a page that names itself ("Fix a drop") keeps "· AutoGrow X" too.
+  return {
+    ...(title ? { title: { default: title, template: `%s · ${SITE_NAME}` } } : {}),
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function BrandShell({
@@ -42,7 +48,9 @@ export default async function BrandShell({
 }) {
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
-  const client = await api(`${base}/home`);
+  // Signed out, sign-in comes back to the page asked for (an emailed link), not to Home.
+  const asked = (await headers()).get(PATH_HEADER);
+  const client = await api(asked?.startsWith(`${base}/`) ? asked : `${base}/home`);
   // Cookies only: which accounts are signed in here and which one this page acts as.
   const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
   const [me, organization, brands, pauses, deletion, waiting, plan, logo, others] = await Promise.all([
@@ -144,6 +152,19 @@ export default async function BrandShell({
         ask: t("shell.ask"),
         askClose: t("shell.ask.close"),
         pauseStatus: t("shell.pause.status", { status: status.label }),
+        palette: paletteLabels(t),
+        menu: { narrow: t("shell.menu.narrow"), widen: t("shell.menu.widen") },
+        account: {
+          yourAccount: t("shell.account"),
+          switchBusiness: t("shell.switch_business"),
+          noBusinesses: t("shell.no_businesses"),
+          signedOut: t("shell.signed_out"),
+          addAccount: t("shell.add_account"),
+          allBusinesses: t("shell.all_businesses"),
+          signOut: t("shell.sign_out"),
+          signOutOne: t("shell.sign_out_one"),
+          signOutAll: t("shell.sign_out_all"),
+        },
       }}
     >
       {deletion ? (

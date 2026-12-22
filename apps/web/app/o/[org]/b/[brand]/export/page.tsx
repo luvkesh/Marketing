@@ -34,7 +34,7 @@ export default async function DataExportPage({
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const header = (
     <PageHeader
-      title="Export and deletion"
+      title="Export & delete"
       description="Download everything this organization holds in AutoGrow X, or delete the organization and its data."
     />
   );

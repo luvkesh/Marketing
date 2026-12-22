@@ -20,7 +20,7 @@ test("data export: an owner confirms a second factor, the export is made, and do
   const email = `export-${Date.now()}@example.test`;
   const page = await onboard(browser, email, "Archive Co", "Main");
   await openPage(page, "Export & delete");
-  await expect(page.getByRole("heading", { name: "Export and deletion", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Export & delete", exact: true })).toBeVisible();
   await expect(page.getByText("No exports yet.")).toBeVisible();
 
   // Asking needs a recent sign-in with a second factor; nothing is queued without one.

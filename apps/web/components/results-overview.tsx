@@ -111,7 +111,7 @@ export async function ResultsOverview({
                 <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[13px] font-medium">
                   {dropped.has(i.kpi) ? (
                     <Link className="mos-drop-go" href={fixOf(i.kpi)} data-testid={`fix-${i.kpi}`}>
-                      Fix this drop <span aria-hidden="true">›</span>
+                      Fix this <span aria-hidden="true">›</span>
                     </Link>
                   ) : null}
                   <Link className="text-accent hover:underline" href={trendOf(i.kpi)}>

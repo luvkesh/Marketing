@@ -22,6 +22,7 @@ from mos.governance.models import ActionExecution, ActionRequest
 from mos.integrations.service import TokenConfig
 from mos.outbox.models import OutboxEvent
 from mos.publishing import engine
+from mos.publishing.models import MAX_ATTEMPTS
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_calendar import Team, team
@@ -212,7 +213,7 @@ async def test_holds_and_failures_say_why(
     # Bug t4-4: the post says why it is late, each wait is counted, and a platform that
     # keeps refusing ends in a hold that says so (it waited silently forever).
     assert (await get(t, pub))["reason"].startswith(f"{ref} asked us to wait; trying again at ")
-    for _ in range(engine.MAX_ATTEMPTS - 2):
+    for _ in range(MAX_ATTEMPTS - 2):
         again = await attempt(t, test_db, s3_store, pub)
         assert (again.status, again.final) == ("scheduled", False)
     last = await attempt(t, test_db, s3_store, pub)
@@ -230,7 +231,7 @@ async def test_holds_and_failures_say_why(
                 )
             )
         )
-    assert [w["waits"] for w in waits] == list(range(1, engine.MAX_ATTEMPTS))
+    assert [w["waits"] for w in waits] == list(range(1, MAX_ATTEMPTS))
     # Waiting that long since the platform first asked: held too.
     ref = f"ig-{uuid4().hex[:8]}:rate_limited"
     pub = await scheduled(t, test_db, ref)

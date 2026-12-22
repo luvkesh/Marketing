@@ -24,13 +24,28 @@ chapters:
       - id: hook
         type: motion
         motion:
+          template: stat
+          data:
+            kicker: { en: "Glasgow, February 2024", hi: "ग्लासगो, फ़रवरी 2024" }
+            title: { en: "Tickets cost up to:", hi: "एक टिकट की क़ीमत:" }
+            prefix: { en: "£", hi: "£" }
+            value: 35
+            label: { en: "each, for a children's chocolate experience", hi: "तक, बच्चों के एक चॉकलेट एक्सपीरियंस के लिए" }
+            accent: { en: "a children's chocolate experience", hi: "चॉकलेट एक्सपीरियंस" }
+            source: "BBC Scotland News, February 2024"
+            line: 0
+        say:
+          - en: Glasgow, February twenty twenty-four. Hundreds of parents pay up to thirty-five pounds a ticket for a children's chocolate experience.
+            hi: ग्लासगो, फ़रवरी दो हज़ार चौबीस। सैकड़ों माता-पिता बच्चों के एक चॉकलेट एक्सपीरियंस के लिए पैंतीस पाउंड तक का टिकट ख़रीदते हैं।
+      - id: room
+        type: motion
+        motion:
           template: compare
           data:
-            title: { en: "Glasgow, February 2024", hi: "ग्लासगो, फ़रवरी 2024" }
+            title: { en: "What they paid for, what they got", hi: "पैसे किसके दिए, और मिला क्या?" }
             left:
               label: { en: The pictures, hi: तस्वीरें }
-              text: { en: "AI-made images sold tickets at up to £35 each", hi: "AI की बनाई तस्वीरों से टिकट बिके, £35 तक के" }
-              note: { en: "A children's chocolate experience", hi: "बच्चों का चॉकलेट एक्सपीरियंस" }
+              text: { en: "Made by AI to sell the tickets", hi: "AI ने बनाईं, टिकट बेचने के लिए" }
               line: 0
             right:
               label: { en: The room, hi: असली जगह }
@@ -41,9 +56,9 @@ chapters:
             verdict: { text: { en: "A picture is a promise.", hi: "तस्वीर भी एक वादा है।" }, line: 2 }
             source: "BBC Scotland News, February 2024"
         say:
-          - en: Glasgow, February twenty twenty-four. Hundreds of parents pay up to thirty-five pounds a ticket for a children's chocolate experience. The pictures that sold it were made by AI.
-            hi: ग्लासगो, फ़रवरी दो हज़ार चौबीस। सैकड़ों माता-पिता बच्चों के एक चॉकलेट एक्सपीरियंस के लिए पैंतीस पाउंड तक का टिकट ख़रीदते हैं। जिन तस्वीरों ने टिकट बिकवाए, वे AI की बनाई थीं।
-            speak: { hi: "ग्लासगो, फ़रवरी दो हज़ार चौबीस। सैकड़ों माता-पिता बच्चों के एक चॉकलेट एक्सपीरियंस के लिए पैंतीस पाउंड तक का टिकट ख़रीदते हैं। जिन तस्वीरों ने टिकट बिकवाए, वे ए आई की बनाई थीं।" }
+          - en: The pictures that sold it were made by AI.
+            hi: जिन तस्वीरों ने टिकट बिकवाए, वे AI की बनाई थीं।
+            speak: { hi: "जिन तस्वीरों ने टिकट बिकवाए, वे ए आई की बनाई थीं।" }
           - en: What the families found, the BBC reported, was little more than an abandoned, empty warehouse. Tempers rose, and police were called.
             hi: BBC के मुताबिक़, परिवारों को वहाँ मिला बस एक वीरान, ख़ाली गोदाम। लोगों का ग़ुस्सा बढ़ा, और पुलिस बुलानी पड़ी।
             speak: { hi: "बी बी सी के मुताबिक़, परिवारों को वहाँ मिला बस एक वीरान, ख़ाली गोदाम। लोगों का ग़ुस्सा बढ़ा, और पुलिस बुलानी पड़ी।" }
@@ -199,16 +214,19 @@ chapters:
         say:
           - en: And this is what that brief made. One cup, one blanket, one misty valley.
             hi: और उस ब्रीफ़ से यह बना। एक कप, एक कंबल, धुंध में डूबी एक घाटी।
-          - en: No face to get wrong. And nothing the trip cannot keep. The page records it too. Made with AI.
-            say_as: { records: verb }
-            hi: कोई चेहरा नहीं, जो बिगड़ सके। और ऐसा कुछ नहीं, जो ट्रिप निभा न सके। पेज पर यह भी दर्ज है। Made with AI।
-            speak: { hi: "कोई चेहरा नहीं, जो बिगड़ सके। और ऐसा कुछ नहीं, जो ट्रिप निभा न सके। पेज पर यह भी दर्ज है। मेड विद ए आई।" }
+          - en: No face to get wrong. And nothing the trip cannot keep.
+            hi: कोई चेहरा नहीं, जो बिगड़ सके। और ऐसा कुछ नहीं, जो ट्रिप निभा न सके।
+          - en: And the page keeps a record of how it was made. Made with AI.
+            say_as: { record: noun }
+            hi: और तस्वीर कैसे बनी, यह भी पेज पर दर्ज है। Made with AI।
+            speak: { hi: "और तस्वीर कैसे बनी, यह भी पेज पर दर्ज है। मेड विद ए आई।" }
         steps:
           - { do: click, target: { role: link, name: Balcony chai at dawn }, line: 0 }
-          # One steady frame for the picture and the card beside it: a close-up of the picture
-          # alone cuts that card's words in half at the edge.
-          - { do: zoom, target: { role: button, name: Archive file }, scale: 1.2, line: 0 }
-          - { do: ring, target: { text: Made with AI, exact: true, nth: 1 }, line: 1 }
+          # The picture first, on its own: the phone films' camera then passes along it, instead
+          # of standing on the card beside it. The card gets its turn when it is spoken of.
+          - { do: ring, target: { role: img, name: Balcony chai at dawn }, line: 0 }
+          - { do: zoom, target: { role: button, name: Archive file }, scale: 1.2, line: 2 }
+          - { do: ring, target: { text: Made with AI, exact: true, nth: 1 }, line: 2 }
 
   - id: evaluate
     title: { en: "Judge it in ten seconds", hi: "दस सेकंड में परखिए" }
@@ -278,7 +296,9 @@ chapters:
         steps:
           # Down just far enough to show the style from its heading to its Save button.
           - { do: scroll, y: 330, line: 0 }
-          - { do: ring, target: { label: How pictures and videos should look }, line: 0 }
+          # The field's name, not the field: it is as wide as the page, and the phone films'
+          # camera would travel along its empty half.
+          - { do: ring, target: { text: How pictures and videos should look, exact: true }, line: 0 }
           - { do: type, target: { label: How pictures and videos should look }, text: "Real places, morning light, no posed stock smiles", line: 1 }
           - { do: hover, target: { role: button, name: Save the style }, line: 1 }
       - id: next-steps

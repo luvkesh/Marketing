@@ -9,10 +9,12 @@
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { formatDay } from "./budgets";
 import { text } from "./form";
 import { kpiName } from "./kpi-names";
 import { exponent, formatMinor, toMinor } from "./money";
 import { placeLabel, placesProblem } from "./places";
+import { todayIn } from "./when";
 
 export type AdCampaign = Schemas["AdCampaignOut"];
 export type AdDecision = Schemas["AdDecisionOut"];
@@ -355,9 +357,11 @@ export function decisionKinds(
 export function notOffered(
   status: AdCampaign["status"],
   learningUntil: string | null,
-  made: { group?: boolean; ad?: boolean },
+  made: { group?: boolean; ad?: boolean; endsFirst?: boolean },
 ): string[] {
   if (status !== "active" && status !== "paused") return [];
+  // Ending while it settles in, it never gets past it (stillLearningNote says so).
+  if (made.endsFirst) return [];
   if (learningUntil !== null) {
     return [`The creative and who sees it can change once the platform has learned, after ${learningUntil}.`];
   }
@@ -482,9 +486,41 @@ export function audienceOf(form: FormData, prefix = ""): AudienceIn {
   };
 }
 
-/** Whether the platform still learns (only a pause or a resume until then). */
-export const learning = (c: Pick<AdCampaign, "learning_until">, now: Date = new Date()): boolean =>
-  c.learning_until !== null && new Date(c.learning_until) > now;
+/**
+ * Whether the platform still learns (only a pause or a resume until then). Only a running
+ * campaign settles in: an ended, cancelled or failed one does not, whatever its date says.
+ */
+export const learning = (c: Pick<AdCampaign, "learning_until" | "status">, now: Date = new Date()): boolean =>
+  (c.status === "active" || c.status === "paused") && c.learning_until !== null && new Date(c.learning_until) > now;
+
+/** The day after a YYYY-MM-DD day. */
+const nextDay = (day: string): string => {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * Whether the campaign ends before (or as) it settles in: settling-in lasts to the end of
+ * its last day or later, in the ad account's zone. Then nothing but a pause or a resume
+ * can ever change it.
+ */
+export function endsWhileLearning(c: Pick<AdCampaign, "learning_until" | "last_day" | "time_zone">): boolean {
+  if (c.learning_until === null) return false;
+  return todayIn(c.time_zone, new Date(c.learning_until)) > c.last_day;
+}
+
+/**
+ * When a decision is judged, in plain words. A decision's days that run past the
+ * campaign's last day hold no numbers of its own, so the line says only its days count.
+ */
+export function judgedLine(evaluateAfter: string, lastDay: string): string {
+  const after = evaluateAfter.slice(0, 10);
+  if (after > nextDay(lastDay)) {
+    return `Judged after ${formatDay(after)}. The campaign ends on ${formatDay(lastDay)}, so only the numbers up to then count.`;
+  }
+  return `Judged from the numbers after ${formatDay(after)}.`;
+}
 
 /** "linkedin post: Five hill stations within two hours…" for the creative picker. */
 export function creativeLabel(a: { channel: string; format: string; copy: Record<string, string | string[]> }): string {
@@ -661,19 +697,22 @@ export function accountCampaignsNote(
     if (live + paused === 0) return null;
     return {
       tone: "danger",
-      text: `This account is not connected, so ${campaignsWord(live + paused, live ? "running or paused" : "paused")} on it can't be paused, resumed or have their spend read here. Reconnect it to control them again.`,
+      text: `This account is not connected, so this app can't pause, resume or read the spend of the ${campaignsWord(live + paused, live ? "running or paused" : "paused")} on it. Reconnect it to control ${live + paused === 1 ? "it" : "them"} again.`,
     };
   }
   if (live > 0) {
     return {
       tone: "warning",
-      text: `${campaignsWord(live, "running")} on this account: pause ${live === 1 ? "it" : "them"} before you disconnect it. Once disconnected, they would keep running on the platform, and this app could no longer pause them, read what they spend or hold them to your budgets.`,
+      text:
+        live === 1
+          ? `${campaignsWord(live, "running")} on this account: pause it before you disconnect it. Once disconnected, it would keep running on the platform, and this app could no longer pause it, read what it spends or hold it to your budgets.`
+          : `${campaignsWord(live, "running")} on this account: pause them before you disconnect it. Once disconnected, they would keep running on the platform, and this app could no longer pause them, read what they spend or hold them to your budgets.`,
     };
   }
   if (paused > 0) {
     return {
       tone: "info",
-      text: `${campaignsWord(paused, "paused")} on this account. If you disconnect it, ${paused === 1 ? "it stays" : "they stay"} paused on the platform, but can't be resumed or have their spend read here until you reconnect.`,
+      text: `${campaignsWord(paused, "paused")} on this account. If you disconnect it, ${paused === 1 ? "it stays paused on the platform, but this app can't resume it or read its spend" : "they stay paused on the platform, but this app can't resume them or read their spend"} until you reconnect.`,
     };
   }
   return null;
@@ -720,7 +759,10 @@ export function historyOf(decisions: readonly AdDecision[], automatic: readonly 
 }
 
 /** What the Decide card says while the platform settles in. */
-export function stillLearningNote(status: AdCampaign["status"]): string {
+export function stillLearningNote(status: AdCampaign["status"], endsFirst = false): string {
+  if (endsFirst) {
+    return "It ends before it settles in on the platform, so it can only be paused or resumed: its budget, creative and who sees it stay as they are.";
+  }
   return `While it settles in on the platform, only a ${status === "active" ? "pause" : "resume"} changes the campaign. A new budget, creative or audience can be decided once it has settled in.`;
 }
 

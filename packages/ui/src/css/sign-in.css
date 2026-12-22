@@ -38,6 +38,17 @@
       0 0 0 0.5px var(--mos-liquid-edge),
       0 24px 64px -16px rgb(0 0 0 / 0.35);
   }
+  /* The inside of a dialog that holds a form (not the sign-in panel, which pads itself):
+     room from every edge, and the first row clear of the close button. */
+  .mos-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+  .mos-dialog-body > :first-child {
+    padding-right: 2.5rem;
+  }
   .mos-dialog-close {
     position: absolute;
     top: 0.875rem;

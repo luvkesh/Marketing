@@ -35773,6 +35773,47 @@
         "title": "PlatformReportedOut",
         "type": "object"
       },
+      "PlatformSound": {
+        "additionalProperties": false,
+        "description": "A sound trending on Instagram (mos.creative.sounds), added in Instagram when the Reel\nis posted. It is never mixed into our own file.",
+        "properties": {
+          "artist": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artist"
+          },
+          "audio_id": {
+            "pattern": "^\\d{1,40}$",
+            "title": "Audio Id",
+            "type": "string"
+          },
+          "platform": {
+            "const": "instagram",
+            "default": "instagram",
+            "title": "Platform",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio_id",
+          "title"
+        ],
+        "title": "PlatformSound",
+        "type": "object"
+      },
       "PoliciesOut": {
         "properties": {
           "can_change": {
@@ -50529,6 +50570,16 @@
             "title": "Pace",
             "type": "string"
           },
+          "platform_sound": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlatformSound"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "scenes": {
             "items": {
               "$ref": "#/components/schemas/Scene"
@@ -53871,6 +53922,141 @@
         "title": "TrendScoutOut",
         "type": "object"
       },
+      "TrendingSoundOut": {
+        "properties": {
+          "ads_eligible": {
+            "description": "Instagram lets it be used in an ad.",
+            "title": "Ads Eligible",
+            "type": "boolean"
+          },
+          "artist": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artist"
+          },
+          "audio_id": {
+            "title": "Audio Id",
+            "type": "string"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The cover picture, on Instagram's servers.",
+            "title": "Cover"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where to hear it in Instagram.",
+            "title": "Preview"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio_id",
+          "title",
+          "artist",
+          "seconds",
+          "cover",
+          "preview",
+          "ads_eligible"
+        ],
+        "title": "TrendingSoundOut",
+        "type": "object"
+      },
+      "TrendingSoundsOut": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Instagram account they were read with.",
+            "title": "Account"
+          },
+          "platform": {
+            "const": "instagram",
+            "default": "instagram",
+            "title": "Platform",
+            "type": "string"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why there are none, in words; none when listed.",
+            "title": "Reason"
+          },
+          "sounds": {
+            "items": {
+              "$ref": "#/components/schemas/TrendingSoundOut"
+            },
+            "title": "Sounds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sounds",
+          "reason",
+          "read_at",
+          "account"
+        ],
+        "title": "TrendingSoundsOut",
+        "type": "object"
+      },
       "TriageOut": {
         "properties": {
           "agent_execution_id": {
@@ -55661,6 +55847,16 @@
             ],
             "title": "Pace",
             "type": "string"
+          },
+          "platform_sound": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlatformSound"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "presenter_id": {
             "anyOf": [
@@ -108996,6 +109192,65 @@
           }
         ],
         "summary": "Options",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/sounds": {
+      "get": {
+        "description": "The music trending on Instagram now, read by the brand's connected Instagram account.\nA plan may name one (``storyboard.platform_sound``): it is added in Instagram when the\nReel is posted, never mixed into the video file.",
+        "operationId": "trending_sounds_api_v1_orgs__org_id__brands__brand_id__video_maker_sounds_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendingSoundsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Trending Sounds",
         "tags": [
           "video maker"
         ]

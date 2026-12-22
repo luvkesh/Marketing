@@ -7,6 +7,7 @@ import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
+import { periodLine } from "@/lib/sales";
 import { formatMinor } from "@/lib/money";
 import {
   MODELS,
@@ -87,8 +88,10 @@ export default async function Sales({
             {demo ? "Show real sales" : "Show sample sales"}
           </Link>
         </div>
+        <p className="text-[13px] text-fg-muted">{periodLine(revenue, zone)}</p>
         {revenue.by_currency.length === 0 ? (
-          <EmptyState title={demo ? "No sample orders" : "No orders yet"}>
+          // Says "in these days", not "yet": an order from today is in Recent orders below.
+          <EmptyState title={demo ? "No sample orders in these days" : "No orders in these days"}>
             {revenue.reason ?? "No orders in this period."} Totals stay empty, never zero, until orders arrive.
           </EmptyState>
         ) : (
@@ -172,12 +175,11 @@ export default async function Sales({
             ),
           )}
         </nav>
+        {/* Said once: with no orders the coverage line already says so, otherwise the reason. */}
         <p className="text-sm" data-testid="sales-coverage">
-          {coverageLine(credit)}
+          {credit.status !== "ok" && credit.orders > 0 && credit.reason ? `${coverageLine(credit)} ${credit.reason}` : coverageLine(credit)}
         </p>
-        {credit.status !== "ok" ? (
-          <EmptyState title="Not shown">{credit.reason ?? "No reason was given."}</EmptyState>
-        ) : credit.by_channel.length === 0 && credit.unattributed.length === 0 ? null : (
+        {credit.status !== "ok" ? null : credit.by_channel.length === 0 && credit.unattributed.length === 0 ? null : (
           <ul className="flex flex-col gap-1 text-sm" data-testid="sales-sources">
             {[...credit.by_channel, ...credit.unattributed].map((c) => (
               <li key={`${c.key ?? "none"}-${c.currency}`}>

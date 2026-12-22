@@ -10,14 +10,14 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   const page = await onboard(browser, `sales-${Date.now()}@example.test`, "Fare Finders", "Main");
   await openPage(page, "Sales");
   await expect(page.getByRole("heading", { name: "Sales", exact: true })).toBeVisible();
-  await expect(page.getByText("No orders yet")).toBeVisible();
+  await expect(page.getByText("No orders in these days")).toBeVisible();
 
   const sample = page.getByRole("region", { name: "Sample orders" });
   await sample.getByRole("button", { name: "Add sample orders" }).click();
   // 90 days of orders, each written once by its id: this takes some seconds.
   await expect(sample.getByText(/^Added \d+ sample orders and \d+ sample leads\.$/)).toBeVisible({ timeout: 30_000 });
   // Real sales are still empty: sample orders are never added to them.
-  await expect(page.getByText("No orders yet")).toBeVisible();
+  await expect(page.getByText("No orders in these days")).toBeVisible();
   // The page refreshes itself after the sample orders are added; a click that lands during
   // that refresh is dropped (CI showed the live page still open), so click until it opens.
   // Each click gets 15 s before the next one. A second click on the link starts the page load

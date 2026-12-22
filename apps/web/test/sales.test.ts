@@ -7,6 +7,7 @@ import {
   keyState,
   marginLine,
   modelOf,
+  periodLine,
   realmOf,
   revenueLine,
   sourceLabel,
@@ -112,5 +113,15 @@ describe("orderRef", () => {
   it("names WhatsApp as people write it", async () => {
     const { sourceLabel } = await import("../lib/sales");
     expect(sourceLabel("whatsapp")).toBe("WhatsApp");
+  });
+});
+
+describe("periodLine", () => {
+  it("names the full days the totals count and says today is not in them", () => {
+    // 30 full days ending yesterday in India: end is the start of today there.
+    const r = { start: "2026-11-21T18:30:00Z", end: "2026-12-21T18:30:00Z" };
+    expect(periodLine(r, "Asia/Kolkata", new Date("2026-12-22T06:00:00Z"))).toBe(
+      "22 Nov 2026 – 21 Dec 2026. Full days only: today is not counted yet.",
+    );
   });
 });

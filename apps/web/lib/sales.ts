@@ -6,6 +6,7 @@
 import type { Schemas } from "@mos/api-client";
 
 import { formatMinor } from "./money";
+import { dateOnly } from "./when";
 import { count } from "@/lib/numbers";
 
 export type Order = Schemas["OrderOut"];
@@ -105,4 +106,14 @@ export function orderRef(externalId: string, source: string): string {
   const [, code, ...rest] = externalId.split(":");
   const reference = rest.join(":");
   return code && reference ? `Link ${code}, payment ${reference}` : externalId;
+}
+
+/**
+ * The days the totals count, in the brand's zone: "22 Nov 2026 – 21 Dec 2026. Full days
+ * only: today is not counted yet." The report's `end` is the start of the day after the last.
+ */
+export function periodLine(r: { start: string; end: string }, timeZone: string, now: Date = new Date()): string {
+  const lastMoment = new Date(new Date(r.end).getTime() - 1);
+  const days = `${dateOnly(r.start, timeZone)} – ${dateOnly(lastMoment.toISOString(), timeZone)}`;
+  return lastMoment < now ? `${days}. Full days only: today is not counted yet.` : `${days}.`;
 }

@@ -576,6 +576,8 @@ SEED: dict[str, dict[str, Any]] = {
         "planned_local": "2027-01-05T10:00:00",
     },
     "POST /community-sources": {"platform": "reddit", "realm": "demo", "place": "travel"},
+    # A month inside the seeded goal's dates (2027), apart from the monthly plans' month.
+    "POST /month-kits": {"month": "2027-06-01"},
     "POST /competitor-watches": {
         "kind": "ad_link",
         "target": "https://www.facebook.com/ads/library/?id=1",

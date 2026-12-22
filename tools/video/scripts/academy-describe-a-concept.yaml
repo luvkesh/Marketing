@@ -13,7 +13,7 @@ music: upbeat
 narrator: aoede
 icon: images
 sources:
-  - { title: "How did the viral Willy Wonka experience go so wrong? (BBC Scotland News, republished by RNZ, February 2024)", url: "https://www.rnz.co.nz/news/world/510686/how-did-the-viral-willy-wonka-experience-go-so-wrong" }
+  - { title: "How did the viral Willy Wonka experience go so wrong? (BBC Scotland, republished by RNZ, about the Glasgow event of February 2024: \"Hundreds of parents were persuaded to pay up to £35\" a ticket; \"The event used AI-generated images to market itself\"; families found \"little more than an abandoned, empty warehouse\"; \"As tempers rose, police were called.\"; read 22 Dec 2026)", url: "https://www.rnz.co.nz/news/world/510686/how-did-the-viral-willy-wonka-experience-go-so-wrong" }
   - { title: "AutoGrow X Media library, Generate an image (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
@@ -28,12 +28,12 @@ chapters:
             title: { en: "Glasgow, February 2024", hi: "ग्लासगो, फ़रवरी 2024" }
             left:
               label: { en: The pictures, hi: तस्वीरें }
-              text: { en: "AI-made images sold tickets at up to £35 each", hi: "AI की बनाई तस्वीरों ने टिकट बिकवाए, £35 तक का एक" }
+              text: { en: "AI-made images sold tickets at up to £35 each", hi: "AI की बनाई तस्वीरों से टिकट बिके, £35 तक के" }
               note: { en: "A children's chocolate experience", hi: "बच्चों का चॉकलेट एक्सपीरियंस" }
               line: 0
             right:
               label: { en: The room, hi: असली जगह }
-              text: { en: "“Little more than an abandoned, empty warehouse”", hi: "“एक छोड़े हुए, ख़ाली गोदाम से ज़्यादा कुछ नहीं”" }
+              text: { en: "“Little more than an abandoned, empty warehouse”", hi: "“बस एक वीरान, ख़ाली गोदाम”" }
               accent: { en: "empty warehouse", hi: "ख़ाली गोदाम" }
               note: { en: "Police were called", hi: "पुलिस बुलानी पड़ी" }
               line: 1
@@ -44,8 +44,8 @@ chapters:
             hi: ग्लासगो, फ़रवरी दो हज़ार चौबीस। सैकड़ों माता-पिता बच्चों के एक चॉकलेट एक्सपीरियंस के लिए पैंतीस पाउंड तक का टिकट ख़रीदते हैं। जिन तस्वीरों ने टिकट बिकवाए, वे AI की बनाई थीं।
             speak: { hi: "ग्लासगो, फ़रवरी दो हज़ार चौबीस। सैकड़ों माता-पिता बच्चों के एक चॉकलेट एक्सपीरियंस के लिए पैंतीस पाउंड तक का टिकट ख़रीदते हैं। जिन तस्वीरों ने टिकट बिकवाए, वे ए आई की बनाई थीं।" }
           - en: What the families found, the BBC reported, was little more than an abandoned, empty warehouse. Tempers rose, and police were called.
-            hi: BBC के मुताबिक़, परिवारों को वहाँ मिला एक छोड़ा हुआ, ख़ाली गोदाम, और कुछ ख़ास नहीं। लोगों का ग़ुस्सा बढ़ा, और पुलिस बुलानी पड़ी।
-            speak: { hi: "बी बी सी के मुताबिक़, परिवारों को वहाँ मिला एक छोड़ा हुआ, ख़ाली गोदाम, और कुछ ख़ास नहीं। लोगों का ग़ुस्सा बढ़ा, और पुलिस बुलानी पड़ी।" }
+            hi: BBC के मुताबिक़, परिवारों को वहाँ मिला बस एक वीरान, ख़ाली गोदाम। लोगों का ग़ुस्सा बढ़ा, और पुलिस बुलानी पड़ी।
+            speak: { hi: "बी बी सी के मुताबिक़, परिवारों को वहाँ मिला बस एक वीरान, ख़ाली गोदाम। लोगों का ग़ुस्सा बढ़ा, और पुलिस बुलानी पड़ी।" }
           - en: AI can make any picture you describe. So describe one your trip can keep. A picture is a promise!
             hi: आप जो भी बयान करें, AI उसकी तस्वीर बना सकता है। इसलिए वही बयान कीजिए जो आपकी ट्रिप निभा सके। तस्वीर भी एक वादा है!
             speak: { hi: "आप जो भी बयान करें, ए आई उसकी तस्वीर बना सकता है। इसलिए वही बयान कीजिए जो आपकी ट्रिप निभा सके। तस्वीर भी एक वादा है!" }
@@ -65,7 +65,7 @@ chapters:
             hi: Sunrise Holidays को मई कैंपेन की हर पोस्ट के लिए नई तस्वीर चाहिए। वही तीन फ़ोटो बार-बार नहीं।
             speak: { hi: "सनराइज़ हॉलिडेज़ को मई कैंपेन की हर पोस्ट के लिए नई तस्वीर चाहिए। वही तीन फ़ोटो बार-बार नहीं।" }
           - en: There is no designer, no photo shoot in every hill station, and the owner has two hours a week.
-            hi: न कोई डिज़ाइनर है, न हर हिल स्टेशन में फ़ोटो शूट, और मालिक के पास हफ़्ते में दो घंटे हैं।
+            hi: न कोई डिज़ाइनर है, न हर हिल स्टेशन में फ़ोटो शूट, और मालिक के पास हफ़्ते में बस दो घंटे हैं।
           - en: So the owner learns one skill. The picture brief. You direct. The AI draws.
             hi: इसलिए मालिक को बस एक हुनर सीखना है। तस्वीर का ब्रीफ़। दिशा आपकी। तस्वीर AI की।
             speak: { hi: "इसलिए मालिक को बस एक हुनर सीखना है। तस्वीर का ब्रीफ़। दिशा आपकी। तस्वीर ए आई की।" }
@@ -131,10 +131,6 @@ chapters:
         route: /assets
         # Made in setup (not shown) with the page's own form, so the library is not empty.
         setup:
-          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Hill road at sunrise" }
-          - { do: type, target: { label: Describe the image }, text: "Misty hill road at sunrise, a winding road through green tea hills, soft light, nobody on the road" }
-          - { do: click, target: { role: button, name: Generate, exact: true } }
-          - { do: wait, target: { text: 'Made "Hill road at sunrise".', exact: false } }
           - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Cottage at dusk" }
           - { do: type, target: { label: Describe the image }, text: "Cottage at dusk, warm windows among pine trees, a calm evening" }
           - { do: click, target: { role: button, name: Generate, exact: true } }
@@ -146,19 +142,25 @@ chapters:
           - { do: wait, target: { text: 'Made "Balcony chai at dawn".', exact: false } }
         caption: { en: "Create › Media library", hi: "Create › Media library" }
         say:
-          - en: In AutoGrow X, open the Media library. These three pictures were each made from a paragraph of words. Demo pictures, on the real page.
-            hi: AutoGrow X में Media library खोलिए। ये तीनों तस्वीरें शब्दों के एक-एक पैराग्राफ़ से बनी हैं। ये डेमो तस्वीरें हैं, असली पेज पर।
-            speak: { hi: "ऑटोग्रो एक्स में मीडिया लाइब्रेरी खोलिए। ये तीनों तस्वीरें शब्दों के एक-एक पैराग्राफ़ से बनी हैं। ये डेमो तस्वीरें हैं, असली पेज पर।" }
-          - en: And each one says how it was made, and that it is OK to use.
+          - en: In AutoGrow X, open the Media library. These two pictures were each made from a paragraph of words. Demo pictures from a practice picture maker, on the real page.
+            hi: AutoGrow X में Media library खोलिए। ये दोनों तस्वीरें शब्दों के एक-एक पैराग्राफ़ से बनी हैं। ये डेमो तस्वीरें हैं, अभ्यास वाले पिक्चर मेकर की बनाई, असली पेज पर।
+            speak: { hi: "ऑटोग्रो एक्स में मीडिया लाइब्रेरी खोलिए। ये दोनों तस्वीरें शब्दों के एक-एक पैराग्राफ़ से बनी हैं। ये डेमो तस्वीरें हैं, अभ्यास वाले पिक्चर मेकर की बनाई, असली पेज पर।" }
+          - en: And each one carries its badge. OK to use.
             say_as: { use: verb }
-            hi: और हर तस्वीर पर लिखा है कि वह कैसे बनी, और यह कि वह OK to use है।
-            speak: { hi: "और हर तस्वीर पर लिखा है कि वह कैसे बनी, और यह कि वह ओके टू यूज़ है।" }
+            hi: और हर तस्वीर पर उसका बैज लगा है। OK to use।
+            speak: { hi: "और हर तस्वीर पर उसका बैज लगा है। ओके टू यूज़।" }
         steps:
+          - { do: zoom, target: { text: Balcony chai at dawn, exact: true }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: Balcony chai at dawn, exact: true }, line: 0 }
-          - { do: ring, target: { text: Hill road at sunrise, exact: true }, line: 0 }
-          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Balcony chai at dawn")' }, line: 1 }
+          - { do: ring, target: { text: Cottage at dusk, exact: true }, line: 0 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Balcony chai at dawn") >> text="OK to use"' }, line: 1 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="OK to use"' }, line: 1 }
       - id: generate
         type: app
+        # Off camera: far enough down that the whole form, opened, fits the window, so nothing
+        # scrolls mid-scene and the scene does not open on the empty part of the page.
+        setup:
+          - { do: scroll, target: { label: Title, exact: true, nth: 1 } }
         caption: { en: "Media library › Generate an image", hi: "Media library › Generate an image" }
         say:
           - en: Lower down on the same page is Generate an image. First, give the picture a title.
@@ -176,21 +178,23 @@ chapters:
             speak: { hi: "और शेप, वेरिएशन ऐंड फ़ाइल टाइप के नीचे, शेप। शुरू में यह चार बाई पाँच रहती है।" }
         steps:
           # The form sits in a narrow column, so the camera goes close to each box in turn.
-          - { do: scroll, target: { role: heading, name: Generate an image }, line: 0 }
-          - { do: zoom, target: { label: Title, exact: true, nth: 1 }, scale: 3, line: 0 }
+          # The note under the heading first, so the form's name and its Title box are both
+          # whole on screen when they are said, and the bar at the top of the app is not.
+          - { do: zoom, target: { text: Counts toward your AI spending limit }, scale: 3.35, line: 0 }
           - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Balcony chai at dawn", line: 0 }
           - { do: zoom, target: { label: Describe the image }, scale: 3, line: 1 }
           - { do: type, target: { label: Describe the image }, text: "Chai on a cottage balcony: a clay cup of chai and a folded blanket on a wooden railing, mist lifting off the tea hills behind, early morning light, calm", line: 1 }
           - { do: zoom, target: { label: Avoid (optional) }, scale: 3, line: 2 }
           - { do: type, target: { label: Avoid (optional) }, text: "text, logos, people", line: 2 }
           - { do: click, target: { text: "Shape, variation and file type", exact: true }, line: 3 }
-          - { do: zoom, target: { label: Shape }, scale: 3, line: 3 }
-          - { do: ring, target: { label: Shape }, line: 3 }
+          # The middle one of the three, so the row of three sits in the middle of the close-up.
+          - { do: zoom, target: { label: Variation }, scale: 3, line: 3 }
+          - { do: hover, target: { label: Shape }, line: 3 }
       - id: result
         type: app
         setup:
           - { do: goto, route: /assets }
-        caption: { en: "What the brief made", hi: "ब्रीफ़ से क्या बना" }
+        caption: { en: "What the brief made: a demo picture", hi: "ब्रीफ़ से क्या बना: एक डेमो तस्वीर" }
         say:
           - en: And this is what that brief made. One cup, one blanket, one misty valley.
             hi: और उस ब्रीफ़ से यह बना। एक कप, एक कंबल, धुंध में डूबी एक घाटी।
@@ -200,7 +204,10 @@ chapters:
             speak: { hi: "कोई चेहरा नहीं, जो बिगड़ सके। और ऐसा कुछ नहीं, जो ट्रिप निभा न सके। पेज पर यह भी दर्ज है। मेड विद ए आई।" }
         steps:
           - { do: click, target: { role: link, name: Balcony chai at dawn }, line: 0 }
-          - { do: ring, target: { text: Made with AI, exact: true, nth: 0 }, line: 1 }
+          # One steady frame for the picture and the card beside it: a close-up of the picture
+          # alone cuts that card's words in half at the edge.
+          - { do: zoom, target: { role: button, name: Archive file }, scale: 1.2, line: 0 }
+          - { do: ring, target: { text: Made with AI, exact: true, nth: 1 }, line: 1 }
 
   - id: evaluate
     title: { en: "Judge it in ten seconds", hi: "दस सेकंड में परखिए" }
@@ -241,8 +248,8 @@ chapters:
           - en: Not quite right? Change one thing at a time. The page itself explains how. The same words give back the same picture, at no cost.
             hi: तस्वीर ठीक नहीं लगी? एक बार में एक ही चीज़ बदलिए। कैसे, यह पेज ख़ुद बताता है। वही शब्द लिखेंगे, तो वही तस्वीर लौटेगी, बिना किसी ख़र्च के।
           - en: For another take of the same idea, change the variation number. To change the idea, change the words. And every new picture counts toward your AI spending limit.
-            hi: उसी आइडिया की दूसरी तस्वीर चाहिए, तो variation नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी AI ख़र्च सीमा में गिनी जाती है।
-            speak: { hi: "उसी आइडिया की दूसरी तस्वीर चाहिए, तो वेरिएशन नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी ए आई ख़र्च सीमा में गिनी जाती है।" }
+            hi: उसी आइडिया की दूसरी तस्वीर चाहिए, तो variation नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी AI ख़र्च की सीमा में गिनी जाती है।
+            speak: { hi: "उसी आइडिया की दूसरी तस्वीर चाहिए, तो वेरिएशन नंबर बदलिए। आइडिया बदलना है, तो शब्द बदलिए। और हर नई तस्वीर आपकी ए आई ख़र्च की सीमा में गिनी जाती है।" }
 
   - id: apply
     title: { en: "Set the look once", hi: "लुक एक बार तय कीजिए" }
@@ -250,6 +257,15 @@ chapters:
       - id: look
         type: app
         route: /guidelines
+        # Saved in setup (not shown): the style Sunrise chose when it set its voice.
+        setup:
+          - { do: click, target: { role: radio, name: Mid-market } }
+          - { do: click, target: { role: checkbox, name: Warm } }
+          - { do: click, target: { role: checkbox, name: Family } }
+          - { do: click, target: { role: checkbox, name: Local } }
+          - { do: type, target: { label: In your own words }, text: "Family holidays planned by a friend who has been there. No hidden costs." }
+          - { do: click, target: { role: button, name: Save the style } }
+          - { do: wait, target: { text: See what your AI team is told } }
         caption: { en: "Brand guidelines › Your brand's style", hi: "Brand guidelines › Your brand's style" }
         say:
           - en: One last step makes every future picture better. In Brand guidelines, your brand's style has a field called, How pictures and videos should look.
@@ -259,7 +275,8 @@ chapters:
             hi: अपना लुक एक बार लिख दीजिए। असली जगहें, सुबह की रोशनी, बनावटी मुस्कानें नहीं। इसे सेव कीजिए, और आपकी AI टीम की हर तस्वीर इसी पर चलती है।
             speak: { hi: "अपना लुक एक बार लिख दीजिए। असली जगहें, सुबह की रोशनी, बनावटी मुस्कानें नहीं। इसे सेव कीजिए, और आपकी ए आई टीम की हर तस्वीर इसी पर चलती है।" }
         steps:
-          - { do: scroll, target: { label: How pictures and videos should look }, line: 0 }
+          # Down just far enough to show the style from its heading to its Save button.
+          - { do: scroll, y: 330, line: 0 }
           - { do: ring, target: { label: How pictures and videos should look }, line: 0 }
           - { do: type, target: { label: How pictures and videos should look }, text: "Real places, morning light, no posed stock smiles", line: 1 }
           - { do: hover, target: { role: button, name: Save the style }, line: 1 }

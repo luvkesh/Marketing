@@ -14,7 +14,7 @@ music: upbeat
 narrator: heart
 icon: notebook-pen
 sources:
-  - { title: "AutoGrow X Studio: Made by your AI team, Make a post for me and the content page (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "AutoGrow X Studio: Made by your AI team, Make something, Write a brief yourself and the content page (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
@@ -61,7 +61,7 @@ chapters:
             hi: Sunrise Holidays में प्रिया भी यही पूछती है। हिल स्टेशन वाली पोस्ट तैयार है। मंज़ूरी दे दें?
             speak: { en: "At Sunrise Holidays, [Priya](/pɹˈiə/) asks the same thing. The hill stations post is ready. Shall we approve?", hi: "सनराइज़ हॉलिडेज़ में प्रिया भी यही पूछती है। हिल स्टेशन वाली पोस्ट तैयार है। मंज़ूरी दे दें?" }
           - en: The owner answers with a better question. What is this post for?
-            hi: मालिक की तरफ़ से जवाब में एक बेहतर सवाल आता है। यह पोस्ट किसलिए है?
+            hi: मालिक जवाब में एक बेहतर सवाल पूछते हैं। यह पोस्ट किसलिए है?
           - en: It is for the season's goal. Thirty family bookings for May, by the fifteenth of April.
             hi: यह इस सीज़न के लक्ष्य के लिए है। पंद्रह अप्रैल तक, मई की तीस फ़ैमिली बुकिंग।
           - en: So the headline has one job. Pull a parent toward booking.
@@ -99,16 +99,18 @@ chapters:
           - en: Now open Studio in AutoGrow X. Under Made by your AI team, that post is waiting. This is a demo answer, on the real page.
             hi: अब AutoGrow X में Studio खोलिए। Made by your AI team के नीचे वही पोस्ट इंतज़ार कर रही है। यह डेमो जवाब है, असली पेज पर।
             speak: { hi: "अब ऑटोग्रो एक्स में स्टूडियो खोलिए। मेड बाय योर ए आई टीम के नीचे वही पोस्ट इंतज़ार कर रही है। यह डेमो जवाब है, असली पेज पर।" }
-          - en: Post to approve. Step three of five. Your AI team wrote, Your cool weekend is closer than you think.
-            hi: Post to approve। पाँच में से तीसरा क़दम। आपकी AI टीम ने लिखा, Your cool weekend is closer than you think।
-            speak: { hi: "पोस्ट टू अप्रूव। पाँच में से तीसरा क़दम। आपकी ए आई टीम ने लिखा, योर कूल वीकेंड इज़ क्लोज़र दैन यू थिंक।" }
+          - en: Post to approve. Step three of five. The post says, Your cool weekend is closer than you think.
+            hi: Post to approve। पाँच में से तीसरा क़दम। पोस्ट कहती है, Your cool weekend is closer than you think।
+            speak: { hi: "पोस्ट टू अप्रूव। पाँच में से तीसरा क़दम। पोस्ट कहती है, योर कूल वीकेंड इज़ क्लोज़र दैन यू थिंक।" }
           - en: See what it wrote. The headline, the idea, the main message and the text. And at the top, checks passed, waiting for approval.
             hi: See what it wrote पर जाइए। हेडलाइन, आइडिया, मुख्य संदेश और टेक्स्ट। और सबसे ऊपर, Checks passed, waiting for approval।
             speak: { hi: "सी व्हाट इट रोट पर जाइए। हेडलाइन, आइडिया, मुख्य संदेश और टेक्स्ट। और सबसे ऊपर, चेक्स पास्ड, वेटिंग फ़ॉर अप्रूवल।" }
         steps:
           - { do: ring, target: { role: heading, name: Made by your AI team }, line: 0 }
+          - { do: zoom, target: { text: Post to approve, exact: true }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: Post to approve, exact: true }, line: 1 }
-          - { do: ring, target: { text: "Your AI team wrote: Your cool weekend is closer than you think", exact: false }, line: 1 }
+          - { do: ring, target: { text: "Your cool weekend is closer than you think", exact: true }, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { role: link, name: See what it wrote }, line: 2 }
           - { do: ring, target: { text: "Checks passed, waiting for approval", exact: true }, line: 2 }
       - id: test
@@ -126,7 +128,7 @@ chapters:
           - en: Before you approve any headline, run a ten second test. One. Does it serve the goal? This one sells a feeling. It never says May, family, or book.
             hi: किसी भी हेडलाइन को मंज़ूरी देने से पहले, दस सेकंड की कसौटी लगाइए। एक। क्या यह लक्ष्य के काम आती है? यह हेडलाइन एहसास बेचती है। मई, फ़ैमिली या बुकिंग का इसमें ज़िक्र तक नहीं।
           - en: Two. Would your reader say, that is us? A parent planning the school holidays should. Here, it could be anyone.
-            hi: दो। क्या आपका पाठक कहेगा, यह तो हम हैं? स्कूल की छुट्टियों की योजना बनाते माता-पिता को ऐसा लगना चाहिए। यहाँ, यह किसी के लिए भी हो सकती है।
+            hi: दो। क्या आपका पाठक कहेगा, यह तो हम हैं? स्कूल की छुट्टियों की प्लानिंग कर रहे माता-पिता को ऐसा लगना चाहिए। यहाँ, यह किसी के लिए भी हो सकती है।
           - en: Three. Is every fact one you approved? It states none, so yes. One out of three.
             hi: तीन। क्या हर तथ्य आपका मंज़ूर किया हुआ है? इसमें कोई तथ्य है ही नहीं, तो हाँ। तीन में से एक।
       - id: send-back
@@ -143,6 +145,7 @@ chapters:
             speak: { hi: "फिर, बैक टू ड्राफ़्ट। एक साफ़ लाइन, दस बार दोबारा लिखने से बेहतर है।" }
         steps:
           - { do: ring, target: { text: "Checks passed, waiting for approval", exact: true }, line: 0 }
+          - { do: zoom, target: { label: What to change }, scale: 1.6, line: 1 }
           - { do: type, target: { label: What to change }, text: "Say who it is for, and when.", line: 1 }
           - { do: hover, target: { role: button, name: Back to draft }, line: 2 }
       - id: cause
@@ -157,8 +160,9 @@ chapters:
             speak: { hi: "न लक्ष्य, न पाठक, न अगला क़दम। अधूरे ब्रीफ़ से अधूरी हेडलाइन ही निकलती है। ए आई ने अपना काम किया। ब्रीफ़ ने नहीं।" }
         steps:
           - { do: click, target: { role: link, name: "← Brief" }, line: 0 }
+          - { do: zoom, target: { text: Hill stations for the summer., exact: true }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: Hill stations for the summer., exact: true }, line: 0 }
-          - { do: ring, target: { text: Key messages, exact: true }, line: 1 }
+          - { do: ring, target: { role: link, name: "Version 1: Your cool weekend is closer than you think" }, line: 1 }
 
   - id: direct
     title: { en: "Brief it like a director", hi: "डायरेक्टर की तरह ब्रीफ़ दीजिए" }
@@ -176,7 +180,7 @@ chapters:
               line: 0
             right:
               label: { en: Directed, hi: दिशा के साथ }
-              text: { en: "“Goal: family bookings for May. Reader: parents in Pune and Mumbai, planning the school holidays. Message: cool hill weekends, Friday to Sunday. Next step: ask for a quote on WhatsApp.”", hi: "“लक्ष्य: मई की फ़ैमिली बुकिंग। पाठक: पुणे और मुंबई के माता-पिता, जो स्कूल की छुट्टियों की योजना बना रहे हैं। संदेश: ठंडे पहाड़ी वीकेंड, शुक्रवार से रविवार। अगला क़दम: WhatsApp पर कोटेशन माँगिए।”" }
+              text: { en: "“Goal: family bookings for May. Reader: parents in Pune and Mumbai, planning the school holidays. Message: cool hill weekends, Friday to Sunday. Next step: ask for a quote on WhatsApp.”", hi: "“लक्ष्य: मई की फ़ैमिली बुकिंग। पाठक: पुणे और मुंबई के माता-पिता, जो स्कूल की छुट्टियों की प्लानिंग कर रहे हैं। संदेश: ठंडे पहाड़ी वीकेंड, शुक्रवार से रविवार। अगला क़दम: WhatsApp पर कोटेशन माँगिए।”" }
               accent: { en: "Next step: ask for a quote on WhatsApp", hi: "अगला क़दम: WhatsApp पर कोटेशन माँगिए" }
               line: 1
             verdict: { text: { en: "Goal. Reader. Message. Next step.", hi: "लक्ष्य। पाठक। संदेश। अगला क़दम।" }, line: 2 }
@@ -186,34 +190,41 @@ chapters:
             hi: तो ब्रीफ़ ठीक कीजिए। गर्मियों के लिए हिल स्टेशन। किसके लिए? क्या करवाने के लिए? AI को अंदाज़ा लगाना पड़ता है।
             speak: { hi: "तो ब्रीफ़ ठीक कीजिए। गर्मियों के लिए हिल स्टेशन। किसके लिए? क्या करवाने के लिए? ए आई को अंदाज़ा लगाना पड़ता है।" }
           - en: The directed brief gives the goal, family bookings for May. The reader, parents in Pune and Mumbai, planning the school holidays. The message. And one next step, ask for a quote on WhatsApp.
-            hi: दिशा वाला ब्रीफ़ लक्ष्य बताता है, मई की फ़ैमिली बुकिंग। पाठक बताता है, पुणे और मुंबई के माता-पिता, जो स्कूल की छुट्टियों की योजना बना रहे हैं। संदेश बताता है। और एक अगला क़दम, WhatsApp पर कोटेशन माँगिए।
-            speak: { hi: "दिशा वाला ब्रीफ़ लक्ष्य बताता है, मई की फ़ैमिली बुकिंग। पाठक बताता है, पुणे और मुंबई के माता-पिता, जो स्कूल की छुट्टियों की योजना बना रहे हैं। संदेश बताता है। और एक अगला क़दम, व्हाट्सऐप पर कोटेशन माँगिए।" }
+            hi: दिशा वाला ब्रीफ़ लक्ष्य बताता है, मई की फ़ैमिली बुकिंग। पाठक बताता है, पुणे और मुंबई के माता-पिता, जो स्कूल की छुट्टियों की प्लानिंग कर रहे हैं। संदेश बताता है। और एक अगला क़दम, WhatsApp पर कोटेशन माँगिए।
+            speak: { hi: "दिशा वाला ब्रीफ़ लक्ष्य बताता है, मई की फ़ैमिली बुकिंग। पाठक बताता है, पुणे और मुंबई के माता-पिता, जो स्कूल की छुट्टियों की प्लानिंग कर रहे हैं। संदेश बताता है। और एक अगला क़दम, व्हाट्सऐप पर कोटेशन माँगिए।" }
           - en: Goal, reader, message, next step. Four things, and every headline has a target.
             hi: लक्ष्य, पाठक, संदेश, अगला क़दम। चार बातें, और हर हेडलाइन को निशाना मिल जाता है।
       - id: direct-it
         type: app
         route: /studio
-        caption: { en: "Studio › Make a post for me", hi: "Studio › Make a post for me" }
+        caption: { en: "Studio › Make something", hi: "Studio › Make something" }
         say:
-          - en: Back in Studio, Make a post for me starts from a post on your calendar. And that post already has its goal.
-            hi: वापस Studio में, Make a post for me आपके कैलेंडर की किसी पोस्ट से शुरू होता है। और उस पोस्ट का लक्ष्य पहले से तय है।
-            speak: { hi: "वापस स्टूडियो में, मेक अ पोस्ट फ़ॉर मी आपके कैलेंडर की किसी पोस्ट से शुरू होता है। और उस पोस्ट का लक्ष्य पहले से तय है।" }
-          - en: Anything to say takes your line. Give it the reader, the message and the next step.
-            hi: Anything to say में आपकी बात जाती है। उसमें पाठक, संदेश और अगला क़दम लिखिए।
-            speak: { hi: "एनीथिंग टू से में आपकी बात जाती है। उसमें पाठक, संदेश और अगला क़दम लिखिए।" }
-          - en: For more control, open Write a brief yourself. Key messages go one per line.
-            hi: और बारीकी चाहिए, तो Write a brief yourself खोलिए। Key messages, हर लाइन में एक।
-            speak: { hi: "और बारीकी चाहिए, तो राइट अ ब्रीफ़ योरसेल्फ़ खोलिए। की मैसेजेज़, हर लाइन में एक।" }
-          - en: And in What readers should do, the next step. One step, not three.
-            hi: और What readers should do में अगला क़दम लिखिए। एक ही क़दम, तीन नहीं।
-            speak: { hi: "और व्हाट रीडर्स शुड डू में अगला क़दम लिखिए। एक ही क़दम, तीन नहीं।" }
+          - en: Back in Studio, Make something takes your whole brief in one box. In What do you want, write the reader, the message and the next step.
+            hi: वापस Studio में, Make something आपका पूरा ब्रीफ़ एक ही बॉक्स में लेता है। What do you want में पाठक, संदेश और अगला क़दम लिखिए।
+            speak: { hi: "वापस स्टूडियो में, मेक समथिंग आपका पूरा ब्रीफ़ एक ही बॉक्स में लेता है। व्हाट डू यू वॉन्ट में पाठक, संदेश और अगला क़दम लिखिए।" }
+          - en: Then open Where and when, and pick the goal this post is for. Now all four parts are there.
+            hi: फिर Where and when खोलिए, और वह लक्ष्य चुनिए जिसके लिए यह पोस्ट है। अब चारों बातें पूरी हैं।
+            speak: { hi: "फिर वेयर ऐंड वेन खोलिए, और वह लक्ष्य चुनिए जिसके लिए यह पोस्ट है। अब चारों बातें पूरी हैं।" }
+          - en: Want more control? Lower down, open Write a brief yourself.
+            hi: और बारीकी चाहिए? नीचे, Write a brief yourself खोलिए।
+            speak: { hi: "और बारीकी चाहिए? नीचे, राइट अ ब्रीफ़ योरसेल्फ़ खोलिए।" }
+          - en: It has a box for Key messages, and one for What readers should do. Give them one step, not three.
+            hi: इसमें Key messages का अलग बॉक्स है, और What readers should do का भी। पाठक को एक ही क़दम दीजिए, तीन नहीं।
+            speak: { hi: "इसमें की मैसेजेज़ का अलग बॉक्स है, और व्हाट रीडर्स शुड डू का भी। पाठक को एक ही क़दम दीजिए, तीन नहीं।" }
         steps:
-          - { do: ring, target: { role: heading, name: Make a post for me }, line: 0 }
-          - { do: type, target: { label: Anything to say (optional) }, text: "For parents in Pune and Mumbai. Three easy days in Munnar this May. Ask for a quote on WhatsApp.", line: 1 }
-          - { do: scroll, target: { text: Write a brief yourself, exact: true }, line: 2 }
-          - { do: click, target: { text: Write a brief yourself, exact: true }, line: 2 }
-          - { do: type, target: { label: Key messages (optional) }, text: "For parents planning the May school holidays", line: 2 }
-          - { do: type, target: { label: What readers should do (optional) }, text: "Ask for a quote on WhatsApp", line: 3 }
+          - { do: ring, target: { role: heading, name: Make something }, line: 0 }
+          - { do: zoom, target: { label: "What do you want?" }, scale: 1.4, line: 0 }
+          - { do: type, target: { label: "What do you want?" }, text: "For parents in Pune and Mumbai, planning the May school holidays. Cool hill weekends, Friday to Sunday. Ask for a quote on WhatsApp.", line: 0 }
+          # Up first: a step that has to scroll by itself right after a click is drawn on the wrong picture.
+          - { do: scroll, y: 250, line: 1 }
+          - { do: click, target: { role: button, name: Where and when }, line: 1 }
+          - { do: ring, target: { label: "Which goal is it for?" }, line: 1 }
+          - { do: click, target: { role: button, name: Write a brief yourself }, line: 2 }
+          # The opened form is below the fold: bring it up before the close-up, for the same reason.
+          - { do: scroll, y: 700, line: 2 }
+          - { do: zoom, target: { label: Key messages (optional) }, scale: 2, line: 2 }
+          - { do: type, target: { label: Key messages (optional) }, text: "For parents planning the May school holidays", line: 3 }
+          - { do: ring, target: { label: What readers should do (optional) }, line: 3 }
 
   - id: apply
     title: { en: "Then let the number decide", hi: "फिर फ़ैसला आँकड़े को करने दीजिए" }
@@ -247,7 +258,7 @@ chapters:
               - { text: { en: "Next: facts tell, benefits sell.", hi: "आगे: तथ्य बताते हैं, फ़ायदे बेचते हैं।" }, small: true, line: 1 }
         say:
           - en: So, would you still approve that first headline? One headline, one goal. Brief the goal, and the words follow.
-            hi: तो क्या आप उस पहली हेडलाइन को अब भी मंज़ूरी देंगे? एक हेडलाइन, एक लक्ष्य। ब्रीफ़ में लक्ष्य दीजिए, शब्द अपने आप पीछे आते हैं।
+            hi: तो क्या आप उस पहली हेडलाइन को अब भी मंज़ूरी देंगे? एक हेडलाइन, एक लक्ष्य। ब्रीफ़ में लक्ष्य दीजिए, शब्द अपने आप आ जाते हैं।
           - en: Next, what goes under the headline. Why a list of features never sells a trip, and how to hand your AI the one benefit that does.
-            hi: आगे, हेडलाइन के नीचे क्या लिखा जाए। ख़ूबियों की सूची से ट्रिप क्यों नहीं बिकती, और अपने AI को वह एक फ़ायदा कैसे थमाएँ जिससे बिकती है।
-            speak: { hi: "आगे, हेडलाइन के नीचे क्या लिखा जाए। ख़ूबियों की सूची से ट्रिप क्यों नहीं बिकती, और अपने ए आई को वह एक फ़ायदा कैसे थमाएँ जिससे बिकती है।" }
+            hi: आगे, हेडलाइन के नीचे क्या लिखा जाए। ख़ूबियों की लिस्ट से ट्रिप क्यों नहीं बिकती, और अपने AI को वह एक फ़ायदा कैसे थमाएँ जिससे बिकती है।
+            speak: { hi: "आगे, हेडलाइन के नीचे क्या लिखा जाए। ख़ूबियों की लिस्ट से ट्रिप क्यों नहीं बिकती, और अपने ए आई को वह एक फ़ायदा कैसे थमाएँ जिससे बिकती है।" }

@@ -15,6 +15,7 @@ narrator: bella
 icon: message-quote
 sources:
   - { title: "AutoGrow X Brand guidelines page and the brand card its AI team reads (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "Central Consumer Protection Authority passes order against advertisements of Sensodyne products (Press Information Bureau, 22 March 2022: the claims \"Recommended by dentists worldwide\" and \"World's No.1 sensitivity toothpaste\" to be discontinued within seven days, penalty of ₹10,00,000; the two market surveys were conducted only with dentists in India; read 22 Dec 2026)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=1808129" }
 
 chapters:
   - id: challenge
@@ -82,9 +83,9 @@ chapters:
               - { icon: users, text: { en: "A personality: up to five traits", hi: "पर्सनैलिटी: ज़्यादा से ज़्यादा पाँच गुण" }, accent: { en: A personality, hi: पर्सनैलिटी }, tone: do, line: 2 }
               - { icon: message-quote, text: { en: "Your own words, and one real example", hi: "आपके अपने शब्द, और एक असली उदाहरण" }, accent: { en: one real example, hi: एक असली उदाहरण }, tone: do, line: 3 }
         say:
-          - en: Here is the idea. An AI needs choices, not compliments. Tell it to be friendly and fun, and you have told it nothing. Every brand says that.
-            hi: बात यह है। AI को तारीफ़ नहीं, चुनाव चाहिए। उससे कहिए कि दोस्ताना और मज़ेदार लिखो, तो आपने कुछ बताया ही नहीं। यह तो हर ब्रांड कहता है।
-            speak: { hi: "बात यह है। ए आई को तारीफ़ नहीं, चुनाव चाहिए। उससे कहिए कि दोस्ताना और मज़ेदार लिखो, तो आपने कुछ बताया ही नहीं। यह तो हर ब्रांड कहता है।" }
+          - en: An AI needs choices, not compliments. Friendly and fun? Every brand says that.
+            hi: AI को तारीफ़ नहीं, चुनाव चाहिए। दोस्ताना और मज़ेदार? यह तो हर ब्रांड कहता है।
+            speak: { hi: "ए आई को तारीफ़ नहीं, चुनाव चाहिए। दोस्ताना और मज़ेदार? यह तो हर ब्रांड कहता है।" }
           - en: Choice one. Where you sit, from ultra luxury to budget friendly. That decides how you talk about price.
             hi: पहला चुनाव। आप कहाँ खड़े हैं, अल्ट्रा लग्ज़री से लेकर बजट फ़्रेंडली तक। इसी से तय होता है कि आप दाम की बात कैसे करेंगे।
           - en: Choice two. A personality. A few traits, like warm, family and local. Fewer traits, clearer voice.
@@ -115,7 +116,7 @@ chapters:
             hi: यह वह पोस्ट है जिस पर Sunrise को नाज़ है। छोटे, सच्चे वाक्य। कोई हाइप नहीं।
             speak: { hi: "यह वह पोस्ट है जिस पर सनराइज़ को नाज़ है। छोटे, सच्चे वाक्य। कोई हाइप नहीं।" }
           - en: It talks about what parents really worry about. A late start, enough stops, clean washrooms.
-            hi: इसमें वही बातें हैं जिनकी माता-पिता को सच में चिंता होती है। देर से निकलना, रास्ते में रुकना, साफ़ वॉशरूम।
+            hi: इसमें वही बातें हैं जिनकी माता-पिता को सच में चिंता होती है। आराम से निकलना, रास्ते में स्टॉप, साफ़ वॉशरूम।
           - en: And it carries the promise. The price you see is the price you pay. Give the AI this one post, and it learns all of that at once.
             hi: और इसमें वादा भी है। जो दाम दिखता है, वही देना होता है। AI को यह एक पोस्ट दे दीजिए, और वह ये सारी बातें एक साथ सीख लेता है।
             speak: { hi: "और इसमें वादा भी है। जो दाम दिखता है, वही देना होता है। ए आई को यह एक पोस्ट दे दीजिए, और वह ये सारी बातें एक साथ सीख लेता है।" }
@@ -128,20 +129,26 @@ chapters:
         route: /guidelines
         caption: { en: "Brand guidelines › Your brand's style", hi: "Brand guidelines › Your brand's style" }
         say:
-          - en: In AutoGrow X, open Brand guidelines. Your brand's style asks for exactly those choices. Where does your brand sit? Sunrise is Mid-market.
-            hi: AutoGrow X में Brand guidelines खोलिए। Your brand's style ठीक यही चुनाव माँगता है। आपका ब्रांड कहाँ खड़ा है? Sunrise है Mid-market।
-            speak: { hi: "ऑटोग्रो एक्स में ब्रांड गाइडलाइन्स खोलिए। योर ब्रांड्स स्टाइल ठीक यही चुनाव माँगता है। आपका ब्रांड कहाँ खड़ा है? सनराइज़ है मिड मार्केट।" }
+          - en: In AutoGrow X, open Brand guidelines. Your brand's style asks for exactly those choices.
+            hi: AutoGrow X में Brand guidelines खोलिए। Your brand's style ठीक यही चुनाव माँगता है।
+            speak: { hi: "ऑटोग्रो एक्स में ब्रांड गाइडलाइन्स खोलिए। योर ब्रांड्स स्टाइल ठीक यही चुनाव माँगता है।" }
+          - en: Where does your brand sit? Sunrise is Mid-market.
+            hi: आपका ब्रांड कहाँ खड़ा है? Sunrise है Mid-market।
+            speak: { hi: "आपका ब्रांड कहाँ खड़ा है? सनराइज़ है मिड मार्केट।" }
           - en: Then its personality. Sunrise picks three words. Warm. Family. And local.
             hi: फिर उसकी पर्सनैलिटी। Sunrise तीन शब्द चुनता है। Warm, Family, और Local।
             speak: { hi: "फिर उसकी पर्सनैलिटी। सनराइज़ तीन शब्द चुनता है। वॉर्म, फ़ैमिली, और लोकल।" }
           - en: And one line in your own words.
             hi: और अपने शब्दों में एक लाइन।
         steps:
-          - { do: click, target: { role: radio, name: Mid-market }, line: 0 }
-          - { do: click, target: { role: checkbox, name: Warm }, line: 1 }
-          - { do: click, target: { role: checkbox, name: Family }, line: 1 }
-          - { do: click, target: { role: checkbox, name: Local }, line: 1 }
-          - { do: type, target: { label: In your own words }, text: "Family holidays planned by a friend who has been there. No hidden costs.", line: 2 }
+          - { do: ring, target: { role: heading, name: "Your brand's style" }, line: 0 }
+          # Framed from the last tile, so all six fit the close-up.
+          - { do: zoom, target: { role: radio, name: Budget friendly }, scale: 1.33, line: 1 }
+          - { do: click, target: { role: radio, name: Mid-market }, line: 1 }
+          - { do: click, target: { role: checkbox, name: Warm }, line: 2 }
+          - { do: click, target: { role: checkbox, name: Family }, line: 2 }
+          - { do: click, target: { role: checkbox, name: Local }, line: 2 }
+          - { do: type, target: { label: In your own words }, text: "Family holidays planned by a friend who has been there. No hidden costs.", line: 3 }
       - id: what-ai-is-told
         type: app
         # Saved in setup (not shown): the film only opens the card the app then shows.
@@ -158,8 +165,8 @@ chapters:
             hi: आपके चुनाव, लिखने के नियम बन गए हैं। Mid-market का मतलब हो गया, दोस्ताना, साफ़ और मददगार लिखो। भारी शब्दों और खोखले हाइप से बचो।
             speak: { hi: "आपके चुनाव, लिखने के नियम बन गए हैं। मिड मार्केट का मतलब हो गया, दोस्ताना, साफ़ और मददगार लिखो। भारी शब्दों और खोखले हाइप से बचो।" }
           - en: And warm became, speaks like a friend. Every writer on your AI team reads this card before it writes a word.
-            hi: और Warm का मतलब हो गया, दोस्त की तरह बात करो। आपकी AI टीम का हर लिखने वाला, एक शब्द लिखने से पहले यही कार्ड पढ़ता है।
-            speak: { hi: "और वॉर्म का मतलब हो गया, दोस्त की तरह बात करो। आपकी ए आई टीम का हर लिखने वाला, एक शब्द लिखने से पहले यही कार्ड पढ़ता है।" }
+            hi: और Warm का मतलब हो गया, दोस्त की तरह बात करो। आपकी AI टीम का हर राइटर, एक शब्द लिखने से पहले यही कार्ड पढ़ता है।
+            speak: { hi: "और वॉर्म का मतलब हो गया, दोस्त की तरह बात करो। आपकी ए आई टीम का हर राइटर, एक शब्द लिखने से पहले यही कार्ड पढ़ता है।" }
         steps:
           - { do: click, target: { text: See what your AI team is told, exact: true }, line: 0 }
           - { do: zoom, target: { text: "Brand style of Sunrise Holidays", exact: false }, scale: 1.5, line: 1 }
@@ -191,23 +198,27 @@ chapters:
       - id: suggestions
         type: motion
         motion:
-          template: quote
+          template: kinetic
           data:
-            brand: autogrowx
-            text: { en: "AI suggestion (not confirmed yet)", hi: "AI suggestion (not confirmed yet)" }
-            accent: { en: "not confirmed yet", hi: "not confirmed yet" }
-            who: { en: "Brand guidelines", hi: "Brand guidelines" }
-            role: { en: "How a section suggested by your AI is marked", hi: "AI के सुझाए हिस्से पर यही लिखा आता है" }
-            source: "AutoGrow X Brand guidelines page"
-            line: 0
+            kicker: { en: "Brand guidelines", hi: "Brand guidelines" }
+            lines:
+              - { text: { en: "Your AI can suggest a section.", hi: "आपका AI भी हिस्सा सुझा सकता है।" }, accent: { en: suggest, hi: सुझा }, line: 0 }
+              - { text: { en: "“AI suggestion (not confirmed yet)”", hi: "“AI suggestion (not confirmed yet)”" }, accent: { en: "not confirmed yet", hi: "not confirmed yet" }, line: 1 }
+              - { text: { en: "Accept it only if it sounds like you.", hi: "तभी मानिए, जब वह आप जैसा लगे।" }, accent: { en: sounds like you, hi: आप जैसा }, line: 2 }
+              - { text: { en: "Not confirmed, not followed.", hi: "पक्का नहीं, तो लागू नहीं।" }, accent: { en: not followed, hi: लागू नहीं }, line: 3 }
         say:
-          - en: Your AI team can also suggest a section, from reading your website. It arrives marked like this. AI suggestion, not confirmed yet.
-            hi: आपकी AI टीम आपकी वेबसाइट पढ़कर कोई हिस्सा ख़ुद भी सुझा सकती है। उस पर यही लिखा आता है। AI suggestion, not confirmed yet।
-            speak: { hi: "आपकी ए आई टीम आपकी वेबसाइट पढ़कर कोई हिस्सा ख़ुद भी सुझा सकती है। उस पर यही लिखा आता है। ए आई सजेशन, नॉट कन्फ़र्म्ड येट।" }
-          - en: Read the reason it gives. Accept it only if it sounds like you on your best day. Until a person confirms a section, the AI does not follow it.
-            hi: वह जो वजह देती है, उसे पढ़िए। तभी मानिए जब वह आपके सबसे अच्छे दिन जैसी लगे। जब तक कोई इंसान किसी हिस्से को पक्का नहीं करता, AI उस पर नहीं चलता।
-            speak: { hi: "वह जो वजह देती है, उसे पढ़िए। तभी मानिए जब वह आपके सबसे अच्छे दिन जैसी लगे। जब तक कोई इंसान किसी हिस्से को पक्का नहीं करता, ए आई उस पर नहीं चलता।" }
+          - en: Your AI team can also suggest a section, from reading your website.
+            hi: आपकी AI टीम आपकी वेबसाइट पढ़कर कोई हिस्सा ख़ुद भी सुझा सकती है।
+            speak: { hi: "आपकी ए आई टीम आपकी वेबसाइट पढ़कर कोई हिस्सा ख़ुद भी सुझा सकती है।" }
+          - en: It arrives marked like this. AI suggestion, not confirmed yet.
+            hi: उस पर यही लिखा आता है। AI suggestion, not confirmed yet।
+            speak: { hi: "उस पर यही लिखा आता है। ए आई सजेशन, नॉट कन्फ़र्म्ड येट।" }
+          - en: Read the reason it gives. Accept it only if it sounds like you on your best day.
+            hi: वह जो वजह देती है, उसे पढ़िए। तभी मानिए जब पढ़कर लगे, हाँ, यह तो हम ही हैं।
             say_as: { read: present }
+          - en: Until a person confirms a section, the AI does not follow it.
+            hi: जब तक कोई इंसान किसी हिस्से को पक्का नहीं करता, AI उस पर नहीं चलता।
+            speak: { hi: "जब तक कोई इंसान किसी हिस्से को पक्का नहीं करता, ए आई उस पर नहीं चलता।" }
 
   - id: apply
     title: { en: "Confirm it, then count", hi: "पक्का कीजिए, फिर गिनिए" }
@@ -219,13 +230,17 @@ chapters:
           - en: Further down, each section has its own box. Open Tone of voice.
             hi: नीचे हर हिस्से का अपना बॉक्स है। Tone of voice खोलिए।
             speak: { hi: "नीचे हर हिस्से का अपना बॉक्स है। टोन ऑफ़ वॉइस खोलिए।" }
-          - en: Write your rules in plain sentences, and paste in that post you love. Confirm the section, and the AI follows it from then on.
-            hi: अपने नियम सीधे वाक्यों में लिखिए, और अपनी पसंद की वह पोस्ट भी डाल दीजिए। हिस्सा पक्का कीजिए, तो AI तब से उसी पर चलता है।
-            speak: { hi: "अपने नियम सीधे वाक्यों में लिखिए, और अपनी पसंद की वह पोस्ट भी डाल दीजिए। हिस्सा पक्का कीजिए, तो ए आई तब से उसी पर चलता है।" }
+          - en: Write your rules in plain sentences, and paste in that post you love.
+            hi: अपने नियम सीधे वाक्यों में लिखिए, और अपनी पसंद की वह पोस्ट भी डाल दीजिए।
+          - en: Confirm the section, and the AI follows it from then on.
+            hi: Confirm section दबाइए, तो AI तब से उसी पर चलता है।
+            speak: { hi: "कन्फ़र्म सेक्शन दबाइए, तो ए आई तब से उसी पर चलता है।" }
         steps:
           - { do: scroll, target: { text: Tone of voice, exact: true } }
           - { do: click, target: { text: Tone of voice, exact: true }, line: 0 }
-          - { do: type, target: { label: Tone of voice guideline }, text: "Short, honest sentences. Name what parents worry about. Always the full price. No hype, no exclamation marks.", line: 1 }
+          - { do: zoom, target: { label: Tone of voice guideline }, scale: 1.4, line: 1 }
+          - { do: type, target: { label: Tone of voice guideline }, text: "Short, honest sentences. Name what parents worry about. Always the full price. No hype. Example: Two kids, a late start, two stops, clean washrooms. The price you see is the price you pay.", line: 1 }
+          - { do: hover, target: { role: button, name: Confirm section }, line: 2 }
       - id: next-steps
         type: motion
         motion:
@@ -237,15 +252,17 @@ chapters:
               - { x: { en: Week 1, hi: हफ़्ता 1 }, y: 6, label: { en: "6", hi: "6" } }
               - { x: { en: Week 2, hi: हफ़्ता 2 }, y: 3, label: { en: "3", hi: "3" } }
               - { x: { en: Week 3, hi: हफ़्ता 3 }, y: 1, label: { en: "1", hi: "1" } }
-            highlight: { index: 2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, line: 1 }
+            highlight: { index: 2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, line: 2 }
             source: "Example numbers"
-            line: 1
+            line: 0
         say:
-          - en: So, this week. Fill in your brand's style, and confirm Tone of voice with one real example.
-            hi: तो इस हफ़्ते। अपने ब्रांड का स्टाइल भरिए, और Tone of voice को एक असली उदाहरण के साथ पक्का कीजिए।
-            speak: { hi: "तो इस हफ़्ते। अपने ब्रांड का स्टाइल भरिए, और टोन ऑफ़ वॉइस को एक असली उदाहरण के साथ पक्का कीजिए।" }
-          - en: Then count the drafts you still have to rewrite. For example, six in ten, then three, then one. That number should keep falling.
-            hi: फिर गिनिए कि कितने ड्राफ़्ट आपको अब भी दोबारा लिखने पड़ते हैं। उदाहरण के लिए, दस में छह, फिर तीन, फिर एक। यह आँकड़ा घटता जाना चाहिए।
+          - en: So, this week, start one simple count. How many drafts do you still have to rewrite? For example, six in ten, then three, then one.
+            hi: तो इस हफ़्ते से एक सीधी-सी गिनती शुरू कीजिए। कितने ड्राफ़्ट आपको अब भी दोबारा लिखने पड़ते हैं? उदाहरण के लिए, दस में छह, फिर तीन, फिर एक।
+          - en: To push that number down, fill in your brand's style, and confirm Tone of voice with one real example.
+            hi: इस आँकड़े को घटाने के लिए, अपने ब्रांड का स्टाइल भरिए, और Tone of voice को एक असली उदाहरण के साथ पक्का कीजिए।
+            speak: { hi: "इस आँकड़े को घटाने के लिए, अपने ब्रांड का स्टाइल भरिए, और टोन ऑफ़ वॉइस को एक असली उदाहरण के साथ पक्का कीजिए।" }
+          - en: When it keeps falling, the voice is working.
+            hi: जब यह घटता जाए, तो समझिए आवाज़ काम कर रही है।
       - id: teaser
         type: motion
         motion:
@@ -258,6 +275,6 @@ chapters:
         say:
           - en: Choices, not compliments. And one real example beats ten nice adjectives.
             hi: तारीफ़ नहीं, चुनाव। और एक असली उदाहरण, दस अच्छे विशेषणों पर भारी पड़ता है।
-          - en: Next. A chatbot once invented a promise, and its company had to pay for it. So what is the one sentence your AI must never write?
-            hi: आगे। एक चैटबॉट ने एक बार अपनी तरफ़ से एक वादा गढ़ दिया, और क़ीमत उसकी कंपनी को चुकानी पड़ी। तो वह कौन-सा वाक्य है, जो आपके AI को कभी नहीं लिखना चाहिए?
-            speak: { hi: "आगे। एक चैटबॉट ने एक बार अपनी तरफ़ से एक वादा गढ़ दिया, और क़ीमत उसकी कंपनी को चुकानी पड़ी। तो वह कौन-सा वाक्य है, जो आपके ए आई को कभी नहीं लिखना चाहिए?" }
+          - en: Next. A toothpaste called itself the world's number one. Its maker had to stop the ads, and pay ten lakh rupees. So what is the one sentence your AI must never write?
+            hi: आगे। एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर वन बताया। कंपनी को विज्ञापन रोकने पड़े, और दस लाख रुपये का जुर्माना भरना पड़ा। तो वह कौन-सा वाक्य है, जो आपके AI को कभी नहीं लिखना चाहिए?
+            speak: { hi: "आगे। एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर वन बताया। कंपनी को विज्ञापन रोकने पड़े, और दस लाख रुपये का जुर्माना भरना पड़ा। तो वह कौन-सा वाक्य है, जो आपके ए आई को कभी नहीं लिखना चाहिए?" }

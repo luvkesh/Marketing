@@ -7,14 +7,14 @@ title:
 title_speak: { hi: "तथ्य बताते हैं, फ़ायदे बेचते हैं: ए आई को दोनों दीजिए" }
 summary:
   en: "In 2001 one press release said 5 GB, and also 1,000 songs in your pocket. One is a fact, the other a benefit. Learn to turn a fact into a benefit with two words, take benefits from real customers' messages, and give your AI team both: facts it may state, and benefits worth reading."
-  hi: "साल 2001 की एक ही प्रेस रिलीज़ में लिखा था 5 GB, और यह भी: 1,000 गाने आपकी जेब में। एक तथ्य है, दूसरा फ़ायदा। दो शब्दों से तथ्य को फ़ायदे में बदलना सीखिए, फ़ायदे असली ग्राहकों के संदेशों से लीजिए, और अपनी AI टीम को दोनों दीजिए: वे तथ्य जो वह कह सकती है, और वे फ़ायदे जो पढ़ने लायक़ हैं।"
+  hi: "साल 2001 की एक ही प्रेस रिलीज़ में लिखा था 5 GB, और यह भी: 1,000 गाने आपकी जेब में। एक तथ्य है, दूसरा फ़ायदा। एक शब्द से तथ्य को फ़ायदे में बदलना सीखिए, फ़ायदे असली ग्राहकों के संदेशों से लीजिए, और अपनी AI टीम को दोनों दीजिए: वे तथ्य जो वह कह सकती है, और वे फ़ायदे जो पढ़ने लायक़ हैं।"
 languages: [en, hi]
 fixture: demo-business
 music: bright
 narrator: michael
 icon: key
 sources:
-  - { title: "Apple Presents iPod: Ultra-Portable MP3 Music Player Puts 1,000 Songs in Your Pocket (Apple press release, 23 October 2001)", url: "https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/" }
+  - { title: "Apple Presents iPod: Ultra-Portable MP3 Music Player Puts 1,000 Songs in Your Pocket (Apple press release, 23 October 2001: \"stores up to 1,000 CD-quality songs on its super-thin 5 GB hard drive\", a \"6.5 ounce design that fits in your pocket\"; read 22 Dec 2026)", url: "https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/" }
   - { title: "AutoGrow X Knowledge, Facts and the AI copywriter's rules (the app's own behaviour, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
@@ -58,7 +58,7 @@ chapters:
             caption: { en: "Airport pickup included. 2 nights in a homestay. Local guide. Book now.", hi: "एयरपोर्ट पिकअप शामिल। होमस्टे में 2 रातें। लोकल गाइड। अभी बुक करें।" }
             callouts:
               - { icon: badge-check, text: { en: "Every line is a fact", hi: "हर लाइन एक तथ्य है" }, line: 0 }
-              - { icon: circle-pause, text: { en: "Not one reason to care", hi: "परवाह करने की एक भी वजह नहीं" }, accent: { en: reason to care, hi: एक भी वजह नहीं }, line: 1 }
+              - { icon: circle-pause, text: { en: "Not one reason to care", hi: "ऐसी एक भी बात नहीं, जिससे फ़र्क़ पड़े" }, accent: { en: reason to care, hi: एक भी बात नहीं }, line: 1 }
               - { icon: search, text: { en: "Or the AI guesses the rest", hi: "या बाक़ी का अंदाज़ा AI लगा लेता है" }, line: 2 }
             source: "Example draft"
         say:
@@ -66,20 +66,20 @@ chapters:
             hi: Sunrise Holidays की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है। और AI का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।
             speak: { hi: "सनराइज़ हॉलिडेज़ की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है। और ए आई का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।" }
           - en: Every line is true. And not one gives a parent a reason to care.
-            hi: हर लाइन सच है। और किसी में भी माता-पिता के लिए परवाह करने की वजह नहीं।
+            hi: हर लाइन सच है। पर एक भी ऐसी नहीं, जिससे माता-पिता को कोई फ़र्क़ पड़े।
           - en: Or worse. The AI tries to add excitement, and guesses a detail nobody confirmed. So feed it two things. Facts, and benefits.
             hi: या इससे भी बुरा। AI जोश भरने की कोशिश में ऐसी बात का अंदाज़ा लगा लेता है जो किसी ने पक्की नहीं की। इसलिए उसे दो चीज़ें दीजिए। तथ्य, और फ़ायदे।
             speak: { hi: "या इससे भी बुरा। ए आई जोश भरने की कोशिश में ऐसी बात का अंदाज़ा लगा लेता है जो किसी ने पक्की नहीं की। इसलिए उसे दो चीज़ें दीजिए। तथ्य, और फ़ायदे।" }
 
   - id: concept
-    title: { en: "The two words that sell", hi: "दो शब्द, जो बेचते हैं" }
+    title: { en: "The two words that sell", hi: "एक शब्द, जो बेचता है" }
     scenes:
       - id: so-that
         type: motion
         motion:
           template: flow
           data:
-            title: { en: "Two words turn a fact into a benefit", hi: "दो शब्द, और तथ्य बन जाता है फ़ायदा" }
+            title: { en: "Two words turn a fact into a benefit", hi: "एक शब्द, और तथ्य बन जाता है फ़ायदा" }
             steps:
               - { icon: badge-check, title: { en: "Airport pickup included", hi: "एयरपोर्ट पिकअप शामिल" }, note: { en: "A fact", hi: "तथ्य" }, line: 0 }
               - { icon: lightbulb, title: { en: "…so that…", hi: "…ताकि…" }, note: { en: "Two words", hi: "जोड़ने वाला शब्द" }, line: 0 }
@@ -180,12 +180,16 @@ chapters:
             hi: AutoGrow X में आपके तथ्यों का अपना ठिकाना है। Knowledge, फिर Facts। आपके कारोबार के जाँचे हुए तथ्य। और AI सिर्फ़ पक्के किए हुए तथ्य ही लेता है।
             speak: { hi: "ऑटोग्रो एक्स में आपके तथ्यों का अपना ठिकाना है। नॉलेज, फिर फ़ैक्ट्स। आपके कारोबार के जाँचे हुए तथ्य। और ए आई सिर्फ़ पक्के किए हुए तथ्य ही लेता है।" }
           - en: Sunrise has confirmed four. Airport pickup. The Munnar stay. The price promise. Each with its source, so the next person can check it too.
-            hi: Sunrise ने चार तथ्य पक्के किए हैं। एयरपोर्ट पिकअप। मुन्नार का ठहराव। दाम का वादा। हर एक अपने स्रोत के साथ, ताकि अगला व्यक्ति भी उसे जाँच सके।
-            speak: { hi: "सनराइज़ ने चार तथ्य पक्के किए हैं। एयरपोर्ट पिकअप। मुन्नार का ठहराव। दाम का वादा। हर एक अपने स्रोत के साथ, ताकि अगला व्यक्ति भी उसे जाँच सके।" }
+            hi: Sunrise ने चार तथ्य पक्के किए हैं। एयरपोर्ट पिकअप। मुन्नार का स्टे। दाम का वादा। हर एक अपने स्रोत के साथ, ताकि कोई और भी उसे जाँच सके।
+            speak: { hi: "सनराइज़ ने चार तथ्य पक्के किए हैं। एयरपोर्ट पिकअप। मुन्नार का स्टे। दाम का वादा। हर एक अपने स्रोत के साथ, ताकि कोई और भी उसे जाँच सके।" }
         steps:
           - { do: ring, target: { text: "The AI uses only confirmed ones", exact: false }, line: 0 }
+          - { do: zoom, target: { text: airport_pickup, exact: true }, scale: 1.6, line: 1 }
           - { do: ring, target: { text: airport_pickup, exact: true }, line: 1 }
-          - { do: ring, target: { text: "Source: Kerala package terms 2027", exact: true }, line: 1 }
+          - { do: ring, target: { text: kerala_stay, exact: true }, line: 1 }
+          - { do: ring, target: { text: price_promise, exact: true }, line: 1 }
+          # The whole cell, value and source: a ring on the small source line alone cuts through the value.
+          - { do: ring, target: { css: 'tr:has-text("airport_pickup") td:nth-child(2)' }, line: 1 }
 
   - id: evaluate
     title: { en: "What the AI may state", hi: "AI क्या कह सकता है" }
@@ -210,13 +214,14 @@ chapters:
             say_as: { read: present }
             hi: बैकग्राउंड के लिए वह आपके ब्रोशर और दस्तावेज़ पढ़ सकता है। पर उसे साफ़ कहा गया है कि दाम या वादा वहाँ से कभी न ले।
           - en: And if a detail is missing, it is told to write around it and say so. Not to guess.
-            hi: और अगर कोई बात मौजूद नहीं है, तो उसे कहा गया है कि उसके बिना लिखे और यह बता दे। अंदाज़ा न लगाए।
+            hi: और अगर कोई जानकारी नहीं है, तो उसे कहा गया है कि उसके बिना ही लिखे, और यह बता भी दे। अंदाज़ा न लगाए।
       - id: add-fact
         type: app
         caption: { en: "Confirm a fact", hi: "Confirm a fact" }
         say:
-          - en: So when a fact is missing, add it here. A short name, and its value.
-            hi: तो जब कोई तथ्य मौजूद न हो, उसे यहाँ जोड़िए। एक छोटा नाम, और उसकी वैल्यू।
+          - en: So when a fact is missing, add it here, under Confirm a fact. Give it a short name, and its value.
+            hi: तो जब कोई तथ्य छूट गया हो, उसे यहाँ जोड़िए, Confirm a fact के नीचे। उसे एक छोटा नाम दीजिए, और उसकी वैल्यू।
+            speak: { hi: "तो जब कोई तथ्य छूट गया हो, उसे यहाँ जोड़िए, कन्फ़र्म अ फ़ैक्ट के नीचे। उसे एक छोटा नाम दीजिए, और उसकी वैल्यू।" }
           - en: Then where it is documented. Confirm it, and from then on your AI team has it.
             hi: फिर यह कि वह कहाँ दर्ज है। उसे पक्का कीजिए, और उसके बाद से वह आपकी AI टीम के पास है।
             speak: { hi: "फिर यह कि वह कहाँ दर्ज है। उसे पक्का कीजिए, और उसके बाद से वह आपकी ए आई टीम के पास है।" }
@@ -224,6 +229,7 @@ chapters:
             hi: हर तथ्य के साथ उसका वर्ज़न दिखता है, और वह दिन जब उसे पक्का किया गया। और जो तथ्य AI सिर्फ़ सुझाता है, वह किसी इंसान की हाँ का इंतज़ार करता है।
             speak: { hi: "हर तथ्य के साथ उसका वर्ज़न दिखता है, और वह दिन जब उसे पक्का किया गया। और जो तथ्य ए आई सिर्फ़ सुझाता है, वह किसी इंसान की हाँ का इंतज़ार करता है।" }
         steps:
+          - { do: zoom, target: { label: Short name }, scale: 1.8, line: 0 }
           - { do: type, target: { label: Short name }, text: kerala_guide, line: 0 }
           - { do: type, target: { label: Value }, text: "A local guide on every Kerala trip", line: 0 }
           - { do: type, target: { label: Source (optional) }, text: "Kerala package terms 2027", line: 1 }
@@ -243,7 +249,7 @@ chapters:
               line: 0
             right:
               label: { en: Once for benefits, hi: एक बार फ़ायदों के लिए }
-              text: { en: "Would a tired parent care about this line?", hi: "क्या किसी थके हुए माता-पिता को इस लाइन से फ़र्क़ पड़ेगा?" }
+              text: { en: "Would a tired parent care about this line?", hi: "क्या थके हुए माता-पिता को इस लाइन से कोई फ़र्क़ पड़ेगा?" }
               note: { en: "If not, add a “so that”", hi: "नहीं, तो एक “ताकि” जोड़िए" }
               line: 1
             verdict: { text: { en: "True first. Then worth wanting.", hi: "पहले सच। फिर चाहने लायक़।" }, line: 1 }
@@ -253,7 +259,7 @@ chapters:
             say_as: { read: present }
             hi: जब ड्राफ़्ट लौटकर आए, उसे दो बार पढ़िए। एक बार तथ्यों के लिए। क्या हर बात आपकी पक्की की हुई है? दाम ग़लत हो, तो सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए। वरना अगली पोस्ट वही ग़लती दोहराएगी।
           - en: And once for benefits. Would a tired parent care about this line? If not, add a so that.
-            hi: और एक बार फ़ायदों के लिए। क्या किसी थके हुए माता-पिता को इस लाइन से फ़र्क़ पड़ेगा? नहीं, तो एक “ताकि” जोड़िए।
+            hi: और एक बार फ़ायदों के लिए। क्या थके हुए माता-पिता को इस लाइन से कोई फ़र्क़ पड़ेगा? नहीं, तो एक “ताकि” जोड़िए।
 
   - id: apply
     title: { en: "Five facts, three benefits", hi: "पाँच तथ्य, तीन फ़ायदे" }

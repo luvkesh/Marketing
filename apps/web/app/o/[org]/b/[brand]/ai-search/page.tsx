@@ -105,7 +105,11 @@ export default async function AiSearch({
         <div className="ais-hero">
           <div className="ais-score">
             {latest === null ? (
-              <EmptyState title="No check yet">Add the questions your customers ask, then press Check now.</EmptyState>
+              <EmptyState title="No check yet">
+                {anyConnected
+                  ? "Add the questions your customers ask, then press Check now."
+                  : "Add the questions your customers ask, then press Try with test data to see how a check works."}
+              </EmptyState>
             ) : (
               <>
                 <div className="ais-ring">

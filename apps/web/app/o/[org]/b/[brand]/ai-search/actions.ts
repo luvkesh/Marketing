@@ -24,7 +24,7 @@ export async function addQuestion(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
-  return { ok: "Question added. It is asked at the next check." };
+  return { ok: "Question added. Every check from now on asks it." };
 }
 
 /** Pauses a question or asks it again. */

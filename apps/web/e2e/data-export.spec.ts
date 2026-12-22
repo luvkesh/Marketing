@@ -26,7 +26,7 @@ test("data export: an owner confirms a second factor, the export is made, and do
   // Asking needs a recent sign-in with a second factor; nothing is queued without one.
   const card = page.getByRole("region", { name: "New export" });
   await card.getByRole("button", { name: "Export all data" }).click();
-  await expect(card.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
+  await expect(card.getByText("Confirm it's you with your sign-in code, then press “Export all data” again. Nothing was changed.")).toBeVisible();
   await expect(page.getByText("No exports yet.")).toBeVisible();
   await card.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("123456");
@@ -79,7 +79,7 @@ test("deletion: an owner schedules it after a second factor, everyone is told, a
   // Then a recent second factor; nothing happens without one.
   await card.getByLabel(/Type the organization's name/).fill("sunset co");
   await card.getByRole("button", { name: "Delete organization" }).click();
-  await expect(card.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
+  await expect(card.getByText("Confirm it's you with your sign-in code, then press “Delete organization” again. Nothing was changed.")).toBeVisible();
   await expect(banner).toHaveCount(0);
   await card.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("123456");

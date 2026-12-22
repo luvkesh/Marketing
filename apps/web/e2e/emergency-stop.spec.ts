@@ -12,7 +12,7 @@ test("emergency stop: one page pauses the whole organization after a second fact
   const stop = page.getByRole("region", { name: "Stop everything" });
   await stop.getByLabel("What is going wrong?").fill("Agent posting the wrong prices");
   await stop.getByRole("button", { name: "Stop everything" }).click();
-  await expect(stop.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
+  await expect(stop.getByText("Confirm it's you with your sign-in code, then press “Stop everything” again. Nothing was changed.")).toBeVisible();
   await stop.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("135790");
   await page.getByRole("button", { name: "Confirm" }).click();

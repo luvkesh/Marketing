@@ -14,7 +14,7 @@ test("spend limits: raising one needs a second factor, lowering does not", async
   await daily.getByLabel("Limit (USD)").fill("30.00");
   await daily.getByLabel("Reason").fill("Launch week");
   await daily.getByRole("button", { name: "Save limit" }).click();
-  await expect(daily.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
+  await expect(daily.getByText("Confirm it's you with your sign-in code, then press “Save limit” again. Nothing was changed.")).toBeVisible();
   await expect(limits.getByText("$0.00 of $25.00 (platform default)")).toBeVisible();
 
   await daily.getByRole("link", { name: "Confirm it's you" }).click();

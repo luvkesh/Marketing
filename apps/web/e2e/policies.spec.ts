@@ -37,7 +37,7 @@ test("policy rules: a rule on trial run only records, enforced it blocks, and ea
 
   // A new version needs a recent second factor.
   await review.getByRole("button", { name: "Save rule" }).click();
-  await expect(review.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
+  await expect(review.getByText("Confirm it's you with your sign-in code, then press “Save rule” again. Nothing was changed.")).toBeVisible();
   await review.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("135790");
   await page.getByRole("button", { name: "Confirm" }).click();

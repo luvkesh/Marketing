@@ -2,11 +2,11 @@
 
 import { Button, InlineAlert, StepBar } from "@mos/ui";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useRef, useTransition, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
 import type { FormState } from "@/lib/form";
 import { fieldsOf } from "@/lib/form-fields";
-import { stepUpHref } from "@/lib/step-up";
+import { stepUpHref, stepUpMessage, withKept } from "@/lib/step-up";
 
 import { CopyField } from "./copy-field";
 
@@ -36,6 +36,7 @@ export function ActionForm({
   also,
   wrapLabel = false,
   submitAriaLabel,
+  keepOnStepUp = [],
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -59,6 +60,12 @@ export function ActionForm({
   wrapLabel?: boolean;
   /** The submit button's name for screen readers when its short label needs context ("Connect" → "Connect Instagram"). */
   submitAriaLabel?: string;
+  /**
+   * Fields whose typed values go into the address when the person leaves to confirm it's them,
+   * so the page can fill them in again (it reads them from its query). Only for short, harmless
+   * text, such as the emergency stop's reason.
+   */
+  keepOnStepUp?: readonly string[];
 }) {
   const wrap = wrapLabel ? "h-auto min-h-10 max-w-full whitespace-normal py-2" : undefined;
   const [state, formAction, pending] = useActionState(action, {});
@@ -68,6 +75,8 @@ export function ActionForm({
   const search = useSearchParams().toString();
   // After signing in again the person returns to this exact page, query included.
   const here = search ? `${pathname}?${search}` : pathname;
+  // What was sent last, for `keepOnStepUp`.
+  const [sent, setSent] = useState<FormData | null>(null);
   const succeeded = useRef(onSuccess);
   useEffect(() => {
     succeeded.current = onSuccess;
@@ -88,6 +97,7 @@ export function ActionForm({
         event.preventDefault();
         // The button pressed adds its own name and value (one of `also`).
         const data = fieldsOf(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+        if (keepOnStepUp.length) setSent(data);
         startTransition(() => formAction(data));
       }}
       className={className ?? (lone ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-4")}
@@ -103,8 +113,8 @@ export function ActionForm({
       ) : (
         <>
           {state.stepUp ? (
-            <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
-              <a className="font-medium underline" href={stepUpHref(here, state.stepUp.maxAge)}>
+            <InlineAlert tone="warning" title={stepUpMessage(submitLabel)}>
+              <a className="font-medium underline" href={stepUpHref(withKept(here, sent, keepOnStepUp), state.stepUp.maxAge)}>
                 Confirm it&apos;s you
               </a>
             </InlineAlert>

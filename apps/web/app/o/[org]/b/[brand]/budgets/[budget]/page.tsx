@@ -1,5 +1,6 @@
 import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { BudgetPace } from "@/components/budget-pace";
 import { ActionForm } from "@/components/action-form";
@@ -58,6 +59,9 @@ export default async function BudgetDetail({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => data(r, base)),
   ]);
+  // Budgets belong to the organization; one of another brand opens in its own brand's pages
+  // (frame, time zone, campaign and ad-account names). Org-wide ones (no brand) open anywhere.
+  if (b.brand_id && b.brand_id !== brand) redirect(`/o/${org}/b/${b.brand_id}/budgets/${id}`);
   const [spend, accounts, stops] = await Promise.all([
     b.current
       ? client

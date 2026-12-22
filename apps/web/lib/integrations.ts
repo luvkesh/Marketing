@@ -188,6 +188,11 @@ export function syncSummary(
     if (!run.created) return "Already synced: the platform returned exactly the same comments as last time.";
     return `Synced: read ${plural(run.comments_new ?? 0, "new comment", "new comments")} into Community.`;
   }
+  if (resource === "message_templates") {
+    // Templates and Meta's review are kept on the WhatsApp page, not as numbers.
+    if (!run.created) return "Already synced: WhatsApp returned the same templates and reviews as last time.";
+    return "Synced: read the templates and Meta's review from WhatsApp.";
+  }
   if (!run.created) return "Already synced: the platform returned exactly the same numbers as last time.";
   // Messages (WhatsApp) and reviews are kept in the Inbox, not as numbers: say how many came in.
   const kept: string[] = [];

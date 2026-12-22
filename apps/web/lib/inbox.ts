@@ -150,3 +150,30 @@ export function splitLong(text: string, chars = 600, lines = 6): { head: string;
   if (space > cut * 0.6) cut = space;
   return { head: text.slice(0, cut).trimEnd(), rest: text.slice(cut).trimStart() };
 }
+
+/** The body to print under a title: nothing when it only repeats the title (a community
+ * thread whose text is its title, or starts with it and adds nothing). */
+export function bodyAfterTitle(title: string | null | undefined, text: string): string {
+  if (!title) return text;
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim().replace(/[.…!?\s]+$/, "").toLowerCase();
+  const t = norm(title);
+  const b = norm(text);
+  if (!b || b === t) return "";
+  return text;
+}
+
+/** A reply's own words and why it was not sent, when the newest reply (replies come newest
+ * first) failed. The inbox shows the reason and puts the words back in the box. */
+export function lastNotSent(
+  replies: readonly { status: string; text: string; reason?: string | null }[],
+): { text: string; reason: string | null } | null {
+  const newest = replies[0];
+  if (!newest || newest.status !== "failed") return null;
+  return { text: newest.text, reason: newest.reason?.trim() || null };
+}
+
+/** Why a rule sent the item to a person, only while it still needs one: an item put back to
+ * new keeps its old reason in the API but is badged New, so the line would contradict it. */
+export function personReason(urgency: string, why: string | null | undefined): string | null {
+  return urgency === "needs_person" && why ? whyText(why) : null;
+}

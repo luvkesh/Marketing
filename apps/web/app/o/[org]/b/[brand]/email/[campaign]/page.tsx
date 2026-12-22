@@ -79,7 +79,8 @@ function Numbers({ found, when }: { found: CampaignNumbers; when: (iso: string) 
       </dl>
       <Disclosure label="How these are worked out" openLabel="Hide how these are worked out">
         <p className="text-[12px] text-fg-muted">
-          Shares of the emails the provider accepted (marked as spam: of those delivered). Opens and clicks are not
+          Shares of the emails the provider accepted (marked as spam: of those delivered). Marked as spam shows one more
+          decimal because mailbox providers act on rates as small as 0.1%. Opens and clicks are not
           measured: the emails carry no hidden tracking image or tracked links.
           {run ? ` From the provider's report read ${when(run.started_at)}, stored unchanged.` : ""}
         </p>
@@ -224,7 +225,7 @@ export default async function CampaignPage({
           </span>
           {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated provider, sample contacts</Badge> : null}
         </div>
-        {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : "success"} title={done} /> : null}
+        {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : doneParam === "finished" ? "info" : "success"} title={done} /> : null}
         {row.reason ? <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} /> : null}
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_1fr]">
           <dt className="text-fg-muted">Email</dt>
@@ -325,8 +326,8 @@ export default async function CampaignPage({
             >
               <Field
                 id="send_local"
-                label={`Send at (${zoneLabel(timeZone)}, optional)`}
-                hint="Leave empty to send now. A set time is 10 minutes to 60 days ahead."
+                label="Send at (optional)"
+                hint={`In ${zoneLabel(timeZone)}. Leave empty to send now. A set time is 10 minutes to 60 days ahead.`}
               >
                 <Input id="send_local" name="send_local" type="datetime-local" />
               </Field>
@@ -350,7 +351,7 @@ export default async function CampaignPage({
           >
             <p className="text-[13px] text-fg-muted">
               {draft
-                ? "Nothing has gone: the draft is marked cancelled and can no longer be sent."
+                ? "Cancelling marks the draft cancelled: nothing has gone, and it can no longer be sent."
                 : scheduled
                   ? "Nothing has gone yet: cancelling stops it before its time."
                   : "Recipients not reached yet are skipped. What went cannot be called back."}

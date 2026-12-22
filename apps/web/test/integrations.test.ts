@@ -48,6 +48,10 @@ describe("integrations helpers", () => {
 
   it("summarises sync runs", () => {
     expect(syncSummary({ created: true, written: 300, unchanged: 0 })).toBe("Synced: stored 300 new or changed numbers.");
+    expect(syncSummary({ created: true, written: 0, unchanged: 0 }, "message_templates")).toBe(
+      "Synced: read the templates and Meta's review from WhatsApp.",
+    );
+    expect(syncSummary({ created: false, written: 0, unchanged: 0 }, "message_templates")).toMatch(/same templates/);
     expect(syncSummary({ created: true, written: 1, unchanged: 1200 })).toBe(
       "Synced: stored 1 new or changed number; 1,200 numbers were unchanged.",
     );

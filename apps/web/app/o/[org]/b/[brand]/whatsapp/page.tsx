@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
 import {
   broadcastLabel,
@@ -36,7 +36,7 @@ export default async function WhatsApp({
 }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
+  const when = (iso: string) => inZone(iso, zone);
   const { adaptation: chosen } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/whatsapp`);

@@ -159,6 +159,9 @@ describe("campaign send and cancel", () => {
     expect(campaignDone("approval", 4, row("awaiting_approval"), now)).toMatch(/^Waiting for approval/);
     expect(campaignDone("approval", 4, row("queued"), now)).toBeNull();
     expect(campaignDone("cancelled", 4, row("cancelled"), now)).toMatch(/^Cancelled/);
+    // A cancel that came too late says so while the campaign stays finished.
+    expect(campaignDone("finished", 4, row("sent", null, 1), now)).toMatch(/had already finished/);
+    expect(campaignDone("finished", 4, row("sending", null, 1), now)).toBeNull();
   });
 
   it("shows a provider count as not reported until the provider reports", () => {

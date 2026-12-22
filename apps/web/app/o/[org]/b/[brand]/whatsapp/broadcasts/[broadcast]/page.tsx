@@ -12,6 +12,7 @@ import { inZone } from "@/lib/publishing";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import { formatMinor } from "@/lib/money";
 import {
+  broadcastDone,
   broadcastStatus,
   costLine,
   countedNote,
@@ -41,10 +42,13 @@ const SENT: Record<string, string> = {
 /** One broadcast: whom it reaches, what it may cost, what became of each message and what Meta charged. */
 export default async function BroadcastPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ org: string; brand: string; broadcast: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand, broadcast } = await params;
+  const doneParam = (await searchParams).done;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string | null | undefined) => (iso ? inZone(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
@@ -79,6 +83,7 @@ export default async function BroadcastPage({
   const status = broadcastStatus(row.status);
   const flying = IN_FLIGHT.has(row.status);
   const draft = row.status === "draft";
+  const done = broadcastDone(doneParam, row.status);
   const parts = deliveryParts(row.counts, row.delivery);
   return (
     <>
@@ -99,6 +104,7 @@ export default async function BroadcastPage({
             </>
           ) : null}
         </div>
+        {done ? <InlineAlert tone={done.tone} title={done.text} /> : null}
         {row.reason ? (
           <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} />
         ) : row.status === "awaiting_approval" ? (
@@ -231,7 +237,7 @@ export default async function BroadcastPage({
           >
             <p className="text-[13px] text-fg-muted">
               {draft
-                ? "Nothing has gone: the draft is marked cancelled and can no longer be sent."
+                ? "Cancelling marks the draft cancelled: nothing has gone, and it can no longer be sent."
                 : "People not reached yet are skipped. What went cannot be called back."}
             </p>
           </ActionForm>

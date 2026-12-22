@@ -6,9 +6,10 @@ title:
   hi: "AI के एक शब्द लिखने से पहले, अपने लैंडिंग पेज को एक काम दीजिए"
 title_speak: { hi: "ए आई के एक शब्द लिखने से पहले, अपने लैंडिंग पेज को एक काम दीजिए" }
 summary:
-  en: "One campaign changed the picture and the button on a single sign-up page, and got 40.6% more sign-ups from the same visitors. It could tell because the page had one job and one number. Learn the four parts of a landing page's job (who arrives, what they must believe, one action, one number), write them on the calendar entry your AI team works from in AutoGrow X, and see where a live page is tested against a new version."
-  hi: "एक चुनाव अभियान ने साइन-अप के एक ही पेज पर तस्वीर और बटन बदले, और उन्हीं विज़िटरों से 40.6% ज़्यादा साइन-अप पाए। यह इसलिए पता चला कि पेज का एक ही काम था और एक ही आँकड़ा। लैंडिंग पेज के काम के चार हिस्से सीखिए (कौन आता है, उसे किस बात का भरोसा हो, एक क़दम, एक आँकड़ा), इन्हें AutoGrow X में उस कैलेंडर एंट्री पर लिखिए जिससे आपकी AI टीम काम करती है, और देखिए कि लाइव पेज को नए वर्शन के सामने कहाँ परखा जाता है।"
+  en: "One campaign changed the picture and the button on a sign-up page, and got 40.6% more sign-ups from the same visitors. Learn the four parts of a landing page's job (who arrives, what they must believe, one action, one number), and write them where your AI team works from in AutoGrow X."
+  hi: "एक चुनाव अभियान ने साइन-अप पेज पर तस्वीर और बटन बदले, और उन्हीं विज़िटरों से 40.6% ज़्यादा साइन-अप पाए। लैंडिंग पेज के काम के चार हिस्से सीखिए (कौन आता है, उसे किस बात का भरोसा हो, एक क़दम, एक आँकड़ा), और इन्हें AutoGrow X में वहाँ लिखिए जहाँ से आपकी AI टीम काम करती है।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-landing-goal
 music: bright
 narrator: fenrir
@@ -42,7 +43,7 @@ chapters:
             hi: बराक ओबामा के दो हज़ार आठ के चुनाव अभियान के पास एक ऐसा पेज था जिसका बस एक काम था। हर विज़िटर से साइन-अप करवाना।
             speak: { en: "[Barack](/bəɹˈɑːk/) Obama's two thousand eight campaign had a page with one job. Get each visitor to sign up." }
           - en: The team tested a new picture and a new button on it. Same visitors. Sign-ups rose from about eight in a hundred to almost twelve. That is forty point six percent more!
-            hi: टीम ने उस पर एक नई तस्वीर और एक नया बटन आज़माया। विज़िटर वही थे। साइन-अप सौ में क़रीब आठ से बढ़कर लगभग बारह हो गए। यानी चालीस दशमलव छह प्रतिशत ज़्यादा!
+            hi: टीम ने उस पर एक नई तस्वीर और एक नया बटन आज़माया। विज़िटर वही थे। साइन-अप सौ में क़रीब आठ से बढ़कर लगभग बारह हो गए। यानी चालीस पॉइंट छह प्रतिशत ज़्यादा!
       - id: opportunity
         type: motion
         motion:
@@ -104,7 +105,7 @@ chapters:
           - en: A home page is built for everyone. Every trip, the team, the blog. Many doors, and no clear way forward.
             hi: होम पेज सबके लिए बनता है। हर ट्रिप, टीम, ब्लॉग। दरवाज़े बहुत, पर आगे का रास्ता साफ़ नहीं।
           - en: A landing page is built for one visitor. The parent who tapped on Munnar sees Munnar, the promise that made them tap, and one thing to do next.
-            hi: लैंडिंग पेज एक ही विज़िटर के लिए बनता है। जिस माता-पिता ने मुन्नार पर टैप किया, उसे मुन्नार दिखता है, वही वादा जिसने टैप करवाया, और आगे करने को एक ही काम।
+            hi: लैंडिंग पेज एक ही विज़िटर के लिए बनता है। जिन माता-पिता ने मुन्नार पर टैप किया, उन्हें मुन्नार दिखता है, वही वादा जिसने टैप करवाया, और आगे करने को एक ही काम।
           - en: One page, one job. AI can write that page in minutes. But it cannot guess the job. That part is yours.
             hi: एक पेज, एक काम। AI वह पेज मिनटों में लिख सकता है। पर काम क्या है, यह वह नहीं भाँप सकता। यह हिस्सा आपका है।
             speak: { hi: "एक पेज, एक काम। ए आई वह पेज मिनटों में लिख सकता है। पर काम क्या है, यह वह नहीं भाँप सकता। यह हिस्सा आपका है।" }
@@ -244,10 +245,13 @@ chapters:
           - en: One job means one clear winner. Google Analytics counts, the app works out the result, and nobody's taste decides.
             hi: काम एक, तो विजेता भी साफ़। गिनती गूगल एनालिटिक्स करता है, नतीजा ऐप निकालता है, और किसी की पसंद फ़ैसला नहीं करती।
         steps:
+          - { do: zoom, target: { text: "Pit a new version of a page against the one you have" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Pit a new version of a page against the one you have" }, line: 0 }
+          - { do: zoom, target: { css: "#pt-name" }, scale: 1.4, line: 1 }
           - { do: type, target: { css: "#pt-name" }, text: "Price promise in the headline", line: 1 }
           - { do: type, target: { css: "#pt-hypothesis" }, text: "A headline that repeats “one clear price” brings more enquiries than “Welcome to Sunrise Holidays”.", line: 1 }
           - { do: click, target: { text: "How a page test works" }, line: 2 }
+          - { do: zoom, target: { text: "Google Analytics counts sessions and key events per page." }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "Google Analytics counts sessions and key events per page." }, line: 2 }
       - id: next
         type: motion

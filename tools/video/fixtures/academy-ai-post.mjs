@@ -2,7 +2,7 @@
  * For the Academy lesson on headlines (07.01): the demo business with a goal, three posts on
  * the calendar, and one of them already written by the AI team and waiting for the owner's
  * approval, so the Studio has a real headline to judge. Priya (a marketer) asks for the post
- * with a vague line; the owner approves the brief; the e2e helper then writes the post as the
+ * (under "Or make a post already on your calendar") with a vague line; the owner approves the brief; the e2e helper then writes the post as the
  * AI team would, with a scripted copywriter and QA team (FORMAT.md, "Fixtures": test data
  * only, said to be a demo answer in the film). Everything else goes through the app's own
  * screens.
@@ -56,11 +56,19 @@ export async function fixture(ctx) {
   const writer = await joinAsMarketer(ctx, base, WRITER_EMAIL);
 
   await writer.goto(`${base}/studio`);
-  const which = writer.getByLabel("Which post");
+  // The posts already on the calendar sit under their own heading in "Make something".
+  const planned = writer.getByTestId("from-calendar");
+  const which = planned.getByLabel("Which post");
+  const opener = planned.getByRole("button", { name: "Or make a post already on your calendar" });
+  // A press before the page is ready does nothing, so press until the list shows.
+  for (let i = 0; i < 20 && !(await which.isVisible()); i += 1) {
+    if (await opener.count()) await opener.click();
+    await writer.waitForTimeout(500);
+  }
   const option = (await which.locator("option").allInnerTexts()).find((t) => t.includes(ASKED));
   await which.selectOption({ label: option });
-  await writer.getByLabel("Anything to say (optional)").fill(SAID);
-  await writer.getByRole("button", { name: "Make it for me" }).click();
+  await planned.getByLabel("Anything to say (optional)").fill(SAID);
+  await planned.getByRole("button", { name: "Make it for me" }).click();
   await writer.getByText("Your AI team drafted the brief and sent it for approval.", { exact: false }).waitFor();
 
   await page.goto(`${base}/studio`);

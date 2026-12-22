@@ -190,3 +190,42 @@ async def test_usage_stays_in_its_organization_and_brands(
         assert r.status_code == 404, r.text
         r = await client.get(f"{org.base}/budgets/{b.id}/{path}", headers=auth(other))
         assert r.status_code in (403, 404), r.text
+
+
+async def test_money_set_aside_at_launch_is_not_forecast_as_a_daily_rate(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    today = usage.today("Asia/Kolkata", datetime.now(UTC))
+    b = await budget(
+        test_db,
+        org,
+        period="total",
+        starts_on=today,
+        ends_on=today + timedelta(days=29),
+        limit_minor=100_000,
+    )
+    # A campaign launched today for all 30 days: the most it can spend is held at once.
+    month = spend(first=today, days=30, total=60_000, per_day=2_000)
+    await submit(test_db, org, ads(org, "launch", month))
+    shown = await get(client, org, f"/budgets/{b.id}")
+    assert shown["current"]["used_minor"] == 60_000
+    pace = shown["pace"]
+    assert (pace["status"], pace["days_elapsed"], pace["threshold"]) == ("on_track", 1, 50)
+    # It used to say "spent by tomorrow": 60,000 read as one day's spending.
+    assert (pace["daily_rate_minor"], pace["runs_out_on"]) == (None, None)
+    assert pace["projected_used_minor"] == 60_000
+
+    # A cost of today alone is gone today: only that is carried forward, 1,000 a day.
+    one_day = spend(first=today, days=1, total=1_000)
+    await submit(
+        test_db, org, ads(org, "today", one_day, payload={"campaign_ref": "c-2", "spend": one_day})
+    )
+    pace = (await get(client, org, f"/budgets/{b.id}"))["pace"]
+    assert (pace["status"], pace["daily_rate_minor"], pace["runs_out_on"]) == (
+        "on_track",
+        1_000,
+        None,
+    )
+    assert pace["projected_used_minor"] == 60_000 + 30_000
+    listed = await get(client, org, f"/budgets?brand_id={org.brand_id}")
+    assert listed[0]["pace"] == pace

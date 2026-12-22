@@ -6,7 +6,7 @@ title:
   hi: "कौन लिखे, कौन जाँचे, कौन मंज़ूर करे: आपके लोग और AI टीम"
 summary:
   en: "A bank more than 230 years old fell because one trader held both sides of the work. How to split making, checking and deciding in a small team with an AI team beside it, the roles AutoGrow X gives each person, and what the app does when the writer and the approver are the same person."
-  hi: "230 साल से ज़्यादा पुराना एक बैंक इसलिए डूबा कि काम के दोनों सिरे एक ही ट्रेडर के हाथ में थे। छोटी टीम और उसके साथ AI टीम में बनाना, जाँचना और फ़ैसला करना कैसे बाँटें, AutoGrow X हर व्यक्ति को कौन-सी भूमिका देता है, और जब लिखने वाला और मंज़ूर करने वाला एक ही हो, तब ऐप क्या करता है।"
+  hi: "230 साल से ज़्यादा पुराना एक बैंक इसलिए डूबा कि काम के दोनों सिरे एक ही ट्रेडर के हाथ में थे। छोटी टीम और उसके साथ AI टीम में बनाना, जाँचना और फ़ैसला करना कैसे बाँटें, AutoGrow X हर व्यक्ति को कौन-सा रोल देता है, और जब लिखने वाला और मंज़ूर करने वाला एक ही हो, तब ऐप क्या करता है।"
 languages: [en, hi]
 fixture: academy-team-roles
 music: upbeat
@@ -30,31 +30,43 @@ chapters:
             lines:
               - { text: { en: "A bank, more than 230 years old.", hi: "एक बैंक, 230 साल से ज़्यादा पुराना।" }, line: 0 }
               - { text: { en: "£927 million lost.", hi: "92.7 करोड़ पाउंड डूबे।" }, accent: { en: "£927 million", hi: "92.7 करोड़ पाउंड" }, line: 1 }
-              - { text: { en: "One trader held both sides.", hi: "एक ट्रेडर, दोनों तरफ़।" }, small: true, line: 1 }
+              - { text: { en: "One trader held both sides.", hi: "एक ट्रेडर, दोनों तरफ़।" }, small: true, line: 2 }
         say:
           - en: February, nineteen ninety five. Barings, a bank with more than two hundred and thirty years behind it, collapses.
             hi: फ़रवरी, उन्नीस सौ पचानवे। बेरिंग्स, दो सौ तीस साल से ज़्यादा पुराना एक बैंक, ढह जाता है।
-          - en: The losses, nine hundred and twenty seven million pounds. And at the centre, one trader, who controlled both sides of the trading operation.
-            hi: नुक़सान, बानवे करोड़ सत्तर लाख पाउंड। और बीच में एक ट्रेडर, जिसके हाथ में सौदों के दोनों सिरे थे।
+          - en: The losses, nine hundred and twenty seven million pounds.
+            hi: नुक़सान, बानवे करोड़ सत्तर लाख पाउंड।
+          - en: And at the centre, one trader, who controlled both sides of the trading operation.
+            hi: और बीच में एक ट्रेडर, जिसके हाथ में सौदों के दोनों सिरे थे।
       - id: barings
         type: motion
         motion:
           template: stat
           data:
             kicker: { en: "Barings · 1995", hi: "बेरिंग्स · 1995" }
-            title: { en: "The price of one pair of hands", hi: "एक ही जोड़ी हाथों की क़ीमत" }
+            title: { en: "The price of one pair of hands", hi: "सब कुछ एक ही हाथ में: उसकी क़ीमत" }
             prefix: { en: "£", hi: "£" }
             value: 927
             suffix: { en: " million", hi: " मिलियन" }
-            label: { en: "lost by a bank more than 230 years old: “a lack of separation”", hi: "डूबे, 230 साल से ज़्यादा पुराने बैंक के: काम का बँटवारा नहीं था" }
+            label: { en: "lost by a bank more than 230 years old: “a lack of separation”", hi: "यानी 92.7 करोड़ पाउंड। 230 साल से ज़्यादा पुराना बैंक डूब गया: काम का बँटवारा नहीं था" }
             accent: { en: "a lack of separation", hi: "काम का बँटवारा नहीं था" }
             line: 0
             source: "Reserve Bank of Australia Bulletin, November 1995"
         say:
           - en: A central bank's study of the collapse named the fault plainly. A lack of separation.
-            hi: इस बैंक के डूबने पर एक केंद्रीय बैंक के अध्ययन ने ग़लती साफ़ शब्दों में बताई। काम का बँटवारा नहीं था।
+            hi: इस बैंक के डूबने पर एक केंद्रीय बैंक की रिपोर्ट ने ग़लती साफ़ शब्दों में बताई। काम का बँटवारा नहीं था।
           - en: One person made the deals, and also controlled the side that should have checked him.
             hi: सौदे करने वाला ही उस हिस्से को भी चला रहा था, जिसे उस पर नज़र रखनी थी।
+      - id: oldest-rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "The oldest rule in business", hi: "कारोबार का सबसे पुराना नियम" }
+            lines:
+              - { text: { en: "Whoever makes it", hi: "जो बनाता है," }, line: 0 }
+              - { text: { en: "never gives the final yes.", hi: "आख़िरी हाँ वह कभी नहीं देता।" }, accent: { en: final yes, hi: आख़िरी हाँ }, line: 0 }
+        say:
           - en: It is the oldest rule in business. The one who makes is never the one who gives the final yes!
             hi: यह कारोबार का सबसे पुराना नियम है। जो बनाता है, आख़िरी हाँ वह कभी नहीं देता!
       - id: your-eyes
@@ -64,7 +76,7 @@ chapters:
           data:
             title: { en: "Who holds the pen, who holds the stamp", hi: "क़लम किसके हाथ, मुहर किसके हाथ" }
             left:
-              label: { en: One pair of hands, hi: एक ही जोड़ी हाथ }
+              label: { en: One pair of hands, hi: सब एक ही हाथ में }
               text: { en: "You write it, check it and approve it", hi: "आप ही लिखें, जाँचें और मंज़ूर करें" }
               note: { en: "Fast, until the first big mistake", hi: "तेज़, पहली बड़ी ग़लती तक" }
               line: 0
@@ -74,17 +86,17 @@ chapters:
               accent: { en: You say yes, hi: हाँ आप कहते हैं }
               note: { en: "Every mistake gets two chances to be caught", hi: "हर ग़लती के पकड़े जाने के दो मौक़े" }
               line: 1
-            verdict: { text: { en: "Three jobs. Never all in one pair of hands.", hi: "तीन काम। कभी एक ही जोड़ी हाथों में नहीं।" }, line: 2 }
+            verdict: { text: { en: "Three jobs. Never all in one pair of hands.", hi: "तीन काम। तीनों कभी एक ही हाथ में नहीं।" }, line: 2 }
             source: "Example team: Sunrise Holidays"
         say:
           - en: A travel agency is not a bank. But the trap is the same. You write a post and read it five times. Your eyes read what you meant, not what you wrote.
             hi: ट्रैवल एजेंसी कोई बैंक नहीं है। पर जाल वही है। आप एक पोस्ट लिखते हैं और उसे पाँच बार पढ़ते हैं। आपकी आँखें वह पढ़ती हैं जो आप कहना चाहते थे, वह नहीं जो आपने लिखा।
             say_as: { read: present }
           - en: So split three jobs. At Sunrise Holidays, Priya makes the work. The AI team checks it. And you give the final yes.
-            hi: इसलिए तीन काम बाँटिए। Sunrise Holidays में काम प्रिया बनाती हैं। AI टीम उसे जाँचती है। और आख़िरी हाँ आप देते हैं।
-            speak: { en: "So split three jobs. At Sunrise Holidays, [Priya](/pɹˈiə/) makes the work. The AI team checks it. And you give the final yes.", hi: "इसलिए तीन काम बाँटिए। सनराइज़ हॉलिडेज़ में काम प्रिया बनाती हैं। ए आई टीम उसे जाँचती है। और आख़िरी हाँ आप देते हैं।" }
+            hi: इसलिए तीन काम बाँटिए। Sunrise Holidays में पोस्ट प्रिया बनाती हैं। AI टीम उसे जाँचती है। और आख़िरी हाँ आप देते हैं।
+            speak: { en: "So split three jobs. At Sunrise Holidays, [Priya](/pɹˈiə/) makes the work. The AI team checks it. And you give the final yes.", hi: "इसलिए तीन काम बाँटिए। सनराइज़ हॉलिडेज़ में पोस्ट प्रिया बनाती हैं। ए आई टीम उसे जाँचती है। और आख़िरी हाँ आप देते हैं।" }
           - en: Three jobs. Never all in one pair of hands.
-            hi: तीन काम। कभी एक ही जोड़ी हाथों में नहीं।
+            hi: तीन काम। तीनों कभी एक ही हाथ में नहीं।
 
   - id: concept
     title: { en: "Make, check, decide", hi: "बनाना, जाँचना, फ़ैसला करना" }
@@ -94,52 +106,66 @@ chapters:
         route: /workforce
         caption: { en: "AI team: one helper writes, others check", hi: "AI team: एक हेल्पर लिखता है, दूसरे जाँचते हैं" }
         say:
-          - en: AutoGrow X builds its AI team the same way. Open AI team, under AI controls. The Copywriter writes the main version of each piece.
-            hi: AutoGrow X अपनी AI टीम भी इसी तरह बनाता है। AI controls में AI team खोलिए। Copywriter हर चीज़ का मुख्य वर्ज़न लिखता है।
-            speak: { hi: "ऑटोग्रो एक्स अपनी ए आई टीम भी इसी तरह बनाता है। ए आई कंट्रोल्स में ए आई टीम खोलिए। कॉपीराइटर हर चीज़ का मुख्य वर्ज़न लिखता है।" }
-          - en: Two other helpers check it. The Brand guardian checks every draft against your brand guidelines and approved statements. The Content critic reads it like a demanding editor.
-            hi: दो दूसरे हेल्पर उसे जाँचते हैं। Brand guardian हर ड्राफ़्ट को आपकी Brand guidelines और Approved statements से मिलाकर जाँचता है। Content critic उसे एक सख़्त संपादक की तरह पढ़ता है।
-            speak: { hi: "दो दूसरे हेल्पर उसे जाँचते हैं। ब्रैंड गार्डियन हर ड्राफ़्ट को आपकी ब्रैंड गाइडलाइन्स और अप्रूव्ड स्टेटमेंट्स से मिलाकर जाँचता है। कंटेंट क्रिटिक उसे एक सख़्त संपादक की तरह पढ़ता है।" }
+          - en: AutoGrow X builds its AI team the same way. Open AI team, under AI controls.
+            hi: AutoGrow X अपनी AI टीम भी इसी तरह बनाता है। AI controls में AI team खोलिए।
+            speak: { hi: "ऑटोग्रो एक्स अपनी ए आई टीम भी इसी तरह बनाता है। ए आई कंट्रोल्स में ए आई टीम खोलिए।" }
+          - en: The Copywriter writes the main version of each piece.
+            hi: Copywriter हर चीज़ का मुख्य वर्ज़न लिखता है।
+            speak: { hi: "कॉपीराइटर हर चीज़ का मुख्य वर्ज़न लिखता है।" }
+          - en: Two other helpers check it. The Brand guardian checks every draft against your brand guidelines and approved statements.
+            hi: दो दूसरे हेल्पर उसे जाँचते हैं। Brand guardian हर ड्राफ़्ट को आपकी Brand guidelines और Approved statements से मिलाकर जाँचता है।
+            speak: { hi: "दो दूसरे हेल्पर उसे जाँचते हैं। ब्रैंड गार्डियन हर ड्राफ़्ट को आपकी ब्रैंड गाइडलाइन्स और अप्रूव्ड स्टेटमेंट्स से मिलाकर जाँचता है।" }
+          - en: The Content critic reads it like a demanding editor.
+            hi: Content critic उसे एक सख़्त संपादक की तरह पढ़ता है।
+            speak: { hi: "कंटेंट क्रिटिक उसे एक सख़्त संपादक की तरह पढ़ता है।" }
             say_as: { content: noun }
-          - en: Now scroll down. Still done by people. Controls is on that list. The AI team does not set its own limits.
-            hi: अब नीचे जाइए। Still done by people। इस सूची में Controls भी है। AI टीम अपनी सीमा ख़ुद तय नहीं करती।
-            speak: { hi: "अब नीचे जाइए। स्टिल डन बाइ पीपल। इस सूची में कंट्रोल्स भी है। ए आई टीम अपनी सीमा ख़ुद तय नहीं करती।" }
+          - en: Now scroll down. Still done by people.
+            hi: अब नीचे जाइए। Still done by people, यानी जो काम अब भी लोग करते हैं।
+            speak: { hi: "अब नीचे जाइए। स्टिल डन बाइ पीपल, यानी जो काम अब भी लोग करते हैं।" }
+          - en: Controls is on that list. The AI team does not set its own limits.
+            hi: इस सूची में Controls भी है। AI टीम अपनी सीमा ख़ुद तय नहीं करती।
+            speak: { hi: "इस सूची में कंट्रोल्स भी है। ए आई टीम अपनी सीमा ख़ुद तय नहीं करती।" }
         steps:
-          - { do: scroll, target: { text: "Writes the main version of each piece" } }
-          - { do: ring, target: { text: "Writes the main version of each piece" }, line: 0 }
-          - { do: scroll, target: { text: "Checks every draft against your brand guidelines" }, line: 1 }
-          - { do: ring, target: { text: "Checks every draft against your brand guidelines" }, line: 1 }
-          - { do: ring, target: { text: "Reads every draft like a demanding editor" }, line: 1 }
-          - { do: scroll, target: { text: Still done by people, exact: true }, line: 2 }
-          - { do: ring, target: { text: Still done by people, exact: true }, line: 2 }
-          - { do: ring, target: { text: Controls, exact: true }, line: 2 }
+          - { do: scroll, target: { text: "Writes the main version of each piece" }, line: 1 }
+          - { do: ring, target: { text: "Writes the main version of each piece" }, line: 1 }
+          - { do: zoom, target: { text: "Writes the main version of each piece" }, scale: 1.5, line: 1 }
+          - { do: scroll, target: { text: "Checks every draft against your brand guidelines" }, line: 2 }
+          - { do: ring, target: { text: "Checks every draft against your brand guidelines" }, line: 2 }
+          - { do: zoom, target: { text: "Checks every draft against your brand guidelines" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { text: "Reads every draft like a demanding editor" }, line: 3 }
+          - { do: scroll, target: { text: Still done by people, exact: true }, line: 4 }
+          - { do: ring, target: { text: Still done by people, exact: true }, line: 4 }
+          - { do: ring, target: { text: Controls, exact: true }, line: 5 }
       - id: roles
         type: motion
         motion:
           template: checklist
           data:
-            title: { en: "The roles, in AutoGrow X's own words", hi: "भूमिकाएँ, AutoGrow X के अपने शब्दों में" }
+            title: { en: "The roles, in AutoGrow X's own words", hi: "रोल, AutoGrow X के अपने शब्दों में" }
             items:
-              - { icon: compass, text: { en: "Super Admin: every right, including budgets and payments", hi: "Super Admin: हर अधिकार, बजट और भुगतान भी" }, accent: { en: Super Admin, hi: Super Admin }, tone: do, line: 0 }
-              - { icon: key, text: { en: "Admin: everything except budgets and payments", hi: "Admin: सब कुछ, बजट और भुगतान छोड़कर" }, tone: do, line: 0 }
-              - { icon: notebook-pen, text: { en: "Marketer: edits content, runs publishing and ads", hi: "Marketer: कंटेंट सुधारता है, पब्लिशिंग और विज्ञापन चलाता है" }, accent: { en: Marketer, hi: Marketer }, tone: do, line: 1 }
-              - { icon: badge-check, text: { en: "Approver: decides approvals, approves statements and facts", hi: "Approver: मंज़ूरी देता है, बयान और तथ्य मंज़ूर करता है" }, accent: { en: Approver, hi: Approver }, tone: do, line: 2 }
-              - { icon: chart-column, text: { en: "Analyst: data sources. Viewer: reads, changes nothing", hi: "Analyst: डेटा के स्रोत। Viewer: पढ़ता है, कुछ नहीं बदलता" }, tone: do, line: 3 }
+              - { icon: compass, text: { en: "Super Admin: every right, including budgets and payments", hi: "Super Admin: हर अधिकार, बजट और पेमेंट भी" }, accent: { en: Super Admin, hi: Super Admin }, tone: do, line: 0 }
+              - { icon: key, text: { en: "Admin: everything except budgets and payments", hi: "Admin: सब कुछ, बजट और पेमेंट छोड़कर" }, tone: do, line: 1 }
+              - { icon: notebook-pen, text: { en: "Marketer: edits content, runs publishing and ads", hi: "Marketer: कंटेंट लिखता-बदलता है, पब्लिशिंग और विज्ञापन चलाता है" }, accent: { en: Marketer, hi: Marketer }, tone: do, line: 2 }
+              - { icon: badge-check, text: { en: "Approver: decides approvals, approves statements and facts", hi: "Approver: मंज़ूरी देता है, बयान और तथ्य मंज़ूर करता है" }, accent: { en: Approver, hi: Approver }, tone: do, line: 3 }
+              - { icon: chart-column, text: { en: "Analyst: data sources. Viewer: reads, changes nothing", hi: "Analyst: डेटा के स्रोत। Viewer: देखता है, बदलता कुछ नहीं" }, tone: do, line: 4 }
             source: "AutoGrow X, Team"
         say:
           - en: People get roles too. You are the Super Admin, with every right, including budgets and payments.
-            hi: लोगों को भी भूमिकाएँ मिलती हैं। आप Super Admin हैं, हर अधिकार के साथ, बजट और भुगतान भी।
-            speak: { hi: "लोगों को भी भूमिकाएँ मिलती हैं। आप सुपर ऐडमिन हैं, हर अधिकार के साथ, बजट और भुगतान भी।" }
+            hi: लोगों को भी रोल मिलते हैं। आप Super Admin हैं, हर अधिकार के साथ, बजट और पेमेंट भी।
+            speak: { hi: "लोगों को भी रोल मिलते हैं। आप सुपर ऐडमिन हैं, हर अधिकार के साथ, बजट और पेमेंट भी।" }
+          - en: An Admin has everything except budgets and payments.
+            hi: Admin के पास सब कुछ है, बजट और पेमेंट छोड़कर।
+            speak: { hi: "ऐडमिन के पास सब कुछ है, बजट और पेमेंट छोड़कर।" }
           - en: Priya is a Marketer. She edits company and brand content, and runs publishing and ads. She cannot approve.
-            hi: प्रिया Marketer हैं। वे कंपनी और ब्रांड का कंटेंट सुधारती हैं, और पब्लिशिंग और विज्ञापन चलाती हैं। वे मंज़ूर नहीं कर सकतीं।
-            speak: { en: "[Priya](/pɹˈiə/) is a Marketer. She edits company and brand content, and runs publishing and ads. She cannot approve.", hi: "प्रिया मार्केटर हैं। वे कंपनी और ब्रांड का कंटेंट सुधारती हैं, और पब्लिशिंग और विज्ञापन चलाती हैं। वे मंज़ूर नहीं कर सकतीं।" }
+            hi: प्रिया Marketer हैं। वे कंपनी और ब्रांड का कंटेंट लिखती-बदलती हैं, और पब्लिशिंग और विज्ञापन चलाती हैं। वे मंज़ूरी नहीं दे सकतीं।
+            speak: { en: "[Priya](/pɹˈiə/) is a Marketer. She edits company and brand content, and runs publishing and ads. She cannot approve.", hi: "प्रिया मार्केटर हैं। वे कंपनी और ब्रांड का कंटेंट लिखती-बदलती हैं, और पब्लिशिंग और विज्ञापन चलाती हैं। वे मंज़ूरी नहीं दे सकतीं।" }
             say_as: { content: noun }
           - en: An Approver is the mirror image. Decides approvals, approves statements and facts, and cannot write.
             hi: Approver इसका ठीक उलटा है। मंज़ूरी के फ़ैसले करता है, बयान और तथ्य मंज़ूर करता है, और लिख नहीं सकता।
             speak: { hi: "अप्रूवर इसका ठीक उलटा है। मंज़ूरी के फ़ैसले करता है, बयान और तथ्य मंज़ूर करता है, और लिख नहीं सकता।" }
           - en: An Analyst manages data sources. A Viewer reads everything, and changes nothing.
-            hi: Analyst डेटा के स्रोत सँभालता है। Viewer सब कुछ पढ़ता है, और कुछ नहीं बदलता।
-            speak: { hi: "ऐनलिस्ट डेटा के स्रोत सँभालता है। व्यूअर सब कुछ पढ़ता है, और कुछ नहीं बदलता।" }
+            hi: Analyst डेटा के स्रोत सँभालता है। Viewer सब कुछ देख सकता है, बदल कुछ नहीं सकता।
+            speak: { hi: "ऐनलिस्ट डेटा के स्रोत सँभालता है। व्यूअर सब कुछ देख सकता है, बदल कुछ नहीं सकता।" }
 
   - id: direct
     title: { en: "See the rule on the page", hi: "नियम को पेज पर देखिए" }
@@ -149,18 +175,25 @@ chapters:
         route: /team
         caption: { en: "Team: who may do what", hi: "Team: कौन क्या कर सकता है" }
         say:
-          - en: Open Team, under Settings. Two people. You, the Super Admin, and Priya, a Marketer.
-            hi: Settings में Team खोलिए। दो लोग। आप, Super Admin, और प्रिया, Marketer।
-            speak: { en: "Open Team, under Settings. Two people. You, the Super Admin, and [Priya](/pɹˈiə/), a Marketer.", hi: "सेटिंग्स में टीम खोलिए। दो लोग। आप, सुपर ऐडमिन, और प्रिया, मार्केटर।" }
-          - en: To add a second approver, choose Approver here. AutoGrow X asks you to confirm it is you first. An approver's yes carries weight.
-            hi: दूसरा मंज़ूर करने वाला जोड़ना हो, तो यहाँ Approver चुनिए। AutoGrow X पहले पुष्टि माँगता है कि यह आप ही हैं। Approver की हाँ का वज़न होता है।
-            speak: { hi: "दूसरा मंज़ूर करने वाला जोड़ना हो, तो यहाँ अप्रूवर चुनिए। ऑटोग्रो एक्स पहले पुष्टि माँगता है कि यह आप ही हैं। अप्रूवर की हाँ का वज़न होता है।" }
+          - en: Open Team, under Settings. Two people.
+            hi: Settings में Team खोलिए। दो लोग।
+            speak: { hi: "सेटिंग्स में टीम खोलिए। दो लोग।" }
+          - en: You, the Super Admin. And Priya, a Marketer.
+            hi: आप, Super Admin। और प्रिया, Marketer।
+            speak: { en: "You, the Super Admin. And [Priya](/pɹˈiə/), a Marketer.", hi: "आप, सुपर ऐडमिन। और प्रिया, मार्केटर।" }
+          - en: To add a second approver, go down to Invite someone, and choose Approver here.
+            hi: मंज़ूरी देने वाला एक और व्यक्ति जोड़ना हो, तो नीचे Invite someone में, यहाँ Approver चुनिए।
+            speak: { hi: "मंज़ूरी देने वाला एक और व्यक्ति जोड़ना हो, तो नीचे इनवाइट समवन में, यहाँ अप्रूवर चुनिए।" }
+          - en: AutoGrow X asks you to confirm it is you first. An approver's yes carries weight.
+            hi: AutoGrow X पहले पक्का करता है कि यह आप ही हैं। Approver की हाँ का वज़न होता है।
+            speak: { hi: "ऑटोग्रो एक्स पहले पक्का करता है कि यह आप ही हैं। अप्रूवर की हाँ का वज़न होता है।" }
         steps:
-          - { do: ring, target: { role: row, name: owner@sunriseholidays.example }, line: 0 }
-          - { do: ring, target: { role: row, name: priya@sunriseholidays.example }, line: 0 }
-          - { do: scroll, target: { role: region, name: Invite someone }, line: 1 }
-          - { do: select, target: { label: Role }, option: "Approver: Decides approvals, approves statements and facts, reads the activity history.", line: 1 }
-          - { do: ring, target: { text: "need you to confirm it's you first" }, line: 1 }
+          - { do: ring, target: { role: row, name: owner@sunriseholidays.example }, line: 1 }
+          - { do: ring, target: { role: row, name: priya@sunriseholidays.example }, line: 1 }
+          - { do: scroll, target: { role: region, name: Invite someone }, line: 2 }
+          - { do: zoom, target: { label: Role }, scale: 1.4, line: 2 }
+          - { do: select, target: { label: Role }, option: "Approver: Decides approvals, approves statements and facts, reads the activity history.", line: 2 }
+          - { do: ring, target: { text: "need you to confirm it's you first" }, line: 3 }
       - id: priya-view
         type: app
         as: priya@sunriseholidays.example
@@ -170,15 +203,20 @@ chapters:
           - { do: wait, target: { role: button, name: Send for review } }
         caption: { en: "Priya's page: she can send, not approve", hi: "प्रिया का पेज: भेज सकती हैं, मंज़ूर नहीं कर सकतीं" }
         say:
-          - en: Now look through Priya's eyes. She has written a brief for a Goa post. Her page offers one button. Send for review.
-            hi: अब प्रिया की नज़र से देखिए। उन्होंने गोवा की एक पोस्ट का ब्रीफ़ लिखा है। उनके पेज पर एक ही बटन है। Send for review।
-            speak: { en: "Now look through [Priya](/pɹˈiə/)'s eyes. She has written a brief for a Goa post. Her page offers one button. Send for review.", hi: "अब प्रिया की नज़र से देखिए। उन्होंने गोवा की एक पोस्ट का ब्रीफ़ लिखा है। उनके पेज पर एक ही बटन है। सेंड फ़ॉर रिव्यू।" }
-          - en: And one sentence. Someone who can approve, and who did not write it, decides. There is no Approve button for her anywhere.
-            hi: और एक वाक्य। फ़ैसला वही करेगा जो मंज़ूरी दे सकता है, और जिसने इसे लिखा नहीं। प्रिया के लिए Approve बटन कहीं नहीं है।
-            speak: { hi: "और एक वाक्य। फ़ैसला वही करेगा जो मंज़ूरी दे सकता है, और जिसने इसे लिखा नहीं। प्रिया के लिए अप्रूव बटन कहीं नहीं है।" }
+          - en: Now look through Priya's eyes. She has written a brief for a Goa post.
+            hi: अब प्रिया की नज़र से देखिए। उन्होंने गोवा की एक पोस्ट का ब्रीफ़ लिखा है।
+            speak: { en: "Now look through [Priya](/pɹˈiə/)'s eyes. She has written a brief for a Goa post." }
+          - en: Her page offers one button. Send for review.
+            hi: उनके पेज पर एक ही बटन है। Send for review।
+            speak: { hi: "उनके पेज पर एक ही बटन है। सेंड फ़ॉर रिव्यू।" }
+          - en: And one sentence. Someone who can approve, and who did not write it, decides.
+            hi: और एक वाक्य। फ़ैसला वही करेगा जो मंज़ूरी दे सकता है, और जिसने इसे लिखा नहीं।
+          - en: There is no Approve button for her anywhere.
+            hi: प्रिया के लिए Approve बटन कहीं नहीं है।
+            speak: { hi: "प्रिया के लिए अप्रूव बटन कहीं नहीं है।" }
         steps:
-          - { do: ring, target: { role: button, name: Send for review }, line: 0 }
-          - { do: zoom, target: { text: "Someone who can approve, and who did not write it, decides." }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: button, name: Send for review }, line: 1 }
+          - { do: zoom, target: { text: "Someone who can approve, and who did not write it, decides." }, scale: 1.5, line: 2 }
       - id: owner-view
         type: app
         setup:
@@ -187,16 +225,20 @@ chapters:
           - { do: wait, target: { role: button, name: Approve brief } }
         caption: { en: "Your page: approve, or reject with a reason", hi: "आपका पेज: मंज़ूर कीजिए, या वजह के साथ लौटाइए" }
         say:
-          - en: In your seat, a brief Priya sent looks different. You did not write it, so you get Approve brief, and Reject, with a reason.
-            hi: आपकी कुर्सी से, प्रिया का भेजा ब्रीफ़ अलग दिखता है। आपने इसे नहीं लिखा, इसलिए आपको Approve brief मिलता है, और वजह के साथ Reject।
-            speak: { en: "In your seat, a brief [Priya](/pɹˈiə/) sent looks different. You did not write it, so you get Approve brief, and Reject, with a reason.", hi: "आपकी कुर्सी से, प्रिया का भेजा ब्रीफ़ अलग दिखता है। आपने इसे नहीं लिखा, इसलिए आपको अप्रूव ब्रीफ़ मिलता है, और वजह के साथ रिजेक्ट।" }
+          - en: In your seat, a brief Priya sent looks different.
+            hi: आपकी कुर्सी से, प्रिया का भेजा ब्रीफ़ अलग दिखता है।
+            speak: { en: "In your seat, a brief [Priya](/pɹˈiə/) sent looks different." }
+          - en: You did not write it, so you get Approve brief, and Reject, with a reason.
+            hi: आपने इसे नहीं लिखा, इसलिए आपको Approve brief मिलता है, और वजह के साथ Reject।
+            speak: { hi: "आपने इसे नहीं लिखा, इसलिए आपको अप्रूव ब्रीफ़ मिलता है, और वजह के साथ रिजेक्ट।" }
           - en: This is the second pair of eyes. Read it the way a parent in Pune would.
-            hi: यही दूसरी जोड़ी आँखें हैं। इसे वैसे पढ़िए जैसे पुणे के कोई माता-पिता पढ़ेंगे।
+            hi: यही है दूसरी नज़र। इसे वैसे पढ़िए जैसे पुणे के कोई माता-पिता पढ़ेंगे।
             say_as: { read: present }
         steps:
-          - { do: ring, target: { role: button, name: Approve brief }, line: 0 }
-          - { do: ring, target: { role: button, name: Reject }, line: 0 }
-          - { do: ring, target: { text: "Five days in Kerala for the family, with no hidden costs" }, line: 1 }
+          - { do: zoom, target: { role: button, name: Approve brief }, scale: 1.4, line: 0 }
+          - { do: ring, target: { role: button, name: Approve brief }, line: 1 }
+          - { do: ring, target: { role: button, name: Reject }, line: 1 }
+          - { do: ring, target: { text: "Five days in Kerala for the family, with no hidden costs" }, line: 2 }
       - id: alone
         type: app
         setup:
@@ -206,19 +248,20 @@ chapters:
         caption: { en: "Your own brief: only behind a tick", hi: "आपका अपना ब्रीफ़: सिर्फ़ एक टिक के साथ" }
         say:
           - en: But what about a brief you wrote yourself? Priya cannot approve, so nobody else can.
-            hi: पर उस ब्रीफ़ का क्या, जो आपने ख़ुद लिखा? प्रिया मंज़ूर नहीं कर सकतीं, तो कोई और है ही नहीं।
+            hi: पर उस ब्रीफ़ का क्या, जो आपने ख़ुद लिखा? प्रिया मंज़ूरी नहीं दे सकतीं, तो कोई और है ही नहीं।
             speak: { en: "But what about a brief you wrote yourself? [Priya](/pɹˈiə/) cannot approve, so nobody else can." }
-          - en: AutoGrow X does not look away. You may approve your own work only behind this tick, and it is marked as self-approved in the history.
-            hi: AutoGrow X इसे अनदेखा नहीं करता। अपना काम आप सिर्फ़ इस टिक के साथ मंज़ूर कर सकते हैं, और इतिहास में उस पर लिखा जाता है कि आपने इसे ख़ुद मंज़ूर किया।
-            speak: { hi: "ऑटोग्रो एक्स इसे अनदेखा नहीं करता। अपना काम आप सिर्फ़ इस टिक के साथ मंज़ूर कर सकते हैं, और इतिहास में उस पर लिखा जाता है कि आपने इसे ख़ुद मंज़ूर किया।" }
+          - en: AutoGrow X does not look away.
+            hi: AutoGrow X इसे अनदेखा नहीं करता।
+            speak: { hi: "ऑटोग्रो एक्स इसे अनदेखा नहीं करता।" }
+          - en: You may approve your own work only behind this tick, and it is marked as self-approved in the history.
+            hi: अपना काम आप सिर्फ़ इस टिक के साथ मंज़ूर कर सकते हैं, और रिकॉर्ड में दर्ज होता है कि इसे आपने ख़ुद मंज़ूर किया।
           - en: The AI team never gets this exception. And the real fix is a second approver.
-            hi: AI टीम को यह छूट कभी नहीं मिलती। और असली हल है, मंज़ूर करने वाला एक और व्यक्ति।
-            speak: { hi: "ए आई टीम को यह छूट कभी नहीं मिलती। और असली हल है, मंज़ूर करने वाला एक और व्यक्ति।" }
+            hi: AI टीम को यह छूट कभी नहीं मिलती। और असली हल है, मंज़ूरी देने वाला एक और व्यक्ति।
+            speak: { hi: "ए आई टीम को यह छूट कभी नहीं मिलती। और असली हल है, मंज़ूरी देने वाला एक और व्यक्ति।" }
         steps:
+          - { do: zoom, target: { text: "nobody else on your team can approve it" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "nobody else on your team can approve it" }, line: 0 }
-          - { do: zoom, target: { text: "I wrote this myself and I'm the only approver" }, scale: 1.5, line: 1 }
-          - { do: zoom, scale: 1, line: 2 }
-          - { do: ring, target: { role: button, name: Approve brief }, line: 2 }
+          - { do: ring, target: { text: "I wrote this myself and I'm the only approver" }, line: 2 }
 
   - id: evaluate
     title: { en: "Is your split working?", hi: "क्या आपका बँटवारा काम कर रहा है?" }
@@ -231,18 +274,18 @@ chapters:
             title: { en: "Is your split working?", hi: "क्या आपका बँटवारा काम कर रहा है?" }
             items:
               - { icon: inbox, text: { en: "Approvals don't wait days for one person", hi: "मंज़ूरी किसी एक के इंतज़ार में दिनों नहीं रुकती" }, tone: do, line: 0 }
-              - { icon: search, text: { en: "Approvers send work back, sometimes", hi: "मंज़ूर करने वाले कभी-कभी काम लौटाते हैं" }, accent: { en: sometimes, hi: कभी-कभी }, tone: do, line: 1 }
+              - { icon: search, text: { en: "Approvers send work back, sometimes", hi: "मंज़ूरी देने वाले कभी-कभी काम लौटाते हैं" }, accent: { en: sometimes, hi: कभी-कभी }, tone: do, line: 1 }
               - { icon: key, text: { en: "Everyone has only the rights they need", hi: "हर किसी के पास सिर्फ़ ज़रूरी अधिकार" }, tone: do, line: 2 }
               - { icon: circle-pause, text: { en: "An approver who approves everything unread", hi: "जो बिना पढ़े सब मंज़ूर कर दे" }, tone: dont, line: 3 }
         say:
           - en: How do you know the split works? Approvals do not sit for days, waiting on one person.
             hi: कैसे पता चले कि बँटवारा काम कर रहा है? मंज़ूरी किसी एक व्यक्ति के इंतज़ार में दिनों तक नहीं पड़ी रहती।
           - en: Approvers send work back, at least sometimes. A yes to everything is a warning sign.
-            hi: मंज़ूर करने वाले कम से कम कभी-कभी काम लौटाते हैं। हर चीज़ पर हाँ, एक चेतावनी है।
+            hi: मंज़ूरी देने वाले कम से कम कभी-कभी काम लौटाते हैं। हर चीज़ पर हाँ, ख़तरे की घंटी है।
           - en: Everyone holds only the rights they need.
             hi: हर किसी के पास सिर्फ़ उतने अधिकार हैं, जितने ज़रूरी हैं।
           - en: And watch for the approver who approves unread. That is one pair of eyes, pretending to be two.
-            hi: और उस पर नज़र रखिए जो बिना पढ़े मंज़ूर कर देता है। वह एक जोड़ी आँखें हैं, जो दो होने का दिखावा करती हैं।
+            hi: और उस पर नज़र रखिए जो बिना पढ़े मंज़ूर कर देता है। वहाँ नज़र एक ही है, बस दो होने का दिखावा है।
 
       - id: ask-waiting
         type: motion
@@ -253,11 +296,11 @@ chapters:
             format: chat
             side: right
             kicker: { en: Example, hi: उदाहरण }
-            title: { en: "One question that keeps you honest", hi: "एक सवाल, जो आपको ईमानदार रखता है" }
+            title: { en: "One question that keeps you honest", hi: "एक सवाल, जो आपको चौकन्ना रखता है" }
             handle: AutoGrow X
             messages:
-              - { from: us, text: { en: "What is waiting for approval right now? For each one: who asked, the AI team or a person, since when, and when does it expire? Can I decide approvals? Change nothing.", hi: "अभी मंज़ूरी के इंतज़ार में क्या है? हर एक के लिए: किसने माँगा, AI टीम ने या किसी व्यक्ति ने, कब से, और यह कब ख़त्म होगा? क्या मैं मंज़ूरी के फ़ैसले कर सकता हूँ? कुछ बदलना मत।" }, time: "9:10 am", line: 0 }
-              - { from: them, text: { en: "Two requests are waiting. A WhatsApp reply, asked by the AI team yesterday at 6:10 pm. A Facebook post, asked by a person today at 9:02 am. Each expires 48 hours after it was asked. You can decide approvals.", hi: "दो अनुरोध इंतज़ार में हैं। एक WhatsApp जवाब, AI टीम ने कल शाम 6:10 पर माँगा। एक Facebook पोस्ट, एक व्यक्ति ने आज सुबह 9:02 पर माँगी। हर अनुरोध माँगे जाने के 48 घंटे बाद ख़त्म हो जाता है। आप मंज़ूरी के फ़ैसले कर सकते हैं।" }, time: "9:10 am", line: 1 }
+              - { from: us, text: { en: "What is waiting for approval right now? For each one: who asked, the AI team or a person, since when, and when does it expire? Can I decide approvals? Change nothing.", hi: "अभी मंज़ूरी के इंतज़ार में क्या है? हर एक के लिए: किसने माँगा, AI टीम ने या किसी व्यक्ति ने, कब से, और इसकी मियाद कब ख़त्म होगी? क्या मैं मंज़ूरी के फ़ैसले कर सकता हूँ? कुछ बदलना मत।" }, time: "9:10 am", line: 0 }
+              - { from: them, text: { en: "Two requests are waiting. A WhatsApp reply, asked by the AI team yesterday at 6:10 pm. A Facebook post, asked by a person today at 9:02 am. Each expires 48 hours after it was asked. You can decide approvals.", hi: "दो रिक्वेस्ट इंतज़ार में हैं। एक WhatsApp जवाब, AI टीम ने कल शाम 6:10 पर माँगा। एक Facebook पोस्ट, एक व्यक्ति ने आज सुबह 9:02 पर माँगी। हर रिक्वेस्ट की मियाद माँगे जाने के 48 घंटे बाद ख़त्म हो जाती है। आप मंज़ूरी के फ़ैसले कर सकते हैं।" }, time: "9:10 am", line: 1 }
             callouts:
               - { icon: users, text: { en: "Who asked?", hi: "किसने माँगा?" }, line: 0 }
               - { icon: history, text: { en: "Since when?", hi: "कब से?" }, line: 0 }
@@ -265,12 +308,27 @@ chapters:
             source: "Example chat"
         say:
           - en: One question keeps you honest. Ask what is waiting for approval, who asked for it, and since when.
-            hi: एक सवाल आपको ईमानदार रखता है। Ask से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।
-            speak: { hi: "एक सवाल आपको ईमानदार रखता है। आस्क से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।" }
+            hi: एक सवाल आपको चौकन्ना रखता है। Ask से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।
+            speak: { hi: "एक सवाल आपको चौकन्ना रखता है। आस्क से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।" }
           - en: An answer like this is an example. And anything you asked for yourself still needs someone else.
             hi: ऐसा जवाब एक उदाहरण है। और जो आपने ख़ुद माँगा हो, उसके लिए अब भी कोई और चाहिए।
-          - en: This week, write your split on one page. Who makes, who checks, who decides. Then invite one approver who is not your main writer.
-            hi: इस हफ़्ते, अपना बँटवारा एक पन्ने पर लिखिए। कौन बनाता है, कौन जाँचता है, कौन फ़ैसला करता है। फिर एक ऐसे व्यक्ति को मंज़ूरी के लिए बुलाइए, जो आपका मुख्य लेखक न हो।
+      - id: this-week
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "This week", hi: "इस हफ़्ते" }
+            steps:
+              - { icon: notebook-pen, title: { en: Write your split, hi: अपना बँटवारा लिखिए }, note: { en: "Who makes, who checks, who decides", hi: "कौन बनाता है, कौन जाँचता है, कौन फ़ैसला करता है" }, line: 0 }
+              - { icon: users, title: { en: Invite one approver, hi: मंज़ूरी देने वाला एक व्यक्ति जोड़िए }, note: { en: "Not your main writer", hi: "जो आपके लिए लिखता न हो" }, best: true, line: 1 }
+              - { icon: inbox, title: { en: Ask what is waiting, hi: "पूछिए, क्या रुका है" }, note: { en: "Every Monday", hi: "हर सोमवार" }, line: 2 }
+        say:
+          - en: This week, write your split on one page. Who makes, who checks, who decides.
+            hi: इस हफ़्ते, अपना बँटवारा एक पन्ने पर लिखिए। कौन बनाता है, कौन जाँचता है, कौन फ़ैसला करता है।
+          - en: Then invite one approver who is not your main writer.
+            hi: फिर मंज़ूरी देने के लिए एक ऐसे व्यक्ति को जोड़िए, जो आपके लिए लिखता न हो।
+          - en: And every Monday, ask what is waiting for approval.
+            hi: और हर सोमवार पूछिए कि मंज़ूरी के इंतज़ार में क्या है।
 
   - id: apply
     title: { en: "One thing can still fool the team", hi: "एक चीज़ अब भी टीम को धोखा दे सकती है" }
@@ -282,14 +340,15 @@ chapters:
           data:
             kicker: { en: "Next: the final lesson · England, 2020", hi: "आगे: आख़िरी पाठ · इंग्लैंड, 2020" }
             lines:
+              - { text: { en: "One thing can still fool your team: the data.", hi: "एक चीज़ अब भी पूरी टीम को धोखा दे सकती है: डेटा।" }, accent: { en: the data, hi: डेटा }, small: true, line: 0 }
               - { text: { en: "15,841 cases went missing.", hi: "15,841 मामले ग़ायब हो गए।" }, accent: { en: "15,841", hi: "15,841" }, line: 1 }
-              - { text: { en: "A spreadsheet ran out of rows.", hi: "एक स्प्रेडशीट में पंक्तियाँ ख़त्म हो गईं।" }, line: 1 }
+              - { text: { en: "A spreadsheet ran out of rows.", hi: "एक स्प्रेडशीट में लाइनें ख़त्म हो गईं।" }, line: 1 }
               - { text: { en: "What is your data hiding?", hi: "आपका डेटा क्या छिपा रहा है?" }, small: true, line: 2 }
         say:
           - en: You have split the work. One thing can still fool the whole team. The data.
             hi: आपने काम बाँट लिया। एक चीज़ अब भी पूरी टीम को धोखा दे सकती है। डेटा।
           - en: In twenty twenty, nearly sixteen thousand virus cases were left out of England's daily count, because a spreadsheet ran out of rows.
-            hi: दो हज़ार बीस में, इंग्लैंड की रोज़ की गिनती से वायरस के क़रीब सोलह हज़ार मामले छूट गए, क्योंकि एक स्प्रेडशीट में पंक्तियाँ ख़त्म हो गई थीं।
+            hi: दो हज़ार बीस में, इंग्लैंड की रोज़ की गिनती से कोरोना के क़रीब सोलह हज़ार मामले छूट गए, क्योंकि एक स्प्रेडशीट में लाइनें ख़त्म हो गई थीं।
           - en: Next, the final lesson. Missing data, and how to catch it before your AI team trusts it.
             hi: आगे, आख़िरी पाठ। अधूरा डेटा, और उसे कैसे पकड़ें, इससे पहले कि आपकी AI टीम उस पर भरोसा कर ले।
             speak: { hi: "आगे, आख़िरी पाठ। अधूरा डेटा, और उसे कैसे पकड़ें, इससे पहले कि आपकी ए आई टीम उस पर भरोसा कर ले।" }

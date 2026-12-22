@@ -172,8 +172,15 @@ PAGE_MIDDLE = 930.0
 GROUP = 4.0
 # A narrow film's app scene opens on the page's whole height for this long, then moves in.
 OPENING = 1.3
-# A ring shows for 2.4 s: a narrow film's camera, coming from the step before, may reach it
-# this long after it appears.
+# How long a ring shows. A narrow film's camera, coming from the step before, may reach it
+# LATE seconds after it appears.
+RING = 2.4
+# How far outside its target a ring is drawn (window pixels): close, because the app's lists
+# and labels sit 4 to 8 apart and a wider ring strikes through the next line of words.
+RING_GAP = 5
+# A target smaller than this either way is not something a viewer can see (words kept for
+# screen readers are one pixel square).
+RING_LEAST = 8
 LATE = 0.9
 # How fast a narrow film's camera travels along a target too wide to show whole (window
 # pixels a second), and the least and most time it takes.
@@ -200,6 +207,8 @@ class AppScene:
         self.moves: list[tuple[float, float, tuple[float, float]]] = []  # t0, t1, to
         self.ripples: list[tuple[float, tuple[float, float]]] = []
         self.rings: list[tuple[float, list[float]]] = []
+        # When the page under the picture moves: it scrolls, or another page opens.
+        self.moved: list[float] = []
         # When a step opens another page, the caption (about the page before) goes with it.
         self.leave: float | None = None
         # Pictures shown whole, without a cross-fade: typing shots, whose letters would blend
@@ -208,7 +217,13 @@ class AppScene:
         for cue in sp.events:
             ev, t = cue.ev, cue.t
             if ev.get("before"):
-                self._show(t - POINTER_MOVE - 0.35, ev["before"])
+                at = t - POINTER_MOVE - 0.35
+                if self.rings and t > self.rings[-1][0]:
+                    # Not ahead of a ring of the page as it was: that ring gets at least half
+                    # the time between the two steps.
+                    at = max(at, (self.rings[-1][0] + t) / 2)
+                self._show(at, ev["before"])
+                self.moved.append(self.pictures[-1][0])
             box = ev.get("box")
             center = (box[0] + box[2] / 2, box[1] + box[3] / 2) if box else None
             if ev["do"] == "type" and box:
@@ -228,6 +243,8 @@ class AppScene:
                     self._show(t + dur, ev["after"])
             elif ev.get("after"):
                 self._show(t + 0.12, ev["after"])
+            if ev.get("after") and (ev["do"] == "scroll" or ev.get("navigated")):
+                self.moved.append(self.pictures[-1][0])
             if ev.get("after"):
                 # The scene's last change of picture opens another page: the caption leaves.
                 self.leave = self.pictures[-1][0] if ev.get("navigated") else None
@@ -252,6 +269,11 @@ class AppScene:
         scrolled page for good, with every later ring drawn where things no longer were."""
         last = self.pictures[-1][0]
         self.pictures.append((max(t, last + (0.02 if name in self.cuts else SWAP + 0.05)), name))
+
+    def ring_end(self, tr: float) -> float:
+        """A ring shows for RING seconds, or until the page moves away from under it: left
+        where it was, it would mark whatever came there."""
+        return min([tr + RING, *(tm for tm in self.moved if tm > tr)])
 
     def _fit(self, box: list[float], margin: float) -> float:
         """How near the camera can stand and still show all of box, with a margin around it."""
@@ -464,10 +486,16 @@ class AppScene:
         return [subject[0], subject[1], min(subject[2], w), min(subject[3], h)]
 
     def framing_problems(self) -> list[str]:
-        """Steps whose target (with its label) is not wholly on screen when it happens."""
+        """Steps whose target (with its label) is not wholly on screen when it happens, and rings
+        around something nobody can see."""
         problems = []
         for cue in self.sp.events:
             ev = cue.ev
+            box = ev.get("box")
+            if ev["do"] == "ring" and box and min(box[2], box[3]) < RING_LEAST:
+                problems.append(
+                    f"{self.sp.scene.id}: step {ev.get('step')} (ring) marks something too small to see"
+                )
             frame = self._must_show(ev)
             if not frame or (ev["do"] not in POINTER and ev["do"] not in ("ring", "zoom")):
                 continue
@@ -482,20 +510,27 @@ class AppScene:
         return problems
 
     def caption_room(self, t: float) -> float:
-        """1, or less while a step works near the bottom of the screen, where the caption sits."""
+        """1, or less while a step works near the bottom of the screen, where the caption sits,
+        and for as long as the narrator is still on that step's line."""
         rect = self.camera(t)
         room = 1.0
         if self.leave is not None and t > self.leave - 0.3:
             room = 1 - ease((t - self.leave + 0.3) / 0.3)
         if self.shape.band is not None:
             return room  # the caption has its own band, clear of the picture
-        for cue in self.sp.events:
-            box = cue.ev.get("frame") or cue.ev.get("box")
-            if not box:
-                continue
+        steps = [c for c in self.sp.events if c.ev.get("frame") or c.ev.get("box")]
+        for i, cue in enumerate(steps):
+            box = cue.ev.get("frame") or cue.ev["box"]
+            since, until = cue.t - 1.4, cue.t + 1.8
+            n = cue.ev.get("line")
+            if n is not None and n < len(self.sp.lines):
+                # The line is about this target until it ends, or the next step takes over.
+                spoken = self.sp.lines[n].start + self.sp.lines[n].dur
+                then = steps[i + 1].t if i + 1 < len(steps) else spoken
+                until = max(until, min(spoken, then))
             _, bottom = self._to_view((box[0], box[1] + box[3]), rect)
-            if bottom > (self.shape.h - 170) * self.px and cue.t - 1.4 < t < cue.t + 1.8:
-                room = min(room, 1 - ease(min(t - (cue.t - 1.4), (cue.t + 1.8) - t) / 0.35))
+            if bottom > (self.shape.h - 170) * self.px and since < t < until:
+                room = min(room, 1 - ease(min(t - since, until - t) / 0.35))
         return room
 
     def camera(self, t: float) -> Rect:
@@ -544,10 +579,11 @@ class AppScene:
         px = self.px
         k = self.size[0] / rect[2]
         for tr, box in self.rings:
-            if tr <= t < tr + 2.4:
-                a = ease((t - tr) / 0.3) * (1 - ease((t - tr - 1.9) / 0.5))
-                x, y = self._to_view((box[0] - 10, box[1] - 10), rect)
-                x2, y2 = self._to_view((box[0] + box[2] + 10, box[1] + box[3] + 10), rect)
+            gone = self.ring_end(tr)
+            if tr <= t < gone:
+                a = ease((t - tr) / 0.3) * (1 - ease((t - gone + 0.5) / 0.5))
+                x, y = self._to_view((box[0] - RING_GAP, box[1] - RING_GAP), rect)
+                x2, y2 = self._to_view((box[0] + box[2] + RING_GAP, box[1] + box[3] + RING_GAP), rect)
                 th = max(4 * px, int(2.4 * k))
                 # Only the ring's own patch of the picture is blended, not the whole frame.
                 x0, y0 = max(0, x - th), max(0, y - th)

@@ -9,6 +9,7 @@ summary:
   en: "A chain of almost 900 pubs closed every social account in one day. You do not need to go that far, but you do need to choose. Give each channel a job, ask AI for the few that fit your customer, goal and hours (and the ones to skip), then approve the plan on the Strategy page in AutoGrow X."
   hi: "क़रीब 900 पब वाली एक चेन ने एक ही दिन में अपने सारे सोशल अकाउंट बंद कर दिए। आपको इतनी दूर नहीं जाना, पर चुनना ज़रूर है। हर चैनल को एक काम दीजिए, AI से वे गिने-चुने चैनल पूछिए जो आपके ग्राहक, लक्ष्य और समय से मेल खाते हैं (और वे भी जिन्हें छोड़ना है), फिर AutoGrow X के Strategy पेज पर योजना को मंज़ूरी दीजिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-channel-plan
 music: upbeat
 narrator: bella
@@ -29,8 +30,7 @@ chapters:
             title: { en: "It quit social media in one day", hi: "एक ही दिन में सोशल मीडिया छोड़ दिया" }
             value: 900
             prefix: { en: "almost ", hi: "क़रीब " }
-            suffix: { en: " pubs", hi: " पब" }
-            label: { en: "Every Facebook, Instagram and Twitter account, closed", hi: "हर फ़ेसबुक, इंस्टाग्राम और ट्विटर अकाउंट बंद" }
+            label: { en: "pubs. Every Facebook, Instagram and Twitter account, closed", hi: "पब। हर फ़ेसबुक, इंस्टाग्राम और ट्विटर अकाउंट बंद" }
             accent: { en: closed, hi: बंद }
             source: "AFP in Business Standard, 16 April 2018"
             line: 0
@@ -156,7 +156,9 @@ chapters:
           - en: Type it the way a director would. Customer, goal, hours, a limit, and the skip list.
             hi: इसे वैसे लिखिए जैसे एक डायरेक्टर लिखता। ग्राहक, लक्ष्य, समय, एक सीमा, और छोड़ने की सूची।
         steps:
+          - { do: zoom, target: { text: "pass requests to the AI team" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "pass requests to the AI team" }, line: 0 }
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Customers: parents in Pune and Mumbai. Goal: 30 family bookings for May trips. I have 2 hours a week. Pick at most 4 channels, give the job of each, and tell me which to skip and why.", line: 1 }
 
   - id: evaluate
@@ -228,9 +230,13 @@ chapters:
             hi: इसे पढ़िए। अगर यह आपके फ़ैसले से मेल खाती है, तो Approve दबाइए। उसके बाद वह वर्शन कभी नहीं बदलता।
             speak: { hi: "इसे पढ़िए। अगर यह आपके फ़ैसले से मेल खाती है, तो अप्रूव दबाइए। उसके बाद वह वर्शन कभी नहीं बदलता।" }
         steps:
+          - { do: zoom, target: { text: "Instagram and Facebook, to be discovered" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Instagram and Facebook, to be discovered" }, line: 0 }
+          - { do: ring, target: { text: "In review", exact: true }, line: 1 }
+          - { do: zoom, target: { text: "Someone other than its writer approves each version" }, scale: 1.3, line: 1 }
           - { do: ring, target: { text: "Someone other than its writer approves each version" }, line: 1 }
           - { do: scroll, y: 280, line: 2 }
+          - { do: zoom, target: { role: button, name: Approve }, scale: 1.5, line: 2 }
           - { do: ring, target: { role: button, name: Approve }, line: 2 }
       - id: measure
         type: motion

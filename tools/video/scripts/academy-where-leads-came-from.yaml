@@ -9,6 +9,7 @@ summary:
   en: "An AI can invent a neat split of where your leads came from in two seconds. Learn what counts as a source, ask so every number names its proof and every gap is said out loud, and give each channel its own tracked link."
   hi: "AI दो सेकंड में एक साफ़-सुथरा बँटवारा गढ़ सकता है कि आपकी लीड कहाँ से आईं। जानिए कि स्रोत किसे माना जाए, ऐसे पूछिए कि हर आँकड़ा अपना सबूत बताए और हर कमी साफ़ कही जाए, और हर चैनल को उसका अपना ट्रैक किया हुआ लिंक दीजिए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-enquiries
 music: upbeat
 narrator: aoede
@@ -61,7 +62,7 @@ chapters:
             speak: { hi: "मई के कैंपेन के लिए आपके पास साठ हज़ार रुपये हैं, और तीन जगहें आपके लिए काम कर रही हैं। इंस्टाग्राम विज्ञापन, व्हाट्सऐप ब्रॉडकास्ट, और आपकी गूगल लिस्टिंग।" }
             hi: मई के कैंपेन के लिए आपके पास साठ हज़ार रुपये हैं, और तीन जगहें आपके लिए काम कर रही हैं। इंस्टाग्राम विज्ञापन, WhatsApp ब्रॉडकास्ट, और आपकी गूगल लिस्टिंग।
           - en: Where the next rupee goes depends on one answer. Where did the enquiries really come from?
-            hi: अगला रुपया कहाँ लगे, यह एक जवाब पर टिका है। पूछताछ असल में आई कहाँ से?
+            hi: अगला रुपया कहाँ लगे, यह एक जवाब पर टिका है। पूछताछ असल में आईं कहाँ से?
 
   - id: concept
     title: { en: "Unknown is an answer", hi: "“पता नहीं” भी एक जवाब है" }
@@ -157,12 +158,13 @@ chapters:
         route: /ask
         caption: { en: "Ask: answers from your brand's own numbers", hi: "Ask: जवाब आपके ब्रांड के अपने आँकड़ों से" }
         say:
-          - en: On Ask, type the checkable question.
-            speak: { hi: "आस्क पर वही जाँचने लायक़ सवाल लिखिए।" }
-            hi: Ask पर वही जाँचने लायक़ सवाल लिखिए।
+          - en: Now open Ask, and type the checkable question, word for word.
+            speak: { hi: "अब आस्क खोलिए, और वही जाँचने लायक़ सवाल हूबहू लिखिए।" }
+            hi: अब Ask खोलिए, और वही जाँचने लायक़ सवाल हूबहू लिखिए।
           - en: The assistant answers from your brand's own numbers. It writes a number only when one of its tools showed that exact number, and says plainly when data is missing.
             hi: असिस्टेंट आपके ब्रांड के अपने आँकड़ों से जवाब देता है। वह कोई आँकड़ा तभी लिखता है जब उसके किसी टूल ने ठीक वही आँकड़ा दिखाया हो, और डेटा न हो तो साफ़ कह देता है।
         steps:
+          - { do: zoom, target: { label: Message the assistant }, scale: 1.4, line: 0 }
           - { do: type, target: { label: Message the assistant }, text: "For last month, give cost per lead by channel. Use only numbers from Results, and say which are unavailable and why.", line: 0 }
           - { do: ring, target: { text: "explain your results" }, line: 1 }
 
@@ -197,7 +199,7 @@ chapters:
             speak: { hi: "यह बताता है कि आँकड़ा कहाँ से आया, ताकि आप रिज़ल्ट्स खोलकर वही आँकड़ा देख सकें।" }
             hi: यह बताता है कि आँकड़ा कहाँ से आया, ताकि आप Results खोलकर वही आँकड़ा देख सकें।
           - en: And it names the gap instead of filling it. That honest gap is worth more than a confident guess.
-            hi: और जहाँ डेटा नहीं है, वहाँ ख़ाली जगह भरता नहीं, बता देता है। यह ईमानदार कमी, पक्के लगते अंदाज़े से कहीं ज़्यादा क़ीमती है।
+            hi: और जहाँ डेटा नहीं है, वहाँ ख़ाली जगह भरता नहीं, बता देता है। ईमानदारी से बताई गई यह कमी, पक्के लगते अंदाज़े से कहीं ज़्यादा क़ीमती है।
       - id: held
         type: motion
         motion:
@@ -237,7 +239,7 @@ chapters:
           - en: Remember that a source is not a cause. The last link someone clicked may not be what convinced them.
             hi: याद रखिए, स्रोत वजह नहीं होता। जिस लिंक पर आख़िर में क्लिक हुआ, ज़रूरी नहीं कि मन उसी ने बनाया हो।
           - en: And distrust shares that add up to exactly one hundred, with no unknown at all.
-            hi: और उन हिस्सों पर शक कीजिए जिनका जोड़ पूरा सौ आए, और जिनमें पता नहीं कहीं न हो।
+            hi: और उस बँटवारे पर शक कीजिए जिसका जोड़ पूरा सौ आए, और जिसमें पता नहीं वाला कोई हिस्सा ही न हो।
 
   - id: apply
     title: { en: "Shrink the unknown", hi: "“पता नहीं” को छोटा कीजिए" }
@@ -257,15 +259,25 @@ chapters:
           - en: Each link then counts its own clicks, so next month every channel has a trace.
             hi: फिर हर लिंक अपने क्लिक ख़ुद गिनता है, तो अगले महीने हर चैनल का अपना निशान होगा।
           - en: And the page is honest about it. Apps such as WhatsApp open a link once for a preview, so real people are a little fewer.
-            speak: { hi: "और पेज ख़ुद ईमानदार है। व्हाट्सऐप जैसे ऐप प्रीव्यू दिखाने के लिए लिंक एक बार खोलते हैं, तो असली लोग थोड़े कम होते हैं।" }
-            hi: और पेज ख़ुद ईमानदार है। WhatsApp जैसे ऐप प्रीव्यू दिखाने के लिए लिंक एक बार खोलते हैं, तो असली लोग थोड़े कम होते हैं।
+            speak: { hi: "और पेज ख़ुद साफ़ बता देता है। व्हाट्सऐप जैसे ऐप प्रीव्यू दिखाने के लिए लिंक एक बार खोलते हैं, तो असली लोग थोड़े कम होते हैं।" }
+            hi: और पेज ख़ुद साफ़ बता देता है। WhatsApp जैसे ऐप प्रीव्यू दिखाने के लिए लिंक एक बार खोलते हैं, तो असली लोग थोड़े कम होते हैं।
         steps:
+          - { do: zoom, target: { label: Name }, scale: 1.4, line: 0 }
           - { do: type, target: { label: Name }, text: "Goa family trip (school parents group)", line: 0 }
           - { do: ring, target: { label: "Where will you use it?" }, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { text: "23 clicks" }, line: 2 }
+          - { do: zoom, target: { text: "23 clicks" }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "23 clicks" }, line: 2 }
+          - { do: zoom, scale: 1, line: 3 }
           - { do: scroll, target: { text: "Clicks count every time a link's address is opened" }, line: 3 }
+          - { do: zoom, target: { text: "Clicks count every time a link's address is opened" }, scale: 1.3, line: 3 }
           - { do: ring, target: { text: "Clicks count every time a link's address is opened" }, line: 3 }
+          # The note is the last thing on the page, where the caption sits. These three steps move
+          # nothing: they keep the caption away while the note is read out.
+          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
+          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
+          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
       - id: teaser
         type: motion
         motion:
@@ -273,13 +285,13 @@ chapters:
           data:
             kicker: { en: "Remember", hi: "याद रखिए" }
             lines:
-              - { text: { en: "No trace, no credit.", hi: "निशान नहीं, तो श्रेय नहीं।" }, accent: { en: No trace, hi: निशान नहीं }, line: 0 }
+              - { text: { en: "No trace, no credit.", hi: "निशान नहीं, तो क्रेडिट नहीं।" }, accent: { en: No trace, hi: निशान नहीं }, line: 0 }
               - { text: { en: "Unknown is not zero.", hi: "“पता नहीं” शून्य नहीं है।" }, line: 0 }
               - { text: { en: "Next: one goal, two kinds of email", hi: "आगे: लक्ष्य एक, ईमेल दो तरह के" }, small: true, line: 1 }
         say:
           - en: No trace, no credit. And unknown is not zero. Now you can make any AI show where its numbers came from.
-            speak: { hi: "निशान नहीं, तो श्रेय नहीं। और पता नहीं का मतलब शून्य नहीं। अब आप किसी भी ए आई से कहलवा सकते हैं कि उसके आँकड़े आए कहाँ से।" }
-            hi: निशान नहीं, तो श्रेय नहीं। और पता नहीं का मतलब शून्य नहीं। अब आप किसी भी AI से कहलवा सकते हैं कि उसके आँकड़े आए कहाँ से।
+            speak: { hi: "निशान नहीं, तो क्रेडिट नहीं। और पता नहीं का मतलब शून्य नहीं। अब आप किसी भी ए आई से कहलवा सकते हैं कि उसके आँकड़े आए कहाँ से।" }
+            hi: निशान नहीं, तो क्रेडिट नहीं। और पता नहीं का मतलब शून्य नहीं। अब आप किसी भी AI से कहलवा सकते हैं कि उसके आँकड़े आए कहाँ से।
           - en: Next, some of these people are waiting to hear from you. One goal, two kinds of email. Which one should the AI write?
             speak: { hi: "आगे, इनमें से कुछ लोग आपकी ख़बर का इंतज़ार कर रहे हैं। लक्ष्य एक, ईमेल दो तरह के। ए आई कौन-सा लिखे?" }
             hi: आगे, इनमें से कुछ लोग आपकी ख़बर का इंतज़ार कर रहे हैं। लक्ष्य एक, ईमेल दो तरह के। AI कौन-सा लिखे?

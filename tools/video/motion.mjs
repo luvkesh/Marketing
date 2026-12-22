@@ -42,7 +42,21 @@ ${readFileSync(path.join(HERE, "motion/motion.css"), "utf8")}
 // leaves the frame. Checked at the scene's last frame, when everything is in.
 const OVERFLOW = ([W, H]) => {
   const out = [];
-  document.getElementById("stage").style.transform = "none"; // the slow push is not a layout
+  const stage = document.getElementById("stage");
+  // Words first, with the slow push where the scene ends: the push makes the picture a few
+  // percent larger, so a word that ends at the frame's edge is cut by the time it is read.
+  const shown = (e) => { for (; e && e !== stage; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; };
+  const words = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    const e = n.parentElement;
+    if (!n.textContent.trim() || e.closest(".screen, .track") || !shown(e)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const r = range.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    if (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1) out.push(`"${n.textContent.trim().slice(0, 50)}" is cut by the edge of the frame`);
+  }
+  stage.style.transform = "none"; // the slow push is not a layout
   for (const e of document.querySelectorAll("#stage *")) {
     if (!e.childElementCount && !e.textContent.trim()) continue;
     const r = e.getBoundingClientRect();
@@ -58,7 +72,7 @@ const OVERFLOW = ([W, H]) => {
     }
   }
   // Two text boxes on top of each other (not inside each other) are a slip as well.
-  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .verdict, #stage .phone, #stage .callout")]
+  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .bars, #stage .verdict, #stage .phone, #stage .callout")]
     .filter((e) => getComputedStyle(e).opacity !== "0").map((e) => [e, e.getBoundingClientRect()]);
   for (let i = 0; i < boxes.length; i++)
     for (let j = i + 1; j < boxes.length; j++) {

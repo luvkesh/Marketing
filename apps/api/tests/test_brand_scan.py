@@ -666,6 +666,106 @@ async def test_the_top_bar_shows_the_kept_logo_else_the_scanned_one(
     assert (await client.get(path, headers=auth(other["owner"]))).status_code in (403, 404)
 
 
+def test_pictures_written_with_escaped_slashes_get_the_address_a_browser_loads() -> None:
+    # A real site writes its pictures like this (a JSON-style escape left in the page). A
+    # browser loads them from the other host. Read as a path of the site itself, the address
+    # answers with a web page, so setup showed "Can't show this one" for most photos.
+    page = rb"""<html><head><title>About</title>
+<link rel="apple-touch-icon" href="\/\/cdn.example.test/static/touch.png"></head><body>
+<img src="\/\/cdn.example.test/api/static/1/team.jpg" alt="Our team">
+<img data-src="\/\/cdn.example.test/api/static/1/office.png?v=2">
+<img class="logo" src="\/\/cdn.example.test/api/static/1/brand.png">
+<img src="img\beach.jpg"><img src="/img/hill.jpg"></body></html>"""
+    facts = brand_facts.parse(page, f"https://{HOST}/about/us", "html")
+    assert [x["url"] for x in facts["images"]] == [
+        "https://cdn.example.test/api/static/1/team.jpg",
+        "https://cdn.example.test/api/static/1/office.png?v=2",
+        f"https://{HOST}/about/img/beach.jpg",
+        f"https://{HOST}/img/hill.jpg",
+    ]
+    assert facts["logos"] == [
+        {"url": "https://cdn.example.test/static/touch.png", "kind": "touch_icon"},
+        {"url": "https://cdn.example.test/api/static/1/brand.png", "kind": "img"},
+    ]
+
+
+OLD_TEAM = rf"https://{HOST}/\/\/cdn.example.test/api/static/1/team.jpg"
+TEAM = "https://cdn.example.test/api/static/1/team.jpg"
+
+
+def test_an_earlier_scan_gives_its_pictures_at_the_address_a_browser_loads() -> None:
+    stored: dict[str, Any] = {
+        "tagline": {"text": "Fly for less", "page": "/"},
+        "logos": [{"url": rf"https://{HOST}/\/\/cdn.example.test/brand.png", "kind": "img"}],
+        "images": [
+            {"url": OLD_TEAM, "alt": "Our team", "page": f"https://{HOST}/about"},
+            {"url": f"https://{HOST}/img/beach.jpg", "alt": "A beach", "page": f"https://{HOST}/"},
+            # The same picture, found on another page in its tidy form: shown once.
+            {"url": TEAM, "alt": None, "page": f"https://{HOST}/why"},
+        ],
+    }
+    found = scans.found_of(BrandScan(found=stored))
+    assert found["logos"] == [{"url": "https://cdn.example.test/brand.png", "kind": "img"}]
+    assert found["images"] == [
+        {"url": TEAM, "alt": "Our team", "page": f"https://{HOST}/about"},
+        {"url": f"https://{HOST}/img/beach.jpg", "alt": "A beach", "page": f"https://{HOST}/"},
+    ]
+    assert found["tagline"] == stored["tagline"]
+    assert stored["images"][0]["url"] == OLD_TEAM  # what is stored is left alone
+    # A refresh that reads the same pictures correctly reports no change in them.
+    again = {**stored, "logos": found["logos"], "images": found["images"]}
+    assert scans.compare(found, again) == {}
+    assert scans.found_of(BrandScan(found={})) == {"logos": [], "images": []}
+
+
+async def test_an_earlier_scan_shows_and_keeps_pictures_written_with_escaped_slashes(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    written = rb'<img src="\/\/cdn.example.test/api/static/1/team.jpg" alt="Our team">'
+    web = site(home().replace(b"<h1>", written + b"<h1>"))
+
+    async def as_before(data: bytes, url: str, mode: str) -> brand_facts.BrandFacts:
+        """The reader as it was before 2026-12-22: the picture as a path of the site itself."""
+        facts = await brand_facts.read(data, url, mode)
+        facts.images[:] = [
+            brand_facts.Image(OLD_TEAM, x.alt, x.kind) if x.url == TEAM else x for x in facts.images
+        ]
+        return facts
+
+    read_id = await read_site(client, test_db, s3_store, b, web)
+    org = UUID(b["org"])
+    made = await scans.scan(
+        test_db.app_maker, s3_store, web.fetcher(), org, read_id, read_facts=as_before
+    )
+    assert made is not None
+    assert [x["url"] for x in made.found["images"]] == [
+        f"https://{HOST}/share.jpg",
+        OLD_TEAM,
+        f"https://{HOST}/img/beach.jpg",
+    ]
+    # Shown at the address a browser loads, which is also the one that can be kept.
+    shown = await latest(client, b)
+    assert [x["url"] for x in shown["found"]["images"]] == [
+        f"https://{HOST}/share.jpg",
+        TEAM,
+        f"https://{HOST}/img/beach.jpg",
+    ]
+    kept = await keep(client, b, made.id, {"images": [TEAM], "pictures_owned": True})
+    assert kept.status_code == 200, kept.text
+    assert (await keep(client, b, made.id, {"images": [OLD_TEAM]})).status_code == 422
+    async with tenant_session(OrgContext(org, "system", None), test_db.app_maker) as session:
+        row = await session.get(BrandScan, made.id)
+        assert row is not None
+        assert [m["url"] for m in row.applied["media"]] == [TEAM]
+        assert row.found == made.found  # a scan keeps what it found
+    # A refresh reads the picture correctly and does not call it a new photo.
+    again = await scan_of(client, test_db, s3_store, b, web)
+    assert [x["url"] for x in again.found["images"]] == [x["url"] for x in shown["found"]["images"]]
+    assert again.previous_scan_id == made.id
+    assert "images" not in (again.changes or {})
+
+
 def test_only_real_pictures_are_kept() -> None:
     assert scan_pictures.looks_like("image/png", png((1, 2, 3)))
     assert scan_pictures.looks_like("image/jpeg", b"\xff\xd8\xff\xe0rest")

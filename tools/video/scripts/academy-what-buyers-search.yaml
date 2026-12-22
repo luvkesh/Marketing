@@ -160,7 +160,7 @@ chapters:
         # A sample of Search Console searches, as a sync stores them, then one report made and
         # cited through the page's own forms (not shown in the film).
         setup:
-          - { do: py, script: tests/e2e_search_queries.py, args: [seed, "{org}", "{brand}"] }
+          - { do: py, script: tests/e2e_search_queries.py, args: [seed, "{org}", "{brand}", Sunrise Holidays] }
           - { do: type, target: { label: Your name as people search it }, text: Sunrise Holidays }
           - { do: click, target: { role: button, name: Add name } }
           - { do: wait, target: { text: "Search term \"sunrise holidays\" added." } }

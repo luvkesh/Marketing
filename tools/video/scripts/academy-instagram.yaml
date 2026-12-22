@@ -42,6 +42,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "Same signals, different weight", hi: "सिग्नल वही, वज़न अलग" }
             left:
               label: { en: With your followers, hi: आपके फ़ॉलोअर्स के बीच }
@@ -263,14 +264,15 @@ chapters:
           - en: In AutoGrow X, open Studio. Your AI team writes each post, checks it and lays it out for Instagram, and you approve it.
             hi: ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी AI टीम हर पोस्ट लिखती है, उसकी जाँच करती है और इंस्टाग्राम के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।
             speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी ए आई टीम हर पोस्ट लिखती है, उसकी जाँच करती है और इंस्टाग्राम के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।" }
-          - en: Under Make a post for me, add the line you want in the post, such as send this to the friend who still owes you a Goa trip.
-            hi: “मेक अ पोस्ट फ़ॉर मी” में वह लाइन जोड़िए जो आप पोस्ट में चाहते हैं, जैसे, यह उस दोस्त को भेजिए जिसने गोवा ट्रिप का वादा अब तक नहीं निभाया।
+          - en: Under Make something, say what you want, and add the line you want in the post, such as send this to the friend who still owes you a Goa trip.
+            hi: “मेक समथिंग” में बताइए कि आपको क्या चाहिए, और वह लाइन जोड़िए जो आप पोस्ट में चाहते हैं, जैसे, यह उस दोस्त को भेजिए जिसने गोवा ट्रिप का वादा अब तक नहीं निभाया।
           - en: Saw a post that everyone was sending? Add it under Inspirations. Your AI team is told to cover the ones you tick, in your own voice and without copying.
             hi: कोई ऐसी पोस्ट देखी जिसे सब भेज रहे थे? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी AI टीम को उन्हें आपकी अपनी आवाज़ में, बिना नकल किए अपनाने को कहा जाता है।
             speak: { hi: "कोई ऐसी पोस्ट देखी जिसे सब भेज रहे थे? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी ए आई टीम को उन्हें आपकी अपनी आवाज़ में, बिना नकल किए अपनाने को कहा जाता है।" }
         steps:
           - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
-          - { do: zoom, target: { role: heading, name: Make a post for me }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: heading, name: Make something }, line: 1 }
+          - { do: zoom, target: { label: "What do you want?" }, scale: 1.4, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
           - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }

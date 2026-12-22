@@ -180,6 +180,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "Performance Max and Search: who serves?", hi: "परफ़ॉर्मेंस मैक्स और सर्च: विज्ञापन किसका चलेगा?" }
             left:
               label: { en: Performance Max, hi: परफ़ॉर्मेंस मैक्स }

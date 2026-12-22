@@ -399,11 +399,20 @@ export function AppShell({
                       </Link>
                     </DropdownMenuItem>
                   ))}
+                  <DropdownMenuItem asChild>
+                    <Link href="/o#new-business">
+                      <Plus aria-hidden="true" />
+                      Add another business
+                    </Link>
+                  </DropdownMenuItem>
                   {canAddAccount ? (
                     <DropdownMenuItem asChild>
                       <Link href={addAccount}>
                         <UserPlus aria-hidden="true" />
-                        Add another account
+                        <span className="min-w-0 flex-1">
+                          <span className="block">Add another account</span>
+                          <span className="block text-[11px] text-fg-muted">Sign in with a different email</span>
+                        </span>
                       </Link>
                     </DropdownMenuItem>
                   ) : null}

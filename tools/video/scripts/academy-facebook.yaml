@@ -46,6 +46,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "One feed, two kinds of posts", hi: "एक फ़ीड, दो तरह की पोस्ट" }
             left:
               label: { en: From people you're connected to, hi: जिनसे आप जुड़े हैं }
@@ -164,7 +165,8 @@ chapters:
             hi: शुरुआत वादे से कीजिए, जैसे वह नज़ारा जो आप दिखाने वाले हैं। पूरा नज़ारा आख़िरी सेकंड के लिए रखिए, ताकि लोग आख़िर तक रुकें।
           - en: Make it useful to a whole family, so it gets forwarded to the family group.
             hi: इसे पूरे परिवार के काम का बनाइए, ताकि यह फ़ैमिली ग्रुप में आगे भेजा जाए।
-          - en: And post it that same day.
+          # "post it that" was heard as "posted that", and one slip fails so short a line: the video is named.
+          - en: And post the video that same day.
             hi: और उसी दिन पोस्ट कीजिए।
 
   - id: lost-reach

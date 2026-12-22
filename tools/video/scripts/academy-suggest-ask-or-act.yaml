@@ -138,6 +138,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "Routine, or not?", hi: "रोज़ का काम, या नहीं?" }
             left:
               label: { en: Always comes to you, hi: हमेशा आपके पास आता है }
@@ -269,6 +270,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "Levels fall by themselves. They never rise.", hi: "लेवल अपने आप गिरते हैं। बढ़ते कभी नहीं।" }
             left:
               label: { en: Up, hi: ऊपर }

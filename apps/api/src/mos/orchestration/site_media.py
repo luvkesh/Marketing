@@ -4,7 +4,8 @@ person kept from a website scan into the media library (``mos.creative.site_medi
 Started by the outbox relay from ``research.brand_scan_media_requested``, once per event:
 
 1. ``site_media_fetch`` (connectors pool, the only one with a page fetcher) fetches each
-   picture still requested and keeps it as a new asset version, ``verifying``;
+   picture still requested and keeps it as a new asset version, ``verifying``; a site that
+   is down is tried four times, then its pictures are listed as refused;
 2. ``site_media_verify`` (agents pool, where the malware scanner is) runs the same checks
    as an upload on each version.
 """
@@ -31,8 +32,11 @@ with workflow.unsafe.imports_passed_through():
     from mos.research.fetch import FetchUnavailableError, PageFetcher
     from mos.research.models import BrandScan
 
+_FETCH_TRIES: Final = 4
 _FETCH_RETRY: Final = RetryPolicy(
-    initial_interval=timedelta(seconds=30), backoff_coefficient=2.0, maximum_attempts=4
+    initial_interval=timedelta(seconds=30),
+    backoff_coefficient=2.0,
+    maximum_attempts=_FETCH_TRIES,
 )
 _VERIFY_RETRY: Final = RetryPolicy(initial_interval=timedelta(seconds=10), maximum_attempts=5)
 
@@ -73,7 +77,12 @@ class BrandScanMediaActivities:
             raise ApplicationError("this worker cannot fetch pages", type="capture_setup")
         try:
             done = await site_media.fetch(
-                self.maker, self.store, self.fetcher, request.org_id, request.scan_id
+                self.maker,
+                self.store,
+                self.fetcher,
+                request.org_id,
+                request.scan_id,
+                last_try=activity.info().attempt >= _FETCH_TRIES,
             )
         except FetchUnavailableError as err:
             raise ApplicationError(err.detail or err.code, type=err.code) from None

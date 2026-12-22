@@ -44,6 +44,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "OpenAI's two crawlers", hi: "OpenAI के दो क्रॉलर" }
             left:
               label: { en: GPTBot, hi: GPTBot }
@@ -158,7 +159,8 @@ chapters:
             hi: जो दाम सिर्फ़ किसी तस्वीर के अंदर लिखा है, वह जवाब को हवाला देने के लिए कोई टेक्स्ट नहीं देता।
           - en: And an answer behind a login or a form can't be crawled at all.
             hi: और लॉगिन या फ़ॉर्म के पीछे छिपा जवाब तो क्रॉल ही नहीं हो सकता।
-          - en: So keep the facts that matter in plain text, on pages that are indexed and allowed a snippet.
+          # "allowed a snippet" was heard as "allow to snip it": said as "may show a snippet", the same rule.
+          - en: So keep the facts that matter in plain text, on pages that are indexed and may show a snippet.
             hi: इसलिए ज़रूरी बातें सादे टेक्स्ट में रखिए, ऐसे पेजों पर जो इंडेक्स हों और जिन्हें स्निपेट की इजाज़त हो।
 
   - id: check

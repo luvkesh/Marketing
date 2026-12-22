@@ -439,6 +439,11 @@ async def _close(
         # The asker turned their own request down: a withdrawal, not a review.
         data["withdrawn"] = True
     await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
+    # A publication waiting on this decision is woken by the relay at once.
+    asked = await session.get(ActionRequest, row.action_request_id)
+    publication = asked.target_ref.get("publication_id") if asked is not None else None
+    if isinstance(publication, str):
+        data["publication_id"] = publication
     await outbox.emit(
         session, ctx, "governance.approval.decided", "approval", row.id, data, brand_id=row.brand_id
     )

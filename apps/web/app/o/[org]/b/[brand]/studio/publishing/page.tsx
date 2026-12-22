@@ -3,7 +3,16 @@ import Link from "next/link";
 
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
-import { attemptsText, byUrgency, inZone, needingAttention, publicationStatus, supersededIds } from "@/lib/publishing";
+import {
+  attemptsText,
+  byUrgency,
+  inZone,
+  needingAttention,
+  postHeadline,
+  postLinkText,
+  publicationStatus,
+  supersededIds,
+} from "@/lib/publishing";
 
 /** Every scheduled, published and hand-posted publication of the brand (backlog 5.4.7). */
 export default async function Publishing({ params }: { params: Promise<{ org: string; brand: string }> }) {
@@ -62,8 +71,11 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                     </td>
                     <td className="px-4 py-2">
                       <Link className="font-medium hover:underline" href={`${base}/adaptations/${p.adaptation_id}`}>
-                        {placement(p)}
+                        {postHeadline(p.content) ?? placement(p)}
                       </Link>
+                      {postHeadline(p.content) ? (
+                        <span className="block text-[12px] text-fg-muted">{placement(p)}</span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-2">
                       {p.integration_account_id
@@ -95,7 +107,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                         <>
                           {" "}
                           <a className="text-accent hover:underline" href={p.url} target="_blank" rel="noreferrer">
-                            Open the post
+                            {postLinkText(p.status)}
                           </a>
                         </>
                       ) : null}

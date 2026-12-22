@@ -801,6 +801,7 @@ export default async function Setup({
                 ),
               )
             }
+            returnTo={`${base}?step=accounts`}
           />
           <p className="text-[13px] text-fg-muted">
             Email sending, practice accounts and platforms connected by an account ID are on the{" "}

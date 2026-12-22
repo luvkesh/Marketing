@@ -11,7 +11,7 @@ import {
 } from "@mos/ui";
 import { CircleCheck } from "lucide-react";
 
-import { connectWithToken, startSignIn } from "@/app/o/[org]/b/[brand]/integrations/actions";
+import { connectWithToken, startSignInFrom } from "@/app/o/[org]/b/[brand]/integrations/actions";
 import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
 import { connectOffers, platformBrings, platformLabel, platformLogo, providerLabel, signInPick } from "@/lib/integrations";
@@ -30,7 +30,8 @@ type Offer = {
  * part mos-connect-tile). A sign-in platform's button goes straight to the platform's own
  * sign-in page; a token platform's opens a short form with the platform's own help link. A
  * platform not open here yet says so plainly, without any setup talk meant for whoever runs
- * the app. `connected` counts the brand's connected accounts per platform.
+ * the app. `connected` counts the brand's connected accounts per platform. `returnTo`, a page
+ * of the same brand (the guided setup), is where a sign-in sends the person back to.
  */
 export function ConnectTiles({
   org,
@@ -38,12 +39,14 @@ export function ConnectTiles({
   connectors,
   connected,
   label = "Accounts you can connect",
+  returnTo,
 }: {
   org: string;
   brand: string;
   connectors: Offer[];
   connected: Map<string, number>;
   label?: string;
+  returnTo?: string;
 }) {
   const offers = connectOffers(connectors);
   return (
@@ -76,7 +79,7 @@ export function ConnectTiles({
               ) : c.sign_in ? (
                 <>
                   <ActionForm
-                    action={startSignIn.bind(null, org, brand, c.platform)}
+                    action={startSignInFrom.bind(null, org, brand, c.platform, returnTo ?? null)}
                     submitLabel={count > 0 ? "Connect another" : "Connect"}
                     submitAriaLabel={count > 0 ? `Connect another ${name}` : `Connect ${name}`}
                     pendingLabel="Opening sign-in…"

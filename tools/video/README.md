@@ -78,7 +78,9 @@ folder (and by hand). Its jobs:
 3. **Draw** (no app, no database): `mosvideo voices <ids>` speaks every line first, because
    the job's sign-in for the Hindi voice lasts one hour and the drawing takes longer; then
    `mosvideo build <ids> --skip-record --part` draws from the recordings, and the files are
-   uploaded to the guide videos bucket under `<id>/<fingerprint>/`.
+   uploaded to the guide videos bucket under `<id>/<fingerprint>/`. Each video's takes (and
+   what the listening check heard in them) are kept in the bucket under `_takes/<id>/`, so a
+   line that did not change is not spoken again.
 4. **Manifest**: merges the parts of the jobs whose files were uploaded, and publishes it.
    A batch whose upload failed leaves its videos as they were.
 

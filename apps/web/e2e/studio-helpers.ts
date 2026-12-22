@@ -1,6 +1,6 @@
-import { expect, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 
-import { openPage } from "./helpers";
+import { hydrated, openPage } from "./helpers";
 
 /** A day `days` from now, as the calendar form takes it. */
 export function dayFromNow(days: number): string {
@@ -50,6 +50,28 @@ export async function marketer(browser: Browser, owner: Page, email: string): Pr
   return page;
 }
 
+/** What a page shows, for a failure message: a CI run's screenshots cannot be opened from its log. */
+async function pageSays(page: Page, part: Locator): Promise<string> {
+  const read = (from: Locator) => from.innerText({ timeout: 2_000 }).catch(() => null);
+  const text = (await read(part)) ?? (await read(page.locator("body"))) ?? "(nothing could be read)";
+  return `URL: ${page.url()}. The page says: ${text.replace(/\s+/g, " ").slice(0, 600)}`;
+}
+
+/**
+ * Opens `url` as the approver, presses `button` and waits for `done`. The page is loaded in
+ * full, and a press before React has hydrated the form sends it as a plain GET (the URL gains
+ * `?note=`) that approves nothing. `goto` returns at the load event, which on a slow machine
+ * comes before hydration (seen locally with the CPU slowed), so on a busy CI runner the press
+ * sometimes got there first and `done` never showed (2026-12-22).
+ */
+async function approve(owner: Page, url: string, button: string, done: string): Promise<void> {
+  await owner.goto(url);
+  const press = owner.getByRole("button", { name: button });
+  await hydrated(press);
+  await press.click();
+  await expect(owner.getByText(done)).toBeVisible();
+}
+
 /**
  * The short path to an approved adaptation: the writer starts the brief and the master
  * content and adapts it; the owner approves each step. Leaves both pages on the adaptation.
@@ -60,14 +82,18 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
+  const brief = writer.locator("form").filter({ has: writer.getByLabel("Calendar entry") });
   await writer.getByRole("button", { name: "Start brief" }).click();
-  await writer.waitForURL(/\/studio\/briefs\//);
+  // On CI the brief sometimes never opens here, and the cause is not known (five pull requests
+  // and main, 2026-12-22). It opens in about 2 s, so after 45 s say what the form shows instead
+  // of waiting for the test to end with nothing to go on.
+  await writer.waitForURL(/\/studio\/briefs\//, { timeout: 45_000 }).catch(async (error: unknown) => {
+    throw new Error(`"Start brief" did not open the brief. ${await pageSays(writer, brief)}`, { cause: error });
+  });
   await writer.getByRole("button", { name: "Send for review" }).click();
   // In review: the writer may take it back, but only an approver sees Approve.
   await expect(writer.getByRole("button", { name: "Back to draft" })).toBeVisible();
-  await owner.goto(writer.url());
-  await owner.getByRole("button", { name: "Approve brief" }).click();
-  await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
+  await approve(owner, writer.url(), "Approve brief", "Approved. The main version can be written now.");
 
   await writer.reload();
   await writer.getByRole("link", { name: "Write it yourself" }).click();
@@ -79,9 +105,7 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.waitForURL(/\/studio\/content\//);
   await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-panel").getByTestId("qa-check").first()).toBeVisible();
-  await owner.goto(writer.url());
-  await owner.getByRole("button", { name: "Approve content" }).click();
-  await expect(owner.getByText("Approved. Channel versions can be made now.")).toBeVisible();
+  await approve(owner, writer.url(), "Approve content", "Approved. Channel versions can be made now.");
 
   await writer.reload();
   await writer.getByRole("link", { name: "Make a channel version" }).click();
@@ -98,8 +122,6 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-panel").getByText("Within the format's limits")).toBeVisible();
   const url = writer.url();
-  await owner.goto(url);
-  await owner.getByRole("button", { name: "Approve channel version" }).click();
-  await expect(owner.getByText("Approved for this channel.")).toBeVisible();
+  await approve(owner, url, "Approve channel version", "Approved for this channel.");
   return url;
 }

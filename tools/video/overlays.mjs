@@ -59,6 +59,9 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .pill .bar { width: 8px; height: 34px; border-radius: 4px; background: linear-gradient(var(--green), var(--gold)); }
 .end .title { top: 380px; text-align: center; left: 200px; width: ${W - 400}px; font-size: 76px; text-wrap: balance; }
 .end .logo { left: 50%; transform: translateX(-50%); top: 300px; height: 50px; }
+/* A lesson of a course: where it stands on its title card, and what follows on its end card. */
+.next { position: absolute; left: 200px; width: ${W - 400}px; text-align: center; font-size: 36px; line-height: 1.35; font-weight: 500; color: var(--soft); text-wrap: balance; }
+.next b { color: var(--gold); font-weight: 700; margin-right: 14px; }
 
 /* tall: 1080 x 1920. Words stay between 220 px from the top and 330 px from the bottom. */
 .stage.tall .logo { left: 80px; top: 250px; height: 44px; }
@@ -67,6 +70,9 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .stage.tall .summary { left: 80px; width: 920px; font-size: 36px; }
 .stage.tall.end .logo { left: 50%; top: 720px; height: 56px; }
 .stage.tall.end .title { left: 90px; top: 820px; width: 900px; font-size: 64px; }
+.stage.tall .kicker { left: 80px; top: 716px; font-size: 34px; }
+.stage.tall.series .title { top: 784px; }
+.stage.tall .next { left: 90px; width: 900px; font-size: 38px; }
 /* square: 1080 x 1080 */
 .stage.square .logo { left: 60px; top: 64px; height: 36px; }
 .stage.square .icon { width: 170px; height: 170px; right: 60px; top: 50px; }
@@ -74,6 +80,8 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .stage.square .summary { left: 60px; width: 960px; font-size: 29px; }
 .stage.square.end .logo { left: 50%; top: 360px; height: 46px; }
 .stage.square.end .title { left: 90px; top: 450px; width: 900px; font-size: 52px; }
+.stage.square .kicker { left: 60px; top: 190px; font-size: 27px; }
+.stage.square .next { left: 90px; width: 900px; font-size: 31px; }
 /* A narrow film's caption wraps instead of running off the frame. */
 .pill.block { white-space: normal; display: inline-block; max-width: ${W - 120}px; text-align: center; border-radius: 30px;
   padding: 20px 34px; font-size: 40px; line-height: 1.3; text-wrap: balance; }
@@ -91,12 +99,14 @@ function html(item, spec) {
   const shape = spec.shape ?? "wide";
   switch (item.kind) {
     case "title":
-      return `<div class="stage ${shape}"><img class="logo" src="${logo()}">
+      return `<div class="stage ${shape}${item.kicker ? " series" : ""}"><img class="logo" src="${logo()}">
         ${item.icon ? `<img class="icon" src="${icon(item.icon)}">` : ""}
+        ${item.kicker ? `<div class="kicker">${esc(item.kicker)}</div>` : ""}
         <div class="title" id="t">${esc(item.title)}</div>
         <div class="summary" id="s">${esc(item.summary)}</div></div>`;
     case "end":
-      return `<div class="stage end ${shape}"><img class="logo" src="${logo()}"><div class="title">${esc(item.title)}</div></div>`;
+      return `<div class="stage end ${shape}"><img class="logo" src="${logo()}"><div class="title" id="t">${esc(item.title)}</div>
+        ${item.next ? `<div class="next" id="n"><b>${esc(item.next.label)}</b>${esc(item.next.title)}</div>` : ""}</div>`;
     case "card":
       return `<div class="stage card" id="stage">
         ${item.icon ? `<img class="icon" src="${icon(item.icon)}">` : ""}
@@ -154,6 +164,15 @@ async function main() {
         for (const el of parts) el.style.top = `${parseFloat(getComputedStyle(el).top) + shift}px`;
         return null;
       }, [BAND[shape], shape !== "wide"]);
+      if (problem) problems.push(problem);
+    }
+    if (item.kind === "end" && item.next) {
+      // What follows stands under however many lines the title took, inside the band.
+      const problem = await page.evaluate(([, foot]) => {
+        const n = document.getElementById("n");
+        n.style.top = `${document.getElementById("t").getBoundingClientRect().bottom + 44}px`;
+        return n.getBoundingClientRect().bottom > foot ? "the end card's next lesson runs off the frame" : null;
+      }, BAND[shape]);
       if (problem) problems.push(problem);
     }
     if (item.kind === "caption" || item.kind === "chapter") {

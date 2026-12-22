@@ -552,6 +552,7 @@ async def review(session: AsyncSession, media: MediaGateway | None, row: VideoPr
         has_logo=await has_logo(session, row.brand_id),
         subject=row.title,
     )
+    found += sound_findings(board, row.formats, row.music_version_id is not None)
     made = video_plan.made_shots(board)
     estimate: int | None = None
     currency: str | None = None
@@ -580,6 +581,42 @@ async def review(session: AsyncSession, media: MediaGateway | None, row: VideoPr
     ):
         voice = await voice_for(session, row)
     return Review(found, video_plan.length(board), len(made), estimate, currency, voice)
+
+
+def sound_findings(
+    board: video_plan.Storyboard, formats: list[str], has_music: bool
+) -> list[video_plan.Finding]:
+    """What a trending Instagram sound means for the video: it is added in Instagram when
+    posting, so the cut has no library music under it, and other platforms get no sound."""
+    sound = board.platform_sound
+    if sound is None:
+        return []
+    found = [
+        video_plan.Finding(
+            "add_sound_in_instagram",
+            "advice",
+            f"When you post the Reel, add the sound “{sound.title}” in Instagram. It is not "
+            "in the video file: Instagram's licence covers it inside Instagram only.",
+        )
+    ]
+    if has_music:
+        found.append(
+            video_plan.Finding(
+                "music_left_out",
+                "advice",
+                "The music you picked is left out, so it does not play under the trending sound.",
+            )
+        )
+    if "shorts" in formats:
+        found.append(
+            video_plan.Finding(
+                "shorts_without_sound",
+                "advice",
+                "The YouTube Shorts size has no music: add a sound in the YouTube app when you "
+                "post it.",
+            )
+        )
+    return found
 
 
 def _needs_still(shot: video_plan.Shot) -> bool:
@@ -1085,7 +1122,8 @@ async def cut(
             "clip_version_id"))  # fmt: skip
         data[shot.where] = await _read(store, version, MAX_CLIP_BYTES)
     music = None
-    if row.music_version_id is not None:
+    # A trending sound is added in Instagram when posting: no library music under it.
+    if row.music_version_id is not None and board.platform_sound is None:
         music = await _read(
             store, await _version(session, row.brand_id, str(row.music_version_id)), MAX_MUSIC_BYTES
         )

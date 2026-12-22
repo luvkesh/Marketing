@@ -47,6 +47,10 @@
   /* Text on a danger fill (destructive buttons). */
   --mos-danger-fg: #ffffff;
   --mos-info: #0066cc;
+  /* Words on a tone's own tint (chips, alerts): a step darker, so they keep 4.5:1 where the
+     page's coloured backdrop shows through the tint. */
+  --mos-info-strong: #0058b0;
+  --mos-danger-strong: #b5000f;
   --mos-focus: #0066cc;
   /* The single-series chart line; checked for contrast and CVD in light and dark. */
   --mos-chart-1: #2f5bea;
@@ -119,6 +123,8 @@
   --mos-danger: #ff8a80;
   --mos-danger-fg: #000000;
   --mos-info: #64b2ff;
+  --mos-info-strong: #64b2ff;
+  --mos-danger-strong: #ff8a80;
   --mos-focus: #4fabff;
   --mos-chart-1: #6b8cff;
   --mos-glass: rgb(28 28 30 / 0.55);
@@ -171,6 +177,8 @@
     --mos-danger: #ff8a80;
     --mos-danger-fg: #000000;
     --mos-info: #64b2ff;
+    --mos-info-strong: #64b2ff;
+    --mos-danger-strong: #ff8a80;
     --mos-focus: #4fabff;
     --mos-chart-1: #6b8cff;
     --mos-glass: rgb(28 28 30 / 0.55);
@@ -224,6 +232,8 @@
   --color-danger: var(--mos-danger);
   --color-danger-fg: var(--mos-danger-fg);
   --color-info: var(--mos-info);
+  --color-info-strong: var(--mos-info-strong);
+  --color-danger-strong: var(--mos-danger-strong);
   --color-focus: var(--mos-focus);
   --color-chart-1: var(--mos-chart-1);
   --font-sans: "Sora Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;

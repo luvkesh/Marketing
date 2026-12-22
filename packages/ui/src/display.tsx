@@ -45,13 +45,14 @@ export function PageHeader({
   );
 }
 
+/* Words on a tint use the tone's -strong shade where the plain one is too light on it. */
 const tones = {
   neutral: "border-border bg-surface-muted text-fg-muted",
-  info: "border-info/25 bg-info/10 text-info",
-  accent: "border-accent/25 bg-accent/10 text-accent",
+  info: "border-info/25 bg-info/10 text-info-strong",
+  accent: "border-accent/25 bg-accent/10 text-accent-strong",
   success: "border-success/25 bg-success/10 text-success",
   warning: "border-warning/25 bg-warning/10 text-warning",
-  danger: "border-danger/25 bg-danger/10 text-danger",
+  danger: "border-danger/25 bg-danger/10 text-danger-strong",
 } as const;
 
 export type Tone = keyof typeof tones;

@@ -143,7 +143,7 @@ test("analytics: Results opens on key numbers against the days before, real and 
 
   // Sample numbers: each tile has a value, what it was, and the change in words.
   await openPage(page, "Results");
-  await expect(overview.getByText("No numbers to compare yet")).toBeVisible();
+  await expect(overview.getByText("Only sample numbers so far")).toBeVisible();
   await overview.getByRole("link", { name: "Sample", exact: true }).click();
   await page.waitForURL(/sample=1/);
   const tiles = page.getByTestId("overview");

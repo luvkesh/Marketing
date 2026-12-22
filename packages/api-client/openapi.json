@@ -6356,9 +6356,11 @@
               "brief_rejected",
               "content_to_write",
               "content_writing",
+              "content_draft",
               "content_review",
               "post_to_write",
               "post_writing",
+              "post_draft",
               "post_review",
               "ready",
               "cancelled"
@@ -35734,9 +35736,11 @@
               "brief_rejected",
               "content_to_write",
               "content_writing",
+              "content_draft",
               "content_review",
               "post_to_write",
               "post_writing",
+              "post_draft",
               "post_review",
               "ready",
               "cancelled"

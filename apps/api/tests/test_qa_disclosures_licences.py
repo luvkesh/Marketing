@@ -79,9 +79,18 @@ def test_a_licence_must_hold_on_the_day_it_goes_out() -> None:
         ],
     )
     assert found(material, "licences_valid") == [
-        ("asset_version_ids[2]", "No licence recorded for the asset"),
-        ("asset_version_ids[3]", "Licence expired before the day it goes out (31 Dec 2026)"),
-        ("asset_version_ids[5]", "Licence not started by the day it goes out (1 Feb 2027)"),
+        (
+            "asset_version_ids[2]",
+            "No right to use this picture is recorded: record it on its page in the Media library",
+        ),
+        (
+            "asset_version_ids[3]",
+            "The right to use it ends before the day it goes out (31 Dec 2026)",
+        ),
+        (
+            "asset_version_ids[5]",
+            "The right to use it starts after the day it goes out (1 Feb 2027)",
+        ),
     ]
 
 
@@ -180,19 +189,25 @@ async def test_an_asset_shown_needs_a_licence_on_the_day_it_goes_out(
         assert (await move_adaptation(t, "approver", a, "rejected", "Next")).status_code == 200
         return failed(review)
 
-    missing = "No licence recorded for the asset"
+    missing = "No right to use this picture is recorded: record it on its page in the Media library"
     assert await qa() == {"licences_valid": [("asset_version_ids[0]", missing)]}
     # The entry goes out on 2027-01-05: a licence ending before then, or starting after, fails.
     ends = await qa(basis="owned", expires_on="2026-12-31")
     assert ends == {
         "licences_valid": [
-            ("asset_version_ids[0]", "Licence expired before the day it goes out (31 Dec 2026)")
+            (
+                "asset_version_ids[0]",
+                "The right to use it ends before the day it goes out (31 Dec 2026)",
+            )
         ]
     }
     starts = await qa(basis="owned", starts_on="2027-02-01")
     assert starts == {
         "licences_valid": [
-            ("asset_version_ids[0]", "Licence not started by the day it goes out (1 Feb 2027)")
+            (
+                "asset_version_ids[0]",
+                "The right to use it starts after the day it goes out (1 Feb 2027)",
+            )
         ]
     }
     assert await qa(basis="owned", expires_on="2027-01-20") == {}

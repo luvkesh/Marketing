@@ -51,8 +51,12 @@ _WAITING: Final = {
     "brief_review": "Approve the brief: your AI team then writes the post.",
     "brief_rejected": "The brief was rejected: start a new version of it.",
     "content_writing": "Your AI team is writing the post.",
+    "content_draft": "A draft of the main version waits: open it, finish it and send it for "
+    "its checks.",
     "content_review": "Approve the main version: your AI team then makes the channel post.",
     "post_writing": "Your AI team is writing the channel post.",
+    "post_draft": "A draft of the channel post waits: open it, finish it and send it for "
+    "its checks.",
     "post_needs_picture": "Pick the pictures for this post: your AI team then writes it.",
     "post_review": "Approve the post, or ask for changes.",
     "ready": "The post is approved: schedule it in Publishing.",
@@ -64,6 +68,15 @@ _CHECKS_FAILED: Final = {
     "brief_review": "The checks found something to fix in the brief. Open it to see what.",
     "content_review": "The checks found something to fix in the main version. Open it to see what.",
     "post_review": "The checks found something to fix in the post. Open it to see what.",
+}
+# The same once the AI writer gave up after its rounds of edits (the request is escalated):
+# a person finishes it, and the checks may not have named anything to fix.
+_GAVE_UP: Final = {
+    "content_review": "Your AI team could not get the main version through its checks, so a "
+    "person needs to finish it. Open it to see the checks, then edit it as a new version or "
+    "write it yourself from the brief.",
+    "post_review": "Your AI team could not get the post through its checks, so a person needs "
+    "to finish it. Open it to see the checks, then edit it as a new version.",
 }
 
 
@@ -229,7 +242,9 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
     if in_review is not None and in_review[1] is not None:
         checks_failed = not await qa.passed(session, in_review[0], in_review[1].id)
         if checks_failed:
-            waiting = _CHECKS_FAILED[stage.stage]
+            made = stage.production if stage.stage == "content_review" else stage.post_production
+            gave_up = stage.stage != "brief_review" and getattr(made, "status", None) == "escalated"
+            waiting = (_GAVE_UP if gave_up else _CHECKS_FAILED)[stage.stage]
     return Progress(
         row,
         stage,

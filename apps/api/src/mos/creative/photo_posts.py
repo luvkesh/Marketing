@@ -66,9 +66,11 @@ STAGES: Final = (
     "brief_rejected",
     "content_to_write",
     "content_writing",
+    "content_draft",
     "content_review",
     "post_to_write",
     "post_writing",
+    "post_draft",
     "post_review",
     "ready",
     "cancelled",
@@ -85,8 +87,10 @@ _WAITING: Final = {
     "brief_review": "A person other than its writer approves or rejects the brief.",
     "brief_rejected": "The brief was rejected: write a new version of it.",
     "content_writing": "The writer is at work on the content.",
+    "content_draft": "A draft of the content waits to be sent for its checks.",
     "content_review": "A person other than its writer approves or rejects the content.",
     "post_writing": "The writer is at work on the caption.",
+    "post_draft": "A draft of the post waits to be sent for its checks.",
     "post_review": "A person other than its writer approves or rejects the post.",
     "ready": "The post is approved: schedule it in Publishing.",
     "cancelled": "The calendar entry was cancelled.",
@@ -353,7 +357,9 @@ async def stage_of(session: AsyncSession, calendar_entry_id: UUID) -> Stage:
     if master is None or master.status in ("rejected", "superseded"):
         return at("content_to_write")
     if master.status == "draft":
-        return at("content_writing")
+        # No request to the writer is open (checked above), so the draft is a person's (or one
+        # sent back to draft): it waits for them, the AI team is not at work on it.
+        return at("content_draft")
     if master.status == "in_qa":
         return at("content_review")
 
@@ -379,7 +385,7 @@ async def stage_of(session: AsyncSession, calendar_entry_id: UUID) -> Stage:
     if post is None or post.status in ("rejected", "superseded"):
         return at("post_to_write")
     if post.status == "draft":
-        return at("post_writing")
+        return at("post_draft")
     if post.status == "in_qa":
         return at("post_review")
     return at("ready")

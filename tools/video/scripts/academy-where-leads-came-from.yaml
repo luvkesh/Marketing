@@ -33,7 +33,7 @@ chapters:
               - { x: { en: Instagram, hi: इंस्टाग्राम }, y: 62, label: { en: "62%", hi: "62%" } }
               - { x: { en: WhatsApp, hi: WhatsApp }, y: 25, label: { en: "25%", hi: "25%" } }
               - { x: { en: Google, hi: गूगल }, y: 13, label: { en: "13%", hi: "13%" } }
-            highlight: { index: 0, text: { en: "Adds up to exactly 100. Every number made up.", hi: "जोड़ पूरा 100। हर आँकड़ा मनगढ़ंत।" }, line: 1 }
+            highlight: { index: 0, text: { en: "Every number made up", hi: "हर आँकड़ा मनगढ़ंत" }, line: 1 }
             source: "Example of a made-up answer"
             line: 0
         say:
@@ -123,9 +123,10 @@ chapters:
           - en: It lists what that person did, and the date. Proof you can open.
             hi: वहाँ लिखा है कि उस व्यक्ति ने क्या किया, और किस तारीख़ को। ऐसा सबूत जिसे आप खोलकर देख सकते हैं।
         steps:
+          - { do: zoom, target: { text: Why this score, exact: true, nth: 1 }, scale: 1.4, line: 0 }
           - { do: click, target: { text: Why this score, exact: true, nth: 1 }, line: 0 }
           - { do: ring, target: { text: "Confirmed their sign-up by a link", nth: 0 }, line: 1 }
-          - { do: zoom, target: { text: "Confirmed their sign-up by a link", nth: 0 }, scale: 1.4, line: 1 }
+          - { do: hover, target: { text: "Hide the reasons", nth: 0 }, line: 1 }
 
   - id: direct
     title: { en: "Ask so it must show proof", hi: "ऐसे पूछिए कि सबूत दिखाना पड़े" }

@@ -94,7 +94,7 @@ chapters:
           data:
             kicker: { en: "Who keeps an AI's promise?", hi: "AI का वादा कौन निभाता है?" }
             lines:
-              - { text: { en: "The airline paid for its chatbot's promise", hi: "एयरलाइन ने अपने चैटबॉट के वादे के पैसे चुकाए" }, small: true, line: 0 }
+              - { text: { en: "The airline paid for its chatbot's promise.", hi: "एयरलाइन ने अपने चैटबॉट के वादे के पैसे चुकाए।" }, line: 0 }
               - { text: { en: "Every AI draft is", hi: "AI का हर ड्राफ़्ट" }, line: 1 }
               - { text: { en: "your own promise.", hi: "आपका अपना वादा है।" }, accent: { en: your own promise, hi: आपका अपना वादा }, line: 1 }
         say:
@@ -286,6 +286,7 @@ chapters:
           - { do: ring, target: { text: "You can reply on WhatsApp until" }, line: 0 }
           - { do: type, target: { label: Reply, nth: 0 }, text: "Hello Asha, thank you for asking. A teammate is checking this weekend's Shimla options and will message you here by 6 p.m. today.", line: 1 }
           - { do: ring, target: { text: "Sent as you to the customer's WhatsApp" }, line: 2 }
+          - { do: hover, target: { role: button, name: Send reply, nth: 0 }, line: 2 }
 
   - id: apply
     title: { en: "Keep the promise", hi: "वादा निभाइए" }

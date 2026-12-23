@@ -171,7 +171,10 @@ def _money(value: str, currency: str, what: str, *, negative: bool = False) -> i
 
 # The API's field names in an item's refusal, as this file's columns (t5-14).
 _COLUMN_WORDS = (
-    ("a refund's amount_minor", "refund_amount"),
+    ("the order's value (value_minor)", "value"),
+    ("the value (value_minor)", "value"),
+    ("the margin (margin_minor)", "margin"),
+    ("a refund's amount (amount_minor)", "refund_amount"),
     ("value_minor", "value"),
     ("margin_minor", "margin"),
 )

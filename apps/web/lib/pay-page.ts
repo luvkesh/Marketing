@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createPublicApiClient, type Schemas } from "@mos/api-client";
+import { cache } from "react";
 
 import { config } from "./config";
 import { isPayToken } from "./payment-links";
@@ -12,8 +13,9 @@ import { isPayToken } from "./payment-links";
  */
 export type PayPage = Schemas["PublicLinkOut"];
 
-/** What the page shows; null when the link is not ours. Changes nothing. */
-export async function readPayPage(token: string): Promise<PayPage | null> {
+/** What the page shows; null when the link is not ours. Changes nothing. Read once per
+ * request: the page's head and body both need it. */
+export const readPayPage = cache(async function readPayPage(token: string): Promise<PayPage | null> {
   if (!isPayToken(token)) return null;
   const result = await createPublicApiClient(config().apiUrl).GET("/api/v1/pay/{token}", {
     params: { path: { token } },
@@ -22,7 +24,7 @@ export async function readPayPage(token: string): Promise<PayPage | null> {
   if (result.data) return result.data;
   if (result.response.status === 404 || result.response.status === 422) return null;
   throw new Error(`The payment link could not be read (${result.response.status})`);
-}
+});
 
 /** The page's UPI QR code as SVG text; null when the link is not ours or is archived. */
 export async function readPayQr(token: string): Promise<string | null> {

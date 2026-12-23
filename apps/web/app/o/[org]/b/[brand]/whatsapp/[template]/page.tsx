@@ -6,7 +6,7 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
-import { IN_FLIGHT, languageLabel, previewOf, sourceLine, templateStatus } from "@/lib/whatsapp";
+import { IN_FLIGHT, languageLabel, previewOf, shortName, sourceLine, templateReason, templateStatus } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +34,11 @@ export default async function TemplatePage({
   const account = accounts.find((a) => a.id === t.integration_account_id);
   const s = templateStatus(t.status);
   const preview = previewOf(t.components);
+  const why = templateReason(t);
   return (
     <>
       {IN_FLIGHT.has(t.status) ? <PollRefresh seconds={5} /> : null}
-      <PageHeader title={t.name} description={`${languageLabel(t.language)} · ${t.category.toLowerCase()} template`} />
+      <PageHeader title={shortName(t.name)} description={`${languageLabel(t.language)} · ${t.category.toLowerCase()} template`} />
       <Link className="mb-3 inline-block text-[13px] text-accent hover:underline" href={`${base}/whatsapp`}>
         All templates
       </Link>
@@ -51,12 +52,18 @@ export default async function TemplatePage({
             {t.sendable ? "Can be sent in broadcasts." : "Cannot be sent: only a template Meta approved is sent."}
           </span>
         </div>
-        {t.reason && t.status !== "deleted" ? (
+        {why ? (
           <InlineAlert tone={t.status === "failed" || t.status === "rejected" ? "danger" : "warning"} title="Why">
-            <span data-testid="template-reason">{t.reason}</span>
+            <span data-testid="template-reason">{why}</span>
           </InlineAlert>
         ) : null}
-        <dl className="grid max-w-xl grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dl className="grid max-w-xl grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+          {t.name.length > 60 ? (
+            <>
+              <dt className="text-fg-muted">Name</dt>
+              <dd className="break-all">{t.name}</dd>
+            </>
+          ) : null}
           <dt className="text-fg-muted">Account</dt>
           <dd>{account ? `${platformLabel(account.platform)}: ${account.display_name}` : "Unknown account"}</dd>
           <dt className="text-fg-muted">Source</dt>

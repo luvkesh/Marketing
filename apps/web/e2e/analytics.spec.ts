@@ -34,8 +34,8 @@ test("analytics: a demo KPI traces to its raw records and never reaches live num
   await result.getByRole("button", { name: "How it was worked out" }).click();
   const inspector = page.getByRole("dialog", { name: "Click rate: how it was worked out" });
   await expect(inspector.getByText("clicks / impressions * 100")).toBeVisible();
-  await expect(inspector.getByRole("row", { name: /^clicks [\d,]+$/ })).toBeVisible();
-  await expect(inspector.getByRole("row", { name: /^impressions [\d,]+$/ })).toBeVisible();
+  await expect(inspector.getByRole("row", { name: /^Clicks [\d,]+$/ })).toBeVisible();
+  await expect(inspector.getByRole("row", { name: /^Times shown [\d,]+$/ })).toBeVisible();
   await expect(inspector.getByText("Readings from your accounts (60)")).toBeVisible();
   await expect(inspector.getByText(/^SHA-256 [0-9a-f]{64}$/)).toBeVisible();
   await expect(inspector.getByText("Fresh", { exact: true })).toBeVisible();
@@ -143,7 +143,7 @@ test("analytics: Results opens on key numbers against the days before, real and 
 
   // Sample numbers: each tile has a value, what it was, and the change in words.
   await openPage(page, "Results");
-  await expect(overview.getByText("No numbers to compare yet")).toBeVisible();
+  await expect(overview.getByText("Only sample numbers so far")).toBeVisible();
   await overview.getByRole("link", { name: "Sample", exact: true }).click();
   await page.waitForURL(/sample=1/);
   const tiles = page.getByTestId("overview");

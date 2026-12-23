@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { amountProblem, cleanReference, indiaTimeToIso, isFuture, isPlacement, rupeesToPaise } from "@/lib/payment-links";
+import { amountProblem, cleanReference, indiaTimeToIso, isFuture, isPlacement, recordedMessage, rupeesToPaise } from "@/lib/payment-links";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/payment-links`;
 
@@ -71,19 +71,28 @@ export async function recordPayment(org: string, brand: string, link: string, _p
   if (isFuture(paidAt)) return { error: "The payment time can't be in the future." };
   const reference = cleanReference(text(form, "reference"));
   if (reference === null) return { error: "Give the bank's reference number (UTR): 6 to 40 letters and digits." };
+  const email = optional(form, "customer_email");
+  const phone = optional(form, "customer_phone");
+  if (email !== null && !/^[^\s@]+@[^\s@]+$/.test(email)) return { error: "The payer's email address looks like name@example.com. Or leave it empty." };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/payments", {
     params: { path: { org_id: org, brand_id: brand, link_id: link } },
-    body: { amount_minor: amountMinor, paid_at: paidAt, reference },
+    body: { amount_minor: amountMinor, paid_at: paidAt, reference, customer_email: email, customer_phone: phone },
   });
   // A clock a little ahead of ours: the API's own words name an order's field.
   if (isProblem(result.error) && result.error.code === "invalid_time") {
     return { error: "The payment time can't be in the future." };
   }
+  if (isProblem(result.error) && result.error.code === "before_link") {
+    return { error: "That time is before this link was made, so the payment did not come by it. Check the date." };
+  }
+  if (isProblem(result.error) && result.error.code === "invalid_customer") {
+    return { error: "The payer's email address or phone number could not be read. Correct it, or leave it empty." };
+  }
   if (result.error) return problemState(result.error);
   revalidatePath(`${root(org, brand)}/${link}`);
   revalidatePath(root(org, brand));
-  return { ok: "Counted. It now shows in Sales and on the Money page." };
+  return { ok: recordedMessage(paidAt) };
 }
 
 /** Takes a payment entered by mistake out of the totals. */

@@ -1,7 +1,7 @@
 """Governance: pause switches, autonomy levels, policy rules, Action Gateway decisions and
 approvals (backlog 2.4.1, 2.4.4, 2.2.4, part of 2.4.2 and 2.4.3)."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -17,13 +17,18 @@ from mos.api.deps import (
     ensure_brand_access,
     require,
 )
+from mos.community import replies
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
 from mos.core.money import known_currency
+from mos.creative import own_work, qa
+from mos.creative.models import ChannelAdaptation, ContentBrief, MasterContent
 from mos.governance import approvals, autonomy, demotion, policy, policy_store, service
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.models import ActionRequest, Approval, PolicySet
 from mos.measurement.values import MetricValue
+from mos.planning import strategy as strategies
+from mos.planning.models import MarketingStrategy, MonthKit
 from mos.promotion import service as promotion
 from mos.tenancy.models import Brand
 
@@ -722,6 +727,10 @@ async def list_action_requests(
     s: BrandRead,
     maker: Maker,
     decision: Literal["allow", "needs_approval", "deny"] | None = None,
+    requester_type: Annotated[
+        Literal["user", "agent", "pause", "budget"] | None,
+        Query(description="Only requests of this kind of requester (the AI's: agent)."),
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
@@ -733,6 +742,8 @@ async def list_action_requests(
         )
         if decision is not None:
             query = query.where(ActionRequest.decision == decision)
+        if requester_type is not None:
+            query = query.where(ActionRequest.requester_type == requester_type)
         return (await session.scalars(query)).all()
 
 
@@ -803,6 +814,11 @@ class ApprovalOut(BaseModel):
         description="Waiting, asked for by you, and nobody else who can see the brand may"
         " decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.",
     )
+    warning: str | None = Field(
+        default=None,
+        description="Waiting, but what it would do can no longer go ahead as asked (a"
+        " WhatsApp reply to a customer who has since opted out or been suppressed).",
+    )
 
 
 def _approval_out(
@@ -812,8 +828,10 @@ def _approval_out(
     outcome: approvals.Outcome | None = None,
     *,
     you_may_self_approve: bool = False,
+    warning: str | None = None,
 ) -> ApprovalOut:
     return ApprovalOut(
+        warning=warning if approvals.effective_status(row, now) == "pending" else None,
         self_approved=approvals.self_approved(row, request),
         you_may_self_approve=you_may_self_approve
         and approvals.effective_status(row, now) == "pending",
@@ -856,6 +874,13 @@ async def list_approvals(
         found = await approvals.outcomes(
             session, [request.id for row, request in rows if row.status == "approved"]
         )
+        # A reply refused before it went (W2-3) has no execution: it did not go, not "not yet".
+        waiting = [i for i, o in found.items() if o.state == "waiting"]
+        for request_id, gone in (await replies.unsent(session, waiting)).items():
+            found[request_id] = approvals.Outcome("failed", gone.at, None, gone.reason)
+        warnings = await replies.stopped_requests(
+            session, [request.id for row, request in rows if row.status == "pending"]
+        )
         alone = {
             row.id: await approvals.may_self_approve(session, s.ctx, row, request)
             for row, request in rows
@@ -868,6 +893,7 @@ async def list_approvals(
                 now,
                 found.get(request.id),
                 you_may_self_approve=alone.get(row.id, False),
+                warning=warnings.get(request.id),
             )
             for row, request in rows
         ]
@@ -886,7 +912,256 @@ async def get_approval(approval_id: UUID, s: BrandRead, maker: Maker) -> Approva
         if found is None:
             raise not_found("approval")
         alone = await approvals.may_self_approve(session, s.ctx, found[0], found[1])
-        return _approval_out(found[0], found[1], datetime.now(UTC), you_may_self_approve=alone)
+        warned = await replies.stopped_requests(session, [found[1].id])
+        return _approval_out(
+            found[0],
+            found[1],
+            datetime.now(UTC),
+            you_may_self_approve=alone,
+            warning=warned.get(found[1].id),
+        )
+
+
+# --- Work that waits for a person's yes outside the Action Gateway -------------------------
+#
+# Briefs, main versions and channel versions (Studio), strategy versions and month plans are
+# decided in their own workflows, not as gateway requests. Home, the top bar and Approvals
+# list them with the requests, so "nothing needs you" is said only when nothing does.
+
+WaitingKind = Literal["brief", "master_content", "channel_adaptation", "strategy", "month_kit"]
+_WAITING_EACH = 100
+
+
+class WaitingDecisionOut(BaseModel):
+    kind: WaitingKind
+    id: UUID
+    title: str = Field(
+        description="The brief's topic, the main version's headline (a channel version's"
+        " main version), the strategy's title; empty for a month plan (see month)."
+    )
+    version: int | None
+    channel: str | None
+    format: str | None
+    month: date | None = Field(description="A month plan's month.")
+    brief_id: UUID | None
+    master_content_id: UUID | None
+    since: datetime = Field(description="When it was sent for review (or drafted).")
+    yours: bool = Field(description="The caller wrote it or sent it on.")
+    you_may_decide: bool = Field(
+        description="The caller holds the permission that decides it and is not its writer,"
+        " or is its writer under the one-person exception (ADR-030). Checked in code; the"
+        " workflow checks again."
+    )
+    you_may_self_approve: bool = Field(
+        description="Yours, and nobody else who can see the brand may approve it (ADR-030)."
+    )
+
+
+def _people_own(ctx: OrgContext, people: tuple[UUID | None, ...]) -> bool:
+    return own_work.involved(ctx, people)
+
+
+@router.get("/brands/{brand_id}/waiting-decisions", response_model=list[WaitingDecisionOut])
+async def waiting_decisions(s: BrandRead, maker: Maker) -> list[WaitingDecisionOut]:
+    """What waits for a person's decision in the Studio and in planning, newest first: briefs
+    in review and main or channel versions in checks whose checks passed (so they can be
+    approved now), strategy versions in review and month plans ready for approval. A strategy
+    that a ready month plan approves is listed with the month plan only. Each says whether
+    the caller may decide it: never their own work, except under ADR-030."""
+    ctx = s.ctx
+    perms = ctx.permissions
+    async with tenant_session(ctx, maker) as session:
+        briefs = list(
+            await session.scalars(
+                select(ContentBrief)
+                .where(ContentBrief.brand_id == s.brand_id, ContentBrief.status == "in_review")
+                .order_by(ContentBrief.created_at.desc())
+                .limit(_WAITING_EACH)
+            )
+        )
+        masters = list(
+            await session.scalars(
+                select(MasterContent)
+                .where(MasterContent.brand_id == s.brand_id, MasterContent.status == "in_qa")
+                .order_by(MasterContent.created_at.desc())
+                .limit(_WAITING_EACH)
+            )
+        )
+        adaptations = list(
+            await session.scalars(
+                select(ChannelAdaptation)
+                .where(
+                    ChannelAdaptation.brand_id == s.brand_id,
+                    ChannelAdaptation.status == "in_qa",
+                )
+                .order_by(ChannelAdaptation.created_at.desc())
+                .limit(_WAITING_EACH)
+            )
+        )
+        kits = list(
+            await session.scalars(
+                select(MonthKit)
+                .where(MonthKit.brand_id == s.brand_id, MonthKit.status == "ready")
+                .order_by(MonthKit.created_at.desc())
+                .limit(_WAITING_EACH)
+            )
+        )
+        in_review = list(
+            await session.scalars(
+                select(MarketingStrategy)
+                .where(
+                    MarketingStrategy.brand_id == s.brand_id,
+                    MarketingStrategy.status == "in_review",
+                )
+                .order_by(MarketingStrategy.created_at.desc())
+                .limit(_WAITING_EACH)
+            )
+        )
+        # Only what can be approved now: a version whose checks have not passed waits on its
+        # writer, not on the approver.
+        briefs = [b for b in briefs if await qa.passed(session, "content_brief", b.id)]
+        masters = [m for m in masters if await qa.passed(session, "master_content", m.id)]
+        adaptations = [
+            a for a in adaptations if await qa.passed(session, "channel_adaptation", a.id)
+        ]
+        headlines = {m.id: m.headline for m in masters}
+        missing = {a.master_content_id for a in adaptations} - set(headlines)
+        if missing:
+            rows = await session.execute(
+                select(MasterContent.id, MasterContent.headline).where(
+                    MasterContent.brand_id == s.brand_id, MasterContent.id.in_(missing)
+                )
+            )
+            headlines.update({i: h for i, h in rows.tuples()})
+
+        content_people: list[tuple[UUID | None, ...]] = [
+            (b.created_by_id, b.submitted_by_id) for b in briefs
+        ]
+        content_people += [(m.author_user_id, m.submitted_by_id) for m in masters]
+        content_people += [(a.author_user_id, a.submitted_by_id) for a in adaptations]
+        content_alone = (
+            own_work.APPROVE in perms
+            and any(_people_own(ctx, p) for p in content_people)
+            and await own_work.nobody_else(session, ctx, s.brand_id)
+        )
+        kit_strategies = {k.strategy_id for k in kits if k.strategy_id is not None}
+        strategies_shown = [r for r in in_review if r.id not in kit_strategies]
+        strategy_alone = (
+            strategies.APPROVE in perms
+            and any(_people_own(ctx, (r.created_by_id,)) for r in strategies_shown)
+            and await strategies.nobody_else(session, ctx, s.brand_id)
+        )
+        kit_needs_strategy = set(kit_strategies & {r.id for r in in_review})
+
+    out: list[WaitingDecisionOut] = []
+
+    def content(
+        kind: WaitingKind,
+        row: ContentBrief | MasterContent | ChannelAdaptation,
+        people: tuple[UUID | None, ...],
+        waiting: str,
+        title: str,
+        **extra: Any,
+    ) -> None:
+        mine = _people_own(ctx, people)
+        alone = own_work.may_self_approve(
+            ctx, alone=content_alone, status=row.status, waiting=waiting, people=people
+        )
+        out.append(
+            WaitingDecisionOut(
+                kind=kind,
+                id=row.id,
+                title=title,
+                version=row.version,
+                since=row.submitted_at or row.created_at,
+                yours=mine,
+                you_may_decide=own_work.APPROVE in perms and (not mine or alone),
+                you_may_self_approve=alone,
+                month=None,
+                **extra,
+            )
+        )
+
+    for b in briefs:
+        content(
+            "brief",
+            b,
+            (b.created_by_id, b.submitted_by_id),
+            "in_review",
+            b.topic,
+            channel=b.channel,
+            format=b.format,
+            brief_id=b.id,
+            master_content_id=None,
+        )
+    for m in masters:
+        content(
+            "master_content",
+            m,
+            (m.author_user_id, m.submitted_by_id),
+            "in_qa",
+            m.headline,
+            channel=None,
+            format=None,
+            brief_id=m.brief_id,
+            master_content_id=m.id,
+        )
+    for a in adaptations:
+        content(
+            "channel_adaptation",
+            a,
+            (a.author_user_id, a.submitted_by_id),
+            "in_qa",
+            headlines.get(a.master_content_id, ""),
+            channel=a.channel,
+            format=a.format,
+            brief_id=a.brief_id,
+            master_content_id=a.master_content_id,
+        )
+    for r in strategies_shown:
+        mine = _people_own(ctx, (r.created_by_id,))
+        alone = strategies.may_self_approve(ctx, r, alone=strategy_alone)
+        out.append(
+            WaitingDecisionOut(
+                kind="strategy",
+                id=r.id,
+                title=r.title,
+                version=r.version,
+                channel=None,
+                format=None,
+                month=None,
+                brief_id=None,
+                master_content_id=None,
+                since=r.submitted_at or r.created_at,
+                yours=mine,
+                you_may_decide=strategies.APPROVE in perms and (not mine or alone),
+                you_may_self_approve=alone,
+            )
+        )
+    for k in kits:
+        # The AI drafted the month plan; approving it also approves its strategy in review.
+        needs = {"planning.write"} | (
+            {strategies.APPROVE} if k.strategy_id in kit_needs_strategy else set()
+        )
+        out.append(
+            WaitingDecisionOut(
+                kind="month_kit",
+                id=k.id,
+                title="",
+                version=None,
+                channel=None,
+                format=None,
+                month=k.month,
+                brief_id=None,
+                master_content_id=None,
+                since=k.updated_at,
+                yours=False,
+                you_may_decide=ctx.actor_type == "user" and needs <= set(perms),
+                you_may_self_approve=False,
+            )
+        )
+    out.sort(key=lambda w: w.since, reverse=True)
+    return out
 
 
 class ApproveTogetherIn(BaseModel):

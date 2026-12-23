@@ -30,7 +30,9 @@ function RealmBadge({ realm }: { realm: string }) {
   return <Badge tone="warning">{realm === "demo" ? "Demo data" : "Test data"}</Badge>;
 }
 
-const day = (timestamp: string | null | undefined) => (timestamp ? dayLabel(timestamp.slice(0, 10)) : null);
+/** The day of a timestamp in the business's time zone, not UTC's (r1-N2). */
+const day = (timestamp: string | null | undefined, timeZone: string) =>
+  timestamp ? dayLabel(todayIn(timeZone, new Date(timestamp))) : null;
 
 export default async function StrategyPage({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -54,7 +56,8 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
     .filter((o) => o.status === "active")
     .map((o) => ({ id: o.id, name: o.name, start: o.timeframe_start, end: o.timeframe_end }));
   const groups = byPeriod(strategies);
-  const today = todayIn(await brandTimeZone(org, brand));
+  const timeZone = await brandTimeZone(org, brand);
+  const today = todayIn(timeZone);
 
   return (
     <>
@@ -124,6 +127,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
                       activeObjectives={activeObjectives}
                       may={may}
                       me={me.id}
+                      timeZone={timeZone}
                     />
                   ))}
                 {group.versions.some((s) => s.status === "superseded") ? (
@@ -145,6 +149,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
                             activeObjectives={activeObjectives}
                             may={may}
                             me={me.id}
+                            timeZone={timeZone}
                           />
                         ))}
                     </div>
@@ -199,6 +204,7 @@ function StrategyCard({
   activeObjectives,
   may,
   me,
+  timeZone,
 }: {
   s: Strategy;
   basis: Strategy | undefined;
@@ -208,6 +214,7 @@ function StrategyCard({
   activeObjectives: GoalChoice[];
   may: { write: boolean; approve: boolean };
   me: string;
+  timeZone: string;
 }) {
   const status = STRATEGY_STATUS[s.status];
   const changes = basis ? diff(basis, s) : null;
@@ -219,12 +226,12 @@ function StrategyCard({
       .map((id) => ({ id, name: objectiveName.get(id) ?? "Unknown goal", start: s.period_start, end: s.period_end })),
   ];
   const events = [
-    `Drafted ${day(s.created_at)}`,
-    s.submitted_at ? `sent for review ${day(s.submitted_at)}` : null,
+    `Drafted ${day(s.created_at, timeZone)}`,
+    s.submitted_at ? `sent for review ${day(s.submitted_at, timeZone)}` : null,
     // Sent back: the review date stays on record, but it is a draft again now.
     s.status === "draft" && s.submitted_at ? "sent back to draft" : null,
-    s.approved_at ? `approved ${day(s.approved_at)}` : null,
-    s.superseded_at ? `replaced ${day(s.superseded_at)}` : null,
+    s.approved_at ? `approved ${day(s.approved_at, timeZone)}` : null,
+    s.superseded_at ? `replaced ${day(s.superseded_at, timeZone)}` : null,
   ].filter(Boolean);
   return (
     <Card id={`strategy-${s.id}`} role="article" aria-label={`Version ${s.version}`} className="flex flex-col gap-3">

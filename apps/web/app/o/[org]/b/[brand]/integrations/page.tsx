@@ -20,8 +20,8 @@ import {
   resourceName,
   statusLabel,
   statusTone,
+  syncWindow,
 } from "@/lib/integrations";
-import { defaultWindow } from "@/lib/periods";
 
 import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -50,7 +50,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const byPlatform = new Map(connectors.map((c) => [c.platform, c]));
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
-  const window = defaultWindow(new Date());
+  const now = new Date();
   // The platform has no numbers for days still to come.
   const today = todayIn(zone);
   const offers = connectOffers(connectors);
@@ -97,6 +97,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
             const signedIn = Boolean(platform?.sign_in);
             const source = a.data_source_id ? sourceById.get(a.data_source_id) : undefined;
             const freshness = source ? freshnessOf(source.freshness) : undefined;
+            const window = syncWindow(resources, now, today);
             return (
               <Card key={a.id} role="region" className="flex flex-col gap-3" aria-label={`${a.display_name} account`}>
                 <div className="flex flex-wrap items-center gap-2">

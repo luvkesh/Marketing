@@ -3,12 +3,11 @@ import Link from "next/link";
 
 import { api, data, ownRoles } from "@/lib/api";
 import { SELF_APPROVED_LABEL } from "@/lib/approvals";
-import { auditActionLabel, auditChange, auditPerson } from "@/lib/audit-log";
+import { auditActionLabel, auditActor, auditChange, auditPerson } from "@/lib/audit-log";
 import { brandTimeZone } from "@/lib/brand-time";
 import { whoCan } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
-const ACTOR_LABEL: Record<string, string> = { agent: "AI", system: "The app", platform: "Platform team" };
 
 export default async function AuditLog({
   params,
@@ -102,7 +101,7 @@ export default async function AuditLog({
                     {e.actor_type === "user" ? (
                       auditPerson(e.actor_id, members)
                     ) : (
-                      <Badge tone="info">{ACTOR_LABEL[e.actor_type] ?? "The app"}</Badge>
+                      <Badge tone="info">{auditActor(e.actor_type)}</Badge>
                     )}
                   </td>
                   <td className="px-4 py-2 text-fg-muted wrap-anywhere">{auditChange(e, members, page.items, brandName, roleName)}</td>

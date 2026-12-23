@@ -109,8 +109,10 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
     new_entry = await t.made(
         "viewer", "GET", f"/calendar-entries/{made['calendar_entry_id']}", None
     )
+    # Its draft brief is started with it, so the entry is in production (the calendar follows
+    # the work: round-two bug t1-4).
     assert (new_entry["status"], new_entry["channel"], new_entry["format"]) == (
-        "planned",
+        "in_production",
         "instagram",
         "post",
     )

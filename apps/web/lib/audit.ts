@@ -72,10 +72,12 @@ export function draftPage(issue: AuditIssue, pages: CmsPage[], writable: Set<str
   return page && !page.protected && writable.has(page.kind) ? page : null;
 }
 
-export function auditSummary(audit: SiteAudit): string {
+/** One line on an audit. The first one has no read before it, so it compares with nothing. */
+export function auditSummary(audit: SiteAudit, first = false): string {
   const pages = audit.pages_audited === 1 ? "1 page checked" : `${audit.pages_audited} pages checked`;
   const unread = audit.pages_unread ? `, ${audit.pages_unread} not checked` : "";
   const issues = audit.found === 1 ? "1 issue" : `${audit.found} issues`;
+  if (first) return `${pages}${unread}; ${issues}.`;
   return `${pages}${unread}; ${issues} (${audit.opened} new, ${audit.fixed} fixed since the read before).`;
 }
 

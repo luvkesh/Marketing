@@ -53,6 +53,14 @@ TRUNK_ZERO = frozenset(
 )  # fmt: skip
 
 
+# Calling codes whose plan gives every number the same length after the code, and how
+# the numbers are called in words: "+91 98450" is refused, not kept (w1-6).
+NATIONAL_DIGITS: dict[str, tuple[int, str]] = {
+    "91": (10, "an Indian number"),
+    "1": (10, "a number in the US, Canada and the rest of +1"),
+}
+
+
 class AddressError(ValueError):
     """Why an address was refused, in words a person can act on."""
 
@@ -97,10 +105,35 @@ def phone(value: str, default_calling_code: str = "91") -> str:
             and len(national) == len(default_calling_code) + 10
         ):
             digits = national
+        elif not national.isdigit():
+            raise AddressError("a phone number has only digits, spaces, dashes and brackets")
+        elif len(national) < 10:
+            raise AddressError(
+                f"that number is too short: it has {len(national)} digits, and a number "
+                "without a country code has 10"
+            )
         else:
-            raise AddressError("give the phone number with its country code, like +91 98…")
-    if not digits.isdigit() or not 7 <= len(digits) <= 15 or digits.startswith("0"):
-        raise AddressError("a phone number has a country code and 7 to 15 digits in all")
+            raise AddressError(
+                f"that number has {len(national)} digits: a number without a country code "
+                "has 10, so check it, or write it with its country code, like +44 20 7946 0958"
+            )
+    if not digits.isdigit():
+        raise AddressError("a phone number has only digits, spaces, dashes and brackets")
+    if digits.startswith("0"):
+        raise AddressError("a country code does not start with 0, like +91 or +44")
+    if not 7 <= len(digits) <= 15:
+        raise AddressError(
+            f"that number has {len(digits)} digits with its country code: a phone number "
+            "has 7 to 15"
+        )
+    for code, (size, called) in NATIONAL_DIGITS.items():
+        national = digits[len(code) :]
+        if digits.startswith(code) and len(national) != size:
+            short = "too short" if len(national) < size else "too long"
+            raise AddressError(
+                f"that number is {short}: it has {len(national)} digits after +{code}, "
+                f"and {called} has {size}"
+            )
     return f"+{digits}"
 
 

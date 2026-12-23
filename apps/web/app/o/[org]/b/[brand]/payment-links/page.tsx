@@ -90,7 +90,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
                   ))}
                 </Select>
               </Field>
-              <Field id="amount" label="Amount in rupees (optional)" hint="Leave empty to let the customer type the amount.">
+              <Field id="amount" label="Amount in rupees (optional)" hint="Leave empty to let the customer type the amount. Most UPI apps take at most ₹1,00,000 in one payment.">
                 <Input id="amount" name="amount" inputMode="decimal" placeholder="499" />
               </Field>
               <Field id="note" label="Note the customer sees (optional)">

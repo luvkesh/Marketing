@@ -77,12 +77,12 @@ const CHECK_LABEL: Record<string, string> = {
   claims_usable: "Claims approved and valid on the day",
   figures_from_claims: "Figures come from approved claims",
   format_limits: "Within the format's limits",
-  assets_usable: "Assets stored and usable",
+  assets_usable: "Pictures and videos stored and usable",
   disclosures_present: "Required disclosures present",
-  licences_valid: "Asset licences valid on the day",
+  licences_valid: "Right to use each picture on the day",
   text_contrast: "Readable text contrast",
   logo_present: "Brand logo on rendered images",
-  adaptation_mode: "Text matches how it was adapted",
+  adaptation_mode: "Text stays as close to the main version as chosen",
   brand_fit: "Suits the brand's position",
 };
 
@@ -225,4 +225,12 @@ export function plainFieldNames<E>(error: E): E {
       : d,
   );
   return { ...problem, detail } as E;
+}
+
+/** The newest version of a set (brief, main or channel versions): a replaced version links
+ * to it, not to the one just after it, which may be replaced too (r1-N7). */
+export function latestVersionId(versions: readonly { id: string; version: number }[], fallback: string): string {
+  let best: { id: string; version: number } | null = null;
+  for (const v of versions) if (!best || v.version > best.version) best = v;
+  return best?.id ?? fallback;
 }

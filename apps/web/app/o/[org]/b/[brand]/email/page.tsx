@@ -7,10 +7,9 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
-import { adaptationLabel, campaignBadge, countsLine, domainLine, usableSender } from "@/lib/email";
+import { adaptationLabel, audienceNow, campaignBadge, campaignWhen, countsLine, domainLine, usableSender } from "@/lib/email";
 
 import { createCampaign } from "./actions";
-import { count } from "@/lib/numbers";
 import { can, rightsIn } from "@/lib/roles";
 
 
@@ -69,7 +68,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                   {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="text-[13px] text-fg-muted">
                     {c.recipient_count ? `${countsLine(c.counts)} · ` : ""}
-                    {c.requested_at ? `asked ${when(c.requested_at)}` : `written ${when(c.created_at)}`}
+                    {campaignWhen(c, when)}
                   </span>
                 </Card>
               </li>
@@ -129,7 +128,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
               </Field>
               <p className="text-[13px] text-fg-muted">
                 It goes to everyone who agreed to get email
-                {summary ? ` (${count(summary.reachable.email ?? 0)} now)` : ""}, from news@ your
+                {audienceNow(usable, summary)}, from news@ your
                 sending domain, unless you choose otherwise below.
               </p>
               <MoreFields label="Sender and who gets it">

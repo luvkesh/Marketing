@@ -39,7 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.budget import spend as budget_spend
 from mos.commerce import attribution
-from mos.commerce.models import CustomerOrder
+from mos.commerce.models import CustomerOrder, counted
 from mos.core.money import exponent
 from mos.core.timezones import known_zone
 from mos.measurement.engine import InputRow, calculate, unavailable
@@ -209,13 +209,19 @@ async def _customers(session: AsyncSession, brand_id: UUID, win: Window, realm: 
         o.data_realm == realm,
         o.ordered_at >= win.start,
         o.ordered_at < win.end,
+        counted(),
     )
     without = await session.scalar(select(func.count()).where(*in_window, o.customer_ref.is_(None)))
     seen = select(o.customer_ref).where(*in_window, o.customer_ref.is_not(None)).distinct()
     firsts = (
         await session.execute(
             select(o.customer_ref, func.min(o.ordered_at))
-            .where(o.brand_id == brand_id, o.data_realm == realm, o.customer_ref.in_(seen))
+            .where(
+                o.brand_id == brand_id,
+                o.data_realm == realm,
+                o.customer_ref.in_(seen),
+                counted(),
+            )
             .group_by(o.customer_ref)
         )
     ).all()

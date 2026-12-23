@@ -77,3 +77,14 @@ async def unsubscribe_by_link(
             session, OrgContext(org_id, "system", None), message_id, one_click=body.one_click
         )
         return _out(found)
+
+
+@router.post("/{token}/resubscribe", response_model=UnsubscribeOut)
+async def resubscribe_by_link(token: Token, request: Request, maker: Maker) -> Any:
+    """The person takes their unsubscribe back ("Subscribe me again"): their earlier yes
+    stands again. A bounce, a spam complaint or an address a person put on the do-not-contact
+    list stays unsubscribed; ``unsubscribed`` in the answer says which."""
+    org_id, message_id = _named(request, token)
+    ctx = OrgContext(org_id, "system", None)
+    async with tenant_session(ctx, maker) as session:
+        return _out(await events.resubscribe(session, ctx, message_id))

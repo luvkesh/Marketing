@@ -7,6 +7,7 @@ import {
   closedMessage,
   closedText,
   contentEntries,
+  uniqueEntries,
   decidableBy,
   decidedMessage,
   decidesAnything,
@@ -25,6 +26,16 @@ import {
   tickedApprovals,
   timeLeft,
   whoMayDecide,
+  decisionHref,
+  decisionKind,
+  decisionTitle,
+  failureWords,
+  outcomeWithPublication,
+  platformWords,
+  requestPlace,
+  technicalEntries,
+  withoutPlace,
+  type WaitingDecision,
 } from "@/lib/approvals";
 import { problemState } from "@/lib/form";
 import { ROLE_PERMISSIONS } from "@/lib/roles";
@@ -74,7 +85,9 @@ describe("approvals helpers", () => {
       ["Audience tags", "goa, monsoon"],
     ]);
     // A connect names the platform in its payload and its target: shown once (v1-N07).
-    expect(contentEntries({ platform: "instagram", display_name: "Goa" }, { platform: "instagram" })).toEqual([
+    expect(
+      uniqueEntries([...contentEntries({ platform: "instagram", display_name: "Goa" }), ...contentEntries({ platform: "instagram" })]),
+    ).toEqual([
       ["Platform", "Instagram"],
       ["Account name", "Goa"],
     ]);
@@ -82,6 +95,23 @@ describe("approvals helpers", () => {
       ["Platform", "Instagram"],
       ["Spend", '{\n  "amount_minor": 5000\n}'],
     ]);
+    expect(
+      contentEntries({ format: "post", copy: { text: "The hills are calling. #monsoon" }, media: [], llms_txt: true }),
+    ).toEqual([
+      ["Format", "Post"],
+      ["Text", "The hills are calling. #monsoon"],
+      ["Media", "No pictures"],
+    ]);
+    expect(contentEntries({ fields: { body: "<p>Cool hills.</p><p>Book now</p>" }, structured_data: { "@type": "x" } })).toEqual([
+      ["Body", "Cool hills.\nBook now"],
+    ]);
+    expect(technicalEntries({ fields: { structured_data: {} }, llms_txt: true })).toEqual([
+      ["Data for search engines", "Included"],
+      ["Page list for AI search (llms.txt)", "Included"],
+    ]);
+    expect(contentEntries({ platform: "simulated_facebook" })).toEqual([["Platform", "Facebook (simulated)"]]);
+    expect(platformWords("x")).toBe("X");
+    expect(referenceEntries({ publication_id: "p1" }, { publication_id: "p1" })).toEqual([["Publication reference", "p1"]]);
     expect(referenceEntries({ text: "x", publication_id: "p1", content_hash: "ab" }, { integration_account_id: "a1" })).toEqual([
       ["Publication reference", "p1"],
       ["Content check code", "ab"],
@@ -140,7 +170,7 @@ describe("what became of an approved request", () => {
     );
     expect(outcomeText({ ...base, state: "done_unverified" }, when).tone).toBe("warning");
     expect(outcomeText({ ...base, state: "failed", detail: "rate limited" }, when).text).toBe(
-      "It did not go through: rate limited",
+      "It did not go through: the platform answered “rate limited”.",
     );
   });
   it("links only to a web address", async () => {
@@ -267,6 +297,57 @@ describe("Home's approvals tile", () => {
     expect(viewer.note).toBe("requests wait for an approver");
   });
 
+  const work = (over: Partial<WaitingDecision>): WaitingDecision => ({
+    kind: "brief",
+    id: "w-1",
+    title: "Monsoon guide",
+    version: 1,
+    channel: "instagram",
+    format: "post",
+    month: null,
+    brief_id: "w-1",
+    master_content_id: null,
+    since: "2026-12-20T10:00:00Z",
+    yours: false,
+    you_may_decide: true,
+    you_may_self_approve: false,
+    ...over,
+  });
+
+  it("counts Studio and planning work and hand posts, never the person's own work for them", () => {
+    const decisions = [
+      work({ id: "brief" }),
+      work({ id: "own", yours: true, you_may_decide: false }),
+      work({ id: "solo", yours: true, you_may_decide: true, you_may_self_approve: true }),
+    ];
+    const tile = waitingTile([], true, "u-1", { decisions, handPosts: 1 });
+    expect(tile.label).toBe("Waiting for you");
+    expect(tile.decisions.map((w) => w.id)).toEqual(["brief", "solo"]);
+    expect(tile.total).toBe(3);
+    expect(tile.others).toBe(1);
+    expect(tile.note).toBe("things wait for you");
+    // Nothing at all: all clear.
+    expect(waitingTile([], true, "u-1", { decisions: [work({ yours: true, you_may_decide: false })] }).total).toBe(0);
+    // Someone who may not decide requests still sees the brief they may approve, not the team's requests as theirs.
+    const marketer = waitingTile(waiting, false, "u-3", { decisions: [work({})] });
+    expect(marketer.label).toBe("Waiting for you");
+    expect(marketer.shown).toEqual([]);
+    expect(marketer.team).toBe(3);
+    expect(marketer.total).toBe(1);
+  });
+
+  it("names Studio and planning work and links to where it is decided", () => {
+    const base = "/o/o1/b/b1";
+    expect(decisionKind(work({ kind: "channel_adaptation" }))).toBe("Channel version for Instagram post");
+    expect(decisionKind(work({ kind: "master_content", version: 2 }))).toBe("Main version 2");
+    expect(decisionHref(work({ kind: "brief", id: "b9" }), base)).toBe(`${base}/studio/briefs/b9`);
+    expect(decisionHref(work({ kind: "master_content", id: "m9" }), base)).toBe(`${base}/studio/content/m9`);
+    expect(decisionHref(work({ kind: "channel_adaptation", id: "a9" }), base)).toBe(`${base}/studio/adaptations/a9`);
+    expect(decisionHref(work({ kind: "strategy", id: "s9" }), base)).toBe(`${base}/strategy#strategy-s9`);
+    expect(decisionHref(work({ kind: "month_kit", id: "k9" }), base)).toBe(`${base}/calendar/month-plan/k9`);
+    expect(decisionTitle(work({ kind: "month_kit", title: "", month: "2027-03-01" }))).toBe("March 2027");
+  });
+
   it("tells requests of one kind apart by their first words", () => {
     expect(requestExcerpt({ text: "  Monsoon\n fares to Goa " })).toBe("Monsoon fares to Goa");
     expect(requestExcerpt({ title: "Title first", text: "body" })).toBe("Title first");
@@ -285,5 +366,113 @@ describe("a closed request's badge and heading", () => {
   it("says what was asked for once the request is closed", () => {
     expect(contentHeading("pending")).toBe("What you are approving");
     expect(contentHeading("approved")).toBe("What was asked for");
+  });
+});
+
+describe("where a request goes and what became of it", () => {
+  const when = (iso: string) => `at ${iso}`;
+  const target = { publication_id: "p1", integration_account_id: "a1", platform: "x" };
+  const accounts = [{ id: "a1", display_name: "X practice", platform: "x" }];
+
+  it("names the account and the planned time instead of references", () => {
+    const pubs = [{ id: "p1", scheduled_at: "2026-12-23T04:30:00Z", status: "scheduled" }];
+    expect(requestPlace(target, accounts, pubs, when)).toEqual([
+      ["Account", "X practice (X)"],
+      ["Now goes out", "at 2026-12-23T04:30:00Z"],
+    ]);
+    expect(requestPlace(target, [], [], when)).toEqual([]);
+    expect(withoutPlace(target, true)).toEqual({ publication_id: "p1", integration_account_id: "a1" });
+  });
+
+  it("shows the time the request was for, and the post's new time when it moved (r2-N2)", () => {
+    const pubs = [{ id: "p1", scheduled_at: "2026-12-22T19:31:00Z", status: "published" }];
+    const asked = { ...target, scheduled_at: "2026-12-22T19:27:00+00:00" };
+    expect(requestPlace(asked, accounts, pubs, when)).toEqual([
+      ["Account", "X practice (X)"],
+      ["Goes out", "at 2026-12-22T19:27:00+00:00"],
+      ["Now goes out", "at 2026-12-22T19:31:00Z"],
+    ]);
+    const same = { ...target, scheduled_at: "2026-12-22T19:31:00+00:00" };
+    expect(requestPlace(same, accounts, pubs, when).map(([k]) => k)).toEqual(["Account", "Goes out"]);
+    expect(withoutPlace(asked, false)).toEqual({ publication_id: "p1", integration_account_id: "a1", platform: "x" });
+  });
+
+  it("says a second request after a lost answer is a resend (r2-N3)", () => {
+    const resent = { ...target, scheduled_at: "2026-12-22T19:27:00+00:00", resend: "lost_answer_not_found" };
+    const place = requestPlace(resent, accounts, [], when);
+    expect(place.at(-1)?.[0]).toBe("Why it is asked again");
+    expect(place.at(-1)?.[1]).toContain("This is a resend");
+    expect(withoutPlace(resent, true)).toEqual({ publication_id: "p1", integration_account_id: "a1" });
+  });
+
+  it("says a post went out on a later try instead of 'being checked' for ever", () => {
+    const lost = { state: "unknown" as const, finished_at: "2026-12-22T18:02:00Z", platform_ref: null, detail: null };
+    const out = [{ id: "p1", scheduled_at: "x", status: "published", published_at: "2026-12-22T18:12:00Z" }];
+    const later = outcomeWithPublication(lost, target, out, when);
+    expect(later.label).toBe("Went out later");
+    expect(later.text).toContain("The post went out on at 2026-12-22T18:12:00Z");
+    expect(outcomeWithPublication(lost, target, [], when).label).toBe("Not known");
+    expect(failureWords("simulated rejection")).toContain("simulated account turned it down on purpose");
+  });
+});
+
+describe("approval cards in plain words", () => {
+  it("shows a broadcast's spend, category, language and audience in words, not JSON or codes", async () => {
+    const { contentEntries, isDemoRequest, platformName } = await import("@/lib/approvals");
+    const entries = new Map(
+      contentEntries({
+        template_name: "monsoon_sale",
+        category: "MARKETING",
+        language: "en",
+        audience_tags: [],
+        recipients: 1,
+        send_until: "2026-12-23T10:00:00+00:00",
+        spend: { currency: "INR", last_day: "2027-01-22", first_day: "2026-12-22", time_zone: "UTC", total_minor: 389 },
+        platform: "simulated_whatsapp",
+      }),
+    );
+    expect(entries.get("Spend")).toBe("At most ₹3.89 (22 Dec 2026 to 22 Jan 2027, days in UTC)");
+    expect(entries.get("Category")).toBe("Marketing");
+    expect(entries.get("Language")).toBe("English");
+    expect(entries.get("Audience tags")).toBe("Everyone who agreed to hear from you");
+    expect(entries.get("People it goes to")).toBe("1 person");
+    expect(entries.get("Sends until")).toBe("23 Dec 2026");
+    expect(entries.get("Platform")).toBe("WhatsApp (simulated)");
+    expect(platformName("simulated_google_business")).toBe("Google (your business listing) (simulated)");
+    expect(isDemoRequest({ payload: {}, target_ref: { platform: "simulated_whatsapp" } })).toBe(true);
+    expect(isDemoRequest({ payload: {}, target_ref: { platform: "whatsapp" } })).toBe(false);
+  });
+
+  it("warns on a broadcast when someone in it may have asked to stop (W2-2), and names UTC days (W2-11)", async () => {
+    const { contentEntries } = await import("@/lib/approvals");
+    const entries = new Map(contentEntries({ recipients: 3, held_for_stop: 1, send_until: "2026-12-23" }));
+    expect(entries.get("May have asked to stop")).toMatch(/^1 person of them: a message that may ask to stop waits/);
+    expect(entries.get("Sends until")).toBe("23 Dec 2026 (UTC)");
+    expect(new Map(contentEntries({ recipients: 3 })).has("May have asked to stop")).toBe(false);
+  });
+
+  it("shows a review reply's stars and flags in words, and tells its references apart", async () => {
+    const { contentEntries, referenceEntries } = await import("@/lib/approvals");
+    expect(contentEntries({ rating: 1, flags: ["complaint", "urgent", "needs_reply"], text: "Sorry" })).toEqual([
+      ["Rating", "1 of 5 stars"],
+      ["Flags", "Complaint, Needs a person, Waiting for a reply"],
+      ["Text", "Sorry"],
+    ]);
+    const labels = referenceEntries({ review_ref: "rv_c5f6" }, { review_id: "u1" }).map(([k]) => k);
+    expect(labels).toEqual(["Review on the platform", "Review reference"]);
+  });
+
+  it("links a reply or broadcast request to what it acts on, and names a withdrawal's reason", async () => {
+    const { commentLabel, requestLink } = await import("@/lib/approvals");
+    const reply = { action_type: "whatsapp.reply", payload: { reply_id: "r1" }, target_ref: { comment_id: "c1" } };
+    expect(requestLink("/b", reply)).toEqual({ href: "/b/community#comment-c1", label: "Open the message it answers" });
+    const review = { action_type: "community.review_reply", payload: {}, target_ref: { review_id: "v1" } };
+    expect(requestLink("/b", review)?.href).toBe("/b/reviews#review-v1");
+    const broadcast = { action_type: "whatsapp.broadcast", payload: { whatsapp_broadcast_id: "w1" }, target_ref: {} };
+    expect(requestLink("/b", broadcast)?.href).toBe("/b/whatsapp/broadcasts/w1");
+    expect(requestLink("/b", { action_type: "content.publish", payload: {}, target_ref: {} })).toBeNull();
+    const asker = { requester_type: "user", requester_ref: "u1" };
+    expect(commentLabel({ status: "rejected", decided_by: "u1", action_request: asker })).toBe("Why it was withdrawn");
+    expect(commentLabel({ status: "rejected", decided_by: "u2", action_request: asker })).toBe("Why it was rejected");
   });
 });

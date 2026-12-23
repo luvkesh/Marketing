@@ -34,8 +34,13 @@ export function guidedSetup(progress: SetupProgress): GuidedSetup {
 }
 
 /** Home's header line: how much of the guided setup is left, or a welcome once it is done. */
-export function setupSummary(setup: GuidedSetup): string {
+export function setupSummary(setup: GuidedSetup, planning = false): string {
   if (setup.left === 0) return "Good to see you. Here's what needs you today, and how your marketing is doing.";
+  // Once the AI team has started planning, the steps left help it; they no longer stand before
+  // it (round-two bug t1-10).
+  if (planning) {
+    return `Your AI team is already planning for you. ${setup.left} of ${setup.total} setup steps left would help it plan better.`;
+  }
   if (!setup.started) {
     return `${setup.total} short setup steps, then your AI team can start planning for you.`;
   }
@@ -140,9 +145,6 @@ export function nextThings(input: NextThingsInput): NextThing[] {
   ];
 }
 
-/** What waits for a person: approvals of what the AI or a teammate asked to do, statements
- * sent for approval (a separate review on the Approved statements page), and Studio drafts
- * waiting for their review (lib/studio-review.ts, already only those they may decide). */
 /** Statements waiting for this person's yes: what Home, the top bar and Approvals list. */
 export function waitingStatements<C extends { status: string; you_may_decide: boolean; you_may_self_approve?: boolean }>(
   claims: readonly C[],
@@ -152,17 +154,24 @@ export function waitingStatements<C extends { status: string; you_may_decide: bo
   return claims.filter((c) => c.status === "pending_approval" && (c.you_may_decide || c.you_may_self_approve === true));
 }
 
+/** What waits for a person: approvals of what the AI or a teammate asked to do, statements
+ * sent for approval (a separate review on the Approved statements page), Studio drafts
+ * waiting for their review (lib/studio-review.ts, already only those they may decide) and
+ * website changes in review they may approve. */
 export function waitingCounts(
   approvals: readonly unknown[] | null,
   claims: readonly { status: string; you_may_decide: boolean; you_may_self_approve?: boolean }[] | null,
   drafts: readonly unknown[] | null = [],
-): { approvals: number | null; statements: number | null; drafts: number | null; total: number } {
+  changes: readonly unknown[] | null = [],
+): { approvals: number | null; statements: number | null; drafts: number | null; changes: number | null; total: number } {
   const statements = claims ? waitingStatements(claims).length : null;
   return {
     approvals: approvals ? approvals.length : null,
     statements,
     drafts: drafts ? drafts.length : null,
-    total: (approvals?.length ?? 0) + (statements ?? 0) + (drafts?.length ?? 0),
+    // Website changes in review this person may approve (W2-12): decided on their own page.
+    changes: changes ? changes.length : null,
+    total: (approvals?.length ?? 0) + (statements ?? 0) + (drafts?.length ?? 0) + (changes?.length ?? 0),
   };
 }
 
@@ -189,8 +198,31 @@ export const DECISION: Record<string, { label: string; tone: Tone }> = {
   deny: { label: "Stopped", tone: "danger" },
 };
 
-export const decisionOf = (decision: string): { label: string; tone: Tone } =>
-  DECISION[decision] ?? { label: decision.replaceAll("_", " "), tone: "neutral" };
+/**
+ * Reason codes under which a "deny" is not a stop but the autonomy level working as set:
+ * at L1 the AI only suggests (mos.governance.gateway `advisory_only`), at L2 it only
+ * prepares (`prepare_only`). The suggestion goes to a person; nothing failed.
+ */
+const PROPOSAL_CODES = new Set(["advisory_only", "prepare_only"]);
+
+export const decisionOf = (
+  decision: string,
+  reasons: readonly { code: string }[] = [],
+): { label: string; tone: Tone } => {
+  if (decision === "deny" && reasons.length > 0 && reasons.every((r) => PROPOSAL_CODES.has(r.code))) {
+    return { label: "Suggested to you", tone: "info" };
+  }
+  return DECISION[decision] ?? { label: decision.replaceAll("_", " "), tone: "neutral" };
+};
+
+/** The line under a request the controls did not let go ahead, in plain words. */
+export function decisionNote(reasons: readonly { code: string; message: string }[]): string | null {
+  const first = reasons[0];
+  if (!first) return null;
+  if (first.code === "advisory_only") return "Your autonomy setting lets the AI only suggest this. A person decides what to do with it.";
+  if (first.code === "prepare_only") return "Your autonomy setting lets the AI only prepare this. A person starts it.";
+  return first.message.charAt(0).toUpperCase() + first.message.slice(1);
+}
 
 /** The calendar month holding `today` on the brand's clock: its first and last day. */
 export function monthOf(today: Date, timeZone: string): { start: string; end: string; label: string } {
@@ -228,4 +260,16 @@ export function unreadLine(names: readonly string[]): string | null {
   if (names.length === 0) return null;
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   return `We couldn't check ${list} just now, so something there may need you. Reload the page in a moment.`;
+}
+
+/**
+ * The Waiting tile's line under its number when website changes wait for the reader's review
+ * (W2-12): "A website change waits for your review" when that is all, otherwise how many of
+ * them are website changes.
+ */
+export function waitingNote(forYou: number, changes: number): string {
+  if (changes === forYou) {
+    return changes === 1 ? "A website change waits for your review" : `${changes} website changes wait for your review`;
+  }
+  return `${forYou === 1 ? "waits" : "wait"} for your yes, ${changes === 1 ? "1 of them a website change" : `${changes} of them website changes`}`;
 }

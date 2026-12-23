@@ -54,9 +54,9 @@ describe("Home", () => {
       { status: "approved", you_may_decide: true },
       { status: "pending_approval", you_may_decide: true },
     ];
-    expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 2, drafts: 0, total: 2 });
-    expect(waitingCounts([{}], [])).toEqual({ approvals: 1, statements: 0, drafts: 0, total: 1 });
-    expect(waitingCounts(null, null)).toEqual({ approvals: null, statements: null, drafts: 0, total: 0 });
+    expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 2, drafts: 0, changes: 0, total: 2 });
+    expect(waitingCounts([{}], [])).toEqual({ approvals: 1, statements: 0, drafts: 0, changes: 0, total: 1 });
+    expect(waitingCounts(null, null)).toEqual({ approvals: null, statements: null, drafts: 0, changes: 0, total: 0 });
   });
 
   it("leaves out statements the person cannot decide, such as ones they wrote (V1-N3)", () => {
@@ -64,8 +64,8 @@ describe("Home", () => {
       { status: "pending_approval", you_may_decide: false },
       { status: "pending_approval", you_may_decide: true },
     ];
-    expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 1, drafts: 0, total: 1 });
-    expect(waitingCounts([], [claims[0]!])).toEqual({ approvals: 0, statements: 0, drafts: 0, total: 0 });
+    expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 1, drafts: 0, changes: 0, total: 1 });
+    expect(waitingCounts([], [claims[0]!])).toEqual({ approvals: 0, statements: 0, drafts: 0, changes: 0, total: 0 });
   });
 
   it("counts a statement the only approver wrote and may approve themselves (ADR-030)", () => {
@@ -73,7 +73,7 @@ describe("Home", () => {
       { status: "pending_approval", you_may_decide: false, you_may_self_approve: true },
       { status: "approved", you_may_decide: false, you_may_self_approve: false },
     ];
-    expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 1, drafts: 0, total: 1 });
+    expect(waitingCounts([], claims)).toEqual({ approvals: 0, statements: 1, drafts: 0, changes: 0, total: 1 });
   });
 });
 
@@ -91,8 +91,11 @@ describe("Home's Try again after a failed read (V1-N1)", () => {
   });
 
   it("counts Studio drafts waiting for the person's review with the rest", () => {
-    expect(waitingCounts([], [], [{}, {}])).toEqual({ approvals: 0, statements: 0, drafts: 2, total: 2 });
-    expect(waitingCounts([{}], [], null)).toEqual({ approvals: 1, statements: 0, drafts: null, total: 1 });
+    expect(waitingCounts([], [], [{}, {}])).toEqual({ approvals: 0, statements: 0, drafts: 2, changes: 0, total: 2 });
+    expect(waitingCounts([{}], [], null)).toEqual({ approvals: 1, statements: 0, drafts: null, changes: 0, total: 1 });
+    // Website changes this person may approve count too (W2-12); unread is null, not zero.
+    expect(waitingCounts([], [], [], [{}])).toEqual({ approvals: 0, statements: 0, drafts: 0, changes: 1, total: 1 });
+    expect(waitingCounts([], [], [], null)).toEqual({ approvals: 0, statements: 0, drafts: 0, changes: null, total: 0 });
   });
 });
 

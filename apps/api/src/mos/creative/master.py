@@ -29,6 +29,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.creative import claims, own_work, qa
 from mos.creative.models import ContentBrief, MasterContent
+from mos.planning import api as planning
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
 
@@ -231,6 +232,9 @@ async def create(
             if master.agent_execution_id
             else None,
         },
+    )
+    await planning.work_moved_on(
+        session, ctx, master.calendar_entry_id, "started", reason="Its post is being written."
     )
     return master
 

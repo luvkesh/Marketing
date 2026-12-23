@@ -114,9 +114,24 @@ const ACTION_LABELS: Record<string, string> = {
   "ads.ad_group.recorded": "Ad group recorded",
   "contacts.contact_added": "Contact added",
   "contacts.contact_updated": "Contact changed",
-  "contacts.suppressed": "Contact told not to be messaged",
+  "contacts.suppressed": "Added to the do-not-contact list",
   "academy.finished": "Academy lesson finished",
   "academy.unfinished": "Academy lesson marked not finished",
+  "contacts.consent_recorded": "Consent recorded",
+  "contacts.tags_changed": "Tags changed on several contacts",
+  "contacts.imported": "Contacts imported",
+  "contacts.exported": "Contacts downloaded",
+  "commerce.orders_received": "Orders received from your shop",
+  "commerce.checkouts_received": "Bookings received from your shop",
+  "commerce.refunds_received": "Refunds received from your shop",
+  "commerce.imported": "Orders imported",
+  "commerce.attribution_setting_changed": "Sales credit setting changed",
+  "recovery.checkouts_recovered": "Unfinished bookings finished by an order",
+  "recovery.planned": "Booking reminders planned",
+  "recovery.send_requested": "Booking reminder asked to send",
+  "referrals.matched": "Referral matched to an order",
+  "leads.crm_sync.requested": "Leads sent to the CRM",
+  "contacts.suppression_lifted": "Taken off the do-not-contact list",
 };
 
 export function auditActionLabel(action: string): string {
@@ -130,6 +145,17 @@ export function auditActionLabel(action: string): string {
     .join(" ");
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : action;
 }
+
+/** Who did it, when it was not a person: the AI, an API key (a shop sending orders), the app. */
+const ACTORS: Record<string, string> = {
+  agent: "AI",
+  system: "The app",
+  platform: "Platform team",
+  api_key: "An API key",
+  connector: "A connected account",
+};
+
+export const auditActor = (actorType: string): string => ACTORS[actorType] ?? "The app";
 
 /** Who did it, for a person's entry: their name, else their email, else "A former member". */
 export function auditPerson(

@@ -228,8 +228,8 @@ chapters:
           - { do: click, target: { role: button, name: Write a brief yourself }, line: 2 }
           # The opened form is below the fold: bring it up before the close-up, for the same reason.
           - { do: scroll, y: 700, line: 2 }
-          - { do: zoom, target: { label: Key messages (optional) }, scale: 2, line: 2 }
-          - { do: type, target: { label: Key messages (optional) }, text: "For parents planning the May school holidays", line: 3 }
+          - { do: zoom, target: { label: Key messages }, scale: 2, line: 2 }
+          - { do: type, target: { label: Key messages }, text: "For parents planning the May school holidays", line: 3 }
           - { do: ring, target: { label: What readers should do (optional) }, line: 3 }
 
   - id: apply

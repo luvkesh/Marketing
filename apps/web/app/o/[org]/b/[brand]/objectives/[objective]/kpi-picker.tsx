@@ -1,7 +1,7 @@
 "use client";
 
 import { Field, Select } from "@mos/ui";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface PickerKpi {
   key: string;
@@ -25,10 +25,21 @@ const DIRECTION: Record<string, string> = {
  */
 export function KpiPicker({ groups, initial }: { groups: PickerGroup[]; initial?: string }) {
   const all = groups.flatMap((g) => g.items);
-  const [chosen, setChosen] = useState(initial ?? all[0]?.key ?? "");
+  const first = initial ?? all[0]?.key ?? "";
+  const [chosen, setChosen] = useState(first);
+  const box = useRef<HTMLSpanElement>(null);
+  // A form that starts over after saving (resetOnSuccess) starts this over too.
+  useEffect(() => {
+    const form = box.current?.closest("form");
+    if (!form) return;
+    const reset = () => setChosen(first);
+    form.addEventListener("reset", reset);
+    return () => form.removeEventListener("reset", reset);
+  }, [first]);
   const direction = all.find((k) => k.key === chosen)?.direction ?? "";
   return (
     <Field id="kpi_key" label="Number to track" hint={DIRECTION[direction]}>
+      <span ref={box} hidden />
       <Select id="kpi_key" name="kpi_key" value={chosen} onChange={(e) => setChosen(e.target.value)}>
         {groups.map((g) => (
           <optgroup key={g.label} label={g.label}>

@@ -69,7 +69,7 @@ export function SiteAudit({
       ) : (
         <>
           <p className="text-[13px]" data-testid="audit-summary">
-            From the read of {inZone(latest.read_finished_at, zone)}: {auditSummary(latest)}{" "}
+            From the read of {inZone(latest.read_finished_at, zone)}: {auditSummary(latest, audits.length === 1)}{" "}
             {latest.sitemap_read ? "" : "No list of your pages (sitemap) was found. "}
             <Link className="text-accent hover:underline" href={research}>
               Read the site again

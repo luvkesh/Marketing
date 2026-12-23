@@ -130,3 +130,33 @@ def test_hosted_environments_need_their_own_hash_key() -> None:
     ok = Settings(**hosted, contact_hash_key=SecretStr("k" * 40))  # type: ignore[arg-type]
     assert ok.contact_hash_secret == b"k" * 40
     assert Settings(environment="ci").contact_hash_secret  # a development key, local and CI
+
+
+@pytest.mark.parametrize(
+    ("given", "says"),
+    [
+        ("12", "too short: it has 2 digits"),
+        ("98450 12345 678", "has 13 digits: a number without a country code has 10"),
+        ("+91 98450 12345 678 999", "has 18 digits with its country code"),
+        ("phone me", "only digits"),
+        ("+0123456789", "does not start with 0"),
+        # With +91 or 0091 an Indian number still has 10 digits (w1-6).
+        ("0091 98450", "too short: it has 5 digits after \\+91, and an Indian number has 10"),
+        ("+91 98450", "too short: it has 5 digits after \\+91"),
+        ("+91 98450 123456", "too long: it has 11 digits after \\+91"),
+        ("+1 415 555 267", "too short: it has 9 digits after \\+1"),
+    ],
+)
+def test_a_refused_phone_number_says_what_is_wrong_with_it(given: str, says: str) -> None:
+    """A number too short or too long is not asked for a country code it may already have."""
+    with pytest.raises(addresses.AddressError, match=says):
+        addresses.phone(given)
+
+
+def test_an_email_stop_is_by_a_person_only_when_one_recorded_it() -> None:
+    from mos.contacts.service import stopped_by_person
+
+    assert stopped_by_person("unsubscribe", "opt-out recorded (manual)")
+    assert not stopped_by_person("unsubscribe", "opt-out recorded (unsubscribe)")
+    assert not stopped_by_person("unsubscribe", "unsubscribe link")
+    assert not stopped_by_person("whatsapp_opt_out", "opt-out recorded (manual)")

@@ -215,6 +215,8 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
         "Five hill stations under three hours away.",
         [trend["id"]],
     )
+    # The brief is due on the post's planned day, as the calendar shows it.
+    assert b["due_on"] == e["planned_local"][:10]
     assert problem(await t.call("marketer", "POST", "/auto-posts", start)) == (
         409,
         "already_started",
@@ -238,6 +240,10 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
     assert stopped["stage"] == "content_to_write"
     assert stopped["waiting"].startswith("Your AI team could not finish writing the post")
     master = await written(t, approved.json())
+    # A person's draft waits for them: the AI team is not "writing" it.
+    drafted = await shown(t, post)
+    assert drafted["stage"] == "content_draft"
+    assert drafted["waiting"].startswith("A draft of the main version waits")
     assert (await move_master(t, "marketer", master, "in_qa")).status_code == 200
     assert (await shown(t, post))["stage"] == "content_review"
     assert (await move_master(t, "approver", master, "approved")).status_code == 200

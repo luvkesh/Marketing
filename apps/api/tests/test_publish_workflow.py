@@ -37,6 +37,7 @@ from tests.helpers import make_client
 from tests.test_calendar import Team, team
 from tests.test_outbox_relay import drain
 from tests.test_publications import approved_adaptation, connect
+from tests.test_publish_engine import ask_approval_for_posts, decide
 
 pytestmark = pytest.mark.temporal
 
@@ -161,3 +162,40 @@ async def test_an_unknown_outcome_is_reconciled_not_sent_again(
     assert (report.status, report.attempts) == ("published", 2)
     assert instagram().sent(ref, pub["id"]) == 1
     assert len(instagram().posts(ref, pub["id"])) == 1
+
+
+async def test_an_approval_decision_wakes_the_waiting_publication(
+    t: Team,
+    client: AsyncClient,
+    temporal_client: Client,
+    settings: Settings,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    relay_maker: async_sessionmaker[AsyncSession],
+) -> None:
+    # t4-17: the run waits up to approval_poll_seconds (5 minutes) between reads of an
+    # approval; the decision's event signals it, so the post goes out at once.
+    await ask_approval_for_posts(t, client)
+    await drain(relay_maker)
+    ref = f"ig-{uuid4().hex[:8]}"
+    pub = await scheduled(t, test_db, ref, seconds=1)
+    assert pub["status"] == "awaiting_approval"
+    request = PublishRequest(org_id=UUID(t.org), publication_id=UUID(pub["id"]))
+    redis = Redis.from_url(str(get_settings().redis_url))
+    relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
+    orchestration, connectors = workers(temporal_client, settings, test_db, s3_store)
+    try:
+        async with orchestration, connectors:
+            assert await relay_batch(relay_maker, relay.deliver) >= 1
+            await asyncio.sleep(3)
+            await decide(t, test_db, pub, "approve")
+            assert await relay_batch(relay_maker, relay.deliver) >= 1
+            handle = temporal_client.get_workflow_handle_for(
+                PublishWorkflow.run, request.workflow_id
+            )
+            report: PublishReport = await asyncio.wait_for(handle.result(), timeout=60)
+            assert report.status == "published"
+    finally:
+        await redis.delete(stream_key(UUID(t.org)))
+        await redis.aclose()
+    assert instagram().sent(ref, pub["id"]) == 1

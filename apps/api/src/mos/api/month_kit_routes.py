@@ -97,6 +97,11 @@ class MonthKitOut(BaseModel):
     ideas: KitIdeasOut | None
     strategy: KitStrategyOut | None
     plan: KitPlanOut | None
+    pillar_names: dict[str, str] = Field(
+        default_factory=dict,
+        description="Theme key to name: the kit's own strategy and the approved strategies "
+        "over the month.",
+    )
     needs_strategy_approval: bool = Field(
         description="Approving also approves a strategy, so it needs strategy.approve."
     )
@@ -162,10 +167,11 @@ class MonthKitOut(BaseModel):
             objective_name=None if v.objective is None else v.objective.name,
             entries_wanted=kit.entries_wanted,
             status=kit.status,
-            steps=KitStepsOut.model_validate(kit.steps),
+            steps=KitStepsOut.model_validate(v.steps or kit.steps),
             ideas=ideas,
             strategy=strategy,
             plan=plan,
+            pillar_names=v.pillar_names,
             needs_strategy_approval=(
                 kit.status == "ready"
                 and v.strategy is not None

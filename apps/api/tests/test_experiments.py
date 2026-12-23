@@ -277,7 +277,10 @@ async def test_start_locks_the_design_and_a_running_design_cannot_change(
     listed = (await t.call("viewer", "GET", "/experiments?status=stopped")).json()
     assert [x["id"] for x in listed] == [made["id"]]
 
-    audit = await t.client.get(f"/api/v1/orgs/{t.org}/audit", headers=auth(t.subs["owner"]))
+    # The whole history: the first page of 50 can end before the stop.
+    audit = await t.client.get(
+        f"/api/v1/orgs/{t.org}/audit?limit=200", headers=auth(t.subs["owner"])
+    )
     actions = [e["action"] for e in audit.json()["items"] if e["entity_id"] == made["id"]]
     for expected in (
         "experiment.created",

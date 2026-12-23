@@ -75,7 +75,7 @@ export function Chip({
   now?: string;
 } & DragProps) {
   const status = ENTRY_STATUS[e.status];
-  const overdue = now !== undefined && isOverdue(e, now);
+  const overdue = now !== undefined && isOverdue(e, now, mark);
   const missed = overdue ? `, ${MISSED}` : "";
   const StatusIcon = STATUS_ICON[e.status];
   const words = layout !== "cell";

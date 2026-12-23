@@ -157,15 +157,15 @@ chapters:
         say:
           - en: Open the goal. Its limit is already here. Spend at most sixty thousand rupees.
             hi: लक्ष्य खोलिए। इसकी सीमा पहले से लिखी है। ज़्यादा से ज़्यादा साठ हज़ार रुपये का ख़र्च।
-          - en: "Now the number that proves it. Pick the one closest to a booking that the app can measure. For Sunrise, that is Qualified leads: enquiries that pass your own test of a serious buyer."
-            hi: "अब वह आँकड़ा चुनिए जो इसे साबित करे। ऐसा, जो बुकिंग के सबसे क़रीब हो और जिसे ऐप माप सके। Sunrise के लिए वह है Qualified leads, यानी वे पूछताछ जो आपकी अपनी कसौटी पर पक्के ग्राहक की लगें।"
-            speak: { hi: "अब वह आँकड़ा चुनिए जो इसे साबित करे। ऐसा, जो बुकिंग के सबसे क़रीब हो और जिसे ऐप माप सके। सनराइज़ के लिए वह है क्वालिफ़ाइड लीड्स, यानी वे पूछताछ जो आपकी अपनी कसौटी पर पक्के ग्राहक की लगें।" }
+          - en: "Now the number that proves it. Pick the one closest to a booking that the app can measure. For Sunrise, that is Good leads, what marketers call qualified leads: enquiries that pass your own test of a serious buyer."
+            hi: "अब वह आँकड़ा चुनिए जो इसे साबित करे। ऐसा, जो बुकिंग के सबसे क़रीब हो और जिसे ऐप माप सके। Sunrise के लिए वह है Good leads, जिन्हें मार्केटिंग में qualified leads कहते हैं, यानी वे पूछताछ जो आपकी अपनी कसौटी पर पक्के ग्राहक की लगें।"
+            speak: { hi: "अब वह आँकड़ा चुनिए जो इसे साबित करे। ऐसा, जो बुकिंग के सबसे क़रीब हो और जिसे ऐप माप सके। सनराइज़ के लिए वह है गुड लीड्स, जिन्हें मार्केटिंग में क्वालिफ़ाइड लीड्स कहते हैं, यानी वे पूछताछ जो आपकी अपनी कसौटी पर पक्के ग्राहक की लगें।" }
             say_as: { leads: to-lead }
         steps:
           - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
           - { do: zoom, target: { text: "Budget: Spend at most INR 60,000 on this campaign" }, scale: 1.5, line: 0 }
           - { do: zoom, target: { label: Number to track }, scale: 1.5, line: 1 }
-          - { do: select, target: { label: Number to track }, option: "Qualified leads (higher is better)", line: 1 }
+          - { do: select, target: { label: Number to track }, option: Good leads, line: 1 }
           - { do: ring, target: { label: Number to track }, line: 1 }
       - id: starting-point
         type: app

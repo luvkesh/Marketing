@@ -30,6 +30,9 @@ describe("attentionItems", () => {
       "/o/1/b/2/studio/publishing",
       "/o/1/b/2/integrations",
     ]);
+    // Tags in sentence case, the Publishing page's own words (t4-10).
+    expect(items.map((i) => i.label)).toEqual(["Held", "Failed", "To post by hand", "Sign-in expired"]);
+    expect(attentionItems([{ status: "unknown" }], [], "/b")[0]?.label).toBe("Outcome unknown");
   });
 
   it("leaves out a failure that was scheduled again on the same account", () => {
@@ -46,17 +49,23 @@ describe("attentionItems", () => {
     expect(attentionItems([failed], [], "/b").map((i) => i.key)).toEqual(["failed"]);
   });
 
-  it("puts comments a rule sent to a person first; new ones are not counted here", () => {
-    const items = attentionItems([], [], "/b", { escalated: 2, new: 5 });
+  it("counts everything the Inbox has for a person, without claiming why", () => {
+    const items = attentionItems([], [], "/b", { "comment:needs_person": 2, comment: 7 });
     expect(items).toEqual([
       {
-        key: "comments",
-        label: "comments",
-        text: "2 comments need a person: a rule found a legal, press, safety or refund topic.",
+        key: "needs_person",
+        label: "needs a person",
+        text: "2 comments need a person.",
         href: "/b/community?status=escalated",
         tone: "danger",
       },
     ]);
+    // A WhatsApp message handed over by the sales assistant is not called a comment.
+    expect(attentionItems([], [], "/b", { "message:needs_person": 1 })[0]?.text).toBe("1 WhatsApp message needs a person.");
+    // An urgent review reaches Home too, and the link opens the Inbox.
+    const mixed = attentionItems([], [], "/b", { "comment:needs_person": 3, "review:needs_person": 1 })[0];
+    expect(mixed?.text).toBe("3 comments and 1 review need a person.");
+    expect(mixed?.href).toBe("/b/inbox?urgency=needs_person");
   });
 
   it("puts hard budgets the reported spend reached first, linked to the budget", () => {
@@ -79,14 +88,14 @@ describe("attentionItems", () => {
     expect(items.slice(0, 2)).toEqual([
       {
         key: "stop-s1",
-        label: "budget spent",
+        label: "Budget spent",
         text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). 2 campaigns paused, 1 could not be: they resume once it is raised.",
         href: "/b/budgets/b1",
         tone: "danger",
       },
       {
         key: "stop-s2",
-        label: "budget spent",
+        label: "Budget spent",
         text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). Its campaigns are being paused: they resume once it is raised.",
         href: "/b/budgets/b1",
         tone: "danger",
@@ -96,6 +105,6 @@ describe("attentionItems", () => {
   });
 
   it("is empty when nothing waits", () => {
-    expect(attentionItems([{ status: "published" }], [], "/b", { escalated: 0, new: 3 })).toEqual([]);
+    expect(attentionItems([{ status: "published" }], [], "/b", { "comment:needs_person": 0, comment: 3 })).toEqual([]);
   });
 });

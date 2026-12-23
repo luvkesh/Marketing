@@ -8,14 +8,18 @@ import {
   askedBy as askedByLabel,
   closedLabel,
   closedText,
+  commentLabel,
+  isDemoRequest,
+  requestLink,
   contentEntries,
-  OUTCOME_LABEL,
+  uniqueEntries,
   outcomeLink,
-  outcomeText,
+  outcomeWithPublication,
   ownRequest,
   OWN_REQUEST_NOTE,
   SELF_APPROVED_LABEL,
   reasonText,
+  requestPlace,
   requestSummary,
   STATUS_LABEL,
   statusBadge,
@@ -23,6 +27,7 @@ import {
   timeLeft,
   whoMayDecide,
   withdrawn,
+  withoutPlace,
 } from "@/lib/approvals";
 import { brandTimeZone } from "@/lib/brand-time";
 import { formatMinor } from "@/lib/money";
@@ -46,7 +51,7 @@ export default async function ApprovalRequest({
   const list = `/o/${org}/b/${brand}/approvals`;
   const here = `${list}/${approval}`;
   const client = await api(here);
-  const [timeZone, me, a, members, roles] = await Promise.all([
+  const [timeZone, me, a, members, accounts, publications, roles] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client
@@ -57,6 +62,19 @@ export default async function ApprovalRequest({
     // Only to name the person who asked: if the team cannot be read, it says "A person".
     client
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    // Only to name the account a post goes to and when: without them, the request says less.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
       .then((r) => r.data ?? [])
       .catch(() => []),
     // "Who decides" names the business's own roles too.
@@ -70,9 +88,16 @@ export default async function ApprovalRequest({
   const byPerson = request.requester_type !== "agent";
   const askedBy = askedByLabel(request, me.id, members);
   const pending = a.status === "pending";
-  const outcome = a.outcome ? outcomeText(a.outcome, when, request.action_type) : null;
+  const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when, request.action_type) : null;
   const link = a.outcome ? outcomeLink(a.outcome) : null;
-  const content = contentEntries(request.payload, request.target_ref);
+  const place = requestPlace(request.target_ref, accounts, publications, when);
+  const content = uniqueEntries([
+    ...place,
+    ...contentEntries(request.payload),
+    ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
+  ]);
+  // The comment, message, review or broadcast it acts on.
+  const opens = requestLink(`/o/${org}/b/${brand}`, request);
 
   return (
     <>
@@ -86,6 +111,12 @@ export default async function ApprovalRequest({
             <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
             {a.status === "pending" ? (
               <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, new Date())}</span>
+            ) : null}
+            {isDemoRequest(request) ? <Badge tone="warning">Demo data</Badge> : null}
+            {opens ? (
+              <Link className="text-[13px] text-accent hover:underline" href={opens.href}>
+                {opens.label}
+              </Link>
             ) : null}
           </div>
           <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
@@ -118,7 +149,7 @@ export default async function ApprovalRequest({
               <>
                 <dt className="text-fg-muted">What happened</dt>
                 <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                  <Badge tone={outcome.tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
+                  <Badge tone={outcome.tone}>{outcome.label}</Badge>
                   <span>{outcome.text}</span>
                   {link ? (
                     <a className="text-accent hover:underline" href={link} rel="noreferrer" target="_blank">
@@ -130,11 +161,16 @@ export default async function ApprovalRequest({
             ) : null}
             {a.comment ? (
               <>
-                <dt className="text-fg-muted">Comment</dt>
+                <dt className="text-fg-muted">{commentLabel(a)}</dt>
                 <dd>{a.comment}</dd>
               </>
             ) : null}
           </dl>
+          {a.warning ? (
+            <span data-testid="approval-warning">
+              <InlineAlert tone="danger" title={a.warning} />
+            </span>
+          ) : null}
           {/* A heading and spacing, not a second box inside the card (owner rule). */}
           <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
             <h2 className="mb-2 text-[13px] font-medium text-fg-muted">

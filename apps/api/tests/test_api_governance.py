@@ -132,6 +132,17 @@ async def test_decisions_are_recorded_and_listed(
         f"{org.base}/brands/{org.brand_id}/action-requests?decision=deny", headers=auth(org.owner)
     )
     assert [a["reasons"][0]["step"] for a in denied_only.json()] == ["integration"]
+    # Filtered on the server by who asked (r1-N1: Home asks for the AI's only).
+    by_people = await client.get(
+        f"{org.base}/brands/{org.brand_id}/action-requests?requester_type=user",
+        headers=auth(org.owner),
+    )
+    assert len(by_people.json()) == 2
+    by_agents = await client.get(
+        f"{org.base}/brands/{org.brand_id}/action-requests?requester_type=agent",
+        headers=auth(org.owner),
+    )
+    assert by_agents.json() == []
 
     audit = await client.get(f"{org.base}/audit", headers=auth(org.owner))
     actions = [e["action"] for e in audit.json()["items"]]

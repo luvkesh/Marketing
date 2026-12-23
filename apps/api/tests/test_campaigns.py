@@ -342,3 +342,56 @@ async def audit_actions(test_db: DbHandles, org: str, entity: str) -> list[str]:
             {"o": org, "e": entity},
         )
         return [r[0] for r in rows]
+
+
+async def test_new_dates_must_hold_every_post_and_all_its_posts_are_listed(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    from tests.test_calendar import team as planning_team
+
+    t = await planning_team(client, test_db)
+    made = await t.made(
+        "marketer",
+        "POST",
+        "/campaigns",
+        {
+            "name": "Cricket season",
+            "campaign_type": "seasonal",
+            "start_date": "2027-01-01",
+            "end_date": "2027-03-31",
+            "objective_ids": [t.objective],
+            "kpi_keys": ["engaged_sessions"],
+        },
+    )
+    cid = made["id"]
+    early = (await t.plan(campaign_id=cid, planned_local="2027-01-05T10:00:00")).json()
+    late = (
+        await t.plan(campaign_id=cid, topic="Final", planned_local="2027-03-28T16:30:00")
+    ).json()
+
+    # Shrinking the dates would leave a post outside: refused, naming it.
+    shrink = await t.call("marketer", "PATCH", f"/campaigns/{cid}", {"end_date": "2027-01-31"})
+    assert problem(shrink) == (422, "posts_outside_dates")
+    assert "28 Mar 2027" in shrink.json()["title"]
+    assert shrink.json()["detail"] == [{"id": late["id"], "topic": "Final", "day": "2027-03-28"}]
+    moved = await t.call("marketer", "PATCH", f"/campaigns/{cid}", {"start_date": "2027-01-10"})
+    assert problem(moved) == (422, "posts_outside_dates")
+    # Other edits, and dates that still hold every post, are fine.
+    ok = await t.call("marketer", "PATCH", f"/campaigns/{cid}", {"end_date": "2027-03-28"})
+    assert ok.status_code == 200, ok.text
+    # A cancelled post does not hold the dates.
+    assert (await t.move(late, "cancelled", "Season postponed")).status_code == 200
+    ok = await t.call("marketer", "PATCH", f"/campaigns/{cid}", {"end_date": "2027-01-31"})
+    assert ok.status_code == 200, ok.text
+
+    # Every linked entry, whatever its day or status: what cancelling the campaign looks at.
+    listed = await t.call("viewer", "GET", f"/campaigns/{cid}/entries")
+    assert listed.status_code == 200
+    assert [(e["id"], e["status"]) for e in listed.json()] == [
+        (early["id"], "planned"),
+        (late["id"], "cancelled"),
+    ]
+    other = await planning_team(client, test_db)
+    assert (await other.call("owner", "GET", f"/campaigns/{cid}/entries")).status_code == 404
+    r = await t.client.get(f"{t.base}/campaigns/{cid}/entries", headers=auth(other.subs["owner"]))
+    assert r.status_code in (403, 404)

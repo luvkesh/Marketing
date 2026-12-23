@@ -36,6 +36,7 @@ from mos.creative.models import (
     ChannelAdaptation,
     MasterContent,
 )
+from mos.planning import api as planning
 from mos.planning.models import CalendarEntry
 
 MOVES: Final[dict[tuple[str, str], str]] = {
@@ -415,6 +416,15 @@ async def move(
             **({"self_approved": True} if own else {}),
         },
     )
+    if target == "approved":
+        await planning.work_moved_on(
+            session,
+            ctx,
+            row.calendar_entry_id,
+            "made",
+            channel=row.channel,
+            reason=f"Its {row.channel} version was approved.",
+        )
     if target == "in_qa":
         await qa.review(session, ctx, brand_id, "channel_adaptation", row.id)
     return row

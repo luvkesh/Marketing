@@ -141,6 +141,11 @@ async def test_a_link_sends_visitors_on_with_its_own_utm_values_and_counts_click
     long_go = f"/api/v1/pay/go/{long_token(t, made['id'], tokens.GO_PURPOSE)}"
     followed = await client.post(long_go)
     assert (followed.status_code, followed.json()) == (200, {"url": made["destination"]})
+    # A HEAD request or a link-preview bot is not a person: sent on, not counted.
+    peek = await client.post(f"{go}?count=false")
+    assert (peek.status_code, peek.json()) == (200, sent_on)
+    peek = await client.post(f"{long_go}?count=false")
+    assert (peek.status_code, peek.json()) == (200, {"url": made["destination"]})
     shown = await t.made("viewer", "GET", f"/tracked-links/{made['id']}", None)
     assert (shown["clicks"], shown["go_url"]) == (3, made["go_url"])
     listed = await t.call("viewer", "GET", "/tracked-links")

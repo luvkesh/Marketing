@@ -12,6 +12,7 @@ from uuid import uuid4
 import pytest
 from redis.asyncio import Redis
 
+from mos.connectors import registry
 from mos.connectors.sdk import SyncWindow
 from mos.connectors.simulated import shared
 from mos.connectors.simulated.email import SimulatedEmail
@@ -125,3 +126,27 @@ async def test_a_page_a_person_edits_in_the_cms_reads_edited_everywhere() -> Non
     assert after is not None
     assert after.fields["title"] == "About the team"
     assert after.version != page.version
+
+
+async def test_starting_over_empties_a_platform_a_process_already_read() -> None:
+    """A film's ad campaigns must not show in the next film's account of the same ID."""
+    api = SimulatedPublisher("linkedin")
+    account = demo_account(f"li-{uuid4().hex[:6]}")
+    action = approved("content.publish", "pub-1", format="post", copy={"text": "Monsoon fares"})
+    made = await api.execute(account, action)
+    assert made.status == "succeeded"
+
+    just_made = [SimulatedPublisher("linkedin"), SimulatedEmail(), object()]
+    assert shared.start_over(just_made) == ["simulated_linkedin", "simulated_email"]
+
+    # The same process that published reads the empty platform, not its own copy.
+    result = await api.sync(account, POST_METRICS, window_today())
+    assert not result.observations
+    assert api.posts(account.account_ref) == []
+
+
+def test_every_shared_twin_can_start_over() -> None:
+    twins = registry.connectors().values()
+    shares = {t.profile.platform for t in twins if hasattr(type(t), "__twin_attrs__")}
+    assert {"simulated_meta_ads", "simulated_google_ads", "simulated_whatsapp"} <= shares
+    assert set(shared.start_over(twins)) == shares

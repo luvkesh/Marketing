@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { brandTimeZone } from "@/lib/brand-time";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
 import {
@@ -15,11 +15,13 @@ import {
   languageLabel,
   NAME_PATTERN,
   nameOf,
+  shortName,
   sourceLine,
   templateAccounts,
+  templateReason,
   templateStatus,
 } from "@/lib/whatsapp";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, whoCan } from "@/lib/roles";
 
 import { submitTemplate } from "./actions";
 
@@ -70,8 +72,9 @@ export default async function WhatsApp({
       {shown.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No WhatsApp account connected">
-            Connect the brand&apos;s WhatsApp Business account under Connected accounts (a practice one until the owner connects
-            the real account).
+            {can(rights, "integrations.manage")
+              ? "Connect the brand’s WhatsApp Business account under Connected accounts (a practice one until you connect the real account)."
+              : `${whoCan("integrations.manage", { roles: await ownRoles(client, org) })} connect the brand’s WhatsApp Business account under Connected accounts (a practice one until the real account is connected).`}
           </EmptyState>
         </Card>
       ) : (
@@ -95,16 +98,16 @@ export default async function WhatsApp({
                     const s = templateStatus(t.status);
                     return (
                       <li key={t.id} className="flex flex-wrap items-center gap-2 text-sm">
-                        <Link className="font-medium text-accent hover:underline" href={`${base}/whatsapp/${t.id}`}>
-                          {t.name}
+                        <Link className="min-w-0 break-all font-medium text-accent hover:underline" href={`${base}/whatsapp/${t.id}`}>
+                          {shortName(t.name)}
                         </Link>
                         <span className="text-fg-muted">
                           {languageLabel(t.language)} · {t.category.toLowerCase()}
                         </span>
                         <Badge tone={s.tone}>{s.label}</Badge>
                         <span className="text-[13px] text-fg-muted">{sourceLine(t)}</span>
-                        {t.reason && t.status !== "deleted" ? (
-                          <span className="text-[13px] text-fg-muted">{t.reason}</span>
+                        {templateReason(t) ? (
+                          <span className="text-[13px] text-fg-muted">{templateReason(t)}</span>
                         ) : null}
                       </li>
                     );

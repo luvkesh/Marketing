@@ -706,6 +706,22 @@
             "title": "Budget Minor",
             "type": "integer"
           },
+          "budget_stop": {
+            "anyOf": [
+              {
+                "enum": [
+                  "holding",
+                  "lifted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paused by a hard budget its spend reached: still held paused by it, or lifted (the budget was raised or changed, or its period is over), when it can be resumed with a decision. Nothing resumes on its own.",
+            "title": "Budget Stop"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -4449,6 +4465,18 @@
             "title": "Status",
             "type": "string"
           },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Waiting, but what it would do can no longer go ahead as asked (a WhatsApp reply to a customer who has since opted out or been suppressed).",
+            "title": "Warning"
+          },
           "you_may_self_approve": {
             "default": false,
             "description": "Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.",
@@ -6356,9 +6384,11 @@
               "brief_rejected",
               "content_to_write",
               "content_writing",
+              "content_draft",
               "content_review",
               "post_to_write",
               "post_writing",
+              "post_draft",
               "post_review",
               "ready",
               "cancelled"
@@ -6425,6 +6455,73 @@
           "data_realm"
         ],
         "title": "AutoPostOut",
+        "type": "object"
+      },
+      "AutomaticPauseOut": {
+        "description": "A pause of the campaign that no person decided: a hard budget its spend reached\n(7.5.2) or an emergency pause that pauses the platforms' campaigns (7.8.1).",
+        "properties": {
+          "by": {
+            "enum": [
+              "budget",
+              "pause"
+            ],
+            "title": "By",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "name": {
+            "description": "The hard budget's name, or the pause's scope and reason.",
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it could not pause it.",
+            "title": "Reason"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "status": {
+            "description": "executed once the platform read it back paused.",
+            "enum": [
+              "requested",
+              "executed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requested_at",
+          "by",
+          "name",
+          "status",
+          "finished_at",
+          "reason"
+        ],
+        "title": "AutomaticPauseOut",
         "type": "object"
       },
       "AutonomyChangeOut": {
@@ -9192,6 +9289,12 @@
             "title": "Read",
             "type": "integer"
           },
+          "stopped": {
+            "default": 0,
+            "description": "Of ``opted_out``, those Meta could not deliver because the person stopped the business's marketing messages (131050); they are in ``failed`` too. The rest of ``opted_out`` are skipped messages.",
+            "title": "Stopped",
+            "type": "integer"
+          },
           "unpriced": {
             "description": "Charged, without a confirmed rate to price them.",
             "title": "Unpriced",
@@ -11605,6 +11708,70 @@
         "title": "CampaignDayOut",
         "type": "object"
       },
+      "CampaignEntryOut": {
+        "description": "A calendar entry linked to the campaign, with what it takes to change its status.",
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "planned_at": {
+            "format": "date-time",
+            "title": "Planned At",
+            "type": "string"
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "channel",
+          "format",
+          "planned_at",
+          "timezone",
+          "status",
+          "version",
+          "series_id"
+        ],
+        "title": "CampaignEntryOut",
+        "type": "object"
+      },
       "CampaignMessageOut": {
         "properties": {
           "batch": {
@@ -11644,6 +11811,20 @@
               }
             ],
             "title": "Error"
+          },
+          "events": {
+            "description": "What happened after it was sent: delivered, bounced, marked as spam, unsubscribed through its link.",
+            "items": {
+              "enum": [
+                "delivery",
+                "bounce",
+                "complaint",
+                "unsubscribe"
+              ],
+              "type": "string"
+            },
+            "title": "Events",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -13235,6 +13416,12 @@
             "description": "The suppression reason, when suppressed.",
             "title": "Suppressed"
           },
+          "suppressed_by_person": {
+            "default": false,
+            "description": "True when a person recorded the email stop that suppressed the address (asked by phone), not the unsubscribe link. Read from the suppression, not from the newest consent.",
+            "title": "Suppressed By Person",
+            "type": "boolean"
+          },
           "why": {
             "anyOf": [
               {
@@ -14295,6 +14482,22 @@
             ],
             "description": "Our publication of that post, if any.",
             "title": "Publication Id"
+          },
+          "reply_blocked": {
+            "anyOf": [
+              {
+                "enum": [
+                  "suppressed",
+                  "opted_out"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: set when no reply may go to this customer: their number is on the do-not-contact list (suppressed) or they asked to stop (opted_out).",
+            "title": "Reply Blocked"
           },
           "status": {
             "enum": [
@@ -16334,6 +16537,14 @@
             "title": "Budget Kinds",
             "type": "array"
           },
+          "day_most": {
+            "description": "The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Day Most",
+            "type": "array"
+          },
           "kpis": {
             "description": "Registry KPIs a campaign's own numbers give, so it can be judged on them.",
             "items": {
@@ -16341,6 +16552,12 @@
             },
             "title": "Kpis",
             "type": "array"
+          },
+          "learning_days": {
+            "default": 7,
+            "description": "Days after a launch when only a pause or a resume changes it.",
+            "title": "Learning Days",
+            "type": "integer"
           },
           "name": {
             "title": "Name",
@@ -17506,8 +17723,9 @@
             "title": "Brand Id"
           },
           "classification": {
-            "const": "measured",
-            "default": "measured",
+            "const": "calculated",
+            "default": "calculated",
+            "description": "Each call's tokens or pictures priced by its stored price version, the same as usage.ai_cost (rule 7): a calculation, not a reading.",
             "title": "Classification",
             "type": "string"
           },
@@ -18881,6 +19099,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "editable": {
+            "default": false,
+            "title": "Editable",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -18946,6 +19169,11 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "editable": {
+            "default": false,
+            "title": "Editable",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -19691,6 +19919,27 @@
           "set_aside"
         ],
         "title": "DeliveryOut",
+        "type": "object"
+      },
+      "DemoSummaryOut": {
+        "properties": {
+          "reachable": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Reachable",
+            "type": "object"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "reachable"
+        ],
+        "title": "DemoSummaryOut",
         "type": "object"
       },
       "DemotionChangeOut": {
@@ -21393,6 +21642,12 @@
                 "type": "null"
               }
             ]
+          },
+          "unsubscribed": {
+            "default": 0,
+            "description": "People who unsubscribed through this campaign's own link (measured from our records, not the provider's report).",
+            "title": "Unsubscribed",
+            "type": "integer"
           },
           "values": {
             "items": {
@@ -25360,6 +25615,19 @@
       },
       "InboxItemOut": {
         "properties": {
+          "answered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "answered: when the brand's newest sent reply was confirmed.",
+            "title": "Answered At"
+          },
           "at": {
             "description": "When the person wrote it.",
             "format": "date-time",
@@ -25409,12 +25677,14 @@
             "type": "string"
           },
           "progress": {
-            "description": "draft: a reply draft that passed the checks waits for approval (threads). replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages).",
+            "description": "draft: a reply draft that passed the checks waits for approval (threads). approval: a reply waits for a person's yes in Approvals. replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages). answered: a reply was sent before it was put back to new.",
             "enum": [
               "none",
               "draft",
+              "approval",
               "replying",
-              "failed"
+              "failed",
+              "answered"
             ],
             "title": "Progress",
             "type": "string"
@@ -25430,6 +25700,22 @@
             ],
             "description": "Reviews: 1 to 5 stars.",
             "title": "Rating"
+          },
+          "reply_blocked": {
+            "anyOf": [
+              {
+                "enum": [
+                  "suppressed",
+                  "opted_out"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: no reply may go to this customer (do-not-contact list, or they asked to stop).",
+            "title": "Reply Blocked"
           },
           "status": {
             "description": "Its status in the module that owns it.",
@@ -25540,7 +25826,7 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency.",
+            "description": "Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts the WhatsApp messages nobody may answer, which the other counts leave out.",
             "title": "Counts",
             "type": "object"
           },
@@ -26948,6 +27234,14 @@
             ],
             "title": "Band"
           },
+          "channels": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LeadReachOut"
+            },
+            "description": "Whether email and WhatsApp can reach them now: a lead who asked to stop keeps the score, and cannot be marketed to.",
+            "title": "Channels",
+            "type": "object"
+          },
           "contact_id": {
             "format": "uuid",
             "title": "Contact Id",
@@ -27000,7 +27294,7 @@
             "title": "Name"
           },
           "not_counted": {
-            "default": "Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id.",
+            "default": "Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id. A sign-up recorded after they were put on the do-not-contact list does not count.",
             "title": "Not Counted",
             "type": "string"
           },
@@ -27016,7 +27310,7 @@
             "title": "Phone"
           },
           "rule": {
-            "default": "lead-score@2",
+            "default": "lead-score@3",
             "title": "Rule",
             "type": "string"
           },
@@ -27034,6 +27328,57 @@
           "facts"
         ],
         "title": "LeadOut",
+        "type": "object"
+      },
+      "LeadReachOut": {
+        "properties": {
+          "reachable": {
+            "title": "Reachable",
+            "type": "boolean"
+          },
+          "suppressed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The do-not-contact reason, when suppressed.",
+            "title": "Suppressed"
+          },
+          "suppressed_by_person": {
+            "default": false,
+            "description": "True when a person recorded the email stop (asked by phone), not the unsubscribe link.",
+            "title": "Suppressed By Person",
+            "type": "boolean"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_address",
+                  "no_consent",
+                  "opted_out",
+                  "suppressed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the channel cannot reach them now; none when it can.",
+            "title": "Why"
+          }
+        },
+        "required": [
+          "reachable",
+          "why",
+          "suppressed"
+        ],
+        "title": "LeadReachOut",
         "type": "object"
       },
       "LearningIn": {
@@ -27513,6 +27858,22 @@
           "has_video"
         ],
         "title": "LessonRef",
+        "type": "object"
+      },
+      "LiftIn": {
+        "properties": {
+          "note": {
+            "description": "What shows the customer wants to hear from the brand again (the proof).",
+            "maxLength": 500,
+            "minLength": 10,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "LiftIn",
         "type": "object"
       },
       "LimitOut": {
@@ -30328,6 +30689,14 @@
             ],
             "description": "What the decision did."
           },
+          "pillar_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Theme key to name: the kit's own strategy and the approved strategies over the month.",
+            "title": "Pillar Names",
+            "type": "object"
+          },
           "plan": {
             "anyOf": [
               {
@@ -30717,6 +31086,21 @@
       },
       "MyMembership": {
         "properties": {
+          "brand_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Ids"
+          },
           "organization_id": {
             "format": "uuid",
             "title": "Organization Id",
@@ -35082,6 +35466,32 @@
             "title": "Amount Minor",
             "type": "integer"
           },
+          "customer_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The payer's email address, when known: the order then names them, so it reaches their contact and counts as a customer.",
+            "title": "Customer Email"
+          },
+          "customer_phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The payer's phone number, when known.",
+            "title": "Customer Phone"
+          },
           "paid_at": {
             "description": "When it was paid, with a time zone.",
             "format": "date-time",
@@ -35696,9 +36106,11 @@
               "brief_rejected",
               "content_to_write",
               "content_writing",
+              "content_draft",
               "content_review",
               "post_to_write",
               "post_writing",
+              "post_draft",
               "post_review",
               "ready",
               "cancelled"
@@ -39064,6 +39476,7 @@
             "title": "Amount Minor"
           },
           "brand": {
+            "description": "The business's public name (the brand's name).",
             "title": "Brand",
             "type": "string"
           },
@@ -39073,10 +39486,6 @@
           },
           "currency": {
             "title": "Currency",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
             "type": "string"
           },
           "note": {
@@ -39105,7 +39514,6 @@
         },
         "required": [
           "brand",
-          "name",
           "active",
           "payee_name",
           "upi_id",
@@ -45067,6 +45475,13 @@
       },
       "RolesOut": {
         "properties": {
+          "base_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Base Permissions",
+            "type": "array"
+          },
           "built_in": {
             "items": {
               "$ref": "#/components/schemas/BuiltInRoleOut"
@@ -58119,6 +58534,139 @@
         "title": "VoiceOut",
         "type": "object"
       },
+      "WaitingDecisionOut": {
+        "properties": {
+          "brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Id"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "brief",
+              "master_content",
+              "channel_adaptation",
+              "strategy",
+              "month_kit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "master_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Content Id"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A month plan's month.",
+            "title": "Month"
+          },
+          "since": {
+            "description": "When it was sent for review (or drafted).",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "title": {
+            "description": "The brief's topic, the main version's headline (a channel version's main version), the strategy's title; empty for a month plan (see month).",
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "you_may_decide": {
+            "description": "The caller holds the permission that decides it and is not its writer, or is its writer under the one-person exception (ADR-030). Checked in code; the workflow checks again.",
+            "title": "You May Decide",
+            "type": "boolean"
+          },
+          "you_may_self_approve": {
+            "description": "Yours, and nobody else who can see the brand may approve it (ADR-030).",
+            "title": "You May Self Approve",
+            "type": "boolean"
+          },
+          "yours": {
+            "description": "The caller wrote it or sent it on.",
+            "title": "Yours",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "version",
+          "channel",
+          "format",
+          "month",
+          "brief_id",
+          "master_content_id",
+          "since",
+          "yours",
+          "you_may_decide",
+          "you_may_self_approve"
+        ],
+        "title": "WaitingDecisionOut",
+        "type": "object"
+      },
       "WatchChangeIn": {
         "additionalProperties": false,
         "properties": {
@@ -58748,9 +59296,27 @@
             "title": "Audience",
             "type": "integer"
           },
+          "budget_covers": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether an active budget in the currency covers the days it would be charged on (the gateway refuses it otherwise); null with nothing to send.",
+            "title": "Budget Covers"
+          },
           "currency": {
             "title": "Currency",
             "type": "string"
+          },
+          "held_for_stop": {
+            "default": 0,
+            "description": "Contacts in the audience held out for now: a message of theirs that may ask to stop waits for a person, so no batch goes to them until it is decided.",
+            "title": "Held For Stop",
+            "type": "integer"
           },
           "messaging_limit": {
             "anyOf": [
@@ -60776,11 +61342,15 @@
       },
       "mos__api__contacts_routes__SummaryOut": {
         "properties": {
+          "demo": {
+            "$ref": "#/components/schemas/DemoSummaryOut",
+            "description": "Sample (demo) contacts, counted apart: they never add to live counts."
+          },
           "reachable": {
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "Contacts each channel can reach now.",
+            "description": "Live contacts each channel can reach now.",
             "title": "Reachable",
             "type": "object"
           },
@@ -60788,11 +61358,12 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "The 100 most used tags and their contacts.",
+            "description": "The 100 most used tags and their live contacts.",
             "title": "Tags",
             "type": "object"
           },
           "total": {
+            "description": "Live contacts: sample (demo) contacts are not counted.",
             "title": "Total",
             "type": "integer"
           }
@@ -60800,7 +61371,8 @@
         "required": [
           "total",
           "reachable",
-          "tags"
+          "tags",
+          "demo"
         ],
         "title": "SummaryOut",
         "type": "object"
@@ -65408,6 +65980,30 @@
             }
           },
           {
+            "description": "Only requests of this kind of requester (the AI's: agent).",
+            "in": "query",
+            "name": "requester_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "user",
+                    "agent",
+                    "pause",
+                    "budget"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only requests of this kind of requester (the AI's: agent).",
+              "title": "Requester Type"
+            }
+          },
+          {
             "in": "query",
             "name": "limit",
             "required": false,
@@ -66113,6 +66709,79 @@
           }
         ],
         "summary": "List Ad Groups",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/automatic-pauses": {
+      "get": {
+        "description": "Oldest first: the pauses a hard budget or an emergency pause asked for the campaign,\nfor its history beside the decisions people made.",
+        "operationId": "list_automatic_pauses_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__automatic_pauses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AutomaticPauseOut"
+                  },
+                  "title": "Response List Automatic Pauses Api V1 Orgs  Org Id  Brands  Brand Id  Ad Campaigns  Campaign Id  Automatic Pauses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Automatic Pauses",
         "tags": [
           "ads"
         ]
@@ -75871,6 +76540,79 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/entries": {
+      "get": {
+        "description": "Every calendar entry linked to the campaign, whatever its day or status, in time order\n(at most 1,000): what cancelling the campaign must look at.",
+        "operationId": "list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignEntryOut"
+                  },
+                  "title": "Response List Campaign Entries Api V1 Orgs  Org Id  Brands  Brand Id  Campaigns  Campaign Id  Entries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Campaign Entries",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
       "post": {
         "description": "A new planned campaign like this one on new dates, with its posts planned again as\ncalendar entries. Nothing is published and no content is copied.",
@@ -83763,7 +84505,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-senders": {
       "get": {
-        "description": "The brand's email provider accounts and their sending domains as the provider reads\nthem now (SPF, DKIM and DMARC); a campaign sends only from a ready domain.",
+        "description": "The brand's email provider accounts and their sending domains as the provider reads\nthem now (SPF, DKIM and DMARC); a campaign sends only from a ready domain. A brand read,\nlike the connected accounts list: whoever writes a campaign picks its sender here, with\nor without the right to see contacts.",
         "operationId": "list_email_senders_api_v1_orgs__org_id__brands__brand_id__email_senders_get",
         "parameters": [
           {
@@ -89059,7 +89801,7 @@
         ]
       },
       "post": {
-        "description": "Queue a change to the business listing. The listing update workflow asks the Action\nGateway as this person and sends it through the connector worker; it is ``live`` only\nonce the listing read back shows it.",
+        "description": "Queue a change to the business listing. The listing update workflow asks the Action\nGateway as this person and sends it through the connector worker; it is ``live`` only\nonce the listing read back shows it. 409 ``duplicate_offer``: the same offer (text and\ndays) is already live or on its way.",
         "operationId": "request_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates_post",
         "parameters": [
           {
@@ -109921,6 +110663,85 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions/{suppression_id}/lift": {
+      "post": {
+        "description": "Takes an address off the do-not-contact list, with a note of proof; the entry is\nkept with who lifted it and why. Consent is unchanged: marketing reaches the customer\nagain only after they agree again. 404 ``not_found``; 409 ``already_lifted``,\n``not_liftable`` (a bounce or a spam complaint stays).",
+        "operationId": "lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suppression_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suppression Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lift Suppression",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
       "get": {
         "description": "Newest first.",
@@ -112629,6 +113450,69 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions": {
+      "get": {
+        "description": "What waits for a person's decision in the Studio and in planning, newest first: briefs\nin review and main or channel versions in checks whose checks passed (so they can be\napproved now), strategy versions in review and month plans ready for approval. A strategy\nthat a ready month plan approves is listed with the month plan only. Each says whether\nthe caller may decide it: never their own work, except under ADR-030.",
+        "operationId": "waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WaitingDecisionOut"
+                  },
+                  "title": "Response Waiting Decisions Api V1 Orgs  Org Id  Brands  Brand Id  Waiting Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Waiting Decisions",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
       "get": {
         "description": "Newest week first.",
@@ -113562,7 +114446,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/send": {
       "post": {
-        "description": "Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in\na country with a known rate), reserves the most it can cost and asks the Action Gateway\nonce, as this person: ``queued`` (allowed), ``awaiting_approval`` or ``failed`` (refused,\nwith the reason, such as a budget it would pass). The WhatsAppBroadcast workflow then\nsends it in batches. 409 ``already_sent``, ``template_not_approved``,\n``template_changed``, ``account_not_connected``; 422 ``no_recipients``,\n``too_many_recipients``. The same key returns it again (200).",
+        "description": "Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in\na country with a known rate), reserves the most it can cost and asks the Action Gateway\nonce, as this person: ``queued`` (allowed), ``awaiting_approval``, or still ``draft``\nwith the reason when refused (a budget it would pass, say): nothing is held, and it\ncan be sent again once the controls allow it. The WhatsAppBroadcast workflow then\nsends it in batches. 409 ``already_sent``, ``template_not_approved``,\n``template_changed``, ``account_not_connected``; 422 ``no_recipients``,\n``too_many_recipients``. The same key returns it again (200).",
         "operationId": "send_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__send_post",
         "parameters": [
           {
@@ -117214,7 +118098,7 @@
     },
     "/api/v1/orgs/{org_id}/plan/request": {
       "delete": {
-        "description": "Take back the open ask (404 when there is none).",
+        "description": "Take back the open ask (404 when there is none). Only for people on every brand.",
         "operationId": "withdraw_plan_request_api_v1_orgs__org_id__plan_request_delete",
         "parameters": [
           {
@@ -117254,7 +118138,7 @@
         ]
       },
       "put": {
-        "description": "Ask the provider to move the organization to a plan from the price list (``org.update``:\nthe Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the\nprice list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.",
+        "description": "Ask the provider to move the organization to a plan from the price list (``org.update``:\nthe Super Admin and admins, on every brand: 403 ``all_brands_required`` for someone\nlimited to some brands). Asking again changes the open ask. 404 for a plan not in the\nprice list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.",
         "operationId": "ask_for_plan_api_v1_orgs__org_id__plan_request_put",
         "parameters": [
           {
@@ -118417,7 +119301,7 @@
     },
     "/api/v1/pay/go/{token}": {
       "post": {
-        "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). 404 for a link that is not ours or is archived.",
+        "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). ``count=false`` for a request that is not a person's click (a HEAD request, a\nlink-preview bot): nothing is counted. 404 for a link that is not ours or is archived.",
         "operationId": "follow_tracked_link_api_v1_pay_go__token__post",
         "parameters": [
           {
@@ -118430,6 +119314,18 @@
               "pattern": "^[A-Za-z0-9_-]+$",
               "title": "Token",
               "type": "string"
+            }
+          },
+          {
+            "description": "false: a HEAD request or a link-preview bot opened it; count nothing.",
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "false: a HEAD request or a link-preview bot opened it; count nothing.",
+              "title": "Count",
+              "type": "boolean"
             }
           }
         ],
@@ -118555,7 +119451,7 @@
     },
     "/api/v1/pay/short/{code}": {
       "post": {
-        "description": "What a short address (``<site>/l/<code>``) stands for. A tracked link counts one\nclick and gives the address to send the visitor to; a link page or a payment link's\npage gives the token of its long address. Capital and small letters are the same.\n404 for a code that is not ours or a tracked link that is archived.",
+        "description": "What a short address (``<site>/l/<code>``) stands for. A tracked link counts one\nclick (unless ``count=false``: not a person's click) and gives the address to send the\nvisitor to; a link page or a payment link's page gives the token of its long address.\nCapital and small letters are the same. 404 for a code that is not ours or a tracked\nlink that is archived.",
         "operationId": "follow_short_address_api_v1_pay_short__code__post",
         "parameters": [
           {
@@ -118568,6 +119464,18 @@
               "pattern": "^[A-Za-z0-9]+$",
               "title": "Code",
               "type": "string"
+            }
+          },
+          {
+            "description": "false: a HEAD request or a link-preview bot opened it; count nothing.",
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "false: a HEAD request or a link-preview bot opened it; count nothing.",
+              "title": "Count",
+              "type": "boolean"
             }
           }
         ],
@@ -119060,6 +119968,52 @@
           }
         },
         "summary": "Unsubscribe By Link",
+        "tags": [
+          "unsubscribe"
+        ]
+      }
+    },
+    "/api/v1/unsubscribe/{token}/resubscribe": {
+      "post": {
+        "description": "The person takes their unsubscribe back (\"Subscribe me again\"): their earlier yes\nstands again. A bounce, a spam complaint or an address a person put on the do-not-contact\nlist stays unsubscribed; ``unsubscribed`` in the answer says which.",
+        "operationId": "resubscribe_by_link_api_v1_unsubscribe__token__resubscribe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 10,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resubscribe By Link",
         "tags": [
           "unsubscribe"
         ]

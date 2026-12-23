@@ -9,7 +9,7 @@ summary:
   hi: "एक जूरी ने दो मीडिया कंपनियों से Twitter से ली गई आठ फ़ोटो के लिए 12 लाख डॉलर भरवाए। इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है। जानिए कि जो पोस्ट आपको पसंद है उससे आप क्या ले सकते हैं, उसे साफ़ नोट के साथ inspiration बनाकर अपनी AI टीम को दीजिए, और देखिए कि Media library उधार की फ़ोटो को आपकी पोस्ट से बाहर कैसे रखती है।"
 languages: [en, hi]
 formats: [uhd, vertical, square]
-fixture: academy-ai-post
+fixture: academy-own-pictures
 music: bright
 narrator: bella
 icon: paintbrush
@@ -248,16 +248,6 @@ chapters:
       - id: library
         type: app
         route: /assets
-        # Two demo pictures made in setup (not shown), so the library shows both kinds.
-        setup:
-          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Cottage at dusk" }
-          - { do: type, target: { label: Describe the image }, text: "Cottage at dusk, warm windows among pine trees, a calm evening" }
-          - { do: click, target: { role: button, name: Generate, exact: true } }
-          - { do: wait, target: { text: 'Made "Cottage at dusk".', exact: false } }
-          - { do: type, target: { label: Title, exact: true, nth: 1 }, text: "Balcony chai at dawn" }
-          - { do: type, target: { label: Describe the image }, text: "Chai on a cottage balcony: a clay cup of chai and a folded blanket on a wooden railing, mist lifting off the tea hills behind, early morning light, calm" }
-          - { do: click, target: { role: button, name: Generate, exact: true } }
-          - { do: wait, target: { text: 'Made "Balcony chai at dawn".', exact: false } }
         caption: { en: "Create › Media library", hi: "Create › Media library" }
         say:
           - en: Now the proof that the photo stays a reference. Open the Media library.
@@ -267,10 +257,10 @@ chapters:
             say_as: { use: noun, content: noun }
             hi: कंटेंट में दिखने से पहले, हर फ़ाइल के लिए right to use दर्ज होना ज़रूरी है।
             speak: { hi: "कंटेंट में दिखने से पहले, हर फ़ाइल के लिए राइट टू यूज़ दर्ज होना ज़रूरी है।" }
-          - en: The demo pictures Sunrise made say, OK to use. The rival's photo says, No right to use. So the checks refuse it in a post.
+          - en: Sunrise's own pictures say, OK to use. The rival's photo says, No right to use. So the checks refuse it in a post.
             say_as: { use: verb, refuse: verb }
-            hi: Sunrise की बनाई डेमो तस्वीरों पर लिखा है, OK to use। उस एजेंसी की फ़ोटो पर लिखा है, No right to use। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।
-            speak: { hi: "सनराइज़ की बनाई डेमो तस्वीरों पर लिखा है, ओके टू यूज़। उस एजेंसी की फ़ोटो पर लिखा है, नो राइट टू यूज़। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।" }
+            hi: Sunrise की अपनी तस्वीरों पर लिखा है, OK to use। उस एजेंसी की फ़ोटो पर लिखा है, No right to use। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।
+            speak: { hi: "सनराइज़ की अपनी तस्वीरों पर लिखा है, ओके टू यूज़। उस एजेंसी की फ़ोटो पर लिखा है, नो राइट टू यूज़। इसलिए जाँच उसे किसी पोस्ट में जाने नहीं देती।" }
           - en: Need a real photo? Search the free libraries. Only files you may use in ads and change are shown, and the credit is saved with each one.
             say_as: { use: verb }
             hi: असली फ़ोटो चाहिए? Search free libraries पर जाइए। वहाँ सिर्फ़ वही फ़ाइलें दिखती हैं जिन्हें आप विज्ञापनों में लगा सकते हैं और बदल सकते हैं, और हर फ़ाइल के साथ उसका क्रेडिट सेव होता है।

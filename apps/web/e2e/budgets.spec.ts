@@ -61,6 +61,9 @@ test("budgets: an owner makes one with a second factor, spends are held against 
   await change.getByRole("button", { name: "Save changes" }).click();
   await expect(change.getByText("Saved as version 2: ₹4,000.00, hard.")).toBeVisible();
   await expect(budget.getByText("₹1,200.00 used of ₹4,000.00. ₹2,800.00 left.")).toBeVisible();
+  // The field then shows the saved limit, written as before, and the note starts empty.
+  await expect(change.getByLabel("Limit (INR)")).toHaveValue("4000.00");
+  await expect(change.getByLabel("Note (optional)")).toHaveValue("");
   const history = page.getByRole("region", { name: "History" });
   await expect(history.getByRole("listitem").first()).toContainText("Version 2");
   await expect(history.getByRole("listitem").first()).toContainText("Quiet month");

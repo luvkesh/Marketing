@@ -156,7 +156,8 @@ class CampaignUse:
     reserved_minor: int = 0
     estimated_minor: int = 0
     confirmed_minor: int = 0
-    # Where the spend was read; None for a campaign that has reported nothing yet.
+    # Where the spend was read; for a campaign that has reported nothing yet, None here
+    # (the API reads them from the request its reservations hold for, ``requests_of``).
     brand_id: UUID | None = None
     channel: str | None = None
     integration_account_id: UUID | None = None
@@ -219,3 +220,22 @@ async def campaigns(
         found.setdefault(ref, CampaignUse(ref, amount))
     ordered = sorted(found.values(), key=lambda c: (-c.counted_minor, c.campaign_ref))
     return w, ordered
+
+
+async def requests_of(
+    session: AsyncSession, budget_id: UUID, window_start: date, refs: Sequence[str]
+) -> dict[str, UUID]:
+    """For campaigns that only have reservations in a window: the action request each one's
+    newest reservation there holds for, which names its ad account."""
+    if not refs:
+        return {}
+    rows = await session.execute(
+        select(BudgetReservation.campaign_ref, BudgetReservation.action_request_id)
+        .where(
+            BudgetReservation.budget_id == budget_id,
+            BudgetReservation.window_start == window_start,
+            BudgetReservation.campaign_ref.in_(list(refs)),
+        )
+        .order_by(BudgetReservation.seq)
+    )
+    return {str(ref): request_id for ref, request_id in rows}

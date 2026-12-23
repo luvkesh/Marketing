@@ -297,15 +297,18 @@ async def clicks(session: AsyncSession, brand_id: UUID, link_ids: list[UUID]) ->
 
 
 async def follow(
-    session: AsyncSession, org_id: UUID, link_id: UUID, *, now: datetime
+    session: AsyncSession, org_id: UUID, link_id: UUID, *, now: datetime, count: bool = True
 ) -> str | None:
     """Counts one click of an active link and gives where it leads; None for an archived or
-    unknown link (the session is its organization's)."""
+    unknown link (the session is its organization's). ``count=False`` (a HEAD request or a
+    link-preview bot, not a person) gives where it leads and counts nothing."""
     link: TrackedLink | None = await session.scalar(
         select(TrackedLink).where(TrackedLink.id == link_id, TrackedLink.status == "active")
     )
     if link is None or not safe_destination(link.url):
         return None
+    if not count:
+        return tagged(link)
     await session.execute(
         insert(TrackedLinkClickDay)
         .values(

@@ -16,7 +16,8 @@ describe("what customers say", () => {
   });
 
   it("says where messages came from, largest first", () => {
-    expect(sourcesLine({ comment: 1, review: 3, whatsapp: 0 })).toBe("3 reviews, 1 comments");
+    expect(sourcesLine({ comment: 1, review: 3, whatsapp: 0 })).toBe("3 reviews, 1 comment");
+    expect(sourcesLine({ whatsapp: 1, comment: 17 })).toBe("17 comments, 1 WhatsApp message");
     expect(sourcesLine({})).toBe("");
   });
 

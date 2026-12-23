@@ -44,6 +44,9 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
   const stop = items.filter({ hasText: "STOP" });
   await expect(stop.getByText("Handled", { exact: true })).toBeVisible();
   await expect(stop.getByText(/Asked to stop marketing messages: WhatsApp opt-out recorded/)).toBeVisible();
+  // Nothing can be sent to a number that said STOP: no reply box, and the card says why.
+  await expect(stop.getByTestId("reply-blocked")).toContainText(/do-not-contact list|asked to stop/);
+  await expect(stop.getByLabel("Reply")).toHaveCount(0);
 
   // The reply goes through the gateway as this person, to the contact's number.
   await question.getByLabel("Reply").fill("Yes: from 2,499 rupees on Saturday.");
@@ -59,7 +62,7 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
 
   // Writing to the brand made Ravi a contact with no opt-in; his STOP opted the number out.
   await page.getByTestId("comment").filter({ hasText: "STOP" }).getByRole("link", { name: /^Open .+'s contact$/ }).click();
-  await expect(page.getByText("wrote to the brand on WhatsApp")).toBeVisible();
+  await expect(page.getByText("wrote to the brand on WhatsApp", { exact: true })).toBeVisible();
   await expect(page.getByText("WhatsApp STOP").first()).toBeVisible();
   await expect(page.getByText(/^Asked to stop/).first()).toBeVisible();
 });

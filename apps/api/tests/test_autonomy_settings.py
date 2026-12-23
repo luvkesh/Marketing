@@ -302,11 +302,12 @@ async def test_who_may_change_levels(client: AsyncClient, test_db: DbHandles, or
         assert r.status_code == 403
     admin, _ = await add_member(test_db, org.org_id, org.owner_id, "admin", [org.brand_id])
     whole_org = await client.post(f"{url}/preview", json=body(2), headers=auth(admin))
-    assert whole_org.status_code == 403
+    # A specific reason, so the page can say it is about brands, not the role (t5-06).
+    assert (whole_org.status_code, whole_org.json()["code"]) == (403, "all_brands_required")
     other = await client.post(
         f"{url}/preview", json=body(2, brand_id=str(uuid4())), headers=auth(admin)
     )
-    assert other.status_code == 403
+    assert (other.status_code, other.json()["code"]) == (403, "exceeds_own_brands")
     own = await client.post(
         f"{url}/preview", json=body(2, brand_id=str(org.brand_id)), headers=auth(admin)
     )

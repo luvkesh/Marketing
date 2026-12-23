@@ -47,6 +47,9 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
   await visitor.goto(new URL(link).pathname);
   await expect(visitor.getByRole("heading", { name: "Pay Fare Finders" })).toBeVisible();
   await expect(visitor.getByTestId("pay-amount")).toHaveText("₹499.00");
+  // The link's own name is for the team only, and the page is named for the business (w1-1, w1-3).
+  await expect(visitor.getByText("Diwali poster")).toHaveCount(0);
+  await expect(visitor).not.toHaveTitle(/AutoGrow/);
   const href = await visitor.getByTestId("pay-button").getAttribute("href");
   expect(href).toMatch(/^upi:\/\/pay\?pa=farefinders@okaxis&pn=Fare%20Finders&tn=[A-Z2-9]{8}&am=499\.00&cu=INR$/);
   await expect(visitor.getByTestId("pay-qr")).toBeVisible();
@@ -60,7 +63,7 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
   const payments = page.getByRole("region", { name: "Payments" });
   await payments.getByLabel("Bank reference number (UTR)").fill("4123 4567 8901");
   await payments.getByRole("button", { name: "Record payment" }).click();
-  await expect(payments.getByText("Counted. It now shows in Sales and on the Money page.")).toBeVisible();
+  await expect(payments.getByText(/Counted. It is in Sales' recent orders now/)).toBeVisible();
   await expect(page.getByTestId("link-received")).toContainText("₹499.00");
   await expect(payments.getByTestId("link-payment-rows")).toContainText("Ref 412345678901");
   await payments.getByLabel("Bank reference number (UTR)").fill("412345678901");

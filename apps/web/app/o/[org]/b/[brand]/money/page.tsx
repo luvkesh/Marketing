@@ -6,11 +6,12 @@ import { MetricValue } from "@/components/metric-value";
 import { MoneyByCampaign, MoneyCompared } from "@/components/money-comparison";
 import { api, data } from "@/lib/api";
 import { WINDOWS, aiLine, customersLine, labels, modelName, provenance, spendSplit, windowLine, windowOf, type Value } from "@/lib/commercial";
+import { plainReason } from "@/lib/comparisons";
 import { formatMinor } from "@/lib/money";
 import { moneyValue } from "@/lib/payment-links";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { MODELS, modelOf, realmOf, sourceLabel } from "@/lib/sales";
-import { count } from "@/lib/numbers";
+import { count, countOf } from "@/lib/numbers";
 
 /** A number with its model and window right under it, never one without the other. */
 function Figure({
@@ -36,12 +37,13 @@ function Figure({
         unit={value.unit}
         currency={value.currency ?? null}
         classification={value.classification}
-        reason={value.reason}
+        // The reason is written out right below, so it is not said twice (screen readers too).
+        reason={null}
         provisional={value.provisional}
         realm={value.data_realm}
         size="lg"
       />
-      {value.status !== "ok" ? <span className="text-[13px]">{value.reason}</span> : null}
+      {value.status !== "ok" && value.reason ? <span className="text-[13px]">{plainReason(value.reason)}</span> : null}
       <span className="text-[13px] text-fg-muted" data-testid="provenance">
         {provenance(value)}
       </span>
@@ -168,7 +170,7 @@ export default async function Money({
               <div key={r.currency} className="flex flex-col gap-1">
                 <Figure label={`Sales after refunds (${r.currency})`} value={r.value} testId="money-sales" />
                 <span className="text-[13px] text-fg-muted">
-                  {count(r.orders)} orders
+                  {countOf(r.orders, "order")}
                   {r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : ""}
                 </span>
               </div>
@@ -304,7 +306,7 @@ export default async function Money({
                     </Link>
                     <span className="text-fg-muted">
                       {" "}
-                      · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? currency)} from{" "}
+                      ({l.code}) · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? currency)} from{" "}
                       {count(l.payments)} {l.payments === 1 ? "payment" : "payments"}
                     </span>
                   </li>

@@ -5,6 +5,7 @@ from uuid import UUID
 import pytest
 from httpx import AsyncClient
 from redis.asyncio import Redis
+from sqlalchemy import select
 
 from mos.connectors import registry
 from mos.connectors.ratelimit import RateLimiter
@@ -153,6 +154,61 @@ async def test_a_paused_org_cannot_connect_and_the_refusal_is_kept(
         f"{org.base}/brands/{org.brand_id}/integrations", headers=auth(org.owner)
     )
     assert listed.json() == []
+
+
+async def _approve_the_waiting_one(client: AsyncClient, org: Org, approver: str) -> None:
+    brand = f"{org.base}/brands/{org.brand_id}"
+    waiting = await client.get(
+        f"{brand}/approvals", params={"status": "pending"}, headers=auth(approver)
+    )
+    (approval,) = waiting.json()
+    r = await client.post(
+        f"{brand}/approvals/{approval['id']}/decision",
+        json={"decision": "approve"},
+        headers=auth(approver),
+    )
+    assert r.status_code == 200, r.text
+
+
+async def test_a_rule_that_asks_for_approval_connects_once_approved(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """t5-01/t5-02: a connect or disconnect a rule sends for approval says so, and pressing
+    it again after the approval carries out that request once, not a new one."""
+    rule = {
+        "id": "accounts",
+        "description": "Connecting or disconnecting the demo page needs a yes",
+        "scope": {"action_types": ["integration.connect", "integration.revoke"]},
+        "when": {"kind": "contains_terms", "terms": ["demo-page"]},
+        "effect": "require_approval",
+    }
+    saved = await client.put(
+        f"{org.base}/governance/policies",
+        json={"rules": [rule]},
+        headers=auth(org.owner, mfa=True),
+    )
+    assert saved.status_code == 201, saved.text
+    approver, _ = await add_member(test_db, org.org_id, org.owner_id, "approver")
+
+    asked = await connect(client, org)
+    assert (asked.status_code, asked.json()["code"]) == (409, "approval_requested")
+    # Pressing again before the yes points at the same request rather than asking twice.
+    assert (await connect(client, org)).json()["code"] == "approval_requested"
+    await _approve_the_waiting_one(client, org, approver)
+    done = await connect(client, org)
+    assert (done.status_code, done.json()["status"]) == (201, "connected"), done.text
+    # One request, asked once and carried out once.
+    (asked_once,) = [d for d in await decisions(client, org) if d["decision"] == "needs_approval"]
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        ran = list(await session.scalars(select(ActionExecution)))
+    assert [e.action_request_id for e in ran] == [UUID(asked_once["id"])]
+
+    url = f"{org.base}/brands/{org.brand_id}/integrations/{done.json()['id']}/revoke"
+    held = await client.post(url, json={}, headers=auth(org.owner))
+    assert held.json()["code"] == "approval_requested"
+    await _approve_the_waiting_one(client, org, approver)
+    gone = await client.post(url, json={}, headers=auth(org.owner))
+    assert (gone.status_code, gone.json()["status"]) == (200, "revoked"), gone.text
 
 
 async def test_revoke_and_reconnect(client: AsyncClient, org: Org) -> None:

@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
       });
     } else if (transaction.add) {
       // "Add another account": open the account just added, like Google's switcher.
-      next = await writeAddedSession(session);
+      next = await writeAddedSession(session, transaction.returnTo);
     } else {
       await writeSession(session);
     }

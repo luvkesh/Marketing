@@ -8,6 +8,7 @@ import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { CreateBox } from "@/components/create-box";
+import { keptWords } from "@/lib/kept-words";
 import { InspirationDrop } from "@/components/inspiration-drop";
 import { PicksInOrder } from "@/components/picks-in-order";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -29,11 +30,11 @@ import {
   placeLabel,
   topicFrom,
 } from "@/lib/inspirations";
+import { cardPictures } from "@/lib/assets";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
 import { can, rightsIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
-import { tripWords } from "@/lib/goal-trip";
 import { isWorkingFile } from "@/lib/video-maker";
 
 import {
@@ -77,6 +78,8 @@ export default async function Studio({
   const query = await searchParams;
   const asked = query.make;
   const make = Array.isArray(asked) ? asked[0] : asked;
+  // ?words=: what was typed in the box before going to set a first goal, brought back.
+  const typed = keptWords(query.words);
   const base = `/o/${org}/b/${brand}/studio`;
   const assetsBase = `/o/${org}/b/${brand}/assets`;
   const client = await api(base);
@@ -136,6 +139,8 @@ export default async function Studio({
   const pictureOf = new Map(
     inspirationPictures.filter((a) => a.current_version).map((a) => [a.id, a.current_version!.id]),
   );
+  // The pictures looked up by themselves (most were attached in the box), by asset.
+  const boxAssets = new Map<string, (typeof pictures)[number]>();
   const unseen = [...new Set(inspirations.map((i) => i.asset_id).filter((id): id is string => !!id && !pictureOf.has(id)))].slice(0, 60);
   for (const a of await Promise.all(
     unseen.map((id) =>
@@ -144,7 +149,10 @@ export default async function Studio({
         .then((r) => r.data ?? null),
     ),
   )) {
-    if (a?.current_version) pictureOf.set(a.id, a.current_version.id);
+    if (a?.current_version) {
+      pictureOf.set(a.id, a.current_version.id);
+      boxAssets.set(a.id, a);
+    }
   }
   const usable = pictures.filter(
     (a) =>
@@ -155,6 +163,13 @@ export default async function Studio({
       !isWorkingFile(a.tags),
   );
   const kept = new Set(inspirations.map((i) => i.caught_ref).filter(Boolean));
+  // An inspiration a post already covers (the words and pictures given in the box are saved
+  // as the post's own) says which post, instead of offering to make another one from it.
+  const coveredBy = new Map<string, string>();
+  for (const b of allBriefs) {
+    if (b.status === "superseded") continue;
+    for (const id of b.inspiration_ids) if (!coveredBy.has(id)) coveredBy.set(id, b.id);
+  }
   const scouting = scout.latest !== null && ["requested", "scouting"].includes(scout.latest.status);
   const working = autoPosts.some((p) => AUTO_BUSY.has(p.stage)) || scouting;
   // An inspiration's "Make a post" opens the box with its words and covers it.
@@ -218,10 +233,10 @@ export default async function Studio({
             day={dayAfter(todayIn(brandRow.timezone))}
             maxBytes={MAX_BYTES}
             canPlan={canPlan}
-            brandBase={`/o/${org}/b/${brand}`}
-            initialWords={from ? topicFrom(from) : tripWords(query.words)}
+            initialWords={from ? topicFrom(from) : typed}
             inspirationId={from?.id}
             inspirationTitle={from?.title}
+            goalsHref={`/o/${org}/b/${brand}/objectives`}
           />
           {open.length > 0 ? (
             <div className="mt-4" data-testid="from-calendar">
@@ -268,7 +283,9 @@ export default async function Studio({
           {autoPosts.length === 0 ? (
             <Card>
               <EmptyState title="Nothing in the making yet">
-                Pick a post from your calendar and ask your AI team to make it.
+                {canWrite
+                  ? "Say what you want in the Make something box above, and your AI team makes the post."
+                  : "Posts your AI team is making show here."}
               </EmptyState>
             </Card>
           ) : (
@@ -278,6 +295,22 @@ export default async function Studio({
                 // Only pictures in a file type this kind of post takes are offered.
                 const limits = formats.find((f) => f.channel === p.channel && f.format === p.format);
                 const offered = picturesFor(usable, limits?.images?.types);
+                // No more pictures than the post takes (an Instagram post takes one).
+                const most = [limits?.max_media, limits?.images?.max_count].filter((n): n is number => n != null);
+                const takes = most.length ? Math.min(...most) : null;
+                const fileTypes = (limits?.images?.types ?? []).map((t) => t.replace("image/", "").toUpperCase());
+                // The pictures attached in the box come first, ticked already (r1-N4).
+                const attached = picturesFor(
+                  p.inspirations
+                    .map((i) => (i.asset_id ? (boxAssets.get(i.asset_id) ?? pictures.find((a) => a.id === i.asset_id)) : undefined))
+                    // Another's picture caught as an inspiration is never posted.
+                    .filter(
+                      (a): a is (typeof pictures)[number] =>
+                        !!a && a.current_version?.status === "stored" && !a.tags.includes(INSPIRATION_TAG) && !isWorkingFile(a.tags),
+                    ),
+                  limits?.images?.types,
+                ).usable;
+                const picks = cardPictures(offered.usable, attached, takes, (v) => `${assetsBase}/versions/${v}/file`);
                 const stage = autoStage(p.stage, p.checks_failed, inPublishing);
                 return (
                   <li key={p.id}>
@@ -338,7 +371,7 @@ export default async function Studio({
                         ) : null}
                         {p.master_content_id ? (
                           <Link className="text-accent hover:underline" href={`${base}/content/${p.master_content_id}`}>
-                            {p.adaptation_id ? "Main version" : "See what it wrote"}
+                            {p.adaptation_id ? "Main version" : p.stage === "content_draft" ? "Open the draft" : "See what it wrote"}
                           </Link>
                         ) : null}
                         {p.brief_id ? (
@@ -350,27 +383,23 @@ export default async function Studio({
                       {!canWrite ? null : p.next_step && p.stage === "post_to_write" && p.needs_picture ? (
                         <Disclosure label="Pick the pictures" openLabel="Pick the pictures">
                           {offered.leftOut ? <p className="text-[13px] text-fg-muted">{offered.leftOut}</p> : null}
-                          {offered.usable.length === 0 ? (
+                          {picks.pictures.length === 0 ? (
                             <p className="text-[13px] text-fg-muted">
-                              No pictures you may use yet.{" "}
+                              No pictures you may use yet
+                              {fileTypes.length ? ` as ${fileTypes.join(" or ")} files` : ""}.{" "}
                               <Link className="text-accent hover:underline" href={assetsBase}>
-                                Make one with AI or upload one
+                                {fileTypes.length ? `Upload a ${fileTypes.join(" or ")} picture` : "Make one with AI or upload one"}
                               </Link>
-                              .
+                              {fileTypes.length ? ", or make one in the Make something box above" : ""}.
                             </p>
                           ) : (
                             <ActionForm action={proceedAutoPost.bind(null, org, brand, p.id)} submitLabel="Make the post">
                               <p className="text-[13px] text-fg-muted">
-                                The pictures go into the post in the order you tick them: the first one you tick comes first.
+                                {takes === 1
+                                  ? "This kind of post takes 1 picture: tick the one to use."
+                                  : `The pictures go into the post in the order you tick them: the first one you tick comes first.${takes ? ` It takes up to ${takes}.` : ""}`}
                               </p>
-                              <PicksInOrder
-                                name="asset_version_ids"
-                                pictures={offered.usable.map((a) => ({
-                                  id: a.current_version!.id,
-                                  title: a.title,
-                                  src: `${assetsBase}/versions/${a.current_version!.id}/file`,
-                                }))}
-                              />
+                              <PicksInOrder max={takes} name="asset_version_ids" pictures={picks.pictures} initial={picks.initial} />
                             </ActionForm>
                           )}
                         </Disclosure>
@@ -474,7 +503,15 @@ export default async function Studio({
                   ) : null}
                   {canWrite ? (
                     <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
-                      {canPlan ? (
+                      {coveredBy.has(i.id) ? (
+                        <Link
+                          className="text-[13px] text-accent hover:underline"
+                          href={`${base}/briefs/${coveredBy.get(i.id)}`}
+                          data-testid="inspiration-in-post"
+                        >
+                          In a post: see its brief
+                        </Link>
+                      ) : canPlan ? (
                         <Button asChild>
                           <Link href={`${base}?make=${i.id}#make-a-post`} aria-label={`Make a post from ${i.title}`}>
                             Make a post
@@ -681,8 +718,8 @@ export default async function Studio({
                   </Field>
                   <Field
                     id="key-messages"
-                    label="Key messages (optional)"
-                    hint="One per line. You can add them later, but a brief needs at least one before it goes for review."
+                    label="Key messages"
+                    hint="One per line. Needed before the brief goes for review: add them now or on the brief's page."
                   >
                     <Textarea id="key-messages" name="key_messages" rows={3} maxLength={5000} />
                   </Field>

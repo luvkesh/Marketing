@@ -157,9 +157,9 @@ chapters:
         route: /contacts
         caption: { en: "Contacts: every yes is kept with its proof", hi: "Contacts: हर हाँ अपने सबूत के साथ" }
         say:
-          - en: In AutoGrow X, every yes is kept with the person. On Contacts, the count that matters is Can be emailed.
-            speak: { hi: "ऑटोग्रो एक्स में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। कॉन्टैक्ट्स पर असली गिनती वह है जिसके ऊपर कैन बी ईमेल्ड लिखा है।" }
-            hi: AutoGrow X में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। Contacts पर असली गिनती वह है जिसके ऊपर Can be emailed लिखा है।
+          - en: In AutoGrow X, every yes is kept with the person. On Contacts, the count that matters is how many can be emailed. Here, six of seven sample contacts.
+            speak: { hi: "ऑटोग्रो एक्स में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। कॉन्टैक्ट्स पर असली गिनती यह है कि कितनों को ईमेल भेजा जा सकता है। यहाँ, सात सैंपल कॉन्टैक्ट्स में से छह को।" }
+            hi: AutoGrow X में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। Contacts पर असली गिनती यह है कि कितनों को ईमेल भेजा जा सकता है। यहाँ, सात सैंपल कॉन्टैक्ट्स में से छह को।
           - en: Open Add a contact. Under How they agreed, you record the method, how you know, and the notice they saw.
             say_as: { record: verb }
             speak: { hi: "ऐड अ कॉन्टैक्ट खोलिए। हाउ दे अग्रीड में आप दर्ज करते हैं कि हाँ कैसे मिली, आपको कैसे पता, और उन्होंने कौन-सा नोटिस देखा।" }
@@ -168,8 +168,8 @@ chapters:
             say_as: { record: noun }
             hi: यही रिकॉर्ड आपका सबूत है। क़ानून के मुताबिक़, अगर सहमति पर कभी सवाल उठे, तो उसे साबित करना बिज़नेस का काम है।
         steps:
-          - { do: zoom, target: { text: Can be emailed, exact: true }, scale: 1.5, line: 0 }
-          - { do: ring, target: { text: Can be emailed, exact: true }, line: 0 }
+          - { do: zoom, target: { testid: contacts-demo }, scale: 1.5, line: 0 }
+          - { do: ring, target: { testid: contacts-demo }, line: 0 }
           - { do: zoom, scale: 1, line: 1 }
           - { do: click, target: { role: button, name: Add a contact }, line: 1 }
           - { do: click, target: { role: button, name: How they agreed }, line: 1 }
@@ -217,16 +217,16 @@ chapters:
               - { icon: users, title: { en: Only the yeses, hi: सिर्फ़ हाँ वाले }, note: { en: "Agreed to email", hi: "ईमेल के लिए हाँ" }, line: 0 }
               - { icon: shield-check, title: { en: Checked again, hi: दोबारा जाँच }, note: { en: "Every batch", hi: "हर बैच में" }, line: 1 }
               - { icon: mail, title: { en: Unsubscribe link, hi: अनसब्सक्राइब लिंक }, note: { en: "In every email", hi: "हर ईमेल में" }, line: 1 }
-              - { icon: circle-pause, title: { en: A stop is for good, hi: "मना, यानी हमेशा के लिए" }, note: { en: "Do-not-contact list", hi: "Do-not-contact list" }, best: true, line: 2 }
+              - { icon: circle-pause, title: { en: A stop is kept, hi: "मना, तो बाहर" }, note: { en: "Do-not-contact list", hi: "Do-not-contact list" }, best: true, line: 2 }
         say:
           - en: Your brief sets the intent. AutoGrow X adds guard rails of its own. A campaign goes only to people who agreed to get email.
             speak: { hi: "आपका ब्रीफ़ इरादा तय करता है। ऑटोग्रो एक्स अपनी तरफ़ से भी रोक लगाता है। कैंपेन सिर्फ़ उन्हीं को जाता है जिन्होंने ईमेल के लिए हाँ कहा।" }
             hi: आपका ब्रीफ़ इरादा तय करता है। AutoGrow X अपनी तरफ़ से भी रोक लगाता है। कैंपेन सिर्फ़ उन्हीं को जाता है जिन्होंने ईमेल के लिए हाँ कहा।
           - en: Every batch checks permission again, and every email carries its own unsubscribe link.
             hi: हर बैच इजाज़त दोबारा जाँचता है, और हर ईमेल में उसका अपना अनसब्सक्राइब लिंक होता है।
-          - en: And a stop is for good. The do-not-contact list keeps that person out.
-            speak: { hi: "और जिसने मना किया, वह हमेशा के लिए बाहर। डू नॉट कॉन्टैक्ट लिस्ट उसे बाहर ही रखती है।" }
-            hi: और जिसने मना किया, वह हमेशा के लिए बाहर। Do-not-contact list उसे बाहर ही रखती है।
+          - en: And when someone says stop, the do-not-contact list keeps them out, unless they ask to come back.
+            speak: { hi: "और जिसने मना किया, उसे डू नॉट कॉन्टैक्ट लिस्ट बाहर रखती है, जब तक वह ख़ुद लौटना न चाहे।" }
+            hi: और जिसने मना किया, उसे Do-not-contact list बाहर रखती है, जब तक वह ख़ुद लौटना न चाहे।
 
   - id: evaluate
     title: { en: "Read the draft as the customer", hi: "ड्राफ़्ट ग्राहक बनकर पढ़िए" }

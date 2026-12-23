@@ -14,7 +14,11 @@ export const SUMMARY = [
   "WhatsApp, to talk: every enquiry answered the same day.",
   "Skipping for now: LinkedIn and X. Parents rarely plan a family holiday there, and the owner has two hours a week to review our work.",
 ].join("\n");
-const THEMES = ["Family trips | 60 | Goa, Munnar and Kerala, hill stations", "No hidden costs | 40 | What every price includes"].join("\n");
+/** The main themes, one row each: name, share of posts in % and description. */
+const THEMES = [
+  ["Family trips", "60", "Goa, Munnar and Kerala, hill stations"],
+  ["No hidden costs", "40", "What every price includes"],
+];
 
 export async function fixture(ctx) {
   const made = await mayTeam(ctx);
@@ -27,7 +31,11 @@ export async function fixture(ctx) {
   await form.getByLabel("To (included)").fill(deadline());
   await form.getByLabel("Title").fill(TITLE);
   await form.getByLabel("Summary").fill(SUMMARY);
-  await form.getByLabel("Main themes").fill(THEMES);
+  for (const [i, [name, share, about]] of THEMES.entries()) {
+    await form.getByLabel(`Theme ${i + 1} name`).fill(name);
+    await form.getByLabel(`Theme ${i + 1} share of posts in %`).fill(share);
+    await form.getByLabel(`Theme ${i + 1} description`).fill(about);
+  }
   await form.getByLabel(GOAL).check();
   await form.getByRole("button", { name: "Save draft" }).click();
   await priya.getByRole("heading", { name: new RegExp(TITLE) }).waitFor();

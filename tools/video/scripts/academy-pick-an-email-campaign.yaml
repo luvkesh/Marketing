@@ -153,8 +153,10 @@ chapters:
           - en: Plan an entry is the same chain. First a topic. Then channel and format, where both kinds of email are listed, the newsletter and the campaign email.
             speak: { hi: "प्लान ऐन एंट्री में वही कड़ियाँ हैं। पहले विषय। फिर चैनल और फ़ॉर्मैट, जहाँ दोनों क़िस्म के ईमेल मौजूद हैं, न्यूज़लेटर भी और कैंपेन ईमेल भी।" }
             hi: Plan an entry में वही कड़ियाँ हैं। पहले विषय। फिर चैनल और फ़ॉर्मैट, जहाँ दोनों क़िस्म के ईमेल मौजूद हैं, न्यूज़लेटर भी और कैंपेन ईमेल भी।
-          - en: Then the goal it serves, and the number that shows if it worked. An entry with no number is only a wish.
-            hi: फिर वह लक्ष्य जिसके लिए यह है, और वह आँकड़ा जो बताए कि काम हुआ। बिना आँकड़े की एंट्री बस एक इच्छा है।
+          - en: Then the goal it serves, and the number that shows if it worked. The app calls qualified leads Good leads. An entry with no number is only a wish.
+            hi: फिर वह लक्ष्य जिसके लिए यह है, और वह आँकड़ा जो बताए कि काम हुआ। ऐप में qualified leads का नाम है Good leads। बिना आँकड़े की एंट्री बस एक इच्छा है।
+            speak: { hi: "फिर वह लक्ष्य जिसके लिए यह है, और वह आँकड़ा जो बताए कि काम हुआ। ऐप में क्वालिफ़ाइड लीड्स का नाम है गुड लीड्स। बिना आँकड़े की एंट्री बस एक इच्छा है।" }
+            say_as: { leads: to-lead }
         steps:
           - { do: zoom, target: { text: "Every entry serves a goal" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Every entry serves a goal" }, line: 0 }
@@ -163,7 +165,7 @@ chapters:
           - { do: type, target: { label: Topic }, text: "Goa in May: the last 12 seats", line: 1 }
           - { do: select, target: { label: Channel and format }, option: "Email campaign email", line: 1 }
           - { do: select, target: { label: Goal it serves }, option: "30 family bookings for May trips", line: 2 }
-          - { do: select, target: { label: Number that shows if it worked }, option: "Qualified leads", line: 2 }
+          - { do: select, target: { label: Number that shows if it worked }, option: Good leads, line: 2 }
 
   - id: evaluate
     title: { en: "Judge the choice, not the prose", hi: "भाषा नहीं, चुनाव परखिए" }

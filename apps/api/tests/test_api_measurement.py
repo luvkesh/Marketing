@@ -11,6 +11,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
+from mos.measurement import service
 from tests.conftest import DbHandles
 from tests.helpers import add_member, auth, first_brand, make_client, new_org, new_sub, user_id_of
 
@@ -168,6 +169,11 @@ async def test_missing_is_never_zero(client: AsyncClient, brand: tuple[str, str,
 
     nothing = await calc(client, base, owner, kpi="sessions")
     assert nothing["reason"] == "no data for this scope and period"
+    # A number worked out from the brand's own orders says where it is (t5-2).
+    for key in ("first_party_attributed_revenue", "first_party_revenue", "cac"):
+        orders = await calc(client, base, owner, kpi=key)
+        assert orders["status"] == "unavailable"
+        assert orders["reason"] == service.NOT_STORED_FROM_ORDERS
 
 
 @pytest.mark.parametrize(

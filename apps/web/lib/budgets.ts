@@ -24,9 +24,10 @@ export type Period = BudgetBody["period"];
 /**
  * How fast the budget is going, in words: the day it runs out at this rate, or what is left
  * on its last day. A forecast from the days so far, said as one; nothing when there is
- * nothing to forecast from. Money set aside for days still to come is not a daily rate (a
- * campaign launched today holds the most it can spend up to its last day): when that is all
- * that is used, the line says so instead of naming a rate.
+ * nothing to forecast from. Money set aside is not a daily rate (a campaign launched today
+ * holds the most it can spend up to its last day; a hold for one day's spend is not spent
+ * every day): only reported spending is, so when nothing else is used the line says so
+ * instead of naming a rate.
  */
 export function paceLine(pace: Pace | null | undefined, w: Pick<BudgetWindow, "end" | "limit_minor">, currency: string): string | null {
   if (!pace) return null;
@@ -40,7 +41,7 @@ export function paceLine(pace: Pace | null | undefined, w: Pick<BudgetWindow, "e
   }
   if (pace.status === "on_track" && pace.projected_used_minor !== null) {
     const left = w.limit_minor - pace.projected_used_minor;
-    return `What is used here is set aside for days still to come, so it is not a daily rate. ${formatMinor(Math.max(left, 0), currency)} is left for anything new.`;
+    return `What is used here is money set aside, not spending reported yet, so it is not a daily rate. ${formatMinor(Math.max(left, 0), currency)} is left for anything new.`;
   }
   return null;
 }
@@ -50,11 +51,15 @@ export function paceIsForecast(pace: Pace | null | undefined): boolean {
   return pace?.daily_rate_minor != null && (pace.status === "runs_out_early" || pace.status === "on_track");
 }
 
-/** "80% used" once half, four fifths or all of the limit is used; the tone warns as it nears. */
+/**
+ * The real share used ("58% used", rounded down as the API rounds it) once half of the
+ * limit is used; the tone warns from four fifths. The alerts still go out at 50, 80 and 100%.
+ */
 export function paceBadge(pace: Pace | null | undefined): { label: string; tone: Tone } | null {
   if (!pace?.threshold) return null;
+  if (pace.used_percent > 100) return { label: `Over the limit (${pace.used_percent}% used)`, tone: "danger" };
   if (pace.threshold >= 100) return { label: "Limit reached", tone: "danger" };
-  return { label: `${pace.threshold}% used`, tone: pace.threshold >= 80 ? "warning" : "info" };
+  return { label: `${pace.used_percent}% used`, tone: pace.threshold >= 80 ? "warning" : "info" };
 }
 
 export const PERIODS: { value: Period; label: string }[] = [
@@ -96,9 +101,17 @@ export function knownCurrency(code: string): boolean {
 }
 
 /** The limit checked against the currency's decimals and the most a budget may hold. */
-function limitError(limit: number | null, currency: string): string | null {
+function limitError(raw: string, limit: number | null, currency: string): string | null {
+  const digits = exponent(currency);
+  const decimals = /\.(\d*)$/.exec(raw.trim())?.[1]?.replace(/0+$/, "") ?? "";
+  if (limit === null && decimals.length > digits) {
+    // "5000.5" yen: say why, not only how.
+    return digits === 0
+      ? `${currency} has no decimals: enter a whole number, for example 50000.`
+      : `${currency} has at most ${digits} decimals, for example ${(50000).toFixed(digits)}.`;
+  }
   if (limit === null || limit <= 0) {
-    return `Enter the limit in ${currency}, for example ${exponent(currency) ? "50000.00" : "50000"}.`;
+    return `Enter the limit in ${currency}, for example ${digits ? (50000).toFixed(digits) : "50000"}.`;
   }
   if (limit > MAX_LIMIT_MINOR) return `The most a budget can be is ${formatMinor(MAX_LIMIT_MINOR, currency)}.`;
   return null;
@@ -106,13 +119,23 @@ function limitError(limit: number | null, currency: string): string | null {
 export const CHANNEL_PATTERN = "[a-z0-9_]+";
 
 /**
- * The ad platforms a budget can be kept to: Meta Ads and Google Ads, and any other ad
- * channel the brand has connected, as `{ value: channel, label }` for a select.
+ * The channels a budget can be kept to: Meta Ads and Google Ads, any other ad channel the
+ * brand has connected, and WhatsApp messages once a WhatsApp number is connected (t4-16: its
+ * broadcasts ask the gateway on channel `whatsapp`), as `{ value: channel, label }` for a select.
  */
 export function channelOptions(connected: readonly string[]): { value: string; label: string }[] {
-  const channels = [...new Set([...Object.keys(AD_CHANNELS), ...connected.filter((c) => c.endsWith("_ads"))])];
+  const channels = [
+    ...new Set([
+      ...Object.keys(AD_CHANNELS),
+      ...connected.filter((c) => c.endsWith("_ads")),
+      ...connected.filter((c) => c === WHATSAPP),
+    ]),
+  ];
   return channels.map((c) => ({ value: c, label: adChannelLabel(c) }));
 }
+
+/** The channel WhatsApp broadcasts are asked on: a budget kept to it has no ad campaigns. */
+export const WHATSAPP = "whatsapp";
 
 // Old names some runtimes still list (ICU keeps "Asia/Calcutta"), shown by today's names.
 const RENAMED_ZONES: Record<string, string> = {
@@ -201,9 +224,20 @@ export function leftLine(w: BudgetWindow, currency: string): string {
     : `${formatMinor(-w.remaining_minor, currency)} over the limit`;
 }
 
-/** "₹3,500.00 spent, ₹1,000.00 of it confirmed", as the ad platforms report it. */
-export function spentLine(w: Pick<BudgetWindow, "estimated_minor" | "confirmed_minor">, currency: string): string {
+/**
+ * "₹3,500.00 spent, ₹1,000.00 of it confirmed", as the ad platforms report it. A WhatsApp
+ * budget has no ad spend: its broadcasts' charges are in what is used, settling to what Meta
+ * charged as the delivery reports come in.
+ */
+export function spentLine(
+  w: Pick<BudgetWindow, "estimated_minor" | "confirmed_minor">,
+  currency: string,
+  channel?: string | null,
+): string {
   const spent = w.estimated_minor + w.confirmed_minor;
+  if (spent === 0 && channel === "whatsapp") {
+    return "WhatsApp message charges are in what is used, settling to what Meta charged";
+  }
   if (spent === 0) return "No spend reported";
   if (w.estimated_minor === 0) return `${formatMinor(spent, currency)} spent, all confirmed`;
   if (w.confirmed_minor === 0) return `${formatMinor(spent, currency)} spent, not yet confirmed`;
@@ -214,6 +248,7 @@ const AD_CHANNELS: Record<string, string> = { meta_ads: "Meta Ads", google_ads: 
 
 /** "meta_ads" → "Meta Ads"; other channels as they are named. */
 export function adChannelLabel(channel: string | null | undefined): string {
+  if (channel === WHATSAPP) return "WhatsApp messages";
   if (!channel) return "An ad account";
   return AD_CHANNELS[channel] ?? channel;
 }
@@ -270,7 +305,7 @@ export function readBudgetForm(form: FormData, brandId: string): Parsed<BudgetBo
   if (!CURRENCY.test(currency)) return { error: "Enter a three-letter currency code, for example INR." };
   if (!knownCurrency(currency)) return { error: `${currency} is not a currency code. Use one such as INR or USD.` };
   const limit = toMinor(text(form, "limit"), currency);
-  const badLimit = limitError(limit, currency);
+  const badLimit = limitError(text(form, "limit"), limit, currency);
   if (badLimit || limit === null) return { error: badLimit ?? "" };
   const channel = optional(form, "channel");
   if (channel !== null && !new RegExp(`^${CHANNEL_PATTERN}$`).test(channel)) {
@@ -307,7 +342,7 @@ export function readChangeForm(form: FormData, budget: Pick<Budget, "currency">)
   const name = text(form, "name");
   if (!name || name.length > 120) return { error: "Give the budget a name of up to 120 characters." };
   const limit = toMinor(text(form, "limit"), budget.currency);
-  const badLimit = limitError(limit, budget.currency);
+  const badLimit = limitError(text(form, "limit"), limit, budget.currency);
   if (badLimit || limit === null) return { error: badLimit ?? "" };
   return {
     body: {

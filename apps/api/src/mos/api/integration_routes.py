@@ -8,6 +8,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from mos.ads import campaigns as ad_campaigns
 from mos.api.deps import BrandScope, Maker, Store, brand_scope, require
 from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
@@ -69,6 +70,14 @@ class ConnectorAdsOut(BaseModel):
     """How the platform runs paid campaigns, so a form offers only what it takes."""
 
     name: str
+    day_most: list[int] = Field(
+        default_factory=lambda: [1, 1],
+        description="The most one day may spend, as a fraction [numerator, denominator] of "
+        "a daily budget (Meta 5/4, Google 2/1).",
+    )
+    learning_days: int = Field(
+        default=7, description="Days after a launch when only a pause or a resume changes it."
+    )
     objectives: list[str] = Field(
         description="The platform's objectives (campaign types); the first is the default."
     )
@@ -148,6 +157,8 @@ def _ads_out(rules: Ads | None) -> ConnectorAdsOut | None:
         audience_fields=sorted(rules.audience_fields),
         age_steps=list(rules.age_steps) if rules.age_steps is not None else None,
         kpis=campaign_kpis(),
+        day_most=list(rules.day_most),
+        learning_days=rules.learning_days,
     )
 
 
@@ -318,6 +329,10 @@ async def revoke(
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         row = await service.get_account(session, s.brand_id, account_id)
+        # An ad account is not let go while a campaign on it may spend (409
+        # ``campaigns_running``): nothing here could pause it afterwards.
+        if row.status != "revoked":
+            await ad_campaigns.keeps_account(session, row)
         outcome = await service.revoke(
             session, s.ctx, store, tokens, row, idempotency_key=body.idempotency_key
         )
@@ -372,12 +387,15 @@ async def sync(
             comments = await community.ingest(
                 session, s.ctx, row, outcome.ingest.run.id, outcome.comments
             )
+        # What customers sent (a STOP's opt-out and suppression) and what Meta reported is
+        # recorded as the system, as the scheduled sync does: the person only pressed Sync.
+        platform = OrgContext(org_id=s.ctx.org_id, actor_type="system", actor_id=None)
         if outcome.ingest is not None and outcome.whatsapp_messages:
             comments = await whatsapp_inbox.ingest(
-                session, s.ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
+                session, platform, row, outcome.ingest.run.id, outcome.whatsapp_messages
             )
         if outcome.ingest is not None and outcome.whatsapp_statuses:
-            await whatsapp_statuses.ingest(session, s.ctx, row, outcome.whatsapp_statuses)
+            await whatsapp_statuses.ingest(session, platform, row, outcome.whatsapp_statuses)
         if outcome.ingest is not None and body.resource == SEARCH_QUERY_PAGES:
             await query_pages.detect_after_sync(
                 session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id

@@ -232,6 +232,34 @@ async def test_refunds_update_their_order_once_and_never_past_its_value(
     assert next(o for o in orders if o["external_id"] == "A-2000")["currency"] == "INR"
 
 
+async def test_unknown_currencies_and_refunds_before_their_order_are_refused(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    key = await s.issue()
+    early = {"external_id": "R-1", "amount_minor": 100, "refunded_at": "2026-12-01T10:00:00Z"}
+    r = await s.send(
+        key,
+        "orders",
+        {
+            "orders": [
+                order("X-1", currency="XXX"),
+                order("X-2", refunds=[early]),
+                order("X-5", currency="KWD", value_minor=1_234),
+            ]
+        },
+    )
+    assert [(i["outcome"], i["code"], i["detail"]) for i in r.json()["items"]] == [
+        (
+            "rejected",
+            "invalid_currency",
+            "'XXX' is not a currency code (ISO 4217), for example INR or USD",
+        ),
+        ("rejected", "invalid_time", "refunded_at is before the order was placed"),
+        ("created", None, None),
+    ]
+
+
 async def test_customers_are_kept_only_as_a_keyed_hash(
     client: AsyncClient, test_db: DbHandles
 ) -> None:

@@ -17,7 +17,10 @@ here calls Razorpay, so there is no registered connector and no gateway action y
   - `qr_code.created`, `qr_code.credited`, `qr_code.closed`. `qr_code.credited` contains
     `payment` and `qr_code`; we read `payload.qr_code.entity.id` and, from
     `payload.payment.entity`: `id`, `amount` (paise), `currency`, `status`, `created_at`
-    (Unix seconds) and `acquirer_data.rrn`.
+    (Unix seconds), `acquirer_data.rrn` and the payer's `email` and `contact` (the sample
+    payload has both, e.g. `"contact": "+919000090000"`; re-read 2026-12-22). When given,
+    the order names the payer by them, so it reaches their contact page; an address we
+    cannot read is left out and the payment still counts.
 - Create a QR code: https://razorpay.com/docs/api/qr-codes/create
   - `POST https://api.razorpay.com/v1/payments/qr_codes`, basic auth with the key id and
     secret; `type` `upi_qr` ("on-demand": Razorpay Support turns it on for the account),

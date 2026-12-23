@@ -112,11 +112,13 @@ function NoteRow({
   canWrite,
   canApprove,
   isDraft,
+  names,
 }: {
   note: DraftNote;
   where: Where;
   versionOf: Record<string, number>;
   me: string;
+  names: Readonly<Record<string, string>>;
   canWrite: boolean;
   canApprove: boolean;
   isDraft: boolean;
@@ -145,7 +147,7 @@ function NoteRow({
           <Badge tone={status.tone}>{status.label}</Badge>
           <span className="ml-auto inline-flex items-center gap-1 text-[12px] text-fg-muted">
             <UserRound className="size-3.5" aria-hidden />
-            {mine ? "You" : "A teammate"} · v{note.made_on_version}
+            {mine ? "You" : (names[note.author_user_id] ?? "A teammate")} · v{note.made_on_version}
           </span>
         </div>
         {suggestion ? (
@@ -225,8 +227,11 @@ export function DraftNotesPanel({
   canApprove,
   aiCanHandle = false,
   runs = [],
+  names = {},
 }: {
   where: Where;
+  /** Team members' names by user id, so a note says who wrote it (lib/team-names). */
+  names?: Readonly<Record<string, string>>;
   /** The shown version's status. */
   status: string;
   notes: DraftNote[];
@@ -280,6 +285,7 @@ export function DraftNotesPanel({
       canWrite={canWrite}
       canApprove={canApprove}
       isDraft={status === "draft"}
+      names={names}
     />
   );
   const ai = runMessage(runs[0], versionOf);

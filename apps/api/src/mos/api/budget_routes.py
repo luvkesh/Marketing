@@ -6,6 +6,7 @@ minutes; lowering a limit, making a budget hard or protected, or renaming it nee
 ``governance.manage``. Every member can read the budgets of the brands they work on.
 """
 
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
@@ -243,6 +244,7 @@ async def _outs(session: AsyncSession, budgets: list[Budget]) -> list[BudgetOut]
                     limit_minor=u.limit_minor,
                     used_minor=u.used_minor,
                     ahead_minor=u.ahead_minor,
+                    spent_minor=u.estimated_minor + u.confirmed_minor,
                     today=usage.today(b.time_zone, now),
                 )
             )
@@ -350,6 +352,40 @@ async def list_reservations(
         return out
 
 
+async def _with_accounts(
+    session: AsyncSession, b: Budget, window_start: date, found: list[usage.CampaignUse]
+) -> list[usage.CampaignUse]:
+    """A campaign that has only reservations (no spend read yet) takes its brand, channel
+    and ad account from the launch or change request its reservations hold for, so money
+    held for a simulated account is known to be demo from launch on (rule 8)."""
+    missing = [c.campaign_ref for c in found if c.integration_account_id is None]
+    by_ref = await usage.requests_of(session, b.id, window_start, missing)
+    if not by_ref:
+        return found
+    requests = {
+        a.id: a
+        for a in await session.scalars(
+            select(ActionRequest).where(ActionRequest.id.in_(set(by_ref.values())))
+        )
+    }
+    out = []
+    for c in found:
+        request_id = by_ref.get(c.campaign_ref)
+        a = requests.get(request_id) if request_id is not None else None
+        account = _uuid((a.target_ref or {}).get("integration_account_id")) if a else None
+        if a is not None and account is not None:
+            c = replace(c, brand_id=a.brand_id, channel=a.channel, integration_account_id=account)
+        out.append(c)
+    return out
+
+
+def _uuid(value: object) -> UUID | None:
+    try:
+        return UUID(str(value)) if value else None
+    except ValueError:
+        return None
+
+
 @router.get("/budgets/{budget_id}/spend", response_model=list[CampaignSpendOut])
 async def list_spend(
     budget_id: UUID, ctx: OrgRead, maker: Maker, window_start: date
@@ -359,6 +395,7 @@ async def list_spend(
     async with tenant_session(ctx, maker) as session:
         b = await service.get(session, ctx, budget_id)
         _, found = await usage.campaigns(session, b, window_start)
+        found = await _with_accounts(session, b, window_start, found)
     out = []
     for c in found:
         seen = ctx.brand_ids is None or (c.brand_id is not None and c.brand_id in ctx.brand_ids)

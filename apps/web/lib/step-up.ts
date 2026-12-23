@@ -36,6 +36,13 @@ export function stepUpMessage(buttonLabel?: string): string {
   return `Confirm it's you with your sign-in code, then ${again}. Nothing was changed.`;
 }
 
+/**
+ * Said when the form saved again by itself after "Confirm it's you" and the API still asked:
+ * going round again would end the same way.
+ */
+export const STEP_UP_DID_NOT_COUNT =
+  "That sign-in didn't count as confirming it's you, so nothing was changed. Sign in again with your two-step code (from your authenticator app or a text), then press the button again; if it keeps happening, ask your Super Admin to check how two-step sign-in is set up.";
+
 /** Where "Confirm it's you" leads: sign-in again, then back to `returnTo`. */
 export function stepUpHref(returnTo: string, maxAge: number): string {
   const query = new URLSearchParams({ step_up: "1", max_age: String(maxAge), returnTo: withoutResult(returnTo) });

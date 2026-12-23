@@ -4,9 +4,12 @@ import { ART } from "@/lib/art";
 import {
   approvalDoes,
   goalArt,
+  goalMonths,
   ideaNote,
   type Kit,
   KIT_STEPS,
+  madeAllLine,
+  makeAllLabel,
   outcomeLine,
   pace,
   PACES,
@@ -105,5 +108,21 @@ describe("plan my month", () => {
     expect(goalArt("More sales")).toBe("shopping-bag");
     expect(goalArt("Bookings")).toBe("target");
     expect(goalArt(null)).toBe("target");
+  });
+});
+
+describe("making the month's posts (t1-7) and its months (t1-12)", () => {
+  it("counts in words, one post or many", () => {
+    expect(makeAllLabel(1)).toBe("Have your AI team make the last post");
+    expect(makeAllLabel(7)).toBe("Have your AI team make all 7 posts");
+    expect(madeAllLine(7, 1)).toBe(
+      "Your AI team drafted 7 briefs and sent them for approval. 1 post already had a brief and was left as it is. Approve each one and it writes the post.",
+    );
+    expect(madeAllLine(1, 0)).toBe("Your AI team drafted 1 brief and sent it for approval. Approve each one and it writes the post.");
+    expect(madeAllLine(0, 2)).toBe("Nothing new was drafted. 2 posts already had a brief and were left as they are.");
+  });
+  it("offers only the months the goal runs in", () => {
+    const months = ["2026-12", "2027-01", "2027-06", "2027-07", "2028-12"].map((value) => ({ value, label: value }));
+    expect(goalMonths(months, "2026-12-22", "2027-06-30").map((m) => m.value)).toEqual(["2026-12", "2027-01", "2027-06"]);
   });
 });

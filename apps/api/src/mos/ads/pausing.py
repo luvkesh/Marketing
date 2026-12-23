@@ -19,7 +19,8 @@ A hard budget its spend reached pauses the campaigns under it the same way
 """
 
 from dataclasses import dataclass
-from typing import Any, Final
+from datetime import datetime
+from typing import Any, Final, Literal, cast
 from uuid import UUID
 
 from sqlalchemy import select
@@ -27,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.ads.models import AdCampaign
 from mos.audit import service as audit
+from mos.budget.models import Budget
 from mos.connectors import ads as ad_rules
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import ExecutionResult
@@ -346,3 +348,69 @@ async def run(
     )
     in_scope = [c for c in rows if covers(switch, c)]
     return await stop(session, ctx, store, tokens, of_switch(switch), in_scope, limiter)
+
+
+# What a campaign's own history shows of the pauses asked for it by a pause or a hard
+# budget (7.8.1, 7.5.2): no person decided them, so they are not ``ad_decision`` rows.
+
+
+@dataclass(frozen=True)
+class AutomaticPause:
+    requested_at: datetime
+    by: Literal["budget", "pause"]
+    # The hard budget's name, or the pause's scope and reason.
+    name: str
+    status: Literal["requested", "executed", "failed"]
+    finished_at: datetime | None
+    reason: str | None
+
+
+async def automatic(session: AsyncSession, c: AdCampaign) -> list[AutomaticPause]:
+    """The pauses a pause or a hard budget asked for the campaign, oldest first: one per
+    pause or budget stop, as its newest request stands."""
+    rows = await session.execute(
+        select(ActionRequest, ActionExecution)
+        .outerjoin(ActionExecution, ActionExecution.action_request_id == ActionRequest.id)
+        .where(
+            ActionRequest.brand_id == c.brand_id,
+            ActionRequest.action_type == ACTION,
+            ActionRequest.requester_type.in_(("budget", "pause")),
+            ActionRequest.target_ref["ad_campaign_id"].astext == str(c.id),
+        )
+        .order_by(ActionRequest.created_at, ActionRequest.id)
+    )
+    asks: dict[str, list[tuple[ActionRequest, ActionExecution | None]]] = {}
+    for r, e in rows:
+        # Keys are ``<prefix>:<campaign>:<n>``: one asker per prefix.
+        asks.setdefault(r.idempotency_key.rsplit(":", 2)[0], []).append((r, e))
+    out: list[AutomaticPause] = []
+    for asked in asks.values():
+        first, (last, ran) = asked[0][0], asked[-1]
+        settled = _settled(asked)
+        status: Literal["requested", "executed", "failed"] = (
+            "executed" if settled == "paused" else "failed" if settled == "failed" else "requested"
+        )
+        why: str | None = None
+        if status == "failed":
+            if last.decision == "deny":
+                why = "; ".join(str(x.get("message")) for x in last.reasons) or None
+            elif ran is not None:
+                why = ran.error or ran.verification_detail
+        if last.requester_type == "budget":
+            budget = await session.get(Budget, UUID(last.requester_ref))
+            name, by = (budget.name if budget else "a hard budget"), "budget"
+        else:
+            switch = await session.get(PauseSwitch, UUID(last.requester_ref))
+            name = f"the {switch.scope_type} pause: {switch.reason}" if switch else "a pause"
+            by = "pause"
+        out.append(
+            AutomaticPause(
+                requested_at=first.created_at,
+                by=cast("Literal['budget', 'pause']", by),
+                name=name,
+                status=status,
+                finished_at=ran.finished_at if ran is not None else None,
+                reason=why,
+            )
+        )
+    return out

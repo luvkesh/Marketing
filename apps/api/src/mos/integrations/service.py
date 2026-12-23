@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Literal, cast
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -49,10 +49,10 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.governance import budget_alerts, demotion, execution
+from mos.governance import approvals, budget_alerts, demotion, execution
 from mos.governance import service as gateway
 from mos.governance.gateway import IntegrationState
-from mos.governance.models import ActionRequest
+from mos.governance.models import ActionExecution, ActionRequest
 from mos.integrations.credentials import CredentialAccess, access_token, call_prover
 from mos.integrations.models import IntegrationAccount, IntegrationSignIn
 from mos.measurement import anomalies, fatigue
@@ -138,17 +138,46 @@ def _realm(value: str) -> Realm:
 EXPIRED = "The sign-in expired. Reconnect the account."
 
 
-def account_for(row: IntegrationAccount) -> Account:
-    return Account(
+def account_for(row: IntegrationAccount, currency: str | None = None) -> Account:
+    account = Account(
         row.organization_id,
         row.brand_id,
         row.account_ref,
         _realm(row.data_realm),
         tracked_urls=tuple(row.tracked_urls or ()),
     )
+    return account if currency is None else replace(account, currency=currency)
+
+
+async def practice_currency(session: AsyncSession, org_id: UUID, platform: str) -> str | None:
+    """The currency a simulated platform's practice account starts in: the business's own
+    (``organization.default_currency``, read under row-level security), so a USD or JPY
+    business can try ads within its own budgets. A real platform reports its account's
+    currency itself: None."""
+    if not connector_for(platform).profile.simulated:
+        return None
+    found = await session.scalar(
+        text("SELECT default_currency FROM organization WHERE id = :org"), {"org": org_id}
+    )
+    return found if isinstance(found, str) and len(found) == 3 else None
+
+
+async def platform_account(session: AsyncSession, row: IntegrationAccount) -> Account:
+    """The account a connector call is for (``account_for``), with a practice account's
+    currency."""
+    return account_for(row, await practice_currency(session, row.organization_id, row.platform))
 
 
 def _refused(request: ActionRequest) -> ProblemError:
+    if request.decision == "needs_approval":
+        # Not a refusal: the request waits on Approvals, and once approved the same connect
+        # or disconnect carries it out (``_asked_earlier``).
+        return ProblemError(
+            409,
+            "approval_requested",
+            "sent for approval; it waits on Approvals",
+            {"action_request_id": str(request.id), "reasons": request.reasons},
+        )
     status = 403 if request.decision == "deny" else 409
     return ProblemError(
         status,
@@ -158,12 +187,57 @@ def _refused(request: ActionRequest) -> ProblemError:
     )
 
 
+async def _asked_earlier(
+    session: AsyncSession, req: gateway.ActionRequestIn
+) -> ActionRequest | None:
+    """An earlier request for exactly this connect or disconnect that a rule sent for
+    approval and that has not been carried out yet: an approved one first, else one still
+    waiting. Pressing Connect or Disconnect again carries out the approved one once (the
+    execution's unique index keeps it once), or points at the waiting one, rather than
+    asking for another approval that would wait in the same way."""
+    candidates = await session.scalars(
+        select(ActionRequest)
+        .where(
+            ActionRequest.brand_id == req.brand_id,
+            ActionRequest.action_type == req.action_type,
+            ActionRequest.payload_hash == gateway.payload_hash(req),
+            ActionRequest.decision == "needs_approval",
+            ~select(ActionExecution.id)
+            .where(ActionExecution.action_request_id == ActionRequest.id)
+            .exists(),
+        )
+        .order_by(ActionRequest.created_at.desc())
+        .limit(20)
+    )
+    waiting: ActionRequest | None = None
+    for request in candidates:
+        approval = await approvals.for_request(session, request.id)
+        status = approvals.effective_status(approval) if approval is not None else None
+        if status == "approved":
+            return request
+        if status == "pending" and waiting is None:
+            waiting = request
+    return waiting
+
+
 async def _decide_and_redeem(
     session: AsyncSession,
     ctx: OrgContext,
     tokens: TokenConfig,
     req: gateway.ActionRequestIn,
 ) -> execution.Redeemed | ProblemError:
+    earlier = await _asked_earlier(session, req)
+    if earlier is not None:
+        approval = await approvals.for_request(session, earlier.id)
+        if approval is not None and approvals.effective_status(approval) == "pending":
+            return _refused(earlier)
+        authorized = await approvals.authorize(session, ctx, earlier.id, gateway.payload_hash(req))
+        if isinstance(authorized, ProblemError):
+            return authorized
+        token = execution.issue(
+            tokens.key, ctx, authorized.request, tokens.ttl_seconds, authorized.approval
+        )
+        return await execution.redeem(session, ctx, tokens.key, token)
     submitted = await gateway.submit(
         session, ctx, req, gateway.user_requester(ctx), integrations=AccountIntegrations()
     )
@@ -253,7 +327,10 @@ async def connect(
     )
     if isinstance(redeemed, ProblemError):
         return Outcome(existing, problem=redeemed)
+    currency = await practice_currency(session, ctx.org_id, platform)
     account = Account(ctx.org_id, brand_id, account_ref, _realm(realm))
+    if currency is not None:
+        account = replace(account, currency=currency)
     if sign_in is not None:
         # The API cannot open the sealed tokens; the provider listing the account for this
         # sign-in is the check. The first sync confirms it can be read.
@@ -543,7 +620,8 @@ async def scheduled_sync(
     session: AsyncSession, brand_id: UUID, account_id: UUID, today: date
 ) -> ScheduledSync:
     """The latest complete days, reaching back over the source's settlement window so
-    numbers the platform revises are read again (re-syncing never double counts)."""
+    numbers the platform revises are read again (re-syncing never double counts). A
+    WhatsApp number's window runs up to today (its messages are read as they come)."""
     row = await get_account(session, brand_id, account_id)
     profile = connector_for(row.platform).profile
     source = await session.get(DataSource, row.data_source_id) if row.data_source_id else None
@@ -551,7 +629,10 @@ async def scheduled_sync(
         return ScheduledSync(
             row.status, False, False, (), None, profile.sync_interval_hours, row.data_source_id
         )
-    end = today - timedelta(days=1)
+    # A WhatsApp number's messages, delivery statuses and STOPs happen now: they are read up
+    # to and including today, or a customer's STOP waits a day and a broadcast reaches them.
+    # Numbers are read for complete days only, as platforms keep revising today's.
+    end = today if profile.whatsapp is not None else today - timedelta(days=1)
     window = SyncWindow(end - timedelta(days=max(source.settlement_days, 1)), end)
     return ScheduledSync(
         row.status,
@@ -638,7 +719,7 @@ async def sync(
                 429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
             )
     try:
-        account = account_for(row)
+        account = await platform_account(session, row)
         if provider is not None and credentials is not None:
             token = await access_token(session, ctx, credentials, row, provider, datetime.now(UTC))
             account = replace(account, access_token=token, prove=call_prover(credentials, provider))
@@ -730,7 +811,7 @@ async def read[T](
             raise ProblemError(
                 429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
             )
-    account = account_for(row)
+    account = await platform_account(session, row)
     try:
         if provider is not None and credentials is not None:
             token = await access_token(session, ctx, credentials, row, provider, datetime.now(UTC))

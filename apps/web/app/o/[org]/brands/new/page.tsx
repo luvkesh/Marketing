@@ -9,7 +9,7 @@ import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { api, data } from "@/lib/api";
 import { LAST_BRAND_COOKIE, openingBrand } from "@/lib/last-brand";
-import { can, rightsIn } from "@/lib/roles";
+import { can, canOrgWide, rightsIn } from "@/lib/roles";
 
 import { addBrand } from "./actions";
 
@@ -24,7 +24,9 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
   ]);
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!membership) notFound();
-  const allowed = can(rightsIn(me, org), "brand.manage");
+  const right = can(rightsIn(me, org), "brand.manage");
+  // A new brand is the whole business's: not for someone limited to some brands (t2-09).
+  const allowed = canOrgWide(me, org, "brand.manage");
   // A new brand starts in the same time zone and language as the business's first brand.
   const like = brands.find((b) => b.status === "active") ?? brands[0];
   // Back goes to the brand the person was working in (the one the shell remembers), not the first.
@@ -50,8 +52,12 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
                 <Input id="name" name="name" required maxLength={200} pattern=".*\S.*" className="h-12 text-[15px]" />
               </Field>
             </ActionForm>
+          ) : right ? (
+            <InlineAlert tone="info" title="Only someone who works on every brand adds brands.">
+              You work on some of the brands, so ask someone with access to all of them to add it for you.
+            </InlineAlert>
           ) : (
-            <InlineAlert tone="info" title="Only your Super Admin and admins add brands.">
+            <InlineAlert tone="info" title="Only people whose role lets them add brands do this.">
               Ask one of them to add it for you.
             </InlineAlert>
           )}

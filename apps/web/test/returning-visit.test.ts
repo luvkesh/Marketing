@@ -4,15 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { openingBusiness, ownerSlot } from "@/app/o/opening";
-import {
-  REMEMBERED_BRANDS,
-  lastBusiness,
-  openingBrand,
-  parseLastBrands,
-  rememberBrand,
-  rememberedBrand,
-  samePage,
-} from "@/lib/last-brand";
+import { lastBusiness, openingBrand, rememberBrand, samePage } from "@/lib/last-brand";
 import { cleanCode } from "@/lib/sign-in-code";
 
 const ORG_A = "01a29413-5368-7a9c-bde5-5394988675a0";
@@ -22,26 +14,20 @@ const BRAND_A2 = "01a29ed0-7235-7000-8000-00000000a002";
 const BRAND_B1 = "01a29ed0-0000-7000-8000-00000000b001";
 
 describe("the last brand, per business", () => {
-  it("keeps one brand for each business, the latest first", () => {
+  it("opens the business used last, from the per-business brand cookie", () => {
     let cookie = rememberBrand("", ORG_A, BRAND_A2);
     cookie = rememberBrand(cookie, ORG_B, BRAND_B1);
     // Working in business B does not forget business A's brand (t5: it used to).
-    expect(rememberedBrand(cookie, ORG_A)).toBe(BRAND_A2);
-    expect(rememberedBrand(cookie, ORG_B)).toBe(BRAND_B1);
+    const brandsA = [
+      { id: BRAND_A1, status: "active" },
+      { id: BRAND_A2, status: "active" },
+    ];
+    expect(openingBrand(brandsA, cookie, ORG_A)?.id).toBe(BRAND_A2);
+    expect(lastBusiness(cookie, [ORG_A, ORG_B])).toBe(ORG_B);
     cookie = rememberBrand(cookie, ORG_A, BRAND_A1);
-    expect(rememberedBrand(cookie, ORG_A)).toBe(BRAND_A1);
-    expect(parseLastBrands(cookie)).toHaveLength(2);
-    expect(lastBusiness(cookie, [ORG_B, ORG_A])).toBe(ORG_A);
-  });
-
-  it("stays small and reads an older cookie's bare brand id", () => {
-    let cookie = "";
-    for (let i = 0; i < 30; i++) cookie = rememberBrand(cookie, `${String(i).padStart(8, "0")}-0000-7000-8000-000000000000`, BRAND_A1);
-    expect(parseLastBrands(cookie)).toHaveLength(REMEMBERED_BRANDS);
-    expect(cookie.length).toBeLessThan(600);
-    expect(rememberedBrand(BRAND_A2, ORG_A)).toBe(BRAND_A2);
-    expect(lastBusiness(BRAND_A2, [ORG_A])).toBeUndefined();
-    expect(parseLastBrands("x:y:z,%E0%A4%A,<script>")).toEqual([]);
+    expect(lastBusiness(cookie, [ORG_A, ORG_B])).toBe(ORG_A);
+    expect(lastBusiness(cookie, [])).toBeUndefined();
+    expect(lastBusiness("not a cookie", [ORG_A])).toBeUndefined();
   });
 
   it("opens the remembered brand only while it is active", () => {

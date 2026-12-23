@@ -23,6 +23,8 @@ export interface CampaignNumbers {
   values: Metric[];
   runs: Pick<Schemas["SyncRunOut"], "started_at">[];
   source: Pick<Schemas["SourceOut"], "freshness" | "data_realm"> | null;
+  /** People who unsubscribed through the campaign's own link (t2-12). */
+  unsubscribed?: number;
 }
 
 /** The campaign's rates, from the provider's counts (backlog 6.5.6). */
@@ -168,10 +170,56 @@ export function halfCount(n: number | string | null | undefined): string {
 
 /** The campaign's badge: "Scheduled" while a set time is still ahead. */
 export function campaignBadge(
-  row: Pick<EmailCampaign, "status" | "batches" | "send_at">,
+  row: Pick<EmailCampaign, "status" | "batches" | "send_at"> & { reason?: string | null },
   now: Date = new Date(),
 ): { label: string; tone: Tone } {
-  return waitingForTime(row, now) ? { label: "Scheduled", tone: "info" } : campaignStatus(row.status);
+  if (waitingForTime(row, now)) return { label: "Scheduled", tone: "info" };
+  // Everyone it was for had unsubscribed by then: consent worked, nothing failed (t5-17).
+  if (row.status === "failed" && row.reason?.startsWith(NOBODY_TO_EMAIL)) return { label: "Nobody to email", tone: "neutral" };
+  return campaignStatus(row.status);
+}
+
+/** How the API's reason starts when everyone a campaign was for had opted out (`sending.NOBODY_TO_EMAIL`). */
+export const NOBODY_TO_EMAIL = "Nobody was emailed:";
+
+/** A recipient's status with what happened after sending: delivered, bounced, unsubscribed (t5-20). */
+export function recipientStatus(m: { status: string; events?: readonly string[] }): { label: string; tone: Tone } {
+  const e = m.events ?? [];
+  if (e.includes("unsubscribe")) return { label: "Unsubscribed", tone: "neutral" };
+  if (e.includes("complaint")) return { label: "Marked as spam", tone: "danger" };
+  if (e.includes("bounce")) return { label: "Bounced", tone: "danger" };
+  if (e.includes("delivery")) return { label: "Delivered", tone: "success" };
+  return messageStatus(m.status);
+}
+
+/** When a campaign went or goes, for the list: a scheduled one by its set time (t5-16). */
+export function campaignWhen(
+  row: Pick<EmailCampaign, "status" | "batches" | "send_at" | "requested_at" | "created_at">,
+  when: (iso: string) => string,
+  now: Date = new Date(),
+): string {
+  if (waitingForTime(row, now) && row.send_at) return `goes ${when(row.send_at)}`;
+  return row.requested_at ? `asked ${when(row.requested_at)}` : `written ${when(row.created_at)}`;
 }
 
 export const SUBJECT_LABEL: Record<"a" | "b", string> = { a: "Subject A", b: "Subject B" };
+
+/**
+ * How many people a new campaign would reach now, as the "Write a campaign" form says it.
+ * A live provider sends to live contacts and the simulated one only to sample contacts
+ * (data_realm demo), so the count follows the senders that can be chosen (w1-4).
+ */
+export function audienceNow(
+  senders: readonly Pick<Schemas["EmailSenderOut"], "data_realm">[],
+  summary: Pick<Schemas["mos__api__contacts_routes__SummaryOut"], "reachable" | "demo"> | null,
+): string {
+  if (!summary || senders.length === 0) return "";
+  const live = summary.reachable.email ?? 0;
+  const sample = summary.demo.reachable.email ?? 0;
+  const demo = senders.some((s) => s.data_realm === "demo");
+  const real = senders.some((s) => s.data_realm !== "demo");
+  const samples = (n: number) => `${count(n)} sample ${n === 1 ? "contact" : "contacts"}`;
+  if (demo && real) return ` (${count(live)} now, or ${samples(sample)} through the simulated provider)`;
+  if (demo) return ` (${samples(sample)} now: the simulated provider sends only to sample contacts)`;
+  return ` (${count(live)} now)`;
+}

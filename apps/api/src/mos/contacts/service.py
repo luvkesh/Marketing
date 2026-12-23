@@ -81,6 +81,10 @@ class ChannelState:
     why: str | None
     consent: ConsentEvent | None
     suppressed: str | None = None
+    # True when a person recorded the stop that put the address on the list ("asked by
+    # phone"), not the unsubscribe link: read from the suppression itself, never from the
+    # newest consent, which a later opt-in replaces (t2-13).
+    suppressed_by_person: bool = False
 
 
 @dataclass
@@ -102,10 +106,11 @@ def _check(condition: bool, code: str, title: str) -> None:
 
 
 def tags_of(values: Iterable[str]) -> list[str]:
-    """Lower-case, trimmed, each once, in the order given."""
+    """Lower-case, trimmed, each once, in the order given. A leading ``#`` is dropped: the
+    app writes tags with one itself (``#goa``), so ``#Goa`` typed is the tag ``goa``."""
     tags: list[str] = []
     for value in values:
-        tag = " ".join(value.split()).lower()
+        tag = " ".join(value.split()).lower().lstrip("#").strip()
         if not tag:
             continue
         _check(len(tag) <= MAX_TAG, "invalid_tag", f"a tag has at most {MAX_TAG} characters")
@@ -151,6 +156,7 @@ def _suppressed(channel: str) -> ColumnElement[bool]:
         Suppression.organization_id == Contact.organization_id,
         Suppression.channel == channel,
         Suppression.address_hash == address_column(channel),
+        Suppression.lifted_at.is_(None),
     )
 
 
@@ -297,9 +303,7 @@ async def add(
             session.add(contact)
             await session.flush()
     except IntegrityError:
-        raise ProblemError(
-            409, "contact_exists", "the brand already has a contact with this address"
-        ) from None
+        raise await _exists(session, brand_id, contact) from None
     await audit.record(
         session,
         ctx,
@@ -311,6 +315,29 @@ async def add(
     for consent in body.consent:
         await record_consent(session, ctx, contact, consent)
     return contact
+
+
+async def _exists(session: AsyncSession, brand_id: UUID, new: Contact) -> ProblemError:
+    """409 ``contact_exists``, naming the address that clashed and the contact that has it
+    (``detail``: ``field``, ``contact_id``, ``name``), so the person can open them."""
+    for field_name, column, value in (
+        ("email", Contact.email_hash, new.email_hash),
+        ("phone", Contact.phone_hash, new.phone_hash),
+    ):
+        if value is None:
+            continue
+        found = await session.scalar(
+            select(Contact).where(Contact.brand_id == brand_id, column == value)
+        )
+        if found is not None:
+            words = "email address" if field_name == "email" else "phone number"
+            return ProblemError(
+                409,
+                "contact_exists",
+                f"the brand already has a contact with this {words}",
+                {"field": field_name, "contact_id": str(found.id), "name": found.name},
+            )
+    return ProblemError(409, "contact_exists", "the brand already has a contact with this address")
 
 
 async def of_whatsapp_sender(
@@ -436,6 +463,33 @@ async def current_consent(
     return {row.contact_id: row for row in rows}
 
 
+def stopped_by_person(reason: str, source: str) -> bool:
+    """Whether an email suppression came from an opt-out a person recorded (by phone, in
+    person), not from the unsubscribe link. Its reason stays ``unsubscribe``; the source
+    names how it was recorded."""
+    return (
+        reason == OPT_OUT_REASON["email"]
+        and source.startswith("opt-out recorded (")
+        and source != "opt-out recorded (unsubscribe)"
+    )
+
+
+async def _suppressions(
+    session: AsyncSession, channel: str, hashes: Iterable[str]
+) -> dict[str, tuple[str, str]]:
+    wanted = list(set(hashes))
+    if not wanted:
+        return {}
+    rows = await session.execute(
+        select(Suppression.address_hash, Suppression.reason, Suppression.source).where(
+            Suppression.channel == channel,
+            Suppression.address_hash.in_(wanted),
+            Suppression.lifted_at.is_(None),
+        )
+    )
+    return {address_hash: (reason, source) for address_hash, reason, source in rows}
+
+
 async def suppressed(session: AsyncSession, channel: str, hashes: Iterable[str]) -> dict[str, str]:
     """The suppression reason of each of these address hashes that is suppressed."""
     wanted = list(set(hashes))
@@ -443,7 +497,9 @@ async def suppressed(session: AsyncSession, channel: str, hashes: Iterable[str])
         return {}
     rows = await session.execute(
         select(Suppression.address_hash, Suppression.reason).where(
-            Suppression.channel == channel, Suppression.address_hash.in_(wanted)
+            Suppression.channel == channel,
+            Suppression.address_hash.in_(wanted),
+            Suppression.lifted_at.is_(None),
         )
     )
     return {address_hash: reason for address_hash, reason in rows}
@@ -458,11 +514,12 @@ async def states(
     for channel in CHANNELS:
         consent = await current_consent(session, ids, channel)
         hashes = {c.id: c.email_hash if channel == "email" else c.phone_hash for c in contacts}
-        blocked = await suppressed(session, channel, (h for h in hashes.values() if h))
+        blocked = await _suppressions(session, channel, (h for h in hashes.values() if h))
         for contact in contacts:
             address_hash = hashes[contact.id]
             event = consent.get(contact.id)
-            reason = blocked.get(address_hash) if address_hash else None
+            block = blocked.get(address_hash) if address_hash else None
+            reason = block[0] if block else None
             why: str | None
             if address_hash is None:
                 why = "no_address"
@@ -474,7 +531,14 @@ async def states(
                 why = "opted_out"
             else:
                 why = None
-            out[contact.id][channel] = ChannelState(channel, why is None, why, event, reason)
+            out[contact.id][channel] = ChannelState(
+                channel,
+                why is None,
+                why,
+                event,
+                reason,
+                block is not None and stopped_by_person(*block),
+            )
     return out
 
 
@@ -542,7 +606,9 @@ def search_clause(query: str) -> ColumnElement[bool] | None:
         Contact.email.ilike(pattern, escape="\\"),
         Contact.name.ilike(pattern, escape="\\"),
     ]
-    digits = re.sub(r"[^0-9]", "", text)
+    # Numbers are kept as +<country code><number>, so a trunk 0 or an international 00
+    # written in front (09845012345, 0091 98450 12345) is not among the kept digits.
+    digits = re.sub(r"[^0-9]", "", text).lstrip("0")
     if _PHONE_CHARS.match(text) and len(digits) >= MIN_PHONE_DIGITS:
         clauses.append(Contact.phone.like(f"%{digits}%"))
     return or_(*clauses)
@@ -634,18 +700,18 @@ async def still_reachable(
     return set(rows)
 
 
-async def summary(session: AsyncSession, brand_id: UUID) -> Summary:
-    total = await session.scalar(select(func.count()).where(Contact.brand_id == brand_id))
+async def summary(session: AsyncSession, brand_id: UUID, realm: str = "live") -> Summary:
+    """Counts of one data realm, live unless asked: sample (demo) contacts never add to
+    live counts, and are counted apart."""
+    mine = and_(Contact.brand_id == brand_id, Contact.data_realm == realm)
+    total = await session.scalar(select(func.count()).where(mine))
     reachable: dict[str, int] = {}
     for channel in CHANNELS:
         reachable[channel] = (
-            await session.scalar(
-                select(func.count()).where(Contact.brand_id == brand_id, reachable_clause(channel))
-            )
-            or 0
+            await session.scalar(select(func.count()).where(mine, reachable_clause(channel))) or 0
         )
     tag = func.unnest(Contact.tags).label("tag")
-    tagged = select(tag).where(Contact.brand_id == brand_id).subquery()
+    tagged = select(tag).where(mine).subquery()
     rows = await session.execute(
         select(tagged.c.tag, func.count())
         .group_by(tagged.c.tag)
@@ -677,7 +743,10 @@ async def suppress(
             brand_id=brand_id,
             created_by=ctx.user_id,
         )
-        .on_conflict_do_nothing(index_elements=["organization_id", "channel", "address_hash"])
+        .on_conflict_do_nothing(
+            index_elements=["organization_id", "channel", "address_hash"],
+            index_where=Suppression.lifted_at.is_(None),
+        )
         .returning(Suppression.id)
     )
     if inserted is None:
@@ -742,11 +811,154 @@ async def suppressions(
                 ),
             ),
         )
+        .where(Suppression.lifted_at.is_(None))
         .order_by(Suppression.created_at.desc(), Suppression.id.desc())
         .limit(limit)
         .offset(offset)
     )
     return [(s, c) for s, c in rows]
+
+
+# Reasons a person may lift. A hard bounce is the mail server saying the address does not
+# exist, and a complaint is the customer reporting spam: lifting either would harm the
+# sender's standing, so both stay.
+LIFTABLE = ("unsubscribe", "whatsapp_opt_out", "manual")
+MIN_PROOF = 10
+
+
+async def lift_suppression(
+    session: AsyncSession, ctx: OrgContext, suppression_id: UUID, note: str
+) -> Suppression:
+    """A person takes an address off the do-not-contact list, with a note of proof (the
+    customer wrote again asking to hear from the brand, say). The row is kept with who lifted
+    it, when and why. Lifting only removes the block: the customer's consent is unchanged, so
+    marketing reaches them again only once they agree again (their own opt-in, recorded as
+    consent). 404 ``not_found``; 409 ``already_lifted``, ``not_liftable``; 422
+    ``validation_failed`` (a note of at least 10 and at most 500 letters)."""
+    person(ctx)
+    note = " ".join(note.split())
+    _check(
+        MIN_PROOF <= len(note) <= 500,
+        "validation_failed",
+        "say what shows the customer wants to hear from you again, in 10 to 500 letters",
+    )
+    row = await session.scalar(
+        select(Suppression).where(Suppression.id == suppression_id).with_for_update()
+    )
+    if row is None:
+        raise ProblemError(404, "not_found", "no such entry on the do-not-contact list")
+    if row.lifted_at is not None:
+        raise ProblemError(409, "already_lifted", "this entry was taken off the list already")
+    if row.reason not in LIFTABLE:
+        raise ProblemError(
+            409,
+            "not_liftable",
+            "a bounced address or a spam complaint stays on the list",
+        )
+    row.lifted_at = datetime.now(UTC)
+    row.lifted_by = ctx.user_id
+    row.lift_note = note
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "contacts.suppression_lifted",
+        "suppression",
+        row.id,
+        {"channel": row.channel, "reason": row.reason, "note": note},
+    )
+    return row
+
+
+@dataclass(frozen=True)
+class Rejoined:
+    lifted: bool  # an opt-out entry on the do-not-contact list was lifted
+    agreed: bool  # their yes stands (recorded again now, or never taken back)
+
+
+async def rejoin(
+    session: AsyncSession,
+    ctx: OrgContext,
+    contact: Contact,
+    channel: str,
+    method: str,
+    evidence: str,
+    *,
+    source_ref: str | None = None,
+) -> Rejoined:
+    """The customer takes back their own stop (owner, 2026-12-23: "They can add themselves
+    again"): START on WhatsApp, or "Subscribe me again" on the email unsubscribe page. Their
+    own word is the proof, so no person is needed. It lifts the entry that their opt-out put
+    on the do-not-contact list (a person's entry, a bounce or a spam complaint stays), and,
+    when they had agreed before, records that agreement again, under the same privacy notice
+    they agreed to then. With no earlier agreement they are off the list but still wait for
+    an opt-in: nothing in this message showed them a notice. Doing it again changes
+    nothing."""
+    _check(method in ("resubscribe", "whatsapp_start"), "validation_failed", "a customer's own way")
+    address_hash = contact.email_hash if channel == "email" else contact.phone_hash
+    if address_hash is None:
+        raise ProblemError(409, "no_address", "the contact has no address on that channel")
+    now = datetime.now(UTC)
+    evidence = " ".join(evidence.split())[:MAX_EVIDENCE]
+    row = await session.scalar(
+        select(Suppression)
+        .where(
+            Suppression.channel == channel,
+            Suppression.address_hash == address_hash,
+            Suppression.lifted_at.is_(None),
+        )
+        .with_for_update()
+    )
+    lifted = False
+    if row is not None:
+        if row.reason != OPT_OUT_REASON[channel]:
+            # Not theirs to take back: a person, a bounce or a complaint put it there.
+            return Rejoined(False, False)
+        row.lifted_at = now
+        row.lift_note = f"The customer rejoined: {evidence}"[:500]
+        lifted = True
+        await audit.record(
+            session,
+            ctx,
+            "contacts.suppression_lifted",
+            "suppression",
+            row.id,
+            {"channel": channel, "reason": row.reason, "by": "customer", "method": method},
+        )
+    current = (await current_consent(session, [contact.id], channel)).get(contact.id)
+    if current is not None and current.status == "opted_in":
+        await session.flush()
+        return Rejoined(lifted, True)
+    earlier = await session.scalar(
+        select(ConsentEvent)
+        .where(
+            ConsentEvent.contact_id == contact.id,
+            ConsentEvent.channel == channel,
+            ConsentEvent.purpose == PURPOSE,
+            ConsentEvent.status == "opted_in",
+            ConsentEvent.notice_version.is_not(None),
+        )
+        .order_by(ConsentEvent.occurred_at.desc(), ConsentEvent.recorded_at.desc())
+        .limit(1)
+    )
+    if earlier is None:
+        await session.flush()
+        return Rejoined(lifted, False)
+    await record_consent(
+        session,
+        ctx,
+        contact,
+        ConsentIn(
+            channel=channel,
+            status="opted_in",
+            method=method,
+            evidence=evidence,
+            notice_version=earlier.notice_version,
+        ),
+        methods=(method,),
+        source_ref=source_ref,
+    )
+    return Rejoined(lifted, True)
 
 
 MAX_BULK_IDS = 500

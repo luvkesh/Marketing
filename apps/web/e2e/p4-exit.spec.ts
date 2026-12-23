@@ -54,7 +54,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   await openPage(writer, "Studio");
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
+  await writer.getByLabel("Key messages", { exact: true }).fill("Hill stations are a short flight away");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await writer.getByRole("button", { name: "Send for review" }).click();

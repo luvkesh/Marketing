@@ -1,8 +1,11 @@
+import { buttonVariants } from "@mos/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { WelcomeFrame } from "@/components/brand-mark";
 import { SignInPanel } from "@/components/sign-in";
+import { orgOfPath } from "@/lib/accounts";
 import { readSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { readPending } from "@/lib/own-sign-in";
@@ -48,6 +51,10 @@ export default async function SignIn({
       returnTo = pending.returnTo;
       const step = pending.pending.kind === "verify_email" ? "verify" : pending.pending.kind === "enrol" ? "enrol" : "app_code";
       ownInitial = { step, email: pending.pending.email };
+    } else if (again) {
+      // Confirming it's you: the signed-in address is filled in.
+      const email = (await readSession(orgOfPath(returnTo)))?.email;
+      if (email) ownInitial = { step: "email", email };
     }
   }
   return (
@@ -70,6 +77,11 @@ export default async function SignIn({
                   : undefined
           }
         />
+        {again ? (
+          <Link href={returnTo} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Cancel and go back
+          </Link>
+        ) : null}
       </div>
     </WelcomeFrame>
   );

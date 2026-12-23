@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /**
  * Several accounts signed in at once, like Google's account switcher: up to five, each
@@ -172,4 +172,59 @@ test("an added account with a business opens it", async ({ browser }) => {
   await page.waitForURL((url) => url.pathname.startsWith(`/o/${secondOrg}/`));
   await openAccountMenu(page);
   await expect(page.getByRole("menu").getByText(second, { exact: true }).first()).toBeVisible();
+});
+
+test("a business two accounts share opens as the account chosen, and an invitation survives adding its account", async ({
+  browser,
+}) => {
+  const stamp = Date.now();
+  const ownerEmail = `shared-owner-${stamp}@accounts.test`;
+  const viewerEmail = `shared-viewer-${stamp}@accounts.test`;
+  const owner = await onboard(browser, ownerEmail, `Shared Co ${stamp}`, "Shared brand");
+  opened.push(owner.context());
+  const org = new URL(owner.url()).pathname.split("/")[2];
+
+  // The viewer, signed in here with their own business, opens an invitation meant for them
+  // only after adding that account (t3-05): first signed in as someone else.
+  const other = `shared-other-${stamp}@accounts.test`;
+  const page = await onboard(browser, other, `Other Co ${stamp}`, "Other brand");
+  opened.push(page.context());
+  await openPage(owner, "Team");
+  await owner.waitForURL(/\/team$/);
+  const invite = owner.getByRole("region", { name: "Invite someone" });
+  await invite.getByLabel("Email").fill(viewerEmail);
+  await invite.getByLabel("Role").selectOption("viewer");
+  await invite.getByRole("button", { name: "Create invitation" }).click();
+  await expect(invite.getByText(`Invitation for ${viewerEmail} created.`)).toBeVisible();
+  const link = await invite.getByLabel("Invitation link").inputValue();
+  await page.goto(link);
+  await page.getByRole("link", { name: `Add ${viewerEmail}` }).click();
+  await devSignIn(page, viewerEmail);
+  // Back on the invitation, as the added account.
+  await page.waitForURL("**/invitations/**");
+  await page.getByRole("button", { name: "Accept and join" }).click();
+  await page.waitForURL(`**/o/${org}/**/home`);
+
+  // The owner is added too: the business is listed once under each account (t4-01).
+  await openAccountMenu(page);
+  await page.getByRole("menuitem", { name: "Add another account" }).click();
+  await devSignIn(page, ownerEmail);
+  // The added account opens its business as itself, though the viewer is a member too.
+  await page.waitForURL(`**/o/${org}/**`);
+  await openAccountMenu(page);
+  await expect(page.getByRole("menu").getByText(ownerEmail, { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("menu").getByText("Role: Super Admin")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/o");
+  await expect(page.getByRole("group", { name: ownerEmail }).getByRole("link", { name: new RegExp(`Shared Co ${stamp}`) })).toBeVisible();
+  await page.getByRole("group", { name: viewerEmail }).getByRole("link", { name: new RegExp(`Shared Co ${stamp}`) }).click();
+  await page.waitForURL(`**/o/${org}/**/home`);
+  await openAccountMenu(page);
+  await expect(page.getByRole("menu").getByText("Role: Viewer")).toBeVisible();
+  // The switcher offers the same business as the owner.
+  await page.getByRole("menuitem", { name: new RegExp(`Shared Co ${stamp}.*${ownerEmail}`) }).click();
+  await page.waitForURL(`**/o/${org}/**/home`);
+  await openAccountMenu(page);
+  await expect(page.getByRole("menu").getByText("Role: Super Admin")).toBeVisible();
 });

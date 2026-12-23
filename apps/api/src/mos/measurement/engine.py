@@ -52,10 +52,15 @@ def calculate(
     except Unavailable as exc:
         return unavailable(kpi, exc.reason, rows, context)
     value = raw
+    places = kpi.decimals
     if kpi.unit == "currency":
         assert prepared.currency is not None  # noqa: S101 (guaranteed by _prepare)
-        value = raw.scaleb(-exponent(prepared.currency))
-    quantum = Decimal(1).scaleb(-kpi.decimals)
+        # Money is shown in the currency's own minor units (JPY 0, KWD 3), never the
+        # registry's default two places: that would print "51999.00" for yen and round
+        # fils away for dinars.
+        places = exponent(prepared.currency)
+        value = raw.scaleb(-places)
+    quantum = Decimal(1).scaleb(-places)
     return MetricValue(
         kpi=kpi.key,
         version=kpi.version,

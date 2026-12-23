@@ -5,20 +5,28 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import {
+  ACCOUNT_PARAM,
   ACCOUNT_SLOTS,
+  ACTING_COOKIE,
   type Account,
+  actingSlot,
   KEEP_SIGNED_OUT_SECONDS,
   REMEMBERED_ORGS,
   orgKey,
   remembers,
   accountCookie,
   accountForOrg,
+  addedLanding,
+  formatActing,
   isSignedOut,
   orgOfPath,
   primaryAccount,
+  parseActing,
   samePerson,
   signInAgainPath,
   slotFor,
+  withAccount,
+  withActing,
 } from "./accounts";
 import { config } from "./config";
 import { type Session, seal, unseal } from "./session";
@@ -72,11 +80,13 @@ async function pickAccount(org: string | null): Promise<Picked> {
     const primary = primaryAccount(accounts);
     return primary ? { account: primary } : { signIn: null };
   }
-  const choice = accountForOrg(accounts, org);
+  const named = actingSlot((await cookies()).get(ACTING_COOKIE)?.value, org);
+  const choice = accountForOrg(accounts, org, named);
   if ("account" in choice) return { account: choice.account };
   if ("signIn" in choice) return { signIn: choice.signIn };
   if ("none" in choice) return { signIn: null };
   // Several accounts and none remembers this business: ask each (at most five, at once).
+  // The proxy remembers the answer for later requests (lib/acting-proxy.ts).
   const live = accounts.filter((a) => !a.signedOut);
   const answers = await Promise.all(live.map((a) => memberships(a)));
   const member = live.find((_, i) => answers[i]?.includes(org));
@@ -132,30 +142,54 @@ async function writeSlot(slot: number, session: Session): Promise<void> {
  * the account's businesses. Throws AccountsFull when five other accounts are signed in.
  */
 export async function writeSession(session: Session): Promise<Session> {
+  return (await storeSession(session)).stored;
+}
+
+async function storeSession(session: Session): Promise<{ stored: Session; slot: number }> {
   const accounts = await readAccounts();
   const choice = slotFor(session, accounts);
   if ("full" in choice) throw new AccountsFull();
   const orgs =
     session.orgs ?? (await memberships(session))?.map(orgKey) ?? undefined;
   const stored: Session = { ...session, ...(orgs ? { orgs } : {}) };
+  // Another person takes over this slot: the businesses chosen for the old one are not theirs.
+  const before = accounts.find((a) => a.slot === choice.slot);
+  if (before && !samePerson(before, session)) await forgetActing(choice.slot);
   await writeSlot(choice.slot, stored);
-  return stored;
+  return { stored, slot: choice.slot };
 }
 
 /**
  * Stores a sign-in from "Add another account" and says where to go next, like Google's
- * switcher: into the added account's first business, or to the list of businesses and
- * accounts when it has none yet. When the provider signed in an account that is already
- * here (its own session, or Google picking the same login), nothing is added and the list
- * says so instead of returning as if it had worked. Throws AccountsFull like writeSession.
+ * switcher. When the sign-in was asked for by a page outside the businesses (an invitation
+ * for this account), back to it. When it was asked from a business the added account belongs
+ * to, back to that page acting as the added account. Otherwise into the added account's first
+ * business (as that account, even when another account here shares it), or to the list of
+ * businesses and accounts when it has none yet. When the provider signed in an account that
+ * is already here (its own session, or Google picking the same login), nothing is added and
+ * the list says so instead of returning as if it had worked. Throws AccountsFull like
+ * writeSession.
  */
-export async function writeAddedSession(session: Session): Promise<string> {
+export async function writeAddedSession(
+  session: Session,
+  returnTo = "/o",
+): Promise<string> {
   const again = (await readAccounts()).some((a) => !a.signedOut && samePerson(a, session));
   const businesses = session.orgs ? null : await memberships(session);
-  await writeSession({ ...session, ...(businesses ? { orgs: businesses.map(orgKey) } : {}) });
-  if (again) return "/o?notice=same_account";
-  const first = businesses?.[0];
-  return first ? `/o/${encodeURIComponent(first)}` : "/o?notice=account_added";
+  const { slot } = await storeSession({
+    ...session,
+    ...(businesses ? { orgs: businesses.map(orgKey) } : {}),
+  });
+  const landing = addedLanding({ again, slot, businesses, remembered: session.orgs ?? null, returnTo });
+  // Chosen here rather than left to the proxy: the page a server action redirects to is
+  // rendered in the action's own answer, without passing through the proxy.
+  const org = orgOfPath(landing);
+  const url = new URL(landing, "http://same.invalid");
+  if (!org || !url.searchParams.has(ACCOUNT_PARAM)) return landing;
+  const jar = await cookies();
+  jar.set(ACTING_COOKIE, withActing(jar.get(ACTING_COOKIE)?.value, org, slot), actingCookieOptions());
+  url.searchParams.delete(ACCOUNT_PARAM);
+  return url.pathname + url.search + url.hash;
 }
 
 /** The stored part of an account (without its slot and signed-out flag). */
@@ -200,9 +234,11 @@ export async function removeAccount(slot: number): Promise<void> {
   // Already signed out: "Remove" forgets it here altogether.
   if (account.signedOut) {
     (await cookies()).delete(accountCookie(slot));
+    await forgetActing(slot);
     return;
   }
   await writeSlot(slot, signedOutCopy(account));
+  await forgetActing(slot);
 }
 
 /** What is kept of an account signed out on purpose: no token that could still be used. */
@@ -216,10 +252,76 @@ export function signedOutCopy(account: Session): Session {
   };
 }
 
+/** Forgets every business chosen to open as the account in `slot`. */
+async function forgetActing(slot: number): Promise<void> {
+  const jar = await cookies();
+  const value = jar.get(ACTING_COOKIE)?.value;
+  if (!value) return;
+  const kept = [...parseActing(value)].filter(([, s]) => s !== slot);
+  if (kept.length === 0) {
+    jar.delete(ACTING_COOKIE);
+    return;
+  }
+  jar.set(ACTING_COOKIE, formatActing(kept), actingCookieOptions());
+}
+
+export function actingCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: config().webUrl.startsWith("https://"),
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: KEEP_SIGNED_OUT_SECONDS,
+  };
+}
+
 /** Signs every account out of this browser. */
 export async function clearSession(): Promise<void> {
   const jar = await cookies();
   for (const slot of ACCOUNT_SLOTS) jar.delete(accountCookie(slot));
+  jar.delete(ACTING_COOKIE);
+}
+
+export type AccessHelp =
+  /** Another signed-in account is a member of the address's business: open it as that one. */
+  | { kind: "switch"; href: string; email: string }
+  /** The acting account is still a member of the business, but no longer of this brand. */
+  | { kind: "brand_lost"; org: string }
+  | null;
+
+/**
+ * For a page that was not found: whether it is because the account acting here is no longer
+ * a member (removed, or left) while another signed-in account is, or because the person no
+ * longer has this brand. Asks the API only on a not-found page; null when neither applies
+ * (the record is simply not there).
+ */
+export async function accessHelp(path: string): Promise<AccessHelp> {
+  const org = orgOfPath(path);
+  if (!org || !/^[0-9a-f-]{36}$/i.test(org)) return null;
+  const accounts = (await readAccounts()).filter((a) => !a.signedOut);
+  const acting = await readSession(org).catch(() => null);
+  if (!acting) return null;
+  const answers = await Promise.all(
+    accounts.map((a) => (a.slot === acting.slot || accounts.length > 1 ? memberships(a) : null)),
+  );
+  const actingIndex = accounts.findIndex((a) => a.slot === acting.slot);
+  const actingAnswer = actingIndex >= 0 ? answers[actingIndex] : null;
+  if (actingAnswer && !actingAnswer.includes(org)) {
+    const other = accounts.find((a, i) => a.slot !== acting.slot && answers[i]?.includes(org));
+    return other ? { kind: "switch", href: withAccount(path, other.slot), email: other.email } : null;
+  }
+  if (!actingAnswer) return null;
+  const brand = /^\/o\/[^/]+\/b\/([0-9a-f-]{36})(?:[/?#]|$)/i.exec(path)?.[1];
+  if (!brand) return null;
+  try {
+    const { data } = await createApiClient(config().apiUrl, acting.accessToken).GET(
+      "/api/v1/orgs/{org_id}/brands",
+      { params: { path: { org_id: org } } },
+    );
+    return data && !data.some((b) => b.id === brand) ? { kind: "brand_lost", org } : null;
+  } catch {
+    return null;
+  }
 }
 
 export interface AccountBusiness {

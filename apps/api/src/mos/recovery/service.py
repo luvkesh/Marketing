@@ -28,7 +28,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
-from mos.commerce.models import Checkout, CustomerOrder
+from mos.commerce.models import Checkout, CustomerOrder, counted
 from mos.contacts import service as contacts
 from mos.contacts.models import Contact
 from mos.core.db import OrgContext
@@ -243,6 +243,7 @@ async def after_orders(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -
                 CustomerOrder.data_realm == checkout.data_realm,
                 CustomerOrder.customer_ref == checkout.customer_ref,
                 CustomerOrder.ordered_at >= checkout.started_at,
+                counted(),
             )
             .order_by(CustomerOrder.ordered_at, CustomerOrder.id)
             .limit(1)

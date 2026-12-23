@@ -129,3 +129,31 @@ test("Continue with Google ends on the two-step screen, then signs in", async ({
   }
   await page.waitForURL((url) => url.pathname === "/o");
 });
+
+test("a two-step sign-in on the own screens counts for “Confirm it's you”: inviting an Admin goes through", async ({ page }) => {
+  const email = unique("ravi");
+  const dialog = await openPopUp(page);
+  await dialog.getByLabel("Email").fill(email);
+  await dialog.getByRole("button", { name: "Continue with email" }).click();
+  await dialog.getByRole("button", { name: "New here? Create an account" }).click();
+  await dialog.getByLabel("Choose a password").fill("a long secret 2");
+  await dialog.getByRole("button", { name: "Create account" }).click();
+  await dialog.getByLabel("Code from the email").fill("123456");
+  await dialog.getByRole("button", { name: "Confirm my email" }).click();
+  await dialog.getByLabel("Code from your authenticator app").fill("123456");
+  await dialog.getByRole("button", { name: "Turn on two-step and sign in" }).click();
+  await page.waitForURL(`${OWN}/o`);
+  await page.getByLabel("Company name").fill("Own Steps Co");
+  await page.getByLabel("First brand").fill("Main");
+  await page.getByRole("button", { name: "Create business" }).click();
+  await page.waitForURL("**/setup");
+  await page.goto(page.url().replace(/\/setup$/, "/team"));
+  // Signed in with the authenticator app just now: no second round of signing in.
+  const form = page.getByRole("region", { name: "Invite someone" });
+  const invitee = unique("admin");
+  await form.getByLabel("Email").fill(invitee);
+  await form.getByLabel("Role").selectOption("admin");
+  await form.getByRole("button", { name: "Create invitation" }).click();
+  await expect(form.getByText(`Invitation for ${invitee} created.`)).toBeVisible();
+  expect(page.url()).toContain("/team");
+});

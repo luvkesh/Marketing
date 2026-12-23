@@ -13,9 +13,6 @@ export type Role = components["schemas"]["InvitationOut"]["role"];
 export type RolesOut = components["schemas"]["RolesOut"];
 export type CustomRole = components["schemas"]["CustomRoleOut"];
 
-/** Roles with `members.manage` (mos.iam.permissions). */
-export const MANAGING_ROLES: readonly string[] = ["owner", "admin"];
-
 /** Roles that need a recent second factor to grant (MFA step-up). */
 export const PRIVILEGED_ROLES: readonly string[] = ["owner", "admin", "approver"];
 
@@ -40,10 +37,44 @@ export function grantableRoles(myRole: string): typeof ROLES {
   return myRole === "owner" ? ROLES : ROLES.filter((r) => r.value !== "owner");
 }
 
-/** "All brands", or the named brands ("Unknown brand" for one this page cannot see). */
+/** A member's role on Team: as `roleLabel`, with "(retired)" after one of the business's roles that was retired. */
+export function memberRoleLabel(member: Pick<Member, "role" | "custom_role_id" | "custom_role_name">, roles: RolesOut): string {
+  const label = roleLabel(member.role, member.custom_role_name);
+  if (member.role !== "custom") return label;
+  const found = roles.custom.find((r) => r.id === member.custom_role_id);
+  return found && found.status === "active" ? label : `${label} (retired)`;
+}
+
+/** Whether a member's role can no longer be held: one of the business's roles, retired. */
+export function roleRetired(member: Pick<Member, "role" | "custom_role_id">, roles: RolesOut): boolean {
+  return member.role === "custom" && !roles.custom.some((r) => r.id === member.custom_role_id && r.status === "active");
+}
+
+/**
+ * "All brands", or the named brands. Brands this person cannot see are counted, never named
+ * ("Second and 1 other brand"), so a brand-limited member learns nothing and nothing reads as broken.
+ */
 export function brandSummary(brandIds: string[] | null, brandName: (id: string) => string | undefined): string {
   if (brandIds === null) return "All brands";
-  return brandIds.map((id) => brandName(id) ?? "Unknown brand").join(", ");
+  const named = brandIds.map(brandName).filter((n): n is string => n !== undefined);
+  const others = brandIds.length - named.length;
+  if (others === 0) return named.length ? named.join(", ") : "No brands";
+  const rest = `${others} ${named.length ? "other " : ""}brand${others === 1 ? "" : "s"}`;
+  return named.length ? `${named.join(", ")} and ${rest}` : rest;
+}
+
+/**
+ * The names of the roles whose rights include `right`: built-in ones, then the business's own
+ * active ones ("Super Admin, Admin and Team helper"). Built from the roles list, so a business's
+ * own role that holds the right is named too.
+ */
+export function rolesHolding(roles: RolesOut, right: string): string {
+  const names = [
+    ...ROLES.filter((r) => roles.built_in.find((b) => b.name === r.value)?.permissions.includes(right)).map((r) => r.label),
+    ...roles.custom.filter((r) => r.status === "active" && r.permissions.includes(right)).map((r) => r.name),
+  ];
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 /** The link the invited person opens. Its secret is only in this link. */
@@ -64,6 +95,8 @@ export function invitationProblem(code: string | undefined): string {
       return "This invitation has expired. Ask the person who invited you for a new link.";
     case "already_member":
       return "You are already a member of this organization.";
+    case "organization_suspended":
+      return "This business is suspended by the platform, so nobody can join it until it is resumed. Ask the person who invited you.";
     default:
       return "This invitation link is not valid. Check that you copied all of it.";
   }
@@ -79,6 +112,8 @@ export function teamMessage(done: string | string[] | undefined): string | null 
       return "Member removed. They can no longer open this organization.";
     case "restored":
       return "Member restored.";
+    case "stepped-down":
+      return "You stepped down to Admin. Another Super Admin can make you one again.";
     case "access":
       return "Rights and brands saved. They apply from their next click.";
     case "role-created":
@@ -246,8 +281,14 @@ export function canGive(rights: readonly string[], mine: ReadonlySet<string>): b
   return rights.every((r) => mine.has(r));
 }
 
-/** What everyone on the team can see: the viewer role's rights. */
+/**
+ * What everyone on the team can see: the viewer role's rights. Every own role holds them too
+ * (the API adds them, `OWN_ROLE_BASE`), because the brand's pages are built on them.
+ */
 const SEE: readonly string[] = ["org.read", "members.read", "brand.read", "company.read", "knowledge.read", "analytics.read"];
+
+/** The rights every own role holds, shown ticked and fixed in the role builder. */
+export const BASE_RIGHTS: readonly string[] = SEE;
 
 /**
  * Ready-made starting points for a new role. Picking one ticks its rights; the person then

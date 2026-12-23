@@ -1,6 +1,7 @@
 import type { Tone } from "@mos/ui";
 import { count } from "@/lib/numbers";
 import { safeReturnTo } from "@/lib/session";
+import { defaultWindow } from "./periods";
 
 const NAMES: Record<string, string> = {
   ga4: "Google Analytics 4",
@@ -245,17 +246,25 @@ export function syncSummary(
 ): string {
   if (resource === "post_comments") {
     if (!run.created) return "Already synced: the platform returned exactly the same comments as last time.";
-    return `Synced: read ${plural(run.comments_new ?? 0, "new comment", "new comments")} into Community.`;
+    return `Synced: read ${plural(run.comments_new ?? 0, "new comment", "new comments")} into Comments & messages.`;
   }
   if (resource === "message_templates") {
     // Templates and Meta's review are kept on the WhatsApp page, not as numbers.
     if (!run.created) return "Already synced: WhatsApp returned the same templates and reviews as last time.";
     return "Synced: read the templates and Meta's review from WhatsApp.";
   }
+  if (resource === "messages" && !run.created) {
+    return "Already synced: WhatsApp returned the same customer messages and delivery updates as last time.";
+  }
   if (!run.created) return "Already synced: the platform returned exactly the same numbers as last time.";
   // Messages (WhatsApp) and reviews are kept in the Inbox, not as numbers: say how many came in.
   const kept: string[] = [];
-  if (resource === "messages" || (run.comments_new ?? 0) > 0) {
+  if (resource === "messages") {
+    // The same read brings what became of the broadcasts' messages.
+    kept.push(
+      `read ${plural(run.comments_new ?? 0, "new customer message", "new customer messages")} into the Inbox, and the delivery updates for your broadcasts`,
+    );
+  } else if ((run.comments_new ?? 0) > 0) {
     kept.push(`read ${plural(run.comments_new ?? 0, "new message", "new messages")} into the Inbox`);
   }
   if (resource === "reviews" || (run.reviews_new ?? 0) > 0) {
@@ -320,7 +329,7 @@ const RESOURCE_NAMES: Record<string, string> = {
   reply_metrics: "Reply numbers",
   reviews: "Reviews",
   message_templates: "Templates and Meta's review",
-  messages: "Message statuses",
+  messages: "Customer messages and delivery updates",
   email_events: "Email deliveries and bounces",
   campaign_spend: "Campaign spend",
 };
@@ -368,3 +377,19 @@ export function fieldsInvalidMessage(labels: readonly string[], platform: string
     ? `Check ${list}: they do not look like what ${platform} shows. Copy them again from ${platform}'s settings.`
     : `Check ${list}: it does not look like what ${platform} shows. Copy it again from ${platform}'s settings.`;
 }
+// Resources that happen now (WhatsApp customers' messages, delivery updates, Meta's review):
+// their sync reads up to today, as the scheduled one does. Numbers are read for complete days.
+const LIVE_RESOURCES: ReadonlySet<string> = new Set(["messages", "message_templates"]);
+
+/**
+ * The days "Sync numbers" starts on: the last 30 complete days, or, for an account whose data
+ * happens now (WhatsApp), the last 30 days up to and including `today` (the brand's date), so
+ * pressing "Sync now" brings in today's messages and STOPs.
+ */
+export function syncWindow(resources: readonly string[], now: Date, today: string): { start: string; end: string } {
+  if (!resources.some((r) => LIVE_RESOURCES.has(r))) return defaultWindow(now);
+  const after = new Date(`${today}T00:00:00Z`);
+  after.setUTCDate(after.getUTCDate() + 1);
+  return defaultWindow(after);
+}
+

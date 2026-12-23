@@ -1,5 +1,6 @@
 "use client";
 
+import { goalsLink } from "@/lib/kept-words";
 import { Button, Disclosure, Field, InlineAlert, Input, OptionTiles, Segmented, Select } from "@mos/ui";
 import { Film, Link2, X } from "lucide-react";
 import Image from "next/image";
@@ -33,7 +34,6 @@ import {
   VIDEO_TYPE,
   wordsLimitProblem,
 } from "@/lib/create-box";
-import { goalsTrip, TRIP_WORDS_MAX } from "@/lib/goal-trip";
 import type { FormState } from "@/lib/form";
 import { fieldsOf } from "@/lib/form-fields";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -101,6 +101,7 @@ const VIDEO_SHAPES = [
  * effort, with what it costs in credits and what to expect. Files are uploaded to the media
  * library and checked first, then the AI team makes it.
  */
+
 export function CreateBox({
   actions,
   models,
@@ -109,12 +110,14 @@ export function CreateBox({
   day,
   maxBytes,
   canPlan,
-  brandBase,
   initialMake = "post",
   initialWords = "",
   inspirationId,
   inspirationTitle,
+  goalsHref,
 }: {
+  /** Where goals are set, for a business that has none yet. */
+  goalsHref?: string;
   actions: Actions;
   models: MediaModel[];
   channels: { value: string; label: string; group: string }[];
@@ -122,8 +125,6 @@ export function CreateBox({
   day: string;
   maxBytes: number;
   canPlan: boolean;
-  /** The brand's address (/o/{org}/b/{brand}), for the link to Goals when there is none yet. */
-  brandBase?: string;
   initialMake?: Make;
   initialWords?: string;
   /** An inspiration the post must cover (its "Make a post" was pressed). */
@@ -565,16 +566,15 @@ export function CreateBox({
         goals.length === 0 ? (
           <InlineAlert tone="info" title="Set a goal first">
             Every post works toward one of your goals.{" "}
-            {brandBase ? (
-              <Link className="font-medium text-accent hover:underline" href={goalsTrip(brandBase, words)}>
-                Add a goal
+            {goalsHref ? (
+              <Link
+                className="text-accent hover:underline"
+                href={goalsLink(goalsHref, words)}
+              >
+                Set your first goal
               </Link>
             ) : null}
-            {brandBase && words.trim()
-              ? words.trim().length > TRIP_WORDS_MAX
-                ? ` The first ${TRIP_WORDS_MAX} letters of what you typed come back with you.`
-                : " What you typed comes back with you."
-              : null}
+            {goalsHref ? ", and what you typed here is kept for when you come back." : null}
           </InlineAlert>
         ) : (
           <Disclosure label="Where and when" openLabel="Hide where and when" keepMounted>

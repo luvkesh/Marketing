@@ -16,6 +16,7 @@ import {
   KIT_IN_PROGRESS,
   KIT_STATUS,
   KIT_STEPS,
+  makeAllLabel,
   outcomeLine,
   STEP_STATUS,
   usableItems,
@@ -25,6 +26,7 @@ import { monthLabel } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 
 import { autoStage } from "@/lib/inspirations";
+import { BRIEF_TONE, STATUS_LABEL } from "@/lib/studio";
 
 import { decideMonth, makeAllPosts } from "../actions";
 
@@ -67,10 +69,29 @@ export default async function MonthPlan({
   const posts = [...(k.plan?.items ?? [])].sort((a, b) =>
     `${a.day} ${a.time}`.localeCompare(`${b.day} ${b.time}`),
   );
-  const toMake = posts.map((p) => p.entry_id).filter((e): e is string => !!e && !making.has(e));
-  const themes = new Map(
-    (k.strategy?.pillars ?? []).map((p) => [p.key, p.name]),
+  const candidates = posts.map((p) => p.entry_id).filter((e): e is string => !!e && !making.has(e));
+  // Posts that already have a brief (a draft, in review or approved) are left as they are,
+  // so the button counts only the posts still to make.
+  // Each such post's newest brief, so a brief a person started shows where it is (r1-N5).
+  const briefed = new Map(
+    (
+      await Promise.all(
+        candidates.map((entry) =>
+          client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+              params: { path: { org_id: org, brand_id: brand }, query: { calendar_entry_id: entry, limit: 5 } },
+            })
+            .then((r) => {
+              const b = (r.data ?? []).find((x) => x.status !== "rejected" && x.status !== "superseded");
+              return b ? ([[entry, { id: b.id, status: b.status }]] as const) : [];
+            }),
+        ),
+      )
+    ).flat(),
   );
+  const toMake = candidates.filter((e) => !briefed.has(e));
+  // Theme names: the kit's own strategy and the approved strategies over the month.
+  const themes = new Map(Object.entries(k.pillar_names ?? {}));
 
   return (
     <>
@@ -119,7 +140,7 @@ export default async function MonthPlan({
             {toMake.length > 0 && canDecide ? (
               <ActionForm
                 action={makeAllPosts.bind(null, org, brand, toMake)}
-                submitLabel={`Have your AI team make all ${toMake.length} posts`}
+                submitLabel={makeAllLabel(toMake.length)}
                 pendingLabel="Asking…"
                 className="mp-go mt-3 flex flex-col gap-2"
                 wrapLabel
@@ -275,6 +296,8 @@ export default async function MonthPlan({
                   ) : null}
                   {p.entry_id && making.has(p.entry_id) ? (
                     <MadeBy post={making.get(p.entry_id)!} studio={studio} assets={`${base}/assets`} />
+                  ) : p.entry_id && briefed.has(p.entry_id) ? (
+                    <ByPerson brief={briefed.get(p.entry_id)!} studio={studio} />
                   ) : null}
                 </span>
               </li>
@@ -334,6 +357,20 @@ export default async function MonthPlan({
         </section>
       ) : null}
     </>
+  );
+}
+
+/** A post whose brief a person started: where its brief is, and the way to it. */
+function ByPerson({ brief, studio }: { brief: { id: string; status: string }; studio: string }) {
+  const label =
+    brief.status === "draft" ? "Brief being written" : brief.status === "in_review" ? "Brief to approve" : `Brief ${(STATUS_LABEL[brief.status] ?? brief.status).toLowerCase()}`;
+  return (
+    <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px]" data-testid="made-by-person">
+      <Badge tone={BRIEF_TONE[brief.status] ?? "neutral"}>{label}</Badge>
+      <Link href={`${studio}/briefs/${brief.id}`} className="font-medium text-accent hover:underline">
+        Open the brief
+      </Link>
+    </span>
   );
 }
 

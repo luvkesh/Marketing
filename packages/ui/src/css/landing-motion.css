@@ -231,11 +231,14 @@
        "entry cover 32%", and on the owner's screen the items written that way stayed half
        faded while their neighbours with a non-zero start finished (owner, 2026-12-22: "why is
        always working disabled?"). 1% looks the same. */
-    /* Big headlines rise out from behind a mask, like Apple's chapter titles. */
+    /* Big headlines rise out from behind a mask, like Apple's chapter titles. The mask is
+       open by the time the whole headline is on screen ("entry 100%"): it used to finish at
+       "cover 32%", so a headline that stopped in the lower third of the window stayed cut
+       through its last line (owner, 2026-12-22: "headings are clipped"). */
     .sgm-zoom {
       animation: sgm-zoom linear both;
       animation-timeline: view();
-      animation-range: entry 1% cover 32%;
+      animation-range: entry 1% entry 100%;
     }
     /* The page's one suspense moment: after the problem, the answer comes into focus. */
     .sgm-reveal {
@@ -315,10 +318,12 @@
       justify-content: center;
       padding-top: 64px;
     }
+    /* The title wipes in by its own place on screen, and is whole once it is all in view: on
+       the section's pinned timeline it waited, cut, in the middle of the screen. */
     .sgm-pin-title {
       animation: sgm-pin-title linear both;
-      animation-timeline: --sgm-pains;
-      animation-range: contain 1% contain 14%;
+      animation-timeline: view();
+      animation-range: entry 1% entry 100%;
     }
     .sgm-pin-item {
       animation: sgm-pin-item linear both;
@@ -371,6 +376,8 @@
       justify-content: center;
       padding-top: 64px;
     }
+    /* A long title: it starts only a little larger, so while it waits it still fits the
+       window (at 1.35 its first and last letters were outside it). */
     .sgm-p2-title {
       animation: sgm-slam linear both;
       animation-timeline: --sgm-every;
@@ -602,9 +609,10 @@
   }
 }
 @keyframes sgm-slam {
+  /* Only a little larger to start: the one title that uses it is long (see .sgm-p2-title). */
   from {
     opacity: 0.1;
-    transform: scale(1.35);
+    transform: scale(1.06);
   }
   to {
     opacity: 1;

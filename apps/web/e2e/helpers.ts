@@ -1,9 +1,31 @@
-import { expect, type Browser, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 import { NAV, NAV_GROUPS } from "../lib/nav";
 
+/** Contexts opened by freshPage, with the spec file that opened them. */
+const opened: { file: string; context: BrowserContext }[] = [];
+
+/**
+ * A page in a new browser context (a new person or device). One browser serves a worker's
+ * whole run, so contexts nobody closes pile up: a CI run opens a few hundred, each with its
+ * last page still loaded, and late specs ran out of memory and time. Files run one at a
+ * time in a worker, so contexts from earlier files are closed here, before a new one opens.
+ */
+export async function freshPage(browser: Browser, options?: Parameters<Browser["newContext"]>[0]): Promise<Page> {
+  const file = test.info().file;
+  for (let i = opened.length - 1; i >= 0; i--) {
+    const entry = opened[i]!;
+    if (entry.file === file) continue;
+    opened.splice(i, 1);
+    await entry.context.close().catch(() => undefined);
+  }
+  const context = await browser.newContext(options);
+  opened.push({ file, context });
+  return context.newPage();
+}
+
 export async function onboard(browser: Browser, email: string, org: string, brand: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  const page = await freshPage(browser);
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByRole("link", { name: "Continue with email" }).click();

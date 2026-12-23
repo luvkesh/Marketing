@@ -30,6 +30,8 @@ interface Actions {
   /** The file never reached storage: the empty version (and new asset) is taken back. */
   cancel: (versionId: string) => Promise<void>;
   refresh: () => Promise<void>;
+  /** Records that the file is the business's own (its right to use it), when ticked. */
+  own?: (assetId: string) => Promise<string | null>;
 }
 
 const RESULT: Record<string, string> = {
@@ -52,6 +54,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
+  const [ownNote, setOwnNote] = useState<string | null>(null);
   // A press before the page is ready posts to the server (nothing lands in the address) and
   // says so; the button waits for the page (hydrated), so it rarely comes to that.
   const [early, earlyAction] = useActionState(pressedEarly, null);
@@ -62,6 +65,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
     // A new try replaces the last one's result, whatever happens next.
     setResult(null);
     setReason(null);
+    setOwnNote(null);
     if (!(file instanceof File) || file.size === 0) return setError("Choose an image.");
     const type = imageType(file);
     if (!type) return setError("Use a PNG, JPEG or WebP image.");
@@ -112,7 +116,19 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
       }
       // A refused file says why (too big, not really a picture), not only that it was refused.
       setReason(status === "rejected" ? await actions.refusal(ticket.versionId).catch(() => null) : null);
+      // The person said the file is their own: record it, so a post may show it at once
+      // (without it the checks refuse the post: no right to use it is recorded).
+      let noted: string | null = null;
+      if (status === "stored" && actions.own && data.get("own") === "on") {
+        noted = await actions.own(ticket.assetId);
+      }
       setResult(status);
+      setOwnNote(
+        noted ??
+          (status === "stored" && newAsset && data.get("own") !== "on"
+            ? "To use it in a post, open it below and record your right to use it."
+            : null),
+      );
       form.reset();
       await actions.refresh();
       router.refresh();
@@ -142,7 +158,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
           tone={result === "stored" ? "success" : IN_PROGRESS.has(result) ? "info" : "warning"}
           title={RESULT[result] ?? (IN_PROGRESS.has(result) ? "Still being checked." : `Finished: ${result}.`)}
         >
-          {result === "rejected" && reason ? reason : null}
+          {result === "rejected" && reason ? reason : ownNote}
         </InlineAlert>
       ) : null}
       {newAsset ? (
@@ -159,6 +175,15 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
           <Field id="upload-tags" label="Tags (optional)" hint="Separate tags with commas.">
             <Input id="upload-tags" name="tags" maxLength={500} />
           </Field>
+          {actions.own ? (
+            <label className="flex items-start gap-2 text-[13px]">
+              <input type="checkbox" name="own" className="mt-0.5" />
+              <span>
+                This is our own photo or logo: we took it or made it, so we may use it in our posts.
+                <span className="block text-fg-muted">Leave it unticked for someone else&apos;s file, and record its licence on its page.</span>
+              </span>
+            </label>
+          ) : null}
         </>
       ) : null}
       <Field id="upload-file" label="Image" hint={`PNG, JPEG or WebP, up to ${Math.round(maxBytes / 1024 / 1024)} MB.`}>

@@ -3,9 +3,10 @@ pages with the original as their canonical address, published as any site change
 page by page from Google Analytics (its simulated twin here) and judged in code."""
 
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient
@@ -24,6 +25,28 @@ from tests.test_calendar import Team, problem, team
 from tests.test_publications import connect
 from tests.test_site_changes import act, page_at
 from tests.test_site_publishing import ask, send, site_at, wordpress
+
+
+def test_the_counted_days_are_whole_days_in_the_brands_zone() -> None:
+    ist = ZoneInfo("Asia/Kolkata")
+    # Started at 02:00 IST on 23 Dec (20:30 UTC on 22 Dec): 22 Dec, before the variant was
+    # live, is not counted, and neither is the part day of 23 Dec.
+    started = datetime(2026, 12, 22, 20, 30, tzinfo=UTC)
+    assert service.full_days(started, None, ist, date(2026, 12, 30), 28) == (
+        date(2026, 12, 24),
+        date(2026, 12, 29),
+    )
+    # The next morning nothing whole has passed yet.
+    first, last = service.full_days(started, None, ist, date(2026, 12, 24), 28)
+    assert last < first
+    # Started at midnight IST: that day is whole, so it counts.
+    midnight = datetime(2026, 12, 22, 18, 30, tzinfo=UTC)
+    assert service.full_days(midnight, None, ist, date(2026, 12, 25), 28)[0] == date(2026, 12, 23)
+    # Ended at 01:00 IST on 28 Dec (19:30 UTC on 27 Dec): the last day is 27 Dec in IST.
+    ended = datetime(2026, 12, 27, 19, 30, tzinfo=UTC)
+    assert service.full_days(started, ended, ist, date(2026, 12, 31), 28)[1] == date(2026, 12, 27)
+    # At most max_days.
+    assert service.full_days(started, None, ist, date(2027, 3, 1), 14)[1] == date(2027, 1, 6)
 
 
 def test_only_a_conversion_share_of_a_pages_sessions_judges_a_test() -> None:
@@ -148,9 +171,14 @@ async def test_a_page_test_runs_on_live_canonical_variants_and_ends_through_the_
     assert problem(await t.call("marketer", "POST", start)) == (409, "variant_not_live")
     await publish(t, test_db, s3_store, site, b["site_change_id"])
     # Live, but its public page names no canonical address: still refused, never cloaked.
-    assert problem(await t.call("marketer", "POST", start)) == (409, "variant_not_canonical")
+    none = await t.call("marketer", "POST", start)
+    assert problem(none) == (409, "variant_not_canonical")
+    assert "names no canonical address" in none.text
+    assert "none;" not in none.text
     wordpress().set_canonical_on_site(ref, b["path"], f"{site['base_url']}/elsewhere")
-    assert problem(await t.call("marketer", "POST", start)) == (409, "variant_not_canonical")
+    other = await t.call("marketer", "POST", start)
+    assert problem(other) == (409, "variant_not_canonical")
+    assert f"shows the canonical address {site['base_url']}/elsewhere;" in other.text
     wordpress().set_canonical_on_site(ref, b["path"], original)
     running = await t.made("marketer", "POST", start, None)
     assert running["status"] == "running"

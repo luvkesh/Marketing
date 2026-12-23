@@ -1,4 +1,5 @@
 import type { Schemas } from "@mos/api-client";
+import type { Metadata } from "next";
 
 import { formatMinor, toMinor } from "./money";
 import { minorToMajor } from "./metrics";
@@ -73,6 +74,33 @@ export function cleanReference(value: string): string | null {
   return /^[A-Z0-9]{6,40}$/.test(text) ? text : null;
 }
 
+/** The India-time day of an instant, "2026-12-22". */
+const indiaDay = (date: Date): string => date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+/**
+ * What a recorded payment now changes. Sales' and Money's totals count full days up to
+ * yesterday, so a payment from today is in Sales' recent orders now and in the totals
+ * tomorrow (t5-4).
+ */
+export function recordedMessage(paidAtIso: string, now: Date = new Date()): string {
+  return indiaDay(new Date(paidAtIso)) === indiaDay(now)
+    ? "Counted. It is in Sales' recent orders now. Sales and Money total full days up to yesterday, so it adds to their totals tomorrow."
+    : "Counted. It now shows in Sales and on the Money page.";
+}
+
+/**
+ * NPCI's usual cap on one UPI payment is ₹1,00,000 (higher only for some kinds of business),
+ * so a larger fixed amount may not be payable in one go (t5-11). A warning, not a limit:
+ * the payer's bank decides.
+ */
+export const UPI_USUAL_LIMIT_MINOR = 10_000_000;
+
+export function upiAmountWarning(amountMinor: number | null): string | null {
+  return amountMinor !== null && amountMinor > UPI_USUAL_LIMIT_MINOR
+    ? "Most UPI apps take at most ₹1,00,000 in one payment (only some kinds of business can take more), so payers may not be able to pay this amount in one go."
+    : null;
+}
+
 export const indiaTime = (iso: string): string =>
   new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
@@ -93,3 +121,26 @@ export const RAZORPAY_OUTCOMES: Record<Schemas["ProviderEventOut"]["outcome"], s
   ignored: "nothing to count",
   refused: "it could not be read",
 };
+
+/**
+ * The head of a payment link's public page: the business's name, never the product's (the
+ * root layout's title, share pictures, app name and keywords would advertise us in every
+ * WhatsApp preview), and never the link's own name, which only the team sees.
+ */
+export function payPageMetadata(found: Pick<Schemas["PublicLinkOut"], "brand"> | null): Metadata {
+  const title = found ? `Pay ${found.brand}` : "Pay by UPI";
+  const description = found ? `Pay ${found.brand} by UPI.` : "This payment link does not work.";
+  return {
+    title: { absolute: title },
+    description,
+    applicationName: null,
+    keywords: null,
+    category: null,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+    // No url, site name or images: they would name the product or show its share picture.
+    openGraph: { type: "website", title, description, images: [] },
+    twitter: { card: "summary", title, description, images: [] },
+    appleWebApp: { title: found?.brand ?? "Pay by UPI" },
+  };
+}

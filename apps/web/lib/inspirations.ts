@@ -53,9 +53,12 @@ export const AUTO_STAGE: Record<string, { label: string; tone: Tone; step: numbe
   brief_rejected: { label: "Brief rejected", tone: "danger", step: 1 },
   content_to_write: { label: "Ready to write", tone: "info", step: 2 },
   content_writing: { label: "AI is writing", tone: "info", step: 2 },
+  // A person's draft (or one sent back to draft): it waits for them, not for the AI.
+  content_draft: { label: "Draft to finish", tone: "warning", step: 2 },
   content_review: { label: "Post to approve", tone: "warning", step: 3 },
   post_to_write: { label: "Pick a picture", tone: "warning", step: 4 },
   post_writing: { label: "AI is laying it out", tone: "info", step: 4 },
+  post_draft: { label: "Channel post draft to finish", tone: "warning", step: 4 },
   post_review: { label: "Channel post to approve", tone: "warning", step: 4 },
   ready: { label: "Ready to schedule", tone: "success", step: 5 },
   cancelled: { label: "Cancelled", tone: "neutral", step: 0 },
@@ -120,6 +123,25 @@ export function dayAfter(day: string): string {
   return next.toISOString().slice(0, 10);
 }
 
-/** The number a post made straight from the Studio is judged by, as posts from a photo are. */
+/** The number a post made straight from the Studio is judged by when its goal has no number
+ * of its own yet, as posts from a photo are (mos.creative.photo_posts.DEFAULT_KPI). */
 export const NEW_POST_KPI = "er_impressions";
+
+/**
+ * The number a new post for a goal is judged by: the goal's main number (its primary target,
+ * else its first), as a post from a photo is (photo_posts._goal_kpi); `NEW_POST_KPI` only for
+ * a goal with no targets yet.
+ */
+export function goalKpi(goal: { targets?: readonly { kpi_key: string; is_primary?: boolean | null }[] } | undefined): string {
+  const targets = goal?.targets ?? [];
+  return (targets.find((t) => t.is_primary) ?? targets[0])?.kpi_key ?? NEW_POST_KPI;
+}
+
+/** Whether the box's words only repeat the inspiration the post is made from (its "Make a
+ * post"), so they are not saved again as an inspiration of their own. */
+export function repeatsInspiration(words: string, inspiration: { title: string; note?: string | null } | undefined): boolean {
+  if (!inspiration) return false;
+  const same = (a: string, b: string) => a.replace(/\s+/g, " ").trim().toLowerCase() === b.replace(/\s+/g, " ").trim().toLowerCase();
+  return same(words, topicFrom(inspiration)) || same(words, inspiration.title) || (!!inspiration.note && same(words, inspiration.note));
+}
 

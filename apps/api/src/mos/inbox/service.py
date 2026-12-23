@@ -10,7 +10,8 @@ What counts as waiting, and how urgent it is, is decided here in code (no model)
 Urgency, most urgent first: ``needs_person`` (a comment a rule or a person escalated, by
 its status only, as Comments & messages counts it, or a review that names a legal, press,
 safety or refund topic), ``complaint``, ``question``, then
-``other``. Within one urgency the newest comes first.
+``other``. Within one urgency the newest comes first. A WhatsApp message whose customer may
+not be messaged comes last and is counted apart (``blocked``), not as waiting.
 """
 
 from collections.abc import Iterable
@@ -22,6 +23,7 @@ from uuid import UUID
 from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.community import replies as comment_replies
 from mos.community import whatsapp
 from mos.community.escalation import escalation
 from mos.community.models import (
@@ -36,14 +38,16 @@ from mos.reputation.models import REPLY_FINAL, Review, ReviewReply
 
 Kind = Literal["comment", "message", "review", "thread"]
 Urgency = Literal["needs_person", "complaint", "question", "other"]
-Progress = Literal["none", "draft", "replying", "failed"]
+Progress = Literal["none", "draft", "approval", "replying", "failed", "answered"]
 KINDS: Final = ("comment", "message", "review", "thread")
 URGENCIES: Final = ("needs_person", "complaint", "question", "other")
 # How many waiting rows each source gives at most; ``more`` says when one had more.
 PER_SOURCE: Final = 300
 _RANK: Final = {u: i for i, u in enumerate(URGENCIES)}
-# A comment reply still on its way (not sent, not failed).
-_COMMENT_REPLYING: Final = ("queued", "awaiting_approval", "sending", "unknown")
+# A comment reply still on its way (not sent, not failed); one waiting for a person's yes
+# is told apart, so no one reads "on its way" for a reply that waits for them.
+_COMMENT_REPLYING: Final = ("queued", "sending", "unknown")
+_AWAITING_APPROVAL: Final = "awaiting_approval"
 # A comment reply the platform or the gateway did not send.
 _COMMENT_FAILED: Final = ("failed",)
 
@@ -67,6 +71,8 @@ class Item:
     suggested_reply: str | None = None
     contact_id: UUID | None = None
     window_closes_at: datetime | None = None
+    reply_blocked: str | None = None
+    answered_at: datetime | None = None
 
 
 @dataclass
@@ -123,9 +129,11 @@ async def _comments(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], 
     more = len(rows) > PER_SOURCE
     rows = rows[:PER_SOURCE]
     replying: set[UUID] = set()
+    approval: set[UUID] = set()
     latest: dict[UUID, str] = {}
-    for comment_id, status in await session.execute(
-        select(CommunityReply.comment_id, CommunityReply.status)
+    answered: dict[UUID, datetime] = {}
+    for comment_id, status, verified_at in await session.execute(
+        select(CommunityReply.comment_id, CommunityReply.status, CommunityReply.verified_at)
         .where(
             CommunityReply.brand_id == brand_id,
             CommunityReply.comment_id.in_([c.id for c in rows]),
@@ -134,10 +142,15 @@ async def _comments(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], 
     ):
         if status in _COMMENT_REPLYING:
             replying.add(comment_id)
+        elif status == _AWAITING_APPROVAL:
+            approval.add(comment_id)
+        elif status == "sent" and verified_at is not None:
+            answered.setdefault(comment_id, verified_at)
         latest.setdefault(comment_id, status)
     # The latest reply was not sent: say so, so no one thinks the comment was answered.
     failed = {cid for cid, status in latest.items() if status in _COMMENT_FAILED}
     closes = await whatsapp.windows(session, rows)
+    blocked = await comment_replies.stopped(session, rows)
     items = [
         Item(
             kind="message" if c.channel == whatsapp.CHANNEL else "comment",
@@ -149,16 +162,37 @@ async def _comments(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], 
             at=c.commented_at,
             urgency=_comment_urgency(c),
             status=c.status,
-            progress=("replying" if c.id in replying else "failed" if c.id in failed else "none"),
+            progress=_comment_progress(c.id, replying, approval, failed, answered),
             data_realm=c.data_realm,
             why=c.escalated_because,
             suggested_reply=c.suggested_reply,
             contact_id=whatsapp.contact_ref(c),
             window_closes_at=closes.get(c.id),
+            reply_blocked=blocked.get(c.id),
+            answered_at=answered.get(c.id),
         )
         for c in rows
     ]
     return items, more
+
+
+def _comment_progress(
+    comment_id: UUID,
+    replying: set[UUID],
+    approval: set[UUID],
+    failed: set[UUID],
+    answered: dict[UUID, datetime],
+) -> Progress:
+    if comment_id in replying:
+        return "replying"
+    if comment_id in approval:
+        return "approval"
+    if comment_id in failed:
+        return "failed"
+    # Put back to new after a reply went out: say it was answered, so no one replies twice.
+    if comment_id in answered:
+        return "answered"
+    return "none"
 
 
 async def _reviews(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], bool]:
@@ -174,14 +208,15 @@ async def _reviews(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], b
     rows = [
         r for r in rows[:PER_SOURCE] if "urgent" in r.flags or (r.reply_text is None and r.flags)
     ]
-    replying = await _ids(
-        session,
-        select(ReviewReply.review_id).where(
+    replying: dict[UUID, str] = {}
+    for review_id, status in await session.execute(
+        select(ReviewReply.review_id, ReviewReply.status).where(
             ReviewReply.brand_id == brand_id,
             ReviewReply.review_id.in_([r.id for r in rows]),
             ReviewReply.status.not_in(REPLY_FINAL),
-        ),
-    )
+        )
+    ):
+        replying[review_id] = status
     items = [
         Item(
             kind="review",
@@ -193,7 +228,13 @@ async def _reviews(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], b
             at=r.reviewed_at,
             urgency=_review_urgency(r),
             status=r.status,
-            progress="replying" if r.id in replying else "none",
+            progress=(
+                "approval"
+                if replying.get(r.id) == _AWAITING_APPROVAL
+                else "replying"
+                if r.id in replying
+                else "none"
+            ),
             data_realm=r.data_realm,
             why=_review_why(r),
             rating=r.rating,
@@ -267,10 +308,15 @@ async def _ids(session: AsyncSession, query: Select[UUID]) -> set[UUID]:
 
 def _counts(items: Iterable[Item]) -> dict[str, int]:
     """In all, by kind and by urgency, and by each ``<kind>:<urgency>`` pair, so a page can
-    count one filter's choices within the other filter."""
-    counts = dict.fromkeys(("all", *KINDS, *URGENCIES), 0)
+    count one filter's choices within the other filter. A WhatsApp message nobody may answer
+    (the customer stopped messages, or the number is on the do-not-contact list) is counted
+    apart, as ``blocked`` (W2-5): it is listed, last, but it does not wait for a reply."""
+    counts = dict.fromkeys(("all", "blocked", *KINDS, *URGENCIES), 0)
     counts.update({f"{k}:{u}": 0 for k in KINDS for u in URGENCIES})
     for i in items:
+        if i.reply_blocked is not None:
+            counts["blocked"] += 1
+            continue
         counts["all"] += 1
         counts[i.kind] += 1
         counts[i.urgency] += 1
@@ -297,7 +343,15 @@ async def queue(
     reviews, more_reviews = await _reviews(session, brand_id)
     threads, more_threads = await _threads(session, brand_id)
     everything = [*comments, *reviews, *threads]
-    everything.sort(key=lambda i: (_RANK[i.urgency], -i.at.timestamp(), str(i.id)))
+    # Messages nobody may answer come last (W2-5).
+    everything.sort(
+        key=lambda i: (
+            i.reply_blocked is not None,
+            _RANK[i.urgency],
+            -i.at.timestamp(),
+            str(i.id),
+        )
+    )
     shown = [
         i
         for i in everything

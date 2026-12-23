@@ -1,5 +1,5 @@
 import { type PauseScope, scopeLabel } from "@/lib/pauses";
-import { roleLabel } from "@/lib/team";
+import { brandSummary, roleLabel } from "@/lib/team";
 
 /**
  * Activity history in plain words: an audit event's action code ("data_export.requested")
@@ -114,9 +114,24 @@ const ACTION_LABELS: Record<string, string> = {
   "ads.ad_group.recorded": "Ad group recorded",
   "contacts.contact_added": "Contact added",
   "contacts.contact_updated": "Contact changed",
-  "contacts.suppressed": "Contact told not to be messaged",
+  "contacts.suppressed": "Added to the do-not-contact list",
   "academy.finished": "Academy lesson finished",
   "academy.unfinished": "Academy lesson marked not finished",
+  "contacts.consent_recorded": "Consent recorded",
+  "contacts.tags_changed": "Tags changed on several contacts",
+  "contacts.imported": "Contacts imported",
+  "contacts.exported": "Contacts downloaded",
+  "commerce.orders_received": "Orders received from your shop",
+  "commerce.checkouts_received": "Bookings received from your shop",
+  "commerce.refunds_received": "Refunds received from your shop",
+  "commerce.imported": "Orders imported",
+  "commerce.attribution_setting_changed": "Sales credit setting changed",
+  "recovery.checkouts_recovered": "Unfinished bookings finished by an order",
+  "recovery.planned": "Booking reminders planned",
+  "recovery.send_requested": "Booking reminder asked to send",
+  "referrals.matched": "Referral matched to an order",
+  "leads.crm_sync.requested": "Leads sent to the CRM",
+  "contacts.suppression_lifted": "Taken off the do-not-contact list",
 };
 
 export function auditActionLabel(action: string): string {
@@ -130,6 +145,17 @@ export function auditActionLabel(action: string): string {
     .join(" ");
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : action;
 }
+
+/** Who did it, when it was not a person: the AI, an API key (a shop sending orders), the app. */
+const ACTORS: Record<string, string> = {
+  agent: "AI",
+  system: "The app",
+  platform: "Platform team",
+  api_key: "An API key",
+  connector: "A connected account",
+};
+
+export const auditActor = (actorType: string): string => ACTORS[actorType] ?? "The app";
 
 /** Who did it, for a person's entry: their name, else their email, else "A former member". */
 export function auditPerson(
@@ -156,15 +182,25 @@ const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? 
 const obj = (v: unknown): Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 const shown = (v: unknown): string => (v === null || v === undefined || v === "" ? "none" : typeof v === "string" ? v : JSON.stringify(v));
-const role = (v: unknown): string => (str(v) ? roleLabel(String(v), "one of your own roles") : "no role");
+/** A role in words; one of the business's own is named from its id when the page knows it. */
+const roleIn =
+  (roleName: (id: string) => string | undefined) =>
+  (v: unknown, customId?: unknown): string => {
+    if (!str(v)) return "no role";
+    const name = str(customId) ? roleName(String(customId)) : undefined;
+    return roleLabel(String(v), name ?? "one of your own roles");
+  };
 const planName = (key: unknown): string => {
   const k = str(key) ?? "a plan";
   if (k.startsWith("payg")) return "Pay as you go";
   const bare = k.replace(/_v\d+$/, "");
   return bare.charAt(0).toUpperCase() + bare.slice(1);
 };
-const brands = (ids: unknown): string =>
-  ids === null ? "all brands" : Array.isArray(ids) ? `${ids.length} ${ids.length === 1 ? "brand" : "brands"}` : "";
+/** Brands by name ("Main, Second"); ones this page cannot see are counted ("1 other brand"). */
+const brandsIn =
+  (brandName: (id: string) => string | undefined) =>
+  (ids: unknown): string =>
+    ids === null ? "all brands" : Array.isArray(ids) ? brandSummary(ids.map(String), brandName) : "";
 
 /**
  * What an entry changed, in one plain sentence from its data ("Default currency INR → USD",
@@ -178,8 +214,11 @@ export function auditChange(
   members: readonly Member[],
   page: readonly Event[] = [],
   brandName: (id: string) => string | undefined = () => undefined,
+  roleName: (id: string) => string | undefined = () => undefined,
 ): string {
   const d = e.data;
+  const role = roleIn(roleName);
+  const brands = brandsIn(brandName);
   const member = members.find((m) => m.id === e.entity_id);
   const who = member ? member.name?.trim() || member.email : "A former member";
   switch (e.action) {
@@ -198,13 +237,16 @@ export function auditChange(
       const before = obj(d.before);
       const after = obj(d.after);
       if (before.status !== after.status && after.status === "revoked") return `${who} removed from the team`;
-      if (before.status !== after.status && after.status === "active") return `${who} restored to the team`;
       const parts: string[] = [];
       if (before.role !== after.role || before.custom_role_id !== after.custom_role_id) {
-        parts.push(`${role(before.role)} → ${role(after.role)}`);
+        parts.push(`${role(before.role, before.custom_role_id)} → ${role(after.role, after.custom_role_id)}`);
       }
       if (JSON.stringify(before.brand_ids ?? null) !== JSON.stringify(after.brand_ids ?? null)) {
         parts.push(`brands ${brands(before.brand_ids ?? null)} → ${brands(after.brand_ids ?? null)}`);
+      }
+      // Restored with another role (theirs was retired): the history says that too.
+      if (before.status !== after.status && after.status === "active") {
+        return `${who} restored to the team${parts.length > 0 ? `: ${parts.join(", ")}` : ""}`;
       }
       return parts.length > 0 ? `${who}: ${parts.join(", ")}` : `${who}: rights saved, nothing changed`;
     }

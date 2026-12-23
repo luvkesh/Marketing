@@ -16,8 +16,9 @@ import { dateTime } from "@/lib/when";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
 import { GLOSSARY } from "@/lib/glossary";
 import { MONEY_PAGE_KPIS, categoryName, kpiName } from "@/lib/kpi-names";
-import { sourceName as sourceTitle } from "@/lib/integrations";
-import { MODELS, sourceLabel } from "@/lib/sales";
+import { channelName, sourceName as sourceTitle } from "@/lib/integrations";
+import { postsByExternalId } from "@/lib/results";
+import { MODELS } from "@/lib/sales";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs, withDecimals } from "@/lib/metrics";
 import { plainReason } from "@/lib/comparisons";
 import { problemState } from "@/lib/form";
@@ -67,7 +68,7 @@ export default async function Analytics({
   const zone = await brandTimeZone(org, brand);
   const query = await searchParams;
   const { calculation } = query;
-  const window = defaultWindow(new Date());
+  const window = defaultWindow(new Date(), 30, zone);
   const trend = trendQuery(query, window);
   // A period that ends before it starts is explained here, not sent for the API to refuse.
   const reversed = trend !== null && trend.to < trend.from;
@@ -112,6 +113,17 @@ export default async function Analytics({
   // Money numbers are worked out on the Money page, so they are not offered here.
   const checkable = kpis.filter((k) => !MONEY_PAGE_KPIS.has(k.key));
   const categories = [...new Set(checkable.map((k) => k.category))].sort();
+  // Which post in the Studio each reading of a post came from (the readings carry the
+  // platform's post id only). Newest 200 posts; an older one is named by its id, unlinked.
+  const posts = explained?.observations.some((o) => o.entity_type === "post")
+    ? postsByExternalId(
+        await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+            params: { path: { org_id: org, brand_id: brand }, query: { status: "published" } },
+          })
+          .then((r) => r.data ?? []),
+      )
+    : new Map<string, { adaptation: string; title: string | null }>();
   const calc = explained?.calculation;
   const kpi = calc ? kpiByKey.get(calc.kpi_key) : undefined;
   const scope = calc ? Object.entries(calc.scope).filter(([, v]) => v !== null && v !== "") : [];
@@ -161,6 +173,12 @@ export default async function Analytics({
                       return found ? sourceTitle(found) : id;
                     }}
                     when={(iso) => dateTime(iso, zone)}
+                    postOf={(ref) => {
+                      const found = posts.get(ref);
+                      return found
+                        ? { href: `/o/${org}/b/${brand}/studio/adaptations/${found.adaptation}`, title: found.title }
+                        : null;
+                    }}
                   />
                 </Drawer>
               </div>
@@ -219,7 +237,10 @@ export default async function Analytics({
           <h2 id="calculate-heading" className="mb-4 font-medium">
             Check a number
           </h2>
-          <ActionForm action={calculate.bind(null, org, brand)} submitLabel="Calculate">
+          {/* Keyed by the Real/Sample switch so its fields follow it after a client navigation;
+              the view's own `sample` and `days` ride along so the numbers above stay put. */}
+          <ActionForm key={sampleRealm} action={calculate.bind(null, org, brand)} submitLabel="Calculate">
+            <ViewKept sample={query.sample} days={query.days} />
             <Field id="kpi" label="Number">
               <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={checkable} categories={categories} />
             </Field>
@@ -284,6 +305,7 @@ export default async function Analytics({
         series={series}
         window={window}
         sampleRealm={sampleRealm}
+        view={{ sample: query.sample, days: query.days }}
         channels={channels}
         kpis={checkable}
         categories={categories}
@@ -310,7 +332,7 @@ function ChannelOptions({
       <option value="">All channels</option>
       {channels.map((c) => (
         <option key={c} value={c}>
-          {sourceLabel(c)}
+          {channelName(c)}
         </option>
       ))}
     </Select>
@@ -365,6 +387,7 @@ function Trend({
   series,
   window,
   sampleRealm,
+  view,
   channels,
   kpis,
   categories,
@@ -377,6 +400,7 @@ function Trend({
   series: TrendResult | null;
   window: { start: string; end: string };
   sampleRealm: "live" | "demo";
+  view: { sample?: string; days?: string };
   channels: string[];
   kpis: Kpi[];
   categories: string[];
@@ -407,6 +431,7 @@ function Trend({
       </h2>
       {/* The fragment brings the reader back to this section after "Show trend", not the top. */}
       <form
+        key={`${sampleRealm}:${back}`}
         method="get"
         action="#trend-heading"
         role="search"
@@ -414,6 +439,7 @@ function Trend({
         className="grid grid-cols-1 items-end gap-3 min-[400px]:grid-cols-2 @[40rem]/main:grid-cols-3"
       >
         {calculation ? <input type="hidden" name="calculation" value={calculation} /> : null}
+        <ViewKept sample={view.sample} days={view.days} />
         <Field id="trend_kpi" label="Number to follow">
           <KpiOptions id="trend_kpi" name="trend" defaultValue={trend?.kpi ?? "ctr"} kpis={kpis} categories={categories} />
         </Field>
@@ -569,15 +595,42 @@ function Trend({
   );
 }
 
+/** What a reading is about: a link to the post in the Studio when known, else its id. */
+function ReadingPost({
+  entityType,
+  entityId,
+  postOf,
+}: {
+  entityType: string | null;
+  entityId: string | null;
+  postOf: (ref: string) => { href: string; title: string | null } | null;
+}) {
+  if (!entityId) return <span className="text-fg-muted">Whole account</span>;
+  if (entityType !== "post") return <span className="break-all">{entityId}</span>;
+  const post = postOf(entityId);
+  return post ? (
+    <Link className="text-accent hover:underline" href={post.href}>
+      {post.title ?? "Open the post"}
+    </Link>
+  ) : (
+    <span className="break-all text-fg-muted" title="Not found among the brand's newest 200 posts">
+      Post {entityId}
+    </span>
+  );
+}
+
 function Inspector({
   explained,
   kpi,
   sourceName,
   when,
+  postOf,
 }: {
   explained: Explained;
   kpi: Kpi | undefined;
   sourceName: (id: string) => string;
+  /** The post in the Studio a platform post id belongs to, when it is known. */
+  postOf: (ref: string) => { href: string; title: string | null } | null;
   /** A moment on the brand's own clock. */
   when: (iso: string) => string;
 }) {
@@ -630,7 +683,7 @@ function Inspector({
               {sums.map(([name, v]) => (
                 <tr key={name} className="border-b border-border">
                   <th scope="row" className="py-1 pr-4 text-left font-normal text-fg-muted">
-                    {name}
+                    {kpiName(name)}
                   </th>
                   <td className="py-1 tabular-nums">{formatInput(v, unitOf(name), calc.currency)}</td>
                 </tr>
@@ -658,22 +711,26 @@ function Inspector({
                 <th className="py-1 pr-3 font-normal">What</th>
                 <th className="py-1 pr-3 font-normal">Value</th>
                 <th className="py-1 pr-3 font-normal">From</th>
+                <th className="py-1 pr-3 font-normal">Post</th>
               </tr>
             </thead>
             <tbody>
               {observations.map((o) => (
                 <tr key={o.id} className="border-b border-border">
                   <td className="py-1 pr-3">
-                    {o.period_start === o.period_end ? o.period_start : `${o.period_start} to ${o.period_end}`}
+                    {o.period_start === o.period_end ? dayLabel(o.period_start) : `${dayLabel(o.period_start)} to ${dayLabel(o.period_end)}`}
                   </td>
                   <td className="py-1 pr-3">
-                    {o.metric_key}
+                    {kpiName(o.metric_key)}
                     {o.supersedes_id ? <span className="text-fg-muted"> (correction)</span> : null}
                   </td>
                   <td className="py-1 pr-3 tabular-nums">
                     {o.value_status === "present" ? formatInput(o.value, unitOf(o.metric_key), o.currency) : o.value_status}
                   </td>
                   <td className="py-1 pr-3">{sourceName(o.data_source_id)}</td>
+                  <td className="py-1 pr-3">
+                    <ReadingPost entityType={o.entity_type} entityId={o.entity_id} postOf={postOf} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -713,6 +770,17 @@ function Inspector({
           ))}
         </ul>
       </section>
+    </>
+  );
+}
+
+/** The Results view's own query (Real/Sample and the days shown), carried by the forms below it
+ * so pressing Calculate or Show trend does not switch the key numbers back. */
+function ViewKept({ sample, days }: { sample?: string; days?: string }) {
+  return (
+    <>
+      {sample === "1" ? <input type="hidden" name="sample" value="1" /> : null}
+      {days && /^\d{1,3}$/.test(days) ? <input type="hidden" name="days" value={days} /> : null}
     </>
   );
 }

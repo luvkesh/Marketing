@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { SITE_NAME } from "@/lib/site";
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
+import { HashHighlight } from "@/components/hash-highlight";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
@@ -63,6 +64,7 @@ export default async function Reviews({
   }
   return (
     <>
+      <HashHighlight />
       <PageHeader
         title="Reviews"
         description={`What customers say about you on Google, Google Play and the App Store, and your replies. Times are in ${zoneLabel(zone)}.`}
@@ -87,7 +89,7 @@ export default async function Reviews({
             {numbers.map((n) => (
               <li key={`${n.channel}-${n.data_realm}`} className="flex flex-wrap items-baseline gap-3">
                 <span className="font-medium">{channelLabel(n.channel)}</span>
-                <span className="text-fg-muted">{n.reviews} reviews</span>
+                <span className="text-fg-muted">{n.reviews === 1 ? "1 review" : `${n.reviews} reviews`}</span>
                 <span>
                   Average rating: <Value m={n.average_rating} />
                 </span>
@@ -179,7 +181,7 @@ function ReviewItem({
   const pending = replies.some((p) => ["queued", "awaiting_approval", "unknown"].includes(p.status));
   const limit = maxReply(r.channel);
   return (
-    <li>
+    <li id={`review-${r.id}`} className="scroll-mt-24 rounded-2xl target:ring-2 target:ring-accent data-[hashed=true]:ring-2 data-[hashed=true]:ring-accent">
       <Card className="flex flex-col gap-2" data-testid="review">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <Badge tone={status.tone}>{status.label}</Badge>

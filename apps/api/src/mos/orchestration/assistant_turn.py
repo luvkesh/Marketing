@@ -114,7 +114,6 @@ async def run(
             turn,
             execution_id=execution.id,
             reply=execution.output,
-            role=person.role,
             permissions=person.permissions,
             read=read,
             flags=assistant.flagged(execution.issues),

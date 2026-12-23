@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient, Response
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
 from mos.audit.models import AuditEvent
 from mos.commerce import api as commerce
@@ -268,6 +268,9 @@ async def test_the_public_page_shows_the_link_and_counts_opens_until_archived(
         True,
     )
     assert shown["upi_uri"] == made["upi_uri"]
+    # The page names the business, never the link's name, which only the team sees.
+    assert "name" not in shown
+    assert shown["brand"]
     code = await client.get(f"/api/v1/pay/{token}/qr")
     assert code.headers["content-type"] == "image/svg+xml"
     assert code.content == qr.image(made["upi_uri"], "svg")
@@ -482,9 +485,15 @@ async def test_an_undone_payment_leaves_the_totals_and_refunds_its_order(
     assert {r["id"]: r["status"] for r in rows} == {kept["id"]: "counted", wrong["id"]: "undone"}
     shown = await t.made("viewer", "GET", f"/payment-links/{made['id']}", None)
     assert (shown["payments"], shown["received"]["value"]) == (1, "20000")
-    # Its reference stays taken: the same payment is not entered again by accident.
-    retry = await t.call("analyst", "POST", path, paid("412345678902", amount_minor=70_000))
-    assert retry.status_code == 409
+    # Undone on purpose, with a reason: the same payment can be recorded again, corrected
+    # (t5-5). Its first order stays undone; the corrected one is a new order.
+    fixed = await t.made("analyst", "POST", path, paid("412345678902", amount_minor=60_000))
+    assert (fixed["id"], fixed["status"], fixed["undone_reason"]) == (wrong["id"], "counted", None)
+    assert fixed["order_id"] != wrong["order_id"]
+    twice = await t.call("analyst", "POST", path, paid("412345678902", amount_minor=60_000))
+    assert (twice.status_code, twice.json()["code"]) == (409, "reference_taken")
+    shown = await t.made("viewer", "GET", f"/payment-links/{made['id']}", None)
+    assert (shown["payments"], shown["received"]["value"]) == (2, "80000")
 
     async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
         order = await s.scalar(
@@ -492,10 +501,45 @@ async def test_an_undone_payment_leaves_the_totals_and_refunds_its_order(
         )
         assert order is not None
         assert (order.value_minor, order.refunded_minor) == (70_000, 70_000)
-        revenue = await commerce.revenue(
-            s, UUID(t.brand), NOW - timedelta(days=1), NOW + timedelta(days=1)
-        )
-    assert [(r.currency, r.net_minor) for r in revenue] == [("INR", 20_000)]
+        window = (UUID(t.brand), NOW - timedelta(days=1), NOW + timedelta(days=1))
+        revenue = await commerce.revenue(s, *window)
+        listed_orders = await commerce.orders(s, *window)
+    # A mistake was never a sale, so it is not a refund either (w1-2): two orders, no
+    # refunds, and the undone one is not in the list of orders.
+    lines = [(r.currency, r.orders, r.gross_minor, r.refunded_minor, r.net_minor) for r in revenue]
+    assert lines == [("INR", 2, 80_000, 0, 80_000)]
+    assert {o.id for o in listed_orders} == {UUID(kept["order_id"]), UUID(fixed["order_id"])}
+    # And undone again, it leaves the totals again.
+    await t.made("analyst", "POST", f"{path}/{fixed['id']}/undo", {"reason": "still wrong"})
+    shown = await t.made("viewer", "GET", f"/payment-links/{made['id']}", None)
+    assert (shown["payments"], shown["received"]["value"]) == (1, "20000")
+
+
+async def test_a_payment_before_the_link_was_made_is_refused_and_a_payer_reaches_their_contact(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await analyst_team(client, test_db)
+    made = await t.made("marketer", "POST", "/payment-links", link())
+    path = f"/payment-links/{made['id']}/payments"
+    early = paid("712345678901", paid_at=(NOW - timedelta(days=400)).isoformat())
+    r = await t.call("analyst", "POST", path, early)
+    assert (r.status_code, r.json()["code"]) == (422, "before_link")
+    asha = await t.made(
+        "marketer", "POST", "/contacts", {"email": "asha@example.in", "phone": "+91 98450 12345"}
+    )
+    by_phone = paid("712345678902", customer_phone="98450 12345")
+    mistake = await t.made("analyst", "POST", path, by_phone)
+    # Undone as a mistake, it is not the payer's order, nor a refund to them (w1-2).
+    await t.made("analyst", "POST", f"{path}/{mistake['id']}/undo", {"reason": "गलत 🙏 typo"})
+    timeline = await t.made("marketer", "GET", f"/contacts/{asha['id']}/timeline", None)
+    assert timeline["orders"] == []
+    assert not [i for i in timeline["items"] if i["kind"] == "order"]
+    await t.made("analyst", "POST", path, by_phone)
+    bad = paid("712345678903", customer_email="not an address")
+    r = await t.call("analyst", "POST", path, bad)
+    assert (r.status_code, r.json()["code"]) == (422, "invalid_customer")
+    timeline = await t.made("marketer", "GET", f"/contacts/{asha['id']}/timeline", None)
+    assert [o["orders"] for o in timeline["orders"]] == [1]
 
 
 async def test_the_summary_adds_up_links_in_a_window_and_is_unavailable_without_payments(
@@ -513,6 +557,12 @@ async def test_the_summary_adds_up_links_in_a_window_and_is_unavailable_without_
         "marketer", "POST", "/payment-links", link(name="Bio", placement="instagram")
     )
     await t.made("marketer", "POST", "/payment-links", link(name="Unused"))
+    # The poster went up two months ago (a payment is never earlier than its link).
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE payment_link SET created_at = :at WHERE id = :id"),
+            {"at": NOW - timedelta(days=60), "id": poster["id"]},
+        )
     old = (NOW - timedelta(days=40)).isoformat()
     for target, body in (
         (poster, paid("412345678901", amount_minor=10_000)),

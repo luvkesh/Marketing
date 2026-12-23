@@ -13,7 +13,7 @@ test("studio: a reviewer suggests changes on a draft, the writer puts them in an
   await openPage(writer, "Studio");
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
+  await writer.getByLabel("Key messages", { exact: true }).fill("Hill stations are a short flight away");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   const briefUrl = writer.url();

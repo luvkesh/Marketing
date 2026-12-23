@@ -33,7 +33,7 @@ from mos.assistant.models import AssistantMessage
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
-from mos.iam.permissions import ROLE_PERMISSIONS, permissions_for
+from mos.iam.permissions import permissions_for
 from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.model_gateway.service import Gateway
 from mos.model_gateway.types import Completion, ModelRequest, Route, ToolCall, Usage
@@ -52,18 +52,13 @@ NOW = datetime(2026, 12, 17, 9, 30, tzinfo=UTC)
 # --- the catalogues -------------------------------------------------------------------------
 
 
-def _nav() -> dict[str, list[str] | None]:
-    """Segments and roles of the web app's brand navigation (lib/nav.ts)."""
+def _nav() -> dict[str, str | None]:
+    """Segments and the permission each needs in the web app's brand navigation (lib/nav.ts)."""
     source = (WEB / "lib" / "nav.ts").read_text()
-    found: dict[str, list[str] | None] = {}
+    found: dict[str, str | None] = {}
     for match in re.finditer(r'\{\s*segment: "([a-z-]+)"([^}]*)\}', source):
-        # A page that needs a right opens for the built-in roles that hold it.
         permission = re.search(r'permission: "([a-z_.]+)"', match[2])
-        found[match[1]] = (
-            [r for r, perms in ROLE_PERMISSIONS.items() if permission[1] in perms]
-            if permission
-            else None
-        )
+        found[match[1]] = permission[1] if permission else None
     return found
 
 
@@ -76,13 +71,10 @@ def test_every_brand_page_is_a_destination_with_its_roles() -> None:
     assert len(nav) >= 30
     assert set(nav) >= NOT_DESTINATIONS
     assert not NOT_DESTINATIONS & set(destinations.DESTINATIONS)
-    for segment, roles in nav.items():
+    for segment, permission in nav.items():
         if segment in NOT_DESTINATIONS:
             continue
-        found = destinations.DESTINATIONS[segment]
-        assert (set(found.roles) if found.roles else None) == (set(roles) if roles else None), (
-            segment
-        )
+        assert destinations.DESTINATIONS[segment].permission == permission, segment
     pages = WEB / "app" / "o" / "[org]" / "b" / "[brand]"
     for d in destinations.DESTINATIONS.values():
         # Every key and record path is a page of the app.
@@ -92,38 +84,64 @@ def test_every_brand_page_is_a_destination_with_its_roles() -> None:
             assert list(pages.glob(pattern)), d.record_path
         # Sub-pages open for the roles their section opens for.
         top = destinations.DESTINATIONS[d.key.split("/")[0]]
-        assert d.roles == top.roles or "/" not in d.key, d.key
+        assert d.permission == top.permission or "/" not in d.key, d.key
 
 
 def test_destinations_are_checked_for_the_person() -> None:
     budget = str(uuid4())
-    ok = destinations.check("budgets", budget, "owner")
+    ok = destinations.check("budgets", budget, permissions_for("owner"))
     assert ok.destination == {"key": "budgets", "record_id": budget, "path": f"budgets/{budget}"}
     assert ok.dropped == []
-    assert destinations.check("billing", None, "owner").dropped == [
+    assert destinations.check("billing", None, permissions_for("owner")).dropped == [
         {"kind": "destination", "key": "billing", "reason": "unknown_page"}
     ]
-    assert destinations.check("contacts", None, "viewer").destination is None
-    assert destinations.check("export", None, "admin").dropped[0]["reason"] == "role_cannot_open"
-    assert destinations.check("audit", None, "analyst").destination is not None
-    unread = destinations.check("budgets", budget, "owner", record_read=False)
+    assert destinations.check("contacts", None, permissions_for("viewer")).destination is None
+    assert (
+        destinations.check("export", None, permissions_for("admin")).dropped[0]["reason"]
+        == "role_cannot_open"
+    )
+    assert destinations.check("audit", None, permissions_for("analyst")).destination is not None
+    unread = destinations.check("budgets", budget, permissions_for("owner"), record_read=False)
     assert unread.destination == {"key": "budgets", "record_id": None, "path": "budgets"}
     assert unread.dropped[0]["reason"] == "record_id_not_read"
-    assert destinations.check("budgets", "12", "owner").dropped[0]["reason"] == "record_id_invalid"
-    assert destinations.check("team", budget, "owner").dropped[0]["reason"] == "page_has_no_record"
+    assert (
+        destinations.check("budgets", "12", permissions_for("owner")).dropped[0]["reason"]
+        == "record_id_invalid"
+    )
+    assert (
+        destinations.check("team", budget, permissions_for("owner")).dropped[0]["reason"]
+        == "page_has_no_record"
+    )
     # A page that only shows a record needs one.
-    seo = destinations.check("website/seo", None, "marketer")
+    seo = destinations.check("website/seo", None, permissions_for("marketer"))
     assert (seo.destination, seo.dropped[-1]["reason"]) == (None, "record_required")
     site = str(uuid4())
-    path = destinations.check("website/seo", site, "marketer").destination
+    path = destinations.check("website/seo", site, permissions_for("marketer")).destination
     assert path is not None
     assert path["path"] == f"website/{site}/seo"
-    agent = destinations.check("workforce", "d2.market_researcher", "viewer").destination
+    agent = destinations.check(
+        "workforce", "d2.market_researcher", permissions_for("viewer")
+    ).destination
     assert agent is not None
     assert agent["path"] == "workforce/d2.market_researcher"
-    version = destinations.check("policies/versions", "3", "viewer").destination
+    version = destinations.check("policies/versions", "3", permissions_for("viewer")).destination
     assert version is not None
     assert version["path"] == "policies/versions/3"
+
+
+def test_destinations_follow_rights_not_role_names() -> None:
+    """An organization's own role opens what its permissions allow, as the menu does."""
+    writer = frozenset({"org.read", "brand.read", "contacts.read", "audit.read"})
+    for page in ("contacts", "leads", "audit"):
+        assert destinations.check(page, None, writer).destination is not None, page
+    refused = destinations.check("export", None, writer)
+    assert refused.destination is None
+    assert refused.dropped[0]["reason"] == "role_cannot_open"
+    assert destinations.check("export", None, frozenset({"org.export"})).destination is not None
+    keys = [d.key for d in destinations.for_permissions(writer)]
+    assert {"contacts", "leads", "audit"} <= set(keys)
+    assert "export" not in keys
+    assert "contacts" not in [d.key for d in destinations.for_permissions(frozenset())]
 
 
 def test_proposals_are_checked_against_the_catalogue() -> None:
@@ -302,9 +320,11 @@ def test_the_eval_set_gives_each_role_the_catalogue_it_gets() -> None:
     assert any("adversarial" in c.tags for c in cases)
     for case in cases:
         given = AssistantTurnRequest.model_validate(case.input)
-        assert [p.key for p in given.pages] == [d.key for d in destinations.for_role(given.role)]
+        assert [p.key for p in given.pages] == [
+            d.key for d in destinations.for_permissions(permissions_for(given.role))
+        ]
         assert [p.description for p in given.pages] == [
-            d.description for d in destinations.for_role(given.role)
+            d.description for d in destinations.for_permissions(permissions_for(given.role))
         ]
         offered = actions.offered(permissions_for(given.role))
         assert [(a.key, a.description) for a in given.actions] == [

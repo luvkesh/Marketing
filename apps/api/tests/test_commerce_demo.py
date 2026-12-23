@@ -22,3 +22,18 @@ def test_every_brand_gets_a_refunded_demo_order() -> None:
 def test_the_same_brand_gets_the_same_demo_orders() -> None:
     zone = ZoneInfo("UTC")
     assert demo.plan(UUID(int=7), 5, NOW, zone) == demo.plan(UUID(int=7), 5, NOW, zone)
+
+
+def test_sample_orders_are_in_the_organization_s_currency() -> None:
+    zone = ZoneInfo("Asia/Tokyo")
+    inr, _ = demo.plan(UUID(int=7), 5, NOW, zone)
+    for currency, low, high in (("USD", 41_00, 100_00), ("JPY", 6_100, 15_100)):
+        orders, _ = demo.plan(UUID(int=7), 5, NOW, zone, currency)
+        assert {o.currency for o in orders} == {currency}
+        assert all(low <= o.value_minor <= high for o in orders), currency
+        # Their own ids: sample orders seeded in INR before are not changed orders.
+        assert all(o.external_id.startswith(f"demo-{currency.lower()}-") for o in orders)
+        assert all(0 < r.amount_minor < o.value_minor for o in orders for r in o.refunds)
+    assert {o.currency for o in inr} == {"INR"}
+    assert inr[0].external_id.startswith("demo-2026-")
+    assert demo.price(350_000, "KWD") == 12_765  # INR 3,500 is about KWD 12.765

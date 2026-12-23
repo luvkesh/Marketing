@@ -3,6 +3,7 @@ import { Target } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { keptWords, withWords } from "@/lib/kept-words";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
@@ -23,10 +24,14 @@ const MISSING: Record<string, string> = {
 
 export default async function Objectives({
   params,
+  searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ words?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  // ?words=: what was typed in the Studio box before coming here, to take back there.
+  const kept = keptWords((await searchParams).words);
   const base = `/o/${org}/b/${brand}/objectives`;
   const client = await api(base);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
@@ -53,6 +58,15 @@ export default async function Objectives({
         title="Goals"
         description="What you want marketing to achieve, the number that proves it, and which goal matters most."
       />
+      {kept ? (
+        <InlineAlert tone="info" title="What you typed in the Studio is kept">
+          Add a goal, then{" "}
+          <Link className="text-accent hover:underline" href={withWords(`/o/${org}/b/${brand}/studio`, kept)}>
+            go back to the Studio
+          </Link>{" "}
+          to make your post.
+        </InlineAlert>
+      ) : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
           <Card>
@@ -103,7 +117,7 @@ export default async function Objectives({
             ) : active.length === 0 ? (
               <p className="text-sm text-fg-muted">Add a goal to set how much it matters.</p>
             ) : (
-              <>
+              <div className="flex flex-col gap-3">
               {unsaved.length > 0 ? (
                 <InlineAlert
                   tone="warning"
@@ -117,7 +131,7 @@ export default async function Objectives({
                 </InlineAlert>
               ) : null}
               {ended.length > 0 ? (
-                <p className="mb-2 text-[13px] text-fg-muted">
+                <p className="text-[13px] text-fg-muted">
                   {ended.length === 1
                     ? `“${ended[0]?.name}” has ended but still takes a share.`
                     : `${ended.length} goals have ended but still take a share.`}{" "}
@@ -130,7 +144,7 @@ export default async function Objectives({
                 action={saveWeights.bind(null, org, brand)}
                 noun="goal"
               />
-              </>
+              </div>
             )}
           </Card>
         </div>

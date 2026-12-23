@@ -14,6 +14,7 @@ import {
   calendarView,
   type Entry,
   ENTRY_MOVES,
+  entryMoves,
   entryFields,
   fieldName,
   gatewayNote,
@@ -137,6 +138,13 @@ describe("calendar", () => {
   it("offers the moves the API allows and describes revisions", () => {
     expect(ENTRY_MOVES.planned.map((m) => m.to)).toEqual(["in_production", "idea", "cancelled"]);
     expect(ENTRY_MOVES.cancelled.map((m) => m.to)).toEqual(["idea"]);
+    // In production and Ready follow the work: no button only flips to them, and once work
+    // exists only cancelling is left.
+    expect(entryMoves("planned", false).map((m) => m.to)).toEqual(["idea", "cancelled"]);
+    expect(entryMoves("in_production", false).map((m) => m.to)).toEqual(["planned", "cancelled"]);
+    expect(entryMoves("planned", true).map((m) => m.to)).toEqual(["cancelled"]);
+    expect(entryMoves("ready", true).map((m) => m.to)).toEqual(["cancelled"]);
+    expect(entryMoves("cancelled", true).map((m) => m.to)).toEqual(["idea"]);
     const rev = (over: Partial<Revision>): Revision =>
       ({ change: "edited", changed_fields: [], before: {}, after: {}, ...over }) as Revision;
     expect(revisionSummary(rev({ change: "created", before: null, after: { status: "idea" } }))).toBe("Added as an idea");

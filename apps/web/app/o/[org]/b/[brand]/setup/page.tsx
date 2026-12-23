@@ -31,9 +31,10 @@ import { Art } from "@/components/art";
 import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
 import { WebsiteScanReview } from "@/components/website-scan";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { GOAL_ART, STEP_ART, type ArtName } from "@/lib/art";
 import { brandTimeZone } from "@/lib/brand-time";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 import { languageNames } from "@/lib/company-profile";
 import { platformLabel, platformLogo, statusLabel, statusTone } from "@/lib/integrations";
 import { notWrittenNotice } from "@/lib/languages";
@@ -161,7 +162,8 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting] = await Promise.all([
+  const [me, profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting] = await Promise.all([
+    client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
@@ -228,8 +230,26 @@ export default async function Setup({
   const currency = COUNTRIES.find((c) => prefill.countries.value.includes(c.code))?.currency ?? "INR";
   const { stops, index: spendAt } = spendChoice(currency, profile?.content.marketing_budget_summary);
 
+  // Every step saves the business's details (company.write): without it the steps are not
+  // offered, rather than ending in "Your role does not allow this" after the work is done.
+  const mayEdit = can(rightsIn(me, org), "company.write");
   let body: ReactNode;
-  if (step === "start" && !editing && (waiting || (state === "reading" && !stepState.get("business")?.done))) {
+  if (!mayEdit) {
+    const who = whoCan("company.write", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
+    body = (
+      <QuestionCard title="Your role does not change the setup" art={<Art name="sprout" size={72} eager />} stacked>
+        <InlineAlert tone="info" title={`${who} set up the business.`}>
+          The steps on the left show how far the setup has come. What is filled in so far is on Company and the pages it
+          links to.
+        </InlineAlert>
+        <StepBar flat>
+          <Button asChild>
+            <Link href={`${brandBase}/home`}>Go to Home</Link>
+          </Button>
+        </StepBar>
+      </QuestionCard>
+    );
+  } else if (step === "start" && !editing && (waiting || (state === "reading" && !stepState.get("business")?.done))) {
     // Reading the website: the orbit spins while each part of the scan ticks off.
     const reading = state === "reading" && read?.status !== "read";
     const scanning = state === "reading" && read?.status === "read";

@@ -72,6 +72,7 @@ export default async function CampaignCreator({
         series: series.map((s) => s.name),
         // A follow-up is usually about the same thing as the series before it.
         theme: series.at(-1)?.theme ?? "",
+        startDate: campaign.start_date,
       }
     : null;
 

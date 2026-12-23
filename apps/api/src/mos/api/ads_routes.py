@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.ads import campaigns, decisions, groups, launch
+from mos.ads import budget_stops, campaigns, decisions, groups, launch, pausing
 from mos.ads.models import AdCampaign, AdDecision, AdGroup, Advertisement
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
@@ -64,6 +64,12 @@ class AdCampaignOut(BaseModel):
     )
     launch_attempts: int
     reason: str | None = Field(description="Why its launch stopped or what it waits on.")
+    budget_stop: Literal["holding", "lifted"] | None = Field(
+        default=None,
+        description="Paused by a hard budget its spend reached: still held paused by it, or "
+        "lifted (the budget was raised or changed, or its period is over), when it can be "
+        "resumed with a decision. Nothing resumes on its own.",
+    )
     platform_ref: str | None
     launched_at: datetime | None = Field(description="When the platform read it back active.")
     learning_until: datetime | None = Field(
@@ -232,6 +238,13 @@ async def _out(session: AsyncSession, c: AdCampaign) -> AdCampaignOut:
         most: int | None = campaigns.most_minor(c, campaigns.rules_of(account))
     except ProblemError:  # the platform no longer runs paid campaigns
         most = None
+    status = cast("CampaignStatus", campaigns.status_of(c))
+    stopped, reason = (
+        await budget_stops.shown(session, c) if status == "paused" else (None, c.reason)
+    )
+    if status == "ended":
+        # Not why it was last paused: that stays in its decisions.
+        reason = campaigns.ended_reason(c)
     return AdCampaignOut(
         id=c.id,
         brand_id=c.brand_id,
@@ -252,10 +265,11 @@ async def _out(session: AsyncSession, c: AdCampaign) -> AdCampaignOut:
         first_day=c.first_day,
         last_day=c.last_day,
         time_zone=c.time_zone,
-        status=c.status,
+        status=status,
         launch_state=c.launch_state,
         launch_attempts=c.launch_attempts,
-        reason=c.reason,
+        reason=reason,
+        budget_stop=stopped,
         platform_ref=c.platform_ref,
         launched_at=c.launched_at,
         learning_until=c.learning_until,
@@ -324,7 +338,12 @@ async def list_ad_campaigns(
         rows = await campaigns.listed(
             session, s.brand_id, status=status, limit=limit, offset=offset
         )
-        return [await _out(session, c) for c in rows]
+        # A running campaign past its last day reads ended before it is marked so.
+        return [
+            await _out(session, c)
+            for c in rows
+            if status is None or campaigns.status_of(c) == status
+        ]
 
 
 @router.get("/brands/{brand_id}/ad-campaigns/{campaign_id}", response_model=AdCampaignOut)
@@ -346,6 +365,44 @@ async def list_ad_decisions(campaign_id: UUID, s: Read, maker: Maker) -> list[Ad
     async with tenant_session(s.ctx, maker) as session:
         c = await campaigns.get(session, s.brand_id, campaign_id)
         return [_decision(d) for d in await campaigns.decisions(session, c.id)]
+
+
+class AutomaticPauseOut(BaseModel):
+    """A pause of the campaign that no person decided: a hard budget its spend reached
+    (7.5.2) or an emergency pause that pauses the platforms' campaigns (7.8.1)."""
+
+    requested_at: datetime
+    by: Literal["budget", "pause"]
+    name: str = Field(description="The hard budget's name, or the pause's scope and reason.")
+    status: Literal["requested", "executed", "failed"] = Field(
+        description="executed once the platform read it back paused."
+    )
+    finished_at: datetime | None
+    reason: str | None = Field(description="Why it could not pause it.")
+
+
+@router.get(
+    "/brands/{brand_id}/ad-campaigns/{campaign_id}/automatic-pauses",
+    response_model=list[AutomaticPauseOut],
+)
+async def list_automatic_pauses(
+    campaign_id: UUID, s: Read, maker: Maker
+) -> list[AutomaticPauseOut]:
+    """Oldest first: the pauses a hard budget or an emergency pause asked for the campaign,
+    for its history beside the decisions people made."""
+    async with tenant_session(s.ctx, maker) as session:
+        c = await campaigns.get(session, s.brand_id, campaign_id)
+        return [
+            AutomaticPauseOut(
+                requested_at=p.requested_at,
+                by=p.by,
+                name=p.name,
+                status=p.status,
+                finished_at=p.finished_at,
+                reason=p.reason,
+            )
+            for p in await pausing.automatic(session, c)
+        ]
 
 
 @router.get(

@@ -18,15 +18,20 @@ The first (``claim``) locks the broadcast and:
   (STOP, 6.6.3) or was suppressed since the send was asked is skipped, never sent;
 - marks them ``sending`` under the batch's number and commits.
 
-The second (``send``) builds one template message per recipient, keyed by broadcast and
-contact, redeems a single-use execution for the batch (the gateway checks the decision,
-the approval, a suspension and pauses again; the first batch commits the reservation) and
-sends it through the connector worker, the numbers given to it for that call only. A
-message Meta took is ``sent``, one it refused ``failed``, one whose answer was lost
-``unknown`` (never sent again; its status webhook settles it, part 3), and one the batch
-never reached ``pending`` again. The broadcast is ``sent`` once no recipient is pending and
-at least one message went (or may have gone) out, and ``failed`` otherwise. Once it stops,
-its reservation is settled to what its messages can still cost (``mos.whatsapp.costs``).
+Before each attempt the workflow's activity reads the account's customer messages up to now
+(``account_to_read``), so a STOP sent since the last sync is kept first.
+
+The second (``send``) reads consent and the suppression list once more (a contact who
+stopped between the two transactions is skipped), builds one template message per
+recipient, keyed by broadcast and contact, redeems a single-use execution for the batch
+(the gateway checks the decision, the approval, a suspension and pauses again; the first
+batch commits the reservation) and sends it through the connector worker, the numbers
+given to it for that call only. A message Meta took is ``sent``, one it refused
+``failed``, one whose answer was lost ``unknown`` (never sent again; its status webhook
+settles it, part 3), and one the batch never reached ``pending`` again. The broadcast is
+``sent`` once no recipient is pending and at least one message went (or may have gone)
+out, and ``failed`` otherwise. Once it stops, its reservation is settled to what its
+messages can still cost (``mos.whatsapp.costs``).
 """
 
 from dataclasses import dataclass
@@ -223,11 +228,39 @@ async def _room(
     return BroadcastAttempt(row.status, retry_after_seconds=max(wait, 60.0))
 
 
+async def _skip_unreachable(
+    session: AsyncSession,
+    row: WhatsAppBroadcast,
+    messages: list[BroadcastMessage],
+    held: broadcasts.Held | None,
+) -> list[BroadcastMessage]:
+    """The messages whose contact can be reached now; the others skipped: opted out or
+    suppressed, or held out while a message of theirs that may ask to stop waits for a
+    person (W2-2)."""
+    ids = [m.contact_id for m in messages]
+    reachable = await contacts.still_reachable(session, broadcasts.CHANNEL, ids)
+    waiting = await held(session, row.brand_id, ids) if held is not None else set()
+    chosen: list[BroadcastMessage] = []
+    for message in messages:
+        if message.contact_id not in reachable:
+            message.status = "skipped"
+            message.batch = None
+            message.skip_reason = NOT_REACHABLE
+        elif message.contact_id in waiting:
+            message.status = "skipped"
+            message.batch = None
+            message.skip_reason = broadcasts.HELD_FOR_STOP
+        else:
+            chosen.append(message)
+    await session.flush()
+    return chosen
+
+
 async def _next(
-    session: AsyncSession, row: WhatsAppBroadcast, size: int
+    session: AsyncSession, row: WhatsAppBroadcast, size: int, held: broadcasts.Held | None
 ) -> list[BroadcastMessage] | None:
-    """The next batch's messages, the unreachable ones skipped on the way; None when no
-    recipient is pending."""
+    """The next batch's messages, the unreachable and held ones skipped on the way; None
+    when no recipient is pending."""
     while True:
         pending = list(
             await session.scalars(
@@ -243,21 +276,17 @@ async def _next(
         )
         if not pending:
             return None
-        reachable = await contacts.still_reachable(
-            session, broadcasts.CHANNEL, [m.contact_id for m in pending]
-        )
-        chosen = [m for m in pending if m.contact_id in reachable]
-        for message in pending:
-            if message.contact_id not in reachable:
-                message.status = "skipped"
-                message.skip_reason = NOT_REACHABLE
-        await session.flush()
+        chosen = await _skip_unreachable(session, row, pending, held)
         if chosen:
             return chosen
 
 
 async def claim(
-    session: AsyncSession, ctx: OrgContext, broadcast_id: UUID, now: datetime | None = None
+    session: AsyncSession,
+    ctx: OrgContext,
+    broadcast_id: UUID,
+    now: datetime | None = None,
+    held: broadcasts.Held | None = None,
 ) -> Claim | BroadcastAttempt:
     """Take the next batch (the first transaction), or say why not now."""
     now = now or datetime.now(UTC)
@@ -288,7 +317,7 @@ async def claim(
     room = await _room(session, row, now)
     if isinstance(room, BroadcastAttempt):
         return room
-    chosen = await _next(session, row, min(profile.max_batch, room))
+    chosen = await _next(session, row, min(profile.max_batch, room), held)
     if chosen is None:
         return await _finish(session, ctx, row)
     batch = row.batches + 1
@@ -339,6 +368,7 @@ async def send(
     tokens: TokenConfig,
     claimed: Claim,
     limiter: RateLimiter | None = None,
+    held: broadcasts.Held | None = None,
 ) -> BroadcastAttempt:
     """Send a claimed batch (the second transaction)."""
     row = await session.get(WhatsAppBroadcast, claimed.broadcast_id, with_for_update=True)
@@ -377,6 +407,11 @@ async def send(
         await session.flush()
         return ready
     asked, approval, account = ready
+    # Consent and the suppression list are read again just before the batch goes: a STOP
+    # kept since the batch was claimed (a sync between the two transactions) skips its sender.
+    chosen = await _skip_unreachable(session, row, chosen, held)
+    if not chosen:
+        return BroadcastAttempt(row.status)
     built = await _messages(session, row, chosen)
     token = execution.issue(
         tokens.key, ctx, asked, tokens.ttl_seconds, approval, batch=claimed.batch
@@ -440,14 +475,29 @@ async def attempt(
     tokens: TokenConfig,
     broadcast_id: UUID,
     limiter: RateLimiter | None = None,
+    held: broadcasts.Held | None = None,
 ) -> BroadcastAttempt:
-    """One attempt: claim a batch and commit, then send it."""
+    """One attempt: claim a batch and commit, then send it. ``held`` names the contacts
+    held out for now (``mos.community.whatsapp.waiting_stops``, passed by the activity)."""
     async with tenant_session(ctx, maker) as session:
-        claimed = await claim(session, ctx, broadcast_id)
+        claimed = await claim(session, ctx, broadcast_id, held=held)
     if isinstance(claimed, BroadcastAttempt):
         return claimed
     async with tenant_session(ctx, maker) as session:
-        return await send(session, ctx, store, tokens, claimed, limiter)
+        return await send(session, ctx, store, tokens, claimed, limiter, held)
+
+
+async def account_to_read(session: AsyncSession, broadcast_id: UUID) -> tuple[UUID, UUID] | None:
+    """The brand and connected account whose customers' messages are read just before the
+    broadcast's next batch, so a STOP sent since the last sync is kept (and its sender
+    skipped) before anything goes; None once the broadcast stopped."""
+    row = await session.get(WhatsAppBroadcast, broadcast_id)
+    if row is None or row.status not in BROADCAST_IN_FLIGHT:
+        return None
+    account = await session.get(IntegrationAccount, row.integration_account_id)
+    if account is None or account.status != "connected":
+        return None
+    return row.brand_id, account.id
 
 
 async def check(session: AsyncSession, broadcast_id: UUID) -> BroadcastAttempt:

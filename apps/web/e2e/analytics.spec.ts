@@ -34,8 +34,8 @@ test("analytics: a demo KPI traces to its raw records and never reaches live num
   await result.getByRole("button", { name: "How it was worked out" }).click();
   const inspector = page.getByRole("dialog", { name: "Click rate: how it was worked out" });
   await expect(inspector.getByText("clicks / impressions * 100")).toBeVisible();
-  await expect(inspector.getByRole("row", { name: /^clicks [\d,]+$/ })).toBeVisible();
-  await expect(inspector.getByRole("row", { name: /^impressions [\d,]+$/ })).toBeVisible();
+  await expect(inspector.getByRole("row", { name: /^Clicks [\d,]+$/ })).toBeVisible();
+  await expect(inspector.getByRole("row", { name: /^Times shown [\d,]+$/ })).toBeVisible();
   await expect(inspector.getByText("Readings from your accounts (60)")).toBeVisible();
   await expect(inspector.getByText(/^SHA-256 [0-9a-f]{64}$/)).toBeVisible();
   await expect(inspector.getByText("Fresh", { exact: true })).toBeVisible();
@@ -143,9 +143,12 @@ test("analytics: Results opens on key numbers against the days before, real and 
 
   // Sample numbers: each tile has a value, what it was, and the change in words.
   await openPage(page, "Results");
-  await expect(overview.getByText("No numbers to compare yet")).toBeVisible();
+  await expect(overview.getByText("Only sample numbers so far")).toBeVisible();
   await overview.getByRole("link", { name: "Sample", exact: true }).click();
   await page.waitForURL(/sample=1/);
+  // The forms below follow the switch without a reload.
+  await expect(page.getByLabel("Data", { exact: true })).toHaveValue("demo");
+  await expect(page.getByRole("search", { name: "Trend filters" }).getByLabel("Trend data")).toHaveValue("demo");
   const tiles = page.getByTestId("overview");
   await expect(overview.getByText("Demo data").first()).toBeVisible();
   const impressions = page.getByTestId("overview-impressions");
@@ -161,4 +164,14 @@ test("analytics: Results opens on key numbers against the days before, real and 
   await impressions.getByRole("link", { name: "See it over time" }).click();
   await page.waitForURL(/trend=impressions/);
   await expect(page.getByRole("region", { name: "Number over time" }).getByText(/points available/)).toBeVisible();
+  // The filters show the trend on screen, and the key numbers keep their sample data and period.
+  const filters = page.getByRole("search", { name: "Trend filters" });
+  await expect(filters.getByLabel("Number to follow")).toHaveValue("impressions");
+  await expect(filters.getByLabel("Trend data")).toHaveValue("demo");
+  await expect(overview.getByText("Demo data").first()).toBeVisible();
+  await filters.getByRole("button", { name: "Show trend" }).click();
+  await page.waitForURL(/sample=1.*trend=impressions|trend=impressions.*sample=1/);
+  await expect(page).toHaveURL(/days=7/);
+  await expect(overview.getByText("Demo data").first()).toBeVisible();
+  await expect(page.getByLabel("Data", { exact: true })).toHaveValue("demo");
 });

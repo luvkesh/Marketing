@@ -10,6 +10,7 @@ import { ChannelLogo } from "@/components/channel-logo";
 import { InboxReply } from "@/components/inbox-reply";
 import { LongText } from "@/components/long-text";
 import { api, data } from "@/lib/api";
+import { CLOSED_WINDOW_ADVICE, NO_NUMBER_ADVICE, replyBlockedText } from "@/lib/community";
 import {
   KIND_FILTERS,
   KIND_LABEL,
@@ -21,6 +22,7 @@ import {
   kindCount,
   kindFilter,
   lastNotSent,
+  notSentText,
   logoKey,
   needsPersonCount,
   ownPage,
@@ -29,6 +31,7 @@ import {
   replyLimit,
   summary,
   urgencyLabel,
+  waitsForApproval,
 } from "@/lib/inbox";
 import { inZone } from "@/lib/publishing";
 import { stars } from "@/lib/reviews";
@@ -38,7 +41,7 @@ import { can, rightsIn } from "@/lib/roles";
 import { dismissFromInbox, escalateFromInbox, replyFromInbox } from "./actions";
 
 type Item = components["schemas"]["InboxItemOut"];
-type NotSent = { text: string; reason: string | null };
+type NotSent = { text: string; reason: string | null; requestedBy: string | null };
 
 /** One inbox (Reach idea 6): everything that waits for the brand, most urgent first. Replies
  * and decisions use each item's own routes, so the Action Gateway still sends every reply. */
@@ -153,6 +156,7 @@ export default async function Inbox({
               canAct={canAct}
               windowOpen={canReplyNow(i, now)}
               notSentReply={failed.get(i.id) ?? null}
+              meId={me.id}
             />
           ))}
         </ul>
@@ -175,6 +179,7 @@ function InboxItem({
   canAct,
   windowOpen,
   notSentReply,
+  meId,
 }: {
   i: Item;
   org: string;
@@ -184,13 +189,16 @@ function InboxItem({
   canAct: boolean;
   windowOpen: boolean;
   notSentReply: NotSent | null;
+  meId: string;
 }) {
   // A reply that was not sent ("failed") can be written again.
   const notSent = isNotSent(i.progress);
-  const canReply = canAct && windowOpen && (i.progress === "none" || notSent);
+  const blocked = replyBlockedText(i.reply_blocked);
+  const answered = i.progress === "answered";
+  const canReply = canAct && windowOpen && blocked === null && (i.progress === "none" || notSent || answered);
   const urgency = urgencyLabel(i.urgency);
   const progress = progressLabel(i.progress);
-  const page = ownPage(base, i.kind);
+  const page = ownPage(base, i.kind, i.id, i.status);
   const limit = replyLimit(i.kind, i.channel);
   const body = bodyAfterTitle(i.title, i.text);
   const why = personReason(i.urgency, i.why);
@@ -217,17 +225,36 @@ function InboxItem({
         {body ? <LongText text={body} /> : null}
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
           {why ? <span>Why a person: {why}</span> : null}
-          {i.kind === "message" && !windowOpen ? (
-            <span>The 24-hour WhatsApp reply window is closed or there is no number: answer in WhatsApp itself.</span>
+          {blocked !== null ? (
+            <span>{blocked}</span>
+          ) : i.kind === "message" && !windowOpen ? (
+            <span>
+              {i.contact_id
+                ? `The 24-hour reply window has closed. ${CLOSED_WINDOW_ADVICE}`
+                : NO_NUMBER_ADVICE}
+            </span>
           ) : null}
-          {i.kind === "message" && windowOpen && i.window_closes_at ? (
+          {waitsForApproval(i.progress) ? (
+            <span>
+              Your reply waits for a yes in{" "}
+              <Link className="text-accent hover:underline" href={`${base}/approvals`}>
+                Approvals
+              </Link>
+              .
+            </span>
+          ) : null}
+          {answered ? (
+            <span>
+              A reply already went out{i.answered_at ? ` on ${inZone(i.answered_at, zone)}` : ""}: check it before you
+              answer again.
+            </span>
+          ) : null}
+          {i.kind === "message" && windowOpen && i.window_closes_at && blocked === null ? (
             <span>You can reply on WhatsApp until {inZone(i.window_closes_at, zone)}.</span>
           ) : null}
           {notSent ? (
             <span className="wrap-anywhere">
-              {notSentReply?.reason
-                ? `Your last reply was not sent. ${notSentReply.reason.replace(/\.?$/, ".")} It is back in the box: change it or send it again.`
-                : "Your last reply was not sent: see why on its own page, or write it again."}
+              {notSentText(notSentReply, meId, blocked !== null)}
             </span>
           ) : null}
           {i.url ? (
@@ -238,6 +265,11 @@ function InboxItem({
           <Link className="text-accent hover:underline" href={page.href}>
             {i.kind === "thread" ? "Draft a reply in Community threads" : page.label}
           </Link>
+          {i.kind === "message" && i.contact_id ? (
+            <Link className="text-accent hover:underline" href={`${base}/contacts/${i.contact_id}`}>
+              Open {i.author}&apos;s contact
+            </Link>
+          ) : null}
         </div>
         {canAct ? (
           <InboxReply

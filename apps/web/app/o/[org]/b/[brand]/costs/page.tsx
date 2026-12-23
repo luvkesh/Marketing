@@ -4,8 +4,9 @@ import { Badge, Button, Card, cn, EmptyState, Field, InlineAlert, Input, PageHea
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { can, rightsIn } from "@/lib/roles";
 import { costQuery, formatNanos, GROUP_LABEL, groupCaption, GROUPS, keyLabel, share } from "@/lib/costs";
-import { quotaState } from "@/lib/cost-limits";
+import { quotaNote, quotaState } from "@/lib/cost-limits";
 import { minorToDecimal } from "@/lib/money";
 import { dateRange, dayLabel } from "@/lib/periods";
 
@@ -47,8 +48,8 @@ export default async function Costs({
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, base)),
   ]);
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
-  // Only owners set spend limits (budget.manage); the API enforces it either way.
-  const owner = me.memberships.find((m) => m.organization_id === org)?.role === "owner";
+  // Spend limits need budget.manage (the Super Admin's); the API enforces it either way.
+  const owner = can(rightsIn(me, org), "budget.manage");
   const totals = new Map(report.totals.map((t) => [t.currency, t]));
   const scopeName = query.scope === "brand" ? (brandName(brand) ?? "this brand") : "the organization";
   const caption = groupCaption(query.groupBy);
@@ -90,7 +91,7 @@ export default async function Costs({
                 {caption}, {scopeName}
               </h2>
               <p className="px-4 pb-3 text-[13px] text-fg-muted">
-                {dayLabel(query.start)} to {dayLabel(query.end)} · Measured
+                {dayLabel(query.start)} to {dayLabel(query.end)} · Calculated from each call&apos;s price
               </p>
               <table className="w-full text-sm">
                 <thead className="border-y border-border text-left text-[13px] text-fg-muted">
@@ -175,7 +176,7 @@ export default async function Costs({
                     </span>
                     <span className="text-fg-muted">
                       {state.line}
-                      {q.source === "default" ? " (platform default)" : q.source === "plan" ? " (your plan’s limit)" : ""}
+                      {quotaNote(q, quotas)}
                     </span>
                   </li>
                 );

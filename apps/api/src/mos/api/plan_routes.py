@@ -15,6 +15,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.model_gateway import quota
 from mos.plans import credits, features, requests
 from mos.plans.models import CreditEntry, PlanRequest
+from mos.tenancy import service as tenancy
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["plan"])
 Read = Annotated[OrgContext, Depends(require("org.read"))]
@@ -262,8 +263,10 @@ async def plan_choices(ctx: Read, maker: Maker) -> PlanChoicesOut:
 @router.put("/plan/request", response_model=PlanRequestOut)
 async def ask_for_plan(body: PlanRequestIn, ctx: Manage, maker: Maker) -> PlanRequestOut:
     """Ask the provider to move the organization to a plan from the price list (``org.update``:
-    the Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the
+    the Super Admin and admins, on every brand: 403 ``all_brands_required`` for someone
+    limited to some brands). Asking again changes the open ask. 404 for a plan not in the
     price list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan."""
+    tenancy.whole_organization(ctx)
     async with tenant_session(ctx, maker) as session:
         row = await requests.ask(session, ctx, plan=body.plan, billing=body.billing, note=body.note)
         return request_out(row)
@@ -271,7 +274,8 @@ async def ask_for_plan(body: PlanRequestIn, ctx: Manage, maker: Maker) -> PlanRe
 
 @router.delete("/plan/request", status_code=204)
 async def withdraw_plan_request(ctx: Manage, maker: Maker) -> Response:
-    """Take back the open ask (404 when there is none)."""
+    """Take back the open ask (404 when there is none). Only for people on every brand."""
+    tenancy.whole_organization(ctx)
     async with tenant_session(ctx, maker) as session:
         await requests.withdraw(session, ctx)
     return Response(status_code=204)

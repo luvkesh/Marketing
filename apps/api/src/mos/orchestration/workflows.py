@@ -86,6 +86,7 @@ with workflow.unsafe.imports_passed_through():
     from mos.orchestration.types import (
         ACCOUNT_CHANGED,
         AD_CAMPAIGN_CHANGED,
+        AD_DECISION_CHANGED,
         APPROVAL_DECIDED,
         CHANGE_CHANGED,
         CRM_SYNC_CHANGED,
@@ -2382,12 +2383,26 @@ class AdDecisionWorkflow:
     one. Postgres holds the state; the engine checks it again under a row lock before each
     attempt (``mos.ads.decisions``). It waits for an approval, asks again after a lost
     answer (the worker reads the campaign first), and ends once the campaign reads back as
-    decided, or the decision stopped."""
+    decided, or the decision stopped. A decided approval wakes it (``ad_decision_changed``)
+    rather than waiting for its next look."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=AD_DECISION_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 0.1))
 
     @workflow.run
     async def run(self, request: AdDecisionRequest) -> ChangeReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
+            # Cleared before reading, so a signal that arrives during the read is kept.
+            self._nudged = False
             state: ChangeState = await workflow.execute_activity_method(
                 AdDecisionCheckActivities.check,
                 args=[request.org_id, request.decision_id],
@@ -2408,7 +2423,7 @@ class AdDecisionWorkflow:
             if state.retry_after_seconds is not None:
                 await workflow.sleep(max(state.retry_after_seconds * request.retry_scale, 0.1))
             elif state.status == "awaiting_approval":
-                await workflow.sleep(request.approval_poll_seconds)
+                await self._wait(request.approval_poll_seconds)
         workflow.continue_as_new(request)
 
 

@@ -18,6 +18,7 @@ from mos.agents.models import AgentExecution
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.creative import adaptation_production as svc
+from mos.creative import checks
 from mos.creative.models import AdaptationProduction, ChannelAdaptation
 from mos.outbox.models import OutboxEvent
 from mos.workflow import service as workflow
@@ -186,7 +187,7 @@ async def test_a_person_asks_for_formats_the_assets_fit(
         {
             "target": "linkedin/post",
             "field": "asset_version_ids[0]",
-            "rule": "No licence recorded for the asset",
+            "rule": checks.NO_RIGHT,
         },
     ]
     draft = await written(t, await approved_brief(t))

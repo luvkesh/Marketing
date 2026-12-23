@@ -47,9 +47,10 @@ import { tooWideForRound } from "@/lib/assets";
 import { initial } from "@/lib/names";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import type { PaletteLabels } from "@/lib/palette";
-import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
+import { withAccount } from "@/lib/account-links";
+import { LAST_BRAND_COOKIE, rememberBrand } from "@/lib/last-brand";
 import { useCoarsePointer } from "@/lib/pointer";
-import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
+import { compactSnapshot, cookieValue, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 import { count } from "@/lib/numbers";
 
@@ -68,20 +69,24 @@ export interface ShellAccount {
 
 /**
  * The account menu's switcher, like Google's: every business of every account signed in
- * here (this one left out), and whether one more account fits.
+ * here, once per account that is a member (a business two accounts share is listed under
+ * both, since each opens it with its own rights), leaving out the business as the account
+ * this page acts as (`currentSlot`; null leaves the business out under every account).
  */
 export function switchTargets(
   accounts: readonly ShellAccount[],
   currentOrg: string,
-): { business: ShellBrand; email: string }[] {
-  const seen = new Set([currentOrg]);
-  const out: { business: ShellBrand; email: string }[] = [];
+  currentSlot: number | null = null,
+): { business: ShellBrand; email: string; slot: number }[] {
+  const out: { business: ShellBrand; email: string; slot: number }[] = [];
   for (const account of accounts) {
     if (account.signedOut) continue;
+    const seen = new Set<string>();
     for (const business of account.businesses) {
       if (seen.has(business.id)) continue;
       seen.add(business.id);
-      out.push({ business, email: account.email });
+      if (business.id === currentOrg && (currentSlot === null || currentSlot === account.slot)) continue;
+      out.push({ business, email: account.email, slot: account.slot });
     }
   }
   return out;
@@ -217,17 +222,17 @@ export function AppShell({
   const [logoFailed, setLogoFailed] = useState(false);
 
   // Opening this business again returns to this brand (app/o/[org]/page.tsx).
-  useEffect(() => {
-    writeCookie(LAST_BRAND_COOKIE, brand.id);
-  }, [brand.id]);
-
   const orgId = base.split("/")[2] ?? "";
+  useEffect(() => {
+    writeCookie(LAST_BRAND_COOKIE, rememberBrand(cookieValue(document.cookie, LAST_BRAND_COOKIE), orgId, brand.id));
+  }, [orgId, brand.id]);
+
   const org = `/o/${orgId}`;
   const several = accounts.length > 1;
   // Sign-out choices count only accounts still signed in: with every other one already
   // signed out, signing out of this one account would sign out of everything.
   const severalLive = accounts.filter((a) => !a.signedOut).length > 1;
-  const switchTo = switchTargets(accounts, orgId);
+  const switchTo = switchTargets(accounts, orgId, accountSlot);
   const switchList = shownSwitchTargets(switchTo);
   const signedOutAccounts = accounts.filter((a) => a.signedOut);
   const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
@@ -474,9 +479,9 @@ export function AppShell({
                   {switchTo.length > 0 ? (
                     <>
                       <DropdownMenuLabel>{labels.account.switchBusiness}</DropdownMenuLabel>
-                      {switchList.shown.map(({ business, email: owner }) => (
-                        <DropdownMenuItem key={business.id} asChild>
-                          <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
+                      {switchList.shown.map(({ business, email: owner, slot }) => {
+                        const inner = (
+                          <>
                             <BusinessMark id={business.id} name={business.name} logo={`/o/${business.id}/logo`} />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate">{business.name}</span>
@@ -484,9 +489,24 @@ export function AppShell({
                                 <span className="block truncate text-[11px] text-fg-muted">{owner}</span>
                               ) : null}
                             </span>
-                          </Link>
-                        </DropdownMenuItem>
-                      ))}
+                          </>
+                        );
+                        return (
+                          <DropdownMenuItem key={`${slot}:${business.id}`} asChild>
+                            {/* With several accounts the link names the account (lib/accounts.ts
+                                `withAccount`), as a plain link so that no prefetch chooses it. */}
+                            {several ? (
+                              <a href={withAccount(`/o/${business.id}`, slot)} className="flex items-center gap-2.5">
+                                {inner}
+                              </a>
+                            ) : (
+                              <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
+                                {inner}
+                              </Link>
+                            )}
+                          </DropdownMenuItem>
+                        );
+                      })}
                       {switchList.more > 0 ? (
                         <DropdownMenuItem asChild>
                           <Link href="/o">

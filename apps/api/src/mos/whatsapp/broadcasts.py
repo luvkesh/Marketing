@@ -24,6 +24,7 @@ The payload and the audit name counts, never a phone number: the numbers reach t
 connector worker only for each batch's call.
 """
 
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from math import ceil
@@ -34,6 +35,8 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.budget import exposure as budget_exposure
+from mos.budget import ledger
 from mos.connectors.sdk import Account, Connector, WhatsAppBusinessRead, WhatsAppConnector
 from mos.connectors.whatsapp_cloud import rates
 from mos.contacts import service as contacts
@@ -71,6 +74,13 @@ MAX_NAME: Final = 200
 # template sets less, and charges it when delivered.
 DELIVERY_DAYS: Final = 30
 NO_RATE: Final = "no WhatsApp rate is known for the number's country"
+
+
+# Contacts held out of broadcasts for now (W2-2): the brand's community module answers with
+# those whose message that may ask to stop still waits for a person
+# (``mos.community.whatsapp.waiting_stops``). Passed in by the callers above this module.
+Held = Callable[[AsyncSession, UUID, Sequence[UUID]], Awaitable[set[UUID]]]
+HELD_FOR_STOP: Final = "wrote a message that may ask to stop, which still waits for a person"
 
 
 @dataclass(frozen=True)
@@ -341,6 +351,51 @@ async def preflight(
     return await plan(session, ctx, row, await _connected(session, row), credentials)
 
 
+def _spend(found: Plan) -> dict[str, Any]:
+    """The most it can cost, as the gateway reads a spend (``mos.budget.exposure``)."""
+    return {
+        "currency": found.business.currency,
+        "first_day": found.first_day.isoformat(),
+        "last_day": found.reserved_until.isoformat(),
+        "time_zone": "UTC",
+        "total_minor": found.most_minor,
+    }
+
+
+async def budget_covers(session: AsyncSession, row: WhatsAppBroadcast, found: Plan) -> bool | None:
+    """Whether an active budget in the account's currency covers the days it would be
+    charged on, so the draft can warn before the gateway refuses it; None with nothing to
+    send. Only a hint: the gateway decides when it is sent."""
+    if found.most_minor is None:
+        return None
+    template = await _same_template(session, row)
+    budgets = await ledger.enclosing(
+        session,
+        brand_id=row.brand_id,
+        channel=CHANNEL,
+        campaign_id=await _planning_campaign(session, template),
+        exposure=budget_exposure.parse({"spend": _spend(found)}),
+        lock=False,
+    )
+    return bool(budgets)
+
+
+def refusal_text(reasons: list[dict[str, str]], currency: str) -> str:
+    """Why the controls refused a send, in sentences a person reads."""
+    said: list[str] = []
+    for r in reasons:
+        if r.get("code") == "no_budget":
+            said.append(
+                f"No budget in {currency} covers it yet. Make one on the Budgets page, then"
+                " send it again."
+            )
+            continue
+        text = str(r.get("message") or "").strip().rstrip(".")
+        if text:
+            said.append(f"{text[0].upper()}{text[1:]}.")
+    return " ".join(said) or "Your controls did not allow this send."
+
+
 async def request_send(
     session: AsyncSession,
     ctx: OrgContext,
@@ -348,10 +403,12 @@ async def request_send(
     broadcast_id: UUID,
     idempotency_key: str,
     credentials: CredentialAccess | None = None,
+    held: Held | None = None,
 ) -> Requested:
     """Choose the recipients, reserve the most it can cost and ask the gateway once for the
     whole broadcast; the WhatsAppBroadcast workflow sends it. The same key for the same
-    broadcast returns it again."""
+    broadcast returns it again. With ``held``, the request says how many recipients are held
+    out for now (``held_for_stop``), so the approval warns; each batch skips them while held."""
     user = person(ctx)
     existing = await session.scalar(
         select(WhatsAppBroadcast).where(WhatsAppBroadcast.idempotency_key == idempotency_key)
@@ -377,13 +434,8 @@ async def request_send(
         raise ProblemError(
             422, "too_many_recipients", f"a broadcast goes to at most {MAX_RECIPIENTS} contacts"
         )
-    spend = {
-        "currency": found.business.currency,
-        "first_day": found.first_day.isoformat(),
-        "last_day": found.reserved_until.isoformat(),
-        "time_zone": "UTC",
-        "total_minor": found.most_minor,
-    }
+    spend = _spend(found)
+    waiting = len(await held(session, brand_id, found.recipients)) if held is not None else 0
     target: dict[str, Any] = {
         "whatsapp_broadcast_id": str(row.id),
         "integration_account_id": str(account.id),
@@ -399,7 +451,9 @@ async def request_send(
             brand_id=brand_id,
             action_type=ACTION,
             department=DEPARTMENT,
-            idempotency_key=f"whatsapp-broadcast:{row.id}",
+            # Per press: a send the controls refused may be asked again once they allow it.
+            # The draft is locked and leaves draft once allowed, so it is asked at most once.
+            idempotency_key=f"whatsapp-broadcast:{row.id}:{idempotency_key}"[:200],
             payload={
                 "whatsapp_broadcast_id": str(row.id),
                 "template_name": row.template_name,
@@ -409,6 +463,7 @@ async def request_send(
                 "audience_tags": list(row.audience_tags),
                 "send_until": found.send_until.isoformat(),
                 "spend": spend,
+                **({"held_for_stop": waiting} if waiting else {}),
             },
             channel=CHANNEL,
             target_ref=target,
@@ -418,6 +473,17 @@ async def request_send(
     )
     asked = submitted.request
     now = datetime.now(UTC)
+    if asked.decision == "deny" and row.contact_ids is None:
+        # Refused, nothing is held and nobody chosen: it stays a draft with the reason, and
+        # can be sent once the controls allow it (a budget made, say). A send another module
+        # planned for named people (booking follow-ups) fails instead, below: nobody would
+        # press Send on it again.
+        row.action_request_id = asked.id
+        row.reason = refusal_text(list(asked.reasons), found.business.currency)[:1000]
+        await session.flush()
+        await event(session, ctx, row, "whatsapp.broadcast.refused")
+        return Requested(row, created=True)
+    row.reason = None
     row.requested_by = user
     row.requested_at = now
     row.idempotency_key = idempotency_key
@@ -430,9 +496,8 @@ async def request_send(
     row.messaging_limit = found.business.messaging_limit
     row.platform_limit = found.business.platform_limit[:30] or None
     if asked.decision == "deny":
-        reasons = "; ".join(str(r.get("message")) for r in asked.reasons)
         row.status = "failed"
-        row.reason = f"Your controls stopped it: {reasons}"[:1000]
+        row.reason = refusal_text(list(asked.reasons), found.business.currency)[:1000]
         row.finished_at = now
         await session.flush()
         await event(session, ctx, row, "whatsapp.broadcast.failed")

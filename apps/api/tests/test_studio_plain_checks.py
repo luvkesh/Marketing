@@ -80,7 +80,7 @@ def test_findings_quote_the_statement_and_name_days_as_people_write_them() -> No
     rules = [
         f["rule"] for c in licences.checks for f in c["findings"] if c["check"] == "licences_valid"
     ]
-    assert rules == ["Licence expired before the day it goes out (31 Dec 2026)"]
+    assert rules == ["The right to use it ends before the day it goes out (31 Dec 2026)"]
 
 
 def test_a_failed_review_that_named_nothing_says_why() -> None:

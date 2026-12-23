@@ -1,14 +1,13 @@
 import { Badge, Button, Card, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { SELF_APPROVED_LABEL } from "@/lib/approvals";
-import { auditActionLabel, auditChange, auditPerson } from "@/lib/audit-log";
+import { auditActionLabel, auditActor, auditChange, auditPerson } from "@/lib/audit-log";
 import { brandTimeZone } from "@/lib/brand-time";
 import { whoCan } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
-const ACTOR_LABEL: Record<string, string> = { agent: "AI", system: "The app", platform: "Platform team" };
 
 export default async function AuditLog({
   params,
@@ -33,11 +32,11 @@ export default async function AuditLog({
     return (
       <>
         <PageHeader title="Activity history" />
-        <InlineAlert tone="info" title={`${whoCan("audit.read")} see the activity history.`} />
+        <InlineAlert tone="info" title={`${whoCan("audit.read", { roles: await ownRoles(client, org) })} see the activity history.`} />
       </>
     );
   }
-  const [page, members, brands, report] = await Promise.all([
+  const [page, members, brands, report, roleList] = await Promise.all([
     Promise.resolve(data(listed)),
     // Every role can read the member list; it turns a person's id into their name.
     client.GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } }).then((r) => (r.data ? r.data : [])),
@@ -46,8 +45,11 @@ export default async function AuditLog({
     verify
       ? client.GET("/api/v1/orgs/{org_id}/audit/verify", { params: { path: { org_id: org } } }).then((r) => data(r))
       : null,
+    // Names the business's own roles in team changes (retired ones too).
+    client.GET("/api/v1/orgs/{org_id}/roles", { params: { path: { org_id: org } } }).then((r) => r.data ?? null),
   ]);
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
+  const roleName = (id: string) => roleList?.custom.find((r) => r.id === id)?.name;
   return (
     <>
       <PageHeader
@@ -99,10 +101,10 @@ export default async function AuditLog({
                     {e.actor_type === "user" ? (
                       auditPerson(e.actor_id, members)
                     ) : (
-                      <Badge tone="info">{ACTOR_LABEL[e.actor_type] ?? "The app"}</Badge>
+                      <Badge tone="info">{auditActor(e.actor_type)}</Badge>
                     )}
                   </td>
-                  <td className="px-4 py-2 text-fg-muted wrap-anywhere">{auditChange(e, members, page.items, brandName)}</td>
+                  <td className="px-4 py-2 text-fg-muted wrap-anywhere">{auditChange(e, members, page.items, brandName, roleName)}</td>
                 </tr>
               ))}
             </tbody>

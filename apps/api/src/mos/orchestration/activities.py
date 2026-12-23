@@ -24,6 +24,7 @@ from mos.audit import service as audit
 from mos.community import replies
 from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
+from mos.community import whatsapp as community_whatsapp
 from mos.competitors import service as competitor_watch
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
@@ -203,6 +204,104 @@ def as_application_error(problem: ProblemError) -> ApplicationError:
     )
 
 
+async def sync_and_keep(
+    maker: async_sessionmaker[AsyncSession],
+    store: ObjectStore,
+    limiter: RateLimiter | None,
+    credentials: CredentialAccess | None,
+    request: SyncRequest,
+) -> SyncReport:
+    """One window of one resource read into measurement, and what it carries kept where it
+    belongs (comments, WhatsApp messages and statuses, reviews, templates…), as the system."""
+    ctx = OrgContext(org_id=request.org_id, actor_type="system", actor_id=None)
+    window = SyncWindow(request.window_start, request.window_end)
+    try:
+        async with tenant_session(ctx, maker) as session:
+            row = await integrations.get_account(session, request.brand_id, request.account_id)
+            outcome = await integrations.sync(
+                session,
+                ctx,
+                store,
+                row,
+                resource=request.resource,
+                window=window,
+                limiter=limiter,
+                credentials=credentials,
+            )
+            if outcome.ingest is not None and outcome.comments:
+                await community.ingest(session, ctx, row, outcome.ingest.run.id, outcome.comments)
+            if outcome.ingest is not None and outcome.whatsapp_messages:
+                await whatsapp_inbox.ingest(
+                    session, ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
+                )
+            if outcome.ingest is not None and outcome.whatsapp_statuses:
+                await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
+            if outcome.ingest is not None and request.resource == SEARCH_QUERY_PAGES:
+                await query_pages.detect_after_sync(
+                    session, ctx, row.brand_id, outcome.ingest.run.data_source_id
+                )
+            if outcome.ingest is not None and request.resource == SEARCH_PAGES:
+                await refreshes.detect_after_sync(
+                    session, ctx, row.brand_id, outcome.ingest.run.data_source_id
+                )
+            if outcome.ingest is not None and request.resource == whatsapp_costs.MESSAGES:
+                # Broadcasts whose last reserved day passed settle to what was charged.
+                await whatsapp_costs.sweep(session, ctx, row.id)
+            if outcome.ingest is not None and outcome.reviews:
+                await reputation.ingest(session, ctx, row, outcome.ingest.run.id, outcome.reviews)
+            if outcome.ingest is not None and request.resource == SEARCH_QUERIES:
+                await trends.detect_after_sync(
+                    session, ctx, row.brand_id, outcome.ingest.run.data_source_id
+                )
+            if outcome.ingest is not None and outcome.email_events:
+                await email_events.ingest(session, ctx, row, outcome.email_events)
+            if outcome.ingest is not None and outcome.whatsapp_templates is not None:
+                await whatsapp_templates.mirror(session, ctx, row, outcome.whatsapp_templates)
+    except ProblemError as problem:
+        raise as_application_error(problem) from None
+    # Committed: the platform may drop what it handed over.
+    await integrations.acknowledged(outcome)
+    # The session committed first, so an expired sign-in is recorded before we fail.
+    if outcome.problem is not None:
+        raise as_application_error(outcome.problem)
+    assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)
+    ingest = outcome.ingest
+    return SyncReport(
+        sync_run_id=ingest.run.id,
+        created=ingest.created,
+        written=ingest.written,
+        unchanged=ingest.unchanged,
+    )
+
+
+async def read_whatsapp_messages(
+    maker: async_sessionmaker[AsyncSession],
+    store: ObjectStore,
+    limiter: RateLimiter | None,
+    credentials: CredentialAccess | None,
+    org_id: UUID,
+    target: tuple[UUID, UUID],
+    what: str,
+) -> None:
+    """The number's customer messages up to now, read just before something goes to its
+    customers, so a STOP sent since the last sync opts its sender out first. A failed read
+    is logged and the caller goes on: consent and suppression are still read at send."""
+    today = datetime.now(UTC).date()
+    request = SyncRequest(
+        org_id=org_id,
+        brand_id=target[0],
+        account_id=target[1],
+        resource=whatsapp_costs.MESSAGES,
+        # From yesterday: a message just after midnight UTC may be dated the day before.
+        window_start=today - timedelta(days=1),
+        window_end=today,
+    )
+    try:
+        await sync_and_keep(maker, store, limiter, credentials, request)
+    except ApplicationError as err:
+        logger.warning("%s: messages not read first (%s)", what, err.type)
+
+
 @dataclass
 class SyncActivities:
     maker: async_sessionmaker[AsyncSession]
@@ -213,69 +312,7 @@ class SyncActivities:
 
     @activity.defn(name="integration_sync")
     async def sync(self, request: SyncRequest) -> SyncReport:
-        ctx = OrgContext(org_id=request.org_id, actor_type="system", actor_id=None)
-        window = SyncWindow(request.window_start, request.window_end)
-        try:
-            async with tenant_session(ctx, self.maker) as session:
-                row = await integrations.get_account(session, request.brand_id, request.account_id)
-                outcome = await integrations.sync(
-                    session,
-                    ctx,
-                    self.store,
-                    row,
-                    resource=request.resource,
-                    window=window,
-                    limiter=self.limiter,
-                    credentials=self.credentials,
-                )
-                if outcome.ingest is not None and outcome.comments:
-                    await community.ingest(
-                        session, ctx, row, outcome.ingest.run.id, outcome.comments
-                    )
-                if outcome.ingest is not None and outcome.whatsapp_messages:
-                    await whatsapp_inbox.ingest(
-                        session, ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
-                    )
-                if outcome.ingest is not None and outcome.whatsapp_statuses:
-                    await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
-                if outcome.ingest is not None and request.resource == SEARCH_QUERY_PAGES:
-                    await query_pages.detect_after_sync(
-                        session, ctx, row.brand_id, outcome.ingest.run.data_source_id
-                    )
-                if outcome.ingest is not None and request.resource == SEARCH_PAGES:
-                    await refreshes.detect_after_sync(
-                        session, ctx, row.brand_id, outcome.ingest.run.data_source_id
-                    )
-                if outcome.ingest is not None and request.resource == whatsapp_costs.MESSAGES:
-                    # Broadcasts whose last reserved day passed settle to what was charged.
-                    await whatsapp_costs.sweep(session, ctx, row.id)
-                if outcome.ingest is not None and outcome.reviews:
-                    await reputation.ingest(
-                        session, ctx, row, outcome.ingest.run.id, outcome.reviews
-                    )
-                if outcome.ingest is not None and request.resource == SEARCH_QUERIES:
-                    await trends.detect_after_sync(
-                        session, ctx, row.brand_id, outcome.ingest.run.data_source_id
-                    )
-                if outcome.ingest is not None and outcome.email_events:
-                    await email_events.ingest(session, ctx, row, outcome.email_events)
-                if outcome.ingest is not None and outcome.whatsapp_templates is not None:
-                    await whatsapp_templates.mirror(session, ctx, row, outcome.whatsapp_templates)
-        except ProblemError as problem:
-            raise as_application_error(problem) from None
-        # Committed: the platform may drop what it handed over.
-        await integrations.acknowledged(outcome)
-        # The session committed first, so an expired sign-in is recorded before we fail.
-        if outcome.problem is not None:
-            raise as_application_error(outcome.problem)
-        assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)
-        ingest = outcome.ingest
-        return SyncReport(
-            sync_run_id=ingest.run.id,
-            created=ingest.created,
-            written=ingest.written,
-            unchanged=ingest.unchanged,
-        )
+        return await sync_and_keep(self.maker, self.store, self.limiter, self.credentials, request)
 
 
 @dataclass
@@ -1579,18 +1616,35 @@ class ReplyCheckActivities:
 
 @dataclass
 class ReplyActivities:
-    """One attempt to send a reply (connectors pool, like publishing)."""
+    """One attempt to send a reply (connectors pool, like publishing). A WhatsApp reply
+    (a person's or the sales assistant's) first reads the number's new customer messages,
+    so a STOP sent since the last sync stops it; the attempt then reads consent again."""
 
     maker: async_sessionmaker[AsyncSession]
     store: ObjectStore
     limiter: RateLimiter | None
     tokens: TokenConfig | None
+    # Opens the account's sign-in to read its customers' messages first (platforms that
+    # need one).
+    credentials: CredentialAccess | None = None
 
     @activity.defn(name="reply_attempt")
     async def attempt(self, org_id: UUID, reply_id: UUID) -> ReplyState:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            target = await replies.account_to_read(session, reply_id)
+        if target is not None:
+            await read_whatsapp_messages(
+                self.maker,
+                self.store,
+                self.limiter,
+                self.credentials,
+                org_id,
+                target,
+                f"reply {reply_id}",
+            )
         async with tenant_session(ctx, self.maker) as session:
             found = await replies.attempt(
                 session, ctx, self.store, self.tokens, reply_id, self.limiter
@@ -1951,13 +2005,40 @@ class WhatsAppBroadcastActivities:
     store: ObjectStore
     limiter: RateLimiter | None
     tokens: TokenConfig | None
+    # Opens the account's sign-in to read its customers' messages first (platforms that
+    # need one).
+    credentials: CredentialAccess | None = None
+
+    async def _read_messages(self, org_id: UUID, broadcast_id: UUID) -> None:
+        """Customers' messages up to now, so a STOP sent since the last sync opts its sender
+        out before the batch is claimed (consent is read again at claim and at send)."""
+        async with tenant_session(_system(org_id), self.maker) as session:
+            target = await whatsapp_broadcasting.account_to_read(session, broadcast_id)
+        if target is None:
+            return
+        await read_whatsapp_messages(
+            self.maker,
+            self.store,
+            self.limiter,
+            self.credentials,
+            org_id,
+            target,
+            f"broadcast {broadcast_id}",
+        )
 
     @activity.defn(name="whatsapp_broadcast_batch")
     async def batch(self, org_id: UUID, broadcast_id: UUID) -> ChangeState:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        await self._read_messages(org_id, broadcast_id)
         found = await whatsapp_broadcasting.attempt(
-            self.maker, _system(org_id), self.store, self.tokens, broadcast_id, self.limiter
+            self.maker,
+            _system(org_id),
+            self.store,
+            self.tokens,
+            broadcast_id,
+            self.limiter,
+            held=community_whatsapp.waiting_stops,
         )
         return _broadcast_state(found)
 
@@ -2078,6 +2159,8 @@ class SpendCheckActivities:
             done = await spend_checks.check(
                 session, ctx, integration_account_id, sync_run_id=sync_run_id
             )
+            # After each read of the account: its campaigns past their last day end.
+            await ad_launch.end_past(session, ctx, integration_account_id)
         return SpendCheckReport(days=done.days, alerted=done.alerted)
 
     @activity.defn(name="budget_stop_check")

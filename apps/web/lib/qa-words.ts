@@ -131,9 +131,33 @@ export const FAILED_NOTE = "It did not pass the checks. A new version is being w
 export const FIX_NOTE = "Sent to the AI writer to fix what the checks found";
 const FIX_NOTES = new Set([FIX_NOTE, "Fixing what the QA team found"]);
 
+/** The note the AI writer's loop gives a version it sends back to its writer
+ * (mos.creative.production, adaptation_production): the checks' problems after this prefix. */
+const REVISE_PREFIX = "Revise: ";
+
 /** The label of a version's decision note: only a person's note is a reviewer's note. */
 export function decisionNoteLabel(note: string): string {
   if (note === FAILED_NOTE) return "Why it was replaced";
   if (FIX_NOTES.has(note)) return "Why it went back to draft";
+  if (note.startsWith(REVISE_PREFIX)) return "What the checks asked to change";
   return "Reviewer's note";
+}
+
+/** The words of a decision note as shown after its label: without the writer loop's prefix. */
+export function decisionNoteText(note: string): string {
+  return note.startsWith(REVISE_PREFIX) ? note.slice(REVISE_PREFIX.length) : note;
+}
+
+/**
+ * What a content score means, read with the review's outcome so the two never disagree: a
+ * high score on a review that did not pass (a blocking finding, or the reviewer asked for
+ * changes) is not "Ready to publish", and a low score that let a person's work through is not
+ * "Needs work" next to "Passed".
+ */
+export function scoreWordsFor(check: Pick<Check, "score" | "outcome">): string {
+  const score = check.score ?? 0;
+  if (check.outcome === "failed") return score >= 75 ? "A good score, but it did not pass" : "Needs work";
+  if (score >= 90) return "Ready to publish";
+  if (score >= 75) return "Good, needs polish";
+  return "Could be stronger";
 }

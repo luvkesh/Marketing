@@ -14,10 +14,11 @@ import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
 import { api, data } from "@/lib/api";
 import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
-import { requestExcerpt, waitingTile } from "@/lib/approvals";
+import { requestExcerpt } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts } from "@/lib/home";
+import { coverage, decisionNote, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts, waitingNote } from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
+import { changeKindLabel } from "@/lib/sites";
 import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
 import { targetValue } from "@/lib/objectives";
@@ -28,12 +29,11 @@ import { can, rightsIn } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
-import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
+import { studioWaitingLine } from "@/lib/studio-review";
+import { readWaiting } from "@/lib/waiting";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
-/** Approvals counted here; more reads "99+". */
-const WAITING_LIMIT = 100;
 /** Goals shown on the home page; the rest are one click away. */
 const GOALS_SHOWN = 4;
 const RECENT_SHOWN = 5;
@@ -101,7 +101,7 @@ export default async function BrandHome({
     facts,
     publications,
     accounts,
-    comments,
+    inbox,
     spend,
     stops,
     pauses,
@@ -109,6 +109,7 @@ export default async function BrandHome({
     competitors,
     adAccounts,
     connectors,
+    pausedCampaigns,
   ] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r)),
     // Only the organization is needed for the page. Every other read feeds one card, which says
@@ -122,7 +123,12 @@ export default async function BrandHome({
     soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", path).then((r) => data(r))),
     soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", path).then((r) => data(r))),
     soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r))),
-    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", path).then((r) => data(r))),
+    // What waits in the Inbox: comments, WhatsApp messages, reviews and threads.
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inbox", { params: { ...path.params, query: { limit: 1 } } })
+        .then((r) => data(r).counts),
+    ),
     soft(
       client
         .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", {
@@ -142,28 +148,23 @@ export default async function BrandHome({
     soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r))),
     soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", path).then((r) => data(r))),
     soft(client.GET("/api/v1/orgs/{org_id}/connectors", orgPath).then((r) => data(r))),
+    // Paused campaigns, to say which a hard budget no longer holds (they resume only by a decision).
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", {
+        params: { ...path.params, query: { status: "paused", limit: 200 } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
   const profile = profileRead?.value ?? null;
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const studio = <S extends "in_review" | "in_qa">(status: S) => ({
-    params: { ...path.params, query: { status, limit: STUDIO_WAITING_LIMIT } },
-  });
-  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations] = await Promise.all([
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
-        params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
-      })
-      .then((r) => r.data ?? null)
-      .catch(() => null),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", path)
-      .then((r) => r.data ?? null)
-      .catch(() => null),
+  const [recent, team, siteReads, scan, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests", {
-        params: { ...path.params, query: { limit: 20 } },
+        // The AI's own requests, filtered on the server: people's requests never push them out (r1-N1).
+        params: { ...path.params, query: { requester_type: "agent", limit: RECENT_SHOWN } },
       })
-      .then((r) => (r.data ? r.data.filter((a) => a.requester_type === "agent").slice(0, RECENT_SHOWN) : null))
+      .then((r) => r.data ?? null)
       .catch(() => null),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents", { params: { ...path.params, query: { days: 7 } } })
@@ -182,31 +183,31 @@ export default async function BrandHome({
       .GET("/api/v1/me")
       .then((r) => r.data ?? null)
       .catch(() => null),
-    // Studio drafts that wait for this person's review (lib/studio-review.ts).
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", studio("in_review"))
-      .then((r) => r.data ?? null)
-      .catch(() => null),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", studio("in_qa"))
-      .then((r) => r.data ?? null)
-      .catch(() => null),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
-      .then((r) => r.data ?? null)
-      .catch(() => null),
   ]);
+  const rights = me ? rightsIn(me, org) : new Set<string>();
+  // What waits for this person, counted as the top bar counts it (lib/waiting.ts): requests
+  // they may decide, statements, Studio and planning work, posts by hand and website changes.
+  const forYou = me ? await readWaiting(client, org, brand, me, rights, { informOthers: true, publications: publications ?? null }).catch(() => null) : null;
+  const waiting = forYou ? forYou.approvals : null;
+  const drafts = forYou ? forYou.drafts : null;
+  const pending = forYou?.counts ?? waitingCounts(null, null, null, null);
+  // Changing the business's details, pausing and having the website read are offered only
+  // to those who may (the API refuses the others).
+  const maySetUp = can(rights, "company.write");
+  const mayPause = can(rights, "governance.manage");
+  const mayReadSite = can(rights, "brand.site_read");
   const lastRead = siteReads[0] ?? null;
   const site = scanState(lastRead, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
   const retry = lastRead ? retryWebsite(profile?.content.website, lastRead.domain) : null;
 
-  const attention = attentionItems(publications ?? [], accounts ?? [], base, comments ?? undefined, spend ?? [], stops ?? []);
+  const resumable = pausedCampaigns.filter((c) => c.budget_stop === "lifted").length;
+  const attention = attentionItems(publications ?? [], accounts ?? [], base, inbox ?? undefined, spend ?? [], stops ?? [], resumable);
   const unread = unreadLine(
     unreadChecks({
       "your posts": publications,
       "your connected accounts": accounts,
-      "comments waiting for a reply": comments,
+      "what waits in the Inbox": inbox,
       "ad spend": spend,
       "your budgets": stops,
     }),
@@ -217,10 +218,14 @@ export default async function BrandHome({
     profileRead && objectives && competitors && adAccounts && accounts
       ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }))
       : null;
-  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
-  // A request of one's own waits for someone else, unless one may approve it oneself (ADR-030).
-  const tile = waiting && me ? waitingTile(waiting, can(rightsIn(me, org), "approvals.decide"), me.id) : null;
-  const pending = waitingCounts(tile ? tile.shown : waiting, claims, drafts);
+  // Someone who may decide nothing sees what waits for an approver, not "for you"; one's own
+  // requests and website changes wait for someone else, unless one may approve them oneself (ADR-030).
+  const tile = forYou ? { label: forYou.decides ? "Waiting for you" : "Waiting for approval", others: forYou.others } : null;
+  const reviews = forYou?.reviews ?? { forYou: [], yours: 0, toFix: [] };
+  const othersWait = tile?.others ?? 0;
+  const fixFirst = reviews.toFix[0];
+  const inboxAll = inbox?.all ?? 0;
+  const inboxPerson = inbox?.needs_person ?? 0;
   const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
   const things =
     profileRead && guidelinesRead && objectives && weightsRead && documents && facts
@@ -277,7 +282,7 @@ export default async function BrandHome({
     <>
       <PageHeader
         title="Home"
-        description={setup ? setupSummary(setup) : "Here's what needs you today, and how your marketing is doing."}
+        description={setup ? setupSummary(setup, (recent?.length ?? 0) > 0) : "Here's what needs you today, and how your marketing is doing."}
       />
       <div className="flex flex-col gap-6">
         {pauses?.global_pause ? (
@@ -286,7 +291,7 @@ export default async function BrandHome({
           </InlineAlert>
         ) : null}
 
-        {setup && !setup.started ? (
+        {setup && !setup.started && maySetUp ? (
           <Card
             role="region"
             aria-label="Get started"
@@ -315,7 +320,7 @@ export default async function BrandHome({
             label={tile?.label ?? "Waiting for you"}
             art="inbox"
             footer={
-              pending.total > 0 && !pending.approvals && !pending.drafts ? (
+              pending.total > 0 && !pending.approvals && !pending.drafts && !pending.changes ? (
                 <More href={`${base}/claims`}>Review statements</More>
               ) : pending.drafts && !pending.approvals ? (
                 <More href={`${base}/approvals`}>See what waits for you</More>
@@ -324,27 +329,53 @@ export default async function BrandHome({
               )
             }
           >
-            {pending.total === 0 && (waiting === null || claims === null || drafts === null) ? (
+            {pending.total === 0 &&
+            (pending.approvals === null || pending.statements === null || pending.drafts === null || pending.changes === null) ? (
               <p className="text-sm text-fg-muted">What is waiting for you could not be read just now.</p>
             ) : pending.total === 0 ? (
-              <p className="flex items-center gap-2 text-sm">
-                <CircleCheck aria-hidden="true" className="size-4 text-success" />
-                All clear. Nothing needs you right now.
-              </p>
+              <>
+                {inboxAll === 0 ? (
+                  <p className="flex items-center gap-2 text-sm">
+                    <CircleCheck aria-hidden="true" className="size-4 text-success" />
+                    All clear. Nothing needs you right now.
+                  </p>
+                ) : (
+                  <p className="text-sm">Nothing waits for your approval.</p>
+                )}
+                {othersWait > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    {othersWait === 1 ? "1 request of yours waits" : `${othersWait} requests of yours wait`} for someone
+                    else on your team.
+                  </p>
+                ) : null}
+              </>
             ) : (
               <>
                 <p className="text-3xl font-semibold tabular-nums">
-                  {(waiting?.length ?? 0) >= WAITING_LIMIT ? `${WAITING_LIMIT - 1 + (pending.statements ?? 0) + (pending.drafts ?? 0)}+` : pending.total}
+                  {forYou?.full ? `${pending.total}+` : pending.total}
                 </p>
-                <p className="text-[13px] text-fg-muted">{pending.total === 1 ? "thing waits" : "things wait"} for a person</p>
+                <p className="text-[13px] text-fg-muted">
+                  {pending.changes ? waitingNote(pending.total, pending.changes) : pending.total === 1 ? "thing waits" : "things wait"}
+                  {pending.changes ? "" : " for a person"}
+                </p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
-                  {(tile?.shown ?? waiting ?? []).slice(0, 3).map((a) => {
+                  {reviews.forYou.slice(0, 3).map((r) => (
+                    <li key={r.change.id} className="truncate">
+                      <Link className="hover:underline" href={`${base}/website/${r.site.id}/changes/${r.change.id}`}>
+                        {changeKindLabel(r.change)} of {r.change.path}
+                        <span className="text-fg-muted"> ({r.site.name})</span>
+                      </Link>
+                    </li>
+                  ))}
+                  {(waiting ?? []).slice(0, 3).map((a) => {
                     // Its first words, so three "Publish content" requests can be told apart.
                     const words = requestExcerpt(a.action_request.payload, 32);
                     return (
                       <li key={a.id} className="truncate">
-                        {actionName(a.action_request.action_type)}
-                        {words ? <span className="text-fg-muted">: “{words}”</span> : null}
+                        <Link className="hover:underline" href={`${base}/approvals/${a.id}`}>
+                          {actionName(a.action_request.action_type)}
+                          {words ? <span className="text-fg-muted">: “{words}”</span> : null}
+                        </Link>
                       </li>
                     );
                   })}
@@ -358,7 +389,7 @@ export default async function BrandHome({
                   {moreDrafts > 0 ? (
                     <li>
                       <Link className="text-accent hover:underline" href={`${base}/approvals`}>
-                        {`${moreDrafts} more Studio ${moreDrafts === 1 ? "draft" : "drafts"} waiting for your review`}
+                        {`${moreDrafts} more waiting for you`}
                       </Link>
                     </li>
                   ) : null}
@@ -372,19 +403,37 @@ export default async function BrandHome({
                     </li>
                   ) : null}
                 </ul>
-                {tile && tile.others > 0 ? (
+                {othersWait > 0 ? (
                   <p className="mt-1 text-[13px] text-fg-muted">
-                    And {tile.others} of yours {tile.others === 1 ? "waits" : "wait"} for someone else.
+                    And {othersWait} of yours {othersWait === 1 ? "waits" : "wait"} for someone else.
                   </p>
                 ) : null}
               </>
             )}
+            {fixFirst ? (
+              <p className="mt-2 text-[13px]">
+                <Link className="text-accent hover:underline" href={`${base}/website/${fixFirst.site.id}/changes/${fixFirst.change.id}`}>
+                  {reviews.toFix.length === 1
+                    ? "1 website change of yours failed its checks"
+                    : `${reviews.toFix.length} website changes of yours failed their checks`}
+                </Link>
+                : edit and check again, then it waits for a reviewer.
+              </p>
+            ) : null}
+            {inboxAll > 0 ? (
+              <p className="mt-2 text-[13px]">
+                <Link className="text-accent hover:underline" href={`${base}/inbox`}>
+                  {inboxAll} waiting in the Inbox
+                  {inboxPerson ? `, ${inboxPerson} ${inboxPerson === 1 ? "needs" : "need"} a person` : ""}
+                </Link>
+              </p>
+            ) : null}
           </Tile>
           <Tile
             region="AI status"
             label="AI status"
             art="bot"
-            footer={<More href={`${base}/pauses`}>{running ? "Pause the AI" : "See what is paused"}</More>}
+            footer={<More href={`${base}/pauses`}>{running && mayPause ? "Pause the AI" : "See what is paused"}</More>}
           >
             <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
             <p className="mt-2 text-[13px] text-fg-muted">
@@ -411,7 +460,7 @@ export default async function BrandHome({
             footer={
               setup === null ? (
                 <More href={`${base}/setup`}>Open setup</More>
-              ) : setup.left === 0 ? (
+              ) : setup.left === 0 || !maySetUp ? (
                 <More href={`${base}/setup?step=done`}>See your setup</More>
               ) : (
                 <More href={`${base}/setup`}>{!setup.started ? "Start the guided setup" : "Continue the guided setup"}</More>
@@ -448,7 +497,9 @@ export default async function BrandHome({
         <Card role="region" aria-label="Your website" className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm">
             <h2 className="font-medium">Your website</h2>
-            {site === "none" ? (
+            {site === "none" && !maySetUp ? (
+              <p className="text-fg-muted">Your website has not been read yet.</p>
+            ) : site === "none" ? (
               <p className="text-fg-muted">Read your website to fill in your colours, fonts, logo and products in one go.</p>
             ) : site === "reading" ? (
               <p className="text-fg-muted">Reading {lastRead?.domain}…</p>
@@ -469,7 +520,9 @@ export default async function BrandHome({
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {site === "reading" ? <PollRefresh seconds={10} /> : null}
-            {site === "failed" && retry ? (
+            {!mayReadSite && (site === "failed" || (scan && site !== "reading")) ? (
+              <span className="text-[13px] text-fg-muted">Your Super Admin can have it read again.</span>
+            ) : site === "failed" && retry ? (
               <ActionForm
                 action={readWebsite.bind(null, org, brand, `${base}/home`)}
                 submitLabel={retry.changed ? `Read ${domainOf(retry.website) ?? retry.website}` : "Try again"}
@@ -483,15 +536,17 @@ export default async function BrandHome({
             ) : scan && site !== "reading" ? (
               <RefreshWebsite org={org} brand={brand} back={`${base}/home`} domain={scan.domain} />
             ) : null}
-            <More href={`${base}/setup?step=website`}>
-              {site === "none"
-                ? "Read my website"
-                : site === "reading"
-                  ? "See progress"
-                  : site === "failed" || site === "unreadable"
-                    ? "Use a different address"
-                    : "See what we found"}
-            </More>
+            {maySetUp ? (
+              <More href={`${base}/setup?step=website`}>
+                {site === "none"
+                  ? "Read my website"
+                  : site === "reading"
+                    ? "See progress"
+                    : site === "failed" || site === "unreadable"
+                      ? "Use a different address"
+                      : "See what we found"}
+              </More>
+            ) : null}
           </div>
         </Card>
 
@@ -650,13 +705,13 @@ export default async function BrandHome({
                 {recent === null ? (
                   <p className="text-sm text-fg-muted">The AI&apos;s recent requests could not be read just now.</p>
                 ) : recent.length === 0 ? (
-                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title="Your AI team hasn't asked to do anything yet">
+                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title={runs > 0 ? "Your AI team hasn't asked to post, send or spend yet" : "Your AI team hasn't asked to do anything yet"}>
                     When it wants to post, reply, send or change ads, you see it here with what your controls decided.
                   </EmptyState>
                 ) : (
                   <ul className="flex flex-col divide-y divide-border text-sm">
                     {recent.map((r) => {
-                      const decided = decisionOf(r.decision);
+                      const decided = decisionOf(r.decision, r.reasons);
                       return (
                         <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
                           <div className="min-w-0">
@@ -665,8 +720,8 @@ export default async function BrandHome({
                               {requesterLabel(r.requester_type, r.requester_ref)}
                               {r.channel ? ` · ${r.channel}` : ""} · {when(r.created_at)}
                             </p>
-                            {r.decision === "deny" && r.reasons[0] ? (
-                              <p className="text-[13px] text-fg-muted">{r.reasons[0].message}</p>
+                            {r.decision === "deny" && decisionNote(r.reasons) ? (
+                              <p className="text-[13px] text-fg-muted">{decisionNote(r.reasons)}</p>
                             ) : null}
                           </div>
                           <Badge tone={decided.tone}>{decided.label}</Badge>

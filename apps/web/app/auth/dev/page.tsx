@@ -1,5 +1,6 @@
-import { Badge, Button, Field, Input } from "@mos/ui";
+import { Badge, Button, buttonVariants, Field, Input } from "@mos/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { WelcomeFrame } from "@/components/brand-mark";
@@ -74,6 +75,11 @@ export default async function DevSignIn({
           ) : null}
           <Button type="submit" size="lg" className="w-full">{stepUp && !admin ? "Confirm" : "Sign in"}</Button>
         </DevSignInForm>
+        {stepUp && !admin ? (
+          <Link href={returnPath} className={buttonVariants({ variant: "ghost", size: "sm", className: "mt-3 w-full" })}>
+            Cancel and go back
+          </Link>
+        ) : null}
       </div>
     </WelcomeFrame>
   );

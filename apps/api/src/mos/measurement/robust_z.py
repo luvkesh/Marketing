@@ -14,7 +14,10 @@ A deterministic, versioned method (P8 ground rules: statistics are code, never a
   scaled by 1.2533 is used instead; when both are zero the baseline is constant and no
   score exists, so the check is ``unavailable``.
 - A score beyond 3.5 either way is unusual (Iglewicz and Hoaglin's recommended cut-off).
-  The expected range is the median plus or minus 3.5 scaled deviations.
+  The expected range is the median plus or minus 3.5 scaled deviations; for a KPI that is
+  never negative (a cost, a count, a rate) its low end stops at the ``floor`` (zero), so a
+  cost is never "usually -0.45". The floor only trims the range shown: the score is not
+  changed by it.
 
 All arithmetic is on ``Decimal``. An anomaly is observational: two things seen together,
 never a cause.
@@ -99,9 +102,16 @@ def _present(history: Mapping[date, Decimal | None], days: list[date]) -> list[D
     return out
 
 
-def check(history: Mapping[date, Decimal | None], day: date, value: Decimal | None) -> Check:
+def check(
+    history: Mapping[date, Decimal | None],
+    day: date,
+    value: Decimal | None,
+    *,
+    floor: Decimal | None = None,
+) -> Check:
     """Score ``value`` on ``day`` against the days before it in ``history`` (days after it
-    are ignored). ``None`` means no value, never zero."""
+    are ignored). ``None`` means no value, never zero. ``floor`` is the lowest value the KPI
+    can take (zero for one that is never negative), or ``None`` when it has none."""
     if value is None:
         return Check(day, "unavailable", reason=f"no value for {day}")
     before = {d: v for d, v in history.items() if d < day}
@@ -148,7 +158,7 @@ def check(history: Mapping[date, Decimal | None], day: date, value: Decimal | No
         spread=spread,
         spread_kind="mad" if kind == "mad" else "mean_ad",
         score=score,
-        expected_low=m - width,
+        expected_low=m - width if floor is None else max(floor, m - width),
         expected_high=m + width,
         anomaly=unusual,
         direction=("up" if value > m else "down") if unusual else None,

@@ -88,6 +88,7 @@ test("email extras: a test to yourself, two subject lines and a set send time", 
   await shot(writer, "2-test-sent");
 
   // Sent now: each half gets its own subject.
+  await writer.getByLabel(/Yes, email/).check();
   await writer.getByRole("button", { name: "Send campaign" }).click();
   await expect(writer.getByTestId("campaign-status")).toHaveText("Queued");
   const sent = Object.values(sendQueued(writer)) as { status: string }[];
@@ -108,13 +109,18 @@ test("email extras: a test to yourself, two subject lines and a set send time", 
   await writer.waitForURL(/\/email\/[0-9a-f-]+$/);
   const send = writer.getByRole("region", { name: "Send" });
   await send.getByLabel(/Send at/).fill(tomorrowAtTen());
+  await send.getByLabel(/Yes, email/).check();
   await send.getByRole("button", { name: "Send campaign" }).click();
   await expect(writer.getByTestId("campaign-status")).toHaveText("Scheduled");
   await expect(writer.getByText(/^Scheduled for \d+ recipients?\.$/)).toBeVisible();
   await expect(writer.getByTestId("campaign-send-at")).toContainText("10:00");
   // Its time is ahead: nothing goes yet.
   expect(sendQueued(writer)).toEqual({});
-  await expect(writer.getByText("Nothing has gone yet: cancelling stops it before its time.")).toBeVisible();
+  // Cancelling asks first, and says nothing has gone.
+  await writer.getByRole("button", { name: "Cancel campaign" }).click();
+  await expect(
+    writer.getByText("Cancel the campaign? Nothing has gone yet: it stops before its time and can no longer be sent."),
+  ).toBeVisible();
   await shot(writer, "4-scheduled");
   await writer.getByRole("link", { name: "All campaigns" }).click();
   await expect(writer.getByTestId("email-campaigns")).toContainText("Scheduled");

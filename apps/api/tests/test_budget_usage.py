@@ -215,7 +215,8 @@ async def test_money_set_aside_at_launch_is_not_forecast_as_a_daily_rate(
     assert (pace["daily_rate_minor"], pace["runs_out_on"]) == (None, None)
     assert pace["projected_used_minor"] == 60_000
 
-    # A cost of today alone is gone today: only that is carried forward, 1,000 a day.
+    # Money held for a cost of today alone is not spending either: with nothing reported
+    # spent it is counted once, not carried forward as 1,000 a day.
     one_day = spend(first=today, days=1, total=1_000)
     await submit(
         test_db, org, ads(org, "today", one_day, payload={"campaign_ref": "c-2", "spend": one_day})
@@ -223,9 +224,9 @@ async def test_money_set_aside_at_launch_is_not_forecast_as_a_daily_rate(
     pace = (await get(client, org, f"/budgets/{b.id}"))["pace"]
     assert (pace["status"], pace["daily_rate_minor"], pace["runs_out_on"]) == (
         "on_track",
-        1_000,
+        None,
         None,
     )
-    assert pace["projected_used_minor"] == 60_000 + 30_000
+    assert pace["projected_used_minor"] == 60_000 + 1_000
     listed = await get(client, org, f"/budgets?brand_id={org.brand_id}")
     assert listed[0]["pace"] == pace

@@ -42,6 +42,9 @@ class Credited:
     paid_at: datetime
     # The bank's reference number (RRN), when Razorpay gave one.
     rrn: str | None
+    # The payer's email address and phone number (``email``, ``contact``), when given.
+    email: str | None = None
+    contact: str | None = None
 
 
 @dataclass(frozen=True)
@@ -62,6 +65,10 @@ def _entity(payload: Any, key: str) -> dict[str, Any] | None:
 
 def _whole(value: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _text(value: Any) -> str | None:
+    return value.strip() or None if isinstance(value, str) else None
 
 
 def parse(body: bytes) -> Event | None:
@@ -106,5 +113,7 @@ def parse(body: bytes) -> Event | None:
             captured=payment.get("status") == "captured",
             paid_at=paid_at,
             rrn=str(rrn) if isinstance(rrn, str | int) and not isinstance(rrn, bool) else None,
+            email=_text(payment.get("email")),
+            contact=_text(payment.get("contact")),
         ),
     )

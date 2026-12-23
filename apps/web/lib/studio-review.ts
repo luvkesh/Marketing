@@ -30,7 +30,7 @@ export interface StudioLists {
 }
 
 export interface StudioWaitingItem {
-  kind: "brief" | "master" | "adaptation";
+  kind: "brief" | "master" | "adaptation" | "strategy" | "month_kit" | "hand_post";
   id: string;
   /** "Brief", "Main content" or "Channel version". */
   label: string;
@@ -42,10 +42,38 @@ const KIND_LABEL: Record<StudioWaitingItem["kind"], string> = {
   brief: "Brief",
   master: "Main content",
   adaptation: "Channel version",
+  strategy: "Strategy",
+  month_kit: "Month plan",
+  hand_post: "Post by hand",
 };
+
+/** A strategy or month plan waiting for this person's yes (the API's `/waiting-decisions`,
+ * which already applies who may decide: never its own creator, ADR-030 aside). The Studio
+ * kinds come from the Studio lists above, so they are not taken twice. */
+export function planningWaiting(
+  rows: readonly { kind: string; id: string; title?: string | null; month?: string | null; you_may_decide: boolean }[] | null,
+  base: string,
+): StudioWaitingItem[] {
+  return (rows ?? [])
+    .filter((r) => r.you_may_decide && (r.kind === "strategy" || r.kind === "month_kit"))
+    .map((r) => {
+      const kind = r.kind as "strategy" | "month_kit";
+      const month = r.month
+        ? new Date(`${r.month}T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })
+        : "";
+      return {
+        kind,
+        id: r.id,
+        label: KIND_LABEL[kind],
+        title: kind === "month_kit" ? month || "This month" : r.title || "Your strategy",
+        href: kind === "strategy" ? `${base}/strategy#strategy-${r.id}` : `${base}/calendar/month-plan/${r.id}`,
+      };
+    });
+}
 
 /** "Brief: Monsoon hills — waiting for your review". */
 export function studioWaitingLine(item: StudioWaitingItem): string {
+  if (item.kind === "hand_post") return `${item.label}: ${item.title} — waiting for you to post it`;
   return `${item.label}: ${item.title} — waiting for your review`;
 }
 
@@ -78,4 +106,23 @@ export function studioWaiting(lists: StudioLists, me: string, rights: Rights, ba
       .filter((a) => mayDecide(a, "in_qa", a.author_user_id))
       .map((a) => item("adaptation", a.id, placement(a), "adaptations")),
   ];
+}
+
+/** Posts that wait for a person to put them up by hand, for someone who may post them
+ * (`actions.execute`): Home must not say "All clear" while one waits (first-day hunt). */
+export function handPostsWaiting(
+  publications: readonly { id: string; status: string; channel: string; format: string }[] | null,
+  rights: Rights,
+  base: string,
+): StudioWaitingItem[] {
+  if (!can(rights, "actions.execute")) return [];
+  return (publications ?? [])
+    .filter((p) => p.status === "awaiting_person")
+    .map((p) => ({
+      kind: "hand_post" as const,
+      id: p.id,
+      label: KIND_LABEL.hand_post,
+      title: placement(p),
+      href: `${base}/studio/publishing`,
+    }));
 }

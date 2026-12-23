@@ -4,20 +4,20 @@ import type { Metadata } from "next";
 import { CopyField } from "@/components/copy-field";
 import { formatMinor } from "@/lib/money";
 import { readPayPage, readPayQr } from "@/lib/pay-page";
+import { payPageMetadata } from "@/lib/payment-links";
 
 import { CountOpen } from "./count-open";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Pay by UPI",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  return payPageMetadata(await readPayPage(token));
+}
 
 function Frame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="mx-auto my-12 max-w-md px-4">
+    <main className="mx-auto max-w-md px-4 py-12">
       <Card className="flex flex-col gap-4">
         <h1 className="text-lg font-semibold">{title}</h1>
         {children}
@@ -46,9 +46,9 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
   }
   if (!found.active) {
     return (
-      <Frame title={found.brand}>
+      <Frame title={found.payee_name}>
         <InlineAlert tone="warning" title="This payment link is closed">
-          {found.brand} no longer takes payments through this link. Ask them for a new one.
+          {found.payee_name} no longer takes payments through this link. Ask them for a new one.
         </InlineAlert>
       </Frame>
     );
@@ -57,7 +57,9 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
   return (
     <Frame title={`Pay ${found.payee_name}`}>
       <CountOpen token={token} />
-      <p className="text-sm text-fg-muted">{found.brand}</p>
+      {found.brand.trim().toLowerCase() !== found.payee_name.trim().toLowerCase() ? (
+        <p className="text-sm text-fg-muted">{found.brand}</p>
+      ) : null}
       <p className="text-3xl font-semibold tabular-nums" data-testid="pay-amount">
         {found.amount_minor === null ? "Enter the amount in your UPI app" : formatMinor(found.amount_minor, found.currency)}
       </p>
@@ -77,7 +79,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
           data-testid="pay-qr"
         />
       ) : null}
-      <CopyField label="Or pay to this UPI ID" value={found.upi_id} hint={`Add ${found.code} in the note so ${found.brand} can find your payment.`} />
+      <CopyField label="Or pay to this UPI ID" value={found.upi_id} hint={`Add ${found.code} in the note so ${found.payee_name} can find your payment.`} />
       <p className="text-[13px] text-fg-muted">
         You pay {found.payee_name} directly from your own UPI app. This page takes no money and asks for no details. Check the
         name in your UPI app before you pay.

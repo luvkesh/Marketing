@@ -148,14 +148,14 @@ chapters:
           - { do: type, target: { label: Avoid (optional) }, text: "text, logos, people" }
           - { do: click, target: { role: button, name: Generate, exact: true } }
           - { do: wait, target: { text: 'Made "Balcony chai at dawn".', exact: false } }
-          # A stack without provider keys signs its pictures "fake (fake-image-1), not for
-          # publication", beside an "OK to use" badge. The page's own form records what it is.
+          # A stack without provider keys makes practice pictures. The page's own form records
+          # what made this one, in the words the film uses.
           - { do: goto, route: /assets }
           - { do: click, target: { role: link, name: Balcony chai at dawn } }
           - { do: click, target: { text: Record the right to use, exact: true } }
           - { do: select, target: { label: How you have the right }, option: Made with AI }
-          - { do: type, target: { label: Who gave the right }, text: "A practice picture maker" }
-          - { do: type, target: { label: Terms, exact: true }, text: "Demo picture for this lesson" }
+          - { do: type, target: { label: Which AI made it }, text: "A practice picture maker" }
+          - { do: type, target: { label: "The AI service's terms (optional)" }, text: "Demo picture for this lesson" }
           - { do: click, target: { role: button, name: Save right to use } }
           - { do: wait, target: { text: A practice picture maker, exact: true } }
         caption: { en: "Create › Media library", hi: "Create › Media library" }
@@ -163,16 +163,16 @@ chapters:
           - en: In AutoGrow X, open the Media library. These two pictures were each made from a paragraph of words. Demo pictures from a practice picture maker, on the real page.
             hi: AutoGrow X में Media library खोलिए। ये दोनों तस्वीरें शब्दों के एक-एक पैराग्राफ़ से बनी हैं। ये डेमो तस्वीरें हैं, अभ्यास वाले पिक्चर मेकर की बनाई, असली पेज पर।
             speak: { hi: "ऑटोग्रो एक्स में मीडिया लाइब्रेरी खोलिए। ये दोनों तस्वीरें शब्दों के एक-एक पैराग्राफ़ से बनी हैं। ये डेमो तस्वीरें हैं, अभ्यास वाले पिक्चर मेकर की बनाई, असली पेज पर।" }
-          - en: And each one carries its badge. OK to use.
+          - en: And each one carries its badge. These are practice files, not for posting. A picture your AI makes for real says, OK to use.
             say_as: { use: verb }
-            hi: और हर तस्वीर पर उसका बैज लगा है। OK to use।
-            speak: { hi: "और हर तस्वीर पर उसका बैज लगा है। ओके टू यूज़।" }
+            hi: और हर तस्वीर पर उसका बैज लगा है। ये अभ्यास वाली फ़ाइलें हैं, पोस्ट करने के लिए नहीं। आपकी AI की असली बनाई तस्वीर पर लिखा होता है, OK to use।
+            speak: { hi: "और हर तस्वीर पर उसका बैज लगा है। ये अभ्यास वाली फ़ाइलें हैं, पोस्ट करने के लिए नहीं। आपकी ए आई की असली बनाई तस्वीर पर लिखा होता है, ओके टू यूज़।" }
         steps:
           - { do: zoom, target: { text: Balcony chai at dawn, exact: true }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: Balcony chai at dawn, exact: true }, line: 0 }
           - { do: ring, target: { text: Cottage at dusk, exact: true }, line: 0 }
-          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Balcony chai at dawn") >> text="OK to use"' }, line: 1 }
-          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="OK to use"' }, line: 1 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Balcony chai at dawn") >> text="Practice file: not for posting"' }, line: 1 }
+          - { do: ring, target: { css: '[data-testid="asset"]:has-text("Cottage at dusk") >> text="Practice file: not for posting"' }, line: 1 }
       - id: generate
         type: app
         # Off camera: far enough down that the whole form, opened, fits the window, so nothing

@@ -37,7 +37,7 @@ test("community: comments come in, a rule sends some to a person, people decide 
   await openPage(page, "Home");
   const attention = page.getByRole("region", { name: "Needs attention" });
   const need = counts.escalated === 1 ? "1 comment needs a person" : `${counts.escalated} comments need a person`;
-  await expect(attention.getByText(`${need}: a rule found a legal, press, safety or refund topic.`)).toBeVisible();
+  await expect(attention.getByText(`${need}.`)).toBeVisible();
   await attention.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(/\/community\?status=escalated$/);
   const items = page.getByTestId("comment");

@@ -112,7 +112,7 @@ async def check_days(
     out: list[DayCheck] = []
     for day in sorted(set(days)):
         point = points.get(day)
-        result = robust_z.check(history, day, history.get(day))
+        result = robust_z.check(history, day, history.get(day), floor=floor_of(kpi))
         if result.status == "unavailable" and result.value is None and point is not None:
             reason = point.value.reason or (
                 "only part of the day has data" if point.days_with_data != 1 else None
@@ -121,6 +121,25 @@ async def check_days(
                 result = robust_z.Check(day, "unavailable", reason=f"no value for {day}: {reason}")
         out.append(DayCheck(kpi, channel, realm, result, point))
     return out
+
+
+# Inputs that can be below zero (a margin, a contribution, a vote score).
+_SIGNED_INPUTS: Final = ("margin", "contribution", "score")
+
+
+def floor_of(kpi: KpiDefinition) -> Decimal | None:
+    """Zero for a KPI that is never negative: no subtraction in its formula and no input
+    that can be below zero (costs, counts, rates). ``None`` for any other."""
+    if "-" in kpi.formula or any(part in name for name in kpi.inputs for part in _SIGNED_INPUTS):
+        return None
+    return Decimal(0)
+
+
+def shown_low(kpi: KpiDefinition | None, low: Decimal) -> Decimal:
+    """A stored range's low end as shown: at the KPI's floor at least (anomalies recorded
+    before the floor existed may hold a negative cost)."""
+    floor = floor_of(kpi) if kpi is not None else None
+    return low if floor is None else max(floor, low)
 
 
 def _baseline(check: robust_z.Check) -> dict[str, Any]:

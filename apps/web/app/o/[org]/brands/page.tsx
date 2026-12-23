@@ -8,7 +8,7 @@ import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { api, data } from "@/lib/api";
 import { initial } from "@/lib/names";
-import { can, rightsIn } from "@/lib/roles";
+import { canOrgWide } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "Brands", robots: { index: false, follow: false } };
 
@@ -25,7 +25,8 @@ export default async function Brands({ params }: { params: Promise<{ org: string
   ]);
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!membership) notFound();
-  const mayAdd = can(rightsIn(me, org), "brand.manage");
+  // A new brand is the whole business's: not for someone limited to some brands (t2-09).
+  const mayAdd = canOrgWide(me, org, "brand.manage");
   const sorted = [...brands].sort(
     (a, b) => Number(a.status !== "active") - Number(b.status !== "active") || a.name.localeCompare(b.name),
   );

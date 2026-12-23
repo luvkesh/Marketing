@@ -2,18 +2,18 @@ import { randomUUID } from "node:crypto";
 
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { dateOnly } from "@/lib/when";
+import { formatPhone } from "@/lib/contacts";
 import { platformLabel } from "@/lib/integrations";
-import { CRM_PLATFORMS, leadBand, pointsText, syncStatus } from "@/lib/leads";
-import { can, rightsIn } from "@/lib/roles";
+import { CRM_PLATFORMS, leadBand, leadReach, pointsText, splitByRealm, syncStatus } from "@/lib/leads";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { sendToCrm } from "./actions";
 
@@ -44,7 +44,16 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
   const me = await client.GET("/api/v1/me").then(data);
   const rights = rightsIn(me, org);
   // People's details: the page is not listed for other roles, and the API refuses them.
-  if (!can(rights, "contacts.read")) notFound();
+  if (!can(rights, "contacts.read")) {
+    // A typed address says who may open it, as Export & delete and Activity history do.
+    const who = whoCan("contacts.read", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
+    return (
+      <>
+        <PageHeader title="Leads" />
+        <EmptyState title={`${who} see contacts and leads.`} />
+      </>
+    );
+  }
   const path = { org_id: org, brand_id: brand };
   const [leads, accounts, syncs]: [Lead[], Awaited<ReturnType<typeof accountsOf>>, Awaited<ReturnType<typeof syncsOf>>] =
     await Promise.all([
@@ -53,6 +62,50 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
       syncsOf(client, path),
     ]);
   const crms = accounts.filter((a) => CRM_PLATFORMS.includes(a.platform) && a.status === "connected");
+  // Sample (demo) contacts are ranked apart, never among live leads.
+  const { live, demo } = splitByRealm(leads);
+  const card = (lead: Lead) => {
+    const band = leadBand(lead.band);
+    const reachNow = leadReach(lead.channels);
+    return (
+      <li key={lead.contact_id}>
+        <Card className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link className="font-medium text-accent hover:underline" href={`${base}/contacts/${lead.contact_id}`}>
+              {lead.name || lead.email || (lead.phone ? formatPhone(lead.phone) : null) || "Contact without a name"}
+            </Link>
+            <Badge tone={band.tone}>{band.label}</Badge>
+            {reachNow ? (
+              <Badge tone={reachNow.tone} data-testid="lead-reach">
+                {reachNow.label}
+              </Badge>
+            ) : null}
+            <span className="ml-auto">
+              <MetricValue
+                value={lead.score.value}
+                status={lead.score.status}
+                unit={lead.score.unit}
+                currency={lead.score.currency ?? null}
+                classification={lead.score.classification}
+                reason={lead.score.reason}
+                realm={lead.score.data_realm}
+              />
+            </span>
+          </div>
+          {lead.last_activity ? <p className="text-[13px] text-fg-muted">Last activity {when(lead.last_activity)}</p> : null}
+          <Disclosure label="Why this score" openLabel="Hide the reasons">
+            <ul className="flex flex-col gap-1 pt-2 text-[13px]">
+              {lead.facts.map((f, i) => (
+                <li key={`${f.kind}-${i}`}>
+                  {f.label}, {when(f.at)}: {pointsText(f.points)}
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
+        </Card>
+      </li>
+    );
+  };
   return (
     <>
       <PageHeader
@@ -121,10 +174,10 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
           </ul>
         ) : null}
       </Card>
-      {leads.length === 0 ? (
+      {live.length === 0 ? (
         <Card>
           <EmptyState title="No leads yet">
-            Leads appear when contacts sign up, message you on WhatsApp or read a broadcast.{" "}
+            Leads appear when contacts sign up, message you on WhatsApp, read a broadcast or place an order.{" "}
             <Link className="text-accent hover:underline" href={`${base}/contacts`}>
               Go to contacts
             </Link>
@@ -132,47 +185,20 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
         </Card>
       ) : (
         <ul className="flex flex-col gap-3" data-testid="leads">
-          {leads.map((lead) => {
-            const band = leadBand(lead.band);
-            return (
-              <li key={lead.contact_id}>
-                <Card className="flex flex-col gap-2">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Link className="font-medium text-accent hover:underline" href={`${base}/contacts/${lead.contact_id}`}>
-                      {lead.name || lead.email || lead.phone || "Contact without a name"}
-                    </Link>
-                    <Badge tone={band.tone}>{band.label}</Badge>
-                    {lead.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-                    <span className="ml-auto">
-                      <MetricValue
-                        value={lead.score.value}
-                        status={lead.score.status}
-                        unit={lead.score.unit}
-                        currency={lead.score.currency ?? null}
-                        classification={lead.score.classification}
-                        reason={lead.score.reason}
-                        realm={lead.score.data_realm}
-                      />
-                    </span>
-                  </div>
-                  {lead.last_activity ? (
-                    <p className="text-[13px] text-fg-muted">Last activity {when(lead.last_activity)}</p>
-                  ) : null}
-                  <Disclosure label="Why this score" openLabel="Hide the reasons">
-                    <ul className="flex flex-col gap-1 pt-2 text-[13px]">
-                      {lead.facts.map((f, i) => (
-                        <li key={`${f.kind}-${i}`}>
-                          {f.label}, {when(f.at)}: {pointsText(f.points)}
-                        </li>
-                      ))}
-                    </ul>
-                  </Disclosure>
-                </Card>
-              </li>
-            );
-          })}
+          {live.map(card)}
         </ul>
       )}
+      {demo.length ? (
+        <section aria-labelledby="demo-leads" className="mt-6 flex flex-col gap-3">
+          <h2 id="demo-leads" className="flex items-center gap-2 font-medium">
+            Sample contacts <Badge tone="warning">Demo data</Badge>
+          </h2>
+          <p className="text-[13px] text-fg-muted">Ranked apart: sample contacts are never among your real leads.</p>
+          <ul className="flex flex-col gap-3" data-testid="demo-leads">
+            {demo.map(card)}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }

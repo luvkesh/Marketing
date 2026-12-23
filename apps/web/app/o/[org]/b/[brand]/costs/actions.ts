@@ -4,10 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { limitClash } from "@/lib/cost-limits";
-import { formatMinor, toMinor } from "@/lib/money";
-
-const NAME = { day: "Daily", month: "Monthly" } as const;
+import { limitClash, limitSetMessage } from "@/lib/cost-limits";
+import { toMinor } from "@/lib/money";
 
 /** Lowering a limit applies at once; raising one asks for MFA step-up first. */
 export async function setLimit(
@@ -34,5 +32,5 @@ export async function setLimit(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(path);
-  return { ok: `${NAME[period]} limit set to ${formatMinor(result.data.limit_minor, result.data.currency)}.` };
+  return { ok: limitSetMessage(period, limit, result.data) };
 }

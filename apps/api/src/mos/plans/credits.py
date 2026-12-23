@@ -120,8 +120,15 @@ async def grant(
     expires_at: datetime | None,
     by: str,
     note: str | None = None,
+    refuse_ended: bool = False,
+    now: datetime | None = None,
 ) -> CreditEntry:
-    """Add credits once per ``key``. The caller has set the tenant to the organization."""
+    """Add credits once per ``key``. The caller has set the tenant to the organization.
+
+    With ``refuse_ended`` (an operator's grant), a new grant whose ``expires_at`` is not
+    after ``now`` is refused: it would be listed as added but never count. The same key
+    again still returns the first grant. Refunds to a grant that has ended are allowed (they
+    give back nothing usable, as the grant itself)."""
     if credits < 1:
         raise ProblemError(422, "validation_failed", "a grant adds at least one credit")
     await _lock(session, ctx.org_id)
@@ -134,6 +141,12 @@ async def grant(
     )
     if existing is not None:
         return existing
+    if refuse_ended and expires_at is not None and expires_at <= (now or datetime.now(UTC)):
+        raise ProblemError(
+            422,
+            "validation_failed",
+            "these credits would end before they are given: set expires_at later, or leave it out",
+        )
     row = CreditEntry(
         organization_id=ctx.org_id,
         kind="grant",

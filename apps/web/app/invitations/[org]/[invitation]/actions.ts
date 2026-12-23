@@ -3,7 +3,8 @@
 import { isProblem } from "@mos/api-client";
 import { redirect } from "next/navigation";
 
-import { rememberOrg } from "@/lib/auth";
+import { withAccount } from "@/lib/account-links";
+import { readAccounts, rememberOrg } from "@/lib/auth";
 import { type FormState, problemState } from "@/lib/form";
 import { invitationProblem } from "@/lib/team";
 
@@ -27,5 +28,8 @@ export async function acceptInvitation(
     return problemState(result.error);
   }
   await rememberOrg(session, result.data.organization_id);
-  redirect(`/o/${result.data.organization_id}`);
+  // Open the business as the account that just joined, not whichever account is first here.
+  const slot = (await readAccounts()).find((a) => a.accessToken === session.accessToken)?.slot;
+  const home = `/o/${result.data.organization_id}`;
+  redirect(slot === undefined ? home : withAccount(home, slot));
 }

@@ -68,10 +68,10 @@ class LinkIn(BaseModel):
 
 @dataclass(frozen=True)
 class PublicLink:
-    """What the public page shows."""
+    """What the public page shows. Not the link's name: the form tells the team only they
+    see it."""
 
     brand: str
-    name: str
     active: bool
     payee_name: str
     upi_id: str
@@ -300,7 +300,6 @@ async def public(session: AsyncSession, link_id: UUID) -> PublicLink:
     active = link.status == "active"
     return PublicLink(
         brand=brand,
-        name=link.name,
         active=active,
         payee_name=to.payee_name,
         upi_id=to.upi_id if active else "",

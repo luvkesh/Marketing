@@ -25,6 +25,7 @@ import io
 import re
 from datetime import datetime
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -58,11 +59,21 @@ def safe_cell(value: str) -> str:
     return value
 
 
-def _iso(value: datetime) -> str:
-    return value.isoformat(timespec="seconds")
+def _iso(value: datetime, zone: ZoneInfo | None = None) -> str:
+    """ISO 8601 with its offset, in the brand's zone when given (``+05:30`` in India)."""
+    return (value.astimezone(zone) if zone is not None else value).isoformat(timespec="seconds")
 
 
-def row_of(contact: Contact, states: dict[str, service.ChannelState]) -> list[str]:
+def _zone(name: str) -> ZoneInfo | None:
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        return None
+
+
+def row_of(
+    contact: Contact, states: dict[str, service.ChannelState], zone: ZoneInfo | None = None
+) -> list[str]:
     opted: dict[str, tuple[datetime, str, str | None]] = {}
     for channel in ("email", "whatsapp"):
         state = states[channel]
@@ -85,25 +96,32 @@ def row_of(contact: Contact, states: dict[str, service.ChannelState]) -> list[st
         contact.phone or "",
         contact.name or "",
         ";".join(contact.tags),
-        _iso(opted["email"][0]) if "email" in opted else "",
-        _iso(opted["whatsapp"][0]) if "whatsapp" in opted else "",
+        _iso(opted["email"][0], zone) if "email" in opted else "",
+        _iso(opted["whatsapp"][0], zone) if "whatsapp" in opted else "",
         evidence,
         notice or "",
         STATUS_WORDS[states["email"].why],
         STATUS_WORDS[states["whatsapp"].why],
         contact.source,
         contact.data_realm,
-        _iso(contact.created_at),
+        _iso(contact.created_at, zone),
     ]
     return [safe_cell(c) for c in cells]
 
 
 async def export(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, where: service.Filter
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    where: service.Filter,
+    *,
+    time_zone: str = "UTC",
 ) -> tuple[str, int]:
-    """The CSV text and how many contacts it has, newest first. 413 ``too_many_contacts``
-    beyond 50,000 (narrow the search)."""
+    """The CSV text and how many contacts it has, newest first, times in ``time_zone`` (the
+    brand's) with their offset. 413 ``too_many_contacts`` beyond 50,000 (narrow the
+    search)."""
     service.person(ctx)
+    zone = _zone(time_zone)
     total = await service.counted(session, brand_id, where)
     if total > MAX_ROWS:
         raise ProblemError(
@@ -132,7 +150,7 @@ async def export(
             break
         states = await service.states(session, rows)
         for contact in rows:
-            writer.writerow(row_of(contact, states[contact.id]))
+            writer.writerow(row_of(contact, states[contact.id], zone))
         written += len(rows)
         after = (rows[-1].created_at, rows[-1].id)
         if written >= MAX_ROWS or len(rows) < _BATCH:

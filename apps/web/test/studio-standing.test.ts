@@ -64,7 +64,7 @@ describe("refusals in plain words (bug sweep)", () => {
       code: "protected_zone",
       detail: { zone: { kind: "path", pattern: "**/checkout/**", source: "default" } },
     };
-    expect(problemState(plainZone(error)).details).toEqual(["Protected zone: every page under /checkout (always protected)"]);
+    expect(problemState(plainZone(error)).details).toEqual(["It covers every page under /checkout (always protected)."]);
     expect(plainZone(null)).toBeNull();
   });
 });

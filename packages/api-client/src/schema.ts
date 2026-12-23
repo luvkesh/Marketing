@@ -909,6 +909,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/automatic-pauses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Automatic Pauses
+         * @description Oldest first: the pauses a hard budget or an emergency pause asked for the campaign,
+         *     for its history beside the decisions people made.
+         */
+        get: operations["list_automatic_pauses_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__automatic_pauses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/cancel": {
         parameters: {
             query?: never;
@@ -2958,6 +2979,27 @@ export interface paths {
         patch: operations["edit_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaign Entries
+         * @description Every calendar entry linked to the campaign, whatever its day or status, in time order
+         *     (at most 1,000): what cancelling the campaign must look at.
+         */
+        get: operations["list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
         parameters: {
             query?: never;
@@ -4578,7 +4620,9 @@ export interface paths {
         /**
          * List Email Senders
          * @description The brand's email provider accounts and their sending domains as the provider reads
-         *     them now (SPF, DKIM and DMARC); a campaign sends only from a ready domain.
+         *     them now (SPF, DKIM and DMARC); a campaign sends only from a ready domain. A brand read,
+         *     like the connected accounts list: whoever writes a campaign picks its sender here, with
+         *     or without the right to see contacts.
          */
         get: operations["list_email_senders_api_v1_orgs__org_id__brands__brand_id__email_senders_get"];
         put?: never;
@@ -5764,7 +5808,8 @@ export interface paths {
          * Request Listing Update
          * @description Queue a change to the business listing. The listing update workflow asks the Action
          *     Gateway as this person and sends it through the connector worker; it is ``live`` only
-         *     once the listing read back shows it.
+         *     once the listing read back shows it. 409 ``duplicate_offer``: the same offer (text and
+         *     days) is already live or on its way.
          */
         post: operations["request_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates_post"];
         delete?: never;
@@ -10139,6 +10184,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions/{suppression_id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lift Suppression
+         * @description Takes an address off the do-not-contact list, with a note of proof; the entry is
+         *     kept with who lifted it and why. Consent is unchanged: marketing reaches the customer
+         *     again only after they agree again. 404 ``not_found``; 409 ``already_lifted``,
+         *     ``not_liftable`` (a bounce or a spam complaint stays).
+         */
+        post: operations["lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
         parameters: {
             query?: never;
@@ -10744,6 +10812,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Waiting Decisions
+         * @description What waits for a person's decision in the Studio and in planning, newest first: briefs
+         *     in review and main or channel versions in checks whose checks passed (so they can be
+         *     approved now), strategy versions in review and month plans ready for approval. A strategy
+         *     that a ready month plan approves is listed with the month plan only. Each says whether
+         *     the caller may decide it: never their own work, except under ADR-030.
+         */
+        get: operations["waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
         parameters: {
             query?: never;
@@ -10947,8 +11039,9 @@ export interface paths {
          * Send Whatsapp Broadcast
          * @description Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in
          *     a country with a known rate), reserves the most it can cost and asks the Action Gateway
-         *     once, as this person: ``queued`` (allowed), ``awaiting_approval`` or ``failed`` (refused,
-         *     with the reason, such as a budget it would pass). The WhatsAppBroadcast workflow then
+         *     once, as this person: ``queued`` (allowed), ``awaiting_approval``, or still ``draft``
+         *     with the reason when refused (a budget it would pass, say): nothing is held, and it
+         *     can be sent again once the controls allow it. The WhatsAppBroadcast workflow then
          *     sends it in batches. 409 ``already_sent``, ``template_not_approved``,
          *     ``template_changed``, ``account_not_connected``; 422 ``no_recipients``,
          *     ``too_many_recipients``. The same key returns it again (200).
@@ -11855,14 +11948,15 @@ export interface paths {
         /**
          * Ask For Plan
          * @description Ask the provider to move the organization to a plan from the price list (``org.update``:
-         *     the Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the
+         *     the Super Admin and admins, on every brand: 403 ``all_brands_required`` for someone
+         *     limited to some brands). Asking again changes the open ask. 404 for a plan not in the
          *     price list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.
          */
         put: operations["ask_for_plan_api_v1_orgs__org_id__plan_request_put"];
         post?: never;
         /**
          * Withdraw Plan Request
-         * @description Take back the open ask (404 when there is none).
+         * @description Take back the open ask (404 when there is none). Only for people on every brand.
          */
         delete: operations["withdraw_plan_request_api_v1_orgs__org_id__plan_request_delete"];
         options?: never;
@@ -12121,7 +12215,8 @@ export interface paths {
         /**
          * Follow Tracked Link
          * @description Counts one click and says where the link leads (the web app then sends the visitor
-         *     there). 404 for a link that is not ours or is archived.
+         *     there). ``count=false`` for a request that is not a person's click (a HEAD request, a
+         *     link-preview bot): nothing is counted. 404 for a link that is not ours or is archived.
          */
         post: operations["follow_tracked_link_api_v1_pay_go__token__post"];
         delete?: never;
@@ -12185,9 +12280,10 @@ export interface paths {
         /**
          * Follow Short Address
          * @description What a short address (``<site>/l/<code>``) stands for. A tracked link counts one
-         *     click and gives the address to send the visitor to; a link page or a payment link's
-         *     page gives the token of its long address. Capital and small letters are the same.
-         *     404 for a code that is not ours or a tracked link that is archived.
+         *     click (unless ``count=false``: not a person's click) and gives the address to send the
+         *     visitor to; a link page or a payment link's page gives the token of its long address.
+         *     Capital and small letters are the same. 404 for a code that is not ours or a tracked
+         *     link that is archived.
          */
         post: operations["follow_short_address_api_v1_pay_short__code__post"];
         delete?: never;
@@ -12390,6 +12486,28 @@ export interface paths {
          *     again changes nothing.
          */
         post: operations["unsubscribe_by_link_api_v1_unsubscribe__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unsubscribe/{token}/resubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resubscribe By Link
+         * @description The person takes their unsubscribe back ("Subscribe me again"): their earlier yes
+         *     stands again. A bounce, a spam complaint or an address a person put on the do-not-contact
+         *     list stays unsubscribed; ``unsubscribed`` in the answer says which.
+         */
+        post: operations["resubscribe_by_link_api_v1_unsubscribe__token__resubscribe_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12695,6 +12813,11 @@ export interface components {
             budget_kind: string;
             /** Budget Minor */
             budget_minor: number;
+            /**
+             * Budget Stop
+             * @description Paused by a hard budget its spend reached: still held paused by it, or lifted (the budget was raised or changed, or its period is over), when it can be resumed with a decision. Nothing resumes on its own.
+             */
+            budget_stop?: ("holding" | "lifted") | null;
             /** Campaign Id */
             campaign_id: string | null;
             /** Cancelled At */
@@ -14298,6 +14421,11 @@ export interface components {
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
             /**
+             * Warning
+             * @description Waiting, but what it would do can no longer go ahead as asked (a WhatsApp reply to a customer who has since opted out or been suppressed).
+             */
+            warning?: string | null;
+            /**
              * You May Self Approve
              * @description Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.
              * @default false
@@ -15001,7 +15129,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_draft" | "content_review" | "post_to_write" | "post_writing" | "post_draft" | "post_review" | "ready" | "cancelled";
             /**
              * Started At
              * Format: date-time
@@ -15019,6 +15147,41 @@ export interface components {
              * @description What it waits for, in words.
              */
             waiting: string | null;
+        };
+        /**
+         * AutomaticPauseOut
+         * @description A pause of the campaign that no person decided: a hard budget its spend reached
+         *     (7.5.2) or an emergency pause that pauses the platforms' campaigns (7.8.1).
+         */
+        AutomaticPauseOut: {
+            /**
+             * By
+             * @enum {string}
+             */
+            by: "budget" | "pause";
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Name
+             * @description The hard budget's name, or the pause's scope and reason.
+             */
+            name: string;
+            /**
+             * Reason
+             * @description Why it could not pause it.
+             */
+            reason: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /**
+             * Status
+             * @description executed once the platform read it back paused.
+             * @enum {string}
+             */
+            status: "requested" | "executed" | "failed";
         };
         /** AutonomyChangeOut */
         AutonomyChangeOut: {
@@ -16182,6 +16345,12 @@ export interface components {
             /** Read */
             read: number;
             /**
+             * Stopped
+             * @description Of ``opted_out``, those Meta could not deliver because the person stopped the business's marketing messages (131050); they are in ``failed`` too. The rest of ``opted_out`` are skipped messages.
+             * @default 0
+             */
+            stopped: number;
+            /**
              * Unpriced
              * @description Charged, without a confirmed rate to price them.
              */
@@ -17048,6 +17217,36 @@ export interface components {
              */
             reserved: boolean;
         };
+        /**
+         * CampaignEntryOut
+         * @description A calendar entry linked to the campaign, with what it takes to change its status.
+         */
+        CampaignEntryOut: {
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Planned At
+             * Format: date-time
+             */
+            planned_at: string;
+            /** Series Id */
+            series_id: string | null;
+            /** Status */
+            status: string;
+            /** Timezone */
+            timezone: string;
+            /** Topic */
+            topic: string;
+            /** Version */
+            version: number;
+        };
         /** CampaignMessageOut */
         CampaignMessageOut: {
             /** Batch */
@@ -17061,6 +17260,11 @@ export interface components {
             email: string | null;
             /** Error */
             error: string | null;
+            /**
+             * Events
+             * @description What happened after it was sent: delivered, bounced, marked as spam, unsubscribed through its link.
+             */
+            events?: ("delivery" | "bounce" | "complaint" | "unsubscribe")[];
             /**
              * Id
              * Format: uuid
@@ -17640,6 +17844,12 @@ export interface components {
              */
             suppressed: string | null;
             /**
+             * Suppressed By Person
+             * @description True when a person recorded the email stop that suppressed the address (asked by phone), not the unsubscribe link. Read from the suppression, not from the newest consent.
+             * @default false
+             */
+            suppressed_by_person: boolean;
+            /**
              * Why
              * @description Why the contact cannot be reached on this channel now.
              */
@@ -18035,6 +18245,11 @@ export interface components {
              * @description Our publication of that post, if any.
              */
             publication_id: string | null;
+            /**
+             * Reply Blocked
+             * @description WhatsApp: set when no reply may go to this customer: their number is on the do-not-contact list (suppressed) or they asked to stop (opted_out).
+             */
+            reply_blocked?: ("suppressed" | "opted_out") | null;
             /**
              * Status
              * @enum {string}
@@ -18856,10 +19071,21 @@ export interface components {
             /** Budget Kinds */
             budget_kinds: string[];
             /**
+             * Day Most
+             * @description The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).
+             */
+            day_most?: number[];
+            /**
              * Kpis
              * @description Registry KPIs a campaign's own numbers give, so it can be judged on them.
              */
             kpis: string[];
+            /**
+             * Learning Days
+             * @description Days after a launch when only a pause or a resume changes it.
+             * @default 7
+             */
+            learning_days: number;
             /** Name */
             name: string;
             /**
@@ -19340,10 +19566,11 @@ export interface components {
             brand_id: string | null;
             /**
              * Classification
-             * @default measured
+             * @description Each call's tokens or pictures priced by its stored price version, the same as usage.ai_cost (rule 7): a calculation, not a reading.
+             * @default calculated
              * @constant
              */
-            classification: "measured";
+            classification: "calculated";
             /**
              * End
              * Format: date
@@ -19908,6 +20135,11 @@ export interface components {
              */
             created_at: string;
             /**
+             * Editable
+             * @default false
+             */
+            editable: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -19940,6 +20172,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Editable
+             * @default false
+             */
+            editable: boolean;
             /**
              * Id
              * Format: uuid
@@ -20237,6 +20474,15 @@ export interface components {
             set_aside: components["schemas"]["SetAsideOut"][];
             /** Set Aside Total */
             set_aside_total: number;
+        };
+        /** DemoSummaryOut */
+        DemoSummaryOut: {
+            /** Reachable */
+            reachable: {
+                [key: string]: number;
+            };
+            /** Total */
+            total: number;
         };
         /** DemotionChangeOut */
         DemotionChangeOut: {
@@ -20944,6 +21190,12 @@ export interface components {
              */
             runs: components["schemas"]["SyncRunOut"][];
             source: components["schemas"]["SourceOut"] | null;
+            /**
+             * Unsubscribed
+             * @description People who unsubscribed through this campaign's own link (measured from our records, not the provider's report).
+             * @default 0
+             */
+            unsubscribed: number;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -22516,6 +22768,11 @@ export interface components {
         /** InboxItemOut */
         InboxItemOut: {
             /**
+             * Answered At
+             * @description answered: when the brand's newest sent reply was confirmed.
+             */
+            answered_at?: string | null;
+            /**
              * At
              * Format: date-time
              * @description When the person wrote it.
@@ -22546,15 +22803,20 @@ export interface components {
             kind: "comment" | "message" | "review" | "thread";
             /**
              * Progress
-             * @description draft: a reply draft that passed the checks waits for approval (threads). replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages).
+             * @description draft: a reply draft that passed the checks waits for approval (threads). approval: a reply waits for a person's yes in Approvals. replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages). answered: a reply was sent before it was put back to new.
              * @enum {string}
              */
-            progress: "none" | "draft" | "replying" | "failed";
+            progress: "none" | "draft" | "approval" | "replying" | "failed" | "answered";
             /**
              * Rating
              * @description Reviews: 1 to 5 stars.
              */
             rating: number | null;
+            /**
+             * Reply Blocked
+             * @description WhatsApp: no reply may go to this customer (do-not-contact list, or they asked to stop).
+             */
+            reply_blocked?: ("suppressed" | "opted_out") | null;
             /**
              * Status
              * @description Its status in the module that owns it.
@@ -22595,7 +22857,7 @@ export interface components {
         InboxOut: {
             /**
              * Counts
-             * @description Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency.
+             * @description Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts the WhatsApp messages nobody may answer, which the other counts leave out.
              */
             counts: {
                 [key: string]: number;
@@ -23128,6 +23390,13 @@ export interface components {
             /** Band */
             band: ("hot" | "warm" | "cool") | null;
             /**
+             * Channels
+             * @description Whether email and WhatsApp can reach them now: a lead who asked to stop keeps the score, and cannot be marketed to.
+             */
+            channels?: {
+                [key: string]: components["schemas"]["LeadReachOut"];
+            };
+            /**
              * Contact Id
              * Format: uuid
              */
@@ -23147,17 +23416,38 @@ export interface components {
             name: string | null;
             /**
              * Not Counted
-             * @default Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id.
+             * @default Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id. A sign-up recorded after they were put on the do-not-contact list does not count.
              */
             not_counted: string;
             /** Phone */
             phone?: string | null;
             /**
              * Rule
-             * @default lead-score@2
+             * @default lead-score@3
              */
             rule: string;
             score: components["schemas"]["MetricValue"];
+        };
+        /** LeadReachOut */
+        LeadReachOut: {
+            /** Reachable */
+            reachable: boolean;
+            /**
+             * Suppressed
+             * @description The do-not-contact reason, when suppressed.
+             */
+            suppressed: string | null;
+            /**
+             * Suppressed By Person
+             * @description True when a person recorded the email stop (asked by phone), not the unsubscribe link.
+             * @default false
+             */
+            suppressed_by_person: boolean;
+            /**
+             * Why
+             * @description Why the channel cannot reach them now; none when it can.
+             */
+            why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
         };
         /** LearningIn */
         LearningIn: {
@@ -23327,6 +23617,14 @@ export interface components {
             position: number;
             /** Title */
             title: string;
+        };
+        /** LiftIn */
+        LiftIn: {
+            /**
+             * Note
+             * @description What shows the customer wants to hear from the brand again (the proof).
+             */
+            note: string;
         };
         /** LimitOut */
         LimitOut: {
@@ -24466,6 +24764,13 @@ export interface components {
             objective_name: string | null;
             /** @description What the decision did. */
             outcome: components["schemas"]["KitOutcomeOut"] | null;
+            /**
+             * Pillar Names
+             * @description Theme key to name: the kit's own strategy and the approved strategies over the month.
+             */
+            pillar_names?: {
+                [key: string]: string;
+            };
             plan: components["schemas"]["KitPlanOut"] | null;
             /**
              * Reason
@@ -24603,6 +24908,8 @@ export interface components {
         };
         /** MyMembership */
         MyMembership: {
+            /** Brand Ids */
+            brand_ids?: string[] | null;
             /**
              * Organization Id
              * Format: uuid
@@ -26342,6 +26649,16 @@ export interface components {
              */
             amount_minor: number;
             /**
+             * Customer Email
+             * @description The payer's email address, when known: the order then names them, so it reaches their contact and counts as a customer.
+             */
+            customer_email?: string | null;
+            /**
+             * Customer Phone
+             * @description The payer's phone number, when known.
+             */
+            customer_phone?: string | null;
+            /**
              * Paid At
              * Format: date-time
              * @description When it was paid, with a time zone.
@@ -26588,7 +26905,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_draft" | "content_review" | "post_to_write" | "post_writing" | "post_draft" | "post_review" | "ready" | "cancelled";
             /**
              * Started At
              * Format: date-time
@@ -27930,14 +28247,15 @@ export interface components {
             active: boolean;
             /** Amount Minor */
             amount_minor: number | null;
-            /** Brand */
+            /**
+             * Brand
+             * @description The business's public name (the brand's name).
+             */
             brand: string;
             /** Code */
             code: string;
             /** Currency */
             currency: string;
-            /** Name */
-            name: string;
             /** Note */
             note: string | null;
             /** Payee Name */
@@ -30355,6 +30673,8 @@ export interface components {
         };
         /** RolesOut */
         RolesOut: {
+            /** Base Permissions */
+            base_permissions?: string[];
             /** Built In */
             built_in: components["schemas"]["BuiltInRoleOut"][];
             /** Custom */
@@ -35527,6 +35847,60 @@ export interface components {
             /** Themes */
             themes: components["schemas"]["VocThemeCountOut"][];
         };
+        /** WaitingDecisionOut */
+        WaitingDecisionOut: {
+            /** Brief Id */
+            brief_id: string | null;
+            /** Channel */
+            channel: string | null;
+            /** Format */
+            format: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brief" | "master_content" | "channel_adaptation" | "strategy" | "month_kit";
+            /** Master Content Id */
+            master_content_id: string | null;
+            /**
+             * Month
+             * @description A month plan's month.
+             */
+            month: string | null;
+            /**
+             * Since
+             * Format: date-time
+             * @description When it was sent for review (or drafted).
+             */
+            since: string;
+            /**
+             * Title
+             * @description The brief's topic, the main version's headline (a channel version's main version), the strategy's title; empty for a month plan (see month).
+             */
+            title: string;
+            /** Version */
+            version: number | null;
+            /**
+             * You May Decide
+             * @description The caller holds the permission that decides it and is not its writer, or is its writer under the one-person exception (ADR-030). Checked in code; the workflow checks again.
+             */
+            you_may_decide: boolean;
+            /**
+             * You May Self Approve
+             * @description Yours, and nobody else who can see the brand may approve it (ADR-030).
+             */
+            you_may_self_approve: boolean;
+            /**
+             * Yours
+             * @description The caller wrote it or sent it on.
+             */
+            yours: boolean;
+        };
         /** WatchChangeIn */
         WatchChangeIn: {
             /**
@@ -35800,8 +36174,19 @@ export interface components {
              * @description Contacts it would go to now.
              */
             audience: number;
+            /**
+             * Budget Covers
+             * @description Whether an active budget in the currency covers the days it would be charged on (the gateway refuses it otherwise); null with nothing to send.
+             */
+            budget_covers?: boolean | null;
             /** Currency */
             currency: string;
+            /**
+             * Held For Stop
+             * @description Contacts in the audience held out for now: a message of theirs that may ask to stop waits for a person, so no batch goes to them until it is decided.
+             * @default 0
+             */
+            held_for_stop: number;
             /** Messaging Limit */
             messaging_limit: number | null;
             /**
@@ -36628,21 +37013,26 @@ export interface components {
         };
         /** SummaryOut */
         mos__api__contacts_routes__SummaryOut: {
+            /** @description Sample (demo) contacts, counted apart: they never add to live counts. */
+            demo: components["schemas"]["DemoSummaryOut"];
             /**
              * Reachable
-             * @description Contacts each channel can reach now.
+             * @description Live contacts each channel can reach now.
              */
             reachable: {
                 [key: string]: number;
             };
             /**
              * Tags
-             * @description The 100 most used tags and their contacts.
+             * @description The 100 most used tags and their live contacts.
              */
             tags: {
                 [key: string]: number;
             };
-            /** Total */
+            /**
+             * Total
+             * @description Live contacts: sample (demo) contacts are not counted.
+             */
             total: number;
         };
         /** DecisionIn */
@@ -38837,6 +39227,8 @@ export interface operations {
         parameters: {
             query?: {
                 decision?: ("allow" | "needs_approval" | "deny") | null;
+                /** @description Only requests of this kind of requester (the AI's: agent). */
+                requester_type?: ("user" | "agent" | "pause" | "budget") | null;
                 limit?: number;
             };
             header?: never;
@@ -39166,6 +39558,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdGroupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_automatic_pauses_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__automatic_pauses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomaticPauseOut"][];
                 };
             };
             /** @description Validation Error */
@@ -43524,6 +43949,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignEntryOut"][];
                 };
             };
             /** @description Validation Error */
@@ -59065,6 +59523,43 @@ export interface operations {
             };
         };
     };
+    lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suppression_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppressionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get: {
         parameters: {
             query?: {
@@ -60329,6 +60824,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceMessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingDecisionOut"][];
                 };
             };
             /** @description Validation Error */
@@ -63343,7 +63870,10 @@ export interface operations {
     };
     follow_tracked_link_api_v1_pay_go__token__post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description false: a HEAD request or a link-preview bot opened it; count nothing. */
+                count?: boolean;
+            };
             header?: never;
             path: {
                 token: string;
@@ -63436,7 +63966,10 @@ export interface operations {
     };
     follow_short_address_api_v1_pay_short__code__post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description false: a HEAD request or a link-preview bot opened it; count nothing. */
+                count?: boolean;
+            };
             header?: never;
             path: {
                 code: string;
@@ -63782,6 +64315,37 @@ export interface operations {
                 "application/json": components["schemas"]["UnsubscribeIn"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resubscribe_by_link_api_v1_unsubscribe__token__resubscribe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

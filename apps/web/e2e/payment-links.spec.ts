@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 test("payment links: an owner names the UPI ID, makes a link, and a recorded payment counts as money", async ({ browser, request }) => {
   const page = await onboard(browser, `paylinks-${Date.now()}@example.test`, "Fare Finders", "Main");
@@ -43,7 +43,7 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
   expect(link).toMatch(/\/l\/[A-Z2-9]{8}$/);
 
   // A customer opens the page: who is paid, how much, and a button for their UPI app.
-  const visitor = await (await browser.newContext()).newPage();
+  const visitor = await freshPage(browser);
   await visitor.goto(new URL(link).pathname);
   await expect(visitor.getByRole("heading", { name: "Pay Fare Finders" })).toBeVisible();
   await expect(visitor.getByTestId("pay-amount")).toHaveText("₹499.00");

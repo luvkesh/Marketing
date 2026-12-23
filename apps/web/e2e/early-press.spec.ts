@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { hydrated, onboard, openPage } from "./helpers";
+import { freshPage, hydrated, onboard, openPage } from "./helpers";
 
 /**
  * A press before the page is ready (a slow phone, or "Approve" pressed straight from a link).
@@ -73,7 +73,7 @@ test("early press: a form pressed before the page is ready saves, and a refused 
 });
 
 test("early press: a new company is created by a press before the page is ready", async ({ browser }) => {
-  const page = await (await browser.newContext()).newPage();
+  const page = await freshPage(browser);
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByRole("link", { name: "Continue with email" }).click();

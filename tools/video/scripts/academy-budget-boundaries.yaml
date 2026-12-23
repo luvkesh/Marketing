@@ -296,8 +296,8 @@ chapters:
         route: /budgets
         caption: { en: "The budget's page: reached by spend, campaigns held", hi: "बजट का पेज: ख़र्च सीमा तक पहुँचा, कैंपेन रोके गए" }
         say:
-          - en: The budget's own page explains it. When the spending the platforms report reaches a hard limit, its running campaigns are paused. They stay paused unless an owner raises the limit.
-            hi: बजट का अपना पेज इसे समझाता है। जब प्लैटफ़ॉर्म का बताया ख़र्च पक्की सीमा तक पहुँचता है, तो उसके चलते कैंपेन रोक दिए जाते हैं। वे तब तक रुके रहते हैं, जब तक मालिक सीमा न बढ़ाए।
+          - en: The budget's own page explains it. When the spending the platforms report reaches a hard limit, its running campaigns are paused. Nothing restarts by itself. An owner raises the limit, then you resume each campaign.
+            hi: बजट का अपना पेज इसे समझाता है। जब प्लैटफ़ॉर्म का बताया ख़र्च पक्की सीमा तक पहुँचता है, तो उसके चलते कैंपेन रोक दिए जाते हैं। कुछ भी अपने-आप दोबारा नहीं चलता। पहले मालिक सीमा बढ़ाता है, फिर आप हर कैंपेन को चालू करते हैं।
           - en: One honest detail. A platform reports after it spends. So when a platform breaks its rules, the total can land past the line before the pause, as it did here.
             hi: एक सच्ची बात। प्लैटफ़ॉर्म ख़र्च करने के बाद रिपोर्ट करता है। इसलिए अगर प्लैटफ़ॉर्म अपने नियम तोड़ दे, तो रुकने से पहले कुल ख़र्च सीमा के पार जा सकता है, जैसा यहाँ हुआ।
           - en: Code cannot undo a rupee already spent. It pauses the campaign, so the overspending ends there.

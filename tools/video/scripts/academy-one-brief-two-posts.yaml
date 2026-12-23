@@ -172,8 +172,8 @@ chapters:
             speak: { en: "Here is a brief [Priya](/pɹˈiə/) wrote by hand, so you can see every part. Four short lines, ending in one next step. You approved it." }
           - en: From it comes the main version. The message and its facts, written once.
             hi: इसी से मुख्य वर्शन बनता है। संदेश और उसके तथ्य, एक बार लिखे हुए।
-          - en: And below it, a version for each channel. Instagram, approved. Facebook, being checked.
-            hi: और उसके नीचे, हर चैनल का अपना वर्शन। इंस्टाग्राम वाला मंज़ूर हो चुका है। फ़ेसबुक वाले की जाँच चल रही है।
+          - en: And below it, a version for each channel. Instagram, approved. Facebook, checks passed, waiting for you.
+            hi: और उसके नीचे, हर चैनल का अपना वर्शन। इंस्टाग्राम वाला मंज़ूर हो चुका है। फ़ेसबुक वाले की जाँच पूरी हो चुकी है, बस आपकी मंज़ूरी बाक़ी है।
         steps:
           - { do: zoom, target: { text: "Next step: message us on WhatsApp" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Next step: message us on WhatsApp" }, line: 0 }

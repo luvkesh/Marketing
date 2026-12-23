@@ -66,7 +66,7 @@ async def test_an_approval_alerts_the_people_who_may_decide_it(
     (alert,) = mine["alerts"]
     assert alert["kind"] == "approval_waiting"
     assert alert["link_path"] == f"/o/{org.org_id}/b/{org.brand_id}/approvals"
-    assert "Content publish" in alert["body"]
+    assert alert["body"] == "Waiting for your decision: Publish content."
     # Not the person who asked, not someone who cannot decide, not another brand's approver.
     for sub in (org.owner, viewer, other_brand):
         assert (await listed(client, org, sub))["alerts"] == []

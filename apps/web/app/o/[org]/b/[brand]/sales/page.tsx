@@ -6,7 +6,7 @@ import { CsvFileField } from "@/components/csv-file-field";
 import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { dateOnly, dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import {
   MODELS,
@@ -50,12 +50,20 @@ export default async function Sales({
     .GET("/api/v1/me")
     .then((r) => data(r, base))
     .then((me) => rightsIn(me, org));
+  const loadRevenue = client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/revenue", { params: { path, query: { data_realm: realm } } })
+    .then((r) => data(r, base));
   const [rights, revenue, orders, keys, credit, platforms] = await Promise.all([
     loadRights,
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/revenue", { params: { path, query: { data_realm: realm } } }).then((r) => data(r, base)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", { params: { path, query: { data_realm: realm, limit: 50 } } })
-      .then((r) => data(r, base)),
+    loadRevenue,
+    // From the totals' first day up to now: every order they count, and today's too.
+    loadRevenue.then((rev) =>
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", {
+          params: { path, query: { data_realm: realm, limit: 50, start: rev.start } },
+        })
+        .then((r) => data(r, base)),
+    ),
     loadRights.then((r) =>
       can(r, "data.manage")
         ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys", { params: { path } }).then((r) => data(r, base))
@@ -119,8 +127,12 @@ export default async function Sales({
 
       <Card className="mb-4 flex flex-col gap-3">
         <h2 className="font-medium">Recent orders</h2>
+        <p className="text-[13px] text-fg-muted" data-testid="orders-window">
+          From {dateOnly(revenue.start, zone)} up to now, today included. The totals above count full days only, so
+          today&rsquo;s orders join them tomorrow.
+        </p>
         {orders.length === 0 ? (
-          <p className="text-sm">No orders in the last 30 days.</p>
+          <p className="text-sm">No orders in these days.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="orders">

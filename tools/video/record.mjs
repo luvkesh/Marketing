@@ -382,6 +382,9 @@ async function main() {
     },
   };
 
+  // The practice ad, email, WhatsApp and social accounts keep what earlier films did there.
+  ctx.py("tests/e2e_fresh_twins.py");
+
   let base = "";
   const ids = { org: "", brand: "" };
   if (script.fixture !== "none") {

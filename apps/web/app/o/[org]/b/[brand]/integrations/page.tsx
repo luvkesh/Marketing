@@ -1,10 +1,11 @@
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Term } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
 import { Plug } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
 import { ConnectByIdFields } from "@/components/connect-by-id-fields";
 import { ConnectTiles } from "@/components/connect-tiles";
+import { accountCampaignsNote } from "@/lib/ads";
 import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 import { api, data, ownRoles } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
@@ -48,6 +49,14 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const canManage = can(rights, "integrations.manage");
   const canSync = can(rights, "data.manage");
   const byPlatform = new Map(connectors.map((c) => [c.platform, c]));
+  // The brand's paid campaigns, to say on each ad account what disconnecting it means.
+  const adCampaigns = accounts.some((a) => byPlatform.get(a.platform)?.ads)
+    ? await client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", {
+          params: { path: { org_id: org, brand_id: brand }, query: { limit: 200 } },
+        })
+        .then((r) => r.data ?? [])
+    : [];
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
   const now = new Date();
@@ -97,6 +106,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
             const signedIn = Boolean(platform?.sign_in);
             const source = a.data_source_id ? sourceById.get(a.data_source_id) : undefined;
             const freshness = source ? freshnessOf(source.freshness) : undefined;
+            const onIt = platform?.ads ? accountCampaignsNote(a, adCampaigns) : null;
             const window = syncWindow(resources, now, today);
             return (
               <Card key={a.id} role="region" className="flex flex-col gap-3" aria-label={`${a.display_name} account`}>
@@ -110,6 +120,11 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   ) : null}
                 </div>
                 <p className="text-[13px] text-fg-muted">{platformLabel(a.platform)}</p>
+                {onIt ? (
+                  <div data-testid="account-campaigns">
+                    <InlineAlert tone={onIt.tone} title={onIt.text} />
+                  </div>
+                ) : null}
                 <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
                   {source ? (
                     <>

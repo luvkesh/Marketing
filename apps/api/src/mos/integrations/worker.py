@@ -64,8 +64,8 @@ from mos.integrations.service import (
     EXPIRED,
     TokenConfig,
     _changed,
-    account_for,
     connector_for,
+    platform_account,
 )
 
 logger = logging.getLogger("mos.integrations.worker")
@@ -178,7 +178,7 @@ async def execute(
     if recipient is not None:
         # A one-to-one message's address, from the brand's contacts for this call only.
         redeemed = replace(redeemed, action=replace(redeemed.action, recipient=recipient))
-    account = account_for(row)
+    account = await platform_account(session, row)
     started = datetime.now(UTC)
     try:
         if provider is not None and credentials is not None:
@@ -303,7 +303,7 @@ async def _batch(
                 429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
             )
     redeemed = await execution.redeem(session, ctx, tokens.key, token)
-    account = account_for(row)
+    account = await platform_account(session, row)
     results: tuple[MessageResult, ...] = ()
     refused: ExecutionResult | None = None
     try:

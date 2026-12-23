@@ -260,6 +260,14 @@ export function DraftFields({
           <Input id="last_day" name="last_day" type="date" required />
         </Field>
       </div>
+      {/* What a day may spend past its daily budget, so the form's limit counts it too. */}
+      <input type="hidden" name="day_most" value={(rules?.day_most ?? [1, 1]).join("/")} />
+      {rules ? (
+        <p className="text-[13px] text-fg-muted" data-testid="settling-note">
+          {rules.name} settles in for the first {rules.learning_days} days after launch: until then only a pause or a
+          resume changes the campaign, so one of {rules.learning_days} days or fewer can only be paused or resumed.
+        </p>
+      ) : null}
       <DecisionFields prefix="launch_" kpi={kpi} refs={`kpi:${kpi}`} kpis={kpis} />
     </>
   );

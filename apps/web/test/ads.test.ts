@@ -292,9 +292,13 @@ describe("ads", () => {
     expect(decisionKinds("paused", false, { group: true })).toEqual(["resume", "budget_change", "audience_change"]);
     expect(decisionKinds("active", true, { group: true, ad: true })).toEqual(["pause"]);
     const now = new Date("2090-01-05T00:00:00Z");
-    expect(learning({ learning_until: "2090-01-08T00:00:00Z" }, now)).toBe(true);
-    expect(learning({ learning_until: "2090-01-01T00:00:00Z" }, now)).toBe(false);
-    expect(learning({ learning_until: null }, now)).toBe(false);
+    expect(learning({ status: "active", learning_until: "2090-01-08T00:00:00Z" }, now)).toBe(true);
+    expect(learning({ status: "paused", learning_until: "2090-01-08T00:00:00Z" }, now)).toBe(true);
+    expect(learning({ status: "active", learning_until: "2090-01-01T00:00:00Z" }, now)).toBe(false);
+    expect(learning({ status: "active", learning_until: null }, now)).toBe(false);
+    // An ended campaign no longer settles in, whatever its date says (N1).
+    expect(learning({ status: "ended", learning_until: "2090-01-08T00:00:00Z" }, now)).toBe(false);
+    expect(learning({ status: "cancelled", learning_until: "2090-01-08T00:00:00Z" }, now)).toBe(false);
   });
 
   it("names creative by channel, format and its first words", () => {

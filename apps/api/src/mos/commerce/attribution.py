@@ -44,6 +44,7 @@ from mos.commerce.models import (
     CustomerOrder,
     OrderTouchpoint,
     counted,
+    kept_margin,
 )
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
@@ -369,7 +370,7 @@ async def by_campaign(
                     CustomerOrder.id,
                     CustomerOrder.currency,
                     CustomerOrder.value_minor - CustomerOrder.refunded_minor,
-                    CustomerOrder.margin_minor,
+                    kept_margin(),
                 ).where(
                     CustomerOrder.brand_id == brand_id,
                     CustomerOrder.data_realm == realm,

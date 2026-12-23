@@ -157,9 +157,9 @@ chapters:
         route: /contacts
         caption: { en: "Contacts: every yes is kept with its proof", hi: "Contacts: हर हाँ अपने सबूत के साथ" }
         say:
-          - en: In AutoGrow X, every yes is kept with the person. On Contacts, the count that matters is Can be emailed.
-            speak: { hi: "ऑटोग्रो एक्स में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। कॉन्टैक्ट्स पर असली गिनती वह है जिसके ऊपर कैन बी ईमेल्ड लिखा है।" }
-            hi: AutoGrow X में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। Contacts पर असली गिनती वह है जिसके ऊपर Can be emailed लिखा है।
+          - en: In AutoGrow X, every yes is kept with the person. On Contacts, the count that matters is how many can be emailed. Here, six of seven sample contacts.
+            speak: { hi: "ऑटोग्रो एक्स में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। कॉन्टैक्ट्स पर असली गिनती यह है कि कितनों को ईमेल भेजा जा सकता है। यहाँ, सात सैंपल कॉन्टैक्ट्स में से छह को।" }
+            hi: AutoGrow X में हर हाँ उस व्यक्ति के साथ दर्ज रहती है। Contacts पर असली गिनती यह है कि कितनों को ईमेल भेजा जा सकता है। यहाँ, सात सैंपल कॉन्टैक्ट्स में से छह को।
           - en: Open Add a contact. Under How they agreed, you record the method, how you know, and the notice they saw.
             say_as: { record: verb }
             speak: { hi: "ऐड अ कॉन्टैक्ट खोलिए। हाउ दे अग्रीड में आप दर्ज करते हैं कि हाँ कैसे मिली, आपको कैसे पता, और उन्होंने कौन-सा नोटिस देखा।" }
@@ -168,8 +168,8 @@ chapters:
             say_as: { record: noun }
             hi: यही रिकॉर्ड आपका सबूत है। क़ानून के मुताबिक़, अगर सहमति पर कभी सवाल उठे, तो उसे साबित करना बिज़नेस का काम है।
         steps:
-          - { do: zoom, target: { text: Can be emailed, exact: true }, scale: 1.5, line: 0 }
-          - { do: ring, target: { text: Can be emailed, exact: true }, line: 0 }
+          - { do: zoom, target: { testid: contacts-demo }, scale: 1.5, line: 0 }
+          - { do: ring, target: { testid: contacts-demo }, line: 0 }
           - { do: zoom, scale: 1, line: 1 }
           - { do: click, target: { role: button, name: Add a contact }, line: 1 }
           - { do: click, target: { role: button, name: How they agreed }, line: 1 }

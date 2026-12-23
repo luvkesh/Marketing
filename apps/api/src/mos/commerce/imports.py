@@ -32,7 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.commerce import customers, ingest
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
-from mos.core.money import to_minor
+from mos.core.money import KNOWN_CURRENCIES, to_minor
 from mos.vault import secrets
 
 Kind = Literal["orders", "conversions"]
@@ -171,7 +171,10 @@ def _money(value: str, currency: str, what: str, *, negative: bool = False) -> i
 
 # The API's field names in an item's refusal, as this file's columns (t5-14).
 _COLUMN_WORDS = (
-    ("a refund's amount_minor", "refund_amount"),
+    ("the order's value (value_minor)", "value"),
+    ("the value (value_minor)", "value"),
+    ("the margin (margin_minor)", "margin"),
+    ("a refund's amount (amount_minor)", "refund_amount"),
     ("value_minor", "value"),
     ("margin_minor", "margin"),
 )
@@ -195,8 +198,10 @@ def _customer(cells: dict[str, str], calling_code: str) -> customers.CustomerIn 
 
 def _currency(cells: dict[str, str]) -> str:
     code = cells.get("currency", "").upper()
-    if len(code) != 3 or not code.isalpha():
-        raise RowError(f"currency {code[:10]!r} is not an ISO 4217 code like INR")
+    if not code:
+        raise RowError("currency is empty")
+    if code not in KNOWN_CURRENCIES:
+        raise RowError(f"{code[:10]!r} is not a currency code (ISO 4217), for example INR or USD")
     return code
 
 

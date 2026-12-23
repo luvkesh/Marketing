@@ -147,7 +147,7 @@ export async function recordConsent(
   form: FormData,
 ): Promise<FormState> {
   const channel = text(form, "channel") === "whatsapp" ? "whatsapp" : "email";
-  // Nothing is chosen for them: a stop is for good, so it is never recorded by default.
+  // Nothing is chosen for them: a stop ends all marketing to them, so it is never recorded by default.
   const chosen = text(form, "status");
   if (chosen !== "opted_in" && chosen !== "opted_out") return { error: "Choose whether they agreed or asked to stop." };
   const status = chosen;

@@ -121,14 +121,15 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
                 <SheetHeader>
                   <SheetTitle>Record consent</SheetTitle>
                   <SheetDescription id="consent-about">
-                    Added, never edited: the newest one for a channel decides. A stop is kept for good.
+                    Added, never edited: the newest one for a channel decides. A stop is kept until they ask to come back.
                   </SheetDescription>
                 </SheetHeader>
                 <div className="px-5 pb-6">
                   {blocked.length ? (
                     <p className="mb-3 text-[13px] text-fg-muted" data-testid="consent-blocked">
                       {blocked.map((ch) => CHANNEL_LABEL[ch]).join(" and ")}: on the do-not-contact list. Recording that they agreed
-                      there will not let you {blocked.length === 1 && blocked[0] === "whatsapp" ? "message" : "email or message"} them.
+                      there will not let you {blocked.length === 1 && blocked[0] === "whatsapp" ? "message" : "email or message"} them. If
+                      they stopped by mistake, take them off the list on Contacts first.
                     </p>
                   ) : null}
                   <ActionForm action={recordConsent.bind(null, org, brand, contact)} submitLabel="Record" resetOnSuccess>
@@ -144,7 +145,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
                           Choose…
                         </option>
                         <option value="opted_in">Agreed (opt-in)</option>
-                        <option value="opted_out">Asked to stop (opt-out, for good)</option>
+                        <option value="opted_out">Asked to stop (opt-out)</option>
                       </Select>
                     </Field>
                     <Field id="method" label="How">

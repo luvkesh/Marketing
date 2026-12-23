@@ -1,6 +1,7 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { AD_WAITING_TEXT } from "./ad-approvals";
 import { channelName } from "./inbox";
 import { formatMinor } from "./money";
 import { words } from "./names";
@@ -575,6 +576,8 @@ export function outcomeText(
         return { text: "Not carried out yet. Press Connect again on Connected accounts to connect it.", tone: "neutral" };
       if (actionType === "integration.revoke")
         return { text: "Not carried out yet. Press Disconnect again on Connected accounts to disconnect it.", tone: "neutral" };
+      // An ad launch or decision has no planned time: an approval wakes it at once.
+      if (actionType?.startsWith("ads.")) return { text: AD_WAITING_TEXT, tone: "neutral" };
       return {
         text: "Not carried out yet. It goes ahead within moments, or at its planned time if it has one.",
         tone: "neutral",

@@ -34,7 +34,7 @@ import secrets
 import time
 import weakref
 from collections import Counter, defaultdict, deque
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Iterable
 from datetime import date, datetime, timedelta
 from datetime import time as dtime
 from decimal import Decimal
@@ -325,6 +325,27 @@ def shared_state(*attrs: str, edits: tuple[str, ...] = ("reset",)) -> Callable[[
             fn = getattr(cls, name, None)
             if fn is not None and not getattr(fn, "__twin_shared__", False):
                 setattr(cls, name, _wrap_edit(fn, attrs))
+        cls.__twin_attrs__ = attrs  # type: ignore[attr-defined]
         return cls
 
     return decorate
+
+
+def start_over(twins: Iterable[object]) -> list[str]:
+    """Stores what each of these twins holds now as its platform's state, in place of what is
+    stored, and returns the platforms. With twins just made this empties the practice
+    platforms: deleting the keys would not, because a process that has read them keeps its
+    own copy and stores it again. For recordings and browser tests (tests/e2e_fresh_twins.py)."""
+    client = SyncRedis.from_url(str(get_settings().redis_url))
+    done: list[str] = []
+    try:
+        for twin in twins:
+            attrs = getattr(type(twin), "__twin_attrs__", None)
+            if attrs is None:
+                continue
+            platform: str = twin.profile.platform  # type: ignore[attr-defined]
+            client.set(f"{KEY_PREFIX}:{platform}", dump(twin, attrs), ex=TTL_SECONDS)
+            done.append(platform)
+    finally:
+        client.close()
+    return done

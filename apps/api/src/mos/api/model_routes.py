@@ -126,7 +126,11 @@ class CostReportOut(BaseModel):
     limited_to_brands: bool = Field(
         description="The member sees only their brands' calls, not organization-wide ones."
     )
-    classification: Literal["measured"] = "measured"
+    classification: Literal["calculated"] = Field(
+        default="calculated",
+        description="Each call's tokens or pictures priced by its stored price version, the "
+        "same as usage.ai_cost (rule 7): a calculation, not a reading.",
+    )
     source: Literal["model_usage"] = Field(
         default="model_usage", description="The model gateway's ledger, one row per attempt."
     )

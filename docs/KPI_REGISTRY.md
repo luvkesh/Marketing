@@ -25,6 +25,8 @@ decimals: 2
 notes: Impressions definition differs by platform; compare within channel+format baseline.
 ```
 
+`decimals` applies to every unit but `currency`: a money KPI is given in its currency's own minor-unit decimals (`mos.core.money.exponent`: INR and USD 2, JPY 0, KWD and BHD 3), so yen never show ".00" and fils are never rounded away (fixed 2026-12-22).
+
 ## 2. Core formulas (v1)
 | Key | Formula | Notes |
 |---|---|---|

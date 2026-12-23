@@ -510,6 +510,7 @@ async def grant_credits(
             expires_at=body.expires_at,
             by=admin.email,
             note=body.note,
+            refuse_ended=True,
         )
         return CreditGrantOut.model_validate(row, from_attributes=True)
 

@@ -6,7 +6,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { can, rightsIn } from "@/lib/roles";
 import { costQuery, formatNanos, GROUP_LABEL, groupCaption, GROUPS, keyLabel, share } from "@/lib/costs";
-import { quotaState } from "@/lib/cost-limits";
+import { quotaNote, quotaState } from "@/lib/cost-limits";
 import { minorToDecimal } from "@/lib/money";
 import { dateRange, dayLabel } from "@/lib/periods";
 
@@ -91,7 +91,7 @@ export default async function Costs({
                 {caption}, {scopeName}
               </h2>
               <p className="px-4 pb-3 text-[13px] text-fg-muted">
-                {dayLabel(query.start)} to {dayLabel(query.end)} · Measured
+                {dayLabel(query.start)} to {dayLabel(query.end)} · Calculated from each call&apos;s price
               </p>
               <table className="w-full text-sm">
                 <thead className="border-y border-border text-left text-[13px] text-fg-muted">
@@ -176,7 +176,7 @@ export default async function Costs({
                     </span>
                     <span className="text-fg-muted">
                       {state.line}
-                      {q.source === "default" ? " (platform default)" : q.source === "plan" ? " (your plan’s limit)" : ""}
+                      {quotaNote(q, quotas)}
                     </span>
                   </li>
                 );

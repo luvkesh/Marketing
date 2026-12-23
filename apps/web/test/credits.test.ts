@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ACTION_LABEL, affordable, creditsText, entryLine, leftShare, priceRows } from "@/lib/credits";
+import { ACTION_LABEL, affordable, affordLine, creditsText, entryLine, leftShare, priceRows } from "@/lib/credits";
 
 /** The actions a price list charges credits for: the keys under its `actions:` line. */
 function pricedActions(yaml: string): string[] {
@@ -52,6 +52,15 @@ describe("credits on Plan and usage", () => {
     expect(leftShare([])).toBeNull();
     expect(affordable(1980, 60)).toBe(33);
     expect(affordable(10, 0)).toBe(0);
+  });
+
+  it("counts pictures at the cheapest level the balance pays for", () => {
+    const v2 = { post: 60, image_fast: 10, image: 20, image_best: 35 };
+    expect(affordLine(10, v2)).toBe("Enough for about 0 posts or 1 Fast picture.");
+    expect(affordLine(1980, v2)).toBe("Enough for about 33 posts or 198 Fast pictures.");
+    // A price list without levels (v1) counts plain pictures.
+    expect(affordLine(45, { post: 60, image: 20 })).toBe("Enough for about 0 posts or 2 pictures.");
+    expect(affordLine(60, { post: 60 })).toBe("Enough for about 1 post or 0 pictures.");
   });
 
   it("names what took or added credits", () => {

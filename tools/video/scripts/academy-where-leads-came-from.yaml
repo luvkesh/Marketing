@@ -275,9 +275,9 @@ chapters:
             hi: फिर चुनिए कि उसे कहाँ इस्तेमाल करेंगे। WhatsApp मैसेज, इंस्टाग्राम, छपा हुआ पोस्टर।
           - en: Each link then counts its own clicks, so next month every channel has a trace.
             hi: फिर हर लिंक अपने क्लिक ख़ुद गिनता है, तो अगले महीने हर चैनल का अपना निशान होगा।
-          - en: And the page is honest about it. Apps such as WhatsApp open a link once for a preview, so real people are a little fewer.
-            speak: { hi: "और पेज ख़ुद साफ़ बता देता है। व्हाट्सऐप जैसे ऐप प्रीव्यू दिखाने के लिए लिंक एक बार खोलते हैं, तो असली लोग थोड़े कम होते हैं।" }
-            hi: और पेज ख़ुद साफ़ बता देता है। WhatsApp जैसे ऐप प्रीव्यू दिखाने के लिए लिंक एक बार खोलते हैं, तो असली लोग थोड़े कम होते हैं।
+          - en: And the page is honest about it. The previews WhatsApp draws are left out. But one person who opens a link twice counts twice.
+            speak: { hi: "और पेज ख़ुद साफ़ बता देता है। व्हाट्सऐप के प्रीव्यू इसमें नहीं गिने जाते। पर एक ही व्यक्ति लिंक दो बार खोले, तो दो क्लिक गिने जाते हैं।" }
+            hi: और पेज ख़ुद साफ़ बता देता है। WhatsApp के प्रीव्यू इसमें नहीं गिने जाते। पर एक ही व्यक्ति लिंक दो बार खोले, तो दो क्लिक गिने जाते हैं।
         steps:
           - { do: zoom, target: { label: Name }, scale: 1.4, line: 0 }
           - { do: type, target: { label: Name }, text: "Goa family trip (school parents group)", line: 0 }
@@ -288,14 +288,14 @@ chapters:
           - { do: zoom, target: { text: "23 clicks" }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "23 clicks" }, line: 2 }
           - { do: zoom, scale: 1, line: 3 }
-          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" }, line: 3 }
-          - { do: zoom, target: { text: "Clicks count every time a link's address is opened" }, scale: 1.3, line: 3 }
-          - { do: ring, target: { text: "Clicks count every time a link's address is opened" }, line: 3 }
+          - { do: scroll, target: { text: "Clicks are measured by us" }, line: 3 }
+          - { do: zoom, target: { text: "Clicks are measured by us" }, scale: 1.3, line: 3 }
+          - { do: ring, target: { text: "Clicks are measured by us" }, line: 3 }
           # The note is the last thing on the page, where the caption sits. These three steps move
           # nothing: they keep the caption away while the note is read out.
-          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
-          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
-          - { do: scroll, target: { text: "Clicks count every time a link's address is opened" } }
+          - { do: scroll, target: { text: "Clicks are measured by us" } }
+          - { do: scroll, target: { text: "Clicks are measured by us" } }
+          - { do: scroll, target: { text: "Clicks are measured by us" } }
       - id: teaser
         type: motion
         motion:

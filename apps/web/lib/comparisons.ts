@@ -20,6 +20,8 @@ export type CampaignMoney = Omit<Schemas["CampaignMoneyOut"], "lines"> & { lines
 /** What the Money page shows beside the comparison (`/commercial`), as the CSV writes it. */
 export interface MoneySummary {
   data_realm: string;
+  /** The window's currencies, for the "₹1" in the labels. */
+  currencies?: string[];
   spend: { currency: string; confirmed_minor: number; estimated_minor: number }[];
   ai_cost: { currency: string; cost_minor: number; calls: number }[];
   customers: { new: number; returning: number; orders_without_customer: number };
@@ -219,7 +221,7 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback 
       ]),
     );
   }
-  if (summary) out.push("", ...summaryLines(summary, campaigns.model));
+  if (summary) out.push("", ...summaryLines(summary, campaigns.model, fallback));
   return `${out.join("\r\n")}\r\n`;
 }
 
@@ -227,15 +229,17 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback 
  * The rest of the Money page: sales for every 1 spent per ad channel (the model the campaigns
  * use), spend confirmed and still an estimate, AI use, and customers. Amounts in major units.
  */
-function summaryLines(s: MoneySummary, model: string): string[] {
+function summaryLines(s: MoneySummary, model: string, fallback = "INR"): string[] {
   const data = realmWord(s.data_realm);
+  // The same sign as the page's "Sales for every ₹1" labels.
+  const sign = symbolOf(s.currencies?.length === 1 ? s.currencies[0]! : fallback);
   const out = [csvLine(["section", "figure", "currency", "value", "kind_of_number", "why_missing", "data"])];
   const roas = s.roas.find((r) => r.model === model);
   for (const c of roas?.by_channel ?? []) {
     out.push(
       csvLine([
         "roas_by_channel",
-        `Sales for every 1 spent on ${sourceLabel(c.channel)} (${modelName(model)})`,
+        `Sales for every ${sign}1 spent on ${sourceLabel(c.channel)} (${modelName(model)})`,
         "",
         plainValue(c.value),
         c.value.classification,
@@ -255,7 +259,7 @@ function summaryLines(s: MoneySummary, model: string): string[] {
     out.push(csvLine(["ai_use", "AI cost", "", "", "unavailable", s.data_realm === "demo" ? "Sample numbers count no AI use." : "No AI use was recorded in these days.", data]));
   }
   for (const a of s.ai_cost) {
-    out.push(csvLine(["ai_use", "AI cost", a.currency, minorToDecimal(a.cost_minor, a.currency), "measured", "", data]));
+    out.push(csvLine(["ai_use", "AI cost", a.currency, minorToDecimal(a.cost_minor, a.currency), "calculated", "", data]));
     out.push(csvLine(["ai_use", "AI requests", "", String(a.calls), "measured", "", data]));
   }
   const c = s.customers;

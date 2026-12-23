@@ -231,6 +231,47 @@ async def test_a_budget_counts_each_campaign_s_larger_of_reserved_and_spent(
     assert bad.status_code == 422, bad.text
 
 
+async def test_a_campaign_with_only_reservations_names_its_ad_account(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    # Launched on a simulated account and nothing read yet: the line still names the
+    # account (so the page badges and counts it as demo), its brand and channel.
+    b = await budget(test_db, org, brand_id=org.brand_id, starts_on=LATER, limit_minor=10_000)
+    acct = await connect(client, org)
+    money = spend(first=LATER, total=3_000)
+    held = await submit(
+        test_db,
+        org,
+        ads(
+            org,
+            "r-1",
+            money,
+            payload={"campaign_ref": "h-1", "spend": money},
+            target_ref={"integration_account_id": str(acct.id)},
+        ),
+    )
+    assert held.request.decision == "allow"
+    # A request that names no account (or a broken one) leaves the line as it was.
+    other = spend(first=LATER, total=1_000)
+    await submit(
+        test_db,
+        org,
+        ads(
+            org,
+            "r-2",
+            other,
+            payload={"campaign_ref": "h-2", "spend": other},
+            target_ref={"integration_account_id": "not-an-id"},
+        ),
+    )
+    listed = await get(client, org, f"/budgets/{b.id}/spend?window_start=2090-01-01")
+    assert [
+        (c["campaign_ref"], c["reserved_minor"], c["integration_account_id"], c["channel"])
+        for c in listed
+    ] == [("h-1", 3_000, str(acct.id), "meta_ads"), ("h-2", 1_000, None, None)]
+    assert listed[0]["brand_id"] == str(org.brand_id)
+
+
 async def test_a_new_campaign_s_reservations_name_it_once_made(
     test_db: DbHandles, org: Org, s3_store: S3ObjectStore
 ) -> None:

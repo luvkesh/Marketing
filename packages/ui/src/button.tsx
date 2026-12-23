@@ -29,11 +29,13 @@ export const buttonVariants = cva(
         link: "rounded-sm text-accent underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-8 px-3.5 text-[13px]",
+        // Touch screens (tablets, phones) get a taller small button and icon button, so a
+        // finger finds it; mouse and trackpad keep the compact size.
+        sm: "h-8 px-3.5 text-[13px] pointer-coarse:h-10",
         md: "h-10 px-5 text-[14px]",
         lg: "h-12 px-6 text-[15px]",
         icon: "size-10",
-        "icon-sm": "size-8",
+        "icon-sm": "size-8 pointer-coarse:size-10",
       },
     },
     // A link-style button sits in running text: no box height or padding.

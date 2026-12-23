@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { contentGaps } from "@/lib/calendar-gaps";
+import { addDays } from "@/lib/calendar";
+import { contentGaps, notShown, plannedFromCounts } from "@/lib/calendar-gaps";
 
 const entry = (day: string, channel = "instagram", status = "planned") => ({
   planned_local: `${day}T10:00:00`,
@@ -38,5 +39,28 @@ describe("gaps in the plan", () => {
       "2026-12-20",
     );
     expect(gaps.channels).toEqual([{ channel: "linkedin", last: "2026-12-15" }]);
+  });
+});
+
+describe("a calendar fuller than one list (t5-8)", () => {
+  const count = (day: string, entries: number, channel = "instagram", status = "planned") => ({ day, channel, status, entries });
+
+  it("works gaps out from the day counts, not from a capped list", () => {
+    // Every day of the two weeks is busy: a list cut on the 20th would have reported a gap.
+    const days = Array.from({ length: 14 }, (_, i) => count(addDays("2026-12-20", i), 50));
+    expect(contentGaps(plannedFromCounts(days), "2026-12-20").runs).toEqual([]);
+    expect(plannedFromCounts([count("2026-12-21", 2, "x", "cancelled")])).toEqual([
+      { planned_local: "2026-12-21", status: "cancelled", channel: "x" },
+    ]);
+  });
+
+  it("says nothing when every entry is shown", () => {
+    expect(notShown([entry("2026-12-20")], [count("2026-12-20", 1)])).toBeNull();
+  });
+
+  it("says how many are left out, and on which days", () => {
+    const shown = [entry("2026-12-20"), entry("2026-12-20"), entry("2026-12-21")];
+    const days = [count("2026-12-20", 2), count("2026-12-21", 2), count("2026-12-21", 1, "youtube"), count("2026-12-22", 4)];
+    expect(notShown(shown, days)).toEqual({ total: 9, shown: 3, perDay: { "2026-12-21": 2, "2026-12-22": 4 } });
   });
 });

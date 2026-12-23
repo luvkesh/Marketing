@@ -44,7 +44,7 @@ describe("payment links", () => {
   it("says what is wrong with a refused amount", () => {
     expect(amountProblem("499.999")).toBe("Give rupees with at most 2 decimals (for example 499.50).");
     expect(amountProblem("1,000.555")).toMatch(/at most 2 decimals/);
-    expect(amountProblem("0.50")).toBe("Give an amount of ₹1 or more (for example 499.50).");
+    expect(amountProblem("0.50")).toBe("Give an amount of ₹1 or more.");
     expect(amountProblem("abc")).toMatch(/₹1 or more/);
   });
 
@@ -52,6 +52,17 @@ describe("payment links", () => {
     const now = new Date("2026-12-22T10:00:00Z");
     expect(isFuture("2027-01-10T04:30:00.000Z", now)).toBe(true);
     expect(isFuture("2026-12-22T09:59:00.000Z", now)).toBe(false);
+  });
+
+  it("never reads a comma as a decimal mark, and says how to write it", () => {
+    // "499,50" was saved as ₹49,950: a comma is only digit grouping.
+    expect(rupeesToPaise("499,50")).toBeNull();
+    expect(rupeesToPaise("1,5")).toBeNull();
+    expect(rupeesToPaise("1,00,000")).toBe(10_000_000);
+    expect(rupeesToPaise("100,000")).toBe(10_000_000);
+    expect(amountProblem("499,50")).toMatch(/499\.50/);
+    expect(amountProblem("abc")).toBe("Give an amount of ₹1 or more.");
+    expect(amountProblem("499")).toBeNull();
   });
 
   it("reads a typed date and time as India time", () => {

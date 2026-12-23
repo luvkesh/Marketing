@@ -42,9 +42,6 @@ export interface ChangeNumbers {
   accounts: AccountNumbers[];
 }
 
-/** Who may choose the accounts that read a site's pages (data.manage). */
-export const DATA_ROLES = ["owner", "admin", "analyst"];
-
 const DAY = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /** "2026-11-04" → "4 Nov 2026" (a calendar day, not a moment). */

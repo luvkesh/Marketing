@@ -31,6 +31,16 @@ export async function setLanguage(_org: string, _brand: string, _prev: FormState
   return { ok: translator(chosen)("prefs.language.saved") };
 }
 
+/** The person's own name, which teammates see on Team (PATCH /me; blank clears it). */
+export async function setName(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const client = await api(path(org, brand));
+  const result = await client.PATCH("/api/v1/me", { body: { name: text(form, "name") } });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}`, "layout");
+  return { ok: result.data.name ? t("prefs.name.saved", { name: result.data.name }) : t("prefs.name.cleared") };
+}
+
 /**
  * The organization's default currency (PATCH /orgs/{id}; the API checks `org.update` and
  * records the change in the activity history). Saved amounts are never converted.

@@ -48,8 +48,8 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(auto.getByText("Demo data", { exact: true })).toBeVisible();
 
   // A second one there is not offered (r2 N10); one by hand is fine.
-  await expect(panel.getByLabel("Where").locator("option")).toHaveText(["No account: a person posts it"]);
-  await panel.getByLabel("Where").selectOption({ label: "No account: a person posts it" });
+  await expect(panel.getByLabel("Where").locator("option")).toHaveText(["A person posts it: no account"]);
+  await panel.getByLabel("Where").selectOption({ label: "A person posts it: no account" });
   await panel.getByRole("button", { name: "Schedule" }).click();
   const byHand = panel.getByTestId("publication").filter({ hasText: "By hand" });
   // With every place taken, the form gives way to a line saying so.

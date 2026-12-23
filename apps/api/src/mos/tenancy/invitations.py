@@ -56,6 +56,8 @@ class CreatedInvitation:
     invitation: Invitation
     # Shown once, to the person who invited; only its hash is stored.
     token: str
+    # An open invitation to the same address was withdrawn by this one (its link stops working).
+    replaced: bool = False
 
 
 @dataclass(frozen=True)
@@ -135,6 +137,7 @@ async def create_invitation(
     )
 
     # A newer invitation replaces an open one, so only the latest link works.
+    replaced = False
     for old in await session.scalars(
         select(Invitation)
         .where(
@@ -145,6 +148,7 @@ async def create_invitation(
         .with_for_update()
     ):
         old.status, old.revoked_at = "revoked", now
+        replaced = True
         await session.flush()
         await audit.record(
             session, ctx, "invitation.revoked", "invitation", old.id, {"replaced": True}
@@ -176,7 +180,7 @@ async def create_invitation(
             "expires_at": invitation.expires_at.isoformat(),
         },
     )
-    return CreatedInvitation(invitation, token)
+    return CreatedInvitation(invitation, token, replaced)
 
 
 async def list_invitations(session: AsyncSession, ctx: OrgContext) -> list[InvitationView]:

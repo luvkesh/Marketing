@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { campaignFields, campaignView, CAMPAIGN_MOVES, indent, parentLabel, selfAndBelow, type Campaign } from "@/lib/campaigns";
+import { ROLE_PERMISSIONS } from "@/lib/roles";
+import {
+  campaignFields,
+  campaignPage,
+  campaignPageOf,
+  campaignsHref,
+  campaignView,
+  CAMPAIGN_MOVES,
+  indent,
+  parentLabel,
+  selfAndBelow,
+  type Campaign,
+} from "@/lib/campaigns";
 import { visibleNav } from "@/lib/nav";
 import { dateRange, dayLabel } from "@/lib/periods";
 import { byPeriod, diff, lineDiff, overlaps, pillarKey, pillarsFrom, pillarsFromRows, pillarsText, type Strategy, unchanged } from "@/lib/strategy";
@@ -39,7 +51,7 @@ const version = (over: Partial<Strategy>): Strategy => ({
 describe("strategy", () => {
   it("puts Strategy and Campaigns in the navigation for every role, after Opportunities", () => {
     for (const role of ["owner", "viewer"]) {
-      const segments = visibleNav(role).map((n) => n.segment);
+      const segments = visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment);
       const at = segments.indexOf("opportunities");
       expect(segments.slice(at, at + 3)).toEqual(["opportunities", "strategy", "campaigns"]);
     }
@@ -225,5 +237,23 @@ describe("overlaps (bug sweep T1-17, T1-18)", () => {
     expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2027-02-01", end: "2027-04-30" })).toBe(true);
     expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2027-03-31", end: "2027-03-31" })).toBe(true);
     expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2020-01-01", end: "2020-12-31" })).toBe(false);
+  });
+});
+
+describe("campaign list pages (t5-7)", () => {
+  it("shows fifty campaigns a page, with the pages either side", () => {
+    expect(campaignPageOf(30, 1)).toEqual({ page: 1, start: 0, end: 30, line: "", previous: null, next: null });
+    expect(campaignPageOf(500, 2)).toEqual({ page: 2, start: 50, end: 100, line: "Campaigns 51 to 100 of 500.", previous: 1, next: 3 });
+    // Past the end: the last page.
+    expect(campaignPageOf(120, 9)).toMatchObject({ page: 3, start: 100, end: 120, next: null, previous: 2 });
+  });
+
+  it("reads the page from the address and links to a campaign's edit form", () => {
+    expect(campaignPage("3")).toBe(3);
+    expect(campaignPage("0")).toBe(1);
+    expect(campaignPage("x")).toBe(1);
+    expect(campaignPage(undefined)).toBe(1);
+    expect(campaignsHref("/o/a/b/c", "running")).toBe("/o/a/b/c/campaigns");
+    expect(campaignsHref("/o/a/b/c", "all", 2, "id1")).toBe("/o/a/b/c/campaigns?view=all&page=2&edit=id1#campaign-id1");
   });
 });

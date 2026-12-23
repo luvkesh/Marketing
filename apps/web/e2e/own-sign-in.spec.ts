@@ -42,6 +42,8 @@ test("a new account: password, email check, authenticator app, then signed in", 
 
   // WorkOS asks to check the email address first.
   await expect(dialog.getByText(`We emailed a code to ${email}`)).toBeVisible();
+  // The password just typed is not carried over into the code box, where it would be readable.
+  await expect(dialog.getByLabel("Code from the email")).toHaveValue("");
   await dialog.getByLabel("Code from the email").fill("000000");
   await dialog.getByRole("button", { name: "Confirm my email" }).click();
   await expect(dialog.getByText("That code isn't right")).toBeVisible();
@@ -79,8 +81,10 @@ test("an emailed code instead of a password, and a forgotten password", async ({
   const dialog = await openPopUp(page);
   await dialog.getByLabel("Email").fill(email);
   await dialog.getByRole("button", { name: "Continue with email" }).click();
+  await dialog.getByLabel("Password").fill("not my password");
   await dialog.getByRole("button", { name: "Email me a code instead" }).click();
   await expect(dialog.getByText(`We emailed a 6-digit code to ${email}`)).toBeVisible();
+  await expect(dialog.getByLabel("Code from the email")).toHaveValue("");
   await dialog.getByLabel("Code from the email").fill("123456");
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
   await dialog.getByLabel("Code from your authenticator app").fill("123456");

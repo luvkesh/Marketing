@@ -5,10 +5,10 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
-from mos.core.db import OrgContext
+from mos.core.db import OrgContext, tenant_session, user_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.iam import roles as custom_roles
@@ -41,7 +41,8 @@ async def upsert_user(session: AsyncSession, claims: Claims) -> AppUser:
         )
         user = await session.scalar(find)
     assert user is not None  # noqa: S101 (inserted or already present above)
-    user.email, user.name = claims.email, claims.name or user.name
+    # A name the person gave themselves (Preferences) stays; a sign-in only fills a gap.
+    user.email, user.name = claims.email, user.name or claims.name
     await session.flush()
     if user.status != "active":
         raise ProblemError(403, "user_disabled", "user is disabled")
@@ -54,6 +55,50 @@ class MembershipView:
     email: str
     name: str | None
     custom_role_name: str | None = None
+
+
+NAME_MAX = 80
+
+
+async def set_own_name(
+    maker: async_sessionmaker[AsyncSession], user_id: UUID, name: str | None
+) -> str | None:
+    """The person's own name, shown to their teammates instead of only their email. Blank
+    clears it. The change goes into each organization's activity history they belong to."""
+    cleaned = " ".join((name or "").split()) or None
+    if cleaned is not None and len(cleaned) > NAME_MAX:
+        raise ProblemError(
+            422,
+            "validation_failed",
+            "name too long",
+            f"Keep your name to {NAME_MAX} characters or fewer.",
+        )
+    async with user_session(user_id, maker) as session:
+        user = await session.get(AppUser, user_id)
+        if user is None:
+            raise not_found("user")
+        before = user.name
+        user.name = cleaned
+        orgs = list(
+            await session.scalars(
+                select(Membership.organization_id)
+                .where(Membership.user_id == user_id, Membership.status == "active")
+                .order_by(Membership.organization_id)
+            )
+        )
+    if before != cleaned:
+        for org_id in orgs:
+            ctx = OrgContext(org_id=org_id, actor_type="user", actor_id=user_id, user_id=user_id)
+            async with tenant_session(ctx, maker) as session:
+                await audit.record(
+                    session,
+                    ctx,
+                    "user.name_changed",
+                    "user",
+                    user_id,
+                    {"before": {"name": before}, "after": {"name": cleaned}},
+                )
+    return cleaned
 
 
 async def member_permissions(session: AsyncSession, membership: Membership) -> frozenset[str]:

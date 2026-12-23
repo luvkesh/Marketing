@@ -9,7 +9,8 @@ import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { formatMinor, minorToDecimal } from "@/lib/money";
 import { localInput } from "@/lib/publishing";
-import { LINK_ROLES, PAYEE_ROLES, RECORD_ROLES, amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
+import { amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
+import { can, rightsIn } from "@/lib/roles";
 
 import { archiveLink, recordPayment, saveRazorpayQr, undoPayment } from "../actions";
 
@@ -20,18 +21,18 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
   const base = `${root}/${id}`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand, link_id: id };
-  const [role, link, payments] = await Promise.all([
+  const [rights, link, payments] = await Promise.all([
     client
       .GET("/api/v1/me")
       .then((r) => data(r, base))
-      .then((me) => me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer"),
+      .then((me) => rightsIn(me, org)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}", { params: { path } }).then((r) => data(r, base)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/payments", { params: { path } })
       .then((r) => data(r, base)),
   ]);
   const active = link.status === "active";
-  const canRecord = RECORD_ROLES.includes(role);
+  const canRecord = can(rights, "data.manage");
   const qr = (holds: "upi" | "page", extra = "") => `${base}/qr?holds=${holds}${extra}`;
   return (
     <>
@@ -169,7 +170,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
             </div>
           </ActionForm>
         ) : (
-          <p className="text-sm">Owners, admins and analysts can record payments.</p>
+          <p className="text-sm">Your Super Admin, admins and analysts can record payments.</p>
         )}
         {payments.length === 0 ? (
           <EmptyState title="No payments recorded">Money received stays empty, never zero, until one is recorded.</EmptyState>
@@ -207,7 +208,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
         )}
       </Card>
 
-      {PAYEE_ROLES.includes(role) || link.razorpay_qr_id ? (
+      {can(rights, "payments.manage") || link.razorpay_qr_id ? (
         <Card role="region" aria-labelledby="link-razorpay" className="mb-4 flex flex-col gap-3">
           <h2 id="link-razorpay" className="font-medium">
             Count payments by themselves
@@ -217,7 +218,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
               ? `Payments on your Razorpay QR code ${link.razorpay_qr_id} are counted here as they arrive.`
               : "Made a QR code for this link in Razorpay? Enter its id and its payments are counted here as they arrive."}
           </p>
-          {PAYEE_ROLES.includes(role) ? (
+          {can(rights, "payments.manage") ? (
             <ActionForm action={saveRazorpayQr.bind(null, org, brand, id)} submitLabel="Save" variant="secondary" className="flex flex-col gap-3">
               <Field
                 id="qr_id"
@@ -231,7 +232,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
         </Card>
       ) : null}
 
-      {active && LINK_ROLES.includes(role) ? (
+      {active && can(rights, "planning.write") ? (
         <Card role="region" aria-labelledby="link-archive" className="flex flex-col gap-3">
           <h2 id="link-archive" className="font-medium">
             Stop using this link

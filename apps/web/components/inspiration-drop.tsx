@@ -5,9 +5,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 
-import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
+import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
 import { INSPIRATION_TAG, SOURCES } from "@/lib/inspirations";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Ticket =
   | { ok: true; assetId: string; versionId: string; url: string; fields: Record<string, string> }
@@ -23,9 +24,13 @@ interface Actions {
     tags: string[];
   }) => Promise<Ticket>;
   complete: (versionId: string) => Promise<string | null>;
-  status: (versionId: string) => Promise<string>;
   /** The picture to keep once checked: the brand's earlier copy when it already had this one. */
   kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
+  status: (versionId: string) => Promise<string>;
+  /** Why the checks refused a picture, in words. */
+  refusal?: (versionId: string) => Promise<string | null>;
+  /** The picture never reached storage: the empty upload is taken back. */
+  cancel?: (versionId: string) => Promise<void>;
   keep: (file: { assetId: string; title: string; source: string; note: string | null }) => Promise<string | null>;
 }
 
@@ -39,6 +44,7 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
   const [file, setFile] = useState<File | null>(null);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -100,7 +106,10 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
       for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
       body.append("file", file);
       const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-      if (!sent?.ok) return setError("The picture could not be sent to storage. Try again.");
+      if (!sent?.ok) {
+        await actions.cancel?.(ticket.versionId).catch(() => undefined);
+        return setError("The picture could not be sent to storage. Try again.");
+      }
       const problem = await actions.complete(ticket.versionId);
       if (problem) return setError(problem);
       let status = "verifying";
@@ -109,7 +118,10 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
         status = await actions.status(ticket.versionId);
       }
       if (status !== "stored" && status !== "duplicate") {
-        return setError(status === "rejected" ? "The checks refused the picture." : "The picture could not be checked. Try again.");
+        const why = status === "rejected" ? await actions.refusal?.(ticket.versionId).catch(() => null) : null;
+        return setError(
+          status === "rejected" ? `The checks refused the picture.${why ? ` ${why}` : ""}` : "The picture could not be checked. Try again.",
+        );
       }
       // A picture the brand already had is kept once: the earlier copy becomes the inspiration.
       const picture = await actions.kept(ticket.versionId);
@@ -124,6 +136,8 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
           : `Added "${title}". Tick it when you ask your AI team for a post.`,
       );
       router.refresh();
+    } catch {
+      setError(UPLOAD_UNREACHABLE);
     } finally {
       setBusy(false);
     }
@@ -148,7 +162,7 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
       {error ? <InlineAlert tone="danger" title={error} /> : null}
       {done ? <InlineAlert tone="success" title={done} /> : null}
       <div
-        className="mos-drop"
+        className="mos-dropzone"
         data-over={over ? "true" : "false"}
         data-chosen={file ? "true" : "false"}
         data-testid="inspiration-drop"
@@ -207,7 +221,7 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
             <Input id="drop-note" name="note" maxLength={1000} />
           </Field>
           <div>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={!hydrated || busy} aria-busy={!hydrated || busy}>
               {busy ? "Adding…" : "Add the picture"}
             </Button>
           </div>

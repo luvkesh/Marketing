@@ -162,3 +162,32 @@ async def test_an_owner_cancels_and_the_pause_stays_until_released(
             )
         ).all()
     assert actions == ["org.deletion_scheduled", "org.deletion_cancelled"]
+
+
+async def test_the_deletion_pause_cannot_be_lifted_until_the_deletion_is_cancelled(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner, org_id, name = await owner_org(client)
+    admin, _ = await add_member(test_db, UUID(org_id), await user_id_of(client, owner), "admin")
+    assert (await schedule(client, org_id, owner, name)).status_code == 201
+    [held] = await org_pauses(client, org_id, owner)
+
+    async def lift(sub: str) -> httpx.Response:
+        return await client.post(
+            f"/api/v1/orgs/{org_id}/governance/pauses/{held['id']}/release",
+            json={"reason": "back to work"},
+            headers=auth(sub, mfa=True),
+        )
+
+    # Neither an admin nor the Super Admin lifts it while the deletion is open.
+    for sub in (admin, owner):
+        refused = await lift(sub)
+        assert (refused.status_code, refused.json()["code"]) == (409, "deletion_pause")
+    assert len(await org_pauses(client, org_id, owner)) == 1
+
+    # Once the deletion is cancelled the pause is lifted like any other.
+    cancelled = await client.post(f"/api/v1/orgs/{org_id}/deletion/cancel", headers=auth(owner))
+    assert cancelled.status_code == 200
+    lifted = await lift(admin)
+    assert lifted.status_code == 200, lifted.text
+    assert await org_pauses(client, org_id, owner) == []

@@ -90,9 +90,11 @@ export async function unseal<T>(
 }
 
 /**
- * Only same-site relative paths, so a crafted returnTo cannot redirect off-site. A digest's
- * short link (`/a/...`) becomes the page it leads to, so the address after sign-in is the
- * page's own and its buttons post to it.
+ * Only same-site relative paths, so a crafted returnTo cannot redirect off-site. Browsers
+ * (and `new URL`) drop tabs and line breaks from an address, so "/\t/evil.example" would
+ * become "//evil.example": any control character or space is refused too, and the result
+ * must resolve to this site. A digest's short link (`/a/...`) becomes the page it leads to,
+ * so the address after sign-in is the page's own and its buttons post to it.
  */
 export function safeReturnTo(value: string | null | undefined): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {

@@ -7,15 +7,13 @@
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 import { count } from "./numbers";
+import { searchText } from "./search-text";
 
 export type Contact = Schemas["ContactOut"];
 export type ContactDetail = Schemas["ContactDetailOut"];
 export type ChannelState = Schemas["ChannelStateOut"];
 export type Suppression = Schemas["SuppressionOut"];
 export type Channel = "email" | "whatsapp";
-
-/** People's details: `contacts.read` and `contacts.manage`. */
-export const CONTACT_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 export const CHANNEL_LABEL: Record<Channel, string> = { email: "Email", whatsapp: "WhatsApp" };
 
@@ -87,9 +85,6 @@ export function summaryLine(total: number, reachable: Record<string, number>): s
   return parts.join(", ");
 }
 
-/** Exporting contacts as a file: `contacts.export`, owners and admins only. */
-export const EXPORT_ROLES: readonly string[] = ["owner", "admin"];
-
 /** Contacts shown on one page of the list. */
 export const CONTACTS_PER_PAGE = 100;
 /** The API reads at most 100,000 contacts in (its `offset` limit). */
@@ -115,7 +110,7 @@ export function filterOf(query: { q?: Param; tag?: Param; reach?: Param; page?: 
   const raw = first(query.page);
   const page = /^\d{1,4}$/.test(raw) ? Math.min(LAST_PAGE, Math.max(1, Number(raw))) : 1;
   return {
-    q: first(query.q).trim().slice(0, 320),
+    q: searchText(first(query.q), 320),
     tag: first(query.tag).trim().toLowerCase().slice(0, 40),
     reach: REACH_CHOICES.some((c) => c.value === reach) ? reach : "",
     page,

@@ -215,7 +215,8 @@ async def list_entries(
     campaign_id: UUID | None = None,
     channel: str | None = None,
 ) -> list[CalendarEntry]:
-    """Entries planned in the range, in time order (at most 1,000)."""
+    """Entries planned in the range, in time order (at most 1,000: GET /calendar-days
+    counts them all, so a caller can tell when there are more)."""
     async with tenant_session(s.ctx, maker) as session:
         return await svc.entries(
             session,
@@ -226,6 +227,30 @@ async def list_entries(
             campaign_id=campaign_id,
             channel=channel,
         )
+
+
+class CalendarDayOut(BaseModel):
+    day: date = Field(description="The entry's own wall-clock day.")
+    channel: str
+    status: str
+    entries: int
+
+
+@router.get("/calendar-days", response_model=list[CalendarDayOut])
+async def list_days(
+    s: Read,
+    maker: Maker,
+    start: Annotated[date, Query(alias="from", description="First day, brand time zone.")],
+    end: Annotated[date, Query(alias="to", description="Last day (included).")],
+) -> list[CalendarDayOut]:
+    """How many entries each day of the range has, per channel and status, with no cap:
+    the totals and gaps a calendar page shows, however full it is."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await svc.day_counts(session, s.brand_id, start=start, end=end)
+    return [
+        CalendarDayOut(day=r.day, channel=r.channel, status=r.status, entries=r.entries)
+        for r in rows
+    ]
 
 
 @router.post("/calendar-entries", response_model=CalendarEntryOut, status_code=201)

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -8,7 +10,6 @@ import { ChannelLogo } from "@/components/channel-logo";
 import { LongText } from "@/components/long-text";
 import { api, data } from "@/lib/api";
 import {
-  INBOX_ROLES,
   KIND_FILTERS,
   KIND_LABEL,
   bodyAfterTitle,
@@ -31,6 +32,7 @@ import {
 import { inZone } from "@/lib/publishing";
 import { stars } from "@/lib/reviews";
 import { zoneLabel } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { dismissFromInbox, escalateFromInbox, replyFromInbox } from "./actions";
 
@@ -62,8 +64,8 @@ export default async function Inbox({
       })
       .then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = INBOX_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const now = new Date().getTime();
   const counts = inbox.counts;
@@ -244,7 +246,7 @@ function InboxItem({
             keepMounted
           >
             <ActionForm
-              action={replyFromInbox.bind(null, org, brand, i.kind, i.id)}
+              action={replyFromInbox.bind(null, org, brand, i.kind, i.id, randomUUID())}
               submitLabel="Send reply"
               resetOnSuccess
               className="mt-2"

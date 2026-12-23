@@ -234,7 +234,7 @@ chapters:
           - { do: click, target: { role: button, name: "Only for some work (optional)" }, line: 3 }
           - { do: zoom, target: { label: Kind of work }, scale: 1.5, line: 3 }
           - { do: select, target: { label: Kind of work }, option: Comments and reviews, line: 4 }
-          - { do: type, target: { label: Channel }, text: "whatsapp", line: 4 }
+          - { do: select, target: { label: Channel }, option: WhatsApp, line: 4 }
           - { do: select, target: { label: One action }, option: Reply on WhatsApp, line: 5 }
           - { do: click, target: { role: button, name: See what changes }, line: 6 }
       - id: check-then-save

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 /** Opens the "New scheduled task" panel and returns it. */
 async function newTask(page: Page) {
@@ -27,7 +27,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(choices.getByRole("button")).toHaveText([
     /^Get a results summary/,
     /^Check for rising searches/,
-    /^Ask research a question regularly/,
+    /^Ask research a question on a schedule/,
   ]);
   await choices.getByRole("button", { name: /^Get a results summary/ }).click();
 
@@ -41,7 +41,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(panel.getByText("It will run on day 15 of every month at 09:00 (Kolkata time).")).toBeVisible();
   await panel.getByText("Every week", { exact: true }).click();
   await panel.getByLabel("On", { exact: true }).selectOption({ label: "Tuesday" });
-  await panel.getByLabel("At", { exact: true }).fill("08:30");
+  await panel.getByLabel("At", { exact: true }).selectOption("08:30");
   await expect(panel.getByText("It will run every Tuesday at 08:30 (Kolkata time).")).toBeVisible();
 
   // The numbers wait under "More options"; what was ticked is kept when it folds away again.
@@ -108,6 +108,18 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(card.getByText("Active", { exact: true })).toBeVisible();
   await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30 \(Kolkata time\)$/)).toBeVisible();
 
+  // Edit: the same form, filled in; the task and its runs stay, its name follows what it does.
+  await card.getByRole("button", { name: "Edit Weekly results report" }).click();
+  const edit = page.getByRole("dialog", { name: "Edit scheduled task" });
+  await expect(edit.getByLabel("At", { exact: true })).toHaveValue("08:30");
+  await expect(edit.getByLabel("On", { exact: true })).toHaveValue("2");
+  await edit.getByLabel("At", { exact: true }).selectOption("10:00");
+  await expect(edit.getByText("It will run every Tuesday at 10:00 (Kolkata time).")).toBeVisible();
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(edit.getByText("Saved: “Weekly results report” runs every Tuesday at 10:00 (Kolkata time).")).toBeVisible();
+  await edit.getByRole("button", { name: "Close" }).first().click();
+  await expect(card.getByText("Runs every Tuesday at 10:00 (Kolkata time)")).toBeVisible();
+
   // Past runs wait behind one click.
   await card.getByRole("button", { name: "Show details and past runs" }).click();
   const runs = card.getByRole("list", { name: "Past runs of Weekly results report" });
@@ -156,7 +168,7 @@ test("scheduled tasks: a viewer sees every task but sets up only what their role
   await invite.getByRole("button", { name: "Create invitation" }).click();
   await expect(invite.getByText(`Invitation for ${viewerEmail} created.`)).toBeVisible();
   const link = await invite.getByLabel("Invitation link").inputValue();
-  const viewer = await (await browser.newContext()).newPage();
+  const viewer = await freshPage(browser);
   await viewer.goto(link);
   await viewer.getByLabel("Email").fill(viewerEmail);
   await viewer.getByRole("button", { name: "Sign in" }).click();

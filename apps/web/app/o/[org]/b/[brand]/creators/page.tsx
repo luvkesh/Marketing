@@ -9,6 +9,7 @@ import { placeName } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { fitLabel } from "@/lib/creator-fit";
 import { CREATOR_FILTERS, creatorStatus, fitParts, followersText } from "@/lib/creators";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addCreator, changeMessage, decideCreator, draftMessage, readCreator, searchCreators } from "./actions";
 
@@ -21,7 +22,6 @@ type Creator = Omit<CreatorOut, "engagement_rate"> & { engagement_rate: MetricLi
 type Outreach = components["schemas"]["OutreachOut"];
 type Status = CreatorOut["status"];
 
-const WRITE_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 /** Influencer finder (growth backlog EG.4): creators found or added, their counts as the
  * platform returns them, a fit worked out in code, and messages for a person to send. */
@@ -47,8 +47,8 @@ export default async function Creators({
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creator-outreach", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canWrite = WRITE_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "knowledge.write");
   const messages = new Map<string, Outreach[]>();
   for (const o of outreach) messages.set(o.creator_id, [...(messages.get(o.creator_id) ?? []), o]);
   return (
@@ -167,11 +167,11 @@ function CreatorItem({
       <Card className="flex flex-col gap-2" data-testid="creator">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <Badge tone={status.tone}>{status.label}</Badge>
-          <span className="font-medium">{c.display_name}</span>
-          <span className="text-fg-muted">
+          <span className="min-w-0 font-medium wrap-anywhere">{c.display_name}</span>
+          <span className="min-w-0 text-fg-muted wrap-anywhere">
             @{c.handle} on {c.platform === "youtube" ? "YouTube" : "Instagram"}
           </span>
-          {c.fit_score !== null ? <Badge tone="accent">{fitLabel(c.fit_score, c.fit_detail)}</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
+          {c.fit_score !== null ? <Badge tone="accent" wrap>{fitLabel(c.fit_score, c.fit_detail)}</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {c.bio ? <p className="text-[13px] text-fg-muted">{c.bio}</p> : null}

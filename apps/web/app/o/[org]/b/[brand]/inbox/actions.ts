@@ -1,11 +1,10 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
+import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 import type { InboxKind } from "@/lib/inbox";
 
 /** The inbox only reads; these call each item's own routes, so a reply still goes out through
@@ -26,28 +25,32 @@ export async function replyFromInbox(
   brand: string,
   kind: InboxKind,
   id: string,
+  pageKey: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   const reply = text(form, "text");
   if (!reply) return { error: "Write the reply first." };
+  // Made when the page was shown, so pressing again sends the reply once.
+  const key = keyFor(kind === "review" ? "review-reply" : "reply", pageKey);
+  if (!key) return STALE_PAGE;
   const client = await api(`/o/${org}/b/${brand}/inbox`);
   const result =
     kind === "review"
       ? await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/{review_id}/replies", {
           params: { path: { org_id: org, brand_id: brand, review_id: id } },
-          body: { text: reply, idempotency_key: `review-reply-${randomUUID()}` },
+          body: { text: reply, idempotency_key: key },
         })
       : kind === "thread"
         ? null
         : await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/replies", {
             params: { path: { org_id: org, brand_id: brand, comment_id: id } },
-            body: { text: reply, idempotency_key: `reply-${randomUUID()}` },
+            body: { text: reply, idempotency_key: key },
           });
   if (result === null) return { error: "Draft a thread reply in Community threads: a teammate approves it there." };
-  if (result.error) return problemState(result.error);
+  if (result.error) return sentProblem(result.error);
   refresh(org, brand, kind);
-  return { ok: QUEUED };
+  return { ok: replayed(result) ? ALREADY_SENT : QUEUED };
 }
 
 /** Set an item aside: it leaves the inbox and can be brought back from its own page. */

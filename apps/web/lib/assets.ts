@@ -151,6 +151,8 @@ const REASON: Record<string, string> = {
   type_mismatch: "The file is not the kind its name says.",
   unreadable_image: "The picture could not be read.",
   inspect_timeout: "The picture took too long to read.",
+  image_too_large: "The picture is too big: up to 20,000 pixels on each side and 50 megapixels in all.",
+  upload_cancelled: "The file never reached storage.",
   unreadable_video: "The video could not be read.",
   video_too_long: "The video is too long.",
   scan_unavailable: "The virus check could not run. Try again later.",
@@ -350,6 +352,27 @@ export function licenceTerms(terms: string): string {
   return terms === "Test images from the fake provider; not for publication."
     ? "Practice file made on a test setup; not for posting."
     : terms;
+}
+
+/** Why the checks refused a file, in words; null when no reason is recorded. */
+export const refusalWords = (reason: string | null | undefined): string | null => (reason ? versionReason(reason) : null);
+
+/** An upload whose request did not come back (the connection dropped, the server restarted). */
+export const UPLOAD_UNREACHABLE = "Could not reach the server. Check your connection and try again.";
+
+/** Why a video that ended without being made did not start, in words (nothing is charged). */
+export function videoEndedWords(job: Pick<VideoJob, "status" | "error_kind">): string {
+  const why =
+    job.status === "over_budget"
+      ? job.error_kind === "credits_exhausted"
+        ? "Your plan's credits cannot pay for it."
+        : "It is over your spending limit."
+      : job.status === "rejected"
+        ? "The video maker refused these words. Say it another way."
+        : job.status === "unavailable"
+          ? "The video maker is not available right now. Try again in a few minutes."
+          : "The video maker could not make it. Try again.";
+  return `The video could not be started. ${why} Nothing was charged.`;
 }
 
 /** Why a file cannot be ticked for a post: no right to use it is recorded, it ended or it has

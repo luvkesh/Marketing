@@ -189,8 +189,9 @@ export function AdaptationEditor({
                           disabled={shut && position < 0}
                           onChange={() => toggle(a.versionId)}
                           aria-label={`Use ${a.title}`}
+                          className="shrink-0"
                         />
-                        <span className="truncate font-medium">{a.title}</span>
+                        <span className="line-clamp-2 min-w-0 font-medium wrap-anywhere">{a.title}</span>
                         {position >= 0 ? <span className="ml-auto text-fg-muted">#{position + 1}</span> : null}
                       </span>
                       <span className="relative block aspect-square w-full overflow-hidden rounded bg-surface-muted">

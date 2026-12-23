@@ -36,7 +36,9 @@ describe("a planned entry whose time passed says so in every view (B8)", () => {
   });
 
   it("in the list and on the board", () => {
-    expect(count(renderToStaticMarkup(<ListView entries={[past, future]} names={names} href={(id) => id} now={now} />))).toBe(1);
+    // The list draws each entry twice, as a phone card and as a table row (one is hidden by
+    // screen size): the past entry is marked in both, the future one in neither.
+    expect(count(renderToStaticMarkup(<ListView entries={[past, future]} names={names} href={(id) => id} now={now} />))).toBe(2);
     expect(
       count(renderToStaticMarkup(<Board entries={[past, future]} org="o" brand="b" href={(id) => id} canPlan={false} now={now} />)),
     ).toBe(1);

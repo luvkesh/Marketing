@@ -22,8 +22,13 @@ export const RUN_STATUS_LABEL: Record<RunStatus, string> = {
   ended: "Finished",
 };
 
-/** Roles with `governance.manage` (mos.iam.permissions); the API checks it again. */
-export const PAUSING_ROLES: readonly string[] = ["owner", "admin"];
+/** The empty list's title under each filter. */
+export const RUN_EMPTY_TITLE: Record<RunStatus, string> = {
+  all: "Nothing running yet",
+  active: "Nothing running right now",
+  held: "Nothing paused or blocked",
+  ended: "Nothing finished yet",
+};
 
 /** The state machine's order (mos.workflow.state_machine), used to list task counts. */
 export const STATES = [

@@ -30,7 +30,6 @@ import {
   linkHost,
   OBJECTIVE_WORDS,
   objectiveName,
-  MANAGER_ROLES,
   notOffered,
   observedLine,
   platformTerms,
@@ -44,6 +43,7 @@ import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
 import { formatMinor, minorToDecimal } from "@/lib/money";
+import { can, rightsIn } from "@/lib/roles";
 
 import { cancelCampaign, changeDraft, decideCampaign, launchCampaign, recheckCampaign } from "../actions";
 import { DecisionFields } from "../decision-fields";
@@ -283,8 +283,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then((r) => r.data ?? null),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const manager = MANAGER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const manager = can(rights, "ads.manage");
   const status = CAMPAIGN_STATUS[c.status];
   const account = accounts.find((a) => a.id === c.integration_account_id);
   const inFlight = c.status === "launching" || decisions.some((d) => d.status === "requested");
@@ -459,9 +459,11 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </h2>
           <ul className="flex flex-col gap-1 text-sm" data-testid="ad-checks">
             {c.checks.map((k) => (
-              <li key={k.code} className="flex flex-wrap items-center gap-2">
-                <Badge tone={k.passed ? "success" : "danger"}>{k.passed ? "Passes" : "Fails"}</Badge>
-                <span>{k.message}</span>
+              <li key={k.code} className="flex items-start gap-2">
+                <span className="shrink-0">
+                  <Badge tone={k.passed ? "success" : "danger"}>{k.passed ? "Passes" : "Fails"}</Badge>
+                </span>
+                <span className="min-w-0">{k.message}</span>
               </li>
             ))}
           </ul>
@@ -612,8 +614,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               ) : null}
             </div>
             {kinds.includes("audience_change") ? (
-              <fieldset className="flex flex-col gap-3 rounded border border-border p-3">
-                <legend className="px-1 text-sm font-medium" title={terms.audience}>
+              // A plain group, not a framed box inside the card (no box inside a box).
+              <fieldset className="flex flex-col gap-3 border-0 p-0">
+                <legend className="mb-3 text-sm font-medium" title={terms.audience}>
                   Who sees it (only to change who sees it)
                 </legend>
                 <input type="hidden" name="aud_interests" value={interestsValue(current)} />

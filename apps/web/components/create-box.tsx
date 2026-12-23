@@ -5,7 +5,7 @@ import { Film, Link2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 
 import { IN_PROGRESS } from "@/lib/assets";
 import {
@@ -22,17 +22,20 @@ import {
   MAX_INSPIRATIONS,
   MAX_LINKS,
   MAX_REFERENCES,
-  MAX_WORDS,
+  maxWordsFor,
   type MediaModel,
   modelLine,
   modelsFor,
   type Sent,
   sentValue,
   startPicture,
+  SEND_FAILED,
   VIDEO_TYPE,
+  wordsLimitProblem,
 } from "@/lib/create-box";
 import type { FormState } from "@/lib/form";
 import { fieldsOf } from "@/lib/form-fields";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { PromptBox } from "./prompt-box";
 
@@ -57,6 +60,10 @@ interface Actions {
   }) => Promise<Ticket>;
   complete: (versionId: string) => Promise<string | null>;
   status: (versionId: string) => Promise<string>;
+  /** Why the checks refused a file, in words. */
+  refusal?: (versionId: string) => Promise<string | null>;
+  /** A file that never reached storage: the empty upload is taken back. */
+  cancel?: (versionId: string) => Promise<void>;
   kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
   owned: (assetId: string) => Promise<string | null>;
   make: (prev: FormState, form: FormData) => Promise<BoxState>;
@@ -64,7 +71,6 @@ interface Actions {
   early: (prev: BoxState, form: FormData) => Promise<BoxState>;
 }
 
-const noChange = () => () => {};
 
 interface Added {
   key: string;
@@ -130,12 +136,6 @@ export function CreateBox({
   // A press before the page's scripts are ready is posted by the browser itself, to this
   // action; the page then comes back with its answer (and, if it did not work, the words).
   const [early, earlyAction] = useActionState(actions.early, {});
-  // False in the server's page and until the scripts are ready: files can only be added then.
-  const ready = useSyncExternalStore(
-    noChange,
-    () => true,
-    () => false,
-  );
   const makes = MAKES.filter((m) => (m.value === "post" ? canPlan : models.some((x) => x.kind === m.value)));
   const firstMake = early.make ?? initialMake;
   const [make, setMake] = useState<Make>(
@@ -165,6 +165,8 @@ export function CreateBox({
   const [draftLink, setDraftLink] = useState("");
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  // False in the server's page and until the scripts are ready: files can only be added then.
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(early.error ?? null);
   const [done, setDone] = useState<string | null>(early.ok ?? null);
   const [made, setMade] = useState<BoxState["made"]>(early.made);
@@ -188,6 +190,8 @@ export function CreateBox({
   const problem = check();
 
   function check(): string | null {
+    // A box switched from a video to a post can hold more than a post takes: said, never cut.
+    if (words.length > maxWordsFor(make)) return wordsLimitProblem(make, words.length);
     if (make === "picture" && pictures > MAX_REFERENCES) return `A picture can follow up to ${MAX_REFERENCES} of your pictures.`;
     if (make === "picture" && pictures > 0 && chosen && !chosen.takes_pictures) {
       return `${chosen.label} draws from words only. Pick another to use your pictures.`;
@@ -264,16 +268,24 @@ export function CreateBox({
     for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
     body.append("file", f.file);
     const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-    if (!sent?.ok) return `${f.file.name} could not be sent to storage. Try again.`;
+    if (!sent?.ok) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return `${f.file.name} could not be sent to storage. Try again.`;
+    }
     const problem = await actions.complete(ticket.versionId);
-    if (problem) return problem;
+    if (problem) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return problem;
+    }
     let status = "verifying";
     for (let i = 0; i < 60 && IN_PROGRESS.has(status); i++) {
       await new Promise((r) => setTimeout(r, i < 5 ? 500 : 2000));
       status = await actions.status(ticket.versionId);
     }
     if (status !== "stored" && status !== "duplicate") {
-      return status === "rejected" ? `The checks refused ${f.file.name}.` : `${f.file.name} could not be checked. Try again.`;
+      if (status !== "rejected") return `${f.file.name} could not be checked. Try again.`;
+      const why = await actions.refusal?.(ticket.versionId).catch(() => null);
+      return `The checks refused ${f.file.name}.${why ? ` ${why}` : ""}`;
     }
     // A file the brand already had is kept once: the earlier copy is the one to use.
     const kept = await actions.kept(ticket.versionId);
@@ -314,7 +326,7 @@ export function CreateBox({
       for (const s of sent) data.append("files", sentValue(s));
       if (model) data.set("model", model);
       const result = await actions.make({}, data);
-      if (result.error) return setError(result.error);
+      if (result.error) return setError([result.error, ...(result.details ?? [])].join(" "));
       // Only a video can use a video: for a post or a picture it is kept in the media library.
       const kept = make !== "video" && videos > 0 ? ` Your ${videos === 1 ? "video is" : "videos are"} in your media library.` : "";
       setDone(`${result.ok ?? "Done."}${kept}`);
@@ -325,6 +337,9 @@ export function CreateBox({
       for (const f of files) URL.revokeObjectURL(f.preview);
       setFiles([]);
       router.refresh();
+    } catch {
+      // The server could not be reached (a dropped connection, a restart): said, words kept.
+      setError(SEND_FAILED);
     } finally {
       setBusy(null);
     }
@@ -375,7 +390,7 @@ export function CreateBox({
       />
 
       <div
-        className="mos-drop"
+        className="mos-dropzone"
         data-over={over ? "true" : "false"}
         data-testid="create-drop"
         onDragOver={(e) => {
@@ -387,7 +402,7 @@ export function CreateBox({
       >
         <strong>Drop pictures and videos here</strong>
         <span className="text-[13px]">
-          {ready ? <>or tap to choose. PNG, JPEG, WebP or MP4, up to {MAX_FILES}.</> : "Getting ready…"}
+          {hydrated ? <>or tap to choose. PNG, JPEG, WebP or MP4, up to {MAX_FILES}.</> : "Getting ready…"}
         </span>
         <input
           ref={input}
@@ -395,7 +410,7 @@ export function CreateBox({
           multiple
           accept="image/png,image/jpeg,image/webp,video/mp4"
           aria-label="Add pictures and videos"
-          disabled={!ready}
+          disabled={!hydrated}
           onChange={(e) => add(e.currentTarget.files)}
         />
       </div>
@@ -480,7 +495,7 @@ export function CreateBox({
               ? "Say what the picture shows. Your pictures above are kept as they are in it."
               : "Say what happens in the video. It starts from your first JPEG or PNG picture, if you added one."
         }
-        maxLength={MAX_WORDS}
+        maxLength={maxWordsFor(make)}
         rows={4}
         required
         value={words}
@@ -598,7 +613,7 @@ export function CreateBox({
                   ))}
                 </Select>
               </Field>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field id="create-date" label="Day">
                   <Input id="create-date" name="date" type="date" defaultValue={day} />
                 </Field>
@@ -640,7 +655,11 @@ export function CreateBox({
         </InlineAlert>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={busy !== null || problem !== null || (make === "post" && goals.length === 0)}>
+        <Button
+          type="submit"
+          disabled={!hydrated || busy !== null || problem !== null || (make === "post" && goals.length === 0)}
+          aria-busy={!hydrated || busy !== null}
+        >
           {busy ?? (make === "post" ? "Make it for me" : make === "picture" ? "Make the picture" : "Make the video")}
         </Button>
         {chosen ? (

@@ -206,6 +206,14 @@ async def test_pause_takes_effect_on_the_next_request(
     assert twice.json()["code"] == "already_released"
     assert (await submit(test_db, org, publish(org, "p-3"))).request.decision == "allow"
 
+    # The activity history says what was paused and why, and what was lifted.
+    items = (await client.get(f"{org.base}/audit?limit=200", headers=h)).json()["items"]
+    (paused_event,) = [e for e in items if e["action"] == "governance.pause.activated"]
+    assert (paused_event["data"]["scope"], paused_event["data"]["key"]) == ("channel", "instagram")
+    assert paused_event["data"]["reason"] == "bad creative live"
+    (lifted,) = [e for e in items if e["action"] == "governance.pause.released"]
+    assert (lifted["data"]["key"], lifted["data"]["reason"]) == ("instagram", "fixed")
+
 
 @pytest.mark.parametrize(
     ("pause", "fields", "paused"),

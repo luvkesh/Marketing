@@ -10,7 +10,8 @@ once, with the same robots.txt rules and limits as any page), and records what i
 - its colours (theme colours first, then the colours its styles use most; greys apart);
 - its fonts (Google Fonts families and the families its styles name, generic ones left out);
 - its logos (a JSON-LD ``logo``, images that say "logo", touch icons and icons);
-- its images (share images first, then the images on its pages);
+- its images (share images first, then the images on its pages; app store badges, social
+  media icons and small icons are left out, ``mos.research.badges``);
 - its products (JSON-LD ``Product`` items and product Open Graph tags, prices as minor
   units in code, never by a model);
 - its social profiles.
@@ -46,7 +47,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.money import to_minor
 from mos.core.storage import ObjectStore
 from mos.outbox import service as outbox
-from mos.research import brand_facts, business_drafts
+from mos.research import badges, brand_facts, business_drafts
 from mos.research import service as svc
 from mos.research.brand_facts import BrandFacts, FactsError
 from mos.research.fetch import MAX_BYTES, FetchRefusedError, FetchUnavailableError, PageFetcher
@@ -152,10 +153,16 @@ def _images(pages: list[_Page], logos: Iterable[str]) -> list[dict[str, Any]]:
                 continue
             seen.setdefault(
                 image.url,
-                {"url": image.url, "alt": image.alt, "page": page.url, "_r": (at, image.kind)},
+                {
+                    "url": image.url,
+                    "alt": image.alt,
+                    "kind": image.kind,
+                    "page": page.url,
+                    "_at": at,
+                },
             )
-    ranked = sorted(seen.values(), key=lambda x: (_IMAGE_RANK.get(x["_r"][1], 9), x["_r"][0]))
-    return [{k: v for k, v in x.items() if k != "_r"} for x in ranked[:MAX_IMAGES]]
+    ranked = sorted(seen.values(), key=lambda x: (_IMAGE_RANK.get(x["kind"], 9), x["_at"]))
+    return [{k: v for k, v in x.items() if k != "_at"} for x in ranked[:MAX_IMAGES]]
 
 
 def _price(price: str | None, currency: str | None) -> int | None:
@@ -279,12 +286,19 @@ def found_of(scan: BrandScan) -> dict[str, Any]:
     (``\\/\\/cdn.example.com/a.png``) as a path of the site itself, an address that answers
     with a web page; setup then showed "Can't show this one". Such a stored address is read
     again here (``page_refs.reread``), so those scans show and keep their pictures without
-    a new scan. Everything else comes back as stored."""
+    a new scan. Those scans also offered app store badges and social media icons as photos
+    and logos: the ones their name or alt text gives away are left out (``badges``; how large
+    the page showed a picture was not stored, so small icons stay until the next scan). A
+    photo stored with its ``kind`` was sorted when it was read. Everything else comes back as
+    stored."""
     found = dict(scan.found or {})
     for kind in ("logos", "images"):
         seen: dict[str, dict[str, Any]] = {}
         for item in found.get(kind) or []:
             url = page_refs.reread(str(item["url"]))
+            on_page = item.get("kind") == "img" if kind == "logos" else "kind" not in item
+            if on_page and badges.names_a_badge(url, item.get("alt")):
+                continue
             seen.setdefault(url, {**item, "url": url})
         found[kind] = list(seen.values())
     return found

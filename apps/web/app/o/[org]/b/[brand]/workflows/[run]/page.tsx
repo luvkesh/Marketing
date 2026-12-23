@@ -10,7 +10,6 @@ import {
   executionLabel,
   heldMessage,
   layers,
-  PAUSING_ROLES,
   personStepOpen,
   runLabel,
   spendLabel,
@@ -24,6 +23,7 @@ import {
 import { holdRun } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 
 export default async function WorkflowRun({
@@ -48,8 +48,8 @@ export default async function WorkflowRun({
       })
       .then((r) => data(r, path)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canHold = PAUSING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canHold = can(rights, "governance.manage");
   const columns = layers(run.tasks);
 
   return (

@@ -78,6 +78,8 @@ test("budgets: an owner makes one with a second factor, spends are held against 
 test("budgets: what an ad account reports it spent counts, even with nothing reserved for it", async ({ browser }) => {
   const zone = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
   const today = zone.format(new Date());
+  // The last day is tomorrow, so the budget still runs when midnight passes during the test.
+  const tomorrow = zone.format(new Date(Date.now() + 86_400_000));
   const daysAgo = (n: number) => zone.format(new Date(Date.now() - n * 86_400_000));
   const page = await onboard(browser, `budget-spend-${Date.now()}@example.test`, "Thrift Co", "Main");
 
@@ -103,7 +105,7 @@ test("budgets: what an ad account reports it spent counts, even with nothing res
     await make.getByLabel("Name", { exact: true }).fill("Meta spend");
     await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
     await make.getByLabel("First day").fill(daysAgo(30));
-    await make.getByLabel("Last day (optional)").fill(today);
+    await make.getByLabel("Last day (optional)").fill(tomorrow);
     await make.getByLabel("Limit", { exact: true }).fill("1000");
   };
   await fill();

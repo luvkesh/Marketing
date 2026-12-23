@@ -11,7 +11,7 @@ from uuid import UUID, uuid4
 
 import boto3
 import pytest
-from botocore.exceptions import ReadTimeoutError
+from botocore.exceptions import NoCredentialsError, ReadTimeoutError
 from botocore.stub import Stubber
 from moto.server import ThreadedMotoServer
 
@@ -239,6 +239,20 @@ async def test_another_organizations_domain_is_refused(
     # The demo realm is never served; nothing is called.
     demo = await connector(client, sqs).verify_connection(account(realm="demo"))
     assert not demo.ok
+
+
+class NoCredentials:
+    """An SES client in a deployment with no AWS credentials."""
+
+    def get_account(self, **_: Any) -> Any:
+        raise NoCredentialsError
+
+
+async def test_no_credentials_is_said_plainly(sqs: "SQSClient") -> None:
+    # The person connecting sees this sentence, not the operator's wording.
+    health = await connector(NoCredentials(), sqs).verify_connection(account())
+    assert not health.ok
+    assert health.detail == "email sending isn't set up for this app yet"
 
 
 async def test_missing_queue_is_refused(ses: tuple[Any, Stubber], sqs: "SQSClient") -> None:

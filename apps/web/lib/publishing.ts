@@ -275,9 +275,6 @@ export function attentionHeadline(rows: readonly Supersedable[]): string | null 
   return parts.length ? parts.join(" ") : null;
 }
 
-/** Roles with `actions.execute` (mos.iam.permissions); the API checks it again. */
-export const PUBLISHING_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 /** Statuses a person should look at first: something stopped or waits on someone. */
 export const NEEDS_ATTENTION = new Set(["held", "failed", "unknown", "awaiting_person", "awaiting_approval"]);
 

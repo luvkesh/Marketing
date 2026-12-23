@@ -1,10 +1,10 @@
 import { expect, type Browser, type Page, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 /** Opens an invitation link in a fresh browser, signing in with `email` on the way. */
 async function openAs(browser: Browser, link: string, email: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  const page = await freshPage(browser);
   await page.goto(link);
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -115,7 +115,7 @@ test("team: a withdrawn invitation link no longer works", async ({ browser }) =>
   await openPage(owner, "Team");
   const link = await createInvitation(owner, invitee);
   await owner.reload();
-  await owner.getByRole("listitem", { name: `Invitation for ${invitee}` }).getByRole("button", { name: "Withdraw" }).click();
+  await owner.getByRole("listitem", { name: `Invitation for ${invitee}` }).getByRole("button", { name: "Withdraw", exact: true }).click();
   await expect(owner.getByText("Invitation withdrawn. Its link no longer works.")).toBeVisible();
 
   const page = await openAs(browser, link, invitee);

@@ -2,10 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
 import {
-  accountIdHint,
   channelName,
   connectAllText,
-  fieldsInvalidText,
   readsLine,
   resourceName,
 } from "@/lib/integrations";
@@ -24,22 +22,6 @@ describe("Connected accounts in plain words", () => {
     expect(readsLine({ channel: "discord", metrics: ["reply_score"] })).toBe("Discord · 1 kind of number");
     expect(readsLine({ channel: "organic_search", metrics: ["a", "b", "c"] })).toBe("Google search · 3 kinds of numbers");
     expect(readsLine({ channel: "website", metrics: [] })).toBe("Website");
-  });
-
-  it("gives the Account ID hint of the platform chosen", () => {
-    expect(accountIdHint("amazon_ses")).toContain("ap-south-1:mail.example.com:marketing");
-    expect(accountIdHint("simulated_linkedin")).toContain("demo-page");
-    expect(accountIdHint("simulated_linkedin")).not.toContain("SES");
-    expect(accountIdHint("mastodon")).toBe("The platform's own ID for the page or account.");
-  });
-
-  it("names the fields that do not look right in one sentence", () => {
-    expect(fieldsInvalidText(["Your channel", "Bot token"], "telegram")).toBe(
-      "Check your channel and bot token: they do not look like what Telegram shows. Copy them again from its settings.",
-    );
-    expect(fieldsInvalidText(["LINE channel access token"], "line")).toBe(
-      "Check LINE channel access token: it does not look like what LINE shows. Copy it again from its settings.",
-    );
   });
 
   it("says which accounts were connected and which already were", () => {

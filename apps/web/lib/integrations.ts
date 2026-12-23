@@ -137,6 +137,15 @@ export function directlyConnectable<
   return connectors.filter((c) => c.connectable && c.sign_in === null && !c.web_vitals && !c.token_sign_in);
 }
 
+/** The Account ID hint for the platform picked in "Connect an account by its ID". */
+export function accountIdHint(c: { platform: string; simulated?: boolean }): string {
+  if (c.platform === "amazon_ses") {
+    return "Write it as region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing.";
+  }
+  if (c.simulated) return "Any short name you like, for example practice-1. It makes demo numbers only.";
+  return "The platform's own ID for the page or account.";
+}
+
 /** Platforms a person connects by pasting a token from the platform's own settings. */
 export function tokenConnectable<T extends { connectable: boolean; token_sign_in?: unknown }>(connectors: T[]): T[] {
   return connectors.filter((c) => c.connectable && Boolean(c.token_sign_in));
@@ -292,30 +301,6 @@ export function readsLine(c: { channel: string; metrics: readonly string[] }): s
   return c.metrics.length ? `${name} · ${plural(c.metrics.length, "kind of number", "kinds of numbers")}` : name;
 }
 
-/** The hint under "Account ID" for the platform chosen. */
-export function accountIdHint(platform: string): string {
-  if (platform === "amazon_ses") {
-    return "Region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing.";
-  }
-  if (platform.startsWith("simulated_")) {
-    return "Any ID you like, for example demo-page. Practice accounts make demo numbers only.";
-  }
-  return "The platform's own ID for the page or account.";
-}
-
-/** A field label inside a sentence: "Your channel" → "your channel"; "LINE token" stays. */
-function inSentence(label: string): string {
-  return /^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
-}
-
-/** What to say when the platform's fields do not look right. */
-export function fieldsInvalidText(labels: readonly string[], platform: string): string {
-  const names = labels.map(inSentence);
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");
-  const verb = names.length > 1 ? "they do not look" : "it does not look";
-  return `Check ${list}: ${verb} like what ${platformLabel(platform)} shows. Copy ${names.length > 1 ? "them" : "it"} again from its settings.`;
-}
-
 /** What "Connect all" did: the accounts it connected and those that already were. */
 export function connectAllText(connected: readonly string[], already: readonly string[]): string {
   const parts: string[] = [];
@@ -333,4 +318,16 @@ export function syncWindowError(start: string, end: string, today: string): stri
   if (start && end && end < start) return "The end date is before the start date.";
   if (start && start > today) return "The start date is still to come. Pick a day up to today.";
   return null;
+}
+
+/** A label inside a sentence: "Your Bluesky handle" → "your Bluesky handle"; "API token" stays. */
+const midSentence = (label: string): string => (/^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label);
+
+/** What a token form says when the platform's fields do not look right, naming them by their labels. */
+export function fieldsInvalidMessage(labels: readonly string[], platform: string): string {
+  const named = labels.map(midSentence);
+  const list = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : (named[0] ?? "");
+  return named.length > 1
+    ? `Check ${list}: they do not look like what ${platform} shows. Copy them again from ${platform}'s settings.`
+    : `Check ${list}: it does not look like what ${platform} shows. Copy it again from ${platform}'s settings.`;
 }

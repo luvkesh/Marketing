@@ -1,7 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -10,6 +8,7 @@ import type { components } from "@mos/api-client";
 import { api } from "@/lib/api";
 import { readLine } from "@/lib/conversations";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 
 type SourceIn = components["schemas"]["CommunitySourceIn"];
 
@@ -138,17 +137,22 @@ export async function approveDraft(
   org: string,
   brand: string,
   draft: string,
+  pageKey: string,
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
+  // Made when the page was shown, so pressing again approves once.
+  const key = keyFor("approve", pageKey);
+  if (!key) return STALE_PAGE;
   const path = root(org, brand);
   const client = await api(path);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}/approve", {
     params: { path: { org_id: org, brand_id: brand, draft_id: draft } },
-    body: { idempotency_key: `approve-${randomUUID()}` },
+    body: { idempotency_key: key },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return sentProblem(result.error);
   revalidatePath(path);
+  if (replayed(result)) return { ok: ALREADY_SENT };
   return {
     ok:
       result.data.mode === "api"

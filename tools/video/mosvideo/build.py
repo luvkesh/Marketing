@@ -104,8 +104,21 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
             if img is None:
                 raise FileNotFoundError(png)
             small = np.asarray(cv2.resize(img, (192, 108), interpolation=cv2.INTER_AREA), np.uint8) >> 4
+            _without_clocks(small, rec, png.name)
             h.update(small.tobytes())
     return h.hexdigest()[:24]
+
+
+def _without_clocks(small: np.ndarray[Any, Any], rec: dict[str, Any], name: str) -> None:
+    """Blanks the dates and times of a picture (record.mjs, `clocksOf`), with one cell around
+    each: they differ in every recording, and are no reason to draw a film again."""
+    rows, cols = small.shape
+    wide, high = rec["viewport"]["width"], rec["viewport"]["height"]
+    for clock in rec.get("clocks", {}).get(name, []):
+        x, y, w, h = clock["box"]
+        left, right = max(0, x * cols // wide - 1), (x + w) * cols // wide + 2
+        top, bottom = max(0, y * rows // high - 1), (y + h) * rows // high + 2
+        small[top:bottom, left:right] = 0
 
 
 def film_motion(p: Any, lang: str, out: Path, shape: str = "wide", px: int = 1) -> list[str]:
@@ -192,8 +205,12 @@ def screen_problems(rec: dict[str, Any], rec_dir: Path) -> list[str]:
 
 
 def _shape(rec: dict[str, Any]) -> Any:
-    """The recording without the business ids in its addresses (new every build)."""
+    """The recording without the business ids in its addresses (new every build), and of its
+    dates and times only the words around them."""
     out = json.loads(json.dumps(rec))
+    clocks = {name: [c["words"] for c in found] for name, found in out.pop("clocks", {}).items()}
+    if clocks:
+        out["clocks"] = clocks
     for s in out.get("scenes", []):
         s.pop("url", None)
         for ev in s.get("events", []):

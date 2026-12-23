@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { day, KIND_LABEL } from "@/lib/research";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import {
   AGENT_LABEL,
   CONFIDENCE_LABEL,
@@ -40,7 +40,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // Asking the researcher is for the roles that write knowledge.
-  const canAsk = can(roleIn(me, org), "knowledge.write");
+  const canAsk = can(rightsIn(me, org), "knowledge.write");
   const ready = researcher.current_version !== null;
   const working = asked.some((q) => OPEN.includes(q.status));
 

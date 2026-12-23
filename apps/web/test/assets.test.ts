@@ -19,6 +19,8 @@ import {
   scanLabel,
   versionReason,
   workingFileBadge,
+  refusalWords,
+  videoEndedWords,
 } from "@/lib/assets";
 
 const version = (fields: Partial<AssetVersion>): AssetVersion =>
@@ -154,6 +156,14 @@ describe("checks in words", () => {
     expect(scanLabel("clean", "stored")).toBe("Virus scan: clean");
     expect(versionReason("unsupported_type")).toBe("Not a PNG, JPEG or WebP image.");
     expect(versionReason("odd_reason")).toBe("Odd reason");
+  });
+
+  it("says why a picture was refused, and why a video did not start", () => {
+    expect(refusalWords("image_too_large")).toMatch(/too big: up to 20,000 pixels/);
+    expect(refusalWords("unsupported_type")).toBe("Not a PNG, JPEG or WebP image.");
+    expect(refusalWords(null)).toBeNull();
+    expect(videoEndedWords({ status: "over_budget", error_kind: "credits_exhausted" })).toMatch(/credits cannot pay/);
+    expect(videoEndedWords({ status: "failed", error_kind: "video_failed" })).toMatch(/Nothing was charged\.$/);
   });
 });
 

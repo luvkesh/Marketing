@@ -1,16 +1,26 @@
-import { Badge, Card, Disclosure, EmptyState, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { AudienceFields } from "@/components/audience-fields";
 import { api, data } from "@/lib/api";
 import { AUDIENCE_FIELDS, JOURNEY_LABEL, fieldValue } from "@/lib/audiences";
+import { doneNotice } from "@/lib/done-notice";
 import { ROLE_LABEL } from "@/lib/brand-style";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { createAudience, deleteAudience, updateAudience } from "./actions";
 
-export default async function Audiences({ params }: { params: Promise<{ org: string; brand: string }> }) {
+const DONE = { deleted: "Customer group deleted." };
+
+export default async function Audiences({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
+}) {
   const { org, brand } = await params;
+  const done = doneNotice((await searchParams).done, DONE);
   const client = await api(`/o/${org}/b/${brand}/audiences`);
   const [audiences, me] = await Promise.all([
     client
@@ -18,7 +28,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "audience.write");
+  const canWrite = can(rightsIn(me, org), "audience.write");
   return (
     <>
       <PageHeader
@@ -27,6 +37,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-3">
+          {done ? <InlineAlert tone="success" title={done} /> : null}
           {audiences.length === 0 ? (
             <Card>
               <EmptyState title="No customer groups yet">Describe the people you serve, and your content is written for them.</EmptyState>

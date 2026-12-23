@@ -170,7 +170,9 @@ It returns `{ org, brand }`. Pictures for uploads go in `tools/video/fixtures/as
 pictures the stand-in picture maker should return while recording go in
 `tools/video/fixtures/assets/generated/` (made by us or free-licence, licence noted in a
 README there). `demo-business` signs up as the demo owner and creates the
-company "Sunrise Holidays" with the brand "Sunrise Holidays", then skips setup. A video
+company "Sunrise Holidays" with the brand "Sunrise Holidays", then skips setup (one stack
+records many videos, and an owner cannot have two businesses with one name, so it first
+gives the one an earlier recording made another name). A video
 that needs more (posts on the calendar, an approval waiting, a budget) adds a fixture of
 its own that calls `demo-business` first, or puts the steps in its first scene's `setup`.
 Fixtures use the app's own screens, and the e2e helpers where the AI team's work is needed; never write to the database any other way. The stack (`stack.sh`) has the platform operator `dev:operator@platform.test` and the price list's plans.
@@ -308,7 +310,8 @@ beside them, listed in its manifest entry as `formats: {<lang>: {uhd | vertical 
 they have no size cap. The subtitles and chapter files fit every one of them: the timing is
 the same. Each carries its own `path`: the Videos workflow makes them when it is asked to,
 not on every change of the app, so a master may be older than the film the app plays, and
-stays listed where it was made until it is made again.
+stays listed where it was made until it is made again. The operator downloads them in the back
+office, under Videos (`/admin/videos`).
 
 ## Checking a script
 

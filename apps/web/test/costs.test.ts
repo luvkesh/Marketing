@@ -70,5 +70,8 @@ describe("cost helpers", () => {
     expect(costQuery({ start: "2026-02-30", end: "2026-03-01" }, today).problem).toMatch(/^Enter both dates/);
     expect(costQuery({ start: "2025-01-01", end: "2026-01-02" }, today).problem).toMatch(/at most 366 days/);
     expect(costQuery({ start: "2025-01-01", end: "2026-01-01" }, today).problem).toBeNull();
+    // Bug t6-3: a far-away day is a message next to the dates, not a crash.
+    expect(costQuery({ start: "9999-12-31", end: "9999-12-31" }, today).problem).toBe("Choose dates up to today. Showing this month instead.");
+    expect(costQuery({ start: "1000-01-01", end: "1000-01-02" }, today).problem).toMatch(/^Choose dates from 2000 on/);
   });
 });

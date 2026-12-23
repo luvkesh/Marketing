@@ -13,8 +13,10 @@ from sqlalchemy import select
 
 from mos.audit.models import AuditEvent
 from mos.competitors import changes
+from mos.competitors import service as competitor_watch
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
+from mos.research import capture as captures
 from mos.research.models import ResearchCapture, ResearchSource
 from tests.conftest import DbHandles
 from tests.helpers import make_client
@@ -254,6 +256,37 @@ async def test_a_live_page_waits_for_its_capture(t: Team, test_db: DbHandles) ->
     # Reading again the same day is refused.
     r = await t.call("marketer", "POST", f"/competitor-watches/{w['id']}/check", None)
     assert (r.status_code, r.json()["code"]) == (409, "read_recently")
+
+
+@pytest.mark.integration
+async def test_a_failed_capture_finishes_its_reading_at_once(t: Team, test_db: DbHandles) -> None:
+    """The capture's worker settles the reading when the capture ends: a page that could
+    not be reached says so without anyone pressing Check now (it said "Being read")."""
+    cid = await rival(t)
+    w = await t.made(
+        "marketer",
+        "POST",
+        "/competitor-watches",
+        {"competitor_id": cid, "kind": "page", "target": "https://rivaltrips.example/offers"},
+    )
+    snap = (await t.made("marketer", "POST", f"/competitor-watches/{w['id']}/check", None))[
+        "snapshot"
+    ]
+    assert snap["status"] == "reading"
+    org, capture_id = UUID(t.org), UUID(snap["capture_id"])
+    await captures.fail(test_db.app_maker, org, capture_id, "unreachable")
+    found = await competitor_watch.settle_capture(test_db.app_maker, STORE, org, capture_id)  # type: ignore[arg-type]
+    assert found == 0
+    listed = (
+        await t.call("marketer", "GET", f"/competitor-watches/{w['id']}/snapshots", None)
+    ).json()
+    assert [(s["id"], s["status"], s["reason"]) for s in listed] == [
+        (snap["id"], "failed", "unreachable")
+    ]
+    # A capture no watch asked for, or one settled already, changes nothing.
+    again = await competitor_watch.settle_capture(test_db.app_maker, STORE, org, capture_id)  # type: ignore[arg-type]
+    assert again == 0
+    assert await competitor_watch.settle_capture(test_db.app_maker, STORE, org, uuid7()) == 0  # type: ignore[arg-type]
 
 
 @pytest.mark.integration

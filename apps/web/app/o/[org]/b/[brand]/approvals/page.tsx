@@ -16,12 +16,7 @@ import {
   closedMessage,
   closedText,
   contentEntries,
-  decisionHref,
-  decisionKind,
-  decisionsFor,
-  decisionTitle,
   decidedMessage,
-  mayDecide,
   outcomeLink,
   outcomeWithPublication,
   ownRequest,
@@ -45,7 +40,9 @@ import {
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
+import { handPostsWaiting, planningWaiting, STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { dateTime } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { approveTogether, decideApproval, emailMeDaily, removeMyNumber, saveMyNumber, whatsappMeDaily } from "./actions";
 
@@ -66,8 +63,10 @@ export default async function Approvals({
   const closed = closedMessage(query.closed);
   const base = `/o/${org}/b/${brand}/approvals`;
   const client = await api(base);
-  const path = { org_id: org, brand_id: brand };
-  const [timeZone, me, approvals, members, kinds, waitingWork, accounts, publications] = await Promise.all([
+  const studio = <S extends "in_review" | "in_qa">(waiting: S) => ({
+    params: { path: { org_id: org, brand_id: brand }, query: { status: waiting, limit: STUDIO_WAITING_LIMIT } },
+  });
+  const [timeZone, me, approvals, members, briefs, masters, adaptations, accounts, publications, decisions] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
@@ -80,29 +79,46 @@ export default async function Approvals({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
-    // Says, for this person and brand, whether they hold each kind's permission: how a
-    // custom role's right to decide is known.
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
-    // Studio and planning work that waits for a person's yes, decided on its own page.
-    status === "pending"
-      ? client
-          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", { params: { path } })
-          .then((r) => r.data ?? null)
-          .catch(() => null)
-      : Promise.resolve([]),
+    // Studio drafts that wait for this person's review (lib/studio-review.ts); a list that
+    // cannot be read is left out rather than failing the page.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", studio("in_review"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", studio("in_qa"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
     // Only to name the account a post goes to and when: without them, the request says less.
     client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } })
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
     client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } })
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => r.data ?? [])
-      .catch(() => []),
+      .catch(() => []),    // Strategies and month plans that wait for a person's yes (who may decide is the API's).
+    status === "pending"
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", { params: { path: { org_id: org, brand_id: brand } } })
+          .then((r) => r.data ?? null)
+          .catch(() => null)
+      : Promise.resolve(null),
   ]);
-  const work = decisionsFor(waitingWork ?? []);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = mayDecide(role, kinds);
+  const rights = rightsIn(me, org);
+  const drafts =
+    status === "pending"
+      ? [
+          ...(studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []),
+          ...planningWaiting(decisions, `/o/${org}/b/${brand}`),
+          ...handPostsWaiting(publications, rights, `/o/${org}/b/${brand}`),
+        ]
+      : [];
+  const canDecide = can(rights, "approvals.decide");
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);
@@ -111,12 +127,14 @@ export default async function Approvals({
   const when = (iso: string) => dateTime(iso, timeZone);
   // The daily email is a person's own schedule: offered to those who may decide, and only
   // where this site can send it.
-  const [tasks, channels] = canDecide
+  const path = { org_id: org, brand_id: brand };
+  const [kinds, tasks, channels] = canDecide
     ? await Promise.all([
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then((r) => data(r)),
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels", { params: { path } }).then((r) => data(r)),
       ])
-    : [[], null];
+    : [[], [], null];
   const digestKind = kinds.find((k) => k.key === "approval_digest");
   const digest = myDigest(tasks, me.id);
   const mayDigest = status === "pending" && Boolean(digestKind?.can_manage);
@@ -146,57 +164,53 @@ export default async function Approvals({
       <div className="flex max-w-4xl flex-col gap-3">
         {decided ? <InlineAlert tone="success" title={decided} /> : null}
         {closed ? <InlineAlert tone="warning" title={closed} /> : null}
-        {status === "pending" && work.mine.length > 0 ? (
-          <Card role="region" aria-label="Studio and plans waiting for you" className="flex flex-col gap-3">
+        {drafts.length ? (
+          <Card role="region" aria-label="Waiting for you in the Studio and in planning" className="flex flex-col gap-3">
             <div>
               <h2 className="font-medium">Waiting for you in the Studio and in planning</h2>
               <p className="text-[13px] text-fg-muted">
-                Each one is decided on its own page, where you can read all of it and its checks.
+                Briefs, content, strategies and month plans sent for your yes, and posts to put up by hand. Open one to decide it on its own page.
               </p>
             </div>
             <ul className="flex flex-col divide-y divide-border text-sm">
-              {work.mine.map((w) => (
-                <li key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-                  <span className="min-w-0">
-                    <span className="font-medium">{decisionKind(w)}</span>
-                    {decisionTitle(w) ? <span className="text-fg-muted">: “{decisionTitle(w)}”</span> : null}
-                    <span className="block text-[13px] text-fg-muted">
-                      Sent {when(w.since)}
-                      {w.you_may_self_approve ? " · yours, and nobody else here can approve it" : ""}
-                    </span>
-                  </span>
-                  <Link className="font-medium text-accent hover:underline" href={decisionHref(w, `/o/${org}/b/${brand}`)}>
-                    Open to decide
+              {drafts.map((d) => (
+                <li key={`${d.kind}-${d.id}`} className="py-2 first:pt-0 last:pb-0">
+                  <Link className="text-accent hover:underline" href={d.href}>
+                    {studioWaitingLine(d)}
                   </Link>
                 </li>
               ))}
             </ul>
           </Card>
         ) : null}
-        {status === "pending" && waitingWork === null ? (
-          <InlineAlert tone="warning" title="What waits in the Studio and in planning could not be read just now." />
-        ) : null}
-        {status === "pending" && work.others > 0 && work.mine.length === 0 && approvals.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
-            {work.others === 1 ? "1 brief, version or plan of yours waits" : `${work.others} of your briefs, versions or plans wait`} for
-            someone else on your team to approve {work.others === 1 ? "it" : "them"}.
-          </p>
-        ) : null}
-        {approvals.length === 0 && !(status === "pending" && work.mine.length > 0) ? (
+        {approvals.length === 0 ? (
           <Card>
             <EmptyState
               icon={Inbox}
-              title={status === "pending" ? "Nothing is waiting for approval" : `Nothing under “${STATUS_LABEL[status]}”`}
+              title={
+                status === "pending"
+                  ? drafts.length
+                    ? "No other requests are waiting for approval"
+                    : "Nothing is waiting for approval"
+                  : `Nothing under “${STATUS_LABEL[status]}”`
+              }
             >
               When the AI prepares something its permissions do not let it do alone, it waits here for you.
             </EmptyState>
           </Card>
         ) : null}
         {together ? (
-          <Card role="region" aria-label="Approve several at once" className="flex flex-col gap-3">
+          // On phones this comes after the requests and stays at the bottom of the screen while
+          // they scroll past, so its button is beside the ticks; the email and WhatsApp offers
+          // follow it (CSS order only: desktop keeps this order).
+          <Card
+            role="region"
+            aria-label="Approve several at once"
+            className="flex flex-col gap-3 max-sm:[@media(min-height:501px)]:sticky max-sm:bottom-3 max-sm:z-10 max-sm:order-1 max-sm:gap-2 max-sm:bg-surface-raised max-sm:p-4 max-sm:shadow-lg"
+          >
             <div>
               <h2 className="font-medium">Approve several at once</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[13px] text-fg-muted max-sm:sr-only">
                 Tick the requests you have read, then approve them together, up to {TOGETHER_MAX} at a time. Anything
                 that involves money, or that one of your rules holds back, is still approved on its own.
               </p>
@@ -210,10 +224,10 @@ export default async function Approvals({
           </Card>
         ) : null}
         {offerDigest ? (
-          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3">
+          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3 max-sm:order-2">
             <div className="flex items-start gap-3">
               <Art name="mail" size={48} className="size-12 shrink-0" />
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-medium">Get this list by email</h2>
                 <p className="text-[13px] text-fg-muted">
                   {digest
@@ -240,10 +254,10 @@ export default async function Approvals({
           </Card>
         ) : null}
         {offerWhatsApp ? (
-          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3">
+          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3 max-sm:order-2">
             <div className="flex items-start gap-3">
               <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-medium">Get this list on WhatsApp</h2>
                 <p className="text-[13px] text-fg-muted">
                   {whatsappDigest && myNumber
@@ -288,7 +302,7 @@ export default async function Approvals({
                   <Input id="whatsapp-number" type="tel" name="phone" autoComplete="tel" required className="max-w-xs" />
                 </Field>
                 <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4" />
+                  <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4 shrink-0" />
                   Yes, send me this daily message on WhatsApp at this number. I can remove my number here at any time.
                 </label>
               </ActionForm>
@@ -322,7 +336,7 @@ export default async function Approvals({
                   <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
                 ) : null}
               </div>
-              <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+              <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
                 <dt className="text-fg-muted">Asked by</dt>
                 <dd>{askedBy(request, me.id, members)}</dd>
                 {request.estimated_cost_minor !== null && request.currency ? (
@@ -388,7 +402,7 @@ export default async function Approvals({
                 </dl>
               </section>
               <Disclosure>
-                <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+                <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
                   <dt className="text-fg-muted">Department</dt>
                   <dd>{departmentName(request.department)}</dd>
                   {request.channel ? (
@@ -433,16 +447,16 @@ export default async function Approvals({
                   <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id={`withdraw-${a.id}`} />
                 </div>
               ) : a.status === "pending" && !canDecide ? (
-                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+                <p className="text-[13px] text-fg-muted">Your Super Admin, admins and approvers decide these.</p>
               ) : null}
               {together && a.status === "pending" && a.low_risk && !mine(a) ? (
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" form={TOGETHER_FORM} name="approval" value={a.id} className="size-4" />
+                <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
+                  <input type="checkbox" form={TOGETHER_FORM} name="approval" value={a.id} className="size-4 shrink-0" />
                   Tick to approve with others
                 </label>
               ) : null}
               {a.status === "pending" && canDecide && !mine(a) ? (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
                   {/* Both fields carry a hint line, so the two buttons sit on one line. */}
                   <ActionForm
                     action={decideApproval.bind(null, org, brand, a.id, "approve")}

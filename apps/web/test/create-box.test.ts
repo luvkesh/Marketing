@@ -5,6 +5,9 @@ import {
   cleanLink,
   creditsFor,
   earlyFields,
+  cutText,
+  maxWordsFor,
+  MAX_POST_WORDS,
   fileKind,
   inspirationCount,
   type MediaModel,
@@ -15,7 +18,12 @@ import {
   startPicture,
   titleOf,
   topicOf,
+  wellFormed,
+  wordsLimitProblem,
 } from "@/lib/create-box";
+
+/** True when the text has no lone half of an emoji (what the API refuses). */
+const whole = (text: string) => !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(text);
 
 const model = (over: Partial<MediaModel>): MediaModel => ({
   key: "picture_standard",
@@ -64,6 +72,27 @@ describe("the creation box", () => {
     const long = titleOf("word ".repeat(40), "x");
     expect(long.length).toBeLessThanOrEqual(81);
     expect(long.endsWith("…")).toBe(true);
+  });
+
+  it("never cuts an emoji in half when it names the post", () => {
+    // An emoji across character 300 was cut in two and the API refused the post.
+    const words = `Book ${"a".repeat(294)}😀 more words after it.`;
+    const topic = topicOf(words);
+    expect(whole(topic)).toBe(true);
+    expect(topic.length).toBeLessThanOrEqual(300);
+    const title = titleOf(`${"b".repeat(79)}👍🏽 and more`, "x");
+    expect(whole(title)).toBe(true);
+    expect(cutText("ab👍🏽cd", 3)).toBe("ab");
+    expect(cutText("ab👍🏽cd", 6)).toBe("ab👍🏽");
+    expect(cutText("short", 300)).toBe("short");
+    expect(wellFormed("a\uD83D b")).toBe("a\uFFFD b");
+  });
+
+  it("takes as many words as the API keeps, and names the limit instead of cutting", () => {
+    expect(maxWordsFor("post")).toBe(MAX_POST_WORDS);
+    expect(maxWordsFor("picture")).toBe(2000);
+    expect(maxWordsFor("video")).toBe(2000);
+    expect(wordsLimitProblem("post", 3675)).toBe("Keep it to 1,000 characters for a post: take out 2,675.");
   });
 
   it("starts a video from the first JPEG or PNG, never a WebP or a video", () => {

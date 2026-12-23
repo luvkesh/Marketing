@@ -3,16 +3,15 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
-import { MANAGER_ROLES } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { channelLabel, placement } from "@/lib/calendar";
 import { contentTitle } from "@/lib/results";
 import { dateOnly } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { makePostAgain, refreshHeroPosts } from "./actions";
 
-const PLANNER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 async function heroPosts(org: string, brand: string) {
   const client = await api(`/o/${org}/b/${brand}/analytics/hero-posts`);
@@ -42,10 +41,10 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
       .then((r) => r.data ?? []),
   ]);
   const titles = new Map(published.map((p) => [p.id, contentTitle(p.content)]));
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const adsManager = MANAGER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const adsManager = can(rights, "ads.manage");
   // Planning an entry and drafting its brief (planning.write and creative.write).
-  const planner = PLANNER_ROLES.includes(role);
+  const planner = can(rights, "planning.write");
   const candidates = posts.filter((p) => p.candidate);
   const others = posts.filter((p) => !p.candidate);
   return (

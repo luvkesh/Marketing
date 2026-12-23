@@ -33,11 +33,6 @@ export const EMAIL_KPI_LABEL: Record<string, string> = {
   email_complaint_rate: "Marked as spam",
 };
 
-/** Who may write a campaign (`creative.write`). */
-export const WRITER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-/** Who may send or cancel one (`actions.execute`). */
-export const SENDER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 export const CAMPAIGN_STATUS: Record<string, { label: string; tone: Tone }> = {
   draft: { label: "Draft", tone: "neutral" },
   queued: { label: "Queued", tone: "info" },

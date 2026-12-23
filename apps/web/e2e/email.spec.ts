@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { hydrated, onboard, openPage } from "./helpers";
+import { freshPage, hydrated, onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /**
@@ -112,7 +112,7 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await expect(writer.getByTestId("campaign-email_complaint_rate")).toContainText("0.000");
 
   // The first recipient follows the link in the email: no sign-in, and opening it changes nothing.
-  const reader = await (await browser.newContext()).newPage();
+  const reader = await freshPage(browser);
   await reader.goto(sent[0]!.unsubscribe!);
   await expect(reader.getByRole("heading", { name: "Unsubscribe from Mail Co (Main)" })).toBeVisible();
   await expect(reader.getByText("Stop marketing email from Mail Co (Main) to a***@example.test?")).toBeVisible();

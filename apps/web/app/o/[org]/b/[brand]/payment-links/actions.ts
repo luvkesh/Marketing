@@ -34,7 +34,9 @@ export async function makeLink(org: string, brand: string, _prev: FormState, for
   if (!name) return { error: "Say what the link is for." };
   if (!isPlacement(placement)) return { error: "Choose where you will use it." };
   const amountMinor = amount === "" ? null : rupeesToPaise(amount);
-  if (amount !== "" && amountMinor === null) return { error: `${amountProblem(amount)} Or leave it empty.` };
+  if (amount !== "" && amountMinor === null) {
+    return { error: amountProblem(amount, "Give an amount of ₹1 or more, or leave it empty.") ?? "Give an amount of ₹1 or more." };
+  }
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -61,7 +63,9 @@ export async function archiveLink(org: string, brand: string, link: string, _pre
 export async function recordPayment(org: string, brand: string, link: string, _prev: FormState, form: FormData): Promise<FormState> {
   const amount = text(form, "amount");
   const amountMinor = rupeesToPaise(amount);
-  if (amountMinor === null) return { error: amount === "" ? "Give the amount paid, ₹1 or more." : amountProblem(amount) };
+  if (amountMinor === null) {
+    return { error: amountProblem(amount, "Give the amount paid, ₹1 or more.") ?? "Give the amount paid, ₹1 or more." };
+  }
   const paidAt = indiaTimeToIso(text(form, "paid_at"));
   if (paidAt === null) return { error: "Give the date and time it was paid." };
   if (isFuture(paidAt)) return { error: "The payment time can't be in the future." };

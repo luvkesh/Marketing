@@ -93,8 +93,8 @@ async def connect(t: Team, channel: str = "reddit") -> str:
     return ref
 
 
-async def approve(t: Team, draft: dict[str, Any], who: str = "owner") -> Any:
-    body = {"idempotency_key": f"approve-{uuid4()}"}
+async def approve(t: Team, draft: dict[str, Any], who: str = "owner", key: str = "") -> Any:
+    body = {"idempotency_key": key or f"approve-{uuid4()}"}
     return await t.call(who, "POST", f"/community-drafts/{draft['id']}/approve", body)
 
 
@@ -106,13 +106,17 @@ async def test_draft_approve_and_post_on_a_twin_once(t: Team, test_db: DbHandles
     ref = await connect(t)
     r = await approve(t, draft, "marketer")
     assert (r.status_code, r.json()["code"]) == (403, "own_draft")
-    r = await approve(t, draft)
+    key = f"approve-{uuid4()}"
+    r = await approve(t, draft, key=key)
     assert r.status_code == 201, r.text
     queued = r.json()
     assert (queued["mode"], queued["status"], queued["routine"]) == ("api", "queued", True)
     assert twin().replies(ref) == []
     words = f"Carry a printed hotel booking too. I work at {await brand_name(t)}."
     leftover = await drafted(t, first, words)
+    # Pressed again from the same page (a lost answer): the same reply, said as a replay.
+    again = await approve(t, draft, key=key)
+    assert (again.status_code, again.json()["id"]) == (200, queued["id"])
 
     posted = await t.made("owner", "POST", f"/external-replies/{queued['id']}/post", None)
     assert posted["status"] == "posted", posted

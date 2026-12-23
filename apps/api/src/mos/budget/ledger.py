@@ -571,9 +571,14 @@ def late(r: BudgetReservation, now: datetime) -> bool:
     they stop counting: run on it or after, those days would be counted at the new budget
     only, though the old one still ran on them."""
     e = stored(r.exposure)
-    if r.replaces_from is None or e is None or r.replaces_from <= e.first_day:
+    if e is None:
         return False
-    return now.astimezone(ZoneInfo(e.time_zone)).date() >= r.replaces_from
+    today = now.astimezone(ZoneInfo(e.time_zone)).date()
+    if e.run_by is not None:
+        return today >= e.run_by
+    if r.replaces_from is None or r.replaces_from <= e.first_day:
+        return False
+    return today >= r.replaces_from
 
 
 async def applied(

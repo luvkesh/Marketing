@@ -217,7 +217,7 @@ chapters:
           - { do: click, target: { role: link, name: "May family holidays: search" }, line: 0 }
           - { do: ring, target: { text: "Demo data: simulated ad platform", nth: 0 }, line: 0 }
           - { do: zoom, target: { testid: "ad-campaign-status" }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "Settling in", exact: true }, line: 1 }
+          - { do: ring, target: { css: "span:has-text('Settling in until')" }, line: 1 }
       - id: yardstick
         type: app
         caption: { en: "Decisions: what you expected, written at launch", hi: "Decisions: आपकी उम्मीद, लॉन्च के समय लिखी हुई" }

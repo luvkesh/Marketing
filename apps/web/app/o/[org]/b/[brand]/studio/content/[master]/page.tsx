@@ -15,8 +15,8 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
-import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
-import { FAILED_CHECKS_NOTE, qaStanding, versionBadge, versionListBadge, latestVersionId } from "@/lib/studio";
+import { FAILED_CHECKS_NOTE, latestVersionId, qaStanding, versionBadge, versionListBadge } from "@/lib/studio";
+import { can, rightsIn } from "@/lib/roles";
 import { listBadgeOf, standingsOf } from "@/lib/studio-standings";
 
 import { moveMaster, reviseFailedMaster } from "../../actions";
@@ -63,9 +63,9 @@ export default async function MasterContentPage({
       .then(data),
     client.GET("/api/v1/me").then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canWrite = WRITER_ROLES.includes(role);
-  const canApprove = REVIEWER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "creative.write");
+  const canApprove = can(rights, "content.approve");
   const [qaTeam, people, versionStandings, adaptationStandings] = await Promise.all([
     qaTeamOf(client, org, brand, "master_content", master.id),
     teamOf(client, org, brand, me.id),
@@ -114,7 +114,7 @@ export default async function MasterContentPage({
           ← Brief
         </Link>
       </p>
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3" data-testid="master-detail">
             {master.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

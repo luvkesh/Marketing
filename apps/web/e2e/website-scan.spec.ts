@@ -48,7 +48,7 @@ test("website: setup shows what the scan found, keeps what is ticked, and Home s
   await expect(owner.getByRole("navigation", { name: "Setup steps" }).getByText("(done)")).toHaveCount(1);
 
   await owner.goto(owner.url().replace(/\/setup\?step=website$/, "/catalog"));
-  await expect(owner.getByText("Goa trip")).toBeVisible();
+  await expect(owner.getByText("Goa trip", { exact: true })).toBeVisible();
   await owner.goto(owner.url().replace(/\/catalog$/, "/guidelines"));
   await expect(owner.getByLabel("Color palettes guideline")).toHaveValue(/#e4002b \(the site's theme colour\)/);
   await expect(owner.getByLabel("Typography guideline")).toHaveValue("");

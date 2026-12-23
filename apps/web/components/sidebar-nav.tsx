@@ -15,7 +15,7 @@ import { groupOf, segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { choose, forget, groupsSnapshot, isOpen, parseChoices, subscribe } from "@/lib/nav-state";
 
 const ITEM =
-  "relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[14px] transition-colors duration-150 ease-soft";
+  "relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[14px] transition-colors duration-150 ease-soft pointer-coarse:py-2.5";
 
 /**
  * The brand's pages: Home and Approvals at the top, the rest in groups that open on
@@ -86,7 +86,7 @@ export function SidebarNav({
         {art ? <Art name={art} size={28} small eager className="relative size-7 shrink-0" /> : null}
         {pageArt ? <Art name={pageArt} size={20} small className="relative size-5 shrink-0" /> : null}
         {brandLogo ? <ChannelLogo channel={brandLogo} size={20} className="relative shrink-0" /> : null}
-        {compact ? null : <span className="relative min-w-0 leading-snug">{item.label}</span>}
+        {compact ? null : <span className="relative line-clamp-2">{item.label}</span>}
         {compact || !item.needsPlan ? null : (
           <span className="relative ml-auto" title={`Part of the ${item.needsPlan} plan`}>
             <Badge tone="accent">{item.needsPlan}</Badge>
@@ -159,7 +159,7 @@ export function SidebarNav({
                     )}
                   >
                     <Art name={art} size={28} small eager className="size-7 shrink-0" />
-                    <span className="flex-1 truncate">{group.label}</span>
+                    <span className="line-clamp-2 flex-1">{group.label}</span>
                     <ChevronRight
                       aria-hidden="true"
                       className="size-3.5 shrink-0 text-fg-muted transition-transform duration-200 ease-soft group-data-[state=open]:rotate-90"

@@ -181,9 +181,9 @@ class DownloadOut(BaseModel):
 
 
 @router.get("/knowledge/documents", response_model=list[DocumentOut])
-async def list_documents(s: Read, maker: Maker) -> Any:
+async def list_documents(s: Read, maker: Maker, limits: Limits) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await docs.list_documents(session, s.brand_id)
+        return await docs.list_documents(session, s.brand_id, limits)
 
 
 @router.post("/knowledge/documents", response_model=UploadStarted, status_code=201)
@@ -229,6 +229,15 @@ async def complete_upload(
     deps = docs.IngestDeps(store=store, scanner=scanner, embedder=embedder, limits=limits)
     background.add_task(docs.ingest, maker, s.ctx, deps, s.brand_id, document_id)
     return out
+
+
+@router.post("/knowledge/documents/{document_id}/cancel", response_model=DocumentOut)
+async def cancel_upload(document_id: UUID, s: Write, maker: Maker, store: Store) -> Any:
+    """The file never reached storage: the document ends as cancelled and leaves the list."""
+    async with tenant_session(s.ctx, maker) as session:
+        return DocumentOut.model_validate(
+            await docs.cancel_upload(session, s.ctx, store, s.brand_id, document_id)
+        )
 
 
 @router.get("/knowledge/documents/{document_id}", response_model=DocumentOut)

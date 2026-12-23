@@ -117,7 +117,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   await expect(hills).toHaveCount(1);
   await hills.getByRole("link", { name: "Misty hills" }).click();
   await owner.waitForURL(/\/assets\/[0-9a-f-]{36}$/);
-  await expect(owner.getByText(/Made with Practice pictures, shape 4:5, variation 0, \$0\.04/)).toBeVisible();
+  await expect(owner.getByText(/Made with Practice pictures, shape 4:5, variation 0, \$0\.04/).filter({ visible: true })).toBeVisible();
   await expect(owner.getByText("Practice file: not for posting").first()).toBeVisible();
   const history = owner.getByTestId("asset-qa");
   await expect(history.getByRole("listitem")).toHaveCount(4);

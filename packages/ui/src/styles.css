@@ -252,6 +252,11 @@
   html[data-theme="dark"] {
     color-scheme: dark;
   }
+  /* The app's top bar is sticky: a jump to a section (#id, a form opened by a link) leaves
+     its heading below the bar instead of under it. */
+  html {
+    scroll-padding-top: 5rem;
+  }
   /* A fieldset is as wide as its widest line by default (min-inline-size: min-content), so a
      long source name or link in a list of ticks pushed the whole page wider than a phone. */
   fieldset {
@@ -271,6 +276,9 @@
     background: var(--mos-surface-muted);
     color: var(--mos-text);
     font-feature-settings: "tnum" 1;
+    /* A long link, email or hashtag breaks onto the next line instead of running past the
+       edge of a phone (only where a word does not fit, so normal text is unchanged). */
+    overflow-wrap: break-word;
   }
   :focus-visible {
     outline: 2px solid var(--mos-focus);
@@ -353,12 +361,21 @@ em.mos-premium {
   font-style: italic;
 }
 
-/* Frosted bars: the app's top bar and menu. */
+/* Frosted bars: the app's top bar and menu. More fill than other glass: page text
+   scrolling under the bar must not read through it. */
 .mos-bar {
-  background: var(--mos-glass);
+  background: color-mix(in srgb, var(--mos-surface) 86%, transparent);
   -webkit-backdrop-filter: saturate(200%) blur(28px);
   backdrop-filter: saturate(200%) blur(28px);
   box-shadow: var(--mos-liquid-shine);
+}
+/* One clear focus ring for everything in the bars (links, menu groups, buttons), in both themes:
+   the Button's soft ring alone is too faint on a frosted dark bar. Unlayered, so it wins.
+   Text boxes keep their own look: the search box sits inside the rounded search panel, and a
+   ring around it would draw a box inside that box. */
+.mos-bar :focus-visible:not(input):not(textarea) {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 2px;
 }
 
 /*
@@ -417,7 +434,8 @@ em.mos-premium {
     var(--mos-lift);
 }
 .mos-glass-stat {
-  min-width: 9.5rem;
+  /* Never wider than its cell: two tiles side by side on a 320px phone. */
+  min-width: min(9.5rem, 100%);
   padding: 0.75rem 1rem;
   border-radius: 18px;
   border: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
@@ -454,6 +472,21 @@ em.mos-premium {
   border-radius: 999px;
   scrollbar-width: none;
 }
+/* A row that scrolls sideways when it holds more than fits (a long segmented choice),
+   without a visible scrollbar; it never spills out of its card. */
+.mos-scroll-x {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mos-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+.mos-scroll-x > * {
+  flex-shrink: 0;
+}
 .mos-segmented > a,
 .mos-segmented > span {
   flex-shrink: 0;
@@ -471,11 +504,29 @@ em.mos-premium {
 .mos-segmented > a:hover {
   color: var(--mos-text);
 }
+/* On a phone a track that is wider than the screen wraps onto more rows (a rounded box
+   instead of a pill), so every choice shows: a sideways-scrolling track hid its last items
+   with no sign there were more. Items get a finger-sized height. */
+@media (max-width: 639.98px) {
+  .mos-segmented {
+    flex-wrap: wrap;
+    border-radius: 1.25rem;
+  }
+  .mos-segmented > a,
+  .mos-segmented > span,
+  .mos-segmented > button,
+  .mos-segmented > [role="tab"] {
+    min-height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
 .mos-segmented > [aria-current="page"] {
   color: var(--mos-text);
   background: var(--mos-pill-fill);
   /* The track scrolls sideways, so it clips: the pill's shadow fits inside its 4px padding. */
-  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-pill-edge), 0 1px 3px rgb(0 0 0 / 0.12);
+  /* 1px, not 0.5px: Safari on a 1x screen drops a half-pixel ring (PR 524). */
+  box-shadow: var(--mos-liquid-shine), 0 0 0 1px color-mix(in oklab, var(--mos-pill-edge) 50%, transparent), 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
 /* A strong chosen state for toggle pills and tabs inside a mos-segmented track
@@ -557,6 +608,32 @@ em.mos-premium {
  * A list box (multiple or size) has no arrow. Where the system forces its own colours the
  * browser's arrow comes back, because a background picture is not drawn there.
  */
+/* A file field: the browser's own small grey button becomes a rounded, tappable pill. */
+.mos-file {
+  cursor: pointer;
+  color: var(--mos-text-muted);
+  font-size: 13px;
+}
+.mos-file::file-selector-button {
+  margin-inline-end: 0.75rem;
+  min-height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--mos-accent);
+  background: var(--mos-accent-soft);
+  cursor: pointer;
+}
+.mos-file:hover::file-selector-button {
+  background: color-mix(in srgb, var(--mos-accent-soft) 70%, var(--mos-accent) 12%);
+}
+@media (pointer: coarse) {
+  .mos-file::file-selector-button {
+    min-height: 2.5rem;
+  }
+}
 .mos-select:not([multiple]):not([size]) {
   appearance: none;
   -webkit-appearance: none;
@@ -775,6 +852,14 @@ main table tbody tr + tr {
   border-top: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
 }
 
+/*
+ * A field in a dialog keeps a visible edge: on the dialog's glass, dark mode's border all but
+ * disappeared. The hover strength, before focus; focus and errors keep their own colours.
+ */
+.mos-dialog :is(input:not([type="checkbox"], [type="radio"]), textarea, select, .mos-currency-field):not(:focus-visible, [aria-invalid="true"]) {
+  border-color: color-mix(in srgb, var(--mos-text-muted) 40%, transparent);
+}
+
 /* Tick boxes and choices in Apple's blue, a touch larger. */
 input[type="checkbox"],
 input[type="radio"] {
@@ -806,6 +891,15 @@ input[type="radio"] {
     linear-gradient(180deg, rgb(255 222 120 / 0.34) 0%, rgb(255 222 120 / 0) 42%),
     linear-gradient(135deg, #0b8058 0%, #087a54 55%, #066446 100%);
   border-color: #e6bc4e;
+}
+
+/*
+ * A form sent by the browser before the page was ready (apps/web/lib/early-press.ts): its
+ * buttons look busy until the answer arrives, and further presses are not sent.
+ */
+form[aria-busy="true"] [data-slot="button"] {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 /*

@@ -4,7 +4,9 @@ import { Button, Field, InlineAlert, Input } from "@mos/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { ACCEPTED, IN_PROGRESS, declaredType, uploadResult } from "@/lib/knowledge";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Step = "idle" | "uploading" | "checking" | "done";
 
@@ -14,6 +16,8 @@ interface Actions {
   >;
   completeUpload: (documentId: string) => Promise<string | null>;
   documentStatus: (documentId: string) => Promise<string>;
+  /** The file never reached storage: the waiting document is taken back. */
+  cancelUpload: (documentId: string) => Promise<void>;
   refresh: () => Promise<void>;
 }
 
@@ -24,6 +28,7 @@ interface Actions {
 export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxBytes: number }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("idle");
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
 
@@ -36,40 +41,52 @@ export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxByt
     if (file.size > maxBytes) return setError("The file is larger than the upload limit.");
     setError(null);
     setStep("uploading");
-    const ticket = await actions.startUpload({
-      title: (String(data.get("title") ?? "").trim() || file.name).slice(0, 200),
-      filename: file.name.slice(0, 255),
-      contentType: declaredType(file),
-      size: file.size,
-    });
-    if (!ticket.ok) {
-      setStep("idle");
-      return setError(ticket.error);
+    // Set once the API has made the document, so a failure before its file arrives takes it back.
+    let waiting: string | null = null;
+    let finished = false;
+    try {
+      const ticket = await actions.startUpload({
+        title: (String(data.get("title") ?? "").trim() || file.name).slice(0, 200),
+        filename: file.name.slice(0, 255),
+        contentType: declaredType(file),
+        size: file.size,
+      });
+      if (!ticket.ok) return setError(ticket.error);
+      waiting = ticket.documentId;
+      const body = new FormData();
+      for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
+      body.append("file", file);
+      const stored = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
+      const problem = stored?.ok ? await actions.completeUpload(ticket.documentId) : "The file could not be sent to storage. Try again.";
+      if (problem) {
+        // No "Waiting for the file" row stays behind.
+        await actions.cancelUpload(ticket.documentId).catch(() => undefined);
+        waiting = null;
+        await actions.refresh().catch(() => undefined);
+        router.refresh();
+        return setError(problem);
+      }
+      waiting = null;
+      setStep("checking");
+      let status = "verifying";
+      for (let i = 0; i < 60 && IN_PROGRESS.has(status); i++) {
+        await new Promise((r) => setTimeout(r, i < 5 ? 500 : 2000));
+        status = await actions.documentStatus(ticket.documentId);
+      }
+      finished = true;
+      setStep("done");
+      setResult(status);
+      form.reset();
+      await actions.refresh();
+      router.refresh();
+    } catch {
+      // The server could not be reached: the button comes back, and the waiting document is
+      // taken back once the server answers again (the list leaves out old ones either way).
+      if (waiting) void actions.cancelUpload(waiting).catch(() => undefined);
+      setError(UPLOAD_UNREACHABLE);
+    } finally {
+      if (!finished) setStep("idle");
     }
-    const body = new FormData();
-    for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
-    body.append("file", file);
-    const stored = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-    if (!stored?.ok) {
-      setStep("idle");
-      return setError("The file could not be sent to storage. Try again.");
-    }
-    const problem = await actions.completeUpload(ticket.documentId);
-    if (problem) {
-      setStep("idle");
-      return setError(problem);
-    }
-    setStep("checking");
-    let status = "verifying";
-    for (let i = 0; i < 60 && IN_PROGRESS.has(status); i++) {
-      await new Promise((r) => setTimeout(r, i < 5 ? 500 : 2000));
-      status = await actions.documentStatus(ticket.documentId);
-    }
-    setStep("done");
-    setResult(status);
-    form.reset();
-    await actions.refresh();
-    router.refresh();
   }
 
   return (
@@ -104,7 +121,11 @@ export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxByt
         <Input id="file" name="file" type="file" accept={Object.values(ACCEPTED).join(",")} required className="py-1.5" />
       </Field>
       <div>
-        <Button type="submit" disabled={step === "uploading" || step === "checking"}>
+        <Button
+          type="submit"
+          disabled={!hydrated || step === "uploading" || step === "checking"}
+          aria-busy={!hydrated || step === "uploading" || step === "checking"}
+        >
           {step === "uploading" ? "Uploading…" : step === "checking" ? "Checking…" : "Upload"}
         </Button>
       </div>

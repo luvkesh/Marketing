@@ -13,6 +13,7 @@ import {
   escalationLabel,
   EXECUTION_STATUSES,
   handovers,
+  objectiveLabel,
   paragraphs,
   prohibitedLabel,
   requestedLabel,
@@ -238,12 +239,7 @@ export default async function Agent({
               aria-label="Definition"
               className="flex max-w-3xl flex-col gap-3"
             >
-              <h2 className="font-medium">
-                What it does{" "}
-                <span className="font-mono text-[12px] text-fg-muted">
-                  {detail.id}@{shown.version}
-                </span>
-              </h2>
+              <h2 className="font-medium">What it does</h2>
               <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[9rem_1fr]">
                 <dt className="text-fg-muted">Responsibilities</dt>
                 <dd>
@@ -275,14 +271,16 @@ export default async function Agent({
                 <dt className="text-fg-muted">Judged on</dt>
                 <dd>
                   {list(
-                    shown.performance_objectives.map((o) =>
-                      o.replaceAll("_", " "),
-                    ),
+                    shown.performance_objectives.map(objectiveLabel),
                   )}
                 </dd>
               </dl>
               <Disclosure label="Show technical details" openLabel="Hide technical details">
                 <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[9rem_1fr]">
+                  <dt className="text-fg-muted">Definition</dt>
+                  <dd className="font-mono text-[12px]">
+                    {detail.id}@{shown.version}
+                  </dd>
                   <dt className="text-fg-muted">Works as</dt>
                   <dd>
                     {RUNTIME_LABEL[shown.runtime_template] ??
@@ -342,13 +340,21 @@ export default async function Agent({
                         ? `Scored ${Math.round(v.evaluation.score * 100)}% on ${v.evaluation.cases ?? 0} questions${v.evaluation.run_on ? ` on ${v.evaluation.run_on}` : ""}${v.evaluation.baseline && v.evaluation.baseline_score !== null ? `; ${v.evaluation.baseline} scored ${Math.round(v.evaluation.baseline_score * 100)}%` : ""}.`
                         : standing.hint}
                     </p>
-                    <p className="font-mono text-[11px] text-fg-muted">
-                      fingerprint {v.fingerprint.slice(0, 12)}
-                    </p>
                   </li>
                 );
               })}
             </ul>
+            {detail.versions.length ? (
+              <Disclosure label="Show technical details" openLabel="Hide technical details">
+                <ul className="flex flex-col gap-1 font-mono text-[11px] text-fg-muted">
+                  {detail.versions.map((v) => (
+                    <li key={v.version}>
+                      {detail.id}@{v.version} · fingerprint {v.fingerprint.slice(0, 12)}
+                    </li>
+                  ))}
+                </ul>
+              </Disclosure>
+            ) : null}
           </Card>
         </TabsContent>
         {shown ? (

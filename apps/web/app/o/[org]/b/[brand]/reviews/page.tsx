@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+
+import { SITE_NAME } from "@/lib/site";
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -9,7 +12,6 @@ import { api, data } from "@/lib/api";
 import { inZone } from "@/lib/publishing";
 import {
   FILTERS,
-  REVIEW_ROLES,
   channelLabel,
   flagLabel,
   MAX_REPLY,
@@ -20,6 +22,7 @@ import {
   stars,
 } from "@/lib/reviews";
 import { zoneLabel } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideReview, replyToReview } from "./actions";
 
@@ -51,8 +54,8 @@ export default async function Reviews({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/numbers", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/review-replies", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = REVIEW_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const byReview = new Map<string, Reply[]>();
   for (const r of [...replies].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
@@ -76,7 +79,9 @@ export default async function Reviews({
       <Card className="mb-4" data-testid="review-numbers">
         <h2 className="mb-2 font-medium">Last 28 days</h2>
         {numbers.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">No reviews read yet: connect a listing or app under Connected accounts.</p>
+          <p className="text-[13px] text-fg-muted">
+            No reviews read yet: {SITE_NAME} is still finishing its links with Google listings and app stores.
+          </p>
         ) : (
           <ul className="flex flex-col gap-2 text-[13px]">
             {numbers.map((n) => (
@@ -116,8 +121,9 @@ export default async function Reviews({
             <EmptyState title="No reviews here">No reviews of this kind right now.</EmptyState>
           ) : (
             <EmptyState title="No reviews yet">
-              Connect your Google business listing, Google Play app or App Store app under Connected accounts. Reviews
-              arrive with its next sync.
+              Reviews of your Google business listing, Google Play app and App Store app will arrive here.{" "}
+              {SITE_NAME} is still finishing its links with them; once one is open, you connect it under Connected
+              accounts.
             </EmptyState>
           )}
         </Card>
@@ -219,21 +225,23 @@ function ReviewItem({
           </ul>
         ) : null}
         {canAct && !pending ? (
-          <ActionForm action={replyToReview.bind(null, org, brand, r.id)} submitLabel="Send reply" resetOnSuccess>
-            <Field
-              id={`reply-${r.id}`}
-              label={r.reply_text ? "Change your reply" : "Reply"}
-              hint={
-                r.flags.includes("complaint")
-                  ? "Goes out as you, once your rules allow it, with no one else approving it first. Check what you promise."
-                  : limit
-                    ? `Sent as you once your rules allow it (Google Play allows at most ${limit} characters).`
-                    : "Sent as you, once your rules allow it."
-              }
-            >
-              <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit ?? MAX_REPLY} required />
-            </Field>
-          </ActionForm>
+          <Disclosure label={r.reply_text ? "Change your reply" : "Write a reply"} openLabel="Hide the reply" keepMounted>
+            <ActionForm action={replyToReview.bind(null, org, brand, r.id, randomUUID())} submitLabel="Send reply" resetOnSuccess className="mt-2 flex flex-col gap-4">
+              <Field
+                id={`reply-${r.id}`}
+                label={r.reply_text ? "Change your reply" : "Reply"}
+                hint={
+                  r.flags.includes("complaint")
+                    ? "Goes out as you, once your rules allow it, with no one else approving it first. Check what you promise."
+                    : limit
+                      ? `Sent as you once your rules allow it (Google Play allows at most ${limit} characters).`
+                      : "Sent as you, once your rules allow it."
+                }
+              >
+                <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit ?? MAX_REPLY} required />
+              </Field>
+            </ActionForm>
+          </Disclosure>
         ) : null}
         {canAct && (r.status === "new" || r.status === "dismissed") ? (
           <div className="flex flex-wrap gap-2 border-t border-border pt-2">

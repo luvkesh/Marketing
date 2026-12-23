@@ -1,14 +1,15 @@
-import { Badge, InlineAlert } from "@mos/ui";
+import { Badge, buttonVariants, InlineAlert } from "@mos/ui";
 import { ChevronRight, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
-import { MAX_ACCOUNTS, signInAgainPath } from "@/lib/accounts";
+import { directoryView, MAX_ACCOUNTS, signInAgainPath } from "@/lib/accounts";
 import { accountDirectory, requireSession, type AccountBusiness } from "@/lib/auth";
 import { initial } from "@/lib/names";
 import { SITE_NAME } from "@/lib/site";
+import { roleLabel } from "@/lib/team";
 
 import { CreateOrganizationForm } from "./create-org-form";
 
@@ -25,7 +26,8 @@ export default async function Organizations({
   // Nobody signed in (or every account's sign-in ended): sign in and come back.
   if (live.length === 0) await requireSession("/o");
   const several = directory.length > 1;
-  const first = directory.every((a) => (a.businesses ?? []).length === 0) && !several;
+  const view = directoryView(directory);
+  const first = view === "first";
   const canAdd = live.length < MAX_ACCOUNTS;
   const addHref = `/auth/login?${new URLSearchParams({ add: "1", returnTo: "/o" }).toString()}`;
   const account = (
@@ -34,13 +36,29 @@ export default async function Organizations({
         {live.length > 1 ? `${live.length} accounts signed in` : `Signed in as ${live[0]?.email ?? ""}`}
       </span>
       <button
-        className="rounded-full px-3 py-1.5 font-medium text-fg transition-colors duration-150 hover:bg-fg/5"
+        className="shrink-0 rounded-full px-3 py-1.5 font-medium whitespace-nowrap text-fg transition-colors duration-150 hover:bg-fg/5"
         type="submit"
       >
         {live.length > 1 ? "Sign out of all" : "Sign out"}
       </button>
     </form>
   );
+  if (view === "unreadable") {
+    // Missing is not zero: never greet someone as new (and offer to make a second copy of
+    // their business) because the list could not be read just now.
+    return (
+      <WelcomeFrame aside={account}>
+        <div className="w-full max-w-md">
+          <InlineAlert tone="warning" title="We could not load your businesses just now">
+            <p>This is usually brief. Try again in a moment; nothing has been changed.</p>
+            <Link className={buttonVariants({ variant: "secondary", size: "sm", className: "mt-3" })} href="/o" prefetch={false}>
+              Try again
+            </Link>
+          </InlineAlert>
+        </div>
+      </WelcomeFrame>
+    );
+  }
   return (
     <WelcomeFrame aside={account}>
       <div className={`w-full ${first ? "max-w-[34rem]" : "max-w-[44rem]"}`}>
@@ -99,7 +117,7 @@ export default async function Organizations({
             </InlineAlert>
           </div>
         ) : null}
-        <div className={first ? "" : "grid items-start gap-5 md:grid-cols-2"}>
+        <div className={first ? "" : "grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2"}>
           {first ? null : (
             <section aria-labelledby="open-business" className="mos-liquid welcome-card p-3">
               <h2 id="open-business" className="px-3 pt-3 pb-2 text-[13px] font-medium text-fg-muted">
@@ -168,6 +186,7 @@ export default async function Organizations({
             </h2>
             <CreateOrganizationForm
               accounts={live.length > 1 ? live.map((a) => ({ slot: a.slot, email: a.email })) : []}
+              defaultSlot={(live.find((a) => a.businesses?.length === 0) ?? live[0])?.slot}
             />
           </section>
         </div>
@@ -201,7 +220,7 @@ function BusinessRow({ business: m }: { business: AccountBusiness }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{m.name}</span>
-        <span className="block text-[12px] text-fg-muted">{m.role.charAt(0).toUpperCase() + m.role.slice(1)}</span>
+        <span className="block text-[12px] text-fg-muted">{roleLabel(m.role, m.roleName)}</span>
       </span>
       <ChevronRight
         aria-hidden="true"

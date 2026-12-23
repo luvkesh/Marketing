@@ -73,7 +73,7 @@ test("workflows: a run shows its task graph and can be paused and resumed", asyn
 
   await openPage(page, "Review steps");
   await page.getByRole("link", { name: "Paused or blocked" }).click();
-  await expect(page.getByText("No paused or blocked runs")).toBeVisible();
+  await expect(page.getByText("Nothing paused or blocked")).toBeVisible();
 });
 
 test("workflows: the pages update without a reload when a task moves", async ({ browser }) => {

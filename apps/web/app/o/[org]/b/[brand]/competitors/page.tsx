@@ -5,7 +5,7 @@ import { Art } from "@/components/art";
 import { ConfirmAction } from "@/components/confirm-action";
 import { brandTimeZone } from "@/lib/brand-time";
 import { competitorLogoPath, logoSourcesOf } from "@/lib/onboarding";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 import { api, data } from "@/lib/api";
 import { formatMinor } from "@/lib/money";
@@ -51,8 +51,8 @@ export default async function Competitors({
     brandTimeZone(org, brand),
   ]);
   // Viewers and approvers read this page: the controls are for people who may change it.
-  const canWrite = can(roleIn(me, org), "knowledge.write");
-  const canEditCompetitors = can(roleIn(me, org), "catalog.write");
+  const canWrite = can(rightsIn(me, org), "knowledge.write");
+  const canEditCompetitors = can(rightsIn(me, org), "catalog.write");
   // How each page or account stands now: its newest reading says whether it is still being
   // read (the time a reading was asked for is not the time it was read).
   const latest = new Map(
@@ -187,8 +187,12 @@ export default async function Competitors({
                     <div className="min-w-0">
                       <h3 className="font-medium">{comp.name}</h3>
                       <p className="text-[13px] text-fg-muted">
-                        {comp.domains.length ? comp.domains.join(", ") : "No website added"}
+                        {[
+                          comp.domains.length ? comp.domains.join(", ") : "No website added",
+                          ...(comp.social_handles.instagram ? [`Instagram @${comp.social_handles.instagram}`] : []),
+                        ].join(" · ")}
                       </p>
+                      {comp.notes ? <p className="text-[13px] text-fg-muted">{comp.notes}</p> : null}
                     </div>
                   </div>
                   {mine.length === 0 ? (
@@ -256,6 +260,18 @@ export default async function Competitors({
                               placeholder="example.com"
                               defaultValue={comp.domains.join(", ")}
                             />
+                          </Field>
+                          <Field id={`competitor-instagram-${comp.id}`} label="Instagram (optional)">
+                            <Input
+                              id={`competitor-instagram-${comp.id}`}
+                              name="instagram"
+                              placeholder="@example"
+                              maxLength={100}
+                              defaultValue={comp.social_handles.instagram ?? ""}
+                            />
+                          </Field>
+                          <Field id={`competitor-notes-${comp.id}`} label="What they do better or worse than you (optional)">
+                            <Input id={`competitor-notes-${comp.id}`} name="notes" maxLength={2000} defaultValue={comp.notes ?? ""} />
                           </Field>
                         </ActionForm>
                         <ConfirmAction

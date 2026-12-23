@@ -132,6 +132,11 @@ describe("the money spreadsheet", () => {
     expect(lines[4]).toBe(`by_campaign,"'=HYPERLINK(""x"")",INR,300.00,600.00,2.00,-180.00,1,Last visit,,real`);
     expect(csvField("-180.00")).toBe("-180.00");
     expect(csvField("@sum")).toBe("'@sum");
+    // Text that only starts like a negative number is still a formula (DDE payload).
+    expect(csvField("-2+3+cmd|' /C calc'!A0")).toBe("'-2+3+cmd|' /C calc'!A0");
+    expect(csvField("-1e3")).toBe("'-1e3");
+    expect(csvField("\t=1")).toBe("'\t=1");
+    expect(csvField("-7")).toBe("-7");
   });
 
   it("writes what else the Money page shows: sales per channel, spend split, AI use and customers", () => {

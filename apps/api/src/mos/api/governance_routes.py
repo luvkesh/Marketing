@@ -467,6 +467,54 @@ async def set_autonomy(
         )
 
 
+class AutonomyRemoveIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str | None = Field(default=None, max_length=500)
+    preview_hash: str | None = Field(
+        default=None,
+        description="From the removal preview. Required when the removal raises any"
+        " effective level.",
+    )
+
+
+class AutonomyRemovedOut(BaseModel):
+    setting: AutonomyOut = Field(description="The setting taken away, now superseded.")
+    preview: AutonomyPreviewOut
+
+
+@router.post("/governance/autonomy/{setting_id}/removal-preview", response_model=AutonomyPreviewOut)
+async def preview_autonomy_removal(
+    setting_id: UUID, ctx: Manage, maker: Maker
+) -> AutonomyPreviewOut:
+    """What taking one setting away would change: the places it covers follow the broader
+    settings again. Changes nothing."""
+    async with tenant_session(ctx, maker) as session:
+        return _preview_out(await service.preview_autonomy_removal(session, ctx, setting_id))
+
+
+@router.post("/governance/autonomy/{setting_id}/remove", response_model=AutonomyRemovedOut)
+async def remove_autonomy(
+    setting_id: UUID,
+    body: AutonomyRemoveIn,
+    ctx: Manage,
+    maker: Maker,
+    sign_in: RecentSignIn,
+) -> AutonomyRemovedOut:
+    """Takes one setting away (kept in the history as superseded). A removal that raises
+    any effective level needs the removal preview's ``preview_hash`` (409 otherwise) and a
+    recent sign-in with a second factor (MFA step-up), as a raise does."""
+    async with tenant_session(ctx, maker) as session:
+        setting, found = await service.remove_autonomy(
+            session, ctx, setting_id, reason=body.reason, acknowledged=body.preview_hash
+        )
+        if found.raises:
+            # Raising rolls the removal back.
+            sign_in.require("governance.autonomy_raise")
+        return AutonomyRemovedOut(
+            setting=AutonomyOut.model_validate(setting), preview=_preview_out(found)
+        )
+
+
 # --- policy rules --------------------------------------------------------------------------
 
 

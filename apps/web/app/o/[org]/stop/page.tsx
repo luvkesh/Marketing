@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { can, rightsIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
 import { stopEverything } from "./actions";
@@ -27,7 +28,8 @@ export default async function EmergencyStop({
   const path = `/o/${org}/stop`;
   const client = await api(path);
   const orgPath = { params: { path: { org_id: org } } };
-  const [organization, view, brands] = await Promise.all([
+  const [me, organization, view, brands] = await Promise.all([
+    client.GET("/api/v1/me").then((r) => data(r, path)),
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r, path)),
     client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r, path)),
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, path)),
@@ -36,6 +38,13 @@ export default async function EmergencyStop({
   const zone = brands[0]?.timezone ?? "Asia/Kolkata";
   const when = (iso: string) => dateTime(iso, zone);
   const whole = view.pauses.find((p) => p.scope_type === "org");
+  // Lifting happens on a brand's Pause page; any brand's shows the organization's pauses.
+  const pausePage = can(rightsIn(me, org), "governance.manage") && brands[0] ? `/o/${org}/b/${brands[0].id}/pauses` : null;
+  const openPause = pausePage ? (
+    <Link className="font-medium text-accent hover:underline" href={pausePage}>
+      Open Pause
+    </Link>
+  ) : null;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-6 py-12">
@@ -44,14 +53,14 @@ export default async function EmergencyStop({
         <h1 className="text-2xl font-semibold">Emergency stop</h1>
         <p className="mt-2 text-sm text-fg-muted">
           Stops everything in {organization.name}: neither the AI nor a person can start anything new that reaches the
-          outside world (posts, replies, messages, ads, budget changes) until an owner or admin lifts the pause. Anyone
+          outside world (posts, replies, messages, ads, budget changes) until your Super Admin or an admin lifts the pause. Anyone
           in the team can use this. You confirm it&apos;s you with your sign-in code, and the stop is kept in the
           activity history.
         </p>
       </div>
       {stopped ? (
         <InlineAlert tone="success" title={`Everything in ${organization.name} is paused.`}>
-          An owner or admin lifts it on the Pause page once it is safe.
+          Your Super Admin or an admin lifts it on the Pause page once it is safe. {openPause}
         </InlineAlert>
       ) : null}
       {whole ? (
@@ -60,6 +69,7 @@ export default async function EmergencyStop({
           <p className="text-fg-muted">
             Since {when(whole.activated_at)}: {whole.reason}
           </p>
+          {openPause && !stopped ? <p>{openPause} to lift it once it is safe.</p> : null}
         </Card>
       ) : (
         <Card role="region" aria-label="Stop everything" className="flex flex-col gap-3">

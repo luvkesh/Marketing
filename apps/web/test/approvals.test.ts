@@ -8,17 +8,6 @@ import {
   closedText,
   contentEntries,
   decidedMessage,
-  decisionHref,
-  decisionKind,
-  decisionTitle,
-  failureWords,
-  outcomeWithPublication,
-  platformWords,
-  requestPlace,
-  technicalEntries,
-  withoutPlace,
-  type WaitingDecision,
-  mayDecide,
   reasonText,
   requestExcerpt,
   requestSummary,
@@ -33,6 +22,16 @@ import {
   tickedApprovals,
   timeLeft,
   whoMayDecide,
+  decisionHref,
+  decisionKind,
+  decisionTitle,
+  failureWords,
+  outcomeWithPublication,
+  platformWords,
+  requestPlace,
+  technicalEntries,
+  withoutPlace,
+  type WaitingDecision,
 } from "@/lib/approvals";
 import { problemState } from "@/lib/form";
 
@@ -117,7 +116,9 @@ describe("approvals helpers", () => {
     );
     expect(reasonText({ code: "rule:0193", message: "Offers over 30% off" })).toBe("One of your rules asks for a yes: Offers over 30% off");
     expect(reasonText({ code: "new_code", message: "something new" })).toBe("Something new");
-    expect(whoMayDecide("approvals.decide")).toBe("Owners, admins and approvers");
+    expect(whoMayDecide("approvals.decide")).toBe("Your Super Admin, admins and approvers");
+    expect(whoMayDecide("audit.read")).toBe("Your Super Admin, admins, approvers and analysts");
+    expect(whoMayDecide("org.export")).toBe("Your Super Admin");
   });
 
   it("names the person who asked from the team", () => {
@@ -179,21 +180,6 @@ describe("approving your own request when nobody else can (ADR-030)", () => {
   it("explains the refusal when someone else can approve", () => {
     const refused = problemState({ status: 403, code: "other_approver_exists", title: "Forbidden" });
     expect(refused.error).toBe("Someone else on your team can approve this now, so they decide it.");
-  });
-});
-
-describe("who may decide", () => {
-  const digest = (can_manage: boolean) => [
-    { permission: "knowledge.write", can_manage: true },
-    { permission: "approvals.decide", can_manage },
-  ];
-
-  it("asks the API for a custom role, and reads built-in roles from the matrix", () => {
-    expect(mayDecide("custom", digest(true))).toBe(true);
-    expect(mayDecide("custom", digest(false))).toBe(false);
-    expect(mayDecide("viewer", digest(false))).toBe(false);
-    expect(mayDecide("approver", [])).toBe(true);
-    expect(mayDecide("marketer", [])).toBe(false);
   });
 });
 

@@ -151,6 +151,7 @@ def _suppressed(channel: str) -> ColumnElement[bool]:
         Suppression.organization_id == Contact.organization_id,
         Suppression.channel == channel,
         Suppression.address_hash == address_column(channel),
+        Suppression.lifted_at.is_(None),
     )
 
 
@@ -443,7 +444,9 @@ async def suppressed(session: AsyncSession, channel: str, hashes: Iterable[str])
         return {}
     rows = await session.execute(
         select(Suppression.address_hash, Suppression.reason).where(
-            Suppression.channel == channel, Suppression.address_hash.in_(wanted)
+            Suppression.channel == channel,
+            Suppression.address_hash.in_(wanted),
+            Suppression.lifted_at.is_(None),
         )
     )
     return {address_hash: reason for address_hash, reason in rows}
@@ -677,7 +680,10 @@ async def suppress(
             brand_id=brand_id,
             created_by=ctx.user_id,
         )
-        .on_conflict_do_nothing(index_elements=["organization_id", "channel", "address_hash"])
+        .on_conflict_do_nothing(
+            index_elements=["organization_id", "channel", "address_hash"],
+            index_where=Suppression.lifted_at.is_(None),
+        )
         .returning(Suppression.id)
     )
     if inserted is None:
@@ -742,11 +748,154 @@ async def suppressions(
                 ),
             ),
         )
+        .where(Suppression.lifted_at.is_(None))
         .order_by(Suppression.created_at.desc(), Suppression.id.desc())
         .limit(limit)
         .offset(offset)
     )
     return [(s, c) for s, c in rows]
+
+
+# Reasons a person may lift. A hard bounce is the mail server saying the address does not
+# exist, and a complaint is the customer reporting spam: lifting either would harm the
+# sender's standing, so both stay.
+LIFTABLE = ("unsubscribe", "whatsapp_opt_out", "manual")
+MIN_PROOF = 10
+
+
+async def lift_suppression(
+    session: AsyncSession, ctx: OrgContext, suppression_id: UUID, note: str
+) -> Suppression:
+    """A person takes an address off the do-not-contact list, with a note of proof (the
+    customer wrote again asking to hear from the brand, say). The row is kept with who lifted
+    it, when and why. Lifting only removes the block: the customer's consent is unchanged, so
+    marketing reaches them again only once they agree again (their own opt-in, recorded as
+    consent). 404 ``not_found``; 409 ``already_lifted``, ``not_liftable``; 422
+    ``validation_failed`` (a note of at least 10 and at most 500 letters)."""
+    person(ctx)
+    note = " ".join(note.split())
+    _check(
+        MIN_PROOF <= len(note) <= 500,
+        "validation_failed",
+        "say what shows the customer wants to hear from you again, in 10 to 500 letters",
+    )
+    row = await session.scalar(
+        select(Suppression).where(Suppression.id == suppression_id).with_for_update()
+    )
+    if row is None:
+        raise ProblemError(404, "not_found", "no such entry on the do-not-contact list")
+    if row.lifted_at is not None:
+        raise ProblemError(409, "already_lifted", "this entry was taken off the list already")
+    if row.reason not in LIFTABLE:
+        raise ProblemError(
+            409,
+            "not_liftable",
+            "a bounced address or a spam complaint stays on the list",
+        )
+    row.lifted_at = datetime.now(UTC)
+    row.lifted_by = ctx.user_id
+    row.lift_note = note
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "contacts.suppression_lifted",
+        "suppression",
+        row.id,
+        {"channel": row.channel, "reason": row.reason, "note": note},
+    )
+    return row
+
+
+@dataclass(frozen=True)
+class Rejoined:
+    lifted: bool  # an opt-out entry on the do-not-contact list was lifted
+    agreed: bool  # their yes stands (recorded again now, or never taken back)
+
+
+async def rejoin(
+    session: AsyncSession,
+    ctx: OrgContext,
+    contact: Contact,
+    channel: str,
+    method: str,
+    evidence: str,
+    *,
+    source_ref: str | None = None,
+) -> Rejoined:
+    """The customer takes back their own stop (owner, 2026-12-23: "They can add themselves
+    again"): START on WhatsApp, or "Subscribe me again" on the email unsubscribe page. Their
+    own word is the proof, so no person is needed. It lifts the entry that their opt-out put
+    on the do-not-contact list (a person's entry, a bounce or a spam complaint stays), and,
+    when they had agreed before, records that agreement again, under the same privacy notice
+    they agreed to then. With no earlier agreement they are off the list but still wait for
+    an opt-in: nothing in this message showed them a notice. Doing it again changes
+    nothing."""
+    _check(method in ("resubscribe", "whatsapp_start"), "validation_failed", "a customer's own way")
+    address_hash = contact.email_hash if channel == "email" else contact.phone_hash
+    if address_hash is None:
+        raise ProblemError(409, "no_address", "the contact has no address on that channel")
+    now = datetime.now(UTC)
+    evidence = " ".join(evidence.split())[:MAX_EVIDENCE]
+    row = await session.scalar(
+        select(Suppression)
+        .where(
+            Suppression.channel == channel,
+            Suppression.address_hash == address_hash,
+            Suppression.lifted_at.is_(None),
+        )
+        .with_for_update()
+    )
+    lifted = False
+    if row is not None:
+        if row.reason != OPT_OUT_REASON[channel]:
+            # Not theirs to take back: a person, a bounce or a complaint put it there.
+            return Rejoined(False, False)
+        row.lifted_at = now
+        row.lift_note = f"The customer rejoined: {evidence}"[:500]
+        lifted = True
+        await audit.record(
+            session,
+            ctx,
+            "contacts.suppression_lifted",
+            "suppression",
+            row.id,
+            {"channel": channel, "reason": row.reason, "by": "customer", "method": method},
+        )
+    current = (await current_consent(session, [contact.id], channel)).get(contact.id)
+    if current is not None and current.status == "opted_in":
+        await session.flush()
+        return Rejoined(lifted, True)
+    earlier = await session.scalar(
+        select(ConsentEvent)
+        .where(
+            ConsentEvent.contact_id == contact.id,
+            ConsentEvent.channel == channel,
+            ConsentEvent.purpose == PURPOSE,
+            ConsentEvent.status == "opted_in",
+            ConsentEvent.notice_version.is_not(None),
+        )
+        .order_by(ConsentEvent.occurred_at.desc(), ConsentEvent.recorded_at.desc())
+        .limit(1)
+    )
+    if earlier is None:
+        await session.flush()
+        return Rejoined(lifted, False)
+    await record_consent(
+        session,
+        ctx,
+        contact,
+        ConsentIn(
+            channel=channel,
+            status="opted_in",
+            method=method,
+            evidence=evidence,
+            notice_version=earlier.notice_version,
+        ),
+        methods=(method,),
+        source_ref=source_ref,
+    )
+    return Rejoined(lifted, True)
 
 
 MAX_BULK_IDS = 500

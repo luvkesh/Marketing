@@ -3,10 +3,11 @@ import { todayIn } from "./when";
 const iso = (d: Date): string => d.toISOString().slice(0, 10);
 
 /**
- * The last `days` complete days before today in the business's time zone (as Money and
- * "Your key numbers" count them): just after midnight in Kolkata it already ends on the
+ * The last `days` complete days before today in `timeZone` (UTC when not given), as Money
+ * and "Your key numbers" count them: just after midnight in Kolkata it already ends on the
  * day that just closed, not a day earlier as UTC would. Today is left out because
- * platforms keep revising the current day's numbers.
+ * platforms keep revising the current day's numbers. Pages that sit next to Sales and
+ * Money pass the brand's zone, so they name the same days (w1-5).
  */
 export function defaultWindow(now: Date, days = 30, timeZone = "UTC"): { start: string; end: string } {
   const end = new Date(`${todayIn(timeZone, now)}T00:00:00Z`);

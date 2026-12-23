@@ -68,7 +68,8 @@ async def request_listing_update(
 ) -> Any:
     """Queue a change to the business listing. The listing update workflow asks the Action
     Gateway as this person and sends it through the connector worker; it is ``live`` only
-    once the listing read back shows it."""
+    once the listing read back shows it. 409 ``duplicate_offer``: the same offer (text and
+    days) is already live or on its way."""
     async with tenant_session(s.ctx, maker) as session:
         done = await listing.request(
             session,

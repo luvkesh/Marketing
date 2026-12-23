@@ -1,4 +1,4 @@
-"""Lead scores (backlog EG.5): a brand's contacts ranked by ``lead-score@2``, computed on
+"""Lead scores (backlog EG.5): a brand's contacts ranked by ``lead-score@3``, computed on
 read from what they did. Reading needs ``contacts.read``, as contacts do."""
 
 from datetime import UTC, datetime
@@ -26,6 +26,19 @@ class FactOut(BaseModel):
     points: str
 
 
+class LeadReachOut(BaseModel):
+    reachable: bool
+    why: Literal["no_address", "no_consent", "opted_out", "suppressed"] | None = Field(
+        description="Why the channel cannot reach them now; none when it can."
+    )
+    suppressed: str | None = Field(description="The do-not-contact reason, when suppressed.")
+    suppressed_by_person: bool = Field(
+        default=False,
+        description="True when a person recorded the email stop (asked by phone), not the "
+        "unsubscribe link.",
+    )
+
+
 class LeadOut(BaseModel):
     contact_id: UUID
     name: str | None
@@ -36,6 +49,11 @@ class LeadOut(BaseModel):
     band: Literal["hot", "warm", "cool"] | None
     last_activity: datetime | None
     facts: list[FactOut]
+    channels: dict[str, LeadReachOut] = Field(
+        default_factory=dict,
+        description="Whether email and WhatsApp can reach them now: a lead who asked to "
+        "stop keeps the score, and cannot be marketed to.",
+    )
     rule: str = scoring.RULE
     not_counted: str = scoring.NOT_COUNTED
 
@@ -83,6 +101,15 @@ def lead_out(lead: service.Lead) -> LeadOut:
             FactOut(kind=c.kind, label=scoring.LABELS[c.kind], at=c.at, points=str(c.points))
             for c in lead.score.counted
         ],
+        channels={
+            channel: LeadReachOut(
+                reachable=state.reachable,
+                why=state.why,
+                suppressed=state.suppressed,
+                suppressed_by_person=state.suppressed_by_person,
+            )
+            for channel, state in (lead.channels or {}).items()
+        },
     )
 
 

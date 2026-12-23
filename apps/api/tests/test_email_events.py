@@ -19,6 +19,7 @@ from mos.core.storage import S3ObjectStore
 from mos.email import events, sending, unsubscribe
 from mos.email.models import MessageEvent
 from mos.integrations.models import IntegrationAccount
+from mos.leads import timeline
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_calendar import Team, team
@@ -243,10 +244,23 @@ async def test_the_unsubscribe_link_opts_the_person_out_once_and_later_batches_s
     assert again.json()["unsubscribed"] is True
     assert (await client.get(f"/api/v1/unsubscribe/{token}")).json()["unsubscribed"] is True
 
+    # Before the batch runs, their timeline says the queued email will be skipped (t5-22).
+    path = f"/contacts/{got[waiting]['contact_id']}/timeline"
+
+    async def second_email() -> dict[str, Any]:
+        found = (await t.made("marketer", "GET", path, None))["items"]
+        return next(i for i in found if i["kind"] == "email" and i["ref_id"] == second["id"])
+
+    queued = await second_email()
+    assert (queued["status"], queued["title"]) == ("pending", timeline.WILL_BE_SKIPPED)
     assert await until_done(t, test_db, s3_store, second) == "sent"
     listed = await recipients(t, second)
     assert listed[waiting]["status"] == "skipped"
     assert listed[waiting]["skip_reason"] == sending.NOT_REACHABLE
+    # ...and once skipped, it is dated when it was skipped, not when it was queued.
+    skipped = await second_email()
+    assert skipped["status"] == "skipped"
+    assert datetime.fromisoformat(skipped["at"]) > datetime.fromisoformat(queued["at"])
     assert went["email"] != waiting
     assert [s.to for s in twin().sent(ref)].count(waiting) == 1
     third = await campaign(t, adaptation, account)
@@ -270,6 +284,12 @@ async def test_the_unsubscribe_link_opts_the_person_out_once_and_later_batches_s
     assert list((await suppressions(t, test_db)).values()) == ["unsubscribe"]
     assert (got[waiting]["id"], "unsubscribe") in await recorded(t, test_db, first["id"])
     assert len(await recorded(t, test_db, first["id"])) == 1
+    # The campaign's own numbers say so (t2-12); the second campaign's do not.
+    numbers = (await t.call("owner", "GET", f"/email-campaigns/{first['id']}/metrics")).json()
+    assert numbers["unsubscribed"] == 1
+    assert (await recipients(t, first))[waiting]["events"] == ["unsubscribe"]
+    later = (await t.call("owner", "GET", f"/email-campaigns/{second['id']}/metrics")).json()
+    assert later["unsubscribed"] == 0
 
 
 async def test_the_person_can_subscribe_again_from_the_same_page(

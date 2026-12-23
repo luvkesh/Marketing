@@ -12,7 +12,7 @@
   in paise, when it was paid and the bank's reference number, which is unique per brand so
   a payment counts once. Each is also a first-party order (``customer_order``, source
   ``paylink``), which is what Sales, attribution and the Money page count. A mistake is
-  undone (the order is refunded in full), never deleted.
+  undone (its order is marked undone and counts nowhere), never deleted.
 """
 
 from datetime import date, datetime

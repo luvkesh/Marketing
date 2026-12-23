@@ -85,7 +85,7 @@ test("whatsapp broadcasts: the most it can cost is held before sending, and the 
   expect(helper("tests.e2e_whatsapp_broadcast", "send", org, brand)).toEqual({ "Monsoon fares": "sent" });
   await writer.reload();
   await expect(writer.getByTestId("broadcast-status")).toHaveText("Sent");
-  await expect(writer.getByTestId("broadcast-counts")).toHaveText("5: 5 sent, 3 delivered, 2 read, 1 not delivered");
+  await expect(writer.getByTestId("broadcast-counts")).toHaveText("5: 2 read, 1 delivered (not read), 1 sent (no report yet), 1 not delivered");
   await expect(writer.getByTestId("cost-charged")).toHaveText(/from Meta's reports and rates|Not known yet/);
   await expect(writer.getByTestId("cost-counted")).not.toHaveText(`${held} (most it can be)`);
   await expect(writer.getByTestId("cost-note")).toHaveText(

@@ -777,7 +777,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     pay_link = await t.made(
         "marketer", "POST", "/payment-links", {"name": MARKER, "placement": "poster"}
     )
-    paid = {"amount_minor": 50_000, "paid_at": "2026-12-01T10:00:00Z", "reference": "TENANTB000001"}
+    # Paid after the link was made (a payment from before it is refused).
+    paid_at = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
+    paid = {"amount_minor": 50_000, "paid_at": paid_at, "reference": "TENANTB000001"}
     await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
     tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
     await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})

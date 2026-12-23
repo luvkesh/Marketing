@@ -259,8 +259,8 @@ export default async function AiSearch({
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-medium tracking-wide text-fg-muted uppercase">Do this first</p>
               <h2 className="mt-0.5 font-semibold">{SUGGESTION_TITLE[top.kind]}</h2>
-              <p className="mt-1 text-[13px] text-fg-muted">For “{top.question}”</p>
-              <p className="mt-1 text-[14px] leading-relaxed">{top.text}</p>
+              <p className="mt-1 text-[13px] text-fg-muted wrap-anywhere">For “{top.question}”</p>
+              <p className="mt-1 text-[14px] leading-relaxed wrap-anywhere">{top.text}</p>
             </div>
             {advice && advice.suggestions.length > 1 ? (
               <a className="ais-pill self-center whitespace-nowrap" href={`${here}?view=fixes`}>
@@ -368,8 +368,8 @@ export default async function AiSearch({
                       <h3 className="font-semibold">{SUGGESTION_TITLE[s.kind]}</h3>
                       {demo ? <Badge tone="warning">Test data</Badge> : null}
                     </div>
-                    <p className="mt-1 text-[13px] text-fg-muted">For “{s.question}”</p>
-                    <p className="mt-2 text-[14px] leading-relaxed">{s.text}</p>
+                    <p className="mt-1 text-[13px] text-fg-muted wrap-anywhere">For “{s.question}”</p>
+                    <p className="mt-2 text-[14px] leading-relaxed wrap-anywhere">{s.text}</p>
                     {s.missing.length > 0 ? (
                       <p className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
                         Left you out:
@@ -405,8 +405,8 @@ export default async function AiSearch({
           <p className="mb-3 text-[13px] text-fg-muted">What each assistant said, with the sites it used.</p>
           <div className="grid items-start gap-4 xl:grid-cols-2">
             {asked.map((question) => (
-              <div key={question} className="ais-panel" data-testid="ai-search-question-answers">
-                <h3 className="text-[17px] font-semibold tracking-tight">“{question}”</h3>
+              <div key={question} className="ais-panel min-w-0" data-testid="ai-search-question-answers">
+                <h3 className="text-[17px] font-semibold tracking-tight wrap-anywhere">“{question}”</h3>
                 <ul className="mt-3 flex flex-col gap-3">
                   {detail.answers
                     .filter((a) => a.question === question)
@@ -500,7 +500,7 @@ export default async function AiSearch({
             <ul className="mt-2 divide-y divide-border" aria-label="Questions asked">
               {questions.map((q) => (
                 <li key={q.id} className="flex flex-wrap items-center gap-3 py-2.5 text-[14px]" data-testid="ai-search-question">
-                  <span className="min-w-0 flex-1">{q.text}</span>
+                  <span className="min-w-0 flex-1 wrap-anywhere">{q.text}</span>
                   {q.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
                   {canWrite ? (
                   <ActionForm

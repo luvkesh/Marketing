@@ -12,9 +12,9 @@ export const GOAL = "More holiday bookings";
 
 /** Topic, days from today, channel and format, the number that shows it worked. */
 const ENTRIES = [
-  ["Five hill stations for a cool weekend", 3, "Instagram carousel", "Engagement rate by reach"],
-  ["Goa in January: what to pack", 5, "Instagram reel", "Engagement rate by reach"],
-  ["Three days in Munnar", 8, "Instagram carousel", "Engagement rate by reach"],
+  ["Five hill stations for a cool weekend", 3, "Instagram carousel", "Likes, comments and shares per person"],
+  ["Goa in January: what to pack", 5, "Instagram reel", "Likes, comments and shares per person"],
+  ["Three days in Munnar", 8, "Instagram carousel", "Likes, comments and shares per person"],
 ];
 
 /** Pictures made in the Media library before recording. Each prompt holds its sample

@@ -38,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.commerce import customers as commerce_customers
 from mos.commerce import ingest
-from mos.commerce.models import CustomerOrder
+from mos.commerce.models import CustomerOrder, counted
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.customers.groups import brand_zone
@@ -251,7 +251,7 @@ async def issue_code(
         customer.id, customer.email, customer.phone, customer.default_calling_code
     )
     try:
-        ref = await ingest.customer_reference(session, ctx, keyring, given)
+        ref = await ingest.customer_reference(session, ctx, keyring, given, brand_id)
     except commerce_customers.CustomerError as exc:
         raise ProblemError(422, "invalid_customer", str(exc)) from None
     if ref is None:
@@ -357,6 +357,7 @@ async def _refusal(
                 CustomerOrder.data_realm == order.data_realm,
                 CustomerOrder.customer_ref == order.customer_ref,
                 CustomerOrder.ordered_at < order.ordered_at,
+                counted(),
             )
         )
         if earlier:
@@ -392,6 +393,7 @@ async def match(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> Match
             .where(
                 CustomerOrder.brand_id == brand_id,
                 CustomerOrder.referral_code.is_not(None),
+                counted(),
                 Referral.id.is_(None),
             )
             .order_by(CustomerOrder.ordered_at, CustomerOrder.id)

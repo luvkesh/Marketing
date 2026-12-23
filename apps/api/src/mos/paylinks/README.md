@@ -47,9 +47,17 @@ code and the QR image is made in process (`segno`).
   `payment_link`, campaign = the link's campaign, content = the link's code. Sales,
   attribution and the Money page count it as they count every order. The payment-link
   totals are a view of the same orders: never add them to Sales.
-- A mistake is undone with a reason: the order is refunded in full and the payment leaves
-  the link's total. Its reference stays taken. Sales and Money leave it out entirely (no
-  order, no refund, no customer): `mos.commerce.models.counted`.
+- A mistake is undone with a reason: the order gets a full refund with the id `undone`,
+  which marks it as never a sale. `mos.commerce.models.counted()` leaves such an order out
+  of orders, sales, refunds, customers, attribution, lead scores and timelines (w1-2), and
+  the payment leaves the link's total. A person may then record the same reference again
+  with the right amount and time: the payment counts again with a new order (external id
+  `paylink:<code>:<reference>:<suffix>`); the first order stays undone and the audit
+  event keeps what was replaced. A Razorpay event never counts an undone reference again.
+- A payment more than a day before the link was made is refused (`before_link`): it did
+  not come by this link.
+- The payer's email address or phone number may be given; the order then names the
+  customer, so it shows on their contact page and counts as a customer.
 - A link's money is `unavailable` until it has a counted payment.
 
 ## Payments Razorpay reports (EP.1 task P.1.4, part 1)
@@ -63,7 +71,8 @@ and enters a link's Razorpay QR code id on the link. An event counts only when i
 signature over the raw body matches, it is new by its event id, the payment is captured
 and in rupees, and a link of that brand has the QR code. It is then a payment like any
 other (source `razorpay`), by the bank's reference (`rrn`) when Razorpay gives one, so the
-same payment entered by hand is not counted twice. The token in the address only names the
+same payment entered by hand is not counted twice. The payer's `email` and `contact`, when
+the event has them, name the order's customer. The token in the address only names the
 brand; the signature is the proof. Docs facts: `mos/connectors/razorpay/README.md`.
 
 ## Tracked links and the link page (EP.1 task P.1.5)

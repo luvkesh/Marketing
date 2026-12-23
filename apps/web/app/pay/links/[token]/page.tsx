@@ -2,13 +2,14 @@ import { Card, EmptyState, InlineAlert, buttonVariants } from "@mos/ui";
 import type { Metadata } from "next";
 
 import { readLinkPage } from "@/lib/go-link";
+import { linkPageMetadata } from "@/lib/tracked-links";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
   const found = await readLinkPage(token);
-  return { title: found ? `${found.brand}: links` : "Links", robots: { index: false, follow: false } };
+  return linkPageMetadata(found);
 }
 
 /**
@@ -20,7 +21,7 @@ export default async function LinkPage({ params }: { params: Promise<{ token: st
   const { token } = await params;
   const found = await readLinkPage(token);
   return (
-    <main className="mx-auto my-12 max-w-md px-4">
+    <main className="mx-auto max-w-md px-4 py-12">
       <Card className="flex flex-col gap-4">
         <h1 className="text-center text-lg font-semibold">{found ? found.brand : "Links"}</h1>
         {!found ? (

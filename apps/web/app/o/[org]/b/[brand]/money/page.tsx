@@ -306,7 +306,7 @@ export default async function Money({
                     </Link>
                     <span className="text-fg-muted">
                       {" "}
-                      · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? currency)} from{" "}
+                      ({l.code}) · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? currency)} from{" "}
                       {count(l.payments)} {l.payments === 1 ? "payment" : "payments"}
                     </span>
                   </li>

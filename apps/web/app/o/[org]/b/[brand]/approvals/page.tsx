@@ -15,6 +15,9 @@ import {
   closedLabel,
   closedMessage,
   closedText,
+  commentLabel,
+  isDemoRequest,
+  requestLink,
   contentEntries,
   decidedMessage,
   OUTCOME_LABEL,
@@ -41,6 +44,8 @@ import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
 import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
+import { changesInReview } from "@/lib/site-reviews";
+import { changeKindLabel } from "@/lib/sites";
 import { dateTime } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -114,6 +119,9 @@ export default async function Approvals({
   const drafts =
     status === "pending" ? (studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []) : [];
   const canDecide = can(rights, "approvals.decide");
+  // Website changes in review are decided on their own page; they are listed here so the
+  // person who may approve them finds them where approvals are.
+  const inReview = status === "pending" ? ((await changesInReview(client, org, brand)) ?? []) : [];
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);
@@ -177,13 +185,42 @@ export default async function Approvals({
             </ul>
           </Card>
         ) : null}
+        {inReview.length > 0 ? (
+          <Card role="region" aria-label="Website changes to review" className="flex flex-col gap-2" data-testid="site-reviews">
+            <h2 className="font-medium">Website changes waiting for review</h2>
+            <p className="text-[13px] text-fg-muted">
+              Each is approved or rejected on its own page, where you see the page before and after.{" "}
+              {can(rights, "content.approve")
+                ? "Someone other than its writer decides."
+                : "Owners, admins and approvers decide them."}
+            </p>
+            <ul className="flex flex-col gap-1 text-[13px]">
+              {inReview.map((r) => (
+                <li key={r.change.id} className="flex flex-wrap items-baseline gap-2">
+                  <Link
+                    className="font-medium text-accent hover:underline"
+                    href={`/o/${org}/b/${brand}/website/${r.site.id}/changes/${r.change.id}`}
+                  >
+                    {changeKindLabel(r.change)} of {r.change.path}
+                  </Link>
+                  <span className="text-fg-muted">
+                    {r.site.name}
+                    {r.change.submitted_at ? ` · sent for review ${when(r.change.submitted_at)}` : ""}
+                    {r.change.created_by === me.id ? " · yours" : ""}
+                  </span>
+                  {r.change.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
         {approvals.length === 0 ? (
           <Card>
             <EmptyState
               icon={Inbox}
               title={
                 status === "pending"
-                  ? drafts.length
+                  ? drafts.length || inReview.length > 0
                     ? "No other requests are waiting for approval"
                     : "Nothing is waiting for approval"
                   : `Nothing under “${STATUS_LABEL[status]}”`
@@ -217,92 +254,6 @@ export default async function Approvals({
             />
           </Card>
         ) : null}
-        {offerDigest ? (
-          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3 max-sm:order-2">
-            <div className="flex items-start gap-3">
-              <Art name="mail" size={48} className="size-12 shrink-0" />
-              <div className="min-w-0">
-                <h2 className="font-medium">Get this list by email</h2>
-                <p className="text-[13px] text-fg-muted">
-                  {digest
-                    ? `You get an email at ${digest.time_of_day.slice(0, 5)} on each day that something waits for your yes${digest.status === "paused" ? " (paused now)" : ""}. It goes to ${me.email}, and each link opens the request after you sign in.`
-                    : `One email on each day that something waits for your yes, sent to ${me.email}. Each link opens the request on your phone after you sign in. Nothing is sent on days when nothing waits.`}
-                </p>
-              </div>
-            </div>
-            {digest ? (
-              <Link href={`/o/${org}/b/${brand}/schedules`} className="text-sm font-medium text-accent hover:underline">
-                Change the time or turn it off
-              </Link>
-            ) : (
-              <ActionForm
-                action={emailMeDaily.bind(null, org, brand)}
-                submitLabel="Email me every day"
-                className="flex flex-wrap items-end gap-3"
-              >
-                <Field id="digest-time" label="At what time">
-                  <Input id="digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
-                </Field>
-              </ActionForm>
-            )}
-          </Card>
-        ) : null}
-        {offerWhatsApp ? (
-          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3 max-sm:order-2">
-            <div className="flex items-start gap-3">
-              <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
-              <div className="min-w-0">
-                <h2 className="font-medium">Get this list on WhatsApp</h2>
-                <p className="text-[13px] text-fg-muted">
-                  {whatsappDigest && myNumber
-                    ? `You get a WhatsApp message at ${whatsappDigest.time_of_day.slice(0, 5)} on each day that something waits for your yes${whatsappDigest.status === "paused" ? " (paused now)" : ""}. It goes to ${myNumber}, and its button opens this list after you sign in.`
-                    : myNumber
-                      ? `Your number ${myNumber} is saved. Choose a time, and one message comes on each day that something waits for your yes.`
-                      : "One WhatsApp message on each day that something waits for your yes, with a button that opens this list after you sign in. It says how many requests wait, never what they are."}
-                </p>
-              </div>
-            </div>
-            {myNumber ? (
-              <>
-                {whatsappDigest ? (
-                  <Link href={`/o/${org}/b/${brand}/schedules`} className="text-sm font-medium text-accent hover:underline">
-                    Change the time or turn it off
-                  </Link>
-                ) : (
-                  <ActionForm
-                    action={whatsappMeDaily.bind(null, org, brand)}
-                    submitLabel="Message me every day"
-                    className="flex flex-wrap items-end gap-3"
-                  >
-                    <Field id="whatsapp-digest-time" label="At what time">
-                      <Input id="whatsapp-digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
-                    </Field>
-                  </ActionForm>
-                )}
-                <ActionForm
-                  action={removeMyNumber.bind(null, org, brand)}
-                  submitLabel="Remove my number"
-                  variant="secondary"
-                  className="flex flex-col gap-2"
-                />
-              </>
-            ) : (
-              <ActionForm
-                action={saveMyNumber.bind(null, org, brand)}
-                submitLabel="Save my number"
-                className="flex flex-col gap-3"
-              >
-                <Field id="whatsapp-number" label="Your WhatsApp number" hint="With the country code, such as +91 98765 43210.">
-                  <Input id="whatsapp-number" type="tel" name="phone" autoComplete="tel" required className="max-w-xs" />
-                </Field>
-                <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4 shrink-0" />
-                  Yes, send me this daily message on WhatsApp at this number. I can remove my number here at any time.
-                </label>
-              </ActionForm>
-            )}
-          </Card>
-        ) : null}
         {approvals.length >= SHOWN_MAX ? (
           <InlineAlert
             tone="warning"
@@ -322,6 +273,7 @@ export default async function Approvals({
             typeof adCampaign === "string" ? campaignNames.get(adCampaign) : null,
           ) ?? [...contentEntries(request.payload), ...contentEntries(request.target_ref)];
           const references = referenceEntries(request.payload, request.target_ref);
+          const opens = requestLink(`/o/${org}/b/${brand}`, request);
           return (
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -329,6 +281,12 @@ export default async function Approvals({
                 <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
                 {a.status === "pending" ? (
                   <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
+                ) : null}
+                {isDemoRequest(request) ? <Badge tone="warning">Demo data</Badge> : null}
+                {opens ? (
+                  <Link className="text-[13px] text-accent hover:underline" href={opens.href}>
+                    {opens.label}
+                  </Link>
                 ) : null}
               </div>
               <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
@@ -378,11 +336,16 @@ export default async function Approvals({
                 ) : null}
                 {a.comment ? (
                   <>
-                    <dt className="text-fg-muted">Comment</dt>
+                    <dt className="text-fg-muted">{commentLabel(a)}</dt>
                     <dd>{a.comment}</dd>
                   </>
                 ) : null}
               </dl>
+              {a.warning ? (
+                <span data-testid="approval-warning">
+                  <InlineAlert tone="danger" title={a.warning} />
+                </span>
+              ) : null}
               {/* A heading and spacing, not a second box inside the card (owner rule). */}
               <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
                 <h3 className="mb-2 text-[13px] font-medium text-fg-muted">{contentHeading(a.status)}</h3>
@@ -478,6 +441,93 @@ export default async function Approvals({
             </Card>
           );
         })}
+        {/* The digest settings come after the requests, so what waits is seen first (W2-15). */}
+        {offerDigest ? (
+          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3 max-sm:order-2">
+            <div className="flex items-start gap-3">
+              <Art name="mail" size={48} className="size-12 shrink-0" />
+              <div className="min-w-0">
+                <h2 className="font-medium">Get this list by email</h2>
+                <p className="text-[13px] text-fg-muted">
+                  {digest
+                    ? `You get an email at ${digest.time_of_day.slice(0, 5)} on each day that something waits for your yes${digest.status === "paused" ? " (paused now)" : ""}. It goes to ${me.email}, and each link opens the request after you sign in.`
+                    : `One email on each day that something waits for your yes, sent to ${me.email}. Each link opens the request on your phone after you sign in. Nothing is sent on days when nothing waits.`}
+                </p>
+              </div>
+            </div>
+            {digest ? (
+              <Link href={`/o/${org}/b/${brand}/schedules`} className="text-sm font-medium text-accent hover:underline">
+                Change the time or turn it off
+              </Link>
+            ) : (
+              <ActionForm
+                action={emailMeDaily.bind(null, org, brand)}
+                submitLabel="Email me every day"
+                className="flex flex-wrap items-end gap-3"
+              >
+                <Field id="digest-time" label="At what time">
+                  <Input id="digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
+                </Field>
+              </ActionForm>
+            )}
+          </Card>
+        ) : null}
+        {offerWhatsApp ? (
+          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3 max-sm:order-2">
+            <div className="flex items-start gap-3">
+              <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
+              <div className="min-w-0">
+                <h2 className="font-medium">Get this list on WhatsApp</h2>
+                <p className="text-[13px] text-fg-muted">
+                  {whatsappDigest && myNumber
+                    ? `You get a WhatsApp message at ${whatsappDigest.time_of_day.slice(0, 5)} on each day that something waits for your yes${whatsappDigest.status === "paused" ? " (paused now)" : ""}. It goes to ${myNumber}, and its button opens this list after you sign in.`
+                    : myNumber
+                      ? `Your number ${myNumber} is saved. Choose a time, and one message comes on each day that something waits for your yes.`
+                      : "One WhatsApp message on each day that something waits for your yes, with a button that opens this list after you sign in. It says how many requests wait, never what they are."}
+                </p>
+              </div>
+            </div>
+            {myNumber ? (
+              <>
+                {whatsappDigest ? (
+                  <Link href={`/o/${org}/b/${brand}/schedules`} className="text-sm font-medium text-accent hover:underline">
+                    Change the time or turn it off
+                  </Link>
+                ) : (
+                  <ActionForm
+                    action={whatsappMeDaily.bind(null, org, brand)}
+                    submitLabel="Message me every day"
+                    className="flex flex-wrap items-end gap-3"
+                  >
+                    <Field id="whatsapp-digest-time" label="At what time">
+                      <Input id="whatsapp-digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
+                    </Field>
+                  </ActionForm>
+                )}
+                <ActionForm
+                  action={removeMyNumber.bind(null, org, brand)}
+                  submitLabel="Remove my number"
+                  variant="secondary"
+                  className="flex flex-col gap-2"
+                />
+              </>
+            ) : (
+              <ActionForm
+                action={saveMyNumber.bind(null, org, brand)}
+                submitLabel="Save my number"
+                className="flex flex-col gap-3"
+              >
+                <Field id="whatsapp-number" label="Your WhatsApp number" hint="With the country code, such as +91 98765 43210.">
+                  <Input id="whatsapp-number" type="tel" name="phone" autoComplete="tel" required className="max-w-xs" />
+                </Field>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4 shrink-0" />
+                  Yes, send me this daily message on WhatsApp at this number. I can remove my number here at any time.
+                </label>
+              </ActionForm>
+            )}
+          </Card>
+        ) : null}
       </div>
     </>
   );

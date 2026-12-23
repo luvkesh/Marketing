@@ -163,3 +163,15 @@ def test_meta_lengths_warn_without_failing() -> None:
     assert result["outcome"] == "passed"
     missing = run({k: v for k, v in CLEAN.items() if k != "meta_description"})
     assert missing["meta_lengths"]["findings"][0]["field"] == "meta_description"
+
+
+def test_lengths_count_what_a_person_sees() -> None:
+    nukta = "\u091c\u093c"  # ज़ written as two code points (NFC keeps it so)
+    assert checks.letters(nukta) == 1
+    assert checks.letters("काम") == 2  # the vowel sign joins its letter
+    assert checks.letters("Goa 🏖️ 👍🏽 👨‍👩‍👧 🇮🇳") == 11
+    assert checks.letters("café") == checks.letters("cafe\u0301") == 4
+    within = run({**CLEAN, "meta_description": nukta * 100})  # 100 letters: 50 to 160
+    assert within["meta_lengths"]["outcome"] == "passed"
+    long = run({**CLEAN, "meta_description": nukta * 400})
+    assert long["meta_lengths"]["findings"][0]["rule"] == "400 characters; search shows 50 to 160"

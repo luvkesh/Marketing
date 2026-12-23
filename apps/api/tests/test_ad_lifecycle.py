@@ -22,7 +22,7 @@ from mos.core.db import tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
 from mos.integrations import service as integrations
-from mos.orchestration.relay import waits_on_approval
+from mos.orchestration.relay import waiting_on_approval
 from mos.orchestration.types import (
     AD_CAMPAIGN_CHANGED,
     AD_DECISION_CHANGED,
@@ -251,7 +251,7 @@ def test_a_decided_approval_wakes_the_paid_campaign_run_waiting_on_it() -> None:
     expected = AdCampaignRequest(
         org_id=launch_event.organization_id, campaign_id=campaign, launch=2
     ).workflow_id
-    assert waits_on_approval(launch_event) == (expected, AD_CAMPAIGN_CHANGED)
+    assert waiting_on_approval(launch_event) == (expected, AD_CAMPAIGN_CHANGED)
     decision_event = _decided(
         {
             "status": "approved",
@@ -262,7 +262,7 @@ def test_a_decided_approval_wakes_the_paid_campaign_run_waiting_on_it() -> None:
     wanted = AdDecisionRequest(
         org_id=decision_event.organization_id, decision_id=decision
     ).workflow_id
-    assert waits_on_approval(decision_event) == (wanted, AD_DECISION_CHANGED)
+    assert waiting_on_approval(decision_event) == (wanted, AD_DECISION_CHANGED)
     # A launch asked before runs were named, or anything else, waits for its next look.
     for data in (
         {"action_type": "ads.create_campaign", "target_ref": {"ad_campaign_id": str(campaign)}},
@@ -270,7 +270,7 @@ def test_a_decided_approval_wakes_the_paid_campaign_run_waiting_on_it() -> None:
         {"action_type": "ads.create_campaign", "target_ref": {"ad_campaign_id": "x", "launch": 1}},
         {},
     ):
-        assert waits_on_approval(_decided(data)) is None
+        assert waiting_on_approval(_decided(data)) is None
 
 
 async def test_a_practice_ad_account_spends_in_the_business_s_currency(

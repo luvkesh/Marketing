@@ -217,7 +217,12 @@ async def _customers(session: AsyncSession, brand_id: UUID, win: Window, realm: 
     firsts = (
         await session.execute(
             select(o.customer_ref, func.min(o.ordered_at))
-            .where(o.brand_id == brand_id, o.data_realm == realm, o.customer_ref.in_(seen))
+            .where(
+                o.brand_id == brand_id,
+                o.data_realm == realm,
+                o.customer_ref.in_(seen),
+                counted(),
+            )
             .group_by(o.customer_ref)
         )
     ).all()

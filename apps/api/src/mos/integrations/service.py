@@ -551,7 +551,8 @@ async def scheduled_sync(
     session: AsyncSession, brand_id: UUID, account_id: UUID, today: date
 ) -> ScheduledSync:
     """The latest complete days, reaching back over the source's settlement window so
-    numbers the platform revises are read again (re-syncing never double counts)."""
+    numbers the platform revises are read again (re-syncing never double counts). A
+    WhatsApp number's window runs up to today (its messages are read as they come)."""
     row = await get_account(session, brand_id, account_id)
     profile = connector_for(row.platform).profile
     source = await session.get(DataSource, row.data_source_id) if row.data_source_id else None
@@ -559,7 +560,10 @@ async def scheduled_sync(
         return ScheduledSync(
             row.status, False, False, (), None, profile.sync_interval_hours, row.data_source_id
         )
-    end = today - timedelta(days=1)
+    # A WhatsApp number's messages, delivery statuses and STOPs happen now: they are read up
+    # to and including today, or a customer's STOP waits a day and a broadcast reaches them.
+    # Numbers are read for complete days only, as platforms keep revising today's.
+    end = today if profile.whatsapp is not None else today - timedelta(days=1)
     window = SyncWindow(end - timedelta(days=max(source.settlement_days, 1)), end)
     return ScheduledSync(
         row.status,

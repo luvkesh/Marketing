@@ -218,6 +218,47 @@ async def test_an_offer_goes_out_through_the_gateway_once(
 
 
 @pytest.mark.integration
+async def test_the_same_offer_is_not_posted_twice(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    google = await connect(t, "simulated_google_business", "loc-twice")
+    hindi = offer(title="दिवाली ऑफर 🪔", summary="गोवा पैकेज पर 20% की छूट")
+    first = await t.made("marketer", "POST", "/listing-updates", ask(google, hindi))
+    # A second press with a new key: refused while the first is queued, and once it is live.
+    again = await t.call("marketer", "POST", "/listing-updates", ask(google, hindi))
+    assert (again.status_code, again.json()["code"]) == (409, "duplicate_offer")
+    assert await send(t, test_db, s3_store, first["id"]) == "live"
+    again = await t.call("owner", "POST", "/listing-updates", ask(google, hindi))
+    assert (again.status_code, again.json()["code"]) == (409, "duplicate_offer")
+    # Other days or other words are another offer.
+    later = offer(**{**hindi, "ends_on": str(TODAY + timedelta(days=8))})
+    await t.made("marketer", "POST", "/listing-updates", ask(google, later))
+    reworded = {**hindi, "summary": "गोवा पैकेज पर 25% की छूट"}
+    await t.made("marketer", "POST", "/listing-updates", ask(google, reworded))
+    listed = (await t.call("viewer", "GET", "/listing-updates?kind=offer")).json()
+    assert len(listed) == 3
+
+
+@pytest.mark.integration
+async def test_a_failed_offer_can_be_posted_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    google = await connect(t, "simulated_google_business", "loc-retry")
+    ctx = OrgContext(UUID(t.org), "system", None)
+    queued = await t.made("marketer", "POST", "/listing-updates", ask(google, offer()))
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        row = await listing.get(session, UUID(t.brand), UUID(queued["id"]))
+        row.content = {**row.content, "simulate": "fail"}
+    assert await send(t, test_db, s3_store, queued["id"]) == "failed"
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        row = await listing.get(session, UUID(t.brand), UUID(queued["id"]))
+        row.content = {k: v for k, v in row.content.items() if k != "simulate"}
+    # The failed one is not on the listing, so the same offer may go again.
+    again = await t.call("marketer", "POST", "/listing-updates", ask(google, offer()))
+    assert again.status_code == 201, again.text
+
+
+@pytest.mark.integration
 async def test_hours_and_a_special_day(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:

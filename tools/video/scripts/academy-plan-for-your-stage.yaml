@@ -219,7 +219,7 @@ chapters:
             steps:
               - { icon: images, title: { en: "A real family's Goa week", hi: "एक असली परिवार का गोवा हफ़्ता" }, note: { en: "Instagram carousel, Tuesday", hi: "Instagram कैरोसेल, मंगलवार" }, line: 0 }
               - { icon: target, title: { en: "Serves", hi: "किसके लिए" }, note: { en: "30 family bookings for May trips", hi: "मई की यात्राओं के लिए 30 फ़ैमिली बुकिंग" }, line: 1 }
-              - { icon: chart-column, title: { en: "Measured by", hi: "किससे मापा जाएगा" }, note: { en: "Qualified leads", hi: "Qualified leads" }, line: 1 }
+              - { icon: chart-column, title: { en: "Measured by", hi: "किससे मापा जाएगा" }, note: { en: "Good leads", hi: "Good leads" }, line: 1 }
               - { icon: lightbulb, title: { en: "Why", hi: "Why" }, note: { en: "New customers need proof from families like theirs", hi: "नए ग्राहकों को अपने जैसे परिवारों से सबूत चाहिए" }, best: true, line: 2 }
             source: "Example plan entry"
         say:

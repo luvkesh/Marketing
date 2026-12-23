@@ -27,6 +27,7 @@ import {
   usedLine,
   usedPercent,
   windowLabel,
+  WHATSAPP,
 } from "@/lib/budgets";
 import { formatMinor, minorToDecimal } from "@/lib/money";
 import { can, rightsIn } from "@/lib/roles";
@@ -149,7 +150,7 @@ export default async function BudgetDetail({
               <span>
                 {usedLine(b.current, b.currency)}. {leftLine(b.current, b.currency)}.
               </span>
-              <span className="text-[13px] text-fg-muted">{spentLine(b.current, b.currency)}.</span>
+              <span className="text-[13px] text-fg-muted">{spentLine(b.current, b.currency, b.channel)}.</span>
               {demoCounted > 0 ? (
                 <span className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted" data-testid="budget-demo">
                   <Badge tone="warning">Demo data</Badge>
@@ -236,7 +237,8 @@ export default async function BudgetDetail({
           )}
         </Card>
 
-        {b.current ? (
+        {/* A WhatsApp budget (t4-16) counts message charges, not ad campaigns. */}
+        {b.current && b.channel !== WHATSAPP ? (
           <Card role="region" aria-label="Ad campaigns" className="flex flex-col gap-3">
             <h2 className="font-medium">Ad campaigns, {windowLabel(b.current)}</h2>
             {spend.length === 0 ? (

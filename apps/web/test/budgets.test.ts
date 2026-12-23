@@ -87,6 +87,9 @@ describe("budgets", () => {
 
   it("writes out what the platforms report was spent", () => {
     expect(spentLine({ estimated_minor: 0, confirmed_minor: 0 }, "INR")).toBe("No spend reported");
+    expect(spentLine({ estimated_minor: 0, confirmed_minor: 0 }, "INR", "whatsapp")).toBe(
+      "WhatsApp message charges are in what is used, settling to what Meta charged",
+    );
     expect(spentLine({ estimated_minor: 0, confirmed_minor: 100_000 }, "INR")).toBe("₹1,000.00 spent, all confirmed");
     expect(spentLine({ estimated_minor: 35_000, confirmed_minor: 0 }, "INR")).toBe("₹350.00 spent, not yet confirmed");
     expect(spentLine({ estimated_minor: 250_000, confirmed_minor: 100_000 }, "INR")).toBe(
@@ -174,6 +177,9 @@ describe("budgets", () => {
       { value: "google_ads", label: "Google Ads" },
       { value: "linkedin_ads", label: "linkedin_ads" },
     ]);
+    // t4-16: a connected WhatsApp number makes a WhatsApp budget possible in the form.
+    expect(channelOptions(["meta_ads", "whatsapp"])).toContainEqual({ value: "whatsapp", label: "WhatsApp messages" });
+    expect(channelOptions(["meta_ads"]).map((c) => c.value)).not.toContain("whatsapp");
     const zones = timeZoneOptions("Asia/Kolkata");
     expect(zones).toContainEqual({ value: "Asia/Kolkata", label: "Kolkata (Asia/Kolkata)" });
     expect(zones).toContainEqual({ value: "UTC", label: "UTC" });

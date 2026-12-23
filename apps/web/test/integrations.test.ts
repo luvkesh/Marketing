@@ -15,6 +15,7 @@ import {
   statusLabel,
   statusTone,
   syncSummary,
+  syncWindow,
   tokenConnectable,
   syncWindowError,
 } from "@/lib/integrations";
@@ -45,6 +46,16 @@ describe("integrations helpers", () => {
   it("defaults to the last 30 complete days", () => {
     expect(defaultWindow(new Date("2026-12-13T23:30:00Z"))).toEqual({ start: "2026-11-13", end: "2026-12-12" });
     expect(defaultWindow(new Date("2026-03-01T00:10:00Z"), 7)).toEqual({ start: "2026-02-22", end: "2026-02-28" });
+    // 01:00 IST on 23 Dec is still 22 Dec in UTC: in the brand's zone the window ends on 22 Dec (w1-5).
+    expect(defaultWindow(new Date("2026-12-22T19:30:00Z"), 30, "Asia/Kolkata")).toEqual({ start: "2026-11-23", end: "2026-12-22" });
+    expect(defaultWindow(new Date("2026-12-22T19:30:00Z"))).toEqual({ start: "2026-11-22", end: "2026-12-21" });
+  });
+
+  it("reads a WhatsApp account up to today, and numbers up to yesterday", () => {
+    const now = new Date("2026-12-22T18:30:00Z");
+    expect(syncWindow(["messages", "message_templates"], now, "2026-12-23")).toEqual({ start: "2026-11-24", end: "2026-12-23" });
+    expect(syncWindow(["message_templates", "messages"], now, "2026-12-22")).toEqual({ start: "2026-11-23", end: "2026-12-22" });
+    expect(syncWindow(["daily_metrics"], now, "2026-12-22")).toEqual({ start: "2026-11-22", end: "2026-12-21" });
   });
 
   it("counts days in the business's time zone, as Money does", () => {
@@ -67,13 +78,16 @@ describe("integrations helpers", () => {
     );
     expect(syncSummary({ created: false, written: 0, unchanged: 0 })).toMatch(/^Already synced/);
     const comments = { created: true, written: 0, unchanged: 0, comments_new: 4 };
-    expect(syncSummary(comments, "post_comments")).toBe("Synced: read 4 new comments into Community.");
+    expect(syncSummary(comments, "post_comments")).toBe("Synced: read 4 new comments into Comments & messages.");
     // WhatsApp messages go to the Inbox, not the numbers: the count says what was kept.
     expect(syncSummary({ created: true, written: 0, unchanged: 0, comments_new: 2 }, "messages")).toBe(
-      "Synced: read 2 new messages into the Inbox.",
+      "Synced: read 2 new customer messages into the Inbox, and the delivery updates for your broadcasts.",
     );
     expect(syncSummary({ created: true, written: 3, unchanged: 0, comments_new: 1 }, "messages")).toBe(
-      "Synced: read 1 new message into the Inbox; stored 3 new or changed numbers.",
+      "Synced: read 1 new customer message into the Inbox, and the delivery updates for your broadcasts; stored 3 new or changed numbers.",
+    );
+    expect(syncSummary({ created: false, written: 0, unchanged: 0 }, "messages")).toBe(
+      "Already synced: WhatsApp returned the same customer messages and delivery updates as last time.",
     );
     expect(syncSummary({ created: true, written: 0, unchanged: 0, reviews_new: 5 }, "reviews")).toBe("Synced: read 5 new reviews.");
   });

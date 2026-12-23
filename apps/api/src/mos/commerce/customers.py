@@ -1,7 +1,11 @@
 """Customer references: a keyed hash, never the address itself (backlog 7.6.1).
 
 An order or conversion names its customer by the brand's own customer id, an email address
-or a phone number; the first of these given, in that order, becomes the reference. Email
+or a phone number, or several of them. One reference is stored per order (``identities``
+lists every one given; ``mos.commerce.ingest`` picks the one this customer already has, so
+an order naming her by email and another by phone, or by her id and email, count as one
+customer and reach her contact). With nothing earlier to match, the first given, in that
+order, becomes the reference, as it always has, so earlier references never change. Email
 addresses and phone numbers are put in one form first (``mos.contacts.addresses``), so
 ``Asha@Example.com`` and ``asha@example.com`` are the same customer. The reference is
 HMAC-SHA256 under the organization's customer reference key, kept sealed in the vault
@@ -51,6 +55,30 @@ def identity(customer: CustomerIn) -> tuple[str, str] | None:
     except addresses.AddressError as exc:
         raise CustomerError(str(exc)) from None
     return None
+
+
+def identities(customer: CustomerIn) -> list[tuple[str, str]]:
+    """Every identifier given, in the order id, email, phone; the first is ``identity``.
+    Only the first must be readable: a later one that cannot be read is left out, as it
+    was never used before either."""
+    first = identity(customer)
+    if first is None:
+        return []
+    out = [first]
+    for kind, raw in (("email", customer.email), ("phone", customer.phone)):
+        if kind == first[0] or not (raw and raw.strip()):
+            continue
+        try:
+            value = (
+                addresses.email(raw)
+                if kind == "email"
+                else addresses.phone(raw, customer.default_calling_code)
+            )
+        except addresses.AddressError:
+            continue
+        if (kind, value) not in out:
+            out.append((kind, value))
+    return out
 
 
 def reference(key: bytes, kind: str, value: str) -> str:

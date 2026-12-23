@@ -94,6 +94,7 @@ export default async function Approvals({
       .then((r) => r.data ?? null)
       .catch(() => null),
   ]);
+  const path = { org_id: org, brand_id: brand };
   // Ad requests name their ad account and campaign (lib/ad-approvals.ts).
   const [adAccountsList, adCampaignsList] = approvals.some((a) => a.action_request.action_type.startsWith("ads."))
     ? await Promise.all([
@@ -121,7 +122,6 @@ export default async function Approvals({
   const when = (iso: string) => dateTime(iso, timeZone);
   // The daily email is a person's own schedule: offered to those who may decide, and only
   // where this site can send it.
-  const path = { org_id: org, brand_id: brand };
   const [kinds, tasks, channels] = canDecide
     ? await Promise.all([
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import case, exists, select
+from sqlalchemy import case, exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.commerce.customers import contact_references
@@ -88,6 +88,8 @@ async def _facts(
         Suppression.address_hash
         == case((ConsentEvent.channel == "email", Contact.email_hash), else_=Contact.phone_hash),
         Suppression.created_at <= ConsentEvent.recorded_at,
+        # Taken off the list later (a STOP sent by mistake): not blocked from then on.
+        or_(Suppression.lifted_at.is_(None), Suppression.lifted_at > ConsentEvent.recorded_at),
     )
     consent = (
         select(ConsentEvent.contact_id, ConsentEvent.method, ConsentEvent.occurred_at)

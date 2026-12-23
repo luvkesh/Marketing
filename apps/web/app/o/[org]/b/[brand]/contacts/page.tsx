@@ -41,10 +41,13 @@ import { defaultCallingCode } from "@/lib/preferences-server";
 import { dateOnly } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
-import { addContact, importContacts, retagContacts, suppressAddress } from "./actions";
+import { addContact, importContacts, liftSuppression, retagContacts, suppressAddress } from "./actions";
 
 const n = count;
 const people = (v: number) => `${n(v)} ${v === 1 ? "contact" : "contacts"}`;
+
+/** A bounce or a spam complaint stays on the list; a stop sent by mistake may be lifted. */
+const LIFTABLE = new Set(["unsubscribe", "whatsapp_opt_out", "manual"]);
 
 /** The brand's contacts, their consent and the organization's suppression list (6.5.1, 6.5.2). */
 export default async function Contacts({
@@ -402,6 +405,28 @@ export default async function Contacts({
                   <span className="text-[13px] text-fg-muted">
                     {s.channel === "email" ? "Email" : "WhatsApp"} · {when(s.created_at)}
                   </span>
+                  {LIFTABLE.has(s.reason) ? (
+                    <div className="basis-full">
+                      <Disclosure label="Take off the list" openLabel="Keep on the list">
+                        <div className="pt-3">
+                          <ActionForm
+                            action={liftSuppression.bind(null, org, brand, s.id)}
+                            submitLabel="Take off the list"
+                            variant="secondary"
+                            className="flex flex-wrap items-end gap-3"
+                          >
+                            <Field
+                              id={`lift-${s.id}`}
+                              label="What shows they want to hear from you"
+                              hint="For example: wrote on WhatsApp on 23 Dec that STOP was a mistake. Kept with the entry."
+                            >
+                              <Input id={`lift-${s.id}`} name="note" required minLength={10} maxLength={500} />
+                            </Field>
+                          </ActionForm>
+                        </div>
+                      </Disclosure>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

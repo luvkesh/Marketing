@@ -165,9 +165,38 @@ def _normal(text: str) -> str:
     return " ".join(words.split())
 
 
+# Words a customer sends, as the whole message, to take back their stop and get offers
+# again (owner, 2026-12-23: "They can add themselves again").
+START_WORDS: Final = frozenset(
+    {
+        "start",
+        "start promotions",
+        "unstop",
+        "subscribe",
+        "resubscribe",
+        "opt in",
+        "optin",
+        "shuru",
+        "shuru karo",
+        "शुरू",
+        "शुरू करो",
+    }
+)
+
+
+def _whole(text: str) -> str:
+    words = re.sub(r"[^\w\s\u0900-\u097f]", " ", text.casefold())
+    return " ".join(words.split())
+
+
 def is_stop(text: str) -> bool:
     """Whether the whole message asks to stop (STOP, "Stop!", "unsubscribe", "बंद करो")."""
-    return _normal(text) in STOP_WORDS
+    return _whole(text) in STOP_WORDS
+
+
+def is_start(text: str) -> bool:
+    """Whether the whole message asks to get offers again (START, "Start!", "शुरू करो")."""
+    return _whole(text) in START_WORDS
 
 
 def maybe_stop(text: str) -> str | None:

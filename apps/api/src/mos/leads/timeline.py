@@ -155,6 +155,7 @@ async def _suppressed_since(session: AsyncSession, contact: Contact) -> dict[str
                 Suppression.organization_id == contact.organization_id,
                 Suppression.channel == channel,
                 Suppression.address_hash == address_hash,
+                Suppression.lifted_at.is_(None),
             )
         )
         if at is not None:

@@ -308,6 +308,7 @@ export default async function ObjectiveDetail({
             <ActionForm
               action={saveTarget.bind(null, org, brand, objective)}
               submitLabel="Save target"
+              resetOnSuccess
             >
               <KpiPicker groups={pickerGroups} />
               <p className="-mt-2 text-[12px] text-fg-muted">

@@ -69,11 +69,11 @@ async def recorded(t: Team, test_db: DbHandles, campaign_id: str) -> list[tuple[
 
 
 async def suppressions(t: Team, test_db: DbHandles) -> dict[str, str]:
-    """Each suppressed address hash's reason."""
+    """Each suppressed address hash's reason (entries in force, not lifted ones)."""
     async with tenant_session(system(t), test_db.app_maker) as session:
         rows = await session.execute(
             select(Suppression.address_hash, Suppression.reason).where(
-                Suppression.organization_id == UUID(t.org)
+                Suppression.organization_id == UUID(t.org), Suppression.lifted_at.is_(None)
             )
         )
         return {h: reason for h, reason in rows}
@@ -292,6 +292,69 @@ async def test_the_unsubscribe_link_opts_the_person_out_once_and_later_batches_s
     assert later["unsubscribed"] == 0
 
 
+async def test_the_person_can_subscribe_again_from_the_same_page(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    """Owner 2026-12-23: "They can add themselves again"."""
+    ref = f"news-{uuid4().hex[:8]}"
+    account = await connect(t, "simulated_email", ref)
+    await contact(t, "asha@example.test")
+    row = await campaign(t, await email_adaptation(t, test_db), account)
+    assert (await ask(t, row)).status_code == 202
+    assert await until_done(t, test_db, s3_store, row) == "sent"
+    (message,) = (await recipients(t, row)).values()
+    token = page(t, message["id"])
+    assert (await client.post(f"/api/v1/unsubscribe/{token}", json={})).json()["unsubscribed"]
+
+    back = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
+    assert back.status_code == 200, back.text
+    assert back.json()["unsubscribed"] is False
+    again = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
+    assert again.json()["unsubscribed"] is False
+    assert await suppressions(t, test_db) == {}
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        consent = list(
+            await session.execute(
+                select(ConsentEvent.status, ConsentEvent.method, ConsentEvent.notice_version)
+                .where(ConsentEvent.contact_id == UUID(message["contact_id"]))
+                .order_by(ConsentEvent.recorded_at, ConsentEvent.id)
+            )
+        )
+    first_notice = consent[0][2]
+    assert [tuple(c) for c in consent] == [
+        ("opted_in", "form", first_notice),
+        ("opted_out", "unsubscribe", None),
+        ("opted_in", "resubscribe", first_notice),
+    ]
+    later = await campaign(t, await email_adaptation(t, test_db), account)
+    pre = (await t.call("marketer", "GET", f"/email-campaigns/{later['id']}/preflight")).json()
+    assert pre["audience"] == 1
+
+
+async def test_a_bounce_is_not_undone_by_subscribing_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    ref = f"news-{uuid4().hex[:8]}"
+    account = await connect(t, "simulated_email", ref)
+    await contact(t, "ravi@example.test")
+    row = await campaign(t, await email_adaptation(t, test_db), account)
+    assert (await ask(t, row)).status_code == 202
+    assert await until_done(t, test_db, s3_store, row) == "sent"
+    (message,) = (await recipients(t, row)).values()
+    r = await t.call(
+        "owner",
+        "POST",
+        "/suppressions",
+        {"channel": "email", "address": "ravi@example.test", "note": "Asked us by phone to stop"},
+    )
+    assert r.status_code == 201, r.text
+    token = page(t, message["id"])
+    back = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
+    assert back.status_code == 200, back.text
+    assert back.json()["unsubscribed"] is True
+    assert list((await suppressions(t, test_db)).values()) == ["manual"]
+
+
 async def test_unsubscribe_links_name_one_organization_s_message_and_nothing_else(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
 ) -> None:
@@ -312,6 +375,8 @@ async def test_unsubscribe_links_name_one_organization_s_message_and_nothing_els
         for method in ("GET", "POST"):
             r = await client.request(method, f"/api/v1/unsubscribe/{token}", json={})
             assert r.status_code == 404, (method, r.text)
+        r = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
+        assert r.status_code == 404, r.text
     assert (await client.get("/api/v1/unsubscribe/short")).status_code == 422
     assert (await client.get("/api/v1/unsubscribe/" + "a" * 12 + "!x")).status_code in (404, 422)
     # Nothing was recorded by those.

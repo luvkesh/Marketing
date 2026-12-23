@@ -10140,6 +10140,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions/{suppression_id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lift Suppression
+         * @description Takes an address off the do-not-contact list, with a note of proof; the entry is
+         *     kept with who lifted it and why. Consent is unchanged: marketing reaches the customer
+         *     again only after they agree again. 404 ``not_found``; 409 ``already_lifted``,
+         *     ``not_liftable`` (a bounce or a spam complaint stays).
+         */
+        post: operations["lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
         parameters: {
             query?: never;
@@ -12394,6 +12417,28 @@ export interface paths {
          *     again changes nothing.
          */
         post: operations["unsubscribe_by_link_api_v1_unsubscribe__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unsubscribe/{token}/resubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resubscribe By Link
+         * @description The person takes their unsubscribe back ("Subscribe me again"): their earlier yes
+         *     stands again. A bounce, a spam complaint or an address a person put on the do-not-contact
+         *     list stays unsubscribed; ``unsubscribed`` in the answer says which.
+         */
+        post: operations["resubscribe_by_link_api_v1_unsubscribe__token__resubscribe_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23411,6 +23456,14 @@ export interface components {
             position: number;
             /** Title */
             title: string;
+        };
+        /** LiftIn */
+        LiftIn: {
+            /**
+             * Note
+             * @description What shows the customer wants to hear from the brand again (the proof).
+             */
+            note: string;
         };
         /** LimitOut */
         LimitOut: {
@@ -59176,6 +59229,43 @@ export interface operations {
             };
         };
     };
+    lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suppression_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppressionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get: {
         parameters: {
             query?: {
@@ -63899,6 +63989,37 @@ export interface operations {
                 "application/json": components["schemas"]["UnsubscribeIn"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resubscribe_by_link_api_v1_unsubscribe__token__resubscribe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

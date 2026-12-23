@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/site";
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -74,7 +75,9 @@ export default async function Reviews({
       <Card className="mb-4" data-testid="review-numbers">
         <h2 className="mb-2 font-medium">Last 28 days</h2>
         {numbers.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">No reviews read yet: connect a listing or app under Connected accounts.</p>
+          <p className="text-[13px] text-fg-muted">
+            No reviews read yet: {SITE_NAME} is still finishing its links with Google listings and app stores.
+          </p>
         ) : (
           <ul className="flex flex-col gap-2 text-[13px]">
             {numbers.map((n) => (
@@ -114,8 +117,9 @@ export default async function Reviews({
             <EmptyState title="No reviews here">No reviews of this kind right now.</EmptyState>
           ) : (
             <EmptyState title="No reviews yet">
-              Connect your Google business listing, Google Play app or App Store app under Connected accounts. Reviews
-              arrive with its next sync.
+              Reviews of your Google business listing, Google Play app and App Store app will arrive here.{" "}
+              {SITE_NAME} is still finishing its links with them; once one is open, you connect it under Connected
+              accounts.
             </EmptyState>
           )}
         </Card>

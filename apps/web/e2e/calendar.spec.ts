@@ -103,14 +103,17 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await expect(row).toContainText("Sales for each unit spent on ads");
   await expect(row).toContainText("Monsoon");
 
-  // Board: moving is a button, no dragging needed.
+  // Board: moving is a button, no dragging needed. In production and Ready follow the work
+  // in the Studio by themselves, so the board offers no button that only flips to them.
   await page.getByRole("link", { name: "Board", exact: true }).click();
   await page.waitForURL(/view=kanban/);
   const planned = page.getByRole("region", { name: "Planned (1)" });
-  await planned.getByRole("article", { name: "Hill-station guide" }).getByRole("button", { name: "Start production" }).click();
-  const making = page.getByRole("region", { name: "In production (1)" });
+  const card = planned.getByRole("article", { name: "Hill-station guide" });
+  await expect(card.getByRole("button", { name: "Start production" })).toHaveCount(0);
+  await card.getByRole("button", { name: "Back to idea" }).click();
+  const making = page.getByRole("region", { name: "Idea (2)" });
   await expect(making.getByRole("article", { name: "Hill-station guide" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Idea (1)" })).toContainText("Visa explainer");
+  await expect(making).toContainText("Visa explainer");
 
   // The entry's page: change with a reason, cancel with a reason, and the history keeps both.
   await making.getByRole("link", { name: "Hill-station guide" }).click();
@@ -125,13 +128,13 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await expect(v3).toContainText("Changed time · by you");
   await expect(v3).toContainText("Why: Evening reach is higher");
   await expect(v3).toContainText("Time: 5 Jan 2027, 10:00 → 5 Jan 2027, 18:00");
-  await expect(page.getByRole("listitem", { name: "Version 2" })).toContainText("Moved from Planned to In production");
+  await expect(page.getByRole("listitem", { name: "Version 2" })).toContainText("Moved from Planned to Idea");
 
   await page.getByText("Cancel…").click();
   await page.getByLabel("Why it is cancelled").fill("Roads closed by landslides");
   await page.getByRole("button", { name: "Cancel entry" }).click();
   const v4 = page.getByRole("listitem", { name: "Version 4" });
-  await expect(v4).toContainText("Moved from In production to Cancelled");
+  await expect(v4).toContainText("Moved from Idea to Cancelled");
   await expect(v4).toContainText("Why: Roads closed by landslides");
   await expect(page.getByText("A cancelled entry cannot be edited. Restore it as an idea first.")).toBeVisible();
 

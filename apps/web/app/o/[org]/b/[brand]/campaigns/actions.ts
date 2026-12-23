@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
-import { CANCEL_WITH_CAMPAIGN, campaignFields, campaignProblem, entryRanges, finishedQuery } from "@/lib/campaigns";
+import { CANCEL_WITH_CAMPAIGN, campaignFields, campaignProblem, finishedQuery } from "@/lib/campaigns";
 import { type FormState, optional, problemState } from "@/lib/form";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/campaigns`;
@@ -82,32 +82,31 @@ async function cancelPosts(
   cancel: boolean,
 ): Promise<{ cancelled: number; failed: number; kept: number; left: number }> {
   const out = { cancelled: 0, failed: 0, kept: 0, left: 0 };
-  for (const range of entryRanges(campaign.start_date, campaign.end_date)) {
-    const listed = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
-      params: { path: path(org, brand), query: { ...range, campaign_id: campaign.id } },
-    });
-    if (listed.error) continue;
-    for (const e of listed.data) {
-      if (e.status === "cancelled") continue;
-      if (!CANCEL_WITH_CAMPAIGN.includes(e.status)) {
-        out.kept += 1;
-        continue;
-      }
-      if (!cancel) {
-        out.left += 1;
-        continue;
-      }
-      const moved = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/status", {
-        params: { path: { ...path(org, brand), entry_id: e.id } },
-        body: {
-          version: e.version,
-          status: "cancelled",
-          reason: `The campaign ${campaign.name} was cancelled${campaign.status_reason ? `: ${campaign.status_reason}` : ""}`.slice(0, 1000),
-        },
-      });
-      if (moved.error) out.failed += 1;
-      else out.cancelled += 1;
+  // Every entry linked to the campaign, whatever its day: posts outside its dates count too.
+  const listed = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/entries", {
+    params: { path: { ...path(org, brand), campaign_id: campaign.id } },
+  });
+  if (listed.error) return out;
+  for (const e of listed.data) {
+    if (e.status === "cancelled") continue;
+    if (!CANCEL_WITH_CAMPAIGN.includes(e.status)) {
+      out.kept += 1;
+      continue;
     }
+    if (!cancel) {
+      out.left += 1;
+      continue;
+    }
+    const moved = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/status", {
+      params: { path: { ...path(org, brand), entry_id: e.id } },
+      body: {
+        version: e.version,
+        status: "cancelled",
+        reason: `The campaign ${campaign.name} was cancelled${campaign.status_reason ? `: ${campaign.status_reason}` : ""}`.slice(0, 1000),
+      },
+    });
+    if (moved.error) out.failed += 1;
+    else out.cancelled += 1;
   }
   return out;
 }

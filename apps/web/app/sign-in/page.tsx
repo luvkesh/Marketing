@@ -1,8 +1,11 @@
+import { buttonVariants } from "@mos/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { WelcomeFrame } from "@/components/brand-mark";
 import { SignInPanel } from "@/components/sign-in";
+import { orgOfPath } from "@/lib/accounts";
 import { readSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { readPending } from "@/lib/own-sign-in";
@@ -24,14 +27,19 @@ export const metadata: Metadata = {
 export default async function SignIn({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string; again?: string }>;
+  searchParams: Promise<{ returnTo?: string; again?: string; add?: string; hint?: string }>;
 }) {
   const params = await searchParams;
   const again = params.again === "1";
+  // "Add another account", or "Sign in again" for one that is signed out: someone else may be
+  // signed in already, and that is no reason to send them away.
+  const add = params.add === "1";
+  const rawHint = (params.hint ?? "").trim().toLowerCase();
+  const hint = rawHint.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(rawHint) ? rawHint : undefined;
   const cfg = config();
   let returnTo = safeReturnTo(params.returnTo);
-  if (!again && (await readSession())) redirect(returnTo);
-  let ownInitial: OwnSignInState | undefined;
+  if (!again && !add && !hint && (await readSession())) redirect(returnTo);
+  let ownInitial: OwnSignInState | undefined = hint ? { step: "email", email: hint } : undefined;
   if (cfg.ownSignIn) {
     const pending = await readPending();
     if (pending?.pending.kind === "second_step") {
@@ -43,6 +51,10 @@ export default async function SignIn({
       returnTo = pending.returnTo;
       const step = pending.pending.kind === "verify_email" ? "verify" : pending.pending.kind === "enrol" ? "enrol" : "app_code";
       ownInitial = { step, email: pending.pending.email };
+    } else if (again) {
+      // Confirming it's you: the signed-in address is filled in.
+      const email = (await readSession(orgOfPath(returnTo)))?.email;
+      if (email) ownInitial = { step: "email", email };
     }
   }
   return (
@@ -54,8 +66,22 @@ export default async function SignIn({
           providers={cfg.signInProviders}
           own={cfg.ownSignIn !== null}
           ownInitial={ownInitial}
-          intro={again ? "Please sign in again to confirm it's you." : undefined}
+          add={add}
+          intro={
+            again
+              ? "Please sign in again to confirm it's you."
+              : add
+                ? "Sign in with another email. It is added beside the accounts already here."
+                : hint
+                  ? `Sign in again as ${hint}.`
+                  : undefined
+          }
         />
+        {again ? (
+          <Link href={returnTo} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Cancel and go back
+          </Link>
+        ) : null}
       </div>
     </WelcomeFrame>
   );

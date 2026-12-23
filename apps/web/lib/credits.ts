@@ -60,6 +60,27 @@ export function affordable(balance: number, price: number): number {
   return price > 0 ? Math.floor(balance / price) : 0;
 }
 
+// Picture levels from the cheapest, with the word that names the level ("" for the plain one).
+const PICTURE_LEVELS: readonly [string, string][] = [
+  ["image_fast", "Fast "],
+  ["image", ""],
+  ["image_best", "Best "],
+];
+
+/**
+ * "Enough for about 0 posts or 1 Fast picture.": pictures at the cheapest level the price
+ * list has, named when it is not the plain one, so a balance that still pays for a Fast
+ * picture never reads as "0 pictures".
+ */
+export function affordLine(balance: number, prices: Record<string, number | undefined>): string {
+  const posts = affordable(balance, prices.post ?? 0);
+  const levels = PICTURE_LEVELS.filter(([a]) => (prices[a] ?? 0) > 0).sort(([a], [b]) => (prices[a] ?? 0) - (prices[b] ?? 0));
+  const [action, level] = levels[0] ?? ["image", ""];
+  const pictures = affordable(balance, prices[action] ?? 0);
+  const plural = (n: number, one: string) => `${count(n)} ${n === 1 ? one : `${one}s`}`;
+  return `Enough for about ${plural(posts, "post")} or ${plural(pictures, `${level}picture`)}.`;
+}
+
 /** One line of the recent list: "A picture" with "-20", or "Credit pack" with "+1,000". */
 export function entryLine(e: Entry): { label: string; amount: string; added: boolean } {
   if (e.kind === "spend") {

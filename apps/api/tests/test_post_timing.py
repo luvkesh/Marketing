@@ -97,6 +97,16 @@ def test_too_few_posts_or_too_few_times_give_no_suggestion_and_say_why() -> None
     one = best_hour("x", "live", posts((9, ["1"])), today=TODAY)
     assert str(one.reason).startswith("Only 1 of your posts here")
     assert " has results yet" in str(one.reason)
+    # Posts left out for being too new are named as such, not as having no results.
+    new = best_hour("x", "live", posts((9, ["1"] * 3)), today=TODAY, too_new=5)
+    assert new.reason == (
+        "5 of your posts here are too new to count: they went out less than 2 days ago and "
+        "their numbers are still arriving. Only 3 of your older posts here from the last "
+        "180 days have results. A suggestion needs 12, so the time is your call for now."
+    )
+    assert "1 of your posts here is too new" in str(
+        best_hour("x", "live", [], today=TODAY, too_new=1).reason
+    )
     # Twelve posts, all at 10:00: nothing to compare the hour with.
     same = best_hour("linkedin", "live", posts((10, ["1"] * 12)), today=TODAY)
     assert same.hour is None
@@ -179,6 +189,11 @@ async def test_the_suggestion_comes_from_the_brands_own_verified_posts_in_brand_
     # Just published: every post's numbers are still arriving, so none counts yet.
     fresh = await best_times(t)
     assert (fresh["instagram"]["status"], fresh["instagram"]["posts"]) == ("not_enough", 0)
+    # The reason says they are too new, not that they have no results.
+    assert fresh["instagram"]["reason"].startswith(
+        "13 of your posts here are too new to count: they went out less than 2 days ago"
+    )
+    assert "None of your older posts here" in fresh["instagram"]["reason"]
 
     ctx = OrgContext(UUID(t.org), "system", None)
     async with tenant_session(ctx, test_db.app_maker) as session:

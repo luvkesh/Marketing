@@ -58,6 +58,15 @@ describe("integrations helpers", () => {
     expect(syncWindow(["daily_metrics"], now, "2026-12-22")).toEqual({ start: "2026-11-22", end: "2026-12-21" });
   });
 
+  it("counts days in the business's time zone, as Money does", () => {
+    // 19:45 UTC on 22 Dec is 1:15 am on 23 Dec in Kolkata: 22 Dec is the last full day there.
+    const now = new Date("2026-12-22T19:45:00Z");
+    expect(defaultWindow(now, 30, "Asia/Kolkata")).toEqual({ start: "2026-11-23", end: "2026-12-22" });
+    expect(defaultWindow(now, 30)).toEqual({ start: "2026-11-22", end: "2026-12-21" });
+    // Behind UTC: 2:00 UTC on 1 Mar is still 28 Feb in New York.
+    expect(defaultWindow(new Date("2026-03-01T02:00:00Z"), 7, "America/New_York")).toEqual({ start: "2026-02-21", end: "2026-02-27" });
+  });
+
   it("summarises sync runs", () => {
     expect(syncSummary({ created: true, written: 300, unchanged: 0 })).toBe("Synced: stored 300 new or changed numbers.");
     expect(syncSummary({ created: true, written: 0, unchanged: 0 }, "message_templates")).toBe(
@@ -92,7 +101,32 @@ describe("integration problems", () => {
       title: "Forbidden",
       detail: { action_request_id: "r1", reasons: [{ step: "pause", code: "paused", message: "Paused for this brand" }] },
     });
-    expect(state).toEqual({ error: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.", details: ["Paused for this brand"] });
+    expect(state).toEqual({
+      error: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
+      details: ["Paused: nothing new starts here until the pause is lifted."],
+    });
+    const ruled = problemState({
+      status: 403,
+      code: "action_not_allowed",
+      title: "Forbidden",
+      detail: { reasons: [{ step: "policy", code: "rule:accounts", message: "No new accounts" }] },
+    });
+    expect(ruled.details).toEqual(["One of your rules: No new accounts"]);
+    expect(problemState({ status: 409, code: "paused", title: "actions are paused at brand scope" }).error).toBe(
+      "Paused: nothing new starts here until the pause is lifted.",
+    );
+  });
+
+  it("says a request a rule sent for approval waits on Approvals (t5-02)", () => {
+    const state = problemState({
+      status: 409,
+      code: "approval_requested",
+      title: "sent for approval; it waits on Approvals",
+      detail: { reasons: [{ step: "policy", code: "rule:accounts", message: "Connecting needs a yes" }] },
+    });
+    expect(state.error).toMatch(/^Sent for approval/);
+    expect(state.error).toMatch(/press the same button again/);
+    expect(state.details).toEqual(["One of your rules asks for a yes: Connecting needs a yes"]);
   });
 
   it("gives the platform's own reason when it refused a connection", () => {

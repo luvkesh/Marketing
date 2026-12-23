@@ -9,15 +9,16 @@ import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { PostPreview } from "@/components/post-preview";
 import { QaPanel } from "@/components/qa-panel";
 import { BackToDraft, WaitingForApprover } from "@/components/version-decision";
-import { decisionNoteLabel } from "@/lib/qa-words";
+import { decisionNoteLabel, decisionNoteText } from "@/lib/qa-words";
 import { teamOf, writtenBy } from "@/lib/team-names";
 import { qaTeamOf } from "@/lib/qa-team";
 import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
-import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge, versionListBadge } from "@/lib/studio";
+import { FAILED_CHECKS_NOTE, latestVersionId, qaStanding, versionBadge, versionListBadge } from "@/lib/studio";
 import { can, rightsIn } from "@/lib/roles";
+import { listBadgeOf, standingsOf } from "@/lib/studio-standings";
 
 import { moveAdaptation, reviseFailedAdaptation } from "../../actions";
 import { PublishingPanel } from "../../publishing-panel";
@@ -65,6 +66,15 @@ export default async function AdaptationPage({
       .then(data),
   ]);
   const notes = noted.notes;
+  // The calendar's time, shown beside the publishing panel's empty "When" field (t5-12).
+  const entry =
+    adaptation.status === "approved"
+      ? ((
+          await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", {
+            params: { path: { ...path, entry_id: adaptation.calendar_entry_id } },
+          })
+        ).data ?? null)
+      : null;
   // Other languages and markets of approved content (backlog H.6.4, L.3).
   const [translations, brandLanguages, markets, aiDrafts] =
     adaptation.status === "approved"
@@ -142,6 +152,8 @@ export default async function AdaptationPage({
   );
   const versions = siblings.filter((a) => a.channel === adaptation.channel && a.format === adaptation.format);
   const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
+  // Every other version in QA reads as its own page reads it (not "Being checked").
+  const versionStandings = await standingsOf(client, org, brand, "channel_adaptation", versions.filter((v) => v.id !== adaptation.id));
   const versionOf = Object.fromEntries(versions.map((v) => [v.id, v.version]));
   // Posts still showing an older version: this version can be sent to them as an edit.
   const olderLive =
@@ -221,11 +233,12 @@ export default async function AdaptationPage({
             ))}
             {adaptation.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">{decisionNoteLabel(adaptation.decision_note)}:</span> {adaptation.decision_note}
+                <span className="font-medium">{decisionNoteLabel(adaptation.decision_note)}:</span> {decisionNoteText(adaptation.decision_note)}
               </p>
             ) : null}
           </Card>
           <DraftNotesPanel
+            names={people.names}
             where={[org, brand, "channel_adaptation", adaptation.id]}
             status={adaptation.status}
             notes={notes}
@@ -370,9 +383,9 @@ export default async function AdaptationPage({
             {adaptation.status === "superseded" && adaptation.superseded_by_id ? (
               <Link
                 className="text-[13px] text-accent hover:underline"
-                href={`${base}/adaptations/${adaptation.superseded_by_id}`}
+                href={`${base}/adaptations/${latestVersionId(versions, adaptation.superseded_by_id)}`}
               >
-                Open the newer version
+                Open the latest version
               </Link>
             ) : null}
           </Card>
@@ -398,6 +411,7 @@ export default async function AdaptationPage({
               versionOf={versionOf}
               olderLive={olderLive}
               timeZone={brandRow.timezone}
+              calendarAt={entry?.planned_at ?? null}
               canPublish={can(rights, "actions.execute")}
             />
           ) : null}
@@ -426,7 +440,7 @@ export default async function AdaptationPage({
                     {v.id === adaptation.id ? (
                       <Badge tone={listBadge.tone}>{listBadge.label}</Badge>
                     ) : (
-                      <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>
+                      <Badge tone={listBadgeOf(versionStandings, v).tone}>{listBadgeOf(versionStandings, v).label}</Badge>
                     )}
                   </li>
                 ))}

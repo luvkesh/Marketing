@@ -19,7 +19,8 @@ import {
 
 // The sign-in page, with every way to sign in (Google, Apple, Microsoft, company sign-in),
 // not the email sign-in straight away.
-const SIGN_IN = "/sign-in";
+// After signing in: the business used last, or the only one, else the list (app/o/opening.ts).
+const SIGN_IN = "/sign-in?returnTo=%2Fo%3Fopen%3D1";
 
 function Lines({ lines }: { lines: readonly SiteLine[] }) {
   return (

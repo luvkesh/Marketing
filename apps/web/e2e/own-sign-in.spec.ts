@@ -55,7 +55,7 @@ test("a new account: password, email check, authenticator app, then signed in", 
   await page.screenshot({ path: "test-results/own-enrol.png" });
   await dialog.getByLabel("Code from your authenticator app").fill("123456");
   await dialog.getByRole("button", { name: "Turn on two-step and sign in" }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
   await expect(page.getByLabel("Company name")).toBeVisible();
 
   // Signing in again asks for the app's code only (no QR code this time).
@@ -73,7 +73,7 @@ test("a new account: password, email check, authenticator app, then signed in", 
   await expect(again.getByRole("img", { name: /QR code/ })).toHaveCount(0);
   await again.getByLabel("Code from your authenticator app").fill("123456");
   await again.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
 });
 
 test("an emailed code instead of a password, and a forgotten password", async ({ page }) => {
@@ -89,7 +89,7 @@ test("an emailed code instead of a password, and a forgotten password", async ({
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
   await dialog.getByLabel("Code from your authenticator app").fill("123456");
   await dialog.getByRole("button", { name: "Turn on two-step and sign in" }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
 
   // Forgot password: the email's link opens the page to choose a new one.
   await signOut(page);
@@ -110,7 +110,7 @@ test("an emailed code instead of a password, and a forgotten password", async ({
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByLabel("Code from your authenticator app").fill("123456");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
 });
 
 test("Continue with Google ends on the two-step screen, then signs in", async ({ page }) => {
@@ -127,5 +127,33 @@ test("Continue with Google ends on the two-step screen, then signs in", async ({
     await page.getByLabel("Code from your authenticator app").fill("123456");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
   }
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
+});
+
+test("a two-step sign-in on the own screens counts for “Confirm it's you”: inviting an Admin goes through", async ({ page }) => {
+  const email = unique("ravi");
+  const dialog = await openPopUp(page);
+  await dialog.getByLabel("Email").fill(email);
+  await dialog.getByRole("button", { name: "Continue with email" }).click();
+  await dialog.getByRole("button", { name: "New here? Create an account" }).click();
+  await dialog.getByLabel("Choose a password").fill("a long secret 2");
+  await dialog.getByRole("button", { name: "Create account" }).click();
+  await dialog.getByLabel("Code from the email").fill("123456");
+  await dialog.getByRole("button", { name: "Confirm my email" }).click();
+  await dialog.getByLabel("Code from your authenticator app").fill("123456");
+  await dialog.getByRole("button", { name: "Turn on two-step and sign in" }).click();
+  await page.waitForURL((url) => url.pathname === "/o");
+  await page.getByLabel("Company name").fill("Own Steps Co");
+  await page.getByLabel("First brand").fill("Main");
+  await page.getByRole("button", { name: "Create business" }).click();
+  await page.waitForURL("**/setup");
+  await page.goto(page.url().replace(/\/setup$/, "/team"));
+  // Signed in with the authenticator app just now: no second round of signing in.
+  const form = page.getByRole("region", { name: "Invite someone" });
+  const invitee = unique("admin");
+  await form.getByLabel("Email").fill(invitee);
+  await form.getByLabel("Role").selectOption("admin");
+  await form.getByRole("button", { name: "Create invitation" }).click();
+  await expect(form.getByText(`Invitation for ${invitee} created.`)).toBeVisible();
+  expect(page.url()).toContain("/team");
 });

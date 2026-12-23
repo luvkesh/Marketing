@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { PATH_HEADER, URL_HEADER } from "@/lib/page-title";
-import { ACCOUNT_SLOTS, accountCookie } from "@/lib/accounts";
+import { ACCOUNT_SLOTS, ACTING_COOKIE, KEEP_SIGNED_OUT_SECONDS, accountCookie } from "@/lib/accounts";
+import { actingDecision } from "@/lib/acting-proxy";
 import { refreshSessionCookie } from "@/lib/session-refresh";
 
 /**
@@ -51,10 +52,29 @@ export async function proxy(request: NextRequest) {
     if (result.kind === "refreshed") request.cookies.set(name, result.value);
     if (result.kind === "ended") request.cookies.delete(name);
   }
+  // Which signed-in account acts in the business of this address (lib/acting-proxy.ts): a
+  // link naming one is remembered and the address cleaned of it; a business no cookie knows
+  // is looked up once with the API and remembered.
+  const acting = await actingDecision(request.method, request.nextUrl, request.cookies);
+  const actingValue = acting.kind === "none" ? null : acting.value;
+  const actingChanged = actingValue !== null && actingValue !== "" && actingValue !== request.cookies.get(ACTING_COOKIE)?.value;
+  if (actingChanged && actingValue) request.cookies.set(ACTING_COOKIE, actingValue);
   const headers = new Headers(request.headers);
   headers.set(PATH_HEADER, request.nextUrl.pathname);
   headers.set(URL_HEADER, request.nextUrl.pathname + request.nextUrl.search);
-  const response = NextResponse.next({ request: { headers } });
+  const response =
+    acting.kind === "chosen"
+      ? NextResponse.redirect(new URL(acting.location, process.env.MOS_WEB_URL || request.nextUrl.origin))
+      : NextResponse.next({ request: { headers } });
+  if (actingChanged && actingValue) {
+    response.cookies.set(ACTING_COOKIE, actingValue, {
+      httpOnly: true,
+      secure: (process.env.MOS_WEB_URL ?? "").startsWith("https://"),
+      sameSite: "lax",
+      path: "/",
+      maxAge: KEEP_SIGNED_OUT_SECONDS,
+    });
+  }
   for (const { name, result } of refreshed) {
     if (result.kind === "refreshed") {
       response.cookies.set(name, result.value, {

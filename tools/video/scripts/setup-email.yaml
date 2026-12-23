@@ -176,6 +176,6 @@ chapters:
           - en: Your contacts are there, with their agreement on record.
             hi: आपके संपर्क मौजूद हैं, उनकी सहमति के रिकॉर्ड के साथ।
             say_as: { record: noun }
-          - en: And your campaign is written, tested and ready. When you press Send campaign, it goes out in batches, and the campaign page shows how many were delivered, and how each subject line did.
-            hi: और आपका अभियान लिखा, जाँचा और तैयार है। जब आप “अभियान भेजें” दबाते हैं, तो यह बैचों में जाता है, और अभियान पेज दिखाता है कि कितने डिलीवर हुए, और हर विषय पंक्ति कैसी रही।
+          - en: And your campaign is written, tested and ready. When you tick the box and press Send campaign, it goes out in batches, and the campaign page shows how many were delivered, and how each subject line did.
+            hi: और आपका अभियान लिखा, जाँचा और तैयार है। जब आप बॉक्स पर टिक करके “अभियान भेजें” दबाते हैं, तो यह बैचों में जाता है, और अभियान पेज दिखाता है कि कितने डिलीवर हुए, और हर विषय पंक्ति कैसी रही।
             say_as: { subject: noun }

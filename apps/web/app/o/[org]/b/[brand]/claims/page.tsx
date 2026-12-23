@@ -61,7 +61,7 @@ export default async function Claims({
           {claims.map((c) => {
             const decision = claimDecision(c, canApprove);
             return (
-              <Card key={c.id} className="flex flex-col gap-3" data-testid="claim">
+              <Card key={c.id} id={`claim-${c.id}`} className="flex flex-col gap-3 scroll-mt-20" data-testid="claim">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="min-w-0 max-w-prose wrap-anywhere">{c.claim_text}</p>
                   <div className="flex flex-wrap gap-1">

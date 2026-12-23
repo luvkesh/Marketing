@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 
 import type { OwnSignInState } from "@/app/sign-in/own-actions";
 
-import { writeSession } from "./auth";
+import { writeAddedSession, writeSession } from "./auth";
 import { config } from "./config";
 import { methods, secondStepOn } from "./second-step";
 import { PENDING_SIGN_IN_COOKIE, type Session, seal, unseal } from "./session";
@@ -29,6 +29,8 @@ export interface PendingSignIn {
   returnTo: string;
   /** The challenge the code answers, once one is made. */
   challengeId?: string;
+  /** From "Add another account": stored beside the accounts already here (writeAddedSession). */
+  add?: boolean;
 }
 
 const TEN_MINUTES = 600;
@@ -69,15 +71,29 @@ export async function visitor(): Promise<Visitor> {
  * Signed in at WorkOS. With the app's own second step the session waits in the pending
  * cookie until its code is right; otherwise it is the person's session now.
  */
-export async function signedIn(session: Session, email: string, returnTo: string): Promise<OwnSignInState> {
+export async function signedIn(session: Session, email: string, returnTo: string, add = false): Promise<OwnSignInState> {
   const who = session.email || email;
   if (secondStepOn()) {
     const found = await methods(session.accessToken);
-    await writePending({ pending: { kind: "second_step", email: who, session: { ...session, email: who } }, returnTo });
+    await writePending({
+      pending: { kind: "second_step", email: who, session: { ...session, email: who } },
+      returnTo,
+      ...(add ? { add: true } : {}),
+    });
     return { step: "second_choose", email: who, methods: found.methods, channels: found.channels };
   }
-  await writeSession({ ...session, email: who });
+  const go = await keep({ ...session, email: who }, returnTo, add);
   await clearPending();
-  return { step: "email", go: returnTo };
+  return { step: "email", go };
+}
+
+/**
+ * Stores a finished sign-in and says where to go: back to `returnTo`, or, for "Add another
+ * account", into the added account's business (or the list when it has none yet).
+ */
+export async function keep(session: Session, returnTo: string, add: boolean): Promise<string> {
+  if (add) return writeAddedSession(session);
+  await writeSession(session);
+  return returnTo;
 }
 

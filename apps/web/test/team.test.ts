@@ -15,7 +15,10 @@ import {
   rightLabel,
   rightsInOrder,
   roleChoice,
+  memberRoleLabel,
   roleLabel,
+  roleRetired,
+  rolesHolding,
   type RolesOut,
   teamMessage,
 } from "@/lib/team";
@@ -33,7 +36,11 @@ describe("team helpers", () => {
     expect(roleLabel("custom")).toBe("Own role");
     const names = (id: string) => ({ "b-1": "Main" })[id];
     expect(brandSummary(null, names)).toBe("All brands");
-    expect(brandSummary(["b-1", "b-9"], names)).toBe("Main, Unknown brand");
+    // Brands this person cannot see are counted, never called unknown (t3-11, t2-15).
+    expect(brandSummary(["b-1", "b-9"], names)).toBe("Main and 1 other brand");
+    expect(brandSummary(["b-8", "b-9"], names)).toBe("2 brands");
+    expect(brandSummary(["b-1", "b-7", "b-9"], names)).toBe("Main and 2 other brands");
+    expect(brandSummary(["b-1"], names)).toBe("Main");
   });
 
   it("builds the link the invited person opens, with its secret in the query", () => {
@@ -97,5 +104,47 @@ describe("team helpers", () => {
     expect(parseRoleChoice("marketer")).toEqual({ role: "marketer" });
     expect(parseRoleChoice("custom:nope")).toBeNull();
     expect(parseRoleChoice("custom")).toBeNull();
+  });
+});
+
+describe("team wording from the roles list", () => {
+  const custom = (id: string, name: string, permissions: string[], status: "active" | "archived" = "active") => ({
+    id,
+    name,
+    editable: true,
+    version: 1,
+    permissions,
+    status,
+    privileged: false,
+    created_at: "2026-12-01T00:00:00Z",
+    updated_at: "2026-12-01T00:00:00Z",
+  });
+  const roles: RolesOut = {
+    built_in: [
+      { name: "owner", permissions: ["members.manage", "org.read"], privileged: true },
+      { name: "admin", permissions: ["members.manage", "org.read"], privileged: true },
+      { name: "viewer", permissions: ["org.read"], privileged: false },
+    ],
+    custom: [
+      custom("r1", "Team helper", ["org.read", "members.manage"]),
+      custom("r2", "Old helper", ["members.manage"], "archived"),
+      custom("r3", "Writer", ["org.read"]),
+    ],
+    grantable_permissions: [],
+  };
+
+  it("names every role that may invite people, own roles too (t3-10, t2-12)", () => {
+    expect(rolesHolding(roles, "members.manage")).toBe("Super Admin, Admin and Team helper");
+    expect(rolesHolding(roles, "nothing.at_all")).toBe("");
+  });
+
+  it("marks a retired own role (t2-04)", () => {
+    const retired = { role: "custom" as const, custom_role_id: "r2", custom_role_name: "Old helper" };
+    expect(memberRoleLabel(retired, roles)).toBe("Old helper (retired)");
+    expect(roleRetired(retired, roles)).toBe(true);
+    const live = { role: "custom" as const, custom_role_id: "r1", custom_role_name: "Team helper" };
+    expect(memberRoleLabel(live, roles)).toBe("Team helper");
+    expect(roleRetired(live, roles)).toBe(false);
+    expect(roleRetired({ role: "admin" as const, custom_role_id: null }, roles)).toBe(false);
   });
 });

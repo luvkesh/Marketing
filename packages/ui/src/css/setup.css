@@ -379,6 +379,10 @@
   color: var(--mos-text);
   font-size: 14px;
   line-height: 1.2;
+  /* A long word or a pasted address wraps inside the chip instead of widening the page. */
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     border-color 150ms ease,

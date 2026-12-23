@@ -26,7 +26,7 @@ export type PictureResult =
 export async function makePicture(
   org: string,
   brand: string,
-  request: { sourceVersionId: string; look: Look["key"]; shape: Shape; colour: string | null },
+  request: { sourceVersionId: string; look: Look["key"]; shape: Shape; colour: string | null; title?: string },
 ): Promise<PictureResult> {
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/photo-shoots", {
@@ -38,6 +38,8 @@ export async function makePicture(
       colour: request.look === "colour" ? request.colour : null,
       seed: 0,
       tags: [],
+      // "Tea flask · Clean white": the name the person typed, not an earlier upload's.
+      title: request.title?.slice(0, 200) || undefined,
     },
   });
   if (result.error) {

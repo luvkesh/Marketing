@@ -31,7 +31,7 @@ async function approvedPost(owner, writer, { idea, headline, message, text }) {
   const wanted = (await entries.locator("option").allTextContents()).find((t) => t.includes(TOPIC));
   if (wanted) await entries.selectOption({ label: wanted });
   else await entries.selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill(message);
+  await writer.getByLabel("Key messages").fill(message);
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   // Any price or promise in the post must come from a statement the brief allows.

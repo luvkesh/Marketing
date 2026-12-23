@@ -121,7 +121,7 @@ async def open_for(
         REQUIRED_PERMISSION,
         kind="approval_waiting",
         title="An approval is waiting for you",
-        body=f"{action_label(request.action_type)} needs a decision.",
+        body=f"Waiting for your decision: {action_label(request.action_type)}.",
         link_path=page,
         source_key=f"approval:{row.id}",
         brand_id=request.brand_id,
@@ -129,8 +129,44 @@ async def open_for(
     return row
 
 
+# What each action does, verb first, as the web names them (apps/web/lib/names.ts
+# ACTION_NAMES): an alert or a digest a person reads names the kind in these words.
+ACTION_NAMES: dict[str, str] = {
+    "content.publish": "Publish content",
+    "content.edit_published": "Edit published content",
+    "content.delete": "Delete published content",
+    "content.listing_post": "Post an offer or update on Google",
+    "content.listing_hours": "Change opening hours on Google",
+    "content.listing_photo": "Add a photo on Google",
+    "community.reply": "Reply to a comment",
+    "community.hide_comment": "Hide a comment",
+    "community.review_reply": "Reply to a review",
+    "community.external_reply": "Reply in an outside community",
+    "email.send": "Send an email campaign",
+    "email.test_send": "Send a test email to yourself",
+    "whatsapp.broadcast": "Send a WhatsApp broadcast",
+    "whatsapp.template_submit": "Send a WhatsApp message for Meta's review",
+    "whatsapp.reply": "Reply on WhatsApp",
+    "website.content_update": "Change a website page",
+    "website.publish_new_page": "Publish a new website page",
+    "ads.create_campaign": "Launch an ad campaign",
+    "ads.pause": "Pause ads",
+    "ads.resume": "Restart paused ads",
+    "ads.budget_change": "Change an ad budget",
+    "ads.creative_swap": "Change an ad's picture or words",
+    "ads.audience_change": "Change who an ad reaches",
+    "experiment.start": "Start a test",
+    "integration.connect": "Connect an account",
+    "integration.revoke": "Disconnect an account",
+}
+
+
 def action_label(action_type: str) -> str:
-    """The action type in words ("Content publish"); an alert names only the kind."""
+    """The action type in words ("Publish content"); an alert names only the kind. One not
+    named above reads as its key in words ("Content publish")."""
+    named = ACTION_NAMES.get(action_type)
+    if named is not None:
+        return named
     words = action_type.replace(".", " ").replace("_", " ")
     return words[:1].upper() + words[1:]
 
@@ -456,17 +492,24 @@ async def _close(
         data["withdrawn"] = True
     await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
     # The relay also tells the workflow that waits on this request to read it now, so an
-    # approved reply or broadcast goes at once instead of at its next poll: the action type
-    # and the payload's record ids name that workflow (no content, no addresses).
+    # approved reply, broadcast, paid campaign launch or ad decision goes at once instead of
+    # at its next poll: the action type, the payload's record ids and the request's target
+    # name that workflow (no content, no addresses).
     event: dict[str, object] = dict(data)
     asked = await session.get(ActionRequest, row.action_request_id)
     if asked is not None:
         event["action_type"] = asked.action_type
-        event["refs"] = {
+        refs = {
             k: v
             for k, v in (asked.payload or {}).items()
             if k.endswith("_id") and isinstance(v, str)
         }
+        event["target_ref"] = dict(asked.target_ref or {})
+        # A post names its publication in the request's target, not its payload.
+        publication = (asked.target_ref or {}).get("publication_id")
+        if isinstance(publication, str):
+            refs["publication_id"] = publication
+        event["refs"] = refs
     await outbox.emit(
         session,
         ctx,

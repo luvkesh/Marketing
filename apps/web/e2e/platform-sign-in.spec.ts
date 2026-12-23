@@ -84,13 +84,15 @@ test("platform sign-in: choose properties to connect from one Google sign-in", a
   await expect(page.getByText(/^Signed in with Google\. You can connect accounts from this sign-in until/)).toBeVisible();
   const main = page.getByRole("region", { name: "Main site choice" });
   const blog = page.getByRole("region", { name: "Blog choice" });
-  await expect(main.getByText("Account: E2E Travel · properties/2001")).toBeVisible();
+  await expect(main.getByText("Account: E2E Travel", { exact: true })).toBeVisible();
+  await expect(main.getByText("ID properties/2001")).toBeVisible();
   // Several accounts: one press can connect them all; this test picks one instead.
   await expect(page.getByRole("button", { name: "Connect all 2" })).toBeVisible();
   await main.getByRole("button", { name: "Connect" }).click();
   // Once connected, the choice shows it instead of the button.
   await expect(main.getByText("Connected", { exact: true })).toBeVisible();
   await expect(main.getByRole("button", { name: "Connect" })).toHaveCount(0);
+  await expect(main.getByText("Main site is connected. Its numbers are read automatically every few hours.")).toBeVisible();
   await expect(blog.getByRole("button", { name: "Connect" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Connect all/ })).toHaveCount(0);
 

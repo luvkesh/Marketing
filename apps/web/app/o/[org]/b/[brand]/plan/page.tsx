@@ -3,16 +3,17 @@ import type { ReactNode } from "react";
 import { Badge, Button, Card, InlineAlert, PageHeader } from "@mos/ui";
 
 import { Art } from "@/components/art";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
-import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
+import { affordLine, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 import { headerButton } from "@/lib/plan-choices";
-import { can, rightsIn } from "@/lib/roles";
+import { can, canOrgWide, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { UsedMeter } from "../budgets/used-meter";
 import { PlanChoices } from "./plan-choices";
 import { count } from "@/lib/numbers";
+import { aiCurrencyNote, unmeteredText } from "@/lib/plan";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -57,10 +58,17 @@ export default async function PlanPage({
     .GET("/api/v1/me")
     .then((r) => r.data ?? null)
     .catch(() => null);
-  const canAsk = me ? can(rightsIn(me, org), "org.update") : false;
+  // The plan is the whole business's: not for someone limited to some brands (t2-10).
+  const canAsk = me ? canOrgWide(me, org, "org.update") : false;
+  const limitedAsker = me ? can(rightsIn(me, org), "org.update") && !canAsk : false;
+  // Who asks, named from the rights (the business's own roles too), for those who may not.
+  const askers = whoCan("org.update", { roles: await ownRoles(client, org), ...(me ? { reader: roleIn(me, org) } : {}) });
+  const notAsking = limitedAsker
+    ? "The plan is the whole business's, so someone who works on every brand asks to change it."
+    : `${askers} can ask to change it.`;
   const left = credits ? leftShare(credits.grants) : null;
   const reached = plan.limits.filter((l) => l.reached);
-  const since = plan.since ? new Date(plan.since).toLocaleDateString("en-IN", { dateStyle: "medium" }) : null;
+  const since = plan.since ? day(plan.since) : null;
 
   return (
     <>
@@ -78,7 +86,7 @@ export default async function PlanPage({
                 ? "To change plans, contact your provider."
                 : canAsk
                   ? "To change it, pick a plan below."
-                  : "Your Super Admin or an admin can ask to change it."}
+                  : notAsking}
             </p>
           </div>
           {choices ? (
@@ -94,7 +102,7 @@ export default async function PlanPage({
                 <p className="text-4xl font-semibold tabular-nums">{count(credits.balance)}</p>
                 <p className="text-[13px] text-fg-muted">
                   {credits.balance > 0
-                    ? `Enough for about ${affordable(credits.balance, credits.prices.post ?? 0)} posts or ${affordable(credits.balance, credits.prices.image ?? 0)} pictures.`
+                    ? affordLine(credits.balance, credits.prices)
                     : "New AI work waits until credits are added or the next month starts."}
                 </p>
                 {left !== null ? (
@@ -164,6 +172,9 @@ export default async function PlanPage({
             </div>
           </>
         ) : null}
+        {credits && !credits.metered ? (
+          <p className="text-[13px] text-fg-muted">{unmeteredText(plan.key === "unlimited" && !plan.since)}</p>
+        ) : null}
         {reached.length > 0 ? (
           <InlineAlert tone="warning" title="A limit is reached">
             {reached.map((l) => LIMIT_LABEL[l.limit]).join(", ")}: new work of this kind waits until there is room
@@ -182,18 +193,21 @@ export default async function PlanPage({
                   </span>
                   <span>{usageText(l, plan.ai_currency)}</span>
                   {share !== null ? <UsedMeter label={`${LIMIT_LABEL[l.limit]} used`} percent={share} /> : null}
-                  <span className="text-[13px] text-fg-muted">{LIMIT_HINT[l.limit]}</span>
+                  <span className="text-[13px] text-fg-muted">
+                    {LIMIT_HINT[l.limit]}
+                    {l.limit === "ai_spend_month_minor" ? ` ${aiCurrencyNote(plan.ai_currency)}` : ""}
+                  </span>
                 </li>
               );
             })}
           </ul>
         </Card>
         <p className="text-[13px] text-fg-muted">
-          Monthly limits start again on {new Date(plan.month_resets_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{" "}
+          Monthly limits start again on {day(plan.month_resets_at)}{" "}
           (UTC). Counts are measured from what the app has recorded.
         </p>
         {choices ? (
-          <PlanChoices org={org} brand={brand} choices={choices} canAsk={canAsk} choose={choose} usage={plan.limits} />
+          <PlanChoices org={org} brand={brand} choices={choices} canAsk={canAsk} notAsking={notAsking} choose={choose} usage={plan.limits} />
         ) : null}
       </div>
     </>

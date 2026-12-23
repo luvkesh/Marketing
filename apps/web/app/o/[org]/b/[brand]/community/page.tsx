@@ -213,6 +213,7 @@ export default async function Community({
               replies={answers.get(c.id) ?? []}
               assistant={assistantAnswers.get(c.id)}
               canDecide={canDecide}
+              canSeeContacts={can(rights, "contacts.read")}
               window={replyWindow(c, now)}
             />
           ))}
@@ -232,6 +233,7 @@ function CommentItem({
   replies,
   assistant,
   canDecide,
+  canSeeContacts,
   window,
 }: {
   c: Comment;
@@ -243,6 +245,8 @@ function CommentItem({
   replies: Reply[];
   assistant: AssistantAnswer | undefined;
   canDecide: boolean;
+  /** Contacts are opened only with contacts.read: others get no link that ends in "not found". */
+  canSeeContacts: boolean;
   window: ReplyWindow | null;
 }) {
   const status = commentStatus(c.status);
@@ -273,7 +277,7 @@ function CommentItem({
           {category ? <span>Category: {category}</span> : <span>Not categorized yet</span>}
           {why ? <span data-testid="escalated-because">Why a person: {why}</span> : null}
           {window !== null ? (
-            c.contact_id ? (
+            c.contact_id && canSeeContacts ? (
               <span>
                 WhatsApp message ·{" "}
                 <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/contacts/${c.contact_id}`}>

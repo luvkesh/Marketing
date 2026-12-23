@@ -706,6 +706,22 @@
             "title": "Budget Minor",
             "type": "integer"
           },
+          "budget_stop": {
+            "anyOf": [
+              {
+                "enum": [
+                  "holding",
+                  "lifted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paused by a hard budget its spend reached: still held paused by it, or lifted (the budget was raised or changed, or its period is over), when it can be resumed with a decision. Nothing resumes on its own.",
+            "title": "Budget Stop"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -6368,9 +6384,11 @@
               "brief_rejected",
               "content_to_write",
               "content_writing",
+              "content_draft",
               "content_review",
               "post_to_write",
               "post_writing",
+              "post_draft",
               "post_review",
               "ready",
               "cancelled"
@@ -6437,6 +6455,73 @@
           "data_realm"
         ],
         "title": "AutoPostOut",
+        "type": "object"
+      },
+      "AutomaticPauseOut": {
+        "description": "A pause of the campaign that no person decided: a hard budget its spend reached\n(7.5.2) or an emergency pause that pauses the platforms' campaigns (7.8.1).",
+        "properties": {
+          "by": {
+            "enum": [
+              "budget",
+              "pause"
+            ],
+            "title": "By",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "name": {
+            "description": "The hard budget's name, or the pause's scope and reason.",
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it could not pause it.",
+            "title": "Reason"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "status": {
+            "description": "executed once the platform read it back paused.",
+            "enum": [
+              "requested",
+              "executed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requested_at",
+          "by",
+          "name",
+          "status",
+          "finished_at",
+          "reason"
+        ],
+        "title": "AutomaticPauseOut",
         "type": "object"
       },
       "AutonomyChangeOut": {
@@ -8438,6 +8523,40 @@
           "niche_groups"
         ],
         "title": "BrandStyleOut",
+        "type": "object"
+      },
+      "BrandUpdate": {
+        "description": "A brand's own clock and language. Leaving a field out keeps it.",
+        "properties": {
+          "default_language": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 2,
+                "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Language"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          }
+        },
+        "title": "BrandUpdate",
         "type": "object"
       },
       "BreakGlassIn": {
@@ -11587,6 +11706,70 @@
           "kind"
         ],
         "title": "CampaignDayOut",
+        "type": "object"
+      },
+      "CampaignEntryOut": {
+        "description": "A calendar entry linked to the campaign, with what it takes to change its status.",
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "planned_at": {
+            "format": "date-time",
+            "title": "Planned At",
+            "type": "string"
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "channel",
+          "format",
+          "planned_at",
+          "timezone",
+          "status",
+          "version",
+          "series_id"
+        ],
+        "title": "CampaignEntryOut",
         "type": "object"
       },
       "CampaignMessageOut": {
@@ -16354,6 +16537,14 @@
             "title": "Budget Kinds",
             "type": "array"
           },
+          "day_most": {
+            "description": "The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Day Most",
+            "type": "array"
+          },
           "kpis": {
             "description": "Registry KPIs a campaign's own numbers give, so it can be judged on them.",
             "items": {
@@ -16361,6 +16552,12 @@
             },
             "title": "Kpis",
             "type": "array"
+          },
+          "learning_days": {
+            "default": 7,
+            "description": "Days after a launch when only a pause or a resume changes it.",
+            "title": "Learning Days",
+            "type": "integer"
           },
           "name": {
             "title": "Name",
@@ -17526,8 +17723,9 @@
             "title": "Brand Id"
           },
           "classification": {
-            "const": "measured",
-            "default": "measured",
+            "const": "calculated",
+            "default": "calculated",
+            "description": "Each call's tokens or pictures priced by its stored price version, the same as usage.ai_cost (rule 7): a calculation, not a reading.",
             "title": "Classification",
             "type": "string"
           },
@@ -18901,6 +19099,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "editable": {
+            "default": false,
+            "title": "Editable",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -18966,6 +19169,11 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "editable": {
+            "default": false,
+            "title": "Editable",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -30481,6 +30689,14 @@
             ],
             "description": "What the decision did."
           },
+          "pillar_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Theme key to name: the kit's own strategy and the approved strategies over the month.",
+            "title": "Pillar Names",
+            "type": "object"
+          },
           "plan": {
             "anyOf": [
               {
@@ -30870,6 +31086,21 @@
       },
       "MyMembership": {
         "properties": {
+          "brand_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Ids"
+          },
           "organization_id": {
             "format": "uuid",
             "title": "Organization Id",
@@ -35875,9 +36106,11 @@
               "brief_rejected",
               "content_to_write",
               "content_writing",
+              "content_draft",
               "content_review",
               "post_to_write",
               "post_writing",
+              "post_draft",
               "post_review",
               "ready",
               "cancelled"
@@ -45242,6 +45475,13 @@
       },
       "RolesOut": {
         "properties": {
+          "base_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Base Permissions",
+            "type": "array"
+          },
           "built_in": {
             "items": {
               "$ref": "#/components/schemas/BuiltInRoleOut"
@@ -58294,6 +58534,139 @@
         "title": "VoiceOut",
         "type": "object"
       },
+      "WaitingDecisionOut": {
+        "properties": {
+          "brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Id"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "brief",
+              "master_content",
+              "channel_adaptation",
+              "strategy",
+              "month_kit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "master_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Content Id"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A month plan's month.",
+            "title": "Month"
+          },
+          "since": {
+            "description": "When it was sent for review (or drafted).",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "title": {
+            "description": "The brief's topic, the main version's headline (a channel version's main version), the strategy's title; empty for a month plan (see month).",
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "you_may_decide": {
+            "description": "The caller holds the permission that decides it and is not its writer, or is its writer under the one-person exception (ADR-030). Checked in code; the workflow checks again.",
+            "title": "You May Decide",
+            "type": "boolean"
+          },
+          "you_may_self_approve": {
+            "description": "Yours, and nobody else who can see the brand may approve it (ADR-030).",
+            "title": "You May Self Approve",
+            "type": "boolean"
+          },
+          "yours": {
+            "description": "The caller wrote it or sent it on.",
+            "title": "Yours",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "version",
+          "channel",
+          "format",
+          "month",
+          "brief_id",
+          "master_content_id",
+          "since",
+          "yours",
+          "you_may_decide",
+          "you_may_self_approve"
+        ],
+        "title": "WaitingDecisionOut",
+        "type": "object"
+      },
       "WatchChangeIn": {
         "additionalProperties": false,
         "properties": {
@@ -65152,6 +65525,73 @@
         "tags": [
           "brands"
         ]
+      },
+      "patch": {
+        "description": "The brand's time zone (the clock its calendar and posting times use) and language.",
+        "operationId": "update_brand_api_v1_orgs__org_id__brands__brand_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Brand",
+        "tags": [
+          "brands"
+        ]
       }
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/academy": {
@@ -65537,6 +65977,30 @@
                 }
               ],
               "title": "Decision"
+            }
+          },
+          {
+            "description": "Only requests of this kind of requester (the AI's: agent).",
+            "in": "query",
+            "name": "requester_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "user",
+                    "agent",
+                    "pause",
+                    "budget"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only requests of this kind of requester (the AI's: agent).",
+              "title": "Requester Type"
             }
           },
           {
@@ -66245,6 +66709,79 @@
           }
         ],
         "summary": "List Ad Groups",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/automatic-pauses": {
+      "get": {
+        "description": "Oldest first: the pauses a hard budget or an emergency pause asked for the campaign,\nfor its history beside the decisions people made.",
+        "operationId": "list_automatic_pauses_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__automatic_pauses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AutomaticPauseOut"
+                  },
+                  "title": "Response List Automatic Pauses Api V1 Orgs  Org Id  Brands  Brand Id  Ad Campaigns  Campaign Id  Automatic Pauses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Automatic Pauses",
         "tags": [
           "ads"
         ]
@@ -76003,6 +76540,79 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/entries": {
+      "get": {
+        "description": "Every calendar entry linked to the campaign, whatever its day or status, in time order\n(at most 1,000): what cancelling the campaign must look at.",
+        "operationId": "list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignEntryOut"
+                  },
+                  "title": "Response List Campaign Entries Api V1 Orgs  Org Id  Brands  Brand Id  Campaigns  Campaign Id  Entries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Campaign Entries",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
       "post": {
         "description": "A new planned campaign like this one on new dates, with its posts planned again as\ncalendar entries. Nothing is published and no content is copied.",
@@ -83895,7 +84505,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-senders": {
       "get": {
-        "description": "The brand's email provider accounts and their sending domains as the provider reads\nthem now (SPF, DKIM and DMARC); a campaign sends only from a ready domain.",
+        "description": "The brand's email provider accounts and their sending domains as the provider reads\nthem now (SPF, DKIM and DMARC); a campaign sends only from a ready domain. A brand read,\nlike the connected accounts list: whoever writes a campaign picks its sender here, with\nor without the right to see contacts.",
         "operationId": "list_email_senders_api_v1_orgs__org_id__brands__brand_id__email_senders_get",
         "parameters": [
           {
@@ -112840,6 +113450,69 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions": {
+      "get": {
+        "description": "What waits for a person's decision in the Studio and in planning, newest first: briefs\nin review and main or channel versions in checks whose checks passed (so they can be\napproved now), strategy versions in review and month plans ready for approval. A strategy\nthat a ready month plan approves is listed with the month plan only. Each says whether\nthe caller may decide it: never their own work, except under ADR-030.",
+        "operationId": "waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WaitingDecisionOut"
+                  },
+                  "title": "Response Waiting Decisions Api V1 Orgs  Org Id  Brands  Brand Id  Waiting Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Waiting Decisions",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
       "get": {
         "description": "Newest week first.",
@@ -117425,7 +118098,7 @@
     },
     "/api/v1/orgs/{org_id}/plan/request": {
       "delete": {
-        "description": "Take back the open ask (404 when there is none).",
+        "description": "Take back the open ask (404 when there is none). Only for people on every brand.",
         "operationId": "withdraw_plan_request_api_v1_orgs__org_id__plan_request_delete",
         "parameters": [
           {
@@ -117465,7 +118138,7 @@
         ]
       },
       "put": {
-        "description": "Ask the provider to move the organization to a plan from the price list (``org.update``:\nthe Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the\nprice list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.",
+        "description": "Ask the provider to move the organization to a plan from the price list (``org.update``:\nthe Super Admin and admins, on every brand: 403 ``all_brands_required`` for someone\nlimited to some brands). Asking again changes the open ask. 404 for a plan not in the\nprice list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.",
         "operationId": "ask_for_plan_api_v1_orgs__org_id__plan_request_put",
         "parameters": [
           {

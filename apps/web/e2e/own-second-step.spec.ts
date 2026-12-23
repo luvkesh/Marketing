@@ -44,7 +44,7 @@ test("a first mobile number at sign-in, then a text code the next time", async (
   await expect(page.getByText("That code isn't right")).toBeVisible();
   await page.getByLabel("Code we sent you").fill(lastCode(number));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(`${WEB}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
   await expect(page.getByLabel("Company name")).toBeVisible();
 
   // Next sign-in: the number is there; pick text again.
@@ -59,5 +59,5 @@ test("a first mobile number at sign-in, then a text code the next time", async (
   await expect.poll(() => lastCode(number)).not.toBe(before);
   await page.getByLabel("Code we sent you").fill(lastCode(number));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(`${WEB}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
 });

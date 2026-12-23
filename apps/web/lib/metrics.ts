@@ -43,6 +43,25 @@ export function formatMetric(value: string, unit: string, currency: string | nul
 }
 
 /**
+ * An unusual day's value and its usual range, every number with the same decimals: a
+ * bound clamped to "0" reads "₹0.00 to ₹28.81", not "₹0 to ₹28.81". An amount keeps at
+ * least its currency's decimals ("¥0 to ¥1,200", "KWD 0.000 to KWD 1.250"). Only pads.
+ */
+export function usualLine(u: {
+  value: string;
+  expected_low: string;
+  expected_high: string;
+  unit: string;
+  currency?: string | null;
+}): string {
+  const all = [u.value, u.expected_low, u.expected_high];
+  const currency = u.unit === "currency" && u.currency ? u.currency : null;
+  const digits = Math.max(currency ? exponent(currency) : 0, ...all.filter(decimalOk).map(fractionDigits));
+  const show = (v: string) => formatMetric(withDecimals(v, digits) ?? v, u.unit, currency);
+  return `${show(u.value)}, usually ${show(u.expected_low)} to ${show(u.expected_high)}`;
+}
+
+/**
  * A stored value padded back to the KPI's decimals: stored numbers drop trailing zeros
  * ("1.7"), while a freshly calculated one keeps them ("1.70"). Only pads, never rounds.
  */

@@ -88,7 +88,9 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             </h2>
             {reads.length === 0 ? (
               <EmptyState title="The website has not been read yet">
-                An owner confirms the brand&rsquo;s domain, and its pages become research sources.
+                {can(rights, "brand.site_read")
+                  ? "Confirm the brand’s domain, and its pages become research sources."
+                  : "Your Super Admin confirms the brand’s domain, and its pages become research sources."}
               </EmptyState>
             ) : (
               <ul aria-label="Reads of the website" className="flex flex-col gap-2">

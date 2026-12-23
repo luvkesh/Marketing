@@ -8,8 +8,8 @@ import {
   COLUMNS,
   days,
   type Entry,
-  ENTRY_MOVES,
   ENTRY_STATUS,
+  entryMoves,
   placement,
   timeOf,
 } from "@/lib/calendar";
@@ -36,8 +36,8 @@ function PostMarker({ mark }: { mark: PostMark | undefined }) {
 }
 
 /** A planned entry whose time passed: the same "Time passed" tag as the Month and Week chips. */
-function PassedBadge({ e, now }: { e: Entry; now: string | undefined }) {
-  if (now === undefined || !isOverdue(e, now)) return null;
+function PassedBadge({ e, now, mark }: { e: Entry; now: string | undefined; mark?: PostMark }) {
+  if (now === undefined || !isOverdue(e, now, mark)) return null;
   return <Badge tone="warning">{TIME_PASSED}</Badge>;
 }
 
@@ -92,7 +92,7 @@ export function ListView({
             </p>
             <p className="flex flex-wrap items-center gap-1">
               <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
-              <PassedBadge e={e} now={now} />
+              <PassedBadge e={e} now={now} mark={marks.get(e.id)} />
               <PostMarker mark={marks.get(e.id)} />
             </p>
             <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 text-fg-muted">
@@ -142,7 +142,7 @@ export function ListView({
                 <td className="py-1.5 pr-3">
                   <span className="inline-flex flex-wrap gap-1">
                     <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
-                    <PassedBadge e={e} now={now} />
+                    <PassedBadge e={e} now={now} mark={marks.get(e.id)} />
                   </span>
                   <PostMarker mark={marks.get(e.id)} />
                 </td>
@@ -158,8 +158,9 @@ export function ListView({
   );
 }
 
-/** Columns by status. Moving is a button per allowed move; cancelling (which needs a reason)
- * is on the entry's page. */
+/** Columns by status. Moving is a button per allowed move (lib/calendar entryMoves: in
+ * production and ready follow the work by themselves); cancelling (which needs a reason) is on
+ * the entry's page. */
 export function Board({
   entries,
   org,
@@ -167,12 +168,15 @@ export function Board({
   href,
   canPlan,
   now,
+  marks = NO_MARKS,
 }: {
   entries: Entry[];
   org: string;
   brand: string;
   href: (id: string) => string;
   canPlan: boolean;
+  /** The entries' posts (lib/publishing postMarks): an entry with a post is not missed. */
+  marks?: Marks;
   /** The brand's wall clock now: planned entries before it show as missed. */
   now?: string;
 }) {
@@ -203,14 +207,15 @@ export function Board({
                     {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)} · {placement(e)}
                   </span>
                 </p>
-                {e.data_realm !== "live" || (now !== undefined && isOverdue(e, now)) ? (
+                {e.data_realm !== "live" || (now !== undefined && isOverdue(e, now, marks.get(e.id))) || marks.has(e.id) ? (
                   <div className="flex flex-wrap gap-1.5">
                     <DemoBadge realm={e.data_realm} />
-                    <PassedBadge e={e} now={now} />
+                    <PassedBadge e={e} now={now} mark={marks.get(e.id)} />
+                    <PostMarker mark={marks.get(e.id)} />
                   </div>
                 ) : null}
                 <div className="flex flex-wrap gap-1.5">
-                  {(canPlan ? ENTRY_MOVES[e.status] : [])
+                  {(canPlan ? entryMoves(e.status, e.status === "in_production" || e.status === "ready" || marks.has(e.id)) : [])
                     .filter((m) => m.to !== "cancelled")
                     .map((m) => (
                       <ActionForm

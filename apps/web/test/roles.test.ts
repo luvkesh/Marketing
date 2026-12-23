@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { can, rightsIn, ROLE_PERMISSIONS } from "@/lib/roles";
+import { can, rightsIn, ROLE_PERMISSIONS, whoCan } from "@/lib/roles";
 
 describe("role matrix", () => {
   it("names only permissions the API knows", () => {
@@ -55,5 +55,16 @@ describe("money numbers left out of Results", () => {
     const block = source.slice(start, source.indexOf(")", start));
     const keys = [...block.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
     expect(new Set(keys)).toEqual(new Set(MONEY_PAGE_KPIS));
+  });
+});
+
+describe("who-can sentences to a reader who holds the right (v1-N07)", () => {
+  it("names the reader first and the rest of their role as others", () => {
+    expect(whoCan("governance.manage", { reader: "admin" })).toBe("You, your Super Admin and other admins");
+    expect(whoCan("governance.manage", { reader: "owner" })).toBe("You and admins");
+    expect(whoCan("governance.manage", { reader: "viewer" })).toBe("Your Super Admin and admins");
+    expect(
+      whoCan("integrations.manage", { reader: "marketer", roles: [{ name: "Everything allowed", permissions: ["integrations.manage"] }] }),
+    ).toBe("Your Super Admin, admins and people with the “Everything allowed” role");
   });
 });

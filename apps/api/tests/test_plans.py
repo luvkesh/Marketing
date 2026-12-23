@@ -157,6 +157,26 @@ async def test_seats_count_members_and_open_invitations(client: AsyncClient) -> 
     assert limit(await plan_of(client, org["id"], owner), "seats")["used"] == 2
 
 
+async def test_restoring_a_removed_member_takes_a_seat(client: AsyncClient) -> None:
+    """Remove someone, invite another into their seat, then restore: past the plan."""
+    owner, first, second = new_sub(), new_sub(), new_sub()
+    org = await new_org(client, owner)
+    base = f"/api/v1/orgs/{org['id']}"
+    joined = await invite(client, org["id"], owner, email_of(first))
+    assert (await accept(client, first, link(org["id"], joined))).status_code == 200
+    await put_on(client, org["id"], await make_plan(client, seats=2))
+    members = (await client.get(f"{base}/members", headers=auth(owner))).json()
+    member = next(m["id"] for m in members if m["email"] == email_of(first))
+    url = f"{base}/members/{member}"
+    gone = await client.patch(url, json={"status": "revoked"}, headers=auth(owner))
+    assert gone.status_code == 200
+    assert (await invite(client, org["id"], owner, email_of(second))).status_code == 201
+    # The owner and the open invitation hold both seats.
+    refused(await client.patch(url, json={"status": "active"}, headers=auth(owner)), "seats", 2, 2)
+    members = (await client.get(f"{base}/members", headers=auth(owner))).json()
+    assert next(m["status"] for m in members if m["id"] == member) == "revoked"
+
+
 async def test_an_invitation_accepted_after_the_plan_shrank_is_refused(
     client: AsyncClient,
 ) -> None:

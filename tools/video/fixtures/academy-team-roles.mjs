@@ -25,7 +25,7 @@ export async function brief(person, base, topic, message, { send = false } = {})
   const wanted = (await entries.locator("option").allTextContents()).find((t) => t.includes(topic));
   if (!wanted) throw new Error(`no calendar entry "${topic}" to write a brief for`);
   await entries.selectOption({ label: wanted });
-  await person.getByLabel("Key messages (optional)").fill(message);
+  await person.getByLabel("Key messages").fill(message);
   await person.getByRole("button", { name: "Start brief" }).click();
   await person.waitForURL(/\/studio\/briefs\//);
   if (!send) return;

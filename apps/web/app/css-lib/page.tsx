@@ -799,6 +799,9 @@ export default function CssLibrary() {
               {/* eslint-disable-next-line @next/next/no-img-element -- the library's own example */}
               <img src="/icon.svg" alt="" />
             </span>
+            <span className="mos-business-mark mos-business-mark-md" data-hue="2" aria-hidden="true">
+              S
+            </span>
             <span className="mos-business-mark mos-business-mark-lg" data-hue="1" aria-hidden="true">
               S
             </span>
@@ -809,7 +812,7 @@ export default function CssLibrary() {
           </div>
           <p className="mt-3 font-mono text-[12px] text-fg-muted">
             mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside) · add
-            mos-business-mark-lg for a choice tile
+            mos-business-mark-md for the business list and sidebar, mos-business-mark-lg for a choice tile
           </p>
         </Section>
         <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">

@@ -1,5 +1,6 @@
 import type { Tone } from "@mos/ui";
 import { count } from "@/lib/numbers";
+import { safeReturnTo } from "@/lib/session";
 import { defaultWindow } from "./periods";
 
 const NAMES: Record<string, string> = {
@@ -171,6 +172,7 @@ const SIGN_IN_MESSAGES: Record<string, string> = {
   sign_in_not_configured: "Sign-in for this platform is not set up here.",
   not_configured: "Sign-in for this platform is not set up here.",
   sign_in_lost: "We could not tell which sign-in this was. Start again from Connected accounts.",
+  accounts_disconnected: "You disconnected the accounts from this sign-in, so it can't connect more.",
 };
 
 /** Whether accounts can still be connected from a sign-in. */
@@ -181,6 +183,41 @@ export function signInOpen(signIn: { status: string; expires_at: string }, now: 
 export function signInMessage(reason: string | null | undefined): string | null {
   if (!reason) return null;
   return SIGN_IN_MESSAGES[reason] ?? "The sign-in did not work. Start again from Connected accounts.";
+}
+
+/**
+ * Where a platform sign-in started on another page of the brand (the guided setup) sends the
+ * person back: only a same-site path under this brand, never Connected accounts itself
+ * (that link is always there).
+ */
+export function signInReturn(
+  back: string | null | undefined,
+  org: string,
+  brand: string,
+): { href: string; label: string } | null {
+  if (!back) return null;
+  const path = safeReturnTo(back);
+  const root = `/o/${org}/b/${brand}/`;
+  if (!path.startsWith(root)) return null;
+  const page = path.slice(root.length).split(/[/?#]/)[0] ?? "";
+  if (!page || page === "integrations") return null;
+  return { href: path, label: page === "setup" ? "Back to setup" : "Back to where you were" };
+}
+
+/** An account's last problem in words, or none once it was disconnected on purpose. */
+export function lastProblem(a: { status: string; last_error?: string | null }): string | null {
+  if (a.status === "revoked" || !a.last_error) return null;
+  // Written by the API before it said this in words.
+  if (a.last_error === "credential expired; reconnect the account") return "The sign-in expired. Reconnect the account.";
+  return a.last_error;
+}
+
+/** What the Disconnect button asks first: what stops, and how it comes back. */
+export function disconnectQuestion(name: string, provider: string | null): string {
+  const back = provider
+    ? `To connect it again, you sign in with ${provider} again.`
+    : "You can connect it again later.";
+  return `Disconnect "${name}"? Your AI team stops reading its numbers and can no longer post to it. ${back}`;
 }
 
 /** An account's status in words. */

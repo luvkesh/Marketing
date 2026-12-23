@@ -57,6 +57,8 @@ interface Actions {
     look: Look["key"];
     shape: Shape;
     colour: string | null;
+    /** The picture's name, from what the person said the photo shows, when they typed it. */
+    title?: string;
   }) => Promise<PictureResult>;
   plan: PlanPost;
   video: MakeVideo;
@@ -249,7 +251,11 @@ export function PhotoShoot({
     if (chosen.size === 0) return void fail("Choose at least one look.");
     setError(null);
     setPictures([]);
-    const versionId = await source(ownFields(new FormData(form)));
+    const fields = ownFields(new FormData(form));
+    // The name typed for a new photo names the pictures made from it, also when the same
+    // photo was uploaded before under another name (the earlier copy is the one kept).
+    const about = picked ? undefined : String(fields.get("title") || "").trim().slice(0, 150) || undefined;
+    const versionId = await source(fields);
     if (!versionId) return;
     if (!picked) {
       // The new photo is in the library now: work from it if the person goes again.
@@ -261,7 +267,13 @@ export function PhotoShoot({
     // One at a time: the first cuts the product out, the rest reuse it.
     for (const look of looks.filter((l) => chosen.has(l.key))) {
       setStep(`Making “${look.label}”…`);
-      const result = await actions.make({ sourceVersionId: versionId, look: look.key, shape, colour });
+      const result = await actions.make({
+        sourceVersionId: versionId,
+        look: look.key,
+        shape,
+        colour,
+        title: about ? `${about} · ${look.label}` : undefined,
+      });
       const picture: Picture = { look, result, ready: false, shape };
       made.push(picture);
       setPictures([...made]);

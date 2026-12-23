@@ -108,7 +108,14 @@ def _out(r: MetricAnomaly) -> AnomalyOut:
     cls: Classification = r.classification  # type: ignore[assignment]
     common = (r.kpi_key, r.kpi_version)
     low = _value(
-        *common, r.expected_low, r.unit, r.currency, "estimated", r.day, r.data_realm, [RANGE_NOTE]
+        *common,
+        anomalies.shown_low(registry().get(r.kpi_key, r.kpi_version), r.expected_low),
+        r.unit,
+        r.currency,
+        "estimated",
+        r.day,
+        r.data_realm,
+        [RANGE_NOTE],
     )
     high = _value(
         *common, r.expected_high, r.unit, r.currency, "estimated", r.day, r.data_realm, [RANGE_NOTE]

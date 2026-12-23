@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef, useState, useTransition, type ReactN
 
 import { MAYBE_SAVED, type FormState } from "@/lib/form";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
+import { putBackAll, type Restorable } from "@/lib/form-put-back";
 import {
   NOT_KEPT,
   RESTORE_EVENT,
@@ -23,7 +24,7 @@ import {
   type ResumeEntry,
   type ResumeReason,
 } from "@/lib/form-resume";
-import { stepUpHref } from "@/lib/step-up";
+import { STEP_UP_DID_NOT_COUNT, stepUpHref } from "@/lib/step-up";
 
 import { CopyField } from "./copy-field";
 
@@ -295,12 +296,14 @@ export function ActionForm({
     })
       .then((r) => (r.ok ? (r.json() as Promise<{ entry: ResumeEntry | null }>) : { entry: null }))
       .catch(() => ({ entry: null }))
-      .then(({ entry }) => {
+      .then(async ({ entry }) => {
         // A press before the page was ready that saved: the form starts empty, as it should.
         const early = entry?.reason === "early";
         const refused = Boolean(postedNow.current.error || postedNow.current.stepUp);
         if (!entry || !form.isConnected || (early && !refused)) return;
-        putBack(form, entry.fields);
+        // Changing a field can show more (BrandAccess's brand tiles): wait for them, then fill them too.
+        await putBackAll(() => form.elements as unknown as Iterable<Restorable>, entry.fields);
+        if (!form.isConnected) return;
         const unpicked = restorePicks(form, entry.picked ?? []);
         dirty.current = snapshot(form) !== baseline.current;
         showForm(form);
@@ -387,7 +390,14 @@ export function ActionForm({
               </a>
             </InlineAlert>
           ) : state.stepUp ? (
-            <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
+            <InlineAlert
+              tone="warning"
+              title={
+                confirmedOnce
+                  ? STEP_UP_DID_NOT_COUNT
+                  : (state.error ?? "Confirm it's you")
+              }
+            >
               <a className="font-medium underline" href={stepUpHref(here, state.stepUp.maxAge)}>
                 Confirm it&apos;s you
               </a>
@@ -502,26 +512,4 @@ function hiddenOf(form: HTMLFormElement): [string, string][] {
   return [...form.querySelectorAll<HTMLInputElement>('input[type="hidden"][name]')]
     .filter((i) => !i.name.startsWith("$ACTION"))
     .map((i) => [i.name, i.value]);
-}
-
-/** Puts typed values back into the form's own fields (not the hidden ones: see `restorePicks`). */
-function putBack(form: HTMLFormElement, fields: readonly [string, string][]): void {
-  for (const element of [...form.elements]) {
-    if (!(element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement)) continue;
-    if (!element.name) continue;
-    if (element instanceof HTMLInputElement) {
-      if (element.type === "hidden" || element.type === "file") continue;
-      if (element.type === "checkbox" || element.type === "radio") {
-        // An unticked box is not sent at all, so missing from what was kept means unticked.
-        element.checked = fields.some(([n, v]) => n === element.name && v === element.value);
-        continue;
-      }
-    }
-    if (element instanceof HTMLSelectElement && element.multiple) {
-      for (const option of element.options) option.selected = fields.some(([n, v]) => n === element.name && v === option.value);
-      continue;
-    }
-    const value = fields.find(([n]) => n === element.name)?.[1];
-    if (value !== undefined) element.value = value;
-  }
 }

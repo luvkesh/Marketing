@@ -2159,6 +2159,8 @@ class SpendCheckActivities:
             done = await spend_checks.check(
                 session, ctx, integration_account_id, sync_run_id=sync_run_id
             )
+            # After each read of the account: its campaigns past their last day end.
+            await ad_launch.end_past(session, ctx, integration_account_id)
         return SpendCheckReport(days=done.days, alerted=done.alerted)
 
     @activity.defn(name="budget_stop_check")

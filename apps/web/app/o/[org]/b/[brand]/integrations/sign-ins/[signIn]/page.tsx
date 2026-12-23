@@ -3,9 +3,9 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { platformLabel, providerLabel, signInMessage, signInOpen } from "@/lib/integrations";
+import { platformLabel, providerLabel, signInMessage, signInOpen, signInReturn } from "@/lib/integrations";
 
-import { connectAllFromSignIn, connectFromSignIn } from "../../actions";
+import { connectAllFromSignIn, connectFromSignIn, startSignInFrom } from "../../actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -16,12 +16,12 @@ export default async function SignIn({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string; signIn: string }>;
-  searchParams: Promise<{ problem?: string }>;
+  searchParams: Promise<{ problem?: string; back?: string }>;
 }) {
   const { org, brand, signIn } = await params;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateTime(iso, zone);
-  const { problem } = await searchParams;
+  const { problem, back: from } = await searchParams;
   const integrations = `/o/${org}/b/${brand}/integrations`;
   const here = `${integrations}/sign-ins/${signIn}`;
   const client = await api(here);
@@ -37,10 +37,31 @@ export default async function SignIn({
   // A repeated answer for a sign-in that already worked is not worth a warning.
   const message = s.status === "signed_in" ? null : signInMessage(problem ?? s.error);
   const waiting = open ? s.accounts.filter((a) => !a.connected_account_id) : [];
-  const back = (
+  // Started from the guided setup: back there first, Connected accounts beside it.
+  const home = signInReturn(from, org, brand);
+  const back = home ? (
+    <span className="inline-flex flex-wrap gap-x-4 gap-y-1">
+      <Link className="text-sm font-medium text-accent underline" href={home.href}>
+        {home.label}
+      </Link>
+      <Link className="text-sm font-medium text-accent underline" href={integrations}>
+        See connected accounts
+      </Link>
+    </span>
+  ) : (
     <Link className="text-sm font-medium text-accent underline" href={integrations}>
       Back to connected accounts
     </Link>
+  );
+  // A sign-in that can no longer connect: a new one, coming back to the same place.
+  const again = (
+    <ActionForm
+      action={startSignInFrom.bind(null, org, brand, s.platform, home?.href ?? null)}
+      submitLabel={`Sign in to ${provider} again`}
+      pendingLabel="Opening sign-in…"
+      variant="secondary"
+      className="flex flex-col gap-2"
+    />
   );
 
   return (
@@ -54,17 +75,29 @@ export default async function SignIn({
           <p className="text-sm text-fg-muted">
             {open
               ? `Signed in with ${provider}. You can connect accounts from this sign-in until ${when(s.expires_at)}.`
-              : "This sign-in can no longer connect accounts. Accounts already connected keep syncing; sign in again from Connected accounts to add more."}
+              : "This sign-in can no longer connect accounts. Accounts already connected keep syncing; sign in again to add more."}
           </p>
         ) : null}
+        {s.status === "signed_in" && !open ? <div>{again}</div> : null}
         {s.status === "failed" ? (
           <InlineAlert tone="danger" title={message ?? "The sign-in did not work."}>
-            Nothing was stored. {back}
+            <span className="flex flex-col items-start gap-3">
+              <span>Nothing was stored. {back}</span>
+              {again}
+            </span>
           </InlineAlert>
         ) : null}
         {s.status === "expired" ? (
-          <InlineAlert tone="warning" title={message ?? "This sign-in expired before it was used."}>
-            Nothing was stored. {back}
+          <InlineAlert
+            tone="warning"
+            title={message ?? (s.signed_in_at ? "This sign-in can no longer connect accounts." : "This sign-in expired before it was used.")}
+          >
+            <span className="flex flex-col items-start gap-3">
+              <span>
+                {s.signed_in_at ? `Sign in to ${provider} again to connect an account.` : "Nothing was stored."} {back}
+              </span>
+              {again}
+            </span>
           </InlineAlert>
         ) : null}
         {s.status === "started" ? (
@@ -96,9 +129,14 @@ export default async function SignIn({
               <h2 className="font-medium">{a.display_name}</h2>
               {a.connected_account_id ? <Badge tone="success">Connected</Badge> : null}
             </div>
-            <p className="text-[13px] text-fg-muted">
-              {a.detail} · <span className="break-all">{a.account_ref}</span>
-            </p>
+            {/* The platform's own id only as a small second line: the name is what people know. */}
+            {a.detail ? <p className="text-[13px] text-fg-muted">{a.detail}</p> : null}
+            <p className="break-all text-[12px] text-fg-muted">ID {a.account_ref}</p>
+            {a.connected_account_id ? (
+              <p className="text-[13px] text-success">
+                {`${a.display_name} is connected. Its numbers are read automatically every few hours.`}
+              </p>
+            ) : null}
             {!a.connected_account_id && open ? (
               <ActionForm
                 action={connectFromSignIn.bind(null, org, brand, signIn, a.account_ref)}

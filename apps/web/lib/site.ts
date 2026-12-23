@@ -117,7 +117,7 @@ export const FAQS: Faq[] = [
   {
     question: "Will it post or spend without asking me?",
     answer:
-      "Only where you say so. For each kind of action you choose: suggest, ask first, or act alone. Budget limits are enforced in code before any money moves.",
+      "Only where you say so. For each kind of action you choose: suggest, ask first, or act alone. Spending limits are checked automatically before any money is spent, and nothing goes past them.",
   },
   {
     question: "Where does it work?",

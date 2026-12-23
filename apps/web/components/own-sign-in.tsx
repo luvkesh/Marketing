@@ -20,10 +20,13 @@ export function OwnSignIn({
   returnTo,
   initial,
   onStep,
+  add = false,
 }: {
   id: string;
   returnTo: string;
   initial?: OwnSignInState;
+  /** From "Add another account": the sign-in is added beside the accounts already here. */
+  add?: boolean;
   onStep?: (step: OwnSignInState["step"]) => void;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -72,8 +75,8 @@ export function OwnSignIn({
         name="code"
         inputMode="numeric"
         autoComplete="one-time-code"
-        pattern="[0-9]{6}"
-        maxLength={6}
+        // No pattern: a pasted "123 456" is fine, the server drops the space (lib/sign-in-code.ts).
+        maxLength={11}
         required
         autoFocus
         className="mos-signin-code"
@@ -185,6 +188,9 @@ export function OwnSignIn({
           {code("Code from the email", "It has 6 digits.")}
           <Button type="submit" name="intent" value="verify" size="lg" className="w-full" disabled={busy}>
             {going ? "Signing you in…" : pending ? "Checking…" : "Confirm my email"}
+          </Button>
+          <Button type="submit" name="intent" value="verify_resend" variant="link" formNoValidate disabled={busy} className="self-center text-sm">
+            Send a new code
           </Button>
           <BackButton busy={busy} />
         </>
@@ -361,6 +367,7 @@ export function OwnSignIn({
     <form ref={formRef} {...formProps} className="flex flex-col gap-3">
       {resumed ? <InlineAlert tone="info" title={RESUMED_AFTER_UPDATE} /> : null}
       <input type="hidden" name="returnTo" value={returnTo} />
+      {add ? <input type="hidden" name="add" value="1" /> : null}
       {state.step !== "email" && state.step !== "sign_up" ? <input type="hidden" name="email" value={email} /> : null}
       {/* Each step has its own boxes. Without the key React keeps a box that stands in the same place
           in the next step, and the password just typed shows as plain text in the code box. */}

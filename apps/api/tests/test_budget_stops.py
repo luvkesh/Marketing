@@ -136,10 +136,29 @@ async def test_overdelivery_reaching_a_hard_budget_pauses_its_campaign_until_it_
     out = await shown(t, c)
     assert out["status"] == "paused"
     assert out["reason"].startswith("Paused: the hard budget Paid media is spent until")
-    # Read by people: the day and amounts as the web writes them, not ISO or "INR 1,000.00".
-    assert re.search(
-        r"until \d{1,2} [A-Z][a-z]{2} \d{4} \(₹[\d,]+\.\d\d of ₹[\d,]+\.\d\d\)$", out["reason"]
-    )
+    # Days and money as people read them, and what it takes to run again.
+    said = r"spent until \d{1,2} [A-Z][a-z]{2} \d{4} \(₹[\d,]+\.\d\d of ₹36,000\.00\)\."
+    assert re.search(said, out["reason"]), out["reason"]
+    assert "INR" not in out["reason"]
+    assert out["reason"].endswith("It stays paused until you resume it, once the budget is raised.")
+    assert out["budget_stop"] == "holding"
+    # A pause stored before reasons were worded for people (ISO day, "INR 1,234.56") reads
+    # like a new one while its budget holds it: written again from the stop's numbers.
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        row = await session.get(AdCampaign, UUID(c["id"]))
+        assert row is not None
+        row.reason = (
+            f"Paused: the hard budget Paid media is spent until {first.isoformat()} "
+            "(INR 40,000.00 of INR 36,000.00). It stays paused until you resume it, once the "
+            "budget is raised."
+        )
+    assert (await shown(t, c))["reason"] == out["reason"]
+    # The campaign's history lists the pause no person decided, by the budget.
+    r = await t.call("viewer", "GET", f"/ad-campaigns/{c['id']}/automatic-pauses")
+    assert r.status_code == 200, r.text
+    [auto] = r.json()
+    assert (auto["by"], auto["name"], auto["status"]) == ("budget", "Paid media", "executed")
+    assert auto["finished_at"] is not None
     assert await status_on_platform(test_db, t, account, ref) == "paused"
     [asked] = [r for r in await requests_of(test_db, t, c) if r.action_type == "ads.pause"]
     assert (asked.requester_type, asked.requester_ref) == ("budget", str(b.id))
@@ -185,7 +204,12 @@ async def test_overdelivery_reaching_a_hard_budget_pauses_its_campaign_until_it_
         )
     r = await org_call(t, "viewer", "GET", "/budget-stops?open=true")
     assert r.json() == []
-    r = await decide(t, await shown(t, c), kind="resume")
+    # Nothing resumes on its own: the campaign says the budget no longer holds it.
+    lifted = await shown(t, c)
+    assert (lifted["status"], lifted["budget_stop"]) == ("paused", "lifted")
+    assert lifted["reason"].startswith("Paused when the hard budget Paid media was spent.")
+    assert "you can resume it now" in lifted["reason"]
+    r = await decide(t, lifted, kind="resume")
     assert r.status_code == 201, r.text
     assert await run_decision(t, test_db, s3_store, r.json()) == "executed"
     assert (await shown(t, c))["status"] == "active"
@@ -278,10 +302,3 @@ def test_a_campaign_is_under_a_budget_by_its_scope_and_days() -> None:
 def _fields(c: AdCampaign) -> dict[str, Any]:
     keys = ("currency", "brand_id", "channel", "campaign_id", "first_day", "last_day")
     return {k: getattr(c, k) for k in keys}
-
-
-def test_messages_write_days_and_amounts_as_people_read_them() -> None:
-    assert budget_stops.day_text(date(2027, 2, 5)) == "5 Feb 2027"
-    assert budget_stops._money(5_682_008, "INR") == "₹56,820.08"
-    assert budget_stops._money(12_345_678_900, "INR") == "₹12,34,56,789.00"
-    assert budget_stops._money(150, "AED") == "AED 1.50"

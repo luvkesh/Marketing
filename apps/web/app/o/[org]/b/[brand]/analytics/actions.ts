@@ -42,7 +42,7 @@ async function store(org: string, brand: string, form: FormData): Promise<{ id?:
 export async function calculate(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const { id, state } = await store(org, brand, form);
   if (!id) return state ?? {};
-  redirect(`/o/${org}/b/${brand}/analytics?calculation=${id}`);
+  redirect(`/o/${org}/b/${brand}/analytics?${viewSearch(form, { calculation: id }).toString()}`);
 }
 
 /** Stores one point of a trend as a calculation and opens it, keeping the trend in view. */
@@ -58,4 +58,13 @@ export async function inspectPoint(
   const search = new URLSearchParams(trend);
   search.set("calculation", id);
   redirect(`/o/${org}/b/${brand}/analytics?${search.toString()}`);
+}
+
+/** The Results view the form came from (`sample`, `days`), kept on the page it opens next. */
+function viewSearch(form: FormData, extra: Record<string, string>): URLSearchParams {
+  const search = new URLSearchParams(extra);
+  if (form.get("sample") === "1") search.set("sample", "1");
+  const days = form.get("days");
+  if (typeof days === "string" && /^\d{1,3}$/.test(days)) search.set("days", days);
+  return search;
 }

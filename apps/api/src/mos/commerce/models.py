@@ -36,7 +36,6 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.sql.elements import ColumnElement
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 

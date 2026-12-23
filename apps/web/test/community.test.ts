@@ -134,8 +134,8 @@ describe("who may be answered on WhatsApp, and how long a reply may be", () => {
   it("says why no reply can go to a customer who said stop or is on the do-not-contact list", async () => {
     const { commentReplyLimit, replyBlockedText } = await import("@/lib/community");
     expect(replyBlockedText("suppressed")).toMatch(/do-not-contact list/);
-    // W2-4: no promise of a way to take it off the list, which the app does not have.
-    expect(replyBlockedText("suppressed")).not.toMatch(/Take it off/);
+    // A number can be taken off the list with a note of proof (PR 545), so the hint says where.
+    expect(replyBlockedText("suppressed")).toMatch(/STOP by mistake, take it off the list on Contacts/);
     expect(replyBlockedText("opted_out")).toMatch(/asked to stop/);
     expect(replyBlockedText(null)).toBeNull();
     expect(commentReplyLimit("instagram")).toBe(2200);

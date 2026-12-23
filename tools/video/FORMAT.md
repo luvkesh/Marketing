@@ -175,7 +175,7 @@ records many videos, and an owner cannot have two businesses with one name, so i
 gives the one an earlier recording made another name). A video
 that needs more (posts on the calendar, an approval waiting, a budget) adds a fixture of
 its own that calls `demo-business` first, or puts the steps in its first scene's `setup`.
-Fixtures use the app's own screens, and the e2e helpers where the AI team's work is needed; never write to the database any other way. The stack (`stack.sh`) has the platform operator `dev:operator@platform.test` and the price list's plans.
+Fixtures use the app's own screens, and the e2e helpers where the AI team's work is needed; never write to the database any other way. Before each film the recorder empties the practice platforms (ads, email, WhatsApp, websites, social), so a fixture always finds its accounts there as new; the database is kept. The stack (`stack.sh`) has the platform operator `dev:operator@platform.test` and the price list's plans.
 
 Recordings sign in through the stack's dev sign-in (`/auth/login`). A video that films the
 app's own sign-in screens says `sign_in: own`: it is recorded on the stack's second web

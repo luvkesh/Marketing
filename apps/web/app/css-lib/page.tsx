@@ -359,7 +359,7 @@ export default function CssLibrary() {
               />
               <Segmented
                 name="lib-theme"
-                legend="Segmented (one line; mos-scroll-x lets it scroll sideways when the options don't fit, and options with a hint wrap)"
+                legend="Segmented"
                 defaultValue="auto"
                 options={[
                   { value: "auto", label: "System" },

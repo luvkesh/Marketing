@@ -64,13 +64,17 @@ export function EntryFields({
       <Field id={id("topic")} label="Topic">
         <Input id={id("topic")} name="topic" required maxLength={300} defaultValue={e?.topic ?? start?.topic} />
       </Field>
-      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-        <Field id={id("date")} label="Day">
-          <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10) ?? start?.date} />
-        </Field>
-        <Field id={id("time")} label="Time" hint="The brand's time zone.">
-          <Input id={id("time")} name="time" type="time" required defaultValue={e ? e.planned_local.slice(11, 16) : "10:00"} />
-        </Field>
+      {/* Side by side only when the form itself has room: a native date or time field cuts off its
+          year or "AM" in a narrower column (a 360px phone). */}
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-3 @[24rem]:grid-cols-2">
+          <Field id={id("date")} label="Day">
+            <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10) ?? start?.date} />
+          </Field>
+          <Field id={id("time")} label="Time" hint="The brand's time zone.">
+            <Input id={id("time")} name="time" type="time" required defaultValue={e ? e.planned_local.slice(11, 16) : "10:00"} />
+          </Field>
+        </div>
       </div>
       <Field id={id("placement")} label="Channel and format">
         <Select id={id("placement")} name="placement" required defaultValue={e ? `${e.channel}/${e.format}` : ""}>

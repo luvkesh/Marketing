@@ -196,6 +196,7 @@ export function OptionTiles({ multiple = false, ...props }: ChoiceProps & { mult
 export function Segmented(props: ChoiceProps) {
   const { legend, hideLegend, options, className } = props;
   const id = useId();
+  const hinted = options.some((option) => option.hint);
   return (
     <div
       role="radiogroup"
@@ -208,13 +209,20 @@ export function Segmented(props: ChoiceProps) {
       </span>
       {/* One line: with more options than fit (5 on a 744px iPad), the pill scrolls sideways
           instead of wrapping into a two-row box. */}
-      <div className="mos-track mos-scroll-x inline-flex max-w-full items-center gap-1 rounded-[22px] p-1">
+      {/* Options with a hint beside them are too long for one line on a phone: they wrap. */}
+      <div
+        className={cn(
+          "mos-track inline-flex max-w-full items-center gap-1 rounded-[22px] p-1",
+          hinted ? "flex-wrap" : "mos-scroll-x",
+        )}
+      >
         {options.map((option, i) => (
           <label
             key={option.value}
             data-slot="segmented-option"
             className={cn(
-              "relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium text-fg-muted",
+              "relative inline-flex cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium text-fg-muted",
+              hinted ? "min-h-9 py-1.5" : "h-9 shrink-0 whitespace-nowrap",
               "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg motion-reduce:transition-none",
               "has-[:checked]:bg-surface-raised has-[:checked]:text-fg has-[:checked]:shadow-sm has-[:checked]:[box-shadow:var(--mos-liquid-shine),0_0_0_1px_color-mix(in_oklab,var(--mos-liquid-edge)_50%,transparent),0_2px_8px_rgb(0_0_0/0.12)]",
               "has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus/40",

@@ -120,7 +120,8 @@ export function AssistantDrawer({
       <SheetTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="gap-1.5" aria-keyshortcuts="Control+J Meta+J">
           <Sparkles aria-hidden="true" />
-          {label}
+          {/* A 320px phone bar has room for the icon only; the word stays as the button's name. */}
+          <span className="max-[340px]:sr-only">{label}</span>
           <Kbd aria-hidden="true" className="hidden md:inline-flex pointer-coarse:hidden!">
             {shortcut}
           </Kbd>
@@ -144,14 +145,15 @@ export function AssistantDrawer({
         }}
       >
         {/* On phones the header is two short rows (title, then icon buttons) so the chat keeps
-            the room; the description is still read out. */}
-        <SheetHeader className="gap-2 border-b border-border pb-4 max-sm:gap-1.5 max-sm:p-4 max-sm:pr-12 max-sm:pb-3">
+            the room; the description is still read out. On short screens (a phone or small
+            tablet held sideways, or with the keyboard up) it is one row, whatever the width. */}
+        <SheetHeader className="gap-2 border-b border-border pb-4 max-sm:gap-1.5 max-sm:p-4 max-sm:pr-12 max-sm:pb-3 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:gap-x-3 [@media(max-height:500px)]:gap-y-1 [@media(max-height:500px)]:py-2 [@media(max-height:500px)]:pl-4">
           <div className="flex flex-wrap items-center gap-2">
             <SheetTitle>{label}</SheetTitle>
             {demo ? <Badge tone="warning">Demo data</Badge> : null}
           </div>
-          <SheetDescription className="max-sm:sr-only">Ask about your marketing in plain words, or say what you need.</SheetDescription>
-          <div className="mt-1 flex flex-wrap gap-2 max-sm:mt-0">
+          <SheetDescription className="max-sm:sr-only [@media(max-height:500px)]:sr-only">Ask about your marketing in plain words, or say what you need.</SheetDescription>
+          <div className="mt-1 flex flex-wrap gap-2 max-sm:mt-0 [@media(max-height:500px)]:mt-0">
             <Button
               type="button"
               variant="secondary"
@@ -164,14 +166,14 @@ export function AssistantDrawer({
             >
               <Plus aria-hidden="true" />
               <span>
-                New<span className="max-sm:sr-only"> conversation</span>
+                New<span className="max-sm:sr-only [@media(max-height:500px)]:sr-only"> conversation</span>
               </span>
             </Button>
             <Button asChild variant="ghost" size="sm">
               <Link href={`${base}/ask`} onClick={() => setOpen(false)}>
                 <MessagesSquare aria-hidden="true" />
                 <span>
-                  All<span className="max-sm:sr-only"> conversations</span>
+                  All<span className="max-sm:sr-only [@media(max-height:500px)]:sr-only"> conversations</span>
                 </span>
               </Link>
             </Button>

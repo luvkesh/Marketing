@@ -83,10 +83,13 @@
   line-height: 1.4;
   color: var(--mos-text-muted);
 }
-a.mp-tile:hover,
-label.mp-tile:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--mos-shadow-md);
+/* Hover lift only for a real pointer: after a tap on a phone it stuck on the tile. */
+@media (hover: hover) and (pointer: fine) {
+  a.mp-tile:hover,
+  label.mp-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mos-shadow-md);
+  }
 }
 a.mp-tile:focus-visible {
   outline: 2px solid var(--mos-focus);

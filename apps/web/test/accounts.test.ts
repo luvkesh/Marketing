@@ -24,7 +24,7 @@ import {
   signInAgainPath,
   slotFor,
 } from "@/lib/accounts";
-import { switchTargets } from "@/components/app-shell";
+import { SWITCH_SHOWN, shownSwitchTargets, switchTargets } from "@/components/app-shell";
 import { LAST_BRANDS, LAST_BRAND_COOKIE, openingBrand, rememberBrand } from "@/lib/last-brand";
 import { SESSION_COOKIE, seal } from "@/lib/session";
 
@@ -250,6 +250,13 @@ describe("account switcher", () => {
       ["B", "b@x.in", 1],
       ["C", "b@x.in", 1],
     ]);
+  });
+
+  it("shows a few businesses and counts the rest, so Sign out stays near", () => {
+    const many = Array.from({ length: 30 }, (_, i) => i);
+    expect(shownSwitchTargets(many)).toEqual({ shown: many.slice(0, SWITCH_SHOWN), more: 30 - SWITCH_SHOWN });
+    expect(shownSwitchTargets(many.slice(0, SWITCH_SHOWN))).toEqual({ shown: many.slice(0, SWITCH_SHOWN), more: 0 });
+    expect(shownSwitchTargets([])).toEqual({ shown: [], more: 0 });
   });
 
   it("leaves out only the business as the account acting on this page", () => {

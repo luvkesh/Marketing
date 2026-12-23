@@ -266,8 +266,8 @@ chapters:
           - en: Now check it yourself. On Ads, open the Meta campaign. It is our practice campaign, badged Demo data, and still settling in. So you change nothing yet.
             hi: अब ख़ुद जाँचिए। Ads पर मेटा कैंपेन खोलिए। यह हमारा अभ्यास का कैंपेन है, जिस पर Demo data का बैज है, और यह अभी जम रहा है। इसलिए अभी आप कुछ नहीं बदलते।
             speak: { hi: "अब ख़ुद जाँचिए। ऐड्स पर मेटा कैंपेन खोलिए। यह हमारा अभ्यास का कैंपेन है, जिस पर डेमो डेटा का बैज है, और यह अभी जम रहा है। इसलिए अभी आप कुछ नहीं बदलते।" }
-          - en: Here is the yardstick you set at launch. Cost per click, at most fifteen, within seven days.
-            hi: यह रहा वह पैमाना, जो आपने लॉन्च पर तय किया था। हर क्लिक की क़ीमत, ज़्यादा से ज़्यादा पंद्रह, सात दिन के अंदर।
+          - en: Here is the yardstick you set at launch. Cost per click, at most fifteen rupees, within seven days.
+            hi: यह रहा वह पैमाना, जो आपने लॉन्च पर तय किया था। हर क्लिक की क़ीमत, ज़्यादा से ज़्यादा पंद्रह रुपये, सात दिन के अंदर।
           - en: One honest note. AutoGrow X judges a campaign on clicks and times shown. It does not see how many different people saw the ad. For that, look in your Meta ad account.
             hi: एक सच्ची बात। AutoGrow X कैंपेन को क्लिक से, और वह कितनी बार दिखा, इससे परखता है। वह यह नहीं देखता कि विज्ञापन कितने अलग-अलग लोगों ने देखा। उसके लिए अपना मेटा ऐड अकाउंट देखिए।
             speak: { hi: "एक सच्ची बात। ऑटोग्रो एक्स कैंपेन को क्लिक से, और वह कितनी बार दिखा, इससे परखता है। वह यह नहीं देखता कि विज्ञापन कितने अलग-अलग लोगों ने देखा। उसके लिए अपना मेटा ऐड अकाउंट देखिए।" }
@@ -276,9 +276,9 @@ chapters:
           - { do: zoom, target: { text: "Settling in", exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Demo data: simulated ad platform", nth: 0 }, line: 0 }
           - { do: ring, target: { css: "span:has-text('Settling in until')" }, line: 0 }
-          - { do: scroll, target: { text: "is at most 15 within 7 days", exact: false }, line: 1 }
-          - { do: zoom, target: { text: "is at most 15 within 7 days", exact: false }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "is at most 15 within 7 days", exact: false }, line: 1 }
+          - { do: scroll, target: { text: "Expected: Cost per click is at most", exact: false }, line: 1 }
+          - { do: zoom, target: { text: "Expected: Cost per click is at most", exact: false }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "Expected: Cost per click is at most", exact: false }, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { text: "Judged by", exact: true }, line: 2 }
           - { do: zoom, target: { text: "Judged by", exact: true }, scale: 1.4, line: 2 }

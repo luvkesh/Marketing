@@ -222,15 +222,15 @@ chapters:
         type: app
         caption: { en: "Decisions: what you expected, written at launch", hi: "Decisions: आपकी उम्मीद, लॉन्च के समय लिखी हुई" }
         say:
-          - en: Question two, the yardstick. At launch, you wrote down what you expected. Cost per click, at most twenty five, within seven days.
-            hi: दूसरा सवाल, पैमाना। लॉन्च के समय आपने लिखा था कि आपको क्या उम्मीद है। हर क्लिक की क़ीमत, ज़्यादा से ज़्यादा पच्चीस, सात दिन के अंदर।
+          - en: Question two, the yardstick. At launch, you wrote down what you expected. Cost per click, at most twenty five rupees, within seven days.
+            hi: दूसरा सवाल, पैमाना। लॉन्च के समय आपने लिखा था कि आपको क्या उम्मीद है। हर क्लिक की क़ीमत, ज़्यादा से ज़्यादा पच्चीस रुपये, सात दिन के अंदर।
           - en: AutoGrow X judges that from the numbers after the date shown. Not from a feeling on day two.
             hi: AutoGrow X इसे दिखाई गई तारीख़ के बाद के आँकड़ों से परखता है। दूसरे दिन के एहसास से नहीं।
             speak: { hi: "ऑटोग्रो एक्स इसे दिखाई गई तारीख़ के बाद के आँकड़ों से परखता है। दूसरे दिन के एहसास से नहीं।" }
         steps:
-          - { do: scroll, target: { text: "is at most 25 within 7 days", exact: false }, line: 0 }
-          - { do: zoom, target: { text: "is at most 25 within 7 days", exact: false }, scale: 1.4, line: 0 }
-          - { do: ring, target: { text: "is at most 25 within 7 days", exact: false }, line: 0 }
+          - { do: scroll, target: { text: "Expected: Cost per click is at most", exact: false }, line: 0 }
+          - { do: zoom, target: { text: "Expected: Cost per click is at most", exact: false }, scale: 1.4, line: 0 }
+          - { do: ring, target: { text: "Expected: Cost per click is at most", exact: false }, line: 0 }
           - { do: ring, target: { text: "Judged from the numbers after", exact: false }, line: 1 }
       - id: spend-days
         type: app

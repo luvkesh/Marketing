@@ -276,6 +276,27 @@ async def _reserved(
         await ledger.link(session, request.id, result.platform_ref)
 
 
+def sent_action(request: ActionRequest, execution: ActionExecution) -> ApprovedAction:
+    """The action an already redeemed execution sent, rebuilt only to read the platform for
+    what it made (an unknown outcome looked up before anything is asked again). Nothing is
+    sent with it: sending still needs an execution token redeemed above."""
+    if execution.action_request_id != request.id or execution.organization_id != (
+        request.organization_id
+    ):
+        raise ValueError("the execution is not this request's")
+    batch = execution.batch
+    return ApprovedAction(
+        action_request_id=request.id,
+        action_type=request.action_type,
+        payload=dict(request.payload),
+        payload_hash=request.payload_hash,
+        idempotency_key=(
+            f"{request.idempotency_key}:batch:{batch}" if batch else request.idempotency_key
+        ),
+        batch=batch,
+    )
+
+
 async def settle(
     session: AsyncSession,
     ctx: OrgContext,

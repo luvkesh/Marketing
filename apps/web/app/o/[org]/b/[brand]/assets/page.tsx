@@ -40,6 +40,7 @@ import {
   completeAssetUpload,
   generateImage,
   generateVideo,
+  markOwnUpload,
   refreshAssets,
   startAssetUpload,
 } from "./actions";
@@ -320,6 +321,7 @@ export default async function AssetLibrary({
                 refusal: assetVersionRefusal.bind(null, org, brand),
                 cancel: cancelAssetUpload.bind(null, org, brand),
                 refresh: refreshAssets.bind(null, org, brand),
+                own: markOwnUpload.bind(null, org, brand),
               }}
             />
           </Card>

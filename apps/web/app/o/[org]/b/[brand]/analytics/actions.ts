@@ -6,7 +6,6 @@ import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { creditingContext } from "@/lib/kpi-names";
 import { modelOf } from "@/lib/sales";
-import { withCalculation } from "@/lib/trends";
 
 const REALMS = ["live", "demo"] as const;
 
@@ -40,19 +39,32 @@ async function store(org: string, brand: string, form: FormData): Promise<{ id?:
   return { id: result.data.calculation_id };
 }
 
-/**
- * Stores the number and opens it, coming back to the address it was asked from (`back`, from
- * `returnSearch`): the Real/Sample switch, the period of the key numbers and any trend on
- * screen stay as they were.
- */
-export async function calculate(
+export async function calculate(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const { id, state } = await store(org, brand, form);
+  if (!id) return state ?? {};
+  redirect(`/o/${org}/b/${brand}/analytics?${viewSearch(form, { calculation: id }).toString()}`);
+}
+
+/** Stores one point of a trend as a calculation and opens it, keeping the trend in view. */
+export async function inspectPoint(
   org: string,
   brand: string,
-  back: string,
+  trend: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   const { id, state } = await store(org, brand, form);
   if (!id) return state ?? {};
-  redirect(`/o/${org}/b/${brand}/analytics?${withCalculation(back, id)}`);
+  const search = new URLSearchParams(trend);
+  search.set("calculation", id);
+  redirect(`/o/${org}/b/${brand}/analytics?${search.toString()}`);
+}
+
+/** The Results view the form came from (`sample`, `days`), kept on the page it opens next. */
+function viewSearch(form: FormData, extra: Record<string, string>): URLSearchParams {
+  const search = new URLSearchParams(extra);
+  if (form.get("sample") === "1") search.set("sample", "1");
+  const days = form.get("days");
+  if (typeof days === "string" && /^\d{1,3}$/.test(days)) search.set("days", days);
+  return search;
 }

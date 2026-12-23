@@ -36,9 +36,11 @@ export const TIME_PASSED = "Time passed";
 /** The same in a chip's accessible name and tooltip. */
 export const TIME_PASSED_WORDS = "its time has passed";
 
-/** A planned entry whose time passed without it going further: shown as missed. */
-export const isOverdue = (e: { status: string; planned_local: string }, now: string): boolean =>
-  e.status === "planned" && hasPassed(e.planned_local, now);
+/** A planned entry whose time passed without it going further: shown as missed. An entry
+ * with a post (scheduled, posted, waiting for a person: `mark`, from lib/publishing postMarks)
+ * did go further, so its time passing is not a miss: the post's own mark says how it went. */
+export const isOverdue = (e: { status: string; planned_local: string }, now: string, mark?: unknown): boolean =>
+  !mark && e.status === "planned" && hasPassed(e.planned_local, now);
 
 /** The sentence a success message adds when the time chosen has already passed; else "". */
 export function pastNote(e: { status: string; planned_local: string; timezone: string }, now: Date = new Date()): string {

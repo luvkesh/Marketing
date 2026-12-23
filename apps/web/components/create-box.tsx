@@ -1,5 +1,6 @@
 "use client";
 
+import { goalsLink } from "@/lib/kept-words";
 import { Button, Disclosure, Field, InlineAlert, Input, OptionTiles, Segmented, Select } from "@mos/ui";
 import { Film, Link2, X } from "lucide-react";
 import Image from "next/image";
@@ -100,6 +101,7 @@ const VIDEO_SHAPES = [
  * effort, with what it costs in credits and what to expect. Files are uploaded to the media
  * library and checked first, then the AI team makes it.
  */
+
 export function CreateBox({
   actions,
   models,
@@ -112,7 +114,10 @@ export function CreateBox({
   initialWords = "",
   inspirationId,
   inspirationTitle,
+  goalsHref,
 }: {
+  /** Where goals are set, for a business that has none yet. */
+  goalsHref?: string;
   actions: Actions;
   models: MediaModel[];
   channels: { value: string; label: string; group: string }[];
@@ -560,7 +565,16 @@ export function CreateBox({
       {make === "post" ? (
         goals.length === 0 ? (
           <InlineAlert tone="info" title="Set a goal first">
-            Every post works toward one of your goals.
+            Every post works toward one of your goals.{" "}
+            {goalsHref ? (
+              <Link
+                className="text-accent hover:underline"
+                href={goalsLink(goalsHref, words)}
+              >
+                Set your first goal
+              </Link>
+            ) : null}
+            {goalsHref ? ", and what you typed here is kept for when you come back." : null}
           </InlineAlert>
         ) : (
           <Disclosure label="Where and when" openLabel="Hide where and when" keepMounted>

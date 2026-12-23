@@ -8,8 +8,8 @@ turned into Temporal calls:
   run under the same id is joined, a finished one is left alone), so every approval expires
   at its deadline;
 - ``governance.approval.decided`` signals that run to read the decision now, and the
-  paid campaign launch or decision that waits on it (``waits_on_approval``). A run that is
-  not there is fine: the decision is in Postgres, which is what the workflow reads;
+  ``Publish`` run of a publication, or the paid campaign launch or decision, waiting on it.
+  A run that is not there is fine: the decision is in Postgres, which is what the workflow reads;
 - ``integration.connected`` starts the account's scheduled syncs (``AccountSync``), or tells
   the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
   it to plan again, so it stops or pauses syncing at once;
@@ -1087,8 +1087,8 @@ class Relay:
 
 def waiting_on_approval(event: OutboxEvent) -> tuple[str, str] | None:
     """The workflow (its id and signal) that waits on a decided approval's request, so an
-    approved or withdrawn reply, broadcast, paid campaign launch or ad decision is read at
-    once rather than at its next poll. None for a request no workflow here polls for; that
+    approved or withdrawn reply, broadcast, post, paid campaign launch or ad decision is read
+    at once rather than at its next poll. None for a request no workflow here polls for; that
     workflow reads Postgres anyway."""
     data = event.data or {}
     action = data.get("action_type")
@@ -1096,6 +1096,11 @@ def waiting_on_approval(event: OutboxEvent) -> tuple[str, str] | None:
     refs = data.get("refs")
     if isinstance(refs, dict):
         try:
+            if action == "content.publish" and "publication_id" in refs:
+                # The publication waiting on it reads the decision now, not at its next poll.
+                publication = UUID(str(refs["publication_id"]))
+                publish = PublishRequest(org_id=org, publication_id=publication)
+                return publish.workflow_id, PUBLICATION_CHANGED
             if action in ("community.reply", "whatsapp.reply") and "reply_id" in refs:
                 reply = ReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
                 return reply.workflow_id, REPLY_CHANGED

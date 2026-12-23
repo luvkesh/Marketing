@@ -16,7 +16,7 @@ import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
 import { requestExcerpt, waitingTile } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts, waitingNote } from "@/lib/home";
+import { coverage, decisionNote, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts, waitingNote } from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
 import { changesInReview } from "@/lib/site-reviews";
 import { changeKindLabel, reviewsWaiting } from "@/lib/sites";
@@ -30,7 +30,7 @@ import { can, rightsIn } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
-import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
+import { handPostsWaiting, planningWaiting, STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -163,7 +163,7 @@ export default async function BrandHome({
   const studio = <S extends "in_review" | "in_qa">(status: S) => ({
     params: { ...path.params, query: { status, limit: STUDIO_WAITING_LIMIT } },
   });
-  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations, inReview] = await Promise.all([
+  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations, inReview, decisions] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -176,9 +176,10 @@ export default async function BrandHome({
       .catch(() => null),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests", {
-        params: { ...path.params, query: { limit: 20 } },
+        // The AI's own requests, filtered on the server: people's requests never push them out (r1-N1).
+        params: { ...path.params, query: { requester_type: "agent", limit: RECENT_SHOWN } },
       })
-      .then((r) => (r.data ? r.data.filter((a) => a.requester_type === "agent").slice(0, RECENT_SHOWN) : null))
+      .then((r) => r.data ?? null)
       .catch(() => null),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents", { params: { ...path.params, query: { days: 7 } } })
@@ -212,6 +213,11 @@ export default async function BrandHome({
       .catch(() => null),
     // Website changes waiting for review are decided on their own page, not in Approvals.
     changesInReview(client, org, brand),
+    // Strategies and month plans that wait for a person's yes (who may decide is the API's).
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", path)
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
   const lastRead = siteReads[0] ?? null;
   const site = scanState(lastRead, scan);
@@ -235,7 +241,14 @@ export default async function BrandHome({
     profileRead && objectives && competitors && adAccounts && accounts
       ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }))
       : null;
-  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
+  const studioDrafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
+  const drafts = studioDrafts
+    ? [
+        ...studioDrafts,
+        ...planningWaiting(decisions, base),
+        ...(me ? handPostsWaiting(publications, rightsIn(me, org), base) : []),
+      ]
+    : null;
   // A request of one's own waits for someone else, unless one may approve it oneself (ADR-030).
   const tile = waiting && me ? waitingTile(waiting, can(rightsIn(me, org), "approvals.decide"), me.id) : null;
   const reviews = reviewsWaiting(inReview ?? [], me ? rightsIn(me, org) : new Set<string>(), me?.id ?? null);
@@ -300,7 +313,7 @@ export default async function BrandHome({
     <>
       <PageHeader
         title="Home"
-        description={setup ? setupSummary(setup) : "Here's what needs you today, and how your marketing is doing."}
+        description={setup ? setupSummary(setup, (recent?.length ?? 0) > 0) : "Here's what needs you today, and how your marketing is doing."}
       />
       <div className="flex flex-col gap-6">
         {pauses?.global_pause ? (
@@ -408,7 +421,7 @@ export default async function BrandHome({
                   {moreDrafts > 0 ? (
                     <li>
                       <Link className="text-accent hover:underline" href={`${base}/approvals`}>
-                        {`${moreDrafts} more Studio ${moreDrafts === 1 ? "draft" : "drafts"} waiting for your review`}
+                        {`${moreDrafts} more waiting for you`}
                       </Link>
                     </li>
                   ) : null}
@@ -718,13 +731,13 @@ export default async function BrandHome({
                 {recent === null ? (
                   <p className="text-sm text-fg-muted">The AI&apos;s recent requests could not be read just now.</p>
                 ) : recent.length === 0 ? (
-                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title="Your AI team hasn't asked to do anything yet">
+                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title={runs > 0 ? "Your AI team hasn't asked to post, send or spend yet" : "Your AI team hasn't asked to do anything yet"}>
                     When it wants to post, reply, send or change ads, you see it here with what your controls decided.
                   </EmptyState>
                 ) : (
                   <ul className="flex flex-col divide-y divide-border text-sm">
                     {recent.map((r) => {
-                      const decided = decisionOf(r.decision);
+                      const decided = decisionOf(r.decision, r.reasons);
                       return (
                         <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
                           <div className="min-w-0">
@@ -733,8 +746,8 @@ export default async function BrandHome({
                               {requesterLabel(r.requester_type, r.requester_ref)}
                               {r.channel ? ` · ${r.channel}` : ""} · {when(r.created_at)}
                             </p>
-                            {r.decision === "deny" && r.reasons[0] ? (
-                              <p className="text-[13px] text-fg-muted">{r.reasons[0].message}</p>
+                            {r.decision === "deny" && decisionNote(r.reasons) ? (
+                              <p className="text-[13px] text-fg-muted">{decisionNote(r.reasons)}</p>
                             ) : null}
                           </div>
                           <Badge tone={decided.tone}>{decided.label}</Badge>

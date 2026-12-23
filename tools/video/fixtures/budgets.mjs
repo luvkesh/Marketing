@@ -84,7 +84,7 @@ async function approvedPost(page, writer, base, text) {
   // Today's Studio leads with the AI's creation box: writing by hand sits under "Your briefs".
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short drive away");
+  await writer.getByLabel("Key messages").fill("Hill stations are a short drive away");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await writer.getByRole("button", { name: "Send for review" }).click();

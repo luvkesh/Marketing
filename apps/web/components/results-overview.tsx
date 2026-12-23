@@ -10,6 +10,7 @@ import { WINDOWS, windowOf } from "@/lib/commercial";
 import { plainReason } from "@/lib/comparisons";
 import { dropHref } from "@/lib/drops";
 import { kpiName } from "@/lib/kpi-names";
+import { overviewEmpty, partialCoverage } from "@/lib/results";
 import { realmOf } from "@/lib/sales";
 
 /**
@@ -31,9 +32,13 @@ export async function ResultsOverview({
   const base = `/o/${org}/b/${brand}/analytics`;
   const client = await api(base);
   const params = { params: { path: { org_id: org, brand_id: brand }, query: { days, realm } } };
-  const [found, drops] = await Promise.all([
+  const [found, drops, sources] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/overview", params).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/drops", params).then((r) => data(r, base)),
+    // Only to word the empty state by what is really connected.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data ?? []),
   ]);
   const dropped = new Set(drops.drops.map((d) => d.kpi));
   const fixOf = (kpi: string) => dropHref(org, brand, kpi, { days, demo: realm === "demo" });
@@ -51,6 +56,7 @@ export async function ResultsOverview({
     return `${base}?${q.toString()}#trend-heading`;
   };
   const [first, ...rest] = found.items;
+  const empty = overviewEmpty(realm, sources);
   return (
     <section aria-labelledby="overview-heading" className="mb-10 flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -89,9 +95,23 @@ export async function ResultsOverview({
       <KpiDrops org={org} brand={brand} found={drops} />
       {!first ? (
         // The empty state is its own tile: no figure tile around it (no box inside a box).
-        <EmptyState title="No numbers to compare yet">
-          Connect an account or upload readings, and your key numbers show here. Set a goal to choose which numbers
-          come first.
+        <EmptyState title={empty.title}>
+          <span className="flex flex-col gap-2">
+            <span>{empty.body}</span>
+            {empty.next === "sample" ? (
+              <Link className="text-accent hover:underline" href={here({ demo: true })}>
+                See the sample numbers <span aria-hidden="true">›</span>
+              </Link>
+            ) : empty.next === "real" ? (
+              <Link className="text-accent hover:underline" href={here({ demo: false })}>
+                See the real numbers <span aria-hidden="true">›</span>
+              </Link>
+            ) : (
+              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/integrations`}>
+                Connected accounts <span aria-hidden="true">›</span>
+              </Link>
+            )}
+          </span>
         </EmptyState>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="overview">
@@ -110,6 +130,11 @@ export async function ResultsOverview({
                 </div>
                 <FigureValue v={i.now} />
                 {i.now.status !== "ok" ? <span className="text-[13px] text-fg-muted">{plainReason(i.now.reason)}</span> : null}
+                {partialCoverage(found.days, i.days_with_data) ? (
+                  <span className="text-[13px] text-fg-muted" data-testid={`partial-${i.kpi}`}>
+                    {partialCoverage(found.days, i.days_with_data)}
+                  </span>
+                ) : null}
                 <WasLine c={i} days={days} />
                 <PairBars now={i.now} before={i.before} label={`Last ${days} days against the ${days} days before`} />
                 <KindNote v={i.now} />

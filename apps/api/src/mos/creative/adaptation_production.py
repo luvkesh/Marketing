@@ -31,7 +31,7 @@ from mos.agents.models import AgentExecution
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import adaptations, claims, formats, licences, qa, qa_team
+from mos.creative import adaptations, checks, claims, formats, licences, qa, qa_team
 from mos.creative.models import (
     MAX_PRODUCTION_CYCLES,
     MAX_PRODUCTION_TARGETS,
@@ -148,9 +148,10 @@ async def _check_target(
     for s in await licences.shown(session, brand_id, list(target.asset_version_ids), on):
         if s.state in _UNLICENSED:
             rule = {
-                "missing": "No licence recorded for the asset",
-                "expired": f"Licence expired before the day it goes out ({s.expires_on})",
-                "not_started": f"Licence not started by the day it goes out ({s.starts_on})",
+                "missing": checks.NO_RIGHT,
+                "expired": f"The right to use it ends before the day it goes out ({s.expires_on})",
+                "not_started": f"The right to use it starts after the day it goes out "
+                f"({s.starts_on})",
             }[s.state]
             found.append(
                 {"target": where, "field": f"asset_version_ids[{s.position}]", "rule": rule}

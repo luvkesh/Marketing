@@ -335,10 +335,22 @@ export function toPart(d: PartDraft): {
   };
 }
 
+/** A series' posts as they stand: cancelled ones are not counted as posts ("7 posts, 1
+ * cancelled"). Without its posts, the number it was planned with. */
+export function postsLabel(s: Pick<Series, "post_count"> & { posts?: Series["posts"] }): string {
+  const n = (k: number) => (k === 1 ? "1 post" : `${k} posts`);
+  if (!s.posts) return n(s.post_count);
+  const cancelled = s.posts.filter((p) => p.status === "cancelled").length;
+  const live = s.posts.length - cancelled;
+  if (!cancelled) return n(live);
+  if (!live) return cancelled === 1 ? "its post cancelled" : `all ${cancelled} posts cancelled`;
+  return `${n(live)}, ${cancelled} cancelled`;
+}
+
 /** How a saved series' days read: "Fridays, 8 posts" or "3 hours before each of 10 events". */
 export function scheduleLabel(s: Series): string {
   const sch = s.schedule as Record<string, unknown>;
-  const posts = s.post_count === 1 ? "1 post" : `${s.post_count} posts`;
+  const posts = postsLabel(s);
   if (s.schedule_kind === "weekly") {
     const days = ((sch.weekdays as number[] | undefined) ?? []).map((d) => `${WEEKDAYS[d]}s`);
     const every = Number(sch.every_weeks ?? 1);
@@ -366,8 +378,9 @@ export function seriesLine(s: Series): string {
 }
 
 /** A wall-clock time from the API ("2027-03-28T15:30:00") as "Sun 28 Mar, 15:30": the 24-hour
- * clock, as the Calendar shows the same posts. */
-export function wallClock(local: string): string {
+ * clock, as the Calendar shows the same posts. With `thisYear`, a time in another year says
+ * its year ("Sat, 25 Dec 2027, 12:00"). */
+export function wallClock(local: string, thisYear?: number): string {
   const [day, time = "00:00"] = local.split("T");
   const date = new Date(`${day}T00:00:00Z`);
   const [h, m] = time.split(":").map(Number);
@@ -377,5 +390,6 @@ export function wallClock(local: string): string {
     day: "numeric",
     month: "short",
   });
-  return `${when}, ${pad(h ?? 0)}:${pad(m ?? 0)}`;
+  const year = thisYear !== undefined && date.getUTCFullYear() !== thisYear ? ` ${date.getUTCFullYear()}` : "";
+  return `${when}${year}, ${pad(h ?? 0)}:${pad(m ?? 0)}`;
 }

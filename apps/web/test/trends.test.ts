@@ -4,11 +4,7 @@ import {
   axisLabel,
   chartHeight,
   END_LABEL_ROOM,
-  keptParams,
   partialNote,
-  returnSearch,
-  TREND_FIELDS,
-  withCalculation,
   bucketLabel,
   describePoint,
   layout,
@@ -58,39 +54,6 @@ describe("trend filters", () => {
       channel: null,
     });
     expect(trendSearch(q!)).toBe("trend=ctr&by=week&from=2026-11-01&to=2026-11-30&data=demo&channel=meta");
-  });
-});
-
-describe("the address the Results forms keep", () => {
-  const query = {
-    sample: "1",
-    days: "7",
-    calculation: "c1",
-    trend: "impressions",
-    by: "week",
-    from: "2026-11-01",
-    to: "2026-11-30",
-    data: "demo",
-  };
-
-  it("sends the switch, the period and the open number along with the trend form", () => {
-    expect(keptParams(query, TREND_FIELDS)).toEqual([
-      ["sample", "1"],
-      ["days", "7"],
-      ["calculation", "c1"],
-    ]);
-    expect(keptParams({ tag: ["a", "b"], gone: undefined }, [])).toEqual([
-      ["tag", "a"],
-      ["tag", "b"],
-    ]);
-  });
-
-  it("comes back after Calculate with sample, days and the trend, and the new calculation only", () => {
-    const back = returnSearch(query, trendQuery(query, window));
-    expect(back).toBe("sample=1&days=7&trend=impressions&by=week&from=2026-11-01&to=2026-11-30&data=demo");
-    expect(withCalculation(back, "c2")).toBe(`${back}&calculation=c2`);
-    expect(returnSearch({ sample: "1", days: "30", calculation: "c1" }, null)).toBe("sample=1&days=30");
-    expect(withCalculation("", "c3")).toBe("calculation=c3");
   });
 });
 

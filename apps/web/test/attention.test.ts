@@ -30,6 +30,9 @@ describe("attentionItems", () => {
       "/o/1/b/2/studio/publishing",
       "/o/1/b/2/integrations",
     ]);
+    // Tags in sentence case, the Publishing page's own words (t4-10).
+    expect(items.map((i) => i.label)).toEqual(["Held", "Failed", "To post by hand", "Sign-in expired"]);
+    expect(attentionItems([{ status: "unknown" }], [], "/b")[0]?.label).toBe("Outcome unknown");
   });
 
   it("leaves out a failure that was scheduled again on the same account", () => {
@@ -85,14 +88,14 @@ describe("attentionItems", () => {
     expect(items.slice(0, 2)).toEqual([
       {
         key: "stop-s1",
-        label: "budget spent",
+        label: "Budget spent",
         text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). 2 campaigns paused, 1 could not be. They stay paused until you raise the budget and then resume each one.",
         href: "/b/budgets/b1",
         tone: "danger",
       },
       {
         key: "stop-s2",
-        label: "budget spent",
+        label: "Budget spent",
         text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). Its campaigns are being paused. They stay paused until you raise the budget and then resume each one.",
         href: "/b/budgets/b1",
         tone: "danger",

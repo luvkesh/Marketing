@@ -90,6 +90,9 @@ const CONTENT_LABEL: Record<string, string> = {
   category: "Category",
   platform: "Platform",
   display_name: "Account name",
+  format: "Format",
+  structured_data: "Data for search engines",
+  llms_txt: "Page list for AI search (llms.txt)",
   realm: "Live or demo",
   spend: "Spend",
   posts: "Posts",
@@ -144,6 +147,31 @@ function spendText(value: Record<string, unknown>): string | null {
   return `At most ${formatMinor(total, currency)}${period}`;
 }
 
+/** "simulated_facebook" → "Facebook (simulated account)"; otherwise the channel's own name. */
+export function platformWords(platform: string): string {
+  const simulated = /^simulated_(.+)$/.exec(platform);
+  return simulated ? `${channelName(simulated[1]!)} (simulated account)` : channelName(platform);
+}
+
+/** Text as a person reads it: HTML tags dropped, blank lines kept to one. */
+function plainText(value: string): string {
+  if (!/<\/?[a-z][^>]*>/i.test(value)) return value;
+  return value
+    .replace(/<(br|\/p|\/li|\/h\d)\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n")
+    .trim();
+}
+
+/** Keys whose list is pictures: counted, never printed as records. */
+const PICTURE_KEYS = new Set(["media", "images", "asset_version_ids"]);
+
+/** Keys that are machine data for search engines or crawlers, kept under the request's details. */
+export const TECHNICAL_KEYS = new Set(["structured_data", "json_ld", "llms_txt"]);
+
 function contentValue(key: string, value: unknown): string {
   if (key === "platform" && typeof value === "string") return platformName(value);
   if (key === "category" && typeof value === "string") return CATEGORY_WORDS[value] ?? value;
@@ -166,24 +194,58 @@ function contentValue(key: string, value: unknown): string {
     const text = spendText(value as Record<string, unknown>);
     if (text) return text;
   }
-  if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  if (Array.isArray(value) && value.every((v) => typeof v === "string" || typeof v === "number")) return value.join(", ");
+  if (typeof value === "string") {
+    if (key === "format") return words(value);
+    return plainText(value);
+  }
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) {
+    if (PICTURE_KEYS.has(key)) {
+      return value.length === 0 ? "No pictures" : value.length === 1 ? "1 picture" : `${value.length} pictures`;
+    }
+    if (value.length === 0) return "None";
+    if (value.every((v) => typeof v === "string" || typeof v === "number")) return value.join(", ");
+    return `${value.length} ${value.length === 1 ? "item" : "items"}`;
+  }
+  if (value === null || value === undefined) return "None";
   return JSON.stringify(value, null, 2);
 }
 
 /** Keys shown under "Details" for support, not as content to read (a time zone, a realm). */
 const DETAIL_KEYS: ReadonlySet<string> = new Set(["realm", "data_realm"]);
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Groups of fields opened into their own fields (a post's copy, a page's fields). */
+const GROUP_KEYS = new Set(["copy", "fields", "content"]);
+
 /**
- * The content to approve as label/value pairs, in plain names: text as written, lists joined,
- * codes in words, anything unknown as JSON. References (ids, fingerprints) are left out here:
- * `referenceEntries` lists them for support.
+ * The content to approve as label/value pairs, in plain names: text as written (HTML tags
+ * dropped), lists joined, pictures counted, and a group of fields (a post's copy, a page's
+ * fields) opened into its own fields, codes in words. References (ids, fingerprints) and machine data for
+ * search engines are left out here: `referenceEntries` and `technicalEntries` list them.
  */
 export function contentEntries(payload: Record<string, unknown>): [string, string][] {
   return Object.entries(payload)
-    .filter(([key]) => !isReferenceKey(key) && !DETAIL_KEYS.has(key))
-    .map(([key, value]) => [contentLabel(key), contentValue(key, value)]);
+    .filter(([key]) => !isReferenceKey(key) && !TECHNICAL_KEYS.has(key) && !DETAIL_KEYS.has(key))
+    .flatMap(([key, value]): [string, string][] =>
+      GROUP_KEYS.has(key) && isPlainObject(value) ? contentEntries(value) : [[contentLabel(key), contentValue(key, value)]],
+    );
+}
+
+/** Machine data a request carries (data for search engines, crawler files), for its details. */
+export function technicalEntries(...parts: Record<string, unknown>[]): [string, string][] {
+  const out: [string, string][] = [];
+  const walk = (part: Record<string, unknown>) => {
+    for (const [key, value] of Object.entries(part)) {
+      if (TECHNICAL_KEYS.has(key)) out.push([contentLabel(key), value === false ? "Not included" : "Included"]);
+      else if (GROUP_KEYS.has(key) && isPlainObject(value)) walk(value);
+    }
+  };
+  parts.forEach(walk);
+  return out;
 }
 
 /** Whether a request is about demo (simulated) data: its realm, or a simulated account. */
@@ -242,11 +304,23 @@ export function commentLabel(a: Parameters<typeof withdrawn>[0]): string {
 
 /** The references a request carries, for the details a support person may ask for. */
 export function referenceEntries(...parts: Record<string, unknown>[]): [string, string][] {
-  return parts.flatMap((part) =>
-    Object.entries(part)
-      .filter(([key]) => isReferenceKey(key))
-      .map(([key, value]): [string, string] => [referenceLabel(key), contentValue(key, value)]),
-  );
+  const seen = new Set<string>();
+  return parts
+    .flatMap((part) =>
+      Object.entries(part)
+        .filter(([key]) => isReferenceKey(key))
+        .map(([key, value]): [string, string] => [
+          referenceLabel(key),
+          typeof value === "string" ? value : Array.isArray(value) ? value.join(", ") : JSON.stringify(value),
+        ]),
+    )
+    .filter(([label, value]) => {
+      // The same record named in the content and in the target is listed once.
+      const k = `${label}|${value}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
 }
 
 /** Why a request waits, in plain words, from the gateway's reason code (mos.governance.gateway). */
@@ -257,6 +331,8 @@ export function reasonText(reason: { code: string; message: string }): string {
       return "Your autonomy setting asks a person to approve this before it goes ahead.";
     case "prepare_only":
       return "Your autonomy setting lets the AI only prepare this. A person starts it.";
+    case "advisory_only":
+      return "Your autonomy setting lets the AI only suggest this. A person decides what to do with it.";
     case "level_too_low":
       return "Your autonomy setting does not let the AI do this alone.";
     case "not_routine":
@@ -443,7 +519,7 @@ export function outcomeText(
     case "done_unverified":
       return { text: `Sent${at}, but not confirmed yet. It counts as done only once it is confirmed.`, tone: "warning" };
     case "failed":
-      return { text: `It did not go through${at}${outcome.detail ? `: ${outcome.detail}` : "."}`, tone: "danger" };
+      return { text: `It did not go through${at}${outcome.detail ? `: ${failureWords(outcome.detail)}.` : "."}`, tone: "danger" };
     default:
       return { text: `No answer came back${at}, so the result is not known yet. It is being checked.`, tone: "warning" };
   }
@@ -520,31 +596,212 @@ type WaitingRequest = {
   action_request: { requester_type: string; requester_ref: string; action_type: string; payload: Record<string, unknown> };
 };
 
+/** What Home's "Waiting for you" tile counts besides the gateway's requests. */
+export interface WaitingExtras {
+  /** Studio and planning work from the API (each says whether this person may decide it). */
+  decisions?: readonly WaitingDecision[];
+  /** Posts that wait for this person to post by hand (only for people who may post). */
+  handPosts?: number;
+}
+
 /**
  * Home's approvals tile. Someone who may decide sees what waits for their own yes (not their
  * own requests, unless nobody else can approve them), and how many wait for someone else.
- * Someone who may not decide sees what the team waits on, not "waiting for you".
+ * Studio briefs and versions, strategies and month plans this person may decide, and posts
+ * waiting for them to post by hand, count too, so "All clear" means nothing waits. Someone
+ * who may not decide requests, with nothing else waiting for them, sees what the team waits
+ * on, not "waiting for you".
  */
 export function waitingTile<T extends WaitingRequest>(
   waiting: readonly T[],
   canDecide: boolean,
   meId: string | null,
-): { label: string; shown: T[]; others: number; note: string } {
-  if (!canDecide) {
+  extras: WaitingExtras = {},
+): {
+  label: string;
+  shown: T[];
+  others: number;
+  note: string;
+  decisions: WaitingDecision[];
+  handPosts: number;
+  team: number;
+  total: number;
+} {
+  const own = decisionsFor(extras.decisions ?? []);
+  const handPosts = extras.handPosts ?? 0;
+  const more = own.mine.length + handPosts;
+  if (!canDecide && more === 0) {
     return {
       label: "Waiting for approval",
       shown: [...waiting],
-      others: 0,
+      others: own.others,
       note: `${waiting.length === 1 ? "request waits" : "requests wait"} for an approver`,
+      decisions: [],
+      handPosts: 0,
+      team: 0,
+      total: waiting.length,
     };
   }
-  const shown = waiting.filter(
-    (a) => meId === null || !ownRequest(a.action_request, meId) || a.you_may_self_approve === true,
-  );
+  const shown = canDecide
+    ? waiting.filter((a) => meId === null || !ownRequest(a.action_request, meId) || a.you_may_self_approve === true)
+    : [];
+  const total = shown.length + more;
+  const onlyRequests = more === 0;
   return {
     label: "Waiting for you",
     shown,
-    others: waiting.length - shown.length,
-    note: `${shown.length === 1 ? "approval waits" : "approvals wait"} for your yes`,
+    others: (canDecide ? waiting.length - shown.length : 0) + own.others,
+    note: onlyRequests
+      ? `${shown.length === 1 ? "approval waits" : "approvals wait"} for your yes`
+      : `${total === 1 ? "thing waits" : "things wait"} for you`,
+    decisions: own.mine,
+    handPosts,
+    team: canDecide ? 0 : waiting.length,
+    total,
   };
+}
+
+/** Studio and planning work that waits for a person's decision (outside the Action Gateway). */
+export type WaitingDecision = components["schemas"]["WaitingDecisionOut"];
+
+const DECISION_KIND: Record<WaitingDecision["kind"], string> = {
+  brief: "Brief",
+  master_content: "Main version",
+  channel_adaptation: "Channel version",
+  strategy: "Strategy",
+  month_kit: "Month plan",
+};
+
+/** "Brief", "Main version 2", "Channel version for Instagram post", "Month plan". */
+export function decisionKind(w: WaitingDecision): string {
+  const kind = DECISION_KIND[w.kind];
+  if (w.kind === "channel_adaptation" && w.channel) {
+    return `${kind} for ${platformWords(w.channel)}${w.format ? ` ${words(w.format).toLowerCase()}` : ""}`;
+  }
+  if ((w.kind === "master_content" || w.kind === "strategy") && w.version && w.version > 1) return `${kind} ${w.version}`;
+  return kind;
+}
+
+/** What it is about: the topic, headline or title; a month plan's month ("March 2027"). */
+export function decisionTitle(w: WaitingDecision): string {
+  if (w.kind === "month_kit" && w.month) {
+    return new Date(`${w.month}T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+  }
+  return w.title;
+}
+
+/** Where it is decided. */
+export function decisionHref(w: WaitingDecision, base: string): string {
+  switch (w.kind) {
+    case "brief":
+      return `${base}/studio/briefs/${w.id}`;
+    case "master_content":
+      return `${base}/studio/content/${w.id}`;
+    case "channel_adaptation":
+      return `${base}/studio/adaptations/${w.id}`;
+    case "strategy":
+      return `${base}/strategy#strategy-${w.id}`;
+    default:
+      return `${base}/calendar/month-plan/${w.id}`;
+  }
+}
+
+/**
+ * The work this person may decide now: never their own, except a one-person team's (ADR-030,
+ * which the API decides), and only with the right to decide it. Their own work that waits for
+ * someone else is counted apart.
+ */
+export function decisionsFor(rows: readonly WaitingDecision[]): { mine: WaitingDecision[]; others: number } {
+  return {
+    mine: rows.filter((w) => w.you_may_decide),
+    others: rows.filter((w) => w.yours && !w.you_may_decide).length,
+  };
+}
+
+/** Home's "Waiting for you" tile, the top bar and Approvals count both kinds together. */
+export function waitingCount(requests: number, decisions: number, handPosts = 0): number {
+  return requests + decisions + handPosts;
+}
+
+/** An account as the integrations list names it. */
+type AccountName = { id: string; display_name: string; platform: string };
+/** A publication as the publishing list gives it. */
+type PublicationWhen = { id: string; scheduled_at: string; status: string; published_at?: string | null };
+
+/**
+ * Where and when a publishing request goes out, in words: the account's own name in place
+ * of its reference, and the planned time, so two requests for the same post can be told apart.
+ */
+export function requestPlace(
+  target: Record<string, unknown>,
+  accounts: readonly AccountName[],
+  publications: readonly PublicationWhen[],
+  when: (iso: string) => string,
+): [string, string][] {
+  const out: [string, string][] = [];
+  const accountId = target.integration_account_id;
+  const account = typeof accountId === "string" ? accounts.find((a) => a.id === accountId) : undefined;
+  if (account) out.push(["Account", `${account.display_name} (${platformWords(account.platform)})`]);
+  const publicationId = target.publication_id;
+  const publication = typeof publicationId === "string" ? publications.find((p) => p.id === publicationId) : undefined;
+  // The time this request was asked for (r2-N2); the post's own time when it moved since. An
+  // older request that does not name its time shows the post's time as "Now goes out".
+  const askedFor = typeof target.scheduled_at === "string" ? target.scheduled_at : null;
+  if (askedFor) out.push(["Goes out", when(askedFor)]);
+  if (publication && (!askedFor || Date.parse(askedFor) !== Date.parse(publication.scheduled_at))) {
+    out.push(["Now goes out", when(publication.scheduled_at)]);
+  }
+  if (target.resend === RESEND_LOST) out.push(["Why it is asked again", RESEND_WORDS]);
+  return out;
+}
+
+/** A publish request asked again after a lost answer that the account's read did not find
+ * (mos.publishing.engine.RESEND_LOST). */
+const RESEND_LOST = "lost_answer_not_found";
+const RESEND_WORDS =
+  "This is a resend. The first try's answer was lost; we checked the account and the post is not there, so it is asked again before it is sent.";
+
+/** The keys that `requestPlace` puts in words, left out of the target's content (platform too, which the account names). */
+export function withoutPlace(target: Record<string, unknown>, placed: boolean): Record<string, unknown> {
+  const said = new Set(["scheduled_at", "resend", ...(placed ? ["platform"] : [])]);
+  return Object.fromEntries(Object.entries(target).filter(([key]) => !said.has(key)));
+}
+
+/** Publication states that mean the post is out. */
+const OUT = new Set(["published", "posted_by_person"]);
+
+/**
+ * What became of an approved request, seen with its publication: an attempt whose answer was
+ * lost (or that failed) is said to have been followed by a later try that went out, once the
+ * publication is out, rather than "being checked" for ever.
+ */
+export function outcomeWithPublication(
+  outcome: Outcome,
+  target: Record<string, unknown>,
+  publications: readonly PublicationWhen[],
+  when: (iso: string) => string,
+): { label: string; text: string; tone: Tone } {
+  const id = target.publication_id;
+  const publication = typeof id === "string" ? publications.find((p) => p.id === id) : undefined;
+  if (publication && OUT.has(publication.status) && (outcome.state === "unknown" || outcome.state === "failed")) {
+    const at = publication.published_at ? ` on ${when(publication.published_at)}` : "";
+    return {
+      label: "Went out later",
+      text:
+        outcome.state === "unknown"
+          ? `No answer came back for this try. The post went out${at}, so nothing more is needed.`
+          : `This try did not go through. The post went out on a later try${at}.`,
+      tone: "success",
+    };
+  }
+  const plain = outcomeText(outcome, when);
+  return { label: OUTCOME_LABEL[outcome.state], ...plain };
+}
+
+/** A platform's refusal in words: a simulated account's test refusal is said as such. */
+export function failureWords(detail: string): string {
+  if (/^simulated\b/i.test(detail.trim())) {
+    return "the simulated account turned it down on purpose, to show what happens when a platform refuses a post";
+  }
+  return `the platform answered “${detail.trim()}”`;
 }

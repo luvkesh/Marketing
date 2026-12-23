@@ -68,7 +68,7 @@ export async function fixture(ctx) {
   await consent.getByLabel("They", { exact: true }).selectOption("opted_in");
   await consent.getByLabel("How", { exact: true }).selectOption("form");
   await consent.getByLabel("How we know", { exact: true }).fill("WhatsApp updates box, Goa family trip form");
-  await consent.getByLabel("Notice they saw (for an opt-in)").fill(NOTICE);
+  await consent.getByLabel("Notice they saw").fill(NOTICE);
   await consent.getByRole("button", { name: "Record" }).click();
   await consent.getByText("Recorded that they agreed.").waitFor();
 

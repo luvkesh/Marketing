@@ -59,7 +59,6 @@ async def best_times(
                 Publication.external_id.is_not(None),
                 Publication.published_at.is_not(None),
                 Publication.published_at >= since,
-                Publication.published_at <= until,
                 Publication.channel.in_(CHANNELS),
                 IntegrationAccount.data_source_id.is_not(None),
             )
@@ -69,11 +68,22 @@ async def best_times(
     numbers = await latest_numbers(
         session,
         brand_id,
-        [(source_id, p.external_id or "") for p, source_id in rows if source_id is not None],
+        [
+            (source_id, p.external_id or "")
+            for p, source_id in rows
+            if source_id is not None and p.published_at is not None and p.published_at <= until
+        ],
         today=today,
     )
     by_channel: dict[str, dict[str, list[TimedPost]]] = {c: {} for c in CHANNELS}
+    # Posts out for less than MIN_AGE_DAYS are left out, but counted, so the reason can
+    # say they are too new rather than that they have no results.
+    too_new: dict[tuple[str, str], int] = {}
     for p, source_id in rows:
+        if p.published_at is not None and p.published_at > until:
+            key = (p.channel, p.data_realm)
+            too_new[key] = too_new.get(key, 0) + 1
+            continue
         read = numbers.get((source_id, p.external_id or "")) if source_id else None
         value = read.values.get(post_timing.KPI) if read else None
         if (
@@ -98,6 +108,13 @@ async def best_times(
         # Live and demo posts are never mixed: live posts when the channel has any,
         # otherwise its demo posts (the answer says which, and the app badges demo).
         realms = by_channel[c]
-        realm = next((r for r in ("live", "demo") if realms.get(r)), org.data_realm)
-        found.append(post_timing.best_hour(c, realm, realms.get(realm, []), today=today))
+        realm = next(
+            (r for r in ("live", "demo") if realms.get(r)),
+            next((r for r in ("live", "demo") if too_new.get((c, r))), org.data_realm),
+        )
+        found.append(
+            post_timing.best_hour(
+                c, realm, realms.get(realm, []), today=today, too_new=too_new.get((c, realm), 0)
+            )
+        )
     return brand.timezone, found

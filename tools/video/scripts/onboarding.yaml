@@ -227,7 +227,7 @@ chapters:
           - { do: type, target: { label: Name }, text: Blue Lagoon Trips, line: 0 }
           - { do: type, target: { label: Website (optional) }, text: bluelagoontrips.example, line: 0 }
           - { do: click, target: { role: button, name: Add competitor }, line: 1 }
-          - { do: click, target: { role: link, name: Continue }, line: 1 }
+          - { do: click, target: { css: "main :is(a, button):has-text('Continue')" }, line: 1 }
           - { do: wait, target: { role: heading, name: "Do you run ads?" } }
 
       - id: ads

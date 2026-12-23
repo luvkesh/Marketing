@@ -48,6 +48,9 @@ export MOS_WORKOS_API_KEY="${MOS_WORKOS_API_KEY:-sk_test_e2e}"
 export MOS_WORKOS_API_URL="${MOS_WORKOS_API_URL:-http://localhost:8020}"
 # The twin's two-step sign-in is Required: its sessions count for "Confirm it's you".
 export MOS_AUTH_SESSION_REQUIRES_MFA="${MOS_AUTH_SESSION_REQUIRES_MFA:-true}"
+# Recording only: a fixture opens pages far faster than a person, and each page asks for about
+# 20 things, so the limit per signed-in person (600 a minute) would stop a film halfway.
+export MOS_API_RATE_LIMIT_PER_MINUTE="${MOS_API_RATE_LIMIT_PER_MINUTE:-0}"
 # Recording only: the stand-in picture provider returns these files instead of colour blocks.
 export MOS_MEDIA_FAKE_SAMPLES="${MOS_MEDIA_FAKE_SAMPLES:-$ROOT/tools/video/fixtures/assets/generated}"
 

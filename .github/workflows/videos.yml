@@ -43,15 +43,18 @@ on:
         default: false
 
 permissions:
+  actions: read
   contents: read
   id-token: write
 
-# One run at a time. A push waits for the run before it, and only the newest push waits. A run
-# of every video started by hand does not wait, or the next push to main would take its place
-# in the queue: it stops the run before it and makes that run's videos too.
+# One run at a time, and every run waits its turn (`queue: max`): with the usual queue of one, a
+# push to main took the place of a run started by hand. A push whose turn comes when a newer
+# push is waiting makes nothing (the job `turn`): the newer one makes its videos too.
+# https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+# (read 2026-12-23)
 concurrency:
   group: videos
-  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && inputs.only == '' }}
+  queue: max
 
 env:
   SHARDS: 6
@@ -62,8 +65,32 @@ env:
   MOSVIDEO_POLLY_REGION: ap-southeast-1
 
 jobs:
+  turn:
+    name: Is a newer push waiting?
+    runs-on: ubuntu-latest
+    outputs:
+      make: ${{ steps.look.outputs.make }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/videos.yml/runs?event=push&branch=main&per_page=30
+        run: |
+          make=true
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            # A run somebody cancelled makes nothing, so it does not count.
+            newest=$(gh api "$RUNS" --jq '[.workflow_runs[] | select(.conclusion != "cancelled") | .run_number] | max // 0') || newest=0
+            if [ "$newest" -gt "$GITHUB_RUN_NUMBER" ]; then
+              make=false
+              echo "Run $newest is newer: it makes these videos." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "make=$make" >> "$GITHUB_OUTPUT"
+
   record:
     name: Record (shard ${{ matrix.shard }} of 6)
+    needs: turn
+    if: needs.turn.outputs.make == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: staging
@@ -172,9 +199,9 @@ jobs:
 
   plan:
     name: Share out the drawing
-    needs: record
+    needs: [turn, record]
     # A shard with a broken recording still lists its other videos.
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.turn.outputs.make == 'true' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.batches.outputs.matrix }}
@@ -330,8 +357,8 @@ jobs:
 
   manifest:
     name: Publish the manifest
-    needs: [record, draw]
-    if: ${{ !cancelled() }}
+    needs: [turn, record, draw]
+    if: ${{ !cancelled() && needs.turn.outputs.make == 'true' }}
     runs-on: ubuntu-latest
     environment: staging
     steps:

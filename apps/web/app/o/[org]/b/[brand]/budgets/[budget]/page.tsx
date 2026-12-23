@@ -1,5 +1,6 @@
 import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { BudgetPace } from "@/components/budget-pace";
 import { ActionForm } from "@/components/action-form";
@@ -62,6 +63,9 @@ export default async function BudgetDetail({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => data(r, base)),
   ]);
+  // Budgets belong to the organization; one of another brand opens in its own brand's pages
+  // (frame, time zone, campaign and ad-account names). Org-wide ones (no brand) open anywhere.
+  if (b.brand_id && b.brand_id !== brand) redirect(`/o/${org}/b/${b.brand_id}/budgets/${id}`);
   const [spend, accounts, stops, adCampaignRows] = await Promise.all([
     b.current
       ? client
@@ -322,30 +326,33 @@ export default async function BudgetDetail({
             <ActionForm
               action={changeBudget.bind(null, org, brand, { id: b.id, currency: b.currency, version: b.version })}
               submitLabel="Save changes"
-              className="grid gap-3 sm:grid-cols-2"
+              className="flex flex-col gap-3"
             >
               <input type="hidden" name="version" value={b.version} />
-              <Field id="name" label="Name">
-                <Input id="name" name="name" defaultValue={b.name} maxLength={120} required />
-              </Field>
-              <Field id="limit" label={`Limit (${b.currency})`}>
-                <Input id="limit" name="limit" defaultValue={minorToDecimal(b.limit_minor, b.currency)} inputMode="decimal" required />
-              </Field>
-              <Field id="hard" label="When it is reached">
-                <Select id="hard" name="hard" defaultValue={b.hard ? "hard" : "soft"}>
-                  <option value="hard">Hard: nothing passes it</option>
-                  <option value="soft">Soft: going over needs someone to approve</option>
-                </Select>
-              </Field>
-              <label className="flex items-start gap-2 self-end text-sm">
-                <input type="checkbox" name="protected" defaultChecked={b.protected} className="mt-1" />
-                <span>Protected: its money is not moved to other budgets</span>
-              </label>
-              <div className="sm:col-span-2">
-                <Field id="note" label="Note (optional)">
-                  {/* Keyed on the version: after a save the note starts empty, so it is not saved again with the next change. */}
-                  <Textarea key={b.version} id="note" name="note" maxLength={500} rows={2} />
+              {/* The fields have their own grid: the form's messages go above it, not into a cell. */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field id="name" label="Name">
+                  <Input id="name" name="name" defaultValue={b.name} maxLength={120} required />
                 </Field>
+                <Field id="limit" label={`Limit (${b.currency})`}>
+                  <Input id="limit" name="limit" defaultValue={minorToDecimal(b.limit_minor, b.currency)} inputMode="decimal" required />
+                </Field>
+                <Field id="hard" label="When it is reached">
+                  <Select id="hard" name="hard" defaultValue={b.hard ? "hard" : "soft"}>
+                    <option value="hard">Hard: nothing passes it</option>
+                    <option value="soft">Soft: going over needs someone to approve</option>
+                  </Select>
+                </Field>
+                <label className="flex items-start gap-2 self-end text-sm">
+                  <input type="checkbox" name="protected" defaultChecked={b.protected} className="mt-1" />
+                  <span>Protected: its money is not moved to other budgets</span>
+                </label>
+                <div className="sm:col-span-2">
+                  <Field id="note" label="Note (optional)">
+                    {/* Keyed on the version: after a save the note starts empty, so it is not saved again with the next change. */}
+                    <Textarea key={b.version} id="note" name="note" maxLength={500} rows={2} />
+                  </Field>
+                </div>
               </div>
             </ActionForm>
           </Card>

@@ -18847,6 +18847,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "editable": {
+            "default": false,
+            "title": "Editable",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -18912,6 +18917,11 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "editable": {
+            "default": false,
+            "title": "Editable",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -30683,6 +30693,21 @@
       },
       "MyMembership": {
         "properties": {
+          "brand_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Ids"
+          },
           "organization_id": {
             "format": "uuid",
             "title": "Organization Id",
@@ -45033,6 +45058,13 @@
       },
       "RolesOut": {
         "properties": {
+          "base_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Base Permissions",
+            "type": "array"
+          },
           "built_in": {
             "items": {
               "$ref": "#/components/schemas/BuiltInRoleOut"
@@ -83662,7 +83694,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-senders": {
       "get": {
-        "description": "The brand's email provider accounts and their sending domains as the provider reads\nthem now (SPF, DKIM and DMARC); a campaign sends only from a ready domain.",
+        "description": "The brand's email provider accounts and their sending domains as the provider reads\nthem now (SPF, DKIM and DMARC); a campaign sends only from a ready domain. A brand read,\nlike the connected accounts list: whoever writes a campaign picks its sender here, with\nor without the right to see contacts.",
         "operationId": "list_email_senders_api_v1_orgs__org_id__brands__brand_id__email_senders_get",
         "parameters": [
           {
@@ -117113,7 +117145,7 @@
     },
     "/api/v1/orgs/{org_id}/plan/request": {
       "delete": {
-        "description": "Take back the open ask (404 when there is none).",
+        "description": "Take back the open ask (404 when there is none). Only for people on every brand.",
         "operationId": "withdraw_plan_request_api_v1_orgs__org_id__plan_request_delete",
         "parameters": [
           {
@@ -117153,7 +117185,7 @@
         ]
       },
       "put": {
-        "description": "Ask the provider to move the organization to a plan from the price list (``org.update``:\nthe Super Admin and admins). Asking again changes the open ask. 404 for a plan not in the\nprice list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.",
+        "description": "Ask the provider to move the organization to a plan from the price list (``org.update``:\nthe Super Admin and admins, on every brand: 403 ``all_brands_required`` for someone\nlimited to some brands). Asking again changes the open ask. 404 for a plan not in the\nprice list; 409 ``already_on_plan``. Nothing changes until the operator sets the plan.",
         "operationId": "ask_for_plan_api_v1_orgs__org_id__plan_request_put",
         "parameters": [
           {

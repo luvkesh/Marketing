@@ -5,8 +5,8 @@ import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
 import { ConnectByIdFields } from "@/components/connect-by-id-fields";
 import { ConnectTiles } from "@/components/connect-tiles";
-import { can, rightsIn } from "@/lib/roles";
-import { api, data } from "@/lib/api";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
+import { api, data, ownRoles } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
   channelName,
@@ -34,12 +34,15 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const when = (iso: string) => dateTime(iso, zone);
   const client = await api(`/o/${org}/b/${brand}/integrations`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [connectors, accounts, sources, me] = await Promise.all([
+  const [connectors, accounts, sources, me, roles] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources", path).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
+    ownRoles(client, org),
   ]);
+  // Who connects accounts, named from the rights (the business's own roles too).
+  const whoConnects = whoCan("integrations.manage", { roles, reader: roleIn(me, org) });
   // Connecting and syncing are for the roles that may: others read the page only.
   const rights = rightsIn(me, org);
   const canManage = can(rights, "integrations.manage");
@@ -64,7 +67,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
         description={`${
           canManage
             ? "Press Connect, sign in on the platform's own page and pick your account. That's all."
-            : "The accounts your AI team reads and posts through. Your Super Admin or an admin connects them."
+            : `The accounts your AI team reads and posts through. ${whoConnects} connect them.`
         } Only a person connects or disconnects one, and it is kept in the activity history. Practice accounts are badged and never mixed with real numbers.`}
       />
       {canManage && offers.length ? (
@@ -83,7 +86,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
               <EmptyState icon={Plug} title="No accounts connected">
                 {canManage
                   ? "Connect one above, and your AI team can read its numbers and, only with your permission, post to it."
-                  : "Your Super Admin or an admin connects them. Then your AI team can read their numbers and, only with your permission, post to them."}
+                  : `${whoConnects} connect them. Then your AI team can read their numbers and, only with your permission, post to them.`}
               </EmptyState>
             </Card>
           ) : null}
@@ -207,7 +210,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
         </div>
         <div className="flex flex-col gap-6">
           {!canManage && accounts.length ? (
-            <p className="text-[13px] text-fg-muted">Your Super Admin or an admin connects and disconnects accounts.</p>
+            <p className="text-[13px] text-fg-muted">{whoConnects} connect and disconnect accounts.</p>
           ) : null}
           {canManage ? (
           <Card>

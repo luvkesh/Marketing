@@ -223,3 +223,34 @@ async def test_providers_that_report_an_acr(test_db: DbHandles) -> None:
         with_acr = token(org.owner, auth_time=int(time.time()), acr="urn:acr:mfa")
         ok = await api.put(url, json=body, headers={"Authorization": f"Bearer {with_acr}"})
         assert ok.status_code == 200
+
+
+@pytest.mark.integration
+async def test_only_a_new_privileged_role_or_a_restore_asks_again(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """Keeping an admin's role while changing their brands grants nothing (no second factor);
+    bringing a removed admin back gives the role again, so it asks, like granting it."""
+    _, admin = await add_member(test_db, org.org_id, org.owner_id, "admin")
+    url = f"{org.base}/members/{admin}"
+    narrowed = await client.patch(
+        url, json={"role": "admin", "brand_ids": [str(org.brand_id)]}, headers=auth(org.owner)
+    )
+    assert narrowed.status_code == 200, narrowed.text
+    assert narrowed.json()["brand_ids"] == [str(org.brand_id)]
+    removed = await client.patch(url, json={"status": "revoked"}, headers=auth(org.owner))
+    assert removed.status_code == 200
+    assert challenged(await client.patch(url, json={"status": "active"}, headers=auth(org.owner)))
+    listed = (await client.get(f"{org.base}/members", headers=auth(org.owner))).json()
+    assert next(m["status"] for m in listed if m["id"] == str(admin)) == "revoked"
+    back = await client.patch(url, json={"status": "active"}, headers=auth(org.owner, mfa=True))
+    assert (back.status_code, back.json()["status"]) == (200, "active")
+    # A removed viewer comes back without one.
+    _, viewer = await add_member(test_db, org.org_id, org.owner_id, "viewer")
+    vurl = f"{org.base}/members/{viewer}"
+    assert (
+        await client.patch(vurl, json={"status": "revoked"}, headers=auth(org.owner))
+    ).status_code == 200
+    assert (
+        await client.patch(vurl, json={"status": "active"}, headers=auth(org.owner))
+    ).status_code == 200

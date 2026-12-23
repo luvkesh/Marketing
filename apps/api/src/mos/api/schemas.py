@@ -114,6 +114,10 @@ class MyMembership(MembershipSummary):
     # Every permission the member holds here (built-in matrix or own role), sorted. Pages use
     # it to show only the controls the member can use; the API still checks every request.
     permissions: list[str] = Field(default_factory=list)
+    # The brands the member works on, or None for every brand. Organization-wide changes
+    # (adding brands, currency, country, plan, every-brand pauses and AI permissions) are
+    # only for members on every brand.
+    brand_ids: list[UUID] | None = None
 
 
 class MeOut(BaseModel):
@@ -238,6 +242,10 @@ class CustomRoleOut(BaseModel):
     privileged: bool
     created_at: datetime
     updated_at: datetime
+    # Whether the caller may change or retire it: they can manage members, hold every
+    # permission it gives, and (when limited to some brands) everyone holding it works on
+    # brands among theirs. The API checks again on every change.
+    editable: bool = False
 
 
 class CustomRoleVersionOut(BaseModel):
@@ -259,6 +267,8 @@ class RolesOut(BaseModel):
     custom: list[CustomRoleOut]
     # Every permission a custom role may hold (never the owner-only ones).
     grantable_permissions: list[str]
+    # The reads every own role holds, whatever else it gives (shown ticked and fixed).
+    base_permissions: list[str] = Field(default_factory=list)
 
 
 class CustomRoleCreate(BaseModel):

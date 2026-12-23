@@ -451,7 +451,42 @@ async def test_brand_limited_admin_cannot_release_org_pauses(
     release = await client.post(
         f"{org.base}/governance/pauses/{r.json()['id']}/release", json={}, headers=auth(admin)
     )
-    assert release.status_code == 404
+    # The pause is listed to them, so they hear why they cannot lift it (t5-05).
+    assert (release.status_code, release.json()["code"]) == (403, "all_brands_required")
+    listed = await client.get(f"{org.base}/governance/pauses", headers=auth(admin))
+    assert [p["id"] for p in listed.json()["pauses"]] == [r.json()["id"]]
+
+
+async def test_brand_limited_members_see_only_their_brands_pauses(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """t5-04: a pause of a brand someone cannot open (reason, who, when) is not listed to
+    them; the organization's and their own brands' pauses are."""
+    other = await client.post(
+        f"{org.base}/brands",
+        json={"name": "Other brand", "timezone": "Asia/Kolkata"},
+        headers=auth(org.owner),
+    )
+    assert other.status_code == 201, other.text
+    other_id = other.json()["id"]
+    h = auth(org.owner)
+    made = {}
+    for key, body in (
+        ("org", {"scope_type": "org", "reason": "everything"}),
+        ("mine", {"scope_type": "brand", "brand_id": str(org.brand_id), "reason": "mine"}),
+        ("other", {"scope_type": "brand", "brand_id": other_id, "reason": "secret supplier"}),
+    ):
+        r = await client.post(f"{org.base}/governance/pauses", json=body, headers=h)
+        assert r.status_code == 201, r.text
+        made[key] = r.json()["id"]
+    for role in ("admin", "approver", "viewer"):
+        member, _ = await add_member(test_db, org.org_id, org.owner_id, role, [org.brand_id])
+        listed = await client.get(f"{org.base}/governance/pauses", headers=auth(member))
+        ids = {p["id"] for p in listed.json()["pauses"]}
+        assert ids == {made["org"], made["mine"]}, role
+        assert "secret supplier" not in listed.text
+    everyone = await client.get(f"{org.base}/governance/pauses", headers=h)
+    assert {p["id"] for p in everyone.json()["pauses"]} == set(made.values())
 
 
 async def test_pause_validation(client: AsyncClient, org: Org) -> None:

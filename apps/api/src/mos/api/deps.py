@@ -134,13 +134,24 @@ class StepUp:
         step_up.require(self.authentication, self.policy, datetime.now(UTC), action)
 
 
+def session_signed_in_with_two_steps(settings: Settings, principal: Principal) -> bool:
+    """An own-screens session (its token names a session) whose sign-in had a second step
+    for sure, though WorkOS session tokens carry no ``amr``/``acr``: either this app asked
+    for it (MOS_SECOND_STEP=own; ``get_principal`` refuses the session until it is passed)
+    or the WorkOS environment requires two-step sign-in for everyone."""
+    if principal.session_id is None:
+        return False
+    return settings.second_step == "own" or settings.auth_session_requires_mfa
+
+
 def get_step_up(request: Request, principal: CurrentPrincipal) -> StepUp:
     settings: Settings = request.app.state.settings
     policy = step_up.StepUpPolicy(
         max_age_seconds=settings.step_up_max_age_seconds,
         acr_values=settings.step_up_acr_values,
         amr_values=settings.step_up_amr_values,
-        provider_requires_mfa=settings.step_up_provider_requires_mfa,
+        provider_requires_mfa=settings.step_up_provider_requires_mfa
+        or session_signed_in_with_two_steps(settings, principal),
     )
     return StepUp(principal.authentication, policy)
 

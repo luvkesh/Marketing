@@ -2,18 +2,17 @@ import { randomUUID } from "node:crypto";
 
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { dateOnly } from "@/lib/when";
 import { platformLabel } from "@/lib/integrations";
 import { CRM_PLATFORMS, leadBand, pointsText, syncStatus } from "@/lib/leads";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { sendToCrm } from "./actions";
 
@@ -44,7 +43,16 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
   const me = await client.GET("/api/v1/me").then(data);
   const rights = rightsIn(me, org);
   // People's details: the page is not listed for other roles, and the API refuses them.
-  if (!can(rights, "contacts.read")) notFound();
+  if (!can(rights, "contacts.read")) {
+    // A typed address says who may open it, as Export & delete and Activity history do.
+    const who = whoCan("contacts.read", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
+    return (
+      <>
+        <PageHeader title="Leads" />
+        <EmptyState title={`${who} see contacts and leads.`} />
+      </>
+    );
+  }
   const path = { org_id: org, brand_id: brand };
   const [leads, accounts, syncs]: [Lead[], Awaited<ReturnType<typeof accountsOf>>, Awaited<ReturnType<typeof syncsOf>>] =
     await Promise.all([

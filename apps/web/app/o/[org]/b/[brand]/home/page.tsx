@@ -14,7 +14,7 @@ import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
 import { api, data } from "@/lib/api";
 import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
-import { requestExcerpt, waitingTile } from "@/lib/approvals";
+import { requestExcerpt } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts } from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
@@ -28,12 +28,11 @@ import { can, rightsIn } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
-import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
+import { studioWaitingLine } from "@/lib/studio-review";
+import { readWaiting } from "@/lib/waiting";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
-/** Approvals counted here; more reads "99+". */
-const WAITING_LIMIT = 100;
 /** Goals shown on the home page; the rest are one click away. */
 const GOALS_SHOWN = 4;
 const RECENT_SHOWN = 5;
@@ -145,20 +144,7 @@ export default async function BrandHome({
   ]);
   const profile = profileRead?.value ?? null;
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const studio = <S extends "in_review" | "in_qa">(status: S) => ({
-    params: { ...path.params, query: { status, limit: STUDIO_WAITING_LIMIT } },
-  });
-  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations] = await Promise.all([
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
-        params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
-      })
-      .then((r) => r.data ?? null)
-      .catch(() => null),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", path)
-      .then((r) => r.data ?? null)
-      .catch(() => null),
+  const [recent, team, siteReads, scan, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests", {
         params: { ...path.params, query: { limit: 20 } },
@@ -182,20 +168,19 @@ export default async function BrandHome({
       .GET("/api/v1/me")
       .then((r) => r.data ?? null)
       .catch(() => null),
-    // Studio drafts that wait for this person's review (lib/studio-review.ts).
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", studio("in_review"))
-      .then((r) => r.data ?? null)
-      .catch(() => null),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", studio("in_qa"))
-      .then((r) => r.data ?? null)
-      .catch(() => null),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
-      .then((r) => r.data ?? null)
-      .catch(() => null),
   ]);
+  const rights = me ? rightsIn(me, org) : new Set<string>();
+  // What waits for this person, counted as the top bar counts it (lib/waiting.ts): requests
+  // they may decide, statements and Studio drafts.
+  const forYou = me ? await readWaiting(client, org, brand, me, rights, { informOthers: true }).catch(() => null) : null;
+  const waiting = forYou ? forYou.approvals : null;
+  const drafts = forYou ? forYou.drafts : null;
+  const pending = forYou?.counts ?? waitingCounts(null, null, null);
+  // Changing the business's details, pausing and having the website read are offered only
+  // to those who may (the API refuses the others).
+  const maySetUp = can(rights, "company.write");
+  const mayPause = can(rights, "governance.manage");
+  const mayReadSite = can(rights, "brand.site_read");
   const lastRead = siteReads[0] ?? null;
   const site = scanState(lastRead, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
@@ -217,10 +202,9 @@ export default async function BrandHome({
     profileRead && objectives && competitors && adAccounts && accounts
       ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }))
       : null;
-  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
-  // A request of one's own waits for someone else, unless one may approve it oneself (ADR-030).
-  const tile = waiting && me ? waitingTile(waiting, can(rightsIn(me, org), "approvals.decide"), me.id) : null;
-  const pending = waitingCounts(tile ? tile.shown : waiting, claims, drafts);
+  // Someone who may decide nothing sees what waits for an approver, not "for you"; one's own
+  // requests wait for someone else, unless one may approve them oneself (ADR-030).
+  const tile = forYou ? { label: forYou.decides ? "Waiting for you" : "Waiting for approval", others: forYou.others } : null;
   const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
   const things =
     profileRead && guidelinesRead && objectives && weightsRead && documents && facts
@@ -286,7 +270,7 @@ export default async function BrandHome({
           </InlineAlert>
         ) : null}
 
-        {setup && !setup.started ? (
+        {setup && !setup.started && maySetUp ? (
           <Card
             role="region"
             aria-label="Get started"
@@ -324,7 +308,7 @@ export default async function BrandHome({
               )
             }
           >
-            {pending.total === 0 && (waiting === null || claims === null || drafts === null) ? (
+            {pending.total === 0 && (pending.approvals === null || pending.statements === null || pending.drafts === null) ? (
               <p className="text-sm text-fg-muted">What is waiting for you could not be read just now.</p>
             ) : pending.total === 0 ? (
               <p className="flex items-center gap-2 text-sm">
@@ -334,11 +318,11 @@ export default async function BrandHome({
             ) : (
               <>
                 <p className="text-3xl font-semibold tabular-nums">
-                  {(waiting?.length ?? 0) >= WAITING_LIMIT ? `${WAITING_LIMIT - 1 + (pending.statements ?? 0) + (pending.drafts ?? 0)}+` : pending.total}
+                  {forYou?.full ? `${pending.total}+` : pending.total}
                 </p>
                 <p className="text-[13px] text-fg-muted">{pending.total === 1 ? "thing waits" : "things wait"} for a person</p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
-                  {(tile?.shown ?? waiting ?? []).slice(0, 3).map((a) => {
+                  {(waiting ?? []).slice(0, 3).map((a) => {
                     // Its first words, so three "Publish content" requests can be told apart.
                     const words = requestExcerpt(a.action_request.payload, 32);
                     return (
@@ -384,7 +368,7 @@ export default async function BrandHome({
             region="AI status"
             label="AI status"
             art="bot"
-            footer={<More href={`${base}/pauses`}>{running ? "Pause the AI" : "See what is paused"}</More>}
+            footer={<More href={`${base}/pauses`}>{running && mayPause ? "Pause the AI" : "See what is paused"}</More>}
           >
             <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
             <p className="mt-2 text-[13px] text-fg-muted">
@@ -411,7 +395,7 @@ export default async function BrandHome({
             footer={
               setup === null ? (
                 <More href={`${base}/setup`}>Open setup</More>
-              ) : setup.left === 0 ? (
+              ) : setup.left === 0 || !maySetUp ? (
                 <More href={`${base}/setup?step=done`}>See your setup</More>
               ) : (
                 <More href={`${base}/setup`}>{!setup.started ? "Start the guided setup" : "Continue the guided setup"}</More>
@@ -448,7 +432,9 @@ export default async function BrandHome({
         <Card role="region" aria-label="Your website" className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm">
             <h2 className="font-medium">Your website</h2>
-            {site === "none" ? (
+            {site === "none" && !maySetUp ? (
+              <p className="text-fg-muted">Your website has not been read yet.</p>
+            ) : site === "none" ? (
               <p className="text-fg-muted">Read your website to fill in your colours, fonts, logo and products in one go.</p>
             ) : site === "reading" ? (
               <p className="text-fg-muted">Reading {lastRead?.domain}…</p>
@@ -469,7 +455,9 @@ export default async function BrandHome({
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {site === "reading" ? <PollRefresh seconds={10} /> : null}
-            {site === "failed" && retry ? (
+            {!mayReadSite && (site === "failed" || (scan && site !== "reading")) ? (
+              <span className="text-[13px] text-fg-muted">Your Super Admin can have it read again.</span>
+            ) : site === "failed" && retry ? (
               <ActionForm
                 action={readWebsite.bind(null, org, brand, `${base}/home`)}
                 submitLabel={retry.changed ? `Read ${domainOf(retry.website) ?? retry.website}` : "Try again"}
@@ -483,15 +471,17 @@ export default async function BrandHome({
             ) : scan && site !== "reading" ? (
               <RefreshWebsite org={org} brand={brand} back={`${base}/home`} domain={scan.domain} />
             ) : null}
-            <More href={`${base}/setup?step=website`}>
-              {site === "none"
-                ? "Read my website"
-                : site === "reading"
-                  ? "See progress"
-                  : site === "failed" || site === "unreadable"
-                    ? "Use a different address"
-                    : "See what we found"}
-            </More>
+            {maySetUp ? (
+              <More href={`${base}/setup?step=website`}>
+                {site === "none"
+                  ? "Read my website"
+                  : site === "reading"
+                    ? "See progress"
+                    : site === "failed" || site === "unreadable"
+                      ? "Use a different address"
+                      : "See what we found"}
+              </More>
+            ) : null}
           </div>
         </Card>
 

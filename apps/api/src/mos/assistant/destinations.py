@@ -2,12 +2,13 @@
 
 Keys are the web app's brand page segments (``apps/web/lib/nav.ts``) and a few of their
 sub-pages (``apps/web/app/o/[org]/b/[brand]/...``), except Ask: the chat itself, which the
-person is already in. Roles mirror the navigation: a page
-without roles opens for every member. Some pages show one record (a budget, a campaign); a
+person is already in. Permissions mirror the navigation (``permission`` in nav.ts): a
+page without one opens for every member, and a page with one opens for whoever holds it,
+in a built-in role or the organization's own. Some pages show one record (a budget, a campaign); a
 record id must have that page's shape, and the reply check also wants the tools to have
 shown it (a model never makes up an id).
 
-``check`` is the deterministic gate: an unknown key, a page the person's role cannot open,
+``check`` is the deterministic gate: an unknown key, a page the person's rights cannot open,
 or a record page without a valid record is dropped, with the reason kept on the message.
 """
 
@@ -19,9 +20,9 @@ from uuid import UUID
 RecordShape = Literal["uuid", "agent", "number"]
 
 _EVERYONE: Final = None
-_PEOPLE_DATA: Final = ("owner", "admin", "marketer")
-_OWNER: Final = ("owner",)
-_AUDIT: Final = ("owner", "admin", "approver", "analyst")
+_PEOPLE_DATA: Final = "contacts.read"
+_EXPORT: Final = "org.export"
+_AUDIT: Final = "audit.read"
 _AGENT_ID: Final = re.compile(r"^(cmo|d\d{1,2})\.[a-z][a-z0-9_]{1,59}$")
 
 
@@ -29,16 +30,16 @@ _AGENT_ID: Final = re.compile(r"^(cmo|d\d{1,2})\.[a-z][a-z0-9_]{1,59}$")
 class Destination:
     key: str
     description: str
-    # Roles that can open it; None: every member (as in nav.ts).
-    roles: tuple[str, ...] | None = _EVERYONE
+    # The permission it needs; None: every member (as in nav.ts).
+    permission: str | None = _EVERYONE
     # "{id}" is replaced by the record id; None: the page shows no single record.
     record_path: str | None = None
     record: RecordShape = "uuid"
     # The page needs a record (it does not exist without one).
     record_required: bool = False
 
-    def opens_for(self, role: str | None) -> bool:
-        return self.roles is None or (role is not None and role in self.roles)
+    def opens_for(self, permissions: frozenset[str]) -> bool:
+        return self.permission is None or self.permission in permissions
 
     def path(self, record_id: str | None) -> str:
         if record_id is not None and self.record_path is not None:
@@ -256,13 +257,13 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "contacts",
             "Contacts: people's email addresses and phone numbers, and whether they agreed to "
             "hear from you.",
-            roles=_PEOPLE_DATA,
+            permission=_PEOPLE_DATA,
             record_path="contacts/{id}",
         ),
         _d(
             "leads",
             "Leads: the contacts most likely to buy, from what they did, with the reasons.",
-            roles=_PEOPLE_DATA,
+            permission=_PEOPLE_DATA,
         ),
         _d(
             "email",
@@ -335,9 +336,9 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d(
             "export",
             "Export & delete: download all your data, or delete the organization.",
-            roles=_OWNER,
+            permission=_EXPORT,
         ),
-        _d("audit", "Audit log: every change, who made it and when.", roles=_AUDIT),
+        _d("audit", "Audit log: every change, who made it and when.", permission=_AUDIT),
         _d(
             "policies/versions",
             "One version of the policy rules.",
@@ -361,15 +362,15 @@ def _drop(key: str, reason: str) -> dict[str, str]:
     return {"kind": "destination", "key": key[:80], "reason": reason}
 
 
-def for_role(role: str | None) -> list[Destination]:
-    """The pages a role can open, in catalogue order."""
-    return [d for d in DESTINATIONS.values() if d.opens_for(role)]
+def for_permissions(permissions: frozenset[str]) -> list[Destination]:
+    """The pages a person with these permissions can open, in catalogue order."""
+    return [d for d in DESTINATIONS.values() if d.opens_for(permissions)]
 
 
 def check(
     key: str,
     record_id: str | None,
-    role: str | None,
+    permissions: frozenset[str],
     *,
     record_read: bool = True,
     prefill: dict[str, Any] | None = None,
@@ -378,7 +379,7 @@ def check(
     found = DESTINATIONS.get(key)
     if found is None:
         return Checked(None, [_drop(key, "unknown_page")])
-    if not found.opens_for(role):
+    if not found.opens_for(permissions):
         return Checked(None, [_drop(key, "role_cannot_open")])
     dropped: list[dict[str, str]] = []
     if record_id is not None:

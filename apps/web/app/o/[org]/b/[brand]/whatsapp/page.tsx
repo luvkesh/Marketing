@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { brandTimeZone } from "@/lib/brand-time";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
 import {
@@ -19,7 +19,7 @@ import {
   templateAccounts,
   templateStatus,
 } from "@/lib/whatsapp";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, whoCan } from "@/lib/roles";
 
 import { submitTemplate } from "./actions";
 
@@ -70,8 +70,9 @@ export default async function WhatsApp({
       {shown.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No WhatsApp account connected">
-            Connect the brand&apos;s WhatsApp Business account under Connected accounts (a practice one until the owner connects
-            the real account).
+            {can(rights, "integrations.manage")
+              ? "Connect the brand’s WhatsApp Business account under Connected accounts (a practice one until you connect the real account)."
+              : `${whoCan("integrations.manage", { roles: await ownRoles(client, org) })} connect the brand’s WhatsApp Business account under Connected accounts (a practice one until the real account is connected).`}
           </EmptyState>
         </Card>
       ) : (

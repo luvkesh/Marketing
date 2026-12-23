@@ -46,6 +46,8 @@ export MOS_AUTH_SESSION_CLIENT_ID="${MOS_AUTH_SESSION_CLIENT_ID:-client_E2E}"
 export MOS_WORKOS_CLIENT_ID="${MOS_WORKOS_CLIENT_ID:-client_E2E}"
 export MOS_WORKOS_API_KEY="${MOS_WORKOS_API_KEY:-sk_test_e2e}"
 export MOS_WORKOS_API_URL="${MOS_WORKOS_API_URL:-http://localhost:8020}"
+# The twin's two-step sign-in is Required: its sessions count for "Confirm it's you".
+export MOS_AUTH_SESSION_REQUIRES_MFA="${MOS_AUTH_SESSION_REQUIRES_MFA:-true}"
 # Recording only: the stand-in picture provider returns these files instead of colour blocks.
 export MOS_MEDIA_FAKE_SAMPLES="${MOS_MEDIA_FAKE_SAMPLES:-$ROOT/tools/video/fixtures/assets/generated}"
 

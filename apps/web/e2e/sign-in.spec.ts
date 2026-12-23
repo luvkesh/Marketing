@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { onboard } from "./helpers";
+
 test("the sign-in pop-up offers email and company sign-in (SSO)", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).click();
@@ -40,4 +42,23 @@ test("the pop-up closes with Escape", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("an app page opened signed out comes back to that page, query and all, after signing in", async ({ browser }) => {
+  const email = `return-${Date.now()}@example.com`;
+  const page = await onboard(browser, email, "Return Co", "Return Brand");
+  const base = new URL(page.url()).pathname.replace(/\/home$/, "");
+  await page.context().clearCookies();
+  await page.goto(`${base}/calendar?view=week`);
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL((url) => url.pathname === `${base}/calendar` && url.searchParams.get("view") === "week");
+});
+
+test("a return address that a browser would turn into another site is refused", async ({ page }) => {
+  await page.goto(`/auth/login?returnTo=${encodeURIComponent("/\t/evil.example/x")}`);
+  await page.getByLabel("Email").fill(`evil-${Date.now()}@example.com`);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/o");
+  expect(new URL(page.url()).host).toBe("localhost:3000");
 });

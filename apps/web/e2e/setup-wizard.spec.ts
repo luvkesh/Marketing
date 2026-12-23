@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+import { freshPage } from "./helpers";
+
 test("a new business is walked through setup and its answers are saved", async ({ browser }) => {
   const run = Date.now();
-  const page = await (await browser.newContext()).newPage();
+  const page = await freshPage(browser);
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByRole("link", { name: "Continue with email" }).click();

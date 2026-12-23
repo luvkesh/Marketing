@@ -122,7 +122,7 @@ describe("a read that fails takes down only its own part (t1-6)", () => {
   });
   it("the brand layout and Home read their side parts softly", () => {
     const layout = read("app/o/[org]/b/[brand]/layout.tsx");
-    expect(layout).toMatch(/soft\(client\.GET\("\/api\/v1\/orgs\/\{org_id\}\/governance\/pauses"/);
+    expect(layout).toMatch(/soft\(\s*client\s*\.GET\("\/api\/v1\/orgs\/\{org_id\}\/governance\/pauses"/);
     expect(layout).toMatch(/soft\(\s*client\s*\.GET\("\/api\/v1\/orgs\/\{org_id\}\/deletion"/);
     const home = read("app/o/[org]/b/[brand]/home/page.tsx");
     for (const path of ["spend-checks", "comments/waiting", "budget-stops", "/kpis", "governance/pauses", "objective-weights"]) {

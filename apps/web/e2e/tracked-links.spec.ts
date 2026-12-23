@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 test("links & bio page: a link counts its clicks, sends visitors on with its own UTM values, and shows on the link page", async ({
   browser,
@@ -45,7 +45,7 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
   // The link page needs no sign-in and shows the chosen link as a button.
   const pageAddress = await page.getByLabel("Link page address").inputValue();
   expect(pageAddress).toMatch(/\/l\/[A-Z2-9]{8}$/);
-  const visitor = await (await browser.newContext()).newPage();
+  const visitor = await freshPage(browser);
   await visitor.goto(new URL(pageAddress).pathname);
   await expect(visitor.getByRole("heading", { name: "Main" })).toBeVisible();
   await expect(visitor.getByRole("link", { name: "Book a stay" })).toHaveAttribute("href", address);

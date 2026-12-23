@@ -267,7 +267,14 @@ async def release(
     switch = await session.get(PauseSwitch, pause_id, with_for_update=True)
     if switch is None:
         raise not_found("pause")
-    # Members limited to some brands may release only those brands' pauses.
+    # Members limited to some brands may release only those brands' pauses. Every-brand
+    # pauses are listed to them, so they hear why; other brands' pauses they never see.
+    if ctx.brand_ids is not None and switch.brand_id is None:
+        raise ProblemError(
+            403,
+            "all_brands_required",
+            "only people with access to every brand can lift a pause on every brand",
+        )
     if ctx.brand_ids is not None and switch.brand_id not in ctx.brand_ids:
         raise not_found("pause")
     if switch.released_at is not None:
@@ -363,11 +370,18 @@ class AutonomyPreview:
 def _check_change(ctx: OrgContext, proposed: autonomy.Proposed) -> None:
     if ctx.user_id is None or "autonomy.manage" not in ctx.permissions:
         raise ProblemError(403, "forbidden", "requires 'autonomy.manage'")
-    if ctx.brand_ids is not None and (
-        proposed.brand_id is None or proposed.brand_id not in ctx.brand_ids
-    ):
+    if ctx.brand_ids is not None and proposed.brand_id is not None:
         # Members limited to some brands change only those brands' levels.
-        raise ProblemError(403, "forbidden", "only organization-wide members set these levels")
+        if proposed.brand_id not in ctx.brand_ids:
+            raise ProblemError(
+                403, "exceeds_own_brands", "you can only set levels for the brands you work on"
+            )
+    elif ctx.brand_ids is not None:
+        raise ProblemError(
+            403,
+            "all_brands_required",
+            "only people with access to every brand can set these levels",
+        )
     if not 1 <= proposed.level <= 5:
         raise ProblemError(422, "validation_failed", "level is 1 to 5")
     if proposed.department is not None and proposed.department not in DEPARTMENTS:

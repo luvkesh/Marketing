@@ -15,7 +15,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.plans import price_list
 from tests.conftest import DbHandles
-from tests.helpers import admin_auth, auth, make_client, new_org, new_sub
+from tests.helpers import add_member, admin_auth, auth, make_client, new_org, new_sub, user_id_of
 from tests.test_invitations import accept, email_of, invite, link
 
 pytestmark = pytest.mark.integration
@@ -149,6 +149,27 @@ async def test_only_people_who_manage_the_business_may_ask(client: AsyncClient) 
     assert (await client.get(f"{base}/choices", headers=auth(stranger))).status_code in (403, 404)
     r = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(stranger))
     assert r.status_code in (403, 404)
+
+
+async def test_people_limited_to_some_brands_may_not_ask(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """t2-10: the plan is the whole business's, as its currency and country are."""
+    owner = new_sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    brand = (await client.get(f"/api/v1/orgs/{org_id}/brands", headers=auth(owner))).json()[0]
+    limited, _ = await add_member(test_db, org_id, owner_id, "admin", [UUID(brand["id"])])
+    everywhere, _ = await add_member(test_db, org_id, owner_id, "admin")
+    base = f"/api/v1/orgs/{org_id}/plan"
+    r = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(limited))
+    assert (r.status_code, r.json()["code"]) == (403, "all_brands_required")
+    r = await client.delete(f"{base}/request", headers=auth(limited))
+    assert (r.status_code, r.json()["code"]) == (403, "all_brands_required")
+    assert (await client.get(f"{base}/choices", headers=auth(limited))).status_code == 200
+    r = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(everywhere))
+    assert r.status_code == 200, r.text
 
 
 async def test_the_operator_sees_the_ask_and_setting_the_plan_closes_it(

@@ -249,9 +249,11 @@ def _domain(found: Any) -> dict[str, Any]:
 
 
 @router.get("/brands/{brand_id}/email-senders", response_model=list[EmailSenderOut])
-async def list_email_senders(s: People, maker: Maker) -> Any:
+async def list_email_senders(s: Read, maker: Maker) -> Any:
     """The brand's email provider accounts and their sending domains as the provider reads
-    them now (SPF, DKIM and DMARC); a campaign sends only from a ready domain."""
+    them now (SPF, DKIM and DMARC); a campaign sends only from a ready domain. A brand read,
+    like the connected accounts list: whoever writes a campaign picks its sender here, with
+    or without the right to see contacts."""
     async with tenant_session(s.ctx, maker) as session:
         out: list[dict[str, Any]] = []
         for row in await integrations.list_accounts(session, s.brand_id):

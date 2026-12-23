@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { guidedSetup, nextThings, retryWebsite, setupSummary, waitingCounts } from "@/lib/home";
+import { guidedSetup, nextThings, retryWebsite, setupSummary, waitingCounts, waitingStatements } from "@/lib/home";
 import { progressOf, setupProgress, stepsLeft } from "@/lib/onboarding";
 
 
@@ -96,5 +96,18 @@ describe("Home's Try again after a failed read (V1-N1)", () => {
     // Website changes this person may approve count too (W2-12); unread is null, not zero.
     expect(waitingCounts([], [], [], [{}])).toEqual({ approvals: 0, statements: 0, drafts: 0, changes: 1, total: 1 });
     expect(waitingCounts([], [], [], null)).toEqual({ approvals: 0, statements: 0, drafts: 0, changes: null, total: 0 });
+  });
+});
+
+describe("statements listed on Approvals (t5-07)", () => {
+  it("lists the statements Home counts: waiting ones this person may decide, or approve alone", () => {
+    const claims = [
+      { id: "a", status: "pending_approval", you_may_decide: true },
+      { id: "b", status: "pending_approval", you_may_decide: false },
+      { id: "c", status: "pending_approval", you_may_decide: false, you_may_self_approve: true },
+      { id: "d", status: "approved", you_may_decide: true },
+    ];
+    expect(waitingStatements(claims).map((c) => c.id)).toEqual(["a", "c"]);
+    expect(waitingCounts([], claims).statements).toBe(2);
   });
 });

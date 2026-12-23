@@ -60,6 +60,43 @@ describe("activity history in plain words", () => {
     expect(auditChange(changed, members)).toBe("Ravi: Viewer → Admin");
   });
 
+  it("names the own role and the brands a member got (t3-09, t2-06)", () => {
+    const brandName = (id: string) => ({ b1: "Main", b2: "Second" })[id];
+    const roleName = (id: string) => ({ r1: "Team helper", r2: "Temp role" })[id];
+    const own = ev(
+      "membership.updated",
+      {
+        before: { role: "custom", custom_role_id: "r1", status: "active", brand_ids: ["b1"] },
+        after: { role: "custom", custom_role_id: "r2", status: "active", brand_ids: ["b2", "b9"] },
+      },
+      "m2",
+    );
+    expect(auditChange(own, members, [], brandName, roleName)).toBe(
+      "Ravi: Team helper → Temp role, brands Main → Second and 1 other brand",
+    );
+    const invited = ev("invitation.created", { email: "new@example.test", role: "marketer", brand_ids: ["b2"] }, "i2");
+    expect(auditChange(invited, members, [], brandName)).toBe("new@example.test invited as Marketer, Second");
+  });
+
+  it("says the new role of a member restored with another one (v1-N06)", () => {
+    const roleName = (id: string) => ({ r2: "Temp role", r3: "Writer" })[id];
+    const restored = ev(
+      "membership.updated",
+      {
+        before: { role: "custom", custom_role_id: "r2", status: "revoked", brand_ids: null },
+        after: { role: "custom", custom_role_id: "r3", status: "active", brand_ids: null },
+      },
+      "m2",
+    );
+    expect(auditChange(restored, members, [], undefined, roleName)).toBe("Ravi restored to the team: Temp role → Writer");
+    const plain = ev(
+      "membership.updated",
+      { before: { role: "viewer", status: "revoked", brand_ids: null }, after: { role: "viewer", status: "active", brand_ids: null } },
+      "m2",
+    );
+    expect(auditChange(plain, members)).toBe("Ravi restored to the team");
+  });
+
   it("names a withdrawn invitation from the entry that made it", () => {
     const made = ev("invitation.created", { email: "new@example.test", role: "viewer", brand_ids: null }, "i1");
     const gone = ev("invitation.revoked", {}, "i1");

@@ -1,7 +1,7 @@
 "use client";
 
 import { type ChoiceOption, OptionTiles, Segmented } from "@mos/ui";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 /**
  * "All brands" or "only these brands", with the brand tiles shown only for the second choice:
@@ -34,8 +34,23 @@ export function BrandAccess({
 }) {
   const [scope, setScope] = useState<"all" | "some">(allowAll && defaultAll ? "all" : "some");
   const [ticked, setTicked] = useState<readonly string[]>(defaultBrands);
+  // A form reset (after a successful save) puts the DOM back, but the choice lives here: put
+  // it back too, or the tiles stay shown under "All brands" and old ticks come back.
+  const mark = useRef<HTMLSpanElement>(null);
+  const initial = useRef({ scope: allowAll && defaultAll ? ("all" as const) : ("some" as const), ticked: defaultBrands });
+  useEffect(() => {
+    const form = mark.current?.closest("form");
+    if (!form) return;
+    const reset = () => {
+      setScope(initial.current.scope);
+      setTicked(initial.current.ticked);
+    };
+    form.addEventListener("reset", reset);
+    return () => form.removeEventListener("reset", reset);
+  }, []);
   return (
     <>
+      <span ref={mark} hidden />
       <Segmented
         name="brands"
         legend={legend}

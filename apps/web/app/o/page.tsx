@@ -5,9 +5,9 @@ import Link from "next/link";
 
 import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
-import { directoryView, MAX_ACCOUNTS, signInAgainPath } from "@/lib/accounts";
+import { BusinessMark } from "@/components/business-mark";
+import { directoryView, MAX_ACCOUNTS, signInAgainPath, withAccount } from "@/lib/accounts";
 import { accountDirectory, requireSession, type AccountBusiness } from "@/lib/auth";
-import { initial } from "@/lib/names";
 import { SITE_NAME } from "@/lib/site";
 import { roleLabel } from "@/lib/team";
 
@@ -156,7 +156,9 @@ export default async function Organizations({
                     <ul className="flex flex-col">
                       {entry.businesses.map((m) => (
                         <li key={m.id}>
-                          <BusinessRow business={m} />
+                          {/* With several accounts the link names this one: a business two of
+                              them share opens as the account it is listed under. */}
+                          <BusinessRow business={m} slot={several ? entry.slot : null} />
                         </li>
                       ))}
                     </ul>
@@ -198,34 +200,44 @@ export default async function Organizations({
   );
 }
 
-function BusinessRow({ business: m }: { business: AccountBusiness }) {
+function BusinessRow({ business: m, slot }: { business: AccountBusiness; slot: number | null }) {
   if (m.suspended) {
     return (
       <span className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-fg-muted">
-        <span aria-hidden="true" className="welcome-initial opacity-50">
-          {initial(m.name)}
+        <span className="opacity-50">
+          <BusinessMark id={m.id} name={m.name} size="lg" />
         </span>
         <span className="flex-1 truncate font-medium">{m.name}</span>
         <Badge tone="warning">Suspended</Badge>
       </span>
     );
   }
-  return (
-    <Link
-      className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-150 hover:bg-fg/5"
-      href={`/o/${m.id}`}
-    >
-      <span aria-hidden="true" className="welcome-initial">
-        {initial(m.name)}
-      </span>
+  const href = slot === null ? `/o/${m.id}` : withAccount(`/o/${m.id}`, slot);
+  const body = (
+    <>
+      <BusinessMark id={m.id} name={m.name} logo={`/o/${m.id}/logo`} size="lg" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{m.name}</span>
-        <span className="block text-[12px] text-fg-muted">{roleLabel(m.role, m.roleName)}</span>
+        <span className="block text-[12px] text-fg-muted">{
+          // GET /me leaves the name out only for an own role retired since.
+          m.role === "custom" && !m.roleName ? "A retired role" : roleLabel(m.role, m.roleName)
+        }</span>
       </span>
       <ChevronRight
         aria-hidden="true"
         className="size-4 text-fg-muted transition-transform duration-150 group-hover:translate-x-0.5"
       />
+    </>
+  );
+  const className = "group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-150 hover:bg-fg/5";
+  // A link naming an account is a plain link: a prefetch must not choose the account.
+  return slot === null ? (
+    <Link className={className} href={href}>
+      {body}
     </Link>
+  ) : (
+    <a className={className} href={href}>
+      {body}
+    </a>
   );
 }

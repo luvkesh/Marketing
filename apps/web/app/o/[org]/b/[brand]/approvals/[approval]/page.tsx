@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { SelfApproveForm, WithdrawForm } from "@/components/self-approve-form";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import {
   askedBy as askedByLabel,
   closedLabel,
@@ -12,6 +12,7 @@ import {
   isDemoRequest,
   requestLink,
   contentEntries,
+  uniqueEntries,
   outcomeLink,
   outcomeWithPublication,
   ownRequest,
@@ -24,6 +25,7 @@ import {
   statusBadge,
   contentHeading,
   timeLeft,
+  whoMayDecide,
   withdrawn,
   withoutPlace,
 } from "@/lib/approvals";
@@ -33,7 +35,7 @@ import { actionName } from "@/lib/names";
 import { adRequestEntries } from "@/lib/ad-approvals";
 import { platformLabel } from "@/lib/integrations";
 import { dateTime } from "@/lib/when";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn } from "@/lib/roles";
 
 import { decideApproval } from "../actions";
 
@@ -51,7 +53,7 @@ export default async function ApprovalRequest({
   const list = `/o/${org}/b/${brand}/approvals`;
   const here = `${list}/${approval}`;
   const client = await api(here);
-  const [timeZone, me, a, members, accounts, publications] = await Promise.all([
+  const [timeZone, me, a, members, accounts, publications, roles] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client
@@ -77,6 +79,8 @@ export default async function ApprovalRequest({
       })
       .then((r) => r.data ?? [])
       .catch(() => []),
+    // "Who decides" names the business's own roles too.
+    ownRoles(client, org),
   ]);
   const when = (iso: string) => dateTime(iso, timeZone);
   const rights = rightsIn(me, org);
@@ -86,7 +90,7 @@ export default async function ApprovalRequest({
   const byPerson = request.requester_type !== "agent";
   const askedBy = askedByLabel(request, me.id, members);
   const pending = a.status === "pending";
-  const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when) : null;
+  const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when, request.action_type) : null;
   const link = a.outcome ? outcomeLink(a.outcome) : null;
   const isAd = request.action_type.startsWith("ads.");
   const brandPath = { params: { path: { org_id: org, brand_id: brand } } };
@@ -115,11 +119,11 @@ export default async function ApprovalRequest({
       new Map(adAccountsList.map((x) => [x.id, x])),
       platformLabel,
       adCampaign?.name,
-    ) ?? [
+    ) ?? uniqueEntries([
       ...place,
       ...contentEntries(request.payload),
       ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
-    ];
+    ]);
   // The comment, message, review or broadcast it acts on.
   const opens = requestLink(`/o/${org}/b/${brand}`, request);
 
@@ -197,7 +201,11 @@ export default async function ApprovalRequest({
           ) : null}
           {/* A heading and spacing, not a second box inside the card (owner rule). */}
           <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">{contentHeading(a.status)}</h2>
+            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">
+              {pending && (!canDecide || (ownRequest(request, me.id) && !a.you_may_self_approve))
+                ? "What it asks to do"
+                : contentHeading(a.status)}
+            </h2>
             {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
             <dl className="flex flex-col gap-2 text-sm">
               {content.map(([k, v], i) => (
@@ -222,7 +230,9 @@ export default async function ApprovalRequest({
               <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
             </div>
           ) : !canDecide ? (
-            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and approvers decide these.</p>
+            <p className="text-[13px] text-fg-muted">
+              {whoMayDecide(a.required_permission, { roles, reader: roleIn(me, org) })} decide this.
+            </p>
           ) : (
             <div className="flex flex-col gap-4">
               <ActionForm

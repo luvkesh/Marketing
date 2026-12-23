@@ -145,20 +145,26 @@ export function nextThings(input: NextThingsInput): NextThing[] {
   ];
 }
 
+/** Statements waiting for this person's yes: what Home, the top bar and Approvals list. */
+export function waitingStatements<C extends { status: string; you_may_decide: boolean; you_may_self_approve?: boolean }>(
+  claims: readonly C[],
+): C[] {
+  // Only statements this person may decide: one they wrote, changed or sent only when they
+  // may approve it themselves, being the only approver (rule 12, ADR-030).
+  return claims.filter((c) => c.status === "pending_approval" && (c.you_may_decide || c.you_may_self_approve === true));
+}
+
 /** What waits for a person: approvals of what the AI or a teammate asked to do, statements
- * sent for approval (a separate review on the Approved statements page), and Studio drafts
- * waiting for their review (lib/studio-review.ts, already only those they may decide). */
+ * sent for approval (a separate review on the Approved statements page), Studio drafts
+ * waiting for their review (lib/studio-review.ts, already only those they may decide) and
+ * website changes in review they may approve. */
 export function waitingCounts(
   approvals: readonly unknown[] | null,
   claims: readonly { status: string; you_may_decide: boolean; you_may_self_approve?: boolean }[] | null,
   drafts: readonly unknown[] | null = [],
   changes: readonly unknown[] | null = [],
 ): { approvals: number | null; statements: number | null; drafts: number | null; changes: number | null; total: number } {
-  // Only statements this person may decide: one they wrote, changed or sent only when they
-  // may approve it themselves, being the only approver (rule 12, ADR-030).
-  const statements = claims
-    ? claims.filter((c) => c.status === "pending_approval" && (c.you_may_decide || c.you_may_self_approve === true)).length
-    : null;
+  const statements = claims ? waitingStatements(claims).length : null;
   return {
     approvals: approvals ? approvals.length : null,
     statements,

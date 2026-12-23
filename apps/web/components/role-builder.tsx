@@ -4,12 +4,15 @@ import { Badge, Button, Field, FieldGroup, InlineAlert, Input, OptionTiles } fro
 import { useState } from "react";
 
 import { Art } from "@/components/art";
-import { RIGHT_GROUPS, ROLE_STARTERS } from "@/lib/team";
+import { BASE_RIGHTS, RIGHT_GROUPS, ROLE_STARTERS } from "@/lib/team";
 
 /**
  * Making or changing a role in three short steps: pick a ready-made starting point, name it,
  * then add or take away rights, group by group, each right with its picture. Posts `name`
- * and one `right` per ticked right. The API checks every rule again.
+ * and one `right` per ticked right. The base rights (seeing the account, brands, team,
+ * business details, knowledge and results) are always on and cannot be taken away: every own
+ * role holds them, so its people can open the brand's pages. The API checks every rule again
+ * and adds the base itself.
  */
 export function RoleBuilder({
   initialName = "",
@@ -17,6 +20,7 @@ export function RoleBuilder({
   givable,
   privileged,
   starters = true,
+  base = BASE_RIGHTS,
   idPrefix,
 }: {
   initialName?: string;
@@ -27,15 +31,17 @@ export function RoleBuilder({
   privileged: readonly string[];
   /** Show the ready-made starting points (for a new role). */
   starters?: boolean;
+  /** Rights every own role holds: always ticked, never untickable (`GET /roles` base_permissions). */
+  base?: readonly string[];
   idPrefix: string;
 }) {
   const can = new Set(givable);
+  const fixed = new Set(base);
+  const withBase = (rights: readonly string[]) => new Set([...base, ...rights.filter((r) => can.has(r))]);
   const first = ROLE_STARTERS[0] ?? { id: "blank", name: "", rights: [] as readonly string[] };
   const [starter, setStarter] = useState<string | null>(starters ? first.id : null);
   const [name, setName] = useState(starters && !initialName ? first.name : initialName);
-  const [picked, setPicked] = useState<ReadonlySet<string>>(
-    new Set((initialRights ?? (starters ? first.rights : [])).filter((r) => can.has(r))),
-  );
+  const [picked, setPicked] = useState<ReadonlySet<string>>(withBase(initialRights ?? (starters ? first.rights : [])));
 
   const choose = (id: string) => {
     const s = ROLE_STARTERS.find((x) => x.id === id);
@@ -43,9 +49,10 @@ export function RoleBuilder({
     // Keep a name the person typed themselves; replace one that came from a starting point.
     if (!name || ROLE_STARTERS.some((x) => x.name === name)) setName(s.id === "blank" ? "" : s.name);
     setStarter(id);
-    setPicked(new Set(s.rights.filter((r) => can.has(r))));
+    setPicked(withBase(s.rights));
   };
   const toggle = (key: string, on: boolean) => {
+    if (fixed.has(key)) return;
     setPicked((old) => {
       const next = new Set(old);
       if (on) next.add(key);
@@ -57,7 +64,7 @@ export function RoleBuilder({
     setPicked((old) => {
       const next = new Set(old);
       for (const k of keys) {
-        if (!can.has(k)) continue;
+        if (!can.has(k) || fixed.has(k)) continue;
         if (on) next.add(k);
         else next.delete(k);
       }
@@ -95,10 +102,20 @@ export function RoleBuilder({
         />
       </Field>
       <p className="text-[13px] font-medium text-fg">{starters ? "3. Add or take away rights" : "Rights"}</p>
+      {base.length > 0 ? (
+        <p className="text-[13px] text-fg-muted">
+          Every role can see the account, its brands, the team, the business details, the knowledge library and the
+          results, so its people can open the brand&apos;s pages. These are always on.
+        </p>
+      ) : null}
+      {/* Fixed tiles are disabled, and a disabled box is not posted: post the base here. */}
+      {base.map((r) => (
+        <input key={r} type="hidden" name="right" value={r} />
+      ))}
       {RIGHT_GROUPS.map((g) => {
         const keys = g.rights.map((r) => r.key);
         const on = keys.filter((k) => picked.has(k)).length;
-        const open = keys.filter((k) => can.has(k));
+        const open = keys.filter((k) => can.has(k) && !fixed.has(k));
         return (
           <FieldGroup
             key={g.title}
@@ -131,9 +148,9 @@ export function RoleBuilder({
               options={g.rights.map((r) => ({
                 value: r.key,
                 label: r.label,
-                hint: can.has(r.key) ? undefined : "Super Admin only",
+                hint: fixed.has(r.key) ? "Every role has this" : can.has(r.key) ? undefined : "Super Admin only",
                 icon: <Art name={r.art} size={40} />,
-                disabled: !can.has(r.key),
+                disabled: fixed.has(r.key) || !can.has(r.key),
               }))}
             />
           </FieldGroup>

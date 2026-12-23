@@ -139,9 +139,16 @@ class PausesOut(BaseModel):
 @router.get("/governance/pauses", response_model=PausesOut)
 async def list_pauses(ctx: OrgRead, maker: Maker) -> PausesOut:
     async with tenant_session(ctx, maker) as session:
+        # Someone limited to some brands sees the pauses of the whole organization and of
+        # their brands, never those of brands they cannot open (reasons, who, when).
+        visible = [
+            p
+            for p in await service.active_pauses(session)
+            if ctx.brand_ids is None or p.brand_id is None or p.brand_id in ctx.brand_ids
+        ]
         return PausesOut(
             global_pause=await service.global_pause(session) is not None,
-            pauses=[PauseOut.model_validate(p) for p in await service.active_pauses(session)],
+            pauses=[PauseOut.model_validate(p) for p in visible],
         )
 
 

@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   Disclosure,
+  EmptyState,
   Field,
   Input,
   PageHeader,
@@ -15,10 +16,9 @@ import {
   SheetTrigger,
 } from "@mos/ui";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   CHANNEL_LABEL,
@@ -36,7 +36,7 @@ import {
 import { leadBand } from "@/lib/leads";
 import { formatMinor } from "@/lib/money";
 import { dateOnly, dateTime } from "@/lib/when";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { recordConsent, updateContact } from "../actions";
 
@@ -51,7 +51,16 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
   const client = await api(here);
   const me = await client.GET("/api/v1/me").then(data);
   const rights = rightsIn(me, org);
-  if (!can(rights, "contacts.read")) notFound();
+  if (!can(rights, "contacts.read")) {
+    // A typed address says who may open it, as Export & delete and Activity history do.
+    const who = whoCan("contacts.read", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
+    return (
+      <>
+        <PageHeader title="Contact" />
+        <EmptyState title={`${who} see contacts and leads.`} />
+      </>
+    );
+  }
   const path = { org_id: org, brand_id: brand, contact_id: contact };
   const [found, timeline, lead, zone] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}", { params: { path } }).then((r) => data(r, here)),

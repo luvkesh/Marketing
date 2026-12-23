@@ -33,7 +33,10 @@ export default async function Email({ params }: { params: Promise<{ org: string;
         client
           .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", { params: { path, query: { status: "approved", limit: 200 } } })
           .then(data),
-        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary", { params: { path } }).then(data),
+        // How many agreed is a contacts read: only people who may see contacts get the number.
+        can(rights, "contacts.read")
+          ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary", { params: { path } }).then(data)
+          : null,
       ])
     : [[], [], null];
   const emails = adaptations.filter((a) => a.channel === "email");

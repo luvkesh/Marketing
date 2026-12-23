@@ -69,16 +69,48 @@ const ROLE_PLURAL: Record<string, string> = {
   viewer: "viewers",
 };
 
+/** A role the business made (`GET /orgs/{org}/roles` → `custom`). */
+export type OwnRole = { name: string; permissions: readonly string[]; status?: string };
+
+/**
+ * Who reads the sentence and which roles the business made. `reader` is the reader's role
+ * name (`roleIn`): the Super Admin is never told about "your Super Admin" as someone else.
+ */
+export type WhoCanContext = { roles?: readonly OwnRole[] | null; reader?: string };
+
+/** "A", "A and B", "A, B and C". */
+function listed(items: readonly string[], last = "and"): string {
+  return items.length === 1 ? items[0]! : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)!}`;
+}
+
 /**
  * "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that
- * hold a permission, from the matrix above so the sentence cannot drift from the rights.
+ * hold a permission, from the matrix above so the sentence cannot drift from the rights, and
+ * the business's own active roles that hold it ("people with the “Writer” role"). To the
+ * Super Admin the first part reads "You"; to an admin (any built-in role that holds it) it
+ * reads "You, your Super Admin, other admins …".
  */
-export function whoCan(permission: string): string {
-  const roles = Object.entries(ROLE_PERMISSIONS)
+export function whoCan(permission: string, context: WhoCanContext = {}): string {
+  const holders = Object.entries(ROLE_PERMISSIONS)
     .filter(([, rights]) => rights.has(permission))
-    .map(([role]) => ROLE_PLURAL[role] ?? role);
+    .map(([role]) => role);
+  // A reader whose own built-in role holds it is named first, and the rest of their role
+  // are "other admins": an admin is never told that "admins" do what they do themself.
+  const reader = context.reader && context.reader !== "owner" && holders.includes(context.reader) ? context.reader : null;
+  const roles = holders.map((role) =>
+    role === "owner" && context.reader === "owner"
+      ? "you"
+      : role === reader
+        ? `other ${ROLE_PLURAL[role] ?? role}`
+        : (ROLE_PLURAL[role] ?? role),
+  );
+  if (reader) roles.unshift("you");
+  const own = (context.roles ?? [])
+    .filter((r) => (r.status ?? "active") === "active" && r.permissions.includes(permission))
+    .map((r) => `“${r.name}”`);
+  if (own.length) roles.push(`people with the ${listed(own, "or")} role`);
   if (roles.length === 0) return "People whose role allows it";
-  const text = roles.length === 1 ? roles[0]! : `${roles.slice(0, -1).join(", ")} and ${roles.at(-1)!}`;
+  const text = listed(roles);
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -107,4 +139,29 @@ export function can(rights: Rights, permission: string): boolean {
 /** The person's role in an organization, from `GET /me` ("viewer" when not found). */
 export function roleIn(me: { memberships: readonly { organization_id: string; role: string }[] }, org: string): string {
   return me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+}
+
+/**
+ * The brands the person works on in an organization, from `GET /me`: null for every brand
+ * (and when not described), else their brand ids.
+ */
+export function myBrands(
+  me: { memberships: readonly { organization_id: string; brand_ids?: readonly string[] | null }[] },
+  org: string,
+): readonly string[] | null {
+  return me.memberships.find((m) => m.organization_id === org)?.brand_ids ?? null;
+}
+
+/**
+ * Whether the person may change what belongs to the whole organization with `permission`
+ * (a new brand, its currency and country, its plan, every-brand pauses and AI permissions):
+ * the right, and access to every brand. The API refuses everyone limited to some brands
+ * (`all_brands_required`), so the page offers these controls to nobody else.
+ */
+export function canOrgWide(
+  me: { memberships: readonly (Membership & { brand_ids?: readonly string[] | null })[] },
+  org: string,
+  permission: string,
+): boolean {
+  return can(rightsIn(me, org), permission) && myBrands(me, org) === null;
 }

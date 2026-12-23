@@ -226,3 +226,62 @@ async def test_with_the_own_second_step_a_session_waits_for_its_code(
 def test_the_own_second_step_needs_the_own_sign_in_screens() -> None:
     with pytest.raises(ValueError, match="MOS_SECOND_STEP=own"):
         Settings(environment="ci", second_step="own")
+
+
+async def test_with_the_own_second_step_a_fresh_session_counts_for_step_up(
+    own_step_client: AsyncClient,
+) -> None:
+    """WorkOS session tokens carry no amr: the own second step, which the API checks for
+    every request of the session, is the second factor (a fresh sign-in passes step-up)."""
+    sub = f"user_{uuid4().hex}"
+    FACTORS.enrol(sub)
+    redis = Redis.from_url(str(Settings(environment="ci").redis_url))
+    old = f"session_{uuid4().hex}"
+    await sessions.signed_in_at(redis, old, now=time.time() - 3600)
+    await sessions.mark_second_step(redis, old)
+    fresh = f"session_{uuid4().hex}"
+    await sessions.mark_second_step(redis, fresh)
+    await redis.aclose()
+    org = await own_step_client.post(
+        "/api/v1/orgs",
+        json={"name": "Own Co", "brand_name": "Main"},
+        headers={"Authorization": f"Bearer {session_token(sub, sid=fresh)}"},
+    )
+    assert org.status_code == 201, org.text
+    url = f"/api/v1/orgs/{org.json()['id']}/model-quotas/month"
+    body = {"limit_minor": 90_000, "reason": "bigger month"}
+    stale = await own_step_client.put(
+        url, json=body, headers={"Authorization": f"Bearer {session_token(sub, sid=old)}"}
+    )
+    assert (stale.status_code, stale.json()["code"]) == (401, "insufficient_user_authentication")
+    ok = await own_step_client.put(
+        url, json=body, headers={"Authorization": f"Bearer {session_token(sub, sid=fresh)}"}
+    )
+    assert ok.status_code == 200, ok.text
+
+
+async def test_a_workos_environment_that_requires_two_steps_counts_for_its_sessions(
+    test_db: DbHandles,
+) -> None:
+    """MOS_AUTH_SESSION_REQUIRES_MFA: the own screens' sessions count as two-step sign-ins,
+    while the other tokens on the same API still have to show their factor."""
+    hosted, session = verifiers()
+    settings = Settings(environment="ci", auth_session_requires_mfa=True)
+    async for api in make_client(
+        test_db, settings=settings, verifier=EitherVerifier(hosted, session, IS_SESSION)
+    ):
+        sub = f"user_{uuid4().hex}"
+        own = {"Authorization": f"Bearer {session_token(sub, sid=f'session_{uuid4().hex}')}"}
+        org = await api.post(
+            "/api/v1/orgs", json={"name": "Own Co", "brand_name": "Main"}, headers=own
+        )
+        assert org.status_code == 201, org.text
+        url = f"/api/v1/orgs/{org.json()['id']}/model-quotas/month"
+        body = {"limit_minor": 90_000, "reason": "bigger month"}
+        plain = token(sub, auth_time=int(time.time()), amr=["pwd"])
+        hosted_try = await api.put(url, json=body, headers={"Authorization": f"Bearer {plain}"})
+        assert (hosted_try.status_code, hosted_try.json()["code"]) == (
+            401,
+            "insufficient_user_authentication",
+        )
+        assert (await api.put(url, json=body, headers=own)).status_code == 200

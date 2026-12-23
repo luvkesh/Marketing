@@ -415,7 +415,7 @@ def turn_request(
         today=today,
         pages=[
             AssistantPage(key=d.key, description=d.description, record=d.record_path is not None)
-            for d in destinations.for_role(role)
+            for d in destinations.for_permissions(permissions)
         ],
         actions=[
             AssistantOffer(
@@ -482,7 +482,6 @@ def _needs_known(reply: AssistantReply) -> bool:
 def checked_reply(
     reply: AssistantReply,
     *,
-    role: str | None,
     permissions: frozenset[str],
     read: frozenset[str],
     flags: Flagged,
@@ -497,7 +496,7 @@ def checked_reply(
         found = destinations.check(
             reply.destination.key,
             reply.destination.record_id,
-            role,
+            permissions,
             record_read=not flags.record_not_read,
         )
         destination = found.destination
@@ -520,7 +519,7 @@ def checked_reply(
                     {"kind": "proposal", "key": proposal.action, "reason": "another_page_given"}
                 )
                 continue
-            link = destinations.check(page, record, role, prefill=prefill)
+            link = destinations.check(page, record, permissions, prefill=prefill)
             dropped += link.dropped
             destination = link.destination or destination
         elif result.proposal is not None:
@@ -546,7 +545,6 @@ async def answer(
     *,
     execution_id: UUID,
     reply: AssistantReply,
-    role: str | None,
     permissions: frozenset[str],
     read: frozenset[str],
     flags: Flagged,
@@ -560,7 +558,7 @@ async def answer(
         else None
     )
     destination, proposals, dropped, refs = checked_reply(
-        reply, role=role, permissions=permissions, read=read, flags=flags, known=known
+        reply, permissions=permissions, read=read, flags=flags, known=known
     )
     row = turn.reply
     row.status = "answered"

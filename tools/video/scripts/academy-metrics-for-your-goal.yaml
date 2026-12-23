@@ -190,10 +190,10 @@ chapters:
             title: { en: "A shortlist with reasons", hi: "वजहों के साथ छोटी सूची" }
             handle: AutoGrow X
             messages:
-              - { from: them, text: { en: "Main number: Revenue (first-party), the money from your own orders.", hi: "मुख्य आँकड़ा: Revenue (first-party), आपके अपने ऑर्डर का पैसा।" }, time: "11:40", line: 0 }
+              - { from: them, text: { en: "Main number: Revenue from your own records.", hi: "मुख्य आँकड़ा: Revenue from your own records।" }, time: "11:40", line: 0 }
               - { from: them, text: { en: "Unavailable today: no readings for these days.", hi: "आज उपलब्ध नहीं: इन दिनों की कोई रीडिंग नहीं।" }, time: "11:40", line: 3 }
-              - { from: them, text: { en: "Early signals: Qualified leads and Conversion rate. Guard: Cost per lead.", hi: "शुरुआती संकेत: Qualified leads और Conversion rate। पहरेदार: Cost per lead।" }, time: "11:40", line: 4 }
-              - { from: us, text: { en: "Why qualified leads and not all leads?", hi: "सारी लीड क्यों नहीं, सिर्फ़ qualified leads क्यों?" }, time: "11:42", line: 5 }
+              - { from: them, text: { en: "Early signals: Good leads, and Visits that became results. Guard: Cost per lead.", hi: "शुरुआती संकेत: Good leads, और Visits that became results। पहरेदार: Cost per lead।" }, time: "11:40", line: 4 }
+              - { from: us, text: { en: "Why good leads and not all leads?", hi: "सारी लीड क्यों नहीं, सिर्फ़ Good leads क्यों?" }, time: "11:42", line: 5 }
               - { from: them, text: { en: "A pile of weak enquiries looks like success, and fills no seats.", hi: "कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।" }, time: "11:42", line: 6 }
             callouts:
               - { icon: badge-check, text: { en: "The app's own number names", hi: "ऐप के अपने आँकड़ों के नाम" }, line: 0 }
@@ -204,21 +204,22 @@ chapters:
         say:
           - en: Here is an example shortlist, in the app's own names.
             hi: छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में।
-          - en: The main number is Revenue, first-party, the money from your own orders.
-            hi: मुख्य आँकड़ा है Revenue, first-party, यानी आपके अपने ऑर्डर का पैसा।
-            speak: { hi: "मुख्य आँकड़ा है रेवेन्यू, फ़र्स्ट पार्टी, यानी आपके अपने ऑर्डर का पैसा।" }
+          - en: The main number is Revenue from your own records, the money from your own orders.
+            hi: मुख्य आँकड़ा है Revenue from your own records, यानी आपके अपने ऑर्डर का पैसा।
+            speak: { hi: "मुख्य आँकड़ा है रेवेन्यू फ़्रॉम योर ओन रिकॉर्ड्स, यानी आपके अपने ऑर्डर का पैसा।" }
+            say_as: { records: noun }
           - en: Goals counts sales in money, not bookings.
             hi: Goals पर बिक्री पैसों में गिनी जाती है, बुकिंग की गिनती में नहीं।
             speak: { hi: "गोल्स पर बिक्री पैसों में गिनी जाती है, बुकिंग की गिनती में नहीं।" }
           - en: And the answer admits it is unavailable today.
             hi: और जवाब मानता है कि यह आज उपलब्ध नहीं है।
-          - en: Two early signals, Qualified leads and Conversion rate. And Cost per lead as the guard.
-            hi: दो शुरुआती संकेत, Qualified leads और Conversion rate। और पहरेदार के तौर पर Cost per lead।
-            speak: { hi: "दो शुरुआती संकेत, क्वालिफ़ाइड लीड्स और कन्वर्ज़न रेट। और पहरेदार के तौर पर कॉस्ट पर लीड।" }
+          - en: Two early signals. Good leads, which marketers call qualified leads. And Visits that became results, their conversion rate. Cost per lead is the guard.
+            hi: दो शुरुआती संकेत। Good leads, जिन्हें मार्केटिंग में qualified leads कहते हैं। और Visits that became results, यानी conversion rate। पहरेदार है Cost per lead।
+            speak: { hi: "दो शुरुआती संकेत। गुड लीड्स, जिन्हें मार्केटिंग में क्वालिफ़ाइड लीड्स कहते हैं। और विज़िट्स दैट बिकेम रिज़ल्ट्स, यानी कन्वर्ज़न रेट। पहरेदार है कॉस्ट पर लीड।" }
             say_as: { leads: to-lead, lead: to-lead }
-          - en: Now push back. Why qualified leads, and not all leads?
-            hi: अब पलटकर सवाल कीजिए। सारी लीड क्यों नहीं, सिर्फ़ qualified leads क्यों?
-            speak: { hi: "अब पलटकर सवाल कीजिए। सारी लीड क्यों नहीं, सिर्फ़ क्वालिफ़ाइड लीड्स क्यों?" }
+          - en: Now push back. Why good leads, and not all leads?
+            hi: अब पलटकर सवाल कीजिए। सारी लीड क्यों नहीं, सिर्फ़ Good leads क्यों?
+            speak: { hi: "अब पलटकर सवाल कीजिए। सारी लीड क्यों नहीं, सिर्फ़ गुड लीड्स क्यों?" }
             say_as: { leads: to-lead }
           - en: A good answer says a pile of weak enquiries looks like success, and fills no seats.
             hi: अच्छा जवाब कहेगा कि कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।
@@ -271,7 +272,7 @@ chapters:
           - { do: ring, target: { role: heading, name: "30 family bookings for May trips" }, line: 1 }
           - { do: zoom, target: { text: "Main number", exact: true }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "Main number", exact: true }, line: 3 }
-          - { do: ring, target: { css: "tr:has-text('Qualified leads') td:nth-child(2) > span" }, line: 4 }
+          - { do: ring, target: { css: "tr:has-text('Good leads') td:nth-child(2) > span" }, line: 4 }
       - id: set-the-guard
         type: app
         caption: { en: "Set a target: add the cost guard", hi: "Set a target: ख़र्च का पहरेदार जोड़िए" }
@@ -294,7 +295,7 @@ chapters:
             hi: और पेज का वादा है, जो शुरुआती स्थिति दी ही नहीं गई, उसे कभी शून्य नहीं माना जाता।
         steps:
           - { do: zoom, target: { label: Number to track }, scale: 1.5, line: 0 }
-          - { do: select, target: { label: Number to track }, option: "Cost per lead (lower is better)", line: 0 }
+          - { do: select, target: { label: Number to track }, option: Cost per lead, line: 0 }
           - { do: type, target: { label: Target, exact: true }, text: "500", line: 1 }
           - { do: click, target: { label: Currency, exact: true }, line: 2 }
           - { do: type, target: { role: combobox, name: Search currencies }, text: "rupee", line: 2 }

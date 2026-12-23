@@ -131,9 +131,9 @@ export async function practiceAccount(page, platform, name, id) {
 /** Uploads a picture to the Media library and records the brand's right to use it. */
 export async function picture(page, title, file) {
   await page.goto(`${brandPath(page)}/assets`);
+  const read = (await import("node:fs")).readFileSync(file).toString("base64");
   // Posts take JPEG or PNG: a WebP picture is turned into a JPEG by the browser itself.
-  const webp = (await import("node:fs")).readFileSync(file).toString("base64");
-  const jpeg = await page.evaluate(async (b64) => {
+  const jpeg = file.endsWith(".jpg") ? read : await page.evaluate(async (b64) => {
     const img = new Image();
     img.src = `data:image/webp;base64,${b64}`;
     await img.decode();
@@ -141,7 +141,7 @@ export async function picture(page, title, file) {
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     c.getContext("2d").drawImage(img, 0, 0);
     return c.toDataURL("image/jpeg", 0.92).split(",")[1];
-  }, webp);
+  }, read);
   await page.getByLabel("Title", { exact: true }).first().fill(title);
   await page.getByLabel("Image", { exact: true }).setInputFiles({ name: "picture.jpg", mimeType: "image/jpeg", buffer: Buffer.from(jpeg, "base64") });
   await page.getByRole("button", { name: "Upload", exact: true }).click();

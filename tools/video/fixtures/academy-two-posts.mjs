@@ -33,7 +33,7 @@ async function plan(page, base, topic, date) {
   await form.getByLabel("Goal it serves").selectOption({ label: GOAL });
   const number = form.getByLabel("Number that shows if it worked");
   const offered = await number.locator("option").allTextContents();
-  const wanted = ["Qualified leads", "Engagement rate by reach"].find((n) => offered.includes(n));
+  const wanted = ["Good leads", "Likes, comments and shares per person"].find((n) => offered.includes(n));
   if (wanted) await number.selectOption({ label: wanted });
   else await number.selectOption({ index: 1 });
   await form.getByRole("button", { name: "Add to calendar" }).click();

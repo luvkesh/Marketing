@@ -33,6 +33,7 @@ import {
   SUGGESTIONS,
   timeLeft,
 } from "@/lib/assistant";
+import { landOn } from "@/lib/land-on";
 
 import { staleMessage } from "@/lib/recovery";
 
@@ -595,7 +596,7 @@ export function AssistantChat({
             maxLength={MAX_TEXT}
             aria-describedby={hintId}
             placeholder="Ask a question, or say what you need…"
-            className="max-h-40 min-h-6 flex-1 resize-none bg-transparent py-0.5 text-[16px] outline-none sm:pointer-fine:text-sm [field-sizing:content] placeholder:text-fg-muted"
+            className="max-h-40 min-h-6 flex-1 resize-none [@media(max-height:500px)]:max-h-20 bg-transparent py-0.5 text-[16px] outline-none sm:pointer-fine:text-sm [field-sizing:content] placeholder:text-fg-muted"
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && !coarse) {
@@ -613,7 +614,15 @@ export function AssistantChat({
             <ArrowUp aria-hidden="true" />
           </Button>
         </div>
-        <p id={hintId} className="mt-1.5 text-[12px] text-fg-muted">
+        {/* On a short screen (sideways, or with the keyboard up) the how-to-send hint is only
+            read out, so the box and the conversation keep the room. */}
+        <p
+          id={hintId}
+          className={cn(
+            "mt-1.5 text-[12px] text-fg-muted",
+            !aiOff && !waiting && "[@media(max-height:500px)]:sr-only",
+          )}
+        >
           {aiOff
             ? AI_NOT_SET_UP
             : waiting
@@ -646,6 +655,7 @@ export function AskConversation({
   initial: ConversationDetail | null;
 }) {
   const router = useRouter();
+  const box = useRef<HTMLDivElement>(null);
   const [conversation, setConversation] = useState(initial);
   // Choosing another conversation on the left (or "New conversation") changes `initial`.
   const [from, setFrom] = useState(initial?.id ?? null);
@@ -653,17 +663,24 @@ export function AskConversation({
     setFrom(initial?.id ?? null);
     setConversation(initial);
   }
+  // On a phone the chat starts under the page header: opening a conversation lands on it.
+  const opened = initial?.id ?? null;
+  useEffect(() => {
+    if (opened) landOn(box.current);
+  }, [opened]);
   return (
-    <AssistantChat
-      base={base}
-      org={org}
-      brand={brand}
-      page="ask"
-      conversation={conversation}
-      onConversation={(next) => {
-        setConversation(next);
-        if (next.id !== conversation?.id) router.replace(`${base}/ask?c=${next.id}`, { scroll: false });
-      }}
-    />
+    <div ref={box} className="flex min-h-0 flex-1 flex-col">
+      <AssistantChat
+        base={base}
+        org={org}
+        brand={brand}
+        page="ask"
+        conversation={conversation}
+        onConversation={(next) => {
+          setConversation(next);
+          if (next.id !== conversation?.id) router.replace(`${base}/ask?c=${next.id}`, { scroll: false });
+        }}
+      />
+    </div>
   );
 }

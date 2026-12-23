@@ -24,6 +24,7 @@
 @import "./css/ai-search.css";
 @import "./css/currency.css";
 @import "./css/connect.css";
+@import "./css/ticked-bar.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */
@@ -368,6 +369,13 @@ em.mos-premium {
   -webkit-backdrop-filter: saturate(200%) blur(28px);
   backdrop-filter: saturate(200%) blur(28px);
   box-shadow: var(--mos-liquid-shine);
+}
+/* A phone held sideways with the keyboard up has about 230px left: a sticky 56px top bar took a
+   quarter of it. On short screens the top bar scrolls away with the page. */
+@media (max-height: 500px) {
+  header.mos-bar {
+    position: static;
+  }
 }
 /* One clear focus ring for everything in the bars (links, menu groups, buttons), in both themes:
    the Button's soft ring alone is too faint on a frosted dark bar. Unlayered, so it wins.
@@ -853,6 +861,97 @@ main table tbody tr + tr {
 }
 
 /*
+ * Wide tables on phones (shown on /css-lib, "Tables").
+ * mos-table-scroll: a box the table scrolls sideways in. Where the browser has scroll-driven
+ * animations, the edge with more to see fades out, so a cut-off column reads as "more this
+ * way"; a table that fits has no fade. Elsewhere the scroll bar is the only hint.
+ * mos-table-stack (on the table): in a main column narrower than 40rem each row becomes a
+ * short list. The first cell is the row's title and every other cell shows its column's
+ * name, from its data-label, beside its value. Wider, it is an ordinary table.
+ */
+@property --mos-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --mos-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.mos-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+@supports (animation-timeline: scroll()) {
+  .mos-table-scroll {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--mos-fade-start),
+      black calc(100% - var(--mos-fade-end)),
+      transparent
+    );
+    animation: mos-table-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@keyframes mos-table-edges {
+  0% {
+    --mos-fade-start: 0px;
+    --mos-fade-end: 2.5rem;
+  }
+  10% {
+    --mos-fade-start: 2.5rem;
+  }
+  90% {
+    --mos-fade-end: 2.5rem;
+  }
+  100% {
+    --mos-fade-start: 2.5rem;
+    --mos-fade-end: 0px;
+  }
+}
+@container main (width < 40rem) {
+  .mos-table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mos-table-stack,
+  .mos-table-stack tbody,
+  .mos-table-stack tbody tr {
+    display: block;
+  }
+  .mos-table-stack tbody tr {
+    padding-block: 0.5rem;
+  }
+  .mos-table-stack tbody tr > * {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.125rem;
+    text-align: end;
+  }
+  .mos-table-stack tbody tr > :first-child {
+    font-weight: 500;
+    text-align: start;
+  }
+  .mos-table-stack tbody tr > [data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--mos-text-muted);
+    text-align: start;
+  }
+}
+
+/*
  * A field in a dialog keeps a visible edge: on the dialog's glass, dark mode's border all but
  * disappeared. The hover strength, before focus; focus and errors keep their own colours.
  */
@@ -935,14 +1034,23 @@ form[aria-busy="true"] [data-slot="button"] {
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.25s ease;
 }
-/* A raised tile sits among its neighbours, so its shadow stays short too (see --mos-lift). */
-.tile-link:hover,
+/* A raised tile sits among its neighbours, so its shadow stays short too (see --mos-lift).
+   The hover lift is for a real pointer only: after a tap on a phone it stuck on the tile. */
 .tile-link:focus-within {
   transform: translateY(-3px);
   box-shadow:
     var(--mos-liquid-shine),
     0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
     var(--mos-shadow-md);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tile-link:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      var(--mos-liquid-shine),
+      0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
+      var(--mos-shadow-md);
+  }
 }
 .tile-lead {
   background:
@@ -970,8 +1078,10 @@ form[aria-busy="true"] [data-slot="button"] {
   filter: drop-shadow(0 6px 10px rgb(4 60 42 / 0.25));
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.tile-link:hover .tile-art img {
-  transform: scale(1.08) rotate(-3deg);
+@media (hover: hover) and (pointer: fine) {
+  .tile-link:hover .tile-art img {
+    transform: scale(1.08) rotate(-3deg);
+  }
 }
 .tile-art-quiet {
   width: 3.5rem;

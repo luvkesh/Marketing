@@ -11,6 +11,7 @@ import {
   nearest,
   niceTicks,
   summary,
+  compactNumber,
   tickLabel,
   type TrendPoint,
   trendQuery,
@@ -81,6 +82,19 @@ describe("axis ticks", () => {
     expect(tickLabel(1200, "count", null)).toBe("1,200");
     expect(tickLabel(25000, "count", null)).toBe("25K");
     expect(tickLabel(12.5, "currency", "INR")).toBe("₹12.50");
+  });
+
+  it("are compact in the app's own letters, the same in every browser", () => {
+    expect(compactNumber(20_000, "en-IN")).toBe("20K");
+    expect(compactNumber(1_500_000, "en-IN")).toBe("15L");
+    expect(compactNumber(99_960, "en-IN")).toBe("1L");
+    expect(compactNumber(25_000_000, "en-IN")).toBe("2.5Cr");
+    expect(compactNumber(1_500_000, "en-US")).toBe("1.5M");
+    expect(compactNumber(-12_500, "en-US")).toBe("-12.5K");
+    expect(tickLabel(15_000, "count", null)).toBe("15K");
+    expect(tickLabel(250_000, "currency", "INR")).toBe("₹2.5L");
+    expect(tickLabel(250_000, "currency", "USD")).toBe("$250K");
+    expect(tickLabel(-20_000, "currency", "USD")).toBe("-$20K");
   });
 });
 

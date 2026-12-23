@@ -170,6 +170,9 @@ export default async function BrandShell({
           role: t("shell.role"),
           switchBusiness: t("shell.switch_business"),
           noBusinesses: t("shell.no_businesses"),
+          moreBusiness: t("shell.more_business"),
+          // The page fills in the count.
+          moreBusinesses: t("shell.more_businesses", { count: "{count}" }),
           signedOut: t("shell.signed_out"),
           addAccount: t("shell.add_account"),
           allBusinesses: t("shell.all_businesses"),

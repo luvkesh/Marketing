@@ -26,14 +26,15 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div data-slot="page-header" className="mos-glass mb-8 flex flex-wrap items-center justify-between gap-4 p-6 sm:px-8 sm:py-7">
-      <div className="flex min-w-0 items-center gap-5">
+    <div data-slot="page-header" className="mos-glass mb-8 flex flex-wrap items-center justify-between gap-4 p-5 sm:px-8 sm:py-7">
+      <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
         {/* Empty unless the app gives the page a picture (--page-art); see css/app.css. */}
         <span data-slot="page-art" aria-hidden="true" />
-        <div className="min-w-0">
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance wrap-anywhere sm:text-3xl">{title}</h1>
+        {/* max-w-full: in the phone's column a long name or address must wrap, not widen the page. */}
+        <div className="min-w-0 max-w-full">
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance wrap-break-word sm:text-3xl">{title}</h1>
           {description ? (
-            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty wrap-anywhere text-fg-muted">{description}</p>
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty wrap-break-word text-fg-muted">{description}</p>
           ) : null}
         </div>
       </div>
@@ -65,7 +66,7 @@ export function Badge({ tone = "neutral", wrap = false, children }: { tone?: Ton
     <span
       data-slot="badge"
       className={cn(
-        "inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium whitespace-nowrap",
+        "inline-flex w-fit max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium whitespace-nowrap",
         wrap && "max-w-full rounded-[12px] whitespace-normal wrap-anywhere",
         tones[tone],
       )}

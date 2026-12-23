@@ -196,8 +196,9 @@ chapters:
             speak: { hi: "हाउ रिव्यूज़ अराइव ऐंड आर सॉर्टेड खोलिए। एक या दो स्टार, या शिकायत करने वाला रिव्यू, कंप्लेंट कहलाता है। यह कोड का नियम है, किसी मॉडल का मूड नहीं।" }
             hi: How reviews arrive and are sorted खोलिए। एक या दो स्टार, या शिकायत करने वाला रिव्यू, Complaint कहलाता है। यह कोड का नियम है, किसी मॉडल का मूड नहीं।
         steps:
+          - { do: zoom, target: { text: Last 28 days, exact: true }, scale: 1.3, line: 0 }
           - { do: ring, target: { text: Last 28 days, exact: true }, line: 0 }
-          - { do: zoom, target: { text: Last 28 days, exact: true }, scale: 1.3, line: 1 }
+          - { do: hover, target: { text: Waiting for a reply, exact: true, nth: 0 }, line: 0 }
           - { do: ring, target: { text: "Average rating:", nth: 0 }, line: 1 }
           - { do: ring, target: { text: "Average rating:", nth: 1 }, line: 1 }
           - { do: click, target: { text: How reviews arrive and are sorted, exact: true }, line: 2 }
@@ -269,6 +270,7 @@ chapters:
             hi: और शिकायत का जवाब हमेशा मंज़ूरी का इंतज़ार करता है। यहाँ AI का कोई भी ड्राफ़्ट अपने आप नहीं जा सकता।
         steps:
           - { do: click, target: { role: link, name: Complaints, exact: true }, line: 0 }
+          - { do: click, target: { role: button, name: Write a reply, nth: 0 }, line: 1 }
           - { do: scroll, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, line: 1 }
           - { do: zoom, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, line: 1 }

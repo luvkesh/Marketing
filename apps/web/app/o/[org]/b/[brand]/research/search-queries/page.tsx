@@ -86,7 +86,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
         </section>
 
         <div className="flex flex-col gap-6">
-          <Card role="region" aria-labelledby="make" className="self-start">
+          <Card role="region" aria-labelledby="make">
             <h2 id="make" className="mb-3 font-medium">
               Make a report
             </h2>
@@ -120,7 +120,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
             </ActionForm>
           </Card>
 
-          <Card role="region" aria-labelledby="terms" className="self-start">
+          <Card role="region" aria-labelledby="terms">
             <h2 id="terms" className="mb-1 font-medium">
               Search terms
             </h2>

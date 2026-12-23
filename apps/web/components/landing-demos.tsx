@@ -138,8 +138,8 @@ function Choice<T extends string>({
 function Window({ title, tag, children }: { title: string; tag?: string; children: React.ReactNode }) {
   return (
     <div className="sg-window sgd-window">
-      <div className="sg-window-bar">
-        <span>{title}</span>
+      <div className="sg-window-bar flex-wrap gap-x-3 gap-y-1">
+        <span className="min-w-0">{title}</span>
         <span className="sgd-example">{tag ?? "Example"}</span>
       </div>
       {children}

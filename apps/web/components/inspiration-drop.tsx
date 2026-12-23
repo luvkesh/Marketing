@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
 import { INSPIRATION_TAG, SOURCES } from "@/lib/inspirations";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Ticket =
   | { ok: true; assetId: string; versionId: string; url: string; fields: Record<string, string> }
@@ -36,6 +37,7 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
   const [file, setFile] = useState<File | null>(null);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -130,7 +132,7 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
       {error ? <InlineAlert tone="danger" title={error} /> : null}
       {done ? <InlineAlert tone="success" title={done} /> : null}
       <div
-        className="mos-drop"
+        className="mos-dropzone"
         data-over={over ? "true" : "false"}
         data-chosen={file ? "true" : "false"}
         data-testid="inspiration-drop"
@@ -189,7 +191,7 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
             <Input id="drop-note" name="note" maxLength={1000} />
           </Field>
           <div>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={!hydrated || busy} aria-busy={!hydrated || busy}>
               {busy ? "Adding…" : "Add the picture"}
             </Button>
           </div>

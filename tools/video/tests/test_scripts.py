@@ -326,6 +326,18 @@ def test_a_take_must_say_its_line() -> None:
         == 1.0
     )
     assert match("Meta claims forty-two bookings.", "Meta claims 24 bookings.") < 1.0
+    # A date is said one way and written many ways.
+    for heard in ("by 15 April.", "by the 15th of April.", "by April 15th.", "by April 15."):
+        assert match("Win them by the fifteenth of April.", f"Win them {heard}") == 1.0, heard
+        assert match("Win them by April fifteenth.", f"Win them {heard}") == 1.0, heard
+    assert match("On the twenty-first of May.", "On 21 May.") == 1.0
+    assert match("In May, thirty families came.", "In May 30 families came.") == 1.0
+    assert match("In March, forty people came.", "In March 40 people came.") == 1.0
+    assert match("Win them by the fifteenth of April.", "Win them by the 15th.") < MIN_MATCH
+    # Heard in CI on 2026-12-22: one word taken for another, and the date in figures.
+    line = "You know your customer groups now. Sunrise Holidays needs thirty family bookings for May trips, "
+    heard = "You know your customer groups now, Sunrise Holidays needs 30 family bookings from 8 trips by 15 April."
+    assert match(f"{line}by the fifteenth of April.", heard) >= MIN_MATCH
     # A swallowed or wrong word is caught.
     assert match("Every worry you write down is a post.", "Everywhere you write down is a post.") < MIN_MATCH
     assert match("Pause the weakest ad, then try one new idea.", "Pause the ad.") < MIN_MATCH

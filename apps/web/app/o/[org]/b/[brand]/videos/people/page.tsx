@@ -116,8 +116,8 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
                             />
                           </span>
                           <span className="flex items-center gap-1.5">
-                            <input type="checkbox" name="photo_version_ids" value={a.current_version?.id ?? ""} />
-                            <span className="truncate">{a.title}</span>
+                            <input type="checkbox" name="photo_version_ids" value={a.current_version?.id ?? ""} className="shrink-0" />
+                            <span className="line-clamp-2 min-w-0 wrap-anywhere">{a.title}</span>
                           </span>
                         </label>
                       </li>

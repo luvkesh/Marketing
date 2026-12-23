@@ -18,7 +18,16 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --filter "@mos/web..."
 COPY packages packages
 COPY apps/web apps/web
-RUN pnpm --filter @mos/web build
+# The key Next.js uses for its form actions (NEXT_SERVER_ACTIONS_ENCRYPTION_KEY), from a
+# build secret. The same key on every build keeps each save button's id the same across
+# deploys, so a page opened before a deploy still saves after it. Without the secret each
+# build makes its own key, as before. nextjs.org/docs/messages/failed-to-find-server-action
+RUN --mount=type=secret,id=actions_key \
+    if [ -s /run/secrets/actions_key ]; then \
+      NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/actions_key)"; \
+      export NEXT_SERVER_ACTIONS_ENCRYPTION_KEY; \
+    fi; \
+    pnpm --filter @mos/web build
 
 FROM node:22-slim AS runtime
 ENV NODE_ENV=production \

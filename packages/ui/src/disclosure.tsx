@@ -7,7 +7,9 @@ import { useId, useState, type ReactNode } from "react";
 import { cn } from "./cn";
 
 const TRIGGER = cn(
-  "group inline-flex items-center gap-1 rounded-sm text-sm font-medium text-accent",
+  "group inline-flex items-center gap-1 rounded-sm text-left text-sm font-medium text-accent",
+  // A phone needs a finger-sized target; on a desktop it stays a line of text.
+  "max-sm:min-h-11 pointer-coarse:min-h-11",
   "transition-colors duration-150 hover:text-accent-strong",
 );
 

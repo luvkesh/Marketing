@@ -135,7 +135,7 @@ export default async function Costs({
           <Card>
             <h2 className="mb-4 font-medium">Show costs</h2>
             <form method="get" action={base} className="flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                 <Field id="start" label="From">
                   <Input id="start" name="start" type="date" defaultValue={query.start} required />
                 </Field>
@@ -190,7 +190,7 @@ export default async function Costs({
                 <p className="mb-3 text-[13px] text-fg-muted">
                   Lowering applies at once. Raising asks you to confirm it&apos;s you with your second factor.
                 </p>
-                <ActionForm action={setLimit.bind(null, org, brand, q.period)} submitLabel="Save limit">
+                <ActionForm action={setLimit.bind(null, org, brand, q.period)} submitLabel="Save limit" resumeKey={q.period}>
                   <Field id={`limit-${q.period}`} label="Limit (USD)" hint="0 turns the AI off.">
                     <Input
                       id={`limit-${q.period}`}

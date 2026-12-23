@@ -156,6 +156,7 @@ chapters:
           - en: Then the goal it serves, and the number that shows if it worked. An entry with no number is only a wish.
             hi: फिर वह लक्ष्य जिसके लिए यह है, और वह आँकड़ा जो बताए कि काम हुआ। बिना आँकड़े की एंट्री बस एक इच्छा है।
         steps:
+          - { do: zoom, target: { text: "Every entry serves a goal" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Every entry serves a goal" }, line: 0 }
           - { do: scroll, target: { label: Number that shows if it worked }, line: 1 }
           - { do: zoom, target: { label: Topic }, scale: 1.6, line: 1 }
@@ -266,6 +267,7 @@ chapters:
           - { do: click, target: { text: Test two subject lines, exact: true }, line: 1 }
           - { do: zoom, target: { label: Second subject line (optional) }, scale: 1.4, line: 1 }
           - { do: ring, target: { label: Second subject line (optional) }, line: 1 }
+          - { do: hover, target: { role: button, name: Write campaign }, line: 2 }
       - id: teaser
         type: motion
         motion:

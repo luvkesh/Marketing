@@ -71,7 +71,8 @@ export function PricingSection() {
         </p>
       </div>
 
-      <ul className="mt-14 grid gap-5 md:grid-cols-3">
+      {/* Three side by side from 1024px; on a portrait tablet a card was too narrow for its price and coins. */}
+      <ul className="mt-14 grid gap-5 lg:grid-cols-3">
         {SITE_PLANS.map((p) => (
           <li
             key={p.key}
@@ -133,11 +134,11 @@ export function PricingSection() {
             No monthly fee. Buy credits, ask for work when you need it, and use them within {PACK_VALID_MONTHS}{" "}
             months. One brand, one person; work on a schedule comes with the monthly plans.
           </p>
-          <ul className="mt-6 grid flex-1 grid-cols-3 gap-3">
+          <ul className="mt-6 grid flex-1 grid-cols-3 gap-1 min-[400px]:gap-3">
             {SITE_PACKS.map((k) => (
-              <li key={k.key} className="flex flex-col items-center justify-end px-2 py-5 text-center">
+              <li key={k.key} className="flex min-w-0 flex-col items-center justify-end py-5 text-center min-[400px]:px-2">
                 <CoinStack credits={k.credits} width={48} />
-                <p className="sg-title mt-2 text-2xl font-semibold">{rupees(k.priceMinor)}</p>
+                <p className="sg-title mt-2 text-lg font-semibold whitespace-nowrap min-[400px]:text-2xl">{rupees(k.priceMinor)}</p>
                 <p className="sg-muted mt-1 text-sm">{grouped(k.credits)} credits</p>
               </li>
             ))}

@@ -4,7 +4,7 @@ import { SignJWT } from "jose";
 import { redirect } from "next/navigation";
 
 import { adminExpiry, writeAdminSession } from "@/lib/admin";
-import { AccountsFull, writeSession } from "@/lib/auth";
+import { AccountsFull, writeAddedSession, writeSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { ADMIN_PATH, safeReturnTo } from "@/lib/session";
 import { DEV_CODE } from "@/lib/step-up";
@@ -42,13 +42,17 @@ export async function devSignIn(formData: FormData): Promise<void> {
     .setIssuedAt(now)
     .setExpirationTime(expiresAt)
     .sign(new TextEncoder().encode(cfg.devAuthSecret));
+  const add = formData.get("add") === "1";
+  let next = returnTo;
   try {
-    await writeSession({ accessToken: token, expiresAt, email, subject: `dev:${email}` });
+    const session = { accessToken: token, expiresAt, email, subject: `dev:${email}` };
+    if (add) next = await writeAddedSession(session);
+    else await writeSession(session);
   } catch (error) {
     if (error instanceof AccountsFull) redirect("/o?notice=accounts_full");
     throw error;
   }
-  redirect(returnTo);
+  redirect(next);
 }
 
 /**

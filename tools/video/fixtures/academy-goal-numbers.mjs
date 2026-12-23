@@ -15,12 +15,23 @@ function nextFifteenthOfApril(today = new Date()) {
   return `${today.getFullYear() + (past ? 1 : 0)}-04-15`;
 }
 
+/** The currency picker opens a side panel. The form keeps the last choice after a save, so "" puts "Not money" back. */
+async function setCurrency(page, code) {
+  const field = page.getByLabel("Currency", { exact: true });
+  const want = code || "Not money";
+  if ((await field.innerText()).includes(want)) return;
+  await field.click();
+  if (code) await page.getByRole("combobox", { name: "Search currencies" }).fill(code);
+  await page.getByRole("option").filter({ hasText: want }).first().click();
+  await field.filter({ hasText: want }).waitFor();
+}
+
 /** Fills and saves the goal page's "Set a target" form; every field is set, so nothing is left from the last one. */
 async function setTarget(page, { number, start = "", target, currency = "", why = "", main = false }) {
   await page.getByLabel("Number to track").selectOption({ label: number });
   await page.getByLabel("Starting point", { exact: true }).fill(start);
   await page.getByLabel("Target", { exact: true }).fill(target);
-  await page.getByLabel("Currency").fill(currency);
+  await setCurrency(page, currency);
   await page.getByLabel("No starting point? Say why").fill(why);
   await page.getByLabel("The main number for this goal").setChecked(main);
   await page.getByRole("button", { name: "Save target" }).click();

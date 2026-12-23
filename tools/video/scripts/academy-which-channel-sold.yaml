@@ -96,6 +96,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: Google retired four attribution models, hi: गूगल ने चार एट्रिब्यूशन मॉडल हटा दिए }
             left:
               label: { en: Until October 2023, hi: अक्टूबर 2023 तक }
@@ -236,6 +237,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: Two ways to share out the credit, hi: श्रेय बाँटने के दो तरीके }
             left:
               label: { en: Attribution, hi: एट्रिब्यूशन }

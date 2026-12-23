@@ -26,6 +26,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Pause,
   Plus,
   Settings2,
   UserPlus,
@@ -44,6 +45,7 @@ import { pageArtUrl } from "@/lib/art";
 import { initial } from "@/lib/names";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
+import { useCoarsePointer } from "@/lib/pointer";
 import { can } from "@/lib/roles";
 import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
@@ -146,9 +148,22 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const theme = useTheme(initialTheme);
-  const compact = useSyncExternalStore(subscribe, compactSnapshot, () => savedNav.compact) === "1";
+  // A narrowed menu names its pages only in hover tooltips, which a touch screen never shows,
+  // so a tablet always gets the full menu (and no button to narrow it).
+  const coarse = useCoarsePointer();
+  const compact = useSyncExternalStore(subscribe, compactSnapshot, () => savedNav.compact) === "1" && !coarse;
   // The slide-in menu on small screens closes when one of its pages is chosen.
   const [menuOpen, setMenuOpen] = useState(false);
+  // A tablet turned sideways shows the sidebar from 1024px: the slide-in menu then closes,
+  // so two menus are never open at once.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const close = () => {
+      if (wide.matches) setMenuOpen(false);
+    };
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
   // A logo that cannot load gives way to the plain account icon.
   const [logoFailed, setLogoFailed] = useState(false);
 
@@ -182,12 +197,12 @@ export function AppShell({
       </span>
       {narrow ? null : (
         <div className="min-w-0 flex-1">
-          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg">
+          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1">
             {orgName}
           </Link>
           {others.length || mayAddBrand ? (
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong">
+              <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
                 <span className="truncate">{brand.name}</span>
                 <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
                 <span className="sr-only">: switch brand</span>
@@ -230,7 +245,7 @@ export function AppShell({
       >
         <aside
           aria-label="Menu"
-          className="mos-bar sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto border-r border-border/60 px-3 py-4 lg:flex"
+          className="mos-bar sticky top-0 hidden h-screen flex-col gap-5 overflow-hidden border-r border-border/60 px-3 py-4 lg:flex"
         >
           {brandBlock(compact)}
           {demo ? (
@@ -238,15 +253,19 @@ export function AppShell({
               <Badge tone="warning">{compact ? "Demo" : "Demo data"}</Badge>
             </div>
           ) : null}
-          <SidebarNav
-            base={base}
-            items={items}
-            groups={groups}
-            savedGroups={savedNav.groups}
-            compact={compact}
-            onWiden={() => setCompact(false)}
-          />
-          <div className="mt-auto pt-2">
+          {/* Only the pages scroll: with a group open on a short screen (1440x900) the button
+              below was pushed half off the bottom. The padding keeps focus rings unclipped. */}
+          <div data-slot="menu-scroll" className="-mx-3 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1">
+            <SidebarNav
+              base={base}
+              items={items}
+              groups={groups}
+              savedGroups={savedNav.groups}
+              compact={compact}
+              onWiden={() => setCompact(false)}
+            />
+          </div>
+          <div className="shrink-0 pt-2 pointer-coarse:hidden">
             <Button
               type="button"
               variant="ghost"
@@ -268,38 +287,56 @@ export function AppShell({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="lg:hidden"
+                className="max-sm:size-10 lg:hidden"
                 aria-label="Open the menu"
                 onClick={() => setMenuOpen(true)}
               >
                 <Menu aria-hidden="true" />
               </Button>
-              <SheetContent side="left" className="gap-5 px-3 py-4" closeLabel="Close the menu">
+              {/* The menu scrolls inside, so its close button stays at the top while a long
+                  list of open groups scrolls under it. */}
+              <SheetContent side="left" className="gap-0 overflow-hidden p-0 lg:hidden" closeLabel="Close the menu">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">The pages of {brand.name}</SheetDescription>
-                {brandBlock(false)}
-                {demo ? <Badge tone="warning">Demo data</Badge> : null}
-                <SidebarNav
-                  base={base}
-                  items={items}
-                  groups={groups}
-                  savedGroups={savedNav.groups}
-                  onNavigate={() => setMenuOpen(false)}
-                />
+                <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 py-4">
+                  {/* Room on the right for the close button, which sits over this row. */}
+                  <div className="pr-11">{brandBlock(false)}</div>
+                  {demo ? <Badge tone="warning">Demo data</Badge> : null}
+                  <SidebarNav
+                    base={base}
+                    items={items}
+                    groups={groups}
+                    savedGroups={savedNav.groups}
+                    onNavigate={() => setMenuOpen(false)}
+                  />
+                </div>
               </SheetContent>
             </Sheet>
-            <div className="w-full min-w-0 max-w-sm">
+            <div className="w-full min-w-0 max-w-sm max-sm:w-auto">
               <CommandPalette base={base} items={items} label={labels.search} />
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               <AssistantDrawer base={base} demo={demo} label={labels.ask} closeLabel={labels.askClose} />
               <VoiceGuide base={base} />
               <Link
                 href={`${base}/pauses`}
                 aria-label={labels.pauseStatus}
-                className="hidden rounded-full transition-opacity duration-150 hover:opacity-80 sm:block"
+                // A phone has room for it only when it matters: the AI is paused or limited.
+                className={cn(
+                  "rounded-full transition-opacity duration-150 hover:opacity-80",
+                  pause.tone === "neutral" ? "hidden sm:block" : "block",
+                )}
               >
-                <Badge tone={pause.tone}>{pause.label}</Badge>
+                {/* A phone's bar has no room for the words: a pause sign in the badge's colour
+                    there (the link's name says it in words). */}
+                <span className="hidden sm:inline-flex">
+                  <Badge tone={pause.tone}>{pause.label}</Badge>
+                </span>
+                <span className="inline-flex sm:hidden" title={pause.label}>
+                  <Badge tone={pause.tone}>
+                    <Pause aria-hidden="true" className="size-3.5" />
+                  </Badge>
+                </span>
               </Link>
               <Button asChild variant="ghost" size="sm" className="gap-1.5">
                 <Link
@@ -402,11 +439,20 @@ export function AppShell({
                       </Link>
                     </DropdownMenuItem>
                   ))}
+                  <DropdownMenuItem asChild>
+                    <Link href="/o#new-business">
+                      <Plus aria-hidden="true" />
+                      Add another business
+                    </Link>
+                  </DropdownMenuItem>
                   {canAddAccount ? (
                     <DropdownMenuItem asChild>
                       <Link href={addAccount}>
                         <UserPlus aria-hidden="true" />
-                        Add another account
+                        <span className="min-w-0 flex-1">
+                          <span className="block">Add another account</span>
+                          <span className="block text-[11px] text-fg-muted">Sign in with a different email</span>
+                        </span>
                       </Link>
                     </DropdownMenuItem>
                   ) : null}
@@ -441,7 +487,9 @@ export function AppShell({
             data-page-art={pageArt ? "" : undefined}
             style={pageArt ? ({ "--page-art": pageArt } as CSSProperties) : undefined}
           >
-            <div key={pathname} className="mx-auto w-full max-w-7xl animate-in fade-in-0 duration-200 ease-soft">
+            {/* The page's own width is a container ("main"): layouts that need room for columns ask
+                it, not the screen, because from 1024px the menu takes 16rem of the screen. */}
+            <div key={pathname} className="@container/main mx-auto w-full max-w-7xl animate-in fade-in-0 duration-200 ease-soft">
               {children}
             </div>
           </main>

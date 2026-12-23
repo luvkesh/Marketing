@@ -294,6 +294,9 @@ export default function CssLibrary() {
                 <option value="leads">More enquiries</option>
               </Select>
             </Field>
+            <Field id="lib-file" label="A file" hint='A file field (mos-file) shows a rounded "Choose file" button a finger can tap.'>
+              <Input id="lib-file" type="file" />
+            </Field>
             <Field id="lib-currency" label="Currency (CurrencyPicker)" hint="mos-currency-field, mos-currency-sign, mos-currency-code, mos-currency-name, mos-currency-chevron; the panel: mos-currency-panel, mos-currency-search, mos-currency-list, mos-currency-option, mos-currency-text, mos-currency-none.">
               <CurrencyPicker id="lib-currency" name="lib_currency" defaultValue="INR" describedBy="lib-currency-hint" />
             </Field>
@@ -336,6 +339,18 @@ export default function CssLibrary() {
                   { value: "auto", label: "System" },
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
+                ]}
+              />
+              <Segmented
+                name="lib-many"
+                legend="Segmented with many options: one line that scrolls sideways (mos-scroll-x), never two rows"
+                defaultValue="weekly"
+                options={[
+                  { value: "daily", label: "Every day" },
+                  { value: "weekly", label: "Every week" },
+                  { value: "before", label: "Before each event" },
+                  { value: "reveal", label: "A reveal, then explainers" },
+                  { value: "monthly", label: "Once a month" },
                 ]}
               />
             </FieldGroup>
@@ -837,7 +852,7 @@ export default function CssLibrary() {
             </span>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-ready · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
+            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-ready · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum · compact month (phone, or a touch phone sideways): cal-cell-month, cal-cell-head, cal-cell-pick, cal-cell-dots, cal-cell-chips, cal-cell-more, cal-day-list · moving with taps: cal-move, cal-move-form, cal-move-touch, cal-hint-drag, cal-hint-tap. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
           </p>
           <Code>{`<Chip e={entry} href={href} layout="card" />\n<ChannelTile channel="whatsapp" size={22} />`}</Code>
         </Section>
@@ -1245,11 +1260,11 @@ export default function CssLibrary() {
           title="Studio"
           intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, an AI tool with its state said in words, and a text box whose words go to the AI, with Refine."
         >
-          <div className="mos-drop" data-over="false">
+          <div className="mos-dropzone" data-over="false">
             <strong>Drop a picture here</strong>
-            <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+            <span>mos-dropzone · data-over=&quot;true&quot; while a file is held over it</span>
           </div>
-          <div className="mos-drop mt-4" data-over="false" data-chosen="true">
+          <div className="mos-dropzone mt-4" data-over="false" data-chosen="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
             <img src="/icon-192.png" alt="" className="mos-drop-thumb" />
             <strong className="mos-drop-file">their-diwali-reel.png</strong>

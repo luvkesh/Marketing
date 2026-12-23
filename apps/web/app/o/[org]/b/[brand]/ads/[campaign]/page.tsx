@@ -462,9 +462,11 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </h2>
           <ul className="flex flex-col gap-1 text-sm" data-testid="ad-checks">
             {c.checks.map((k) => (
-              <li key={k.code} className="flex flex-wrap items-center gap-2">
-                <Badge tone={k.passed ? "success" : "danger"}>{k.passed ? "Passes" : "Fails"}</Badge>
-                <span>{k.message}</span>
+              <li key={k.code} className="flex items-start gap-2">
+                <span className="shrink-0">
+                  <Badge tone={k.passed ? "success" : "danger"}>{k.passed ? "Passes" : "Fails"}</Badge>
+                </span>
+                <span className="min-w-0">{k.message}</span>
               </li>
             ))}
           </ul>
@@ -615,8 +617,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               ) : null}
             </div>
             {kinds.includes("audience_change") ? (
-              <fieldset className="flex flex-col gap-3 rounded border border-border p-3">
-                <legend className="px-1 text-sm font-medium" title={terms.audience}>
+              // A plain group, not a framed box inside the card (no box inside a box).
+              <fieldset className="flex flex-col gap-3 border-0 p-0">
+                <legend className="mb-3 text-sm font-medium" title={terms.audience}>
                   Who sees it (only to change who sees it)
                 </legend>
                 <input type="hidden" name="aud_interests" value={interestsValue(current)} />

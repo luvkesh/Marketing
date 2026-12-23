@@ -245,6 +245,11 @@
   html[data-theme="dark"] {
     color-scheme: dark;
   }
+  /* The app's top bar is sticky: a jump to a section (#id, a form opened by a link) leaves
+     its heading below the bar instead of under it. */
+  html {
+    scroll-padding-top: 5rem;
+  }
   /* A fieldset is as wide as its widest line by default (min-inline-size: min-content), so a
      long source name or link in a list of ticks pushed the whole page wider than a phone. */
   fieldset {
@@ -254,6 +259,9 @@
     background: var(--mos-surface-muted);
     color: var(--mos-text);
     font-feature-settings: "tnum" 1;
+    /* A long link, email or hashtag breaks onto the next line instead of running past the
+       edge of a phone (only where a word does not fit, so normal text is unchanged). */
+    overflow-wrap: break-word;
   }
   :focus-visible {
     outline: 2px solid var(--mos-focus);
@@ -336,9 +344,10 @@ em.mos-premium {
   font-style: italic;
 }
 
-/* Frosted bars: the app's top bar and menu. */
+/* Frosted bars: the app's top bar and menu. More fill than other glass: page text
+   scrolling under the bar must not read through it. */
 .mos-bar {
-  background: var(--mos-glass);
+  background: color-mix(in srgb, var(--mos-surface) 86%, transparent);
   -webkit-backdrop-filter: saturate(200%) blur(28px);
   backdrop-filter: saturate(200%) blur(28px);
   box-shadow: var(--mos-liquid-shine);
@@ -400,7 +409,8 @@ em.mos-premium {
     var(--mos-lift);
 }
 .mos-glass-stat {
-  min-width: 9.5rem;
+  /* Never wider than its cell: two tiles side by side on a 320px phone. */
+  min-width: min(9.5rem, 100%);
   padding: 0.75rem 1rem;
   border-radius: 18px;
   border: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
@@ -435,6 +445,21 @@ em.mos-premium {
   border-radius: 999px;
   scrollbar-width: none;
 }
+/* A row that scrolls sideways when it holds more than fits (a long segmented choice),
+   without a visible scrollbar; it never spills out of its card. */
+.mos-scroll-x {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mos-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+.mos-scroll-x > * {
+  flex-shrink: 0;
+}
 .mos-segmented > a,
 .mos-segmented > span {
   flex-shrink: 0;
@@ -451,6 +476,23 @@ em.mos-premium {
 }
 .mos-segmented > a:hover {
   color: var(--mos-text);
+}
+/* On a phone a track that is wider than the screen wraps onto more rows (a rounded box
+   instead of a pill), so every choice shows: a sideways-scrolling track hid its last items
+   with no sign there were more. Items get a finger-sized height. */
+@media (max-width: 639.98px) {
+  .mos-segmented {
+    flex-wrap: wrap;
+    border-radius: 1.25rem;
+  }
+  .mos-segmented > a,
+  .mos-segmented > span,
+  .mos-segmented > button,
+  .mos-segmented > [role="tab"] {
+    min-height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+  }
 }
 .mos-segmented > [aria-current="page"] {
   color: var(--mos-text);
@@ -538,6 +580,32 @@ em.mos-premium {
  * A list box (multiple or size) has no arrow. Where the system forces its own colours the
  * browser's arrow comes back, because a background picture is not drawn there.
  */
+/* A file field: the browser's own small grey button becomes a rounded, tappable pill. */
+.mos-file {
+  cursor: pointer;
+  color: var(--mos-text-muted);
+  font-size: 13px;
+}
+.mos-file::file-selector-button {
+  margin-inline-end: 0.75rem;
+  min-height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--mos-accent);
+  background: var(--mos-accent-soft);
+  cursor: pointer;
+}
+.mos-file:hover::file-selector-button {
+  background: color-mix(in srgb, var(--mos-accent-soft) 70%, var(--mos-accent) 12%);
+}
+@media (pointer: coarse) {
+  .mos-file::file-selector-button {
+    min-height: 2.5rem;
+  }
+}
 .mos-select:not([multiple]):not([size]) {
   appearance: none;
   -webkit-appearance: none;

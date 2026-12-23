@@ -61,7 +61,7 @@ export function EntryFields({
       <Field id={id("topic")} label="Topic">
         <Input id={id("topic")} name="topic" required maxLength={300} defaultValue={e?.topic ?? start?.topic} />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <Field id={id("date")} label="Day">
           <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10) ?? start?.date} />
         </Field>

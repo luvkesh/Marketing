@@ -88,7 +88,7 @@ function PlanCard({
       </ul>
       {plan.current || asked ? null : canAsk ? (
         <Button asChild variant={story.popular ? "primary" : "secondary"} className="w-full">
-          <Link href={`${base}?choose=${plan.key}#choose-plan`} scroll={false}>
+          <Link href={`${base}?choose=${plan.key}#choose-plan`}>
             {planButton(plan, plans)}
           </Link>
         </Button>

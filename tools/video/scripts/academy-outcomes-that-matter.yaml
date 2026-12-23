@@ -191,14 +191,16 @@ chapters:
             value: 90
             label: { en: "serious enquiries for 30 bookings, if 1 in 3 books", hi: "पक्की पूछताछ, 30 बुकिंग के लिए, अगर 3 में से 1 बुक करे" }
             accent: { en: 30 bookings, hi: 30 बुकिंग }
-            line: 0
+            line: 1
             bars:
-              - { label: { en: "Serious enquiries", hi: "पक्की पूछताछ" }, value: 90, text: { en: "90", hi: "90" }, line: 0 }
+              - { label: { en: "Serious enquiries", hi: "पक्की पूछताछ" }, value: 90, text: { en: "90", hi: "90" }, line: 1 }
               - { label: { en: "Bookings", hi: "बुकिंग" }, value: 30, text: { en: "30", hi: "30" }, best: true, line: 0 }
             source: "Example: one booking for every three qualified leads"
         say:
-          - en: Why ninety? Work backwards from the outcome. If one serious enquiry in three becomes a booking, thirty bookings need ninety enquiries.
-            hi: नब्बे क्यों? नतीजे से पीछे की तरफ़ गिनिए। अगर हर तीन पक्की पूछताछ में से एक बुकिंग बनती है, तो तीस बुकिंग के लिए नब्बे पूछताछ चाहिए।
+          - en: Why ninety? Work backwards from the outcome. Thirty bookings.
+            hi: नब्बे क्यों? नतीजे से पीछे की तरफ़ गिनिए। तीस बुकिंग।
+          - en: If one serious enquiry in three becomes a booking, that takes ninety enquiries.
+            hi: अगर हर तीन पक्की पूछताछ में से एक बुकिंग बनती है, तो इसके लिए नब्बे पूछताछ चाहिए।
           - en: One in three is only an example. Use your own rate from last season. Now the AI has a number it can chase every week.
             hi: तीन में से एक, यह सिर्फ़ उदाहरण है। अपना अनुपात पिछले सीज़न से निकालिए। अब AI के पास ऐसा आँकड़ा है जिसके पीछे वह हर हफ़्ते भाग सके।
             speak: { hi: "तीन में से एक, यह सिर्फ़ उदाहरण है। अपना अनुपात पिछले सीज़न से निकालिए। अब ए आई के पास ऐसा आँकड़ा है जिसके पीछे वह हर हफ़्ते भाग सके।" }

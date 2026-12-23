@@ -258,7 +258,7 @@ chapters:
         steps:
           # Scrolls to the middle of the form, so every line it reads is in view.
           - { do: scroll, target: { label: "The idea behind it" }, line: 0 }
-          - { do: select, target: { label: "Ad account" }, option: "Simulated Google Ads: Sunrise Holidays search", line: 0 }
+          - { do: select, target: { role: combobox, name: "Ad account", exact: true }, option: "Simulated Google Ads: Sunrise Holidays search", line: 0 }
           - { do: zoom, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, scale: 1.4, line: 0 }
           - { do: ring, target: { label: "What the ads should achieve" }, line: 0 }
           - { do: ring, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, line: 1 }

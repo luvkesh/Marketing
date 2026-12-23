@@ -10,9 +10,11 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("link", { name: "Continue with email" }).click();
   await page.getByLabel("Email").fill(`owner-setup-${run}@example.test`);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/o");
+  await page.waitForURL((url) => url.pathname === "/o");
   await page.getByLabel("Company name").fill(`Setup ${run}`);
   await page.getByLabel("First brand").fill("Setup Travels");
+  // Tests expect rupees and India time; the form guesses from the browser otherwise.
+  await page.getByLabel("Where is your business?").selectOption("IN");
   await page.getByRole("button", { name: "Create business" }).click();
   await page.waitForURL("**/setup");
   await expect(page.getByRole("heading", { name: "Set up your business" })).toBeVisible();
@@ -68,7 +70,7 @@ test("a new business is walked through setup and its answers are saved", async (
   await expect(page.getByLabel("Manager account ID (optional)")).toBeVisible();
   await page.getByLabel("Google Ads customer ID").fill("123 456 78");
   await page.getByRole("button", { name: "Add ad account" }).click();
-  await expect(page.getByText("Some fields are not valid.")).toBeVisible();
+  await expect(page.getByText("That number doesn't look right.")).toBeVisible();
   await page.getByLabel("Google Ads customer ID").fill("123-456-7890");
   await page.getByRole("button", { name: "Add ad account" }).click();
   const ads = page.getByRole("list", { name: "Your ad accounts" });

@@ -73,12 +73,16 @@ const HERO_ICONS = [
   { name: "sparkles", className: "right-[12%] top-[50%]", size: 76, depth: 1.3 },
 ];
 
+/** After signing in from here: the business used last, or the only one, else the list. */
+const RETURNING = "/o?open=1";
+
 export default async function Landing({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  if (await readSession()) redirect("/o");
+  // A returning visit goes straight back into the business used last (app/o/opening.ts).
+  if (await readSession()) redirect(RETURNING);
   const { error } = await searchParams;
   const { theme } = await preferences();
   const { signInProviders } = config();
@@ -116,7 +120,7 @@ export default async function Landing({
             </a>
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm">
-            <LandingMenu signInHref="/sign-in?returnTo=%2Fo" />
+            <LandingMenu signInHref={`/sign-in?${new URLSearchParams({ returnTo: RETURNING }).toString()}`} />
             <LandingTheme initial={theme} />
             <SignInLink providers={signInProviders} own={ownSignIn} className="sg-link hidden px-3 py-2 sm:inline">Sign in</SignInLink>
             <SignInLink providers={signInProviders} own={ownSignIn} className="sg-btn sg-btn-primary h-9 shrink-0 whitespace-nowrap px-4 text-sm">Get started</SignInLink>

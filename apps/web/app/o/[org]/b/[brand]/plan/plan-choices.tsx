@@ -236,7 +236,8 @@ export function PlanChoices({
           Change your plan
         </h2>
         <p className="text-[13px] text-fg-muted">
-          Prices are in rupees, before {gst(choices.gst_basis_points)} GST.{" "}
+          Prices are in Indian rupees, before {gst(choices.gst_basis_points)} GST, which is added for businesses in
+          India. Business outside India? Ask us what you&apos;d pay before you choose.{" "}
           {canAsk
             ? "Pick a plan to send a request; we set it up with you."
             : notAsking}

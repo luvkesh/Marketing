@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { callingCode, countryChoices, countryName, currencyOf, numberLocale } from "@/lib/countries";
+import { callingCode, countryChoices, countryName, currencyOf, guessCountry, numberLocale, zoneFor } from "@/lib/countries";
 
 describe("countries", () => {
   it("knows the calling code of an offered country and nothing for others", () => {
@@ -33,5 +33,35 @@ describe("currencyOf", () => {
     expect(currencyOf("in")).toBe("INR");
     expect(currencyOf("ZZ")).toBeNull();
     for (const c of countryChoices("IN")) expect(currencyOf(c)).toMatch(/^[A-Z]{3}$/);
+  });
+});
+
+describe("where a new business starts", () => {
+  it("guesses the country from the browser's time zone, then its language, then India", () => {
+    expect(guessCountry("Europe/London", ["en-US"])).toBe("GB");
+    expect(guessCountry("Asia/Calcutta", [])).toBe("IN");
+    expect(guessCountry("America/Chicago", [])).toBe("US");
+    expect(guessCountry("UTC", ["en-AU", "en"])).toBe("AU");
+    expect(guessCountry("UTC", ["zh-Hant-HK"])).toBe("HK");
+    expect(guessCountry("Antarctica/Troll", ["fr"])).toBe("IN");
+    expect(guessCountry(null)).toBe("IN");
+  });
+
+  it("keeps the browser's zone only when it is one of the country's", () => {
+    expect(zoneFor("US", "America/Los_Angeles")).toBe("America/Los_Angeles");
+    expect(zoneFor("US", "Europe/London")).toBe("America/New_York");
+    expect(zoneFor("GB", "Asia/Kolkata")).toBe("Europe/London");
+    expect(zoneFor("IN", "Asia/Calcutta")).toBe("Asia/Kolkata");
+    expect(zoneFor("IN", "")).toBe("Asia/Kolkata");
+    expect(zoneFor("XX", "Europe/Paris")).toBe("UTC");
+  });
+
+  it("knows a main zone and a currency for every country offered", () => {
+    for (const code of countryChoices("IN")) {
+      const zone = zoneFor(code);
+      expect(zone, code).not.toBe("UTC");
+      expect(() => new Intl.DateTimeFormat("en", { timeZone: zone })).not.toThrow();
+      expect(currencyOf(code), code).toMatch(/^[A-Z]{3}$/);
+    }
   });
 });

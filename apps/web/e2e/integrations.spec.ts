@@ -107,6 +107,8 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await page.waitForURL(/\/integrations$/);
 
   await demo.getByRole("button", { name: "Disconnect" }).click();
+  // It asks first.
+  await demo.getByRole("button", { name: "Yes, disconnect" }).click();
   await expect(demo.getByText("Disconnected", { exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Reconnect" }).click();
   await expect(demo.getByText("Connected", { exact: true })).toBeVisible();

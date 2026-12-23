@@ -95,6 +95,11 @@ describe("setup pre-fill from the website scan", () => {
     expect(filled.sales_channels.value).toEqual([]);
   });
 
+  it("ticks the business's own country, not India, when nothing says where they sell", () => {
+    expect(businessPrefill(null, null, [], null, "GB").countries).toEqual({ value: ["GB"], fromSite: false });
+    expect(businessPrefill(null, null, ["AE"], null, "GB").countries).toEqual({ value: ["AE"], fromSite: false });
+  });
+
   it("names products when the site has no description, and a type it doesn't know in words", () => {
     const filled = businessPrefill(
       null,

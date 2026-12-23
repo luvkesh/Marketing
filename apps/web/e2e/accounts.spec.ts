@@ -48,6 +48,8 @@ test("two accounts, two businesses, one browser", async ({ browser }) => {
   await alpha.getByLabel("Owned by").selectOption({ label: second });
   await alpha.getByLabel("Company name").fill(`Beta ${stamp}`);
   await alpha.getByLabel("First brand").fill("Beta brand");
+  // Tests expect rupees and India time; the form guesses from the browser otherwise.
+  await alpha.getByLabel("Where is your business?").selectOption("IN");
   await alpha.getByRole("button", { name: "Create business" }).click();
   await alpha.waitForURL("**/setup");
   const betaHome = alpha.url().replace(/\/setup$/, "/home");

@@ -294,6 +294,19 @@ async def connect_from(
 ) -> service.Outcome:
     if row.status == "signed_in" and now >= row.expires_at:
         await _expire(session, ctx, row)
+    if row.status == "signed_in" and row.credential_id is None:
+        # Its tokens went with the last account it connected (a sign-in from before that
+        # ended it): it cannot connect anything more.
+        row.status = "expired"
+        row.error = service.SIGN_IN_ENDED
+        await session.flush()
+    if row.status == "expired":
+        return service.Outcome(
+            None,
+            problem=ProblemError(
+                409, "sign_in_expired", "this sign-in can no longer connect accounts; sign in again"
+            ),
+        )
     if row.status != "signed_in":
         return service.Outcome(
             None,
@@ -304,7 +317,7 @@ async def connect_from(
     choice = next((a for a in row.accounts if a["account_ref"] == account_ref), None)
     if choice is None:
         raise ProblemError(422, "unknown_account", "this sign-in did not list that account")
-    # Set together with status signed_in.
+    # Set together with status signed_in (and cleared above when the tokens are gone).
     assert row.credential_id is not None  # noqa: S101
     assert row.signed_in_at is not None  # noqa: S101
     return await service.connect(

@@ -179,7 +179,8 @@ const none = (v: readonly unknown[]) => v.length === 0;
 
 /**
  * The business step's answers: what the person saved, else what the AI team wrote, else what
- * the scan read. `markets` are the countries already added (they stay ticked). Once the step
+ * the scan read. `markets` are the countries already added (they stay ticked); with none of
+ * those, the business's own country (`home`) starts ticked. Once the step
  * was saved (it always saves the kind of business), a list saved empty stays empty: the
  * person removed every language or channel on purpose.
  */
@@ -188,6 +189,8 @@ export function businessPrefill(
   found: Found | null,
   markets: readonly string[] = [],
   ai: AiAnswers | null = null,
+  /** The organization's own country: ticked when nothing else says where they sell. */
+  home = "IN",
 ): BusinessPrefill {
   const kind = kindOf(found);
   const currencies = new Set((found?.products ?? []).map((p) => p.currency).filter(Boolean));
@@ -210,7 +213,7 @@ export function businessPrefill(
       ? { value: aiCountries, fromSite: true, byAi: true }
       : scanCountries.length
         ? { value: scanCountries, fromSite: true }
-        : { value: ["IN"], fromSite: false };
+        : { value: [home], fromSite: false };
   const answered = Boolean(profile?.business_category?.trim());
   const languages = pick(profile?.languages, scanLanguages, ["English"], none, ai?.languages, answered);
   return {

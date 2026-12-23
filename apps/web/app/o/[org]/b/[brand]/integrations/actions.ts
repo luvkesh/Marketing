@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { signInReturn } from "@/lib/integrations";
 import { api } from "@/lib/api";
 import { config } from "@/lib/config";
 import { type FormState, problemState, text } from "@/lib/form";
@@ -20,7 +21,18 @@ const signInPage = (org: string, brand: string, signIn: string) => `${base(org, 
  * only to the callback, remembers which brand and sign-in the provider's answer is for;
  * the API checks the single-use state in that answer.
  */
-export async function startSignIn(org: string, brand: string, platform: string, _prev: FormState): Promise<FormState> {
+export async function startSignIn(org: string, brand: string, platform: string, prev: FormState): Promise<FormState> {
+  return startSignInFrom(org, brand, platform, null, prev);
+}
+
+/** As startSignIn, coming back to `returnTo` (a page of the same brand, such as the guided setup) when done. */
+export async function startSignInFrom(
+  org: string,
+  brand: string,
+  platform: string,
+  returnTo: string | null,
+  _prev: FormState,
+): Promise<FormState> {
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -31,7 +43,8 @@ export async function startSignIn(org: string, brand: string, platform: string, 
   if (!target.startsWith("https://")) return { error: "The sign-in address was not secure, so it was not opened." };
   const cfg = config();
   const expiresAt = Math.floor(new Date(result.data.sign_in.expires_at).getTime() / 1000);
-  const pending: PlatformSignIn = { org, brand, signInId: result.data.sign_in.id };
+  const back = signInReturn(returnTo, org, brand);
+  const pending: PlatformSignIn = { org, brand, signInId: result.data.sign_in.id, ...(back ? { returnTo: back.href } : {}) };
   (await cookies()).set(
     PLATFORM_SIGN_IN_COOKIE,
     await seal(pending, cfg.sessionSecret, PLATFORM_SIGN_IN_COOKIE, expiresAt),

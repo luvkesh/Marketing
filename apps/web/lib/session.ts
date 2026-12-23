@@ -40,6 +40,8 @@ export interface PlatformSignIn {
   org: string;
   brand: string;
   signInId: string;
+  /** The brand page it was started from when not Connected accounts (the guided setup). */
+  returnTo?: string;
 }
 
 export const SESSION_COOKIE = "mos_session";

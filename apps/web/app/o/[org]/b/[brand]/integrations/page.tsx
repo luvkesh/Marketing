@@ -28,6 +28,8 @@ import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actio
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime, todayIn } from "@/lib/when";
 
+import { ConfirmAction } from "@/components/confirm-action";
+import { disconnectQuestion, lastProblem } from "@/lib/integrations";
 
 export default async function Integrations({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -132,10 +134,10 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                       <dd>{freshnessDetail(source, when)}</dd>
                     </>
                   ) : null}
-                  {a.last_error ? (
+                  {lastProblem(a) ? (
                     <>
                       <dt className="text-fg-muted">Last problem</dt>
-                      <dd>{a.last_error}</dd>
+                      <dd>{lastProblem(a)}</dd>
                     </>
                   ) : null}
                 </dl>
@@ -211,11 +213,12 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     </ActionForm>
                   ) : null}
                   {a.status !== "revoked" ? (
-                    <ActionForm
+                    <ConfirmAction
                       action={revokeAccount.bind(null, org, brand, a.id)}
-                      submitLabel="Disconnect"
-                      variant="danger"
-                      className="flex flex-col gap-2"
+                      label="Disconnect"
+                      question={disconnectQuestion(a.display_name, platform?.sign_in ? providerLabel(platform.sign_in) : null)}
+                      confirmLabel="Yes, disconnect"
+                      pendingLabel="Disconnecting…"
                     />
                   ) : null}
                 </div>

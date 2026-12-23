@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { guidedSetup, nextThings, retryWebsite, setupSummary, waitingCounts, waitingStatements } from "@/lib/home";
+import { firstPostDue, guidedSetup, nextThings, quietWaitingLine, retryWebsite, setupSummary, waitingCounts, waitingStatements } from "@/lib/home";
 import { progressOf, setupProgress, stepsLeft } from "@/lib/onboarding";
 
 
@@ -109,5 +109,20 @@ describe("statements listed on Approvals (t5-07)", () => {
     ];
     expect(waitingStatements(claims).map((c) => c.id)).toEqual(["a", "c"]);
     expect(waitingCounts([], claims).statements).toBe(2);
+  });
+
+  it("says all clear only when nothing below needs a look either (t3 round two)", () => {
+    expect(quietWaitingLine(0)).toBe("All clear. Nothing needs you right now.");
+    // A post to put up by hand waits for a person: the tile must not say all clear above it.
+    expect(quietWaitingLine(1)).toBe("Nothing to approve. 1 thing below needs a look.");
+    expect(quietWaitingLine(3)).toBe("Nothing to approve. 3 things below need a look.");
+  });
+
+  it("offers the first post only to a maker, for a brand with no post yet, never on a failed read", () => {
+    expect(firstPostDue({ canCreate: true, briefs: [], publications: [] })).toBe(true);
+    expect(firstPostDue({ canCreate: false, briefs: [], publications: [] })).toBe(false);
+    expect(firstPostDue({ canCreate: true, briefs: [{}], publications: [] })).toBe(false);
+    expect(firstPostDue({ canCreate: true, briefs: [], publications: [{}] })).toBe(false);
+    expect(firstPostDue({ canCreate: true, briefs: null, publications: [] })).toBe(false);
   });
 });

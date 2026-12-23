@@ -207,7 +207,8 @@ async def decide(
         raise not_found("comment")
     before = {"status": row.status, "category": row.category}
     row.status = status
-    if category is not None:
+    # Only a change is a person's call: sending the same category back keeps who set it.
+    if category is not None and category != row.category:
         row.category = category
         row.categorized_by = "person"
     if note is not None:

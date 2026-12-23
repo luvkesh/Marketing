@@ -59,6 +59,23 @@ describe("a percentage target out of range", () => {
   });
 });
 
+describe("a reason that names an API field", () => {
+  it("uses the form's own label for the field when the form gives one", async () => {
+    const { problemState } = await import("@/lib/form");
+    const labels = { alpha: "Chance of a false winner", redeem_url: "Link to use the offer" };
+    const bad = problem([
+      { loc: ["body", "change", "offer", "redeem_url"], msg: "String should match pattern '^https://'", type: "x" },
+    ]);
+    expect(problemState(bad, undefined, labels).details).toEqual(["Link to use the offer is not in the right form."]);
+    // Without labels, it keeps the API's name in words, as before.
+    expect(problemState(bad).details).toEqual(["Redeem url is not in the right form."]);
+    const own = { status: 422, code: "validation_failed", title: "alpha must be above 0 and below 0.5" };
+    expect(problemState(own, undefined, labels).details).toEqual(["Chance of a false winner must be above 0 and below 0.5."]);
+    // A word that only contains a key is left alone.
+    expect(problemState({ ...own, title: "alphabet soup" }, undefined, labels).details).toEqual(["Alphabet soup."]);
+  });
+});
+
 describe("a refusal that names a field", () => {
   const tooLong = (loc: (string | number)[]) => ({
     title: "request validation failed",

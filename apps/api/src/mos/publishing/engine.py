@@ -75,6 +75,12 @@ def _final(row: Publication) -> Attempt:
     return Attempt(row.status, row.scheduled_at, final=True)
 
 
+# What people read when a platform refuses a post or does not answer; the platform's own
+# words (often written for developers) go to the audit log with the event.
+REFUSED = "The platform refused it. Check the post and the account, then schedule it again."
+NO_ANSWER = "The platform did not answer in time. We check whether it went out before trying again."
+
+
 async def _set(
     session: AsyncSession,
     ctx: OrgContext,
@@ -366,12 +372,13 @@ async def attempt(
             # Refused before posting: try again with a new request once the wait is over.
             await session.flush()
             return await _rate_limited(session, ctx, row, account, RATE_LIMIT_FLOOR, now)
-        await _set(session, ctx, row, "failed", f"The platform refused it: {error}")
+        # The platform's own words go to the audit log; people read a plain sentence.
+        await _set(session, ctx, row, "failed", REFUSED, error=error)
         return _final(row)
     reason = (
         "Sent, but the platform's read did not return the post."
         if executed.status == "succeeded"
-        else f"Outcome unknown: {executed.error or 'no answer'}."
+        else NO_ANSWER
     )
     if row.attempts >= MAX_ATTEMPTS:
         await _set(
@@ -381,9 +388,10 @@ async def attempt(
             "unknown",
             f"{reason} Stopped after {MAX_ATTEMPTS} attempts: check the account before "
             "doing anything else.",
+            error=executed.error,
         )
         return Attempt(row.status, row.scheduled_at, final=True)
-    await _set(session, ctx, row, "unknown", reason)
+    await _set(session, ctx, row, "unknown", reason, error=executed.error)
     return Attempt(row.status, row.scheduled_at, retry_after_seconds=RATE_LIMIT_FLOOR)
 
 

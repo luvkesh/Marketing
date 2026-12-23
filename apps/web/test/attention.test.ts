@@ -32,6 +32,20 @@ describe("attentionItems", () => {
     ]);
   });
 
+  it("leaves out a failure that was scheduled again on the same account", () => {
+    const failed = {
+      id: "f",
+      status: "failed",
+      reason: "The platform refused it.",
+      adaptation_id: "ad",
+      integration_account_id: "acc",
+      created_at: "2027-01-01T10:00:00Z",
+    };
+    const again = { ...failed, id: "g", status: "published", reason: null, created_at: "2027-01-01T11:00:00Z" };
+    expect(attentionItems([failed, again], [], "/b")).toEqual([]);
+    expect(attentionItems([failed], [], "/b").map((i) => i.key)).toEqual(["failed"]);
+  });
+
   it("puts comments a rule sent to a person first; new ones are not counted here", () => {
     const items = attentionItems([], [], "/b", { escalated: 2, new: 5 });
     expect(items).toEqual([

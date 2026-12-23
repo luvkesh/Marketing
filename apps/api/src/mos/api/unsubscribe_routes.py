@@ -32,6 +32,9 @@ class UnsubscribeIn(BaseModel):
 
 class UnsubscribeOut(BaseModel):
     brand: str
+    organization: str = Field(
+        default="", description="The organization: unsubscribing stops email from all its brands."
+    )
     address: str = Field(description="The address, most of it hidden.")
     unsubscribed: bool
 
@@ -45,7 +48,12 @@ def _named(request: Request, token: str) -> tuple[UUID, UUID]:
 
 
 def _out(found: events.Unsubscribe) -> dict[str, Any]:
-    return {"brand": found.brand, "address": found.address, "unsubscribed": found.unsubscribed}
+    return {
+        "brand": found.brand,
+        "organization": found.organization,
+        "address": found.address,
+        "unsubscribed": found.unsubscribed,
+    }
 
 
 @router.get("/{token}", response_model=UnsubscribeOut)

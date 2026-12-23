@@ -9,9 +9,10 @@ and blog articles (no theme, checkout or policy writes), Webflow CMS items (stat
 read only).
 
 Each account starts with a few pages, protected ones among them (a WooCommerce cart, a
-Shopify refund policy, Webflow static pages). Pages live in this process's memory, and each
-account's site answers at ``https://<account>.<cms>.simulated.invalid``, a name reserved for
-tests (RFC 2606) that never resolves; ``fetch_public`` serves its pages from memory.
+Shopify refund policy, Webflow static pages). Pages live in the twin's
+state, shared by every process (``shared.py``), and each account's site answers at
+``https://<account>.<cms>.simulated.invalid``, a name reserved for tests (RFC 2606) that
+never resolves; ``fetch_public`` serves its pages from that state.
 
 A change goes live in one call, as the gateway allowed it: the CMS would stage it (a
 WordPress draft, an unpublished Shopify page, a staged Webflow item) and publish it within
@@ -79,6 +80,7 @@ from mos.connectors.sdk import (
     Website,
 )
 from mos.connectors.simulated.indexnow import SimulatedIndexNow
+from mos.connectors.simulated.shared import shared_state
 from mos.core import site_paths
 
 ACTIONS: Final = ("website.content_update", "website.publish_new_page", "website.indexnow_notify")
@@ -272,6 +274,7 @@ class _Cms:
     sends: Counter[tuple[str, str]] = field(default_factory=Counter)
 
 
+@shared_state("_cms", edits=("reset", "edit_on_site", "set_canonical_on_site"))
 class SimulatedSite:
     """The twin of one CMS."""
 

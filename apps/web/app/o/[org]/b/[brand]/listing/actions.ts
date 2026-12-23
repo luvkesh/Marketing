@@ -5,12 +5,20 @@ import { revalidatePath } from "next/cache";
 import type { components } from "@mos/api-client";
 
 import { api } from "@/lib/api";
-import { type FormState, text } from "@/lib/form";
+import { type FormState, problemState, text } from "@/lib/form";
 import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
-import { DAYS } from "@/lib/listing";
+import { offerLinkProblem, weekPeriods } from "@/lib/listing";
 
 type Body = components["schemas"]["ListingUpdateIn"];
 type Change = Body["change"];
+
+/** What the forms call the API's fields, for their error messages. */
+const LABELS = {
+  redeem_url: "Link to use the offer",
+  coupon_code: "Coupon code",
+  starts_on: "First day",
+  ends_on: "Last day",
+};
 
 const QUEUED = "Queued: it goes to Google as you once your controls allow it, and shows Live once Google confirms it.";
 
@@ -24,7 +32,7 @@ async function ask(org: string, brand: string, account: string, pageKey: string,
     params: { path: { org_id: org, brand_id: brand } },
     body: { integration_account_id: account, change, idempotency_key: key },
   });
-  if (result.error) return sentProblem(result.error);
+  if (result.error) return sentProblem(result.error, (e) => problemState(e, undefined, LABELS));
   revalidatePath(root);
   return { ok: replayed(result) ? ALREADY_SENT : QUEUED };
 }
@@ -41,12 +49,15 @@ export async function postOffer(
   const ends = text(form, "ends_on");
   if (!text(form, "title") || !text(form, "summary")) return { error: "Give the offer a title and say what it is." };
   if (!starts || !ends) return { error: "Say the offer's first and last day." };
+  const link = text(form, "redeem_url");
+  const linkProblem = offerLinkProblem(link);
+  if (linkProblem) return { error: linkProblem };
   return ask(org, brand, account, pageKey, {
     kind: "offer",
     title: text(form, "title"),
     summary: text(form, "summary"),
     coupon_code: text(form, "coupon_code") || null,
-    redeem_url: text(form, "redeem_url") || null,
+    redeem_url: link || null,
     terms: text(form, "terms") || null,
     starts_on: starts,
     ends_on: ends,
@@ -81,16 +92,9 @@ export async function setHours(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const periods = [];
-  for (const day of DAYS) {
-    const open = text(form, `open_${day}`);
-    const close = text(form, `close_${day}`);
-    if (!open && !close) continue;
-    if (!open || !close) return { error: "Give both an opening and a closing time, or leave the day empty for closed." };
-    periods.push({ day, open, close: close === "00:00" ? "24:00" : close });
-  }
-  if (!periods.length) return { error: "Give the hours of at least one day." };
-  return ask(org, brand, account, pageKey, { kind: "hours", periods });
+  const week = weekPeriods((name) => text(form, name));
+  if ("error" in week) return { error: week.error };
+  return ask(org, brand, account, pageKey, { kind: "hours", periods: week.periods });
 }
 
 export async function setSpecialDay(

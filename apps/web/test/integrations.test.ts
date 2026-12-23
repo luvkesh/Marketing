@@ -16,6 +16,7 @@ import {
   statusTone,
   syncSummary,
   tokenConnectable,
+  syncWindowError,
 } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
@@ -48,6 +49,10 @@ describe("integrations helpers", () => {
 
   it("summarises sync runs", () => {
     expect(syncSummary({ created: true, written: 300, unchanged: 0 })).toBe("Synced: stored 300 new or changed numbers.");
+    expect(syncSummary({ created: true, written: 0, unchanged: 0 }, "message_templates")).toBe(
+      "Synced: read the templates and Meta's review from WhatsApp.",
+    );
+    expect(syncSummary({ created: false, written: 0, unchanged: 0 }, "message_templates")).toMatch(/same templates/);
     expect(syncSummary({ created: true, written: 1, unchanged: 1200 })).toBe(
       "Synced: stored 1 new or changed number; 1,200 numbers were unchanged.",
     );
@@ -175,6 +180,15 @@ describe("connect tiles", () => {
     expect(platformBrings("something_new")).toBe("Numbers and posts for this platform.");
     expect(signInPick("facebook_pages")).toBe("Page");
     expect(signInPick("instagram")).toBe("account");
+  });
+});
+
+describe("syncWindowError", () => {
+  it("refuses a reversed range and one that starts after today", () => {
+    expect(syncWindowError("2026-12-01", "2026-12-21", "2026-12-22")).toBeNull();
+    expect(syncWindowError("2026-12-22", "2026-12-22", "2026-12-22")).toBeNull();
+    expect(syncWindowError("2026-12-10", "2026-12-01", "2026-12-22")).toBe("The end date is before the start date.");
+    expect(syncWindowError("2027-01-01", "2027-01-05", "2026-12-22")).toBe("The start date is still to come. Pick a day up to today.");
   });
 });
 

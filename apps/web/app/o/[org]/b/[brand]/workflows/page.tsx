@@ -11,6 +11,7 @@ import {
   RUN_STATUSES,
   runLabel,
   runStatusFrom,
+  startedBy,
   stateLabel,
   stateTone,
   taskCounts,
@@ -92,7 +93,7 @@ export default async function Workflows({
                     ) : null}
                   </td>
                   <td className="px-4 py-2 text-fg-muted">{taskCounts(run.tasks)}</td>
-                  <td className="px-4 py-2 text-fg-muted">{stateLabel(run.trigger_type)}</td>
+                  <td className="px-4 py-2 text-fg-muted">{startedBy(run)}</td>
                   <td className="px-4 py-2 text-fg-muted">{when(run.created_at)}</td>
                 </tr>
               ))}

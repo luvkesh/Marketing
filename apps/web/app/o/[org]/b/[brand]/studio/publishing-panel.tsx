@@ -14,14 +14,17 @@ import {
   POST_KPI_LABEL,
   RESCHEDULABLE,
   attemptsText,
+  changeBadge,
   changeText,
   destinations,
   freeDestinations,
   inZone,
   localInput,
   postCopy,
+  retryAt,
   postMedia,
   publicationStatus,
+  supersededIds,
 } from "@/lib/publishing";
 
 import { cancelPublication, changePost, markPosted, reschedulePublication, schedulePublication } from "./actions";
@@ -38,14 +41,19 @@ export type PostChanges = { can: Changeable | null; latest: PostChange | null };
 /** A published post's numbers, each with its classification, and where they came from. */
 function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: string }) {
   const run = metrics.runs[metrics.runs.length - 1];
-  const freshness = metrics.source ? freshnessOf(metrics.source.freshness) : null;
+  // The account's freshness says nothing until this post itself has been read.
+  const freshness = metrics.source && run ? freshnessOf(metrics.source.freshness) : null;
   return (
     <section className="flex flex-col gap-1 rounded-md border border-border p-2" data-testid="post-numbers">
       <div className="flex flex-wrap items-center gap-1">
         <span className="font-medium">
           {metrics.as_of ? `Numbers as of ${metrics.as_of}` : "Numbers"}
         </span>
-        {freshness ? <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge> : null}
+        {freshness ? (
+          <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge>
+        ) : (
+          <Badge tone="neutral">Not read yet</Badge>
+        )}
         {metrics.source?.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
       </div>
       <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
@@ -154,7 +162,7 @@ function ChangePost({
     <section className="flex flex-col gap-2" data-testid="post-changes">
       {showLatest && line ? (
         <span className="flex items-center gap-1" data-testid="post-change">
-          <Badge tone={line.tone}>{latest?.kind === "delete" ? "delete" : "edit"}</Badge>
+          {latest ? <Badge tone={changeBadge(latest).tone}>{changeBadge(latest).label}</Badge> : null}
           <span>{line.text}</span>
         </span>
       ) : null}
@@ -233,6 +241,7 @@ export function PublishingPanel({
   // Only places it is not already going out to; with none left, the form gives way to a line.
   const choices = freeDestinations(destinations(accounts, adaptation.channel, adaptation.format), publications);
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
+  const replaced = supersededIds(publications);
   return (
     <Card className="flex flex-col gap-3" data-testid="publishing">
       <h2 className="font-medium">Publishing</h2>
@@ -266,7 +275,9 @@ export function PublishingPanel({
                   ? `Posted ${p.published_at ? inZone(p.published_at, timeZone) : ""}`
                   : inZone(p.scheduled_at, timeZone)}
               </span>
-              {p.mode === "assisted" && p.mode_reason ? <span className="text-fg-muted">{p.mode_reason}</span> : null}
+              {p.mode === "assisted" && p.mode_reason && p.status === "awaiting_person" ? (
+                <span className="text-fg-muted">{p.mode_reason}</span>
+              ) : null}
               {attemptsText(p) ? (
                 <span className="text-fg-muted" data-testid="publication-attempts">
                   {attemptsText(p)}
@@ -320,6 +331,25 @@ export function PublishingPanel({
                   </Field>
                 </ActionForm>
               ) : null}
+              {replaced.has(p.id) ? <span className="text-fg-muted">Scheduled again since.</span> : null}
+              {canPublish && p.status === "failed" && !replaced.has(p.id) && adaptation.status === "approved" ? (
+                <ActionForm
+                  action={schedulePublication.bind(null, org, brand, adaptation.id, timeZone, randomUUID())}
+                  submitLabel="Try again at"
+                  variant="secondary"
+                >
+                  <input type="hidden" name="integration_account_id" value={p.integration_account_id ?? ""} />
+                  <Field id={`again-${p.id}`} label={`New time (${timeZone})`}>
+                    <Input
+                      id={`again-${p.id}`}
+                      name="scheduled_local"
+                      type="datetime-local"
+                      required
+                      defaultValue={retryAt(new Date(), timeZone)}
+                    />
+                  </Field>
+                </ActionForm>
+              ) : null}
               {canPublish && CANCELLABLE.has(p.status) ? (
                 <ActionForm
                   action={cancelPublication.bind(null, org, brand, adaptation.id, p.id)}
@@ -355,7 +385,7 @@ export function PublishingPanel({
             .filter((c) => c.mode === "assisted" && c.reason)
             .map((c) => (
               <p key={c.value} className="text-[12px] text-fg-muted">
-                {c.label.split(":")[0]}: {c.reason}
+                {c.name}: {c.reason}
               </p>
             ))}
           <Field

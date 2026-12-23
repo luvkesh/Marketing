@@ -7,33 +7,21 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
-import { FIELDS, plainZone } from "@/lib/sites";
+import { FIELDS, plainZone, siteAddressProblem } from "@/lib/sites";
 import { pagesFrom, sentence } from "@/lib/vitals";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/website`;
 
 /** Adds the brand's site: through a connected CMS account, or a person changes it (assisted). */
-/** A site's address names the site only: the app keeps its host and drops any page path. */
-function siteOnly(address: string): boolean {
-  try {
-    const url = new URL(address.includes("://") ? address : `https://${address}`);
-    return (url.pathname === "/" || url.pathname === "") && !url.search && !url.hash;
-  } catch {
-    return true; // the API says what is wrong with an address that does not parse
-  }
-}
-
 export async function addSite(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const account = optional(form, "integration_account_id");
   const baseUrl = optional(form, "base_url");
-  if (!account && !baseUrl) return { error: "Choose the website editor account, or write the site's address." };
-  if (!account && baseUrl && !siteOnly(baseUrl)) {
-    return { error: "Write only the site's address, such as https://www.example.com, without a page, ? or #." };
-  }
+  const problem = siteAddressProblem(account, baseUrl);
+  if (problem) return { error: problem };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", {
     params: { path: { org_id: org, brand_id: brand } },
-    body: { name: text(form, "name"), integration_account_id: account, base_url: account ? null : baseUrl },
+    body: { name: text(form, "name"), integration_account_id: account, base_url: baseUrl },
   });
   if (result.error) return problemState(plainZone(result.error));
   revalidatePath(root(org, brand));

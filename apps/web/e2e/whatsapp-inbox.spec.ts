@@ -62,7 +62,7 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
 
   // Writing to the brand made Ravi a contact with no opt-in; his STOP opted the number out.
   await page.getByTestId("comment").filter({ hasText: "STOP" }).getByRole("link", { name: /^Open .+'s contact$/ }).click();
-  await expect(page.getByText("wrote to the brand on WhatsApp")).toBeVisible();
+  await expect(page.getByText("wrote to the brand on WhatsApp", { exact: true })).toBeVisible();
   await expect(page.getByText("WhatsApp STOP").first()).toBeVisible();
   await expect(page.getByText(/^Asked to stop/).first()).toBeVisible();
 });

@@ -146,11 +146,14 @@ export default async function ChangePage({
             </div>
           ) : ownReview && !can.redraft ? (
             <p className="text-[13px] text-fg-muted">
-              {waitsFor ? waitsFor.text : "You wrote it, so someone else on your team approves or rejects it."}{" "}
+              {waitsFor ? waitsFor.text : "You wrote it, so someone else on your team approves or rejects it."}
               {waitsFor?.invite ? (
-                <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/team`}>
-                  Open Team
-                </Link>
+                <>
+                  {" "}
+                  <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/team`}>
+                    Open Team
+                  </Link>
+                </>
               ) : null}
             </p>
           ) : null}

@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { timeZoneOptions } from "@/lib/budgets";
 import { countryName, zoneFor } from "@/lib/countries";
 import { type Locale, translator } from "@/lib/i18n";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { setTimeZone } from "./actions";
 
@@ -32,7 +32,7 @@ export function TimeZoneCard({
     <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.zone.title")}>
       <h2 className="text-base font-semibold">{t("prefs.zone.title")}</h2>
       <p className="text-sm text-fg-muted">{t("prefs.zone.body", { brand: brand.name })}</p>
-      {can(roleIn(me, org), "brand.manage") ? (
+      {can(rightsIn(me, org), "brand.manage") ? (
         <ActionForm
           action={setTimeZone.bind(null, org, brand.id)}
           submitLabel={t("prefs.save")}

@@ -7,7 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { api, data } from "@/lib/api";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addBrand } from "./actions";
 
@@ -22,7 +22,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
   ]);
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!membership) notFound();
-  const allowed = can(roleIn(me, org), "brand.manage");
+  const allowed = can(rightsIn(me, org), "brand.manage");
   // A new brand starts in the same time zone and language as the business's first brand.
   const like = brands.find((b) => b.status === "active") ?? brands[0];
   return (
@@ -47,7 +47,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
               </Field>
             </ActionForm>
           ) : (
-            <InlineAlert tone="info" title="Only owners and admins add brands.">
+            <InlineAlert tone="info" title="Only your Super Admin and admins add brands.">
               Ask one of them to add it for you.
             </InlineAlert>
           )}

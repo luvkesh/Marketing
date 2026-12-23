@@ -53,7 +53,7 @@ export function StepRail({
               <span className="mos-rail-dot" aria-hidden="true">
                 {s.state === "done" ? <Check className="size-3.5" strokeWidth={3} /> : (s.art ?? i + 1)}
               </span>
-              <span className="min-w-0 truncate max-lg:sr-only">{s.label}</span>
+              <span className="min-w-0 truncate max-sm:sr-only">{s.label}</span>
               {s.state === "done" ? <span className="sr-only">(done)</span> : null}
             </a>
           </li>

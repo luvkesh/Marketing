@@ -32,14 +32,11 @@ test("budgets: an owner makes one with a second factor, spends are held against 
     await make.getByLabel("Limit", { exact: true }).fill("5000");
   };
   await fill();
+  // Make budget goes straight on to the second factor, and makes it on the way back.
   await make.getByRole("button", { name: "Make budget" }).click();
-  await expect(make.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
-  await make.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/budgets$/);
-  await fill();
-  await make.getByRole("button", { name: "Make budget" }).click();
   await expect(page.getByText("Budget made. Spends in its currency and scope are held against it from now on.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Paid media" })).toBeVisible();
   const budget = page.getByRole("region", { name: "Budget", exact: true });
@@ -81,6 +78,8 @@ test("budgets: an owner makes one with a second factor, spends are held against 
 test("budgets: what an ad account reports it spent counts, even with nothing reserved for it", async ({ browser }) => {
   const zone = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
   const today = zone.format(new Date());
+  // The last day is tomorrow, so the budget still runs when midnight passes during the test.
+  const tomorrow = zone.format(new Date(Date.now() + 86_400_000));
   const daysAgo = (n: number) => zone.format(new Date(Date.now() - n * 86_400_000));
   const page = await onboard(browser, `budget-spend-${Date.now()}@example.test`, "Thrift Co", "Main");
 
@@ -106,17 +105,14 @@ test("budgets: what an ad account reports it spent counts, even with nothing res
     await make.getByLabel("Name").fill("Meta spend");
     await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
     await make.getByLabel("First day").fill(daysAgo(30));
-    await make.getByLabel("Last day (optional)").fill(today);
+    await make.getByLabel("Last day (optional)").fill(tomorrow);
     await make.getByLabel("Limit", { exact: true }).fill("1000");
   };
   await fill();
   await make.getByRole("button", { name: "Make budget" }).click();
-  await make.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/budgets$/);
-  await fill();
-  await make.getByRole("button", { name: "Make budget" }).click();
   await expect(page.getByRole("heading", { name: "Meta spend" })).toBeVisible();
 
   const budget = page.getByRole("region", { name: "Budget", exact: true });
@@ -126,7 +122,7 @@ test("budgets: what an ad account reports it spent counts, even with nothing res
   await expect(page.getByRole("meter", { name: "Meta spend used" })).toHaveAttribute("aria-valuenow", "100");
   const campaigns = page.getByRole("region", { name: "Ad campaigns" }).getByRole("listitem");
   await expect(campaigns).toHaveCount(1);
-  await expect(campaigns.first()).toContainText(/Meta Ads campaign \d+/);
+  await expect(campaigns.first()).toContainText(/Meta Ads campaign no\. \d+/);
   await expect(campaigns.first()).toContainText("Meta account");
   await expect(campaigns.first()).toContainText("Nothing set aside");
   await expect(campaigns.first()).toContainText("Nothing set aside for it");

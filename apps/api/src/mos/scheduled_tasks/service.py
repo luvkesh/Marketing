@@ -49,6 +49,7 @@ CREATED: Final = "scheduled_task.created"
 PAUSED: Final = "scheduled_task.paused"
 RESUMED: Final = "scheduled_task.resumed"
 REMOVED: Final = "scheduled_task.removed"
+UPDATED: Final = "scheduled_task.updated"
 RUN_FINISHED: Final = "scheduled_task.run_finished"
 
 RUN_ERROR: Final = "The run failed unexpectedly. The task runs again at its next time."
@@ -203,19 +204,9 @@ async def create(
             raise ProblemError(
                 409, "already_on", "you already have this one", {"task_id": str(mine)}
             )
-    zone = timezone or brand.timezone
-    try:
-        schedule = cadence.Schedule(
-            cadence=cadence_name,  # type: ignore[arg-type]  # checked in Schedule
-            time_of_day=time_of_day.replace(second=0, microsecond=0),
-            timezone=zone,
-            weekday=weekday,
-            day_of_month=day_of_month,
-        )
-    except cadence.InvalidTimezoneError as exc:
-        raise ProblemError(422, "invalid_timezone", str(exc)) from None
-    except ValueError as exc:
-        raise ProblemError(422, "invalid_schedule", str(exc)) from None
+    schedule = _schedule(
+        cadence_name, time_of_day, timezone or brand.timezone, weekday, day_of_month
+    )
     named = " ".join((title or "").split())
     if title is not None and not 1 <= len(named) <= 200:
         raise ProblemError(422, "validation_failed", "a title has 1 to 200 characters")
@@ -258,6 +249,111 @@ async def create(
             "schedule": cadence.describe(schedule),
             "next_run_at": task.next_run_at.isoformat(),
             "realm": realm,
+        },
+    )
+    return task
+
+
+def _schedule(
+    cadence_name: str,
+    time_of_day: time,
+    zone: str,
+    weekday: int | None,
+    day_of_month: int | None,
+) -> cadence.Schedule:
+    try:
+        return cadence.Schedule(
+            cadence=cadence_name,  # type: ignore[arg-type]  # checked in Schedule
+            time_of_day=time_of_day.replace(second=0, microsecond=0),
+            timezone=zone,
+            weekday=weekday,
+            day_of_month=day_of_month,
+        )
+    except cadence.InvalidTimezoneError as exc:
+        raise ProblemError(422, "invalid_timezone", str(exc)) from None
+    except ValueError as exc:
+        raise ProblemError(422, "invalid_schedule", str(exc)) from None
+
+
+async def update(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    task_id: UUID,
+    *,
+    params: dict[str, Any] | None,
+    cadence_name: str,
+    time_of_day: time,
+    timezone: str | None = None,
+    weekday: int | None = None,
+    day_of_month: int | None = None,
+    title: str | None = None,
+    now: datetime | None = None,
+) -> ScheduledTask:
+    """Changes a task's schedule, parameters and name; its kind, the person it runs as, its
+    data realm, its runs and its reports stay. Who may change it is who may pause it
+    (``can_manage_task``). ``params`` None keeps them. ``title`` None keeps a name the person
+    gave and renames one the app made (from what it does now). The time zone defaults to the
+    brand's. An active task's next time is worked out again from now; a paused one stays
+    paused, with its next due time from the new schedule."""
+    task, found, _ = await _managed(session, ctx, brand_id, task_id)
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    old_params = found.params.model_validate(task.params)
+    auto_title = task.title == found.title(old_params, task.cadence)
+    parsed = old_params if params is None else kinds.parse_params(found, params)
+    if params is not None and found.check is not None:
+        await found.check(session, brand_id, parsed)
+    if found.one_each and params is not None:
+        clash = await session.scalar(
+            select(ScheduledTask.id)
+            .where(
+                ScheduledTask.brand_id == brand_id,
+                ScheduledTask.kind == found.key,
+                ScheduledTask.params == parsed.model_dump(mode="json"),
+                ScheduledTask.created_by == task.created_by,
+                ScheduledTask.removed_at.is_(None),
+                ScheduledTask.id != task.id,
+            )
+            .limit(1)
+        )
+        if clash is not None:
+            raise ProblemError(
+                409, "already_on", "you already have this one", {"task_id": str(clash)}
+            )
+    schedule = _schedule(
+        cadence_name, time_of_day, timezone or brand.timezone, weekday, day_of_month
+    )
+    named = " ".join((title or "").split())
+    if title is not None and not 1 <= len(named) <= 200:
+        raise ProblemError(422, "validation_failed", "a title has 1 to 200 characters")
+    before = cadence.describe(schedule_of(task))
+    changed = parsed.model_dump(mode="json") != task.params
+    task.params = parsed.model_dump(mode="json")
+    if named:
+        task.title = named
+    elif auto_title:
+        task.title = found.title(parsed, schedule.cadence)
+    task.cadence = schedule.cadence
+    task.time_of_day = schedule.time_of_day
+    task.timezone = schedule.timezone
+    task.weekday = schedule.weekday
+    task.day_of_month = schedule.day_of_month
+    task.next_run_at = cadence.next_run(schedule, now or datetime.now(UTC))
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        UPDATED,
+        "scheduled_task",
+        task.id,
+        {
+            "brand_id": str(brand_id),
+            "schedule_before": before,
+            "schedule": cadence.describe(schedule),
+            "params_changed": changed,
+            "next_run_at": task.next_run_at.isoformat(),
         },
     )
     return task

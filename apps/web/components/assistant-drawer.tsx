@@ -113,6 +113,7 @@ export function AssistantDrawer({
   }, []);
 
   const focusInput = () => document.getElementById(inputId)?.focus();
+  const panel = useRef<HTMLDivElement>(null);
 
   return (
     <Sheet open={open} onOpenChange={change}>
@@ -120,7 +121,7 @@ export function AssistantDrawer({
         <Button type="button" variant="ghost" size="sm" className="gap-1.5" aria-keyshortcuts="Control+J Meta+J">
           <Sparkles aria-hidden="true" />
           {label}
-          <Kbd aria-hidden="true" className="hidden md:inline-flex">
+          <Kbd aria-hidden="true" className="hidden md:inline-flex pointer-coarse:hidden!">
             {shortcut}
           </Kbd>
         </Button>
@@ -128,23 +129,29 @@ export function AssistantDrawer({
       <SheetContent
         side="right"
         closeLabel={closeLabel}
-        className="gap-0 overflow-hidden p-0 sm:w-[30rem]"
+        ref={panel}
+        className="h-dvh gap-0 overflow-hidden p-0 sm:w-[30rem]"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
-          focusInput();
+          // On phones and tablets focusing the box would bring the keyboard up over the panel
+          // before the person asked to type: focus goes to the panel itself there.
+          if (window.matchMedia("(pointer: coarse)").matches) panel.current?.focus();
+          else focusInput();
         }}
         onCloseAutoFocus={(event) => {
           if (closedForOther.current) event.preventDefault();
           closedForOther.current = false;
         }}
       >
-        <SheetHeader className="gap-2 border-b border-border pb-4">
+        {/* On phones the header is two short rows (title, then icon buttons) so the chat keeps
+            the room; the description is still read out. */}
+        <SheetHeader className="gap-2 border-b border-border pb-4 max-sm:gap-1.5 max-sm:p-4 max-sm:pr-12 max-sm:pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <SheetTitle>{label}</SheetTitle>
             {demo ? <Badge tone="warning">Demo data</Badge> : null}
           </div>
-          <SheetDescription>Ask about your marketing in plain words, or say what you need.</SheetDescription>
-          <div className="mt-1 flex flex-wrap gap-2">
+          <SheetDescription className="max-sm:sr-only">Ask about your marketing in plain words, or say what you need.</SheetDescription>
+          <div className="mt-1 flex flex-wrap gap-2 max-sm:mt-0">
             <Button
               type="button"
               variant="secondary"
@@ -156,12 +163,16 @@ export function AssistantDrawer({
               }}
             >
               <Plus aria-hidden="true" />
-              New conversation
+              <span>
+                New<span className="max-sm:sr-only"> conversation</span>
+              </span>
             </Button>
             <Button asChild variant="ghost" size="sm">
               <Link href={`${base}/ask`} onClick={() => setOpen(false)}>
                 <MessagesSquare aria-hidden="true" />
-                All conversations
+                <span>
+                  All<span className="max-sm:sr-only"> conversations</span>
+                </span>
               </Link>
             </Button>
           </div>

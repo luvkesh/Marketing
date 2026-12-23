@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   axisLabel,
+  chartHeight,
+  END_LABEL_ROOM,
   partialNote,
   bucketLabel,
   describePoint,
@@ -150,6 +152,24 @@ describe("chart layout", () => {
     expect(empty.runs).toEqual([]);
     expect(empty.last).toBeNull();
     expect(empty.ticks.map((t) => t.value)).toEqual([0, 0.25, 0.5, 0.75, 1]);
+  });
+
+  it("lays out at a phone card's real width with fewer x labels", () => {
+    const many = Array.from({ length: 30 }, (_, i) => point(`2026-11-${String(i + 1).padStart(2, "0")}`, "5"));
+    expect(chartHeight(246)).toBe(180);
+    expect(chartHeight(720)).toBe(240);
+    expect(chartHeight(1200)).toBe(240);
+    const phone = layout(many, 246, chartHeight(246));
+    expect(phone.width).toBe(246);
+    expect(phone.height).toBe(180);
+    expect(phone.plot.right).toBe(246 - phone.endRoom);
+    expect(phone.endRoom).toBeLessThan(END_LABEL_ROOM);
+    expect(phone.xLabels.length).toBe(2);
+    expect(phone.xLabels).toEqual([0, 29]);
+    const desktop = layout(many);
+    expect(desktop.endRoom).toBe(END_LABEL_ROOM);
+    expect(desktop.plot).toEqual({ left: 64, right: 640, top: 16, bottom: 212 });
+    expect(desktop.xLabels.length).toBe(6);
   });
 
   it("finds the nearest point for the crosshair", () => {

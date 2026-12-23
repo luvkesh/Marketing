@@ -3,7 +3,7 @@ import { Lightbulb } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
@@ -113,7 +113,7 @@ export default async function Opportunities({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Approvers and viewers read the ideas; owners, admins and marketers change them.
-  const canWrite = can(roleIn(me, org), "planning.write");
+  const canWrite = can(rightsIn(me, org), "planning.write");
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const audienceName = new Map(audiences.map((a) => [a.id, a.name]));
   const findingById = new Map(findings.map((f) => [f.id, f]));
@@ -279,8 +279,8 @@ function Choices({
       <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
         {children.map((c) => (
           <label key={c.id} className="flex items-start gap-2 text-[13px]">
-            <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5" />
-            <span>{c.label}</span>
+            <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5 shrink-0" />
+            <span className="min-w-0 wrap-anywhere">{c.label}</span>
           </label>
         ))}
       </div>

@@ -13,7 +13,7 @@ from sqlalchemy import select
 from mos.audit.models import AuditEvent
 from mos.core.db import tenant_session
 from mos.governance import autonomy
-from mos.governance.autonomy import Proposed, behaviour, preview, resolve
+from mos.governance.autonomy import Proposed, behaviour, preview, preview_removal, resolve
 from mos.governance.catalog import ACTION_TYPES
 from tests.conftest import DbHandles
 from tests.helpers import add_member, auth, make_client, set_level
@@ -129,6 +129,47 @@ def test_setting_the_current_level_changes_nothing() -> None:
     assert (
         preview([S(3, department="organic_social")], Proposed(3, department="organic_social")) == []
     )
+
+
+def test_a_channel_setting_never_concerns_actions_that_cannot_happen_there() -> None:
+    instagram = [S(5, channel="instagram")]
+    # A test email, a sitemap or a test never goes out on Instagram, so its setting is not theirs.
+    assert resolve(instagram, BRAND, "website_seo", "instagram", "email.test_send") == 1
+    assert resolve(instagram, BRAND, "experimentation", "instagram", "experiment.start") == 1
+    assert resolve(instagram, BRAND, "organic_social", "instagram", "content.publish") == 5
+    shown = {c.action_type for c in preview([], Proposed(5, channel="instagram"))}
+    assert "content.publish" in shown
+    for elsewhere in (
+        "email.test_send",
+        "website.sitemap_submit",
+        "website.indexnow_notify",
+        "experiment.start",
+        "calendar.plan_month",
+        "whatsapp.reply",
+    ):
+        assert elsewhere not in shown
+    assert {c.action_type for c in preview([], Proposed(4, channel="email"))} >= {
+        "email.send",
+        "email.test_send",
+    }
+
+
+def test_removing_a_setting_previews_the_fall_back_to_the_broader_ones() -> None:
+    org_wide = S(4)
+    brand = S(2, BRAND)
+    settings = [org_wide, brand]
+    back = preview_removal(settings, brand)
+    assert back
+    assert {(c.brand_id, c.before, c.after) for c in back} == {(BRAND, 2, 4)}
+    assert all(c.raises for c in back)
+    # Taking away the higher, broader one lowers the other brands and raises nothing.
+    lower = preview_removal(settings, org_wide)
+    assert lower
+    assert {c.brand_id for c in lower} == {None}
+    assert not any(c.raises for c in lower)
+    # A removal is never acknowledged as a set of the same scope.
+    removal = autonomy.removal(brand)
+    assert autonomy.digest(removal, back) != autonomy.digest(Proposed(4, BRAND), back)
 
 
 # --- the API -------------------------------------------------------------------------------
@@ -300,3 +341,85 @@ async def test_other_organizations_cannot_see_or_change_levels(
     assert (await client.get(url, headers=auth(stranger.owner))).status_code in (403, 404)
     r = await client.post(f"{url}/preview", json=body(2), headers=auth(stranger.owner))
     assert r.status_code in (403, 404)
+
+
+async def removal_events(test_db: DbHandles, org: Org) -> list[AuditEvent]:
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        rows = await session.scalars(
+            select(AuditEvent)
+            .where(AuditEvent.action == "governance.autonomy.removed")
+            .order_by(AuditEvent.seq)
+        )
+        return list(rows)
+
+
+@pytest.mark.integration
+async def test_a_choice_is_removed_and_a_removal_that_raises_is_confirmed(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    url = f"{org.base}/governance/autonomy"
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        await set_level(session, org.ctx(), 3)
+        await set_level(session, org.ctx(), 2, brand_id=org.brand_id)
+    listed = (await client.get(url, headers=auth(org.owner))).json()["settings"]
+    own = next(s for s in listed if s["brand_id"] == str(org.brand_id))
+    everyone = next(s for s in listed if s["brand_id"] is None)
+
+    # The brand's own L2 goes: the brand follows All brands' L3 again, which is a raise.
+    shown = await client.post(f"{url}/{own['id']}/removal-preview", headers=auth(org.owner))
+    assert shown.status_code == 200, shown.text
+    found = shown.json()
+    assert found["raises"] is True
+    assert {(c["before"], c["after"]) for c in found["changes"]} == {(2, 3)}
+    missing = await client.post(f"{url}/{own['id']}/remove", json={}, headers=auth(org.owner))
+    assert (missing.status_code, missing.json()["code"]) == (409, "acknowledgement_required")
+    confirmed = {"reason": "Follow All brands", "preview_hash": found["preview_hash"]}
+    no_mfa = await client.post(f"{url}/{own['id']}/remove", json=confirmed, headers=auth(org.owner))
+    assert (no_mfa.status_code, no_mfa.json()["code"]) == (401, "insufficient_user_authentication")
+    assert await removal_events(test_db, org) == []
+    removed = await client.post(
+        f"{url}/{own['id']}/remove", json=confirmed, headers=auth(org.owner, mfa=True)
+    )
+    assert removed.status_code == 200, removed.text
+    assert removed.json()["setting"]["id"] == own["id"]
+    left = (await client.get(url, headers=auth(org.owner))).json()["settings"]
+    assert [s["id"] for s in left] == [everyone["id"]]
+    (event,) = await removal_events(test_db, org)
+    assert (event.entity_id, event.data["raises"], event.data["reason"]) == (
+        UUID(own["id"]),
+        True,
+        "Follow All brands",
+    )
+    gone = await client.post(f"{url}/{own['id']}/remove", json={}, headers=auth(org.owner))
+    assert gone.status_code == 404
+
+    # Removing All brands' L3 only lowers: no preview or second factor needed.
+    lowered = await client.post(f"{url}/{everyone['id']}/remove", json={}, headers=auth(org.owner))
+    assert lowered.status_code == 200, lowered.text
+    assert (await client.get(url, headers=auth(org.owner))).json()["settings"] == []
+
+
+@pytest.mark.integration
+async def test_only_managers_of_this_organization_remove_choices(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    url = f"{org.base}/governance/autonomy"
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        await set_level(session, org.ctx(), 2)
+    (setting,) = (await client.get(url, headers=auth(org.owner))).json()["settings"]
+    marketer, _ = await add_member(test_db, org.org_id, org.owner_id, "marketer")
+    for path in ("removal-preview", "remove"):
+        r = await client.post(f"{url}/{setting['id']}/{path}", json={}, headers=auth(marketer))
+        assert r.status_code == 403
+    # An admin limited to one brand cannot take away the All brands choice.
+    admin, _ = await add_member(test_db, org.org_id, org.owner_id, "admin", [org.brand_id])
+    r = await client.post(f"{url}/{setting['id']}/remove", json={}, headers=auth(admin))
+    assert r.status_code in (403, 404)
+    # Another organization's owner neither sees nor removes it, by its id or their own org.
+    stranger = await make_org(client)
+    for base in (url, f"{stranger.base}/governance/autonomy"):
+        r = await client.post(
+            f"{base}/{setting['id']}/remove", json={}, headers=auth(stranger.owner, mfa=True)
+        )
+        assert r.status_code in (403, 404)
+    assert len((await client.get(url, headers=auth(org.owner))).json()["settings"]) == 1

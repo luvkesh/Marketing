@@ -6,7 +6,8 @@ import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { CopyField } from "@/components/copy-field";
-import { LINK_ROLES, PAYEE_ROLES, PLACEMENTS, RAZORPAY_OUTCOMES, amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
+import { PLACEMENTS, RAZORPAY_OUTCOMES, amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
+import { can, rightsIn } from "@/lib/roles";
 
 import { makeLink, makeRazorpaySecret, savePayee } from "./actions";
 
@@ -16,17 +17,17 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
   const base = `/o/${org}/b/${brand}/payment-links`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  const [role, payee, links, provider] = await Promise.all([
+  const [rights, payee, links, provider] = await Promise.all([
     client
       .GET("/api/v1/me")
       .then((r) => data(r, base))
-      .then((me) => me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer"),
+      .then((me) => rightsIn(me, org)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-payee", { params: { path } }).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links", { params: { path } }).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider", { params: { path } }).then((r) => data(r, base)),
   ]);
-  const canSetPayee = PAYEE_ROLES.includes(role);
-  const canMake = LINK_ROLES.includes(role);
+  const canSetPayee = can(rights, "payments.manage");
+  const canMake = can(rights, "planning.write");
   return (
     <>
       <PageHeader
@@ -45,7 +46,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
           </p>
         ) : (
           <p className="text-sm" data-testid="payee">
-            No UPI ID yet. {canSetPayee ? "Add yours to start making links." : "Ask an owner to add it: only owners can."}
+            No UPI ID yet. {canSetPayee ? "Add yours to start making links." : "Ask your Super Admin to add it: only they can."}
           </p>
         )}
         {canSetPayee ? (
@@ -185,7 +186,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
           <li>In Razorpay, open Account &amp; Settings, then Webhooks, and add a webhook with the address below.</li>
           <li>
-            {canSetPayee ? "Make a secret here and paste it as the webhook's Secret." : "An owner makes a secret here and pastes it as the webhook's Secret."}
+            {canSetPayee ? "Make a secret here and paste it as the webhook's Secret." : "Your Super Admin makes a secret here and pastes it as the webhook's Secret."}
           </li>
           <li>
             Tick the event <span className="font-medium">{provider.events.join(", ")}</span> and save.

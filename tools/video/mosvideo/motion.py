@@ -209,6 +209,12 @@ def problems(template: str, data: dict[str, Any], n_lines: int) -> list[str]:
                 "kinetic shows nothing but its kicker while line 0 is spoken: "
                 "give one of its lines `line: 0` (or no line)"
             )
+    if template == "quote" and n_lines > 1 and (data.get("line") or 0) > 0:
+        # The same rule: eight seconds of a logo alone in one lesson.
+        out.append(
+            "quote shows nothing but its logo until its line is spoken: "
+            "let it start with line 0, and give the lines before it their own scene"
+        )
     if template == "chart" and isinstance(data.get("highlight"), dict):
         hi = data["highlight"].get("index")
         if not isinstance(hi, int) or not 0 <= hi < len(data.get("points") or []):

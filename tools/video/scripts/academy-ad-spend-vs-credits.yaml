@@ -178,6 +178,7 @@ chapters:
             hi: Ask पर इसे अपने शब्दों में लिखिए।
             speak: { hi: "आस्क पर इसे अपने शब्दों में लिखिए।" }
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Give me two lists for this month. One: what we paid ad platforms, in rupees. Two: AutoGrow X credits used. Do not add them together. Tell me which page shows each." }
       - id: answer
         type: motion
@@ -231,8 +232,7 @@ chapters:
         steps:
           - { do: zoom, target: { text: "Credits left", exact: true }, scale: 1.3, line: 0 }
           - { do: ring, target: { text: "Enough for about", exact: false }, line: 0 }
-          - { do: ring, target: { text: "This month's plan credits", exact: true, nth: 0 }, line: 1 }
-          - { do: ring, target: { text: "Use by", exact: false }, line: 1 }
+          - { do: ring, target: { css: "li:has-text('Use by')" }, line: 1 }
           - { do: ring, target: { text: "What things cost", exact: true }, line: 2 }
           - { do: ring, target: { text: "Latest activity", exact: true }, line: 2 }
           - { do: ring, target: { text: "Limits apply to new work only", exact: false }, line: 3 }
@@ -253,8 +253,8 @@ chapters:
         steps:
           # On the card's second row, so the filter's Show button above the card stays out of the picture.
           - { do: zoom, target: { text: "This month (UTC)", exact: false }, scale: 2.6, line: 0 }
-          - { do: ring, target: { text: "Today (UTC)", exact: false }, line: 0 }
-          - { do: ring, target: { text: "This month (UTC)", exact: false }, line: 0 }
+          - { do: ring, target: { css: "[aria-label='Spend limits'] li:has-text('Today (UTC)')" }, line: 0 }
+          - { do: ring, target: { css: "[aria-label='Spend limits'] li:has-text('This month (UTC)')" }, line: 0 }
           - { do: ring, target: { text: "The AI stops once one is reached", exact: false }, line: 1 }
           - { do: scroll, target: { text: "Change the daily limit", exact: true }, line: 2 }
           - { do: zoom, target: { text: "Change the daily limit", exact: true }, scale: 2, line: 2 }

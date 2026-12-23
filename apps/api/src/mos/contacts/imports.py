@@ -2,7 +2,8 @@
 
 Columns (header row, any order, case ignored): ``email``, ``phone``, ``name``, ``tags``
 (separated by ``;`` or ``|``), ``email_opt_in_at`` and ``whatsapp_opt_in_at`` (when the
-person opted in: a date, or a date and time; without a time zone it is read as UTC),
+person opted in: a date, or a date and time; without a time zone it is read in the brand's
+time zone, as order dates are),
 ``consent_evidence`` (how we know: the form, the checkbox, the event) and
 ``notice_version`` (the privacy notice they agreed to; the file's own notice version is
 used when the column is empty). Other columns are ignored and named in the result.
@@ -13,7 +14,13 @@ consent. Nothing in a file can remove consent or lift a suppression: an address 
 suppression list stays suppressed whatever the file says. A row that cannot be read is
 skipped and named by its line; nothing else in the file is affected by it.
 
-Importing the same file twice changes nothing the second time.
+Importing the same file twice changes nothing the second time, and neither does importing
+the app's own export: an opt-in is not recorded again when the contact's current consent on
+that channel is already an opt-in from that time or later, however it was recorded.
+
+The counts add up to the file's rows: each contact the file names is added, updated or
+unchanged once, a row naming a contact an earlier row of the file named is ``repeated``
+(merged into that contact), and a row that cannot be used is skipped and listed.
 """
 
 import csv
@@ -21,7 +28,7 @@ import io
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, tzinfo
 from uuid import UUID
 
 from sqlalchemy import or_, select
@@ -34,6 +41,7 @@ from mos.contacts.models import CHANNELS, MAX_TAGS, ConsentEvent, Contact
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
+from mos.core.timezones import known_zone
 
 MAX_BYTES = 2_000_000
 MAX_ROWS = 10_000
@@ -64,6 +72,8 @@ class ImportResult:
     created: int = 0
     updated: int = 0
     unchanged: int = 0
+    # Rows naming a contact an earlier row of the same file named: merged into it.
+    repeated: int = 0
     # New opt-ins recorded, by channel.
     consented: dict[str, int] = field(default_factory=lambda: dict.fromkeys(CHANNELS, 0))
     # Rows with an opt-in date but no evidence or notice: imported, not reachable.
@@ -89,15 +99,17 @@ class _Row:
     notice: str | None
 
 
-def _when(value: str) -> datetime:
+def _when(value: str, zone: tzinfo = UTC) -> datetime:
+    """A date (midnight) or a time; without a zone of its own it is read in ``zone``."""
     text = value.strip()
     try:
         if len(text) == 10:
-            return datetime.combine(date.fromisoformat(text), time(0), UTC)
-        found = datetime.fromisoformat(text)
+            found = datetime.combine(date.fromisoformat(text), time(0), zone)
+        else:
+            found = datetime.fromisoformat(text)
     except ValueError:
         raise addresses.AddressError(f"{text[:40]!r} is not a date (use 2026-03-01)") from None
-    return found if found.tzinfo is not None else found.replace(tzinfo=UTC)
+    return (found if found.tzinfo is not None else found.replace(tzinfo=zone)).astimezone(UTC)
 
 
 def _parse(
@@ -108,6 +120,7 @@ def _parse(
     extra_tags: Sequence[str],
     calling_code: str,
     now: datetime,
+    zone: tzinfo = UTC,
 ) -> _Row:
     def cell(name: str) -> str:
         value = (raw.get(name) or "").strip()
@@ -141,7 +154,7 @@ def _parse(
             raise addresses.AddressError("an email opt-in needs an email address")
         if channel == "whatsapp" and phone is None:
             raise addresses.AddressError("a WhatsApp opt-in needs a phone number")
-        when = _when(value)
+        when = _when(value, zone)
         if when > now + service.FUTURE_SLACK:
             raise addresses.AddressError("an opt-in cannot be dated in the future")
         if evidence and notice:
@@ -221,9 +234,12 @@ async def run(
     tags: Sequence[str] = (),
     default_calling_code: str = "91",
     realm: str = "live",
+    time_zone: str = "UTC",
 ) -> ImportResult:
-    """New contacts get ``realm``; contacts the brand has already keep theirs."""
+    """New contacts get ``realm``; contacts the brand has already keep theirs. Dates and
+    times without a zone are read in ``time_zone`` (the brand's)."""
     user = service.person(ctx)
+    zone = known_zone(time_zone)
     extra_tags = service.tags_of(tags)
     if not addresses.CALLING_CODE.fullmatch(default_calling_code):
         raise ProblemError(422, "validation_failed", "a calling code has 1 to 3 digits")
@@ -247,6 +263,7 @@ async def run(
                     extra_tags=extra_tags,
                     calling_code=default_calling_code,
                     now=now,
+                    zone=zone,
                 )
             )
         except addresses.AddressError as exc:
@@ -267,6 +284,15 @@ async def run(
     by_email = {c.email_hash: c for c in existing if c.email_hash}
     by_phone = {c.phone_hash: c for c in existing if c.phone_hash}
     imported = await _imported_opt_ins(session, [c.id for c in existing])
+    # Since when each contact has been opted in on each channel, when that is their current
+    # consent: an opt-in in the file from then or earlier is already on record.
+    opted_since: dict[tuple[UUID, str], datetime] = {}
+    for channel in CHANNELS:
+        current = await service.current_consent(session, [c.id for c in existing], channel)
+        for contact_id, event in current.items():
+            if event.status == "opted_in":
+                opted_since[(contact_id, channel)] = event.occurred_at
+    seen: set[UUID] = set()
     created: set[UUID] = set()
     touched: set[UUID] = set()
     consents: list[ConsentEvent] = []
@@ -324,7 +350,8 @@ async def run(
             by_phone[contact.phone_hash] = contact
         for channel, when in row.opt_ins.items():
             key = (contact.id, channel, when)
-            if key in imported:
+            since = opted_since.get((contact.id, channel))
+            if key in imported or (since is not None and since >= when):
                 continue
             imported.add(key)
             consents.append(
@@ -350,6 +377,9 @@ async def run(
             result.without_evidence += 1
         if changed and contact.id not in created:
             touched.add(contact.id)
+        if contact.id in seen:
+            result.repeated += 1
+        seen.add(contact.id)
         row_contacts.append(contact)
 
     try:
@@ -364,7 +394,6 @@ async def run(
 
     result.created = len(created)
     result.updated = len(touched)
-    seen = {c.id for c in row_contacts}
     result.unchanged = len(seen - created - touched)
     blocked_email = await service.suppressed(
         session, "email", (c.email_hash for c in row_contacts if c.email_hash)
@@ -388,6 +417,7 @@ async def run(
             "created": result.created,
             "updated": result.updated,
             "unchanged": result.unchanged,
+            "repeated": result.repeated,
             "consented": result.consented,
             "without_evidence": result.without_evidence,
             "suppressed": result.suppressed,

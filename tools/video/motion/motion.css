@@ -263,7 +263,7 @@ em { padding: .14em .1em .18em .04em; margin: -.14em -.1em -.18em -.04em; -webki
 #stage.tall .tick { width: 68px; height: 68px; font-size: 30px; }
 #stage.tall .quote { left: 100px; right: 80px; top: 230px; bottom: 340px; gap: 36px; }
 #stage.tall .quote blockquote { font-size: 80px; }
-#stage.tall .quote blockquote::before { margin: -40px 0 0 -74px; font-size: 150px; }
+#stage.tall .quote blockquote::before { margin: -24px 0 0 -56px; font-size: 116px; }
 #stage.tall .q-who { font-size: 30px; }
 #stage.tall .quote ~ .source { left: 100px; }
 #stage.tall.t-phone .title { left: 70px; width: 940px; font-size: 58px; }

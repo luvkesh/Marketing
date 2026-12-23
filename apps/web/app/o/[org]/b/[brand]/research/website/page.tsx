@@ -8,7 +8,6 @@ import { CAPTURE_STATUS, captureReason, day } from "@/lib/research";
 import {
   CONFIDENCE_LABEL,
   DRAFT_STATUS,
-  GUIDELINE_ROLES,
   MAX_PAGES,
   pagesLine,
   type ProfileDraft,
@@ -17,9 +16,9 @@ import {
   readReason,
   readsWithPages,
   sectionLabel,
-  SITE_READ_ROLES,
   working,
 } from "@/lib/website";
+import { can, rightsIn } from "@/lib/roles";
 
 import { askForProposals, readWebsite } from "./actions";
 
@@ -43,7 +42,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
       })
       .then((r) => data(r, returnTo)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const latest = reads[0];
   const detail = latest
     ? data(
@@ -148,11 +147,11 @@ export default async function Website({ params }: { params: Promise<{ org: strin
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card role="region" aria-labelledby="read" className="self-start">
+          <Card role="region" aria-labelledby="read">
             <h2 id="read" className="mb-3 font-medium">
               Read our website
             </h2>
-            {SITE_READ_ROLES.includes(role) ? (
+            {can(rights, "brand.site_read") ? (
               <ActionForm action={readWebsite.bind(null, org, brand)} submitLabel="Read the website">
                 <Field id="domain" label="Website" hint="The brand's own domain, such as example.com.">
                   <Input id="domain" name="domain" minLength={3} maxLength={300} required />
@@ -166,15 +165,15 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                 </label>
               </ActionForm>
             ) : (
-              <p className="text-[13px]">Only owners can have the website read.</p>
+              <p className="text-[13px]">Only your Super Admin can have the website read.</p>
             )}
           </Card>
 
-          <Card role="region" aria-labelledby="ask" className="self-start">
+          <Card role="region" aria-labelledby="ask">
             <h2 id="ask" className="mb-3 font-medium">
               Ask for guideline proposals
             </h2>
-            {!GUIDELINE_ROLES.includes(role) ? (
+            {!can(rights, "guidelines.write") ? (
               <p className="text-[13px]">Your role cannot ask for guideline proposals.</p>
             ) : profiler.current_version === null ? (
               <InlineAlert title="The AI brand profiler is not active yet">

@@ -6,14 +6,14 @@ test("two organizations onboard through the UI and stay isolated", async ({ brow
   const run = Date.now();
   const a = await onboard(browser, `owner-a-${run}@example.test`, `Acme ${run}`, "Acme Flights");
   await expect(a.getByRole("heading", { name: "Home" })).toBeVisible();
-  await expect(a.getByText("5 setup steps left")).toBeVisible();
+  await expect(a.getByText("6 short setup steps, then your AI team can start planning for you.")).toBeVisible();
   await expect(a.getByText("Acme Flights")).toBeVisible();
 
   await openPage(a, "Team");
   await expect(a.getByRole("cell", { name: `owner-a-${run}@example.test` })).toBeVisible();
 
   await openPage(a, "Activity history");
-  await expect(a.getByText("Organization created", { exact: true })).toBeVisible();
+  await expect(a.getByText("Business created", { exact: true })).toBeVisible();
   await a.getByRole("link", { name: "Check nothing was altered" }).click();
   await expect(a.getByText(/Nothing was altered: \d+ entries checked/)).toBeVisible();
 

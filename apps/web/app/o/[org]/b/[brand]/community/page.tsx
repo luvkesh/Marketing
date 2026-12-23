@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
 import Link from "next/link";
 
@@ -9,7 +11,6 @@ import { api, data } from "@/lib/api";
 import { GLOSSARY } from "@/lib/glossary";
 import {
   CATEGORY_LABEL,
-  COMMUNITY_ROLES,
   FILTERS,
   OPEN_TRIAGE,
   WHATSAPP_MAX_REPLY,
@@ -27,6 +28,7 @@ import {
   triageText,
 } from "@/lib/community";
 import { inZone } from "@/lib/publishing";
+import { can, rightsIn } from "@/lib/roles";
 
 import { askForTriage, decideComment, replyToComment, setSalesAssistant } from "./actions";
 
@@ -64,8 +66,8 @@ export default async function Community({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant/answers", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = COMMUNITY_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canDecide = can(rights, "actions.execute");
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
   const adaptationOf = new Map(publications.map((p) => [p.id, p.adaptation_id]));
   const answers = repliesByComment(replies);
@@ -320,7 +322,7 @@ function CommentItem({
           </p>
         ) : null}
         {canReply ? (
-          <ActionForm action={replyToComment.bind(null, org, brand, c.id)} submitLabel="Send reply" resetOnSuccess>
+          <ActionForm action={replyToComment.bind(null, org, brand, c.id, randomUUID())} submitLabel="Send reply" resetOnSuccess>
             <Field
               id={`reply-${c.id}`}
               label="Reply"

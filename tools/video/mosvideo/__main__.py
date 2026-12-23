@@ -73,9 +73,13 @@ def main(argv: list[str] | None = None) -> int:
     rh.add_argument("--languages", default="en,hi")
     rh.add_argument("--web", default=WEB)
     rh.add_argument("--skip-record", action="store_true", help="reuse the last recording")
-    m = sub.add_parser("merge", help="one manifest from the shards' manifests")
-    m.add_argument("parts", nargs="+", type=Path)
+    m = sub.add_parser("merge", help="one manifest file from the drawing jobs' parts (no bucket)")
+    m.add_argument("parts", nargs="*", type=Path)
     m.add_argument("--out", type=Path, required=True)
+    pb = sub.add_parser("publish", help="put the parts' films in the bucket's manifest, which the app reads")
+    pb.add_argument("parts", nargs="*", type=Path)
+    pb.add_argument("--bucket", required=True)
+    pb.add_argument("--out", type=Path, default=None, help="also keep the published manifest here")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -90,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         from mosvideo.build import merge
 
         return merge(args.parts, args.out)
+
+    if args.command == "publish":
+        from mosvideo.publish import publish
+
+        return publish(args.bucket, args.parts, args.out)
 
     if args.command == "stills":
         from mosvideo.build import stills

@@ -181,7 +181,7 @@ export default async function AcademyPage({
                 No lesson matches. Try fewer words, or another level or topic.
               </p>
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-4 sm:grid-cols-2 @[52rem]/main:grid-cols-3">
                 {found.map(({ course, chapter, lesson }) => (
                   <li key={lesson.id}>
                     <LessonTile
@@ -232,7 +232,7 @@ export default async function AcademyPage({
                 Setting up, making posts, budgets and accounts, shown on screen.
               </p>
             </div>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 @[52rem]/main:grid-cols-3">
               {academy.guides.map((g) => (
                 <li key={g.item}>
                   <VideoTile

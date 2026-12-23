@@ -29,7 +29,7 @@ export function DecisionFields({
       <Field id={id("rationale")} label="Why" hint="What you saw and why this should help, in a sentence or two.">
         <Textarea id={id("rationale")} name={id("rationale")} required minLength={10} maxLength={2000} rows={2} />
       </Field>
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid items-end gap-3 sm:grid-cols-2 @[52rem]/main:grid-cols-4">
         {kpis?.length ? (
           <Field id={id("kpi_key")} label="Expected: number">
             <Select key={kpi} id={id("kpi_key")} name={id("kpi_key")} defaultValue={kpis.includes(kpi) ? kpi : kpis[0]}>

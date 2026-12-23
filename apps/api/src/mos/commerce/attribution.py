@@ -290,12 +290,12 @@ async def report(
     if not orders:
         return _unavailable(out, "No orders from your own shop in this period.")
     if touched == 0:
-        return _unavailable(out, "no order in this window came with a touchpoint")
+        return _unavailable(out, "No order in these days came with a visit we can trace.")
     if model == "linear" and touched * 100 < minimum * len(orders):
         return _unavailable(
             out,
-            f"only {coverage}% of orders came with a touchpoint; an even split is shown "
-            f"from {minimum}%",
+            f"Only {coverage}% of orders came with a visit we can trace; shared equally is "
+            f"shown from {minimum}%.",
         )
     channel_sum: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
     campaign_sum: dict[tuple[str | None, str], list[int]] = defaultdict(lambda: [0, 0])

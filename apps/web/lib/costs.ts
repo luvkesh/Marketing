@@ -4,6 +4,7 @@
  * strings, so no amount passes through a float.
  */
 
+import { formatDay } from "./budgets";
 import { moneyLocale } from "./money";
 import { departmentName } from "./names";
 import { agentName } from "./workforce";
@@ -64,14 +65,41 @@ export function keyLabel(groupBy: GroupBy, key: string | null, brandName: (id: s
   }
   // The AI team page's name for the department ("Website and search", not "Website seo").
   if (groupBy === "department") return departmentName(key);
-  if (groupBy === "task_type") {
-    const words = key
-      .split("_")
-      .map((w) => ACRONYMS[w] ?? w)
-      .join(" ");
-    return words.charAt(0).toUpperCase() + words.slice(1);
-  }
+  if (groupBy === "task_type" || groupBy === "workflow") return snakeWords(key);
+  if (groupBy === "model") return modelLabel(key);
+  if (groupBy === "day") return /^\d{4}-\d{2}-\d{2}$/.test(key) ? formatDay(key) : key;
   return key;
+}
+
+/** "weekly_review" → "Weekly review", "seo_audit" → "SEO audit". */
+function snakeWords(key: string): string {
+  const words = key
+    .split("_")
+    .map((w) => ACRONYMS[w] ?? w)
+    .join(" ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** The companies behind the AI models, as people know them; "fake" is the test stand-in. */
+const PROVIDERS: Record<string, string> = {
+  anthropic: "Anthropic",
+  openai: "OpenAI",
+  google: "Google",
+  gemini: "Google",
+  bedrock: "Amazon Bedrock",
+  vertex: "Google Vertex AI",
+  azure: "Microsoft Azure",
+  mistral: "Mistral",
+  fake: "test stand-in",
+};
+
+/** "anthropic/claude-sonnet-4" → "claude-sonnet-4 (Anthropic)": the model without its provider prefix. */
+export function modelLabel(key: string): string {
+  const slash = key.indexOf("/");
+  if (slash <= 0) return key;
+  const provider = key.slice(0, slash);
+  const model = key.slice(slash + 1);
+  return `${model} (${PROVIDERS[provider] ?? provider})`;
 }
 
 const NANOS = 9;
@@ -117,6 +145,9 @@ export function monthToDate(today: Date): { start: string; end: string } {
   return { start: iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))), end: iso(today) };
 }
 
+/** The earliest year a cost period may start in (the API refuses earlier ones). */
+const FIRST_YEAR = 2000;
+
 function day(value: string | undefined): Date | null {
   if (!value || !ISO_DAY.test(value)) return null;
   const parsed = new Date(`${value}T00:00:00Z`);
@@ -149,6 +180,9 @@ export function costQuery(
   if (!start || !end) problem = "Enter both dates as calendar days.";
   else if (end < start) problem = "The period must end on or after its first day.";
   else if ((end.getTime() - start.getTime()) / 86_400_000 >= MAX_DAYS) problem = `Choose a period of at most ${MAX_DAYS} days.`;
+  // A day such as 9999-12-31 broke the report (bug t6-3); costs exist only up to today.
+  else if (end.getTime() > today.getTime() + 86_400_000) problem = "Choose dates up to today.";
+  else if (start.getUTCFullYear() < FIRST_YEAR) problem = `Choose dates from ${FIRST_YEAR} on.`;
   if (problem) return { ...fallback, groupBy, scope, problem: `${problem} Showing this month instead.` };
   return { start: params.start!, end: params.end!, groupBy, scope, problem: null };
 }

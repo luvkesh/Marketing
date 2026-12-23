@@ -11,9 +11,6 @@ import { CHANNEL_LABEL as REVIEW_CHANNEL } from "@/lib/reviews";
 export type InboxKind = "comment" | "message" | "review" | "thread";
 export type InboxUrgency = "needs_person" | "complaint" | "question" | "other";
 
-/** Who may reply or set an item aside: the people who answer customers. */
-export const INBOX_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 export const KIND_LABEL: Readonly<Record<InboxKind, string>> = {
   comment: "Comment",
   message: "WhatsApp message",

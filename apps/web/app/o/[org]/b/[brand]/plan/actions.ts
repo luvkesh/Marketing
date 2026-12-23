@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
@@ -19,9 +20,8 @@ export async function askForPlan(org: string, brand: string, _prev: FormState, f
   });
   if (error !== undefined) return problemState(error);
   revalidatePath(root);
-  return {
-    ok: "Request sent. We'll get in touch to set up your new plan; your plan stays as it is until then.",
-  };
+  // Back to the page without ?choose: the request's banner says what was sent.
+  redirect(`${root}#change-plan`);
 }
 
 /** Takes back the open request. */
@@ -38,5 +38,6 @@ export async function withdrawPlanRequest(
   });
   if (error !== undefined) return problemState(error);
   revalidatePath(root);
-  return { ok: "Request taken back." };
+  // Without ?choose, so a plan chosen earlier does not open its form again.
+  redirect(`${root}#change-plan`);
 }

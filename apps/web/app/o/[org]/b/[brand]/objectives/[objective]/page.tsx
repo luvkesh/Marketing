@@ -14,7 +14,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
@@ -63,7 +63,7 @@ export default async function ObjectiveDetail({
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "objectives.write");
+  const canWrite = can(rightsIn(me, org), "objectives.write");
   const month = lastFullMonth(todayIn(timeZone));
   const bounds = goalDateBounds(todayIn(timeZone));
   const realm = organization.data_realm === "demo" ? "demo" : "live";
@@ -83,7 +83,7 @@ export default async function ObjectiveDetail({
 
   return (
     <>
-      <Link href={base} className="text-[13px] text-fg-muted hover:text-fg">
+      <Link href={base} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-[13px] text-fg-muted hover:text-fg">
         ← Goals
       </Link>
       <PageHeader
@@ -342,6 +342,7 @@ export default async function ObjectiveDetail({
                 action={saveObjective.bind(null, org, brand, objective)}
                 submitLabel="Save goal"
               >
+                <input type="hidden" name="expected_updated_at" value={o.updated_at} />
                 <Field id="edit-name" label="Name">
                   <Input
                     id="edit-name"

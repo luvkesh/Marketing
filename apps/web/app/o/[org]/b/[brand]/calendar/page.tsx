@@ -7,7 +7,8 @@ import { api, data } from "@/lib/api";
 import { monthLabel, WAITING } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
-import { can, roleIn } from "@/lib/roles";
+import { notShown } from "@/lib/calendar-gaps";
+import { can, rightsIn } from "@/lib/roles";
 import { pageMarks } from "@/lib/content-pages";
 import {
   addDays,
@@ -29,8 +30,9 @@ import { MonthView } from "./month-view";
 import { Board, ListView, Timeline } from "./views";
 import { WeekView } from "./week-view";
 
-// The view switcher and the period arrows: one rounded bar of pills each, as in iCloud Calendar.
-const PILL_BAR = "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-surface-muted p-0.5";
+// The period arrows: one rounded bar of pills, as in iCloud Calendar. The view switcher is the
+// library's pill switcher (mos-segmented), which wraps on a narrow screen instead of clipping.
+const PILL_BAR = "inline-flex max-w-full items-center gap-0.5 rounded-full border border-border bg-surface-muted p-0.5";
 const PILL =
   "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-focus";
 
@@ -61,9 +63,14 @@ export default async function Calendar({
   const today = todayIn(brandRow.timezone);
   const anchor = anchorDay(query.date, today);
   const p = period(view, anchor);
-  const [entries, waiting, plans, campaigns, { choices, names }, posts, pages, me] = await Promise.all([
+  const [entries, dayCounts, waiting, plans, campaigns, { choices, names }, posts, pages, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+        params: { path, query: { from: p.start, to: p.end } },
+      })
+      .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-days", {
         params: { path, query: { from: p.start, to: p.end } },
       })
       .then((r) => data(r, returnTo)),
@@ -94,7 +101,7 @@ export default async function Calendar({
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // People who only read see the calendar without the Plan buttons, dragging or the form.
-  const canPlan = can(roleIn(me, org), "planning.write");
+  const canPlan = can(rightsIn(me, org), "planning.write");
   const href = (id: string) => `${base}/calendar/${id}`;
   // An empty period says so and points at the next entry, so a calendar whose entries are
   // all next month does not look like an empty calendar.
@@ -110,6 +117,10 @@ export default async function Calendar({
   // Website entries show their page instead (backlog 6.4.2): verified once it is live.
   const marks = new Map([...pageMarks(pages), ...postMarks(posts)]);
   const unit = UNIT_WORD[p.unit];
+  // The list stops at a cap (bug t5-8): say how many are left out, and mark those days, so a
+  // full day is never shown as one with nothing planned.
+  const missing = notShown(entries, dayCounts);
+  const lastShown = entries.at(-1)?.planned_local.slice(0, 10);
 
   return (
     <>
@@ -133,14 +144,9 @@ export default async function Calendar({
                   <ChevronRight aria-hidden="true" className="size-5 text-fg" />
                 </Link>
               </nav>
-              <nav aria-label="Calendar view" className={`${PILL_BAR} text-sm`}>
+              <nav aria-label="Calendar view" className="mos-segmented">
                 {CALENDAR_VIEWS.map((v) => (
-                  <Link
-                    key={v}
-                    href={here(v, query.date)}
-                    aria-current={v === view ? "page" : undefined}
-                    className={`${PILL} ${v === view ? "bg-surface-raised font-medium text-fg shadow-xs" : ""}`}
-                  >
+                  <Link key={v} href={here(v, query.date)} aria-current={v === view ? "page" : undefined}>
                     {CALENDAR_VIEW_LABEL[v]}
                   </Link>
                 ))}
@@ -163,6 +169,18 @@ export default async function Calendar({
               )}
             </p>
           ) : null}
+          {missing ? (
+            <p role="status" className="text-sm text-fg-muted" data-testid="not-all-shown">
+              This {unit} has {missing.total.toLocaleString("en-GB")} entries, more than can be shown at once: you see the first{" "}
+              {missing.shown.toLocaleString("en-GB")}
+              {lastShown ? `, up to ${dayLabel(lastShown)}` : ""}. Days marked &ldquo;not shown&rdquo; have more.{" "}
+              {view !== "week" && lastShown ? (
+                <Link href={here("week", lastShown)} className="text-accent hover:underline">
+                  Open that week
+                </Link>
+              ) : null}
+            </p>
+          ) : null}
           {view === "month" ? (
             <MonthView
               // A new month is a fresh grid: the day picked on the phone in the last one
@@ -171,6 +189,7 @@ export default async function Calendar({
               anchor={anchor}
               today={today}
               entries={entries}
+              notShown={missing?.perDay}
               base={`${base}/calendar`}
               marks={Object.fromEntries(marks)}
               reschedule={canPlan ? rescheduleEntry.bind(null, org, brand) : null}
@@ -183,6 +202,7 @@ export default async function Calendar({
               end={p.end}
               today={today}
               entries={entries}
+              notShown={missing?.perDay}
               base={`${base}/calendar`}
               marks={Object.fromEntries(marks)}
               reschedule={canPlan ? rescheduleEntry.bind(null, org, brand) : null}
@@ -235,7 +255,7 @@ export default async function Calendar({
                 </li>
               ))}
             </ul>
-            <Link href={`${base}/calendar/plans`} className="text-sm text-accent hover:underline">
+            <Link href={`${base}/calendar/plans`} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-sm text-accent hover:underline">
               All monthly plans
             </Link>
           </Card>

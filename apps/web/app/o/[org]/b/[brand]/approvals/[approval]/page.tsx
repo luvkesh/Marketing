@@ -7,7 +7,6 @@ import { api, data } from "@/lib/api";
 import {
   askedBy as askedByLabel,
   contentEntries,
-  DECIDING_ROLES,
   OUTCOME_LABEL,
   outcomeLink,
   outcomeText,
@@ -23,6 +22,7 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { formatMinor } from "@/lib/money";
 import { actionName } from "@/lib/names";
 import { dateTime } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideApproval } from "../actions";
 
@@ -57,8 +57,8 @@ export default async function ApprovalRequest({
       .catch(() => []),
   ]);
   const when = (iso: string) => dateTime(iso, timeZone);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = DECIDING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canDecide = can(rights, "approvals.decide");
   const request = a.action_request;
   const label = actionName(request.action_type);
   const byPerson = request.requester_type !== "agent";
@@ -152,7 +152,7 @@ export default async function ApprovalRequest({
           {a.status !== "pending" ? (
             <InlineAlert tone="info" title={`This request is ${STATUS_LABEL[a.status].toLowerCase()}. There is nothing left to decide.`} />
           ) : !canDecide ? (
-            <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and approvers decide these.</p>
           ) : ownRequest(request, me.id) && a.you_may_self_approve ? (
             <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id="self-approve" />
           ) : ownRequest(request, me.id) ? (

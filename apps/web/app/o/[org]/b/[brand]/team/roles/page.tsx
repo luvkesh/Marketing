@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { RoleBuilder } from "@/components/role-builder";
 import { api, data } from "@/lib/api";
-import { canGive, myRights, RIGHT_GROUPS, rightLabel, roleLabel, ROLES, teamMessage } from "@/lib/team";
+import { canGive, myRights, RIGHT_GROUPS, rightLabel, rightsInOrder, roleLabel, ROLES, teamMessage } from "@/lib/team";
 
 import { archiveRole, createRole, saveRole } from "./actions";
 
@@ -77,9 +77,12 @@ export default async function Roles({
               <table className="w-full text-sm">
                 <thead className="text-left text-[13px] text-fg-muted">
                   <tr>
-                    <th className="w-1/3 px-4 py-2 font-medium">Right</th>
+                    {/* On phones the table scrolls sideways; the right's name stays put beside the ticks. */}
+                    <th className="w-1/3 px-4 py-2 font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:min-w-36 max-sm:bg-surface-raised">
+                      Right
+                    </th>
                     {roleList.built_in.map((r) => (
-                      <th key={r.name} className="px-3 py-2 text-center font-medium">
+                      <th key={r.name} className="px-3 py-2 text-center font-medium max-sm:min-w-20">
                         {roleLabel(r.name)}
                       </th>
                     ))}
@@ -88,10 +91,10 @@ export default async function Roles({
                 <tbody>
                   {g.rights.map((right) => (
                     <tr key={right.key}>
-                      <td className="px-4 py-1.5">
+                      <td className="px-4 py-1.5 max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:min-w-36 max-sm:bg-surface-raised max-sm:px-3">
                         <span className="flex items-center gap-2">
-                          <Art name={right.art} size={24} />
-                          <span>{right.label}</span>
+                          <Art name={right.art} size={24} className="shrink-0" />
+                          <span className="min-w-0">{right.label}</span>
                           {grantable.has(right.key) ? null : <Badge tone="warning">Super Admin only</Badge>}
                         </span>
                       </td>
@@ -135,13 +138,14 @@ export default async function Roles({
                       <Badge tone="neutral">{count === 1 ? "1 person" : `${count} people`}</Badge>
                       {r.privileged ? <Badge tone="info">Needs your second factor to give</Badge> : null}
                     </div>
-                    <p className="text-[13px] text-fg-muted">{r.permissions.map(rightLabel).join(" · ")}</p>
+                    <p className="text-[13px] text-fg-muted">{rightsInOrder(r.permissions).map(rightLabel).join(" · ")}</p>
                     {editable ? (
                       <div className="flex flex-col items-start gap-2">
                         <Disclosure label="Change this role" openLabel="Close" keepMounted>
                           <ActionForm
                             action={saveRole.bind(null, org, brand, r.id)}
                             submitLabel="Save role"
+                            resumeKey={r.id}
                             className="mt-2 flex flex-col gap-3"
                           >
                             <RoleBuilder

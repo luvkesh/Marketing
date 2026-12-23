@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader, type Tone } from "@mos/ui";
 import Link from "next/link";
 
@@ -5,6 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { rightsIn } from "@/lib/roles";
 import { checkArt } from "@/lib/art";
 import { inZone } from "@/lib/publishing";
 import {
@@ -54,14 +57,14 @@ export default async function ChangePage({
       })
       .then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const can = changeActions(change, role, me.id);
+  const can = changeActions(change, rightsIn(me, org), me.id);
   const zone = brandRow.timezone;
   const status = CHANGE_STATUS[change.status];
   const diff = diffFields(change.before?.fields, change.fields);
   const takenDown = change.kind === "rollback" && Object.keys(change.fields).length === 0;
   const rollbacks = all.filter((c) => c.rollback_of_id === change.id);
-  const step = (name: "submit" | "publish" | "rollback") => changeStep.bind(null, org, brand, siteId, change.id, name);
+  // Each button gets its key when the page is shown, so pressing it again asks once.
+  const step = (name: "submit" | "publish" | "rollback") => changeStep.bind(null, org, brand, siteId, change.id, name, randomUUID());
   const ownReview = change.status === "in_review" && change.created_by === me.id;
   return (
     <>

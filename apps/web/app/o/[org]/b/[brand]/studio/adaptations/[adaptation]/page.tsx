@@ -16,7 +16,7 @@ import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
-import { CONTENT_TONE, FAILED_CHECKS_NOTE, latestVersionId, qaStanding, STATUS_LABEL, versionBadge, versionListBadge } from "@/lib/studio";
+import { FAILED_CHECKS_NOTE, latestVersionId, qaStanding, versionBadge, versionListBadge } from "@/lib/studio";
 import { can, rightsIn } from "@/lib/roles";
 import { listBadgeOf, standingsOf } from "@/lib/studio-standings";
 

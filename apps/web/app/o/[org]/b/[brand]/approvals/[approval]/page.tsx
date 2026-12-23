@@ -9,7 +9,6 @@ import {
   closedLabel,
   closedText,
   contentEntries,
-  OUTCOME_LABEL,
   outcomeLink,
   outcomeWithPublication,
   ownRequest,

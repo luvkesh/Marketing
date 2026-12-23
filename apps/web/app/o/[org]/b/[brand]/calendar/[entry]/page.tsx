@@ -24,7 +24,7 @@ import {
 } from "@/lib/calendar";
 import { pageMark } from "@/lib/content-pages";
 import { dayLabel } from "@/lib/periods";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideProposal, editEntry, moveEntry } from "../actions";
 import { loadChoices, type Names } from "../choices";
@@ -92,7 +92,7 @@ export default async function CalendarEntryPage({
     )
   ).flat();
   const hasWork = briefs.length > 0 || posts.length > 0;
-  const canMake = e.status !== "cancelled" && can(roleIn(me, org), "creative.write");
+  const canMake = e.status !== "cancelled" && can(rightsIn(me, org), "creative.write");
   const team = new Map(members.map((m) => [m.user_id, m.name || m.email]));
   const person = (userId: string) => (userId === me.id ? "you" : team.get(userId));
   const status = ENTRY_STATUS[e.status];

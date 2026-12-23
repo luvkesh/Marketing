@@ -121,12 +121,12 @@ chapters:
             hi: Content critic उसे एक सख़्त संपादक की तरह पढ़ता है।
             speak: { hi: "कंटेंट क्रिटिक उसे एक सख़्त संपादक की तरह पढ़ता है।" }
             say_as: { content: noun }
-          - en: Now scroll down. Still done by people.
-            hi: अब नीचे जाइए। Still done by people, यानी जो काम अब भी लोग करते हैं।
-            speak: { hi: "अब नीचे जाइए। स्टिल डन बाइ पीपल, यानी जो काम अब भी लोग करते हैं।" }
-          - en: And look, Controls is on that list. No AI helpers here yet. People do this work for now.
-            hi: और देखिए, इस सूची में Controls भी है। यहाँ अभी कोई AI हेल्पर नहीं है। यह काम फ़िलहाल लोग करते हैं।
-            speak: { hi: "और देखिए, इस सूची में कंट्रोल्स भी है। यहाँ अभी कोई ए आई हेल्पर नहीं है। यह काम फ़िलहाल लोग करते हैं।" }
+          - en: Now scroll down. Some work has no AI helper of its own.
+            hi: अब नीचे जाइए। कुछ काम ऐसे हैं, जिनका अपना कोई AI हेल्पर नहीं है।
+            speak: { hi: "अब नीचे जाइए। कुछ काम ऐसे हैं, जिनका अपना कोई ए आई हेल्पर नहीं है।" }
+          - en: And look, Controls is on that list. No AI helpers here. These controls are always yours.
+            hi: और देखिए, इस सूची में Controls भी है। यहाँ कोई AI हेल्पर नहीं है। ये कंट्रोल हमेशा आपके हाथ में हैं।
+            speak: { hi: "और देखिए, इस सूची में कंट्रोल्स भी है। यहाँ कोई ए आई हेल्पर नहीं है। ये कंट्रोल हमेशा आपके हाथ में हैं।" }
           - en: The AI team does not set its own limits.
             hi: AI टीम अपनी सीमा ख़ुद तय नहीं करती।
             speak: { hi: "ए आई टीम अपनी सीमा ख़ुद तय नहीं करती।" }
@@ -138,8 +138,8 @@ chapters:
           - { do: ring, target: { css: "li:has-text('Checks every draft against your brand guidelines')" }, line: 2 }
           - { do: zoom, target: { css: "li:has-text('Checks every draft against your brand guidelines')" }, scale: 1.5, line: 2 }
           - { do: ring, target: { css: "li:has-text('Reads every draft like a demanding editor')" }, line: 3 }
-          - { do: scroll, target: { text: Still done by people, exact: true }, line: 4 }
-          - { do: ring, target: { text: Still done by people, exact: true }, line: 4 }
+          - { do: scroll, target: { text: No AI helper of its own, exact: true }, line: 4 }
+          - { do: ring, target: { text: No AI helper of its own, exact: true }, line: 4 }
           - { do: zoom, target: { role: region, name: Controls, exact: true }, scale: 1.8, line: 5 }
           - { do: ring, target: { role: region, name: Controls, exact: true }, line: 5 }
           - { do: zoom, scale: 1, line: 6 }

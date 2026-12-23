@@ -215,16 +215,16 @@ chapters:
           - en: Back on AI team, the page is honest about its gaps. A helper marked Draft, like the Media buyer, is not switched on yet.
             hi: वापस AI team पर। यह पेज अपनी कमियाँ भी साफ़ बताता है। जिस हेल्पर पर Draft लिखा है, जैसे Media buyer, वह अभी चालू नहीं है।
             speak: { hi: "वापस ए आई टीम पर। यह पेज अपनी कमियाँ भी साफ़ बताता है। जिस हेल्पर पर ड्राफ़्ट लिखा है, जैसे मीडिया बायर, वह अभी चालू नहीं है।" }
-          - en: And at the bottom, Still done by people. Social posts, tests and controls. No AI helpers there yet.
-            hi: और सबसे नीचे, Still done by people। सोशल पोस्ट, टेस्ट और कंट्रोल। यहाँ अभी कोई AI हेल्पर नहीं है।
-            speak: { hi: "और सबसे नीचे, स्टिल डन बाय पीपल। सोशल पोस्ट, टेस्ट और कंट्रोल। यहाँ अभी कोई ए आई हेल्पर नहीं है।" }
+          - en: And at the bottom, the work with no AI helper of its own. Social posts, tests and controls. People do it, or other helpers prepare it. And the controls are always yours.
+            hi: और सबसे नीचे वे काम, जिनका अपना कोई AI हेल्पर नहीं है। सोशल पोस्ट, टेस्ट और कंट्रोल। इन्हें लोग करते हैं, या दूसरे हेल्पर तैयार करते हैं। और कंट्रोल हमेशा आपके ही हाथ में रहते हैं।
+            speak: { hi: "और सबसे नीचे वे काम, जिनका अपना कोई ए आई हेल्पर नहीं है। सोशल पोस्ट, टेस्ट और कंट्रोल। इन्हें लोग करते हैं, या दूसरे हेल्पर तैयार करते हैं। और कंट्रोल हमेशा आपके ही हाथ में रहते हैं।" }
         steps:
           - { do: scroll, target: { css: "li[aria-label='Media buyer']" } }
           - { do: zoom, target: { css: "li[aria-label='Media buyer'] >> text=Draft" }, scale: 1.5, line: 0 }
           - { do: ring, target: { css: "li[aria-label='Media buyer'] >> text=Draft" }, line: 0 }
-          - { do: scroll, target: { text: Still done by people }, line: 1 }
-          - { do: zoom, target: { text: Still done by people }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: Still done by people }, line: 1 }
+          - { do: scroll, target: { text: No AI helper of its own }, line: 1 }
+          - { do: zoom, target: { text: No AI helper of its own }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: No AI helper of its own }, line: 1 }
       - id: gate
         type: motion
         motion:

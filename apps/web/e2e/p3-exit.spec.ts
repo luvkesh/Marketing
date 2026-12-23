@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const dayName = (day: string) =>
@@ -12,6 +12,17 @@ const dayName = (day: string) =>
   );
 const monthName = (day: string) =>
   new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${day}T00:00:00Z`));
+
+/** Types the strategy's main themes into its rows (name, share, description), adding rows as needed. */
+async function fillThemes(scope: ReturnType<Page["getByRole"]>, themes: [string, string, string?][]) {
+  for (const [i, [name, share, description]] of themes.entries()) {
+    const n = i + 1;
+    if ((await scope.getByLabel(`Theme ${n} name`).count()) === 0) await scope.getByRole("button", { name: "Add a theme" }).click();
+    await scope.getByLabel(`Theme ${n} name`).fill(name);
+    await scope.getByLabel(`Theme ${n} share of posts in %`).fill(share);
+    await scope.getByLabel(`Theme ${n} description`).fill(description ?? "");
+  }
+}
 
 /**
  * The save went straight on to the dev second factor; confirming returns to the page that
@@ -79,17 +90,17 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await add.getByRole("button", { name: "Add research, risks and ratings" }).click();
   await add.getByRole("checkbox", { name: "Weekend explorers" }).check();
   await add.getByRole("checkbox", { name: "Short trips rise in the rains. (grade C)" }).check();
-  await add.getByLabel("Audience fit").selectOption("4");
+  await add.getByLabel("Fits your customers").selectOption("4");
   await add.getByLabel("Effort").selectOption("2");
   await add.getByLabel("Risk", { exact: true }).selectOption("1");
   await add.getByRole("button", { name: "Add idea" }).click();
   await expect(add.getByText(/Added with a score of [\d.]+\./)).toBeVisible();
   const guides = page.getByRole("article", { name: "Monsoon getaway guides" });
   await guides.getByRole("button", { name: "Show details" }).click();
-  await expect(guides.getByRole("row", { name: /^Evidence strength/ })).toBeVisible();
-  await expect(guides.getByRole("row", { name: "Demand signal Unavailable: Search demand is not measured yet." })).toBeVisible();
+  await expect(guides.getByRole("row", { name: /^Research behind it/ })).toBeVisible();
+  await expect(guides.getByRole("row", { name: "Search demand Unavailable: Not measured yet, so it is left out of how much is known." })).toBeVisible();
   await page.getByRole("button", { name: "How the score works" }).click();
-  await expect(page.getByText("Scored with opportunity-score@1", { exact: false })).toBeVisible();
+  await expect(page.getByText("Scored with version 2 of the scoring rules", { exact: false })).toBeVisible();
   await guides.getByRole("button", { name: "Accept" }).click();
   await expect(guides.getByText("Accepted", { exact: true })).toBeVisible();
 
@@ -104,7 +115,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await draft.getByLabel("To (included)").fill(to);
   await draft.getByLabel("Title").fill("Monsoon half-year");
   await draft.getByLabel("Summary").fill("Lead with monsoon getaways.");
-  await draft.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 40");
+  await fillThemes(draft, [["Destinations", "60"], ["Travel tips", "40"]]);
   await draft.getByRole("checkbox", { name: "Bookings" }).check();
   await draft.getByRole("button", { name: "Save draft" }).click();
   await expect(draft.getByText('Draft "Monsoon half-year" saved as version 1.')).toBeVisible();
@@ -123,7 +134,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await page.waitForURL(/\/team$/);
   await expect(invite.getByText(`Invitation for ${approverEmail} created.`)).toBeVisible();
   const link = await invite.getByLabel("Invitation link").inputValue();
-  const approver = await (await browser.newContext()).newPage();
+  const approver = await freshPage(browser);
   await approver.goto(link);
   await approver.getByLabel("Email").fill(approverEmail);
   await approver.getByRole("button", { name: "Sign in" }).click();
@@ -160,6 +171,6 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await page.getByRole("button", { name: /^Show every change/ }).click();
   await expect(page.getByRole("listitem", { name: "Version 1" })).toContainText(`Why: From the monthly plan for ${plan.month}`);
   const v2 = page.getByRole("listitem", { name: "Version 2" });
-  await expect(v2).toContainText("Changed topic · by a person");
+  await expect(v2).toContainText("Changed topic · by you");
   await expect(v2).toContainText("Why: Name the weekend");
 });

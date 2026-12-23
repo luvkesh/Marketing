@@ -7,15 +7,13 @@
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 import { count } from "./numbers";
+import { searchText } from "./search-text";
 
 export type Contact = Schemas["ContactOut"];
 export type ContactDetail = Schemas["ContactDetailOut"];
 export type ChannelState = Schemas["ChannelStateOut"];
 export type Suppression = Schemas["SuppressionOut"];
 export type Channel = "email" | "whatsapp";
-
-/** People's details: `contacts.read` and `contacts.manage`. */
-export const CONTACT_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 export const CHANNEL_LABEL: Record<Channel, string> = { email: "Email", whatsapp: "WhatsApp" };
 
@@ -87,9 +85,6 @@ export function summaryLine(total: number, reachable: Record<string, number>): s
   return parts.join(", ");
 }
 
-/** Exporting contacts as a file: `contacts.export`, owners and admins only. */
-export const EXPORT_ROLES: readonly string[] = ["owner", "admin"];
-
 /** Contacts shown on one page of the list. */
 export const CONTACTS_PER_PAGE = 100;
 /** The API reads at most 100,000 contacts in (its `offset` limit). */
@@ -115,7 +110,7 @@ export function filterOf(query: { q?: Param; tag?: Param; reach?: Param; page?: 
   const raw = first(query.page);
   const page = /^\d{1,4}$/.test(raw) ? Math.min(LAST_PAGE, Math.max(1, Number(raw))) : 1;
   return {
-    q: first(query.q).trim().slice(0, 320),
+    q: searchText(first(query.q), 320),
     tag: first(query.tag).trim().toLowerCase().slice(0, 40),
     reach: REACH_CHOICES.some((c) => c.value === reach) ? reach : "",
     page,
@@ -171,6 +166,48 @@ export function pageLine(
     newer: page > 1 ? page - 1 : null,
     older: to < total && page < LAST_PAGE ? page + 1 : null,
   };
+}
+
+/** The longest tag the API keeps (`MAX_TAG` in mos.contacts.models). */
+export const MAX_TAG = 40;
+
+/** The refusal for a tag that is too long, said before the API is asked; none when all fit. */
+export function longTag(tags: readonly string[]): string | undefined {
+  const long = tags.find((t) => t.length > MAX_TAG);
+  if (!long) return undefined;
+  const shown = long.length > 24 ? `${long.slice(0, 24)}…` : long;
+  return `Each tag can be at most ${MAX_TAG} characters. "${shown}" has ${long.length}.`;
+}
+
+/**
+ * What recording a consent did, from the channel's state afterwards: an opt-in does not lift
+ * a do-not-contact entry, so the person is told the address still gets nothing.
+ */
+export function consentLine(
+  status: "opted_in" | "opted_out",
+  after: Pick<Schemas["ChannelStateOut"], "reachable" | "why"> | undefined,
+): string {
+  if (status === "opted_out") return "Recorded that they asked to stop. The address is on the do-not-contact list.";
+  if (after?.why === "suppressed") {
+    return "Recorded that they agreed. They are still on the do-not-contact list, so nothing is sent to them.";
+  }
+  if (after?.why === "no_address") return "Recorded that they agreed. There is no address on this channel yet, so nothing is sent.";
+  return "Recorded that they agreed.";
+}
+
+/**
+ * The rows of an import that named a contact an earlier row of the same file named, and were
+ * merged into it, so the counts add up to the rows. The API's counts are per contact
+ * (rows = added + updated + unchanged + repeated + skipped).
+ */
+export function repeatedLine(r: { rows: number; created: number; updated: number; unchanged: number; invalid_count: number }): string[] {
+  const repeated = r.rows - r.created - r.updated - r.unchanged - r.invalid_count;
+  if (repeated <= 0) return [];
+  return [
+    repeated === 1
+      ? "1 row named a contact an earlier row already named, so it was merged into that contact."
+      : `${count(repeated)} rows named a contact an earlier row already named, so they were merged into those contacts.`,
+  ];
 }
 
 export type Retagged = Schemas["RetagOut"];

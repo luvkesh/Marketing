@@ -142,13 +142,13 @@ def test_media_are_checked_for_count_kind_type_size_ratio_and_measures() -> None
         ("media[0]", "File larger than 8 MB"),
         ("media[0]", "Aspect ratio 1000:2000 outside 4:5 to 1.91:1"),
     ]
-    assert rules(breaches(post, {}, [])) == [("media", "Needs at least 1 media (0)")]
+    assert rules(breaches(post, {}, [])) == [("media", "Needs at least 1 picture or video (has 0)")]
 
     carousel = LIMITS[("instagram", "carousel")]
     mix = [image(1080, 1080), Media("video", "video/mp4", MB, 1080, 1350, 20, 30)]
     assert breaches(carousel, {}, mix) == []
     assert rules(breaches(carousel, {}, [image(1080, 1080)] * 11)) == [
-        ("media", "At most 10 media (11)")
+        ("media", "At most 10 pictures or videos (has 11)")
     ]
 
     x_post = LIMITS[("x", "post")]
@@ -156,6 +156,11 @@ def test_media_are_checked_for_count_kind_type_size_ratio_and_measures() -> None
         ("media", "Media kinds cannot be mixed in this format"),
         ("media", "At most 1 videos (2)"),
     ]
+    # r2 N13: up to 4 photos in an X post (docs.x.com media best practices).
+    assert breaches(x_post, {}, [image(1200, 675)] * 4) == []
+    assert ("media", "At most 4 pictures or videos (has 5)") in rules(
+        breaches(x_post, {}, [image(1200, 675)] * 5)
+    )
     # Missing is not within the limit: an unmeasured video cannot pass.
     assert rules(breaches(x_post, {}, [video(None, None, None, None)])) == [
         ("media[0]", "Duration not measured"),

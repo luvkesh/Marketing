@@ -33,7 +33,7 @@ from mos.core.errors import not_found
 from mos.email import campaigns
 from mos.email.models import CampaignMessage, EmailCampaign, MessageEvent, parse_key
 from mos.integrations.models import IntegrationAccount
-from mos.tenancy.models import Brand
+from mos.tenancy.models import Brand, Organization
 
 
 @dataclass
@@ -190,6 +190,8 @@ async def ingest(
 @dataclass(frozen=True)
 class Unsubscribe:
     brand: str
+    # The suppression covers the whole organization, so the page names it too.
+    organization: str
     # The address with most of its local part hidden, so the page names whose it is.
     address: str
     unsubscribed: bool
@@ -216,7 +218,13 @@ async def _state(session: AsyncSession, message: CampaignMessage, contact: Conta
     consent = (await contacts.current_consent(session, [contact.id], "email")).get(contact.id)
     blocked = await contacts.suppressed(session, "email", [contact.email_hash or ""])
     done = bool(blocked) or (consent is not None and consent.status == "opted_out")
-    return Unsubscribe(brand, hint(contact.email), done)
+    organization = (
+        await session.scalar(
+            select(Organization.name).where(Organization.id == message.organization_id)
+        )
+        or ""
+    )
+    return Unsubscribe(brand, organization, hint(contact.email), done)
 
 
 async def look(session: AsyncSession, message_id: UUID) -> Unsubscribe:
@@ -251,7 +259,7 @@ async def unsubscribe(
         )
     await _record(session, message, "unsubscribe", f"unsubscribe:{message.id}", now)
     await session.flush()
-    return Unsubscribe(current.brand, current.address, True)
+    return Unsubscribe(current.brand, current.organization, current.address, True)
 
 
 async def resubscribe(session: AsyncSession, ctx: OrgContext, message_id: UUID) -> Unsubscribe:

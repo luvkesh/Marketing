@@ -1,10 +1,14 @@
 import { isProblem } from "@mos/api-client";
-import { InlineAlert } from "@mos/ui";
+import { Button, InlineAlert } from "@mos/ui";
+import Link from "next/link";
 
 import { CopyField } from "@/components/copy-field";
-import { ADMIN_MESSAGES } from "@/lib/tenants";
+import { ADMIN_MESSAGES, NOT_ADMIN_TEXT } from "@/lib/tenants";
 
-/** Why the admin API refused a page, in words an operator can act on. */
+/**
+ * Why the admin API refused a page. A customer who lands here is told plainly that this area is for the
+ * AutoGrow X team and is sent back to their own business; the account ID stays, for a support request.
+ */
 export function AdminRefused({ error, inline = false }: { error: unknown; inline?: boolean }) {
   const code = isProblem(error) ? error.code : "";
   const detail: unknown = isProblem(error) ? (error as { detail?: unknown }).detail : undefined;
@@ -19,11 +23,13 @@ export function AdminRefused({ error, inline = false }: { error: unknown; inline
       <InlineAlert tone="danger" title={ADMIN_MESSAGES[code] ?? "The admin API did not answer. Try again."}>
         {code === "not_platform_admin" ? (
           <div className="flex flex-col gap-3">
-            <p>
-              Organization roles do not count here. To let this account in, add its account ID to the admin list
-              (PLATFORM_ADMIN_SUBJECTS), then sign in again.
-            </p>
-            {subject ? <CopyField label="Your account ID" value={subject} /> : null}
+            <p>{NOT_ADMIN_TEXT}</p>
+            <div>
+              <Button asChild>
+                <Link href="/o">Back to your business</Link>
+              </Button>
+            </div>
+            {subject ? <CopyField label="Your account ID, if support asks for it" value={subject} /> : null}
           </div>
         ) : null}
       </InlineAlert>

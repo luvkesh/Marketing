@@ -33,11 +33,6 @@ export const EMAIL_KPI_LABEL: Record<string, string> = {
   email_complaint_rate: "Marked as spam",
 };
 
-/** Who may write a campaign (`creative.write`). */
-export const WRITER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-/** Who may send or cancel one (`actions.execute`). */
-export const SENDER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 export const CAMPAIGN_STATUS: Record<string, { label: string; tone: Tone }> = {
   draft: { label: "Draft", tone: "neutral" },
   queued: { label: "Queued", tone: "info" },
@@ -63,13 +58,21 @@ const recipients = (n: number): string => `${count(n)} ${n === 1 ? "recipient" :
  * The confirmation after Send or Cancel, from the page's `?done=`: the card that held the form
  * is gone once the campaign's status changes, so the page says what happened instead.
  */
-export function campaignDone(value: string | string[] | undefined, recipientCount: number): string | null {
+export function campaignDone(
+  value: string | string[] | undefined,
+  recipientCount: number,
+  row?: Pick<EmailCampaign, "status" | "batches" | "send_at">,
+  now: Date = new Date(),
+): string | null {
   const v = Array.isArray(value) ? value[0] : value;
+  // Once the campaign has moved on, the page shows only its real status.
+  if (row && !doneStillTrue(v, row, now)) return null;
   if (v === "queued") return `Queued for ${recipients(recipientCount)}. It goes out in batches.`;
   if (v === "scheduled") return `Scheduled for ${recipients(recipientCount)}.`;
   if (v === "approval") return "Waiting for approval: it is sent once someone approves it.";
   if (v === "cancelled") return "Cancelled. Recipients not reached yet are skipped.";
   if (v === "discarded") return "Draft cancelled. It will not be sent.";
+  if (v === "finished") return "This campaign had already finished, so there was nothing to cancel. Below is where it stands.";
   return null;
 }
 
@@ -141,6 +144,26 @@ export const testable = (row: Pick<EmailCampaign, "status" | "batches">): boolea
 /** True while a campaign with a set time waits for it. */
 export function waitingForTime(row: Pick<EmailCampaign, "status" | "batches" | "send_at">, now: Date = new Date()): boolean {
   return row.status === "queued" && row.batches === 0 && row.send_at !== null && new Date(row.send_at) > now;
+}
+
+function doneStillTrue(
+  v: string | undefined,
+  row: Pick<EmailCampaign, "status" | "batches" | "send_at">,
+  now: Date,
+): boolean {
+  if (v === "queued") return (row.status === "queued" || row.status === "sending") && !waitingForTime(row, now);
+  if (v === "scheduled") return waitingForTime(row, now);
+  if (v === "approval") return row.status === "awaiting_approval";
+  if (v === "cancelled" || v === "discarded") return row.status === "cancelled";
+  // A cancel that came too late: true while the campaign still cannot be cancelled.
+  if (v === "finished") return !cancellable(row.status);
+  return false;
+}
+
+/** A provider-reported count of one subject line's half: unknown until the provider reports. */
+export function halfCount(n: number | string | null | undefined): string {
+  if (n === null || n === undefined) return "Not reported yet";
+  return count(Number(n));
 }
 
 /** The campaign's badge: "Scheduled" while a set time is still ahead. */

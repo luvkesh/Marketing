@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { campaignFields, campaignView, CAMPAIGN_MOVES, indent, parentLabel, type Campaign } from "@/lib/campaigns";
+import { ROLE_PERMISSIONS } from "@/lib/roles";
+import {
+  campaignFields,
+  campaignPage,
+  campaignPageOf,
+  campaignsHref,
+  campaignView,
+  CAMPAIGN_MOVES,
+  indent,
+  parentLabel,
+  selfAndBelow,
+  type Campaign,
+} from "@/lib/campaigns";
 import { visibleNav } from "@/lib/nav";
 import { dateRange, dayLabel } from "@/lib/periods";
-import { byPeriod, diff, lineDiff, pillarKey, pillarsFrom, pillarsText, type Strategy, unchanged } from "@/lib/strategy";
+import { byPeriod, diff, lineDiff, overlaps, pillarKey, pillarsFrom, pillarsFromRows, pillarsText, type Strategy, unchanged } from "@/lib/strategy";
 
 const version = (over: Partial<Strategy>): Strategy => ({
   id: "s1",
@@ -28,6 +40,8 @@ const version = (over: Partial<Strategy>): Strategy => ({
   submitted_by_id: null,
   review_note: null,
   approved_at: null,
+  self_approved: false,
+  you_may_self_approve: false,
   approved_by_id: null,
   superseded_at: null,
   superseded_by_id: null,
@@ -37,7 +51,7 @@ const version = (over: Partial<Strategy>): Strategy => ({
 describe("strategy", () => {
   it("puts Strategy and Campaigns in the navigation for every role, after Opportunities", () => {
     for (const role of ["owner", "viewer"]) {
-      const segments = visibleNav(role).map((n) => n.segment);
+      const segments = visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment);
       const at = segments.indexOf("opportunities");
       expect(segments.slice(at, at + 3)).toEqual(["opportunities", "strategy", "campaigns"]);
     }
@@ -177,9 +191,69 @@ describe("campaigns", () => {
 
   it("shows the tree", () => {
     expect(parentLabel({ name: "Kerala flight", depth: 2 } as Campaign)).toBe("— — Kerala flight");
+    // A select cannot wrap: a very long name is cut.
+    const long = parentLabel({ name: "X".repeat(200), depth: 0 } as Campaign);
+    expect(long).toHaveLength(80);
+    expect(long.endsWith("…")).toBe(true);
     expect([0, 1, 3, 7].map(indent)).toEqual(["", "ml-6", "ml-18", "ml-18"]);
+    // A campaign cannot go under itself or any campaign below it.
+    const tree = [
+      { id: "a", parent_id: null },
+      { id: "b", parent_id: "a" },
+      { id: "c", parent_id: "b" },
+      { id: "d", parent_id: null },
+    ];
+    expect([...selfAndBelow("a", tree)].sort()).toEqual(["a", "b", "c"]);
+    expect([...selfAndBelow("d", tree)]).toEqual(["d"]);
     expect(campaignView("finished")).toBe("finished");
     expect(campaignView("nonsense")).toBe("running");
     expect(campaignView(undefined)).toBe("running");
+  });
+});
+
+describe("themes as rows (bug sweep T1-17)", () => {
+  it("reads rows, skips empty ones and names a bad row by its number", () => {
+    expect(
+      pillarsFromRows([
+        { name: "Destinations", share: "60", description: "" },
+        { name: "", share: "", description: "" },
+        { name: "Travel tips", share: "40%", description: "How to plan" },
+      ]),
+    ).toEqual({
+      pillars: [
+        { key: "destinations", name: "Destinations", mix_target_pct: 60, description: null },
+        { key: "travel_tips", name: "Travel tips", mix_target_pct: 40, description: "How to plan" },
+      ],
+    });
+    expect(pillarsFromRows([{ name: "", share: "40", description: "" }])).toEqual({ error: "Theme 1: give the theme a name." });
+    expect(pillarsFromRows([{ name: "Deals", share: "lots", description: "" }])).toEqual({
+      error: "Theme 1: the share is a whole percent, for example 40.",
+    });
+  });
+});
+
+describe("overlaps (bug sweep T1-17, T1-18)", () => {
+  it("is true when two periods share a day", () => {
+    expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2027-02-01", end: "2027-04-30" })).toBe(true);
+    expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2027-03-31", end: "2027-03-31" })).toBe(true);
+    expect(overlaps({ start: "2027-01-01", end: "2027-03-31" }, { start: "2020-01-01", end: "2020-12-31" })).toBe(false);
+  });
+});
+
+describe("campaign list pages (t5-7)", () => {
+  it("shows fifty campaigns a page, with the pages either side", () => {
+    expect(campaignPageOf(30, 1)).toEqual({ page: 1, start: 0, end: 30, line: "", previous: null, next: null });
+    expect(campaignPageOf(500, 2)).toEqual({ page: 2, start: 50, end: 100, line: "Campaigns 51 to 100 of 500.", previous: 1, next: 3 });
+    // Past the end: the last page.
+    expect(campaignPageOf(120, 9)).toMatchObject({ page: 3, start: 100, end: 120, next: null, previous: 2 });
+  });
+
+  it("reads the page from the address and links to a campaign's edit form", () => {
+    expect(campaignPage("3")).toBe(3);
+    expect(campaignPage("0")).toBe(1);
+    expect(campaignPage("x")).toBe(1);
+    expect(campaignPage(undefined)).toBe(1);
+    expect(campaignsHref("/o/a/b/c", "running")).toBe("/o/a/b/c/campaigns");
+    expect(campaignsHref("/o/a/b/c", "all", 2, "id1")).toBe("/o/a/b/c/campaigns?view=all&page=2&edit=id1#campaign-id1");
   });
 });

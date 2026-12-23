@@ -19,13 +19,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
+import { CsvFileField } from "@/components/csv-file-field";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   apiFilter,
-  CONTACT_ROLES,
   CONTACTS_PER_PAGE,
-  EXPORT_ROLES,
   filterOf,
   listHref,
   narrowed,
@@ -36,6 +35,7 @@ import {
 import { count } from "@/lib/numbers";
 import { defaultCallingCode } from "@/lib/preferences-server";
 import { dateOnly } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addContact, importContacts, liftSuppression, retagContacts, suppressAddress } from "./actions";
 
@@ -64,9 +64,9 @@ export default async function Contacts({
   const base = `/o/${org}/b/${brand}`;
   const client = await api(listHref(base, filter, page));
   const me = await client.GET("/api/v1/me").then(data);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   // People's details: the page is not listed for other roles, and the API refuses them.
-  if (!CONTACT_ROLES.includes(role)) notFound();
+  if (!can(rights, "contacts.read")) notFound();
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateOnly(iso, zone);
   const path = { org_id: org, brand_id: brand };
@@ -85,7 +85,7 @@ export default async function Contacts({
   const tags = Object.entries(summary.tags);
   const total = matched.count;
   const pages = pageLine(total, page, contacts.length);
-  const canExport = EXPORT_ROLES.includes(role);
+  const canExport = can(rights, "contacts.export");
   const isNarrowed = narrowed(filter);
   const stats = [
     { label: "Contacts", value: summary.total, reach: "" },
@@ -163,9 +163,7 @@ export default async function Contacts({
                 </SheetHeader>
                 <div className="flex flex-col gap-4 px-5 pb-6">
                   <ActionForm action={importContacts.bind(null, org, brand)} submitLabel="Import" pendingLabel="Importing…">
-                    <Field id="file" label="CSV file">
-                      <Input id="file" name="file" type="file" accept=".csv,text/csv" />
-                    </Field>
+                    <CsvFileField id="file" label="CSV file" />
                     <Field id="import-tags" label="Tags for everyone (optional)">
                       <Input id="import-tags" name="tags" maxLength={400} />
                     </Field>
@@ -366,7 +364,9 @@ export default async function Contacts({
             Do-not-contact list
           </h2>
           <span className="text-[13px] text-fg-muted">
-            {suppressions.length ? `${n(suppressions.length)}${suppressions.length === 50 ? "+" : ""} addresses` : "Empty"}
+            {suppressions.length
+              ? `${n(suppressions.length)}${suppressions.length === 50 ? "+" : ""} ${suppressions.length === 1 ? "address" : "addresses"}`
+              : "Empty"}
           </span>
         </div>
         {suppressions.length ? (

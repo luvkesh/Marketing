@@ -9,20 +9,21 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
-import { CONTACT_ROLES } from "@/lib/contacts";
 import { formatMinor } from "@/lib/money";
 import {
+  broadcastDone,
   broadcastStatus,
   costLine,
   countedNote,
   deliveryParts,
   IN_FLIGHT,
+  metaError,
   outcomeOf,
-  SENDER_ROLES,
 } from "@/lib/whatsapp-broadcasts";
 
 import { cancelBroadcast, sendBroadcast } from "../../actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -40,10 +41,13 @@ const SENT: Record<string, string> = {
 /** One broadcast: whom it reaches, what it may cost, what became of each message and what Meta charged. */
 export default async function BroadcastPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ org: string; brand: string; broadcast: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand, broadcast } = await params;
+  const doneParam = (await searchParams).done;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
@@ -56,9 +60,9 @@ export default async function BroadcastPage({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}", { params: { path } })
       .then((r) => data(r, here)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const people = CONTACT_ROLES.includes(role);
-  const sender = SENDER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const people = can(rights, "contacts.read");
+  const sender = can(rights, "actions.execute");
   const [preflight, recipients] = people
     ? await Promise.all([
         row.status === "draft"
@@ -77,6 +81,8 @@ export default async function BroadcastPage({
     : [null, []];
   const status = broadcastStatus(row.status);
   const flying = IN_FLIGHT.has(row.status);
+  const draft = row.status === "draft";
+  const done = broadcastDone(doneParam, row.status);
   const parts = deliveryParts(row.counts, row.delivery);
   return (
     <>
@@ -97,6 +103,7 @@ export default async function BroadcastPage({
             </>
           ) : null}
         </div>
+        {done ? <InlineAlert tone={done.tone} title={done.text} /> : null}
         {row.reason ? (
           <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} />
         ) : row.status === "awaiting_approval" ? (
@@ -219,15 +226,19 @@ export default async function BroadcastPage({
         </Card>
       ) : null}
 
-      {flying && sender ? (
+      {(flying || draft) && sender ? (
         <Card className="mb-4">
           <ActionForm
-            action={cancelBroadcast.bind(null, org, brand, broadcast)}
-            submitLabel="Cancel broadcast"
+            action={cancelBroadcast.bind(null, org, brand, broadcast, draft)}
+            submitLabel={draft ? "Cancel this draft" : "Cancel broadcast"}
             pendingLabel="Cancelling…"
             variant="danger"
           >
-            <p className="text-[13px] text-fg-muted">People not reached yet are skipped. What went cannot be called back.</p>
+            <p className="text-[13px] text-fg-muted">
+              {draft
+                ? "Cancelling marks the draft cancelled: nothing has gone, and it can no longer be sent."
+                : "People not reached yet are skipped. What went cannot be called back."}
+            </p>
           </ActionForm>
         </Card>
       ) : null}
@@ -268,7 +279,7 @@ export default async function BroadcastPage({
                           : ""}
                     </td>
                     <td className="px-3 py-2 text-[13px] text-fg-muted">
-                      {m.skip_reason ?? m.delivery_error ?? m.error ?? when(m.read_at ?? m.delivered_at ?? m.sent_at)}
+                      {m.skip_reason ?? metaError(m.delivery_error ?? m.error) ?? when(m.read_at ?? m.delivered_at ?? m.sent_at)}
                     </td>
                   </tr>
                 ))}

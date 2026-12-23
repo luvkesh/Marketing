@@ -7,7 +7,15 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 
 import type { NavItem } from "@/lib/nav";
 import { announceOpen, closeWhenOtherOpens } from "@/lib/overlays";
-import { KIND_LABEL, MIN_QUERY, matchCount, matchPages, shortcutLabel, step, type PaletteResult } from "@/lib/palette";
+import {
+  MIN_QUERY,
+  matchCount,
+  matchPages,
+  shortcutLabel,
+  step,
+  type PaletteLabels,
+  type PaletteResult,
+} from "@/lib/palette";
 
 const noSubscription = () => () => {};
 
@@ -28,11 +36,14 @@ export function CommandPalette({
   base,
   items,
   label = "Search…",
+  labels,
 }: {
   base: string;
   items: readonly NavItem[];
   /** The button's words, in the person's language. */
   label?: string;
+  /** Everything else it says, in the person's language. */
+  labels: PaletteLabels;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -120,17 +131,27 @@ export function CommandPalette({
     };
   }, []);
 
-  const pages: Option[] = matchPages(items, query)
-    .slice(0, 6)
-    .map((item) => ({ key: `page:${item.segment}`, label: item.label, detail: null, tag: "Page", href: `${base}/${item.segment}` }));
+  // Every matching page: the list scrolls, and the highlighted one is kept in view.
+  const pages: Option[] = matchPages(items, query).map((item) => ({
+    key: `page:${item.segment}`,
+    label: item.label,
+    detail: null,
+    tag: labels.page,
+    href: `${base}/${item.segment}`,
+  }));
   const found: Option[] = records.map((r) => ({
     key: `${r.kind}:${r.id}`,
     label: r.title,
     detail: r.detail,
-    tag: KIND_LABEL[r.kind],
+    tag: labels.kinds[r.kind],
     href: r.href,
   }));
   const options = [...pages, ...found];
+
+  // Arrow keys can reach an option below the fold of the scrolling list.
+  useEffect(() => {
+    if (active >= 0) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [active, listId]);
 
   const choose = (option: Option | undefined) => {
     if (!option) return;
@@ -172,19 +193,19 @@ export function CommandPalette({
         {/* A phone's bar has room for the magnifier only; the button keeps its name. */}
         <span className="min-w-0 flex-1 truncate text-left max-sm:hidden">{label}</span>
         {/* Phones have no keyboard shortcut, and the top bar has no room for one. */}
-        <Kbd className="hidden sm:inline-flex pointer-coarse:hidden">{shortcut}</Kbd>
+        <Kbd className="hidden sm:inline-flex pointer-coarse:hidden!">{shortcut}</Kbd>
       </button>
       <dialog
         ref={dialog}
-        aria-label="Search this brand"
-        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden mos-liquid rounded-[22px] p-0 text-fg shadow-lg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
+        aria-label={labels.dialog}
+        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden mos-liquid rounded-[22px] p-0 text-fg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}
       >
         <div className="border-b border-border p-3">
           <label htmlFor={`${listId}-input`} className="sr-only">
-            Search pages and records
+            {labels.input}
           </label>
           <input
             ref={input}
@@ -195,7 +216,7 @@ export function CommandPalette({
             aria-autocomplete="list"
             aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
             autoComplete="off"
-            placeholder="Go to a page, or find a product, goal, document…"
+            placeholder={labels.placeholder}
             className="w-full bg-transparent text-sm outline-none"
             value={query}
             onChange={(event) => {
@@ -214,20 +235,20 @@ export function CommandPalette({
             }}
           />
         </div>
-        <ul id={listId} role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto p-2">
+        <ul id={listId} role="listbox" aria-label={labels.results} className="max-h-[50vh] overflow-y-auto p-2">
           {pages.map((option, index) => renderOption(option, index))}
           {found.map((option, index) => renderOption(option, pages.length + index))}
         </ul>
         <p className="border-t border-border px-4 py-2 text-[12px] text-fg-muted" aria-live="polite">
           {q.length > 0 && q.length < MIN_QUERY
-            ? `Type ${MIN_QUERY} or more characters to search records.`
+            ? labels.min
             : searching
-              ? "Searching…"
+              ? labels.searching
               : failed
-                ? "Search did not answer. Try again."
+                ? labels.failed
                 : q.length >= MIN_QUERY
-                  ? `${matchCount(records.length)} “${q}”.`
-                  : "Pages are listed; type to find records."}
+                  ? matchCount(labels, records.length, q)
+                  : labels.idle}
         </p>
       </dialog>
     </>

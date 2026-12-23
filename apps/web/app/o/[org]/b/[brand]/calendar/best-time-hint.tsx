@@ -72,7 +72,7 @@ export function BestTimeHint({ times, placementId, timeId }: { times: readonly B
     return (
       <section className="bt-card" aria-label={`When your ${name} posts do best`} data-testid="best-time" data-status="none">
         <div className="bt-head">
-          <Art name="hourglass" size={76} className="bt-art" />
+          <Art name="hourglass" size={48} className="bt-art" />
           <div className="bt-title">
             <p className="bt-eyebrow">Best time · {name}</p>
             <p className="bt-time-plain">No best time for {name} yet.</p>

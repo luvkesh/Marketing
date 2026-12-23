@@ -8,6 +8,7 @@ import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { conclusionText, nextVariantName, points, slugFrom, testStatus, variantChangeLabel } from "@/lib/page-tests";
 import { inZone } from "@/lib/publishing";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addVariant, createPageTest, endPageTest, startPageTest } from "./actions";
 import { count } from "@/lib/numbers";
@@ -30,8 +31,6 @@ interface Results {
   }[];
 }
 
-const WRITE_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-const END_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 /** Landing page tests (growth backlog EG.3): a live page of the site against new versions,
  * judged in code from the sessions and key events Google Analytics reads per page. */
@@ -46,8 +45,8 @@ export default async function PageTests({ params }: { params: Promise<{ org: str
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canWrite = WRITE_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "creative.write");
   const zone = brandRow.timezone;
   const cmsSites = sites.filter((s) => s.mode === "cms" && s.status === "active");
   const pages = canWrite
@@ -100,7 +99,7 @@ export default async function PageTests({ params }: { params: Promise<{ org: str
               ? "Make one above to try a new version of a page."
               : canWrite
                 ? "Connect your website first; then you can try a new version of one of its pages here."
-                : "A test appears here once an owner, admin or marketer makes one."}
+                : "A test appears here once your Super Admin, an admin or a marketer makes one."}
           </EmptyState>
         </Card>
       ) : (
@@ -115,7 +114,7 @@ export default async function PageTests({ params }: { params: Promise<{ org: str
               zone={zone}
               results={results.get(t.id)}
               canWrite={canWrite}
-              canEnd={END_ROLES.includes(role)}
+              canEnd={can(rights, "actions.execute")}
               isCreator={me.id === t.created_by}
             />
           ))}

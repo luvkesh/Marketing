@@ -35,6 +35,18 @@ def validate_target(fields: dict[str, Any]) -> None:
         raise ProblemError(
             422, "validation_failed", "baseline and unavailable reason are exclusive"
         )
+    if spec.unit == "percent":
+        # A share of something: 0 to 100%, or -100 to 100% for a difference such as net
+        # sentiment (the formula subtracts). A conversion rate of 150% is a typo.
+        low = Decimal(-100) if " - " in spec.formula else Decimal(0)
+        for name, value in (("baseline", baseline), ("target", target), ("floor", floor)):
+            if value is not None and not low <= Decimal(value) <= 100:
+                raise ProblemError(
+                    422,
+                    "percent_out_of_range",
+                    f"{spec.name} is a percentage: the {name} must be between {low} and 100",
+                    {"field": f"{name}_value", "min": str(low), "max": "100"},
+                )
     higher = spec.direction == "higher_is_better"
 
     def better(a: Decimal, b: Decimal) -> bool:
@@ -83,7 +95,9 @@ def completeness(objective: BusinessObjective, targets: list[KpiTarget]) -> list
         missing.append("kpi_target")
     elif not any(t.is_primary for t in targets):
         missing.append("primary_kpi")
-    if any(t.baseline_value is None for t in targets):
+    # A target that says why it has no starting point is complete: the reason is the
+    # alternative the form offers (a missing starting point is never taken as zero).
+    if any(t.baseline_value is None and not t.baseline_unavailable_reason for t in targets):
         missing.append("baseline")
     if not objective.constraints:
         missing.append("operating_constraints")
@@ -157,6 +171,31 @@ async def upsert_target(
         },
     )
     return target
+
+
+async def remove_target(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, objective_id: UUID, kpi_key: str
+) -> None:
+    """Removes one target of a goal (a mistaken one, say). Audited with what it was."""
+    await get_objective(session, brand_id, objective_id)
+    target = await session.scalar(
+        select(KpiTarget).where(
+            KpiTarget.objective_id == objective_id, KpiTarget.kpi_key == kpi_key
+        )
+    )
+    if target is None:
+        raise not_found("target")
+    data = {
+        "objective_id": str(objective_id),
+        "kpi_key": target.kpi_key,
+        "baseline": str(target.baseline_value),
+        "target": str(target.target_value),
+        "was_primary": target.is_primary,
+    }
+    target_id = target.id
+    await session.delete(target)
+    await session.flush()
+    await audit.record(session, ctx, "kpi_target.deleted", "kpi_target", target_id, data)
 
 
 @dataclass(frozen=True)

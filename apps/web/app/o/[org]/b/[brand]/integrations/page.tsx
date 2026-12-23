@@ -3,16 +3,21 @@ import { Plug } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
+import { ConnectByIdFields } from "@/components/connect-by-id-fields";
 import { ConnectTiles } from "@/components/connect-tiles";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
+  channelName,
+  accountIdHint,
   connectOffers,
   directlyConnectable,
   platformLabel,
   platformLogo,
   providerLabel,
+  readsLine,
+  resourceName,
   statusLabel,
   statusTone,
 } from "@/lib/integrations";
@@ -20,7 +25,7 @@ import { defaultWindow } from "@/lib/periods";
 
 import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
-import { dateTime } from "@/lib/when";
+import { dateTime, todayIn } from "@/lib/when";
 
 
 export default async function Integrations({ params }: { params: Promise<{ org: string; brand: string }> }) {
@@ -36,13 +41,15 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Connecting and syncing are for the roles that may: others read the page only.
-  const role = roleIn(me, org);
-  const canManage = can(role, "integrations.manage");
-  const canSync = can(role, "data.manage");
+  const rights = rightsIn(me, org);
+  const canManage = can(rights, "integrations.manage");
+  const canSync = can(rights, "data.manage");
   const byPlatform = new Map(connectors.map((c) => [c.platform, c]));
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
   const window = defaultWindow(new Date());
+  // The platform has no numbers for days still to come.
+  const today = todayIn(zone);
   const offers = connectOffers(connectors);
   const connectedCount = new Map<string, number>();
   for (const a of accounts) {
@@ -54,7 +61,11 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
     <>
       <PageHeader
         title="Connected accounts"
-        description="Press Connect, sign in on the platform's own page and pick your account. That's all. Only a person connects or disconnects one, and it is kept in the activity history. Practice accounts are badged and never mixed with real numbers."
+        description={`${
+          canManage
+            ? "Press Connect, sign in on the platform's own page and pick your account. That's all."
+            : "The accounts your AI team reads and posts through. Your Super Admin or an admin connects them."
+        } Only a person connects or disconnects one, and it is kept in the activity history. Practice accounts are badged and never mixed with real numbers.`}
       />
       {canManage && offers.length ? (
         <section aria-labelledby="add-account" className="mb-8 flex flex-col gap-3">
@@ -70,7 +81,9 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           {accounts.length === 0 ? (
             <Card>
               <EmptyState icon={Plug} title="No accounts connected">
-                Connect one above, and your AI team can read its numbers and, only with your permission, post to it.
+                {canManage
+                  ? "Connect one above, and your AI team can read its numbers and, only with your permission, post to it."
+                  : "Your Super Admin or an admin connects them. Then your AI team can read their numbers and, only with your permission, post to them."}
               </EmptyState>
             </Card>
           ) : null}
@@ -114,7 +127,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     <dt className="text-fg-muted">Account ID</dt>
                     <dd className="break-all">{a.account_ref}</dd>
                     <dt className="text-fg-muted">Channel</dt>
-                    <dd>{a.channel}</dd>
+                    <dd>{channelName(a.channel)}</dd>
                     <dt className="text-fg-muted">Connected</dt>
                     <dd>{when(a.connected_at)}</dd>
                     {a.revoked_at ? (
@@ -133,22 +146,22 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     <summary className="cursor-pointer text-[13px] font-medium text-accent">Sync numbers</summary>
                     <p className="mt-2 text-[13px] text-fg-muted">Read this account&apos;s numbers for the days you choose.</p>
                     <div className="mt-3">
-                      <ActionForm action={syncAccount.bind(null, org, brand, a.id)} submitLabel="Sync now" variant="secondary">
+                      <ActionForm action={syncAccount.bind(null, org, brand, a.id, zone)} submitLabel="Sync now" variant="secondary">
                         <div className="grid gap-3 sm:grid-cols-3">
                           <Field id={`resource-${a.id}`} label="Data">
                             <Select id={`resource-${a.id}`} name="resource" defaultValue={resources[0]}>
                               {resources.map((r) => (
                                 <option key={r} value={r}>
-                                  {r.replaceAll("_", " ")}
+                                  {resourceName(r)}
                                 </option>
                               ))}
                             </Select>
                           </Field>
                           <Field id={`from-${a.id}`} label="From">
-                            <Input id={`from-${a.id}`} name="window_start" type="date" defaultValue={window.start} required />
+                            <Input id={`from-${a.id}`} name="window_start" type="date" defaultValue={window.start} max={today} required />
                           </Field>
                           <Field id={`to-${a.id}`} label="To">
-                            <Input id={`to-${a.id}`} name="window_end" type="date" defaultValue={window.end} required />
+                            <Input id={`to-${a.id}`} name="window_end" type="date" defaultValue={window.end} max={today} required />
                           </Field>
                         </div>
                       </ActionForm>
@@ -193,8 +206,8 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           })}
         </div>
         <div className="flex flex-col gap-6">
-          {!canManage ? (
-            <p className="text-[13px] text-fg-muted">Owners and admins connect and disconnect accounts.</p>
+          {!canManage && accounts.length ? (
+            <p className="text-[13px] text-fg-muted">Your Super Admin or an admin connects and disconnects accounts.</p>
           ) : null}
           {canManage ? (
           <Card>
@@ -213,25 +226,9 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
               <p className="text-sm text-fg-muted">No platform can be connected this way yet.</p>
             ) : (
               <ActionForm action={connectAccount.bind(null, org, brand)} submitLabel="Connect" resetOnSuccess>
-                <Field id="platform" label="Platform">
-                  <Select id="platform" name="platform" defaultValue={connectable[0]!.platform}>
-                    {connectable.map((c) => (
-                      <option key={c.platform} value={c.platform}>
-                        {platformLabel(c.platform)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field id="display_name" label="Display name" hint="What you call it here, for example Main Instagram.">
-                  <Input id="display_name" name="display_name" required maxLength={200} />
-                </Field>
-                <Field
-                  id="account_ref"
-                  label="Account ID"
-                  hint="The platform's own ID for the page or account. For Amazon SES: region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing."
-                >
-                  <Input id="account_ref" name="account_ref" required maxLength={200} pattern="[A-Za-z0-9._:@\-]+" />
-                </Field>
+                <ConnectByIdFields
+                  options={connectable.map((c) => ({ platform: c.platform, label: platformLabel(c.platform), hint: accountIdHint(c) }))}
+                />
               </ActionForm>
             )}
           </Card>
@@ -247,7 +244,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                         {c.simulated ? <Badge tone="warning">Simulated</Badge> : null}
                       </div>
                       <p className="text-[13px] text-fg-muted">
-                        {c.channel} · {c.metrics.length} kinds of numbers
+                        {readsLine(c)}
                         {c.unavailable_markets.length ? ` · not available in ${c.unavailable_markets.join(", ")}` : ""}
                       </p>
                     </li>

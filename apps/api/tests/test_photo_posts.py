@@ -174,6 +174,30 @@ async def test_a_picture_becomes_a_post_through_every_approval(t: Team, test_db:
     ]
 
 
+async def test_the_post_is_judged_by_the_goals_kpi_and_its_brief_reads_for_people(
+    t: Team, test_db: DbHandles
+) -> None:
+    """t5 B18: the post tracks what its goal tracks, and the brief a person reads is not an
+    instruction to the AI."""
+    target = {"kpi_key": "qualified_leads", "is_primary": True, "target_value": "10"}
+    put = await t.call(
+        "owner",
+        "PUT",
+        f"/objectives/{t.objective}/targets",
+        {**target, "baseline_unavailable_reason": "new"},
+    )
+    assert put.status_code == 200, put.text
+    picture = await stored_image(t, test_db, 1080, 1080)
+    post = await t.made("marketer", "POST", "/photo-posts", body(t, picture, say="Fresh batch."))
+    entry = await t.made("viewer", "GET", f"/calendar-entries/{post['calendar_entry_id']}", None)
+    assert entry["kpi_key"] == "qualified_leads"
+    brief = await t.made("viewer", "GET", f"/briefs/{post['brief_id']}", None)
+    assert brief["notes"].startswith("A post that shows the brand's own picture of Mango pickle")
+    assert "What to say: Fresh batch." in brief["notes"]
+    for instruction in ("Write the caption", "do not describe", "the owner"):
+        assert instruction not in brief["notes"]
+
+
 async def test_what_is_refused(t: Team, test_db: DbHandles) -> None:
     square = await stored_image(t, test_db, 1080, 1080)
     assert problem(await t.call("marketer", "POST", "/photo-posts", body(t, str(uuid4())))) == (

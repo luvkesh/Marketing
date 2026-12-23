@@ -16,6 +16,10 @@ Default for every new org: **L1 everywhere**. Raising a level requires Owner/Adm
 ## 2. Configuration granularity
 Key = (organization, brand?, department, channel?, action_type). Most-specific match wins; if any enclosing scope is lower, the **lower level wins for financial and public-facing actions** (safety-biased resolution). Stored as versioned `autonomy_setting`.
 
+A setting for one channel concerns only the action types that can happen on that channel: `ActionType.channels` in `mos.governance.catalog` names them (None: any channel; an empty set: requests that carry no channel, such as `calendar.plan_month`, `experiment.start` and `strategy.revise`; the approval digests come on `email` or `whatsapp`; `calendar.revise_future` stays None because each request carries its calendar entry's channel), `autonomy.matches` and the gateway's resolution skip a channel setting for any other action type, and the preview leaves those action types out. `tests/test_action_channels.py` checks the sets against every connector's channel.
+
+A person may also take one setting away (`POST /orgs/{o}/governance/autonomy/{id}/removal-preview`, then `.../remove`): it is superseded with nothing in its place, so its places follow the broader settings again. A removal that raises any effective level is acknowledged like a raise (the removal preview's `preview_hash`, MFA step-up); it is audited as `governance.autonomy.removed`.
+
 ## 3. Action type catalogue (initial)
 | Action type | Public-facing | Financial | Routine definition (for L4) |
 |---|---|---|---|

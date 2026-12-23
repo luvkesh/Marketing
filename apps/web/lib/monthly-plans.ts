@@ -20,7 +20,8 @@ export const PLAN_STATUS: Record<PlanStatus, { label: string; tone: Tone }> = {
   applied: { label: "On the calendar", tone: "success" },
   rejected: { label: "Rejected", tone: "neutral" },
   refused: { label: "Refused", tone: "danger" },
-  failed: { label: "Failed", tone: "danger" },
+  // The same words as a month plan that did not work (lib/month-kits.ts).
+  failed: { label: "Did not work", tone: "danger" },
 };
 
 /** Plans the planner is still working on: the page refreshes while there are any. */
@@ -52,6 +53,22 @@ export function monthRange(today: string): { min: string; max: string } {
   const d = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
   d.setUTCMonth(d.getUTCMonth() + MONTHS_AHEAD);
   return { min: today.slice(0, 7), max: d.toISOString().slice(0, 7) };
+}
+
+/**
+ * The months a plan may be asked for, as a list to choose from: value "2027-01" (what the form
+ * posts, as the month field did), label "January 2027". Safari on a Mac has no month picker,
+ * so a type="month" field there was a plain text box that wanted "2027-01" typed in.
+ */
+export function monthChoices(today: string): { value: string; label: string }[] {
+  const { min, max } = monthRange(today);
+  const out: { value: string; label: string }[] = [];
+  const d = new Date(`${min}-01T00:00:00Z`);
+  for (let value = min; value <= max; value = d.toISOString().slice(0, 7)) {
+    out.push({ value, label: monthLabel(value) });
+    d.setUTCMonth(d.getUTCMonth() + 1);
+  }
+  return out;
 }
 
 /** The first day of the month after the given day ("2027-12-15" → "2028-01-01"). */
@@ -104,4 +121,22 @@ export function approveLabel(p: Pick<Plan, "status" | "items">): string {
 export function attemptsLabel(attempts: number): string {
   if (attempts === 0) return "Not drafted yet";
   return attempts === 1 ? "Drafted once" : "Drafted twice (the first draft broke the calendar's rules)";
+}
+
+const items = (n: number) => (n === 1 ? "1 item" : `${n} items`);
+const asked = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** A plan's card line: "20 entries wanted · Drafted once · 2 items, 1 without issues". */
+export function planCardLine(p: Pick<Plan, "entries_wanted" | "attempts" | "items">): string {
+  const wanted = p.entries_wanted === 1 ? "1 entry wanted" : `${p.entries_wanted} entries wanted`;
+  const found = p.items.length > 0 ? ` · ${items(p.items.length)}, ${validItems(p).length} without issues` : "";
+  return `${wanted} · ${attemptsLabel(p.attempts)}${found}`;
+}
+
+/** A plan's name in a list, told apart from another plan of the same month by when it was
+ * asked for: "Plan for January 2027, asked 22 Dec". */
+export function planName(p: Pick<Plan, "month" | "created_at">, others: readonly Pick<Plan, "month">[] = []): string {
+  const name = `Plan for ${monthLabel(p.month)}`;
+  const twin = others.filter((o) => o.month === p.month).length > 1;
+  return twin ? `${name}, asked ${asked.format(new Date(p.created_at))}` : name;
 }

@@ -21,7 +21,13 @@ import {
   StepRail,
   Card,
   Carousel,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
   CurrencyPicker,
+  DateInput,
   EmptyState,
   Field,
   FieldGroup,
@@ -48,15 +54,19 @@ import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
 import { ChannelLogo, ChannelTile, PlainTile } from "@/components/channel-logo";
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
+import { LibraryRange } from "@/components/library-range";
 import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { HubSection, ProofSection } from "@/components/landing-story";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
+import { previewDocument } from "@/lib/sites";
 
 export const metadata: Metadata = { title: "Design library" };
 
 /** Every colour token, with what it is for. Values come from the theme, so the swatches follow light and dark. */
+const PREVIEW_EXAMPLE = previewDocument({ title: "Family trips to Shimla", body: "<p>Three days in the hills, with a guide who knows them.</p>" });
+
 const COLOURS = [
   ["--mos-surface-muted", "Page"],
   ["--mos-surface-raised", "Cards"],
@@ -127,6 +137,7 @@ const SECTIONS = [
   ["connect-tiles", "Connect tiles"],
   ["calendar", "Calendar entries"],
   ["frame", "Frame"],
+  ["preview", "Page preview"],
   ["videos", "Videos"],
   ["course", "Course"],
   ["numbers", "Numbers"],
@@ -235,7 +246,12 @@ export default function CssLibrary() {
             </div>
             <div className="mos-bar rounded-[22px] border border-border/60 p-5">
               <p className="font-semibold">mos-bar</p>
-              <p className="mt-1 text-sm text-fg-muted">The top bar and the menu.</p>
+              <p className="mt-1 text-sm text-fg-muted">
+                The top bar and the menu. Everything in it gets the same clear focus ring (Tab to see it).
+              </p>
+              <Button variant="ghost" size="sm" className="mt-2">
+                A button in a bar
+              </Button>
               <Code>{`<header className="mos-bar …">`}</Code>
               <p className="mt-3 flex items-center gap-2 text-sm text-fg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
@@ -278,6 +294,10 @@ export default function CssLibrary() {
               <Button size="lg">Large</Button>
               <Button disabled>Disabled</Button>
             </div>
+            {/* A form the browser sent before the page was ready (lib/early-press.ts). */}
+            <form aria-busy="true" className="flex flex-wrap items-center gap-3">
+              <Button type="button">Sending (pressed before the page was ready)</Button>
+            </form>
             <Code>{`<Button>Save</Button>\n<Button variant="secondary" size="sm">Cancel</Button>`}</Code>
           </Card>
         </Section>
@@ -293,11 +313,20 @@ export default function CssLibrary() {
                 <option value="leads">More enquiries</option>
               </Select>
             </Field>
+            <Field id="lib-file" label="A file" hint='A file field (mos-file) shows a rounded "Choose file" button a finger can tap.'>
+              <Input id="lib-file" type="file" />
+            </Field>
             <Field id="lib-currency" label="Currency (CurrencyPicker)" hint="mos-currency-field, mos-currency-sign, mos-currency-code, mos-currency-name, mos-currency-chevron; the panel: mos-currency-panel, mos-currency-search, mos-currency-list, mos-currency-option, mos-currency-text, mos-currency-none.">
               <CurrencyPicker id="lib-currency" name="lib_currency" defaultValue="INR" describedBy="lib-currency-hint" />
             </Field>
             <Field id="lib-currency-empty" label="Currency that may be left empty" hint="emptyLabel adds the empty choice at the top of the list.">
               <CurrencyPicker id="lib-currency-empty" name="lib_currency_empty" emptyLabel="Not money" describedBy="lib-currency-empty-hint" />
+            </Field>
+            <Field id="lib-when" label="Date and time that may be left empty (mos-date)" hint="Input with a date or time type. While it is empty its text is hidden (data-empty), as Safari would show today at 12:30 PM.">
+              <Input id="lib-when" type="datetime-local" />
+            </Field>
+            <Field id="lib-date" label="Date that may be left empty (DateInput)" hint="Leave empty for no limit. mos-date with data-empty: Safari's painted-in date is hidden until focus.">
+              <DateInput id="lib-date" name="lib_date" />
             </Field>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />
@@ -335,6 +364,27 @@ export default function CssLibrary() {
                   { value: "auto", label: "System" },
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
+                ]}
+              />
+              <Segmented
+                name="lib-billing"
+                legend="Segmented with a hint"
+                defaultValue="monthly"
+                options={[
+                  { value: "monthly", label: "Monthly" },
+                  { value: "yearly", label: "Yearly", hint: "Pay for 10 months, get 12" },
+                ]}
+              />
+              <Segmented
+                name="lib-many"
+                legend="Segmented with many options: one line that scrolls sideways (mos-scroll-x), never two rows"
+                defaultValue="weekly"
+                options={[
+                  { value: "daily", label: "Every day" },
+                  { value: "weekly", label: "Every week" },
+                  { value: "before", label: "Before each event" },
+                  { value: "reveal", label: "A reveal, then explainers" },
+                  { value: "monthly", label: "Once a month" },
                 ]}
               />
             </FieldGroup>
@@ -383,15 +433,7 @@ export default function CssLibrary() {
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
                   mos-range (a liquid glass slider: clear glass knob, green fill to the knob; set --at from 0 to 1)
                 </label>
-                <input
-                  id="lib-range"
-                  type="range"
-                  min={0}
-                  max={100}
-                  defaultValue={40}
-                  className="mos-range max-w-sm"
-                  style={{ ["--at" as string]: 0.4 }}
-                />
+                <LibraryRange id="lib-range" />
               </div>
               <Tabs defaultValue="one">
                 <TabsList>
@@ -692,12 +734,29 @@ export default function CssLibrary() {
               <SignInLink className={buttonVariants({ variant: "secondary" })} returnTo="/css-lib" providers={["google", "apple", "microsoft"]}>
                 Open the pop-up
               </SignInLink>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="secondary">Open a form dialog</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <div className="mos-dialog-body">
+                    <DialogTitle className="text-lg font-semibold">Connect Telegram</DialogTitle>
+                    <DialogDescription className="text-[13px] text-fg-muted">
+                      A dialog that holds a form pads its inside with mos-dialog-body.
+                    </DialogDescription>
+                    <Field id="css-lib-dialog-token" label="Bot token">
+                      <Input id="css-lib-dialog-token" />
+                    </Field>
+                    <Button>Connect Telegram</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-dialog-body (the padded inside of a dialog that holds a form, its first row clear of the close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
           </p>
-          <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>`}</Code>
+          <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>\n<DialogContent><div className="mos-dialog-body">…form…</div></DialogContent>`}</Code>
         </Section>
 
         <Section
@@ -859,6 +918,12 @@ export default function CssLibrary() {
             mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
+        </Section>
+
+        <Section id="preview" title="Page preview" intro="A page shown in a sandboxed frame, with a thin edge and room inside, the same in light and dark.">
+          <iframe title="Example page preview" sandbox="" srcDoc={PREVIEW_EXAMPLE} className="mos-preview" />
+          <p className="mt-3 text-[13px] text-fg-muted">mos-preview: put it on the iframe. The frame&apos;s page should be see-through (background: transparent).</p>
+          <Code>{`<iframe title="…" sandbox="" srcDoc={html} className="mos-preview" />`}</Code>
         </Section>
 
         <Section id="videos" title="Videos" intro="The Academy's parts: how far along someone is, a video's cover in a tile, and the chapter list beside the player.">
@@ -1274,7 +1339,8 @@ export default function CssLibrary() {
             <li className="mos-inspo">
               <span className="mos-inspo-kind">Something trending</span>
               <span className="mos-inspo-title">A GTA 6 style meme</span>
-              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
+              <span className="mos-inspo-note">A long note shows four lines at most; the whole note is in the tooltip.</span>
+              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title · mos-inspo-note</span>
             </li>
           </ul>
           <div className="mos-scout mt-4">
@@ -1333,6 +1399,7 @@ export default function CssLibrary() {
               </li>
             </ul>
             <span className="text-[13px] text-fg-muted">
+              mos-create-effort (the box&apos;s effort tiles: they share the row, one fact to a line) ·
               mos-create-files · mos-create-file (data-state sending or failed) · mos-create-file-video · mos-create-file-name ·
               mos-create-file-remove: the files in the Studio&apos;s one creation box (components/create-box.tsx), next to mos-drop,
               mos-chips for its links, Segmented for what to make and OptionTiles for the effort.
@@ -1348,7 +1415,7 @@ export default function CssLibrary() {
           <div className="sg overflow-hidden rounded-[28px] pb-16">
             <ProofSection />
             <HubSection />
-            <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5 lg:grid-cols-2">
+            <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5">
               <StoryDemo which="setup" />
               <FeatureDemo art="plan" />
             </div>

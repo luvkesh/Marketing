@@ -3,7 +3,7 @@ cross-platform conversion sum (a registry rule every KPI version obeys, and the 
 report with no total)."""
 
 from collections.abc import AsyncIterator
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -164,9 +164,8 @@ async def test_each_model_credits_an_order_once_and_names_its_window(
     # An even split needs 60% of orders with a touchpoint by default; here it is 50%.
     linear = await report(s, "linear")
     assert (linear["status"], linear["classification"]) == ("unavailable", "unavailable")
-    assert (
-        linear["reason"]
-        == "only 50.0% of orders came with a touchpoint; an even split is shown from 60%"
+    assert linear["reason"] == (
+        "Only 50.0% of orders came with a visit we can trace; shared equally is shown from 60%."
     )
     assert linear["by_channel"] == []
     r = await client.put(
@@ -252,3 +251,22 @@ async def test_platform_reported_conversions_stay_per_platform(
     assert "never added across platforms" in r.json()["reason"]
     # The first-party report never includes them.
     assert (await report(s, "last_touch"))["orders"] == 0
+
+
+@pytest.mark.integration
+async def test_with_no_dates_every_sales_section_counts_the_same_days_as_revenue(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """The Sales page asks without dates: credits and platform counts cover the same 30
+    full days in the brand's zone as the totals above them, not a rolling 30 x 24 hours."""
+    s = await shop(client, test_db)
+    revenue = await s.get("/revenue")
+    credit = await s.get("/attribution")
+    assert (credit["start"], credit["end"]) == (revenue["start"], revenue["end"])
+    platforms = await s.get("/attribution/platform-reported")
+    assert platforms["start"] == revenue["start"][:10]
+    last = date.fromisoformat(revenue["end"][:10]) - timedelta(days=1)
+    assert platforms["end"] == last.isoformat()
+    assert (
+        date.fromisoformat(platforms["end"]) - date.fromisoformat(platforms["start"])
+    ).days == 29

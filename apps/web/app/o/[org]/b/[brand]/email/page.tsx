@@ -5,19 +5,20 @@ import { ActionForm } from "@/components/action-form";
 import { MoreFields } from "@/components/more-fields";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
-import { adaptationLabel, campaignBadge, countsLine, domainLine, usableSender, WRITER_ROLES } from "@/lib/email";
+import { adaptationLabel, campaignBadge, countsLine, domainLine, usableSender } from "@/lib/email";
 
 import { createCampaign } from "./actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 
 /** The brand's email campaigns (6.5.3): each an approved email to the contacts who agreed. */
 export default async function Email({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
+  const when = (iso: string) => inZone(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/email`);
   const path = { org_id: org, brand_id: brand };
@@ -25,8 +26,8 @@ export default async function Email({ params }: { params: Promise<{ org: string;
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns", { params: { path, query: { limit: 100 } } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const writer = WRITER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const writer = can(rights, "creative.write");
   const [senders, adaptations, summary] = writer
     ? await Promise.all([
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-senders", { params: { path } }).then(data),

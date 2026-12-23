@@ -2,16 +2,19 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Textarea
 import { Compass } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { SelfApproveTick } from "@/components/self-approve-form";
+import { SELF_APPROVE_NOTE_WROTE, SELF_APPROVED_LABEL } from "@/lib/approvals";
+import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { todayIn } from "@/lib/calendar";
 import { dateRange, dayLabel } from "@/lib/periods";
 import {
   byPeriod,
   diff,
-  MAX_PILLARS,
+  overlaps,
   pillarLabel,
-  pillarsText,
   type Strategy,
   STRATEGY_STATUS,
   type StrategyDiff,
@@ -19,8 +22,8 @@ import {
 } from "@/lib/strategy";
 
 import { createStrategy, editStrategy, moveStrategy, nextVersion } from "./actions";
-
-const PILLAR_HINT = `One per line, at most ${MAX_PILLARS}: name | share of posts in % | description. Shares are optional; if you give them, give one to every theme, adding up to 100.`;
+import { type GoalChoice, StrategyGoalChoices } from "./goal-choices";
+import { PillarRows } from "./pillar-rows";
 
 function RealmBadge({ realm }: { realm: string }) {
   if (realm === "live") return null;
@@ -43,17 +46,21 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Writers draft and send; approvers decide. Each sees only the controls they can use.
-  const role = roleIn(me, org);
-  const may = { write: can(role, "planning.write"), approve: can(role, "strategy.approve") };
+  const rights = rightsIn(me, org);
+  const may = { write: can(rights, "planning.write"), approve: can(rights, "strategy.approve") };
   const byId = new Map(strategies.map((s) => [s.id, s]));
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
-  const activeObjectives = objectives.filter((o) => o.status === "active");
+  const activeObjectives: GoalChoice[] = objectives
+    .filter((o) => o.status === "active")
+    .map((o) => ({ id: o.id, name: o.name, start: o.timeframe_start, end: o.timeframe_end }));
+  const groups = byPeriod(strategies);
+  const today = todayIn(await brandTimeZone(org, brand));
 
   return (
     <>
       <PageHeader
         title="Strategy"
-        description="Your marketing plan for a period: what you'll do, why, and the goals it serves. Someone other than its writer approves each version, and an approved version never changes."
+        description="Your marketing plan for a period: what you'll do, why, and the goals it serves. Someone other than its writer approves each version (in a one-person team the writer may, marked self-approved), and an approved version never changes."
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
@@ -87,11 +94,23 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
               </EmptyState>
             </Card>
           ) : null}
-          {byPeriod(strategies).map((group) => {
+          {groups.map((group) => {
             const label = dateRange(group.start, group.end);
+            // Another strategy's period sharing days with this one (a quarter inside a year,
+            // or a mistake): say so, and which one is used where both are approved.
+            const overlapping = groups.filter(
+              (g) => g !== group && overlaps(g, group) && g.versions.some((v) => v.status !== "superseded"),
+            );
             return (
               <section key={`${group.start}/${group.end}`} aria-label={`Period ${label}`} className="flex flex-col gap-3">
                 <h2 className="font-medium">{label}</h2>
+                {overlapping.length > 0 ? (
+                  <p className="text-[13px] text-fg-muted">
+                    Overlaps {overlapping.map((g) => dateRange(g.start, g.end)).join(" and ")}. On a day both approved
+                    strategies cover, the one with the shorter period is used. To change this period&apos;s strategy, start its
+                    next version instead of a new strategy.
+                  </p>
+                ) : null}
                 {group.versions
                   .filter((s) => s.status !== "superseded")
                   .map((s) => (
@@ -104,6 +123,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
                       objectiveName={objectiveName}
                       activeObjectives={activeObjectives}
                       may={may}
+                      me={me.id}
                     />
                   ))}
                 {group.versions.some((s) => s.status === "superseded") ? (
@@ -124,6 +144,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
                             objectiveName={objectiveName}
                             activeObjectives={activeObjectives}
                             may={may}
+                            me={me.id}
                           />
                         ))}
                     </div>
@@ -158,46 +179,14 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
               <Field id="summary" label="Summary" hint="What you will do this period, and why.">
                 <Textarea id="summary" name="summary" required maxLength={20000} rows={6} />
               </Field>
-              <Field id="pillars" label="Main themes" hint={PILLAR_HINT}>
-                <Textarea id="pillars" name="pillars" rows={4} placeholder={"Destinations | 60\nTravel tips | 40 | How to plan a trip"} />
-              </Field>
-              <ObjectiveChoices objectives={activeObjectives} idPrefix="new" />
+              <PillarRows id="new" />
+              <StrategyGoalChoices goals={activeObjectives} idPrefix="new" today={today} />
             </ActionForm>
           </Card>
         </div>
         ) : null}
       </div>
     </>
-  );
-}
-
-function ObjectiveChoices({
-  objectives,
-  idPrefix,
-  checked = [],
-}: {
-  objectives: { id: string; name: string }[];
-  idPrefix: string;
-  checked?: string[];
-}) {
-  return (
-    <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[13px] font-medium">Goals it serves</legend>
-      {objectives.length === 0 ? <p className="text-[13px] text-fg-muted">No active goals yet. Add one under Goals.</p> : null}
-      {objectives.map((o) => (
-        <label key={o.id} htmlFor={`${idPrefix}-objective-${o.id}`} className="flex items-start gap-2 text-[13px]">
-          <input
-            id={`${idPrefix}-objective-${o.id}`}
-            type="checkbox"
-            name="objective"
-            value={o.id}
-            defaultChecked={checked.includes(o.id)}
-            className="mt-0.5 shrink-0"
-          />
-          <span className="min-w-0 wrap-anywhere">{o.name}</span>
-        </label>
-      ))}
-    </fieldset>
   );
 }
 
@@ -209,27 +198,31 @@ function StrategyCard({
   objectiveName,
   activeObjectives,
   may,
+  me,
 }: {
   s: Strategy;
   basis: Strategy | undefined;
   org: string;
   brand: string;
   objectiveName: Map<string, string>;
-  activeObjectives: { id: string; name: string }[];
+  activeObjectives: GoalChoice[];
   may: { write: boolean; approve: boolean };
+  me: string;
 }) {
   const status = STRATEGY_STATUS[s.status];
   const changes = basis ? diff(basis, s) : null;
   // A draft may still link an objective that has since been archived: keep it choosable.
-  const choosable = [
+  const choosable: GoalChoice[] = [
     ...activeObjectives,
     ...s.objective_ids
       .filter((id) => !activeObjectives.some((o) => o.id === id))
-      .map((id) => ({ id, name: objectiveName.get(id) ?? "Unknown goal" })),
+      .map((id) => ({ id, name: objectiveName.get(id) ?? "Unknown goal", start: s.period_start, end: s.period_end })),
   ];
   const events = [
     `Drafted ${day(s.created_at)}`,
     s.submitted_at ? `sent for review ${day(s.submitted_at)}` : null,
+    // Sent back: the review date stays on record, but it is a draft again now.
+    s.status === "draft" && s.submitted_at ? "sent back to draft" : null,
     s.approved_at ? `approved ${day(s.approved_at)}` : null,
     s.superseded_at ? `replaced ${day(s.superseded_at)}` : null,
   ].filter(Boolean);
@@ -248,6 +241,7 @@ function StrategyCard({
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Badge tone={status.tone}>{status.label}</Badge>
+          {s.self_approved ? <Badge tone="info">{SELF_APPROVED_LABEL}</Badge> : null}
           <RealmBadge realm={s.data_realm} />
         </div>
       </div>
@@ -293,7 +287,7 @@ function StrategyCard({
           <Changes d={changes} objectiveName={objectiveName} />
         </Disclosure>
       ) : null}
-      <Actions s={s} org={org} brand={brand} choosable={choosable} may={may} />
+      <Actions s={s} org={org} brand={brand} choosable={choosable} may={may} mine={s.created_by_id === me} />
     </Card>
   );
 }
@@ -381,22 +375,29 @@ function Actions({
   brand,
   choosable,
   may,
+  mine,
 }: {
   s: Strategy;
   org: string;
   brand: string;
-  choosable: { id: string; name: string }[];
+  choosable: GoalChoice[];
   may: { write: boolean; approve: boolean };
+  /** The caller wrote this version. */
+  mine: boolean;
 }) {
+  // Each form is keyed on the version's state: React would otherwise keep a form's last message
+  // ("Sent for review.") across a round trip, as the forms sit in the same place on the card.
+  const at = `${s.id}-${s.status}-${s.version}-${s.submitted_at ?? ""}`;
   if (s.status === "draft" && may.write) {
     return (
       <div className="flex flex-col gap-3">
         <ActionForm
+          key={`review-${at}`}
           action={moveStrategy.bind(null, org, brand, s.id, "in_review")}
           submitLabel="Send for review"
           variant="secondary"
         />
-        <Disclosure label="Edit draft" openLabel="Close the editor">
+        <Disclosure key={`edit-${at}`} label="Edit draft" openLabel="Close the editor">
           <ActionForm action={editStrategy.bind(null, org, brand, s.id)} submitLabel="Save draft" variant="secondary">
             <Field id={`title-${s.id}`} label="Title">
               <Input id={`title-${s.id}`} name="title" required maxLength={200} defaultValue={s.title} />
@@ -404,10 +405,20 @@ function Actions({
             <Field id={`summary-${s.id}`} label="Summary">
               <Textarea id={`summary-${s.id}`} name="summary" required maxLength={20000} rows={6} defaultValue={s.summary} />
             </Field>
-            <Field id={`pillars-${s.id}`} label="Main themes" hint={PILLAR_HINT}>
-              <Textarea id={`pillars-${s.id}`} name="pillars" rows={4} defaultValue={pillarsText(s.pillars)} />
-            </Field>
-            <ObjectiveChoices objectives={choosable} idPrefix={s.id} checked={s.objective_ids} />
+            <PillarRows
+              id={s.id}
+              initial={s.pillars.map((p) => ({
+                name: p.name,
+                share: p.mix_target_pct === null ? "" : String(p.mix_target_pct),
+                description: p.description ?? "",
+              }))}
+            />
+            <StrategyGoalChoices
+              goals={choosable}
+              idPrefix={s.id}
+              checked={s.objective_ids}
+              period={{ start: s.period_start, end: s.period_end }}
+            />
           </ActionForm>
         </Disclosure>
       </div>
@@ -416,14 +427,17 @@ function Actions({
   if (s.status === "in_review" && (may.write || may.approve)) {
     return (
       <div className="flex flex-col gap-3">
-        {may.approve ? (
-          <ActionForm action={moveStrategy.bind(null, org, brand, s.id, "approved")} submitLabel="Approve">
+        {may.approve && (!mine || s.you_may_self_approve) ? (
+          <ActionForm key={`approve-${at}`} action={moveStrategy.bind(null, org, brand, s.id, "approved")} submitLabel="Approve">
+            {mine ? <SelfApproveTick id={`self-${s.id}`} note={SELF_APPROVE_NOTE_WROTE} /> : null}
             <Field id={`approve-note-${s.id}`} label="Note (optional)">
               <Input id={`approve-note-${s.id}`} name="note" minLength={3} maxLength={1000} />
             </Field>
           </ActionForm>
+        ) : mine ? (
+          <p className="text-[13px] text-fg-muted">You wrote this version: waiting for someone else to approve it.</p>
         ) : null}
-        <Disclosure label="Send back to draft…" openLabel="Send back to draft…">
+        <Disclosure key={`back-${at}`} label="Send back to draft…" openLabel="Keep it in review">
           <ActionForm
             action={moveStrategy.bind(null, org, brand, s.id, "draft")}
             submitLabel="Send back to draft"

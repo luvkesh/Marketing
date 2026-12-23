@@ -17,7 +17,9 @@ import {
   rupees,
 } from "@/lib/site-pricing";
 
-const SIGN_IN = "/auth/login";
+// The sign-in page, with every way to sign in (Google, Apple, Microsoft, company sign-in),
+// not the email sign-in straight away.
+const SIGN_IN = "/sign-in";
 
 function Lines({ lines }: { lines: readonly SiteLine[] }) {
   return (
@@ -69,7 +71,8 @@ export function PricingSection() {
         </p>
       </div>
 
-      <ul className="mt-14 grid gap-5 md:grid-cols-3">
+      {/* Three side by side from 1024px; on a portrait tablet a card was too narrow for its price and coins. */}
+      <ul className="mt-14 grid gap-5 lg:grid-cols-3">
         {SITE_PLANS.map((p) => (
           <li
             key={p.key}

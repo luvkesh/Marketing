@@ -323,12 +323,17 @@ async def test_another_organization_sees_no_review(
     await synced(t, "simulated_app_store", "123456789")
     # One the brand has not replied to (the twin replies to some five-star reviews).
     review = next(
-        r for r in (await t.call("viewer", "GET", "/reviews")).json() if r["reply_text"] is None
+        r
+        for r in (await t.call("viewer", "GET", "/reviews")).json()
+        if r["reply_text"] is None and "needs_reply" in r["flags"]
     )
     dismissed = await t.made(
         "marketer", "POST", f"/reviews/{review['id']}/decision", {"status": "dismissed"}
     )
     assert dismissed["status"] == "dismissed"
+    # Set aside, it needs nothing: it leaves the "waiting for a reply" list.
+    waiting = (await t.call("viewer", "GET", "/reviews?flag=needs_reply")).json()
+    assert review["id"] not in {r["id"] for r in waiting}
     other = await team(client, test_db)
     assert (await other.call("viewer", "GET", "/reviews")).json() == []
     assert (await other.call("viewer", "GET", "/reviews/numbers")).json() == []

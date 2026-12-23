@@ -11,6 +11,17 @@ import { config } from "./config";
  */
 export type UnsubscribeState = Schemas["UnsubscribeOut"];
 
+/**
+ * Who the stop covers, as the page names it: the suppression is the organization's, so
+ * "T4 Travel (Main)", or one name when they match. Empty when neither is known.
+ */
+export function senderName(found: { brand: string; organization?: string }): string {
+  const brand = found.brand.trim();
+  const org = (found.organization ?? "").trim();
+  if (!org || org === brand) return brand;
+  return brand ? `${org} (${brand})` : org;
+}
+
 /** The shape the API signs; anything else is not one of our links. */
 const TOKEN = /^[A-Za-z0-9_-]{10,100}$/;
 

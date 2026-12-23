@@ -19,7 +19,9 @@ export function WeekView({
   start,
   end,
   today,
+  now,
   entries,
+  notShown = {},
   base,
   marks = {},
   reschedule,
@@ -27,7 +29,11 @@ export function WeekView({
   start: string;
   end: string;
   today: string;
+  /** The brand's wall clock now: planned entries before it show as missed. */
+  now?: string;
   entries: Entry[];
+  /** Per day, entries left out because the list stops at a cap: never shown as empty. */
+  notShown?: Record<string, number>;
   base: string;
   marks?: Marks;
   /** Null for people who only read: no dragging and no Plan buttons. */
@@ -65,11 +71,17 @@ export function WeekView({
                   {isToday ? " (today)" : ""}
                 </span>
               </h3>
-              {list.length === 0 ? <p className="cal-empty">Nothing planned</p> : null}
+              {notShown[day] ? (
+                <p className="cal-empty" data-testid="day-not-shown">
+                  {notShown[day]} not shown
+                </p>
+              ) : list.length === 0 ? (
+                <p className="cal-empty">Nothing planned</p>
+              ) : null}
               <ul className="flex flex-col gap-1.5">
                 {list.map((e) => (
                   <li key={e.id} className="flex min-w-0 flex-col">
-                    <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="card" {...dragProps(e)} />
+                    <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="card" now={now} {...dragProps(e)} />
                     {reschedule ? <MoveTo e={e} onMove={moveTo} className="cal-move-touch" /> : null}
                   </li>
                 ))}

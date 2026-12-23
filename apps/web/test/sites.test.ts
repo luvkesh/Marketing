@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import { problemState } from "@/lib/form";
 import { visibleNav } from "@/lib/nav";
 import {
@@ -8,10 +9,13 @@ import {
   changeKindLabel,
   changeStatusText,
   checkLabel,
+  checksSummary,
   diffFields,
   findingField,
   patternWords,
   previewDocument,
+  siteAddressProblem,
+  zoneLines,
   zoneText,
   zoneWhy,
 } from "@/lib/sites";
@@ -64,19 +68,19 @@ describe("site changes", () => {
   it("offers each step to the roles that may take it, never review to the writer", () => {
     const me = "u1";
     const draft = { status: "draft" as const, kind: "update" as const, created_by: me };
-    expect(changeActions(draft, "marketer", me).submit).toBe(true);
-    expect(changeActions(draft, "approver", "u2").submit).toBe(false);
+    expect(changeActions(draft, ROLE_PERMISSIONS.marketer!, me).submit).toBe(true);
+    expect(changeActions(draft, ROLE_PERMISSIONS.approver!, "u2").submit).toBe(false);
     const review = { ...draft, status: "in_review" as const };
-    expect(changeActions(review, "owner", me).decide).toBe(false);
-    expect(changeActions(review, "approver", "u2").decide).toBe(true);
-    expect(changeActions(review, "marketer", "u2").decide).toBe(false);
+    expect(changeActions(review, ROLE_PERMISSIONS.owner!, me).decide).toBe(false);
+    expect(changeActions(review, ROLE_PERMISSIONS.approver!, "u2").decide).toBe(true);
+    expect(changeActions(review, ROLE_PERMISSIONS.marketer!, "u2").decide).toBe(false);
     const approved = { ...draft, status: "approved" as const };
-    expect(changeActions(approved, "marketer", me).publish).toBe(true);
-    expect(changeActions(approved, "approver", "u2").publish).toBe(false);
+    expect(changeActions(approved, ROLE_PERMISSIONS.marketer!, me).publish).toBe(true);
+    expect(changeActions(approved, ROLE_PERMISSIONS.approver!, "u2").publish).toBe(false);
     const published = { ...draft, status: "published" as const };
-    expect(changeActions(published, "marketer", me).rollBack).toBe(true);
-    expect(changeActions(published, "viewer", "u2").rollBack).toBe(false);
-    expect(changeActions({ ...published, kind: "rollback" as const }, "owner", me).rollBack).toBe(false);
+    expect(changeActions(published, ROLE_PERMISSIONS.marketer!, me).rollBack).toBe(true);
+    expect(changeActions(published, ROLE_PERMISSIONS.viewer!, "u2").rollBack).toBe(false);
+    expect(changeActions({ ...published, kind: "rollback" as const }, ROLE_PERMISSIONS.owner!, me).rollBack).toBe(false);
   });
 
   it("names every status and says where a change stands", () => {
@@ -123,7 +127,7 @@ describe("site changes", () => {
 
   it("lists the Website page for every member", () => {
     for (const role of ["owner", "marketer", "viewer"]) {
-      expect(visibleNav(role).map((n) => n.segment)).toContain("website");
+      expect(visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment)).toContain("website");
     }
   });
 });
@@ -143,5 +147,48 @@ describe("accounts a site can be changed through", () => {
       { id: "d", platform: "simulated_wordpress", status: "revoked" as const },
     ];
     expect(editorAccounts(accounts, connectors).map((a) => a.id)).toEqual(["a"]);
+  });
+});
+
+describe("the checks' overall result", () => {
+  const qa = (outcome: string, ...checks: string[]) => ({ outcome, checks: checks.map((o) => ({ outcome: o })) });
+  it("says a warning, in the warning colour, and opens the list", () => {
+    expect(checksSummary(qa("passed", "passed", "warned"))).toEqual({
+      label: "Passed with 1 warning",
+      tone: "warning",
+      open: true,
+    });
+    expect(checksSummary(qa("passed", "warned", "warned")).label).toBe("Passed with 2 warnings");
+  });
+  it("keeps a clean pass closed and a failure open", () => {
+    expect(checksSummary(qa("passed", "passed"))).toEqual({ label: "Passed", tone: "success", open: false });
+    expect(checksSummary(qa("failed", "failed", "warned"))).toEqual({ label: "Failed", tone: "danger", open: true });
+  });
+});
+
+describe("the protected areas list", () => {
+  it("names an area protected twice once, with both sources and reasons", () => {
+    const zones = [
+      { id: null, kind: "path" as const, pattern: "**/cart/**", source: "default" as const, reason: "Cart pages hold orders" },
+      { id: null, kind: "path" as const, pattern: "/cart/**", source: "platform" as const, reason: "The CMS keeps it." },
+      { id: null, kind: "path" as const, pattern: "**/privacy", source: "default" as const, reason: "Legal" },
+      { id: "z1", kind: "path" as const, pattern: "/cart/**", source: "brand" as const, reason: "Ours" },
+    ];
+    const lines = zoneLines(zones);
+    expect(lines.map((l) => [l.text, l.reason, l.zone?.id ?? null])).toEqual([
+      ["every page under /cart (always protected, protected by the CMS)", "Cart pages hold orders. The CMS keeps it.", null],
+      ["every page ending in /privacy (always protected)", "Legal.", null],
+      ["every page under /cart (added by the brand)", "Ours.", "z1"],
+    ]);
+  });
+});
+
+describe("a new site's account and address", () => {
+  it("refuses an address typed beside an editor account instead of dropping it", () => {
+    expect(siteAddressProblem("acc", "https://typed.example")).toMatch(/^Leave the address empty/);
+    expect(siteAddressProblem("acc", null)).toBeNull();
+    expect(siteAddressProblem(null, "https://www.example.com")).toBeNull();
+    expect(siteAddressProblem(null, "https://www.example.com/about")).toMatch(/^Write only the site's address/);
+    expect(siteAddressProblem(null, null)).toMatch(/^Choose the website editor account/);
   });
 });

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { andList, languageCodesOf, languageNamesOf, languagesFromSetup, languagesNotWritten } from "@/lib/languages";
 import { CATEGORIES, oneOf } from "@/lib/objectives";
 import { MAX_PAGES } from "@/lib/website";
 import {
@@ -19,6 +20,8 @@ import {
   nextTwelveMonths,
   spendAnswer,
 } from "@/lib/onboarding";
+
+type Language = Schemas["LanguagesIn"]["main_language"];
 
 type Profile = Schemas["CompanyProfileContent"];
 
@@ -84,12 +87,14 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
   if (website && !domain) return { error: "Write the website as an address, such as example.com." };
   const handle = instagram ? instagramHandleOf(instagram) : null;
   if (instagram && !handle) return { error: instagramProblem(instagram) };
-  if (domain && form.get("confirm_website") !== "on") {
-    return { error: "Tick that the website is your own so your AI team may read it." };
-  }
   const client = await api(at(org, brand, "start"));
   const params = { params: { path: { org_id: org, brand_id: brand } } };
   const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
+  const before = current.data?.content.website ? domainOf(current.data.content.website) : null;
+  // The saved website was confirmed when it was given; a new address needs a fresh tick.
+  if (domain && domain !== before && form.get("confirm_website") !== "on") {
+    return { error: "Tick that the website is your own so your AI team may read it." };
+  }
   const content: Profile = { ...carried(current.data?.content), website: domain, instagram: handle };
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);
@@ -101,16 +106,15 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
     // A read already running is fine when the person is coming back to this step. A new address
     // waits for it: one read runs at a time, and it is not stopped half-way.
     const running = read.error && isProblem(read.error) && read.error.code === "site_read_in_progress";
-    const before = current.data?.content.website ? domainOf(current.data.content.website) : null;
     if (running && before && before !== domain) {
       revalidatePath(base(org, brand));
       return {
-        ok: `Saved ${domain}. We're still reading ${before}, so read the new address on Your look once that read is done (a minute or two).`,
+        ok: `Saved ${domain}. We're still trying ${before}, and only one website is read at a time. Once that stops, Your look offers to read ${domain}.`,
       };
     }
     if (read.error && !running) {
       if (isProblem(read.error) && read.error.code === "forbidden") {
-        return { error: "Saved. Only the account's owner can ask us to read the website." };
+        return { error: "Saved. Only your Super Admin can ask us to read the website." };
       }
       return problemState(read.error, "Saved, but your website could not be read just now.");
     }
@@ -123,6 +127,16 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
 export async function saveBusiness(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const client = await api(at(org, brand, "business"));
   const params = { params: { path: { org_id: org, brand_id: brand } } };
+  // Languages and markets keeps the one list of languages, and it always has at least one.
+  const picked = chips(form, "languages");
+  if (languageCodesOf(picked).length === 0) {
+    const notWritten = languagesNotWritten(picked);
+    return {
+      error: notWritten.length
+        ? `Your AI team can't write in ${andList(notWritten)} yet. Add at least one language it can, such as English or Hindi.`
+        : "Add at least one language you speak to customers in, such as English.",
+    };
+  }
   const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
   const models = form
     .getAll("business_models")
@@ -134,7 +148,8 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
     business_category: optional(form, "business_category"),
     products_and_services_summary: optional(form, "products_and_services_summary"),
     business_models: models,
-    languages: chips(form, "languages"),
+    // Only languages the app writes in, as on Languages and markets (the rest are named on the next step).
+    languages: languageNamesOf(picked),
     sales_channels: chips(form, "sales_channels"),
     unique_selling_propositions: chips(form, "unique_selling_propositions"),
     marketing_budget_summary: spendAnswer(form, current.data?.content.marketing_budget_summary),
@@ -142,18 +157,38 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);
 
+  // Languages and markets keeps the one list of languages; setup shows it and saving here makes
+  // it what was picked (removing one here removes it there too).
+  const setting = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", params);
+  const next = languagesFromSetup(picked, setting.data?.main_language);
+  const same =
+    next && setting.data && next.main_language === setting.data.main_language && next.languages.join() === setting.data.languages.join();
+  if (next && !same) {
+    const languagesSaved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", {
+      ...params,
+      body: { languages: next.languages as Language[], main_language: next.main_language as Language, glossary: setting.data?.glossary ?? [] },
+    });
+    if (languagesSaved.error) return problemState(languagesSaved.error, "Your business was saved, but its languages could not be.");
+  }
+
   const markets = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", params);
   const have = new Set((markets.data ?? []).map((m) => m.country));
   const ticked = new Set(form.getAll("countries").map(String));
   for (const country of COUNTRIES.filter((c) => ticked.has(c.code) && !have.has(c.code))) {
     const added = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
       ...params,
-      body: { country: country.code, currency: country.currency, languages: [], places: [], region: "", status: "active" },
+      body: { country: country.code, currency: country.currency, languages: (next?.languages ?? setting.data?.languages ?? []) as Language[], places: [], region: "", status: "active" },
     });
     if (added.error) return problemState(added.error, `Your business was saved, but ${country.name} could not be added.`);
   }
   revalidatePath(base(org, brand));
-  redirect(at(org, brand, nextStep("business")));
+  // A typed language the app cannot write in is not added; the next step says so in plain words.
+  const notWritten = languagesNotWritten(picked);
+  redirect(
+    notWritten.length
+      ? `${at(org, brand, nextStep("business"))}&not_added=${encodeURIComponent(notWritten.join(","))}`
+      : at(org, brand, nextStep("business")),
+  );
 }
 
 /** The goals step: each ticked goal, and one of the person's own, become goals for the next twelve months. */
@@ -205,6 +240,13 @@ export async function addCompetitor(org: string, brand: string, _prev: FormState
   const handle = instagram ? instagramHandleOf(instagram) : null;
   if (instagram && !handle) return { error: instagramProblem(instagram) };
   const client = await api(at(org, brand, "competitors"));
+  if (domain) {
+    const listed = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", {
+      params: { path: { org_id: org, brand_id: brand } },
+    });
+    const same = (listed.data ?? []).find((c) => c.domains.some((d) => domainOf(d) === domain));
+    if (same) return { error: `${domain} is already on your list, as ${same.name}.` };
+  }
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", {
     params: { path: { org_id: org, brand_id: brand } },
     body: {
@@ -273,19 +315,38 @@ export async function readWebsite(org: string, brand: string, back: string, _pre
   if (!domain) return { error: "Write the website as an address, such as example.com." };
   if (form.get("confirm_website") !== "on") return { error: "Tick that the website is your own so we may read it." };
   const client = await api(back);
+  const params = { params: { path: { org_id: org, brand_id: brand } } };
+  // The address read is the business's website from now on, as on Start here.
+  const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
+  if (current.data?.content.website !== domain) {
+    const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", {
+      ...params,
+      body: { ...carried(current.data?.content), website: domain },
+    });
+    if (saved.error) return problemState(saved.error);
+  }
   const read = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
-    params: { path: { org_id: org, brand_id: brand } },
+    ...params,
     body: { domain, confirm: true, max_pages: MAX_PAGES },
   });
   if (read.error) {
-    if (isProblem(read.error) && read.error.code === "site_read_in_progress") return { ok: "We're already reading your website." };
+    if (isProblem(read.error) && read.error.code === "site_read_in_progress") {
+      revalidatePath(back);
+      const reading = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
+        params: { ...params.params, query: { limit: 1 } },
+      });
+      const other = reading.data?.[0]?.domain;
+      return other && other !== domain
+        ? { ok: `Saved ${domain}. We're still trying ${other}, and only one website is read at a time. Read ${domain} here once that stops.` }
+        : { ok: "We're already reading your website." };
+    }
     if (isProblem(read.error) && read.error.code === "forbidden") {
-      return { error: "Only the account's owner can ask us to read the website." };
+      return { error: "Only your Super Admin can ask us to read the website." };
     }
     return problemState(read.error, "Your website could not be read just now.");
   }
   revalidatePath(back);
-  return { ok: "Reading your website. This takes a minute or two." };
+  return { ok: "Reading your website. This usually takes a minute or two." };
 }
 
 /** Keeps what the person ticked: colours, fonts and logos for the brand guidelines, products for Products. */

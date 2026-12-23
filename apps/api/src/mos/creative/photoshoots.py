@@ -46,6 +46,7 @@ from mos.creative.models import AssetVersion, CreativeAsset
 from mos.model_gateway import quota
 from mos.model_gateway.media import (
     MAX_SEED,
+    VIDEO_RESOLUTIONS,
     EditRequest,
     ImageGeneration,
     MediaGateway,
@@ -567,6 +568,9 @@ async def picture(
             "source_asset_id": str(photo_asset.id),
             "source_version_id": str(photo.id),
             "cutout_version_id": str(cut.id),
+            # Who cut the product out, so a picture drawn here from a practice cut-out is a
+            # practice file too (apps/web/lib/assets.ts isPractice).
+            "cutout_provider": made_from.get("provider"),
             "inputs_hash": _key("picture", {**facts, "route": route}),
             "generation_id": str(generation_id) if generation_id else None,
             "provider_request_id": request_id,
@@ -613,6 +617,19 @@ def video_price(media: MediaGateway | None) -> int | None:
         media.video_routes[0],
         VideoRequest(prompt="-", seconds=VIDEO_SECONDS, resolution=VIDEO_RESOLUTION),
     )
+
+
+def video_second_prices(media: MediaGateway | None) -> dict[str, int]:
+    """What a second of short video costs (nanos) at each size, on the first video route;
+    empty where video is not turned on. A page works out the price of the length and size
+    a person picks from it."""
+    if media is None or not media.video_routes:
+        return {}
+    route = media.video_routes[0]
+    return {
+        size: media.video_cost(route, VideoRequest(prompt="-", seconds=5, resolution=size)) // 5
+        for size in VIDEO_RESOLUTIONS
+    }
 
 
 def price_of(media: MediaGateway | None, look: Look) -> tuple[int, int] | None:

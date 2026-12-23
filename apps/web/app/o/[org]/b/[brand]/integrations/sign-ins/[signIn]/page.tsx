@@ -47,7 +47,7 @@ export default async function SignIn({
     <>
       <PageHeader
         title={`Connect ${platform} accounts`}
-        description={`Pick the accounts this brand uses from your ${provider} sign-in. Each connection passes your controls first, so a pause or a missing permission stops it. The sign-in is stored encrypted and only the sync worker can open it.`}
+        description={`Pick the accounts this brand uses from your ${provider} sign-in. Each connection passes your controls first, so a pause or a missing permission stops it. The sign-in is stored encrypted and kept locked; your AI team never sees it.`}
       />
       <div className="flex max-w-3xl flex-col gap-4">
         {s.status === "signed_in" ? (

@@ -134,6 +134,10 @@ def _realm(value: str) -> Realm:
     raise ValueError(f"unknown realm {value!r}")
 
 
+# What an account shows as its last problem once its sign-in expired.
+EXPIRED = "The sign-in expired. Reconnect the account."
+
+
 def account_for(row: IntegrationAccount) -> Account:
     return Account(
         row.organization_id,
@@ -279,7 +283,11 @@ async def connect(
             existing.status = "error"
             existing.last_error = health.detail[:500]
             await session.flush()
-        return Outcome(existing, problem=ProblemError(422, "connection_failed", health.detail))
+        # The platform's own reason goes in the detail, which the web shows to the person.
+        refused = ProblemError(
+            422, "connection_failed", "the platform did not accept the connection", health.detail
+        )
+        return Outcome(existing, problem=refused)
 
     source_id = existing.data_source_id if existing is not None else None
     if source_id is None and profile.sync_resources:
@@ -289,7 +297,7 @@ async def connect(
             brand_id,
             kind="simulated" if profile.simulated else (profile.source_kind or platform),
             connector=platform,
-            name=f"{display_name} ({platform})",
+            name=display_name,
             channel=profile.channel,
             account_ref=account_ref,
             realm=realm,
@@ -632,7 +640,7 @@ async def sync(
     except AuthExpiredError:
         # Kept (committed by the caller) so the gateway sees the expiry from now on.
         row.status = "expired"
-        row.last_error = "credential expired; reconnect the account"
+        row.last_error = EXPIRED
         await session.flush()
         await audit.record(session, ctx, "integration.expired", "integration_account", row.id, {})
         await _changed(session, ctx, row, "integration.expired")

@@ -38,9 +38,10 @@ class InboxItemOut(BaseModel):
         "complaint, question, other."
     )
     status: str = Field(description="Its status in the module that owns it.")
-    progress: Literal["none", "draft", "replying"] = Field(
-        description="draft: a reply draft waits for approval (threads). replying: a reply is "
-        "on its way and not confirmed yet."
+    progress: Literal["none", "draft", "replying", "failed"] = Field(
+        description="draft: a reply draft that passed the checks waits for approval (threads). "
+        "replying: a reply is on its way and not confirmed yet. failed: the latest reply was "
+        "not sent (comments and WhatsApp messages)."
     )
     data_realm: str
     why: str | None = Field(
@@ -60,7 +61,8 @@ class InboxItemOut(BaseModel):
 class InboxOut(BaseModel):
     items: list[InboxItemOut]
     counts: dict[str, int] = Field(
-        description="Waiting items by kind and by urgency, and in all, before any filter."
+        description="Waiting items by kind and by urgency, and in all, before any filter; "
+        "'<kind>:<urgency>' keys count the items of that kind and urgency."
     )
     more: bool = Field(description="More items wait than this list holds.")
 

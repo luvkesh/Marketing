@@ -341,6 +341,8 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
         # The second Asha row adds a tag to the contact the first one made.
         "updated": 0,
         "unchanged": 0,
+        # ...so that row is counted as repeated: 4 + 0 + 0 + 1 + 2 skipped = 7 rows.
+        "repeated": 1,
         "consented": {"email": 3, "whatsapp": 1},
         "without_evidence": 1,
         "suppressed": 1,
@@ -366,6 +368,9 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
     assert asha["channels"]["email"]["reachable"] is True
     assert asha["channels"]["email"]["consent"]["method"] == "import"
     assert asha["channels"]["email"]["consent"]["source_ref"] == f"import:{result['import_id']}"
+    # A date without a zone is the brand's day: midnight in Asia/Kolkata, not in UTC.
+    opted_at = datetime.fromisoformat(asha["channels"]["email"]["consent"]["occurred_at"])
+    assert opted_at == datetime(2026, 1, 9, 18, 30, tzinfo=UTC)
     assert listed["ravi@example.com"]["channels"]["whatsapp"]["reachable"] is True
     # An opt-in date without evidence imports the contact, who cannot be reached.
     assert listed["meera@example.com"]["channels"]["email"]["why"] == "no_consent"
@@ -374,7 +379,8 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
 
     # The same file again changes nothing.
     again = await t.made("marketer", "POST", "/contacts/import", body)
-    assert (again["created"], again["updated"], again["unchanged"]) == (0, 0, 4)
+    counts = (again["created"], again["updated"], again["unchanged"], again["repeated"])
+    assert counts == (0, 0, 4, 1)
     assert again["consented"] == {"email": 0, "whatsapp": 0}
     detail = await t.made("owner", "GET", f"/contacts/{asha['id']}", None)
     assert len(detail["history"]) == 1
@@ -398,6 +404,45 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
     imported = [e for e in await audit_rows(t, test_db) if e.action == "contacts.imported"]
     assert [e.data["created"] for e in imported] == [4, 0, 0]
     assert "@" not in json.dumps([e.data for e in imported])
+
+
+async def test_importing_the_apps_own_export_changes_nothing(t: Team) -> None:
+    """The export is importable again: an opt-in already current on a channel is not recorded
+    a second time, however it was recorded and with whatever evidence the file gives."""
+    csv = (
+        "email,phone,name,email_opt_in_at,consent_evidence\n"
+        "asha@example.com,+91 98765 43210,Asha,2026-01-10T10:15:30.250000+05:30,Newsletter box\n"
+    )
+    first = await t.made(
+        "marketer", "POST", "/contacts/import", {"csv": csv, "notice_version": "privacy-2026-01"}
+    )
+    assert first["consented"] == {"email": 1, "whatsapp": 0}
+    (asha,) = await many(t, "owner", "/contacts")
+    await t.made(
+        "marketer",
+        "POST",
+        f"/contacts/{asha['id']}/consent",
+        {**OPT_IN, "channel": "whatsapp", "method": "manual", "evidence": "Said yes on phone"},
+    )
+    r = await t.call("owner", "GET", "/contacts/export")
+    assert r.status_code == 200, r.text
+    again = await t.made(
+        "marketer", "POST", "/contacts/import", {"csv": r.text, "notice_version": "privacy-2026-01"}
+    )
+    assert (again["created"], again["updated"], again["unchanged"]) == (0, 0, 1)
+    assert again["consented"] == {"email": 0, "whatsapp": 0}
+    detail = await t.made("owner", "GET", f"/contacts/{asha['id']}", None)
+    assert sorted((e["channel"], e["method"]) for e in detail["history"]) == [
+        ("email", "import"),
+        ("whatsapp", "manual"),
+    ]
+
+    # A newer opt-in date in a file is still recorded.
+    newer = "email,email_opt_in_at,consent_evidence\nasha@example.com,2026-02-01,Re-confirmed\n"
+    third = await t.made(
+        "marketer", "POST", "/contacts/import", {"csv": newer, "notice_version": "privacy-2026-01"}
+    )
+    assert third["consented"] == {"email": 1, "whatsapp": 0}
 
 
 async def test_a_file_without_an_address_column_or_too_big_is_refused(t: Team) -> None:

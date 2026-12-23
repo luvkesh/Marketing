@@ -20,7 +20,7 @@ from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import select
+from sqlalchemy import Date, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audience.models import AudienceSegment
@@ -62,6 +62,8 @@ TRANSITIONS: dict[str, frozenset[str]] = {
     "cancelled": frozenset({"idea"}),
 }
 MAX_RANGE_DAYS = 400
+# The most entries one list answer carries.
+ENTRIES_MAX = 1000
 SNAPSHOT = (
     "topic",
     "brief",
@@ -150,7 +152,12 @@ async def _check(
     """Checks the links; returns the strategy version the pillar comes from."""
     formats = CHANNEL_FORMATS.get(fields.channel)
     if formats is None:
-        raise ProblemError(422, "unknown_channel", "unknown channel", sorted(CHANNEL_FORMATS))
+        raise ProblemError(
+            422,
+            "unknown_channel",
+            "this channel is not one the app can plan posts for",
+            sorted(CHANNEL_FORMATS),
+        )
     if fields.format not in formats:
         raise ProblemError(
             422, "format_not_for_channel", f"{fields.channel} takes {', '.join(formats)}", formats
@@ -467,10 +474,11 @@ async def entries(
     statuses: Sequence[str] | None = None,
     campaign_id: UUID | None = None,
     channel: str | None = None,
-    limit: int = 1000,
+    limit: int = ENTRIES_MAX,
 ) -> list[CalendarEntry]:
     """Entries planned between two days of the brand's calendar (both included), in time
-    order."""
+    order: the first ``limit``. :func:`day_counts` says how many there are in all, so a
+    page that got fewer says so instead of showing the rest as empty days."""
     low, high = local_range(zone(await _brand(session, brand_id)), start, end)
     query = select(CalendarEntry).where(
         CalendarEntry.brand_id == brand_id,
@@ -487,6 +495,35 @@ async def entries(
         query.order_by(CalendarEntry.planned_at, CalendarEntry.id).limit(limit)
     )
     return list(rows)
+
+
+@dataclass(frozen=True)
+class DayCount:
+    day: date
+    channel: str
+    status: str
+    entries: int
+
+
+async def day_counts(
+    session: AsyncSession, brand_id: UUID, *, start: date, end: date
+) -> list[DayCount]:
+    """How many entries each day of the range has, per channel and status, counted in the
+    database (no cap), so totals and gaps are right however full the calendar is. The day
+    is the entry's own wall-clock day, as ``planned_local`` shows it."""
+    low, high = local_range(zone(await _brand(session, brand_id)), start, end)
+    day = cast(func.timezone(CalendarEntry.timezone, CalendarEntry.planned_at), Date)
+    rows = await session.execute(
+        select(day, CalendarEntry.channel, CalendarEntry.status, func.count())
+        .where(
+            CalendarEntry.brand_id == brand_id,
+            CalendarEntry.planned_at >= low,
+            CalendarEntry.planned_at < high,
+        )
+        .group_by(day, CalendarEntry.channel, CalendarEntry.status)
+        .order_by(day, CalendarEntry.channel, CalendarEntry.status)
+    )
+    return [DayCount(d, c, st, n) for d, c, st, n in rows.all()]
 
 
 async def revisions(

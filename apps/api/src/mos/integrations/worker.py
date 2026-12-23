@@ -60,7 +60,13 @@ from mos.governance import execution
 from mos.governance.models import ActionExecution, ActionRequest
 from mos.integrations.credentials import CredentialAccess, access_token, call_prover
 from mos.integrations.models import IntegrationAccount
-from mos.integrations.service import TokenConfig, _changed, account_for, connector_for
+from mos.integrations.service import (
+    EXPIRED,
+    TokenConfig,
+    _changed,
+    account_for,
+    connector_for,
+)
 
 logger = logging.getLogger("mos.integrations.worker")
 
@@ -197,7 +203,7 @@ async def execute(
         result = ExecutionResult("failed", None, b"", str(exc))
     except AuthExpiredError:
         row.status = "expired"
-        row.last_error = "credential expired"
+        row.last_error = EXPIRED
         await audit.record(session, ctx, "integration.expired", "integration_account", row.id, {})
         await _changed(session, ctx, row, "integration.expired")
         result = ExecutionResult("failed", None, b"", "credential expired")
@@ -308,7 +314,7 @@ async def _batch(
         refused = ExecutionResult("failed", None, b"", str(exc))
     except AuthExpiredError:
         row.status = "expired"
-        row.last_error = "credential expired"
+        row.last_error = EXPIRED
         await audit.record(session, ctx, "integration.expired", "integration_account", row.id, {})
         await _changed(session, ctx, row, "integration.expired")
         refused = ExecutionResult("failed", None, b"", "credential expired")

@@ -515,6 +515,13 @@ async def test_a_kit_whose_calendar_fails_still_offers_its_strategy_and_fails_wi
     assert step.status == "failed"
     kit = await shown(d, nothing["id"])
     assert kit["reason"] is not None
+    # Its plan stops waiting for a person too: one status on every page.
+    assert kit["plan"]["status"] == "failed"
+    assert kit["plan"]["reason"] == kit["reason"]
+    waiting = (
+        await d.t.call("owner", "GET", "/monthly-plans?status=escalated&status=proposed")
+    ).json()
+    assert kit["plan"]["id"] not in {p["id"] for p in waiting}
     assert (await audited(test_db, d, nothing["id"]))[-1] == "month_kit.failed"
     path = f"/month-kits/{nothing['id']}/approve"
     assert problem(await d.t.call("owner", "POST", path, {})) == (409, "kit_failed")

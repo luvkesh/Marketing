@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   cadenceSentence,
+  cantChangeText,
   calendarDay,
+  CHOICE,
   chosenKpis,
   digestPayload,
   isTimeZone,
@@ -11,11 +13,16 @@ import {
   periodLabel,
   reportCounts,
   resultHref,
+  runReason,
   runSentence,
   scheduleInWords,
   taskPayload,
   taskSettings,
+  timeChoices,
+  updatePayload,
   when,
+  zoneChoices,
+  zoneGroups,
 } from "@/lib/scheduled-tasks";
 
 const form = (fields: Record<string, string | string[]>): FormData => {
@@ -27,6 +34,19 @@ const form = (fields: Record<string, string | string[]>): FormData => {
 };
 
 const weekly = { kind: "results_report", cadence: "weekly", weekday: "1", time_of_day: "09:00", timezone: "Asia/Kolkata" };
+
+describe("why a task can't be changed", () => {
+  it("names the missing permission, or that someone else set it up", () => {
+    const viewer = new Set(["analytics.read", "knowledge.read"]);
+    expect(cantChangeText({ permission: "knowledge.write" }, viewer)).toBe(
+      "Your role can\u2019t change this task: it needs permission to change research and knowledge.",
+    );
+    // A viewer may see results: what they lack for someone else's results summary is report editing.
+    expect(cantChangeText({ permission: "analytics.read" }, viewer)).toBe(
+      "Someone else set this up: only they, or a person who may edit reports, can change it.",
+    );
+  });
+});
 
 describe("cadenceSentence", () => {
   it("says when it runs in the API's words, with the zone in words", () => {
@@ -152,18 +172,63 @@ describe("reports and runs", () => {
     ).toBe("3 numbers, 2 unavailable");
   });
 
-  it("says what a run did, or why it did not", () => {
-    expect(runSentence({ status: "succeeded", result: "Saved the results report.", reason: null })).toBe("Saved the results report.");
-    expect(runSentence({ status: "skipped", result: null, reason: "Work is paused for this brand, so it did not run." })).toBe(
-      "Did not run: Work is paused for this brand, so it did not run.",
+  it("says what a run did, or why it did not, without repeating the badge", () => {
+    const run = (r: Partial<Parameters<typeof runSentence>[0]>) => ({ status: "succeeded" as const, result: null, reason: null, reason_code: null, ...r });
+    expect(runSentence(run({ result: "Saved the results report." }))).toBe("Saved the results report.");
+    expect(runSentence(run({ status: "skipped", reason: "Work is paused for this brand, so it did not run.", reason_code: "paused" }))).toBe(
+      "Work is paused for this brand, so it did not run.",
     );
-    expect(runSentence({ status: "failed", result: null, reason: null })).toBe("Failed: No reason was given.");
-    expect(runSentence({ status: "pending", result: null, reason: null })).toBe("Running now.");
+    expect(runSentence(run({ status: "failed" }))).toBe("No reason was given.");
+    expect(runSentence(run({ status: "pending" }))).toBe("Running now.");
     // Older runs saved "KPIs"; the page says "numbers".
-    expect(runSentence({ status: "succeeded", result: "Saved the report (3 KPIs, 1 unavailable).", reason: null })).toBe(
-      "Saved the report (3 numbers, 1 unavailable).",
-    );
-    expect(runSentence({ status: "succeeded", result: "Saved it (1 KPI).", reason: null })).toBe("Saved it (1 number).");
+    expect(runSentence(run({ result: "Saved the report (3 KPIs, 1 unavailable)." }))).toBe("Saved the report (3 numbers, 1 unavailable).");
+    expect(runSentence(run({ result: "Saved it (1 KPI)." }))).toBe("Saved it (1 number).");
+  });
+
+  it("puts a module's own wording in plain words, with the page that fixes it", () => {
+    const base = "/o/1/b/2";
+    const trend = runReason({ reason: "There are no Search Console query rows for this brand", reason_code: "no_query_data" }, base);
+    expect(trend.text).toBe("No Google search account is connected yet, or it has no search numbers so far.");
+    expect(trend.fix).toEqual({ href: `${base}/integrations`, label: "Connect one under Connected accounts" });
+    const research = runReason({ reason: "Record or capture a source before asking the research agent", reason_code: "no_sources" }, base);
+    expect(research.text).not.toMatch(/agent|query rows/);
+    expect(research.fix?.href).toBe(`${base}/research`);
+    const lost = runReason({ reason: "The person it runs as no longer has the permission it needs (knowledge.write).", reason_code: "permission_lost" }, base);
+    expect(lost.text).not.toMatch(/knowledge\.write/);
+    // A code without plain words of its own keeps the API's sentence.
+    expect(runReason({ reason: "The brand is archived, so it did not run.", reason_code: "brand_archived" }, base)).toEqual({
+      text: "The brand is archived, so it did not run.",
+      fix: null,
+    });
+  });
+
+  it("offers times in 24-hour steps and zones from a list", () => {
+    const times = timeChoices();
+    expect(times).toHaveLength(96);
+    expect(times.slice(0, 2)).toEqual(["00:00", "00:15"]);
+    expect(times.at(-1)).toBe("23:45");
+    expect(timeChoices("08:37:00")).toContain("08:37");
+    const zones = zoneChoices("Asia/Kolkata", "America/New_York").flatMap((g) => g.zones.map((z) => z.value));
+    expect(zones).toEqual(expect.arrayContaining(["Asia/Kolkata", "America/New_York", "UTC"]));
+    expect(zones).not.toContain("asia/kolkata");
+    expect(zoneChoices("Mars/Olympus").flatMap((g) => g.zones.map((z) => z.value))).not.toContain("Mars/Olympus");
+    const asia = zoneChoices("Asia/Kolkata").find((g) => g.region === "Asia");
+    expect(asia?.zones.find((z) => z.value === "Asia/Kolkata")?.label).toBe("Kolkata");
+  });
+
+  it("an edit keeps the kind and sends the name only when it was changed", () => {
+    const edit = (title: string) =>
+      updatePayload(form({ ...weekly, cadence: "daily", title, title_was: "Weekly results report" }));
+    const same = edit("Weekly results report");
+    expect("body" in same && same.body).toEqual({ cadence: "daily", time_of_day: "09:00", timezone: "Asia/Kolkata", params: {} });
+    const renamed = edit("Board numbers");
+    expect("body" in renamed && renamed.body.title).toBe("Board numbers");
+    expect("body" in renamed && "kind" in renamed.body).toBe(false);
+    expect(updatePayload(form({ ...weekly, time_of_day: "9am" }))).toEqual({ error: "Choose a time of day, such as 09:00." });
+  });
+
+  it("does not promise a weekly question when any cadence can be chosen", () => {
+    expect(CHOICE.research_question.title).not.toMatch(/every week/);
   });
 
   it("links to what a run made", () => {
@@ -245,5 +310,27 @@ describe("the daily approval digest", () => {
       kind: "approval_digest",
       created_by: "me",
     });
+  });
+});
+
+describe("zoneGroups: each place once (R1-12)", () => {
+  const values = (g: ReturnType<typeof zoneGroups>) => g.flatMap((r) => r.zones.map((z) => z.value));
+  it("folds old names into today's and always offers UTC", () => {
+    const zones = values(zoneGroups(["Asia/Calcutta", "Asia/Kolkata", "Asia/Katmandu", "Europe/Kiev", "Europe/London"], ["Asia/Kolkata"]));
+    expect(zones).not.toContain("Asia/Calcutta");
+    expect(zones).not.toContain("Asia/Katmandu");
+    expect(zones).not.toContain("Europe/Kiev");
+    expect(zones).toContain("Asia/Kathmandu");
+    expect(zones).toContain("Europe/Kyiv");
+    expect(zones).toContain("UTC");
+    expect(new Set(zones).size).toBe(zones.length);
+    // A brand saved with the old name keeps it, with no second Kolkata.
+    expect(values(zoneGroups(["Asia/Kolkata", "Europe/London"], ["Asia/Calcutta"]))).toEqual(["Asia/Calcutta", "Europe/London", "UTC"]);
+  });
+});
+
+describe("CHOICE (bug sweep T1-25)", () => {
+  it("does not say every week for a task that may run every day or month", () => {
+    expect(CHOICE.research_question.title).toBe("Ask research a question on a schedule");
   });
 });

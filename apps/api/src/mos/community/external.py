@@ -116,6 +116,30 @@ async def _set(
         row.id,
         _data(row, url=row.url),
     )
+    if status == "posted":
+        await _close_leftover_drafts(session, ctx, row)
+
+
+async def _close_leftover_drafts(
+    session: AsyncSession, ctx: OrgContext, row: CommunityExternalReply
+) -> None:
+    """The thread is answered: other drafts for it can never go out, so they are closed."""
+    leftover = await session.scalars(
+        select(CommunityDraft)
+        .where(
+            CommunityDraft.brand_id == row.brand_id,
+            CommunityDraft.thread_id == row.thread_id,
+            CommunityDraft.status == "draft",
+        )
+        .with_for_update()
+    )
+    for draft in leftover:
+        draft.status = "discarded"
+        await session.flush()
+        data = {"thread_id": str(row.thread_id), "superseded_by": str(row.id)}
+        await audit.record(
+            session, ctx, "community.draft.discarded", "community_draft", draft.id, data
+        )
 
 
 def refusals(source: CommunitySource, written_by: str, requester_type: str) -> tuple[Reason, ...]:
@@ -262,6 +286,13 @@ async def _open(
         _data(row, requester=f"{requester_type}:{requested_by or WRITER}"),
     )
     return row
+
+
+async def by_key(session: AsyncSession, key: str) -> CommunityExternalReply | None:
+    """The reply an approval with this key made, if one did."""
+    return await session.scalar(
+        select(CommunityExternalReply).where(CommunityExternalReply.idempotency_key == key)
+    )
 
 
 async def approve(

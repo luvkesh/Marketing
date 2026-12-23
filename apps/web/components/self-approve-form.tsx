@@ -1,5 +1,7 @@
+import { Field, Input } from "@mos/ui";
+
 import type { FormState } from "@/lib/form";
-import { SELF_APPROVE_LABEL, SELF_APPROVE_NOTE } from "@/lib/approvals";
+import { SELF_APPROVE_CHECKED_LABEL, SELF_APPROVE_LABEL, SELF_APPROVE_NOTE, WITHDRAW_LABEL } from "@/lib/approvals";
 
 import { ActionForm } from "./action-form";
 
@@ -25,15 +27,38 @@ export function SelfApproveForm({
   );
 }
 
-/** The same tick inside an existing Approve form (Studio briefs, content, channel versions). */
-export function SelfApproveTick({ id }: { id: string }) {
+/** The same tick inside an existing Approve form (Studio briefs, content, channel versions,
+ * approved statements); ``note`` replaces the line above it. `drafted`: the person did not
+ * write it themselves, so the tick does not say "I wrote this myself". */
+export function SelfApproveTick({ id, note = SELF_APPROVE_NOTE, drafted = false }: { id: string; note?: string; drafted?: boolean }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-[13px] text-fg-muted">{SELF_APPROVE_NOTE}</p>
+      <p className="text-[13px] text-fg-muted">{note}</p>
       <label htmlFor={id} className="flex items-center gap-2 text-sm">
         <input id={id} type="checkbox" name="self_approve" value="yes" required className="size-4" />
-        {SELF_APPROVE_LABEL}
+        {drafted ? SELF_APPROVE_CHECKED_LABEL : SELF_APPROVE_LABEL}
       </label>
     </div>
+  );
+}
+
+/**
+ * The person who asked takes their own request back, with a reason. Saying no to one's own
+ * request is always allowed (only approving it needs someone else); it is recorded as
+ * withdrawn.
+ */
+export function WithdrawForm({
+  action,
+  id,
+}: {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  id: string;
+}) {
+  return (
+    <ActionForm action={action} submitLabel={WITHDRAW_LABEL} variant="secondary" className="flex flex-col gap-2">
+      <Field id={id} label="Why you are withdrawing it" hint="The AI and the team see why.">
+        <Input id={id} name="comment" maxLength={1000} required pattern=".*\S.*" title="Write why you are withdrawing it." />
+      </Field>
+    </ActionForm>
   );
 }

@@ -18,6 +18,8 @@ placement never change (old posts keep pointing at it); it is archived instead, 
 archived link sends nobody on.
 """
 
+import ipaddress
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Final
@@ -57,6 +59,33 @@ class BioIn(BaseModel):
     on_bio: bool
 
 
+def _ip_literal(host: str) -> bool:
+    """True for an address written as numbers (IPv4, IPv6, or forms such as 0x7f.1 that a
+    browser still reads as an IP address): a public website has a name."""
+    try:
+        ipaddress.ip_address(host.strip("[]").split("%", 1)[0])
+    except ValueError:
+        # Every label numeric (or hex): a browser reads "2130706433" or "0x7f.0.0.1" as an IP.
+        labels = host.split(".")
+        return all(re.fullmatch(r"(0x[0-9a-f]*|[0-9]+)", label, re.I) for label in labels)
+    return True
+
+
+def _local_name(host: str) -> bool:
+    name = host.lower().rstrip(".")
+    return name == "localhost" or name.endswith((".localhost", ".local", ".internal"))
+
+
+def safe_destination(url: str) -> bool:
+    """True when a stored address still passes :func:`destination` (one saved before the
+    checks it now fails is not followed)."""
+    try:
+        destination(url)
+    except ProblemError:
+        return False
+    return True
+
+
 def destination(value: str) -> str:
     """The address as stored: HTTPS, a real host, no sign-in details, no fragment-only or
     script addresses. Raises ``ProblemError`` 422 ``invalid_url``."""
@@ -72,6 +101,10 @@ def destination(value: str) -> str:
     if parts.username is not None or parts.password is not None:
         raise ProblemError(422, "invalid_url", "the address must not hold a name or password")
     if "." not in host or host.startswith(".") or host.endswith(".") or port not in (None, 443):
+        raise ProblemError(422, "invalid_url", "the address needs a public website name")
+    if _ip_literal(host) or _local_name(host):
+        # 169.254.169.254, 10.0.0.1, ::1 or localhost: our short link must never send a
+        # visitor to an inside or metadata address (bug t6-8).
         raise ProblemError(422, "invalid_url", "the address needs a public website name")
     if any(ord(c) < 0x21 or ord(c) == 0x7F for c in text):
         raise ProblemError(422, "invalid_url", "the address must not hold spaces")
@@ -271,7 +304,7 @@ async def follow(
     link: TrackedLink | None = await session.scalar(
         select(TrackedLink).where(TrackedLink.id == link_id, TrackedLink.status == "active")
     )
-    if link is None:
+    if link is None or not safe_destination(link.url):
         return None
     await session.execute(
         insert(TrackedLinkClickDay)

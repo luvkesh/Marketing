@@ -39,7 +39,7 @@ export default async function CalendarEntryPage({
   const returnTo = `${base}/calendar/${id}`;
   const path = { org_id: org, brand_id: brand, entry_id: id };
   const client = await api(returnTo);
-  const [e, revisions, proposals, { choices, names }, pages] = await Promise.all([
+  const [e, revisions, proposals, { choices, names }, pages, me, members] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", { params: { path } }).then((r) => data(r, returnTo)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/revisions", { params: { path } })
@@ -55,7 +55,15 @@ export default async function CalendarEntryPage({
         params: { path: { org_id: org, brand_id: brand }, query: { calendar_entry_id: id } },
       })
       .then((r) => data(r, returnTo)),
+    client.GET("/api/v1/me").then((r) => data(r, returnTo)),
+    // Only to name who made each change: without it the history says "a person".
+    client
+      .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
+  const team = new Map(members.map((m) => [m.user_id, m.name || m.email]));
+  const person = (userId: string) => (userId === me.id ? "you" : team.get(userId));
   const status = ENTRY_STATUS[e.status];
   const month = `${base}/calendar?date=${e.planned_local.slice(0, 10)}`;
 
@@ -172,7 +180,7 @@ export default async function CalendarEntryPage({
             >
               <ol className="flex flex-col gap-2">
                 {[...revisions].reverse().map((r) => (
-                  <RevisionItem key={r.id} r={r} names={names} />
+                  <RevisionItem key={r.id} r={r} names={names} person={person} />
                 ))}
               </ol>
             </Disclosure>
@@ -260,14 +268,14 @@ const LABEL: Record<string, string> = {
   timezone: "Time zone",
 };
 
-function RevisionItem({ r, names }: { r: Revision; names: Names }) {
+function RevisionItem({ r, names, person }: { r: Revision; names: Names; person: (userId: string) => string | undefined }) {
   const zone = String(r.after.timezone ?? "UTC");
   const zoneBefore = String(r.before?.timezone ?? zone);
   const fields = r.change === "edited" ? r.changed_fields.filter((f) => f in LABEL) : [];
   return (
     <li aria-label={`Version ${r.version}`} className="rounded-md border border-border p-3 text-[13px]">
       <p>
-        <span className="font-medium">Version {r.version}</span> · {revisionSummary(r)} · by {actorLabel(r)} ·{" "}
+        <span className="font-medium">Version {r.version}</span> · {revisionSummary(r)} · by {actorLabel(r, person)} ·{" "}
         <span className="text-fg-muted">{dayLabel(r.created_at.slice(0, 10))}</span>
       </p>
       {r.reason ? <p className="mt-1">Why: {r.reason}</p> : null}

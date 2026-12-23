@@ -3,7 +3,7 @@ import type { Tone } from "@mos/ui";
 
 import { channelName } from "./inbox";
 import { words } from "./names";
-import { ROLE_PERMISSIONS } from "./roles";
+import { whoCan } from "./roles";
 import { agentName } from "./workforce";
 
 export type Approval = components["schemas"]["ApprovalOut"];
@@ -26,9 +26,6 @@ export const STATUS_TONE: Record<ApprovalStatus, Tone> = {
   expired: "neutral",
   void: "neutral",
 };
-
-/** Roles with `approvals.decide` (mos.iam.permissions); the API checks it again. */
-export const DECIDING_ROLES: readonly string[] = ["owner", "admin", "approver"];
 
 /** The status tab from the query string; anything unknown shows what is waiting. */
 export function statusFrom(value: string | string[] | undefined): ApprovalStatus {
@@ -157,23 +154,9 @@ export function reasonText(reason: { code: string; message: string }): string {
   }
 }
 
-const ROLE_PLURAL: Record<string, string> = {
-  owner: "owners",
-  admin: "admins",
-  marketer: "marketers",
-  approver: "approvers",
-  analyst: "analysts",
-  viewer: "viewers",
-};
-
-/** "approvals.decide" → "Owners, admins and approvers": the built-in roles that hold it. */
+/** "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that hold it. */
 export function whoMayDecide(permission: string): string {
-  const roles = Object.entries(ROLE_PERMISSIONS)
-    .filter(([, rights]) => rights.has(permission))
-    .map(([role]) => ROLE_PLURAL[role] ?? role);
-  if (roles.length === 0) return "People whose role allows it";
-  const text = roles.length === 1 ? roles[0]! : `${roles.slice(0, -1).join(", ")} and ${roles.at(-1)!}`;
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return whoCan(permission);
 }
 
 /** A team member as the API lists them, for naming who asked. */
@@ -192,11 +175,108 @@ export function askedBy(
   return requesterLabel(request.requester_type, request.requester_ref, meId);
 }
 
+/** A person's name for a decision row: "you", a team member's name (or email), or "a person". */
+export function personName(userId: string, meId: string, members: readonly Member[]): string {
+  if (userId === meId) return "you";
+  const found = members.find((m) => m.user_id === userId);
+  return found ? found.name?.trim() || found.email : "a person";
+}
+
+/** Whether the person who asked turned their own request down: they withdrew it. */
+export function withdrawn(a: {
+  status: string;
+  decided_by?: string | null;
+  action_request: { requester_type: string; requester_ref: string };
+}): boolean {
+  return (
+    a.status === "rejected" &&
+    a.action_request.requester_type === "user" &&
+    a.decided_by != null &&
+    a.decided_by === a.action_request.requester_ref
+  );
+}
+
+/**
+ * The badge on a request: a withdrawn request says so in a neutral tone, not "Rejected" in
+ * red (it sits under Rejected, as the API files it there).
+ */
+export function statusBadge(a: Parameters<typeof withdrawn>[0] & { status: ApprovalStatus }): { label: string; tone: Tone } {
+  if (withdrawn(a)) return { label: "Withdrawn", tone: "neutral" };
+  return { label: STATUS_LABEL[a.status], tone: STATUS_TONE[a.status] };
+}
+
+/** The heading over a request's content: what is being approved, or what was asked for once closed. */
+export function contentHeading(status: ApprovalStatus): string {
+  return status === "pending" ? "What you are approving" : "What was asked for";
+}
+
+/** The label of the row that says how a request closed. */
+export function closedLabel(a: Parameters<typeof withdrawn>[0]): string {
+  if (withdrawn(a)) return "Withdrawn";
+  if (a.status === "approved") return "Approved";
+  if (a.status === "rejected") return "Rejected";
+  if (a.status === "expired") return "Expired";
+  return "Closed";
+}
+
+/** "on 22 Dec, 5:56 pm, by Asha": when a request closed and, if a person closed it, who. */
+export function closedText(
+  a: Parameters<typeof withdrawn>[0] & { decided_at: string },
+  when: (iso: string) => string,
+  meId: string,
+  members: readonly Member[],
+): string {
+  const by = a.decided_by ? `, by ${personName(a.decided_by, meId, members)}` : "";
+  return `${when(a.decided_at)}${by}`;
+}
+
+/** The single request page's line under its title, by status. */
+export function requestSummary(status: ApprovalStatus, byPerson: boolean, isWithdrawn: boolean): string {
+  const from = `One request from ${byPerson ? "your team" : "your AI team"}`;
+  if (status === "pending") return `${from}. It goes ahead only with a yes.`;
+  if (status === "expired") return `${from}. It expired before anyone decided.`;
+  if (status === "void") return `${from}. It is no longer valid: what it would do changed, so it must ask again.`;
+  if (isWithdrawn) return `${from}, withdrawn by the person who asked.`;
+  return `${from}, already decided.`;
+}
+
+/** Codes that mean the request is no longer waiting: the list is read again to show it. */
+export const CLOSED_CODES: readonly string[] = ["already_decided", "approval_expired", "approval_void"];
+
+/** Said above the list after a decision found the request already closed (?closed=). */
+export function closedMessage(value: string | string[] | undefined): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (v === "already_decided") return "Someone else decided that request first. The list now shows where each request stands.";
+  if (v === "approval_expired") return "That request expired before your decision. The action needs a new request.";
+  if (v === "approval_void")
+    return "That request is no longer valid, because what it would do changed. The action needs a new request.";
+  return null;
+}
+
+/** When approving several at once fails on one, name it, and say that nothing was approved. */
+export function togetherProblem(message: string, label: string | null): string {
+  const which = label ? `The problem is “${label}”. ` : "";
+  return `${which}${message} Nothing was approved. Untick it and try again.`;
+}
+
+/** The first words of a request's content, to tell requests of the same kind apart. */
+export function requestExcerpt(payload: Record<string, unknown>, most = 48): string | null {
+  for (const key of ["title", "subject", "caption", "text", "body", "description"]) {
+    const value = payload[key];
+    if (typeof value === "string" && value.trim()) {
+      const line = value.split(/\s+/).filter(Boolean).join(" ");
+      return line.length <= most ? line : `${line.slice(0, most - 1).trimEnd()}…`;
+    }
+  }
+  return null;
+}
+
 /** The confirmation after a decision (the action redirects with ?decided=). */
 export function decidedMessage(value: string | string[] | undefined): string | null {
   const v = Array.isArray(value) ? value[0] : value;
   if (v === "approved") return "Approved. It can now go ahead exactly as shown.";
   if (v === "rejected") return "Rejected. It will not go ahead.";
+  if (v === "withdrawn") return "Withdrawn. It will not go ahead.";
   if (v === "digest-on") return "Done. You will get an email on each day that something waits for you.";
   if (v === "whatsapp-on") return "Done. You will get a WhatsApp message on each day that something waits for you.";
   if (v === "number-saved") return "Your WhatsApp number is saved. Choose a time to turn the daily message on.";
@@ -272,15 +352,30 @@ export function ownRequest(request: { requester_type: string; requester_ref: str
 /** A rejection needs a reason that is more than spaces (the API refuses it too). */
 export const REJECT_REASON_NEEDED = "Write why you are rejecting it.";
 
+/** Withdrawing one's own request needs a reason too. */
+export const WITHDRAW_REASON_NEEDED = "Write why you are withdrawing it.";
+
 /** Shown in place of the decision forms on a person's own request. */
-export const OWN_REQUEST_NOTE = "You asked for this, so someone else on your team approves or rejects it.";
+export const OWN_REQUEST_NOTE =
+  "You asked for this, so someone else on your team approves or rejects it. You can still withdraw it.";
+
+/** The button that lets the person who asked take their own request back. */
+export const WITHDRAW_LABEL = "Withdraw my request";
 
 /** The tick a person gives to approve their own request when nobody else can (ADR-030). */
 export const SELF_APPROVE_LABEL = "I wrote this myself and I'm the only approver";
 
+/** The same tick on something the person did not write themselves (the AI team drafted it,
+ * or the Studio made the brief from their words). */
+export const SELF_APPROVE_CHECKED_LABEL = "I checked this and I'm the only approver";
+
 /** Shown above that tick. */
 export const SELF_APPROVE_NOTE =
-  "You asked for this, and nobody else on your team can approve it. You can approve it yourself: it is marked as self-approved in the history.";
+  "You asked for this, and nobody else here can approve it. You can approve it yourself: it is marked as self-approved in the history.";
+
+/** The same note on something the person wrote (a strategy version), not asked for. */
+export const SELF_APPROVE_NOTE_WROTE =
+  "You wrote this version, and nobody else here can approve it. You can approve it yourself: it is marked as self-approved in the history.";
 
 /** The badge on a request its own asker approved. */
 export const SELF_APPROVED_LABEL = "Self-approved";
@@ -292,3 +387,39 @@ export function selfApproveTicked(form: FormData): boolean {
 
 /** Added after "Approved." on a Studio version its own writer approved. */
 export const SELF_APPROVED_NOTE = "Self-approved: you were the only one who could approve it.";
+
+/** A waiting request as Home reads it. */
+type WaitingRequest = {
+  id: string;
+  you_may_self_approve?: boolean;
+  action_request: { requester_type: string; requester_ref: string; action_type: string; payload: Record<string, unknown> };
+};
+
+/**
+ * Home's approvals tile. Someone who may decide sees what waits for their own yes (not their
+ * own requests, unless nobody else can approve them), and how many wait for someone else.
+ * Someone who may not decide sees what the team waits on, not "waiting for you".
+ */
+export function waitingTile<T extends WaitingRequest>(
+  waiting: readonly T[],
+  canDecide: boolean,
+  meId: string | null,
+): { label: string; shown: T[]; others: number; note: string } {
+  if (!canDecide) {
+    return {
+      label: "Waiting for approval",
+      shown: [...waiting],
+      others: 0,
+      note: `${waiting.length === 1 ? "request waits" : "requests wait"} for an approver`,
+    };
+  }
+  const shown = waiting.filter(
+    (a) => meId === null || !ownRequest(a.action_request, meId) || a.you_may_self_approve === true,
+  );
+  return {
+    label: "Waiting for you",
+    shown,
+    others: waiting.length - shown.length,
+    note: `${shown.length === 1 ? "approval waits" : "approvals wait"} for your yes`,
+  };
+}

@@ -86,3 +86,23 @@ const CHANNELS: Readonly<Record<string, string>> = {
 export function channelLabel(channel: string): string {
   return CHANNELS[channel] ?? channelName(channel);
 }
+
+/**
+ * The heading over the numbers that went the wrong way. A cost that rose is listed too, so
+ * the words say "got worse", never "dropped".
+ */
+export function dropsHeading(count: number): string {
+  return count === 1 ? "One number got worse" : `${count} numbers got worse`;
+}
+
+/** The note beside one listed number: "Worse than the 7 days before" (a cost that rose says so). */
+export function dropNote(d: { severity: string; movement: string }, days: number): string {
+  const how = d.severity === "big" ? "Much worse" : "Worse";
+  const rose = d.movement === "up" ? ": it went up, and lower is better" : "";
+  return `${how} than the ${days} days before${rose}`;
+}
+
+/** The arrow of a listed number: which way it moved. */
+export function dropMark(movement: string): string {
+  return movement === "up" ? "↑" : "↓";
+}

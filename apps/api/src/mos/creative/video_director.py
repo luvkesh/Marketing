@@ -13,6 +13,7 @@ presses Make. When the director cannot answer, the placeholder stays and the pro
 why, so the person can write the plan or ask again.
 """
 
+import math
 from typing import Final
 from uuid import UUID
 
@@ -32,7 +33,6 @@ DIRECTOR: Final = "d4.video_director"
 REQUESTED: Final = "creative.video_plan_requested"
 DRAFTING: Final = "drafting"
 FAILED_KIND: Final = "director_failed"
-_PLACEHOLDER: Final = "Planned by the AI"
 
 
 def director_active() -> bool:
@@ -40,10 +40,32 @@ def director_active() -> bool:
     return registry().get(DIRECTOR) is not None
 
 
-def _split(seconds: float, longest: float = 6.0) -> list[float]:
-    """Equal scene lengths that add up to ``seconds``, none longer than ``longest``."""
+def _split(seconds: float, longest: float = 6.0, shortest: float = 1.0) -> list[float]:
+    """Scene lengths that add up to about ``seconds``, none longer than ``longest`` (each
+    rounded down to a tenth, so rounding never takes one past it). In a video long enough to
+    need a varied rhythm, short and long scenes take turns where the pace allows it, so the
+    plan passes its own "every scene lasts about the same" check."""
+    seconds = max(1.0, seconds)
     count = max(1, -int(-seconds // longest))
-    return [round(max(1.0, seconds) / count, 1)] * count
+    if seconds + _HOOK_AND_END >= video_plan.RHYTHM_FROM:
+        for n in range(max(3, count), video_plan.MAX_SCENES + 1):
+            for f in (0.25, 0.2, 0.17):
+                weights = [1 + f if i % 2 == 0 else 1 - f for i in range(n)]
+                cut = [math.floor(w * seconds / sum(weights) * 10) / 10 for w in weights]
+                mean = sum(cut) / n
+                spread = (sum((x - mean) ** 2 for x in cut) / n) ** 0.5 / mean
+                if max(cut) <= longest and min(cut) >= shortest and spread >= _SPREAD:
+                    return cut
+    return [math.floor(seconds / count * 10) / 10] * count
+
+
+# The hook and the ending a placeholder plan adds around its scenes, and the rhythm it
+# aims for (a little over the check's least spread).
+_HOOK_AND_END: Final = video_plan.HOOK_MIN + 1 + 3.0
+_SPREAD: Final = video_plan.MIN_RHYTHM_SPREAD + 0.01
+# The moves a placeholder plan's scenes take turns with (the hook pushes in), so the plan
+# never fails its own "same camera three times in a row" check.
+_CAMERAS: tuple[video_plan.Camera, ...] = ("pan", "static", "pull_back")
 
 
 def placeholder(
@@ -54,26 +76,43 @@ def placeholder(
     hook_words: str | None = None,
     ending_words: str | None = None,
     language: str = "en-IN",
+    *,
+    presenter: bool = False,
+    product: bool = False,
 ) -> video_plan.Storyboard:
     """A plain plan to hold the project while the AI drafts it, and to start from when the
-    AI cannot: the idea as the one scene, the person's own words where they gave them."""
+    AI cannot: the idea in scenes no longer than the pace allows, with the person and the
+    product picture chosen in them, and the person's own words where they gave them. Words
+    they did not give stay ``video_plan.UNWRITTEN``, which the checks block and the page
+    shows as an empty field to write in."""
     hook = video_plan.HOOK_MIN + 1
     end = 3.0
+    rule = video_plan.PACES[pace]
+    longest = min(rule.max_shot, video_plan.MAX_SHOT)
     return video_plan.Storyboard(
         idea=idea,
         inception=inception,
         pace=pace,
         hook=video_plan.Hook(
             kind="question",
-            on_screen=hook_words or _PLACEHOLDER,
+            on_screen=hook_words or video_plan.UNWRITTEN,
             visual=idea,
             seconds=hook,
             camera="slow_push_in",
         ),
         scenes=[
-            video_plan.Scene(visual=idea, seconds=s) for s in _split(target_seconds - hook - end)
+            # A shot starts from the person or the product picture, not both: with both
+            # chosen they take turns.
+            video_plan.Scene(
+                visual=idea,
+                seconds=max(s, rule.min_shot),
+                presenter=presenter and not (product and i % 2),
+                use_product_picture=product and not (presenter and not i % 2),
+                camera=_CAMERAS[i % len(_CAMERAS)],
+            )
+            for i, s in enumerate(_split(target_seconds - hook - end, longest, rule.min_shot))
         ],
-        ending=video_plan.Ending(on_screen=ending_words or _PLACEHOLDER, seconds=end),
+        ending=video_plan.Ending(on_screen=ending_words or video_plan.UNWRITTEN, seconds=end),
         narration=video_plan.Narration(language=language),
     )
 
@@ -105,7 +144,17 @@ async def request(
         raise ProblemError(403, "person_required", "a person asks the AI to plan a video")
     if not director_active():
         raise ProblemError(409, "director_unavailable", "the AI director is not switched on yet")
-    board = placeholder(idea, inception, pace, target_seconds, hook_words, ending_words, language)
+    board = placeholder(
+        idea,
+        inception,
+        pace,
+        target_seconds,
+        hook_words,
+        ending_words,
+        language,
+        presenter=presenter_id is not None,
+        product=product_version_id is not None,
+    )
     board.narration.voice = voice
     board.platform_sound = platform_sound
     row = await video_maker.create_project(

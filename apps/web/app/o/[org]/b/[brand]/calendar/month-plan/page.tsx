@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
@@ -16,8 +16,8 @@ import {
   KIT_STATUS,
   PACES,
 } from "@/lib/month-kits";
-import { monthLabel, monthRange, nextMonth } from "@/lib/monthly-plans";
-import { human } from "@/lib/objectives";
+import { monthChoices, monthLabel, nextMonth } from "@/lib/monthly-plans";
+import { goalEnded, human } from "@/lib/objectives";
 
 import { planMyMonth } from "./actions";
 
@@ -51,12 +51,13 @@ export default async function PlanMyMonth({
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // Asking for a month needs planning.write: approvers and viewers see the months only.
-  const canWrite = can(roleIn(me, org), "planning.write");
-  const goals = objectives.filter((o) => o.status === "active");
-  const chosen = goals.find((o) => o.id === goal)?.id ?? goals[0]?.id;
+  const canWrite = can(rightsIn(me, org), "planning.write");
   const today = todayIn(brandRow.timezone);
+  // A goal that has already ended cannot be planned for: only active goals still running.
+  const goals = objectives.filter((o) => o.status === "active" && !goalEnded(o.timeframe_end, today));
+  const chosen = goals.find((o) => o.id === goal)?.id ?? goals[0]?.id;
   const month = nextMonth(today).slice(0, 7);
-  const range = monthRange(today);
+  const months = monthChoices(today);
   const busy = kits.some((k) => KIT_IN_PROGRESS.includes(k.status));
 
   return (
@@ -79,7 +80,7 @@ export default async function PlanMyMonth({
       {busy ? <PollRefresh seconds={5} /> : null}
 
       {!canWrite ? (
-        <p className="text-sm text-fg-muted">Owners, admins and marketers plan a month. You can open the months below.</p>
+        <p className="text-sm text-fg-muted">Your Super Admin, admins and marketers plan a month. You can open the months below.</p>
       ) : goals.length === 0 ? (
         <InlineAlert title="Add a goal first">
           A month is planned around one goal.{" "}
@@ -124,16 +125,19 @@ export default async function PlanMyMonth({
               <label htmlFor="kit-month" className="mp-label block">
                 The month
               </label>
-              <input
+              <select
                 id="kit-month"
                 name="month"
-                type="month"
                 defaultValue={month}
-                min={range.min}
-                max={range.max}
                 required
-                className="mp-month"
-              />
+                className="mp-month mos-select"
+              >
+                {months.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <fieldset className="w-full min-w-0 sm:w-auto">
               <legend className="mp-label">How much to post</legend>

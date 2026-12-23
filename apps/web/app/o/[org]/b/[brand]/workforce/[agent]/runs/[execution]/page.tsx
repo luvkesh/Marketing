@@ -106,7 +106,7 @@ export default async function AgentRun({
             <h2 className="font-medium">AI model calls</h2>
             {!run.transcripts_visible ? (
               <p className="text-[13px] text-fg-muted">
-                Transcripts are shown to owners, admins, approvers and analysts: personal details are removed, but names
+                Transcripts are shown to your Super Admin, admins, approvers and analysts: personal details are removed, but names
                 and addresses are not detected yet.
               </p>
             ) : null}

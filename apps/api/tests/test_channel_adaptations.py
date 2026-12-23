@@ -207,6 +207,8 @@ async def test_qa_checks_the_format_and_assets_and_someone_else_approves(
     ]
     assert review["channel_adaptation_id"] == a["id"]
     assert problem(await move(t, "marketer", a, "approved")) == (403, "forbidden")
+    listed = await t.call("approver", "GET", "/adaptations?status=in_qa")
+    assert [(x["id"], x["checks_passed"]) for x in listed.json()] == [(a["id"], True)]
     r = await move(t, "approver", a, "approved")
     assert r.status_code == 200, r.text
     assert r.json()["decided_by_id"] is not None
@@ -233,8 +235,10 @@ async def test_qa_checks_the_format_and_assets_and_someone_else_approves(
         ("asset_version_ids[0]", "Asset version not stored, or its asset archived")
     ]
     # The archived asset no longer counts as media: the post now lacks its image.
-    assert found["format_limits"] == [("media", "Needs at least 1 media (0)")]
+    assert found["format_limits"] == [("media", "Needs at least 1 picture or video (has 0)")]
     assert problem(await move(t, "approver", v2, "approved")) == (409, "qa_not_passed")
+    shown = (await t.call("approver", "GET", f"/adaptations/{v2['id']}")).json()
+    assert (shown["status"], shown["checks_passed"]) == ("in_qa", False)
     r = await move(t, "approver", v2, "rejected", "Fix the wording")
     assert r.status_code == 200, r.text
     first = (await t.call("viewer", "GET", f"/adaptations/{a['id']}")).json()

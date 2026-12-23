@@ -1,11 +1,12 @@
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
-import { CalendarPlus, ChartColumn, Megaphone, Target } from "lucide-react";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { CalendarPlus, ChartColumn, Megaphone, Pencil, Target } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { kpiName } from "@/lib/kpi-names";
 import {
   type Campaign,
   CAMPAIGN_MOVES,
@@ -13,17 +14,25 @@ import {
   CAMPAIGN_TYPES,
   CAMPAIGN_VIEW_LABEL,
   CAMPAIGN_VIEWS,
+  campaignPage,
+  campaignPageOf,
+  campaignsHref,
   campaignTime,
   campaignView,
   indent,
+  emptyView,
+  finishedMessage,
   isOpen,
   parentLabel,
+  selfAndBelow,
   TYPE_ART,
   TYPE_LABEL,
   VIEW_STATUSES,
 } from "@/lib/campaigns";
+import { brandTimeZone } from "@/lib/brand-time";
 import { dateRange } from "@/lib/periods";
-import { can, roleIn } from "@/lib/roles";
+import { todayIn } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 import { type Series, seriesLine } from "@/lib/post-series";
 
 import { createCampaign, editCampaign, moveCampaign, repeatCampaign } from "./actions";
@@ -38,6 +47,7 @@ const STATS: { label: string; art: "flame" | "calendar" | "badge-check"; statuse
 interface Option {
   id: string;
   label: string;
+  parentId?: string | null;
 }
 
 function RealmBadge({ realm }: { realm: string }) {
@@ -53,11 +63,13 @@ export default async function Campaigns({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { org, brand } = await params;
-  const current = campaignView((await searchParams).view);
+  const query = await searchParams;
+  const current = campaignView(query.view);
+  const done = finishedMessage(query);
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/campaigns`);
-  const [shown, all, objectives, kpis, strategies, me] = await Promise.all([
+  const [listed, all, objectives, kpis, strategies, me, timeZone] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", {
         params: { path, query: { status: VIEW_STATUSES[current] } },
@@ -70,34 +82,38 @@ export default async function Campaigns({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
+    brandTimeZone(org, brand),
   ]);
   // Viewers, approvers and analysts read campaigns; only people who plan change them.
-  const canPlan = can(roleIn(me, org), "planning.write");
-  // Each open campaign's post series (campaign creator), for the line on its tile.
+  const canPlan = can(rightsIn(me, org), "planning.write");
+  // One page of the list (bug t5-7: 500 tiles, each with an edit form, took 28 s).
+  const pages = campaignPageOf(listed.length, campaignPage(query.page));
+  const shown = listed.slice(pages.start, pages.end);
+  // Only the campaign being edited gets its edit form (with every campaign as a choice).
+  const editing = shown.find((c) => c.id === query.edit && isOpen(c))?.id;
+  // The post series (campaign creator) of the open campaigns on this page, in one call.
+  const openIds = shown.filter(isOpen).map((c) => c.id);
   const seriesOf = new Map<string, Series[]>(
-    await Promise.all(
-      shown.filter(isOpen).map(
-        async (c) =>
-          [
-            c.id,
-            await client
-              .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series", { params: { path: { ...path, campaign_id: c.id } } })
-              .then((r) => data(r)),
-          ] as const,
-      ),
-    ),
+    openIds.length
+      ? data(
+          await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series", {
+            params: { path, query: { campaign_id: openIds } },
+          }),
+        ).map((b) => [b.campaign_id, b.series] as const)
+      : [],
   );
-  const today = new Date().toISOString().slice(0, 10);
+  // The business's own day, as on the Calendar: not the server's (UTC) date.
+  const today = todayIn(timeZone);
   const names = {
     campaign: new Map(all.map((c) => [c.id, c.name])),
     objective: new Map(objectives.map((o) => [o.id, o.name])),
-    kpi: new Map(kpis.map((k) => [k.key, k.name])),
+    kpi: new Map(kpis.map((k) => [k.key, kpiName(k.key, k.name)])),
     strategy: new Map(strategies.map((s) => [s.id, `${s.title}, version ${s.version}`])),
   };
   const choices: Choices = {
-    parents: all.filter(isOpen).map((c) => ({ id: c.id, label: parentLabel(c) })),
+    parents: all.filter(isOpen).map((c) => ({ id: c.id, label: parentLabel(c), parentId: c.parent_id })),
     objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
-    kpis: kpis.map((k) => ({ id: k.key, label: k.name })),
+    kpis: kpis.map((k) => ({ id: k.key, label: kpiName(k.key, k.name) })),
     strategies: strategies
       .filter((s) => s.status === "approved")
       .map((s) => ({ id: s.id, label: `${s.title}, version ${s.version} (${dateRange(s.period_start, s.period_end)})` })),
@@ -109,6 +125,11 @@ export default async function Campaigns({
         title="Campaigns"
         description="Your campaigns, from a year-long programme to a short burst inside it. Each names its goals and the numbers that prove it works."
       />
+      {done ? (
+        <div role="status" className="mb-4">
+          <InlineAlert tone="success" title={done} />
+        </div>
+      ) : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="camp-stats" aria-label="Campaigns at a glance">
@@ -136,12 +157,18 @@ export default async function Campaigns({
           {shown.length === 0 ? (
             <Card>
               <EmptyState
-                title={current === "finished" ? "Nothing finished yet" : "No campaigns yet"}
+                title={emptyView(current, all.length).title}
                 icon={current === "finished" ? undefined : Megaphone}
               >
-                {current === "finished" ? (
-                  "Completed and cancelled campaigns move here."
-                ) : (
+                {current === "running" && all.length > 0 ? (
+                  <>
+                    Your other campaigns are under{" "}
+                    <Link href={`${base}/campaigns?view=finished`} className="text-accent hover:underline">
+                      Finished
+                    </Link>
+                    .
+                  </>
+                ) : emptyView(current, all.length).text ?? (
                   <>
                     Add a campaign with the form, then the smaller campaigns and{" "}
                     <GlossaryTerm id="flight">short bursts</GlossaryTerm> inside it.
@@ -151,8 +178,35 @@ export default async function Campaigns({
             </Card>
           ) : null}
           {shown.map((c) => (
-            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} today={today} series={seriesOf.get(c.id) ?? []} canPlan={canPlan} />
+            <CampaignCard
+              key={c.id}
+              c={c}
+              org={org}
+              brand={brand}
+              names={names}
+              choices={choices}
+              today={today}
+              series={seriesOf.get(c.id) ?? []}
+              canPlan={canPlan}
+              editing={c.id === editing}
+              editHref={campaignsHref(base, current, pages.page, c.id)}
+            />
           ))}
+          {pages.line ? (
+            <nav aria-label="More campaigns" className="flex flex-wrap items-center gap-4 text-sm" data-testid="campaign-pages">
+              <span className="text-fg-muted">{pages.line}</span>
+              {pages.previous !== null ? (
+                <Link className="text-accent hover:underline" href={campaignsHref(base, current, pages.previous)}>
+                  Previous campaigns
+                </Link>
+              ) : null}
+              {pages.next !== null ? (
+                <Link className="text-accent hover:underline" href={campaignsHref(base, current, pages.next)}>
+                  More campaigns
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
@@ -212,7 +266,9 @@ function CampaignFields({ idPrefix, choices, c }: { idPrefix: string; choices: C
     ...options,
     ...ids.filter((x) => !options.some((o) => o.id === x)).map((x) => ({ id: x, label: label(x) })),
   ];
-  const parents = choices.parents.filter((p) => p.id !== c?.id);
+  // Not itself, nor a campaign below it: that would put it under its own sub-campaign.
+  const below = c ? selfAndBelow(c.id, choices.parents.map((p) => ({ id: p.id, parent_id: p.parentId ?? null }))) : new Set<string>();
+  const parents = choices.parents.filter((p) => !below.has(p.id));
   const strategies = c?.strategy_id ? keep(choices.strategies, [c.strategy_id], () => "The linked strategy version") : choices.strategies;
   return (
     <>
@@ -334,6 +390,8 @@ function CampaignCard({
   today,
   series,
   canPlan,
+  editing,
+  editHref,
 }: {
   c: Campaign;
   org: string;
@@ -343,6 +401,9 @@ function CampaignCard({
   today: string;
   series: Series[];
   canPlan: boolean;
+  /** Its edit form is open (asked for with ?edit=): other tiles link to theirs instead. */
+  editing: boolean;
+  editHref: string;
 }) {
   const status = CAMPAIGN_STATUS[c.status];
   const parent = c.parent_id ? names.campaign.get(c.parent_id) : undefined;
@@ -373,7 +434,7 @@ function CampaignCard({
         </ActionForm>
       ),
     },
-    ...(isOpen(c)
+    ...(isOpen(c) && editing
       ? [
           {
             key: "edit",
@@ -395,10 +456,24 @@ function CampaignCard({
           label: `${m.label}…`,
           icon: m.to === "on_hold" ? "hold" : "cancel",
           content: (
-            <ActionForm action={moveCampaign.bind(null, org, brand, c.id, m.to)} submitLabel={m.label} variant="secondary">
+            <ActionForm
+              action={moveCampaign.bind(null, org, brand, c.id, m.to)}
+              // "Cancel" alone reads as "close this panel".
+              submitLabel={m.to === "cancelled" ? "Cancel campaign" : m.label}
+              variant="secondary"
+            >
               <Field id={`${m.to}-reason-${c.id}`} label={m.reason ?? ""}>
                 <Input id={`${m.to}-reason-${c.id}`} name="reason" required minLength={3} maxLength={500} />
               </Field>
+              {m.to === "cancelled" ? (
+                <label htmlFor={`cancel-posts-${c.id}`} className="flex items-start gap-2 text-sm">
+                  <input id={`cancel-posts-${c.id}`} type="checkbox" name="cancel_posts" defaultChecked className="mt-1" />
+                  <span>
+                    Also cancel its posts on the Calendar that are not being made yet (ideas and planned posts). Posts already in production or ready
+                    stay as they are.
+                  </span>
+                </label>
+              ) : null}
             </ActionForm>
           ),
         }),
@@ -407,7 +482,7 @@ function CampaignCard({
   const goals = c.objective_ids.map((id) => names.objective.get(id) ?? "Unknown");
   const numbers = c.kpi_keys.map((k) => names.kpi.get(k) ?? k);
   return (
-    <article aria-label={c.name} className={`camp-tile ${indent(c.depth)}`} data-finished={!isOpen(c)}>
+    <article id={`campaign-${c.id}`} aria-label={c.name} className={`camp-tile ${indent(c.depth)}`} data-finished={!isOpen(c)}>
       <div className="camp-art">
         <Art name={TYPE_ART[c.campaign_type]} size={56} />
       </div>
@@ -475,7 +550,16 @@ function CampaignCard({
           </ul>
         ) : null}
         {canPlan ? (
-        <CampaignActions panels={panels}>
+        <CampaignActions
+          // A link to ?edit= keeps this on the page, and its open panel is picked only when first drawn.
+          key={editing ? "editing" : "shown"}
+          panels={panels} initial={editing ? "edit" : undefined}>
+          {isOpen(c) && !editing ? (
+            <Link href={editHref} className="camp-pill">
+              <Pencil aria-hidden />
+              Edit
+            </Link>
+          ) : null}
           {isOpen(c) ? (
             <Link href={`/o/${org}/b/${brand}/campaigns/creator?campaign=${c.id}`} className="camp-pill">
               <CalendarPlus aria-hidden />

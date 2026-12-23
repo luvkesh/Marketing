@@ -57,3 +57,60 @@ export const CHECK_WORDS: Record<string, string> = {
 export function marketName(m: { country: string; region: string }, countryName: (c: string) => string): string {
   return m.region ? `${m.region}, ${countryName(m.country)}` : countryName(m.country);
 }
+
+/**
+ * Language names as setup's chips post them ("English", "hindi") as the codes Languages and
+ * markets keeps ("en-IN", "hi-IN"), each once. Names the app cannot write in are left out.
+ */
+export function languageCodesOf(names: readonly string[]): string[] {
+  const codes = names
+    .map((n) => n.trim().toLocaleLowerCase())
+    .map((n) => BRAND_LANGUAGES.find((l) => l.name.toLocaleLowerCase() === n || l.own.toLocaleLowerCase() === n)?.code)
+    .filter((c): c is string => Boolean(c));
+  return [...new Set(codes)];
+}
+
+/** The names in `names` the app cannot write in ("French"), each once, as typed. */
+export function languagesNotWritten(names: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const n of names) {
+    const t = n.trim();
+    if (t && languageCodesOf([t]).length === 0 && !out.some((o) => o.toLocaleLowerCase() === t.toLocaleLowerCase())) out.push(t);
+  }
+  return out;
+}
+
+/**
+ * Languages and markets' list after setup's business step: exactly the languages picked there
+ * (setup shows that list, so removing one there removes it here too). The main language stays
+ * if it is still picked, else English, else the first picked. Null when nothing the app can
+ * write in was picked: the setting keeps at least one language, so it is left as it is.
+ */
+export function languagesFromSetup(
+  picked: readonly string[],
+  mainNow: string | null | undefined,
+): { languages: string[]; main_language: string } | null {
+  const codes = languageCodesOf(picked);
+  if (codes.length === 0) return null;
+  const main = mainNow && codes.includes(mainNow) ? mainNow : codes.includes("en-IN") ? "en-IN" : codes[0]!;
+  return { languages: codes, main_language: main };
+}
+
+/** "French" / "French and Klingon" / "A, B and C". */
+export function andList(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** The note setup shows when it could not add some typed languages. Null when there are none. */
+export function notWrittenNotice(raw: string | string[] | undefined): string | null {
+  const v = Array.isArray(raw) ? raw[0] : raw;
+  const names = languagesNotWritten((v ?? "").split(",").map((s) => s.slice(0, 60))).slice(0, 5);
+  if (!names.length) return null;
+  return `Your AI team can't write in ${andList(names)} yet, so ${names.length === 1 ? "it was" : "they were"} not added to your languages. The rest of your answers were saved.`;
+}
+
+/** Typed names as the app's own names ("hindi" → "Hindi"), each once; names it cannot write in are left out. */
+export function languageNamesOf(names: readonly string[]): string[] {
+  return languageCodesOf(names).map((c) => BRAND_LANGUAGES.find((l) => l.code === c)!.name);
+}

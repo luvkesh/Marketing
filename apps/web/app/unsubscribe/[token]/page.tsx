@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 
 import { ActionForm } from "@/components/action-form";
 import { negotiate, translator, type Locale } from "@/lib/i18n";
-import { readLink } from "@/lib/unsubscribe";
+import { readLink, senderName } from "@/lib/unsubscribe";
 
 import { confirmResubscribe, confirmUnsubscribe } from "./actions";
 
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function Frame({ lang, title, children }: { lang: Locale; title: string; children: React.ReactNode }) {
   return (
-    <main lang={lang} className="mx-auto mt-24 max-w-lg px-4">
+    <main lang={lang} className="mx-auto max-w-lg px-4 pt-24">
       <Card className="flex flex-col gap-4">
         <h1 className="text-lg font-semibold">{title}</h1>
         {children}
@@ -61,7 +61,7 @@ export default async function UnsubscribePage({
       </Frame>
     );
   }
-  const values = { from: found.brand || t("unsubscribe.this_sender"), address: found.address };
+  const values = { from: senderName(found) || t("unsubscribe.this_sender"), address: found.address };
   if (found.unsubscribed) {
     return (
       <Frame lang={lang} title={t("unsubscribe.done.title")}>

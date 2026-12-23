@@ -227,7 +227,7 @@ th.cal-weekday {
   line-height: 1.35;
   background: color-mix(in oklab, var(--cal-c) 13%, var(--mos-surface));
   color: color-mix(in oklab, var(--cal-c) 42%, var(--mos-text));
-  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--cal-c) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cal-c) 11%, transparent);
   transition:
     background-color 150ms,
     box-shadow 150ms,
@@ -237,7 +237,7 @@ th.cal-weekday {
 .cal-chip:hover {
   background: color-mix(in oklab, var(--cal-c) 22%, var(--mos-surface));
   box-shadow:
-    inset 0 0 0 0.5px color-mix(in oklab, var(--cal-c) 35%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--cal-c) 18%, transparent),
     0 4px 12px -6px color-mix(in oklab, var(--cal-c) 60%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -254,6 +254,17 @@ th.cal-weekday {
 }
 .cal-chip[data-dragging="true"] {
   opacity: 0.4;
+}
+/* Touch screens drag with touch and hold (calendar/chip.tsx): no link menu or text
+   selection on the hold, and the chip shows it has lifted. */
+.cal-chip[data-touch-drag] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cal-chip[data-touch-drag][data-dragging="true"] {
+  opacity: 0.6;
+  box-shadow: 0 0 0 2px var(--mos-accent);
 }
 /* The phone's day list: roomier, with the channel and the status in words. */
 .cal-chip[data-layout="row"] {
@@ -387,6 +398,23 @@ th.cal-weekday {
 .cal-chip[data-layout="cell"] .cal-tile {
   border-radius: 5px;
 }
+/* A month day: the topic gets two lines, so posts that start alike ("Match day: …") can be
+   told apart; the full topic is in the chip's title. */
+.cal-chip[data-layout="cell"] {
+  align-items: flex-start;
+}
+.cal-chip[data-layout="cell"] .cal-chip-topic {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Planned for a time that has passed without going out: a warning edge, said in words in the
+   chip's name and title. */
+.cal-chip[data-overdue="true"] {
+  box-shadow: inset 0 0 0 1px var(--mos-warning);
+}
 
 /* Phone: a day shows the tiles of what goes out on it. */
 .cal-dot {
@@ -412,7 +440,7 @@ th.cal-weekday {
   background: var(--mos-liquid-fill);
   box-shadow:
     var(--mos-liquid-shine),
-    0 0 0 0.5px var(--mos-liquid-edge),
+    0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
     0 2px 8px -4px rgb(0 0 0 / 0.18);
   transition:
     background-color 150ms,
@@ -521,6 +549,18 @@ th.cal-weekday {
     opacity: 1;
   }
 }
+/* Touch screens: the day's + and the week's Plan button are big enough for a finger, and
+   the Plan button is not dimmed (there is no hover to bring it up). */
+@media (pointer: coarse) {
+  .cal-add {
+    width: 2rem;
+    height: 2rem;
+  }
+  .cal-week-add {
+    min-height: 2rem;
+    opacity: 1;
+  }
+}
 .cal-more {
   border-radius: 6px;
   padding: 0 6px;
@@ -532,34 +572,38 @@ th.cal-weekday {
   color: var(--mos-accent);
 }
 
-/* The week: seven columns in one glass panel (stacked days on a phone). */
+/* The week: seven columns in one glass panel when the page has room for them (about 120px a
+   day), else the days stack. Measured on the page's own width (the app's main column is a
+   container, app-shell.tsx), not the screen's: an iPad's 820px screen, or 1024px with the
+   menu beside it, is too narrow for seven readable columns. */
 .cal-week {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
-@media (min-width: 768px) {
+.cal-week-day + .cal-week-day {
+  border-top-width: 1px;
+}
+@container main (min-width: 52rem) {
   .cal-week {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
   .cal-week-day + .cal-week-day {
+    border-top-width: 0;
     border-left-width: 1px;
-  }
-}
-@media (max-width: 767.98px) {
-  .cal-week-day + .cal-week-day {
-    border-top-width: 1px;
   }
 }
 .cal-week-day {
   display: flex;
-  min-height: 15rem;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.6rem 0.5rem;
 }
-@media (max-width: 767.98px) {
+.cal-week-day {
+  min-height: 0;
+}
+@container main (min-width: 52rem) {
   .cal-week-day {
-    min-height: 0;
+    min-height: 15rem;
   }
 }
 .cal-week-head {

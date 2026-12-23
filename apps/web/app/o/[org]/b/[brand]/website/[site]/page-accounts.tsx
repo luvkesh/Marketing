@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { platformLabel } from "@/lib/integrations";
-import { DATA_ROLES, type SitePageAccounts, offered, trackedText } from "@/lib/page-numbers";
+import { type SitePageAccounts, offered, trackedText } from "@/lib/page-numbers";
+import { can, type Rights } from "@/lib/roles";
 
 import { setPageAccounts } from "../actions";
 
@@ -18,17 +19,20 @@ export function PageAccounts({
   brand,
   siteId,
   found,
-  role,
+  unreadable = [],
+  rights,
   active,
 }: {
   org: string;
   brand: string;
   siteId: string;
   found: SitePageAccounts;
-  role: string;
+  /** The brand's page numbers accounts that cannot read this site, with why. */
+  unreadable?: { id: string; display_name: string; platform: string; reason: string }[];
+  rights: Rights;
   active: boolean;
 }) {
-  const canChoose = DATA_ROLES.includes(role) && active;
+  const canChoose = can(rights, "data.manage") && active;
   const options = offered(found);
   return (
     <Card className="mb-4 flex flex-col gap-3" role="region" aria-labelledby="page-accounts-title">
@@ -60,15 +64,27 @@ export function PageAccounts({
           ))}
         </ul>
       )}
+      {unreadable.length > 0 ? (
+        <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" data-testid="page-accounts-unreadable">
+          {unreadable.map((a) => (
+            <li key={a.id}>
+              <span className="font-medium">{`${a.display_name} (${platformLabel(a.platform)})`}</span> cannot read this
+              site: {a.reason}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {canChoose ? (
         options.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
-            Connect a Google Search Console or Google Analytics account under{" "}
-            <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/integrations`}>
-              Connected accounts
-            </Link>{" "}
-            first.
-          </p>
+          unreadable.length > 0 ? null : (
+            <p className="text-[13px] text-fg-muted">
+              Connect a Google Search Console or Google Analytics account under{" "}
+              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/integrations`}>
+                Connected accounts
+              </Link>{" "}
+              first.
+            </p>
+          )
         ) : (
           <ActionForm
             action={setPageAccounts.bind(null, org, brand, siteId)}

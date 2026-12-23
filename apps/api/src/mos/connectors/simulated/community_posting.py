@@ -33,6 +33,7 @@ from mos.connectors.sdk import (
     SyncWindow,
     Verification,
 )
+from mos.connectors.simulated.shared import shared_state
 
 ACTION = "community.external_reply"
 REPLY_METRICS = "reply_metrics"
@@ -60,6 +61,7 @@ class _Platform:
     replies: dict[str, _Reply] = field(default_factory=dict)
 
 
+@shared_state("_platform")
 class SimulatedCommunityPoster:
     def __init__(self, channel: str) -> None:
         self.channel = channel

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { DEFAULT_PAUSE_REASON, runSentence, scheduleInWords, taskPayload } from "@/lib/scheduled-tasks";
+import { DEFAULT_PAUSE_REASON, scheduleInWords, taskPayload, updatePayload } from "@/lib/scheduled-tasks";
 
 const brandBase = (org: string, brand: string) => `/o/${org}/b/${brand}`;
 const page = (org: string, brand: string) => `${brandBase(org, brand)}/schedules`;
@@ -27,6 +27,25 @@ export async function createTask(org: string, brand: string, _prev: FormState, f
   return { ok: `Scheduled: “${result.data.title}” runs ${scheduleInWords(result.data.schedule, result.data.timezone)}.` };
 }
 
+export async function updateTask(
+  org: string,
+  brand: string,
+  task: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const parsed = updatePayload(form);
+  if ("error" in parsed) return { error: parsed.error };
+  const client = await api(page(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}", {
+    params: { path: taskPath(org, brand, task) },
+    body: parsed.body,
+  });
+  if (result.error) return problemState(result.error);
+  refresh(org, brand);
+  return { ok: `Saved: “${result.data.title}” runs ${scheduleInWords(result.data.schedule, result.data.timezone)}.` };
+}
+
 export async function pauseTask(
   org: string,
   brand: string,
@@ -41,7 +60,8 @@ export async function pauseTask(
   });
   if (result.error) return problemState(result.error);
   refresh(org, brand);
-  return { ok: "Paused. It will not run until someone resumes it." };
+  // The card says it at once ("Paused, so it does not run on its schedule"): no second sentence.
+  return {};
 }
 
 export async function resumeTask(org: string, brand: string, task: string): Promise<FormState> {
@@ -61,9 +81,11 @@ export async function runTask(org: string, brand: string, task: string): Promise
   });
   if (result.error) return problemState(result.error);
   refresh(org, brand);
+  // What the run did shows once, under "Last run" on the card; this line only says it ran.
   // A run that was skipped or failed is still recorded; say so plainly rather than as success.
-  const said = runSentence(result.data);
-  return result.data.status === "succeeded" || result.data.status === "pending" ? { ok: said } : { error: said };
+  if (result.data.status === "succeeded") return { ok: "Done. What it did is under Last run." };
+  if (result.data.status === "pending") return { ok: "Running. Its result shows under Last run." };
+  return { error: "It did not run this time. Why is under Last run." };
 }
 
 export async function removeTask(org: string, brand: string, task: string): Promise<FormState> {

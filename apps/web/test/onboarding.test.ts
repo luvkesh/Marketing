@@ -15,6 +15,7 @@ import {
   nextTwelveMonths,
   previousStep,
   progressOf,
+  setupProgress,
   stepOf,
   stepsLeft,
   spendAnswer,
@@ -45,7 +46,8 @@ describe("guided setup", () => {
 
   it("reads progress from the saved data, counting only connected accounts", () => {
     const empty = progressOf({ profile: null, objectives: [], competitors: [], adAccounts: [], accounts: [] });
-    expect(stepsLeft(empty)).toBe(7);
+    // Your ads is optional: a business that runs no ads is not told it has a step left.
+    expect(stepsLeft(empty)).toBe(6);
     // The first step saves only the website and Instagram: the business step is not done yet.
     const started = progressOf({
       profile: { content: { instagram: "acme.travel" } },
@@ -106,6 +108,45 @@ describe("guided setup", () => {
     expect(instagramHandleOf("instagram.com/acme")).toBe("acme");
     expect(instagramHandleOf("two words")).toBeNull();
     expect(instagramHandleOf("")).toBeNull();
+  });
+});
+
+describe("setupProgress", () => {
+  const none = { profile: null, objectives: [], competitors: [], adAccounts: [], accounts: [] };
+
+  it("starts at the first step when nothing is done, and says nothing was started", () => {
+    const p = setupProgress(none);
+    expect(p.next).toBe("start");
+    expect(p.started).toBe(false);
+    expect([p.left, p.total]).toEqual([6, 6]);
+    expect(p.steps.map((s) => s.state)).toEqual(["todo", "todo", "todo", "todo", "todo", "optional", "todo"]);
+  });
+
+  it("picks up at the first step not done", () => {
+    const p = setupProgress({ ...none, profile: { content: { website: "acme.example", business_category: "Bakery" } }, objectives: [{}] });
+    expect(p.next).toBe("website");
+    expect(p.started).toBe(true);
+    expect(p.steps.find((s) => s.key === "goals")).toMatchObject({ state: "done", done: true });
+  });
+
+  it("can be finished without a website and without ads", () => {
+    const p = setupProgress({
+      ...none,
+      profile: { content: { instagram: "acme", business_category: "Bakery" } },
+      objectives: [{}],
+      competitors: [{}],
+      accounts: [{ status: "connected" }],
+    });
+    expect(p.steps.find((s) => s.key === "website")).toMatchObject({ state: "not_needed", done: true });
+    expect(p.steps.find((s) => s.key === "ads")).toMatchObject({ state: "optional", done: false, optional: true });
+    expect(p.left).toBe(0);
+    expect(p.next).toBe("done");
+  });
+
+  it("asks for the look once a website is given, and counts ads once added", () => {
+    const p = setupProgress({ ...none, profile: { content: { website: "acme.example", instagram: "acme" } }, adAccounts: [{}] });
+    expect(p.steps.find((s) => s.key === "website")?.state).toBe("todo");
+    expect(p.steps.find((s) => s.key === "ads")?.state).toBe("done");
   });
 });
 

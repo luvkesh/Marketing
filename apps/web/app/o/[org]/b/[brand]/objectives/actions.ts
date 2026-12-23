@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { changedMeanwhile } from "@/lib/edit-conflict";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { CATEGORIES, CONSTRAINT_KINDS, OBJECTIVE_STATUSES, oneOf } from "@/lib/objectives";
 
@@ -65,9 +66,13 @@ export async function saveObjective(
       timeframe_start: text(form, "timeframe_start"),
       timeframe_end: text(form, "timeframe_end"),
       constraints,
+      expected_updated_at: optional(form, "expected_updated_at"),
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) {
+    const conflict = changedMeanwhile(result.error, "goal");
+    return conflict ? { error: conflict } : problemState(result.error);
+  }
   revalidatePath(base(org, brand), "layout");
   return { ok: "Goal saved." };
 }
@@ -124,4 +129,23 @@ export async function saveTarget(
   if (result.error) return problemState(result.error);
   revalidatePath(`${base(org, brand)}/${objective}`);
   return { ok: "Target saved." };
+}
+
+/** Takes one target off the goal (a mistaken one, say). */
+export async function removeTarget(
+  org: string,
+  brand: string,
+  objective: string,
+  kpi: string,
+  _prev: FormState,
+): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/${objective}`);
+  const result = await client.DELETE(
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/objectives/{objective_id}/targets/{kpi}",
+    { params: { path: { org_id: org, brand_id: brand, objective_id: objective, kpi } } },
+  );
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/${objective}`);
+  revalidatePath(base(org, brand));
+  return { ok: "Target removed." };
 }

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn, whoCan } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -20,17 +20,13 @@ import {
   STEP_STATUS,
   usableItems,
 } from "@/lib/month-kits";
+import { dayTile, issueLines } from "@/lib/calendar-month-plan";
 import { monthLabel } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 
 import { autoStage } from "@/lib/inspirations";
 
 import { decideMonth, makeAllPosts } from "../actions";
-
-const weekday = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "UTC",
-  weekday: "short",
-});
 
 export default async function MonthPlan({
   params,
@@ -62,7 +58,7 @@ export default async function MonthPlan({
   );
   const studio = `${base}/studio`;
   // Deciding a month plan needs planning.write: approvers and viewers read it.
-  const canDecide = can(roleIn(me, org), "planning.write");
+  const canDecide = can(rightsIn(me, org), "planning.write");
   const month = monthLabel(k.month);
   const status = KIT_STATUS[k.status];
   const working = KIT_IN_PROGRESS.includes(k.status);
@@ -242,8 +238,8 @@ export default async function MonthPlan({
                 aria-label={`Post: ${p.topic}`}
               >
                 <span className="mp-day" title={dayLabel(p.day)}>
-                  <b>{Number(p.day.slice(8, 10))}</b>
-                  <span>{weekday.format(new Date(`${p.day}T00:00:00Z`))}</span>
+                  <b>{dayTile(p.day, k.month).number}</b>
+                  <span>{dayTile(p.day, k.month).under}</span>
                 </span>
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-1.5 font-medium">
@@ -271,9 +267,11 @@ export default async function MonthPlan({
                       : ""}
                   </span>
                   {p.issues.length > 0 ? (
-                    <span className="block text-[13px] text-danger">
-                      {p.issues.map((i) => i.message).join(" ")}
-                    </span>
+                    <ul className="list-disc pl-4 text-[13px] text-danger">
+                      {issueLines(p.issues).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
                   ) : null}
                   {p.entry_id && making.has(p.entry_id) ? (
                     <MadeBy post={making.get(p.entry_id)!} studio={studio} assets={`${base}/assets`} />
@@ -286,7 +284,7 @@ export default async function MonthPlan({
       ) : null}
 
       {k.status === "ready" && !canDecide ? (
-        <p className="text-sm text-fg-muted">Owners, admins and marketers approve or reject a month plan.</p>
+        <p className="text-sm text-fg-muted">Your Super Admin, admins and marketers approve or reject a month plan.</p>
       ) : null}
       {k.status === "ready" && canDecide ? (
         <section
@@ -307,7 +305,7 @@ export default async function MonthPlan({
                   ? `${does.join(" · ")}.`
                   : "Nothing here can be used. Reject it and plan the month again."}
                 {k.needs_strategy_approval
-                  ? " Approving a strategy is the owner's call."
+                  ? ` Approving it also approves the strategy, which ${whoCan("strategy.approve").replace(/^Your/, "your")} do.`
                   : ""}
               </p>
             </div>

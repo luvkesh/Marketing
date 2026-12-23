@@ -46,6 +46,16 @@ APPROVE: Final = "content.approve"
 OPEN_VERSION: Final = ("draft", "in_qa")
 MASTER_FIELDS: Final = ("concept", "headline", "core_message", "body", "cta")
 MAX_REPLACEMENT: Final = 20_000
+# What each text of a main version may hold (master_content's columns, the write form's
+# limits); the call to action may be empty.
+MASTER_LIMITS: Final = {
+    "concept": 2_000,
+    "headline": 200,
+    "core_message": 1_000,
+    "body": 20_000,
+    "cta": 200,
+}
+MASTER_REQUIRED: Final = frozenset({"concept", "headline", "core_message", "body"})
 _ITEM: Final = re.compile(r"^(?P<name>[a-z_]+)\[(?P<index>\d+)\]$")
 
 
@@ -176,6 +186,8 @@ async def add(
             raise ProblemError(422, "note_too_long", "the replacement is too long to keep")
         if replacement == quote:
             raise ProblemError(422, "nothing_changes", "the replacement is the same text")
+        if texts[field].count(quote) == 1:
+            check_fits(version, {**texts, field: texts[field].replace(quote, replacement)})
     else:
         if replacement is not None:
             raise ProblemError(422, "comment_changes_nothing", "a comment has no replacement")
@@ -238,6 +250,31 @@ async def add(
     return row
 
 
+def check_fits(version: Version, texts: dict[str, str]) -> None:
+    """Refuses texts a main version cannot hold: one over its field's limit
+    (``field_too_long``) or a required one left empty (``field_empty``), with the field and
+    its limit, so a suggestion is refused in words instead of failing when it is saved.
+    Channel versions are held to their format's limits when the version is written."""
+    if not isinstance(version, MasterContent):
+        return
+    for name, limit in MASTER_LIMITS.items():
+        text = texts.get(name, "")
+        if len(text) > limit:
+            raise ProblemError(
+                422,
+                "field_too_long",
+                f"{name.replace('_', ' ')} would be {len(text)} characters; at most {limit}",
+                {"field": name, "limit": limit, "length": len(text)},
+            )
+        if name in MASTER_REQUIRED and name in texts and not text.strip():
+            raise ProblemError(
+                422,
+                "field_empty",
+                f"{name.replace('_', ' ')} would be empty",
+                {"field": name},
+            )
+
+
 def _replaced(texts: dict[str, str], notes: Sequence[DraftNote]) -> dict[str, str]:
     """The texts with each suggestion's passage replaced, in the order given. A passage
     that is no longer in its field exactly once refuses the lot."""
@@ -275,6 +312,7 @@ async def write_version(
 ) -> Version:
     """A new version of the draft with these texts and everything else as it was, in the
     name of ``ctx`` (a person or an agent run), under the content's own rules."""
+    check_fits(version, texts)
     if isinstance(version, ChannelAdaptation):
         return await adaptations.create(
             session,

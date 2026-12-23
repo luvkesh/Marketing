@@ -137,6 +137,8 @@ class Made:
     series: list[PostSeries]
     posts_planned: int
     left_out: list[str]
+    # What else changed, said once (the campaign's end day moved to its last post).
+    notes: list[str] = field(default_factory=list)
 
 
 def _plural(n: int, one: str, many: str) -> str:
@@ -511,9 +513,10 @@ async def add(
             {"start_date": str(campaign.start_date)},
         )
     left_out = list(p.left_out)
+    notes: list[str] = []
     if campaign.end_date is not None and last > campaign.end_date:
         await campaigns.update(session, ctx, brand_id, campaign.id, {"end_date": last})
-        left_out.append(f"The campaign now ends on {last:%d %b %Y}, with its last post.")
+        notes.append(f"The campaign now ends on {last.day} {last:%b %Y}, with its last post.")
     parts_so_far = await session.scalar(
         select(func.coalesce(func.max(PostSeries.part), 0)).where(
             PostSeries.campaign_id == campaign.id
@@ -522,8 +525,8 @@ async def add(
     series, count = await _plan_entries(
         session, ctx, brand_id, campaign, [p], goal, kpi, int(parts_so_far or 0) + 1, user_id
     )
-    await _audit(session, ctx, brand_id, campaign, series, count, left_out)
-    return Made(campaign, series, count, left_out)
+    await _audit(session, ctx, brand_id, campaign, series, count, left_out + notes)
+    return Made(campaign, series, count, left_out, notes)
 
 
 async def _audit(
@@ -561,11 +564,22 @@ async def of_campaign(
     campaign = await session.get(Campaign, campaign_id)
     if campaign is None or campaign.brand_id != brand_id:
         raise not_found("campaign")
+    return (await of_campaigns(session, brand_id, [campaign_id])).get(campaign_id, [])
+
+
+async def of_campaigns(
+    session: AsyncSession, brand_id: UUID, campaign_ids: Sequence[UUID]
+) -> dict[UUID, list[tuple[PostSeries, list[CalendarEntry]]]]:
+    """The series of several campaigns of the brand at once (two queries, however many
+    campaigns: a list page reads them together), each campaign's in order with its posts in
+    order. A campaign of another brand, or one without series, is left out."""
+    if not campaign_ids:
+        return {}
     series = list(
         await session.scalars(
             select(PostSeries)
-            .where(PostSeries.brand_id == brand_id, PostSeries.campaign_id == campaign_id)
-            .order_by(PostSeries.part)
+            .where(PostSeries.brand_id == brand_id, PostSeries.campaign_id.in_(campaign_ids))
+            .order_by(PostSeries.campaign_id, PostSeries.part)
         )
     )
     entries = list(
@@ -578,4 +592,12 @@ async def of_campaign(
             .order_by(CalendarEntry.series_number)
         )
     )
-    return [(s, [e for e in entries if e.series_id == s.id]) for s in series]
+    posts: dict[UUID, list[CalendarEntry]] = {}
+    for e in entries:
+        if e.series_id is not None:
+            posts.setdefault(e.series_id, []).append(e)
+    out: dict[UUID, list[tuple[PostSeries, list[CalendarEntry]]]] = {}
+    for x in series:
+        if x.campaign_id is not None:
+            out.setdefault(x.campaign_id, []).append((x, posts.get(x.id, [])))
+    return out

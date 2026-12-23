@@ -1,6 +1,6 @@
 import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 
-import { hydrated, openPage } from "./helpers";
+import { freshPage, hydrated, openPage } from "./helpers";
 
 /** A day `days` from now, as the calendar form takes it. */
 export function dayFromNow(days: number): string {
@@ -22,7 +22,7 @@ export async function planEntry(page: Page, topic: string, placement: string, da
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: placement });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText(`"${topic}" planned.`)).toBeVisible();
 }
@@ -39,7 +39,7 @@ export async function marketer(browser: Browser, owner: Page, email: string): Pr
   await form.getByRole("button", { name: "Create invitation" }).click();
   await expect(form.getByText(`Invitation for ${email} created.`)).toBeVisible();
   const link = await form.getByLabel("Invitation link").inputValue();
-  const page = await (await browser.newContext()).newPage();
+  const page = await freshPage(browser);
   await page.goto(link);
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Sign in" }).click();

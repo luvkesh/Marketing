@@ -128,14 +128,20 @@ export function useFilters() {
 export function MonthView({
   anchor,
   today,
+  now,
   entries,
+  notShown = {},
   base,
   marks = {},
   reschedule,
 }: {
   anchor: string;
   today: string;
+  /** The brand's wall clock now: planned entries before it show as missed. */
+  now?: string;
   entries: Entry[];
+  /** Per day, entries left out because the list stops at a cap: never shown as empty. */
+  notShown?: Record<string, number>;
   /** The calendar's address; an entry's page is `${base}/${id}`. */
   base: string;
   marks?: Marks;
@@ -155,7 +161,9 @@ export function MonthView({
 
   return (
     <div className="flex flex-col gap-3">
-      <Filters entries={shown} {...filters} />
+      {/* The counts are the month's own: the grid's days of the months around it are left out,
+          as in the List and Board for the same month. */}
+      <Filters entries={shown.filter((e) => e.planned_local.slice(0, 7) === month)} {...filters} />
 
       <div className="cal-month mos-liquid">
         <table className="w-full table-fixed border-collapse text-left">
@@ -230,9 +238,14 @@ export function MonthView({
                       <ul className="cal-cell-chips flex-col gap-[3px]">
                         {list.slice(0, visible).map((e) => (
                           <li key={e.id} className="min-w-0">
-                            <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} {...dragProps(e)} />
+                            <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} now={now} {...dragProps(e)} />
                           </li>
                         ))}
+                        {notShown[day] ? (
+                          <li className="cal-more" data-testid="day-not-shown">
+                            {notShown[day]} not shown
+                          </li>
+                        ) : null}
                         {list.length > visible || open ? (
                           <li>
                             <button type="button" onClick={() => setExpanded(open ? null : day)} aria-expanded={open} className="cal-more">
@@ -257,11 +270,15 @@ export function MonthView({
           {dayHeading(selected)}
           {selected === today ? <span className="font-normal text-fg-muted"> · Today</span> : null}
         </h3>
-        {selectedList.length === 0 ? <p className="text-[13px] text-fg-muted">Nothing planned</p> : null}
+        {notShown[selected] ? (
+          <p className="text-[13px] text-fg-muted">{notShown[selected]} more not shown here</p>
+        ) : selectedList.length === 0 ? (
+          <p className="text-[13px] text-fg-muted">Nothing planned</p>
+        ) : null}
         <ul className="flex flex-col gap-1.5">
           {selectedList.map((e) => (
             <li key={e.id} className="flex min-w-0 flex-col">
-              <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="row" />
+              <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="row" now={now} />
               {reschedule ? <MoveTo e={e} onMove={moveTo} /> : null}
             </li>
           ))}

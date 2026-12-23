@@ -1,13 +1,12 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 
 import type { components } from "@mos/api-client";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 
 type Decision = components["schemas"]["CommentDecisionIn"];
 
@@ -42,19 +41,24 @@ export async function replyToComment(
   org: string,
   brand: string,
   comment: string,
+  pageKey: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   const root = `/o/${org}/b/${brand}/community`;
   const reply = text(form, "text");
   if (!reply) return { error: "Write the reply first." };
+  // Made when the page was shown, so pressing again sends the reply once.
+  const key = keyFor("reply", pageKey);
+  if (!key) return STALE_PAGE;
   const client = await api(root);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/replies", {
     params: { path: { org_id: org, brand_id: brand, comment_id: comment } },
-    body: { text: reply, idempotency_key: `reply-${randomUUID()}` },
+    body: { text: reply, idempotency_key: key },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return sentProblem(result.error);
   revalidatePath(root);
+  if (replayed(result)) return { ok: ALREADY_SENT };
   return { ok: "Queued: it goes out as you once your rules allow it, and shows Sent once the platform confirms it." };
 }
 

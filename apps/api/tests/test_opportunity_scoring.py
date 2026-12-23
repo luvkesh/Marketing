@@ -1,11 +1,13 @@
-"""opportunity-score@1 (backlog 3.3.1): factors from 0 to 1 or unavailable (never 0 for
-missing), a weighted mean over the available factors, coverage, and no score below 50%."""
+"""opportunity-score@2 (backlog 3.3.1): factors from 0 to 1 or unavailable (never 0 for
+missing), a weighted mean over the available factors, coverage over the weight this version
+can measure, and no score below 50%."""
 
 from decimal import Decimal
 from uuid import uuid4
 
 import pytest
 
+from mos.objectives.weights import normalize
 from mos.opportunities import scoring
 from mos.opportunities.scoring import Inputs
 
@@ -44,13 +46,15 @@ def test_default_weights_sum_to_one_in_factor_order() -> None:
 
 def test_a_full_score_is_the_weighted_mean_of_the_available_factors() -> None:
     result = scoring.score(inputs(), scoring.default_weights())
-    # 0.3x0.6 + 0.15x0.75 + 0.2x0.75 + 0.1x0.75 + 0.1x1 = 0.6175 over coverage 0.85.
+    # 0.3x0.6 + 0.15x0.75 + 0.2x0.75 + 0.1x0.75 + 0.1x1 = 0.6175 over a known weight of
+    # 0.85. Every factor this version can measure is known: coverage is 100%, the
+    # never-measured demand signal's 15% is not held against it (bug sweep T1-13).
     assert (result.status, result.value, result.coverage) == (
         "ok",
         Decimal("72.6"),
-        Decimal("0.85"),
+        Decimal("1"),
     )
-    assert result.methodology == "opportunity-score@1"
+    assert result.methodology == "opportunity-score@2"
     factors = by_factor(result)
     assert {k: f["value"] for k, f in factors.items()} == {
         "objective_alignment": "0.6",
@@ -87,9 +91,9 @@ def test_a_missing_factor_is_unavailable_never_zero() -> None:
             None,
             reason,
         )
-    # Effort and risk alone cover 20% of the weight: too little to rank on.
+    # Effort and risk alone hold 20 of the 85% that can be measured: too little to rank on.
     assert (result.status, result.value, result.reason) == ("unavailable", None, "low_coverage")
-    assert result.coverage == Decimal("0.2")
+    assert result.coverage == Decimal("0.2353")
     assert all(f["contribution"] is None for f in result.breakdown)
 
 
@@ -134,3 +138,18 @@ def test_weights_change_the_score_and_must_name_every_factor() -> None:
     assert scoring.score(inputs(), no_weight_left).reason == "low_coverage"
     with pytest.raises(ValueError, match="every factor"):
         scoring.score(inputs(), {"effort": Decimal(1)})
+
+
+def test_the_never_measured_factor_does_not_count_against_coverage() -> None:
+    """Bug sweep (T1-13): goals and the customer fit (45 of the 85% that can be measured)
+    are enough to score; under @1 they were 45% of all the weight, no score, and a brand that
+    gave the demand signal more weight could never reach 50%."""
+    weights = scoring.default_weights()
+    result = scoring.score(inputs(finding_grades=[], effort=None, risk=None), weights)
+    assert (result.status, result.coverage) == ("ok", Decimal("0.5294"))
+    heavy_demand = normalize(
+        {"objective_alignment": 10, "audience_fit": 10, "evidence_strength": 10,
+         "demand_signal": 60, "effort": 5, "risk": 5}
+    )  # fmt: skip
+    full = scoring.score(inputs(), heavy_demand)
+    assert (full.status, full.coverage) == ("ok", Decimal("1"))

@@ -19,6 +19,7 @@ import {
   wallClock,
   WEEKDAYS,
 } from "@/lib/post-series";
+import { callAction } from "@/lib/recovery";
 
 import { addFollowUp, createSeries, type MadeState, previewFollowUp, previewSeries } from "./actions";
 
@@ -105,19 +106,24 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
     if (!ps) return;
     setError(null);
     start(async () => {
-      const r = followUp
-        ? await previewFollowUp(org, brand, followUp.id, {
-            part: ps[0]!,
-            ...(needGoal ? { objective_id: goal, kpi_key: kpi } : {}),
-          })
-        : await previewSeries(org, brand, {
-            name: name.trim(),
-            campaign_type: type,
-            description: description.trim() || null,
-            objective_id: goal,
-            kpi_key: kpi,
-            parts: ps,
-          });
+      const r = await callAction(
+        () =>
+          followUp
+            ? previewFollowUp(org, brand, followUp.id, {
+                part: ps[0]!,
+                ...(needGoal ? { objective_id: goal, kpi_key: kpi } : {}),
+              })
+            : previewSeries(org, brand, {
+                name: name.trim(),
+                campaign_type: type,
+                description: description.trim() || null,
+                objective_id: goal,
+                kpi_key: kpi,
+                parts: ps,
+              }),
+        (text) => setError({ text }),
+      );
+      if (!r) return;
       if (r.error) setError({ text: r.error, details: r.details });
       setPreview(r.preview ?? null);
     });
@@ -128,19 +134,25 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
     if (!ps) return;
     setError(null);
     start(async () => {
-      const r = followUp
-        ? await addFollowUp(org, brand, followUp.id, {
-            part: ps[0]!,
-            ...(needGoal ? { objective_id: goal, kpi_key: kpi } : {}),
-          })
-        : await createSeries(org, brand, {
-            name: name.trim(),
-            campaign_type: type,
-            description: description.trim() || null,
-            objective_id: goal,
-            kpi_key: kpi,
-            parts: ps,
-          });
+      // A page left open across an app update reloads into the new one.
+      const r = await callAction(
+        () =>
+          followUp
+            ? addFollowUp(org, brand, followUp.id, {
+                part: ps[0]!,
+                ...(needGoal ? { objective_id: goal, kpi_key: kpi } : {}),
+              })
+            : createSeries(org, brand, {
+                name: name.trim(),
+                campaign_type: type,
+                description: description.trim() || null,
+                objective_id: goal,
+                kpi_key: kpi,
+                parts: ps,
+              }),
+        (text) => setError({ text }),
+      );
+      if (!r) return;
       if (r.error) setError({ text: r.error, details: r.details });
       else {
         setMade(r);
@@ -156,6 +168,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
           {made.posts === 1 ? "1 post is" : `${made.posts} posts are`} on the Calendar as planned posts. Nothing is written or published yet: open a
           post to have the AI writer make it, then it is checked and approved by someone else as usual.
           {made.leftOut?.length ? ` Left out: ${made.leftOut.join(" ")}` : ""}
+          {made.notes?.length ? ` ${made.notes.join(" ")}` : ""}
         </InlineAlert>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
@@ -340,6 +353,10 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
               {preview ? `Plan ${count === 1 ? "1 post" : `${count} posts`}` : "Plan the posts"}
             </Button>
           </div>
+          {!preview && !pending ? (
+            // Why "Plan the posts" waits: the person sees the days before anything is planned.
+            <p className="text-[13px] text-fg-muted">Press Show the posts first to see the days. After any change, show them again.</p>
+          ) : null}
           {preview ? (
             <div className="flex flex-col gap-5">
               <p className="text-[13px] text-fg-muted">

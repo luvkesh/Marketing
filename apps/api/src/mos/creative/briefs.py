@@ -233,6 +233,9 @@ async def create(
             )
         start: dict[str, Any] = {f: getattr(base, f) for f in EDITABLE}
     else:
+        # Due on the planned day, as the form says, unless that day has passed.
+        planned_day = local_of(entry).date()
+        today = datetime.now(UTC).astimezone(ZoneInfo(entry.timezone)).date()
         start = {
             "topic": entry.topic,
             "audience_segment_id": entry.audience_segment_id,
@@ -240,7 +243,7 @@ async def create(
             "claim_ids": [],
             "inspiration_ids": [],
             "cta": None,
-            "due_on": None,
+            "due_on": planned_day if planned_day >= today else None,
             "notes": entry.brief,
         }
     start.update(values)

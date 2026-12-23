@@ -1,12 +1,14 @@
 "use client";
 
 import { Button, buttonVariants, cn, Field, Input } from "@mos/ui";
-import { useActionState } from "react";
+
+import { useResilientAction } from "@/lib/use-resilient-action";
 
 import { choosePassword, type ResetState } from "./actions";
 
 export function ResetForm({ token }: { token: string }) {
-  const [state, action, pending] = useActionState<ResetState, FormData>(choosePassword, {});
+  // A page left open across an app update reloads into the new one (a password is never kept).
+  const { state, formProps, pending } = useResilientAction<ResetState>(choosePassword, {});
   if (state.done) {
     return (
       <div className="flex flex-col gap-3">
@@ -20,7 +22,7 @@ export function ResetForm({ token }: { token: string }) {
     );
   }
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form {...formProps} className="flex flex-col gap-3">
       <input type="hidden" name="token" value={token} />
       <Field
         id="reset-password"

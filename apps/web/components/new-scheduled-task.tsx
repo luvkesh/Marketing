@@ -19,7 +19,7 @@ import {
   SheetTrigger,
   Textarea,
 } from "@mos/ui";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
 import type { FormState } from "@/lib/form";
@@ -29,11 +29,18 @@ import {
   CHOICE,
   DEFAULT_TIME,
   type KindKey,
+  hhmm,
+  isTimeZone,
+  KIND_LABEL,
   LAST_DAY_OF_MONTH,
   MAX_KPIS,
   PERIOD_CHOICE,
+  type Task,
+  timeChoices,
   WEEKDAYS,
+  zoneChoices,
 } from "@/lib/scheduled-tasks";
+import { categoryName } from "@/lib/kpi-names";
 
 import { type ArtName, CADENCE_ART } from "@/lib/art";
 
@@ -177,10 +184,86 @@ export function NewScheduledTask({
   );
 }
 
+/**
+ * "Edit" on a task card: the same form in a side panel, filled in with the task's own
+ * choices. Its kind, the person it runs as, its runs and its reports stay.
+ */
+export function EditScheduledTask({
+  action,
+  task,
+  kpis,
+  consoles,
+}: {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  task: Task;
+  kpis: readonly KpiChoice[];
+  consoles: readonly { id: string; name: string }[];
+}) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setDone(null);
+      }}
+    >
+      <SheetTrigger asChild>
+        <Button type="button" variant="secondary" aria-label={`Edit ${task.title}`}>
+          <Pencil aria-hidden="true" />
+          Edit
+        </Button>
+      </SheetTrigger>
+      <SheetContent className="w-[min(100vw,32rem)]">
+        <SheetHeader>
+          <SheetTitle>Edit scheduled task</SheetTitle>
+          <SheetDescription>
+            {KIND_LABEL[task.kind]}: change when it runs and what it does. Its past runs and reports stay with it.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex flex-col gap-4 px-5 pb-6">
+          {done ? (
+            <FadeIn className="flex flex-col gap-4">
+              <InlineAlert tone="success" title={done} />
+              <div>
+                <SheetClose asChild>
+                  <Button type="button">Close</Button>
+                </SheetClose>
+              </div>
+            </FadeIn>
+          ) : (
+            <TaskForm
+              action={action}
+              kind={task.kind}
+              kpis={kpis}
+              timezone={task.timezone}
+              consoles={consoles}
+              initial={task}
+              onDone={(message) => setDone(message)}
+            />
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 interface Options {
   title: string;
   period: keyof typeof PERIOD_CHOICE;
   kpis: readonly string[];
+}
+
+/** What an existing task already chose, for the "More options" part of its form. */
+function optionsOf(task: Task | undefined): Options {
+  if (!task) return { title: "", period: "", kpis: [] };
+  const p = task.params;
+  return {
+    title: task.title,
+    period: p.period === "week" || p.period === "month" ? p.period : "",
+    kpis: Array.isArray(p.kpis) ? p.kpis.map(String) : [],
+  };
 }
 
 /**
@@ -193,6 +276,7 @@ function TaskForm({
   kpis,
   timezone,
   consoles,
+  initial,
   onDone,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
@@ -200,26 +284,33 @@ function TaskForm({
   kpis: readonly KpiChoice[];
   timezone: string;
   consoles: readonly { id: string; name: string }[];
+  /** Editing: the task as it is. */
+  initial?: Task;
   onDone: (message: string) => void;
 }) {
-  const [options, setOptions] = useState<Options>({ title: "", period: "", kpis: [] });
+  const [options, setOptions] = useState<Options>(() => optionsOf(initial));
   const report = kind === "results_report";
   return (
     <ActionForm
       action={action}
-      submitLabel="Schedule it"
-      pendingLabel="Scheduling…"
-      onSuccess={(state) => onDone(state.ok ?? "Scheduled.")}
+      submitLabel={initial ? "Save changes" : "Schedule it"}
+      pendingLabel={initial ? "Saving…" : "Scheduling…"}
+      onSuccess={(state) => onDone(state.ok ?? (initial ? "Saved." : "Scheduled."))}
     >
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="title" value={options.title} />
+      {initial ? <input type="hidden" name="title_was" value={initial.title} /> : null}
       {report ? <input type="hidden" name="period" value={options.period} /> : null}
       {report ? options.kpis.map((k) => <input key={k} type="hidden" name="kpis" value={k} />) : null}
-      <KindFields kind={kind} consoles={consoles} />
-      <When timezone={timezone} />
+      <KindFields kind={kind} consoles={consoles} params={initial?.params} />
+      <When timezone={timezone} initial={initial} />
       <Disclosure label="More options" openLabel="Fewer options">
         <div className="flex flex-col gap-4">
-          <Field id="title" label="Name (optional)" hint="Leave empty for a name from what it does.">
+          <Field
+            id="title"
+            label={initial ? "Name" : "Name (optional)"}
+            hint={initial ? "Leave as it is to keep it." : "Leave empty for a name from what it does."}
+          >
             <Input
               id="title"
               value={options.title}
@@ -234,11 +325,28 @@ function TaskForm({
   );
 }
 
-function KindFields({ kind, consoles }: { kind: KindKey; consoles: readonly { id: string; name: string }[] }) {
+function KindFields({
+  kind,
+  consoles,
+  params,
+}: {
+  kind: KindKey;
+  consoles: readonly { id: string; name: string }[];
+  /** Editing: the task's own parameters. */
+  params?: Task["params"];
+}) {
   if (kind === "research_question") {
     return (
       <Field id="question" label="Question" hint="About your market, competitors or customers. Asked again each time it runs.">
-        <Textarea id="question" name="question" rows={3} required minLength={3} maxLength={500} />
+        <Textarea
+          id="question"
+          name="question"
+          rows={3}
+          required
+          minLength={3}
+          maxLength={500}
+          defaultValue={typeof params?.question === "string" ? params.question : undefined}
+        />
       </Field>
     );
   }
@@ -260,7 +368,15 @@ function KindFields({ kind, consoles }: { kind: KindKey; consoles: readonly { id
     }
     return (
       <Field id="data_source_id" label="Google search account" hint="Several are connected, so choose the one to read.">
-        <Select id="data_source_id" name="data_source_id" defaultValue={consoles[0]?.id}>
+        <Select
+          id="data_source_id"
+          name="data_source_id"
+          defaultValue={
+            typeof params?.data_source_id === "string" && consoles.some((c) => c.id === params.data_source_id)
+              ? params.data_source_id
+              : consoles[0]?.id
+          }
+        >
           {consoles.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -278,17 +394,23 @@ function KindFields({ kind, consoles }: { kind: KindKey; consoles: readonly { id
   );
 }
 
-/** How often, on which day, at what time, in which time zone, and the sentence it makes. */
-function When({ timezone: brandZone }: { timezone: string }) {
-  const [cadence, setCadence] = useState<Cadence>("weekly");
-  const [weekday, setWeekday] = useState(1);
-  const [day, setDay] = useState(1);
-  const [time, setTime] = useState(DEFAULT_TIME);
-  const [zone, setZone] = useState(brandZone);
+/**
+ * How often, on which day, at what time, in which time zone, and the sentence it makes. The
+ * time and the zone are choices from lists, in 24-hour time like every sentence on the page,
+ * so the preview never shows a zone the API would then refuse.
+ */
+function When({ timezone: brandZone, initial }: { timezone: string; initial?: Task }) {
+  const [cadence, setCadence] = useState<Cadence>(initial?.cadence ?? "weekly");
+  const [weekday, setWeekday] = useState(initial?.weekday ?? 1);
+  const [day, setDay] = useState(initial?.day_of_month ?? 1);
+  const [time, setTime] = useState(initial ? hhmm(initial.time_of_day) : DEFAULT_TIME);
+  const [zone, setZone] = useState(isTimeZone(brandZone) ? brandZone : "UTC");
+  const [zones] = useState(() => zoneChoices(brandZone, initial?.timezone));
+  const [times] = useState(() => timeChoices(initial?.time_of_day));
   const sentence = cadenceSentence({
     cadence,
     time_of_day: time || DEFAULT_TIME,
-    timezone: zone.trim() || brandZone,
+    timezone: zone,
     weekday,
     day_of_month: day,
   });
@@ -328,11 +450,31 @@ function When({ timezone: brandZone }: { timezone: string }) {
           </Field>
         ) : null}
         <Field id="time_of_day" label="At">
-          <Input id="time_of_day" name="time_of_day" type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
+          <Select id="time_of_day" name="time_of_day" required value={time} onChange={(e) => setTime(e.target.value)}>
+            {times.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </Select>
         </Field>
       </div>
-      <Field id="timezone" label="Time zone" hint="The brand's time zone. Clock changes are handled: 09:00 stays 09:00.">
-        <Input id="timezone" name="timezone" value={zone} onChange={(e) => setZone(e.target.value)} maxLength={64} spellCheck={false} />
+      <Field
+        id="timezone"
+        label="Time zone"
+        hint={`${initial ? "The task's" : "The brand's"} time zone to start. Clock changes are handled: 09:00 stays 09:00.`}
+      >
+        <Select id="timezone" name="timezone" value={zone} onChange={(e) => setZone(e.target.value)}>
+          {zones.map((g) => (
+            <optgroup key={g.region} label={g.region}>
+              {g.zones.map((z) => (
+                <option key={z.value} value={z.value}>
+                  {z.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </Select>
       </Field>
       <p aria-live="polite" className="rounded-md bg-accent-soft px-3 py-2 text-[13px]">
         It will run <span className="font-medium">{sentence}</span>.
@@ -375,9 +517,9 @@ function ReportOptions({
         </p>
         <div className="flex max-h-72 flex-col gap-3 overflow-y-auto rounded-md border border-border p-3">
           {categories.map((category) => (
-            <div key={category} role="group" aria-label={category.replaceAll("_", " ")} className="flex flex-col gap-1.5">
-              <p aria-hidden="true" className="text-[12px] font-medium tracking-wide text-fg-muted uppercase">
-                {category.replaceAll("_", " ")}
+            <div key={category} role="group" aria-label={categoryName(category)} className="flex flex-col gap-1.5">
+              <p aria-hidden="true" className="text-[12px] font-medium text-fg-muted">
+                {categoryName(category)}
               </p>
               {kpis
                 .filter((k) => k.category === category)

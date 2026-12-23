@@ -19,3 +19,14 @@ describe("pageTitle", () => {
     expect(pageTitle("/", NAV)).toBeNull();
   });
 });
+
+describe("pageTitle for pages under another", () => {
+  it("names a subpage with a heading of its own after that heading and its parent", () => {
+    expect(pageTitle("/o/1/b/2/team/roles", NAV)).toBe("Roles and rights · Team");
+    expect(pageTitle("/o/1/b/2/calendar/plans", NAV)).toBe("Monthly plans · Calendar");
+  });
+  it("keeps the parent's name for a record or a deeper page", () => {
+    expect(pageTitle("/o/1/b/2/team/roles/extra", NAV)).toBe("Team");
+    expect(pageTitle("/o/1/b/2/campaigns/creator", NAV)).toBe("Campaigns");
+  });
+});

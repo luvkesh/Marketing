@@ -127,7 +127,7 @@ chapters:
         steps:
           - { do: type, target: { label: Company name }, text: Sunrise Holidays, line: 0 }
           - { do: type, target: { label: First brand }, text: Sunrise Holidays, line: 0 }
-          - { do: click, target: { role: button, name: Create organization }, line: 1 }
+          - { do: click, target: { css: "button:text-matches('^Create (organization|business)$')" }, line: 1 }
           - { do: wait, target: { role: heading, name: "Where can we find you online?" } }
 
   - id: your-business

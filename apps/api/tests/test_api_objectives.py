@@ -3,6 +3,7 @@ from uuid import UUID
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import text
 
 from tests.conftest import DbHandles
 from tests.helpers import (
@@ -183,8 +184,90 @@ async def test_targets_and_completeness(
         headers=h,
     )
     objective = (await client.get(f"{base}/objectives", headers=h)).json()[0]
-    assert objective["missing"] == ["baseline"]
+    # Bug sweep (T1-04): a target that says why it has no starting point is complete, as
+    # the form offers; only a target with neither a number nor a reason still needs one.
+    assert objective["missing"] == []
     assert [t["kpi_key"] for t in objective["targets"]] == ["cac", "mer"]
+
+
+async def test_percent_targets_stay_within_a_hundred(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    """Bug sweep (T1-06): a conversion rate of 150% is refused; net sentiment, a difference,
+    may be negative but not under -100%."""
+    h, base = setup
+    oid = await _objective(client, h, base, "Convert", "sales")
+    url = f"{base}/objectives/{oid}/targets"
+    why = {"baseline_unavailable_reason": "no analytics yet"}
+    for body in (
+        {"kpi_key": "conversion_rate", "target_value": "150", **why},
+        {"kpi_key": "conversion_rate", "target_value": "-1", **why},
+        {
+            "kpi_key": "conversion_rate",
+            "baseline_value": "2",
+            "target_value": "3",
+            "floor_value": "-5",
+        },
+        {"kpi_key": "net_sentiment", "target_value": "-101", **why},
+    ):
+        r = await client.put(url, json=body, headers=h)
+        assert (r.status_code, r.json()["code"]) == (422, "percent_out_of_range"), body
+    for body in (
+        {"kpi_key": "conversion_rate", "target_value": "100", **why},
+        {"kpi_key": "net_sentiment", "baseline_value": "-20", "target_value": "10"},
+    ):
+        r = await client.put(url, json=body, headers=h)
+        assert r.status_code == 200, r.text
+
+
+async def test_a_target_can_be_removed(
+    client: AsyncClient, setup: tuple[dict[str, str], str], test_db: DbHandles
+) -> None:
+    """Bug sweep (T1-05): a mistaken target is removed, audited with what it was; removing
+    it again, or from a goal of another brand, is 404."""
+    h, base = setup
+    oid = await _objective(client, h, base, "Convert", "sales")
+    url = f"{base}/objectives/{oid}/targets"
+    put = await client.put(
+        url,
+        json={"kpi_key": "ctr", "target_value": "4", "baseline_unavailable_reason": "new"},
+        headers=h,
+    )
+    assert put.status_code == 200, put.text
+    gone = await client.delete(f"{url}/ctr", headers=h)
+    assert gone.status_code == 204, gone.text
+    objective = (await client.get(f"{base}/objectives", headers=h)).json()[0]
+    assert objective["targets"] == []
+    again = await client.delete(f"{url}/ctr", headers=h)
+    assert again.status_code == 404
+    async with test_db.owner_engine.connect() as conn:
+        row = (
+            await conn.execute(
+                text(
+                    "SELECT data FROM audit_event WHERE action = 'kpi_target.deleted'"
+                    " AND entity_id = :id"
+                ),
+                {"id": UUID(put.json()["id"])},
+            )
+        ).one()
+    assert (row.data["kpi_key"], row.data["target"]) == ("ctr", "4.000000")
+
+    # Another business's owner cannot remove it.
+    other = new_sub()
+    other_org = await new_org(client, other)
+    other_brand = await first_brand(client, other, other_org["id"])
+    await client.put(
+        url,
+        json={"kpi_key": "ctr", "target_value": "4", "baseline_unavailable_reason": "new"},
+        headers=h,
+    )
+    foreign = await client.delete(
+        f"/api/v1/orgs/{other_org['id']}/brands/{other_brand}/objectives/{oid}/targets/ctr",
+        headers=auth(other),
+    )
+    assert foreign.status_code == 404
+    still = (await client.get(f"{base}/objectives", headers=h)).json()[0]
+    assert [t["kpi_key"] for t in still["targets"]] == ["ctr"]
 
 
 async def test_bad_timeframe_rejected(
@@ -251,3 +334,52 @@ async def test_goal_dates_are_checked_in_plain_words(
         headers=h,
     )
     assert (far.status_code, far.json()["code"]) == (422, "period_out_of_range")
+
+
+async def test_a_save_from_a_stale_form_is_refused_not_silently_applied(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    """Bug t3-1: two people edit the same goal; the later save must not undo the earlier."""
+    h, base = setup
+    r = await client.post(
+        f"{base}/objectives", json={**OBJ, "name": "Goal one", "category": "sales"}, headers=h
+    )
+    assert r.status_code == 201, r.text
+    loaded = r.json()
+    oid, seen = loaded["id"], loaded["updated_at"]
+    body = {**OBJ, "category": "sales", "expected_updated_at": seen}
+    a = await client.put(
+        f"{base}/objectives/{oid}", json={**body, "name": "Renamed by A"}, headers=h
+    )
+    assert a.status_code == 200, a.text
+    assert a.json()["updated_at"] != seen
+    b = await client.put(
+        f"{base}/objectives/{oid}",
+        json={**body, "name": "Goal one", "description": "From B"},
+        headers=h,
+    )
+    assert b.status_code == 409, b.text
+    assert b.json()["code"] == "version_conflict"
+    got = (await client.get(f"{base}/objectives", headers=h)).json()
+    assert [o["name"] for o in got if o["id"] == oid] == ["Renamed by A"]
+    # Saving again from the fresh copy works; leaving the field out keeps the old behaviour.
+    fresh = {**body, "expected_updated_at": a.json()["updated_at"], "name": "B again"}
+    assert (await client.put(f"{base}/objectives/{oid}", json=fresh, headers=h)).status_code == 200
+    plain = {**OBJ, "category": "sales", "name": "No check"}
+    assert (await client.put(f"{base}/objectives/{oid}", json=plain, headers=h)).status_code == 200
+
+
+async def test_a_goal_description_is_as_long_as_the_form_allows(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    """Bug t6-11: a 2 MB description was stored."""
+    h, base = setup
+    body = {**OBJ, "name": "Long", "category": "sales"}
+    long = await client.post(
+        f"{base}/objectives", json={**body, "description": "x" * 2001}, headers=h
+    )
+    assert long.status_code == 422
+    ok = await client.post(
+        f"{base}/objectives", json={**body, "description": "x" * 2000}, headers=h
+    )
+    assert ok.status_code == 201, ok.text

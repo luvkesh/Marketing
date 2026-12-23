@@ -5,20 +5,21 @@ import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
 import {
   broadcastLabel,
   CATEGORIES,
+  CATEGORY_HINT,
   LANGUAGES,
   languageLabel,
   NAME_PATTERN,
   nameOf,
   sourceLine,
-  SUBMITTER_ROLES,
   templateAccounts,
   templateStatus,
 } from "@/lib/whatsapp";
+import { can, rightsIn } from "@/lib/roles";
 
 import { submitTemplate } from "./actions";
 
@@ -35,7 +36,7 @@ export default async function WhatsApp({
 }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
+  const when = (iso: string) => inZone(iso, zone);
   const { adaptation: chosen } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/whatsapp`);
@@ -45,8 +46,8 @@ export default async function WhatsApp({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates", { params: { path, query: { limit: 200 } } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const submitter = SUBMITTER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const submitter = can(rights, "actions.execute");
   const shown = accounts.filter((a) => a.channel === "whatsapp" && a.status !== "revoked");
   const usable = templateAccounts(shown);
   const adaptations = submitter
@@ -166,7 +167,7 @@ export default async function WhatsApp({
                   ))}
                 </Select>
               </Field>
-              <Field id="category" label="Message type" hint="Marketing for offers and news. The type sets what Meta charges.">
+              <Field id="category" label="Message type" hint={CATEGORY_HINT}>
                 <Select id="category" name="category" defaultValue="MARKETING">
                   {CATEGORIES.map((c) => (
                     <option key={c.code} value={c.code}>

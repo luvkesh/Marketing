@@ -204,6 +204,13 @@ export const RIGHT_GROUPS: readonly RightGroup[] = [
   },
 ];
 
+/** Rights in the order the Roles page lists them (group by group), not the API's order; unknown keys last. */
+export function rightsInOrder(keys: readonly string[]): string[] {
+  const order = RIGHT_GROUPS.flatMap((g) => g.rights.map((r) => r.key));
+  const at = (k: string) => (order.indexOf(k) === -1 ? order.length : order.indexOf(k));
+  return [...keys].sort((a, b) => at(a) - at(b));
+}
+
 export function rightLabel(key: string): string {
   for (const g of RIGHT_GROUPS) {
     const found = g.rights.find((r) => r.key === key);

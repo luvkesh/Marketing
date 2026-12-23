@@ -15,6 +15,8 @@ import {
   refinable,
 } from "@/lib/prompt-box";
 
+import { staleMessage } from "@/lib/recovery";
+
 // One look per business and brand per page, however many text boxes it has.
 const readiness = new Map<string, Promise<boolean>>();
 
@@ -135,8 +137,9 @@ export function PromptBox({
       } else {
         setError("Your AI team is taking longer than usual. Try Refine again in a minute.");
       }
-    } catch {
-      if (live.current) setError("That did not work. Try again.");
+    } catch (error) {
+      // A page from before an app update: a reload would lose the words, so it is only said.
+      if (live.current) setError(staleMessage(error, false) ?? "That did not work. Try again.");
     } finally {
       if (live.current) setBusy(false);
     }

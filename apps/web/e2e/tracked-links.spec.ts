@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 test("links & bio page: a link counts its clicks, sends visitors on with its own UTM values, and shows on the link page", async ({
   browser,
@@ -13,7 +13,7 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
 
   const make = page.getByRole("region", { name: "Make a link" });
   // An address that is not a public HTTPS page is refused before anything is saved.
-  await make.getByLabel("Name").fill("Book a stay");
+  await make.getByLabel("Name", { exact: true }).fill("Book a stay");
   await make.getByLabel("Where should it lead?").fill("http://hillstays.example/book");
   await make.getByRole("button", { name: "Make link" }).click();
   await expect(make.getByRole("alert")).toContainText("full address of a web page");
@@ -45,7 +45,7 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
   // The link page needs no sign-in and shows the chosen link as a button.
   const pageAddress = await page.getByLabel("Link page address").inputValue();
   expect(pageAddress).toMatch(/\/l\/[A-Z2-9]{8}$/);
-  const visitor = await (await browser.newContext()).newPage();
+  const visitor = await freshPage(browser);
   await visitor.goto(new URL(pageAddress).pathname);
   await expect(visitor.getByRole("heading", { name: "Main" })).toBeVisible();
   await expect(visitor.getByRole("link", { name: "Book a stay" })).toHaveAttribute("href", address);

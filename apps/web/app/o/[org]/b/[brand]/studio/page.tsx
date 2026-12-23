@@ -31,11 +31,18 @@ import {
 } from "@/lib/inspirations";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 import { isWorkingFile } from "@/lib/video-maker";
 
-import { assetVersionStatus, completeAssetUpload, keptVersion, startAssetUpload } from "../assets/actions";
+import {
+  assetVersionRefusal,
+  assetVersionStatus,
+  cancelAssetUpload,
+  completeAssetUpload,
+  keptVersion,
+  startAssetUpload,
+} from "../assets/actions";
 import {
   addInspiration,
   addPictureInspiration,
@@ -46,6 +53,7 @@ import {
   startAutoPost,
   startBrief,
   makeFromBox,
+  makeFromBoxEarly,
   markOwned,
 } from "./actions";
 
@@ -115,15 +123,27 @@ export default async function Studio({
   // already scheduled or out says so instead of "Ready to schedule".
   const posted = postMarks(publications);
   // People who only read or approve see what is being made, without the forms that make it.
-  const canWrite = can(roleIn(me, org), "creative.write");
+  const canWrite = can(rightsIn(me, org), "creative.write");
   // A new post is planned on the calendar first, which is for roles that plan.
-  const canPlan = canWrite && can(roleIn(me, org), "planning.write");
+  const canPlan = canWrite && can(rightsIn(me, org), "planning.write");
   const briefs = byAttention(allBriefs);
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
+  // Each picture inspiration's picture. Most were dropped in here (tagged as inspirations); a
+  // picture from the creation box, or one the brand already had, is looked up by itself.
   const pictureOf = new Map(
     inspirationPictures.filter((a) => a.current_version).map((a) => [a.id, a.current_version!.id]),
   );
+  const unseen = [...new Set(inspirations.map((i) => i.asset_id).filter((id): id is string => !!id && !pictureOf.has(id)))].slice(0, 60);
+  for (const a of await Promise.all(
+    unseen.map((id) =>
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}", { params: { path: { ...path, asset_id: id } } })
+        .then((r) => r.data ?? null),
+    ),
+  )) {
+    if (a?.current_version) pictureOf.set(a.id, a.current_version.id);
+  }
   const usable = pictures.filter(
     (a) =>
       a.current_version &&
@@ -171,20 +191,18 @@ export default async function Studio({
               </p>
             </div>
           </div>
-          {from ? (
-            <p className="mb-3 text-[13px] text-fg-muted wrap-anywhere" data-testid="make-from">
-              From your inspiration: <span className="font-medium text-fg">{from.title}</span>
-            </p>
-          ) : null}
           <CreateBox
             key={from?.id ?? "new"}
             actions={{
               start: startAssetUpload.bind(null, org, brand, null),
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
+              refusal: assetVersionRefusal.bind(null, org, brand),
+              cancel: cancelAssetUpload.bind(null, org, brand),
               kept: keptVersion.bind(null, org, brand),
               owned: markOwned.bind(null, org, brand),
               make: makeFromBox.bind(null, org, brand),
+              early: makeFromBoxEarly.bind(null, org, brand),
             }}
             models={mediaModels}
             channels={channels.flatMap((c) =>
@@ -200,6 +218,7 @@ export default async function Studio({
             canPlan={canPlan}
             initialWords={from ? topicFrom(from) : ""}
             inspirationId={from?.id}
+            inspirationTitle={from?.title}
           />
           {open.length > 0 ? (
             <div className="mt-4" data-testid="from-calendar">
@@ -392,6 +411,9 @@ export default async function Studio({
               start: startAssetUpload.bind(null, org, brand, null),
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
+              kept: keptVersion.bind(null, org, brand),
+              refusal: assetVersionRefusal.bind(null, org, brand),
+              cancel: cancelAssetUpload.bind(null, org, brand),
               keep: addPictureInspiration.bind(null, org, brand),
             }}
           />
@@ -437,7 +459,11 @@ export default async function Studio({
                   ) : null}
                   <span className="mos-inspo-kind">{i.source_label}</span>
                   <span className="mos-inspo-title">{i.title}</span>
-                  {i.note ? <span>{i.note}</span> : null}
+                  {i.note ? (
+                    <span className="mos-inspo-note" title={i.note}>
+                      {i.note}
+                    </span>
+                  ) : null}
                   {i.url ? (
                     <a className="truncate text-accent hover:underline" href={i.url} target="_blank" rel="noopener noreferrer">
                       {i.url}

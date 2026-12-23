@@ -25,7 +25,10 @@ from mos.connectors.sdk import (
 )
 
 MAX_WINDOW_DAYS = 400
-MONEY = frozenset({"spend", "attributed_revenue"})
+# A page is organic: it reports no ad spend and claims no sales of its own, so none of its
+# numbers is money. Spend comes only from the ad twins (``simulated_meta_ads``,
+# ``simulated_google_ads``), which also put it in the spend ledger, so Money and the Results
+# numbers count one and the same ad spend.
 
 
 def _unit(*parts: str) -> float:
@@ -47,18 +50,14 @@ def _day_metrics(account_ref: str, day: str) -> dict[str, int | None]:
         "reach": int(impressions * (0.55 + 0.25 * u("reach"))),
         "engagements": int(impressions * (0.02 + 0.03 * u("engagements"))),
         "clicks": clicks,
-        # Money in paise (INR minor units): INR 8-20 per click, INR 3,500-8,500 per booking.
-        "spend": clicks * (800 + int(u("cpc") * 1_200)),
         "sessions": sessions,
         "engaged_sessions": int(sessions * (0.5 + 0.3 * u("engaged"))),
         "eligible_sessions": sessions,
         "conversions": conversions,
-        "attributed_revenue": conversions * (350_000 + int(u("aov") * 500_000)),
     }
     # About one day in thirty the platform withholds conversions, as real ones do.
     if u("withheld") < 1 / 30:
         metrics["conversions"] = None
-        metrics["attributed_revenue"] = None
     return metrics
 
 
@@ -74,12 +73,10 @@ class SimulatedSocial:
             "reach",
             "engagements",
             "clicks",
-            "spend",
             "sessions",
             "engaged_sessions",
             "eligible_sessions",
             "conversions",
-            "attributed_revenue",
         ),
         actions=(
             "content.publish",
@@ -132,6 +129,10 @@ class SimulatedSocial:
         for row in payload["rows"]:
             day = date.fromisoformat(row["date"])
             for metric, value in row["metrics"].items():
+                # A payload stored before the page stopped reporting spend still parses to
+                # the page's own numbers only.
+                if metric not in self.profile.metrics:
+                    continue
                 drafts.append(
                     ObservationDraft(
                         metric_key=metric,
@@ -140,7 +141,7 @@ class SimulatedSocial:
                         grain="day",
                         value=None if value is None else int(value),
                         value_status="present" if value is not None else "withheld",
-                        currency=payload["currency"] if metric in MONEY else None,
+                        currency=None,
                         channel=self.profile.channel,
                     )
                 )

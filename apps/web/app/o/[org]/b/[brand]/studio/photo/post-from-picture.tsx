@@ -3,11 +3,14 @@
 import { Button, Field, InlineAlert, Select } from "@mos/ui";
 import Link from "next/link";
 import { PenLine } from "lucide-react";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 
 import { ChannelLogo } from "@/components/channel-logo";
 import { PromptBox } from "@/components/prompt-box";
+import { ownFields } from "@/lib/form-fields";
 import { POST_PLACES } from "@/lib/photo-shoot";
+import { pressedEarly } from "@/lib/pressed-early";
+import { NOT_REACHED, staleMessage } from "@/lib/recovery";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import type { PostResult } from "./actions";
@@ -49,11 +52,14 @@ export function PostFromPicture({
   const hydrated = useHydrated();
   const [done, setDone] = useState<PostResult | null>(null);
   const id = `post-${versionId}`;
+  // The form opens only from a button, so the page is ready by then; it still names an action
+  // so that no press can turn into a plain GET with the words in the address.
+  const [early, earlyAction] = useActionState(pressedEarly, null);
 
   if (done?.ok) {
     return (
       <InlineAlert tone="success" title="Post planned">
-        Your AI team writes the caption once someone else approves the plan. Nothing goes out before you approve the
+        Your AI team writes the caption once the plan is approved. Nothing goes out before you approve the
         words too.{" "}
         {done.briefId ? (
           <Link className="text-accent hover:underline" href={`${studioBase}/briefs/${done.briefId}`}>
@@ -87,9 +93,10 @@ export function PostFromPicture({
     <form
       className="flex flex-col gap-3 border-t border-border pt-3"
       data-testid="post-from-picture"
+      action={earlyAction}
       onSubmit={(e) => {
         e.preventDefault();
-        const data = new FormData(e.currentTarget);
+        const data = ownFields(new FormData(e.currentTarget));
         setBusy(true);
         void plan({
           versionId,
@@ -99,6 +106,10 @@ export function PostFromPicture({
           objectiveId: String(data.get("goal") ?? ""),
         })
           .then(setDone)
+          .catch((error: unknown) => {
+            // A page left open across an app update reloads into the new one; anything else is said.
+            setDone({ ok: false, error: staleMessage(error) ?? NOT_REACHED });
+          })
           .finally(() => setBusy(false));
       }}
     >
@@ -136,6 +147,7 @@ export function PostFromPicture({
           ))}
         </Select>
       </Field>
+      {early && !done ? <InlineAlert tone="warning" title={early} /> : null}
       {done && !done.ok ? (
         <InlineAlert tone="warning" title="The post was not planned">
           {done.error}

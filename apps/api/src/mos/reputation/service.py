@@ -242,6 +242,9 @@ async def listed(
         q = q.where(Review.status == status)
     if flag is not None:
         q = q.where(Review.flags.any(flag))  # type: ignore[arg-type]
+        if flag == "needs_reply":
+            # A review set aside needs nothing: it leaves the "waiting for a reply" list.
+            q = q.where(Review.status != "dismissed")
     if channel is not None:
         q = q.where(Review.channel == channel)
     return list(

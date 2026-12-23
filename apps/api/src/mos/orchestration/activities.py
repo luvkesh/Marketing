@@ -24,6 +24,7 @@ from mos.audit import service as audit
 from mos.community import replies
 from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
+from mos.competitors import service as competitor_watch
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
 from mos.connectors.search_console import PAGES as SEARCH_PAGES
@@ -1277,6 +1278,10 @@ class CaptureActivities:
             raise ApplicationError(err.detail or err.code, type=err.code) from None
         except ProblemError as problem:
             raise as_application_error(problem) from None
+        # A competitor page waiting for this capture is finished now, read or failed.
+        await competitor_watch.settle_capture(
+            self.maker, self.store, request.org_id, request.capture_id
+        )
         return WebCaptureReport(
             capture_id=request.capture_id,
             status=done.status,
@@ -1289,6 +1294,9 @@ class CaptureActivities:
         self, request: WebCaptureRequest, reason: str, detail: str | None
     ) -> WebCaptureReport:
         done = await captures.fail(self.maker, request.org_id, request.capture_id, reason, detail)
+        await competitor_watch.settle_capture(
+            self.maker, self.store, request.org_id, request.capture_id
+        )
         return WebCaptureReport(
             capture_id=request.capture_id, status=done.status, reason=done.reason
         )

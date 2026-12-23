@@ -89,10 +89,13 @@
   font-weight: 650;
   letter-spacing: -0.015em;
   line-height: 1.25;
+  /* A long name with no spaces breaks inside the tile instead of widening the page. */
+  overflow-wrap: anywhere;
 }
 .camp-meta {
   font-size: 0.8125rem;
   color: var(--mos-text-muted);
+  overflow-wrap: anywhere;
 }
 .camp-body {
   grid-column: 2;

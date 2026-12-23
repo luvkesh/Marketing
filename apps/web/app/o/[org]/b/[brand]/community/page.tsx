@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
 import Link from "next/link";
 
@@ -9,7 +11,6 @@ import { api, data } from "@/lib/api";
 import { GLOSSARY } from "@/lib/glossary";
 import {
   CATEGORY_LABEL,
-  COMMUNITY_ROLES,
   FILTERS,
   OPEN_TRIAGE,
   WHATSAPP_MAX_REPLY,
@@ -27,6 +28,8 @@ import {
   triageText,
 } from "@/lib/community";
 import { inZone } from "@/lib/publishing";
+import { zoneLabel } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { askForTriage, decideComment, replyToComment, setSalesAssistant } from "./actions";
 
@@ -64,8 +67,8 @@ export default async function Community({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant/answers", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = COMMUNITY_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canDecide = can(rights, "actions.execute");
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
   const adaptationOf = new Map(publications.map((p) => [p.id, p.adaptation_id]));
   const answers = repliesByComment(replies);
@@ -80,7 +83,7 @@ export default async function Community({
     <>
       <PageHeader
         title="Comments & messages"
-        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn the WhatsApp sales assistant on. Times are in ${zone}.`}
+        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn the WhatsApp sales assistant on. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How comments are sorted" openLabel="Hide how comments are sorted" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">
@@ -256,15 +259,18 @@ function CommentItem({
           </span>
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        <p className="whitespace-pre-wrap">{c.text}</p>
+        <p className="whitespace-pre-wrap wrap-anywhere">{c.text}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
           {category ? <span>Category: {category}</span> : <span>Not categorized yet</span>}
           {c.escalated_because ? <span data-testid="escalated-because">Why a person: {escalationReason(c.escalated_because)}</span> : null}
           {window !== null ? (
             c.contact_id ? (
-              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/contacts/${c.contact_id}`}>
-                WhatsApp message: the contact
-              </Link>
+              <span>
+                WhatsApp message ·{" "}
+                <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/contacts/${c.contact_id}`}>
+                  Open {c.author_name}&apos;s contact
+                </Link>
+              </span>
             ) : (
               <span>WhatsApp message</span>
             )
@@ -304,7 +310,7 @@ function CommentItem({
                       </a>
                     ) : null}
                   </span>
-                  <span className="whitespace-pre-wrap">{r.text}</span>
+                  <span className="whitespace-pre-wrap wrap-anywhere">{r.text}</span>
                   {r.reason ? <span className="text-fg-muted">{r.reason}</span> : null}
                 </li>
               );
@@ -320,7 +326,7 @@ function CommentItem({
           </p>
         ) : null}
         {canReply ? (
-          <ActionForm action={replyToComment.bind(null, org, brand, c.id)} submitLabel="Send reply" resetOnSuccess>
+          <ActionForm action={replyToComment.bind(null, org, brand, c.id, randomUUID())} submitLabel="Send reply" resetOnSuccess>
             <Field
               id={`reply-${c.id}`}
               label="Reply"
@@ -352,7 +358,7 @@ function CommentItem({
             {c.status !== "handled" ? (
               <ActionForm action={decide("handled")} submitLabel="Mark handled" className="flex flex-wrap items-end gap-2">
                 <Field id={`category-${c.id}`} label="Category">
-                  <Select id={`category-${c.id}`} name="category" defaultValue={c.category ?? ""}>
+                  <Select id={`category-${c.id}`} name="category" defaultValue="">
                     <option value="">Leave as it is</option>
                     {Object.entries(CATEGORY_LABEL).map(([value, label]) => (
                       <option key={value} value={value}>

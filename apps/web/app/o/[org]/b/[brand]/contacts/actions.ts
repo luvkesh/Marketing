@@ -4,9 +4,17 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
-import { apiFilter, filterOf, retagLine, tagsOf } from "@/lib/contacts";
-import { type FormState, optional, problemState, text } from "@/lib/form";
+import { type DecodedCsv, readCsvFile } from "@/lib/csv-file";
+import { apiFilter, consentLine, filterOf, longTag, repeatedLine, retagLine, tagsOf } from "@/lib/contacts";
+import { type FieldLabels, type FormState, optional, problemState, text } from "@/lib/form";
 import { defaultCallingCode } from "@/lib/preferences-server";
+
+/** The forms' own labels for the API's field names, so a refusal names what the person sees. */
+const ADD_LABELS: FieldLabels = { tags: "Tags", name: "Name", email: "Email", phone: "Phone", evidence: "How we know", notice_version: "Notice they saw" };
+const IMPORT_LABELS: FieldLabels = { tags: "Tags for everyone", notice_version: "Notice they saw", csv: "File" };
+const CONSENT_LABELS: FieldLabels = { evidence: "How we know", notice_version: "Notice they saw" };
+const SUPPRESS_LABELS: FieldLabels = { address: "Address", note: "Why" };
+const RETAG_LABELS: FieldLabels = { add: "Tag names", remove: "Tag names", contact_ids: "Ticked contacts" };
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/contacts`;
 const realm = (form: FormData): "live" | "demo" => (form.get("demo") === "on" ? "demo" : "live");
@@ -22,6 +30,9 @@ export async function addContact(org: string, brand: string, _prev: FormState, f
   if (agreed && (!evidence || !notice)) {
     return { error: "Say how they agreed to email and which notice they saw, or leave the opt-in unticked." };
   }
+  const tags = tagsOf(text(form, "tags"));
+  const tooLong = longTag(tags);
+  if (tooLong) return { error: tooLong };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -29,7 +40,7 @@ export async function addContact(org: string, brand: string, _prev: FormState, f
       email: optional(form, "email"),
       phone: optional(form, "phone"),
       name: optional(form, "name"),
-      tags: tagsOf(text(form, "tags")),
+      tags,
       data_realm: realm(form),
       default_calling_code: await defaultCallingCode(client, org),
       consent: agreed
@@ -37,7 +48,7 @@ export async function addContact(org: string, brand: string, _prev: FormState, f
         : [],
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, ADD_LABELS);
   revalidatePath(root(org, brand));
   redirect(`${root(org, brand)}/${result.data.id}`);
 }
@@ -45,24 +56,31 @@ export async function addContact(org: string, brand: string, _prev: FormState, f
 /** A CSV file's contacts; the counts say what happened to every row. */
 export async function importContacts(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const file = form.get("file");
-  const csv = file instanceof File && file.size > 0 ? await file.text() : text(form, "csv");
+  const read: DecodedCsv | { error: string } = file instanceof File && file.size > 0 ? await readCsvFile(file) : { text: text(form, "csv") };
+  if ("error" in read) return { error: read.error };
+  const csv = read.text;
   if (!csv) return { error: "Choose a CSV file." };
+  const tags = tagsOf(text(form, "tags"));
+  const tooLong = longTag(tags);
+  if (tooLong) return { error: tooLong };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/import", {
     params: { path: { org_id: org, brand_id: brand } },
     body: {
       csv,
-      tags: tagsOf(text(form, "tags")),
+      tags,
       notice_version: optional(form, "notice_version"),
       data_realm: realm(form),
       default_calling_code: await defaultCallingCode(client, org),
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, IMPORT_LABELS);
   revalidatePath(root(org, brand));
   const r = result.data;
   const details = [
+    ...(read.note ? [read.note] : []),
     `${r.created} added, ${r.updated} updated, ${r.unchanged} unchanged.`,
+    ...repeatedLine(r),
     ...(r.without_evidence ? [`${r.without_evidence} rows had an opt-in without evidence or a notice: not reachable.`] : []),
     ...(r.suppressed ? [`${r.suppressed} rows are on the do-not-contact list and stay there.`] : []),
     ...(r.ignored_columns.length ? [`Columns not read: ${r.ignored_columns.join(", ")}.`] : []),
@@ -79,7 +97,7 @@ export async function suppressAddress(org: string, brand: string, _prev: FormSta
     params: { path: { org_id: org, brand_id: brand } },
     body: { channel, address: text(form, "address"), note: text(form, "note"), default_calling_code: await defaultCallingCode(client, org) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, SUPPRESS_LABELS);
   revalidatePath(root(org, brand));
   return { ok: result.data.added ? "Added. Nothing will be sent to it again." : "It was on the list already." };
 }
@@ -128,9 +146,9 @@ export async function recordConsent(
       notice_version: optional(form, "notice_version"),
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, CONSENT_LABELS);
   revalidatePath(`${root(org, brand)}/${contact}`);
-  return { ok: status === "opted_out" ? "Recorded that they asked to stop. The address is on the do-not-contact list." : "Recorded that they agreed." };
+  return { ok: consentLine(status, result.data.channels[channel]) };
 }
 
 /**
@@ -144,6 +162,8 @@ export async function retagContacts(org: string, brand: string, _prev: FormState
   const add = [...tagsOf(text(form, "add")), ...(removing ? [] : named)];
   const remove = [...tagsOf(text(form, "remove")), ...(removing ? named : [])];
   if (!add.length && !remove.length) return { error: "Type a tag name first." };
+  const tooLong = longTag([...add, ...remove]);
+  if (tooLong) return { error: tooLong };
   const everyone = text(form, "scope") === "all";
   const ids = form.getAll("ids").filter((v): v is string => typeof v === "string" && v.length > 0);
   if (!everyone && !ids.length) return { error: "Tick the contacts to change, or choose everyone who matches." };
@@ -155,7 +175,7 @@ export async function retagContacts(org: string, brand: string, _prev: FormState
     params: { path: { org_id: org, brand_id: brand } },
     body: everyone ? { matching: filter, add, remove } : { contact_ids: ids, add, remove },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(result.error, undefined, RETAG_LABELS);
   revalidatePath(root(org, brand));
   return { ok: retagLine(result.data) };
 }

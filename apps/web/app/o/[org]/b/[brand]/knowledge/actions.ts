@@ -47,6 +47,14 @@ export async function completeUpload(org: string, brand: string, documentId: str
   return result.error ? (problemState(result.error).error ?? "Could not finish the upload.") : null;
 }
 
+/** The file never reached storage: the document waiting for it ends and leaves the list. Best effort. */
+export async function cancelUpload(org: string, brand: string, documentId: string): Promise<void> {
+  const client = await api(root(org, brand));
+  await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents/{document_id}/cancel", {
+    params: { path: { org_id: org, brand_id: brand, document_id: documentId } },
+  });
+}
+
 export async function documentStatus(org: string, brand: string, documentId: string): Promise<string> {
   const client = await api(root(org, brand));
   const result = await client.GET(

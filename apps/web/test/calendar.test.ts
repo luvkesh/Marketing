@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import {
   actorLabel,
   addDays,
@@ -36,7 +37,7 @@ const entry = (over: Partial<Entry>): Entry =>
 describe("calendar", () => {
   it("is in the navigation for every role, after Campaigns", () => {
     for (const role of ["owner", "viewer"]) {
-      const segments = visibleNav(role).map((n) => n.segment);
+      const segments = visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment);
       expect(segments.indexOf("calendar")).toBe(segments.indexOf("campaigns") + 1);
     }
   });
@@ -96,7 +97,7 @@ describe("calendar", () => {
     ]);
     expect(when(entry({}))).toBe("Tue, 5 Jan 2027, 10:00 (Kolkata time)");
     expect(placement({ channel: "youtube", format: "short" })).toBe("YouTube short");
-    expect(placement({ channel: "email", format: "campaign_email" })).toBe("Email campaign email");
+    expect(placement({ channel: "email", format: "campaign_email" })).toBe("Campaign email");
   });
 
   it("places campaigns on the timeline", () => {
@@ -178,6 +179,11 @@ describe("calendar", () => {
     expect(actorLabel(rev({}))).toBe("a person");
     expect(actorLabel(rev({ proposal_id: "p" }))).toBe("a person, accepting the AI's suggestion");
     expect(actorLabel(rev({ actor_type: "agent", proposal_id: "p" }))).toBe("the AI, on its own");
+    // With the team list, the person is named.
+    const named = (id: string) => (id === "u1" ? "Asha Rao" : undefined);
+    expect(actorLabel(rev({ user_id: "u1" }), named)).toBe("Asha Rao");
+    expect(actorLabel(rev({ user_id: "u1", proposal_id: "p" }), named)).toBe("Asha Rao, accepting the AI's suggestion");
+    expect(actorLabel(rev({ user_id: "u2" }), named)).toBe("a person");
   });
 
   it("gives each channel a colour, fits a day into its cell and moves an entry to another day", () => {

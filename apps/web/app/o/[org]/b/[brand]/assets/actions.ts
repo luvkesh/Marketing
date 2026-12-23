@@ -7,9 +7,12 @@ import {
   ASPECT_RATIOS,
   type ImageType,
   LICENCE_BASES,
+  MAX_VARIATION,
+  refusalWords,
   VIDEO_RATIOS,
   VIDEO_RESOLUTIONS,
   VIDEO_SECONDS,
+  licenceMissing,
 } from "@/lib/assets";
 import { type FormState, csv, optional, problemState, text } from "@/lib/form";
 
@@ -70,15 +73,37 @@ export async function assetVersionStatus(org: string, brand: string, versionId: 
   return result.data?.status ?? "unknown";
 }
 
+/** Why the checks refused the version, in words; null when it was not refused or no reason is known. */
+export async function assetVersionRefusal(org: string, brand: string, versionId: string): Promise<string | null> {
+  const client = await api(root(org, brand));
+  const result = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}", {
+    params: { path: { ...path(org, brand), version_id: versionId } },
+  });
+  return result.data?.status === "rejected" ? refusalWords(result.data.status_reason) : null;
+}
+
+/**
+ * The file never reached storage: the version waiting for it ends, and a new asset with
+ * nothing else in it leaves the library, so no empty card stays. Best effort: a failure
+ * here changes nothing the person sees (the next upload ends it).
+ */
+export async function cancelAssetUpload(org: string, brand: string, versionId: string): Promise<void> {
+  const client = await api(root(org, brand));
+  await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/cancel", {
+    params: { path: { ...path(org, brand), version_id: versionId } },
+  });
+}
+
 export async function refreshAssets(org: string, brand: string): Promise<void> {
   revalidatePath(root(org, brand), "layout");
 }
 
 export async function generateImage(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const ratio = text(form, "aspect_ratio");
-  const seed = Number.parseInt(text(form, "seed") || "0", 10);
-  if (!(ASPECT_RATIOS as readonly string[]).includes(ratio)) return { error: "Choose an aspect ratio." };
-  if (!Number.isInteger(seed) || seed < 0) return { error: "The seed is a whole number, 0 or more." };
+  const seed = Number(text(form, "seed") || "0");
+  if (!(ASPECT_RATIOS as readonly string[]).includes(ratio)) return { error: "Choose a shape." };
+  if (!Number.isInteger(seed) || seed < 0) return { error: "The variation is a whole number, 0 or more." };
+  if (seed > MAX_VARIATION) return { error: `The variation is too large: use a number from 0 to ${MAX_VARIATION.toLocaleString("en-IN")}.` };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/generations", {
     params: { path: path(org, brand) },
@@ -141,6 +166,8 @@ export async function recordLicence(
 ): Promise<FormState> {
   const basis = text(form, "basis");
   if (!(LICENCE_BASES as readonly string[]).includes(basis)) return { error: "Choose how you have the right to use it." };
+  const missing = licenceMissing(basis, optional(form, "licensor"), optional(form, "terms"));
+  if (missing) return { error: missing };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", {
     params: { path: { ...path(org, brand), asset_id: asset } },

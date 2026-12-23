@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+
+import { SITE_NAME } from "@/lib/site";
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -9,14 +12,17 @@ import { api, data } from "@/lib/api";
 import { inZone } from "@/lib/publishing";
 import {
   FILTERS,
-  REVIEW_ROLES,
   channelLabel,
   flagLabel,
+  MAX_REPLY,
   maxReply,
+  shownFlags,
   reviewReplyStatus,
   reviewStatus,
   stars,
 } from "@/lib/reviews";
+import { zoneLabel } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideReview, replyToReview } from "./actions";
 
@@ -48,8 +54,8 @@ export default async function Reviews({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/numbers", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/review-replies", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = REVIEW_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const byReview = new Map<string, Reply[]>();
   for (const r of [...replies].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
@@ -59,20 +65,23 @@ export default async function Reviews({
     <>
       <PageHeader
         title="Reviews"
-        description={`What customers say about you on Google, Google Play and the App Store, and your replies. Times are in ${zone}.`}
+        description={`What customers say about you on Google, Google Play and the App Store, and your replies. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How reviews arrive and are sorted" openLabel="Hide how reviews are sorted" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">
           Reviews arrive each time a connected listing or app syncs. Google Play shares only the last 7 days of reviews,
           so older ones appear only if they were read before. A review of 1 or 2 stars, or one that complains, is marked
-          Complaint; one about legal, press, safety or refund topics needs a person. Replies to 4 and 5 star reviews may go
-          out without approval if your AI permissions allow it; replies to complaints always wait for approval.
+          Complaint; one about legal, press, safety or refund topics needs a person. Replies are written by people and go out
+          as the person who wrote them, once your rules allow it: no one else approves them first unless one of your rules
+          asks for that.
         </p>
       </Disclosure>
       <Card className="mb-4" data-testid="review-numbers">
         <h2 className="mb-2 font-medium">Last 28 days</h2>
         {numbers.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">No reviews read yet: connect a listing or app under Connected accounts.</p>
+          <p className="text-[13px] text-fg-muted">
+            No reviews read yet: {SITE_NAME} is still finishing its links with Google listings and app stores.
+          </p>
         ) : (
           <ul className="flex flex-col gap-2 text-[13px]">
             {numbers.map((n) => (
@@ -112,8 +121,9 @@ export default async function Reviews({
             <EmptyState title="No reviews here">No reviews of this kind right now.</EmptyState>
           ) : (
             <EmptyState title="No reviews yet">
-              Connect your Google business listing, Google Play app or App Store app under Connected accounts. Reviews
-              arrive with its next sync.
+              Reviews of your Google business listing, Google Play app and App Store app will arrive here.{" "}
+              {SITE_NAME} is still finishing its links with them; once one is open, you connect it under Connected
+              accounts.
             </EmptyState>
           )}
         </Card>
@@ -180,7 +190,7 @@ function ReviewItem({
           <span className="text-fg-muted">
             on {channelLabel(r.channel)} · {inZone(r.reviewed_at, zone)}
           </span>
-          {r.flags.map((f) => {
+          {shownFlags(r.flags, r.status).map((f) => {
             const l = flagLabel(f);
             return (
               <Badge key={f} tone={l.tone}>
@@ -190,9 +200,9 @@ function ReviewItem({
           })}
           {r.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        {r.text ? <p className="whitespace-pre-wrap">{r.text}</p> : <p className="text-fg-muted">Rating only, no text.</p>}
+        {r.text ? <p className="whitespace-pre-wrap wrap-anywhere">{r.text}</p> : <p className="text-fg-muted">Rating only, no text.</p>}
         {r.reply_text ? (
-          <p className="border-l-2 border-border pl-3 text-[13px]">
+          <p className="whitespace-pre-wrap wrap-anywhere border-l-2 border-border pl-3 text-[13px]">
             <span className="text-fg-muted">Your reply on the platform: </span>
             {r.reply_text}
           </p>
@@ -207,7 +217,7 @@ function ReviewItem({
                     <Badge tone={s.tone}>{s.label}</Badge>
                     <span className="text-fg-muted">{inZone(p.verified_at ?? p.created_at, zone)}</span>
                   </span>
-                  <span className="whitespace-pre-wrap">{p.text}</span>
+                  <span className="whitespace-pre-wrap wrap-anywhere">{p.text}</span>
                   {p.reason ? <span className="text-fg-muted">{p.reason}</span> : null}
                 </li>
               );
@@ -216,24 +226,24 @@ function ReviewItem({
         ) : null}
         {canAct && !pending ? (
           <Disclosure label={r.reply_text ? "Change your reply" : "Write a reply"} openLabel="Hide the reply" keepMounted>
-            <ActionForm action={replyToReview.bind(null, org, brand, r.id)} submitLabel="Send reply" resetOnSuccess className="mt-2 flex flex-col gap-4">
+            <ActionForm action={replyToReview.bind(null, org, brand, r.id, randomUUID())} submitLabel="Send reply" resetOnSuccess className="mt-2 flex flex-col gap-4">
               <Field
                 id={`reply-${r.id}`}
                 label={r.reply_text ? "Change your reply" : "Reply"}
                 hint={
                   r.flags.includes("complaint")
-                    ? "A reply to a complaint always waits for approval. Check what you promise."
+                    ? "Goes out as you, once your rules allow it, with no one else approving it first. Check what you promise."
                     : limit
                       ? `Sent as you once your rules allow it (Google Play allows at most ${limit} characters).`
                       : "Sent as you, once your rules allow it."
                 }
               >
-                <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit} required />
+                <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit ?? MAX_REPLY} required />
               </Field>
             </ActionForm>
           </Disclosure>
         ) : null}
-        {canAct ? (
+        {canAct && (r.status === "new" || r.status === "dismissed") ? (
           <div className="flex flex-wrap gap-2 border-t border-border pt-2">
             {r.status === "new" ? (
               <ActionForm action={decideReview.bind(null, org, brand, r.id, "dismissed")} submitLabel="Set aside" variant="secondary" />

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, csv, optional, problemState, text } from "@/lib/form";
+import { instagramHandleOf } from "@/lib/onboarding";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/competitors`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
@@ -134,9 +135,14 @@ export async function addCompetitor(
     params: { path: path(org, brand) },
     body: { name, domains, social_handles: {}, notes: null },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return result.response.status === 409 ? { error: sameName(name) } : problemState(result.error);
   revalidatePath(root(org, brand));
   return { ok: "Competitor added." };
+}
+
+/** A competitor's name is used once per brand (the API's 409). */
+function sameName(name: string): string {
+  return `You already watch a competitor called ${name}.`;
 }
 
 /** Changes a competitor's name and websites (its watches stay). */
@@ -150,12 +156,22 @@ export async function changeCompetitor(
 ): Promise<FormState> {
   const typed = competitorFrom(form);
   if ("error" in typed) return typed;
+  // The Instagram username and notes are changed here too when the form has them; other handles are kept.
+  const social_handles = { ...keep.social_handles };
+  if (form.has("instagram")) {
+    const raw = text(form, "instagram");
+    const handle = raw ? instagramHandleOf(raw) : null;
+    if (raw && !handle) return { error: "Write the Instagram username, such as @example." };
+    if (handle) social_handles.instagram = handle;
+    else delete social_handles.instagram;
+  }
+  const notes = form.has("notes") ? optional(form, "notes") : keep.notes;
   const client = await api(root(org, brand));
   const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors/{competitor_id}", {
     params: { path: { ...path(org, brand), competitor_id: competitor } },
-    body: { ...typed, ...keep },
+    body: { ...typed, social_handles, notes },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return result.response.status === 409 ? { error: sameName(typed.name) } : problemState(result.error);
   revalidatePath(root(org, brand));
   return { ok: "Saved." };
 }

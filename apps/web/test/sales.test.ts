@@ -102,3 +102,15 @@ describe("sales", () => {
     expect(coverageLine({ ...a, orders: 0 })).toBe("No orders in this period.");
   });
 });
+
+describe("orderRef", () => {
+  it("names a payment link's order by its link and payment, and keeps other ids", async () => {
+    const { orderRef } = await import("../lib/sales");
+    expect(orderRef("paylink:W9BYK64C:111122223338", "paylink")).toBe("Link W9BYK64C, payment 111122223338");
+    expect(orderRef("A-100", "api")).toBe("A-100");
+  });
+  it("names WhatsApp as people write it", async () => {
+    const { sourceLabel } = await import("../lib/sales");
+    expect(sourceLabel("whatsapp")).toBe("WhatsApp");
+  });
+});

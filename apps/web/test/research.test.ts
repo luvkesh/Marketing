@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import { visibleNav } from "@/lib/nav";
 import {
   bestAllowed,
@@ -9,6 +10,7 @@ import {
   day,
   type Finding,
   percent,
+  recordedBy,
   relevanceValue,
   retrievedAt,
   snapshotHref,
@@ -52,9 +54,18 @@ const finding = (id: string, topic: string, relevance: string, created_at: strin
 });
 
 describe("research", () => {
+  it("names who recorded a finding: you, a name, or a person (no team implied)", () => {
+    const names = { u2: "Asha" };
+    expect(recordedBy({ created_by_type: "agent", created_by_id: null }, "u1", names)).toBe("the AI researcher");
+    expect(recordedBy({ created_by_type: "user", created_by_id: "u1" }, "u1", names)).toBe("you");
+    expect(recordedBy({ created_by_type: "user", created_by_id: "u2" }, "u1", names)).toBe("Asha");
+    expect(recordedBy({ created_by_type: "user", created_by_id: "u3" }, "u1", names)).toBe("a person");
+    expect(recordedBy({ created_by_type: "user" }, "u1", {})).toBe("a person");
+  });
+
   it("is in the navigation for every role", () => {
     for (const role of ["owner", "admin", "marketer", "approver", "analyst", "viewer"]) {
-      expect(visibleNav(role).map((n) => n.segment)).toContain("research");
+      expect(visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment)).toContain("research");
     }
   });
 

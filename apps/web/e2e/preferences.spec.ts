@@ -75,3 +75,18 @@ test("preferences: theme, language and the organization's currency", async ({ br
   await expect(page.getByRole("heading", { name: "Preferences", exact: true })).toBeVisible();
   await expect(html).toHaveAttribute("lang", "en-IN");
 });
+
+test("preferences: a person gives their name and the team sees it instead of only the email", async ({ browser }) => {
+  const email = `named-${Date.now()}@example.test`;
+  const page = await onboard(browser, email, "Named Co", "Main");
+  await openPage(page, "Preferences");
+  const card = page.getByRole("region", { name: "Your name" });
+  await card.getByLabel("Name").fill("Priya Sharma");
+  await card.getByRole("button", { name: "Save" }).click();
+  await expect(card.getByText("Saved. Your teammates now see you as Priya Sharma.")).toBeVisible();
+
+  await openPage(page, "Team");
+  const members = page.getByRole("region", { name: "Members" });
+  await expect(members.getByText("Priya Sharma")).toBeVisible();
+  await expect(members.getByText(email)).toBeVisible();
+});

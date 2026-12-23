@@ -65,6 +65,19 @@ export function platformLabel(platform: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/**
+ * A measurement source by name and platform: "Paid social (Simulated Meta Ads)". Sources
+ * made before 2026-12-22 were stored as "Paid social (simulated_meta_ads)"; the key is
+ * dropped from those so neither shows it.
+ */
+export function sourceName(source: { name: string; connector?: string | null }): string {
+  const { connector } = source;
+  if (!connector) return source.name;
+  const bare = source.name.endsWith(` (${connector})`) ? source.name.slice(0, -(connector.length + 3)) : source.name;
+  const platform = platformLabel(connector);
+  return bare === platform || bare.endsWith(`(${platform})`) ? bare : `${bare} (${platform})`;
+}
+
 /** What connecting a platform brings, in one short line for its connect tile. */
 const BRINGS: Record<string, string> = {
   instagram: "Your account's reach, read every few hours.",
@@ -122,6 +135,15 @@ export function directlyConnectable<
   T extends { connectable: boolean; sign_in: string | null; web_vitals?: boolean; token_sign_in?: unknown },
 >(connectors: T[]): T[] {
   return connectors.filter((c) => c.connectable && c.sign_in === null && !c.web_vitals && !c.token_sign_in);
+}
+
+/** The Account ID hint for the platform picked in "Connect an account by its ID". */
+export function accountIdHint(c: { platform: string; simulated?: boolean }): string {
+  if (c.platform === "amazon_ses") {
+    return "Write it as region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing.";
+  }
+  if (c.simulated) return "Any short name you like, for example practice-1. It makes demo numbers only.";
+  return "The platform's own ID for the page or account.";
 }
 
 /** Platforms a person connects by pasting a token from the platform's own settings. */
@@ -188,6 +210,11 @@ export function syncSummary(
     if (!run.created) return "Already synced: the platform returned exactly the same comments as last time.";
     return `Synced: read ${plural(run.comments_new ?? 0, "new comment", "new comments")} into Community.`;
   }
+  if (resource === "message_templates") {
+    // Templates and Meta's review are kept on the WhatsApp page, not as numbers.
+    if (!run.created) return "Already synced: WhatsApp returned the same templates and reviews as last time.";
+    return "Synced: read the templates and Meta's review from WhatsApp.";
+  }
   if (!run.created) return "Already synced: the platform returned exactly the same numbers as last time.";
   // Messages (WhatsApp) and reviews are kept in the Inbox, not as numbers: say how many came in.
   const kept: string[] = [];
@@ -202,4 +229,105 @@ export function syncSummary(
   if (run.unchanged > 0) parts.push(`${plural(run.unchanged, "number was", "numbers were")} unchanged`);
   const text = parts.join("; ");
   return `Synced: ${text}.`;
+}
+
+/** What a platform's channel key means, for people ("organic_search" → "Google search"). */
+const CHANNEL_NAMES: Record<string, string> = {
+  simulated: "Practice social account",
+  organic_search: "Google search",
+  meta_ads: "Meta ads",
+  google_ads: "Google Ads",
+  google_business: "Google Business Profile",
+  google_play: "Google Play",
+  app_store: "App Store",
+  crm: "CRM",
+  whatsapp: "WhatsApp",
+  website: "Website",
+  email: "Email",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  linkedin: "LinkedIn",
+  x: "X",
+  youtube: "YouTube",
+  mastodon: "Mastodon",
+  bluesky: "Bluesky",
+  telegram: "Telegram",
+  viber: "Viber",
+  line: "LINE",
+  discord: "Discord",
+  reddit: "Reddit",
+};
+
+export function channelName(channel: string): string {
+  const named = CHANNEL_NAMES[channel];
+  if (named) return named;
+  const words = channel.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** What each kind of data a sync reads is called (connector `sync_resources`). */
+const RESOURCE_NAMES: Record<string, string> = {
+  daily_metrics: "Daily numbers",
+  daily_account: "Daily account numbers",
+  daily_search: "Daily search numbers",
+  daily_traffic: "Daily visits",
+  daily_page: "Daily page numbers",
+  page_search: "Search numbers by page",
+  page_traffic: "Visits by page",
+  search_queries: "Search terms",
+  search_query_pages: "Search terms by page",
+  trending_audio: "Trending audio",
+  field_vitals: "Page speed (Core Web Vitals)",
+  post_metrics: "Post numbers",
+  post_comments: "Comments",
+  reply_metrics: "Reply numbers",
+  reviews: "Reviews",
+  message_templates: "Templates and Meta's review",
+  messages: "Message statuses",
+  email_events: "Email deliveries and bounces",
+  campaign_spend: "Campaign spend",
+};
+
+export function resourceName(resource: string): string {
+  const named = RESOURCE_NAMES[resource];
+  if (named) return named;
+  const words = resource.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** One line on what a platform reads: its channel and, when it reads any, how many numbers. */
+export function readsLine(c: { channel: string; metrics: readonly string[] }): string {
+  const name = channelName(c.channel);
+  return c.metrics.length ? `${name} · ${plural(c.metrics.length, "kind of number", "kinds of numbers")}` : name;
+}
+
+/** What "Connect all" did: the accounts it connected and those that already were. */
+export function connectAllText(connected: readonly string[], already: readonly string[]): string {
+  const parts: string[] = [];
+  if (connected.length === 1) parts.push(`Connected ${connected[0]}.`);
+  else if (connected.length > 1) parts.push(`Connected ${connected.length} accounts: ${connected.join(", ")}.`);
+  if (already.length) parts.push(`${already.join(", ")} ${already.length === 1 ? "was" : "were"} already connected.`);
+  return parts.join(" ") || "Nothing to connect.";
+}
+
+/**
+ * What is wrong with a sync's dates, or null: a sync cannot end before it starts, and the
+ * platform has no numbers for days still to come (w1 #8). ISO dates compare as text.
+ */
+export function syncWindowError(start: string, end: string, today: string): string | null {
+  if (start && end && end < start) return "The end date is before the start date.";
+  if (start && start > today) return "The start date is still to come. Pick a day up to today.";
+  return null;
+}
+
+/** A label inside a sentence: "Your Bluesky handle" → "your Bluesky handle"; "API token" stays. */
+const midSentence = (label: string): string => (/^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label);
+
+/** What a token form says when the platform's fields do not look right, naming them by their labels. */
+export function fieldsInvalidMessage(labels: readonly string[], platform: string): string {
+  const named = labels.map(midSentence);
+  const list = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : (named[0] ?? "");
+  return named.length > 1
+    ? `Check ${list}: they do not look like what ${platform} shows. Copy them again from ${platform}'s settings.`
+    : `Check ${list}: it does not look like what ${platform} shows. Copy it again from ${platform}'s settings.`;
 }

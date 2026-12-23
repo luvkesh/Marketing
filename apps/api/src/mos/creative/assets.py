@@ -13,11 +13,23 @@ deleted from storage and records why. Every step is audited.
 
 import hashlib
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import (
+    ColumnElement,
+    Select,
+    Text,
+    and_,
+    cast,
+    exists,
+    func,
+    not_,
+    or_,
+    select,
+    text,
+)
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -30,6 +42,9 @@ from mos.core.storage import ObjectStore, PresignedUpload
 from mos.creative import audio_inspect, licences, video_inspect
 from mos.creative import inspect as images
 from mos.creative.models import AssetVersion, CreativeAsset
+from mos.creative.video_maker_models import VideoCut, VideoProject
+from mos.creative.video_models import OPEN_STATUSES as OPEN_JOBS
+from mos.creative.video_models import VideoJob
 from mos.knowledge.documents import UploadLimits
 
 # Kinds a person can upload now; video arrives with the media provider (backlog 4.2.4) and
@@ -112,6 +127,43 @@ async def current_versions(
     return {v.asset_id: v for v in rows}
 
 
+async def _filtered(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str,
+    kind: str | None,
+    q: str | None,
+    tag: str | None,
+    licence: licences.LicenceState | None,
+) -> Select[CreativeAsset]:
+    """The assets the filters keep. Empty assets (``_empty``) and the video maker's raw clips
+    are never listed."""
+    query = select(CreativeAsset).where(
+        CreativeAsset.brand_id == brand_id,
+        CreativeAsset.status == status,
+        not_(_empty()),
+        not_(_raw_clips()),
+    )
+    if kind is not None:
+        query = query.where(CreativeAsset.kind == kind)
+    if tag is not None:
+        query = query.where(CreativeAsset.tags.contains([tag.strip().lower().lstrip("#")]))
+    # The library shows tags as "#product": a search for "#product" finds the tag "product".
+    words = " ".join((q or "").split()).lower().lstrip("#").strip()
+    if words:
+        pattern = "%" + words.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        query = query.where(
+            or_(
+                func.lower(CreativeAsset.title).like(pattern, escape="\\"),
+                CreativeAsset.tags.contains([words]),
+            )
+        )
+    if licence is not None:
+        query = licences.where_state(query, licence, await licences.today(session, brand_id))
+    return query
+
+
 async def list_assets(
     session: AsyncSession,
     brand_id: UUID,
@@ -122,31 +174,72 @@ async def list_assets(
     tag: str | None = None,
     licence: licences.LicenceState | None = None,
     limit: int = 50,
+    offset: int = 0,
 ) -> list[CreativeAsset]:
     """Newest first. ``q`` matches the title or a tag, in any case; ``licence`` keeps assets
-    whose current licence is in that state today, in the brand's time zone."""
-    query = select(CreativeAsset).where(
-        CreativeAsset.brand_id == brand_id, CreativeAsset.status == status
+    whose current licence is in that state today, in the brand's time zone. ``offset``
+    skips that many, for the next page."""
+    query = await _filtered(
+        session, brand_id, status=status, kind=kind, q=q, tag=tag, licence=licence
     )
-    if kind is not None:
-        query = query.where(CreativeAsset.kind == kind)
-    if tag is not None:
-        query = query.where(CreativeAsset.tags.contains([tag.strip().lower()]))
-    if q:
-        words = " ".join(q.split()).lower()
-        pattern = "%" + words.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        query = query.where(
-            or_(
-                func.lower(CreativeAsset.title).like(pattern, escape="\\"),
-                CreativeAsset.tags.contains([words]),
-            )
-        )
-    if licence is not None:
-        query = licences.where_state(query, licence, await licences.today(session, brand_id))
     rows = await session.scalars(
-        query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc()).limit(limit)
+        query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc())
+        .offset(offset)
+        .limit(limit)
     )
     return list(rows)
+
+
+def _empty() -> ColumnElement[bool]:
+    """An asset with nothing in it and nothing on the way: every version was refused, was a
+    copy or never came, and no video is being made or cut for it. It is a ghost of an upload
+    or a cut that did not work, so no list shows it."""
+    return and_(
+        ~exists().where(
+            AssetVersion.asset_id == CreativeAsset.id,
+            AssetVersion.status.not_in(tuple(NOT_KEPT)),
+        ),
+        ~exists().where(VideoJob.asset_id == CreativeAsset.id, VideoJob.status.in_(OPEN_JOBS)),
+        ~exists().where(VideoCut.asset_id == CreativeAsset.id, VideoCut.status.in_(OPEN_CUTS)),
+    )
+
+
+def _raw_clips() -> ColumnElement[bool]:
+    """The video maker's raw clips, kept for cutting the sizes: part of a video, not a file
+    of their own."""
+    return exists().where(
+        VideoProject.brand_id == CreativeAsset.brand_id,
+        VideoProject.shots["_clips_asset"].astext == cast(CreativeAsset.id, Text),
+    )
+
+
+#: A video cut still being made.
+OPEN_CUTS: Final = ("queued", "cutting")
+
+
+async def has_content(session: AsyncSession, asset_id: UUID) -> bool:
+    """Whether the asset has a kept version or one on the way (see ``_empty``)."""
+    found = await session.scalar(
+        select(CreativeAsset.id).where(CreativeAsset.id == asset_id, not_(_empty()))
+    )
+    return found is not None
+
+
+async def count_assets(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str = "active",
+    kind: str | None = None,
+    q: str | None = None,
+    tag: str | None = None,
+    licence: licences.LicenceState | None = None,
+) -> int:
+    """How many assets :func:`list_assets` finds with the same filters, on every page."""
+    query = await _filtered(
+        session, brand_id, status=status, kind=kind, q=q, tag=tag, licence=licence
+    )
+    return int(await session.scalar(select(func.count()).select_from(query.subquery())) or 0)
 
 
 async def _new_version(
@@ -226,6 +319,7 @@ async def start_upload(
             {"allowed": list(UPLOADABLE)},
         )
     _check_file(limits, kind, content_type, size_bytes)
+    await _sweep_abandoned(session, ctx, store, limits, brand_id)
     actor_type, actor_id = actor(ctx)
     asset = CreativeAsset(
         organization_id=ctx.org_id,
@@ -260,6 +354,64 @@ async def start_upload(
         size_bytes=size_bytes,
     )
     return asset, version, upload
+
+
+#: Why a version that never got its file ended (the person's upload failed or stopped).
+CANCELLED: Final = "upload_cancelled"
+
+
+async def cancel_upload(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, brand_id: UUID, version_id: UUID
+) -> AssetVersion:
+    """The browser could not send the file (a dropped connection, storage refused it): the
+    version waiting for it ends, and a new asset with nothing else in it is archived, so
+    the library shows no empty card and a new try starts clean. Cancelling again is a no-op."""
+    version = await get_version(session, brand_id, version_id)
+    if version.status == "rejected" and version.status_reason == CANCELLED:
+        return version
+    if version.status != "awaiting_upload":
+        raise ProblemError(409, "invalid_state", f"version is {version.status}")
+    await _end_unsent(session, ctx, store, brand_id, version)
+    return version
+
+
+async def _end_unsent(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, brand_id: UUID, v: AssetVersion
+) -> None:
+    v.status, v.status_reason = "rejected", CANCELLED
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "asset_version.upload_cancelled",
+        "asset_version",
+        v.id,
+        {"brand_id": str(brand_id), "asset_id": str(v.asset_id)},
+    )
+    await _archive_if_empty(session, ctx, brand_id, v)
+    # Bytes that arrived after all are not kept: nothing checked them.
+    await store.delete(v.storage_key)
+
+
+async def _sweep_abandoned(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, limits: UploadLimits, brand_id: UUID
+) -> None:
+    """Uploads the browser never finished (the tab was closed) whose upload address has long
+    expired end as cancelled when the brand next uploads, so their empty cards go away."""
+    cutoff = datetime.now(UTC) - timedelta(seconds=2 * limits.url_ttl_seconds)
+    stale = await session.scalars(
+        select(AssetVersion)
+        .where(
+            AssetVersion.brand_id == brand_id,
+            AssetVersion.origin == "uploaded",
+            AssetVersion.status == "awaiting_upload",
+            AssetVersion.created_at < cutoff,
+        )
+        .limit(50)
+        .with_for_update(skip_locked=True)
+    )
+    for v in list(stale):
+        await _end_unsent(session, ctx, store, brand_id, v)
 
 
 async def start_version(
@@ -549,6 +701,12 @@ async def set_status(
         raise ProblemError(422, "validation_failed", "status is active or archived")
     if asset.status == status:
         return asset
+    if status == "active" and not await has_content(session, asset.id):
+        raise ProblemError(
+            409,
+            "asset_empty",
+            "This file has no picture or video in it, so there is nothing to restore.",
+        )
     asset.status = status
     await session.flush()
     action = "creative_asset.archived" if status == "archived" else "creative_asset.restored"

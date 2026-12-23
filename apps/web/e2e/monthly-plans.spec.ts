@@ -80,7 +80,7 @@ test("monthly plans: a person approves the planner's month or rejects an escalat
   await page.getByRole("link", { name: "Back to the calendar" }).click();
   await page.getByRole("region", { name: "Monthly plans" }).getByRole("link", { name: `Plan for ${escalated.month}` }).click();
   await expect(page.getByText("Needs a person: items break the rules", { exact: true })).toBeVisible();
-  await expect(page.getByText("1 of 2 items still break the calendar's rules after a retry")).toBeVisible();
+  await expect(page.getByText("1 of 2 items still breaks the calendar's rules after a retry")).toBeVisible();
   await expect(page.getByRole("article", { name: "Item: Monsoon letter" })).toContainText("Breaks the rules");
   await expect(page.getByRole("article", { name: "Item: Monsoon letter" })).toContainText("instagram takes post, carousel, reel, story");
   const again = page.getByRole("region", { name: "Decide" });

@@ -112,6 +112,9 @@ async def test_twins_repeat_and_move() -> None:
     first = await assistants.SimulatedAssistant("chatgpt", world, 0).ask(asked, "IN")
     again = await assistants.SimulatedAssistant("chatgpt", world, 0).ask(asked, "IN")
     assert first == again
+    assert "in India, people often pick" in first.text
+    elsewhere = await assistants.SimulatedAssistant("chatgpt", world, 0).ask(asked, "ZZ")
+    assert elsewhere.text.startswith(f"For “{asked}”, people often pick")
     seen = set()
     for n in range(8):
         got = await assistants.SimulatedAssistant("gemini", world, n).ask(asked, "IN")
@@ -151,7 +154,13 @@ async def test_questions_and_names(t: Team) -> None:
     assert saved["names"] == [start["names"][0], "Hill Side"]
     assert saved["domains"] == ["hillside.example"]
     assert saved["country"] == "IN"
-    for bad in ({"names": ["ab"]}, {"domains": ["not a domain"]}, {"country": "1N"}):
+    for bad in (
+        {"names": ["ab"]},
+        {"domains": ["not a domain"]},
+        {"country": "1N"},
+        {"country": "ZZ"},
+        {"country": "UK"},
+    ):
         r = await t.call("marketer", "PUT", "/ai-search/profile", bad)
         assert r.status_code == 422, bad
     assert (await t.call("viewer", "PUT", "/ai-search/profile", body)).status_code == 403
@@ -785,6 +794,15 @@ def test_what_to_fix_is_found_in_code() -> None:
     assert advising.advise(fine, pages, {}, names) == []
     (fix,) = advising.advise(fine, pages, issues, names)
     assert (fix.kind, fix.answer_ids, fix.missing) == ("fix_cited_page", ["a4"], [])
+    # One full stop between the problems and the next sentence, and one item for the page
+    # however many questions it answered to.
+    assert ".." not in fix.text
+    assert fix.text.endswith(
+        "open problems: The page has no description. Fix them so what they quote is right."
+    )
+    again = [*fine, _a(6, "gemini", True, cited=True, sources=own, q="q2", question="Goa trips")]
+    (one,) = advising.advise(again, pages, issues, names)
+    assert (one.kind, one.answer_ids) == ("fix_cited_page", ["a4", "a6"])
 
     # The question most assistants missed comes first.
     mixed = [*answers, _a(5, "chatgpt", False, q="q0", question="visa help for Europe trips")]

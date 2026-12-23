@@ -1,13 +1,14 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import type { components } from "@mos/api-client";
 
 import { api } from "@/lib/api";
+import { readLine } from "@/lib/conversations";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 
 type SourceIn = components["schemas"]["CommunitySourceIn"];
 
@@ -63,7 +64,11 @@ export async function readSource(
   if (result.error) return problemState(result.error);
   revalidatePath(path);
   const found = result.data;
-  return { ok: `Read: ${found.new} new thread${found.new === 1 ? "" : "s"}, ${found.known} seen before.` };
+  // Only threads about the brand's topics are listed, so say how many of them there are.
+  const listed = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads", {
+    params: { path: { org_id: org, brand_id: brand }, query: { source_id: source, status: "new", min_relevance: 1 } },
+  });
+  return { ok: readLine(found, listed.data ? listed.data.length : null) };
 }
 
 /** Dismiss a thread the brand has nothing to say in. */
@@ -132,17 +137,22 @@ export async function approveDraft(
   org: string,
   brand: string,
   draft: string,
+  pageKey: string,
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
+  // Made when the page was shown, so pressing again approves once.
+  const key = keyFor("approve", pageKey);
+  if (!key) return STALE_PAGE;
   const path = root(org, brand);
   const client = await api(path);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}/approve", {
     params: { path: { org_id: org, brand_id: brand, draft_id: draft } },
-    body: { idempotency_key: `approve-${randomUUID()}` },
+    body: { idempotency_key: key },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return sentProblem(result.error);
   revalidatePath(path);
+  if (replayed(result)) return { ok: ALREADY_SENT };
   return {
     ok:
       result.data.mode === "api"
@@ -167,7 +177,8 @@ export async function postReply(
   if (result.error) return problemState(result.error);
   revalidatePath(path);
   const status = result.data.status;
-  if (status === "posted") return { ok: "Posted, and read back from the thread." };
+  // A posted reply moves its thread from New to Answered: show it there, posted.
+  if (status === "posted") redirect(`${path}?threads=answered`);
   if (status === "awaiting_approval") return { ok: "Waiting for an approval in Approvals." };
   return { error: result.data.reason ?? `Not posted: ${status}.` };
 }
@@ -188,5 +199,5 @@ export async function recordPosted(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(path);
-  return { ok: "Recorded." };
+  redirect(`${path}?threads=answered`);
 }

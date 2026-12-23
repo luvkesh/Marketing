@@ -267,7 +267,7 @@ export default async function Setup({
           aria-live="polite"
         >
           <PollRefresh seconds={3} />
-          <div className="grid items-center gap-8 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_auto]">
             <ScanChecklist
               label="What your AI team is doing"
               items={[
@@ -315,7 +315,7 @@ export default async function Setup({
           pendingLabel="Starting…"
           bar={{ start: <SkipLink base={base} step="start" />, flat: true }}
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_auto]">
             <div className="flex min-w-0 flex-col gap-4">
               <label className="mos-hero-input flex items-center gap-3">
                 <Globe aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
@@ -358,7 +358,7 @@ export default async function Setup({
                 knows where you post; your posts are read only after you connect Instagram in the last step.
               </p>
             </div>
-            <div className="hidden md:block">
+            <div className="hidden md:block lg:hidden xl:block">
               <OrbitArt />
             </div>
           </div>
@@ -826,7 +826,7 @@ export default async function Setup({
         }
         stacked
       >
-        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_auto]">
           <ul className="flex flex-col divide-y divide-border">
             {setup.steps.map((s) => (
               <li key={s.key} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -846,7 +846,7 @@ export default async function Setup({
               </li>
             ))}
           </ul>
-          <div className="hidden md:block">
+          <div className="hidden md:block lg:hidden xl:block">
             <OrbitArt centre={left === 0 ? "party-popper" : "rocket"} />
           </div>
         </div>

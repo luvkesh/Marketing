@@ -427,6 +427,13 @@
   border-radius: 999px;
   color: var(--mos-text-muted);
 }
+/* A finger needs more than the 19px circle; the margin gives the room back, so the chip keeps its size. */
+@media (pointer: coarse) {
+  .mos-chip-remove {
+    margin-block: -0.3rem;
+    padding: 0.45rem;
+  }
+}
 .mos-chip-remove:hover {
   color: var(--mos-text);
   background: color-mix(in srgb, var(--mos-border) 70%, transparent);

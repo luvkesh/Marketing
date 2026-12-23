@@ -294,6 +294,9 @@ export default function CssLibrary() {
                 <option value="leads">More enquiries</option>
               </Select>
             </Field>
+            <Field id="lib-file" label="A file" hint='A file field (mos-file) shows a rounded "Choose file" button a finger can tap.'>
+              <Input id="lib-file" type="file" />
+            </Field>
             <Field id="lib-currency" label="Currency (CurrencyPicker)" hint="mos-currency-field, mos-currency-sign, mos-currency-code, mos-currency-name, mos-currency-chevron; the panel: mos-currency-panel, mos-currency-search, mos-currency-list, mos-currency-option, mos-currency-text, mos-currency-none.">
               <CurrencyPicker id="lib-currency" name="lib_currency" defaultValue="INR" describedBy="lib-currency-hint" />
             </Field>
@@ -339,6 +342,18 @@ export default function CssLibrary() {
                   { value: "auto", label: "System" },
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
+                ]}
+              />
+              <Segmented
+                name="lib-many"
+                legend="Segmented with many options: one line that scrolls sideways (mos-scroll-x), never two rows"
+                defaultValue="weekly"
+                options={[
+                  { value: "daily", label: "Every day" },
+                  { value: "weekly", label: "Every week" },
+                  { value: "before", label: "Before each event" },
+                  { value: "reveal", label: "A reveal, then explainers" },
+                  { value: "monthly", label: "Once a month" },
                 ]}
               />
             </FieldGroup>

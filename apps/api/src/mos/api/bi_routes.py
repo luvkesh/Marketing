@@ -4,7 +4,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api import crud
@@ -45,7 +45,7 @@ from mos.catalog import service as catalog
 from mos.catalog.models import AdAccountDetail, Competitor, Market, Product
 from mos.competitors import logos as competitor_logos
 from mos.core.config import get_settings
-from mos.core.db import tenant_session
+from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.creative import brand_card
 from mos.languages import service as languages
@@ -94,6 +94,10 @@ async def get_profile(s: Read, maker: Maker) -> Any:
         return await brand_svc.current_profile(session, s.brand_id)
 
 
+# Profile fields a save keeps when its body leaves them out (put_profile).
+_PROFILE_KEPT = frozenset({"brand_style", "website", "instagram"})
+
+
 @router.put("/profile", response_model=ProfileVersionOut, tags=["company"])
 async def put_profile(
     body: CompanyProfileContent,
@@ -101,13 +105,17 @@ async def put_profile(
     maker: Maker,
     expected_version: ExpectedVersion = None,
 ) -> Any:
-    """Saves a new version. A body without ``brand_style`` keeps the current brand style
-    (it is set on its own, with PUT /style)."""
+    """Saves a new version. Fields set elsewhere keep their current value when the body
+    leaves them out: ``brand_style`` (set on its own, with PUT /style), and the website and
+    Instagram name given at the start of setup, which the Company profile form does not show.
+    Sending one, even as null, changes it."""
     content = body.model_dump(mode="json")
     async with tenant_session(s.ctx, maker) as session:
-        if "brand_style" not in body.model_fields_set:
+        kept = _PROFILE_KEPT - body.model_fields_set
+        if kept:
             previous = await brand_svc.current_profile(session, s.brand_id)
-            content["brand_style"] = (previous.content if previous else {}).get("brand_style")
+            for field in kept:
+                content[field] = (previous.content if previous else {}).get(field)
         return await brand_svc.save_profile(
             session, s.ctx, s.brand_id, content, expected_version=expected_version
         )
@@ -249,7 +257,31 @@ async def decide_guideline(  # type: ignore[no-untyped-def]
 @router.get("/claims", response_model=list[ClaimOut], tags=["claims"])
 async def list_claims(s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await crud.list_rows(session, ApprovedClaim, s.brand_id, ApprovedClaim.created_at)
+        claims = list(
+            await crud.list_rows(session, ApprovedClaim, s.brand_id, ApprovedClaim.created_at)
+        )
+        return await _claims_out(session, s.ctx, s.brand_id, claims)
+
+
+async def _claims_out(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, claims: list[ApprovedClaim]
+) -> list[ClaimOut]:
+    """Statements with what the signed-in person may do with each, and whether each was
+    self-approved (brand.service.claim_decisions)."""
+    rules = await brand_svc.claim_decisions(session, ctx, brand_id, claims)
+    out = []
+    for c in claims:
+        may, may_self, self_approved = rules[c.id]
+        out.append(
+            ClaimOut.model_validate(c).model_copy(
+                update={
+                    "you_may_decide": may,
+                    "you_may_self_approve": may_self,
+                    "self_approved": self_approved,
+                }
+            )
+        )
+    return out
 
 
 def _claim_fields(body: ClaimIn | ClaimPatch, *, exclude_unset: bool = False) -> dict[str, Any]:
@@ -280,7 +312,8 @@ async def patch_claim(claim_id: UUID, body: ClaimPatch, s: WriteGuidelines, make
 @router.post("/claims/{claim_id}/submit", response_model=ClaimOut, tags=["claims"])
 async def submit_claim(claim_id: UUID, s: WriteGuidelines, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await brand_svc.transition_claim(session, s.ctx, s.brand_id, claim_id, "submit")
+        claim = await brand_svc.transition_claim(session, s.ctx, s.brand_id, claim_id, "submit")
+        return (await _claims_out(session, s.ctx, s.brand_id, [claim]))[0]
 
 
 @router.post("/claims/{claim_id}/decision", response_model=ClaimOut, tags=["claims"])
@@ -288,9 +321,16 @@ async def decide_claim(claim_id: UUID, body: ClaimAction, s: ApproveClaims, make
     if body.action == "submit":
         raise ProblemError(422, "validation_failed", "use /submit")
     async with tenant_session(s.ctx, maker) as session:
-        return await brand_svc.transition_claim(
-            session, s.ctx, s.brand_id, claim_id, body.action, body.note
+        claim = await brand_svc.transition_claim(
+            session,
+            s.ctx,
+            s.brand_id,
+            claim_id,
+            body.action,
+            body.note,
+            self_approve=body.self_approve,
         )
+        return (await _claims_out(session, s.ctx, s.brand_id, [claim]))[0]
 
 
 # --- products -------------------------------------------------------------------------------
@@ -511,6 +551,21 @@ def _guard(body: AudienceIn) -> None:
         ) from exc
 
 
+async def _name_free(
+    session: AsyncSession, brand_id: UUID, name: str, besides: UUID | None = None
+) -> None:
+    """Group names are one per brand whatever their case or spaces: "Students" and
+    "students " are the same group to a person (the unique index only sees exact names)."""
+    query = select(AudienceSegment.id).where(
+        AudienceSegment.brand_id == brand_id,
+        func.lower(func.trim(AudienceSegment.name)) == name.strip().lower(),
+    )
+    if besides is not None:
+        query = query.where(AudienceSegment.id != besides)
+    if await session.scalar(query.limit(1)) is not None:
+        raise ProblemError(409, "conflict", "a customer group with this name exists")
+
+
 @router.get("/audiences", response_model=list[AudienceOut], tags=["audiences"])
 async def list_audiences(s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
@@ -522,6 +577,7 @@ async def create_audience(body: AudienceIn, s: WriteAudience, maker: Maker) -> A
     _guard(body)
     async with tenant_session(s.ctx, maker) as session:
         await _brand_exists(session, s.brand_id)
+        await _name_free(session, s.brand_id, body.name)
         return await crud.create_row(
             session,
             s.ctx,
@@ -535,6 +591,7 @@ async def create_audience(body: AudienceIn, s: WriteAudience, maker: Maker) -> A
 async def put_audience(audience_id: UUID, body: AudienceIn, s: WriteAudience, maker: Maker) -> Any:
     _guard(body)
     async with tenant_session(s.ctx, maker) as session:
+        await _name_free(session, s.brand_id, body.name, besides=audience_id)
         return await crud.update_row(
             session, s.ctx, AudienceSegment, s.brand_id, audience_id, body.model_dump()
         )

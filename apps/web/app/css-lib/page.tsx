@@ -22,6 +22,7 @@ import {
   Card,
   Carousel,
   CurrencyPicker,
+  DateInput,
   EmptyState,
   Field,
   FieldGroup,
@@ -306,6 +307,9 @@ export default function CssLibrary() {
             </Field>
             <Field id="lib-currency-empty" label="Currency that may be left empty" hint="emptyLabel adds the empty choice at the top of the list.">
               <CurrencyPicker id="lib-currency-empty" name="lib_currency_empty" emptyLabel="Not money" describedBy="lib-currency-empty-hint" />
+            </Field>
+            <Field id="lib-date" label="Date that may be left empty (DateInput)" hint="Leave empty for no limit. mos-date with data-empty: Safari's painted-in date is hidden until focus.">
+              <DateInput id="lib-date" name="lib_date" />
             </Field>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />

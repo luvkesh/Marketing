@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { glossaryOf, glossaryText, isRtl, languageLabel, marketName } from "@/lib/languages";
+import {
+  andList,
+  glossaryOf,
+  glossaryText,
+  isRtl,
+  languageLabel,
+  languageNamesOf,
+  languagesFromSetup,
+  languagesNotWritten,
+  marketName,
+  notWrittenNotice,
+} from "@/lib/languages";
 
 describe("languages", () => {
   it("names languages in English and in their own script", () => {
@@ -24,5 +35,33 @@ describe("languages", () => {
     const name = (c: string) => ({ IN: "India", AE: "United Arab Emirates" })[c] ?? c;
     expect(marketName({ country: "IN", region: "Tamil Nadu" }, name)).toBe("Tamil Nadu, India");
     expect(marketName({ country: "AE", region: "" }, name)).toBe("United Arab Emirates");
+  });
+});
+
+describe("setup's languages are Languages and markets' list (V1-N2)", () => {
+  it("makes the setting what was picked, removing as well as adding", () => {
+    expect(languagesFromSetup(["English"], "en-IN")).toEqual({ languages: ["en-IN"], main_language: "en-IN" });
+    expect(languagesFromSetup(["English", "Hindi"], "en-IN")?.languages).toEqual(["en-IN", "hi-IN"]);
+  });
+  it("keeps the main language while it is picked, else English, else the first", () => {
+    expect(languagesFromSetup(["English", "Hindi"], "hi-IN")?.main_language).toBe("hi-IN");
+    expect(languagesFromSetup(["Tamil", "English"], "hi-IN")?.main_language).toBe("en-IN");
+    expect(languagesFromSetup(["Tamil", "Hindi"], "en-IN")?.main_language).toBe("ta-IN");
+    expect(languagesFromSetup(["Tamil"], null)?.main_language).toBe("ta-IN");
+  });
+  it("leaves the setting alone when nothing the app writes in was picked", () => {
+    expect(languagesFromSetup([], "en-IN")).toBeNull();
+    expect(languagesFromSetup(["French"], "en-IN")).toBeNull();
+  });
+  it("names the languages it could not add", () => {
+    expect(languagesNotWritten(["English", "French", "french", " Klingon "])).toEqual(["French", "Klingon"]);
+    expect(languageNamesOf(["hindi", "French", "English"])).toEqual(["Hindi", "English"]);
+    expect(notWrittenNotice("French")).toBe(
+      "Your AI team can't write in French yet, so it was not added to your languages. The rest of your answers were saved.",
+    );
+    expect(notWrittenNotice("French,Klingon")).toContain("French and Klingon yet, so they were");
+    expect(notWrittenNotice("Hindi")).toBeNull();
+    expect(notWrittenNotice(undefined)).toBeNull();
+    expect(andList(["A", "B", "C"])).toBe("A, B and C");
   });
 });

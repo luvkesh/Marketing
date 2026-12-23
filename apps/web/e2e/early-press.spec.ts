@@ -83,7 +83,7 @@ test("early press: a new company is created by a press before the page is ready"
 
   await holdScripts(page);
   await page.goto(page.url(), { waitUntil: "domcontentloaded" });
-  const create = page.getByRole("button", { name: "Create organization" });
+  const create = page.getByRole("button", { name: "Create business" });
   expect(await ready(create)).toBe(false);
   await page.getByLabel("Company name").fill("Early Start Co");
   await page.getByLabel("First brand").fill("Main");

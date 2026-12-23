@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { readCsvFile } from "@/lib/csv-file";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { readAmount } from "@/lib/products";
+import { productProblem, productReason, readAmount } from "@/lib/products";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/catalog`;
 const AVAILABILITY = ["in_stock", "limited", "out_of_stock", "preorder", "discontinued", "not_applicable"] as const;
@@ -16,8 +17,15 @@ const availabilityOf = (form: FormData): Availability => {
   return (AVAILABILITY as readonly string[]).includes(value) ? (value as Availability) : "not_applicable";
 };
 
+/** The API's reasons in the form's words ("Sku", "ISO 4217" are not words people use). */
+function productState(state: FormState): FormState {
+  return { ...state, details: state.details?.map(productReason) };
+}
+
 export async function createProduct(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const currency = text(form, "currency").toUpperCase() || "INR";
+  const wrong = productProblem({ sku: text(form, "sku"), name: text(form, "name"), currency });
+  if (wrong) return { error: wrong };
   const priceRead = readAmount(text(form, "price"), currency, "The price");
   if ("error" in priceRead) return { error: priceRead.error };
   const costRead = readAmount(text(form, "unit_cost"), currency, "Your cost");
@@ -39,7 +47,7 @@ export async function createProduct(org: string, brand: string, _prev: FormState
       inventory_source: null,
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return productState(problemState(result.error));
   revalidatePath(base(org, brand));
   return { ok: `${result.data.name} added.` };
 }
@@ -115,5 +123,6 @@ export async function setProductStatus(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: status === "archived" ? "Archived." : "Restored." };
+  // The product moves to the other list and its button with it: the page says so instead.
+  redirect(`${base(org, brand)}?done=${status === "archived" ? "archived" : "restored"}`);
 }

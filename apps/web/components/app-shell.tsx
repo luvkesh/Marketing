@@ -18,10 +18,11 @@ import {
   type Tone,
 } from "@mos/ui";
 import {
+  Building2,
   Check,
   ChevronsUpDown,
   CircleUserRound,
-  Inbox,
+  ClipboardCheck,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -47,6 +48,7 @@ import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
 import { useCoarsePointer } from "@/lib/pointer";
 import { can } from "@/lib/roles";
+import { roleLabel } from "@/lib/team";
 import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
@@ -343,7 +345,7 @@ export function AppShell({
                   href={`${base}/approvals`}
                   aria-label={waitingText ? `Approvals: ${waitingText} waiting` : "Approvals"}
                 >
-                  <Inbox aria-hidden="true" />
+                  <ClipboardCheck aria-hidden="true" />
                   {waitingText ? (
                     <span className="rounded-full bg-accent-fill px-1.5 text-[11px] font-semibold leading-5 text-white">
                       {waitingText}
@@ -367,7 +369,7 @@ export function AppShell({
                     <span className="block truncate text-fg" title={email}>
                       {email}
                     </span>
-                    <span className="block">Role: {role}</span>
+                    <span className="block">Role: {roleLabel(role)}</span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{labels.theme.label}</DropdownMenuLabel>
@@ -457,7 +459,10 @@ export function AppShell({
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
-                    <Link href="/o">All businesses and accounts</Link>
+                    <Link href="/o">
+                      <Building2 aria-hidden="true" />
+                      All businesses and accounts
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   {severalLive && accountSlot !== null ? (

@@ -8,6 +8,7 @@ on ``audit_event``.
 
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -84,6 +85,48 @@ async def record(
     session.add(event)
     await session.flush()
     return event
+
+
+async def people_who(
+    session: AsyncSession, entity_type: str, entity_id: UUID, actions: Iterable[str]
+) -> set[UUID]:
+    """The people (users, not agents or the app) recorded doing any of ``actions`` to one
+    entity: who wrote or sent it, for a rule that the writer is not its reviewer. Read in the
+    caller's tenant session, so only its own organization's log is seen."""
+    rows = await session.scalars(
+        select(AuditEvent.actor_id).where(
+            AuditEvent.entity_type == entity_type,
+            AuditEvent.entity_id == entity_id,
+            AuditEvent.action.in_(list(actions)),
+            AuditEvent.actor_type == "user",
+            AuditEvent.actor_id.is_not(None),
+        )
+    )
+    return {r for r in rows if r is not None}
+
+
+async def people_who_each(
+    session: AsyncSession, entity_type: str, entity_ids: Iterable[UUID], actions: Iterable[str]
+) -> dict[UUID, set[UUID]]:
+    """``people_who`` for many entities of one type in one read: each entity's people (an
+    entity nobody did ``actions`` to is left out)."""
+    ids = list(entity_ids)
+    out: dict[UUID, set[UUID]] = {}
+    if not ids:
+        return out
+    rows = await session.execute(
+        select(AuditEvent.entity_id, AuditEvent.actor_id).where(
+            AuditEvent.entity_type == entity_type,
+            AuditEvent.entity_id.in_(ids),
+            AuditEvent.action.in_(list(actions)),
+            AuditEvent.actor_type == "user",
+            AuditEvent.actor_id.is_not(None),
+        )
+    )
+    for entity_id, actor_id in rows:
+        if entity_id is not None and actor_id is not None:
+            out.setdefault(entity_id, set()).add(actor_id)
+    return out
 
 
 def visible_to(ctx: OrgContext) -> list[ColumnElement[bool]]:

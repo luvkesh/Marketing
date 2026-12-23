@@ -5,7 +5,13 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from mos.brand.schemas import BrandStyle, CompanyProfileContent
 from mos.core import places
@@ -145,11 +151,21 @@ class ClaimOut(Orm):
     decided_by: UUID | None
     decided_at: datetime | None
     decision_note: str | None
+    # The signed-in person may approve or reject it: they hold claims.approve and did not
+    # write, change or send it (brand.service.claim_decisions).
+    you_may_decide: bool = False
+    # They wrote or sent it and nobody else who can see the brand may approve statements, so
+    # they may approve it themselves with the tick (ADR-030).
+    you_may_self_approve: bool = False
+    # Approved by one of its writers under ADR-030 (derived from the audit log, not stored).
+    self_approved: bool = False
 
 
 class ClaimAction(BaseModel):
     action: Literal["submit", "approve", "reject", "retire"]
     note: str | None = Field(default=None, max_length=2000)
+    # The writer's tick to approve their own statement when nobody else can (ADR-030).
+    self_approve: bool = False
 
 
 Availability = Literal[

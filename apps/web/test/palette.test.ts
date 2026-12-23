@@ -34,7 +34,7 @@ describe("command palette", () => {
     expect(matchPages(NAV, "schedule").map((i) => i.label)).toEqual(["Scheduled tasks", "Calendar"]);
     expect(matchPages(NAV, "cron").map((i) => i.label)).toEqual(["Scheduled tasks"]);
     // Its own page first, then pages that only have the word in another name, in menu order.
-    expect(matchPages(NAV, "competitor").map((i) => i.label)).toEqual(["Competitors", "Research", "Products"]);
+    expect(matchPages(NAV, "competitor").map((i) => i.label)).toEqual(["Competitors", "Research"]);
     // A page named by its label comes before one that only has the word in another name,
     // though Approvals is higher in the menu.
     expect(matchPages(NAV, "review").map((i) => i.label)).toEqual(["Reviews", "Review steps", "Approvals"]);

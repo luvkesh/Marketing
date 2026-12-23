@@ -52,3 +52,18 @@ export async function unsubscribeByLink(token: string, oneClick: boolean): Promi
   if (result.response.status === 404 || result.response.status === 422) return null;
   throw new Error(`The unsubscribe link could not be used (${result.response.status})`);
 }
+
+/**
+ * Whether a one-click POST says `List-Unsubscribe=One-Click`, as RFC 8058 requires of mail
+ * clients (form-encoded, or the same pair in a multipart form). A link scanner that POSTs
+ * an empty body does not unsubscribe anyone.
+ */
+export async function asksOneClick(request: Request): Promise<boolean> {
+  try {
+    const type = request.headers.get("content-type") ?? "";
+    if (type.includes("multipart/form-data")) return (await request.formData()).get("List-Unsubscribe") === "One-Click";
+    return new URLSearchParams((await request.text()).trim()).get("List-Unsubscribe") === "One-Click";
+  } catch {
+    return false;
+  }
+}

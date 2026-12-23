@@ -236,6 +236,27 @@ async def test_rules_pauses_and_lost_answers(
     assert decided.status_code == 200, decided.text
     assert await send(t, test_db, s3_store, offer["id"]) == "sent"
 
+    # The writer withdraws a held reply: it is not sent, and nobody "rejected" it.
+    again = await t.made("marketer", "POST", f"/comments/{a['id']}/replies", body("A discount?"))
+    assert await send(t, test_db, s3_store, again["id"]) == "awaiting_approval"
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        held = await session.scalar(
+            select(Approval)
+            .where(Approval.status == "pending")
+            .order_by(Approval.created_at.desc())
+        )
+        assert held is not None
+    withdrew = await t.call(
+        "marketer",
+        "POST",
+        f"/approvals/{held.id}/decision",
+        {"decision": "reject", "comment": "wrong offer"},
+    )
+    assert withdrew.status_code == 200, withdrew.text
+    assert await send(t, test_db, s3_store, again["id"]) == "failed"
+    reason = (await t.made("viewer", "GET", f"/replies/{again['id']}", None))["reason"]
+    assert reason == "Withdrawn by the person who asked, so it was not sent."
+
     # A pause stops a reply; it fails with the gateway's reason.
     paused = await client.post(
         f"/api/v1/orgs/{t.org}/governance/pauses",

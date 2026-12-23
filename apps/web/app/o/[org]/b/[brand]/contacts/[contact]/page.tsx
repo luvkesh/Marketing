@@ -22,6 +22,9 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   CHANNEL_LABEL,
+  consentNow,
+  formatPhone,
+  MAX_NAME,
   methodLabel,
   ORDER_STATUS,
   reach,
@@ -30,11 +33,12 @@ import {
   timelineTone,
   type Channel,
 } from "@/lib/contacts";
+import { leadBand } from "@/lib/leads";
 import { formatMinor } from "@/lib/money";
 import { dateOnly, dateTime } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
-import { recordConsent } from "../actions";
+import { recordConsent, updateContact } from "../actions";
 
 /**
  * One contact: whether each channel can reach them, their timeline (what the brand sent
@@ -49,17 +53,23 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
   const rights = rightsIn(me, org);
   if (!can(rights, "contacts.read")) notFound();
   const path = { org_id: org, brand_id: brand, contact_id: contact };
-  const [found, timeline, zone] = await Promise.all([
+  const [found, timeline, lead, zone] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}", { params: { path } }).then((r) => data(r, here)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}/timeline", { params: { path, query: { limit: 100 } } })
       .then((r) => data(r, here)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/leads/{contact_id}", { params: { path } }).then((r) => data(r, here)),
     brandTimeZone(org, brand),
   ]);
   const when = (iso: string) => dateTime(iso, zone);
   const channels: Channel[] = ["email", "whatsapp"];
-  const name = found.name || found.email || found.phone || "Contact";
-  const reachLine = [found.name ? found.email : null, found.phone].filter(Boolean).join(" · ");
+  const phone = found.phone ? formatPhone(found.phone) : null;
+  const name = found.name || found.email || phone || "Contact";
+  const reachLine = [found.name ? found.email : null, phone].filter(Boolean).join(" · ");
+  const band = leadBand(lead.band);
+  // Channels where a stop holds: an agreement recorded now changes nothing there.
+  const blocked = channels.filter((ch) => found.channels[ch]?.why === "suppressed");
+  const now = consentNow(found.channels);
 
   return (
     <>
@@ -70,48 +80,82 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
         title={name}
         description={reachLine || undefined}
         actions={
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="secondary">Record consent</Button>
-            </SheetTrigger>
-            <SheetContent aria-describedby="consent-about">
-              <SheetHeader>
-                <SheetTitle>Record consent</SheetTitle>
-                <SheetDescription id="consent-about">
-                  Added, never edited: the newest one for a channel decides. A stop is kept for good.
-                </SheetDescription>
-              </SheetHeader>
-              <div className="px-5 pb-6">
-                <ActionForm action={recordConsent.bind(null, org, brand, contact)} submitLabel="Record" resetOnSuccess>
-                  <Field id="channel" label="Channel">
-                    <Select id="channel" name="channel" defaultValue="email">
-                      <option value="email">Email</option>
-                      <option value="whatsapp">WhatsApp</option>
-                    </Select>
-                  </Field>
-                  <Field id="status" label="They">
-                    <Select id="status" name="status" defaultValue="opted_out">
-                      <option value="opted_out">Asked to stop (opt-out)</option>
-                      <option value="opted_in">Agreed (opt-in)</option>
-                    </Select>
-                  </Field>
-                  <Field id="method" label="How">
-                    <Select id="method" name="method" defaultValue="manual">
-                      <option value="manual">Told us (recorded by a person)</option>
-                      <option value="form">Sign-up form</option>
-                      <option value="double_opt_in">Confirmed by email</option>
-                    </Select>
-                  </Field>
-                  <Field id="evidence" label="How we know">
-                    <Input id="evidence" name="evidence" required maxLength={300} placeholder="Asked by phone on 14 Dec" />
-                  </Field>
-                  <Field id="notice_version" label="Notice they saw (for an opt-in)">
-                    <Input id="notice_version" name="notice_version" maxLength={60} />
-                  </Field>
-                </ActionForm>
-              </div>
-            </SheetContent>
-          </Sheet>
+          <>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="secondary">Edit</Button>
+              </SheetTrigger>
+              <SheetContent aria-describedby="edit-about">
+                <SheetHeader>
+                  <SheetTitle>Edit contact</SheetTitle>
+                  <SheetDescription id="edit-about">
+                    Their name and tags. An email address or phone number does not change: add another contact for a new one.
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="px-5 pb-6">
+                  <ActionForm action={updateContact.bind(null, org, brand, contact)} submitLabel="Save">
+                    <Field id="edit-name" label="Name">
+                      <Input id="edit-name" name="name" defaultValue={found.name ?? ""} maxLength={MAX_NAME} />
+                    </Field>
+                    <Field id="edit-tags" label="Tags" hint="Comma separated. Remove one to take it off.">
+                      <Input id="edit-tags" name="tags" defaultValue={found.tags.join(", ")} maxLength={1000} />
+                    </Field>
+                  </ActionForm>
+                </div>
+              </SheetContent>
+            </Sheet>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="secondary">Record consent</Button>
+              </SheetTrigger>
+              <SheetContent aria-describedby="consent-about">
+                <SheetHeader>
+                  <SheetTitle>Record consent</SheetTitle>
+                  <SheetDescription id="consent-about">
+                    Added, never edited: the newest one for a channel decides. A stop is kept for good.
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="px-5 pb-6">
+                  {blocked.length ? (
+                    <p className="mb-3 text-[13px] text-fg-muted" data-testid="consent-blocked">
+                      {blocked.map((ch) => CHANNEL_LABEL[ch]).join(" and ")}: on the do-not-contact list. Recording that they agreed
+                      there will not let you {blocked.length === 1 && blocked[0] === "whatsapp" ? "message" : "email or message"} them.
+                    </p>
+                  ) : null}
+                  <ActionForm action={recordConsent.bind(null, org, brand, contact)} submitLabel="Record" resetOnSuccess>
+                    <Field id="channel" label="Channel">
+                      <Select id="channel" name="channel" defaultValue="email">
+                        <option value="email">Email</option>
+                        <option value="whatsapp">WhatsApp</option>
+                      </Select>
+                    </Field>
+                    <Field id="status" label="They">
+                      <Select id="status" name="status" defaultValue="" required>
+                        <option value="" disabled>
+                          Choose…
+                        </option>
+                        <option value="opted_in">Agreed (opt-in)</option>
+                        <option value="opted_out">Asked to stop (opt-out, for good)</option>
+                      </Select>
+                    </Field>
+                    <Field id="method" label="How">
+                      <Select id="method" name="method" defaultValue="manual">
+                        <option value="manual">Told us (recorded by a person)</option>
+                        <option value="form">Sign-up form</option>
+                        <option value="double_opt_in">Confirmed by email</option>
+                      </Select>
+                    </Field>
+                    <Field id="evidence" label="How we know">
+                      <Input id="evidence" name="evidence" required maxLength={300} placeholder="Asked by phone on 14 Dec" />
+                    </Field>
+                    <Field id="notice_version" label="Notice they saw (needed to agree)" hint="The version of the privacy notice, such as 2026-12.">
+                      <Input id="notice_version" name="notice_version" maxLength={60} />
+                    </Field>
+                  </ActionForm>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </>
         }
       />
 
@@ -138,9 +182,27 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
         {timeline.orders.length === 0 ? (
           <div className="mos-glass-stat" data-testid="contact-orders">
             <p className="glass-stat-label">Orders</p>
-            <p className="glass-stat-value">None</p>
+            {timeline.orders_matchable ? (
+              <p className="glass-stat-value">None</p>
+            ) : (
+              <>
+                <p className="mt-1 text-sm font-medium">Not known yet</p>
+                <p className="text-[12px] text-fg-muted">No order has named a customer yet.</p>
+              </>
+            )}
           </div>
         ) : null}
+        <Link className="mos-glass-stat" href={`${base}/leads`} data-testid="contact-lead">
+          <span className="glass-stat-label block">Lead score</span>
+          {lead.score.value !== null && lead.score.value !== undefined ? (
+            <span className="mt-1.5 flex items-center gap-2">
+              <span className="glass-stat-value">{lead.score.value}</span>
+              <Badge tone={band.tone}>{band.label}</Badge>
+            </span>
+          ) : (
+            <span className="mt-1 block text-sm font-medium">No recent activity</span>
+          )}
+        </Link>
         <div className="mos-glass-stat">
           <p className="glass-stat-label">Added</p>
           <p className="mt-1 text-sm font-medium">{dateOnly(found.created_at, zone)}</p>
@@ -199,17 +261,28 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
         <h2 id="consent-history" className="font-medium">
           Consent
         </h2>
-        {found.history.length === 0 ? (
-          <p className="text-sm text-fg-muted">No agreement yet, so they cannot be emailed or messaged.</p>
-        ) : (
-          <Disclosure label={`Show all ${found.history.length}`} openLabel="Hide">
+        <ul className="flex flex-col gap-1 text-sm" data-testid="consent-now">
+          {now.map((line) => (
+            <li key={line.channel}>
+              <span className="font-medium">{CHANNEL_LABEL[line.channel]}:</span> {line.text}
+            </li>
+          ))}
+        </ul>
+        {found.history.length === 0 ? null : (
+          <Disclosure label={found.history.length === 1 ? "Show its record" : `Show all ${found.history.length} records`} openLabel="Hide">
             <ul className="divide-y divide-border pt-2 text-sm" data-testid="consent-history">
               {found.history.map((h) => (
                 <li key={h.id} className="flex flex-col gap-0.5 py-2">
                   <span>
-                    <Badge tone={h.status === "opted_in" ? "success" : "danger"}>
-                      {h.status === "opted_in" ? "Agreed" : "Asked to stop"}
-                    </Badge>{" "}
+                    {h.status === "opted_in" &&
+                    found.channels[h.channel]?.why === "suppressed" &&
+                    found.channels[h.channel]?.consent?.id === h.id ? (
+                      <Badge tone="warning">Agreed, still on the do-not-contact list</Badge>
+                    ) : (
+                      <Badge tone={h.status === "opted_in" ? "success" : "danger"}>
+                        {h.status === "opted_in" ? "Agreed" : "Asked to stop"}
+                      </Badge>
+                    )}{" "}
                     {CHANNEL_LABEL[h.channel]} · {methodLabel(h.method)} · {when(h.occurred_at)}
                   </span>
                   <span className="text-[13px] text-fg-muted">

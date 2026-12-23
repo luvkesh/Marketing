@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, FadeIn } from "@mos/ui";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { FormState } from "@/lib/form";
 
@@ -10,7 +10,8 @@ import { ActionForm } from "./action-form";
 /**
  * A button that asks before it acts: the first press shows what will happen and a second,
  * clearly worded button to go ahead; "Keep it" steps back. For removals and other changes
- * a person should not make by a slip.
+ * a person should not make by a slip. Focus moves to the question when it opens, so a
+ * keyboard or screen-reader user hears it, and back to the first button after "Keep it".
  */
 export function ConfirmAction({
   action,
@@ -31,17 +32,34 @@ export function ConfirmAction({
   pendingLabel?: string;
 }) {
   const [asking, setAsking] = useState(false);
+  const opened = useRef(false);
+  const id = useId();
+  const questionId = `${id}-question`;
+  const buttonId = `${id}-ask`;
+  useEffect(() => {
+    // Not on the first render: only after a press, so a page load moves no focus.
+    if (!opened.current && !asking) return;
+    opened.current = true;
+    document.getElementById(asking ? questionId : buttonId)?.focus();
+  }, [asking, questionId, buttonId]);
   if (!asking) {
     return (
-      <Button type="button" variant="ghost" className="text-danger" onClick={() => setAsking(true)}>
+      <Button id={buttonId} type="button" variant="ghost" className="text-danger" onClick={() => setAsking(true)}>
         {label}
       </Button>
     );
   }
   return (
     <FadeIn className="basis-full">
-      <div role="group" aria-label={label} className="flex flex-col gap-2 rounded-md border border-danger/25 bg-danger/5 p-3">
-        <p className="text-[13px]">{question}</p>
+      <div
+        role="group"
+        aria-label={label}
+        aria-describedby={questionId}
+        className="flex flex-col gap-2 rounded-md border border-danger/25 bg-danger/5 p-3"
+      >
+        <p id={questionId} tabIndex={-1} className="text-[13px] outline-none">
+          {question}
+        </p>
         <div className="flex flex-wrap items-start gap-2">
           <ActionForm action={action} submitLabel={confirmLabel} pendingLabel={pendingLabel} variant="danger" className="flex flex-col gap-2" />
           <Button type="button" variant="secondary" onClick={() => setAsking(false)}>

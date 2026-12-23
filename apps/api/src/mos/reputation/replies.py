@@ -50,6 +50,12 @@ DEPARTMENT = "community"
 RATE_LIMIT_FLOOR = 30.0
 # The longest reply per channel where the platform's docs state it.
 REPLY_LIMITS: dict[str, int] = {"google_play": 350}
+# The platforms' own names, for messages people read.
+CHANNEL_NAMES: dict[str, str] = {
+    "google_play": "Google Play",
+    "google_business": "Google",
+    "app_store": "The App Store",
+}
 
 
 @dataclass(frozen=True)
@@ -118,7 +124,10 @@ async def request(
     most = limit(review.channel)
     if len(text) > most:
         raise ProblemError(
-            422, "reply_too_long", f"a reply on {review.channel} has at most {most} characters"
+            422,
+            "reply_too_long",
+            f"{CHANNEL_NAMES.get(review.channel, review.channel.replace('_', ' ').capitalize())} "
+            f"takes a reply of at most {most:,} characters",
         )
     waiting = await session.scalar(
         select(ReviewReply.id).where(
@@ -295,7 +304,13 @@ async def attempt(
         if state == "waiting":
             return Attempt(row.status)
         if state != "ready":
-            await _set(session, ctx, row, "failed", f"The approval was {state}.")
+            await _set(
+                session,
+                ctx,
+                row,
+                "failed",
+                approvals.closed_text(asked, await approvals.for_request(session, asked.id)),
+            )
             return Attempt(row.status, final=True)
     if account.status != "connected":
         await _set(
@@ -321,7 +336,13 @@ async def attempt(
             await _set(session, ctx, row, "awaiting_approval", None)
         return Attempt(row.status)
     if state != "ready":
-        await _set(session, ctx, row, "failed", f"The approval was {state}.")
+        await _set(
+            session,
+            ctx,
+            row,
+            "failed",
+            approvals.closed_text(asked_now, await approvals.for_request(session, asked_now.id)),
+        )
         return Attempt(row.status, final=True)
     token = execution.issue(tokens.key, ctx, asked_now, tokens.ttl_seconds, approval)
     try:

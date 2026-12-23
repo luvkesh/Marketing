@@ -78,16 +78,28 @@ class CommentOut(BaseModel):
         description="WhatsApp: when the customer service window closes (24 hours after the "
         "customer's newest message); a free-form reply goes only before then.",
     )
+    reply_blocked: Literal["suppressed", "opted_out"] | None = Field(
+        None,
+        description="WhatsApp: set when no reply may go to this customer: their number is "
+        "on the do-not-contact list (suppressed) or they asked to stop (opted_out).",
+    )
 
 
 async def _out(session: AsyncSession, rows: Sequence[CommunityComment]) -> list[CommentOut]:
     closes = await whatsapp.windows(session, rows)
+    blocked = await replies.stopped(session, rows)
     out = []
     for row in rows:
         contact = whatsapp.contact_ref(row)
         item = CommentOut.model_validate(row)
         out.append(
-            item.model_copy(update={"contact_id": contact, "window_closes_at": closes.get(row.id)})
+            item.model_copy(
+                update={
+                    "contact_id": contact,
+                    "window_closes_at": closes.get(row.id),
+                    "reply_blocked": blocked.get(row.id),
+                }
+            )
         )
     return out
 

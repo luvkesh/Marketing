@@ -530,7 +530,8 @@ function problemDetails(code: string, detail: unknown, title?: string, labels?: 
     }
     if (code === "protected_zone" && d.zone && typeof d.zone === "object") {
       const z = d.zone as Record<string, unknown>;
-      return [`Protected zone: ${String(z.pattern ?? "")}`];
+      // A sentence of its own under the reason, not a label run on after it.
+      return [`It covers ${String(z.pattern ?? "")}.`];
     }
     if (code === "grade_above_sources" && typeof d.best_allowed === "string") {
       return [`These sources allow grade ${d.best_allowed} at best.`];

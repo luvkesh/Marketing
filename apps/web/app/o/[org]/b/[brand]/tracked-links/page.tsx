@@ -2,10 +2,11 @@ import { count } from "@/lib/numbers";
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import { CopyField } from "@/components/copy-field";
 import { api, data } from "@/lib/api";
 import { PLACEMENTS, placementLabel } from "@/lib/payment-links";
-import { MAX_ON_LINK_PAGE, shortAddress } from "@/lib/tracked-links";
+import { MAX_ON_LINK_PAGE, shareCode, shortAddress } from "@/lib/tracked-links";
 import { can, rightsIn } from "@/lib/roles";
 
 import { archiveTrackedLink, makeTrackedLink, showOnLinkPage } from "./actions";
@@ -86,9 +87,14 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
               </Field>
             </div>
             <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
-              <input type="checkbox" name="on_bio" disabled={pageFull} className="shrink-0" />
+              <input type="checkbox" name="on_bio" disabled={pageFull} aria-describedby={pageFull ? "page-full" : undefined} className="shrink-0" />
               Show it on my link page
             </label>
+            {pageFull ? (
+              <p id="page-full" className="text-[13px] text-fg-muted" data-testid="link-page-full">
+                Your link page is full ({MAX_ON_LINK_PAGE} links). Take one off it first, below.
+              </p>
+            ) : null}
             <p className="text-[13px] text-fg-muted">
               A link cannot be edited later, so an address you already shared keeps leading to the same place. Archive it and
               make a new one.
@@ -107,9 +113,13 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
           <ul className="flex flex-col divide-y divide-border" data-testid="tracked-links">
             {links.map((l) => (
               <li key={l.id} className="flex flex-col gap-2 py-3" data-testid="tracked-link">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{l.name}</span>
-                  <span className="text-[13px] text-fg-muted">{l.code}</span>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="min-w-0 font-medium wrap-anywhere">{l.name}</span>
+                  {shareCode(l.go_url) ? (
+                    <span className="text-[13px] text-fg-muted" data-testid="tracked-link-code">
+                      {shareCode(l.go_url)}
+                    </span>
+                  ) : null}
                   {l.status === "archived" ? <Badge tone="neutral">archived</Badge> : null}
                   {l.on_bio ? <Badge tone="success">on link page</Badge> : null}
                 </div>
@@ -132,8 +142,20 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
                         submitLabel={l.on_bio ? "Take off link page" : "Show on link page"}
                         variant="secondary"
                       />
-                    ) : null}
-                    <ActionForm action={archiveTrackedLink.bind(null, org, brand, l.id)} submitLabel="Archive" variant="secondary" />
+                    ) : (
+                      <p className="self-center text-[13px] text-fg-muted">
+                        Link page full: take one off to show this one.
+                      </p>
+                    )}
+                    <ConfirmAction
+                      action={archiveTrackedLink.bind(null, org, brand, l.id)}
+                      label="Archive"
+                      question={`Anyone who opens ${l.go_url} will see "This link does not work any more"${
+                        l.on_bio ? ", and it comes off your link page" : ""
+                      }. This cannot be undone.`}
+                      confirmLabel="Yes, archive it"
+                      pendingLabel="Archiving…"
+                    />
                   </div>
                 ) : null}
               </li>
@@ -141,8 +163,8 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
           </ul>
         )}
         <p className="text-[13px] text-fg-muted">
-          Clicks count every time a link&apos;s address is opened. Apps such as WhatsApp open it once to show a preview, so
-          the real number of people is a little lower.
+          Clicks are measured by us: each time a person opens a link&apos;s address. The previews that WhatsApp, Instagram
+          and similar apps draw are not counted, but one person who opens a link twice counts twice.
         </p>
       </Card>
     </>

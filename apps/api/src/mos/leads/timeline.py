@@ -27,7 +27,7 @@ from mos.commerce.models import Checkout, CustomerOrder
 from mos.community.models import CommunityComment, CommunityReply
 from mos.community.whatsapp import CHANNEL, CONTACT
 from mos.contacts import service as contacts
-from mos.contacts.models import Contact
+from mos.contacts.models import Contact, Suppression
 from mos.email.models import CampaignMessage, EmailCampaign, MessageEvent
 from mos.leads.service import contact_orders
 from mos.whatsapp.models import BroadcastMessage, WhatsAppBroadcast
@@ -59,6 +59,7 @@ METHOD_WORDS = {
     "whatsapp_stop": "by a WhatsApp stop message",
     "marketing_stopped": "by stopping marketing messages in WhatsApp",
 }
+WILL_BE_SKIPPED = "Email waiting, but it will be skipped: the address is on the do-not-contact list"
 EMAIL_STATUS = {
     "pending": "Email waiting to send",
     "sending": "Email sending",
@@ -73,19 +74,24 @@ EMAIL_EVENT = {
     "complaint": "Marked the email as spam",
     "unsubscribe": "Unsubscribed from emails",
 }
+# The brand's broadcasts are "broadcasts", so they never read like the person's own
+# WhatsApp messages ("Wrote to the brand on WhatsApp").
 WHATSAPP_STATUS = {
-    "pending": "WhatsApp message waiting to send",
-    "sending": "WhatsApp message sending",
-    "sent": "WhatsApp message sent",
-    "failed": "WhatsApp message failed",
-    "unknown": "WhatsApp message sent, outcome not yet confirmed",
-    "skipped": "WhatsApp message not sent",
+    "pending": "WhatsApp broadcast waiting to send",
+    "sending": "WhatsApp broadcast sending",
+    "sent": "WhatsApp broadcast sent",
+    "failed": "WhatsApp broadcast failed",
+    "unknown": "WhatsApp broadcast sent, outcome not yet confirmed",
+    "skipped": "WhatsApp broadcast not sent",
 }
 WHATSAPP_DELIVERY = {
-    "delivered": "WhatsApp message delivered",
-    "read": "Read the WhatsApp message",
-    "failed": "WhatsApp message not delivered",
+    "delivered": "WhatsApp broadcast delivered",
+    "read": "Read the WhatsApp broadcast",
+    "failed": "WhatsApp broadcast not delivered",
 }
+# The status of an opt-in recorded while the address was on the do-not-contact list: it
+# lets nothing be sent, so it is not shown as a plain agreement.
+STILL_SUPPRESSED = "still_suppressed"
 CHECKOUT_STATUS = {
     "open": "Started a booking",
     "recovered": "Started a booking, finished later",
@@ -138,6 +144,24 @@ def _cut(text: str | None, n: int = 160) -> str | None:
     return one if len(one) <= n else f"{one[: n - 1]}…"
 
 
+async def _suppressed_since(session: AsyncSession, contact: Contact) -> dict[str, datetime]:
+    """When each of the contact's addresses was put on the do-not-contact list, if it is."""
+    out: dict[str, datetime] = {}
+    for channel, address_hash in (("email", contact.email_hash), ("whatsapp", contact.phone_hash)):
+        if address_hash is None:
+            continue
+        at = await session.scalar(
+            select(Suppression.created_at).where(
+                Suppression.organization_id == contact.organization_id,
+                Suppression.channel == channel,
+                Suppression.address_hash == address_hash,
+            )
+        )
+        if at is not None:
+            out[channel] = at
+    return out
+
+
 def _totals(orders: Sequence[CustomerOrder]) -> list[OrderTotal]:
     by: dict[str, list[CustomerOrder]] = {}
     for order in orders:
@@ -175,22 +199,6 @@ async def of_contact(
         )
     ]
 
-    for event in (await contacts.history(session, contact))[:limit]:
-        agreed = event.status == "opted_in"
-        where = "email" if event.channel == "email" else "WhatsApp"
-        items.append(
-            Item(
-                event.occurred_at,
-                "consent",
-                f"Agreed to marketing on {where}" if agreed else f"Stopped marketing on {where}",
-                METHOD_WORDS.get(event.method, event.method),
-                channel=event.channel,
-                status=event.status,
-                ref_type="consent_event",
-                ref_id=event.id,
-            )
-        )
-
     emails = await session.execute(
         select(CampaignMessage, EmailCampaign.name)
         .join(EmailCampaign, EmailCampaign.id == CampaignMessage.campaign_id)
@@ -199,12 +207,21 @@ async def of_contact(
         .limit(limit)
     )
     email_rows = list(emails)
+    blocked_since = await _suppressed_since(session, contact)
     for message, name in email_rows:
+        title = EMAIL_STATUS.get(message.status, message.status)
+        if message.status == "pending" and "email" in blocked_since:
+            # Every batch checks the list again, so this one will not go (t5-22).
+            title = (
+                "Email waiting, but it will be skipped: the address is on the do-not-contact list"
+            )
         items.append(
             Item(
-                message.sent_at or message.created_at,
+                # A skipped email is dated when it was skipped, not when it was queued (t5-22).
+                message.sent_at
+                or (message.updated_at if message.status == "skipped" else message.created_at),
                 "email",
-                EMAIL_STATUS.get(message.status, message.status),
+                title,
                 _cut(name if message.status != "skipped" else f"{name}: {message.skip_reason}"),
                 channel="email",
                 status=message.status,
@@ -213,6 +230,15 @@ async def of_contact(
             )
         )
     names = {m.id: (m.campaign_id, n) for m, n in email_rows}
+    consent_events = (await contacts.history(session, contact))[:limit]
+    # An unsubscribe link records an opt-out and an unsubscribe event: shown once, as the
+    # opt-out, with the campaign's name.
+    unsubscribed = {
+        e.source_ref.removeprefix("email-campaign:")
+        for e in consent_events
+        if e.method == "unsubscribe" and e.source_ref
+    }
+    campaign_names = {str(campaign_id): name for campaign_id, name in names.values()}
     if names:
         for mail_event in await session.scalars(
             select(MessageEvent)
@@ -221,6 +247,8 @@ async def of_contact(
             .limit(limit)
         ):
             campaign_id, name = names[mail_event.message_id]
+            if mail_event.kind == "unsubscribe" and str(campaign_id) in unsubscribed:
+                continue
             detail = (
                 name
                 if mail_event.bounce_type is None
@@ -238,6 +266,32 @@ async def of_contact(
                     ref_id=campaign_id,
                 )
             )
+
+    for event in consent_events:
+        agreed = event.status == "opted_in"
+        where = "email" if event.channel == "email" else "WhatsApp"
+        since = blocked_since.get(event.channel)
+        blocked = agreed and since is not None and since <= event.recorded_at
+        how = METHOD_WORDS.get(event.method, event.method)
+        campaign = campaign_names.get((event.source_ref or "").removeprefix("email-campaign:"))
+        if event.method == "unsubscribe" and campaign:
+            how = f"{how} · {campaign}"
+        items.append(
+            Item(
+                event.occurred_at,
+                "consent",
+                f"Agreed to marketing on {where}, but stays on the do-not-contact list"
+                if blocked
+                else f"Agreed to marketing on {where}"
+                if agreed
+                else f"Stopped marketing on {where}",
+                _cut(how),
+                channel=event.channel,
+                status=STILL_SUPPRESSED if blocked else event.status,
+                ref_type="consent_event",
+                ref_id=event.id,
+            )
+        )
 
     broadcasts = await session.execute(
         select(BroadcastMessage, WhatsAppBroadcast.name)
@@ -292,7 +346,7 @@ async def of_contact(
             Item(
                 comment.commented_at,
                 "whatsapp_message",
-                "Sent a WhatsApp message",
+                "Wrote to the brand on WhatsApp",
                 _cut(comment.text),
                 channel="whatsapp",
                 status=comment.status,

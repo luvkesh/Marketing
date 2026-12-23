@@ -105,3 +105,40 @@ export function broadcastLabel(a: { version: number; copy: Record<string, unknow
   const short = first.length > 60 ? `${first.slice(0, 59)}…` : first;
   return `${short} (v${a.version})`;
 }
+
+/**
+ * A template name short enough for a heading or a picker: Meta allows 512 characters with no
+ * spaces, which would push the page sideways. The full name is shown where it can wrap.
+ */
+export function shortName(name: string, max = 60): string {
+  return name.length > max ? `${name.slice(0, max - 1)}…` : name;
+}
+
+// Meta's rejected_reason values (developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/
+// message_template_status_update, read 2026-12-22), in plain words with what to do next. A rejected template cannot be edited
+// into approval under the same name: fix the text and submit it under a new name.
+const REJECTED: Record<string, string> = {
+  INVALID_FORMAT:
+    "Meta found a formatting problem in it (often a variable at the very start or end, two variables side by side, or a broken placeholder).",
+  ABUSIVE_CONTENT: "Meta judged the text abusive or against its commerce policy.",
+  PROMOTIONAL: "Meta found promotional content its rules do not allow here; if it is an offer, submit it as marketing.",
+  INCORRECT_CATEGORY: "Meta thinks the category is wrong: submit it again with the category it suits.",
+  TAG_CONTENT_MISMATCH: "Meta thinks the category does not match the text: submit it again with the category it suits.",
+  SCAM: "Meta judged the text could mislead people.",
+  CATEGORY_NOT_AVAILABLE: "Meta does not offer this category in the customer's region.",
+};
+const NEXT = "Fix the text and submit it again under a new name.";
+
+/** Why a template is where it is, in plain words: Meta's rejection codes are never shown as they are. */
+export function templateReason(t: { status: string; reason: string | null }): string | null {
+  if (!t.reason || t.status === "deleted") return null;
+  const code = t.reason.trim().toUpperCase();
+  if (t.status === "rejected" && /^[A-Z_]+$/.test(code)) {
+    const said = REJECTED[code];
+    if (said) return `${said} ${NEXT}`;
+    if (code === "NONE" || code === "") return `Meta gave no reason. ${NEXT}`;
+    return `Meta rejected it (${code.toLowerCase().replaceAll("_", " ")}). ${NEXT}`;
+  }
+  return t.reason;
+}
+

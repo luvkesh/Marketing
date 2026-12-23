@@ -204,7 +204,8 @@ def _read(text: str) -> tuple[list[tuple[int, dict[str, str]]], list[str]]:
     if len(text.encode()) > MAX_BYTES:
         raise ProblemError(413, "file_too_large", f"a file has at most {MAX_BYTES} bytes")
     reader = csv.DictReader(io.StringIO(text.lstrip("﻿"), newline=""))
-    header = [(name or "").strip().lower() for name in (reader.fieldnames or [])]
+    written = [(name or "").strip() for name in (reader.fieldnames or [])]
+    header = [name.lower() for name in written]
     if "email" not in header and "phone" not in header:
         raise ProblemError(
             422, "address_column_required", "the file needs an email or a phone column"
@@ -220,7 +221,10 @@ def _read(text: str) -> tuple[list[tuple[int, dict[str, str]]], list[str]]:
             rows.append((reader.line_num, {k: v for k, v in raw.items() if isinstance(v, str)}))
     except csv.Error as exc:
         raise ProblemError(422, "unreadable_file", f"line {reader.line_num}: {exc}") from None
-    ignored = sorted({name for name in header if name and name not in COLUMNS})
+    # Named as the file wrote them ("City"), each once.
+    ignored = sorted(
+        {name for name in written if name and name.lower() not in COLUMNS}, key=str.lower
+    )
     return rows, ignored
 
 

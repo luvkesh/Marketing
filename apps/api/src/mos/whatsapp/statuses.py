@@ -239,6 +239,9 @@ class Delivery:
     # Stopped the business's marketing messages in WhatsApp (131050), or opted out or were
     # suppressed before their batch went (skipped).
     opted_out: int = 0
+    # Of those, the ones Meta could not deliver for it (131050): they are in ``failed`` too,
+    # and the rest of ``opted_out`` are among the skipped messages.
+    stopped: int = 0
 
 
 async def delivery(session: AsyncSession, broadcast_id: UUID) -> Delivery:
@@ -259,10 +262,11 @@ async def delivery(session: AsyncSession, broadcast_id: UUID) -> Delivery:
                 func.count().filter(
                     (m.delivery_error.like(f"({STOPPED})%")) | (m.skip_reason == NOT_REACHABLE)
                 ),
+                func.count().filter(m.delivery_error.like(f"({STOPPED})%")),
             ).where(m.broadcast_id == broadcast_id)
         )
     ).one()
-    n_delivered, n_read, n_failed, waiting, n_charged, free, unpriced, per_thousand, out = row
+    n_delivered, n_read, n_failed, waiting, n_charged, free, unpriced, per_thousand, out, stop = row
     cost = None if unpriced else -(-int(per_thousand) // 1_000)
     return Delivery(
         int(n_delivered),
@@ -274,4 +278,5 @@ async def delivery(session: AsyncSession, broadcast_id: UUID) -> Delivery:
         int(unpriced),
         cost,
         int(out),
+        int(stop),
     )

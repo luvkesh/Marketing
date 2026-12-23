@@ -21,7 +21,9 @@ Docs read on 2026-12-15:
 - Template status webhook: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/message_template_status_update/
   (`event` APPROVED, ARCHIVED, UNARCHIVED, DELETED, DISABLED, FLAGGED, IN_APPEAL,
   LIMIT_EXCEEDED, LOCKED, PAUSED, PENDING, REINSTATED, PENDING_DELETION, REJECTED;
-  `reason`).
+  `reason`: ABUSIVE_CONTENT, CATEGORY_NOT_AVAILABLE, INCORRECT_CATEGORY, INVALID_FORMAT,
+  NONE, PROMOTIONAL, SCAM, TAG_CONTENT_MISMATCH; read again 2026-12-22 for the plain-words
+  reasons in `apps/web/lib/whatsapp.ts`).
 - Webhooks: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview
   and https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint
   (`X-Hub-Signature-256: sha256=<HMAC-SHA256 of the body with the app secret>`; retries for
@@ -92,3 +94,15 @@ and REINSTATED are `approved` (FLAGGED is a lower quality rating, still sendable
 PENDING, IN_APPEAL and UNARCHIVED `pending`; REJECTED and LIMIT_EXCEEDED `rejected`;
 PAUSED and LOCKED `paused`; DISABLED `disabled`; DELETED, PENDING_DELETION and ARCHIVED
 `deleted`. Any other word is kept as `paused`, so an unknown status is never sent.
+
+## Opt-out words (2026-12-22)
+
+WhatsApp has no keyword list of its own (unlike SMS carriers); Meta's marketing templates
+offer a "Stop promotions" quick reply, and a business must honour an opt-out however it is
+asked. `parse.is_stop` records an opt-out for a whole message of STOP, "Stop promotions",
+STOP ALL, UNSUBSCRIBE, "opt out" or the usual Hindi words. "Cancel", "End" and "Quit" (SMS
+keywords) and a sentence that asks to stop ("Please stop sending me these offers") are
+`parse.maybe_stop`: they go to a person, who records the opt-out if that is what was meant,
+because a travel customer's "Cancel" is usually about a booking and a permanent opt-out
+nobody sees is the worse mistake.
+

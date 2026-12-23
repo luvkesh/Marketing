@@ -237,8 +237,8 @@ export default async function Budgets({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field
                     id="channel"
-                    label="Ad platform (optional)"
-                    hint="Only one ad platform's spending. Leave it on all for every channel."
+                    label="Channel (optional)"
+                    hint="Only one ad platform's spending, or only WhatsApp message charges. Leave it on all for every channel."
                   >
                     <Select id="channel" name="channel" defaultValue="">
                       <option value="">All channels</option>

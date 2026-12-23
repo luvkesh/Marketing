@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
-import { FIELDS, plainZone, siteAddressProblem } from "@/lib/sites";
+import { FIELDS, newPageMissing, plainZone, siteAddressProblem } from "@/lib/sites";
 import { pagesFrom, sentence } from "@/lib/vitals";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/website`;
@@ -71,6 +71,9 @@ export async function draftChange(
     if (typeof value === "string") fields[field] = field === "body" ? value : value.trim();
   }
   const pageRef = optional(form, "page_ref");
+  // Said here, in the app's own words, rather than by the browser's bubble.
+  const missing = pageRef ? null : newPageMissing(fields);
+  if (missing) return { error: missing };
   const client = await api(`${root(org, brand)}/${site}`);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes", {
     params: { path: { org_id: org, brand_id: brand, site_id: site } },

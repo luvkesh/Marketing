@@ -5764,7 +5764,8 @@ export interface paths {
          * Request Listing Update
          * @description Queue a change to the business listing. The listing update workflow asks the Action
          *     Gateway as this person and sends it through the connector worker; it is ``live`` only
-         *     once the listing read back shows it.
+         *     once the listing read back shows it. 409 ``duplicate_offer``: the same offer (text and
+         *     days) is already live or on its way.
          */
         post: operations["request_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates_post"];
         delete?: never;
@@ -10947,8 +10948,9 @@ export interface paths {
          * Send Whatsapp Broadcast
          * @description Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in
          *     a country with a known rate), reserves the most it can cost and asks the Action Gateway
-         *     once, as this person: ``queued`` (allowed), ``awaiting_approval`` or ``failed`` (refused,
-         *     with the reason, such as a budget it would pass). The WhatsAppBroadcast workflow then
+         *     once, as this person: ``queued`` (allowed), ``awaiting_approval``, or still ``draft``
+         *     with the reason when refused (a budget it would pass, say): nothing is held, and it
+         *     can be sent again once the controls allow it. The WhatsAppBroadcast workflow then
          *     sends it in batches. 409 ``already_sent``, ``template_not_approved``,
          *     ``template_changed``, ``account_not_connected``; 422 ``no_recipients``,
          *     ``too_many_recipients``. The same key returns it again (200).
@@ -12121,7 +12123,8 @@ export interface paths {
         /**
          * Follow Tracked Link
          * @description Counts one click and says where the link leads (the web app then sends the visitor
-         *     there). 404 for a link that is not ours or is archived.
+         *     there). ``count=false`` for a request that is not a person's click (a HEAD request, a
+         *     link-preview bot): nothing is counted. 404 for a link that is not ours or is archived.
          */
         post: operations["follow_tracked_link_api_v1_pay_go__token__post"];
         delete?: never;
@@ -12185,9 +12188,10 @@ export interface paths {
         /**
          * Follow Short Address
          * @description What a short address (``<site>/l/<code>``) stands for. A tracked link counts one
-         *     click and gives the address to send the visitor to; a link page or a payment link's
-         *     page gives the token of its long address. Capital and small letters are the same.
-         *     404 for a code that is not ours or a tracked link that is archived.
+         *     click (unless ``count=false``: not a person's click) and gives the address to send the
+         *     visitor to; a link page or a payment link's page gives the token of its long address.
+         *     Capital and small letters are the same. 404 for a code that is not ours or a tracked
+         *     link that is archived.
          */
         post: operations["follow_short_address_api_v1_pay_short__code__post"];
         delete?: never;
@@ -14298,6 +14302,11 @@ export interface components {
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
             /**
+             * Warning
+             * @description Waiting, but what it would do can no longer go ahead as asked (a WhatsApp reply to a customer who has since opted out or been suppressed).
+             */
+            warning?: string | null;
+            /**
              * You May Self Approve
              * @description Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.
              * @default false
@@ -16182,6 +16191,12 @@ export interface components {
             /** Read */
             read: number;
             /**
+             * Stopped
+             * @description Of ``opted_out``, those Meta could not deliver because the person stopped the business's marketing messages (131050); they are in ``failed`` too. The rest of ``opted_out`` are skipped messages.
+             * @default 0
+             */
+            stopped: number;
+            /**
              * Unpriced
              * @description Charged, without a confirmed rate to price them.
              */
@@ -17062,6 +17077,11 @@ export interface components {
             /** Error */
             error: string | null;
             /**
+             * Events
+             * @description What happened after it was sent: delivered, bounced, marked as spam, unsubscribed through its link.
+             */
+            events?: ("delivery" | "bounce" | "complaint" | "unsubscribe")[];
+            /**
              * Id
              * Format: uuid
              */
@@ -17640,6 +17660,12 @@ export interface components {
              */
             suppressed: string | null;
             /**
+             * Suppressed By Person
+             * @description True when a person recorded the email stop that suppressed the address (asked by phone), not the unsubscribe link. Read from the suppression, not from the newest consent.
+             * @default false
+             */
+            suppressed_by_person: boolean;
+            /**
              * Why
              * @description Why the contact cannot be reached on this channel now.
              */
@@ -18035,6 +18061,11 @@ export interface components {
              * @description Our publication of that post, if any.
              */
             publication_id: string | null;
+            /**
+             * Reply Blocked
+             * @description WhatsApp: set when no reply may go to this customer: their number is on the do-not-contact list (suppressed) or they asked to stop (opted_out).
+             */
+            reply_blocked?: ("suppressed" | "opted_out") | null;
             /**
              * Status
              * @enum {string}
@@ -20238,6 +20269,15 @@ export interface components {
             /** Set Aside Total */
             set_aside_total: number;
         };
+        /** DemoSummaryOut */
+        DemoSummaryOut: {
+            /** Reachable */
+            reachable: {
+                [key: string]: number;
+            };
+            /** Total */
+            total: number;
+        };
         /** DemotionChangeOut */
         DemotionChangeOut: {
             /** Action Type */
@@ -20944,6 +20984,12 @@ export interface components {
              */
             runs: components["schemas"]["SyncRunOut"][];
             source: components["schemas"]["SourceOut"] | null;
+            /**
+             * Unsubscribed
+             * @description People who unsubscribed through this campaign's own link (measured from our records, not the provider's report).
+             * @default 0
+             */
+            unsubscribed: number;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -22516,6 +22562,11 @@ export interface components {
         /** InboxItemOut */
         InboxItemOut: {
             /**
+             * Answered At
+             * @description answered: when the brand's newest sent reply was confirmed.
+             */
+            answered_at?: string | null;
+            /**
              * At
              * Format: date-time
              * @description When the person wrote it.
@@ -22546,15 +22597,20 @@ export interface components {
             kind: "comment" | "message" | "review" | "thread";
             /**
              * Progress
-             * @description draft: a reply draft that passed the checks waits for approval (threads). replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages).
+             * @description draft: a reply draft that passed the checks waits for approval (threads). approval: a reply waits for a person's yes in Approvals. replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages). answered: a reply was sent before it was put back to new.
              * @enum {string}
              */
-            progress: "none" | "draft" | "replying" | "failed";
+            progress: "none" | "draft" | "approval" | "replying" | "failed" | "answered";
             /**
              * Rating
              * @description Reviews: 1 to 5 stars.
              */
             rating: number | null;
+            /**
+             * Reply Blocked
+             * @description WhatsApp: no reply may go to this customer (do-not-contact list, or they asked to stop).
+             */
+            reply_blocked?: ("suppressed" | "opted_out") | null;
             /**
              * Status
              * @description Its status in the module that owns it.
@@ -22595,7 +22651,7 @@ export interface components {
         InboxOut: {
             /**
              * Counts
-             * @description Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency.
+             * @description Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts the WhatsApp messages nobody may answer, which the other counts leave out.
              */
             counts: {
                 [key: string]: number;
@@ -23128,6 +23184,13 @@ export interface components {
             /** Band */
             band: ("hot" | "warm" | "cool") | null;
             /**
+             * Channels
+             * @description Whether email and WhatsApp can reach them now: a lead who asked to stop keeps the score, and cannot be marketed to.
+             */
+            channels?: {
+                [key: string]: components["schemas"]["LeadReachOut"];
+            };
+            /**
              * Contact Id
              * Format: uuid
              */
@@ -23147,17 +23210,38 @@ export interface components {
             name: string | null;
             /**
              * Not Counted
-             * @default Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id.
+             * @default Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id. A sign-up recorded after they were put on the do-not-contact list does not count.
              */
             not_counted: string;
             /** Phone */
             phone?: string | null;
             /**
              * Rule
-             * @default lead-score@2
+             * @default lead-score@3
              */
             rule: string;
             score: components["schemas"]["MetricValue"];
+        };
+        /** LeadReachOut */
+        LeadReachOut: {
+            /** Reachable */
+            reachable: boolean;
+            /**
+             * Suppressed
+             * @description The do-not-contact reason, when suppressed.
+             */
+            suppressed: string | null;
+            /**
+             * Suppressed By Person
+             * @description True when a person recorded the email stop (asked by phone), not the unsubscribe link.
+             * @default false
+             */
+            suppressed_by_person: boolean;
+            /**
+             * Why
+             * @description Why the channel cannot reach them now; none when it can.
+             */
+            why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
         };
         /** LearningIn */
         LearningIn: {
@@ -26342,6 +26426,16 @@ export interface components {
              */
             amount_minor: number;
             /**
+             * Customer Email
+             * @description The payer's email address, when known: the order then names them, so it reaches their contact and counts as a customer.
+             */
+            customer_email?: string | null;
+            /**
+             * Customer Phone
+             * @description The payer's phone number, when known.
+             */
+            customer_phone?: string | null;
+            /**
              * Paid At
              * Format: date-time
              * @description When it was paid, with a time zone.
@@ -27930,14 +28024,15 @@ export interface components {
             active: boolean;
             /** Amount Minor */
             amount_minor: number | null;
-            /** Brand */
+            /**
+             * Brand
+             * @description The business's public name (the brand's name).
+             */
             brand: string;
             /** Code */
             code: string;
             /** Currency */
             currency: string;
-            /** Name */
-            name: string;
             /** Note */
             note: string | null;
             /** Payee Name */
@@ -35800,8 +35895,19 @@ export interface components {
              * @description Contacts it would go to now.
              */
             audience: number;
+            /**
+             * Budget Covers
+             * @description Whether an active budget in the currency covers the days it would be charged on (the gateway refuses it otherwise); null with nothing to send.
+             */
+            budget_covers?: boolean | null;
             /** Currency */
             currency: string;
+            /**
+             * Held For Stop
+             * @description Contacts in the audience held out for now: a message of theirs that may ask to stop waits for a person, so no batch goes to them until it is decided.
+             * @default 0
+             */
+            held_for_stop: number;
             /** Messaging Limit */
             messaging_limit: number | null;
             /**
@@ -36628,21 +36734,26 @@ export interface components {
         };
         /** SummaryOut */
         mos__api__contacts_routes__SummaryOut: {
+            /** @description Sample (demo) contacts, counted apart: they never add to live counts. */
+            demo: components["schemas"]["DemoSummaryOut"];
             /**
              * Reachable
-             * @description Contacts each channel can reach now.
+             * @description Live contacts each channel can reach now.
              */
             reachable: {
                 [key: string]: number;
             };
             /**
              * Tags
-             * @description The 100 most used tags and their contacts.
+             * @description The 100 most used tags and their live contacts.
              */
             tags: {
                 [key: string]: number;
             };
-            /** Total */
+            /**
+             * Total
+             * @description Live contacts: sample (demo) contacts are not counted.
+             */
             total: number;
         };
         /** DecisionIn */
@@ -63343,7 +63454,10 @@ export interface operations {
     };
     follow_tracked_link_api_v1_pay_go__token__post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description false: a HEAD request or a link-preview bot opened it; count nothing. */
+                count?: boolean;
+            };
             header?: never;
             path: {
                 token: string;
@@ -63436,7 +63550,10 @@ export interface operations {
     };
     follow_short_address_api_v1_pay_short__code__post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description false: a HEAD request or a link-preview bot opened it; count nothing. */
+                count?: boolean;
+            };
             header?: never;
             path: {
                 code: string;

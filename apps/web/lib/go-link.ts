@@ -12,11 +12,14 @@ import { isPayToken } from "./payment-links";
  */
 export type LinkPage = Schemas["PublicBioOut"];
 
-/** Counts one click and says where to send the visitor; null when the link is not ours or is archived. */
-export async function followLink(token: string): Promise<string | null> {
+/**
+ * Counts one click and says where to send the visitor; null when the link is not ours or is
+ * archived. `count: false` (not a person's click: see `notAClick`) counts nothing.
+ */
+export async function followLink(token: string, count = true): Promise<string | null> {
   if (!isPayToken(token)) return null;
   const result = await createPublicApiClient(config().apiUrl).POST("/api/v1/pay/go/{token}", {
-    params: { path: { token } },
+    params: { path: { token }, query: { count } },
     cache: "no-store",
   });
   if (result.data) return result.data.url;
@@ -30,12 +33,12 @@ const SHORT_CODE = /^[A-Za-z0-9]{8}$/;
 
 /**
  * What a short address stands for; null when the code is not ours or its link is archived.
- * For a tracked link this counts one click.
+ * For a tracked link this counts one click (unless `count` is false).
  */
-export async function followShortAddress(code: string): Promise<ShortAddress | null> {
+export async function followShortAddress(code: string, count = true): Promise<ShortAddress | null> {
   if (!SHORT_CODE.test(code)) return null;
   const result = await createPublicApiClient(config().apiUrl).POST("/api/v1/pay/short/{code}", {
-    params: { path: { code } },
+    params: { path: { code }, query: { count } },
     cache: "no-store",
   });
   if (result.data) return result.data;

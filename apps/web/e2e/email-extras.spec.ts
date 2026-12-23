@@ -88,6 +88,7 @@ test("email extras: a test to yourself, two subject lines and a set send time", 
   await shot(writer, "2-test-sent");
 
   // Sent now: each half gets its own subject.
+  await writer.getByLabel(/Yes, email/).check();
   await writer.getByRole("button", { name: "Send campaign" }).click();
   await expect(writer.getByTestId("campaign-status")).toHaveText("Queued");
   const sent = Object.values(sendQueued(writer)) as { status: string }[];
@@ -108,6 +109,7 @@ test("email extras: a test to yourself, two subject lines and a set send time", 
   await writer.waitForURL(/\/email\/[0-9a-f-]+$/);
   const send = writer.getByRole("region", { name: "Send" });
   await send.getByLabel(/Send at/).fill(tomorrowAtTen());
+  await send.getByLabel(/Yes, email/).check();
   await send.getByRole("button", { name: "Send campaign" }).click();
   await expect(writer.getByTestId("campaign-status")).toHaveText("Scheduled");
   await expect(writer.getByText(/^Scheduled for \d+ recipients?\.$/)).toBeVisible();

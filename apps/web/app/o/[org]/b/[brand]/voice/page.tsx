@@ -8,8 +8,9 @@ import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { channelName } from "@/lib/inbox";
 import { dateTime } from "@/lib/when";
-import { MAX_TERM, PERIODS, SOURCE_ONE, periodDays, sourcesLine } from "@/lib/voice";
+import { MAX_TERM, PERIODS, SOURCE_ONE, messageHref, periodDays, sourcesLine } from "@/lib/voice";
 import { can, rightsIn } from "@/lib/roles";
 
 import { addTheme, archiveTheme } from "./actions";
@@ -48,7 +49,8 @@ export default async function Voice({
   const search = await searchParams;
   const days = periodDays(search.days);
   const realm = search.realm === "demo" ? "demo" : "live";
-  const base = `/o/${org}/b/${brand}/voice`;
+  const brandBase = `/o/${org}/b/${brand}`;
+  const base = `${brandBase}/voice`;
   const here = (extra: Record<string, string> = {}) =>
     `${base}?${new URLSearchParams({ days: String(days), ...(realm === "demo" ? { realm } : {}), ...extra })}`;
   const client = await api(base);
@@ -89,7 +91,10 @@ export default async function Voice({
               </Link>
             ))}
           </nav>
-          <Link className="text-accent hover:underline" href={`${base}?days=${days}${realm === "demo" ? "" : "&realm=demo"}`}>
+          <Link
+            className="text-accent hover:underline"
+            href={`${base}?${new URLSearchParams({ days: String(days), ...(realm === "demo" ? {} : { realm: "demo" }), ...(open ? { theme: open.key } : {}) })}`}
+          >
             {realm === "demo" ? "Show real data" : "Show demo data"}
           </Link>
           {realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
@@ -167,10 +172,16 @@ export default async function Voice({
                 {messages.map((m) => (
                   <li key={m.id} className="rounded-md border border-border p-2 text-[13px]">
                     <div className="flex flex-wrap gap-2 text-fg-muted">
-                      <span>{SOURCE_ONE[m.source] ?? m.source}</span>
+                      <span>
+                        {SOURCE_ONE[m.source] ?? m.source}
+                        {m.source !== "whatsapp" ? ` on ${channelName(m.channel)}` : ""}
+                      </span>
                       <span>{when(m.at)}</span>
+                      <Link className="text-accent hover:underline" href={messageHref(brandBase, m)}>
+                        {m.source === "review" ? "Open in Reviews" : "Open in Comments & messages"}
+                      </Link>
                     </div>
-                    <p>{m.text}</p>
+                    <p className="wrap-anywhere">{m.text}</p>
                   </li>
                 ))}
               </ul>

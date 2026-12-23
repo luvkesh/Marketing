@@ -156,6 +156,8 @@ from mos.orchestration.types import (
     EMAIL_CAMPAIGN_CHANGED,
     GRAPH_CHANGED,
     PUBLICATION_CHANGED,
+    REPLY_CHANGED,
+    REVIEW_REPLY_CHANGED,
     WHATSAPP_BROADCAST_CHANGED,
     AccountSyncRequest,
     AdaptationProductionRunRequest,
@@ -1008,6 +1010,9 @@ class Relay:
     async def _signal_approval_wait(self, event: OutboxEvent) -> None:
         request = ApprovalWaitRequest(org_id=event.organization_id, approval_id=event.entity_id)
         await self._signal(request.workflow_id, APPROVAL_DECIDED)
+        waiting = waiting_on_approval(event)
+        if waiting is not None:
+            await self._signal(*waiting)
 
     def _account_sync(self, event: OutboxEvent) -> AccountSyncRequest:
         if event.brand_id is None:
@@ -1075,6 +1080,33 @@ class Relay:
         except RPCError as err:
             if err.status != RPCStatusCode.NOT_FOUND:
                 raise
+
+
+def waiting_on_approval(event: OutboxEvent) -> tuple[str, str] | None:
+    """The workflow (its id and signal) that waits on a decided approval's request, so an
+    approved or withdrawn reply or broadcast is read at once rather than at its next poll.
+    None for a request no workflow here polls for; that workflow reads Postgres anyway."""
+    data = event.data or {}
+    refs = data.get("refs")
+    if not isinstance(refs, dict):
+        return None
+    action = data.get("action_type")
+    org = event.organization_id
+    try:
+        if action in ("community.reply", "whatsapp.reply") and "reply_id" in refs:
+            reply = ReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
+            return reply.workflow_id, REPLY_CHANGED
+        if action == "community.review_reply" and "reply_id" in refs:
+            review = ReviewReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
+            return review.workflow_id, REVIEW_REPLY_CHANGED
+        if action == "whatsapp.broadcast" and "whatsapp_broadcast_id" in refs:
+            broadcast = WhatsAppBroadcastRequest(
+                org_id=org, broadcast_id=UUID(str(refs["whatsapp_broadcast_id"]))
+            )
+            return broadcast.workflow_id, WHATSAPP_BROADCAST_CHANGED
+    except ValueError:
+        return None
+    return None
 
 
 def graph_to_wake(event: OutboxEvent) -> GraphRequest | None:

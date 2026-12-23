@@ -35,10 +35,11 @@ taken off the site by a rollback through the gateway.
 """
 
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any, Final, Literal, cast
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -49,6 +50,7 @@ from mos.connectors.sdk import Account, Connector, PublicPage, SiteConnector
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
+from mos.core.timezones import known_zone
 from mos.experiments import design
 from mos.integrations import service as integrations
 from mos.measurement import pages as measurement
@@ -57,6 +59,7 @@ from mos.measurement.engine import unavailable
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.values import MetricValue
 from mos.page_tests.models import MAX_DAYS, MAX_VARIANTS, MIN_DAYS, PageTest, PageTestVariant
+from mos.tenancy.models import Brand
 from mos.website import changes, page_facts, page_numbers, publishing
 from mos.website.models import Site, SiteChange
 
@@ -316,9 +319,13 @@ def canonical_problem(row: PageTest, change: SiteChange, served: list[str]) -> s
     if change.kind != "new" or change.site_id != row.site_id:
         return "it is not a new page of the original's site"
     if served != [row.original_url]:
-        shown = ", ".join(served) if served else "none"
+        shown = (
+            f"shows the canonical address {', '.join(served)}"
+            if served
+            else "names no canonical address"
+        )
         return (
-            f"its public page shows the canonical address {shown}; set it to"
+            f"its public page {shown}; set it to"
             f" {row.original_url} in your CMS (an SEO plugin's canonical setting) and start again"
         )
     return None
@@ -459,14 +466,34 @@ def _empty(conclusion: Conclusion, reason: str, row: PageTest) -> Results:
     return Results(None, row.required_sessions, conclusion, reason, None, None)
 
 
+def full_days(
+    started_at: datetime, ended_at: datetime | None, zone: ZoneInfo, today: date, max_days: int
+) -> tuple[date, date]:
+    """The days the test counts, in the brand's time zone (the one its numbers are read in):
+    from the first whole day after the start (the start day itself when it began at
+    midnight) to yesterday, at most ``max_days``, and never the day it ended. A day before the
+    variants were live would mix the original's visits from before the test into it."""
+    start = started_at.astimezone(zone)
+    first = start.date()
+    if start.time() != time(0):
+        first += timedelta(days=1)
+    last = min(today - timedelta(days=1), first + timedelta(days=max_days - 1))
+    if ended_at is not None:
+        last = min(last, ended_at.astimezone(zone).date() - timedelta(days=1))
+    return first, last
+
+
+async def brand_zone(session: AsyncSession, brand_id: UUID) -> ZoneInfo:
+    brand = await session.get(Brand, brand_id)
+    return known_zone(brand.timezone if brand else "UTC")
+
+
 async def results(session: AsyncSession, row: PageTest, today: date) -> Results:
     """The test's numbers since it started, and what they say (see the module docstring)."""
     if row.started_at is None or row.required_sessions is None:
         return _empty("not_started", "The test has not started.", row)
-    first = row.started_at.astimezone(UTC).date()
-    last = min(today - timedelta(days=1), first + timedelta(days=row.max_days - 1))
-    if row.ended_at is not None:
-        last = min(last, row.ended_at.astimezone(UTC).date() - timedelta(days=1))
+    zone = await brand_zone(session, row.brand_id)
+    first, last = full_days(row.started_at, row.ended_at, zone, today, row.max_days)
     if last < first:
         return _empty("unavailable", "No full day has passed since the test started.", row)
     window = (first, last)

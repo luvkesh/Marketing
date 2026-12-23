@@ -81,6 +81,10 @@ class ChannelState:
     why: str | None
     consent: ConsentEvent | None
     suppressed: str | None = None
+    # True when a person recorded the stop that put the address on the list ("asked by
+    # phone"), not the unsubscribe link: read from the suppression itself, never from the
+    # newest consent, which a later opt-in replaces (t2-13).
+    suppressed_by_person: bool = False
 
 
 @dataclass
@@ -102,10 +106,11 @@ def _check(condition: bool, code: str, title: str) -> None:
 
 
 def tags_of(values: Iterable[str]) -> list[str]:
-    """Lower-case, trimmed, each once, in the order given."""
+    """Lower-case, trimmed, each once, in the order given. A leading ``#`` is dropped: the
+    app writes tags with one itself (``#goa``), so ``#Goa`` typed is the tag ``goa``."""
     tags: list[str] = []
     for value in values:
-        tag = " ".join(value.split()).lower()
+        tag = " ".join(value.split()).lower().lstrip("#").strip()
         if not tag:
             continue
         _check(len(tag) <= MAX_TAG, "invalid_tag", f"a tag has at most {MAX_TAG} characters")
@@ -297,9 +302,7 @@ async def add(
             session.add(contact)
             await session.flush()
     except IntegrityError:
-        raise ProblemError(
-            409, "contact_exists", "the brand already has a contact with this address"
-        ) from None
+        raise await _exists(session, brand_id, contact) from None
     await audit.record(
         session,
         ctx,
@@ -311,6 +314,29 @@ async def add(
     for consent in body.consent:
         await record_consent(session, ctx, contact, consent)
     return contact
+
+
+async def _exists(session: AsyncSession, brand_id: UUID, new: Contact) -> ProblemError:
+    """409 ``contact_exists``, naming the address that clashed and the contact that has it
+    (``detail``: ``field``, ``contact_id``, ``name``), so the person can open them."""
+    for field_name, column, value in (
+        ("email", Contact.email_hash, new.email_hash),
+        ("phone", Contact.phone_hash, new.phone_hash),
+    ):
+        if value is None:
+            continue
+        found = await session.scalar(
+            select(Contact).where(Contact.brand_id == brand_id, column == value)
+        )
+        if found is not None:
+            words = "email address" if field_name == "email" else "phone number"
+            return ProblemError(
+                409,
+                "contact_exists",
+                f"the brand already has a contact with this {words}",
+                {"field": field_name, "contact_id": str(found.id), "name": found.name},
+            )
+    return ProblemError(409, "contact_exists", "the brand already has a contact with this address")
 
 
 async def of_whatsapp_sender(
@@ -436,6 +462,31 @@ async def current_consent(
     return {row.contact_id: row for row in rows}
 
 
+def stopped_by_person(reason: str, source: str) -> bool:
+    """Whether an email suppression came from an opt-out a person recorded (by phone, in
+    person), not from the unsubscribe link. Its reason stays ``unsubscribe``; the source
+    names how it was recorded."""
+    return (
+        reason == OPT_OUT_REASON["email"]
+        and source.startswith("opt-out recorded (")
+        and source != "opt-out recorded (unsubscribe)"
+    )
+
+
+async def _suppressions(
+    session: AsyncSession, channel: str, hashes: Iterable[str]
+) -> dict[str, tuple[str, str]]:
+    wanted = list(set(hashes))
+    if not wanted:
+        return {}
+    rows = await session.execute(
+        select(Suppression.address_hash, Suppression.reason, Suppression.source).where(
+            Suppression.channel == channel, Suppression.address_hash.in_(wanted)
+        )
+    )
+    return {address_hash: (reason, source) for address_hash, reason, source in rows}
+
+
 async def suppressed(session: AsyncSession, channel: str, hashes: Iterable[str]) -> dict[str, str]:
     """The suppression reason of each of these address hashes that is suppressed."""
     wanted = list(set(hashes))
@@ -458,11 +509,12 @@ async def states(
     for channel in CHANNELS:
         consent = await current_consent(session, ids, channel)
         hashes = {c.id: c.email_hash if channel == "email" else c.phone_hash for c in contacts}
-        blocked = await suppressed(session, channel, (h for h in hashes.values() if h))
+        blocked = await _suppressions(session, channel, (h for h in hashes.values() if h))
         for contact in contacts:
             address_hash = hashes[contact.id]
             event = consent.get(contact.id)
-            reason = blocked.get(address_hash) if address_hash else None
+            block = blocked.get(address_hash) if address_hash else None
+            reason = block[0] if block else None
             why: str | None
             if address_hash is None:
                 why = "no_address"
@@ -474,7 +526,14 @@ async def states(
                 why = "opted_out"
             else:
                 why = None
-            out[contact.id][channel] = ChannelState(channel, why is None, why, event, reason)
+            out[contact.id][channel] = ChannelState(
+                channel,
+                why is None,
+                why,
+                event,
+                reason,
+                block is not None and stopped_by_person(*block),
+            )
     return out
 
 
@@ -542,7 +601,9 @@ def search_clause(query: str) -> ColumnElement[bool] | None:
         Contact.email.ilike(pattern, escape="\\"),
         Contact.name.ilike(pattern, escape="\\"),
     ]
-    digits = re.sub(r"[^0-9]", "", text)
+    # Numbers are kept as +<country code><number>, so a trunk 0 or an international 00
+    # written in front (09845012345, 0091 98450 12345) is not among the kept digits.
+    digits = re.sub(r"[^0-9]", "", text).lstrip("0")
     if _PHONE_CHARS.match(text) and len(digits) >= MIN_PHONE_DIGITS:
         clauses.append(Contact.phone.like(f"%{digits}%"))
     return or_(*clauses)
@@ -634,18 +695,18 @@ async def still_reachable(
     return set(rows)
 
 
-async def summary(session: AsyncSession, brand_id: UUID) -> Summary:
-    total = await session.scalar(select(func.count()).where(Contact.brand_id == brand_id))
+async def summary(session: AsyncSession, brand_id: UUID, realm: str = "live") -> Summary:
+    """Counts of one data realm, live unless asked: sample (demo) contacts never add to
+    live counts, and are counted apart."""
+    mine = and_(Contact.brand_id == brand_id, Contact.data_realm == realm)
+    total = await session.scalar(select(func.count()).where(mine))
     reachable: dict[str, int] = {}
     for channel in CHANNELS:
         reachable[channel] = (
-            await session.scalar(
-                select(func.count()).where(Contact.brand_id == brand_id, reachable_clause(channel))
-            )
-            or 0
+            await session.scalar(select(func.count()).where(mine, reachable_clause(channel))) or 0
         )
     tag = func.unnest(Contact.tags).label("tag")
-    tagged = select(tag).where(Contact.brand_id == brand_id).subquery()
+    tagged = select(tag).where(mine).subquery()
     rows = await session.execute(
         select(tagged.c.tag, func.count())
         .group_by(tagged.c.tag)

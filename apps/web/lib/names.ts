@@ -54,7 +54,7 @@ export const ACTION_NAMES: Record<string, string> = {
   "email.approval_digest": "Email the list of approvals waiting",
   "whatsapp.approval_digest": "Send the list of approvals waiting on WhatsApp",
   "whatsapp.broadcast": "Send a WhatsApp broadcast",
-  "whatsapp.template_submit": "Send a WhatsApp message for Meta's review",
+  "whatsapp.template_submit": "Submit a WhatsApp template for Meta's review",
   "whatsapp.reply": "Reply on WhatsApp",
   "website.content_update": "Change a website page",
   "website.publish_new_page": "Publish a new website page",

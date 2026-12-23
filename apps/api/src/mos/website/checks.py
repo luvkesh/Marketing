@@ -36,6 +36,7 @@ further, against scaled content abuse:
 """
 
 import re
+import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -293,22 +294,60 @@ def _figures(m: Material) -> list[Finding]:
     return found
 
 
+_JOINERS: Final = frozenset({0x200C, 0x200D, 0x20E3}) | frozenset(range(0xFE00, 0xFE10))
+
+
+def letters(text: str) -> int:
+    """How many characters a person sees: a letter with its marks (the nukta of "ज़", a vowel
+    sign, an accent) counts once, as does an emoji with its skin tone or joined parts and a
+    flag. Close to Unicode's grapheme clusters without a library; ``len`` would count "ज़",
+    written as two code points, twice."""
+    count = 0
+    joined = False
+    flag = False
+    for char in text:
+        code = ord(char)
+        if joined:  # the character a zero-width joiner joined to the one before
+            joined = False
+            continue
+        if code == 0x200D:
+            joined = True
+            continue
+        if (
+            code in _JOINERS
+            or 0x1F3FB <= code <= 0x1F3FF
+            or 0xE0020 <= code <= 0xE007F
+            or unicodedata.category(char) in ("Mn", "Mc", "Me")
+        ):
+            continue
+        if 0x1F1E6 <= code <= 0x1F1FF:  # regional indicators: two make one flag
+            flag = not flag
+            if not flag:
+                continue
+        else:
+            flag = False
+        count += 1
+    return count
+
+
 def _meta_lengths(m: Material) -> list[Finding]:
     found: list[Finding] = []
     title = m.fields.get("meta_title") or ""
-    if len(title) > META_TITLE_MAX:
+    if letters(title) > META_TITLE_MAX:
         found.append(
-            Finding("meta_title", f"{len(title)} characters; search shows about {META_TITLE_MAX}")
+            Finding(
+                "meta_title", f"{letters(title)} characters; search shows about {META_TITLE_MAX}"
+            )
         )
     description = m.fields.get("meta_description") or ""
     low, high = META_DESCRIPTION_RANGE
     if not description:
         found.append(Finding("meta_description", "No meta description; search makes one up"))
-    elif not low <= len(description) <= high:
+    elif not low <= letters(description) <= high:
         found.append(
             Finding(
                 "meta_description",
-                f"{len(description)} characters; search shows {low} to {high}",
+                f"{letters(description)} characters; search shows {low} to {high}",
             )
         )
     return found

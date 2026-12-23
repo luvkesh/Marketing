@@ -159,7 +159,7 @@ chapters:
           - { do: scroll, target: { role: region, name: Send, exact: true } }
           - { do: zoom, target: { role: region, name: Send, exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: contacts agree to email now }, line: 0 }
-          - { do: ring, target: { label: "Send at (Asia/Kolkata, optional)" }, line: 1 }
+          - { do: ring, target: { label: "Send at (optional)" }, line: 1 }
           - { do: ring, target: { text: "Anyone who unsubscribes or joins the do-not-email list" }, line: 2 }
       - id: wrap-card
         type: card

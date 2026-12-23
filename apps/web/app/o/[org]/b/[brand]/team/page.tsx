@@ -31,7 +31,7 @@ import {
   teamMessage,
 } from "@/lib/team";
 
-import { changeAccess, invite, leaveBusiness, setMemberStatus, withdrawInvitation } from "./actions";
+import { changeAccess, invite, setMemberStatus, stepDown, withdrawInvitation } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -77,7 +77,6 @@ export default async function Team({
   });
   const myMembership = me.memberships.find((m) => m.organization_id === org);
   const myRole = myMembership?.role ?? "viewer";
-  const businessName = myMembership?.organization_name ?? null;
   const mine = members.find((m) => m.user_id === me.id);
   // Rights, not role names, decide what shows: a business's own role may hold members.manage.
   const rights = myRights(roleList, mine);
@@ -98,9 +97,11 @@ export default async function Team({
   const managers = rolesHolding(roleList, "members.manage");
   // The roles offered that ask the person inviting to confirm it's you.
   const privilegedOffered = roles.filter((r) => PRIVILEGED_ROLES.includes(r.value)).map((r) => r.label);
-  // A Super Admin may leave only while another Super Admin stays (the API checks again).
+  // Nobody leaves on their own (owner, 2026-12-23): someone else who manages the team
+  // removes them. A Super Admin may step down to Admin while another Super Admin stays,
+  // so the business always keeps one (the API checks again, one change at a time).
   const otherOwners = members.filter((m) => m.role === "owner" && m.status === "active" && m.user_id !== me.id).length;
-  const canLeave = canManage && mine?.status === "active" && (mine.role !== "owner" || otherOwners > 0);
+  const canStepDown = mine?.status === "active" && mine.role === "owner" && otherOwners > 0;
   // An invitation names who sent it by their name when they are still on the team.
   const inviter = (email: string | null | undefined) => {
     if (!email) return "a former member";
@@ -177,16 +178,20 @@ export default async function Team({
                     {canManage ? (
                       <td className="px-4 py-2">
                         {self ? (
-                          canLeave ? (
+                          canStepDown ? (
                             <ConfirmAction
-                              action={leaveBusiness.bind(null, org, brand, m.id, businessName)}
-                              label="Leave this business"
-                              question={`Leave ${businessName ?? "this business"}? You lose access at once; only an admin here can add you back.`}
-                              confirmLabel="Yes, leave"
-                              cancelLabel="Stay"
-                              pendingLabel="Leaving…"
+                              action={stepDown.bind(null, org, brand, m.id)}
+                              label="Step down to Admin"
+                              question="Step down to Admin? You keep working here, but you can no longer delete the business, export it, manage budgets or change other Super Admins. Another Super Admin can make you one again."
+                              confirmLabel="Yes, step down"
+                              cancelLabel="Stay Super Admin"
+                              pendingLabel="Stepping down…"
                             />
-                          ) : null
+                          ) : (
+                            <span className="text-[13px] text-fg-muted">
+                              {mine?.role === "owner" ? "The business needs at least one Super Admin." : "To leave, ask someone else who manages the team to remove you."}
+                            </span>
+                          )
                         ) : !canChange(m.role, memberRights(m)) || !withinMyBrands(m.brand_ids) ? null : m.status === "active" ? (
                           <Link
                             href={`${base}?edit=${m.id}#change-rights`}
@@ -396,7 +401,7 @@ export default async function Team({
           </Card>
         ) : (
           <p className="text-[13px] text-fg-muted">
-            Your role can&apos;t invite people or change rights. People whose role allows it: {managers}.
+            Your role can&apos;t invite people or change rights. People whose role allows it: {managers}. To leave this business, ask one of them to remove you.
           </p>
         )}
       </div>

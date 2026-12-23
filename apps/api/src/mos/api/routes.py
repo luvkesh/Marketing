@@ -283,7 +283,15 @@ async def update_member(
         holds_privileged = updated.role in PRIVILEGED_ROLES or (
             updated.role == "custom" and privileged(await iam.member_permissions(session, updated))
         )
-        if updated.status == "active" and holds_privileged and (role_changed or restoring):
+        # Stepping down (a person lowering their own role, such as a Super Admin who becomes
+        # an admin) grants nothing: nobody can give themselves rights they do not hold.
+        own = updated.user_id == ctx.user_id and not restoring
+        if (
+            updated.status == "active"
+            and holds_privileged
+            and (role_changed or restoring)
+            and not own
+        ):
             sign_in.require("membership.grant_privileged_role")
         views = await iam.list_members(session, ctx)
     return _member_out(next(v for v in views if v.membership.id == membership_id))

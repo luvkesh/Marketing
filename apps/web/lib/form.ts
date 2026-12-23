@@ -132,7 +132,8 @@ const MESSAGES: Record<string, string> = {
   concurrent_change: "Someone changed this since the page loaded. Refresh the page and try again.",
   already_member: "This person is already a member.",
   unknown_brand: "A chosen brand is not in this organization.",
-  last_owner: "The account must keep at least one Super Admin.",
+  last_owner: "The business must keep at least one Super Admin.",
+  cannot_remove_self: "Nobody can remove themselves. Ask someone else who manages the team to remove you.",
   exceeds_own_permissions: "You can only give rights you have yourself.",
   // Inviting, changing or withdrawing for brands the person does not work on (t2-02, t2-03).
   exceeds_own_brands: "You can only do this for the brands you work on. Someone who works on the other brands can.",

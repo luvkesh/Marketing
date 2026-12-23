@@ -114,23 +114,22 @@ export async function setMemberStatus(
 }
 
 /**
- * Leaves the business: the person's own membership is removed (a Super Admin only while
- * another Super Admin stays: the API answers `last_owner` otherwise). They can no longer
- * open it, so they go to their list of businesses.
+ * A Super Admin steps down to Admin, while another Super Admin stays (the API answers
+ * `last_owner` otherwise). Nobody removes themselves: someone else on the team does.
  */
-export async function leaveBusiness(
+export async function stepDown(
   org: string,
   brand: string,
   membership: string,
-  name: string | null,
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
   const client = await api(path(org, brand));
   const result = await client.PATCH("/api/v1/orgs/{org_id}/members/{membership_id}", {
     params: { path: { org_id: org, membership_id: membership } },
-    body: { status: "revoked" },
+    body: { role: "admin" },
   });
   if (result.error) return problemState(result.error);
-  redirect(`/o?${new URLSearchParams({ notice: "left", ...(name ? { business: name } : {}) }).toString()}`);
+  revalidatePath(path(org, brand));
+  redirect(`${path(org, brand)}?done=stepped-down`);
 }

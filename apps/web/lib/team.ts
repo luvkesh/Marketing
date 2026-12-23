@@ -112,6 +112,8 @@ export function teamMessage(done: string | string[] | undefined): string | null 
       return "Member removed. They can no longer open this organization.";
     case "restored":
       return "Member restored.";
+    case "stepped-down":
+      return "You stepped down to Admin. Another Super Admin can make you one again.";
     case "access":
       return "Rights and brands saved. They apply from their next click.";
     case "role-created":

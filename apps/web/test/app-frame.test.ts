@@ -67,7 +67,7 @@ describe("the app frame", () => {
 
   it("draws no ring around the search box inside the search panel (no box in a box)", () => {
     // The search box draws no outline of its own, and the bar's ring leaves text boxes out.
-    expect(read("components/command-palette.tsx")).toContain('className="w-full bg-transparent text-sm outline-none"');
+    expect(read("components/command-palette.tsx")).toMatch(/className="w-full bg-transparent [^"]*outline-none/);
   });
 
   it("has every word of the search box, the account menu and the menu button in Hindi", () => {

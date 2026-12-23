@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 
-import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { ChannelLogo } from "@/components/channel-logo";
+import { InboxReply } from "@/components/inbox-reply";
 import { LongText } from "@/components/long-text";
 import { api, data } from "@/lib/api";
 import { CLOSED_WINDOW_ADVICE, NO_NUMBER_ADVICE, replyBlockedText } from "@/lib/community";
@@ -270,43 +271,23 @@ function InboxItem({
             </Link>
           ) : null}
         </div>
-        {canReply ? (
-          <Disclosure
-            label="Write a reply"
-            openLabel="Hide the reply"
-            defaultOpen={Boolean(draft)}
-            keepMounted
-          >
-            <ActionForm
-              action={replyFromInbox.bind(null, org, brand, i.kind, i.id, randomUUID())}
-              submitLabel="Send reply"
-              resetOnSuccess
-              className="mt-2"
-            >
-              <Field
-                id={`reply-${i.id}`}
-                label="Reply"
-                hint={
-                  i.urgency === "needs_person"
-                    ? "This was sent to a person: you are that person. Check what you promise."
-                    : notSentReply
-                      ? "Your reply that was not sent. Change it if you need to: it goes out as you, once your rules allow it."
-                      : i.suggested_reply
-                        ? "Drafted by your AI team. Edit it before you send: it goes out as you, once your rules allow it."
-                        : "Sent as you, once your rules allow it."
-                }
-              >
-                <Textarea
-                  id={`reply-${i.id}`}
-                  name="text"
-                  rows={draft ? 3 : 2}
-                  defaultValue={draft}
-                  maxLength={limit}
-                  required
-                />
-              </Field>
-            </ActionForm>
-          </Disclosure>
+        {canAct ? (
+          <InboxReply
+            action={replyFromInbox.bind(null, org, brand, i.kind, i.id, randomUUID())}
+            canReply={canReply}
+            fieldId={`reply-${i.id}`}
+            draft={draft}
+            limit={limit}
+            hint={
+              i.urgency === "needs_person"
+                ? "This was sent to a person: you are that person. Check what you promise."
+                : notSentReply
+                  ? "Your reply that was not sent. Change it if you need to: it goes out as you, once your rules allow it."
+                  : i.suggested_reply
+                    ? "Drafted by your AI team. Edit it before you send: it goes out as you, once your rules allow it."
+                    : "Sent as you, once your rules allow it."
+            }
+          />
         ) : null}
         {canAct ? (
           <div className="flex flex-wrap items-center gap-2">

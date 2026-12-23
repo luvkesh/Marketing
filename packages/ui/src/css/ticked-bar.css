@@ -1,0 +1,42 @@
+/* --- Ticked bar: what to do with the rows ticked in a long list ------------------------------
+ * Contacts' "Tag several at once" sits under 50 to 100 rows: on a phone, ticking a row at the
+ * top left the action thousands of pixels away. The bar sits at the end of the list; once a row
+ * is ticked and the bar is out of view, a one-line mos-ticked-float (frosted glass, the count
+ * in mos-ticked-count and a button) floats at the bottom of the screen and goes to it.
+ */
+.mos-ticked-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
+}
+/* The bar that floats at the bottom of the screen once rows are ticked and the actions are out of
+   view: one line, the count and a button that goes to the actions. */
+.mos-ticked-float {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
+  background: color-mix(in srgb, var(--mos-surface-raised) 86%, transparent);
+  -webkit-backdrop-filter: saturate(200%) blur(28px);
+  backdrop-filter: saturate(200%) blur(28px);
+  box-shadow: var(--mos-shadow-md), var(--mos-liquid-shine);
+}
+.mos-ticked-count {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.mos-ticked-count:empty {
+  display: none;
+}

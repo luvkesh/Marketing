@@ -69,6 +69,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A narrow field (a currency column beside a price) shows sign and code only: squeezed, the
+   name was a 2px sliver, too thin even for its "…". The field is its own size container. */
+.mos-currency-field {
+  container-type: inline-size;
+}
+@container (max-width: 12rem) {
+  .mos-currency-field .mos-currency-code ~ .mos-currency-name {
+    display: none;
+  }
+}
 .mos-currency-chevron {
   flex-shrink: 0;
   width: 1rem;
@@ -104,8 +114,14 @@
   border: 0;
   background: transparent;
   color: var(--mos-text);
-  font-size: 15px;
+  /* 16px on touch: iOS zooms the whole page into a field with smaller text. */
+  font-size: 16px;
   outline: none;
+}
+@media (pointer: fine) {
+  .mos-currency-search input {
+    font-size: 15px;
+  }
 }
 .mos-currency-search input::placeholder {
   color: color-mix(in srgb, var(--mos-text-muted) 70%, transparent);

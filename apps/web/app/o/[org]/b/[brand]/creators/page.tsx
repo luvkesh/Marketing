@@ -7,7 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { placeName } from "@/lib/ads";
 import { api, data } from "@/lib/api";
-import { fitLabel } from "@/lib/creator-fit";
+import { fitBadge } from "@/lib/creator-fit";
 import { CREATOR_FILTERS, creatorStatus, fitParts, followersText } from "@/lib/creators";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -162,6 +162,7 @@ function CreatorItem({
   const status = creatorStatus(c.status);
   const rate = c.engagement_rate;
   const draft = messages.find((m) => m.status === "draft");
+  const fit = c.fit_score !== null ? fitBadge(c.fit_score, c.fit_detail) : null;
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="creator">
@@ -171,7 +172,8 @@ function CreatorItem({
           <span className="min-w-0 text-fg-muted wrap-anywhere">
             @{c.handle} on {c.platform === "youtube" ? "YouTube" : "Instagram"}
           </span>
-          {c.fit_score !== null ? <Badge tone="accent" wrap>{fitLabel(c.fit_score, c.fit_detail)}</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
+          {fit ? <Badge tone="accent">{fit.label}</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
+          {fit?.note ? <span className="text-fg-muted">{fit.note}</span> : null}
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {c.bio ? <p className="text-[13px] text-fg-muted">{c.bio}</p> : null}
@@ -186,7 +188,8 @@ function CreatorItem({
               currency={rate.currency ?? null}
               classification={rate.classification}
               reason={rate.reason}
-              realm={rate.data_realm}
+              // The card's own badge already says it is demo data: one badge per card.
+              realm={c.data_realm === "demo" ? null : rate.data_realm}
             />
           </span>
           {c.audience_country ? <span>Followers mostly in {placeName(c.audience_country)}</span> : null}

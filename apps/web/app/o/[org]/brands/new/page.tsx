@@ -37,7 +37,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <Art name="sprout" size={96} eager className="art-float" />
           <h1 className="mos-premium text-[2.25rem] leading-[1.1] text-balance">Add a brand</h1>
-          <p className="max-w-sm text-[15px] leading-relaxed text-fg-muted">
+          <p className="max-w-sm text-balance text-[15px] leading-relaxed text-fg-muted">
             A brand of {membership.organization_name} with its own goals, posts and accounts. A few short setup steps
             come next.
           </p>

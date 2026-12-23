@@ -925,9 +925,11 @@
   left: 6%;
   bottom: 12%;
 }
+/* In the top corner, above the headline's first line and right of it on wide banners, so it never
+   sits on the words (its float only lifts it). */
 .sg-cta-icon-r {
-  right: 7%;
-  top: 14%;
+  right: 3%;
+  top: 4%;
   animation-delay: 1.5s;
 }
 /* Between md and lg the banner is too narrow: the right-hand picture would sit on the headline. */

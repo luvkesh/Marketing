@@ -17,7 +17,8 @@
     background:
       radial-gradient(120% 140% at 0% 0%, var(--mos-down-soft), transparent 70%),
       var(--mos-surface-raised);
-    box-shadow: var(--mos-shadow-sm);
+    /* The one card lift (styles.css), like every other card. */
+    box-shadow: var(--mos-lift);
   }
   @media (min-width: 640px) {
     .mos-drops {
@@ -28,27 +29,28 @@
     display: grid;
     gap: 0.5rem;
   }
-  @media (min-width: 768px) {
+  /* Two columns only when the page column has room, not the screen: from 1024px the menu
+     takes 16rem, and two cards in a 704px column wrapped to four lines each. */
+  @container main (min-width: 52rem) {
     .mos-drops-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  /* One drop: a round mark, the number's name over a quiet line, the change pill, and "Fix". */
+  /* One drop: a round mark, the number's name over a quiet line, the change pill, and "Fix".
+     A plain row inside the band, not a second box (owner rule: no box in a box): a thin line
+     under it, and a soft tint while the pointer is on it. */
   .mos-drop {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.875rem;
-    padding: 0.75rem 1rem;
-    border-radius: 18px;
-    background: var(--mos-surface);
-    border: 1px solid var(--mos-border);
+    padding: 0.75rem 0.5rem;
+    /* A plain row with a line under it: square corners, so the line runs straight to the ends. */
+    border-radius: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
     color: var(--mos-text);
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease,
-      border-color 0.2s ease;
+    transition: background-color 0.2s ease;
   }
   /* On a phone "Fix" goes under the words, so the name and the change keep the width. */
   @media (max-width: 479.98px) {
@@ -63,9 +65,7 @@
     }
   }
   a.mos-drop:hover {
-    transform: translateY(-1px);
-    border-color: var(--mos-down);
-    box-shadow: var(--mos-shadow-md);
+    background: color-mix(in srgb, var(--mos-down-soft) 70%, transparent);
   }
   a.mos-drop:focus-visible {
     outline: 2px solid var(--mos-focus);

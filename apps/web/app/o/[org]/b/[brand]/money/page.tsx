@@ -29,7 +29,7 @@ function Figure({
   hide?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1" data-testid={testId}>
+    <div className="flex min-w-0 flex-col gap-1" data-testid={testId}>
       <span className="text-sm text-fg-muted">{term ? <GlossaryTerm id={term}>{label}</GlossaryTerm> : label}</span>
       <MetricValue
         value={value.value}
@@ -116,7 +116,8 @@ export default async function Money({
         title="Money"
         description="What you spent, what you sold, and what your marketing money brought back. Sales come from your own orders, after refunds, never from ad platforms' counts."
       />
-      <Card role="region" aria-labelledby="money-window" className="mb-4 flex flex-col gap-3">
+      {/* A container: the figures go to two, then three columns by the card's width, not the window's. */}
+      <Card role="region" aria-labelledby="money-window" className="@container mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="money-window" className="font-medium">
             Last {days} days
@@ -144,30 +145,30 @@ export default async function Money({
         </div>
         <p className="text-[13px] text-fg-muted">{windowLine(found)}. Full days only: today is not counted yet.</p>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 @xl:grid-cols-2 @4xl:grid-cols-3">
           {found.spend.length === 0 ? (
-            <div className="flex flex-col gap-1" data-testid="money-spend">
+            <div className="flex min-w-0 flex-col gap-1" data-testid="money-spend">
               <span className="text-sm text-fg-muted">Ad spend</span>
               <span className="text-3xl font-semibold text-fg-muted">—</span>
               <span className="text-[13px]">No ad spend was recorded for these days.</span>
             </div>
           ) : (
             found.spend.map((s) => (
-              <div key={s.currency} className="flex flex-col gap-1">
+              <div key={s.currency} className="flex min-w-0 flex-col gap-1">
                 <Figure label={`Ad spend (${s.currency})`} value={s.value} testId="money-spend" />
                 <span className="text-[13px] text-fg-muted">{spendSplit(s)}</span>
               </div>
             ))
           )}
           {found.revenue.length === 0 ? (
-            <div className="flex flex-col gap-1" data-testid="money-sales">
+            <div className="flex min-w-0 flex-col gap-1" data-testid="money-sales">
               <span className="text-sm text-fg-muted">Sales after refunds</span>
               <span className="text-3xl font-semibold text-fg-muted">—</span>
               <span className="text-[13px]">No orders in these days.</span>
             </div>
           ) : (
             found.revenue.map((r) => (
-              <div key={r.currency} className="flex flex-col gap-1">
+              <div key={r.currency} className="flex min-w-0 flex-col gap-1">
                 <Figure label={`Sales after refunds (${r.currency})`} value={r.value} testId="money-sales" />
                 <span className="text-[13px] text-fg-muted">
                   {countOf(r.orders, "order")}
@@ -177,7 +178,7 @@ export default async function Money({
             ))
           )}
           {found.ai_cost.length === 0 ? (
-            <div className="flex flex-col gap-1" data-testid="money-ai">
+            <div className="flex min-w-0 flex-col gap-1" data-testid="money-ai">
               <span className="text-sm text-fg-muted">{words.ai}</span>
               <span className="text-3xl font-semibold text-fg-muted">—</span>
               <span className="text-[13px]">
@@ -186,14 +187,14 @@ export default async function Money({
             </div>
           ) : (
             found.ai_cost.map((a) => (
-              <div key={a.currency} className="flex flex-col gap-1">
+              <div key={a.currency} className="flex min-w-0 flex-col gap-1">
                 <Figure label={`${words.ai} (${a.currency})`} value={a.value} testId="money-ai" />
                 <span className="text-[13px] text-fg-muted">{aiLine(a)}</span>
               </div>
             ))
           )}
           <Figure label={words.mer} term="mer" value={found.mer} testId="money-mer" hide={found.cost_scope_note} />
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <Figure label={words.cac} term="cac" value={found.cac} testId="money-cac" hide={found.cac_cost_note} />
             {found.cac_ai ? (
               <Figure label={`${words.cacAi} (${found.cac_ai.currency ?? ""})`} value={found.cac_ai} testId="money-cac-ai" hide={found.cac_cost_note} />
@@ -283,7 +284,7 @@ export default async function Money({
             </p>
           ) : (
             <>
-              <div className="flex flex-col gap-1" data-testid="money-links-total">
+              <div className="flex min-w-0 flex-col gap-1" data-testid="money-links-total">
                 <span className="text-sm text-fg-muted">Received through links</span>
                 <MetricValue
                   value={moneyValue(links.received.value, links.received.currency)}

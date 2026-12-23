@@ -70,6 +70,9 @@ describe("command palette", () => {
     ]);
     const hi = paletteLabels(translator("hi-IN"));
     expect(matchCount(hi, 3, "goa")).toBe("“goa” से 3 रिकॉर्ड मिले।");
+    // A page above matches: the line must not say nothing matched.
+    expect(matchCount(en, 0, "stud", 1)).toBe("Only pages match “stud”, no records.");
+    expect(matchCount(hi, 0, "stud", 1)).toBe("“stud” से सिर्फ़ पेज मिले, कोई रिकॉर्ड नहीं।");
     expect(hi.kinds.product).toBe("प्रोडक्ट");
     expect(hi.placeholder).not.toBe(en.placeholder);
     expect(en.min).toBe("Type 2 or more characters to search records.");

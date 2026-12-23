@@ -10,8 +10,10 @@ import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { formatDay } from "./budgets";
+import { placement } from "./calendar";
 import { text } from "./form";
 import { kpiName } from "./kpi-names";
+import { CURRENCY_KPIS, formatMetric } from "./metrics";
 import { exponent, formatMinor, toMinor } from "./money";
 import { placeLabel, placesProblem } from "./places";
 import { todayIn } from "./when";
@@ -104,35 +106,53 @@ export function budgetLine(c: Pick<AdCampaign, "budget_kind" | "budget_minor" | 
   return c.budget_kind === "daily" ? `${amount} a day` : `${amount} in total`;
 }
 
-/** "Cost per click goes down by 20% within 7 days", "Cost per click is at most 85.00 within 7 days". */
-export function expectedLine(e: Schemas["OutcomeOut"]): string {
+/**
+ * A number of the outcome in its unit: "₹12.50" for a money KPI in the campaign's currency,
+ * the number as written otherwise.
+ */
+function outcomeNumber(value: string, kpiKey: string | undefined, currency: string | undefined, unit?: string): string {
+  const money = unit ? unit === "currency" : kpiKey !== undefined && CURRENCY_KPIS.has(kpiKey);
+  return money && currency ? formatMetric(value, "currency", currency) : value;
+}
+
+/** "Cost per click goes down by 20% within 7 days", "Cost per click is at most ₹85.00 within 7 days". */
+export function expectedLine(e: Schemas["OutcomeOut"], currency?: string): string {
   const kpi = kpiName(e.kpi_key, e.kpi_key.toUpperCase());
   const days = `within ${e.within_days} day${e.within_days === 1 ? "" : "s"}`;
   if (e.direction === "increase" || e.direction === "decrease") {
     return `${kpi} goes ${e.direction === "increase" ? "up" : "down"} by ${e.change_percent ?? "?"}% ${days}`;
   }
-  return `${kpi} is ${e.direction === "at_most" ? "at most" : "at least"} ${e.target ?? "?"} ${days}`;
+  const target = e.target != null ? outcomeNumber(e.target, e.kpi_key, currency) : "?";
+  return `${kpi} is ${e.direction === "at_most" ? "at most" : "at least"} ${target} ${days}`;
 }
 
 interface Observed {
-  after?: { value?: string | null; status?: string; reason?: string | null } | null;
-  before?: { value?: string | null } | null;
+  kpi_key?: string;
+  after?: { value?: string | null; status?: string; reason?: string | null; unit?: string } | null;
+  before?: { value?: string | null; unit?: string } | null;
   change_percent?: string | null;
   met?: boolean | null;
   classification?: string;
   reason?: string | null;
 }
 
-/** What happened: "0.95 (was 1.20, -20.83%): achieved, calculated" or why it is unavailable. */
-export function observedLine(raw: Record<string, unknown> | null | undefined): { text: string; tone: Tone } | null {
+/**
+ * What happened: "₹0.95 (was ₹1.20, -20.83%): achieved, calculated" (money in the campaign's
+ * `currency`) or why it is unavailable.
+ */
+export function observedLine(raw: Record<string, unknown> | null | undefined, currency?: string): { text: string; tone: Tone } | null {
   if (!raw) return null;
   const o = raw as Observed;
   if (o.met === null || o.met === undefined || o.after?.value == null) {
     return { text: `Unavailable: ${o.reason ?? o.after?.reason ?? "no numbers"}`, tone: "warning" };
   }
-  const was = o.before?.value != null ? ` (was ${o.before.value}${o.change_percent != null ? `, ${signed(o.change_percent)}%` : ""})` : "";
+  const shown = (v: string, unit?: string) => outcomeNumber(v, o.kpi_key, currency, unit);
+  const was =
+    o.before?.value != null
+      ? ` (was ${shown(o.before.value, o.before.unit ?? o.after.unit)}${o.change_percent != null ? `, ${signed(o.change_percent)}%` : ""})`
+      : "";
   return {
-    text: `${o.after.value}${was}: ${o.met ? "achieved" : "not achieved"}, ${o.classification ?? "calculated"}`,
+    text: `${shown(o.after.value, o.after.unit)}${was}: ${o.met ? "achieved" : "not achieved"}, ${o.classification ?? "calculated"}`,
     tone: o.met ? "success" : "danger",
   };
 }
@@ -527,7 +547,8 @@ export function creativeLabel(a: { channel: string; format: string; copy: Record
   const raw = [a.copy.headline, a.copy.text, a.copy.subject].find((v) => typeof v === "string" && v.trim());
   const words = typeof raw === "string" ? raw.trim() : "No text";
   const short = words.length > 60 ? `${words.slice(0, 59)}…` : words;
-  return `${a.channel} ${a.format.replaceAll("_", " ")}: ${short}`;
+  // "LinkedIn post: …", in the Studio's names for the channel and format.
+  return `${placement(a)}: ${short}`;
 }
 
 /** "₹4,100.00 reported, ₹2,500.00 allowed: ₹1,600.00 over" for a day of an ad account. */

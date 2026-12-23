@@ -49,6 +49,8 @@ export interface PaletteLabels {
   idle: string;
   /** "{q}" is what was typed, "{n}" the count. */
   none: string;
+  /** No records, but pages above do match: never "No records match" under a matching page. */
+  pagesOnly: string;
   one: string;
   many: string;
 }
@@ -66,6 +68,7 @@ export function paletteLabels(t: (key: MessageKey, values?: Values) => string): 
     failed: t("palette.failed"),
     idle: t("palette.idle"),
     none: t("palette.none"),
+    pagesOnly: t("palette.pagesOnly"),
     one: t("palette.one"),
     many: t("palette.many"),
   };
@@ -128,7 +131,12 @@ export function step(active: number, count: number, by: 1 | -1): number {
 }
 
 /** "No records match “goa”.", "1 record matches “goa”.", "3 records match “goa”." */
-export function matchCount(labels: Pick<PaletteLabels, "none" | "one" | "many">, count: number, q: string): string {
-  const template = count === 0 ? labels.none : count === 1 ? labels.one : labels.many;
+export function matchCount(
+  labels: Pick<PaletteLabels, "none" | "pagesOnly" | "one" | "many">,
+  count: number,
+  q: string,
+  pages = 0,
+): string {
+  const template = count === 0 ? (pages > 0 ? labels.pagesOnly : labels.none) : count === 1 ? labels.one : labels.many;
   return fill(template, { n: count, q });
 }

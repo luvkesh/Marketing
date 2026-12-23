@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Asset } from "@/lib/assets";
-import { type Look, POST_PLACES, aboutOf, capMinor, videoPrompt, lookPrice, mostItCosts, placeOf, usablePhotos } from "@/lib/photo-shoot";
+import { type Look, POST_PLACES, aboutOf, capMinor, costLine, videoPrompt, lookPrice, mostItCosts, placeOf, usablePhotos } from "@/lib/photo-shoot";
 
 const look = (key: Look["key"], cost: number | null): Look => ({
   key,
@@ -34,6 +34,24 @@ describe("studio picture prices", () => {
     expect(mostItCosts(LOOKS, new Set(), 70_000_000)).toBe(0);
     expect(mostItCosts(LOOKS, new Set(["white"]), 70_000_000)).toBe(70_000_000);
     expect(mostItCosts(LOOKS, new Set(["white", "marble", "wood"]), 70_000_000)).toBe(210_000_000);
+  });
+});
+
+describe("what a run costs", () => {
+  it("names the cut-out once and the look only when it costs something", () => {
+    expect(costLine(LOOKS, new Set(["white"]), 70_000_000, "USD", false)).toBe(
+      "This costs at most $0.07 to cut your product out of the photo; the look is free. It counts toward your AI spending limit.",
+    );
+    expect(costLine(LOOKS, new Set(["white", "marble"]), 70_000_000, "USD", false)).toBe(
+      "This costs at most $0.14: $0.07 to cut your product out of the photo, and $0.07 for the looks. It counts toward your AI spending limit.",
+    );
+    expect(costLine(LOOKS, new Set(), 70_000_000, "USD", false)).toBe("Choose at least one look.");
+  });
+
+  it("says a saved photo cut out before costs nothing to cut out, and never speaks of a new photo", () => {
+    const line = costLine(LOOKS, new Set(["white"]), 70_000_000, "USD", true);
+    expect(line).toContain("nothing if this photo was cut out before");
+    expect(line).not.toContain("new photo");
   });
 });
 

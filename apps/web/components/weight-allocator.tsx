@@ -137,7 +137,8 @@ export function WeightAllocator({
       </p>
       {state.error ? <InlineAlert tone="danger" title={state.error} /> : null}
       {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
-      <div className="flex items-center gap-3">
+      {/* Wraps in a narrow side card, so the status line is never squeezed to a word per line. */}
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending || total === 0}>
           {pending ? "Saving…" : "Save weights"}
         </Button>
@@ -156,7 +157,7 @@ export function WeightAllocator({
             {previewing ? "Previewing…" : "Preview ranking"}
           </Button>
         ) : null}
-        <span className="text-[13px] text-fg-muted">
+        <span className="text-[13px] whitespace-nowrap text-fg-muted">
           {savedLabel ?? (savedVersion ? `Current: version ${savedVersion}` : "Not saved yet")}
         </span>
       </div>

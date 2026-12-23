@@ -87,6 +87,29 @@ describe("ads", () => {
     );
   });
 
+  it("shows a money KPI's target and results in the campaign's currency", () => {
+    expect(expectedLine({ kpi_key: "cpc", direction: "at_most", target: "12.50", within_days: 7 }, "INR")).toBe(
+      "Cost per click is at most ₹12.50 within 7 days",
+    );
+    // Not money: as written, whatever the currency.
+    expect(expectedLine({ kpi_key: "ctr", direction: "at_least", target: "1.5", within_days: 1 }, "INR")).toBe(
+      "Click rate is at least 1.5 within 1 day",
+    );
+    expect(
+      observedLine(
+        {
+          kpi_key: "cpc",
+          after: { value: "0.95", unit: "currency" },
+          before: { value: "1.20", unit: "currency" },
+          change_percent: "-20.83",
+          met: true,
+          classification: "calculated",
+        },
+        "INR",
+      )?.text,
+    ).toBe("₹0.95 (was ₹1.20, -20.83%): achieved, calculated");
+  });
+
   it("reads refs once each, trimmed", () => {
     expect(refsOf(" kpi:cpc, kpi:cpc,\nspend:1 ,, ")).toEqual(["kpi:cpc", "spend:1"]);
     // People read what a decision rests on in words; the refs stay how the form names them.
@@ -254,7 +277,7 @@ describe("ads", () => {
       ["a2", creative("New words")],
     ]);
     expect(changeLine({ kind: "creative_swap", change: { adaptation_id: "a2", previous_adaptation_id: "a1" } }, "INR", creatives)).toBe(
-      "A new ad shows instagram feed post: New words (was instagram feed post: Old words)",
+      "A new ad shows Instagram feed post: New words (was Instagram feed post: Old words)",
     );
     expect(changeLine({ kind: "creative_swap", change: { adaptation_id: "a9" } }, "INR")).toBe("A new ad shows other approved creative");
     expect(
@@ -303,10 +326,10 @@ describe("ads", () => {
 
   it("names creative by channel, format and its first words", () => {
     expect(creativeLabel({ channel: "linkedin", format: "post", copy: { text: "Five hill stations" } })).toBe(
-      "linkedin post: Five hill stations",
+      "LinkedIn post: Five hill stations",
     );
     expect(creativeLabel({ channel: "instagram", format: "feed_post", copy: { text: "x".repeat(80) } })).toBe(
-      `instagram feed post: ${"x".repeat(59)}…`,
+      `Instagram feed post: ${"x".repeat(59)}…`,
     );
   });
 });

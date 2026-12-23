@@ -195,7 +195,7 @@ export function AdaptationEditor({
                         {position >= 0 ? <span className="ml-auto text-fg-muted">#{position + 1}</span> : null}
                       </span>
                       <span className="relative block aspect-square w-full overflow-hidden rounded bg-surface-muted">
-                        <Image src={a.src} alt="" fill unoptimized sizes="200px" className="object-cover" />
+                        <Image src={a.src} alt="" fill unoptimized sizes="200px" className="object-contain" />
                       </span>
                       <span className="flex flex-wrap items-center gap-1">
                         <Badge tone={a.licence.tone}>{a.licence.label}</Badge>

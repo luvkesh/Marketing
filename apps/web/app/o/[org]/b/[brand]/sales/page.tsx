@@ -195,12 +195,11 @@ export default async function Sales({
             ),
           )}
         </nav>
+        {/* Said once: with no orders the coverage line already says so, otherwise the reason. */}
         <p className="text-sm" data-testid="sales-coverage">
-          {coverageLine(credit)}
+          {credit.status !== "ok" && credit.orders > 0 && credit.reason ? `${coverageLine(credit)} ${credit.reason}` : coverageLine(credit)}
         </p>
-        {credit.status !== "ok" ? (
-          <EmptyState title="Not shown">{credit.reason ?? "No reason was given."}</EmptyState>
-        ) : credit.by_channel.length === 0 && credit.unattributed.length === 0 ? null : (
+        {credit.status !== "ok" ? null : credit.by_channel.length === 0 && credit.unattributed.length === 0 ? null : (
           <ul className="flex flex-col gap-1 text-sm" data-testid="sales-sources">
             {[...credit.by_channel, ...credit.unattributed].map((c) => (
               <li key={`${c.key ?? "none"}-${c.currency}`}>

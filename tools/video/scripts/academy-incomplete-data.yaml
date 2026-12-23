@@ -223,7 +223,7 @@ chapters:
           - { do: hover, target: { text: "clicks / impressions * 100" }, line: 3 }
           - { do: ring, target: { css: "section:has(> h3:text-is('Numbers it used'))" }, line: 3 }
           - { do: ring, target: { text: "Readings from your accounts" }, line: 4 }
-          - { do: hover, target: { text: "Sunrise Holidays ads (simulated_meta_ads)", nth: 0 }, line: 4 }
+          - { do: hover, target: { text: "Sunrise Holidays ads (Simulated Meta Ads)", nth: 0 }, line: 4 }
           - { do: zoom, scale: 1, line: 5 }
       - id: kinds
         type: motion

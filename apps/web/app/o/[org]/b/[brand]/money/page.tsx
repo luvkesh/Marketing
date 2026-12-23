@@ -168,7 +168,7 @@ export default async function Money({
               <div key={r.currency} className="flex flex-col gap-1">
                 <Figure label={`Sales after refunds (${r.currency})`} value={r.value} testId="money-sales" />
                 <span className="text-[13px] text-fg-muted">
-                  {count(r.orders)} orders
+                  {count(r.orders)} {r.orders === 1 ? "order" : "orders"}
                   {r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : ""}
                 </span>
               </div>
@@ -304,7 +304,7 @@ export default async function Money({
                     </Link>
                     <span className="text-fg-muted">
                       {" "}
-                      · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? currency)} from{" "}
+                      ({l.code}) · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? currency)} from{" "}
                       {count(l.payments)} {l.payments === 1 ? "payment" : "payments"}
                     </span>
                   </li>

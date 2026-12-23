@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
+import { HashHighlight } from "@/components/hash-highlight";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
@@ -13,15 +14,18 @@ import {
   CATEGORY_LABEL,
   FILTERS,
   OPEN_TRIAGE,
-  WHATSAPP_MAX_REPLY,
+  CLOSED_WINDOW_ADVICE,
+  NO_NUMBER_ADVICE,
   type ReplyWindow,
   answersByComment,
   assistantDraft,
   assistantLine,
   assistantSummary,
   categoryText,
+  commentReplyLimit,
   commentStatus,
   escalationReason,
+  replyBlockedText,
   replyWindow,
   repliesByComment,
   replyStatus,
@@ -81,6 +85,7 @@ export default async function Community({
   const now = new Date().getTime();
   return (
     <>
+      <HashHighlight />
       <PageHeader
         title="Comments & messages"
         description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn the WhatsApp sales assistant on. Times are in ${zoneLabel(zone)}.`}
@@ -247,9 +252,13 @@ function CommentItem({
   const drafted = replies.length === 0 ? assistantDraft(assistant) : null;
   const suggested = replies.length === 0 ? (drafted?.text ?? c.suggested_reply) : null;
   const said = assistant ? assistantLine(assistant) : null;
-  const canReply = canDecide && (window === null || window.kind === "open");
+  const blocked = replyBlockedText(c.reply_blocked);
+  const canReply = canDecide && blocked === null && (window === null || window.kind === "open");
+  const limit = commentReplyLimit(c.channel);
+  // The sales assistant's hand-off says why on its own line: the reason is not shown twice.
+  const why = c.escalated_because && assistant?.status !== "handed_off" ? escalationReason(c.escalated_because) : null;
   return (
-    <li>
+    <li id={`comment-${c.id}`} className="scroll-mt-24 rounded-2xl target:ring-2 target:ring-accent data-[hashed=true]:ring-2 data-[hashed=true]:ring-accent">
       <Card className="flex flex-col gap-2" data-testid="comment">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <Badge tone={status.tone}>{status.label}</Badge>
@@ -262,7 +271,7 @@ function CommentItem({
         <p className="whitespace-pre-wrap wrap-anywhere">{c.text}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
           {category ? <span>Category: {category}</span> : <span>Not categorized yet</span>}
-          {c.escalated_because ? <span data-testid="escalated-because">Why a person: {escalationReason(c.escalated_because)}</span> : null}
+          {why ? <span data-testid="escalated-because">Why a person: {why}</span> : null}
           {window !== null ? (
             c.contact_id ? (
               <span>
@@ -281,7 +290,7 @@ function CommentItem({
           ) : (
             <span>On a post not published from here</span>
           )}
-          {c.note ? <span>Note: {c.note}</span> : null}
+          {c.note ? <span className="wrap-anywhere">Note: {c.note}</span> : null}
         </div>
         {c.suggestion_note ? (
           <p className="text-[13px] text-fg-muted" data-testid="suggestion-note">
@@ -311,13 +320,20 @@ function CommentItem({
                     ) : null}
                   </span>
                   <span className="whitespace-pre-wrap wrap-anywhere">{r.text}</span>
-                  {r.reason ? <span className="text-fg-muted">{r.reason}</span> : null}
+                  {/* With no reply possible, the reason is said once, below (W2-8). */}
+                  {r.reason && !(blocked !== null && r.status === "failed") ? (
+                    <span className="text-fg-muted">{r.reason}</span>
+                  ) : null}
                 </li>
               );
             })}
           </ul>
         ) : null}
-        {window !== null && c.status !== "handled" && c.status !== "dismissed" ? (
+        {blocked !== null ? (
+          <p className="text-[13px] text-fg-muted" data-testid="reply-blocked">
+            {blocked}
+          </p>
+        ) : window !== null && c.status !== "handled" && c.status !== "dismissed" ? (
           <p className="text-[13px] text-fg-muted" data-testid="reply-window">
             {windowText(window, zone)}{" "}
             <Term term={GLOSSARY.service_window.term} explanation={GLOSSARY.service_window.explanation}>
@@ -332,14 +348,14 @@ function CommentItem({
               label="Reply"
               hint={
                 c.status === "escalated" && !drafted
-                  ? "This comment was sent to a person: you are that person. Check what you promise."
+                  ? `This ${c.channel === "whatsapp" ? "message" : "comment"} was sent to a person: you are that person. Check what you promise.`
                   : drafted
                     ? drafted.hint
                     : suggested
                     ? "Drafted by the community manager (AI). Edit it before you send: it goes out as you, once your rules allow it."
                     : window !== null
                       ? "Sent as you to the customer's WhatsApp, once your rules allow it (at most 4,096 characters)."
-                      : "Sent as you, once your rules allow it."
+                      : `Sent as you, once your rules allow it (at most ${limit.toLocaleString("en-IN")} characters).`
               }
             >
               <Textarea
@@ -347,7 +363,7 @@ function CommentItem({
                 name="text"
                 rows={suggested ? 3 : 2}
                 defaultValue={suggested ?? ""}
-                maxLength={window !== null ? WHATSAPP_MAX_REPLY : undefined}
+                maxLength={limit}
                 required
               />
             </Field>
@@ -390,9 +406,7 @@ function CommentItem({
 
 function windowText(window: ReplyWindow, zone: string): string {
   if (window.kind === "open") return `You can reply on WhatsApp until ${inZone(window.closes, zone)}.`;
-  if (window.kind === "no_number") {
-    return "Meta shares no phone number for this customer, so the reply cannot go from here: answer them in WhatsApp itself.";
-  }
+  if (window.kind === "no_number") return NO_NUMBER_ADVICE;
   const when = window.closes ? ` at ${inZone(window.closes, zone)}` : "";
-  return `The 24-hour reply window closed${when}: WhatsApp accepts only a pre-approved message now, so answer with a broadcast or wait for the customer to write again.`;
+  return `The 24-hour reply window closed${when}. ${CLOSED_WINDOW_ADVICE}`;
 }

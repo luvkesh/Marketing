@@ -12,8 +12,11 @@ import {
   isPayToken,
   isPlacement,
   moneyValue,
+  payPageMetadata,
   placementLabel,
+  recordedMessage,
   rupeesToPaise,
+  upiAmountWarning,
 } from "@/lib/payment-links";
 import { PRIVATE_PATHS } from "@/lib/site";
 
@@ -91,5 +94,43 @@ describe("payment links", () => {
     expect(isPayToken("A".repeat(64))).toBe(true);
     expect(isPayToken("A".repeat(63))).toBe(false);
     expect(isPayToken(`${"A".repeat(63)}/`)).toBe(false);
+  });
+});
+
+describe("recordedMessage", () => {
+  const now = new Date("2026-12-22T16:30:00Z"); // 10 pm in India
+  it("says a payment from today adds to the totals tomorrow", () => {
+    expect(recordedMessage("2026-12-22T16:00:00Z", now)).toMatch(/recent orders now.*tomorrow/);
+  });
+  it("says an earlier payment shows now", () => {
+    expect(recordedMessage("2026-12-21T10:00:00Z", now)).toBe("Counted. It now shows in Sales and on the Money page.");
+  });
+  it("goes by the India day, not the UTC one", () => {
+    // 12:30 am on 23 Dec in India is still 22 Dec in UTC.
+    expect(recordedMessage("2026-12-22T19:00:00Z", new Date("2026-12-22T19:05:00Z"))).toMatch(/tomorrow/);
+  });
+});
+
+describe("upiAmountWarning", () => {
+  it("warns above ₹1,00,000 only", () => {
+    expect(upiAmountWarning(null)).toBeNull();
+    expect(upiAmountWarning(10_000_000)).toBeNull();
+    expect(upiAmountWarning(10_000_001)).toMatch(/₹1,00,000/);
+  });
+});
+
+describe("the pay page's head", () => {
+  it("names the business, never the product or the link's own name", () => {
+    const meta = payPageMetadata({ brand: "Rao Yatra" });
+    expect(meta.title).toEqual({ absolute: "Pay Rao Yatra" });
+    expect(meta.openGraph).toMatchObject({ title: "Pay Rao Yatra", images: [] });
+    expect(meta.twitter).toMatchObject({ card: "summary", images: [] });
+    expect(meta.appleWebApp).toEqual({ title: "Rao Yatra" });
+    expect(meta.applicationName).toBeNull();
+    expect(meta.keywords).toBeNull();
+    expect(JSON.stringify(meta)).not.toMatch(/AutoGrow|siteName|"url"/);
+    expect(meta.robots).toEqual({ index: false, follow: false });
+    expect(meta.referrer).toBe("no-referrer");
+    expect(payPageMetadata(null).title).toEqual({ absolute: "Pay by UPI" });
   });
 });

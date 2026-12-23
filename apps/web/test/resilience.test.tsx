@@ -125,7 +125,7 @@ describe("a read that fails takes down only its own part (t1-6)", () => {
     expect(layout).toMatch(/soft\(\s*client\s*\.GET\("\/api\/v1\/orgs\/\{org_id\}\/governance\/pauses"/);
     expect(layout).toMatch(/soft\(\s*client\s*\.GET\("\/api\/v1\/orgs\/\{org_id\}\/deletion"/);
     const home = read("app/o/[org]/b/[brand]/home/page.tsx");
-    for (const path of ["spend-checks", "comments/waiting", "budget-stops", "/kpis", "governance/pauses", "objective-weights"]) {
+    for (const path of ["spend-checks", "/inbox", "budget-stops", "/kpis", "governance/pauses", "objective-weights"]) {
       expect(home).toMatch(new RegExp(`soft\\(\\s*client\\s*\\.GET\\("[^"]*${path.replace("/", "\\/")}"`));
     }
   });

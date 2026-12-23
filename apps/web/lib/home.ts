@@ -152,7 +152,8 @@ export function waitingCounts(
   approvals: readonly unknown[] | null,
   claims: readonly { status: string; you_may_decide: boolean; you_may_self_approve?: boolean }[] | null,
   drafts: readonly unknown[] | null = [],
-): { approvals: number | null; statements: number | null; drafts: number | null; total: number } {
+  changes: readonly unknown[] | null = [],
+): { approvals: number | null; statements: number | null; drafts: number | null; changes: number | null; total: number } {
   // Only statements this person may decide: one they wrote, changed or sent only when they
   // may approve it themselves, being the only approver (rule 12, ADR-030).
   const statements = claims
@@ -162,7 +163,9 @@ export function waitingCounts(
     approvals: approvals ? approvals.length : null,
     statements,
     drafts: drafts ? drafts.length : null,
-    total: (approvals?.length ?? 0) + (statements ?? 0) + (drafts?.length ?? 0),
+    // Website changes in review this person may approve (W2-12): decided on their own page.
+    changes: changes ? changes.length : null,
+    total: (approvals?.length ?? 0) + (statements ?? 0) + (drafts?.length ?? 0) + (changes?.length ?? 0),
   };
 }
 
@@ -251,4 +254,16 @@ export function unreadLine(names: readonly string[]): string | null {
   if (names.length === 0) return null;
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   return `We couldn't check ${list} just now, so something there may need you. Reload the page in a moment.`;
+}
+
+/**
+ * The Waiting tile's line under its number when website changes wait for the reader's review
+ * (W2-12): "A website change waits for your review" when that is all, otherwise how many of
+ * them are website changes.
+ */
+export function waitingNote(forYou: number, changes: number): string {
+  if (changes === forYou) {
+    return changes === 1 ? "A website change waits for your review" : `${changes} website changes wait for your review`;
+  }
+  return `${forYou === 1 ? "waits" : "wait"} for your yes, ${changes === 1 ? "1 of them a website change" : `${changes} of them website changes`}`;
 }

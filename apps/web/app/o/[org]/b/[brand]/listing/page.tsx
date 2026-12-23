@@ -521,7 +521,6 @@ function Account({
                       id={`special-day-${id}`}
                       name="day"
                       type="date"
-                      required
                     />
                   </Field>
                   <Field

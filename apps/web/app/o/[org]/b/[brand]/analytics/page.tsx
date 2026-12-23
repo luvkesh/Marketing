@@ -68,7 +68,7 @@ export default async function Analytics({
   const zone = await brandTimeZone(org, brand);
   const query = await searchParams;
   const { calculation } = query;
-  const window = defaultWindow(new Date());
+  const window = defaultWindow(new Date(), 30, zone);
   const trend = trendQuery(query, window);
   // A period that ends before it starts is explained here, not sent for the API to refuse.
   const reversed = trend !== null && trend.to < trend.from;

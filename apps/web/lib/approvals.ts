@@ -2,6 +2,7 @@ import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { channelName } from "./inbox";
+import { formatMinor } from "./money";
 import { words } from "./names";
 import { whoCan } from "./roles";
 import { agentName } from "./workforce";
@@ -79,6 +80,7 @@ const CONTENT_LABEL: Record<string, string> = {
   preheader: "Preheader",
   from_address: "Sent from",
   recipients: "People it goes to",
+  held_for_stop: "May have asked to stop",
   audience_tags: "Audience tags",
   send_at: "Sends at",
   send_until: "Sends until",
@@ -101,6 +103,48 @@ export const isReferenceKey = (key: string): boolean =>
 
 /** The label for a content key: a known name, or the key in words ("audience_tags" → "Audience tags"). */
 export const contentLabel = (key: string): string => CONTENT_LABEL[key] ?? words(key);
+
+/** "simulated_google_business" → "Google (your business listing), simulated". */
+export function platformName(platform: string): string {
+  const real = platform.replace(/^simulated_/, "");
+  const name = channelName(real);
+  return real === platform ? name : `${name} (simulated)`;
+}
+
+/** The codes a review carries, in words (lib/reviews.ts flags). */
+const FLAG_WORDS: Record<string, string> = {
+  complaint: "Complaint",
+  urgent: "Needs a person",
+  needs_reply: "Waiting for a reply",
+};
+
+/** A WhatsApp template's category in words (Meta's MARKETING, UTILITY, AUTHENTICATION). */
+const CATEGORY_WORDS: Record<string, string> = {
+  MARKETING: "Marketing",
+  UTILITY: "Service update (utility)",
+  AUTHENTICATION: "Sign-in code (authentication)",
+};
+
+const dayFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string) => dayFormat.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
+
+function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(code.replace("_", "-")) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** A spend limit as the API sends it ({currency, total_minor, first_day, last_day}). */
+function spendText(value: Record<string, unknown>): string | null {
+  const { currency, total_minor: total, first_day: first, last_day: last, time_zone: zone } = value;
+  if (typeof currency !== "string" || typeof total !== "number") return null;
+  // The budgets count days in this zone (W2-11): said, so a UTC day is not read as the page's own.
+  const days = typeof zone === "string" && zone ? `, days in ${zone}` : "";
+  const period = typeof first === "string" && typeof last === "string" ? ` (${day(first)} to ${day(last)}${days})` : "";
+  return `At most ${formatMinor(total, currency)}${period}`;
+}
 
 /** "simulated_facebook" → "Facebook (simulated account)"; otherwise the channel's own name. */
 export function platformWords(platform: string): string {
@@ -128,8 +172,28 @@ const PICTURE_KEYS = new Set(["media", "images", "asset_version_ids"]);
 export const TECHNICAL_KEYS = new Set(["structured_data", "json_ld", "llms_txt"]);
 
 function contentValue(key: string, value: unknown): string {
+  if (key === "platform" && typeof value === "string") return platformName(value);
+  if (key === "category" && typeof value === "string") return CATEGORY_WORDS[value] ?? value;
+  if (key === "language" && typeof value === "string") return languageName(value);
+  if (key === "rating" && typeof value === "number") return `${value} of 5 stars`;
+  if (key === "recipients" && typeof value === "number") return value === 1 ? "1 person" : `${value} people`;
+  if (key === "held_for_stop" && typeof value === "number") {
+    // W2-2: a message of theirs that may ask to stop waits for a person; no batch goes to them meanwhile.
+    return `${value === 1 ? "1 person" : `${value} people`} of them: a message that may ask to stop waits for a person in the Inbox. They are skipped unless someone answers it before their batch goes.`;
+  }
+  if (key === "flags" && Array.isArray(value)) {
+    return value.length ? value.map((f) => FLAG_WORDS[String(f)] ?? String(f)).join(", ") : "None";
+  }
+  if (key === "audience_tags" && Array.isArray(value) && value.length === 0) return "Everyone who agreed to hear from you";
+  if ((key === "send_until" || key === "send_at") && typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) {
+    // A bare date is a UTC day (a broadcast's last sending day); a time is shown as its UTC day too.
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${day(value)} (UTC)` : day(value);
+  }
+  if (key === "spend" && value && typeof value === "object" && !Array.isArray(value)) {
+    const text = spendText(value as Record<string, unknown>);
+    if (text) return text;
+  }
   if (typeof value === "string") {
-    if (key === "platform") return platformWords(value);
     if (key === "format") return words(value);
     return plainText(value);
   }
@@ -147,6 +211,9 @@ function contentValue(key: string, value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
 
+/** Keys shown under "Details" for support, not as content to read (a time zone, a realm). */
+const DETAIL_KEYS: ReadonlySet<string> = new Set(["realm", "data_realm"]);
+
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -156,12 +223,12 @@ const GROUP_KEYS = new Set(["copy", "fields", "content"]);
 /**
  * The content to approve as label/value pairs, in plain names: text as written (HTML tags
  * dropped), lists joined, pictures counted, and a group of fields (a post's copy, a page's
- * fields) opened into its own fields. References (ids, fingerprints) and machine data for
+ * fields) opened into its own fields, codes in words. References (ids, fingerprints) and machine data for
  * search engines are left out here: `referenceEntries` and `technicalEntries` list them.
  */
 export function contentEntries(payload: Record<string, unknown>): [string, string][] {
   return Object.entries(payload)
-    .filter(([key]) => !isReferenceKey(key) && !TECHNICAL_KEYS.has(key))
+    .filter(([key]) => !isReferenceKey(key) && !TECHNICAL_KEYS.has(key) && !DETAIL_KEYS.has(key))
     .flatMap(([key, value]): [string, string][] =>
       GROUP_KEYS.has(key) && isPlainObject(value) ? contentEntries(value) : [[contentLabel(key), contentValue(key, value)]],
     );
@@ -180,11 +247,58 @@ export function technicalEntries(...parts: Record<string, unknown>[]): [string, 
   return out;
 }
 
-/** "publication_id" → "Publication reference"; "content_hash" → "Content check code". */
+/** Whether a request is about demo (simulated) data: its realm, or a simulated account. */
+export function isDemoRequest(request: { payload: Record<string, unknown>; target_ref: Record<string, unknown> }): boolean {
+  const all = { ...request.target_ref, ...request.payload };
+  if (all.realm === "demo" || all.data_realm === "demo") return true;
+  return typeof all.platform === "string" && all.platform.startsWith("simulated_");
+}
+
+/** "publication_id" → "Publication reference"; "review_ref" → "Review on the platform";
+ * "content_hash" → "Content check code". */
 function referenceLabel(key: string): string {
   if (/(^|_)hash$/.test(key)) return `${words(key.replace(/_?hash$/, "") || "content")} check code`;
-  const base = key.replace(/_?(id|ids|ref|refs|key)$/, "");
+  if (/(^|_)(ref|refs)$/.test(key)) {
+    const base = key.replace(/_?(ref|refs)$/, "");
+    return base ? `${words(base)} on the platform` : "Platform reference";
+  }
+  const base = key.replace(/_?(id|ids|key)$/, "");
   return base ? `${words(base)} reference` : "Reference";
+}
+
+/** Where the item a request acts on lives, to open it from the request: the comment or
+ * message a reply answers, the review, the broadcast. Null when there is no such page. */
+export function requestLink(
+  base: string,
+  request: { action_type: string; payload: Record<string, unknown>; target_ref: Record<string, unknown> },
+): { href: string; label: string } | null {
+  const ref = (k: string) => {
+    const v = request.target_ref[k] ?? request.payload[k];
+    return typeof v === "string" ? v : null;
+  };
+  const comment = ref("comment_id");
+  if ((request.action_type === "community.reply" || request.action_type === "whatsapp.reply") && comment) {
+    return {
+      href: `${base}/community#comment-${comment}`,
+      label: request.action_type === "whatsapp.reply" ? "Open the message it answers" : "Open the comment it answers",
+    };
+  }
+  const review = ref("review_id");
+  if (request.action_type === "community.review_reply" && review) {
+    return { href: `${base}/reviews#review-${review}`, label: "Open the review it answers" };
+  }
+  const broadcast = ref("whatsapp_broadcast_id");
+  if (request.action_type === "whatsapp.broadcast" && broadcast) {
+    return { href: `${base}/whatsapp/broadcasts/${broadcast}`, label: "Open the broadcast" };
+  }
+  return null;
+}
+
+/** The label of a decision's note: a withdrawal's or a rejection's reason, not "Comment". */
+export function commentLabel(a: Parameters<typeof withdrawn>[0]): string {
+  if (withdrawn(a)) return "Why it was withdrawn";
+  if (a.status === "rejected") return "Why it was rejected";
+  return "Note";
 }
 
 /** The references a request carries, for the details a support person may ask for. */
@@ -387,7 +501,10 @@ export function outcomeText(outcome: Outcome, when: (iso: string) => string): { 
   const at = outcome.finished_at ? ` on ${when(outcome.finished_at)}` : "";
   switch (outcome.state) {
     case "waiting":
-      return { text: "Not carried out yet. It goes ahead at its planned time.", tone: "neutral" };
+      return {
+        text: "Not carried out yet. It goes ahead within moments, or at its planned time if it has one.",
+        tone: "neutral",
+      };
     case "running":
       return { text: "Being carried out now.", tone: "info" };
     case "done":

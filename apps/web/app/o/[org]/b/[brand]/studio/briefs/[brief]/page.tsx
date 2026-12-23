@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
 import { SelfApproveTick } from "@/components/self-approve-form";
 import { SELF_APPROVED_NOTE } from "@/lib/approvals";
+import { kpiName } from "@/lib/kpi-names";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -15,7 +16,6 @@ import { teamOf } from "@/lib/team-names";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement, when } from "@/lib/calendar";
-import { kpiName as plainKpiName } from "@/lib/kpi-names";
 import { isOpen } from "@/lib/campaigns";
 import { dayLabel } from "@/lib/periods";
 import {
@@ -99,7 +99,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
   const claims = allClaims.filter((c) => c.status === "approved");
   // The number is named as the calendar and the goal name it (lib/kpi-names), not by its
   // registry name.
-  const kpiName = plainKpiName(brief.kpi_key, kpis.find((k) => k.key === brief.kpi_key)?.name);
+  const tracked = kpiName(brief.kpi_key, kpis.find((k) => k.key === brief.kpi_key)?.name);
   const goal = objectives.find((o) => o.id === brief.objective_id);
   // The campaign the post is part of, named with the way to it (context only, r1-N7).
   const campaign = entry?.campaign_id
@@ -130,7 +130,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title={brief.topic}
-        description={`Brief, version ${brief.version} · ${placement(brief)}${entry ? ` · ${when(entry)}` : ""} · tracks ${kpiName}${brief.due_on ? ` · due ${dayLabel(brief.due_on)}` : ""}`}
+        description={`Brief, version ${brief.version} · ${placement(brief)}${entry ? ` · ${when(entry)}` : ""} · tracks ${tracked}${brief.due_on ? ` · due ${dayLabel(brief.due_on)}` : ""}`}
         actions={
           failed ? (
             <Badge tone="danger">Did not pass the checks</Badge>
@@ -157,7 +157,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               <dt className="text-fg-muted">
                 <GlossaryTerm id="kpi">Number to track</GlossaryTerm>
               </dt>
-              <dd>{kpiName}</dd>
+              <dd>{tracked}</dd>
               {campaign ? (
                 <>
                   <dt className="text-fg-muted">Campaign</dt>

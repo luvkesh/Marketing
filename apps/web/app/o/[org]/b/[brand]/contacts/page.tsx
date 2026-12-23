@@ -25,22 +25,29 @@ import { brandTimeZone } from "@/lib/brand-time";
 import {
   apiFilter,
   CONTACTS_PER_PAGE,
+  everyoneLabel,
   filterOf,
+  formatPhone,
   listHref,
+  MAX_NAME,
   narrowed,
   pageLine,
   REACH_CHOICES,
-  suppressionLabel,
+  suppressionRow,
+  unreachableBadge,
 } from "@/lib/contacts";
 import { count } from "@/lib/numbers";
 import { defaultCallingCode } from "@/lib/preferences-server";
 import { dateOnly } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
-import { addContact, importContacts, retagContacts, suppressAddress } from "./actions";
+import { addContact, importContacts, liftSuppression, retagContacts, suppressAddress } from "./actions";
 
 const n = count;
 const people = (v: number) => `${n(v)} ${v === 1 ? "contact" : "contacts"}`;
+
+/** A bounce or a spam complaint stays on the list; a stop sent by mistake may be lifted. */
+const LIFTABLE = new Set(["unsubscribe", "whatsapp_opt_out", "manual"]);
 
 /** The brand's contacts, their consent and the organization's suppression list (6.5.1, 6.5.2). */
 export default async function Contacts({
@@ -84,11 +91,14 @@ export default async function Contacts({
   const pages = pageLine(total, page, contacts.length);
   const canExport = can(rights, "contacts.export");
   const isNarrowed = narrowed(filter);
+  // Live contacts only; sample (demo) contacts are counted apart and badged (rule 8).
   const stats = [
     { label: "Contacts", value: summary.total, reach: "" },
     { label: "Can be emailed", value: summary.reachable.email ?? 0, reach: "email" },
     { label: "On WhatsApp", value: summary.reachable.whatsapp ?? 0, reach: "whatsapp" },
   ];
+  const demo = summary.demo;
+  const demoLine = `${people(demo.total)}, ${n(demo.reachable.email ?? 0)} can be emailed, ${n(demo.reachable.whatsapp ?? 0)} on WhatsApp`;
 
   return (
     <>
@@ -115,7 +125,7 @@ export default async function Contacts({
                       <Input id="phone" name="phone" maxLength={40} />
                     </Field>
                     <Field id="name" label="Name (optional)">
-                      <Input id="name" name="name" maxLength={120} />
+                      <Input id="name" name="name" maxLength={MAX_NAME} />
                     </Field>
                     <Field id="tags" label="Tags (optional)" hint="Comma separated.">
                       <Input id="tags" name="tags" maxLength={400} placeholder="monsoon, delhi" />
@@ -126,16 +136,16 @@ export default async function Contacts({
                     <Disclosure label="How they agreed" openLabel="How they agreed" keepMounted>
                       <div className="flex flex-col gap-4 pt-3">
                         <Field id="method" label="How they agreed">
-                          <Select id="method" name="method" defaultValue="form">
+                          <Select id="method" name="method" defaultValue="manual">
+                            <option value="manual">Told us (recorded by a person)</option>
                             <option value="form">Sign-up form</option>
                             <option value="double_opt_in">Confirmed by email</option>
-                            <option value="manual">Told us (recorded by a person)</option>
                           </Select>
                         </Field>
                         <Field id="evidence" label="How we know">
                           <Input id="evidence" name="evidence" maxLength={300} placeholder="Newsletter box, fares page" />
                         </Field>
-                        <Field id="notice_version" label="Notice they saw">
+                        <Field id="notice_version" label="Notice they saw (needed to agree)">
                           <Input id="notice_version" name="notice_version" maxLength={60} placeholder="2026-12" />
                         </Field>
                       </div>
@@ -194,6 +204,7 @@ export default async function Contacts({
       <div role="region" aria-label="Summary" className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <span className="sr-only" data-testid="contacts-summary">
           {`${people(summary.total)}, ${n(summary.reachable.email ?? 0)} can be emailed, ${n(summary.reachable.whatsapp ?? 0)} on WhatsApp`}
+          {demo.total ? `; sample: ${demoLine}` : ""}
         </span>
         {stats.map((s) => (
           <Link key={s.label} href={listHref(base, { q: "", tag: "", reach: s.reach, page: 1 })} className="mos-glass-stat">
@@ -201,6 +212,17 @@ export default async function Contacts({
             <span className="glass-stat-value block">{n(s.value)}</span>
           </Link>
         ))}
+        {demo.total ? (
+          <div className="mos-glass-stat" data-testid="contacts-demo">
+            <span className="glass-stat-label block">
+              Sample contacts <Badge tone="warning">Demo data</Badge>
+            </span>
+            <span className="glass-stat-value block">{n(demo.total)}</span>
+            <span className="block text-[12px] text-fg-muted">
+              {n(demo.reachable.email ?? 0)} can be emailed, {n(demo.reachable.whatsapp ?? 0)} on WhatsApp. Not in the counts beside.
+            </span>
+          </div>
+        ) : null}
       </div>
 
       <Card className="mb-4 flex flex-col gap-4">
@@ -286,8 +308,10 @@ export default async function Contacts({
             <input type="hidden" name="reach" value={filter.reach} />
             <ul className="divide-y divide-border" data-testid="contacts">
               {contacts.map((c) => {
-                const label = c.name || c.email || c.phone || "Contact";
-                const sub = c.name ? c.email || c.phone : c.email && c.phone ? c.phone : null;
+                const phone = c.phone ? formatPhone(c.phone) : null;
+                const label = c.name || c.email || phone || "Contact";
+                const sub = c.name ? c.email || phone : c.email && phone ? phone : null;
+                const unreachable = unreachableBadge(c.channels);
                 return (
                   <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 sm:flex-nowrap">
                     {/* The padding makes a bigger tap area on phones; the negative margin keeps the row's layout. */}
@@ -311,7 +335,7 @@ export default async function Contacts({
                       {c.channels.email?.reachable ? <Badge tone="success">Email</Badge> : null}
                       {c.channels.whatsapp?.reachable ? <Badge tone="success">WhatsApp</Badge> : null}
                       {!c.channels.email?.reachable && !c.channels.whatsapp?.reachable ? (
-                        <Badge tone="warning">Not reachable</Badge>
+                        <Badge tone={unreachable.tone}>{unreachable.label}</Badge>
                       ) : null}
                     </span>
                     <span className="hidden w-24 shrink-0 text-right text-[13px] text-fg-muted sm:block">{when(c.created_at)}</span>
@@ -347,7 +371,7 @@ export default async function Contacts({
               <Field id="bulk-scope" label="On">
                 <Select id="bulk-scope" name="scope" defaultValue="ticked">
                   <option value="ticked">The ones I ticked</option>
-                  <option value="all">{isNarrowed ? `All ${n(total)} that match` : `All ${n(total)}`}</option>
+                  <option value="all">{everyoneLabel(total, isNarrowed)}</option>
                 </Select>
               </Field>
             </fieldset>
@@ -368,17 +392,44 @@ export default async function Contacts({
         </div>
         {suppressions.length ? (
           <ul className="divide-y divide-border text-sm" data-testid="suppressions">
-            {suppressions.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
-                <Badge tone="danger">{suppressionLabel(s.reason)}</Badge>
-                <span className="min-w-0 flex-1 truncate">
-                  {s.contact ? s.contact.email || s.contact.phone : "An address no contact of this brand has"}
-                </span>
-                <span className="text-[13px] text-fg-muted">
-                  {s.channel === "email" ? "Email" : "WhatsApp"} · {when(s.created_at)}
-                </span>
-              </li>
-            ))}
+            {suppressions.map((s) => {
+              const row = suppressionRow(s);
+              return (
+                <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
+                  <Badge tone="danger">{row.label}</Badge>
+                  {row.demo ? <Badge tone="warning">Demo data</Badge> : null}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{row.address}</span>
+                    {row.note ? <span className="block break-words text-[13px] text-fg-muted">Why: {row.note}</span> : null}
+                  </span>
+                  <span className="text-[13px] text-fg-muted">
+                    {s.channel === "email" ? "Email" : "WhatsApp"} · {when(s.created_at)}
+                  </span>
+                  {LIFTABLE.has(s.reason) ? (
+                    <div className="basis-full">
+                      <Disclosure label="Take off the list" openLabel="Keep on the list">
+                        <div className="pt-3">
+                          <ActionForm
+                            action={liftSuppression.bind(null, org, brand, s.id)}
+                            submitLabel="Take off the list"
+                            variant="secondary"
+                            className="flex flex-wrap items-end gap-3"
+                          >
+                            <Field
+                              id={`lift-${s.id}`}
+                              label="What shows they want to hear from you"
+                              hint="For example: wrote on WhatsApp on 23 Dec that STOP was a mistake. Kept with the entry."
+                            >
+                              <Input id={`lift-${s.id}`} name="note" required minLength={10} maxLength={500} />
+                            </Field>
+                          </ActionForm>
+                        </div>
+                      </Disclosure>
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         ) : null}
         <Disclosure label="Add an address" openLabel="Hide">

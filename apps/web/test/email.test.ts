@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { reach, sourceLabel, suppressionLabel, summaryLine, tagsOf, type ChannelState } from "@/lib/contacts";
 import {
   adaptationLabel,
+  audienceNow,
   campaignBadge,
+  campaignWhen,
+  NOBODY_TO_EMAIL,
+  recipientStatus,
   campaignDone,
   halfCount,
   campaignStatus,
@@ -25,6 +29,7 @@ const state = (over: Partial<ChannelState>): ChannelState => ({
   why: null,
   consent: null,
   suppressed: null,
+  suppressed_by_person: false,
   ...over,
 });
 
@@ -169,5 +174,45 @@ describe("campaign send and cancel", () => {
     expect(halfCount(undefined)).toBe("Not reported yet");
     expect(halfCount(0)).toBe("0");
     expect(halfCount(2)).toBe("2");
+  });
+});
+
+describe("campaign wording (t5-16, t5-17, t5-20)", () => {
+  const now = new Date("2026-12-22T17:30:00Z");
+  it("calls a campaign nobody could get 'Nobody to email', not failed", () => {
+    const row = { status: "failed" as const, batches: 1, send_at: null };
+    expect(campaignBadge({ ...row, reason: `${NOBODY_TO_EMAIL} everyone opted out.` }, now)).toEqual({ label: "Nobody to email", tone: "neutral" });
+    expect(campaignBadge({ ...row, reason: "Held more than a day past its set time." }, now).label).toBe("Failed");
+  });
+  it("lists a scheduled campaign by when it goes", () => {
+    const when = (iso: string) => iso.slice(11, 16);
+    const base = { batches: 0, requested_at: "2026-12-22T17:48:00Z", created_at: "2026-12-22T17:40:00Z" };
+    expect(campaignWhen({ ...base, status: "queued", send_at: "2026-12-22T17:59:00Z" }, when, now)).toBe("goes 17:59");
+    expect(campaignWhen({ ...base, status: "sent", send_at: null }, when, now)).toBe("asked 17:48");
+    expect(campaignWhen({ ...base, status: "draft", send_at: null, requested_at: null }, when, now)).toBe("written 17:40");
+  });
+  it("shows what happened to a recipient after sending", () => {
+    expect(recipientStatus({ status: "sent", events: ["delivery", "unsubscribe"] }).label).toBe("Unsubscribed");
+    expect(recipientStatus({ status: "sent", events: ["delivery"] }).label).toBe("Delivered");
+    expect(recipientStatus({ status: "sent", events: [] }).label).toBe("Sent");
+    expect(recipientStatus({ status: "skipped" }).label).toBe("Skipped");
+  });
+});
+
+describe("the new campaign's audience line", () => {
+  const summary = { reachable: { email: 1 }, demo: { total: 3, reachable: { email: 2 } } };
+  it("counts the contacts the chosen kind of provider sends to (w1-4)", () => {
+    expect(audienceNow([{ data_realm: "live" }], summary)).toBe(" (1 now)");
+    expect(audienceNow([{ data_realm: "demo" }], summary)).toBe(
+      " (2 sample contacts now: the simulated provider sends only to sample contacts)",
+    );
+    expect(audienceNow([{ data_realm: "demo" }], { reachable: {}, demo: { total: 2, reachable: {} } })).toBe(
+      " (0 sample contacts now: the simulated provider sends only to sample contacts)",
+    );
+    expect(audienceNow([{ data_realm: "live" }, { data_realm: "demo" }], summary)).toBe(
+      " (1 now, or 2 sample contacts through the simulated provider)",
+    );
+    expect(audienceNow([], summary)).toBe("");
+    expect(audienceNow([{ data_realm: "live" }], null)).toBe("");
   });
 });

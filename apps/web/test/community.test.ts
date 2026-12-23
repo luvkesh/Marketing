@@ -46,9 +46,19 @@ describe("community", () => {
       tone: "info",
     });
     expect(triageText({ status: "failed", comment_ids: ["a"], results: [], reason: "It needs a passing evaluation." })).toEqual({
-      text: "Could not sort the comments: It needs a passing evaluation.",
+      text: "Could not sort the comments. It needs a passing evaluation. Nothing was changed: try again later.",
       tone: "danger",
     });
+    // No role id or error code reaches people.
+    const failed = triageText({
+      status: "failed",
+      comment_ids: ["a"],
+      results: [],
+      reason: "The community manager could not answer. Escalated to human.marketer (validation_failed).",
+    });
+    expect(failed.text).toBe(
+      "Could not sort the comments. The community manager could not answer: its answer was not in the form asked for. Nothing was changed: try again later.",
+    );
     const results = [
       { applied: true, category: "question", reply: true },
       { applied: true, category: "escalate", reply: false },
@@ -81,6 +91,10 @@ describe("community", () => {
     const alone = assistantSummary({ ...base, level: 4, waiting: 2 });
     expect(alone.tone).toBe("success");
     expect(alone.text).toMatch(/on its own, day and night.*It is reading 2 messages now\.$/);
+    // On with every product archived: it is given nothing, and the card says so.
+    const idle = assistantSummary({ ...base, level: 4, products: 0 });
+    expect(idle.tone).toBe("warning");
+    expect(idle.text).toMatch(/^On, but idle: there are no active products/);
   });
 
   it("says what the sales assistant did with a message and which words a person may start from", () => {
@@ -113,5 +127,37 @@ describe("why a comment went to a person", () => {
     );
     expect(escalationReason("escalation_terms@1: press or regulator")).toBe("press or regulator");
     expect(escalationReason("A teammate asked for a second look")).toBe("A teammate asked for a second look");
+  });
+});
+
+describe("who may be answered on WhatsApp, and how long a reply may be", () => {
+  it("says why no reply can go to a customer who said stop or is on the do-not-contact list", async () => {
+    const { commentReplyLimit, replyBlockedText } = await import("@/lib/community");
+    expect(replyBlockedText("suppressed")).toMatch(/do-not-contact list/);
+    // W2-4: no promise of a way to take it off the list, which the app does not have.
+    expect(replyBlockedText("suppressed")).not.toMatch(/Take it off/);
+    expect(replyBlockedText("opted_out")).toMatch(/asked to stop/);
+    expect(replyBlockedText(null)).toBeNull();
+    expect(commentReplyLimit("instagram")).toBe(2200);
+    expect(commentReplyLimit("whatsapp")).toBe(4096);
+    expect(commentReplyLimit("somewhere_new")).toBe(10000);
+  });
+
+  it("keeps the sales assistant's code names and check codes away from people", async () => {
+    const { assistantReason, escalationReason } = await import("@/lib/community");
+    expect(escalationReason("d9.sales_assistant@1: Its answer failed the checks (no_answer).")).not.toMatch(/d9|no_answer/);
+    expect(assistantReason("A person handles this kind of message (product_question).")).toBe(
+      "A person handles this kind of message.",
+    );
+    expect(assistantReason("The customer wants to book.")).toBe("The customer wants to book.");
+  });
+});
+
+describe("who set a category", () => {
+  it("does not call the sales assistant's code hand-off an AI suggestion", async () => {
+    const { categoryText } = await import("@/lib/community");
+    const handed = { status: "escalated", category: "escalate", categorized_by: "agent", escalated_because: "d9.sales_assistant@1: x" };
+    expect(categoryText(handed)).toBe("Escalate, by the sales assistant's checks");
+    expect(categoryText({ ...handed, escalated_because: null })).toBe("Escalate, suggested by the AI");
   });
 });

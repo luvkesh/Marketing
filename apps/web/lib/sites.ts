@@ -7,6 +7,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
+import { ROLE_PERMISSIONS, type Rights } from "@/lib/roles";
 
 export type Site = Schemas["SiteOut"];
 export type Zone = Schemas["ZoneOut"];
@@ -240,27 +241,51 @@ export function previewDocument(fields: Record<string, string>): string {
   ].join("");
 }
 
-/** What a person can do with a change now, given their rights and whether they wrote it. */
+/** What a new page still needs before it can be saved as a draft (a title and a body), or null. */
+export function newPageMissing(fields: Record<string, string | undefined>): string | null {
+  const title = !(fields.title ?? "").trim();
+  const body = !(fields.body ?? "").trim();
+  if (title && body) return "A new page needs a title and a body. Write both, then save the draft.";
+  if (title) return "A new page needs a title. Write one, then save the draft.";
+  if (body) return "A new page needs a body: write the page's text in Body (HTML), then save the draft.";
+  return null;
+}
+
+/** Whether a change's newest checks passed (only such a change can be approved). */
+const checksPassed = (change: Pick<SiteChange, "qa">) => change.qa?.outcome === "passed";
+
+/**
+ * What a person can do with a change now, given their rights and whether they wrote it.
+ * `decide` shows the decision (Reject); `approve` adds Approve, only when the checks passed,
+ * as the API refuses it otherwise. `redraft`: a change in review whose checks failed is
+ * edited and sent again (the new draft takes its place).
+ */
 export function changeActions(
-  change: Pick<SiteChange, "status" | "kind" | "created_by">,
-  rights: ReadonlySet<string>,
+  change: Pick<SiteChange, "status" | "kind" | "created_by" | "qa">,
+  rights: Rights,
   me: string,
-): { submit: boolean; decide: boolean; publish: boolean; rollBack: boolean } {
+): { submit: boolean; decide: boolean; approve: boolean; redraft: boolean; publish: boolean; rollBack: boolean } {
+  const decide = change.status === "in_review" && rights.has("content.approve") && change.created_by !== me;
   return {
     submit: change.status === "draft" && rights.has("creative.write"),
-    decide: change.status === "in_review" && rights.has("content.approve") && change.created_by !== me,
+    decide,
+    approve: decide && checksPassed(change),
+    redraft:
+      change.status === "in_review" && !checksPassed(change) && change.kind !== "rollback" && rights.has("creative.write"),
     publish: change.status === "approved" && rights.has("actions.execute"),
     rollBack: change.status === "published" && change.kind !== "rollback" && rights.has("actions.execute"),
   };
 }
 
 /** A sentence on where a change stands, for its page. */
-export function changeStatusText(change: Pick<SiteChange, "status" | "reason" | "kind">): string {
+export function changeStatusText(change: Pick<SiteChange, "status" | "reason" | "kind" | "qa">): string {
   switch (change.status) {
     case "draft":
       return "A draft: nothing changes on the site. Send it for review to run its checks.";
     case "in_review":
-      return "Waiting for a person who did not write it to approve or reject it.";
+      return checksPassed(change)
+        ? "Waiting for a person who did not write it to approve or reject it."
+        : "Its checks failed, so it cannot be approved. Edit it and check again: the new draft takes its place.";
     case "approved":
       return "Approved. Publishing sends it out as you, after your controls check it.";
     case "rejected":
@@ -313,4 +338,66 @@ export function plainZone<E>(error: E): E {
       ? zoneText(zone as Pick<Zone, "kind" | "pattern" | "source">)
       : patternWords(zone.pattern);
   return { ...problem, detail: { ...detail, zone: { ...zone, pattern: words } } } as E;
+}
+
+/** A team member as the API lists them, for saying who may approve a change. */
+type TeamMember = {
+  user_id: string;
+  name?: string | null;
+  email: string;
+  role: string;
+  status: string;
+  brand_ids?: readonly string[] | null;
+};
+
+/**
+ * Who, other than the writer, may approve or reject a change in review on this brand:
+ * active members whose built-in role reviews site changes and who work on the brand. A
+ * custom role is not counted (its rights are not known here). The API checks again.
+ */
+export function changeReviewers(members: readonly TeamMember[], brandId: string, writer: string): TeamMember[] {
+  return members.filter(
+    (m) =>
+      m.status === "active" &&
+      m.user_id !== writer &&
+      (ROLE_PERMISSIONS[m.role]?.has("content.approve") ?? false) &&
+      (m.brand_ids == null || m.brand_ids.includes(brandId)),
+  );
+}
+
+/** What the writer of a change in review reads: who it waits for, or what to do when
+ * nobody else on the team may approve website changes. */
+export function ownReviewText(reviewers: readonly TeamMember[]): { text: string; invite: boolean } {
+  if (reviewers.length === 0) {
+    return {
+      text: "You wrote it, and nobody else on your team may approve website changes: only owners, admins and approvers can. Invite one on Team, or give a teammate one of those roles.",
+      invite: true,
+    };
+  }
+  const names = reviewers.slice(0, 3).map((m) => m.name?.trim() || m.email);
+  const more = reviewers.length > 3 ? ` or ${reviewers.length - 3} more` : "";
+  const who = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} or ${names.at(-1)!}`;
+  return { text: `You wrote it, so it waits for ${who}${more} to approve or reject it.`, invite: false };
+}
+
+/** A change in review with the site it is on, as Home and Approvals list them. */
+export type ChangeInReview = { site: { id: string; name: string }; change: SiteChange };
+
+/**
+ * The changes in review this person may approve (not their own, and their checks passed),
+ * how many of their own wait for someone else, and how many of their own failed their
+ * checks and wait for them to edit and check again. A change whose checks failed cannot be
+ * approved, so it never waits for anyone's yes (w1-7). Only roles that review site changes
+ * get any to decide.
+ */
+export function reviewsWaiting(
+  rows: readonly ChangeInReview[],
+  rights: Rights,
+  me: string | null,
+): { forYou: ChangeInReview[]; yours: number; toFix: ChangeInReview[] } {
+  const mine = (r: ChangeInReview) => me !== null && r.change.created_by === me;
+  const passed = rows.filter((r) => checksPassed(r.change));
+  const others = passed.filter((r) => !mine(r));
+  const toFix = rights.has("creative.write") ? rows.filter((r) => mine(r) && !checksPassed(r.change) && r.change.kind !== "rollback") : [];
+  return { forYou: rights.has("content.approve") ? others : [], yours: passed.filter(mine).length, toFix };
 }

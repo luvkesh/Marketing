@@ -260,7 +260,7 @@ chapters:
         setup:
           - { do: goto, route: /studio }
           - { do: click, target: { role: link, name: "Munnar hill break, 3 days" } }
-          - { do: wait, target: { text: "I wrote this myself and I'm the only approver" } }
+          - { do: wait, target: { text: "I checked this and I'm the only approver" } }
         caption: { en: "Your own brief: only behind a tick", hi: "आपका अपना ब्रीफ़: सिर्फ़ एक टिक के साथ" }
         say:
           - en: But what about a brief you wrote yourself? Priya cannot approve, so nobody else can.
@@ -279,11 +279,11 @@ chapters:
           - en: And the real fix is a second approver.
             hi: और असली हल है, मंज़ूरी देने वाला एक और व्यक्ति।
         steps:
-          - { do: zoom, target: { css: "div:has(> p:text('nobody else on your team can approve it'))" }, scale: 2.4, line: 0 }
-          - { do: ring, target: { css: "div:has(> p:text('nobody else on your team can approve it'))" }, line: 0 }
+          - { do: zoom, target: { css: "div:has(> p:text('nobody else here can approve it'))" }, scale: 2.4, line: 0 }
+          - { do: ring, target: { css: "div:has(> p:text('nobody else here can approve it'))" }, line: 0 }
           - { do: hover, target: { css: "input[name=self_approve]" }, line: 2 }
           - { do: ring, target: { css: "label:has(input[name=self_approve])" }, line: 2 }
-          - { do: ring, target: { css: "p:text('nobody else on your team can approve it')" }, line: 3 }
+          - { do: ring, target: { css: "p:text('nobody else here can approve it')" }, line: 3 }
           - { do: zoom, scale: 1, line: 5 }
 
   - id: evaluate

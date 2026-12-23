@@ -15,6 +15,7 @@ describe("Connected accounts in plain words", () => {
     expect(channelName("something_new")).toBe("Something new");
     expect(resourceName("post_metrics")).toBe("Post numbers");
     expect(resourceName("message_templates")).toBe("Templates and Meta's review");
+    expect(resourceName("messages")).toBe("Customer messages and delivery updates");
     expect(resourceName("brand_new_thing")).toBe("Brand new thing");
   });
 

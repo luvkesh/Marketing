@@ -8,6 +8,9 @@ import {
   askedBy as askedByLabel,
   closedLabel,
   closedText,
+  commentLabel,
+  isDemoRequest,
+  requestLink,
   contentEntries,
   outcomeLink,
   outcomeWithPublication,
@@ -89,6 +92,8 @@ export default async function ApprovalRequest({
     ...contentEntries(request.payload),
     ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
   ];
+  // The comment, message, review or broadcast it acts on.
+  const opens = requestLink(`/o/${org}/b/${brand}`, request);
 
   return (
     <>
@@ -102,6 +107,12 @@ export default async function ApprovalRequest({
             <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
             {a.status === "pending" ? (
               <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, new Date())}</span>
+            ) : null}
+            {isDemoRequest(request) ? <Badge tone="warning">Demo data</Badge> : null}
+            {opens ? (
+              <Link className="text-[13px] text-accent hover:underline" href={opens.href}>
+                {opens.label}
+              </Link>
             ) : null}
           </div>
           <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
@@ -146,11 +157,16 @@ export default async function ApprovalRequest({
             ) : null}
             {a.comment ? (
               <>
-                <dt className="text-fg-muted">Comment</dt>
+                <dt className="text-fg-muted">{commentLabel(a)}</dt>
                 <dd>{a.comment}</dd>
               </>
             ) : null}
           </dl>
+          {a.warning ? (
+            <span data-testid="approval-warning">
+              <InlineAlert tone="danger" title={a.warning} />
+            </span>
+          ) : null}
           {/* A heading and spacing, not a second box inside the card (owner rule). */}
           <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
             <h2 className="mb-2 text-[13px] font-medium text-fg-muted">{contentHeading(a.status)}</h2>

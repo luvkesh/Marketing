@@ -17,6 +17,7 @@ from mos.api.deps import (
     ensure_brand_access,
     require,
 )
+from mos.community import replies
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
 from mos.core.money import known_currency
@@ -806,6 +807,11 @@ class ApprovalOut(BaseModel):
         description="Waiting, asked for by you, and nobody else who can see the brand may"
         " decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.",
     )
+    warning: str | None = Field(
+        default=None,
+        description="Waiting, but what it would do can no longer go ahead as asked (a"
+        " WhatsApp reply to a customer who has since opted out or been suppressed).",
+    )
 
 
 def _approval_out(
@@ -815,8 +821,10 @@ def _approval_out(
     outcome: approvals.Outcome | None = None,
     *,
     you_may_self_approve: bool = False,
+    warning: str | None = None,
 ) -> ApprovalOut:
     return ApprovalOut(
+        warning=warning if approvals.effective_status(row, now) == "pending" else None,
         self_approved=approvals.self_approved(row, request),
         you_may_self_approve=you_may_self_approve
         and approvals.effective_status(row, now) == "pending",
@@ -859,6 +867,13 @@ async def list_approvals(
         found = await approvals.outcomes(
             session, [request.id for row, request in rows if row.status == "approved"]
         )
+        # A reply refused before it went (W2-3) has no execution: it did not go, not "not yet".
+        waiting = [i for i, o in found.items() if o.state == "waiting"]
+        for request_id, gone in (await replies.unsent(session, waiting)).items():
+            found[request_id] = approvals.Outcome("failed", gone.at, None, gone.reason)
+        warnings = await replies.stopped_requests(
+            session, [request.id for row, request in rows if row.status == "pending"]
+        )
         alone = {
             row.id: await approvals.may_self_approve(session, s.ctx, row, request)
             for row, request in rows
@@ -871,6 +886,7 @@ async def list_approvals(
                 now,
                 found.get(request.id),
                 you_may_self_approve=alone.get(row.id, False),
+                warning=warnings.get(request.id),
             )
             for row, request in rows
         ]
@@ -889,7 +905,14 @@ async def get_approval(approval_id: UUID, s: BrandRead, maker: Maker) -> Approva
         if found is None:
             raise not_found("approval")
         alone = await approvals.may_self_approve(session, s.ctx, found[0], found[1])
-        return _approval_out(found[0], found[1], datetime.now(UTC), you_may_self_approve=alone)
+        warned = await replies.stopped_requests(session, [found[1].id])
+        return _approval_out(
+            found[0],
+            found[1],
+            datetime.now(UTC),
+            you_may_self_approve=alone,
+            warning=warned.get(found[1].id),
+        )
 
 
 # --- Work that waits for a person's yes outside the Action Gateway -------------------------

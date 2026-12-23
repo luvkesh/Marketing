@@ -12,6 +12,8 @@ import {
   MODELS,
   coverageLine,
   creditLine,
+  customersPart,
+  fullDaysLine,
   keyState,
   marginLine,
   modelOf,
@@ -22,7 +24,6 @@ import {
 } from "@/lib/sales";
 
 import { addSampleOrders, importSales, makeKey, setLinearCoverage, stopKey } from "./actions";
-import { count } from "@/lib/numbers";
 import { can, rightsIn } from "@/lib/roles";
 
 
@@ -87,10 +88,20 @@ export default async function Sales({
             {demo ? "Show real sales" : "Show sample sales"}
           </Link>
         </div>
+        <p className="text-[13px] text-fg-muted" data-testid="sales-days">
+          {fullDaysLine(revenue.start, revenue.end, zone)}, full days. Today&apos;s orders are in Recent orders now and in these
+          totals from tomorrow.
+        </p>
         {revenue.by_currency.length === 0 ? (
-          <EmptyState title={demo ? "No sample orders" : "No orders yet"}>
-            {revenue.reason ?? "No orders in this period."} Totals stay empty, never zero, until orders arrive.
-          </EmptyState>
+          orders.length > 0 ? (
+            <EmptyState title="No orders in these days">
+              The orders listed below are outside these days: today&apos;s count from tomorrow. Totals stay empty, never zero, until then.
+            </EmptyState>
+          ) : (
+            <EmptyState title={demo ? "No sample orders" : "No orders yet"}>
+              {revenue.reason ?? "No orders in this period."} Totals stay empty, never zero, until orders arrive.
+            </EmptyState>
+          )
         ) : (
           <ul className="flex flex-col gap-1 text-sm" data-testid="sales-totals">
             {revenue.by_currency.map((r) => (
@@ -98,7 +109,7 @@ export default async function Sales({
                 <span className="font-medium">{revenueLine(r)}</span>
                 <span className="text-fg-muted">
                   {" "}
-                  · {count(r.customers)} customers · margin: {marginLine(r)}
+                  · {customersPart(r.customers)} · margin: {marginLine(r)}
                 </span>
               </li>
             ))}

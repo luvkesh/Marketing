@@ -184,6 +184,10 @@ async def waiting(session: AsyncSession, brand_id: UUID) -> dict[str, int]:
     return counts
 
 
+# Why a comment a person sent to a person needs one (no rule found anything in it).
+BY_PERSON = "A teammate sent it to a person."
+
+
 async def decide(
     session: AsyncSession,
     ctx: OrgContext,
@@ -206,6 +210,9 @@ async def decide(
     if row is None or row.brand_id != brand_id:
         raise not_found("comment")
     before = {"status": row.status, "category": row.category}
+    if status == "escalated" and row.status != "escalated" and row.escalated_because is None:
+        # Say why it needs a person, so no page claims a rule found a topic in it.
+        row.escalated_because = BY_PERSON
     row.status = status
     # Only a change is a person's call: sending the same category back keeps who set it.
     if category is not None and category != row.category:

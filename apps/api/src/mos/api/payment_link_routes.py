@@ -84,8 +84,7 @@ class LinkOut(BaseModel):
 
 
 class PublicLinkOut(BaseModel):
-    brand: str
-    name: str
+    brand: str = Field(description="The business's public name (the brand's name).")
     active: bool = Field(description="False once archived: the page offers no payment.")
     payee_name: str
     upi_id: str

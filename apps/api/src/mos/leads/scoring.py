@@ -1,11 +1,12 @@
-"""``lead-score@2``: points for what a contact did, each halved every 30 days.
+"""``lead-score@3``: points for what a contact did, each halved every 30 days.
 
 Deterministic and explainable: every score lists the facts it counted and their points.
 A contact with nothing counted has no score (not zero). Since ``@2`` an order counts when
 it names the contact's email address or phone number (matched by its customer reference,
 ``mos.commerce.customers.contact_references``), unless it was refunded in full. Email
-opens and clicks are not counted: the app does not track them. ``@1`` was the same
-without orders.
+opens and clicks are not counted: the app does not track them. Since ``@3`` a sign-up
+recorded while the address was on the do-not-contact list does not count (it lets
+nothing be sent). ``@2`` was the same without that rule, ``@1`` without orders.
 """
 
 from collections.abc import Iterable
@@ -14,8 +15,8 @@ from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
-RULE = "lead-score@2"
-VERSION = 2
+RULE = "lead-score@3"
+VERSION = 3
 WINDOW = timedelta(days=180)
 HALF_LIFE_DAYS = Decimal(30)
 MAX_SCORE = 100
@@ -40,7 +41,8 @@ LABELS: dict[FactKind, str] = {
 }
 NOT_COUNTED = (
     "Email opens and clicks are not tracked, so they do not count. Orders count when they "
-    "name the contact's email address or phone number, not the brand's own customer id."
+    "name the contact's email address or phone number, not the brand's own customer id. A "
+    "sign-up recorded after they were put on the do-not-contact list does not count."
 )
 Band = Literal["hot", "warm", "cool"]
 

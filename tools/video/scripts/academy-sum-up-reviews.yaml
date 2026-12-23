@@ -270,6 +270,7 @@ chapters:
             hi: और शिकायत का जवाब हमेशा मंज़ूरी का इंतज़ार करता है। यहाँ AI का कोई भी ड्राफ़्ट अपने आप नहीं जा सकता।
         steps:
           - { do: click, target: { role: link, name: Complaints, exact: true }, line: 0 }
+          - { do: click, target: { role: button, name: Write a reply, nth: 0 }, line: 1 }
           - { do: scroll, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, line: 1 }
           - { do: zoom, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "A reply to a complaint always waits for approval", nth: 0 }, line: 1 }

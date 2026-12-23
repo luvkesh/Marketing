@@ -98,5 +98,5 @@ test("platform admin: every video is listed with its files, and a member of a bu
   const member = await freshPage(browser);
   await adminSignIn(member, `member-${Date.now()}@example.test`);
   await member.goto("/admin/videos");
-  await expect(member.getByText("This account is not a platform admin.")).toBeVisible();
+  await expect(member.getByText("This area is for the AutoGrow X team only.")).toBeVisible();
 });

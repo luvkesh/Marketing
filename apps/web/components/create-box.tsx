@@ -1,5 +1,6 @@
 "use client";
 
+import { goalsLink } from "@/lib/kept-words";
 import { Button, Disclosure, Field, InlineAlert, Input, OptionTiles, Segmented, Select } from "@mos/ui";
 import { Film, Link2, X } from "lucide-react";
 import Image from "next/image";
@@ -100,8 +101,6 @@ const VIDEO_SHAPES = [
  * effort, with what it costs in credits and what to expect. Files are uploaded to the media
  * library and checked first, then the AI team makes it.
  */
-/** Where the box keeps its words while the person sets their first goal. */
-const KEPT_WORDS = "mos.create-box.words";
 
 export function CreateBox({
   actions,
@@ -142,21 +141,6 @@ export function CreateBox({
     makes.some((m) => m.value === firstMake) ? (firstMake as Make) : (makes[0]?.value ?? "post"),
   );
   const [words, setWords] = useState(early.words ?? initialWords);
-  // Words typed before going to set a goal come back with the person (kept in this tab only).
-  useEffect(() => {
-    if (words || !goals.length) return;
-    const kept = window.sessionStorage.getItem(KEPT_WORDS);
-    if (kept) {
-      // After the first paint, so the server's page and the browser's agree first.
-      const shown = window.setTimeout(() => {
-        window.sessionStorage.removeItem(KEPT_WORDS);
-        setWords(kept);
-      });
-      return () => window.clearTimeout(shown);
-    }
-    // Once, when the box first shows.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   // The inspiration is covered by one post: once that post is made, the next one starts afresh.
   const [covering, setCovering] = useState(Boolean(inspirationId) && !early.ok);
   const [seconds, setSeconds] = useState(5);
@@ -585,10 +569,7 @@ export function CreateBox({
             {goalsHref ? (
               <Link
                 className="text-accent hover:underline"
-                href={goalsHref}
-                onClick={() => {
-                  if (words.trim()) window.sessionStorage.setItem(KEPT_WORDS, words);
-                }}
+                href={goalsLink(goalsHref, words)}
               >
                 Set your first goal
               </Link>

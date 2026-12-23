@@ -31,7 +31,6 @@ from mos.audit.models import AuditEvent
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import (
     Account,
-    ApprovedAction,
     Connector,
     ExecutionResult,
     Publisher,
@@ -326,18 +325,6 @@ async def _lost(session: AsyncSession, row: Publication) -> ActionExecution | No
     )
 
 
-def _sent_as(request: ActionRequest) -> ApprovedAction:
-    """The lost send's action as it went out, for reading the platform for it. Only a read:
-    nothing is sent with it, and the request was allowed and redeemed already."""
-    return ApprovedAction(
-        action_request_id=request.id,
-        action_type=request.action_type,
-        payload=dict(request.payload),
-        payload_hash=request.payload_hash,
-        idempotency_key=request.idempotency_key,
-    )
-
-
 async def _look(
     session: AsyncSession,
     ctx: OrgContext,
@@ -351,7 +338,7 @@ async def _look(
     again. None: it is not there, so the next send may go (asked through the gateway)."""
     sent = await session.get(ActionRequest, lost.action_request_id)
     assert sent is not None  # noqa: S101 (FK)
-    action = _sent_as(sent)
+    action = execution.sent_action(sent, lost)
 
     async def call(
         connector: Connector, platform: Account

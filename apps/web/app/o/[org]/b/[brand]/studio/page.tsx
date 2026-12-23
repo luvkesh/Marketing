@@ -8,6 +8,7 @@ import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { CreateBox } from "@/components/create-box";
+import { keptWords } from "@/lib/kept-words";
 import { InspirationDrop } from "@/components/inspiration-drop";
 import { PicksInOrder } from "@/components/picks-in-order";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -70,12 +71,15 @@ export default async function Studio({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ make?: string | string[] }>;
+  searchParams: Promise<{ make?: string | string[]; words?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   // ?make=<inspiration id> or ?make=new: a post that is not on the calendar yet.
-  const asked = (await searchParams).make;
+  const query = await searchParams;
+  const asked = query.make;
   const make = Array.isArray(asked) ? asked[0] : asked;
+  // ?words=: what was typed in the box before going to set a first goal, brought back.
+  const typed = keptWords(query.words);
   const base = `/o/${org}/b/${brand}/studio`;
   const assetsBase = `/o/${org}/b/${brand}/assets`;
   const client = await api(base);
@@ -229,7 +233,7 @@ export default async function Studio({
             day={dayAfter(todayIn(brandRow.timezone))}
             maxBytes={MAX_BYTES}
             canPlan={canPlan}
-            initialWords={from ? topicFrom(from) : ""}
+            initialWords={from ? topicFrom(from) : typed}
             inspirationId={from?.id}
             inspirationTitle={from?.title}
             goalsHref={`/o/${org}/b/${brand}/objectives`}

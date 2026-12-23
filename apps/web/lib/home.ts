@@ -34,8 +34,13 @@ export function guidedSetup(progress: SetupProgress): GuidedSetup {
 }
 
 /** Home's header line: how much of the guided setup is left, or a welcome once it is done. */
-export function setupSummary(setup: GuidedSetup): string {
+export function setupSummary(setup: GuidedSetup, planning = false): string {
   if (setup.left === 0) return "Good to see you. Here's what needs you today, and how your marketing is doing.";
+  // Once the AI team has started planning, the steps left help it; they no longer stand before
+  // it (round-two bug t1-10).
+  if (planning) {
+    return `Your AI team is already planning for you. ${setup.left} of ${setup.total} setup steps left would help it plan better.`;
+  }
   if (!setup.started) {
     return `${setup.total} short setup steps, then your AI team can start planning for you.`;
   }

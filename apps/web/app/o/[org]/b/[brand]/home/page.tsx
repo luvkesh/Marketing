@@ -16,7 +16,7 @@ import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
 import { requestExcerpt, waitingTile } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts } from "@/lib/home";
+import { coverage, decisionNote, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts } from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
@@ -28,7 +28,7 @@ import { can, rightsIn } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
-import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
+import { handPostsWaiting, planningWaiting, STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -148,7 +148,7 @@ export default async function BrandHome({
   const studio = <S extends "in_review" | "in_qa">(status: S) => ({
     params: { ...path.params, query: { status, limit: STUDIO_WAITING_LIMIT } },
   });
-  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations] = await Promise.all([
+  const [waiting, claims, recent, team, siteReads, scan, me, briefs, masters, adaptations, decisions] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -195,6 +195,11 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Strategies and month plans that wait for a person's yes (who may decide is the API's).
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", path)
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
   const lastRead = siteReads[0] ?? null;
   const site = scanState(lastRead, scan);
@@ -217,7 +222,14 @@ export default async function BrandHome({
     profileRead && objectives && competitors && adAccounts && accounts
       ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }))
       : null;
-  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
+  const studioDrafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
+  const drafts = studioDrafts
+    ? [
+        ...studioDrafts,
+        ...planningWaiting(decisions, base),
+        ...(me ? handPostsWaiting(publications, rightsIn(me, org), base) : []),
+      ]
+    : null;
   // A request of one's own waits for someone else, unless one may approve it oneself (ADR-030).
   const tile = waiting && me ? waitingTile(waiting, can(rightsIn(me, org), "approvals.decide"), me.id) : null;
   const pending = waitingCounts(tile ? tile.shown : waiting, claims, drafts);
@@ -277,7 +289,7 @@ export default async function BrandHome({
     <>
       <PageHeader
         title="Home"
-        description={setup ? setupSummary(setup) : "Here's what needs you today, and how your marketing is doing."}
+        description={setup ? setupSummary(setup, (recent?.length ?? 0) > 0) : "Here's what needs you today, and how your marketing is doing."}
       />
       <div className="flex flex-col gap-6">
         {pauses?.global_pause ? (
@@ -358,7 +370,7 @@ export default async function BrandHome({
                   {moreDrafts > 0 ? (
                     <li>
                       <Link className="text-accent hover:underline" href={`${base}/approvals`}>
-                        {`${moreDrafts} more Studio ${moreDrafts === 1 ? "draft" : "drafts"} waiting for your review`}
+                        {`${moreDrafts} more waiting for you`}
                       </Link>
                     </li>
                   ) : null}

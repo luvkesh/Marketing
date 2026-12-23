@@ -47,7 +47,7 @@ export default async function ApprovalRequest({
   const list = `/o/${org}/b/${brand}/approvals`;
   const here = `${list}/${approval}`;
   const client = await api(here);
-  const [timeZone, me, a, members] = await Promise.all([
+  const [timeZone, me, a, members, accounts, publications] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client
@@ -58,6 +58,19 @@ export default async function ApprovalRequest({
     // Only to name the person who asked: if the team cannot be read, it says "A person".
     client
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    // Only to name the account a post goes to and when: without them, the request says less.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
       .then((r) => r.data ?? [])
       .catch(() => []),
   ]);

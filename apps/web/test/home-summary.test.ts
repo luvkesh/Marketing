@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { decisionNote, decisionOf, setupSummary, type SetupStep } from "@/lib/home";
+import { decisionNote, decisionOf, type GuidedSetup, setupSummary } from "@/lib/home";
 
-const step = (done: boolean): SetupStep => ({ key: "k", label: "l", done, detail: "", segment: "s" });
+const setup = (left: number, total: number): GuidedSetup =>
+  ({ done: total - left, total, left, next: null, started: left < total });
 
 describe("Home header and the AI's recent requests", () => {
   it("does not say the AI can start planning once it has planned", () => {
-    expect(setupSummary([step(false), step(true)])).toBe("1 setup step left, then your AI team can start planning for you.");
-    expect(setupSummary([step(false), step(false)], true)).toBe(
-      "Your AI team is already planning for you. 2 setup steps left would help it plan better.",
+    expect(setupSummary(setup(7, 7))).toBe("7 short setup steps, then your AI team can start planning for you.");
+    expect(setupSummary(setup(2, 7), true)).toBe(
+      "Your AI team is already planning for you. 2 of 7 setup steps left would help it plan better.",
     );
-    expect(setupSummary([step(true)], true)).toMatch(/^Good to see you/);
+    expect(setupSummary(setup(0, 7), true)).toMatch(/^Good to see you/);
   });
 
   it("shows an advise-only proposal as a suggestion, not as stopped", () => {

@@ -45,7 +45,7 @@ import {
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
-import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
+import { handPostsWaiting, planningWaiting, STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { dateTime } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -71,7 +71,7 @@ export default async function Approvals({
   const studio = <S extends "in_review" | "in_qa">(waiting: S) => ({
     params: { path: { org_id: org, brand_id: brand }, query: { status: waiting, limit: STUDIO_WAITING_LIMIT } },
   });
-  const [timeZone, me, approvals, members, briefs, masters, adaptations] = await Promise.all([
+  const [timeZone, me, approvals, members, briefs, masters, adaptations, accounts, publications, decisions] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
@@ -98,10 +98,31 @@ export default async function Approvals({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Only to name the account a post goes to and when: without them, the request says less.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),    // Strategies and month plans that wait for a person's yes (who may decide is the API's).
+    status === "pending"
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", { params: { path: { org_id: org, brand_id: brand } } })
+          .then((r) => r.data ?? null)
+          .catch(() => null)
+      : Promise.resolve(null),
   ]);
   const rights = rightsIn(me, org);
   const drafts =
-    status === "pending" ? (studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []) : [];
+    status === "pending"
+      ? [
+          ...(studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []),
+          ...planningWaiting(decisions, `/o/${org}/b/${brand}`),
+          ...handPostsWaiting(publications, rights, `/o/${org}/b/${brand}`),
+        ]
+      : [];
   const canDecide = can(rights, "approvals.decide");
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
@@ -149,11 +170,11 @@ export default async function Approvals({
         {decided ? <InlineAlert tone="success" title={decided} /> : null}
         {closed ? <InlineAlert tone="warning" title={closed} /> : null}
         {drafts.length ? (
-          <Card role="region" aria-label="Studio drafts waiting for your review" className="flex flex-col gap-3">
+          <Card role="region" aria-label="Waiting for you in the Studio and in planning" className="flex flex-col gap-3">
             <div>
-              <h2 className="font-medium">Studio drafts waiting for your review</h2>
+              <h2 className="font-medium">Waiting for you in the Studio and in planning</h2>
               <p className="text-[13px] text-fg-muted">
-                Briefs and content your team sent for a yes. Open one to read it and approve it or send it back.
+                Briefs, content, strategies and month plans sent for your yes, and posts to put up by hand. Open one to decide it on its own page.
               </p>
             </div>
             <ul className="flex flex-col divide-y divide-border text-sm">

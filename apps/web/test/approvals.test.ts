@@ -22,6 +22,16 @@ import {
   tickedApprovals,
   timeLeft,
   whoMayDecide,
+  decisionHref,
+  decisionKind,
+  decisionTitle,
+  failureWords,
+  outcomeWithPublication,
+  platformWords,
+  requestPlace,
+  technicalEntries,
+  withoutPlace,
+  type WaitingDecision,
 } from "@/lib/approvals";
 import { problemState } from "@/lib/form";
 

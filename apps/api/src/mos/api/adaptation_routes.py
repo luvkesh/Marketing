@@ -4,8 +4,9 @@ every breach; nothing is cut); moving a version is checked by the service
 (``mos.creative.adaptations.MOVES``): deciding needs ``content.approve``, a person who
 neither wrote the version nor sent it to QA, and a passing QA review of that version."""
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -15,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import OrgContext, tenant_session
 from mos.creative import adaptations as svc
-from mos.creative import draft_notes, own_work, qa_team
+from mos.creative import draft_notes, own_work, qa, qa_team
 from mos.creative.models import MAX_ADAPTATION_ASSETS, ChannelAdaptation
 from mos.website import trend_flow
 
@@ -101,13 +102,18 @@ class AdaptationOut(BaseModel):
         description="Waiting, yours, and nobody else who can see the brand may approve"
         " content: approve it yourself with self_approve (ADR-030). Checked in code.",
     )
+    checks_passed: bool = Field(
+        default=False,
+        description="Waiting for a decision and its newest QA checks and AI reviews passed,"
+        " so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+    )
 
 
 def _out(row: ChannelAdaptation) -> AdaptationOut:
     return AdaptationOut.model_validate(row)
 
 
-_SHOWN = {"claims", "self_approved", "you_may_self_approve"}
+_SHOWN = {"claims", "self_approved", "you_may_self_approve", "checks_passed"}
 
 
 async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool:
@@ -116,7 +122,7 @@ async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool
     )
 
 
-def _own(out: AdaptationOut, ctx: OrgContext, alone: bool) -> AdaptationOut:
+def _own(out: AdaptationOut, ctx: OrgContext, alone: bool, passed: bool = False) -> AdaptationOut:
     """Whether it was self-approved, and whether the caller may self-approve it (ADR-030)."""
     people = (out.author_user_id, out.submitted_by_id)
     return out.model_copy(
@@ -125,8 +131,18 @@ def _own(out: AdaptationOut, ctx: OrgContext, alone: bool) -> AdaptationOut:
             "you_may_self_approve": own_work.may_self_approve(
                 ctx, alone=alone, status=out.status, waiting="in_qa", people=people
             ),
+            "checks_passed": out.status == "in_qa" and passed,
         }
     )
+
+
+async def _passed(session: AsyncSession, rows: Sequence[Any]) -> set[UUID]:
+    """The waiting versions whose newest QA reviews passed, so a person may decide them."""
+    return {
+        r.id
+        for r in rows
+        if r.status == "in_qa" and await qa.passed(session, "channel_adaptation", r.id)
+    }
 
 
 @router.get("/adaptations", response_model=list[AdaptationOut], response_model_by_alias=True)
@@ -149,7 +165,8 @@ async def list_adaptations(
             limit=limit,
         )
         alone = await _alone(session, s.ctx, s.brand_id)
-        return [_own(_out(r), s.ctx, alone) for r in rows]
+        passed = await _passed(session, rows)
+        return [_own(_out(r), s.ctx, alone, r.id in passed) for r in rows]
 
 
 @router.post(
@@ -182,7 +199,8 @@ async def write_adaptation(body: AdaptationIn, s: Write, maker: Maker) -> Adapta
 async def get_adaptation(adaptation_id: UUID, s: Read, maker: Maker) -> AdaptationOut:
     async with tenant_session(s.ctx, maker) as session:
         alone = await _alone(session, s.ctx, s.brand_id)
-        return _own(_out(await svc.get(session, s.brand_id, adaptation_id)), s.ctx, alone)
+        row = await svc.get(session, s.brand_id, adaptation_id)
+        return _own(_out(row), s.ctx, alone, row.id in await _passed(session, [row]))
 
 
 @router.post(

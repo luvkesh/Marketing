@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { day } from "@/lib/research";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { defaultPeriod, formatCount, periodOf, totalsLine } from "@/lib/search-queries";
 
 import { addTerm, makeReport, removeTerm } from "./actions";
@@ -24,7 +24,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // Anyone who reads results can make a report; the search terms are for data managers.
-  const canManage = can(roleIn(me, org), "data.manage");
+  const canManage = can(rightsIn(me, org), "data.manage");
   const consoles = sources.filter((s) => s.connector === "search_console");
   const period = defaultPeriod(new Date());
 
@@ -86,7 +86,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
         </section>
 
         <div className="flex flex-col gap-6">
-          <Card role="region" aria-labelledby="make" className="self-start">
+          <Card role="region" aria-labelledby="make">
             <h2 id="make" className="mb-3 font-medium">
               Make a report
             </h2>
@@ -120,7 +120,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
             </ActionForm>
           </Card>
 
-          <Card role="region" aria-labelledby="terms" className="self-start">
+          <Card role="region" aria-labelledby="terms">
             <h2 id="terms" className="mb-1 font-medium">
               Search terms
             </h2>

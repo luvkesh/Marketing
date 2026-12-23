@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import { visibleNav } from "@/lib/nav";
 import { points, rating, reasonText, risksFrom, risksProblem, share, ticked, view, weightsFrom } from "@/lib/opportunities";
 
 describe("opportunities", () => {
   it("is in the navigation for every role, as Ideas in the Plan group after Goals", () => {
     for (const role of ["owner", "viewer"]) {
-      const items = visibleNav(role);
+      const items = visibleNav(ROLE_PERMISSIONS[role]!);
       const segments = items.map((n) => n.segment);
       expect(segments.indexOf("opportunities")).toBe(segments.indexOf("objectives") + 1);
       expect(items.find((n) => n.segment === "opportunities")).toMatchObject({ label: "Ideas", group: "plan" });

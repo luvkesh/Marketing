@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { changedMeanwhile } from "@/lib/edit-conflict";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { CATEGORIES, CONSTRAINT_KINDS, OBJECTIVE_STATUSES, oneOf } from "@/lib/objectives";
 
@@ -65,9 +66,13 @@ export async function saveObjective(
       timeframe_start: text(form, "timeframe_start"),
       timeframe_end: text(form, "timeframe_end"),
       constraints,
+      expected_updated_at: optional(form, "expected_updated_at"),
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) {
+    const conflict = changedMeanwhile(result.error, "goal");
+    return conflict ? { error: conflict } : problemState(result.error);
+  }
   revalidatePath(base(org, brand), "layout");
   return { ok: "Goal saved." };
 }

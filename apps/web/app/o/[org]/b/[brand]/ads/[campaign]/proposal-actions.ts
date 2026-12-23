@@ -19,7 +19,7 @@ const MESSAGES: Record<string, string> = {
   not_paused: "Only a paused campaign can be resumed.",
   campaign_ended: "The campaign's last day has passed.",
   budget_reached:
-    "A hard budget over this campaign is spent for now, so it stays paused. An owner raises the budget before it resumes.",
+    "A hard budget over this campaign is spent for now, so it stays paused. Your Super Admin raises the budget before it resumes.",
 };
 
 function problem(error: unknown): FormState {

@@ -1,7 +1,5 @@
 /** Plain words for "What customers say" (growth backlog G.8.1, G.8.3). */
 
-export const THEME_ROLES = ["owner", "admin", "marketer"];
-
 /** The longest word or phrase a theme keeps (``mos.voc.models.MAX_TERM``). */
 export const MAX_TERM = 40;
 

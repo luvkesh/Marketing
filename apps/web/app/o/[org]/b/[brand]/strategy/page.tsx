@@ -2,7 +2,7 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Textarea
 import { Compass } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { dateRange, dayLabel } from "@/lib/periods";
@@ -43,8 +43,8 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Writers draft and send; approvers decide. Each sees only the controls they can use.
-  const role = roleIn(me, org);
-  const may = { write: can(role, "planning.write"), approve: can(role, "strategy.approve") };
+  const rights = rightsIn(me, org);
+  const may = { write: can(rights, "planning.write"), approve: can(rights, "strategy.approve") };
   const byId = new Map(strategies.map((s) => [s.id, s]));
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const activeObjectives = objectives.filter((o) => o.status === "active");
@@ -144,7 +144,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
               Saved as a draft. To change an approved strategy, start its next version on it instead.
             </p>
             <ActionForm action={createStrategy.bind(null, org, brand)} submitLabel="Save draft" resetOnSuccess>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <Field id="period_start" label="From">
                   <Input id="period_start" name="period_start" type="date" required />
                 </Field>
@@ -192,9 +192,9 @@ function ObjectiveChoices({
             name="objective"
             value={o.id}
             defaultChecked={checked.includes(o.id)}
-            className="mt-0.5"
+            className="mt-0.5 shrink-0"
           />
-          <span>{o.name}</span>
+          <span className="min-w-0 wrap-anywhere">{o.name}</span>
         </label>
       ))}
     </fieldset>
@@ -236,8 +236,8 @@ function StrategyCard({
   return (
     <Card id={`strategy-${s.id}`} role="article" aria-label={`Version ${s.version}`} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className="font-medium">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 className="font-medium wrap-anywhere">
             <span className="text-fg-muted">Version {s.version} · </span>
             {s.title}
           </h3>
@@ -252,7 +252,7 @@ function StrategyCard({
         </div>
       </div>
       {s.review_note ? <p className="text-[13px]">Review note: {s.review_note}</p> : null}
-      <p className="max-w-prose whitespace-pre-line text-sm">{s.summary}</p>
+      <p className="max-w-prose whitespace-pre-line text-sm wrap-anywhere">{s.summary}</p>
       {s.pillars.length > 0 ? (
         <table className="w-full text-[13px]">
           <caption className="mb-1 text-left text-[13px] font-medium">

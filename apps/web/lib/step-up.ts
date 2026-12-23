@@ -2,7 +2,7 @@
  * MFA step-up (backlog 1.2.8). Sensitive changes answer 401 `insufficient_user_authentication`
  * (RFC 9470) until the person has signed in again with a second factor. The web app sends
  * them through sign-in once more with `prompt=login` and the API's `max_age`, then back to
- * the page they were on, where they save again.
+ * the page they were on, where they press the same button again.
  */
 
 export const STEP_UP_CODE = "insufficient_user_authentication";
@@ -28,6 +28,12 @@ export function withoutResult(returnTo: string): string {
   for (const key of RESULT_KEYS) query.delete(key);
   const rest = query.toString();
   return rest ? `${path}?${rest}` : path!;
+}
+
+/** What a form says when the API asks for the sign-in code: named after the button pressed. */
+export function stepUpMessage(buttonLabel?: string): string {
+  const again = buttonLabel ? `press “${buttonLabel}” again` : "try again";
+  return `Confirm it's you with your sign-in code, then ${again}. Nothing was changed.`;
 }
 
 /** Where "Confirm it's you" leads: sign-in again, then back to `returnTo`. */

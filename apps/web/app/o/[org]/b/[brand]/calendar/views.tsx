@@ -57,51 +57,89 @@ export function ListView({
       </Card>
     );
   }
+  const goal = (e: Entry) => names.objective.get(e.objective_id) ?? "Unknown";
+  const campaign = (e: Entry) => (e.campaign_id ? (names.campaign.get(e.campaign_id) ?? "Unknown") : "-");
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-[13px]">
-        <caption className="sr-only">Entries in time order</caption>
-        <thead className="text-left text-fg-muted">
-          <tr>
-            <th className="py-1 pr-3 font-medium">When</th>
-            <th className="py-1 pr-3 font-medium">Topic</th>
-            <th className="py-1 pr-3 font-medium">Where</th>
-            <th className="py-1 pr-3 font-medium">Status</th>
-            <th className="py-1 pr-3 font-medium">Goal</th>
-            <th className="py-1 pr-3 font-medium">Number to track</th>
-            <th className="py-1 font-medium">Campaign</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {entries.map((e) => (
-            <tr key={e.id}>
-              <td className="py-1.5 pr-3 tabular-nums whitespace-nowrap">
+    <>
+      {/* A phone has no room for seven columns: each entry is a short stacked card instead. */}
+      <ul aria-label="Entries in time order" className="flex flex-col divide-y divide-border text-[13px] sm:hidden">
+        {entries.map((e) => (
+          <li key={e.id} className="flex min-w-0 flex-col gap-1 py-2.5">
+            <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-fg-muted">
+              <span className="tabular-nums">
                 {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)}
-              </td>
-              <th scope="row" className="py-1.5 pr-3 text-left font-normal">
-                <Link href={href(e.id)} className="text-accent hover:underline">
-                  {e.topic}
-                </Link>{" "}
-                <DemoBadge realm={e.data_realm} />
-              </th>
-              <td className="py-1.5 pr-3">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <ChannelTile channel={e.channel} size={18} />
-                  {placement(e)}
-                </span>
-              </td>
-              <td className="py-1.5 pr-3">
-                <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
-                <PostMarker mark={marks.get(e.id)} />
-              </td>
-              <td className="py-1.5 pr-3">{names.objective.get(e.objective_id) ?? "Unknown"}</td>
-              <td className="py-1.5 pr-3">{names.kpi.get(e.kpi_key) ?? e.kpi_key}</td>
-              <td className="py-1.5">{e.campaign_id ? (names.campaign.get(e.campaign_id) ?? "Unknown") : "-"}</td>
+              </span>
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <ChannelTile channel={e.channel} size={18} />
+                <span className="min-w-0 wrap-anywhere">{placement(e)}</span>
+              </span>
+            </p>
+            <p className="min-w-0">
+              <Link href={href(e.id)} className="font-medium text-accent wrap-anywhere hover:underline">
+                {e.topic}
+              </Link>{" "}
+              <DemoBadge realm={e.data_realm} />
+            </p>
+            <p className="flex flex-wrap items-center gap-1">
+              <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
+              <PostMarker mark={marks.get(e.id)} />
+            </p>
+            <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 text-fg-muted">
+              <dt>Goal</dt>
+              <dd className="wrap-anywhere text-fg">{goal(e)}</dd>
+              <dt>Number</dt>
+              <dd className="wrap-anywhere text-fg">{names.kpi.get(e.kpi_key) ?? e.kpi_key}</dd>
+              <dt>Campaign</dt>
+              <dd className="wrap-anywhere text-fg">{campaign(e)}</dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto sm:block">
+        <table className="w-full text-[13px]">
+          <caption className="sr-only">Entries in time order</caption>
+          <thead className="text-left text-fg-muted">
+            <tr>
+              <th className="py-1 pr-3 font-medium">When</th>
+              <th className="py-1 pr-3 font-medium">Topic</th>
+              <th className="py-1 pr-3 font-medium">Where</th>
+              <th className="py-1 pr-3 font-medium">Status</th>
+              <th className="py-1 pr-3 font-medium">Goal</th>
+              <th className="py-1 pr-3 font-medium">Number to track</th>
+              <th className="py-1 font-medium">Campaign</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {entries.map((e) => (
+              <tr key={e.id}>
+                <td className="py-1.5 pr-3 tabular-nums whitespace-nowrap">
+                  {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)}
+                </td>
+                <th scope="row" className="py-1.5 pr-3 text-left font-normal">
+                  <Link href={href(e.id)} className="text-accent hover:underline">
+                    {e.topic}
+                  </Link>{" "}
+                  <DemoBadge realm={e.data_realm} />
+                </th>
+                <td className="py-1.5 pr-3">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <ChannelTile channel={e.channel} size={18} />
+                    {placement(e)}
+                  </span>
+                </td>
+                <td className="py-1.5 pr-3">
+                  <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
+                  <PostMarker mark={marks.get(e.id)} />
+                </td>
+                <td className="py-1.5 pr-3">{goal(e)}</td>
+                <td className="py-1.5 pr-3">{names.kpi.get(e.kpi_key) ?? e.kpi_key}</td>
+                <td className="py-1.5">{campaign(e)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -202,27 +240,30 @@ export function Timeline({
   }
   return (
     <div className="flex flex-col gap-2">
-      <div aria-hidden="true" className="relative ml-[40%] h-5 border-b border-border text-[12px] text-fg-muted">
+      {/* On a phone the months are short ("Oct") and each campaign's name sits above its bar. */}
+      <div aria-hidden="true" className="relative h-5 border-b border-border text-[12px] text-fg-muted sm:ml-[40%]">
         {months.map((m) => {
           const at = bar(m, m, start, end);
+          const [, month, year] = dayLabel(m).split(" ");
           return (
-            <span key={m} className="absolute" style={{ left: `${at?.left ?? 0}%` }}>
-              {dayLabel(m).split(" ").slice(1).join(" ")}
+            <span key={m} className="absolute whitespace-nowrap" style={{ left: `${at?.left ?? 0}%` }}>
+              {month}
+              <span className="hidden sm:inline"> {year}</span>
             </span>
           );
         })}
       </div>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-3 sm:gap-1.5">
         {shown.map(({ c, place }) => (
-          <li key={c.id} className="flex items-center gap-2">
-            <div className={`w-[40%] shrink-0 text-[13px] ${indent(c.depth)}`}>
+          <li key={c.id} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+            <div className={`min-w-0 text-[13px] wrap-anywhere sm:w-[40%] sm:shrink-0 ${indent(c.depth)}`}>
               <span className="font-medium">{c.name}</span>{" "}
               <span className="text-fg-muted">
                 · {dateRange(c.start_date, c.end_date)} · {CAMPAIGN_STATUS[c.status].label} · {counts.get(c.id) ?? 0}{" "}
                 {(counts.get(c.id) ?? 0) === 1 ? "entry" : "entries"} this quarter
               </span>
             </div>
-            <div aria-hidden="true" className="relative h-4 flex-1 rounded bg-surface-muted">
+            <div aria-hidden="true" className="relative h-4 w-full rounded bg-surface-muted sm:w-auto sm:flex-1">
               <div
                 className={`absolute h-4 rounded ${c.status === "active" ? "bg-accent" : "bg-fg-muted/40"}`}
                 style={{ left: `${place!.left}%`, width: `${place!.width}%` }}

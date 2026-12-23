@@ -3,7 +3,8 @@
 - A page is watched only on one of the competitor's own domains (its list in "Your
   business"), so the product never wanders. A live page is read through a research capture,
   whose worker reads robots.txt first and refuses a page it disallows; its reading waits
-  for the capture and is finished on the next check (``settle``). Live pages are read at
+  for the capture and is finished when the capture is done (``settle_capture``, run by the
+  capture's worker), or by the next check. Live pages are read at
   most once a day.
 - An Instagram account is read through the brand's Business Discovery (a twin for demo;
   live needs the brand's account connected).
@@ -22,7 +23,7 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
 from mos.catalog.models import Competitor
@@ -37,7 +38,7 @@ from mos.competitors.models import (
     CompetitorWatch,
 )
 from mos.connectors.competitors import INSTAGRAM_NEEDS, SimulatedPages, account_reader
-from mos.core.db import OrgContext
+from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
@@ -379,6 +380,34 @@ async def settle(
         made += await _finish(session, ctx, watch, row)
         done = row
     return done, made
+
+
+async def settle_capture(
+    maker: async_sessionmaker[AsyncSession], store: ObjectStore, org_id: UUID, capture_id: UUID
+) -> int:
+    """Finishes the reading that waits for one research capture as soon as the capture is
+    done (read or failed), so the page never says "Being read" until someone presses Check
+    now. Run by the capture's worker; a capture no watch asked for changes nothing. Returns
+    the number of changes found."""
+    ctx = OrgContext(org_id=org_id, actor_type="system", actor_id=None)
+    async with tenant_session(ctx, maker) as session:
+        watch_ids = list(
+            await session.scalars(
+                select(CompetitorSnapshot.watch_id)
+                .where(
+                    CompetitorSnapshot.capture_id == capture_id,
+                    CompetitorSnapshot.status == "reading",
+                )
+                .distinct()
+            )
+        )
+        found = 0
+        for watch_id in watch_ids:
+            watch = await session.get(CompetitorWatch, watch_id, with_for_update=True)
+            if watch is not None:
+                _, made = await settle(session, ctx, store, watch)
+                found += len(made)
+        return found
 
 
 async def check(

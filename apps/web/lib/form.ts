@@ -1,7 +1,8 @@
 import { isProblem } from "@mos/api-client";
 
+import { API_BAD_ANSWER, API_TIMEOUT, API_UNREACHABLE } from "./api-guard";
 import { captureReason } from "./research";
-import { STEP_UP_CODE, stepUpMaxAge } from "./step-up";
+import { STEP_UP_CODE, stepUpMaxAge, stepUpMessage } from "./step-up";
 
 export interface FormState {
   ok?: string;
@@ -12,6 +13,23 @@ export interface FormState {
   /** A value shown once, to copy now (for example an invitation link). */
   reveal?: { label: string; value: string; hint?: string };
 }
+
+/**
+ * When a save failed on the way and nobody can tell whether it went through. Pressing again
+ * blindly could make it twice, so each says to look first. What was typed stays in the form.
+ */
+export const MAYBE_SAVED = {
+  unreachable:
+    "We could not reach the server, so this may or may not have been saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  badAnswer:
+    "The server did not answer properly, so this may have been saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  timeout:
+    "This is taking too long, and it may still be saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  offline:
+    "You seem to be offline, so this may not have been saved. When you are back online, check (open the page again in a new tab) before you press it again. What you typed is still here.",
+  unknown:
+    "Something went wrong while saving, and we can't tell whether it went through. Check (open the page again in a new tab) before you press it again, so it is not made twice. What you typed is still here.",
+} as const;
 
 const MESSAGES: Record<string, string> = {
   library_off: "That free library is not turned on here.",
@@ -110,7 +128,7 @@ const MESSAGES: Record<string, string> = {
   site_read_not_finished: "Wait until the website has been read.",
   no_pages: "No page of the website could be read, so there is nothing to propose from.",
   profile_draft_in_progress: "The AI brand profiler is already drafting proposals for this brand.",
-  [STEP_UP_CODE]: "Confirm it's you with your second factor, then save again. Nothing was changed.",
+  [STEP_UP_CODE]: stepUpMessage(),
   two_step_unavailable: "Two-step sign-in can't be checked right now. Try again in a minute. Nothing was changed.",
   two_step_not_offered: "Two-step sign-in can't be managed here yet.",
   two_step_not_set_up: "There is no authenticator app to reset yet. Your next sign-in will ask you to set one up.",
@@ -146,6 +164,7 @@ const MESSAGES: Record<string, string> = {
   deletion_scheduled: "A deletion is already scheduled.",
   no_deletion: "No deletion is scheduled.",
   purge_started: "The deletion has started and can no longer be cancelled.",
+  deletion_pause: "This organization is set to be deleted, so this pause ends only when the deletion is cancelled.",
   organization_suspended: "This organization is suspended by the platform. Nothing can change until it is resumed; contact support.",
   source_needs_origin: "Give the source's link or its publisher.",
   retrieved_in_future: "The date you read it cannot be in the future.",
@@ -346,7 +365,7 @@ const MESSAGES: Record<string, string> = {
   task_removed: "This task was removed. Refresh the page.",
   run_exists: "This task is already running. Wait a moment and refresh the page.",
   brand_archived: "This brand is archived, so nothing in it can change.",
-  payee_required: "An owner must first say which UPI ID the business is paid on.",
+  payee_required: "Your Super Admin must first say which UPI ID the business is paid on.",
   invalid_upi_id: "A UPI ID looks like name@bank.",
   invalid_payee_name: "Give the name payers will see (up to 99 characters).",
   reference_taken: "A payment with this reference number is already counted.",
@@ -355,6 +374,10 @@ const MESSAGES: Record<string, string> = {
   invalid_qr_id: "A Razorpay QR code id starts with qr_ and then has letters and digits.",
   qr_taken: "Another link already has this QR code.",
   link_archived: "This link is archived.",
+  // The API did not answer properly (lib/api-guard.ts): the save may have gone through.
+  [API_UNREACHABLE]: MAYBE_SAVED.unreachable,
+  [API_BAD_ANSWER]: MAYBE_SAVED.badAnswer,
+  [API_TIMEOUT]: MAYBE_SAVED.timeout,
 };
 
 /**
@@ -367,6 +390,10 @@ export function sentence(title: string): string {
   const first = words.charAt(0).toUpperCase() + words.slice(1);
   return /[.!?…]$/.test(first) ? first : `${first}.`;
 }
+
+/** Said when a save reaches a business the person was removed from while the page was open. */
+export const NO_LONGER_MEMBER =
+  "You no longer have access to this business, so nothing was saved. Ask your Super Admin to invite you again, or open Your businesses to pick another.";
 
 /**
  * The form's own labels for the API's field names, e.g. `{ add: "Tag names" }` when the form
@@ -381,9 +408,14 @@ export type FieldLabels = Readonly<Record<string, string>>;
  * listed are named from the API's name in plain words ("ordered_at" → "Ordered at").
  */
 export function problemState(error: unknown, fallback = "That did not work. Try again.", labels?: FieldLabels): FormState {
-  if (!isProblem(error)) return { error: fallback };
+  // Not the API's own answer (a gateway's page): it may have been saved behind it.
+  if (!isProblem(error)) return { error: typeof error === "string" && error.trim() ? MAYBE_SAVED.badAnswer : fallback };
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
+  }
+  // The API answers 404 for a business the caller is not (or no longer) a member of.
+  if (error.code === "not_found" && /^organization not found$/i.test(error.title ?? "")) {
+    return { error: NO_LONGER_MEMBER };
   }
   return {
     error: MESSAGES[error.code] ?? (error.title ? plainReason(error.title, labels) : fallback),
@@ -402,13 +434,14 @@ function words(text: string): string {
 /**
  * API field names in a reason replaced by the form's labels for them: a snake_case name
  * anywhere ("ordered_at"), a one-word name ("text") only where it opens the reason, so
- * ordinary words in it ("the text is too long") stay as they are.
+ * ordinary words in it ("the text is too long") stay as they are. Fields the form always
+ * calls something else (`FIELD_LABEL`, "account_ref" is the Ad account ID) are named so too.
  */
 function labelled(text: string, labels?: FieldLabels): string {
-  if (!labels) return text;
-  return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)*\b/g, (m, at: number) =>
-    (m.includes("_") || at === 0) && Object.hasOwn(labels, m) ? (labels[m] ?? m) : m,
-  );
+  return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)*\b/g, (m, at: number) => {
+    if (labels && (m.includes("_") || at === 0) && Object.hasOwn(labels, m)) return labels[m] ?? m;
+    return m.includes("_") && Object.hasOwn(FIELD_LABEL, m) ? FIELD_LABEL[m]! : m;
+  });
 }
 
 /** A service's reasons that read oddly to a person, reworded ("x is in the future"). */
@@ -449,12 +482,18 @@ const PYDANTIC: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Extra inputs are not permitted$/, () => "is not expected here"],
 ];
 
+/** Fields whose name, made into words, is not what the form calls them. */
+const FIELD_LABEL: Record<string, string> = {
+  account_ref: "Ad account ID",
+  manager_ref: "Manager account ID",
+};
+
 function fieldReason(loc: unknown[], msg: string, labels?: FieldLabels): string {
   const reason = msg.replace(/^Value error, /, "");
   const path = loc.filter((p) => p !== "body" && p !== "query" && p !== "path" && typeof p === "string") as string[];
   const field = path.at(-1);
   if (!field) return plainReason(reason, labels);
-  const own = labels?.[field];
+  const own = labels?.[field] ?? FIELD_LABEL[field];
   const name = own ?? words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
   const label = name.charAt(0).toUpperCase() + name.slice(1);
   for (const [pattern, say] of PYDANTIC) {
@@ -467,6 +506,8 @@ function fieldReason(loc: unknown[], msg: string, labels?: FieldLabels): string 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
 function problemDetails(code: string, detail: unknown, title?: string, labels?: FieldLabels): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
+  // The platform's own reason for refusing a connection (a mistyped ID, a missing setup).
+  if (code === "connection_failed" && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
     if (code === "action_not_allowed" && Array.isArray(d.reasons)) {

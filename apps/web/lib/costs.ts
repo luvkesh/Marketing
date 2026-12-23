@@ -145,6 +145,9 @@ export function monthToDate(today: Date): { start: string; end: string } {
   return { start: iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))), end: iso(today) };
 }
 
+/** The earliest year a cost period may start in (the API refuses earlier ones). */
+const FIRST_YEAR = 2000;
+
 function day(value: string | undefined): Date | null {
   if (!value || !ISO_DAY.test(value)) return null;
   const parsed = new Date(`${value}T00:00:00Z`);
@@ -177,6 +180,9 @@ export function costQuery(
   if (!start || !end) problem = "Enter both dates as calendar days.";
   else if (end < start) problem = "The period must end on or after its first day.";
   else if ((end.getTime() - start.getTime()) / 86_400_000 >= MAX_DAYS) problem = `Choose a period of at most ${MAX_DAYS} days.`;
+  // A day such as 9999-12-31 broke the report (bug t6-3); costs exist only up to today.
+  else if (end.getTime() > today.getTime() + 86_400_000) problem = "Choose dates up to today.";
+  else if (start.getUTCFullYear() < FIRST_YEAR) problem = `Choose dates from ${FIRST_YEAR} on.`;
   if (problem) return { ...fallback, groupBy, scope, problem: `${problem} Showing this month instead.` };
   return { start: params.start!, end: params.end!, groupBy, scope, problem: null };
 }

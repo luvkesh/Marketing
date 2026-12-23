@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { WelcomeFrame } from "@/components/brand-mark";
+import { DocumentTitle } from "@/components/document-title";
 import { readSession } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -12,6 +13,8 @@ export default async function NotFound() {
   const signedIn = Boolean(await readSession().catch(() => null));
   return (
     <WelcomeFrame>
+      {/* The tab would otherwise keep the name of the page asked for ("Home", "Ads"). */}
+      <DocumentTitle title="Page not found" />
       <div data-slot="card" className="mos-liquid welcome-card w-full max-w-md p-4">
         <EmptyState title="Page not found">
           <p>This page does not exist, or you do not have access to it.</p>

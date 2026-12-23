@@ -9,7 +9,6 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
-import { CONTACT_ROLES } from "@/lib/contacts";
 import {
   campaignBadge,
   campaignDone,
@@ -19,7 +18,6 @@ import {
   EMAIL_KPI_LABEL,
   IN_FLIGHT,
   messageStatus,
-  SENDER_ROLES,
   SUBJECT_LABEL,
   TEST_OPEN,
   TEST_STATUS,
@@ -35,6 +33,7 @@ import { inZone } from "@/lib/publishing";
 
 import { cancelCampaign, sendCampaign, sendTest } from "../actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -186,9 +185,9 @@ export default async function CampaignPage({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/test-sends", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/subjects", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const people = CONTACT_ROLES.includes(role);
-  const sender = SENDER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const people = can(rights, "contacts.read");
+  const sender = can(rights, "actions.execute");
   const [preflight, recipients] = people
     ? await Promise.all([
         row.status === "draft"
@@ -218,7 +217,7 @@ export default async function CampaignPage({
           <span data-testid="campaign-status">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
-          {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated provider, sample contacts</Badge> : null}
+          {row.data_realm === "demo" ? <Badge tone="warning" wrap>Demo data: simulated provider, sample contacts</Badge> : null}
         </div>
         {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : "success"} title={done} /> : null}
         {row.reason ? <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} /> : null}

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { type DecodedCsv, readCsvFile } from "@/lib/csv-file";
 import { apiFilter, consentLine, filterOf, longTag, repeatedLine, retagLine, tagsOf } from "@/lib/contacts";
 import { type FieldLabels, type FormState, optional, problemState, text } from "@/lib/form";
 import { defaultCallingCode } from "@/lib/preferences-server";
@@ -55,7 +56,9 @@ export async function addContact(org: string, brand: string, _prev: FormState, f
 /** A CSV file's contacts; the counts say what happened to every row. */
 export async function importContacts(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const file = form.get("file");
-  const csv = file instanceof File && file.size > 0 ? await file.text() : text(form, "csv");
+  const read: DecodedCsv | { error: string } = file instanceof File && file.size > 0 ? await readCsvFile(file) : { text: text(form, "csv") };
+  if ("error" in read) return { error: read.error };
+  const csv = read.text;
   if (!csv) return { error: "Choose a CSV file." };
   const tags = tagsOf(text(form, "tags"));
   const tooLong = longTag(tags);
@@ -75,6 +78,7 @@ export async function importContacts(org: string, brand: string, _prev: FormStat
   revalidatePath(root(org, brand));
   const r = result.data;
   const details = [
+    ...(read.note ? [read.note] : []),
     `${r.created} added, ${r.updated} updated, ${r.unchanged} unchanged.`,
     ...repeatedLine(r),
     ...(r.without_evidence ? [`${r.without_evidence} rows had an opt-in without evidence or a notice: not reachable.`] : []),

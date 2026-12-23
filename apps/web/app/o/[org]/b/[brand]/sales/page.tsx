@@ -2,14 +2,13 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { CsvFileField } from "@/components/csv-file-field";
 import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import {
-  IMPORT_ROLES,
-  KEY_ROLES,
   MODELS,
   coverageLine,
   creditLine,
@@ -24,6 +23,7 @@ import {
 
 import { addSampleOrders, importSales, makeKey, setLinearCoverage, stopKey } from "./actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 
 /** The brand's own orders and leads, how they arrive, and the keys its systems sign with (7.6.1). */
@@ -44,19 +44,19 @@ export default async function Sales({
   const base = `/o/${org}/b/${brand}/sales`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  // Only the import keys wait for the caller's role; everything else is read at once.
-  const loadRole = client
+  // Only the import keys wait for the caller's rights; everything else is read at once.
+  const loadRights = client
     .GET("/api/v1/me")
     .then((r) => data(r, base))
-    .then((me) => me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer");
-  const [role, revenue, orders, keys, credit, platforms] = await Promise.all([
-    loadRole,
+    .then((me) => rightsIn(me, org));
+  const [rights, revenue, orders, keys, credit, platforms] = await Promise.all([
+    loadRights,
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/revenue", { params: { path, query: { data_realm: realm } } }).then((r) => data(r, base)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", { params: { path, query: { data_realm: realm, limit: 50 } } })
       .then((r) => data(r, base)),
-    loadRole.then((r) =>
-      IMPORT_ROLES.includes(r)
+    loadRights.then((r) =>
+      can(r, "data.manage")
         ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys", { params: { path } }).then((r) => data(r, base))
         : [],
     ),
@@ -69,7 +69,7 @@ export default async function Sales({
       })
       .then((r) => data(r, base)),
   ]);
-  const canImport = IMPORT_ROLES.includes(role);
+  const canImport = can(rights, "data.manage");
   const here = (m: string) => `${base}?${new URLSearchParams({ ...(demo ? { data: "demo" } : {}), model: m }).toString()}`;
   return (
     <>
@@ -267,9 +267,7 @@ export default async function Sales({
                   <option value="conversions">Leads and sign-ups</option>
                 </Select>
               </Field>
-              <Field id="file" label="CSV file">
-                <Input id="file" name="file" type="file" accept=".csv,text/csv" />
-              </Field>
+              <CsvFileField id="file" label="CSV file" />
             </ActionForm>
           </Card>
           <Card role="region" aria-labelledby="sales-sample" className="flex flex-col gap-3">
@@ -309,17 +307,17 @@ export default async function Sales({
                   <span className="text-[13px] text-fg-muted">
                     Key {k.version} · made {when(k.created_at)}
                   </span>
-                  {KEY_ROLES.includes(role) && k.usable ? (
+                  {can(rights, "ingestion_keys.manage") && k.usable ? (
                     <ActionForm action={stopKey.bind(null, org, brand, k.id)} submitLabel="Stop this key" variant="danger" />
                   ) : null}
                 </li>
               ))}
             </ul>
           )}
-          {KEY_ROLES.includes(role) ? (
+          {can(rights, "ingestion_keys.manage") ? (
             <ActionForm action={makeKey.bind(null, org, brand)} submitLabel={keys.length ? "Make a new key" : "Make a key"} />
           ) : (
-            <p className="text-[13px] text-fg-muted">Only an owner can make or stop keys.</p>
+            <p className="text-[13px] text-fg-muted">Only your Super Admin can make or stop keys.</p>
           )}
         </Card>
       ) : null}

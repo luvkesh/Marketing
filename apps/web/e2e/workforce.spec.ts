@@ -36,6 +36,8 @@ test("workforce: the hierarchy shows each agent's runs, an agent's page its defi
   // The rest of the agent's page is a tab away: what it does, its versions, its instructions.
   await page.getByRole("tab", { name: "What it does" }).click();
   const definition = page.getByRole("region", { name: "Definition" });
+  // The id and version sit under the technical details, out of the plain description.
+  await definition.getByRole("button", { name: "Show technical details" }).click();
   await expect(definition).toContainText("d10.data_analyst@1");
   await expect(definition).toContainText("Every action");
   await expect(definition).toContainText("Invalid answer: A person (analyst)");

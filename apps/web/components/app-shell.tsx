@@ -18,14 +18,16 @@ import {
   type Tone,
 } from "@mos/ui";
 import {
+  Building2,
   Check,
   ChevronsUpDown,
   CircleUserRound,
-  Inbox,
+  ClipboardCheck,
   LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Pause,
   Plus,
   Settings2,
   UserPlus,
@@ -43,8 +45,9 @@ import { VoiceGuide } from "@/components/voice-guide";
 import { pageArtUrl } from "@/lib/art";
 import { initial } from "@/lib/names";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
+import type { PaletteLabels } from "@/lib/palette";
 import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
-import { can } from "@/lib/roles";
+import { useCoarsePointer } from "@/lib/pointer";
 import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
@@ -82,6 +85,21 @@ export function switchTargets(
   return out;
 }
 
+/** The account menu's words, in the person's language. */
+export interface AccountLabels {
+  yourAccount: string;
+  /** "Role", before the person's role in this business. */
+  role: string;
+  switchBusiness: string;
+  noBusinesses: string;
+  signedOut: string;
+  addAccount: string;
+  allBusinesses: string;
+  signOut: string;
+  signOutOne: string;
+  signOutAll: string;
+}
+
 /** "Waiting: 3" for the approvals button; more than the page shows reads "99+". */
 export function waitingLabel(count: number | null): string | null {
   if (count === null || count === 0) return null;
@@ -106,7 +124,8 @@ export function AppShell({
   pause,
   waiting,
   email,
-  role,
+  roleName,
+  mayAddBrand,
   accounts = [],
   accountSlot = null,
   canAddAccount = false,
@@ -127,7 +146,10 @@ export function AppShell({
   /** Approvals waiting on this brand, or null when they could not be read. */
   waiting: number | null;
   email: string;
-  role: string;
+  /** The member's role in words ("Super Admin", or the business's own role's name). */
+  roleName: string;
+  /** Whether they may add a brand (`brand.manage`). */
+  mayAddBrand: boolean;
   /** Every account signed in on this browser (Google-style switching, at most five). */
   accounts?: readonly ShellAccount[];
   /** Which of them this page is opened with. */
@@ -139,16 +161,39 @@ export function AppShell({
   /** The menu cookies the server rendered with, so hydration does not redraw the menu. */
   savedNav: SavedNav;
   /** Account-menu words in the person's language. */
-  labels: { theme: ThemeLabels; preferences: string; search: string; ask: string; askClose: string; pauseStatus: string };
+  labels: {
+    theme: ThemeLabels;
+    preferences: string;
+    search: string;
+    ask: string;
+    askClose: string;
+    pauseStatus: string;
+    palette: PaletteLabels;
+    menu: { narrow: string; widen: string };
+    account: AccountLabels;
+  };
   /** A short-lived link to the business's logo, shown on the account button; null for none. */
   logo?: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const theme = useTheme(initialTheme);
-  const compact = useSyncExternalStore(subscribe, compactSnapshot, () => savedNav.compact) === "1";
+  // A narrowed menu names its pages only in hover tooltips, which a touch screen never shows,
+  // so a tablet always gets the full menu (and no button to narrow it).
+  const coarse = useCoarsePointer();
+  const compact = useSyncExternalStore(subscribe, compactSnapshot, () => savedNav.compact) === "1" && !coarse;
   // The slide-in menu on small screens closes when one of its pages is chosen.
   const [menuOpen, setMenuOpen] = useState(false);
+  // A tablet turned sideways shows the sidebar from 1024px: the slide-in menu then closes,
+  // so two menus are never open at once.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const close = () => {
+      if (wide.matches) setMenuOpen(false);
+    };
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
   // A logo that cannot load gives way to the plain account icon.
   const [logoFailed, setLogoFailed] = useState(false);
 
@@ -160,11 +205,13 @@ export function AppShell({
   const orgId = base.split("/")[2] ?? "";
   const org = `/o/${orgId}`;
   const several = accounts.length > 1;
+  // Sign-out choices count only accounts still signed in: with every other one already
+  // signed out, signing out of this one account would sign out of everything.
+  const severalLive = accounts.filter((a) => !a.signedOut).length > 1;
   const switchTo = switchTargets(accounts, orgId);
   const signedOutAccounts = accounts.filter((a) => a.signedOut);
   const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
   const others = brands.filter((b) => b.id !== brand.id);
-  const mayAddBrand = can(role, "brand.manage");
   const waitingText = waitingLabel(waiting);
   // The page's 3D picture, shown beside its title and in its empty states (packages/ui/src/css/app.css).
   const pageArt = pageArtUrl(segmentOf(pathname, base));
@@ -179,12 +226,12 @@ export function AppShell({
       </span>
       {narrow ? null : (
         <div className="min-w-0 flex-1">
-          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg">
+          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1">
             {orgName}
           </Link>
           {others.length || mayAddBrand ? (
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong">
+              <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
                 <span className="truncate">{brand.name}</span>
                 <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
                 <span className="sr-only">: switch brand</span>
@@ -196,6 +243,11 @@ export function AppShell({
                     <Link href={`${org}/b/${b.id}/home`}>{b.name}</Link>
                   </DropdownMenuItem>
                 ))}
+                {others.length ? (
+                  <DropdownMenuItem asChild>
+                    <Link href={`${org}/brands`}>All brands</Link>
+                  </DropdownMenuItem>
+                ) : null}
                 {mayAddBrand ? (
                   <>
                     {others.length ? <DropdownMenuSeparator /> : null}
@@ -227,7 +279,7 @@ export function AppShell({
       >
         <aside
           aria-label="Menu"
-          className="mos-bar sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto border-r border-border/60 px-3 py-4 lg:flex"
+          className="mos-bar sticky top-0 hidden h-screen flex-col gap-5 overflow-hidden border-r border-border/60 px-3 py-4 lg:flex"
         >
           {brandBlock(compact)}
           {demo ? (
@@ -235,25 +287,29 @@ export function AppShell({
               <Badge tone="warning">{compact ? "Demo" : "Demo data"}</Badge>
             </div>
           ) : null}
-          <SidebarNav
-            base={base}
-            items={items}
-            groups={groups}
-            savedGroups={savedNav.groups}
-            compact={compact}
-            onWiden={() => setCompact(false)}
-          />
-          <div className="mt-auto pt-2">
+          {/* Only the pages scroll: with a group open on a short screen (1440x900) the button
+              below was pushed half off the bottom. The padding keeps focus rings unclipped. */}
+          <div data-slot="menu-scroll" className="-mx-3 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1">
+            <SidebarNav
+              base={base}
+              items={items}
+              groups={groups}
+              savedGroups={savedNav.groups}
+              compact={compact}
+              onWiden={() => setCompact(false)}
+            />
+          </div>
+          <div className="shrink-0 pt-2 pointer-coarse:hidden">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               className={cn("w-full text-fg-muted", compact ? "justify-center px-0" : "justify-start")}
-              aria-label={compact ? "Widen the menu" : undefined}
+              aria-label={compact ? labels.menu.widen : undefined}
               onClick={() => setCompact(!compact)}
             >
               {compact ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
-              {compact ? null : "Narrow the menu"}
+              {compact ? null : labels.menu.narrow}
             </Button>
           </div>
         </aside>
@@ -265,45 +321,63 @@ export function AppShell({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="lg:hidden"
+                className="max-sm:size-10 lg:hidden"
                 aria-label="Open the menu"
                 onClick={() => setMenuOpen(true)}
               >
                 <Menu aria-hidden="true" />
               </Button>
-              <SheetContent side="left" className="gap-5 px-3 py-4" closeLabel="Close the menu">
+              {/* The menu scrolls inside, so its close button stays at the top while a long
+                  list of open groups scrolls under it. */}
+              <SheetContent side="left" className="gap-0 overflow-hidden p-0 lg:hidden" closeLabel="Close the menu">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">The pages of {brand.name}</SheetDescription>
-                {brandBlock(false)}
-                {demo ? <Badge tone="warning">Demo data</Badge> : null}
-                <SidebarNav
-                  base={base}
-                  items={items}
-                  groups={groups}
-                  savedGroups={savedNav.groups}
-                  onNavigate={() => setMenuOpen(false)}
-                />
+                <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 py-4">
+                  {/* Room on the right for the close button, which sits over this row. */}
+                  <div className="pr-11">{brandBlock(false)}</div>
+                  {demo ? <Badge tone="warning">Demo data</Badge> : null}
+                  <SidebarNav
+                    base={base}
+                    items={items}
+                    groups={groups}
+                    savedGroups={savedNav.groups}
+                    onNavigate={() => setMenuOpen(false)}
+                  />
+                </div>
               </SheetContent>
             </Sheet>
-            <div className="w-full min-w-0 max-w-sm">
-              <CommandPalette base={base} items={items} label={labels.search} />
+            <div className="w-full min-w-0 max-w-sm max-sm:w-auto">
+              <CommandPalette base={base} items={items} label={labels.search} labels={labels.palette} />
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               <AssistantDrawer base={base} demo={demo} label={labels.ask} closeLabel={labels.askClose} />
               <VoiceGuide base={base} />
               <Link
                 href={`${base}/pauses`}
                 aria-label={labels.pauseStatus}
-                className="hidden rounded-full transition-opacity duration-150 hover:opacity-80 sm:block"
+                // A phone has room for it only when it matters: the AI is paused or limited.
+                className={cn(
+                  "rounded-full transition-opacity duration-150 hover:opacity-80",
+                  pause.tone === "neutral" ? "hidden sm:block" : "block",
+                )}
               >
-                <Badge tone={pause.tone}>{pause.label}</Badge>
+                {/* A phone's bar has no room for the words: a pause sign in the badge's colour
+                    there (the link's name says it in words). */}
+                <span className="hidden sm:inline-flex">
+                  <Badge tone={pause.tone}>{pause.label}</Badge>
+                </span>
+                <span className="inline-flex sm:hidden" title={pause.label}>
+                  <Badge tone={pause.tone}>
+                    <Pause aria-hidden="true" className="size-3.5" />
+                  </Badge>
+                </span>
               </Link>
               <Button asChild variant="ghost" size="sm" className="gap-1.5">
                 <Link
                   href={`${base}/approvals`}
                   aria-label={waitingText ? `Approvals: ${waitingText} waiting` : "Approvals"}
                 >
-                  <Inbox aria-hidden="true" />
+                  <ClipboardCheck aria-hidden="true" />
                   {waitingText ? (
                     <span className="rounded-full bg-accent-fill px-1.5 text-[11px] font-semibold leading-5 text-white">
                       {waitingText}
@@ -313,7 +387,7 @@ export function AppShell({
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label="Your account">
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={labels.account.yourAccount}>
                     {logo && !logoFailed ? (
                       // eslint-disable-next-line @next/next/no-img-element -- a short-lived link to the business's own logo
                       <img src={logo} alt="" className="mos-account-logo" onError={() => setLogoFailed(true)} />
@@ -327,7 +401,9 @@ export function AppShell({
                     <span className="block truncate text-fg" title={email}>
                       {email}
                     </span>
-                    <span className="block">Role: {role}</span>
+                    <span className="block">
+                      {labels.account.role}: {roleName}
+                    </span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{labels.theme.label}</DropdownMenuLabel>
@@ -350,6 +426,8 @@ export function AppShell({
                       </DropdownMenuItem>
                     );
                   })}
+                  {/* A page, not a fourth theme: set apart from the theme choices. */}
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href={`${base}/preferences`}>
                       <Settings2 aria-hidden="true" />
@@ -359,7 +437,7 @@ export function AppShell({
                   <DropdownMenuSeparator />
                   {switchTo.length > 0 ? (
                     <>
-                      <DropdownMenuLabel>Switch business</DropdownMenuLabel>
+                      <DropdownMenuLabel>{labels.account.switchBusiness}</DropdownMenuLabel>
                       {switchTo.map(({ business, email: owner }) => (
                         <DropdownMenuItem key={business.id} asChild>
                           <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
@@ -382,7 +460,7 @@ export function AppShell({
                         <Link href="/o">
                           <span className="min-w-0 flex-1">
                             <span className="block truncate">{a.email}</span>
-                            <span className="block text-[11px] text-fg-muted">No businesses yet</span>
+                            <span className="block text-[11px] text-fg-muted">{labels.account.noBusinesses}</span>
                           </span>
                         </Link>
                       </DropdownMenuItem>
@@ -394,7 +472,7 @@ export function AppShell({
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{a.email}</span>
-                          <span className="block text-[11px] text-fg-muted">Signed out · sign in again</span>
+                          <span className="block text-[11px] text-fg-muted">{labels.account.signedOut}</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>
@@ -410,34 +488,37 @@ export function AppShell({
                       <Link href={addAccount}>
                         <UserPlus aria-hidden="true" />
                         <span className="min-w-0 flex-1">
-                          <span className="block">Add another account</span>
+                          <span className="block">{labels.account.addAccount}</span>
                           <span className="block text-[11px] text-fg-muted">Sign in with a different email</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
-                    <Link href="/o">All businesses and accounts</Link>
+                    <Link href="/o">
+                      <Building2 aria-hidden="true" />
+                      {labels.account.allBusinesses}
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  {several && accountSlot !== null ? (
+                  {severalLive && accountSlot !== null ? (
                     <DropdownMenuItem asChild>
                       <button type="submit" form="sign-out-one">
                         <LogOut aria-hidden="true" />
-                        Sign out of this account
+                        {labels.account.signOutOne}
                       </button>
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
                     <button type="submit" form="sign-out">
                       <LogOut aria-hidden="true" />
-                      {several ? "Sign out of all accounts" : "Sign out"}
+                      {severalLive ? labels.account.signOutAll : labels.account.signOut}
                     </button>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <form id="sign-out" action="/auth/logout" method="post" className="hidden" />
-              {several && accountSlot !== null ? (
+              {severalLive && accountSlot !== null ? (
                 <form id="sign-out-one" action={`/auth/logout?account=${accountSlot}`} method="post" className="hidden" />
               ) : null}
             </div>
@@ -447,7 +528,9 @@ export function AppShell({
             data-page-art={pageArt ? "" : undefined}
             style={pageArt ? ({ "--page-art": pageArt } as CSSProperties) : undefined}
           >
-            <div key={pathname} className="mx-auto w-full max-w-7xl animate-in fade-in-0 duration-200 ease-soft">
+            {/* The page's own width is a container ("main"): layouts that need room for columns ask
+                it, not the screen, because from 1024px the menu takes 16rem of the screen. */}
+            <div key={pathname} className="@container/main mx-auto w-full max-w-7xl animate-in fade-in-0 duration-200 ease-soft">
               {children}
             </div>
           </main>

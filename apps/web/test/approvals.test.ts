@@ -79,7 +79,9 @@ describe("approvals helpers", () => {
     );
     expect(reasonText({ code: "rule:0193", message: "Offers over 30% off" })).toBe("One of your rules asks for a yes: Offers over 30% off");
     expect(reasonText({ code: "new_code", message: "something new" })).toBe("Something new");
-    expect(whoMayDecide("approvals.decide")).toBe("Owners, admins and approvers");
+    expect(whoMayDecide("approvals.decide")).toBe("Your Super Admin, admins and approvers");
+    expect(whoMayDecide("audit.read")).toBe("Your Super Admin, admins, approvers and analysts");
+    expect(whoMayDecide("org.export")).toBe("Your Super Admin");
   });
 
   it("names the person who asked from the team", () => {

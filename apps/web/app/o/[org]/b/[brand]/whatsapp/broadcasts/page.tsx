@@ -7,10 +7,11 @@ import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import { languageLabel } from "@/lib/whatsapp";
-import { broadcastable, broadcastStatus, IN_FLIGHT, WRITER_ROLES } from "@/lib/whatsapp-broadcasts";
+import { broadcastable, broadcastStatus, IN_FLIGHT } from "@/lib/whatsapp-broadcasts";
 
 import { createBroadcast } from "../actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +29,8 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts", { params: { path, query: { limit: 100 } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates", { params: { path, query: { limit: 200 } } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const writer = WRITER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const writer = can(rights, "creative.write");
   const usable = templates.filter(broadcastable);
   return (
     <>

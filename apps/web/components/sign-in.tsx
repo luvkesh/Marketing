@@ -9,15 +9,17 @@ import {
   DialogDescription,
   DialogTitle,
   Field,
+  InlineAlert,
   Input,
 } from "@mos/ui";
 import { Building2, Mail, ShieldCheck } from "lucide-react";
-import { type MouseEvent, type ReactNode, useActionState, useEffect, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { type CompanySignInState, signInWithCompany } from "@/app/sign-in/actions";
 import type { OwnSignInState } from "@/app/sign-in/own-actions";
 
 import { SIGN_IN_PROVIDERS, type SignInProvider } from "@/lib/sign-in-providers";
+import { RESUMED_AFTER_UPDATE, useResilientAction } from "@/lib/use-resilient-action";
 
 import { BrandLogo } from "./brand-mark";
 import { OwnSignIn } from "./own-sign-in";
@@ -52,7 +54,12 @@ export function SignInPanel({
 }) {
   const [ownStep, setOwnStep] = useState<OwnSignInState["step"]>(ownInitial?.step ?? "email");
   const others = !own || ownStep === "email";
-  const [state, action, pending] = useActionState<CompanySignInState, FormData>(signInWithCompany, {});
+  const companyForm = useRef<HTMLFormElement>(null);
+  const { state, formProps, pending, resumed } = useResilientAction<CompanySignInState>(
+    signInWithCompany,
+    {},
+    companyForm,
+  );
   const going = Boolean(state.go);
   useEffect(() => {
     if (state.go) window.location.assign(state.go);
@@ -100,7 +107,8 @@ export function SignInPanel({
       {others ? <p className="mos-signin-or">or</p> : null}
 
       {others ? (
-      <form action={action} className="flex flex-col gap-3">
+      <form ref={companyForm} {...formProps} className="flex flex-col gap-3">
+        {resumed ? <InlineAlert tone="info" title={RESUMED_AFTER_UPDATE} /> : null}
         <input type="hidden" name="returnTo" value={returnTo} />
         <Field
           id={fieldId}
@@ -128,10 +136,13 @@ export function SignInPanel({
       </form>
       ) : null}
 
-      <p className="mos-signin-note">
-        <ShieldCheck aria-hidden="true" className="size-3.5" />
-        Every account uses two-step sign-in. Company accounts use your company&apos;s own.
-      </p>
+      {/* Later steps of the own screens say this themselves (setting up the second step). */}
+      {others ? (
+        <p className="mos-signin-note">
+          <ShieldCheck aria-hidden="true" className="size-3.5" />
+          Every account uses two-step sign-in. Company accounts use your company&apos;s own.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -165,7 +176,14 @@ export function SignInLink({
         {children}
       </a>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        {/* Focus the pop-up itself, not its first field: Radix skips the "Continue with email"
+            link and would focus the company email box, opening the phone keyboard over it. */}
+        <DialogContent
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement | null)?.focus();
+          }}
+        >
           <DialogDescription className="sr-only">Sign in or create your AutoGrow X account.</DialogDescription>
           {open ? <SignInPanel id="signin-pop" returnTo={returnTo} providers={providers} titleAs={DialogTitle} own={own} /> : null}
         </DialogContent>

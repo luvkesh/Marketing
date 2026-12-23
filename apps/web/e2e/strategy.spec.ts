@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 /**
  * The save went straight on to the dev second factor; confirming returns to the page that
@@ -66,7 +66,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await expect(invite.getByText(`Invitation for ${approverEmail} created.`)).toBeVisible();
   const link = await invite.getByLabel("Invitation link").inputValue();
 
-  const approver = await (await browser.newContext()).newPage();
+  const approver = await freshPage(browser);
   await approver.goto(link);
   await approver.getByLabel("Email").fill(approverEmail);
   await approver.getByRole("button", { name: "Sign in" }).click();

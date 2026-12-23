@@ -42,6 +42,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "Same signals, different weight", hi: "सिग्नल वही, वज़न अलग" }
             left:
               label: { en: With your followers, hi: आपके फ़ॉलोअर्स के बीच }

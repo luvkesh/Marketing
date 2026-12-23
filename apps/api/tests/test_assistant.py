@@ -33,7 +33,7 @@ from mos.assistant.models import AssistantMessage
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
-from mos.iam.permissions import permissions_for
+from mos.iam.permissions import ROLE_PERMISSIONS, permissions_for
 from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.model_gateway.service import Gateway
 from mos.model_gateway.types import Completion, ModelRequest, Route, ToolCall, Usage
@@ -57,8 +57,13 @@ def _nav() -> dict[str, list[str] | None]:
     source = (WEB / "lib" / "nav.ts").read_text()
     found: dict[str, list[str] | None] = {}
     for match in re.finditer(r'\{\s*segment: "([a-z-]+)"([^}]*)\}', source):
-        roles = re.search(r"roles: \[([^\]]*)\]", match[2])
-        found[match[1]] = re.findall(r'"([a-z]+)"', roles[1]) if roles else None
+        # A page that needs a right opens for the built-in roles that hold it.
+        permission = re.search(r'permission: "([a-z_.]+)"', match[2])
+        found[match[1]] = (
+            [r for r, perms in ROLE_PERMISSIONS.items() if permission[1] in perms]
+            if permission
+            else None
+        )
     return found
 
 
@@ -75,7 +80,9 @@ def test_every_brand_page_is_a_destination_with_its_roles() -> None:
         if segment in NOT_DESTINATIONS:
             continue
         found = destinations.DESTINATIONS[segment]
-        assert found.roles == (tuple(roles) if roles else None), segment
+        assert (set(found.roles) if found.roles else None) == (set(roles) if roles else None), (
+            segment
+        )
     pages = WEB / "app" / "o" / "[org]" / "b" / "[brand]"
     for d in destinations.DESTINATIONS.values():
         # Every key and record path is a page of the app.
@@ -483,6 +490,97 @@ async def test_limits_per_conversation_and_per_day(
     await fail_turn(test_db, t, shown["messages"][-1]["id"])
     full = await t.call("viewer", "POST", f"/conversations/{first['id']}/messages", {"text": "3"})
     assert problem(full) == (409, "conversation_full")
+
+
+@pytest.mark.integration
+async def test_a_reply_no_turn_took_up_is_released_so_the_person_can_write_again(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await team(client, test_db)
+    made = await t.ok("viewer", "POST", "/conversations", {})
+    path = f"/conversations/{made['id']}"
+    posted = await t.ok("viewer", "POST", f"{path}/messages", {"text": "How did we do?"})
+    reply_id = posted["reply"]["id"]
+    # A reply still young waits for its turn.
+    assert problem(await t.call("viewer", "POST", f"{path}/messages", {"text": "?"})) == (
+        409,
+        "turn_in_progress",
+    )
+    shown = await t.ok("viewer", "GET", path)
+    assert shown["messages"][-1]["status"] == "pending"
+    assert shown["ai_ready"] is True
+    # Past STALE_TURN with no turn started (no relay or worker), reading it fails it plainly.
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            sql(
+                "UPDATE assistant_message SET created_at = created_at - interval '16 minutes' "
+                "WHERE conversation_id = :c"
+            ),
+            {"c": made["id"]},
+        )
+    shown = await t.ok("viewer", "GET", path)
+    last = shown["messages"][-1]
+    assert (last["id"], last["status"], last["reason"]) == (
+        reply_id,
+        "failed",
+        assistant.NOT_STARTED,
+    )
+    assert last["text"] == assistant.PLAIN[assistant.NOT_STARTED]
+    assert await counted(test_db, t, "assistant.reply_failed") == 1
+    # The person may write again, and a turn that turns up late leaves the reply as it is.
+    again = await t.ok("viewer", "POST", f"{path}/messages", {"text": "How did we do?"})
+    assert again["reply"]["status"] == "pending"
+    async with tenant_session(t.system(), test_db.app_maker) as session:
+        assert await assistant.pending_turn(session, UUID(reply_id)) is None
+
+
+def test_the_chat_waits_as_long_as_the_api() -> None:
+    source = (WEB / "lib" / "assistant.ts").read_text()
+    found = re.search(r"export const STALE_MINUTES = (\d+);", source)
+    assert found is not None
+    assert int(found[1]) * 60 == assistant.STALE_TURN.total_seconds()
+
+
+@pytest.mark.integration
+async def test_a_post_releases_a_stale_reply_itself(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await team(client, test_db)
+    made = await t.ok("marketer", "POST", "/conversations", {})
+    path = f"/conversations/{made['id']}"
+    await t.ok("marketer", "POST", f"{path}/messages", {"text": "One"})
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            sql(
+                "UPDATE assistant_message SET created_at = created_at - interval '1 hour' "
+                "WHERE conversation_id = :c"
+            ),
+            {"c": made["id"]},
+        )
+    posted = await t.ok("marketer", "POST", f"{path}/messages", {"text": "Two"})
+    assert posted["reply"]["status"] == "pending"
+    shown = await t.ok("marketer", "GET", path)
+    assert [m["status"] for m in shown["messages"]] == ["sent", "failed", "sent", "pending"]
+
+
+@pytest.mark.integration
+async def test_without_a_model_set_up_a_message_is_refused_plainly(
+    client: AsyncClient, test_db: DbHandles, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mos.api import assistant_routes
+    from mos.core.config import Settings
+
+    off = Settings(model_gateway="anthropic", anthropic_api_key=None)
+    assert assistant.ai_ready(off) is False
+    assert assistant.ai_ready(Settings(model_gateway="fake")) is True
+    monkeypatch.setattr(assistant_routes, "get_settings", lambda: off)
+    t = await team(client, test_db)
+    made = await t.ok("owner", "POST", "/conversations", {})
+    path = f"/conversations/{made['id']}"
+    refused = await t.call("owner", "POST", f"{path}/messages", {"text": "Hello"})
+    assert problem(refused) == (409, "ai_not_set_up")
+    shown = await t.ok("owner", "GET", path)
+    assert (shown["ai_ready"], shown["messages"]) == (False, [])
 
 
 async def fail_turn(test_db: DbHandles, t: Team, reply_id: str) -> None:

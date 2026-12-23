@@ -6,8 +6,9 @@ here in code, not by the caller:
 - ``create(session, ctx, brand_id, kind=..., params=..., cadence_name=..., time_of_day=...,
   timezone=None, weekday=None, day_of_month=None, title=None, realm=None)``: needs the kind's
   permission and the brand; at most ``MAX_ACTIVE`` active tasks per brand.
-- ``pause``, ``resume``, ``remove``, ``run_now``: the kind's permission, and for a task that
-  someone else made, what the kind asks for that (``Kind.others``; ``can_manage_task``).
+- ``update``: changes the schedule, parameters and name (not the kind or who it runs as).
+- ``pause``, ``resume``, ``remove``, ``run_now``, ``update``: the kind's permission, and for
+  a task that someone else made, what the kind asks for that (``Kind.others``; ``can_manage_task``).
 - ``list_tasks``, ``get``, ``runs_of``, ``list_reports``, ``get_report``: reads; the caller
   checks read permission (``brand.read`` for tasks, ``analytics.read`` for reports).
 - ``catalogue()``: the kinds with their parameters' JSON schema and the permission each needs;
@@ -40,6 +41,7 @@ from mos.scheduled_tasks.service import (
     run_now,
     runs_of,
     schedule_of,
+    update,
 )
 
 
@@ -100,4 +102,5 @@ __all__ = [
     "run_now",
     "runs_of",
     "schedule_text",
+    "update",
 ]

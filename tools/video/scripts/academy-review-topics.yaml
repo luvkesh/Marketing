@@ -27,14 +27,14 @@ chapters:
           data:
             kicker: { en: "Sunrise Holidays (example)", hi: "Sunrise Holidays (उदाहरण)" }
             lines:
-              - { text: { en: "“What do customers complain about most?”", hi: "“ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं?”" }, small: true, line: 0 }
+              - { text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }, line: 0 }
               - { text: { en: "The AI said: “price”.", hi: "AI ने कहा: “दाम”।" }, line: 1 }
               - { text: { en: "The reviews said: “the app”.", hi: "रिव्यू ने कहा: “ऐप”।" }, accent: { en: the app, hi: ऐप }, line: 2 }
               - { text: { en: "Which one can you open and check?", hi: "किसे खोलकर जाँच सकते हैं?" }, small: true, line: 3 }
         say:
           - en: Sunrise Holidays' real rating is three point four four. So the owner asks an AI, what do customers complain about most?
-            speak: { hi: "सनराइज़ हॉलिडेज़ की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक ए आई से पूछता है, ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं?" }
-            hi: Sunrise Holidays की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक AI से पूछता है, ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं?
+            speak: { hi: "सनराइज़ हॉलिडेज़ की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक ए आई से पूछता है, ग्राहकों की सबसे बड़ी शिकायत क्या है?" }
+            hi: Sunrise Holidays की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक AI से पूछता है, ग्राहकों की सबसे बड़ी शिकायत क्या है?
           - en: The AI has an answer in a second. The price.
             hi: जवाब तुरंत आता है। दाम।
           - en: Then someone counts. Forty-six reviews mention the app getting stuck at payment. Nine mention price. Example numbers.
@@ -99,7 +99,7 @@ chapters:
           - en: And at finding the many ways customers say the same thing.
             hi: और यह बताने में भी, कि ग्राहक एक ही बात कितनी तरह से कहते हैं।
           - en: The counting itself stays with your words.
-            hi: गिनती ख़ुद आपके शब्दों से ही होती है।
+            hi: गिनती आपके शब्दों से ही होती है।
 
   - id: direct
     title: { en: "AI suggests, your words count", hi: "AI सुझाता है, गिनती आपके शब्द करते हैं" }
@@ -112,7 +112,7 @@ chapters:
             title: { en: "Two questions for the AI", hi: "AI से दो सवाल" }
             left:
               label: { en: Asks for a verdict, hi: फ़ैसला माँगता है }
-              text: { en: "“What do customers complain about most?”", hi: "“ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं?”" }
+              text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }
               note: { en: "A confident answer you cannot open", hi: "पक्का-सा जवाब, जिसे खोल नहीं सकते" }
               line: 0
             right:
@@ -124,8 +124,8 @@ chapters:
             source: "Example brief"
         say:
           - en: What do customers complain about most, asks the AI for a verdict. You get a confident answer that you cannot open.
-            speak: { hi: "ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं, यह पूछना ए आई से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।" }
-            hi: ग्राहक सबसे ज़्यादा किस बात की शिकायत करते हैं, यह पूछना AI से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।
+            speak: { hi: "ग्राहकों की सबसे बड़ी शिकायत क्या है, यह पूछना ए आई से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।" }
+            hi: ग्राहकों की सबसे बड़ी शिकायत क्या है, यह पूछना AI से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।
           - en: Ask for tools instead. Complaint themes for a family travel agency, each with the words customers really use, in English and in Hindi.
             say_as: { use: verb }
             hi: इसकी जगह औज़ार माँगिए। एक फ़ैमिली ट्रैवल एजेंसी के लिए शिकायत की थीम, और हर थीम के वे शब्द जो ग्राहक सच में लिखते हैं, अंग्रेज़ी और हिंदी दोनों में।
@@ -183,6 +183,7 @@ chapters:
             speak: { hi: "ऐड थीम दबाते ही गिनती शुरू हो जाती है। यहाँ हम उससे पहले रुकते हैं।" }
             hi: Add theme दबाते ही गिनती शुरू हो जाती है। यहाँ हम उससे पहले रुकते हैं।
         steps:
+          - { do: zoom, target: { text: "Matched by your words, not by AI" }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: "Matched by your words, not by AI" }, line: 0 }
           # The ring first: the line is short, and the page scrolls right after it.
           - { do: ring, target: { text: "Complaints (review flags)", exact: true }, line: 1 }

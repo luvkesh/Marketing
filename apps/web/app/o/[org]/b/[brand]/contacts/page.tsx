@@ -19,13 +19,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
+import { CsvFileField } from "@/components/csv-file-field";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   apiFilter,
-  CONTACT_ROLES,
   CONTACTS_PER_PAGE,
-  EXPORT_ROLES,
   filterOf,
   listHref,
   narrowed,
@@ -36,6 +35,7 @@ import {
 import { count } from "@/lib/numbers";
 import { defaultCallingCode } from "@/lib/preferences-server";
 import { dateOnly } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addContact, importContacts, retagContacts, suppressAddress } from "./actions";
 
@@ -61,9 +61,9 @@ export default async function Contacts({
   const base = `/o/${org}/b/${brand}`;
   const client = await api(listHref(base, filter, page));
   const me = await client.GET("/api/v1/me").then(data);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   // People's details: the page is not listed for other roles, and the API refuses them.
-  if (!CONTACT_ROLES.includes(role)) notFound();
+  if (!can(rights, "contacts.read")) notFound();
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateOnly(iso, zone);
   const path = { org_id: org, brand_id: brand };
@@ -82,7 +82,7 @@ export default async function Contacts({
   const tags = Object.entries(summary.tags);
   const total = matched.count;
   const pages = pageLine(total, page, contacts.length);
-  const canExport = EXPORT_ROLES.includes(role);
+  const canExport = can(rights, "contacts.export");
   const isNarrowed = narrowed(filter);
   const stats = [
     { label: "Contacts", value: summary.total, reach: "" },
@@ -160,9 +160,7 @@ export default async function Contacts({
                 </SheetHeader>
                 <div className="flex flex-col gap-4 px-5 pb-6">
                   <ActionForm action={importContacts.bind(null, org, brand)} submitLabel="Import" pendingLabel="Importing…">
-                    <Field id="file" label="CSV file">
-                      <Input id="file" name="file" type="file" accept=".csv,text/csv" />
-                    </Field>
+                    <CsvFileField id="file" label="CSV file" />
                     <Field id="import-tags" label="Tags for everyone (optional)">
                       <Input id="import-tags" name="tags" maxLength={400} />
                     </Field>
@@ -193,7 +191,7 @@ export default async function Contacts({
         }
       />
 
-      <div role="region" aria-label="Summary" className="mb-4 flex flex-wrap gap-3">
+      <div role="region" aria-label="Summary" className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <span className="sr-only" data-testid="contacts-summary">
           {`${people(summary.total)}, ${n(summary.reachable.email ?? 0)} can be emailed, ${n(summary.reachable.whatsapp ?? 0)} on WhatsApp`}
         </span>
@@ -291,8 +289,11 @@ export default async function Contacts({
                 const label = c.name || c.email || c.phone || "Contact";
                 const sub = c.name ? c.email || c.phone : c.email && c.phone ? c.phone : null;
                 return (
-                  <li key={c.id} className="flex items-center gap-3 py-2.5">
-                    <input type="checkbox" name="ids" value={c.id} aria-label={`Choose ${label}`} className="shrink-0" />
+                  <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 sm:flex-nowrap">
+                    {/* The padding makes a bigger tap area on phones; the negative margin keeps the row's layout. */}
+                    <label className="-m-3 flex shrink-0 cursor-pointer items-center p-3 sm:m-0 sm:p-0">
+                      <input type="checkbox" name="ids" value={c.id} aria-label={`Choose ${label}`} className="shrink-0" />
+                    </label>
                     <span className="min-w-0 flex-1">
                       <Link className="block truncate font-medium hover:underline" href={`${base}/contacts/${c.id}`}>
                         {label}
@@ -305,7 +306,7 @@ export default async function Contacts({
                       ))}
                       {c.tags.length > 3 ? <Badge>+{c.tags.length - 3}</Badge> : null}
                     </span>
-                    <span className="flex shrink-0 gap-1">
+                    <span className="flex shrink-0 basis-full flex-wrap gap-1 pl-7 sm:basis-auto sm:flex-nowrap sm:pl-0">
                       {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                       {c.channels.email?.reachable ? <Badge tone="success">Email</Badge> : null}
                       {c.channels.whatsapp?.reachable ? <Badge tone="success">WhatsApp</Badge> : null}

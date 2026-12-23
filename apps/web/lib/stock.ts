@@ -43,6 +43,14 @@ export function sourceNote(state: StockSourceState): string | null {
   return null;
 }
 
+/**
+ * True when no library searched gave an answer (each was busy, did not answer or refused our
+ * key): an empty result then says nothing about the words, so "Nothing found" would mislead.
+ */
+export function noLibraryAnswered(states: readonly StockSourceState[]): boolean {
+  return states.length > 0 && states.every((s) => s.state !== "ok");
+}
+
 /** "0:42" for a length in milliseconds. */
 export function clipLength(ms: number | null | undefined): string | null {
   if (ms == null || ms <= 0) return null;

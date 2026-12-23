@@ -127,12 +127,13 @@ async def test_a_raise_holds_what_it_adds_and_is_read_back(
     )
     spend = asked.payload["spend"]
     new_most = 375_000 * 14
-    assert (spend["total_minor"], spend["replaces_from"]) == (
+    assert (spend["total_minor"], spend["replaces_from"], spend.get("run_by")) == (
         new_most,
-        (first + timedelta(days=1)).isoformat(),
+        first.isoformat(),
+        None,
     )
-    # The launch keeps its first day; the new budget counts from it on.
-    assert await used(t, test_db) == 250_000 + new_most
+    # The first day counts once, at the larger (new) budget: the launch counts no day of it.
+    assert await used(t, test_db) == new_most
 
     assert await run(t, test_db, s3_store, d) == "executed"
     after = await shown(t, c)
@@ -146,7 +147,7 @@ async def test_a_raise_holds_what_it_adds_and_is_read_back(
         True,
         c["platform_ref"],
     )
-    assert await used(t, test_db) == 250_000 + new_most
+    assert await used(t, test_db) == new_most
     assert "ads.campaign.budget_changed" in await audit_kinds(test_db, t, c["id"])
     assert (await t.call("viewer", "GET", f"/ad-decisions/{d['id']}")).json()["status"] == (
         "executed"
@@ -170,8 +171,15 @@ async def test_a_raise_past_a_hard_budget_is_refused_and_a_cut_frees_room_once_i
     assert cut["status"] == "requested"
     # It may not run: the launch still counts in full.
     assert await used(t, test_db) == 3_500_000
+    *_, asked = await requests_of(test_db, t, c)
+    # It has not started: the cut replaces the launch from its first day, if it runs first.
+    first = day(c).isoformat()
+    assert (asked.payload["spend"]["replaces_from"], asked.payload["spend"]["run_by"]) == (
+        first,
+        first,
+    )
     assert await run(t, test_db, s3_store, cut) == "executed"
-    assert await used(t, test_db) == 250_000 + 125_000 * 14
+    assert await used(t, test_db) == 125_000 * 14
     read = await on_platform(t, test_db, account, c["platform_ref"])
     assert read.budget == AdBudget("daily", 100_000)
 
@@ -247,7 +255,7 @@ async def test_a_lost_answer_is_read_before_anything_is_sent_again(
         )
         assert (ex.status, ex.verified) == ("succeeded", True)
     assert (await shown(t, c))["budget_minor"] == 300_000
-    assert await used(t, test_db) == 250_000 + 375_000 * 14
+    assert await used(t, test_db) == 375_000 * 14
 
 
 async def test_a_change_lost_before_it_ran_frees_its_hold_and_asks_again(
@@ -268,7 +276,7 @@ async def test_a_change_lost_before_it_ran_frees_its_hold_and_asks_again(
         ("released", "failed")
     ]
     assert [h.status for h in await holds(test_db, t, second.id)] == ["committed"]
-    assert await used(t, test_db) == 250_000 + 375_000 * 14
+    assert await used(t, test_db) == 375_000 * 14
     read = await on_platform(t, test_db, account, c["platform_ref"])
     assert read.budget == AdBudget("daily", 300_000)
 

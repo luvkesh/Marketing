@@ -34,8 +34,8 @@ test("analytics: a demo KPI traces to its raw records and never reaches live num
   await result.getByRole("button", { name: "How it was worked out" }).click();
   const inspector = page.getByRole("dialog", { name: "Click rate: how it was worked out" });
   await expect(inspector.getByText("clicks / impressions * 100")).toBeVisible();
-  await expect(inspector.getByRole("row", { name: /^clicks [\d,]+$/ })).toBeVisible();
-  await expect(inspector.getByRole("row", { name: /^impressions [\d,]+$/ })).toBeVisible();
+  await expect(inspector.getByRole("row", { name: /^Clicks [\d,]+$/ })).toBeVisible();
+  await expect(inspector.getByRole("row", { name: /^Times shown [\d,]+$/ })).toBeVisible();
   await expect(inspector.getByText("Readings from your accounts (60)")).toBeVisible();
   await expect(inspector.getByText(/^SHA-256 [0-9a-f]{64}$/)).toBeVisible();
   await expect(inspector.getByText("Fresh", { exact: true })).toBeVisible();

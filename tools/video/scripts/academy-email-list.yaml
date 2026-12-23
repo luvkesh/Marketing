@@ -224,7 +224,7 @@ chapters:
               - { icon: magnet, title: { en: Where, hi: कहाँ }, note: { en: "Checkout, website, a trip enquiry", hi: "चेकआउट, वेबसाइट, ट्रिप की पूछताछ" }, line: 0 }
               - { icon: calendar, title: { en: When, hi: कब }, note: { en: The date and time they said yes, hi: जिस तारीख़ और समय हाँ कहा }, line: 0 }
               - { icon: scroll-text, title: { en: What they saw, hi: उन्होंने क्या देखा }, note: { en: The exact words beside the box, hi: बॉक्स के पास लिखे ठीक वही शब्द }, line: 1 }
-              - { icon: shield-check, title: { en: When they left, hi: कब छोड़ा }, note: { en: "A stop is for good, never re-added", hi: "मना करना हमेशा के लिए, दोबारा कभी नहीं जोड़ा" }, best: true, line: 2 }
+              - { icon: shield-check, title: { en: When they left, hi: कब छोड़ा }, note: { en: "Never re-added from an old file", hi: "पुरानी फ़ाइल से दोबारा कभी नहीं जोड़ा" }, best: true, line: 2 }
         say:
           - en: For every person on the list, keep a short record. Where they signed up, and when.
             say_as: { record: noun }
@@ -263,8 +263,8 @@ chapters:
         say:
           - en: In AutoGrow X, your list is on the Contacts page. You can add a contact or a file of them, and note how each person agreed.
             hi: ऑटोग्रो एक्स में आपकी लिस्ट कॉन्टैक्ट्स पेज पर है। आप एक कॉन्टैक्ट या उनकी पूरी फ़ाइल जोड़ सकते हैं, और लिख सकते हैं कि हर व्यक्ति ने सहमति कैसे दी।
-          - en: It shows how many people can be emailed. And the do-not-contact list keeps every stop for good.
-            hi: यह दिखाता है कि कितने लोगों को ईमेल भेजा जा सकता है। और डू नॉट कॉन्टैक्ट लिस्ट हर मना करने को हमेशा के लिए याद रखती है।
+          - en: It shows how many people can be emailed. And the do-not-contact list keeps every stop, until that person asks to come back.
+            hi: यह दिखाता है कि कितने लोगों को ईमेल भेजा जा सकता है। और डू नॉट कॉन्टैक्ट लिस्ट हर मना करने को याद रखती है, जब तक वह व्यक्ति ख़ुद लौटना न चाहे।
         steps:
           - { do: ring, target: { role: button, name: Add a contact }, line: 0 }
           - { do: ring, target: { text: Can be emailed, exact: true }, line: 1 }

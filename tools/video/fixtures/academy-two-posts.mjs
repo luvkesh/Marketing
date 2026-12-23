@@ -87,7 +87,7 @@ export async function fixture(ctx) {
   const entries = priya.getByLabel("Calendar entry");
   const wanted = (await entries.locator("option").allTextContents()).find((t) => t.includes(TOPIC));
   await entries.selectOption({ label: wanted });
-  await priya.getByLabel("Key messages (optional)").fill(KEY_MESSAGES);
+  await priya.getByLabel("Key messages").fill(KEY_MESSAGES);
   await priya.getByRole("button", { name: "Start brief" }).click();
   await priya.waitForURL(/\/studio\/briefs\//);
   await priya.getByRole("button", { name: "Send for review" }).click();

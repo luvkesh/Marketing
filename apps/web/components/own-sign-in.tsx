@@ -2,7 +2,7 @@
 
 import { Button, Field, InlineAlert, Input } from "@mos/ui";
 import { ArrowLeft, Mail, MessageCircle, MessageSquareText, Smartphone } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 
 import { type OwnSignInState, ownSignIn } from "@/app/sign-in/own-actions";
 import { RESUMED_AFTER_UPDATE, useResilientAction } from "@/lib/use-resilient-action";
@@ -362,7 +362,9 @@ export function OwnSignIn({
       {resumed ? <InlineAlert tone="info" title={RESUMED_AFTER_UPDATE} /> : null}
       <input type="hidden" name="returnTo" value={returnTo} />
       {state.step !== "email" && state.step !== "sign_up" ? <input type="hidden" name="email" value={email} /> : null}
-      {body}
+      {/* Each step has its own boxes. Without the key React keeps a box that stands in the same place
+          in the next step, and the password just typed shows as plain text in the code box. */}
+      <Fragment key={state.step}>{body}</Fragment>
     </form>
   );
 }

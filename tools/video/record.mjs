@@ -87,11 +87,22 @@ export async function looksBroken(page) {
         // Words only for screen readers (sr-only: a 1 px box) are meant to be hidden.
         if (el.offsetWidth <= 2 || el.offsetHeight <= 2 || css.clip !== "auto" || css.clipPath !== "none") continue;
         // The words' own painted box against the element's: cut when they run past its edge.
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const words = range.getBoundingClientRect();
+        // A part inside it that ends in "..." by itself (a currency's long name) is not cut.
+        const shortens = (part) => {
+          for (let p = part; p && p !== el; p = p.parentElement) if (getComputedStyle(p).textOverflow === "ellipsis") return true;
+          return false;
+        };
         const r = el.getBoundingClientRect();
-        if (words.width > 0 && (words.right > r.right + 1 || words.left < r.left - 1 || words.bottom > r.bottom + 2))
+        const cut = (w) => w.width > 0 && (w.right > r.right + 1 || w.left < r.left - 1 || w.bottom > r.bottom + 2);
+        const range = document.createRange();
+        const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let some = false;
+        while (!some && texts.nextNode()) {
+          if (!texts.currentNode.data.trim() || shortens(texts.currentNode.parentElement)) continue;
+          range.selectNodeContents(texts.currentNode);
+          some = cut(range.getBoundingClientRect());
+        }
+        if (some)
           out.push(`cut-off words: "${name(el)}"`);
       }
       return out;

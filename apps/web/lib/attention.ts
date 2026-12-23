@@ -2,7 +2,7 @@ import type { Tone } from "@mos/ui";
 
 import { platformLabel } from "./integrations";
 import { formatMinor } from "./money";
-import { supersededIds } from "./publishing";
+import { publicationStatus, supersededIds } from "./publishing";
 
 /** Something on the brand that waits on a person, with where to act on it. */
 export interface AttentionItem {
@@ -120,7 +120,7 @@ export function attentionItems(
         : `${count(b.paused, "campaign", "campaigns")} paused${b.failed > 0 ? `, ${b.failed} could not be` : ""}`;
     items.push({
       key: `stop-${b.id}`,
-      label: "budget spent",
+      label: "Budget spent",
       text: `The hard budget ${b.budget_name} is spent until ${shortDay(dayBefore(b.window_end))} (${formatMinor(
         b.spent_minor,
         b.currency,
@@ -134,7 +134,7 @@ export function attentionItems(
     const who = a ? `${a.display_name} (${platformLabel(a.platform)})` : "An ad account";
     items.push({
       key: `spend-${s.id}`,
-      label: "overspend",
+      label: "Overspend",
       text: `${who} spent ${formatMinor(s.over_minor, s.currency)} past what was reserved on ${shortDay(s.day)}${
         s.kind === "estimated" ? " (estimated: the platform may still revise it)" : ""
       }.`,
@@ -145,7 +145,7 @@ export function attentionItems(
   if (spend.length > 3) {
     items.push({
       key: "spend-more",
-      label: "overspend",
+      label: "Overspend",
       text: `${count(spend.length - 3, "more day", "more days")} spent past what was reserved.`,
       href: `${base}/ads#spend-checks`,
       tone: "danger",
@@ -163,7 +163,7 @@ export function attentionItems(
     const why = firstReason(held);
     items.push({
       key: "held",
-      label: "held",
+      label: publicationStatus("held").label,
       text: `${count(held.length, "publication is", "publications are")} held${why ? `: ${why}` : "."}`,
       href: publishing,
       tone: "warning",
@@ -174,7 +174,7 @@ export function attentionItems(
     const why = firstReason(failed);
     items.push({
       key: "failed",
-      label: "failed",
+      label: publicationStatus("failed").label,
       text: `${count(failed.length, "publication", "publications")} failed${why ? `: ${why}` : "."}`,
       href: publishing,
       tone: "danger",
@@ -184,7 +184,7 @@ export function attentionItems(
   if (unknown.length) {
     items.push({
       key: "unknown",
-      label: "outcome unknown",
+      label: publicationStatus("unknown").label,
       text: `${count(unknown.length, "publication has", "publications have")} an unknown outcome; the platform is read again before any retry.`,
       href: publishing,
       tone: "warning",
@@ -194,7 +194,7 @@ export function attentionItems(
   if (byHand.length) {
     items.push({
       key: "awaiting_person",
-      label: "by hand",
+      label: publicationStatus("awaiting_person").label,
       text: `${count(byHand.length, "post waits", "posts wait")} for a person to post by hand.`,
       href: publishing,
       tone: "info",
@@ -204,7 +204,7 @@ export function attentionItems(
     if (a.status === "expired") {
       items.push({
         key: `account-${a.id}`,
-        label: "sign-in expired",
+        label: "Sign-in expired",
         text: `The ${a.display_name} (${platformLabel(a.platform)}) sign-in expired: reconnect it, then reschedule what it held.`,
         href: `${base}/integrations`,
         tone: "warning",
@@ -212,7 +212,7 @@ export function attentionItems(
     } else if (a.status === "error") {
       items.push({
         key: `account-${a.id}`,
-        label: "account error",
+        label: "Account error",
         text: `${a.display_name} (${platformLabel(a.platform)}) has an error${a.last_error ? `: ${a.last_error}` : "."}`,
         href: `${base}/integrations`,
         tone: "danger",

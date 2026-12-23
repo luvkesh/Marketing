@@ -410,6 +410,26 @@ th.cal-weekday {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* A month day is narrow: the topic keeps the first line beside the tile and time (all of it
+   but room for those and the "ready" tick), and the tags (post mark, "Time passed", demo) go
+   to a line of their own below it, cut short inside the chip if they are still too long. A tag
+   beside the topic squeezed it to a letter and ran past the chip's edge. */
+.cal-chip[data-layout="cell"] {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.cal-chip[data-layout="cell"] .cal-chip-topic {
+  flex: 1 1 calc(100% - 5.5rem);
+}
+.cal-chip[data-layout="cell"] .cal-chip-tag {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: 0;
+}
 /* Planned for a time that has passed without going out: a warning edge, said in words in the
    chip's name and title. */
 .cal-chip[data-overdue="true"] {

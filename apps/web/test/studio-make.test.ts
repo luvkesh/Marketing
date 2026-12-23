@@ -21,6 +21,8 @@ vi.mock("@/lib/api", () => ({
     },
     GET: async (url: string) => {
       calls.push({ method: "GET", url });
+      // The goal list (for the post's number to track) and the inspirations list.
+      if (url.endsWith("/objectives") || url.endsWith("/inspirations")) return { data: [] };
       return { data: { id: "j", status: videoEnds ?? "running", error_kind: videoEnds === "unavailable" ? "overloaded" : null } };
     },
     DELETE: async (url: string) => {
@@ -80,7 +82,7 @@ describe("the Studio creation box action", () => {
 
   it("takes back the inspirations it made when the post cannot go on the calendar", async () => {
     failCalendar = true;
-    const result = await makeFromBox("o", "b", {}, post("A post about our monsoon menu.", ["https://example.com/menu"]));
+    const result = await makeFromBox("o", "b", {}, post("A post about our monsoon menu. Show the new thali and its price.", ["https://example.com/menu"]));
     expect(result.error).toBeTruthy();
     const made = calls.filter((c) => c.method === "POST" && c.url.endsWith("/inspirations")).length;
     expect(made).toBe(2);

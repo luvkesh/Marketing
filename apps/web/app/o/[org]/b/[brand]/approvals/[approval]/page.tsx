@@ -12,19 +12,20 @@ import {
   isDemoRequest,
   requestLink,
   contentEntries,
-  OUTCOME_LABEL,
   outcomeLink,
-  outcomeText,
+  outcomeWithPublication,
   ownRequest,
   OWN_REQUEST_NOTE,
   SELF_APPROVED_LABEL,
   reasonText,
+  requestPlace,
   requestSummary,
   STATUS_LABEL,
   statusBadge,
   contentHeading,
   timeLeft,
   withdrawn,
+  withoutPlace,
 } from "@/lib/approvals";
 import { brandTimeZone } from "@/lib/brand-time";
 import { formatMinor } from "@/lib/money";
@@ -48,7 +49,7 @@ export default async function ApprovalRequest({
   const list = `/o/${org}/b/${brand}/approvals`;
   const here = `${list}/${approval}`;
   const client = await api(here);
-  const [timeZone, me, a, members] = await Promise.all([
+  const [timeZone, me, a, members, accounts, publications] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client
@@ -61,6 +62,19 @@ export default async function ApprovalRequest({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
+    // Only to name the account a post goes to and when: without them, the request says less.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
   const when = (iso: string) => dateTime(iso, timeZone);
   const rights = rightsIn(me, org);
@@ -70,11 +84,13 @@ export default async function ApprovalRequest({
   const byPerson = request.requester_type !== "agent";
   const askedBy = askedByLabel(request, me.id, members);
   const pending = a.status === "pending";
-  const outcome = a.outcome ? outcomeText(a.outcome, when) : null;
+  const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when) : null;
   const link = a.outcome ? outcomeLink(a.outcome) : null;
+  const place = requestPlace(request.target_ref, accounts, publications, when);
   const content = [
+    ...place,
     ...contentEntries(request.payload),
-    ...contentEntries(request.target_ref),
+    ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
   ];
   // The comment, message, review or broadcast it acts on.
   const opens = requestLink(`/o/${org}/b/${brand}`, request);
@@ -129,7 +145,7 @@ export default async function ApprovalRequest({
               <>
                 <dt className="text-fg-muted">What happened</dt>
                 <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                  <Badge tone={outcome.tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
+                  <Badge tone={outcome.tone}>{outcome.label}</Badge>
                   <span>{outcome.text}</span>
                   {link ? (
                     <a className="text-accent hover:underline" href={link} rel="noreferrer" target="_blank">

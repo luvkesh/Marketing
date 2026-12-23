@@ -302,6 +302,7 @@ async def test_a_resumed_or_reviewed_run_carries_on_without_anyone_restarting_it
 def test_a_decided_approval_wakes_the_reply_or_broadcast_that_waits_on_it() -> None:
     from mos.orchestration.relay import waiting_on_approval
     from mos.orchestration.types import (
+        PUBLICATION_CHANGED,
         REPLY_CHANGED,
         REVIEW_REPLY_CHANGED,
         WHATSAPP_BROADCAST_CHANGED,
@@ -324,6 +325,11 @@ def test_a_decided_approval_wakes_the_reply_or_broadcast_that_waits_on_it() -> N
         WHATSAPP_BROADCAST_CHANGED,
     )
     # Anything else, an old event without refs, or a bad id: only ApprovalWait is told.
-    assert told("content.publish", publication_id=str(reply)) is None
+    # A post waiting on its approval reads the decision at once too.
+    assert told("content.publish", publication_id=str(reply)) == (
+        f"publish:{reply}",
+        PUBLICATION_CHANGED,
+    )
+    assert told("content.publish") is None
     assert told("whatsapp.reply", reply_id="not-a-uuid") is None
     assert waiting_on_approval(event(decided, uuid4(), status="approved")) is None

@@ -22,7 +22,7 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await expect(writer.getByTestId("inspiration").filter({ hasText: "A GTA 6 style meme" })).toBeVisible();
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away\nCool weather all season");
+  await writer.getByLabel("Key messages", { exact: true }).fill("Hill stations are a short flight away\nCool weather all season");
   await writer.getByLabel("What readers should do (optional)").fill("Plan your trip");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
@@ -63,6 +63,9 @@ test("studio: the AI team makes a post that covers the inspiration ticked, and s
   await writer.getByLabel("What to take from it (optional)").fill("Bold caption over a game-style scene");
   await writer.getByRole("button", { name: "Add it" }).click();
   await expect(writer.getByTestId("inspiration").filter({ hasText: "A GTA 6 style meme" })).toBeVisible();
+  await writer.getByLabel("Your idea").fill("A street food reel");
+  await writer.getByRole("button", { name: "Add it" }).click();
+  await expect(writer.getByTestId("inspiration").filter({ hasText: "A street food reel" })).toBeVisible();
   // A link on its own is not an idea: it goes in the Link field, with the idea in words.
   await writer.getByLabel("Your idea").fill("https://www.instagram.com/reels/DgNN33vhvXY/");
   await writer.getByRole("button", { name: "Add it" }).click();
@@ -89,19 +92,24 @@ test("studio: the AI team makes a post that covers the inspiration ticked, and s
   await expect(made.getByText("Brief to approve")).toBeVisible();
   await expect(made.getByText("A GTA 6 style meme")).toBeVisible();
 
+  // An inspiration a post covers now links to that post's brief instead of making another.
+  await expect(
+    writer.getByTestId("inspiration").filter({ hasText: "A GTA 6 style meme" }).getByTestId("inspiration-in-post"),
+  ).toBeVisible();
+
   // The calendar has no post left to make, so an inspiration's "Make a post" plans a new one:
   // it starts from the inspiration's words, goes on the calendar and gets its brief.
-  await writer.getByRole("link", { name: "Make a post from A GTA 6 style meme" }).click();
+  await writer.getByRole("link", { name: "Make a post from A street food reel" }).click();
   await writer.waitForURL(/\/studio\?make=/);
-  await expect(writer.getByTestId("make-from")).toContainText("A GTA 6 style meme");
+  await expect(writer.getByTestId("make-from")).toContainText("A street food reel");
   // The one creation box starts from the inspiration's words and covers it.
   const box = writer.getByTestId("create-box");
-  await expect(box.getByLabel("What do you want?")).toHaveValue("A GTA 6 style meme");
+  await expect(box.getByLabel("What do you want?")).toHaveValue("A street food reel");
   await box.getByRole("button", { name: "Where and when" }).click();
   await box.getByLabel("Where does it go?").selectOption({ label: "Instagram post" });
   await box.getByRole("button", { name: "Make it for me" }).click();
   await expect(writer.getByText("It is on your calendar, and your AI team drafted the brief")).toBeVisible();
-  const fresh = writer.getByTestId("auto-post").filter({ hasText: "A GTA 6 style meme" }).first();
+  const fresh = writer.getByTestId("auto-post").filter({ hasText: "A street food reel" }).first();
   await expect(fresh.getByText("Brief to approve")).toBeVisible();
 
   // The writer asked, so the owner approves the brief; the AI writer then starts by itself.

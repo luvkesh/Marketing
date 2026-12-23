@@ -255,19 +255,32 @@ def _day(on: date | None) -> str:
     return "unknown" if on is None else f"{on.day} {on:%b %Y}"
 
 
+# A picture with no recorded right to use it, in the words of the Media library, where it is
+# recorded (the adaptation writer's refusal says the same).
+NO_RIGHT: Final = (
+    "No right to use this picture is recorded: record it on its page in the Media library"
+)
+
+
 def _licences(m: Material) -> list[Finding]:
     found: list[Finding] = []
     for s in m.licences:
         name = f"asset_version_ids[{s.position}]"
         if s.state == "missing":
-            found.append(Finding(name, "No licence recorded for the asset"))
+            found.append(Finding(name, NO_RIGHT))
         elif s.state == "expired":
             found.append(
-                Finding(name, f"Licence expired before the day it goes out ({_day(s.expires_on)})")
+                Finding(
+                    name,
+                    f"The right to use it ends before the day it goes out ({_day(s.expires_on)})",
+                )
             )
         elif s.state == "not_started":
             found.append(
-                Finding(name, f"Licence not started by the day it goes out ({_day(s.starts_on)})")
+                Finding(
+                    name,
+                    f"The right to use it starts after the day it goes out ({_day(s.starts_on)})",
+                )
             )
     return found
 

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { pace } from "@/lib/month-kits";
+import { madeAllLine, pace } from "@/lib/month-kits";
 import { monthStart } from "@/lib/monthly-plans";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/calendar`;
@@ -85,8 +85,5 @@ export async function makeAllPosts(
     else return problemState(result.error);
   }
   revalidatePath(`/o/${org}/b/${brand}`, "layout");
-  const kept = skipped ? ` ${skipped} already had a brief and were left as they are.` : "";
-  return {
-    ok: `Your AI team drafted ${started} briefs and sent them for approval.${kept} Approve each one and it writes the post.`,
-  };
+  return { ok: madeAllLine(started, skipped) };
 }

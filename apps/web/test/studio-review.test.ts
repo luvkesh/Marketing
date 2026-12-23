@@ -92,3 +92,32 @@ describe("Studio drafts waiting for a person's review", () => {
     ]);
   });
 });
+
+describe("planning work and hand posts with the Studio drafts", () => {
+  it("lists only strategies and month plans this person may decide", async () => {
+    const { planningWaiting } = await import("@/lib/studio-review");
+    const rows = [
+      { kind: "strategy", id: "s1", title: "Monsoon plan", month: null, you_may_decide: true },
+      { kind: "month_kit", id: "k1", title: "", month: "2027-03-01", you_may_decide: true },
+      { kind: "month_kit", id: "k2", title: "", month: "2027-04-01", you_may_decide: false },
+      { kind: "brief", id: "b1", title: "Taken from the Studio lists", month: null, you_may_decide: true },
+    ];
+    expect(planningWaiting(rows, "/o/a/b/c").map((i) => [i.label, i.title, i.href])).toEqual([
+      ["Strategy", "Monsoon plan", "/o/a/b/c/strategy#strategy-s1"],
+      ["Month plan", "March 2027", "/o/a/b/c/calendar/month-plan/k1"],
+    ]);
+    expect(planningWaiting(null, "/x")).toEqual([]);
+  });
+
+  it("counts posts to put up by hand only for those who may post", async () => {
+    const { handPostsWaiting, studioWaitingLine } = await import("@/lib/studio-review");
+    const pubs = [
+      { id: "p1", status: "awaiting_person", channel: "instagram", format: "post" },
+      { id: "p2", status: "published", channel: "instagram", format: "post" },
+    ];
+    const poster = handPostsWaiting(pubs, new Set(["actions.execute"]), "/b");
+    expect(poster).toHaveLength(1);
+    expect(studioWaitingLine(poster[0]!)).toMatch(/waiting for you to post it$/);
+    expect(handPostsWaiting(pubs, new Set<string>(), "/b")).toEqual([]);
+  });
+});

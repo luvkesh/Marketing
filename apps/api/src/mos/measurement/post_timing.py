@@ -125,8 +125,26 @@ def _envelope(
     )
 
 
-def best_hour(channel: str, realm: str, posts: Sequence[TimedPost], *, today: date) -> BestHour:
-    """``best_time@1`` over one channel's posts (deterministic, no model)."""
+def _too_new(n: int) -> str:
+    many = n != 1
+    return (
+        f"{n} of your posts here {'are' if many else 'is'} too new to count: "
+        f"{'they' if many else 'it'} went out less than {MIN_AGE_DAYS} days ago and "
+        f"{'their' if many else 'its'} numbers are still arriving."
+    )
+
+
+def best_hour(
+    channel: str,
+    realm: str,
+    posts: Sequence[TimedPost],
+    *,
+    today: date,
+    too_new: int = 0,
+) -> BestHour:
+    """``best_time@1`` over one channel's posts (deterministic, no model). ``too_new`` is
+    how many verified posts were left out for being younger than ``MIN_AGE_DAYS``: the
+    reason then says so, instead of reading as if they had no results."""
     span = window(today)
     by_hour: dict[int, list[Decimal]] = {}
     for p in posts:
@@ -140,6 +158,13 @@ def best_hour(channel: str, realm: str, posts: Sequence[TimedPost], *, today: da
             f"{'has' if len(posts) == 1 else 'have'} results yet. A suggestion needs "
             f"{MIN_POSTS}, so the time is your call for now."
         )
+        if too_new:
+            # The newest posts may well have numbers: say they are too new, not missing.
+            reason = (
+                f"{_too_new(too_new)} {have} of your older posts here from the last "
+                f"{WINDOW_DAYS} days {'has' if len(posts) == 1 else 'have'} results. A "
+                f"suggestion needs {MIN_POSTS}, so the time is your call for now."
+            )
     elif len(counted) < MIN_HOURS:
         reason = (
             "Your posts here went out at too few different times to compare. Try a few "

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  type Asset,
   type AssetVersion,
+  cardPictures,
+  pickBlocked,
   dimensions,
   imageType,
   dayLabel,
@@ -239,5 +242,32 @@ describe("the library's words follow what is chosen (t5 B3, B9, B10, B22)", () =
     expect(tooWideForRound(400, 200)).toBe(false);
     expect(tooWideForRound(200, 200)).toBe(false);
     expect(tooWideForRound(10, 0)).toBe(false);
+  });
+});
+
+describe("cardPictures (r1-N4)", () => {
+  const asset = (id: string, licence = "valid", provider?: string) =>
+    ({
+      id,
+      title: `Picture ${id}`,
+      licence_state: licence,
+      current_version: { id: `v-${id}`, generation: provider ? { provider } : {} },
+    }) as unknown as Asset;
+  const src = (v: string) => `/f/${v}`;
+
+  it("puts the box's pictures first and ticks them, as many as the post takes", () => {
+    const { pictures, initial } = cardPictures([asset("a"), asset("b")], [asset("b"), asset("c")], 1, src);
+    expect(pictures.map((p) => p.id)).toEqual(["v-b", "v-c", "v-a"]);
+    expect(initial).toEqual(["v-b"]);
+    expect(cardPictures([asset("a")], [asset("b"), asset("c")], null, src).initial).toEqual(["v-b", "v-c"]);
+  });
+
+  it("marks practice files and keeps files without a right to use from being ticked", () => {
+    const { pictures, initial } = cardPictures([asset("p", "valid", "fake")], [asset("m", "missing")], null, src);
+    expect(pictures.find((p) => p.id === "v-p")).toMatchObject({ note: "Practice file: not for posting", blocked: null });
+    expect(pictures.find((p) => p.id === "v-m")?.blocked).toContain("No right to use is recorded");
+    expect(initial).toEqual([]);
+    expect(pickBlocked({ licence_state: "valid" })).toBeNull();
+    expect(pickBlocked({ licence_state: "expired" })).toBe("The right to use it has ended.");
   });
 });

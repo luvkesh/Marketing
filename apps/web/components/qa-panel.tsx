@@ -1,12 +1,13 @@
 import type { components } from "@mos/api-client";
 import { Badge, Card, InlineAlert } from "@mos/ui";
+import Link from "next/link";
 
 import { askQaTeam, fixQaFindings } from "@/app/o/[org]/b/[brand]/studio/actions";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { checkArt } from "@/lib/art";
-import { checkBadge, failedWithoutFindings, reviewBadge, reviewBy, scoreNote, teamRunNote, withoutRepeats } from "@/lib/qa-words";
-import { CONTENT_CRITIC, LENS_LABEL, checkFieldLabel, checkLabel, currentReviews, scoreWords } from "@/lib/studio";
+import { checkBadge, failedWithoutFindings, reviewBadge, reviewBy, scoreNote, scoreWordsFor, teamRunNote, withoutRepeats } from "@/lib/qa-words";
+import { CONTENT_CRITIC, LENS_LABEL, checkFieldLabel, checkLabel, currentReviews } from "@/lib/studio";
 import { dateTime } from "@/lib/when";
 
 type Review = components["schemas"]["QaReviewOut"];
@@ -53,7 +54,7 @@ function FindingRow({ finding }: { finding: Finding }) {
   );
 }
 
-function CheckRow({ check }: { check: Check }) {
+function CheckRow({ check, assets }: { check: Check; assets?: string }) {
   const critic = check.check === CONTENT_CRITIC;
   const badge = checkBadge(check);
   const why = failedWithoutFindings(check);
@@ -69,7 +70,7 @@ function CheckRow({ check }: { check: Check }) {
       {/* One sentence, not two: a failed review that named nothing says it all in `why`. */}
       {critic && check.score != null && !why ? (
         <p className="ml-[37px] text-[12px] text-fg-muted" data-testid="qa-score">
-          {scoreNote(check, scoreWords(check.score))}
+          {scoreNote(check, scoreWordsFor(check))}
         </p>
       ) : null}
       {why ? (
@@ -86,6 +87,17 @@ function CheckRow({ check }: { check: Check }) {
             </li>
           ))}
         </ul>
+      ) : null}
+      {/* A picture without a recorded right to use it is fixed in the Media library, not in
+          the text: say where. */}
+      {check.check === "licences_valid" && check.outcome === "failed" && assets ? (
+        <p className="ml-[37px] text-[13px]" data-testid="qa-licence-fix">
+          Open the picture in the{" "}
+          <Link className="text-accent hover:underline" href={assets}>
+            Media library
+          </Link>{" "}
+          and record your right to use it, then send this version for its checks again.
+        </p>
       ) : null}
       {check.findings.length ? (
         <ul className="ml-[37px] flex flex-col gap-1.5 border-l-2 border-border pl-3 text-[13px]">
@@ -148,7 +160,7 @@ function ReviewBlock({
       </p>
       <ul className="flex flex-col gap-2">
         {review.checks.map((c) => (
-          <CheckRow key={`${c.check}@${c.version}`} check={c} />
+          <CheckRow key={`${c.check}@${c.version}`} check={c} assets={where ? `/o/${where.org}/b/${where.brand}/assets` : undefined} />
         ))}
       </ul>
       {/* The QA team's findings and the rule checks' (a figure not in an approved statement,

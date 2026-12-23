@@ -5,18 +5,13 @@ import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
+import { channelLabel, placement } from "@/lib/calendar";
+import { contentTitle } from "@/lib/results";
 import { dateOnly } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
 import { makePostAgain, refreshHeroPosts } from "./actions";
 
-const CHANNELS: Record<string, string> = {
-  instagram: "Instagram",
-  facebook: "Facebook",
-  linkedin: "LinkedIn",
-  x: "X",
-  youtube: "YouTube",
-};
 
 async function heroPosts(org: string, brand: string) {
   const client = await api(`/o/${org}/b/${brand}/analytics/hero-posts`);
@@ -35,7 +30,17 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
   const zone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/analytics/hero-posts`);
-  const [me, posts] = await Promise.all([client.GET("/api/v1/me").then(data), heroPosts(org, brand)]);
+  const [me, posts, published] = await Promise.all([
+    client.GET("/api/v1/me").then(data),
+    heroPosts(org, brand),
+    // Only for each card's first words; a card without them still shows.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+        params: { path: { org_id: org, brand_id: brand }, query: { status: "published" } },
+      })
+      .then((r) => r.data ?? []),
+  ]);
+  const titles = new Map(published.map((p) => [p.id, contentTitle(p.content)]));
   const rights = rightsIn(me, org);
   const adsManager = can(rights, "ads.manage");
   // Planning an entry and drafting its brief (planning.write and creative.write).
@@ -71,7 +76,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
           ) : (
             <ul className="mb-6 flex flex-col gap-3" data-testid="hero-candidates">
               {candidates.map((p) => (
-                <HeroPost key={p.publication_id} post={p} org={org} brand={brand} adsManager={adsManager} planner={planner} zone={zone} />
+                <HeroPost key={p.publication_id} post={p} title={titles.get(p.publication_id) ?? null} org={org} brand={brand} adsManager={adsManager} planner={planner} zone={zone} />
               ))}
             </ul>
           )}
@@ -79,7 +84,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
             <summary className="cursor-pointer text-sm font-medium">Other posts ({others.length})</summary>
             <ul className="mt-3 flex flex-col gap-3" data-testid="other-posts">
               {others.map((p) => (
-                <HeroPost key={p.publication_id} post={p} org={org} brand={brand} adsManager={false} planner={planner} zone={zone} />
+                <HeroPost key={p.publication_id} post={p} title={titles.get(p.publication_id) ?? null} org={org} brand={brand} adsManager={false} planner={planner} zone={zone} />
               ))}
             </ul>
           </details>
@@ -93,6 +98,7 @@ type HeroPostOut = Awaited<ReturnType<typeof heroPosts>>[number];
 
 function HeroPost({
   post,
+  title,
   org,
   brand,
   adsManager,
@@ -100,6 +106,8 @@ function HeroPost({
   zone,
 }: {
   post: HeroPostOut;
+  /** The post's first words, when its publication was found. */
+  title: string | null;
   org: string;
   brand: string;
   adsManager: boolean;
@@ -110,16 +118,20 @@ function HeroPost({
   return (
     <li>
       <Card className="flex flex-col gap-3" data-testid="hero-post">
+        <h3 className="font-medium" data-testid="hero-title">
+          {title ?? placement(post)}
+        </h3>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">
-            {CHANNELS[post.channel] ?? post.channel} {post.format}
-          </span>
+          <span className="text-[13px] text-fg-muted">{placement(post)}</span>
           {post.published_at ? <span className="text-[13px] text-fg-muted">published {dateOnly(post.published_at, zone)}</span> : null}
           {post.candidate ? <Badge tone="success">Hero candidate</Badge> : null}
           {post.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+          <Link className="text-[13px] text-accent hover:underline" href={`${base}/studio/adaptations/${post.adaptation_id}`}>
+            Open in the Studio
+          </Link>
           {post.url ? (
             <a className="text-[13px] text-accent hover:underline" href={post.url} rel="noreferrer" target="_blank">
-              Open post
+              Open on {channelLabel(post.channel)}
             </a>
           ) : null}
         </div>

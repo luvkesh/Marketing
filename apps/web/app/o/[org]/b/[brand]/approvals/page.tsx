@@ -20,15 +20,18 @@ import {
   requestLink,
   contentEntries,
   decidedMessage,
-  OUTCOME_LABEL,
   outcomeLink,
-  outcomeText,
+  outcomeWithPublication,
   ownRequest,
+  platformWords,
   OWN_REQUEST_NOTE,
   SELF_APPROVED_LABEL,
   reasonText,
   referenceEntries,
+  requestPlace,
   STATUS_LABEL,
+  technicalEntries,
+  withoutPlace,
   statusBadge,
   contentHeading,
   statusFrom,
@@ -37,11 +40,10 @@ import {
   TOGETHER_MAX,
   whoMayDecide,
 } from "@/lib/approvals";
-import { channelName } from "@/lib/inbox";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
-import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
+import { handPostsWaiting, planningWaiting, STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { changesInReview } from "@/lib/site-reviews";
 import { changeKindLabel } from "@/lib/sites";
 import { dateTime } from "@/lib/when";
@@ -69,7 +71,7 @@ export default async function Approvals({
   const studio = <S extends "in_review" | "in_qa">(waiting: S) => ({
     params: { path: { org_id: org, brand_id: brand }, query: { status: waiting, limit: STUDIO_WAITING_LIMIT } },
   });
-  const [timeZone, me, approvals, members, briefs, masters, adaptations] = await Promise.all([
+  const [timeZone, me, approvals, members, briefs, masters, adaptations, accounts, publications, decisions] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
@@ -96,10 +98,31 @@ export default async function Approvals({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Only to name the account a post goes to and when: without them, the request says less.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),    // Strategies and month plans that wait for a person's yes (who may decide is the API's).
+    status === "pending"
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions", { params: { path: { org_id: org, brand_id: brand } } })
+          .then((r) => r.data ?? null)
+          .catch(() => null)
+      : Promise.resolve(null),
   ]);
   const rights = rightsIn(me, org);
   const drafts =
-    status === "pending" ? (studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []) : [];
+    status === "pending"
+      ? [
+          ...(studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []),
+          ...planningWaiting(decisions, `/o/${org}/b/${brand}`),
+          ...handPostsWaiting(publications, rights, `/o/${org}/b/${brand}`),
+        ]
+      : [];
   const canDecide = can(rights, "approvals.decide");
   // Website changes in review are decided on their own page; they are listed here so the
   // person who may approve them finds them where approvals are.
@@ -150,11 +173,11 @@ export default async function Approvals({
         {decided ? <InlineAlert tone="success" title={decided} /> : null}
         {closed ? <InlineAlert tone="warning" title={closed} /> : null}
         {drafts.length ? (
-          <Card role="region" aria-label="Studio drafts waiting for your review" className="flex flex-col gap-3">
+          <Card role="region" aria-label="Waiting for you in the Studio and in planning" className="flex flex-col gap-3">
             <div>
-              <h2 className="font-medium">Studio drafts waiting for your review</h2>
+              <h2 className="font-medium">Waiting for you in the Studio and in planning</h2>
               <p className="text-[13px] text-fg-muted">
-                Briefs and content your team sent for a yes. Open one to read it and approve it or send it back.
+                Briefs, content, strategies and month plans sent for your yes, and posts to put up by hand. Open one to decide it on its own page.
               </p>
             </div>
             <ul className="flex flex-col divide-y divide-border text-sm">
@@ -246,11 +269,15 @@ export default async function Approvals({
         {approvals.map((a) => {
           const request = a.action_request;
           const label = actionName(request.action_type);
+          const place = requestPlace(request.target_ref, accounts, publications, when);
           const content = [
+            ...place,
             ...contentEntries(request.payload),
-            ...contentEntries(request.target_ref),
+            ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
           ];
           const references = referenceEntries(request.payload, request.target_ref);
+          const technical = technicalEntries(request.payload, request.target_ref);
+          const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when) : null;
           const opens = requestLink(`/o/${org}/b/${brand}`, request);
           return (
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
@@ -293,12 +320,12 @@ export default async function Approvals({
                     </dd>
                   </>
                 ) : null}
-                {a.outcome ? (
+                {a.outcome && outcome ? (
                   <>
                     <dt className="text-fg-muted">What happened</dt>
                     <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                      <Badge tone={outcomeText(a.outcome, when).tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
-                      <span>{outcomeText(a.outcome, when).text}</span>
+                      <Badge tone={outcome.tone}>{outcome.label}</Badge>
+                      <span>{outcome.text}</span>
                       {outcomeLink(a.outcome) ? (
                         <a
                           className="text-accent hover:underline"
@@ -344,13 +371,19 @@ export default async function Approvals({
                   {request.channel ? (
                     <>
                       <dt className="text-fg-muted">Channel</dt>
-                      <dd>{channelName(request.channel)}</dd>
+                      <dd>{platformWords(request.channel)}</dd>
                     </>
                   ) : null}
                   <dt className="text-fg-muted">Asked</dt>
                   <dd>{when(a.created_at)}</dd>
                   <dt className="text-fg-muted">Who may decide</dt>
                   <dd>{whoMayDecide(a.required_permission)}</dd>
+                  {technical.map(([k, v], i) => (
+                    <Fragment key={`t-${k}-${i}`}>
+                      <dt className="text-fg-muted">{k}</dt>
+                      <dd>{v}</dd>
+                    </Fragment>
+                  ))}
                   {references.map(([k, v], i) => (
                     <Fragment key={`${k}-${i}`}>
                       <dt className="text-fg-muted">{k}</dt>

@@ -462,11 +462,16 @@ async def _close(
     asked = await session.get(ActionRequest, row.action_request_id)
     if asked is not None:
         event["action_type"] = asked.action_type
-        event["refs"] = {
+        refs = {
             k: v
             for k, v in (asked.payload or {}).items()
             if k.endswith("_id") and isinstance(v, str)
         }
+        # A post names its publication in the request's target, not its payload.
+        publication = (asked.target_ref or {}).get("publication_id")
+        if isinstance(publication, str):
+            refs["publication_id"] = publication
+        event["refs"] = refs
     await outbox.emit(
         session,
         ctx,

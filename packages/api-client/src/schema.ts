@@ -2958,6 +2958,27 @@ export interface paths {
         patch: operations["edit_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaign Entries
+         * @description Every calendar entry linked to the campaign, whatever its day or status, in time order
+         *     (at most 1,000): what cancelling the campaign must look at.
+         */
+        get: operations["list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
         parameters: {
             query?: never;
@@ -10768,6 +10789,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Waiting Decisions
+         * @description What waits for a person's decision in the Studio and in planning, newest first: briefs
+         *     in review and main or channel versions in checks whose checks passed (so they can be
+         *     approved now), strategy versions in review and month plans ready for approval. A strategy
+         *     that a ready month plan approves is listed with the month plan only. Each says whether
+         *     the caller may decide it: never their own work, except under ADR-030.
+         */
+        get: operations["waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
         parameters: {
             query?: never;
@@ -15055,7 +15100,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_draft" | "content_review" | "post_to_write" | "post_writing" | "post_draft" | "post_review" | "ready" | "cancelled";
             /**
              * Started At
              * Format: date-time
@@ -17107,6 +17152,36 @@ export interface components {
              * @description False: the product never reserved for it.
              */
             reserved: boolean;
+        };
+        /**
+         * CampaignEntryOut
+         * @description A calendar entry linked to the campaign, with what it takes to change its status.
+         */
+        CampaignEntryOut: {
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Planned At
+             * Format: date-time
+             */
+            planned_at: string;
+            /** Series Id */
+            series_id: string | null;
+            /** Status */
+            status: string;
+            /** Timezone */
+            timezone: string;
+            /** Topic */
+            topic: string;
+            /** Version */
+            version: number;
         };
         /** CampaignMessageOut */
         CampaignMessageOut: {
@@ -24603,6 +24678,13 @@ export interface components {
             objective_name: string | null;
             /** @description What the decision did. */
             outcome: components["schemas"]["KitOutcomeOut"] | null;
+            /**
+             * Pillar Names
+             * @description Theme key to name: the kit's own strategy and the approved strategies over the month.
+             */
+            pillar_names?: {
+                [key: string]: string;
+            };
             plan: components["schemas"]["KitPlanOut"] | null;
             /**
              * Reason
@@ -26735,7 +26817,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_draft" | "content_review" | "post_to_write" | "post_writing" | "post_draft" | "post_review" | "ready" | "cancelled";
             /**
              * Started At
              * Format: date-time
@@ -35675,6 +35757,60 @@ export interface components {
             /** Themes */
             themes: components["schemas"]["VocThemeCountOut"][];
         };
+        /** WaitingDecisionOut */
+        WaitingDecisionOut: {
+            /** Brief Id */
+            brief_id: string | null;
+            /** Channel */
+            channel: string | null;
+            /** Format */
+            format: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brief" | "master_content" | "channel_adaptation" | "strategy" | "month_kit";
+            /** Master Content Id */
+            master_content_id: string | null;
+            /**
+             * Month
+             * @description A month plan's month.
+             */
+            month: string | null;
+            /**
+             * Since
+             * Format: date-time
+             * @description When it was sent for review (or drafted).
+             */
+            since: string;
+            /**
+             * Title
+             * @description The brief's topic, the main version's headline (a channel version's main version), the strategy's title; empty for a month plan (see month).
+             */
+            title: string;
+            /** Version */
+            version: number | null;
+            /**
+             * You May Decide
+             * @description The caller holds the permission that decides it and is not its writer, or is its writer under the one-person exception (ADR-030). Checked in code; the workflow checks again.
+             */
+            you_may_decide: boolean;
+            /**
+             * You May Self Approve
+             * @description Yours, and nobody else who can see the brand may approve it (ADR-030).
+             */
+            you_may_self_approve: boolean;
+            /**
+             * Yours
+             * @description The caller wrote it or sent it on.
+             */
+            yours: boolean;
+        };
         /** WatchChangeIn */
         WatchChangeIn: {
             /**
@@ -39001,6 +39137,8 @@ export interface operations {
         parameters: {
             query?: {
                 decision?: ("allow" | "needs_approval" | "deny") | null;
+                /** @description Only requests of this kind of requester (the AI's: agent). */
+                requester_type?: ("user" | "agent" | "pause" | "budget") | null;
                 limit?: number;
             };
             header?: never;
@@ -43688,6 +43826,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaign_entries_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__entries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignEntryOut"][];
                 };
             };
             /** @description Validation Error */
@@ -60530,6 +60701,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceMessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    waiting_decisions_api_v1_orgs__org_id__brands__brand_id__waiting_decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingDecisionOut"][];
                 };
             };
             /** @description Validation Error */

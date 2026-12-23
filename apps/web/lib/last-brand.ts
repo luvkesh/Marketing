@@ -49,3 +49,20 @@ export function openingBrand<T extends { id: string; status: string }>(
       : undefined;
   return last ?? brands.find(usable) ?? brands[0];
 }
+
+/** Of `orgs` (full ids), the one used last, if the cookie remembers any of them. */
+export function lastBusiness(value: string | null | undefined, orgs: readonly string[]): string | undefined {
+  for (const [org] of pairs(value)) {
+    const found = orgs.find((o) => key(o) === org);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/**
+ * The page to keep when switching business or brand: a plain top-level page name such as
+ * "calendar" (never an id or a path), else Home.
+ */
+export function samePage(segment: string | undefined | null): string {
+  return segment && /^[a-z][a-z-]{0,39}$/.test(segment) ? segment : "home";
+}

@@ -19,6 +19,22 @@ export const LIMIT_HINT: Record<Limit["limit"], string> = {
   posts_month: "Posts going out through a connected account this month (UTC month).",
 };
 
+/** Beside AI spend: the currency it is counted in, as it is not converted to the business's. */
+export function aiCurrencyNote(aiCurrency: string): string {
+  return `Counted in ${currencyName(aiCurrency)}, the currency the AI providers charge in, and not converted to yours.`;
+}
+
+const CURRENCY_NAME: Record<string, string> = { USD: "US dollars", INR: "rupees", GBP: "pounds", EUR: "euros" };
+const currencyName = (code: string): string => CURRENCY_NAME[code] ?? code;
+
+/** Plan & usage for a plan that is not sold in credits (the standard plan or a set-up one). */
+export function unmeteredText(standard: boolean): string {
+  const credits = "Your plan is not counted in credits, so there is no credits balance to watch.";
+  return standard
+    ? `${credits} It is the standard plan, not a trial: it has no end date and stays until you choose another.`
+    : credits;
+}
+
 /** "3 of 5", "USD 4.20 of USD 10.00", or "3 (no limit)". */
 export function usageText(limit: Limit, currency: string): string {
   const show = (n: number) =>

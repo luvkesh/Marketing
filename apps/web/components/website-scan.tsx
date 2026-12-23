@@ -110,7 +110,11 @@ export function WebsiteScanReview({
     return (
       <div className="flex flex-col gap-4">
         <InlineAlert tone="warning" title="We couldn't read your website">
-          {readFailure(read?.reason ?? null)}
+          {readFailure(read?.reason ?? null)} You can carry on without it: add your colours, fonts and logo on{" "}
+          <Link className="text-accent hover:underline" href={`${brandBase}/guidelines`}>
+            Brand guidelines
+          </Link>{" "}
+          whenever you like, or try another address below.
         </InlineAlert>
         <ReadForm org={org} brand={brand} back={back} domain={website ?? read?.domain} />
       </div>
@@ -120,8 +124,12 @@ export function WebsiteScanReview({
     return (
       <div className="flex flex-col gap-4">
         <InlineAlert tone="warning" title="We read your website but found nothing we could use">
-          Its pages may need JavaScript to show their content, which we don&apos;t run. You can add your colours, fonts and logo on
-          Brand guidelines yourself.
+          Its pages may need JavaScript to show their content, which we don&apos;t run. You can carry on without it and add your
+          colours, fonts and logo on{" "}
+          <Link className="text-accent hover:underline" href={`${brandBase}/guidelines`}>
+            Brand guidelines
+          </Link>{" "}
+          yourself.
         </InlineAlert>
         <ReadForm org={org} brand={brand} back={back} domain={website ?? scan?.domain ?? read?.domain} />
       </div>

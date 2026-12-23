@@ -173,7 +173,7 @@ export default async function BudgetDetail({
             </h2>
             <p className="text-[13px] text-fg-muted">
               When the spending the ad platforms report reaches this hard limit, its running campaigns are paused. They stay
-              paused for the rest of the period unless your Super Admin raises the limit.
+              paused until your Super Admin raises the limit or the period ends, and you then resume each one.
             </p>
             <ul className="flex flex-col gap-2" data-testid="budget-stops">
               {stops.map((s) => (

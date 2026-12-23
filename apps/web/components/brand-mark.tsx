@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { SITE_NAME } from "@/lib/site";
 
 /**
@@ -79,7 +81,10 @@ export function WelcomeFrame({ aside, children }: { aside?: React.ReactNode; chi
     <div className="flex min-h-screen flex-col">
       <header className="mos-bar sticky top-0 z-10 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5">
-          <BrandMark id="welcome-mark" />
+          {/* Back to the home page: these screens are otherwise a dead end without Back. */}
+          <Link href="/" aria-label={`${SITE_NAME} home`} className="rounded-md">
+            <BrandMark id="welcome-mark" />
+          </Link>
           {aside}
         </div>
       </header>

@@ -7,6 +7,7 @@
 import type { Schemas } from "@mos/api-client";
 
 import type { Category } from "./objectives";
+import { countryName, currencyOf } from "./countries";
 import { todayIn } from "./when";
 
 export type StepKey = "start" | "business" | "website" | "goals" | "competitors" | "ads" | "accounts" | "done";
@@ -97,23 +98,44 @@ export interface ProgressInput {
   objectives: readonly unknown[];
   competitors: readonly unknown[];
   adAccounts: readonly unknown[];
-  accounts: readonly { status: string }[];
+  /** Connected accounts; a practice (demo) one does not count as connected. */
+  accounts: readonly { status: string; data_realm?: string | undefined }[];
   /** The latest website scan, if any. */
-  scan?: { applied_at: string | null } | null;
+  scan?: { applied_at: string | null; status?: string | undefined } | null;
+  /** The latest website read, if any: one that failed leaves nothing to take a look from. */
+  read?: { status: string } | null;
 }
 
 /** A business that gave only its Instagram page has no website to take its look from. */
 const noWebsite = (input: ProgressInput): boolean => !input.profile?.content.website && Boolean(input.profile?.content.instagram);
 
+/**
+ * The website could not be read (or nothing usable was on it): there is nothing to tick on
+ * Your look, so the step is not held open. The person adds their look on Brand guidelines,
+ * or tries another address.
+ */
+const lookUnreadable = (input: ProgressInput): boolean =>
+  !input.scan?.applied_at &&
+  Boolean(input.profile?.content.website) &&
+  (input.read?.status === "failed" || (input.read?.status !== "requested" && input.read?.status !== "reading" && input.scan?.status === "failed"));
+
+/** Why Your look needs nothing: no website, or one we could not read. */
+export function lookNotNeeded(input: ProgressInput): "no_website" | "unreadable" | null {
+  if (input.scan?.applied_at) return null;
+  if (noWebsite(input)) return "no_website";
+  return lookUnreadable(input) ? "unreadable" : null;
+}
+
 export function progressOf(input: ProgressInput): Progress {
   return {
     start: Boolean(input.profile?.content.website || input.profile?.content.instagram),
     business: Boolean(input.profile?.content.business_category),
-    website: Boolean(input.scan?.applied_at) || noWebsite(input),
+    website: Boolean(input.scan?.applied_at) || noWebsite(input) || lookUnreadable(input),
     goals: input.objectives.length > 0,
     competitors: input.competitors.length > 0,
     ads: input.adAccounts.length > 0,
-    accounts: input.accounts.some((a) => a.status === "connected"),
+    // Only a real account: a practice one (data_realm demo) is for trying things out.
+    accounts: input.accounts.some((a) => a.status === "connected" && a.data_realm !== "demo"),
   };
 }
 
@@ -121,7 +143,8 @@ export function progressOf(input: ProgressInput): Progress {
 export const stepsLeft = (progress: Progress): number => STEPS.filter((s) => !progress[s.key] && !s.optional).length;
 
 /**
- * How a step stands: done; not needed (Your look for a business with no website); still to
+ * How a step stands: done; not needed (Your look for a business with no website, or one we
+ * could not read); still to
  * do; or optional and not done (Your ads for a business that runs no ads).
  */
 export type SetupStepState = "done" | "not_needed" | "todo" | "optional";
@@ -154,7 +177,7 @@ export interface SetupProgress {
  */
 export function setupProgress(input: ProgressInput): SetupProgress {
   const progress = progressOf(input);
-  const skipLook = noWebsite(input) && !input.scan?.applied_at;
+  const skipLook = lookNotNeeded(input) !== null;
   const steps = STEPS.map((s): SetupStepProgress => {
     const done = progress[s.key];
     const state: SetupStepState =
@@ -202,6 +225,17 @@ export const COUNTRIES: readonly { code: string; name: string; currency: string 
   { code: "CA", name: "Canada", currency: "CAD" },
   { code: "AU", name: "Australia", currency: "AUD" },
 ];
+
+/**
+ * The countries setup offers: the common ones, with the business's own country added
+ * when it is not among them (a business in Germany can tick Germany).
+ */
+export function setupCountries(home: string): readonly { code: string; name: string; currency: string }[] {
+  const code = home.toUpperCase();
+  const currency = currencyOf(code);
+  if (COUNTRIES.some((c) => c.code === code) || !currency) return COUNTRIES;
+  return [{ code, name: countryName(code, "en-IN"), currency }, ...COUNTRIES];
+}
 
 // --- the goals step -----------------------------------------------------------------------------
 

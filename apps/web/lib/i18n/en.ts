@@ -156,6 +156,13 @@ export const en = {
   "prefs.country.invalid": "Choose a country.",
   "prefs.country.readonly": "{org} works from {country}. Your Super Admin and admins can change it.",
   "prefs.country.readonly.brands": "{org} works from {country}. It is set for the whole business, so someone who works on every brand changes it.",
+  "prefs.zone.title": "Time zone",
+  "prefs.zone.body": "The clock {brand} works on: the calendar, posting times and daily tasks follow it. Posts already planned keep the time they were given.",
+  "prefs.zone.field": "Time zone",
+  "prefs.zone.hint": "Most businesses in {country} use {zone}.",
+  "prefs.zone.saved": "{brand} now works on {zone} time.",
+  "prefs.zone.invalid": "Choose the time zone from the list.",
+  "prefs.zone.readonly": "{brand} works on {zone} time. Ask an admin to change it.",
   "locale.en-IN": "English (India)",
   "locale.hi-IN": "हिन्दी (Hindi), preview",
   // A lesson's class in the Academy: shown in the language the lesson is read in.

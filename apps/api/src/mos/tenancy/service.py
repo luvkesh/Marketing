@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext, get_sessionmaker, set_tenant
-from mos.core.errors import ProblemError
+from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.iam.models import Membership
 from mos.plans import service as plans
@@ -124,4 +124,31 @@ async def create_brand(
     session.add(brand)
     await session.flush()
     await audit.record(session, ctx, "brand.created", "brand", brand.id, {"name": name})
+    return brand
+
+
+async def update_brand(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, changes: dict[str, str]
+) -> Brand:
+    """Change a brand's time zone or language, with the before and after in the history.
+
+    Times already saved keep their own zone (a scheduled post, a budget's day); only what
+    reads the brand's clock from now on follows the change.
+    """
+    brand = await session.scalar(
+        select(Brand)
+        .where(Brand.id == brand_id, Brand.organization_id == ctx.org_id)
+        .with_for_update()
+    )
+    if brand is None:
+        raise not_found("brand")
+    changed = {k: v for k, v in changes.items() if getattr(brand, k) != v}
+    if changed:
+        before = {k: getattr(brand, k) for k in changed}
+        for key, value in changed.items():
+            setattr(brand, key, value)
+        await session.flush()
+        await audit.record(
+            session, ctx, "brand.updated", "brand", brand.id, {"before": before, "after": changed}
+        )
     return brand

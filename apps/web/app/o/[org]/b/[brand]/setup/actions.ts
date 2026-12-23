@@ -12,13 +12,14 @@ import { CATEGORIES, oneOf } from "@/lib/objectives";
 import { MAX_PAGES } from "@/lib/website";
 import {
   BUSINESS_MODELS,
-  COUNTRIES,
+  setupCountries,
   QUICK_GOALS,
   domainOf,
   instagramHandleOf,
   nextStep,
   nextTwelveMonths,
   spendAnswer,
+  adPlatformForm,
 } from "@/lib/onboarding";
 
 type Language = Schemas["LanguagesIn"]["main_language"];
@@ -98,7 +99,14 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
   const content: Profile = { ...carried(current.data?.content), website: domain, instagram: handle };
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);
-  if (domain) {
+  // The same website as before, already read: only the Instagram page changed, so it is not
+  // read again (Your look offers Refresh for that).
+  const last =
+    domain && domain === before
+      ? ((await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", { params: { ...params.params, query: { limit: 1 } } })).data ?? [])[0]
+      : undefined;
+  const readAgain = Boolean(domain) && !(last && last.domain === domain);
+  if (domain && readAgain) {
     const read = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
       ...params,
       body: { domain, confirm: true, max_pages: MAX_PAGES },
@@ -120,7 +128,7 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
     }
   }
   revalidatePath(base(org, brand));
-  redirect(domain ? `${base(org, brand)}?step=start&reading=1` : at(org, brand, nextStep("start")));
+  redirect(readAgain ? `${base(org, brand)}?step=start&reading=1` : at(org, brand, nextStep("start")));
 }
 
 /** The business step: the company profile and the countries it sells in, pre-filled from the scan. */
@@ -174,7 +182,8 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   const markets = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", params);
   const have = new Set((markets.data ?? []).map((m) => m.country));
   const ticked = new Set(form.getAll("countries").map(String));
-  for (const country of COUNTRIES.filter((c) => ticked.has(c.code) && !have.has(c.code))) {
+  const home = await client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } });
+  for (const country of setupCountries(home.data?.country ?? "IN").filter((c) => ticked.has(c.code) && !have.has(c.code))) {
     const added = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
       ...params,
       body: { country: country.code, currency: country.currency, languages: (next?.languages ?? setting.data?.languages ?? []) as Language[], places: [], region: "", status: "active" },
@@ -280,19 +289,28 @@ export async function removeCompetitor(org: string, brand: string, competitor: s
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: "Removed." };
+  // The row goes; so does the add form's "… added" note, which named it (the page keys the form on this).
+  redirect(`${at(org, brand, "competitors")}&removed=${encodeURIComponent(competitor)}`);
 }
 
 /** Adds one of the brand's ad accounts by its IDs; the step stays open for the next. */
 export async function addAdAccount(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const platform = text(form, "platform") === "google_ads" ? "google_ads" : "meta_ads";
+  const fields = adPlatformForm(platform);
+  // Errors name the fields as the form does ("Google Ads customer ID"), not as the API does.
+  const labels = { account_ref: fields.account.label, manager_ref: fields.manager.label.replace(/ \(optional\)$/, "") };
+  const digits = (v: string) => v.replace(/\D/g, "");
+  const manager = optional(form, "manager_ref");
+  if (manager && digits(manager) && digits(manager) === digits(text(form, "account_ref"))) {
+    return { error: `The ${labels.manager_ref} is the account itself. Leave it empty unless another account looks after this one.` };
+  }
   const client = await api(at(org, brand, "ads"));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", {
     params: { path: { org_id: org, brand_id: brand } },
     body: {
       platform,
       account_ref: text(form, "account_ref"),
-      manager_ref: optional(form, "manager_ref"),
+      manager_ref: manager,
       display_name: optional(form, "display_name"),
       currency: optional(form, "currency"),
       notes: null,
@@ -300,7 +318,8 @@ export async function addAdAccount(org: string, brand: string, _prev: FormState,
   });
   if (result.error) {
     if (isProblem(result.error) && result.error.code === "conflict") return { error: "That ad account is already on your list." };
-    return problemState(result.error);
+    const refused = problemState(result.error, undefined, labels);
+    return isProblem(result.error) && result.error.code === "validation_failed" ? { ...refused, error: "That number doesn't look right." } : refused;
   }
   revalidatePath(base(org, brand));
   return { ok: "Ad account saved. Add another, or continue." };

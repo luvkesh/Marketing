@@ -29,6 +29,7 @@ import { AdAccountFields } from "@/components/ad-account-fields";
 import { ConnectTiles } from "@/components/connect-tiles";
 import { Art } from "@/components/art";
 import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
+import { LeaveLink, UnsavedGuard } from "@/components/leave-link";
 import { PollRefresh } from "@/components/poll-refresh";
 import { WebsiteScanReview } from "@/components/website-scan";
 import { api, data, ownRoles } from "@/lib/api";
@@ -38,10 +39,12 @@ import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 import { languageNames } from "@/lib/company-profile";
 import { platformLabel, platformLogo, statusLabel, statusTone } from "@/lib/integrations";
 import { notWrittenNotice } from "@/lib/languages";
+import { SITE_NAME } from "@/lib/site";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   BUSINESS_MODELS,
-  COUNTRIES,
+  lookNotNeeded,
+  setupCountries,
   QUICK_GOALS,
   STEPS,
   type StepKey,
@@ -104,10 +107,10 @@ function PlatformPicture({ platform, size }: { platform: string; size: number })
 function BackLink({ base, step }: { base: string; step: StepKey }) {
   const back = previousStep(step);
   return back ? (
-    <Link href={`${base}?step=${back}`} className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
+    <LeaveLink href={`${base}?step=${back}`} className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
       <ArrowLeft aria-hidden="true" className="size-4" />
       Back
-    </Link>
+    </LeaveLink>
   ) : (
     <span />
   );
@@ -115,9 +118,9 @@ function BackLink({ base, step }: { base: string; step: StepKey }) {
 
 function SkipLink({ base, step }: { base: string; step: StepKey }) {
   return (
-    <Link href={`${base}?step=${nextStep(step)}`} className="text-sm font-medium text-accent hover:underline">
+    <LeaveLink href={`${base}?step=${nextStep(step)}`} className="text-sm font-medium text-accent hover:underline">
       Skip for now
-    </Link>
+    </LeaveLink>
   );
 }
 
@@ -153,7 +156,7 @@ export default async function Setup({
   searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ step?: string; reading?: string; edit?: string; not_added?: string | string[] }>;
+  searchParams: Promise<{ step?: string; reading?: string; edit?: string; removed?: string; not_added?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -162,7 +165,7 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [me, profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting] = await Promise.all([
+  const [me, profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting, organization, brands] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
@@ -177,7 +180,11 @@ export default async function Setup({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path).then((r) => r.data ?? null),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/business-drafts/latest", path).then((r) => r.data ?? null),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", path).then((r) => r.data ?? null),
+    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } }).then((r) => r.data ?? []),
   ]);
+  // A business with several brands sets each one up by its own name.
+  const thisBrand = brands.length > 1 ? brands.find((b) => b.id === brand) : undefined;
   const read = reads[0] ?? null;
   const state = scanState(read, scan);
   // The AI team writing the answers from this read (never waited on for more than a few minutes).
@@ -192,7 +199,8 @@ export default async function Setup({
   const site = profile?.content.website ?? null;
   const found = scan && scan.status === "scanned" && (!site || scan.domain === site) ? scan.found : null;
 
-  const setup = setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan });
+  const setup = setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan, read });
+  const lookSkip = lookNotNeeded({ profile, objectives, competitors, adAccounts, accounts, scan, read });
   // "/setup" with no step picks up where the person left off: the first step not done, else the summary.
   if (query.step === undefined && setup.next !== "start") redirect(`${base}?step=${setup.next}`);
   const left = setup.left;
@@ -205,7 +213,8 @@ export default async function Setup({
       steps={[
         ...STEPS.map((s) => ({
           key: s.key,
-          label: s.label,
+          // An optional step is not in the count beside the list, so it says so here.
+          label: s.optional ? `${s.label} (optional)` : s.label,
           href: `${base}?step=${s.key}`,
           state: stepState.get(s.key)?.done ? ("done" as const) : ("todo" as const),
           current: s.key === step,
@@ -219,15 +228,18 @@ export default async function Setup({
   const profileContent = profile?.content && languageSetting?.languages.length
     ? { ...profile.content, languages: languageNames(languageSetting.languages) }
     : profile?.content;
-  const prefill = businessPrefill(profileContent, found, markets.map((m) => m.country), ai);
+  const prefill = businessPrefill(profileContent, found, markets.map((m) => m.country), ai, organization.country);
+  const countries = setupCountries(organization.country);
+  // Instagram can be connected in the last step only once its real link is open.
+  const instagramOpen = connectors.some((c) => c.platform === "instagram" && c.connectable && !c.simulated);
   const notAdded = notWrittenNotice(query.not_added);
   const instagram = instagramPrefill(profile?.content, found);
   const badge = (...fills: Filled<unknown>[]) => {
     const by = filledBy(...fills);
     return by === "ai" ? <AiBadge>Written by your AI team</AiBadge> : by === "site" ? <AiBadge /> : null;
   };
-  // The main market's currency: the first of the business's countries in the step's own order.
-  const currency = COUNTRIES.find((c) => prefill.countries.value.includes(c.code))?.currency ?? "INR";
+  // The business's own currency (Preferences), not the first country ticked.
+  const currency = organization.default_currency;
   const { stops, index: spendAt } = spendChoice(currency, profile?.content.marketing_budget_summary);
 
   // Every step saves the business's details (company.write): without it the steps are not
@@ -371,14 +383,17 @@ export default async function Setup({
                 />
               </label>
               <label className="mos-chip self-start">
-                {/* Never ticked for the person: a changed address needs a fresh yes. The saved site was confirmed already. */}
+                {/* Never ticked for the person: a changed address needs a fresh yes. The saved site was confirmed already, so it needs none. */}
                 <input type="checkbox" name="confirm_website" />
                 <span aria-hidden="true" className="mos-chip-box" />
                 This is our own website, and the AI may read it
               </label>
               <p className="text-[13px] text-fg-muted">
                 We read public pages only and follow your site&apos;s robots.txt file. Your Instagram username is saved so your AI team
-                knows where you post; your posts are read only after you connect Instagram in the last step.
+                knows where you post;{" "}
+                {instagramOpen
+                  ? "your posts are read only after you connect Instagram in the last step."
+                  : "your posts are read only once you connect Instagram, which opens soon."}
               </p>
             </div>
             <div className="hidden md:block lg:hidden xl:block">
@@ -405,7 +420,19 @@ export default async function Setup({
           ),
         }}
       >
-        {found ? null : (
+        {found ? null : site && state === "reading" ? (
+          <InlineAlert tone="info" title={`Still reading ${site}`}>
+            Answer below yourself, or come back in a few minutes and we&apos;ll have filled in what we found.
+          </InlineAlert>
+        ) : site && (state === "failed" || state === "unreadable") ? (
+          <InlineAlert tone="info" title={`We couldn't read ${site}`}>
+            Answer below yourself. It takes a couple of minutes. You can{" "}
+            <Link className="font-medium underline" href={`${base}?step=start&edit=1`}>
+              try another address
+            </Link>{" "}
+            any time.
+          </InlineAlert>
+        ) : site ? null : (
           <InlineAlert tone="info" title="Nothing read from a website yet">
             Give us your website on{" "}
             <Link className="font-medium underline" href={`${base}?step=start`}>
@@ -493,7 +520,7 @@ export default async function Setup({
             legend="Which countries do you sell in?"
             hideLegend
             defaultValue={prefill.countries.value}
-            options={COUNTRIES.map((c) => ({
+            options={countries.map((c) => ({
               value: c.code,
               label: c.name,
               emoji: flagOf(c.code),
@@ -549,7 +576,11 @@ export default async function Setup({
         <QuestionCard title="Your look" hint={info?.intro} art={<Art name="palette" size={72} eager />} stacked>
           <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} website={profile?.content.website} />
         </QuestionCard>
-        <ContinueBar base={base} step="website" hint={HINT.website} />
+        <ContinueBar
+          base={base}
+          step="website"
+          hint={state === "failed" || state === "unreadable" ? "Carry on. You can add your look later." : state === "none" ? "Read your site, or carry on." : HINT.website}
+        />
       </div>
     );
   } else if (step === "goals") {
@@ -722,7 +753,14 @@ export default async function Setup({
           ) : (
             <p className="text-sm text-fg-muted">No competitors yet. Most businesses name two or three, and that&apos;s plenty.</p>
           )}
-          <ActionForm id={COMPETITOR_FORM} action={addCompetitor.bind(null, org, brand)} submitLabel="Add competitor" resetOnSuccess variant="secondary">
+          <ActionForm
+            id={COMPETITOR_FORM}
+            key={query.removed ?? ""}
+            action={addCompetitor.bind(null, org, brand)}
+            submitLabel="Add competitor"
+            resetOnSuccess
+            variant="secondary"
+          >
             <div className="grid gap-4 md:grid-cols-3">
               <Field id="competitor_name" label="Name">
                 <Input id="competitor_name" name="name" required maxLength={200} />
@@ -792,7 +830,8 @@ export default async function Setup({
             />
           </ActionForm>
           <p className="text-[13px] text-fg-muted">
-            Approving this app&apos;s ads access is a one-time setup by whoever runs this app, not something you do. Spending limits are set on the{" "}
+            These accounts connect once Meta and Google have approved {SITE_NAME}&apos;s ads access. You don&apos;t need to do
+            anything for that. Spending limits are set on the{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/budgets`}>
               Budgets
             </Link>{" "}
@@ -832,6 +871,7 @@ export default async function Setup({
                 ),
               )
             }
+            returnTo={`${base}?step=accounts`}
           />
           <p className="text-[13px] text-fg-muted">
             Email sending, practice accounts and platforms connected by an account ID are on the{" "}
@@ -870,7 +910,7 @@ export default async function Setup({
                 {s.state === "done" ? (
                   <Badge tone="success">Done</Badge>
                 ) : s.state === "not_needed" ? (
-                  <Badge>Not needed: no website</Badge>
+                  <Badge>{lookSkip === "unreadable" ? "Skipped: we couldn't read your website" : "Not needed: no website"}</Badge>
                 ) : (
                   <Link className="font-medium text-accent hover:underline" href={`${base}?step=${s.key}`}>
                     {s.state === "optional" ? "Optional: add if you run ads" : "Finish this step"}
@@ -914,12 +954,12 @@ export default async function Setup({
       <div className="min-w-0 max-lg:-order-1">
         <header className="flex flex-col gap-2">
           <h1 className="mos-premium text-[2.4rem] leading-tight text-fg sm:text-5xl">
-            Set up your business <span className="mos-hand">in 3 minutes</span>
+            {thisBrand ? `Set up ${thisBrand.name}` : "Set up your business"} <span className="mos-hand">in 3 minutes</span>
           </h1>
           <p className="text-[15px] text-fg-muted">
             {left === 0
               ? "Every step is done. Come back any time to change an answer."
-              : `${left} of ${setup.total} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`}
+              : `${left} of ${setup.total} short steps left, plus one optional. Each one saves as you go, so you can stop any time and pick up where you left off.`}
           </p>
         </header>
         {notAdded ? (
@@ -929,6 +969,8 @@ export default async function Setup({
         ) : null}
       </div>
       <div className="min-w-0">{body}</div>
+      {/* Back, Skip and leaving the page ask first when this step has answers not saved yet. */}
+      <UnsavedGuard key={`${step}${editing ? "-edit" : ""}`} />
     </div>
   );
 }

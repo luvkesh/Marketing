@@ -9,12 +9,14 @@ import {
   STEPS,
   competitorLogoPath,
   domainOf,
+  lookNotNeeded,
   logoSourcesOf,
   instagramHandleOf,
   nextStep,
   nextTwelveMonths,
   previousStep,
   progressOf,
+  setupCountries,
   setupProgress,
   stepOf,
   stepsLeft,
@@ -73,6 +75,29 @@ describe("guided setup", () => {
     ).toBe(true);
   });
 
+  it("does not count a practice (demo) account as connected", () => {
+    const base = { profile: null, objectives: [], competitors: [], adAccounts: [] };
+    expect(progressOf({ ...base, accounts: [{ status: "connected", data_realm: "demo" }] }).accounts).toBe(false);
+    expect(
+      progressOf({ ...base, accounts: [{ status: "connected", data_realm: "demo" }, { status: "connected", data_realm: "live" }] }).accounts,
+    ).toBe(true);
+    const all = setupProgress({ ...base, accounts: [{ status: "connected", data_realm: "demo" }] });
+    expect(all.steps.find((s) => s.key === "accounts")?.state).toBe("todo");
+  });
+
+  it("does not hold Your look open when the website could not be read", () => {
+    const profile = { content: { business_category: "Bakery", website: "example.com", instagram: null } };
+    const base = { profile, objectives: [], competitors: [], adAccounts: [], accounts: [] };
+    const failed = setupProgress({ ...base, read: { status: "failed" } });
+    expect(failed.steps.find((s) => s.key === "website")?.state).toBe("not_needed");
+    expect(lookNotNeeded({ ...base, read: { status: "failed" } })).toBe("unreadable");
+    expect(lookNotNeeded({ ...base, read: { status: "read" }, scan: { applied_at: null, status: "failed" } })).toBe("unreadable");
+    // Still reading, or read and waiting to be ticked: still to do.
+    expect(lookNotNeeded({ ...base, read: { status: "reading" }, scan: { applied_at: null, status: "failed" } })).toBeNull();
+    expect(setupProgress({ ...base, read: { status: "read" }, scan: { applied_at: null, status: "scanned" } }).steps.find((s) => s.key === "website")?.state).toBe("todo");
+    expect(lookNotNeeded({ ...base, read: { status: "failed" }, scan: { applied_at: "2026-12-01T00:00:00Z" } })).toBeNull();
+  });
+
   it("offers only goal kinds and currencies the API accepts", () => {
     for (const g of QUICK_GOALS) expect(CATEGORIES).toContain(g.category);
     for (const c of COUNTRIES) {
@@ -80,6 +105,14 @@ describe("guided setup", () => {
       expect(c.currency).toMatch(/^[A-Z]{3}$/);
     }
     expect(new Set(COUNTRIES.map((c) => c.code)).size).toBe(COUNTRIES.length);
+  });
+
+  it("offers the business's own country in setup even when it is not a common one", () => {
+    expect(setupCountries("GB")).toBe(COUNTRIES);
+    const de = setupCountries("DE");
+    expect(de[0]).toEqual({ code: "DE", name: "Germany", currency: "EUR" });
+    expect(de.length).toBe(COUNTRIES.length + 1);
+    expect(setupCountries("ZZ")).toBe(COUNTRIES);
   });
 
   it("dates goals for the next twelve months, India time", () => {

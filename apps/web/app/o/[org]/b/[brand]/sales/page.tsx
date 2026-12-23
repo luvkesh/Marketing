@@ -17,6 +17,7 @@ import {
   modelOf,
   realmOf,
   revenueLine,
+  orderRef,
   sourceLabel,
 } from "@/lib/sales";
 
@@ -125,7 +126,7 @@ export default async function Sales({
                 {orders.map((o) => (
                   <tr key={o.id}>
                     <td className="px-3 py-2">
-                      {o.external_id}
+                      {orderRef(o.external_id, o.source)}
                       {o.data_realm === "demo" ? (
                         <span className="ml-2">
                           <Badge tone="warning">Demo data</Badge>

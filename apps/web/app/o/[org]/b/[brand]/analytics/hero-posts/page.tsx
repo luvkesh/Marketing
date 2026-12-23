@@ -56,9 +56,9 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
       </div>
       {posts.length === 0 ? (
         <Card>
-          <EmptyState title="No posts checked yet">
-            Posts published from here are compared once their numbers are read. Choose &quot;Check posts now&quot;; it needs at least 20 posts on a
-            channel and format to compare.
+          <EmptyState title="No posts to compare yet">
+            Posts published from here are compared once their numbers are read, and only when there are at least 20 posts on a channel and
+            format. Choose &quot;Check posts now&quot; to look again.
           </EmptyState>
         </Card>
       ) : (

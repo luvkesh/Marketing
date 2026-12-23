@@ -25,3 +25,23 @@ describe("groupKpis", () => {
     expect(groupKpis([])).toEqual([]);
   });
 });
+
+describe("numbers built on credited sales", () => {
+  it("are the registry's KPIs that need an attribution model and window", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { CREDITED_KPIS, creditingContext } = await import("@/lib/kpi-names");
+    const dir = join(__dirname, "../../api/src/mos/measurement/kpis");
+    const needing = readdirSync(dir)
+      .filter((f) => f.endsWith(".yaml"))
+      .map((f) => readFileSync(join(dir, f), "utf8"))
+      .filter((y) => /^requires_context:/m.test(y))
+      .map((y) => /^key: (\S+)/m.exec(y)![1]);
+    expect(new Set(needing)).toEqual(new Set(CREDITED_KPIS));
+    expect(creditingContext("roas", "last_touch", 30)).toEqual({
+      attribution_model: "last_touch",
+      attribution_window: "30 days before each order",
+    });
+    expect(creditingContext("ctr", "last_touch", 30)).toEqual({});
+  });
+});

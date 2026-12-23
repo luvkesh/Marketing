@@ -6,6 +6,7 @@
 import type { Schemas } from "@mos/api-client";
 
 import { formatMetric } from "./metrics";
+import { minorToDecimal } from "./money";
 import { modelName, symbolOf, type Value } from "./commercial";
 import { sourceLabel } from "./sales";
 
@@ -16,6 +17,14 @@ export type CompareRow = Loose<Schemas["CompareRowOut"], "now" | "before" | "cha
 export type Compared = Omit<Schemas["CommercialCompareOut"], "rows"> & { rows: CompareRow[] };
 export type CampaignLine = Loose<Schemas["CampaignMoneyLineOut"], "spend" | "sales" | "roas" | "profit">;
 export type CampaignMoney = Omit<Schemas["CampaignMoneyOut"], "lines"> & { lines: CampaignLine[] };
+/** What the Money page shows beside the comparison (`/commercial`), as the CSV writes it. */
+export interface MoneySummary {
+  data_realm: string;
+  spend: { currency: string; confirmed_minor: number; estimated_minor: number }[];
+  ai_cost: { currency: string; cost_minor: number; calls: number }[];
+  customers: { new: number; returning: number; orders_without_customer: number };
+  roas: { model: string; by_channel: { channel: string; value: CsvValue }[] }[];
+}
 
 interface ChangeLike {
   change: { status: string; value?: string | null; reason?: string | null };
@@ -97,6 +106,7 @@ export function plainReason(reason: string | null | undefined): string {
   if (reason.startsWith("missing input:")) return "Not every account sent what this number needs for these days.";
   if (reason === "no data for this scope and period") return "No readings for these days.";
   if (/not combined across channels/.test(reason)) return "This number is only shown one channel at a time.";
+  if (reason.startsWith("required context missing")) return "Choose how sales are credited.";
   return reason.charAt(0).toUpperCase() + reason.slice(1);
 }
 
@@ -140,7 +150,7 @@ export function whyMissing(now: CsvValue, before: CsvValue): string {
  * campaign. Numbers are the API's decimal strings, unformatted; an unavailable one is an
  * empty cell with its reason beside it, never 0.
  */
-export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback = "INR"): string {
+export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback = "INR", summary?: MoneySummary): string {
   const currencies = currenciesOf(compared.rows);
   const out = [
     csvLine([
@@ -170,6 +180,11 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback 
         realmWord(compared.data_realm),
       ]),
     );
+  }
+  if (summary && !compared.rows.some((r) => r.kind === "sales")) {
+    // The page still shows the row, empty, when there are no orders: so does the file.
+    const reason = "No orders from your own shop in either period.";
+    out.push(csvLine(["compared", "Sales after refunds", "", "", "", "", "unavailable", `Both periods: ${reason}`, realmWord(compared.data_realm)]));
   }
   out.push("");
   out.push(
@@ -204,7 +219,54 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback 
       ]),
     );
   }
+  if (summary) out.push("", ...summaryLines(summary, campaigns.model));
   return `${out.join("\r\n")}\r\n`;
+}
+
+/**
+ * The rest of the Money page: sales for every 1 spent per ad channel (the model the campaigns
+ * use), spend confirmed and still an estimate, AI use, and customers. Amounts in major units.
+ */
+function summaryLines(s: MoneySummary, model: string): string[] {
+  const data = realmWord(s.data_realm);
+  const out = [csvLine(["section", "figure", "currency", "value", "kind_of_number", "why_missing", "data"])];
+  const roas = s.roas.find((r) => r.model === model);
+  for (const c of roas?.by_channel ?? []) {
+    out.push(
+      csvLine([
+        "roas_by_channel",
+        `Sales for every 1 spent on ${sourceLabel(c.channel)} (${modelName(model)})`,
+        "",
+        plainValue(c.value),
+        c.value.classification,
+        why(c.value),
+        data,
+      ]),
+    );
+  }
+  for (const l of s.spend) {
+    out.push(csvLine(["spend_split", "Ad spend confirmed", l.currency, minorToDecimal(l.confirmed_minor, l.currency), "measured", "", data]));
+    out.push(
+      csvLine(["spend_split", "Ad spend still an estimate", l.currency, minorToDecimal(l.estimated_minor, l.currency), "estimated", "", data]),
+    );
+  }
+  if (s.ai_cost.length === 0) {
+    // Sample numbers count no AI use: the AI cost is real money, kept out of sample data.
+    out.push(csvLine(["ai_use", "AI cost", "", "", "unavailable", s.data_realm === "demo" ? "Sample numbers count no AI use." : "No AI use was recorded in these days.", data]));
+  }
+  for (const a of s.ai_cost) {
+    out.push(csvLine(["ai_use", "AI cost", a.currency, minorToDecimal(a.cost_minor, a.currency), "measured", "", data]));
+    out.push(csvLine(["ai_use", "AI requests", "", String(a.calls), "measured", "", data]));
+  }
+  const c = s.customers;
+  if (c.new + c.returning + c.orders_without_customer === 0) {
+    out.push(csvLine(["customers", "Customers", "", "", "unavailable", "No orders in these days.", data]));
+  } else {
+    out.push(csvLine(["customers", "New customers", "", String(c.new), "measured", "", data]));
+    out.push(csvLine(["customers", "Returning customers", "", String(c.returning), "measured", "", data]));
+    out.push(csvLine(["customers", "Orders that name no customer", "", String(c.orders_without_customer), "measured", "", data]));
+  }
+  return out;
 }
 
 /**

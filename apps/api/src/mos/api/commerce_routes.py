@@ -460,9 +460,15 @@ async def attribution_report(
     data_realm: Realm = "live",
 ) -> Any:
     """First-party revenue in the window per channel and per our campaign under one model,
-    with its window, coverage and limitations. Never adds platform-reported conversions."""
-    window = _window(start, end)
+    with its window, coverage and limitations. Never adds platform-reported conversions.
+    With neither start nor end, the window is the 30 full days ending yesterday in the
+    brand's time zone, the same days ``/revenue`` and the Money page count."""
     async with tenant_session(scope.ctx, maker) as session:
+        if start is None and end is None:
+            win = _money_window(30, await _time_zone(session, scope.brand_id), None)
+            window = (win.start, win.end)
+        else:
+            window = _window(start, end)
         found = await commerce.attribution_report(
             session, scope.brand_id, *window, model, realm=data_realm
         )
@@ -500,14 +506,20 @@ async def platform_reported(
     data_realm: Realm = "live",
 ) -> Any:
     """Each platform's own count of the conversions it claims, per platform. There is no
-    total: platforms count the same order by their own rules, so they are never added up."""
-    last = end or datetime.now(UTC).date()
-    first = start or last - timedelta(days=29)
-    if first > last or (last - first).days > 400:
-        raise ProblemError(
-            422, "invalid_period", "the first day is before the last, at most 400 days"
-        )
+    total: platforms count the same order by their own rules, so they are never added up.
+    With neither start nor end, the days are the 30 full days ending yesterday in the
+    brand's time zone, the same days ``/revenue`` and the Money page count."""
     async with tenant_session(scope.ctx, maker) as session:
+        if start is None and end is None:
+            win = _money_window(30, await _time_zone(session, scope.brand_id), None)
+            first, last = win.first, win.last
+        else:
+            last = end or datetime.now(UTC).date()
+            first = start or last - timedelta(days=29)
+        if first > last or (last - first).days > 400:
+            raise ProblemError(
+                422, "invalid_period", "the first day is before the last, at most 400 days"
+            )
         figures = await commerce.platform_reported_figures(
             session, scope.brand_id, first, last, realm=data_realm
         )

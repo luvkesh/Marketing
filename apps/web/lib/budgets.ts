@@ -7,7 +7,7 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
-import { optional, text } from "./form";
+import { type FormState, optional, problemState, text } from "./form";
 import { exponent, formatMinor, toMinor } from "./money";
 
 export type Budget = components["schemas"]["BudgetOut"];
@@ -105,6 +105,45 @@ function limitError(limit: number | null, currency: string): string | null {
 }
 export const CHANNEL_PATTERN = "[a-z0-9_]+";
 
+/**
+ * The ad platforms a budget can be kept to: Meta Ads and Google Ads, and any other ad
+ * channel the brand has connected, as `{ value: channel, label }` for a select.
+ */
+export function channelOptions(connected: readonly string[]): { value: string; label: string }[] {
+  const channels = [...new Set([...Object.keys(AD_CHANNELS), ...connected.filter((c) => c.endsWith("_ads"))])];
+  return channels.map((c) => ({ value: c, label: adChannelLabel(c) }));
+}
+
+// Old names some runtimes still list (ICU keeps "Asia/Calcutta"), shown by today's names.
+const RENAMED_ZONES: Record<string, string> = {
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Europe/Kiev": "Europe/Kyiv",
+};
+
+// IANA zones the runtime lists, by today's names; empty where it has no list.
+const TIME_ZONES: readonly string[] =
+  typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone").map((z) => RENAMED_ZONES[z] ?? z) : [];
+
+/** Whether a zone is one the runtime knows ("Asia/Kolkata", "UTC"); the API checks it again. */
+export function knownTimeZone(zone: string): boolean {
+  if (!/^[A-Za-z][A-Za-z0-9_+\-/]*$/.test(zone)) return false;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The zones a budget's days can start in, "Kolkata (Asia/Kolkata)", with `current` always among them. */
+export function timeZoneOptions(current: string): { value: string; label: string }[] {
+  const zones = [...new Set([current, "UTC", ...TIME_ZONES])].filter(Boolean).sort((a, b) => a.localeCompare(b));
+  return zones.map((z) => ({ value: z, label: z === "UTC" ? "UTC" : `${z.split("/").at(-1)?.replaceAll("_", " ") ?? z} (${z})` }));
+}
+
 /** "2027-01-05" → "5 Jan 2027", read as a calendar day (no time zone shift). */
 export function formatDay(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", {
@@ -145,7 +184,7 @@ export function scopeLabel(
   campaignName: Names = () => undefined,
 ): string {
   const parts = [b.brand_id ? `Brand ${brandName(b.brand_id) ?? "another brand"}` : "Whole organization"];
-  if (b.channel) parts.push(`${b.channel} channel`);
+  if (b.channel) parts.push(`${adChannelLabel(b.channel)} channel`);
   if (b.campaign_id) parts.push(`campaign ${campaignName(b.campaign_id) ?? "another campaign"}`);
   return parts.join(", ");
 }
@@ -177,6 +216,24 @@ const AD_CHANNELS: Record<string, string> = { meta_ads: "Meta Ads", google_ads: 
 export function adChannelLabel(channel: string | null | undefined): string {
   if (!channel) return "An ad account";
   return AD_CHANNELS[channel] ?? channel;
+}
+
+/**
+ * What simulated ad accounts (`data_realm` demo) count in a window: their campaigns' spend
+ * and holds weigh on the budget like any other, so the page says how much of the total is
+ * demo data. Lines of accounts not in `accounts` (another brand's) are not known to be demo.
+ */
+export function demoCountedMinor(
+  spend: readonly Pick<CampaignSpend, "integration_account_id" | "counted_minor">[],
+  accounts: readonly { id: string; data_realm: string }[],
+): number {
+  const demo = new Set(accounts.filter((a) => a.data_realm === "demo").map((a) => a.id));
+  return spend.reduce((sum, c) => (c.integration_account_id && demo.has(c.integration_account_id) ? sum + c.counted_minor : sum), 0);
+}
+
+/** "₹1,11,640.83 of what is used comes from simulated ad accounts", beside the Demo data badge. */
+export function demoLine(demoMinor: number, currency: string): string {
+  return `${formatMinor(demoMinor, currency)} of what is used comes from simulated ad accounts, and counts against this limit like real spend`;
 }
 
 /** Why a campaign counts what it does against the budget. */
@@ -217,8 +274,10 @@ export function readBudgetForm(form: FormData, brandId: string): Parsed<BudgetBo
   if (badLimit || limit === null) return { error: badLimit ?? "" };
   const channel = optional(form, "channel");
   if (channel !== null && !new RegExp(`^${CHANNEL_PATTERN}$`).test(channel)) {
-    return { error: "Write the channel as the platform is named in integrations, for example meta_ads." };
+    return { error: "Choose the ad platform from the list, or all of them." };
   }
+  const timeZone = text(form, "time_zone") || "Asia/Kolkata";
+  if (!knownTimeZone(timeZone)) return { error: "Choose the time zone from the list." };
   const forBrand = text(form, "where") === "brand";
   const campaignId = optional(form, "campaign_id");
   if (campaignId !== null && !forBrand) return { error: "A campaign's budget belongs to this brand." };
@@ -231,7 +290,7 @@ export function readBudgetForm(form: FormData, brandId: string): Parsed<BudgetBo
       period,
       starts_on: startsOn,
       ends_on: endsOn,
-      time_zone: text(form, "time_zone") || "Asia/Kolkata",
+      time_zone: timeZone,
       limit_minor: limit,
       currency,
       hard: text(form, "hard") !== "soft",
@@ -295,4 +354,12 @@ export function stoppedLine(s: Pick<BudgetStop, "paused" | "failed" | "settled_a
   const paused = `${s.paused} ${s.paused === 1 ? "campaign" : "campaigns"} paused`;
   if (s.failed === 0) return `${paused}.`;
   return `${paused}; ${s.failed} could not be paused: pause ${s.failed === 1 ? "it" : "them"} in the ad account.`;
+}
+
+/** A refused new budget in plain words: the API names an unknown zone in its own terms ("unknown time zone 'Mars/Base'"). */
+export function budgetProblem(error: unknown): FormState {
+  const state = problemState(error);
+  const title = typeof error === "object" && error !== null && "title" in error ? String((error as { title: unknown }).title) : "";
+  if (/time zone/i.test(title)) return { ...state, error: "Choose the time zone from the list." };
+  return state;
 }

@@ -380,7 +380,6 @@ const MESSAGES: Record<string, string> = {
   [API_TIMEOUT]: MAYBE_SAVED.timeout,
 };
 
-/** Turns an API problem into a message a person can act on. */
 /**
  * The API's own words for a refusal with no message here, as a sentence: its titles are
  * written for logs ("a theme with this name exists"), and a form should not show one bare.
@@ -396,7 +395,19 @@ export function sentence(title: string): string {
 export const NO_LONGER_MEMBER =
   "You no longer have access to this business, so nothing was saved. Ask your Super Admin to invite you again, or open Your businesses to pick another.";
 
-export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
+/**
+ * The form's own labels for the API's field names, e.g. `{ add: "Tag names" }` when the form
+ * sends what was typed in "Tag names" as `add`. A reason that names a field ("add can be at
+ * most 40 characters", "ordered_at is in the future") then names the field the person sees.
+ */
+export type FieldLabels = Readonly<Record<string, string>>;
+
+/**
+ * Turns an API problem into a message a person can act on.
+ * @param labels the form's labels for the API's field names (see `FieldLabels`); fields not
+ * listed are named from the API's name in plain words ("ordered_at" → "Ordered at").
+ */
+export function problemState(error: unknown, fallback = "That did not work. Try again.", labels?: FieldLabels): FormState {
   // Not the API's own answer (a gateway's page): it may have been saved behind it.
   if (!isProblem(error)) return { error: typeof error === "string" && error.trim() ? MAYBE_SAVED.badAnswer : fallback };
   if (error.code === STEP_UP_CODE) {
@@ -407,8 +418,8 @@ export function problemState(error: unknown, fallback = "That did not work. Try 
     return { error: NO_LONGER_MEMBER };
   }
   return {
-    error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),
-    details: problemDetails(error.code, error.detail, error.title),
+    error: MESSAGES[error.code] ?? (error.title ? plainReason(error.title, labels) : fallback),
+    details: problemDetails(error.code, error.detail, error.title, labels),
   };
 }
 
@@ -420,13 +431,30 @@ function words(text: string): string {
   return text.replace(/\b([a-z]+(?:_[a-z0-9]+)+)\b/g, (m) => m.replaceAll("_", " ").replace(/ minor\b/, ""));
 }
 
-/** A service's own reason as a sentence a person reads. */
-export function plainReason(text: string): string {
-  // A field the form calls something else ("account_ref: …" is the Ad account ID) by its label.
-  const labelled = text
-    .replace(/^Value error, /, "")
-    .replace(/\b[a-z]+(?:_[a-z0-9]+)+\b/g, (m) => (Object.hasOwn(FIELD_LABEL, m) ? FIELD_LABEL[m]! : m));
-  return sentence(words(labelled));
+/**
+ * API field names in a reason replaced by the form's labels for them: a snake_case name
+ * anywhere ("ordered_at"), a one-word name ("text") only where it opens the reason, so
+ * ordinary words in it ("the text is too long") stay as they are. Fields the form always
+ * calls something else (`FIELD_LABEL`, "account_ref" is the Ad account ID) are named so too.
+ */
+function labelled(text: string, labels?: FieldLabels): string {
+  return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)*\b/g, (m, at: number) => {
+    if (labels && (m.includes("_") || at === 0) && Object.hasOwn(labels, m)) return labels[m] ?? m;
+    return m.includes("_") && Object.hasOwn(FIELD_LABEL, m) ? FIELD_LABEL[m]! : m;
+  });
+}
+
+/** A service's reasons that read oddly to a person, reworded ("x is in the future"). */
+const REWORDED: [RegExp, string][] = [
+  [/^(.+) is in the future$/, "$1 can't be in the future"],
+  [/^(.+) needs a time zone \(for example [^)]*\)$/, "$1 needs a time zone"],
+];
+
+/** A service's own reason as a sentence a person reads, naming fields by the form's labels. */
+export function plainReason(text: string, labels?: FieldLabels): string {
+  let reason = text.replace(/^Value error, /, "").trim();
+  for (const [pattern, say] of REWORDED) reason = reason.replace(pattern, say);
+  return sentence(words(labelled(reason, labels)));
 }
 
 /**
@@ -460,22 +488,23 @@ const FIELD_LABEL: Record<string, string> = {
   manager_ref: "Manager account ID",
 };
 
-function fieldReason(loc: unknown[], msg: string): string {
+function fieldReason(loc: unknown[], msg: string, labels?: FieldLabels): string {
   const reason = msg.replace(/^Value error, /, "");
   const path = loc.filter((p) => p !== "body" && p !== "query" && p !== "path" && typeof p === "string") as string[];
   const field = path.at(-1);
-  if (!field) return plainReason(reason);
-  const name = words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
-  const label = FIELD_LABEL[field] ?? name.charAt(0).toUpperCase() + name.slice(1);
+  if (!field) return plainReason(reason, labels);
+  const own = labels?.[field] ?? FIELD_LABEL[field];
+  const name = own ?? words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
+  const label = name.charAt(0).toUpperCase() + name.slice(1);
   for (const [pattern, say] of PYDANTIC) {
     const m = reason.match(pattern);
     if (m) return `${label} ${say(m)}.`;
   }
-  return `${label}: ${plainReason(reason)}`;
+  return `${label}: ${plainReason(reason, labels)}`;
 }
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
-function problemDetails(code: string, detail: unknown, title?: string): string[] | undefined {
+function problemDetails(code: string, detail: unknown, title?: string, labels?: FieldLabels): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
   // The platform's own reason for refusing a connection (a mistyped ID, a missing setup).
   if (code === "connection_failed" && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
@@ -499,12 +528,12 @@ function problemDetails(code: string, detail: unknown, title?: string): string[]
   }
   const checked = code === "validation_failed" || code === "invalid_params";
   // A check of the service's own: its reason is plain text in the detail or the title.
-  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
-  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) return [plainReason(title)];
+  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(detail, labels)];
+  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) return [plainReason(title, labels)];
   if (!Array.isArray(detail)) return undefined;
   const items = detail as Record<string, unknown>[];
   if (checked) {
-    return items.map((d) => fieldReason((d.loc as unknown[] | undefined) ?? [], String(d.msg ?? "")));
+    return items.map((d) => fieldReason((d.loc as unknown[] | undefined) ?? [], String(d.msg ?? ""), labels));
   }
   if (code === "import_invalid") return items.map((d) => `Line ${String(d.line)}: ${String(d.error)}`);
   if (code === "over_format_limit") return items.map((d) => `${String(d.field)}: ${String(d.rule)}`);

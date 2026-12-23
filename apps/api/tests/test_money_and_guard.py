@@ -1,10 +1,14 @@
+from datetime import date
 from decimal import Decimal
 
 import pytest
 
 from mos.audience.guard import SensitiveAttributeError, check_definition
+from mos.budget import periods
+from mos.budget.ledger import refused_text
+from mos.budget.models import Budget
 from mos.catalog.service import gross_margin, parse_products_csv
-from mos.core.money import to_decimal, to_minor
+from mos.core.money import format_minor, to_decimal, to_minor
 
 
 @pytest.mark.parametrize(
@@ -85,4 +89,35 @@ def test_guard_allows_ordinary_segments() -> None:
             "preferred_channels": ["instagram", "whatsapp"],
         },
         name="Young professionals in metros",
+    )
+
+
+@pytest.mark.parametrize(
+    ("minor", "currency", "text"),
+    [
+        (5_000_000, "INR", "₹50,000.00"),
+        (11_164_083, "INR", "₹1,11,640.83"),
+        (0, "INR", "₹0.00"),
+        (5, "INR", "₹0.05"),
+        (10_000_000, "USD", "$100,000.00"),
+        (1234, "KWD", "KWD 1.234"),
+        (150_000, "JPY", "¥150,000"),
+        (-250, "EUR", "-€2.50"),
+    ],
+)
+def test_format_minor(minor: int, currency: str, text: str) -> None:
+    assert format_minor(minor, currency) == text
+
+
+def test_a_budget_refusal_reads_in_plain_words() -> None:
+    b = Budget(name="Paid media", limit_minor=5_000_000, currency="INR")
+    window = periods.Window(date(2026, 11, 22), date(2027, 2, 21))
+    assert refused_text(b, window, 6_000_000, 2_750_000, more=False) == (
+        "the hard budget “Paid media” has ₹0.00 of ₹50,000.00 left for "
+        "22 Nov 2026 to 20 Feb 2027; this could spend ₹27,500.00"
+    )
+    one_day = periods.Window(date(2026, 12, 23), date(2026, 12, 24))
+    assert refused_text(b, one_day, 4_000_000, 2_000_000, more=True) == (
+        "the hard budget “Paid media” has ₹10,000.00 of ₹50,000.00 left for "
+        "23 Dec 2026; this could spend ₹20,000.00 more"
     )

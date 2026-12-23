@@ -39,14 +39,22 @@ export function rupeesToPaise(value: string): number | null {
   return minor !== null && minor >= 100 ? minor : null;
 }
 
-/** Why a typed amount was refused, in words; null when it is fine. */
+/**
+ * Why a typed amount was refused, in words; null when it is fine. "499,50" (a comma where
+ * the dot goes) says how to write it; "499.999" has too many decimals.
+ */
 export function amountProblem(value: string, what = "Give an amount of ₹1 or more."): string | null {
   if (rupeesToPaise(value) !== null) return null;
-  // A comma where the decimal dot goes ("499,50"): say how to write it.
   if (/^\s*\d+,\d{1,2}\s*$/.test(value)) {
     return `Write rupees with a dot before the paise, for example ${value.trim().replace(",", ".")}.`;
   }
+  if (/\.\d{3,}$/.test(value.replaceAll(",", "").trim())) return "Give rupees with at most 2 decimals (for example 499.50).";
   return what;
+}
+
+/** True when an instant is after now: a payment cannot have been made in the future. */
+export function isFuture(iso: string, now: Date = new Date()): boolean {
+  return new Date(iso).getTime() > now.getTime();
 }
 
 /**

@@ -1,5 +1,8 @@
 /** Plain words for "What customers say" (growth backlog G.8.1, G.8.3). */
 
+/** The longest word or phrase a theme keeps (``mos.voc.models.MAX_TERM``). */
+export const MAX_TERM = 40;
+
 export const PERIODS = [
   { days: 7, label: "Last 7 days" },
   { days: 30, label: "Last 30 days" },
@@ -10,6 +13,13 @@ export const SOURCES: Record<string, string> = {
   comment: "Comments",
   whatsapp: "WhatsApp",
   review: "Reviews",
+};
+
+/** One message's source, for a label on that message. */
+export const SOURCE_ONE: Record<string, string> = {
+  comment: "Comment",
+  whatsapp: "WhatsApp",
+  review: "Review",
 };
 
 /** The period asked for in the address, or 30 days. */

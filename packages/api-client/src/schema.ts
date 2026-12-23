@@ -2192,6 +2192,8 @@ export interface paths {
          * Attribution Report
          * @description First-party revenue in the window per channel and per our campaign under one model,
          *     with its window, coverage and limitations. Never adds platform-reported conversions.
+         *     With neither start nor end, the window is the 30 full days ending yesterday in the
+         *     brand's time zone, the same days ``/revenue`` and the Money page count.
          */
         get: operations["attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get"];
         put?: never;
@@ -2234,6 +2236,8 @@ export interface paths {
          * Platform Reported
          * @description Each platform's own count of the conversions it claims, per platform. There is no
          *     total: platforms count the same order by their own rules, so they are never added up.
+         *     With neither start nor end, the days are the 30 full days ending yesterday in the
+         *     brand's time zone, the same days ``/revenue`` and the Money page count.
          */
         get: operations["platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get"];
         put?: never;
@@ -36523,6 +36527,11 @@ export interface components {
             invalid: components["schemas"]["RowProblemOut"][];
             /** Invalid Count */
             invalid_count: number;
+            /**
+             * Repeated
+             * @description Rows naming a contact an earlier row of the same file named, merged into it. rows = created + updated + unchanged + repeated + invalid_count.
+             */
+            repeated: number;
             /** Rows */
             rows: number;
             /**

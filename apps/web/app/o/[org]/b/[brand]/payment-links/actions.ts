@@ -1,11 +1,12 @@
 "use server";
 
+import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { amountProblem, cleanReference, indiaTimeToIso, isPlacement, rupeesToPaise } from "@/lib/payment-links";
+import { amountProblem, cleanReference, indiaTimeToIso, isFuture, isPlacement, rupeesToPaise } from "@/lib/payment-links";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/payment-links`;
 
@@ -60,12 +61,14 @@ export async function archiveLink(org: string, brand: string, link: string, _pre
 
 /** A payment that came by this link: it then counts in Sales and on the Money page. */
 export async function recordPayment(org: string, brand: string, link: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const amountMinor = rupeesToPaise(text(form, "amount"));
+  const amount = text(form, "amount");
+  const amountMinor = rupeesToPaise(amount);
   if (amountMinor === null) {
-    return { error: amountProblem(text(form, "amount"), "Give the amount paid, ₹1 or more.") ?? "Give the amount paid, ₹1 or more." };
+    return { error: amountProblem(amount, "Give the amount paid, ₹1 or more.") ?? "Give the amount paid, ₹1 or more." };
   }
   const paidAt = indiaTimeToIso(text(form, "paid_at"));
   if (paidAt === null) return { error: "Give the date and time it was paid." };
+  if (isFuture(paidAt)) return { error: "The payment time can't be in the future." };
   const reference = cleanReference(text(form, "reference"));
   if (reference === null) return { error: "Give the bank's reference number (UTR): 6 to 40 letters and digits." };
   const client = await api(root(org, brand));
@@ -73,6 +76,10 @@ export async function recordPayment(org: string, brand: string, link: string, _p
     params: { path: { org_id: org, brand_id: brand, link_id: link } },
     body: { amount_minor: amountMinor, paid_at: paidAt, reference },
   });
+  // A clock a little ahead of ours: the API's own words name an order's field.
+  if (isProblem(result.error) && result.error.code === "invalid_time") {
+    return { error: "The payment time can't be in the future." };
+  }
   if (result.error) return problemState(result.error);
   revalidatePath(`${root(org, brand)}/${link}`);
   revalidatePath(root(org, brand));

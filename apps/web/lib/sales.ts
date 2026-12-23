@@ -74,6 +74,7 @@ export const modelOf = (value: string | string[] | undefined): AttributionModel 
 const SOURCES: Record<string, string> = {
   google_ads: "Google Ads",
   meta_ads: "Meta Ads",
+  whatsapp: "WhatsApp",
   untagged: "Visits without our tags",
 };
 
@@ -89,10 +90,19 @@ export function sourceLabel(key: string | null): string {
 export function coverageLine(a: Attribution): string {
   if (a.orders === 0) return "No orders in this period.";
   const pct = a.coverage_percent === null ? "" : ` (${count(Number(a.coverage_percent))}%)`;
-  return `${count(a.orders_with_touchpoints)} of ${count(a.orders)} orders${pct} have a visit we can trace.`;
+  return `${count(a.orders_with_touchpoints)} of ${count(a.orders)} ${a.orders === 1 ? "order" : "orders"}${pct} ${a.orders_with_touchpoints === 1 ? "has" : "have"} a visit we can trace.`;
 }
 
 /** "₹1,200.00 credited, from 3 orders". */
 export function creditLine(c: Credit): string {
   return `${formatMinor(c.credited_minor, c.currency)} credited, from ${count(c.orders)} ${c.orders === 1 ? "order" : "orders"}`;
+}
+
+/** An order's own reference as people know it: a payment link's order shows its link code
+ * and the payment's reference, not the stored "paylink:<code>:<reference>" key. */
+export function orderRef(externalId: string, source: string): string {
+  if (source !== "paylink") return externalId;
+  const [, code, ...rest] = externalId.split(":");
+  const reference = rest.join(":");
+  return code && reference ? `Link ${code}, payment ${reference}` : externalId;
 }

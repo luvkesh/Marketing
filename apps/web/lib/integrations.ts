@@ -65,6 +65,19 @@ export function platformLabel(platform: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/**
+ * A measurement source by name and platform: "Paid social (Simulated Meta Ads)". Sources
+ * made before 2026-12-22 were stored as "Paid social (simulated_meta_ads)"; the key is
+ * dropped from those so neither shows it.
+ */
+export function sourceName(source: { name: string; connector?: string | null }): string {
+  const { connector } = source;
+  if (!connector) return source.name;
+  const bare = source.name.endsWith(` (${connector})`) ? source.name.slice(0, -(connector.length + 3)) : source.name;
+  const platform = platformLabel(connector);
+  return bare === platform || bare.endsWith(`(${platform})`) ? bare : `${bare} (${platform})`;
+}
+
 /** What connecting a platform brings, in one short line for its connect tile. */
 const BRINGS: Record<string, string> = {
   instagram: "Your account's reach, read every few hours.",

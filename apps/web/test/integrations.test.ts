@@ -177,3 +177,15 @@ describe("connect tiles", () => {
     expect(signInPick("instagram")).toBe("account");
   });
 });
+
+describe("measurement source names", () => {
+  it("name the platform, never its key, also for sources stored with the key", async () => {
+    const { sourceName } = await import("@/lib/integrations");
+    expect(sourceName({ name: "Paid social (simulated_meta_ads)", connector: "simulated_meta_ads" })).toBe(
+      "Paid social (Simulated Meta Ads)",
+    );
+    expect(sourceName({ name: "Paid social", connector: "simulated_meta_ads" })).toBe("Paid social (Simulated Meta Ads)");
+    expect(sourceName({ name: "Demo page", connector: "simulated_social" })).toBe("Demo page (Simulated social)");
+    expect(sourceName({ name: "Uploads", connector: null })).toBe("Uploads");
+  });
+});

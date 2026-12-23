@@ -54,7 +54,7 @@ export default async function Audiences({
                 {a.source !== "manual" ? <Badge tone="warning">{a.source.replaceAll("_", " ")}</Badge> : null}
               </div>
               {a.description ? <p className="text-sm text-fg-muted wrap-anywhere">{a.description}</p> : null}
-              <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+              <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
                 {AUDIENCE_FIELDS.filter((f) => fieldValue(a.definition, f.key)).map((f) => (
                   <div key={f.key} className="contents">
                     <dt className="text-fg-muted">{f.label}</dt>

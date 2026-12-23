@@ -46,11 +46,21 @@ ENGAGEMENT_POINTS: Final = 30
 COUNTRY_POINTS: Final = 20
 GOOD_ENGAGEMENT: Final = Decimal(3)
 FAIR_ENGAGEMENT: Final = Decimal(1)
-_HANDLE: Final = re.compile(r"^[a-z0-9._-]{1,100}$")
+# Handles are at most 30 characters on both platforms (checked 2026-12-22): YouTube "is
+# between 3-30 characters" (https://support.google.com/youtube/answer/11585688); Instagram
+# usernames are at most 30 (its sign-up and Edit profile forms refuse longer ones; summary at
+# https://bitly.com/blog/instagram-character-limit/). TikTok, if added, allows 24. A longer
+# handle can never match an account, so it is refused rather than looked up.
+MAX_HANDLE: Final = 30
+_HANDLE: Final = re.compile(rf"^[a-z0-9._-]{{1,{MAX_HANDLE}}}$")
 # Plain words for the person; the platform detail (Business Discovery, Creator Marketplace
 # review, YouTube Data API key) is in docs/integrations and the connector README.
 LIVE_NEEDS: Final = (
     "To search for real creators, connect the brand's Instagram business account (or add"
+    ' YouTube) under Connected accounts. Until then, tick "Use test data" to try it out.'
+)
+LIVE_READ_NEEDS: Final = (
+    "To read a real creator's counts, connect the brand's Instagram business account (or add"
     ' YouTube) under Connected accounts. Until then, tick "Use test data" to try it out.'
 )
 Platform = Literal["instagram", "youtube"]
@@ -58,7 +68,8 @@ Platform = Literal["instagram", "youtube"]
 
 class AddIn(BaseModel):
     platform: Platform
-    handle: str = Field(min_length=1, max_length=101)
+    # "@" and spaces around the handle are allowed; clean_handle checks the handle itself.
+    handle: str = Field(min_length=1, max_length=MAX_HANDLE + 10)
     topics: list[str] = Field(default_factory=list, max_length=MAX_TOPICS)
     found_by: Literal["person", "tagged"] = "person"
     realm: Literal["live", "demo"] = "live"
@@ -81,7 +92,9 @@ def clean_handle(raw: str) -> str:
     handle = raw.strip().removeprefix("@").lower()
     if not _HANDLE.match(handle):
         raise ProblemError(
-            422, "invalid_handle", "a handle is letters, digits, dots, dashes and underscores"
+            422,
+            "invalid_handle",
+            f"a handle is at most {MAX_HANDLE} letters, digits, dots, dashes and underscores",
         )
     return handle
 
@@ -176,10 +189,11 @@ def _apply(row: Creator, reading: CreatorReading, markets: list[str]) -> None:
     row.fit_detail = detail | ({"engagement_reason": reason} if reason else {})
 
 
-def _reader(realm: str) -> Any:
+def _reader(realm: str, needs: str = LIVE_READ_NEEDS) -> Any:
+    """The realm's reader; ``needs`` says what a live brand must connect for this step."""
     reader = creator_reader(realm)
     if reader is None:
-        raise ProblemError(422, "no_read_connector", LIVE_NEEDS)
+        raise ProblemError(422, "no_read_connector", needs)
     return reader
 
 
@@ -272,7 +286,7 @@ async def search(
     keywords = clean_topics(body.keywords)
     if not keywords:
         raise ProblemError(422, "validation_failed", "give at least one keyword")
-    reader = _reader(body.realm)
+    reader = _reader(body.realm, LIVE_NEEDS)
     markets = await _markets(session, brand_id)
     found: list[Creator] = []
     for reading in await reader.search(body.platform, tuple(keywords), body.limit):

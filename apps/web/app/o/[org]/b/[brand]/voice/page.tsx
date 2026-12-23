@@ -9,7 +9,7 @@ import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
-import { PERIODS, SOURCES, periodDays, sourcesLine } from "@/lib/voice";
+import { MAX_TERM, PERIODS, SOURCE_ONE, periodDays, sourcesLine } from "@/lib/voice";
 import { can, rightsIn } from "@/lib/roles";
 
 import { addTheme, archiveTheme } from "./actions";
@@ -83,7 +83,7 @@ export default async function Voice({
               <Link
                 key={p.days}
                 aria-current={p.days === days ? "page" : undefined}
-                href={`${base}?${new URLSearchParams({ days: String(p.days), ...(realm === "demo" ? { realm } : {}) })}`}
+                href={`${base}?${new URLSearchParams({ days: String(p.days), ...(realm === "demo" ? { realm } : {}), ...(open ? { theme: open.key } : {}) })}`}
               >
                 {p.label}
               </Link>
@@ -167,7 +167,7 @@ export default async function Voice({
                 {messages.map((m) => (
                   <li key={m.id} className="rounded-md border border-border p-2 text-[13px]">
                     <div className="flex flex-wrap gap-2 text-fg-muted">
-                      <span>{SOURCES[m.source]}</span>
+                      <span>{SOURCE_ONE[m.source] ?? m.source}</span>
                       <span>{when(m.at)}</span>
                     </div>
                     <p>{m.text}</p>
@@ -185,7 +185,7 @@ export default async function Voice({
               <Field id="theme-name" label="Name">
                 <Input id="theme-name" name="name" maxLength={60} required />
               </Field>
-              <Field id="theme-terms" label="Words or phrases" hint="Separate them with commas. A message counts when one appears as whole words.">
+              <Field id="theme-terms" label="Words or phrases" hint={`Separate them with commas, each at most ${MAX_TERM} characters. A message counts when one appears as whole words.`}>
                 <Textarea id="theme-terms" name="terms" rows={2} required />
               </Field>
             </ActionForm>

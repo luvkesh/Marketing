@@ -18,16 +18,20 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { defaultCurrency } from "@/lib/preferences-server";
 import {
-  CHANNEL_PATTERN,
+  channelOptions,
+  demoCountedMinor,
+  demoLine,
   leftLine,
   periodLabel,
   PERIODS,
   scopeLabel,
   usedLine,
   usedPercent,
+  timeZoneOptions,
   windowLabel,
 } from "@/lib/budgets";
 import { isOpen } from "@/lib/campaigns";
+import { zoneName } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
 import { createBudget } from "./actions";
@@ -68,6 +72,28 @@ export default async function Budgets({
     defaultCurrency(client, org),
     brandTimeZone(org, brand),
   ]);
+  const accounts = await client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
+      params: { path: { org_id: org, brand_id: brand } },
+    })
+    .then((r) => r.data ?? []);
+  // How much of each budget's count comes from simulated ad accounts, to badge it.
+  const demoSpend = accounts.some((a) => a.data_realm === "demo")
+    ? new Map(
+        await Promise.all(
+          budgets.map(async (b) => {
+            const lines = b.current
+              ? ((
+                  await client.GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/spend", {
+                    params: { path: { org_id: org, budget_id: b.id }, query: { window_start: b.current.start } },
+                  })
+                ).data ?? [])
+              : [];
+            return [b.id, demoCountedMinor(lines, accounts)] as const;
+          }),
+        ),
+      )
+    : new Map<string, number>();
   const rights = rightsIn(me, org);
   const canCreate = can(rights, "budget.manage");
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
@@ -113,7 +139,7 @@ export default async function Budgets({
                   </div>
                   <p className="text-[13px] text-fg-muted">
                     {scopeLabel(b, brandName, campaignName)}. {periodLabel(b)},{" "}
-                    {b.time_zone}.
+                    {zoneName(b.time_zone)}.
                   </p>
                   {b.current ? (
                     <div className="flex flex-col gap-1 text-sm">
@@ -128,6 +154,12 @@ export default async function Budgets({
                         {usedLine(b.current, b.currency)}.{" "}
                         {leftLine(b.current, b.currency)}.
                       </span>
+                      {(demoSpend.get(b.id) ?? 0) > 0 ? (
+                        <span className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
+                          <Badge tone="warning">Demo data</Badge>
+                          {demoLine(demoSpend.get(b.id) ?? 0, b.currency)}
+                        </span>
+                      ) : null}
 <BudgetPace budget={b} />
                     </div>
                   ) : (
@@ -205,15 +237,17 @@ export default async function Budgets({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field
                     id="channel"
-                    label="Channel (optional)"
-                    hint="Only one channel's spending, for example meta_ads or google_ads. Leave empty for all."
+                    label="Ad platform (optional)"
+                    hint="Only one ad platform's spending. Leave it on all for every channel."
                   >
-                    <Input
-                      id="channel"
-                      name="channel"
-                      pattern={CHANNEL_PATTERN}
-                      maxLength={40}
-                    />
+                    <Select id="channel" name="channel" defaultValue="">
+                      <option value="">All channels</option>
+                      {channelOptions(accounts.map((a) => a.channel)).map((c) => (
+                        <option key={c.value} value={c.value}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </Select>
                   </Field>
                   <Field
                     id="campaign_id"
@@ -234,13 +268,13 @@ export default async function Budgets({
                     label="Time zone"
                     hint="Days, weeks and months start at midnight here."
                   >
-                    <Input
-                      id="time_zone"
-                      name="time_zone"
-                      defaultValue={zone}
-                      maxLength={64}
-                      required
-                    />
+                    <Select id="time_zone" name="time_zone" defaultValue={zone} required>
+                      {timeZoneOptions(zone).map((z) => (
+                        <option key={z.value} value={z.value}>
+                          {z.label}
+                        </option>
+                      ))}
+                    </Select>
                   </Field>
                   <Field id="currency" label="Currency">
                     <CurrencyPicker id="currency" name="currency" defaultValue={currency} />

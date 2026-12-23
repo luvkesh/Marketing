@@ -368,6 +368,7 @@ export function ActionForm({
         </>
       ) : (
         <>
+          {children}
           {restored?.note && !state.error && !state.ok ? (
             <div data-restored-note>
               <InlineAlert tone="info" title={restored.note} />
@@ -415,7 +416,6 @@ export function ActionForm({
             </InlineAlert>
           ) : null}
           {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
-          {children}
           {(() => {
             const button = (
               <Button type="submit" variant={variant} size={size} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>

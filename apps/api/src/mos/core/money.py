@@ -226,3 +226,34 @@ def to_minor(amount: str | Decimal, currency: str) -> int:
 
 def to_decimal(minor: int, currency: str) -> Decimal:
     return Decimal(minor).scaleb(-exponent(currency))
+
+
+# The signs people read for the currencies the product serves; any other shows its code.
+_SYMBOLS = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}
+# Currencies whose countries count in lakhs and crores (1,00,000), as the web's money.ts.
+_LAKH_GROUPING = frozenset({"INR", "NPR", "BDT", "PKR"})
+
+
+def _grouped(whole: str, lakh: bool) -> str:
+    if len(whole) <= 3:
+        return whole
+    head, tail = whole[:-3], whole[-3:]
+    size = 2 if lakh else 3
+    parts: list[str] = []
+    while head:
+        parts.insert(0, head[-size:])
+        head = head[:-size]
+    return ",".join([*parts, tail])
+
+
+def format_minor(minor: int, currency: str) -> str:
+    """129950 INR -> "₹1,299.50", 10000000 USD -> "$100,000.00": an amount as people read
+    it in a message, grouped the currency's way (mirrors the web's ``formatMinor``)."""
+    code = currency.upper()
+    digits = exponent(code)
+    raw = str(abs(minor)).rjust(digits + 1, "0")
+    whole, fraction = (raw[:-digits], raw[-digits:]) if digits else (raw, "")
+    text = _grouped(whole, code in _LAKH_GROUPING) + (f".{fraction}" if fraction else "")
+    sign = "-" if minor < 0 else ""
+    symbol = _SYMBOLS.get(code)
+    return f"{sign}{symbol}{text}" if symbol else f"{sign}{code} {text}"

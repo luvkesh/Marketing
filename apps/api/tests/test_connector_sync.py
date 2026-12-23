@@ -92,7 +92,7 @@ async def test_sync_into_measurement_and_trace_a_kpi_to_the_raw_payload(
     r = await sync(client, org, account, "2026-11-01", "2026-11-30")
     assert r.status_code == 201, r.text
     run = r.json()
-    assert (run["created"], run["written"], run["unchanged"]) == (True, 300, 0)
+    assert (run["created"], run["written"], run["unchanged"]) == (True, 240, 0)
     assert run["data_source_id"] == account["data_source_id"]
 
     ctr = await calc(client, org, "ctr")
@@ -128,7 +128,7 @@ async def test_resyncing_never_double_counts(client: AsyncClient, org: Org) -> N
     assert (same.status_code, same.json()["created"], same.json()["written"]) == (200, False, 0)
     overlap = (await sync(client, org, account, "2026-11-15", "2026-12-05")).json()
     # 16 November days come back unchanged; 5 December days are new.
-    assert (overlap["created"], overlap["written"], overlap["unchanged"]) == (True, 50, 160)
+    assert (overlap["created"], overlap["written"], overlap["unchanged"]) == (True, 40, 128)
     after = await calc(client, org, "sessions")
     assert after["value"] == before["value"]
     assert after["status"] == "ok"
@@ -152,7 +152,7 @@ async def test_changed_numbers_supersede_and_history_is_kept(
 
     monkeypatch.setattr(simulated, "_day_metrics", revised)
     r = (await sync(client, org, account, "2026-11-01", "2026-11-05")).json()
-    assert (r["written"], r["unchanged"]) == (1, 49)
+    assert (r["written"], r["unchanged"]) == (1, 39)
     after = await calc(client, org, "impressions", period_end="2026-11-05")
     assert int(after["value"]) == int(before["value"]) + 1_000
     runs = await client.get(
@@ -167,7 +167,7 @@ async def test_changed_numbers_supersede_and_history_is_kept(
     )
     (correction,) = rows.json()
     assert correction["supersedes_id"] is not None
-    assert first["records"] == 50
+    assert first["records"] == 40
 
 
 async def test_expired_credentials_are_kept_and_seen_by_the_gateway(

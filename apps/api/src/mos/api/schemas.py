@@ -12,6 +12,12 @@ from pydantic import (
     model_validator,
 )
 
+from mos.core.money import CurrencyCode
+from mos.core.names import visible_name
+from mos.core.places import known_country
+
+CountryCode = Annotated[str, Field(pattern=r"^[A-Z]{2}$"), AfterValidator(known_country)]
+
 RoleName = Literal["owner", "admin", "marketer", "approver", "analyst", "viewer"]
 # A member's role: a built-in one, or "custom" with the organization's own role (9.1.2).
 MemberRoleName = Literal["owner", "admin", "marketer", "approver", "analyst", "viewer", "custom"]
@@ -28,7 +34,11 @@ def _known_zone(value: str) -> str:
 
 
 # A name of only spaces passes min_length and shows as a blank in every list.
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Name = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=200),
+    AfterValidator(visible_name),
+]
 TimeZone = Annotated[str, Field(min_length=1, max_length=64), AfterValidator(_known_zone)]
 Language = Annotated[
     str, Field(min_length=2, max_length=16, pattern=r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
@@ -53,16 +63,16 @@ class OrganizationOut(OrmModel):
 class OrganizationCreate(BaseModel):
     name: Name
     brand_name: Name
-    default_currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
-    country: str = Field(default="IN", pattern=r"^[A-Z]{2}$")
+    default_currency: CurrencyCode = "INR"
+    country: CountryCode = "IN"
     timezone: TimeZone = "Asia/Kolkata"
 
 
 class OrganizationUpdate(BaseModel):
     name: Name | None = None
     legal_name: str | None = Field(default=None, max_length=300)
-    default_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
-    country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
+    default_currency: CurrencyCode | None = None
+    country: CountryCode | None = None
 
     @model_validator(mode="after")
     def _required_stay_set(self) -> "OrganizationUpdate":

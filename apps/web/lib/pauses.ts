@@ -65,13 +65,15 @@ export function forBrand(pauses: readonly Pause[], brandId: string): Pause[] {
 }
 
 /** The status on every page: whether the AI can act in this brand. */
-export function pauseStatus(view: Pauses, brandId: string): { tone: Tone; label: string } {
+export function pauseStatus(view: Pauses | null, brandId: string): { tone: Tone; label: string } {
   const { tone, key, n } = pauseState(view, brandId);
   return { tone, label: translator(DEFAULT_LOCALE)(key, { n }) };
 }
 
 /** The same status as a message key, for the top bar in the person's language. */
-export function pauseState(view: Pauses, brandId: string): { tone: Tone; key: PauseKey; n: number } {
+export function pauseState(view: Pauses | null, brandId: string): { tone: Tone; key: PauseKey; n: number } {
+  // The pauses could not be read: say so, never "AI is on" (missing is not zero).
+  if (!view) return { tone: "warning", key: "pause.unknown", n: 0 };
   const covering = forBrand(view.pauses, brandId);
   const n = covering.length;
   if (view.global_pause) return { tone: "danger", key: "pause.platform", n };

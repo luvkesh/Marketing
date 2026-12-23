@@ -164,14 +164,21 @@ async def test_problems_block_the_task_with_a_reason(test_db: DbHandles, org: Or
     outcome = await run(test_db, org, invalid, services(Scripted(done("{}"), done("{}"))))
     assert outcome.task_state == "blocked"
     task = await load(test_db, org, invalid)
-    assert task.state_reason == "Escalated to human.analyst (invalid_output)."
+    assert task.state_reason == (
+        "Its answer was not in a form the app can use, so it needs an analyst on your team."
+    )
+    assert outcome.execution is not None
+    assert (outcome.execution.reason, outcome.execution.escalated_to) == (
+        "invalid_output",
+        "human.analyst",
+    )
     assert task.held_from == "in_progress"
 
     rejected = await new_task(test_db, org)
     outcome = await run(
         test_db, org, rejected, services(Scripted(ProviderRejectedError("bad request")))
     )
-    assert (await load(test_db, org, rejected)).state_reason == agent_tasks.REJECTED
+    assert (await load(test_db, org, rejected)).state_reason == agent_tasks.PROVIDER_REFUSED
 
     limited = await new_task(test_db, org)
     async with tenant_session(org.ctx(), test_db.app_maker) as session:
@@ -195,7 +202,7 @@ async def test_an_unavailable_model_retries_until_the_final_attempt(
     assert not last.retry
     assert last.task_state == "blocked"
     task = await load(test_db, org, task_id)
-    assert task.state_reason == agent_tasks.UNAVAILABLE
+    assert task.state_reason == agent_tasks.MODEL_DOWN
     assert [e.reason for e in await executions(test_db, org, task_id)] == [
         "unavailable",
         "unavailable",
@@ -240,7 +247,7 @@ async def test_held_and_mismatched_tasks_do_not_run(test_db: DbHandles, org: Org
     outcome = await run(test_db, org, mismatched, services(Scripted()))
     assert outcome == TaskRun("blocked")
     reason = (await load(test_db, org, mismatched)).state_reason
-    assert reason == "d10.data_analyst@1 takes data_analyst.request@1."
+    assert reason == agent_tasks.AGENT_CANNOT_START
 
     with pytest.raises(ValueError, match="needs its contract"):
         async with tenant_session(ctx, test_db.app_maker) as session:
@@ -333,3 +340,27 @@ async def test_the_workflow_leaves_a_held_task_alone(
         )
     assert report == AgentTaskReport(task_state="cancelled", task_id=task_id)
     assert await executions(test_db, org, task_id) == []
+
+
+@pytest.mark.integration
+async def test_a_task_that_cannot_start_says_so_in_plain_words(
+    test_db: DbHandles, org: Org
+) -> None:
+    """Bug t4-1: people read "Unknown agent x.y", "<ref> takes <contract>" and raw errors."""
+    for change, expected in (
+        ({"agent_key": "d99.gone"}, agent_tasks.AGENT_GONE),
+        ({"input_contract": "SomethingElse"}, agent_tasks.AGENT_CANNOT_START),
+        ({"agent_key": None}, agent_tasks.NOT_SET_UP),
+    ):
+        task_id = await new_task(test_db, org, state="in_progress")
+        async with tenant_session(system(org), test_db.app_maker) as session:
+            task = await session.get(Task, task_id)
+            assert task is not None
+            for key, value in change.items():
+                setattr(task, key, value)
+        outcome = await run(test_db, org, task_id, services(Scripted()))
+        assert outcome.task_state == "blocked"
+        reason = (await load(test_db, org, task_id)).state_reason
+        assert reason == expected
+        assert "d99" not in reason
+        assert "_" not in reason

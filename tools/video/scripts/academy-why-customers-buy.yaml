@@ -114,12 +114,27 @@ chapters:
             accent: { en: people they know, hi: जान-पहचान वालों }
             source: "Nielsen, 2021 Trust in Advertising study"
             line: 0
+            bars:
+              - { label: { en: "Trust a friend's word", hi: अपनों की बात पर भरोसा }, value: 88, text: { en: "88%", hi: "88%" }, best: true, line: 0 }
+              - { label: { en: The rest, hi: बाक़ी लोग }, value: 12, text: { en: "12%", hi: "12%" }, line: 0 }
         say:
           - en: And whom do buyers believe? Nielsen asked more than forty thousand people. Eighty-eight percent trust recommendations from people they know, more than any other channel.
             hi: और ख़रीदार भरोसा किस पर करते हैं? Nielsen ने चालीस हज़ार से ज़्यादा लोगों से पूछा। अट्ठासी प्रतिशत लोग जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं, किसी भी और चैनल से ज़्यादा।
             speak: { en: "And whom do buyers believe? [Nielsen](/nˈilsən/) asked more than forty thousand people. Eighty-eight percent trust recommendations from people they know, more than any other channel.", hi: "और ख़रीदार भरोसा किस पर करते हैं? नील्सन ने चालीस हज़ार से ज़्यादा लोगों से पूछा। अट्ठासी प्रतिशत लोग जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं, किसी भी और चैनल से ज़्यादा।" }
-          - en: So the best clues are not in your ads. They are in what customers say to each other, and to you.
-            hi: यानी सबसे अच्छे सुराग़ आपके विज्ञापनों में नहीं हैं। वे उन बातों में हैं जो ग्राहक एक-दूसरे से, और आपसे कहते हैं।
+      - id: best-clues
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Where the best clues are", hi: "सबसे अच्छे सुराग़ कहाँ हैं" }
+            lines:
+              - { text: { en: "Not in your ads.", hi: "आपके विज्ञापनों में नहीं।" }, line: 0 }
+              - { text: { en: "In what customers say.", hi: "ग्राहकों की कही बातों में।" }, accent: { en: customers say, hi: कही बातों }, line: 1 }
+        say:
+          - en: So the best clues are not in your ads.
+            hi: यानी सबसे अच्छे सुराग़ आपके विज्ञापनों में नहीं हैं।
+          - en: They are in what customers say to each other, and to you.
+            hi: वे उन बातों में हैं जो ग्राहक एक-दूसरे से, और आपसे कहते हैं।
 
   - id: direct
     title: { en: "Ask the researcher", hi: "रिसर्चर से पूछिए" }

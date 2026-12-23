@@ -44,6 +44,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "OpenAI's two crawlers", hi: "OpenAI के दो क्रॉलर" }
             left:
               label: { en: GPTBot, hi: GPTBot }

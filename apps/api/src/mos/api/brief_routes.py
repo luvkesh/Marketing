@@ -3,6 +3,7 @@ need ``creative.write``; moving a version is checked by the service
 (``mos.creative.briefs.MOVES``): deciding needs ``content.approve`` and a person who did not
 write or submit the version."""
 
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -14,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext, tenant_session
-from mos.creative import auto_posts, own_work, photo_posts
+from mos.creative import auto_posts, own_work, photo_posts, qa
 from mos.creative import briefs as svc
 from mos.creative.models import (
     MAX_BRIEF_CLAIMS,
@@ -129,6 +130,11 @@ class BriefOut(BaseModel):
         description="Waiting, yours, and nobody else who can see the brand may approve"
         " content: approve it yourself with self_approve (ADR-030). Checked in code.",
     )
+    checks_passed: bool = Field(
+        default=False,
+        description="Waiting for a decision and its newest QA checks and AI reviews passed,"
+        " so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+    )
 
 
 def _out(brief: ContentBrief, claims: dict[UUID, ApprovedClaim]) -> BriefOut:
@@ -141,7 +147,7 @@ def _out(brief: ContentBrief, claims: dict[UUID, ApprovedClaim]) -> BriefOut:
     )
 
 
-_SHOWN = {"claims", "self_approved", "you_may_self_approve"}
+_SHOWN = {"claims", "self_approved", "you_may_self_approve", "checks_passed"}
 
 
 async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool:
@@ -150,7 +156,7 @@ async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool
     )
 
 
-def _own(out: BriefOut, ctx: OrgContext, alone: bool) -> BriefOut:
+def _own(out: BriefOut, ctx: OrgContext, alone: bool, passed: bool = False) -> BriefOut:
     """Whether it was self-approved, and whether the caller may self-approve it (ADR-030)."""
     people = (out.created_by_id, out.submitted_by_id)
     return out.model_copy(
@@ -159,8 +165,18 @@ def _own(out: BriefOut, ctx: OrgContext, alone: bool) -> BriefOut:
             "you_may_self_approve": own_work.may_self_approve(
                 ctx, alone=alone, status=out.status, waiting="in_review", people=people
             ),
+            "checks_passed": out.status == "in_review" and passed,
         }
     )
+
+
+async def _passed(session: AsyncSession, rows: Sequence[Any]) -> set[UUID]:
+    """The waiting versions whose newest QA reviews passed, so a person may decide them."""
+    return {
+        r.id
+        for r in rows
+        if r.status == "in_review" and await qa.passed(session, "content_brief", r.id)
+    }
 
 
 @router.get("/briefs", response_model=list[BriefOut])
@@ -178,7 +194,8 @@ async def list_briefs(
         )
         claims = await svc.claims_of(session, rows)
         alone = await _alone(session, s.ctx, s.brand_id)
-        return [_own(_out(b, claims), s.ctx, alone) for b in rows]
+        passed = await _passed(session, rows)
+        return [_own(_out(b, claims), s.ctx, alone, b.id in passed) for b in rows]
 
 
 @router.post("/briefs", response_model=BriefOut, status_code=201)
@@ -203,7 +220,8 @@ async def get_brief(brief_id: UUID, s: Read, maker: Maker) -> BriefOut:
     async with tenant_session(s.ctx, maker) as session:
         brief = await svc.get(session, s.brand_id, brief_id)
         alone = await _alone(session, s.ctx, s.brand_id)
-        return _own(_out(brief, await svc.claims_of(session, [brief])), s.ctx, alone)
+        passed = brief.id in await _passed(session, [brief])
+        return _own(_out(brief, await svc.claims_of(session, [brief])), s.ctx, alone, passed)
 
 
 @router.patch("/briefs/{brief_id}", response_model=BriefOut)

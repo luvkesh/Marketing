@@ -186,17 +186,19 @@ export function CommandPalette({
       <button
         type="button"
         onClick={open}
-        className="flex h-9 w-full items-center gap-2 rounded-full border border-transparent bg-fg/[0.06] px-3.5 text-sm text-fg-muted transition-[color,border-color] duration-150 ease-soft hover:border-fg-muted/40 hover:text-fg"
+        aria-label={label}
+        className="flex h-9 w-full items-center gap-2 rounded-full border border-transparent bg-fg/[0.06] px-3.5 text-sm max-sm:size-10 max-sm:justify-center max-sm:px-0 text-fg-muted transition-[color,border-color] duration-150 ease-soft hover:border-fg-muted/40 hover:text-fg"
       >
         <Search aria-hidden="true" className="size-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+        {/* A phone's bar has room for the magnifier only; the button keeps its name. */}
+        <span className="min-w-0 flex-1 truncate text-left max-sm:hidden">{label}</span>
         {/* Phones have no keyboard shortcut, and the top bar has no room for one. */}
-        <Kbd className="hidden sm:inline-flex">{shortcut}</Kbd>
+        <Kbd className="hidden sm:inline-flex pointer-coarse:hidden!">{shortcut}</Kbd>
       </button>
       <dialog
         ref={dialog}
         aria-label={labels.dialog}
-        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden mos-liquid rounded-[22px] p-0 text-fg shadow-lg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
+        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden mos-liquid rounded-[22px] p-0 text-fg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}

@@ -232,11 +232,13 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
             you.
           </p>
         </Disclosure>
-        <ul className="flex flex-col gap-1 text-[13px]">
-          {site.zones.map((z) => (
+        {(() => {
+          // The brand's own areas are listed in full; the built-in ones (about 30) wait behind a
+          // disclosure so a phone does not scroll past them to reach the form.
+          const zoneRow = (z: (typeof site.zones)[number]) => (
             <li key={`${z.source}-${z.kind}-${z.pattern}`} className="flex flex-wrap items-center gap-2" data-testid="zone">
-              <span className="font-medium">{zoneText(z)}</span>
-              <span className="text-fg-muted">{z.reason}</span>
+              <span className="min-w-0 font-medium wrap-anywhere">{zoneText(z)}</span>
+              <span className="min-w-0 text-fg-muted">{z.reason}</span>
               {z.id && canGovern ? (
                 <ActionForm
                   action={removeZone.bind(null, org, brand, siteId, z.id)}
@@ -246,8 +248,23 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                 />
               ) : null}
             </li>
-          ))}
-        </ul>
+          );
+          const own = site.zones.filter((z) => z.source === "brand");
+          const fixed = site.zones.filter((z) => z.source !== "brand");
+          return (
+            <>
+              {own.length > 0 ? <ul className="flex flex-col gap-1 text-[13px]">{own.map(zoneRow)}</ul> : null}
+              {fixed.length > 0 ? (
+                <Disclosure
+                  label={`Show the ${fixed.length} ${fixed.length === 1 ? "area" : "areas"} that are always protected`}
+                  openLabel="Hide the areas that are always protected"
+                >
+                  <ul className="flex flex-col gap-1 text-[13px]">{fixed.map(zoneRow)}</ul>
+                </Disclosure>
+              ) : null}
+            </>
+          );
+        })()}
         {canGovern ? (
           <ActionForm
             action={addZone.bind(null, org, brand, siteId)}

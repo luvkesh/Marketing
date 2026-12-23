@@ -1,34 +1,18 @@
 "use client";
 
-import { Button, InlineAlert } from "@mos/ui";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
 
-import { DocumentTitle } from "@/components/document-title";
-import { notFoundLinks } from "@/lib/not-found";
+import { ErrorScreen } from "@/components/error-screen";
 
 /**
- * A page of this brand that failed. Shown inside the brand's frame, so the menu, search and
- * pause status stay, with Retry and a way back to Home.
+ * A failure inside one brand page keeps the brand's menu (the layout above this boundary), so
+ * the person can go elsewhere; the page itself shows what failed and a Try again.
  */
-export default function BrandError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  const home = notFoundLinks(usePathname(), [])?.home ?? "/o";
+export default function BrandError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  const { org, brand } = useParams<{ org: string; brand: string }>();
   return (
-    <div className="mx-auto w-full max-w-xl">
-      <DocumentTitle title="Something went wrong" />
-      <h1 className="mb-4 text-2xl font-semibold tracking-tight">Something went wrong</h1>
-      <InlineAlert tone="danger" title="This page could not be shown just now">
-        <p>Try again in a moment. If it keeps happening, tell support what you were doing.</p>
-        {error.digest ? <p className="mt-1 text-[12px]">Reference for support: {error.digest}</p> : null}
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={reset}>
-            Try again
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href={home}>Go to Home</Link>
-          </Button>
-        </div>
-      </InlineAlert>
+    <div className="flex justify-center py-10">
+      <ErrorScreen error={error} retry={retry} home={`/o/${org}/b/${brand}/home`} />
     </div>
   );
 }

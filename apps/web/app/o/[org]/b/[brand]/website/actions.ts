@@ -1,13 +1,12 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 import { FIELDS, plainZone } from "@/lib/sites";
 import { pagesFrom, sentence } from "@/lib/vitals";
 
@@ -111,13 +110,17 @@ export async function changeStep(
   site: string,
   change: string,
   step: Step,
+  pageKey: string,
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
   const here = `${root(org, brand)}/${site}/changes/${change}`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand, site_id: site, change_id: change };
-  const key = { idempotency_key: `site-${step}-${randomUUID()}` };
+  // Made when the page was shown, so pressing again asks once (Send for review needs none).
+  const made = keyFor(`site-${step}`, pageKey);
+  if (!made && step !== "submit") return STALE_PAGE;
+  const key = { idempotency_key: made ?? "" };
   const result =
     step === "submit"
       ? await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/submit", {
@@ -132,10 +135,11 @@ export async function changeStep(
             params: { path },
             body: key,
           });
-  if (result.error) return problemState(plainZone(result.error));
+  if (result.error) return sentProblem(result.error, (e) => problemState(plainZone(e)));
   revalidatePath(here);
   revalidatePath(`${root(org, brand)}/${site}`);
   if (step === "rollback" && result.data) redirect(`${root(org, brand)}/${site}/changes/${result.data.id}`);
+  if (step === "publish" && replayed(result)) return { ok: ALREADY_SENT };
   return { ok: DONE[step] };
 }
 
@@ -183,15 +187,19 @@ export async function connectVitals(
   org: string,
   brand: string,
   site: string,
+  pageKey: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
+  // Made when the page was shown, so pressing again connects once.
+  const key = keyFor("vitals", pageKey);
+  if (!key) return STALE_PAGE;
   const client = await api(`${root(org, brand)}/${site}`);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals", {
     params: { path: { org_id: org, brand_id: brand, site_id: site } },
-    body: { platform: text(form, "platform"), idempotency_key: `vitals-${randomUUID()}` },
+    body: { platform: text(form, "platform"), idempotency_key: key },
   });
-  if (result.error) return vitalsProblem(result.error);
+  if (result.error) return sentProblem(result.error, vitalsProblem);
   revalidatePath(`${root(org, brand)}/${site}`);
   return { ok: "Connected. Field numbers are read once a day." };
 }

@@ -29,10 +29,24 @@ export function amountLine(link: Pick<PaymentLink, "amount_minor" | "currency">)
   return link.amount_minor === null ? "Any amount (the payer types it)" : formatMinor(link.amount_minor, link.currency);
 }
 
-/** Rupees as typed ("499", "499.50") to paise; null when it is not an amount of ₹1 or more. */
+/**
+ * Rupees as typed ("499", "499.50", "1,00,000") to paise; null when it is not an amount of ₹1
+ * or more. Commas are only digit grouping (the shared money parser checks it): "499,50" is a
+ * typo for 499.50 or 49,950, so it is refused, never read as either.
+ */
 export function rupeesToPaise(value: string): number | null {
-  const minor = toMinor(value.replaceAll(",", "").trim(), "INR");
+  const minor = toMinor(value.trim(), "INR");
   return minor !== null && minor >= 100 ? minor : null;
+}
+
+/** Why a typed amount was refused, in words; null when it is fine. */
+export function amountProblem(value: string, what = "Give an amount of ₹1 or more."): string | null {
+  if (rupeesToPaise(value) !== null) return null;
+  // A comma where the decimal dot goes ("499,50"): say how to write it.
+  if (/^\s*\d+,\d{1,2}\s*$/.test(value)) {
+    return `Write rupees with a dot before the paise, for example ${value.trim().replace(",", ".")}.`;
+  }
+  return what;
 }
 
 /**

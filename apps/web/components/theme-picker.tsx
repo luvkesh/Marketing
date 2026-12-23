@@ -28,7 +28,7 @@ export function ThemePicker({ initial, labels }: { initial: Theme; labels: Theme
   const theme = useTheme(initial);
   return (
     <div className="flex flex-col items-start gap-3">
-      <div role="radiogroup" aria-label={labels.label} className="inline-flex gap-1 rounded-lg border border-border bg-surface-muted p-1">
+      <div role="radiogroup" aria-label={labels.label} className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border bg-surface-muted p-1">
         {THEMES.map((option) => {
           const Icon = THEME_ICONS[option];
           const chosen = option === theme;
@@ -40,7 +40,7 @@ export function ThemePicker({ initial, labels }: { initial: Theme; labels: Theme
               aria-checked={chosen}
               onClick={() => setTheme(option)}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors duration-150 ease-soft",
+                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm max-[360px]:px-2 transition-colors duration-150 ease-soft",
                 chosen ? "bg-surface-raised font-medium text-fg shadow-xs" : "text-fg-muted hover:text-fg",
               )}
             >

@@ -85,7 +85,7 @@ export default async function CampaignCreator({
             : "Plan a whole run of posts at once: every Friday for 8 weeks, a post before every match, or a mystery build-up to a new product followed by explainers."
         }
         actions={
-          <Link href={`${base}/campaigns`} className="text-sm font-medium text-accent-strong hover:underline">
+          <Link href={`${base}/campaigns`} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-sm font-medium text-accent-strong hover:underline">
             Back to Campaigns
           </Link>
         }

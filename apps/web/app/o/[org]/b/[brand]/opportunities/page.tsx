@@ -279,8 +279,8 @@ function Choices({
       <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
         {children.map((c) => (
           <label key={c.id} className="flex items-start gap-2 text-[13px]">
-            <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5" />
-            <span>{c.label}</span>
+            <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5 shrink-0" />
+            <span className="min-w-0 wrap-anywhere">{c.label}</span>
           </label>
         ))}
       </div>

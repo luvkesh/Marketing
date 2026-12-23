@@ -58,7 +58,8 @@ export interface FlowChannel {
   real: Plan | null;
   practice: Plan;
   words: Words;
-  /** What turns practice into live, in a few words; empty when it is live already. */
+  /** What is still missing before it works with a real account, in a business owner's words,
+   * shown after "To go live:"; empty when it is live already. */
   toGoLive: string;
   /** The page where its work happens. */
   page: string;
@@ -83,7 +84,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: SOCIAL_REAL,
     practice: PRACTICE,
     words: { connect: "Meta sign-in", write: "Caption + picture", publish: "You post, paste link", results: "Account numbers" },
-    toGoLive: "Meta app review for posting",
+    toGoLive: "we're finishing our link with Meta, so posts can go out by themselves",
     page: "calendar",
   },
   {
@@ -94,7 +95,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: SOCIAL_REAL,
     practice: PRACTICE,
     words: { connect: "Pick your Page", publish: "You post, paste link", results: "Page numbers" },
-    toGoLive: "Meta app review for posting",
+    toGoLive: "we're finishing our link with Meta, so posts can go out by themselves",
     page: "calendar",
   },
   {
@@ -105,7 +106,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: null,
     practice: PRACTICE,
     words: { publish: "Posts itself; articles by you" },
-    toGoLive: "LinkedIn API access",
+    toGoLive: "we're finishing our link with LinkedIn",
     page: "calendar",
   },
   {
@@ -116,7 +117,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: null,
     practice: PRACTICE,
     words: { write: "Title + short video", publish: "Uploads itself; live by you" },
-    toGoLive: "Google approval for uploads",
+    toGoLive: "we're finishing our link with YouTube, so videos can upload by themselves",
     page: "calendar",
   },
   {
@@ -127,7 +128,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: null,
     practice: PRACTICE,
     words: { write: "Fits 280 characters" },
-    toGoLive: "X developer credits",
+    toGoLive: "we're finishing our link with X",
     page: "calendar",
   },
   {
@@ -156,7 +157,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: null,
     practice: PRACTICE,
     words: { write: "Template", check: "Cost shown first", replies: "AI sales assistant" },
-    toGoLive: "Your WhatsApp Business account",
+    toGoLive: "we're finishing our link with WhatsApp",
     page: "whatsapp",
   },
   {
@@ -175,7 +176,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
       publish: "Practice site, can undo",
       results: "Visits & clicks",
     },
-    toGoLive: "Access to your site to change it",
+    toGoLive: "we're finishing the link that lets us change your real website; for now changes go to a practice copy",
     page: "website",
   },
   {
@@ -186,7 +187,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: null,
     practice: PRACTICE,
     words: { plan: "Offers & hours", write: "Offer post", replies: "Review replies" },
-    toGoLive: "Google Business Profile access",
+    toGoLive: "we're finishing our link with your Google listing",
     page: "listing",
   },
   {
@@ -197,7 +198,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: null,
     practice: P("practice live live live live practice none practice"),
     words: { plan: "Spend limit", write: "AI media buyer", check: "Can't overspend", results: "Money page" },
-    toGoLive: "Meta ads review and a Google Ads token",
+    toGoLive: "we're finishing our links with Meta and Google Ads",
     page: "ads",
   },
   {
@@ -350,12 +351,33 @@ export interface FlowRow {
   channel: FlowChannel;
   connection: Connection;
   steps: StepState[];
+  /** Whether a real account can be connected here now; null when not known. When false, only a
+   * practice account can be connected, so the row does not offer to connect the real one. */
+  realOpen: boolean | null;
 }
 
-export function flowRows(accounts: readonly AccountLike[]): FlowRow[] {
+export interface ConnectorLike {
+  channel: string;
+  simulated: boolean;
+  connectable: boolean;
+}
+
+/** A real (not practice) account of this channel can be connected now. */
+export function realOpen(channel: FlowChannel, connectors: readonly ConnectorLike[]): boolean {
+  return (
+    channel.real !== null && connectors.some((c) => channel.channels.includes(c.channel) && !c.simulated && c.connectable)
+  );
+}
+
+export function flowRows(accounts: readonly AccountLike[], connectors?: readonly ConnectorLike[]): FlowRow[] {
   return FLOW_CHANNELS.map((channel) => {
     const connection = connectionOf(channel, accounts);
-    return { channel, connection, steps: stepsFor(channel, connection) };
+    return {
+      channel,
+      connection,
+      steps: stepsFor(channel, connection),
+      realOpen: connectors ? realOpen(channel, connectors) : null,
+    };
   });
 }
 

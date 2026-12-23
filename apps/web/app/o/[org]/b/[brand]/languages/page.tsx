@@ -28,8 +28,12 @@ type Market = {
 };
 
 /** A market's fields, for adding one or changing it. */
-function MarketFields({ market, languages }: { market?: Market; languages: string[] }) {
+function MarketFields({ market, languages, main }: { market?: Market; languages: string[]; main?: string }) {
   const country = market?.country ?? "IN";
+  // A language the business stopped writing in stays shown, ticked, while the market still
+  // has it, so saving the market never drops it without the person seeing it.
+  const leftover = (market?.languages ?? []).filter((code) => !languages.includes(code));
+  const offered = [...languages, ...leftover];
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-3">
@@ -76,15 +80,23 @@ function MarketFields({ market, languages }: { market?: Market; languages: strin
       )}
       <fieldset className="min-w-0">
         <legend className="mb-2 text-[13px] font-medium text-fg">Languages its posts are written in</legend>
-        {languages.length ? (
-          <div className="mos-chips">
-            {languages.map((code) => (
-              <label key={code} className="mos-chip">
-                <input type="checkbox" name="languages" value={code} defaultChecked={market?.languages.includes(code) ?? false} />
-                {languageLabel(code)}
-              </label>
-            ))}
-          </div>
+        {offered.length ? (
+          <>
+            <div className="mos-chips">
+              {offered.map((code) => (
+                <label key={code} className="mos-chip">
+                  <input type="checkbox" name="languages" value={code} defaultChecked={market ? market.languages.includes(code) : code === main} />
+                  {languageLabel(code)}
+                </label>
+              ))}
+            </div>
+            {leftover.length ? (
+              <p className="mt-2 text-[13px] text-fg-muted">
+                {leftover.map(languageLabel).join(", ")} {leftover.length === 1 ? "is" : "are"} no longer one of your languages. Untick{" "}
+                {leftover.length === 1 ? "it" : "them"} to stop writing this market&apos;s posts in {leftover.length === 1 ? "it" : "them"}.
+              </p>
+            ) : null}
+          </>
         ) : (
           <p className="text-[13px] text-fg-muted">Choose your languages above first.</p>
         )}
@@ -170,7 +182,8 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
               <Card className="flex flex-col gap-3 p-4">
                 <h3 className="text-[15px] font-semibold">Add a market</h3>
                 <ActionForm action={addMarket.bind(null, org, brand)} submitLabel="Add market" resetOnSuccess className="flex flex-col gap-3">
-                  <MarketFields languages={chosen} />
+                  {/* A new market starts in the main language; it needs at least one. */}
+                  <MarketFields languages={chosen} main={chosen.includes(main) ? main : chosen[0]} />
                 </ActionForm>
               </Card>
             ) : null}

@@ -335,6 +335,12 @@ async def test_failed_refused_and_over_limit_videos_are_never_billed(
     ]
     assets = (await t.call("viewer", "GET", "/assets?kind=video")).json()
     assert all(a["current_version"] is None for a in assets)
+    # t4-2: a video that was not made leaves no empty card in the library; its outcome
+    # stays in the list of videos above.
+    assert assets == []
+    for job in (failed, refused, busy, capped):
+        asset = (await t.call("viewer", "GET", f"/assets/{job['asset_id']}")).json()
+        assert asset["status"] == "archived"
 
 
 @pytest.mark.integration

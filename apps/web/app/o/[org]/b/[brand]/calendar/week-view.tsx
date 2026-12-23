@@ -5,20 +5,22 @@ import { Plus } from "lucide-react";
 import { byDay, dayHeading, days, type Entry } from "@/lib/calendar";
 import { dayLabel } from "@/lib/periods";
 
-import { Chip, type Marks, planOn, type Reschedule, useMoves } from "./chip";
+import { Chip, type Marks, MoveTo, planOn, type Reschedule, useMoves } from "./chip";
 import { Filters, useFilters } from "./month-view";
 
 const WEEKDAY = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
 
 /**
  * The week as seven columns of cards, one card per entry with its channel's tile, time, status
- * and topic. Cards drag to another day as in the month; each day has its own "Plan" button.
+ * and topic. Cards drag to another day as in the month (on a touch screen, a Move button under
+ * each card does it with taps); each day has its own "Plan" button.
  */
 export function WeekView({
   start,
   end,
   today,
   entries,
+  notShown = {},
   base,
   marks = {},
   reschedule,
@@ -27,12 +29,14 @@ export function WeekView({
   end: string;
   today: string;
   entries: Entry[];
+  /** Per day, entries left out because the list stops at a cap: never shown as empty. */
+  notShown?: Record<string, number>;
   base: string;
   marks?: Marks;
   /** Null for people who only read: no dragging and no Plan buttons. */
   reschedule: Reschedule | null;
 }) {
-  const { shown, dragProps, dropProps, line } = useMoves(entries, reschedule);
+  const { shown, dragProps, dropProps, line, moveTo } = useMoves(entries, reschedule);
   const filters = useFilters();
   const map = byDay(shown.filter(filters.keep));
   return (
@@ -64,11 +68,18 @@ export function WeekView({
                   {isToday ? " (today)" : ""}
                 </span>
               </h3>
-              {list.length === 0 ? <p className="cal-empty">Nothing planned</p> : null}
+              {notShown[day] ? (
+                <p className="cal-empty" data-testid="day-not-shown">
+                  {notShown[day]} not shown
+                </p>
+              ) : list.length === 0 ? (
+                <p className="cal-empty">Nothing planned</p>
+              ) : null}
               <ul className="flex flex-col gap-1.5">
                 {list.map((e) => (
-                  <li key={e.id} className="min-w-0">
+                  <li key={e.id} className="flex min-w-0 flex-col">
                     <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="card" {...dragProps(e)} />
+                    {reschedule ? <MoveTo e={e} onMove={moveTo} className="cal-move-touch" /> : null}
                   </li>
                 ))}
               </ul>

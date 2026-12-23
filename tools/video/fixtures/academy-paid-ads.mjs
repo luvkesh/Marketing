@@ -22,7 +22,7 @@
 import { fileURLToPath } from "node:url";
 
 import { fixture as demoBusiness } from "./demo-business.mjs";
-import { dayFromNow, marketer, picture, planEntry } from "./lib/studio.mjs";
+import { dayFromNow, marketer, picture, planEntry, saveBudget } from "./lib/studio.mjs";
 
 export const GOAL = "30 family bookings for May trips";
 export const CAMPAIGN = "May family holidays";
@@ -68,32 +68,17 @@ async function practiceAccount(page, base, { platform, name, id, from }) {
 async function makeBudget(page, base, { name, limit, first, last, channel }) {
   await page.goto(`${base}/budgets`);
   const make = page.getByRole("region", { name: "Make a budget" });
-  const fill = async () => {
-    await make.getByLabel("Name").fill(name);
-    await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
-    await make.getByLabel("First day").fill(first);
-    await make.getByLabel("Last day (optional)").fill(last);
-    await make.getByLabel("Limit", { exact: true }).fill(String(limit));
-    if (channel) {
-      const field = make.getByLabel("Channel (optional)");
-      if (!(await field.isVisible())) await make.getByText("Channel, campaign, currency and more").click();
-      await field.fill(channel);
-    }
-  };
-  await fill();
-  await make.getByRole("button", { name: "Make budget" }).click();
-  const confirm = make.getByRole("link", { name: "Confirm it's you" });
-  const made = page.getByText("Budget made. Spends in its currency and scope are held against it from now on.");
-  await confirm.or(made).first().waitFor();
-  if (await confirm.isVisible()) {
-    await confirm.click();
-    await page.getByLabel("Authentication code").fill(process.env.MOS_VIDEO_STEP_UP_CODE || "246810");
-    await page.getByRole("button", { name: "Confirm" }).click();
-    await page.waitForURL(/\/budgets$/);
-    await fill();
-    await make.getByRole("button", { name: "Make budget" }).click();
-    await made.waitFor();
+  await make.getByLabel("Name").fill(name);
+  await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
+  await make.getByLabel("First day").fill(first);
+  await make.getByLabel("Last day (optional)").fill(last);
+  await make.getByLabel("Limit", { exact: true }).fill(String(limit));
+  if (channel) {
+    const field = make.getByLabel("Channel (optional)");
+    if (!(await field.isVisible())) await make.getByText("Channel, campaign, currency and more").click();
+    await field.fill(channel);
   }
+  await saveBudget(page, make);
 }
 
 /**

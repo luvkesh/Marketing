@@ -6,7 +6,7 @@ import { api, data } from "@/lib/api";
 import { formatBytes, passages, reasonLabel, SCAN_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/knowledge";
 import { can, rightsIn } from "@/lib/roles";
 
-import { completeUpload, documentStatus, refreshKnowledge, startUpload } from "./actions";
+import { cancelUpload, completeUpload, documentStatus, refreshKnowledge, startUpload } from "./actions";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -45,44 +45,47 @@ export default async function KnowledgeDocuments({
               <thead className="border-b border-border text-left text-[13px] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Document</th>
-                  <th className="px-4 py-2 font-medium">Size</th>
+                  <th className="hidden px-4 py-2 font-medium sm:table-cell">Size</th>
                   <th className="px-4 py-2 font-medium">Status</th>
-                  <th className="px-4 py-2 font-medium">Virus check</th>
-                  <th className="px-4 py-2 font-medium" />
+                  <th className="hidden px-4 py-2 font-medium sm:table-cell">Virus check</th>
+                  <th className="hidden px-4 py-2 font-medium sm:table-cell" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {documents.map((d) => (
                   <tr key={d.id}>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2 wrap-anywhere">
                       <p className="font-medium">{d.title}</p>
                       <p className="text-[12px] text-fg-muted">
                         {d.filename}
                         {d.chunk_count ? ` · ${passages(d.chunk_count)}` : ""}
                         {d.text_truncated ? " · text truncated" : ""}
+                        {/* On phones the size goes here, so the title has room. */}
+                        <span className="sm:hidden"> · {formatBytes(d.size_bytes)}</span>
                       </p>
+                      {downloadable(d.status) ? (
+                        <a className="text-[13px] text-accent hover:underline sm:hidden" href={`${base}/documents/${d.id}/download`}>
+                          Download
+                        </a>
+                      ) : null}
                     </td>
-                    <td className="px-4 py-2 tabular-nums text-fg-muted">{formatBytes(d.size_bytes)}</td>
-                    <td className="px-4 py-2">
+                    <td className="hidden px-4 py-2 tabular-nums whitespace-nowrap text-fg-muted sm:table-cell">
+                      {formatBytes(d.size_bytes)}
+                    </td>
+                    <td className="px-4 py-2 align-top">
                       <Badge tone={STATUS_TONE[d.status] ?? "neutral"}>{STATUS_LABEL[d.status] ?? d.status.replaceAll("_", " ")}</Badge>
                       {d.status_reason ? (
                         <p className="mt-0.5 text-[12px] text-fg-muted">{reasonLabel(d.status_reason)}</p>
                       ) : null}
+                      <div className="mt-1 sm:hidden">
+                        <ScanCheck document={d} />
+                      </div>
                     </td>
-                    <td className="px-4 py-2">
-                      {d.scan_status === "pending" && ["rejected", "failed"].includes(d.status) ? (
-                        // Refused before the virus check ran: it never will.
-                        <span className="text-[13px] text-fg-muted">Not needed</span>
-                      ) : d.scan_status === "not_scanned" ? (
-                        <Badge tone="warning">Not checked (local setup)</Badge>
-                      ) : (
-                        <Badge tone={d.scan_status === "clean" ? "success" : d.scan_status === "infected" ? "danger" : "neutral"}>
-                          {SCAN_LABEL[d.scan_status] ?? d.scan_status}
-                        </Badge>
-                      )}
+                    <td className="hidden px-4 py-2 sm:table-cell">
+                      <ScanCheck document={d} />
                     </td>
-                    <td className="px-4 py-2 text-right">
-                      {["stored", "processing", "ready", "unparseable"].includes(d.status) ? (
+                    <td className="hidden px-4 py-2 text-right sm:table-cell">
+                      {downloadable(d.status) ? (
                         <a className="text-[13px] text-accent hover:underline" href={`${base}/documents/${d.id}/download`}>
                           Download
                         </a>
@@ -103,6 +106,7 @@ export default async function KnowledgeDocuments({
               startUpload: startUpload.bind(null, org, brand),
               completeUpload: completeUpload.bind(null, org, brand),
               documentStatus: documentStatus.bind(null, org, brand),
+              cancelUpload: cancelUpload.bind(null, org, brand),
               refresh: refreshKnowledge.bind(null, org, brand),
             }}
           />
@@ -110,5 +114,24 @@ export default async function KnowledgeDocuments({
         ) : null}
       </div>
     </>
+  );
+}
+
+type KnowledgeDocument = { status: string; scan_status: string };
+
+/** Whether the file can be downloaded. */
+const downloadable = (status: string) => ["stored", "processing", "ready", "unparseable"].includes(status);
+
+/** The virus check's state: in its own column, and under the status on phones. */
+function ScanCheck({ document: d }: { document: KnowledgeDocument }) {
+  if (d.scan_status === "pending" && ["rejected", "failed"].includes(d.status)) {
+    // Refused before the virus check ran: it never will.
+    return <span className="text-[13px] text-fg-muted">Not needed</span>;
+  }
+  if (d.scan_status === "not_scanned") return <Badge tone="warning" wrap>Not checked (local setup)</Badge>;
+  return (
+    <Badge tone={d.scan_status === "clean" ? "success" : d.scan_status === "infected" ? "danger" : "neutral"}>
+      {SCAN_LABEL[d.scan_status] ?? d.scan_status}
+    </Badge>
   );
 }

@@ -111,9 +111,13 @@ interface CsvValue {
   reason?: string | null;
 }
 
-/** One field, quoted when it needs it; a leading =, +, - or @ is kept as text (no formulas). */
+/**
+ * One field, quoted when it needs it; a leading =, +, -, @, tab or carriage return is kept as
+ * text (no formulas). Only a value that is wholly a number ("-180.00") stays as it is: text that
+ * merely starts like one ("-2+3+cmd|...") is still a formula to a spreadsheet.
+ */
 export function csvField(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) && !/^-?\d/.test(value) ? `'${value}` : value;
+  const safe = /^[=+\-@\t\r]/.test(value) && !/^-?\d+(\.\d+)?$/.test(value) ? `'${value}` : value;
   return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 

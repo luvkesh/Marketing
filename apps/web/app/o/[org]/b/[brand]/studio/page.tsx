@@ -35,7 +35,14 @@ import { can, rightsIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 import { isWorkingFile } from "@/lib/video-maker";
 
-import { assetVersionStatus, completeAssetUpload, keptVersion, startAssetUpload } from "../assets/actions";
+import {
+  assetVersionRefusal,
+  assetVersionStatus,
+  cancelAssetUpload,
+  completeAssetUpload,
+  keptVersion,
+  startAssetUpload,
+} from "../assets/actions";
 import {
   addInspiration,
   addPictureInspiration,
@@ -182,6 +189,8 @@ export default async function Studio({
               start: startAssetUpload.bind(null, org, brand, null),
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
+              refusal: assetVersionRefusal.bind(null, org, brand),
+              cancel: cancelAssetUpload.bind(null, org, brand),
               kept: keptVersion.bind(null, org, brand),
               owned: markOwned.bind(null, org, brand),
               make: makeFromBox.bind(null, org, brand),
@@ -392,6 +401,8 @@ export default async function Studio({
               start: startAssetUpload.bind(null, org, brand, null),
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
+              refusal: assetVersionRefusal.bind(null, org, brand),
+              cancel: cancelAssetUpload.bind(null, org, brand),
               keep: addPictureInspiration.bind(null, org, brand),
             }}
           />
@@ -587,9 +598,9 @@ export default async function Studio({
                     <th className="px-4 py-2 font-medium">
                       <GlossaryTerm id="brief" />
                     </th>
-                    <th className="px-4 py-2 font-medium">Channel</th>
+                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Channel</th>
                     <th className="px-4 py-2 font-medium">Status</th>
-                    <th className="px-4 py-2 font-medium">Due</th>
+                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Due</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -603,12 +614,19 @@ export default async function Studio({
                           Version {b.version}
                           {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                         </p>
+                        {/* On phones the channel and due day go here, so the title has room. */}
+                        <p className="text-[12px] text-fg-muted sm:hidden">
+                          {placement(b)}
+                          {b.due_on ? ` · due ${dayLabel(b.due_on)}` : ""}
+                        </p>
                       </td>
-                      <td className="px-4 py-2 text-fg-muted">{placement(b)}</td>
-                      <td className="px-4 py-2">
+                      <td className="hidden px-4 py-2 text-fg-muted sm:table-cell">{placement(b)}</td>
+                      <td className="px-4 py-2 align-top whitespace-nowrap">
                         <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
                       </td>
-                      <td className="px-4 py-2 tabular-nums text-fg-muted">{b.due_on ? dayLabel(b.due_on) : "–"}</td>
+                      <td className="hidden px-4 py-2 tabular-nums whitespace-nowrap text-fg-muted sm:table-cell">
+                        {b.due_on ? dayLabel(b.due_on) : "–"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

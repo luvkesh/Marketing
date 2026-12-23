@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -203,7 +205,7 @@ function InboxItem({
             keepMounted
           >
             <ActionForm
-              action={replyFromInbox.bind(null, org, brand, i.kind, i.id)}
+              action={replyFromInbox.bind(null, org, brand, i.kind, i.id, randomUUID())}
               submitLabel="Send reply"
               resetOnSuccess
               className="mt-2"

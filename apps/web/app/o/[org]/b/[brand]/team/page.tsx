@@ -119,8 +119,9 @@ export default async function Team({
       <div className="flex max-w-5xl flex-col gap-4">
         {done ? <InlineAlert tone="success" title={done} /> : null}
         <Card className="overflow-x-auto p-0" role="region" aria-label="Members" tabIndex={0}>
-          <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+          {/* On phones each member is a stacked block (person, then role, brands and status, then the button). */}
+          <table className="w-full text-sm max-sm:block">
+            <thead className="border-b border-border text-left text-[13px] text-fg-muted max-sm:hidden">
               <tr>
                 <th className="px-4 py-2 font-medium">Person</th>
                 <th className="px-4 py-2 font-medium">Role</th>
@@ -129,26 +130,33 @@ export default async function Team({
                 {canManage ? <th className="px-4 py-2 font-medium">Change</th> : null}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-border max-sm:block">
               {members.map((m) => {
                 const self = m.user_id === me.id;
                 return (
-                  <tr key={m.id} aria-label={m.email}>
-                    <td className="px-4 py-2">
+                  <tr key={m.id} aria-label={m.email} className="max-sm:block max-sm:py-2">
+                    <td className="px-4 py-2 max-sm:block max-sm:py-1">
                       <p className="font-medium wrap-anywhere">
                         {m.name ?? m.email} {self ? <Badge tone="info">You</Badge> : null}
                       </p>
                       {m.name ? <p className="text-[13px] text-fg-muted wrap-anywhere">{m.email}</p> : null}
                     </td>
-                    <td className="px-4 py-2">{roleLabel(m.role, m.custom_role_name)}</td>
-                    <td className="px-4 py-2 text-fg-muted">{brandSummary(m.brand_ids, brandName)}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2 max-sm:block max-sm:py-1 sm:whitespace-nowrap">
+                      <span className="text-fg-muted sm:hidden">Role: </span>
+                      {roleLabel(m.role, m.custom_role_name)}
+                    </td>
+                    <td className="px-4 py-2 text-fg-muted max-sm:block max-sm:py-1 sm:whitespace-nowrap">
+                      <span className="sm:hidden">Brands: </span>
+                      {brandSummary(m.brand_ids, brandName)}
+                    </td>
+                    <td className="px-4 py-2 max-sm:block max-sm:py-1">
+                      <span className="text-fg-muted sm:hidden">Status: </span>
                       <Badge tone={m.status === "active" ? "success" : "neutral"}>
                         {m.status === "revoked" ? "Removed" : m.status.charAt(0).toUpperCase() + m.status.slice(1)}
                       </Badge>
                     </td>
                     {canManage ? (
-                      <td className="px-4 py-2">
+                      <td className="px-4 py-2 max-sm:block max-sm:py-1 max-sm:empty:hidden">
                         {self || !canChange(m.role, memberRights(m)) || !withinMyBrands(m.brand_ids) ? null : m.status === "active" ? (
                           <Link
                             href={`${base}?edit=${m.id}#change-rights`}

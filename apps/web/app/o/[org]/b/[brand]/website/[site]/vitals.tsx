@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, Field, InlineAlert, Select, Term, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -162,7 +164,7 @@ export function Vitals({
           <p className="text-[13px]">{found.reason}</p>
           {canConnect && platforms.length > 0 ? (
             <ActionForm
-              action={connectVitals.bind(null, org, brand, siteId)}
+              action={connectVitals.bind(null, org, brand, siteId, randomUUID())}
               submitLabel="Start reading page speed"
               className="flex flex-wrap items-end gap-3"
             >

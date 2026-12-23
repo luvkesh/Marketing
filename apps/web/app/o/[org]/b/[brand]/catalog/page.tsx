@@ -1,13 +1,16 @@
-import { CurrencyPicker, Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { CurrencyPicker, Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 
 import { MoreFields } from "@/components/more-fields";
 
 import { ActionForm } from "@/components/action-form";
+import { CsvFileField } from "@/components/csv-file-field";
 import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { formatMinor, minorToDecimal } from "@/lib/money";
 import { human } from "@/lib/objectives";
+import { marginReason } from "@/lib/products";
+import { doneNotice } from "@/lib/done-notice";
 
 import { createProduct, importProducts, setProductStatus, updateProduct } from "./actions";
 
@@ -20,8 +23,20 @@ const AVAILABILITY_TONE = {
   not_applicable: "neutral",
 } as const;
 
-export default async function Catalog({ params }: { params: Promise<{ org: string; brand: string }> }) {
+const DONE = {
+  archived: "Product archived. It is under Archived below, where you can restore it.",
+  restored: "Product restored to your list.",
+};
+
+export default async function Catalog({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
+}) {
   const { org, brand } = await params;
+  const done = doneNotice((await searchParams).done, DONE);
   const client = await api(`/o/${org}/b/${brand}/catalog`);
   const [products, me] = await Promise.all([
     client
@@ -42,6 +57,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         {/* min-w-0: lets the wide table scroll inside its card instead of widening the page. */}
         <div className="flex min-w-0 flex-col gap-6">
+          {done ? <InlineAlert tone="success" title={done} /> : null}
           <Card className="overflow-x-auto p-0">
             {active.length === 0 ? (
               <div className="p-5">
@@ -61,11 +77,13 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                     <th className="px-4 py-2 font-medium" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
-                  {active.map((p) => (
-                    <tr key={p.id}>
+                {/* One group of rows per product: its figures, then its Edit form across the whole
+                    width, so the form never makes the table wider than its card. */}
+                {active.map((p) => (
+                  <tbody key={p.id} className="border-b border-border last:border-b-0">
+                    <tr>
                       <td className="px-4 py-2">
-                        <p className="font-medium">{p.name}</p>
+                        <p className="font-medium wrap-anywhere">{p.name}</p>
                         <p className="text-[12px] text-fg-muted">
                           {p.sku}
                           {p.category ? ` · ${p.category}` : ""}
@@ -82,7 +100,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                           `${p.gross_margin.value_pct}%`
                         ) : (
                           <span className="text-[12px] text-fg-muted" title="Worked out only when the price and your cost are known">
-                            Not available{p.gross_margin?.reason ? `: ${p.gross_margin.reason}` : ""}
+                            Not available{p.gross_margin?.reason ? `: ${marginReason(p.gross_margin.reason)}` : ""}
                           </span>
                         )}
                       </td>
@@ -93,58 +111,62 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                       </td>
                       <td className="px-4 py-2 text-right">
                         {canWrite ? (
-                          <div className="flex flex-col items-end gap-2">
-                            <ActionForm
-                              action={setProductStatus.bind(null, org, brand, p.id, "archived")}
-                              submitLabel="Archive"
-                              variant="secondary"
-                              className="flex justify-end"
-                            />
-                            <MoreFields label="Edit" className="w-64 text-left">
-                              <ActionForm
-                                action={updateProduct.bind(null, org, brand, p.id, p.currency)}
-                                submitLabel="Save changes"
-                                pendingLabel="Saving…"
-                              >
-                                <Field id={`name-${p.id}`} label="Name">
-                                  <Input id={`name-${p.id}`} name="name" defaultValue={p.name} required maxLength={300} />
-                                </Field>
-                                <Field id={`category-${p.id}`} label="Category (optional)">
-                                  <Input id={`category-${p.id}`} name="category" defaultValue={p.category ?? ""} maxLength={200} />
-                                </Field>
-                                <Field id={`price-${p.id}`} label={`Price (${p.currency})`}>
-                                  <Input
-                                    id={`price-${p.id}`}
-                                    name="price"
-                                    inputMode="decimal"
-                                    defaultValue={p.price_minor === null ? "" : minorToDecimal(p.price_minor, p.currency)}
-                                  />
-                                </Field>
-                                <Field id={`unit_cost-${p.id}`} label={`Your cost (${p.currency})`}>
-                                  <Input
-                                    id={`unit_cost-${p.id}`}
-                                    name="unit_cost"
-                                    inputMode="decimal"
-                                    defaultValue={p.unit_cost_minor === null ? "" : minorToDecimal(p.unit_cost_minor, p.currency)}
-                                  />
-                                </Field>
-                                <Field id={`availability-${p.id}`} label="Availability">
-                                  <Select id={`availability-${p.id}`} name="availability" defaultValue={p.availability}>
-                                    {Object.keys(AVAILABILITY_TONE).map((a) => (
-                                      <option key={a} value={a}>
-                                        {human(a)}
-                                      </option>
-                                    ))}
-                                  </Select>
-                                </Field>
-                              </ActionForm>
-                            </MoreFields>
-                          </div>
+                          <ActionForm
+                            action={setProductStatus.bind(null, org, brand, p.id, "archived")}
+                            submitLabel="Archive"
+                            variant="secondary"
+                            className="flex justify-end"
+                          />
                         ) : null}
                       </td>
                     </tr>
-                  ))}
-                </tbody>
+                    {canWrite ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 pb-3">
+                        <MoreFields label={`Edit ${p.name}`}>
+                          <ActionForm
+                            action={updateProduct.bind(null, org, brand, p.id, p.currency)}
+                            submitLabel="Save changes"
+                            pendingLabel="Saving…"
+                          >
+                            <Field id={`name-${p.id}`} label="Name">
+                              <Input id={`name-${p.id}`} name="name" defaultValue={p.name} required maxLength={300} />
+                            </Field>
+                            <Field id={`category-${p.id}`} label="Category (optional)">
+                              <Input id={`category-${p.id}`} name="category" defaultValue={p.category ?? ""} maxLength={200} />
+                            </Field>
+                            <Field id={`price-${p.id}`} label={`Price (${p.currency})`}>
+                              <Input
+                                id={`price-${p.id}`}
+                                name="price"
+                                inputMode="decimal"
+                                defaultValue={p.price_minor === null ? "" : minorToDecimal(p.price_minor, p.currency)}
+                              />
+                            </Field>
+                            <Field id={`unit_cost-${p.id}`} label={`Your cost (${p.currency})`}>
+                              <Input
+                                id={`unit_cost-${p.id}`}
+                                name="unit_cost"
+                                inputMode="decimal"
+                                defaultValue={p.unit_cost_minor === null ? "" : minorToDecimal(p.unit_cost_minor, p.currency)}
+                              />
+                            </Field>
+                            <Field id={`availability-${p.id}`} label="Availability">
+                              <Select id={`availability-${p.id}`} name="availability" defaultValue={p.availability}>
+                                {Object.keys(AVAILABILITY_TONE).map((a) => (
+                                  <option key={a} value={a}>
+                                    {human(a)}
+                                  </option>
+                                ))}
+                              </Select>
+                            </Field>
+                          </ActionForm>
+                        </MoreFields>
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                ))}
               </table>
             )}
           </Card>
@@ -182,7 +204,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
               <Field id="category" label="Category (optional)">
                 <Input id="category" name="category" maxLength={200} />
               </Field>
-              <div className="grid grid-cols-[5rem_1fr_1fr] gap-3">
+              <div className="grid grid-cols-[7.5rem_1fr_1fr] gap-3">
                 <Field id="currency" label="Currency">
                   <CurrencyPicker id="currency" name="currency" defaultValue={currency} />
                 </Field>
@@ -214,9 +236,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
               price, unit_cost, availability. Rows with a product code already here are updated. Any error rejects the whole file.
             </p>
             <ActionForm action={importProducts.bind(null, org, brand)} submitLabel="Import" variant="secondary" resetOnSuccess>
-              <Field id="csv" label="CSV file">
-                <Input id="csv" name="file" type="file" accept=".csv,text/csv" required className="py-1.5" />
-              </Field>
+              <CsvFileField id="csv" label="CSV file" required className="py-1.5" />
             </ActionForm>
           </Card>
         </div>

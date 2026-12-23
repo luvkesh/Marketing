@@ -51,7 +51,7 @@ chapters:
           data:
             kicker: { en: "What the AI sends back (example)", hi: "AI क्या लौटाता है (उदाहरण)" }
             lines:
-              - { text: { en: "You ask: “Sum these up for me.”", hi: "आप कहते हैं: “इनका सार बता दो।”" }, small: true, line: 0 }
+              - { text: { en: "You ask: “Sum these up for me.”", hi: "आप कहते हैं: “इनका सार बता दो।”" }, line: 0 }
               - { text: { en: "“Customers are mostly happy…", hi: "“ग्राहक ज़्यादातर ख़ुश हैं…" }, line: 1 }
               - { text: { en: "…one had a transfer issue.”", hi: "…एक को गाड़ी की दिक़्क़त हुई।”" }, accent: { en: a transfer issue, hi: गाड़ी की दिक़्क़त }, line: 2 }
               - { text: { en: "That was the family at Goa airport", hi: "यह वही गोवा एयरपोर्ट वाला परिवार था" }, small: true, line: 3 }
@@ -127,6 +127,7 @@ chapters:
             speak: { hi: "और जिसे भी इंसान चाहिए, उसके साथ वजह लिखी है, ठीक वही शब्द जिसने उसे ऊपर भेजा। वह शब्द एक नियम ने पकड़ा, ए आई ने नहीं।" }
             hi: और जिसे भी इंसान चाहिए, उसके साथ वजह लिखी है, ठीक वही शब्द जिसने उसे ऊपर भेजा। वह शब्द एक नियम ने पकड़ा, AI ने नहीं।
         steps:
+          - { do: zoom, target: { text: "most urgent first" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "most urgent first" }, line: 0 }
           - { do: click, target: { text: How the inbox is sorted, exact: true }, line: 1 }
           - { do: zoom, target: { text: "Needs a person comes first" }, scale: 1.5, line: 1 }
@@ -201,6 +202,7 @@ chapters:
         steps:
           - { do: zoom, target: { text: "Suggests a category and drafts a reply" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Suggests a category and drafts a reply" }, line: 0 }
+          - { do: hover, target: { text: What the AI may see and do, exact: true }, line: 0 }
           - { do: click, target: { text: What the AI may see and do, exact: true }, line: 1 }
           - { do: ring, target: { text: "Comments a rule sent to a person are never given to it" }, line: 1 }
           - { do: ring, target: { role: button, name: Suggest categories and replies }, line: 2 }

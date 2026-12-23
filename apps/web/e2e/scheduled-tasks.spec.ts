@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 /** Opens the "New scheduled task" panel and returns it. */
 async function newTask(page: Page) {
@@ -168,7 +168,7 @@ test("scheduled tasks: a viewer sees every task but sets up only what their role
   await invite.getByRole("button", { name: "Create invitation" }).click();
   await expect(invite.getByText(`Invitation for ${viewerEmail} created.`)).toBeVisible();
   const link = await invite.getByLabel("Invitation link").inputValue();
-  const viewer = await (await browser.newContext()).newPage();
+  const viewer = await freshPage(browser);
   await viewer.goto(link);
   await viewer.getByLabel("Email").fill(viewerEmail);
   await viewer.getByRole("button", { name: "Sign in" }).click();

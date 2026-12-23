@@ -56,6 +56,8 @@ export async function addMarket(org: string, brand: string, _prev: FormState, fo
     return { error: "States and cities can be picked for India only. Leave them out, or choose India." };
   }
   if (!/^[A-Z]{3}$/.test(body.currency)) return { error: "Write the currency as its three-letter code, such as INR or AED." };
+  // A market with no language gets no posts written for it.
+  if (!body.languages.length) return { error: "Tick at least one language for this market." };
   const client = await api(base(org, brand));
   const made = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
     params: { path: { org_id: org, brand_id: brand } },

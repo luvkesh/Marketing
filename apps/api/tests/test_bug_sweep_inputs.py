@@ -2,13 +2,24 @@
 are refused (or read) where they come in, before a column or a date can break."""
 
 from decimal import Decimal
+from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
 
-from mos.api.bi_schemas import MAX_PRICE_MINOR, ClaimPatch, MarketIn, ProductIn, ProductPatch
-from mos.api.objective_routes import TargetIn
+from mos.api.bi_schemas import (
+    MAX_PRICE_MINOR,
+    AudienceIn,
+    ClaimPatch,
+    CompetitorIn,
+    CompetitorOut,
+    MarketIn,
+    ProductIn,
+    ProductPatch,
+)
+from mos.api.objective_routes import ObjectiveIn, TargetIn
 from mos.api.schemas import BrandCreate, OrganizationCreate, OrganizationUpdate
+from mos.api.season_routes import SeasonEventIn
 from mos.catalog.service import parse_products_csv
 from mos.core.money import to_minor
 
@@ -163,3 +174,58 @@ def test_a_brand_time_zone_the_zone_database_does_not_know_is_a_422() -> None:
         with pytest.raises(ProblemError) as caught:
             known_zone(zone)
         assert (caught.value.status, caught.value.code) == (422, "invalid_timezone")
+
+
+def test_names_with_nothing_that_shows_are_refused_and_others_are_trimmed() -> None:
+    """Bug t6-9: "   " and a zero-width space made empty-looking competitors."""
+    for blank in ("   ", "\u200b", " \u200b\u2060 ", "\ufeff", "\u3000"):
+        with pytest.raises(ValidationError):
+            CompetitorIn(name=blank)
+        with pytest.raises(ValidationError):
+            AudienceIn(name=blank)
+        with pytest.raises(ValidationError):
+            BrandCreate(name=blank)
+    assert CompetitorIn(name="\u200b Rival Air ").name == "Rival Air"
+    # A name inside may keep its joiners (emoji, scripts that need them).
+    assert CompetitorIn(name="Chai\u200dCo").name == "Chai\u200dCo"
+    goal = {
+        "category": "sales",
+        "priority": 1,
+        "timeframe_start": "2027-01-01",
+        "timeframe_end": "2027-02-01",
+    }
+    with pytest.raises(ValidationError):
+        ObjectiveIn.model_validate({**goal, "name": "\u200b"})
+    # What was stored before the check is still shown.
+    assert CompetitorOut.model_validate({"id": uuid4(), "name": "   "}).name == "   "
+
+
+def test_an_organization_takes_only_real_currency_and_country_codes() -> None:
+    """Bug t6-10: "ZZZ" and "ZZ" were accepted (budgets then refused the currency)."""
+    for bad in ({"default_currency": "ZZZ"}, {"country": "ZZ"}, {"country": "XX"}):
+        with pytest.raises(ValidationError):
+            OrganizationUpdate.model_validate(bad)
+        with pytest.raises(ValidationError):
+            OrganizationCreate.model_validate({"name": "Co", "brand_name": "Main", **bad})
+    ok = OrganizationUpdate.model_validate({"default_currency": "USD", "country": "GB"})
+    assert (ok.default_currency, ok.country) == ("USD", "GB")
+
+
+def test_free_text_of_competitors_and_audiences_has_a_limit() -> None:
+    """Bug t6-11: unbounded strings in the request schemas."""
+    with pytest.raises(ValidationError):
+        CompetitorIn(name="Rival", notes="x" * 5001)
+    with pytest.raises(ValidationError):
+        AudienceIn(name="Group", description="x" * 5001)
+
+
+def test_a_festival_day_far_from_today_is_refused_on_its_own_field() -> None:
+    """Bug t6-12: 9999-12-31 got a message naming no field."""
+    base = {"name": "Diwali", "kind": "festival", "starts_on": "2027-11-08"}
+    for field in ("starts_on", "ends_on"):
+        with pytest.raises(ValidationError) as refused:
+            SeasonEventIn.model_validate({**base, field: "9999-12-31"})
+        (error,) = refused.value.errors()
+        assert error["loc"] == (field,)
+        assert "within 10 years of today" in error["msg"]
+    assert SeasonEventIn.model_validate(base).starts_on.year == 2027

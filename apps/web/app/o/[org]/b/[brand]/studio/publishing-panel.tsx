@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Field, Input, Select } from "@mos/ui";
 
 import type { components } from "@mos/api-client";
@@ -159,7 +161,7 @@ function ChangePost({
         <>
           {can.edit && can.edit_version ? (
             <ActionForm
-              action={changePost.bind(null, org, brand, adaptationId, publication.id, "edit")}
+              action={changePost.bind(null, org, brand, adaptationId, publication.id, "edit", randomUUID())}
               submitLabel={`Update the post to version ${can.edit_version.version}`}
               variant="secondary"
             >
@@ -174,7 +176,7 @@ function ChangePost({
           ) : null}
           {can.delete ? (
             <ActionForm
-              action={changePost.bind(null, org, brand, adaptationId, publication.id, "delete")}
+              action={changePost.bind(null, org, brand, adaptationId, publication.id, "delete", randomUUID())}
               submitLabel="Delete the post"
               variant="danger"
             >
@@ -329,7 +331,7 @@ export function PublishingPanel({
       </ul>
       {canPublish && adaptation.status === "approved" ? (
         <ActionForm
-          action={schedulePublication.bind(null, org, brand, adaptation.id, timeZone)}
+          action={schedulePublication.bind(null, org, brand, adaptation.id, timeZone, randomUUID())}
           submitLabel="Schedule"
           className="flex flex-col gap-4 border-t border-border pt-3"
         >

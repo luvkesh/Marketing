@@ -41,6 +41,20 @@ chapters:
             hi: बहुत-से पेज दो हज़ार शब्दों तक खींचे जाते हैं, क्योंकि किसी ने कहा था कि गूगल को लंबे पेज पसंद हैं।
           - en: Google's own guide asks site owners, are you writing to a word count? And answers, no, we don't have a preferred one.
             hi: गूगल की अपनी गाइड साइट मालिकों से पूछती है, क्या आप किसी तय शब्द-संख्या के लिए लिख रहे हैं? और जवाब देती है, नहीं, हमारी कोई पसंदीदा संख्या नहीं है।
+      - id: eeat
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: E-E-A-T, hi: E-E-A-T }
+            lines:
+              - { text: { en: "Experience. Expertise. Authority.", hi: "अनुभव। विशेषज्ञता। अधिकार।" } }
+              - { text: { en: "And trust.", hi: "और भरोसा।" }, accent: { en: trust, hi: भरोसा } }
+            source: "Google Search Central, Creating helpful content, 2026"
+        say:
+          - en: What Google does describe is E-E-A-T. Experience, expertise, authority and trust.
+            speak: { en: "What Google does describe is E, E, A, T. Experience, expertise, authority and trust.", hi: "गूगल जिस चीज़ के बारे में बताता है, वह है ई ई ए टी। अनुभव, विशेषज्ञता, अधिकार और भरोसा।" }
+            hi: गूगल जिस चीज़ के बारे में बताता है, वह है E-E-A-T। अनुभव, विशेषज्ञता, अधिकार और भरोसा।
       - id: trust-quote
         type: motion
         motion:
@@ -52,11 +66,7 @@ chapters:
             who: Google Search Central
             role: { en: "On experience, expertise, authoritativeness and trust", hi: "अनुभव, विशेषज्ञता, अधिकार और भरोसे के बारे में" }
             source: "Google Search Central, Creating helpful content, 2026"
-            line: 1
         say:
-          - en: What Google does describe is E-E-A-T. Experience, expertise, authority and trust.
-            speak: { en: "What Google does describe is E, E, A, T. Experience, expertise, authority and trust.", hi: "गूगल जिस चीज़ के बारे में बताता है, वह है ई ई ए टी। अनुभव, विशेषज्ञता, अधिकार और भरोसा।" }
-            hi: गूगल जिस चीज़ के बारे में बताता है, वह है E-E-A-T। अनुभव, विशेषज्ञता, अधिकार और भरोसा।
           - en: Then it adds one line that most people skip. Of these, trust is most important.
             hi: फिर वह एक लाइन जोड़ता है, जिसे ज़्यादातर लोग छोड़ देते हैं। इनमें, भरोसा सबसे अहम है।
           - en: And it is not one score you can game. Google says E-E-A-T itself isn't a ranking factor, but what a mix of signals points to.

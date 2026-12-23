@@ -299,6 +299,9 @@ UNSCOPED = {
     # Operator only (admin-audience tokens); tested in tests/test_platform_events.py.
     "GET /admin/v1/events",
     "POST /admin/v1/events/{event_id}/redeliver",
+    # Operator only as well; tested in tests/test_admin_videos.py.
+    "GET /admin/v1/guide-videos",
+    "GET /admin/v1/guide-videos/{video_id}/{language}/{shape}",
 }
 
 OK_DENIALS = {403, 404, 422}

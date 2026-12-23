@@ -22,6 +22,7 @@ import {
   Card,
   Carousel,
   CurrencyPicker,
+  DateInput,
   EmptyState,
   Field,
   FieldGroup,
@@ -48,6 +49,7 @@ import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
 import { ChannelLogo, ChannelTile, PlainTile } from "@/components/channel-logo";
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
+import { LibraryRange } from "@/components/library-range";
 import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { HubSection, ProofSection } from "@/components/landing-story";
@@ -283,6 +285,10 @@ export default function CssLibrary() {
               <Button size="lg">Large</Button>
               <Button disabled>Disabled</Button>
             </div>
+            {/* A form the browser sent before the page was ready (lib/early-press.ts). */}
+            <form aria-busy="true" className="flex flex-wrap items-center gap-3">
+              <Button type="button">Sending (pressed before the page was ready)</Button>
+            </form>
             <Code>{`<Button>Save</Button>\n<Button variant="secondary" size="sm">Cancel</Button>`}</Code>
           </Card>
         </Section>
@@ -298,11 +304,17 @@ export default function CssLibrary() {
                 <option value="leads">More enquiries</option>
               </Select>
             </Field>
+            <Field id="lib-file" label="A file" hint='A file field (mos-file) shows a rounded "Choose file" button a finger can tap.'>
+              <Input id="lib-file" type="file" />
+            </Field>
             <Field id="lib-currency" label="Currency (CurrencyPicker)" hint="mos-currency-field, mos-currency-sign, mos-currency-code, mos-currency-name, mos-currency-chevron; the panel: mos-currency-panel, mos-currency-search, mos-currency-list, mos-currency-option, mos-currency-text, mos-currency-none.">
               <CurrencyPicker id="lib-currency" name="lib_currency" defaultValue="INR" describedBy="lib-currency-hint" />
             </Field>
             <Field id="lib-currency-empty" label="Currency that may be left empty" hint="emptyLabel adds the empty choice at the top of the list.">
               <CurrencyPicker id="lib-currency-empty" name="lib_currency_empty" emptyLabel="Not money" describedBy="lib-currency-empty-hint" />
+            </Field>
+            <Field id="lib-date" label="Date that may be left empty (DateInput)" hint="Leave empty for no limit. mos-date with data-empty: Safari's painted-in date is hidden until focus.">
+              <DateInput id="lib-date" name="lib_date" />
             </Field>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />
@@ -351,6 +363,18 @@ export default function CssLibrary() {
                   { value: "yearly", label: "Yearly", hint: "Pay for 10 months, get 12" },
                 ]}
               />
+              <Segmented
+                name="lib-many"
+                legend="Segmented with many options: one line that scrolls sideways (mos-scroll-x), never two rows"
+                defaultValue="weekly"
+                options={[
+                  { value: "daily", label: "Every day" },
+                  { value: "weekly", label: "Every week" },
+                  { value: "before", label: "Before each event" },
+                  { value: "reveal", label: "A reveal, then explainers" },
+                  { value: "monthly", label: "Once a month" },
+                ]}
+              />
             </FieldGroup>
             <Card className="flex flex-col gap-4">
               <div>
@@ -397,15 +421,7 @@ export default function CssLibrary() {
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
                   mos-range (a liquid glass slider: clear glass knob, green fill to the knob; set --at from 0 to 1)
                 </label>
-                <input
-                  id="lib-range"
-                  type="range"
-                  min={0}
-                  max={100}
-                  defaultValue={40}
-                  className="mos-range max-w-sm"
-                  style={{ ["--at" as string]: 0.4 }}
-                />
+                <LibraryRange id="lib-range" />
               </div>
               <Tabs defaultValue="one">
                 <TabsList>
@@ -858,7 +874,7 @@ export default function CssLibrary() {
             </span>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-ready · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
+            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-ready · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum · compact month (phone, or a touch phone sideways): cal-cell-month, cal-cell-head, cal-cell-pick, cal-cell-dots, cal-cell-chips, cal-cell-more, cal-day-list · moving with taps: cal-move, cal-move-form, cal-move-touch, cal-hint-drag, cal-hint-tap. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
           </p>
           <Code>{`<Chip e={entry} href={href} layout="card" />\n<ChannelTile channel="whatsapp" size={22} />`}</Code>
         </Section>
@@ -1266,11 +1282,11 @@ export default function CssLibrary() {
           title="Studio"
           intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, an AI tool with its state said in words, and a text box whose words go to the AI, with Refine."
         >
-          <div className="mos-drop" data-over="false">
+          <div className="mos-dropzone" data-over="false">
             <strong>Drop a picture here</strong>
-            <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+            <span>mos-dropzone · data-over=&quot;true&quot; while a file is held over it</span>
           </div>
-          <div className="mos-drop mt-4" data-over="false" data-chosen="true">
+          <div className="mos-dropzone mt-4" data-over="false" data-chosen="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
             <img src="/icon-192.png" alt="" className="mos-drop-thumb" />
             <strong className="mos-drop-file">their-diwali-reel.png</strong>
@@ -1362,7 +1378,7 @@ export default function CssLibrary() {
           <div className="sg overflow-hidden rounded-[28px] pb-16">
             <ProofSection />
             <HubSection />
-            <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5 lg:grid-cols-2">
+            <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5">
               <StoryDemo which="setup" />
               <FeatureDemo art="plan" />
             </div>

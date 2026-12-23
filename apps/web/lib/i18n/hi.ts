@@ -71,6 +71,7 @@ export const hi: Record<MessageKey, string> = {
   "pause.brand": "रुका हुआ: यह ब्रैंड",
   "pause.partly.one": "कुछ हिस्सा रुका: 1 रोक",
   "pause.partly.many": "कुछ हिस्सा रुका: {n} रोक",
+  "pause.unknown": "रोक की स्थिति लोड नहीं हो सकी",
   "prefs.title": "प्राथमिकताएँ",
   "prefs.description": "ऐप कैसा दिखे और आपको किस भाषा में दिखे, और आपका संगठन किस मुद्रा में काम करता है।",
   "prefs.theme.title": "थीम",

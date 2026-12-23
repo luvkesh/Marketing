@@ -208,12 +208,12 @@ appears as line N starts (without one it comes in on its own beat). Templates:
 | template | fields | for |
 | --- | --- | --- |
 | `kinetic` | `kicker`, `lines[{text, accent, small, line}]` (1-4) | the hook, a rule to remember |
-| `stat` | `kicker`, `title`, `value`, `prefix`, `suffix`, `decimals`, `label`, `accent`, `source`, `line`, `bars[{label, value, text, best, line}]` | one number that matters, counted up |
+| `stat` | `kicker`, `title`, `value`, `prefix`, `suffix`, `decimals`, `label`, `accent`, `source`, `line`, `bars[{label, value, text, best, line}]` (shares of a whole, "76%", are drawn against 100%) | one number that matters, counted up |
 | `chart` | `title`, `kind` (line or bar), `points[{x, y, label}]`, `unit`, `highlight{index, text, line}`, `source`, `line` | a change over time, a comparison |
-| `compare` | `title`, `left`/`right{label, text, accent, note, line}`, `verdict{text, line}`, `source` | before and after, usual and better |
+| `compare` | `title`, `left`/`right{label, text, accent, note, line}`, `verdict{text, line}`, `equal`, `source` | usual and better: the left side gets a cross and dims, the right side a tick. With `equal: true` neither is marked, for two things that are both right (two rules, two dates, two kinds) |
 | `flow` | `title`, `steps[{icon, title, note, value, best, line}]` (2-5) | a routine, a funnel, a test loop |
 | `checklist` | `title`, `items[{icon, text, accent, tone: do or dont, line}]` (2-6) | rules, mistakes, triggers |
-| `quote` | `brand`, `text`, `accent`, `who`, `role`, `source`, `line` | the platform's own words |
+| `quote` | `brand`, `text`, `accent`, `who`, `role`, `source`, `line` | the platform's own words; it starts with line 0 (a later `line` leaves the logo alone on screen, and is refused) |
 | `phone` | `platform`, `format`, `side` (left or right), `kicker`, `title`, `callouts[{text, accent, icon, line}]` (up to 4), `source` and the format's fields | a real post, Reel, chat or search, shown as it looks |
 
 Phone formats: `reel`, `short`, `story` (`image`, `overlays[{text, accent, big, top, line}]`,
@@ -254,7 +254,9 @@ vertical film keeps its words out of the top 220 and the bottom 330 pixels, whic
 cover with their own buttons. An app scene shows the recorded window on a dark backdrop, with
 its caption in a band of its own. Its camera stands close enough to read on a phone and goes
 from each step's target to the next; a target too wide to read whole, it travels along, as
-the eye reads a line. The scenes, the words, the voice, the music and the timing are the
+the eye reads a line, and only as far as there is something to read: a heading, a row or a
+field is often as wide as the page while its words end early, so the recorder also measures
+where they end. The scenes, the words, the voice, the music and the timing are the
 wide film's.
 
 A script that asks for `uhd` is recorded at three device pixels per CSS pixel instead of
@@ -306,7 +308,8 @@ beside them, listed in its manifest entry as `formats: {<lang>: {uhd | vertical 
 they have no size cap. The subtitles and chapter files fit every one of them: the timing is
 the same. Each carries its own `path`: the Videos workflow makes them when it is asked to,
 not on every change of the app, so a master may be older than the film the app plays, and
-stays listed where it was made until it is made again.
+stays listed where it was made until it is made again. The operator downloads them in the back
+office, under Videos (`/admin/videos`).
 
 ## Checking a script
 

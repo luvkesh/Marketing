@@ -9964,6 +9964,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions/{suppression_id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lift Suppression
+         * @description Takes an address off the do-not-contact list, with a note of proof; the entry is
+         *     kept with who lifted it and why. Consent is unchanged: marketing reaches the customer
+         *     again only after they agree again. 404 ``not_found``; 409 ``already_lifted``,
+         *     ``not_liftable`` (a bounce or a spam complaint stays).
+         */
+        post: operations["lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
         parameters: {
             query?: never;
@@ -22997,6 +23020,14 @@ export interface components {
             position: number;
             /** Title */
             title: string;
+        };
+        /** LiftIn */
+        LiftIn: {
+            /**
+             * Note
+             * @description What shows the customer wants to hear from the brand again (the proof).
+             */
+            note: string;
         };
         /** LimitOut */
         LimitOut: {
@@ -58200,6 +58231,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuppressedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suppression_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppressionOut"];
                 };
             };
             /** @description Validation Error */

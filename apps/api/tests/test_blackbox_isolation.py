@@ -180,6 +180,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "search-terms/": "search_term",
     "measurement/sources/": "data_source",
     "sync-runs/": "sync_run",
+    "suppressions/": "suppression",
     "month-kits/": "month_kit",
     "monthly-plans/": "monthly_plan",
     "objectives/": "business_objective",

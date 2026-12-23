@@ -27282,6 +27282,22 @@
         "title": "LessonRef",
         "type": "object"
       },
+      "LiftIn": {
+        "properties": {
+          "note": {
+            "description": "What shows the customer wants to hear from the brand again (the proof).",
+            "maxLength": 500,
+            "minLength": 10,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "LiftIn",
+        "type": "object"
+      },
       "LimitOut": {
         "properties": {
           "allowed": {
@@ -108439,6 +108455,85 @@
           }
         ],
         "summary": "Suppress",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions/{suppression_id}/lift": {
+      "post": {
+        "description": "Takes an address off the do-not-contact list, with a note of proof; the entry is\nkept with who lifted it and why. Consent is unchanged: marketing reaches the customer\nagain only after they agree again. 404 ``not_found``; 409 ``already_lifted``,\n``not_liftable`` (a bounce or a spam complaint stays).",
+        "operationId": "lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suppression_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suppression Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lift Suppression",
         "tags": [
           "contacts"
         ]

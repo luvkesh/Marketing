@@ -84,6 +84,29 @@ export async function suppressAddress(org: string, brand: string, _prev: FormSta
   return { ok: result.data.added ? "Added. Nothing will be sent to it again." : "It was on the list already." };
 }
 
+/**
+ * Takes an address off the do-not-contact list with a note of proof (a customer who sent
+ * STOP by mistake). Consent is unchanged: marketing waits until they agree again.
+ */
+export async function liftSuppression(
+  org: string,
+  brand: string,
+  suppression: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions/{suppression_id}/lift", {
+    params: { path: { org_id: org, brand_id: brand, suppression_id: suppression } },
+    body: { note: text(form, "note") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  return {
+    ok: "Taken off the list. Marketing still waits until they agree again: record their yes on their contact page.",
+  };
+}
+
 /** Records a consent event: an opt-in with how we know, or an opt-out (which also suppresses). */
 export async function recordConsent(
   org: string,

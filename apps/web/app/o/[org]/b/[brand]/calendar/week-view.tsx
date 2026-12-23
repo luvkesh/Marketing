@@ -20,6 +20,7 @@ export function WeekView({
   end,
   today,
   entries,
+  notShown = {},
   base,
   marks = {},
   reschedule,
@@ -28,6 +29,8 @@ export function WeekView({
   end: string;
   today: string;
   entries: Entry[];
+  /** Per day, entries left out because the list stops at a cap: never shown as empty. */
+  notShown?: Record<string, number>;
   base: string;
   marks?: Marks;
   /** Null for people who only read: no dragging and no Plan buttons. */
@@ -65,7 +68,13 @@ export function WeekView({
                   {isToday ? " (today)" : ""}
                 </span>
               </h3>
-              {list.length === 0 ? <p className="cal-empty">Nothing planned</p> : null}
+              {notShown[day] ? (
+                <p className="cal-empty" data-testid="day-not-shown">
+                  {notShown[day]} not shown
+                </p>
+              ) : list.length === 0 ? (
+                <p className="cal-empty">Nothing planned</p>
+              ) : null}
               <ul className="flex flex-col gap-1.5">
                 {list.map((e) => (
                   <li key={e.id} className="flex min-w-0 flex-col">

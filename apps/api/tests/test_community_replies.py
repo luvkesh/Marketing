@@ -3,6 +3,7 @@ as ``community.reply`` through the Action Gateway as that person, once, and coun
 only when the platform's read returns the reply. A comment a rule sent to a person is never
 answered without one."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Any
@@ -130,6 +131,38 @@ async def test_a_reply_goes_out_once_verified_and_answers_the_comment(
     assert r.status_code == 404
     r = await other_org.call("marketer", "POST", path, body("Hello"))
     assert r.status_code == 404
+
+
+async def test_presses_that_cross_make_one_reply(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Bug t2-3: three presses of Send before the page was ready made three replies. With
+    the page's key they are one, also when they cross: the press that loses the race to
+    save finds the first one's reply and answers with it, not with an error."""
+    ref = f"ig-{uuid4().hex[:8]}"
+    _, _, (question,) = await commented(t, test_db, s3_store, ref, "Do you open on Sunday?")
+    path = f"/comments/{question['id']}/replies"
+    ask = body("Yes, from ten to four.")
+    presses = await asyncio.gather(*(t.call("marketer", "POST", path, ask) for _ in range(3)))
+    assert sorted(r.status_code for r in presses) == [200, 200, 201], [r.text for r in presses]
+    assert len({r.json()["id"] for r in presses}) == 1
+
+    # The press that looked before the first saved, and then hit the key's unique index.
+    real = replies._by_key
+    looked = False
+
+    async def late(session: Any, key: str) -> Any:
+        nonlocal looked
+        if not looked:
+            looked = True
+            return None
+        return await real(session, key)
+
+    monkeypatch.setattr(replies, "_by_key", late)
+    crossed = await t.call("marketer", "POST", path, ask)
+    assert (crossed.status_code, crossed.json()["id"]) == (200, presses[0].json()["id"])
+    listed = (await t.call("viewer", "GET", f"/replies?comment_id={question['id']}")).json()
+    assert len(listed) == 1
 
 
 async def test_escalated_comments_are_answered_only_by_people(

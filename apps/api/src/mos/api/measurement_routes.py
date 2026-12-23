@@ -13,6 +13,7 @@ from sqlalchemy import select
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError
+from mos.core.names import VisibleName
 from mos.measurement import anomalies, fatigue, service
 from mos.measurement.freshness import Freshness, assess
 from mos.measurement.models import DataSource, MetricObservation, SyncRun
@@ -40,7 +41,7 @@ class SourceIn(BaseModel):
     # Connector sources (GA4, Search Console, Meta) are created when an integration is
     # connected, through the Action Gateway; only upload sources are created here.
     kind: Literal["manual", "simulated"]
-    name: str = Field(min_length=1, max_length=200)
+    name: VisibleName = Field(min_length=1, max_length=200)
     channel: Label | None = None
     account_ref: str | None = Field(default=None, max_length=200)
     data_realm: Literal["live", "test"] | None = Field(

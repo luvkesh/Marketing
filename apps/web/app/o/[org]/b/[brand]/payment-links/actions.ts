@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { cleanReference, indiaTimeToIso, isPlacement, rupeesToPaise } from "@/lib/payment-links";
+import { amountProblem, cleanReference, indiaTimeToIso, isPlacement, rupeesToPaise } from "@/lib/payment-links";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/payment-links`;
 
@@ -33,7 +33,9 @@ export async function makeLink(org: string, brand: string, _prev: FormState, for
   if (!name) return { error: "Say what the link is for." };
   if (!isPlacement(placement)) return { error: "Choose where you will use it." };
   const amountMinor = amount === "" ? null : rupeesToPaise(amount);
-  if (amount !== "" && amountMinor === null) return { error: "Give an amount of ₹1 or more, or leave it empty." };
+  if (amount !== "" && amountMinor === null) {
+    return { error: amountProblem(amount, "Give an amount of ₹1 or more, or leave it empty.") ?? "Give an amount of ₹1 or more." };
+  }
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -59,7 +61,9 @@ export async function archiveLink(org: string, brand: string, link: string, _pre
 /** A payment that came by this link: it then counts in Sales and on the Money page. */
 export async function recordPayment(org: string, brand: string, link: string, _prev: FormState, form: FormData): Promise<FormState> {
   const amountMinor = rupeesToPaise(text(form, "amount"));
-  if (amountMinor === null) return { error: "Give the amount paid, ₹1 or more." };
+  if (amountMinor === null) {
+    return { error: amountProblem(text(form, "amount"), "Give the amount paid, ₹1 or more.") ?? "Give the amount paid, ₹1 or more." };
+  }
   const paidAt = indiaTimeToIso(text(form, "paid_at"));
   if (paidAt === null) return { error: "Give the date and time it was paid." };
   const reference = cleanReference(text(form, "reference"));

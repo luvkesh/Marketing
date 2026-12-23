@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { readCsvFile } from "@/lib/csv-file";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { readAmount } from "@/lib/products";
 
@@ -46,8 +47,9 @@ export async function createProduct(org: string, brand: string, _prev: FormState
 export async function importProducts(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a CSV file." };
-  if (file.size > 2 * 1024 * 1024) return { error: "CSV files are limited to 2 MB." };
-  const csvText = await file.text();
+  const read = await readCsvFile(file);
+  if ("error" in read) return { error: read.error };
+  const csvText = read.text;
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/products/import", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -62,7 +64,10 @@ export async function importProducts(org: string, brand: string, _prev: FormStat
   const note = archived
     ? ` ${archived} of the updated ${archived === 1 ? "product is" : "products are"} archived and stay${archived === 1 ? "s" : ""} under Archived until restored.`
     : "";
-  return { ok: `Imported: ${result.data.created} new, ${result.data.updated} updated.${note}` };
+  return {
+    ok: `Imported: ${result.data.created} new, ${result.data.updated} updated.${note}`,
+    ...(read.note ? { details: [read.note] } : {}),
+  };
 }
 
 /** A product's own details changed; its code (SKU) and currency stay as first saved. */

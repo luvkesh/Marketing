@@ -1,11 +1,11 @@
-import { Badge, InlineAlert } from "@mos/ui";
+import { Badge, buttonVariants, InlineAlert } from "@mos/ui";
 import { ChevronRight, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
-import { MAX_ACCOUNTS, signInAgainPath } from "@/lib/accounts";
+import { directoryView, MAX_ACCOUNTS, signInAgainPath } from "@/lib/accounts";
 import { accountDirectory, requireSession, type AccountBusiness } from "@/lib/auth";
 import { initial } from "@/lib/names";
 import { SITE_NAME } from "@/lib/site";
@@ -25,7 +25,8 @@ export default async function Organizations({
   // Nobody signed in (or every account's sign-in ended): sign in and come back.
   if (live.length === 0) await requireSession("/o");
   const several = directory.length > 1;
-  const first = directory.every((a) => (a.businesses ?? []).length === 0) && !several;
+  const view = directoryView(directory);
+  const first = view === "first";
   const canAdd = live.length < MAX_ACCOUNTS;
   const addHref = `/auth/login?${new URLSearchParams({ add: "1", returnTo: "/o" }).toString()}`;
   const account = (
@@ -41,6 +42,22 @@ export default async function Organizations({
       </button>
     </form>
   );
+  if (view === "unreadable") {
+    // Missing is not zero: never greet someone as new (and offer to make a second copy of
+    // their business) because the list could not be read just now.
+    return (
+      <WelcomeFrame aside={account}>
+        <div className="w-full max-w-md">
+          <InlineAlert tone="warning" title="We could not load your businesses just now">
+            <p>This is usually brief. Try again in a moment; nothing has been changed.</p>
+            <Link className={buttonVariants({ variant: "secondary", size: "sm", className: "mt-3" })} href="/o" prefetch={false}>
+              Try again
+            </Link>
+          </InlineAlert>
+        </div>
+      </WelcomeFrame>
+    );
+  }
   return (
     <WelcomeFrame aside={account}>
       <div className={`w-full ${first ? "max-w-[34rem]" : "max-w-[44rem]"}`}>

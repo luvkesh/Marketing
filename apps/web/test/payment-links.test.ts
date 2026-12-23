@@ -5,6 +5,7 @@ import { NAV } from "@/lib/nav";
 import {
   PLACEMENTS,
   amountLine,
+  amountProblem,
   cleanReference,
   indiaTimeToIso,
   isPayToken,
@@ -37,6 +38,17 @@ describe("payment links", () => {
     expect(rupeesToPaise("0.50")).toBeNull();
     expect(rupeesToPaise("abc")).toBeNull();
     expect(rupeesToPaise("")).toBeNull();
+  });
+
+  it("never reads a comma as a decimal mark, and says how to write it", () => {
+    // "499,50" was saved as ₹49,950: a comma is only digit grouping.
+    expect(rupeesToPaise("499,50")).toBeNull();
+    expect(rupeesToPaise("1,5")).toBeNull();
+    expect(rupeesToPaise("1,00,000")).toBe(10_000_000);
+    expect(rupeesToPaise("100,000")).toBe(10_000_000);
+    expect(amountProblem("499,50")).toMatch(/499\.50/);
+    expect(amountProblem("abc")).toBe("Give an amount of ₹1 or more.");
+    expect(amountProblem("499")).toBeNull();
   });
 
   it("reads a typed date and time as India time", () => {

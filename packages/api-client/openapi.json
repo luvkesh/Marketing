@@ -4824,6 +4824,19 @@
         "title": "AspectRatio",
         "type": "object"
       },
+      "AssetCountOut": {
+        "properties": {
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "title": "AssetCountOut",
+        "type": "object"
+      },
       "AssetDetailOut": {
         "properties": {
           "created_at": {
@@ -10431,6 +10444,36 @@
         "title": "CalendarChannelOut",
         "type": "object"
       },
+      "CalendarDayOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "day": {
+            "description": "The entry's own wall-clock day.",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "entries": {
+            "title": "Entries",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "channel",
+          "status",
+          "entries"
+        ],
+        "title": "CalendarDayOut",
+        "type": "object"
+      },
       "CalendarEntryIn": {
         "additionalProperties": false,
         "properties": {
@@ -12208,6 +12251,28 @@
           "parts"
         ],
         "title": "CampaignSeriesIn",
+        "type": "object"
+      },
+      "CampaignSeriesListOut": {
+        "properties": {
+          "campaign_id": {
+            "format": "uuid",
+            "title": "Campaign Id",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesOut"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "series"
+        ],
+        "title": "CampaignSeriesListOut",
         "type": "object"
       },
       "CampaignSeriesOut": {
@@ -15957,6 +16022,7 @@
           "notes": {
             "anyOf": [
               {
+                "maxLength": 5000,
                 "type": "string"
               },
               {
@@ -16017,8 +16083,6 @@
             "type": "string"
           },
           "name": {
-            "maxLength": 200,
-            "minLength": 1,
             "title": "Name",
             "type": "string"
           },
@@ -30832,6 +30896,7 @@
           "description": {
             "anyOf": [
               {
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -30839,6 +30904,19 @@
               }
             ],
             "title": "Description"
+          },
+          "expected_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "On a change: the goal's updated_at as it was loaded. When the goal was saved since, the change is refused with 409 version_conflict.",
+            "title": "Expected Updated At"
           },
           "name": {
             "maxLength": 200,
@@ -30951,6 +31029,11 @@
             "format": "date",
             "title": "Timeframe Start",
             "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
           }
         },
         "required": [
@@ -30962,7 +31045,8 @@
           "timeframe_start",
           "timeframe_end",
           "constraints",
-          "status"
+          "status",
+          "updated_at"
         ],
         "title": "ObjectiveOut",
         "type": "object"
@@ -59516,6 +59600,7 @@
           "description": {
             "anyOf": [
               {
+                "maxLength": 5000,
                 "type": "string"
               },
               {
@@ -60907,6 +60992,8 @@
             "type": "boolean"
           },
           "kpi_key": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Kpi Key",
             "type": "string"
           },
@@ -61011,6 +61098,8 @@
             "type": "boolean"
           },
           "kpi_key": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Kpi Key",
             "type": "string"
           },
@@ -69291,6 +69380,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/cancel": {
+      "post": {
+        "description": "The file never reached storage: the version ends as cancelled, and a new asset with\nnothing else in it is archived so the library lists no empty card.",
+        "operationId": "cancel_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Version Upload",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/complete": {
       "post": {
         "description": "Checks run after the response; poll the version until it leaves ``verifying``.",
@@ -69572,7 +69730,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets": {
       "get": {
-        "description": "Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose\nlicence is in that state today.",
+        "description": "Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose\nlicence is in that state today. ``offset`` skips that many (the next page); GET\n/assets/count says how many there are in all.",
         "operationId": "list_assets_api_v1_orgs__org_id__brands__brand_id__assets_get",
         "parameters": [
           {
@@ -69702,6 +69860,18 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -69803,6 +69973,161 @@
           }
         ],
         "summary": "Start Asset Upload",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/count": {
+      "get": {
+        "description": "How many assets GET /assets finds with the same filters, on every page.",
+        "operationId": "count_assets_api_v1_orgs__org_id__brands__brand_id__assets_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "image",
+                    "logo",
+                    "video",
+                    "template",
+                    "audio"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "licence",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "valid",
+                    "expiring",
+                    "expired",
+                    "not_started",
+                    "missing"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Licence"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Assets",
         "tags": [
           "assets"
         ]
@@ -73460,9 +73785,96 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-days": {
+      "get": {
+        "description": "How many entries each day of the range has, per channel and status, with no cap:\nthe totals and gaps a calendar page shows, however full it is.",
+        "operationId": "list_days_api_v1_orgs__org_id__brands__brand_id__calendar_days_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First day, brand time zone.",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "description": "First day, brand time zone.",
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last day (included).",
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "description": "Last day (included).",
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarDayOut"
+                  },
+                  "title": "Response List Days Api V1 Orgs  Org Id  Brands  Brand Id  Calendar Days Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Days",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries": {
       "get": {
-        "description": "Entries planned in the range, in time order (at most 1,000).",
+        "description": "Entries planned in the range, in time order (at most 1,000: GET /calendar-days\ncounts them all, so a caller can tell when there are more).",
         "operationId": "list_entries_api_v1_orgs__org_id__brands__brand_id__calendar_entries_get",
         "parameters": [
           {
@@ -74245,6 +74657,82 @@
       }
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series": {
+      "get": {
+        "description": "The series of up to 100 campaigns at once, in the order asked, so a list of\ncampaigns reads them in one call (not one per campaign). Campaigns without series, or\nnot of this brand, come back with none.",
+        "operationId": "list_series_of_campaigns_api_v1_orgs__org_id__brands__brand_id__campaign_series_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "title": "Campaign Id",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignSeriesListOut"
+                  },
+                  "title": "Response List Series Of Campaigns Api V1 Orgs  Org Id  Brands  Brand Id  Campaign Series Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Series Of Campaigns",
+        "tags": [
+          "campaigns"
+        ]
+      },
       "post": {
         "description": "A new planned campaign of post series, every post a planned calendar entry with notes\nfor the AI writer. Nothing is written, published or sent.",
         "operationId": "create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post",
@@ -74384,7 +74872,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
       "get": {
-        "description": "Tree order: each campaign, then its sub-campaigns, by start date.",
+        "description": "Tree order: each campaign, then its sub-campaigns, by start date. ``limit`` and\n``offset`` read one page of that order (all of it by default).",
         "operationId": "list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get",
         "parameters": [
           {
@@ -74431,6 +74919,36 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           }
         ],
@@ -76728,7 +77246,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}/approve": {
       "post": {
-        "description": "A person other than its writer approves a draft that passed QA, for posting. The same\nkey returns the same reply.",
+        "description": "A person other than its writer approves a draft that passed QA, for posting. The same\nkey returns the same reply (200).",
         "operationId": "approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post",
         "parameters": [
           {
@@ -76773,6 +77291,16 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityExternalReplyOut"
+                }
+              }
+            },
+            "description": "Replay of the same key."
+          },
           "201": {
             "content": {
               "application/json": {
@@ -84790,6 +85318,26 @@
               "title": "Brand Id",
               "type": "string"
             }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
+            }
           }
         ],
         "requestBody": {
@@ -86564,6 +87112,75 @@
           }
         ],
         "summary": "Get Document",
+        "tags": [
+          "knowledge"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents/{document_id}/cancel": {
+      "post": {
+        "description": "The file never reached storage: the document ends as cancelled and leaves the list.",
+        "operationId": "cancel_upload_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Upload",
         "tags": [
           "knowledge"
         ]
@@ -96631,6 +97248,26 @@
               "format": "uuid",
               "title": "Brand Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
             }
           }
         ],
@@ -108244,6 +108881,26 @@
               "format": "uuid",
               "title": "Brand Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
             }
           }
         ],

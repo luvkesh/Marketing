@@ -33,6 +33,7 @@ export const en = {
   "pause.brand": "Paused: this brand",
   "pause.partly.one": "Partly paused: 1 pause",
   "pause.partly.many": "Partly paused: {n} pauses",
+  "pause.unknown": "Pause status couldn't be loaded",
   "prefs.title": "Preferences",
   "prefs.description":
     "How the app looks and which language it shows you, and the currency your organization works in.",

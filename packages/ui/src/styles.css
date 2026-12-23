@@ -847,6 +847,15 @@ input[type="radio"] {
 }
 
 /*
+ * A form sent by the browser before the page was ready (apps/web/lib/early-press.ts): its
+ * buttons look busy until the answer arrives, and further presses are not sent.
+ */
+form[aria-busy="true"] [data-slot="button"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/*
  * Tiles and glass (owner, 2026-12-19: "style should be like icloud.com"): large rounded tiles
  * with a big picture each, on a soft coloured wash. Colours come from the theme tokens, so
  * light and dark both work. Outside a layer so `tile` wins over a utility's border radius.

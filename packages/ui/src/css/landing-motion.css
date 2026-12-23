@@ -44,8 +44,8 @@
   background: color-mix(in srgb, var(--sg-surface) 96%, transparent);
   border: 1px solid var(--sg-line);
   box-shadow: 0 10px 30px -18px rgb(20 24 60 / 0.35);
-  backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 .sgm-chapnav a {
   display: flex;

@@ -128,10 +128,13 @@ export function SignInPanel({
       </form>
       ) : null}
 
-      <p className="mos-signin-note">
-        <ShieldCheck aria-hidden="true" className="size-3.5" />
-        Every account uses two-step sign-in. Company accounts use your company&apos;s own.
-      </p>
+      {/* Later steps of the own screens say this themselves (setting up the second step). */}
+      {others ? (
+        <p className="mos-signin-note">
+          <ShieldCheck aria-hidden="true" className="size-3.5" />
+          Every account uses two-step sign-in. Company accounts use your company&apos;s own.
+        </p>
+      ) : null}
     </div>
   );
 }

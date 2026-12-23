@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   const raw = request.nextUrl.searchParams.get("account");
   const slot = raw === null ? null : Number(raw);
   if (slot !== null && ACCOUNT_SLOTS.includes(slot)) {
-    const others = accounts.filter((a) => a.slot !== slot);
+    const others = accounts.filter((a) => a.slot !== slot && !a.signedOut);
     if (others.length > 0) {
       await removeAccount(slot);
       return NextResponse.redirect(new URL("/o", cfg.webUrl), { status: 303 });

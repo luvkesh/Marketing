@@ -369,7 +369,7 @@ em.mos-premium {
     backdrop-filter: saturate(190%) blur(26px);
     box-shadow:
       var(--mos-liquid-shine),
-      0 0 0 0.5px var(--mos-liquid-edge),
+      0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
       var(--mos-lift);
   }
   /*
@@ -405,7 +405,7 @@ em.mos-premium {
   backdrop-filter: saturate(200%) blur(30px);
   box-shadow:
     var(--mos-liquid-shine),
-    0 0 0 0.5px var(--mos-liquid-edge),
+    0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
     var(--mos-lift);
 }
 .mos-glass-stat {
@@ -415,6 +415,7 @@ em.mos-premium {
   border-radius: 18px;
   border: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
   background: color-mix(in srgb, var(--mos-surface-raised) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 }
 
@@ -497,7 +498,7 @@ em.mos-premium {
   color: var(--mos-text);
   background: var(--mos-liquid-fill);
   /* The track scrolls sideways, so it clips: the pill's shadow fits inside its 4px padding. */
-  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), 0 1px 3px rgb(0 0 0 / 0.12);
+  box-shadow: var(--mos-liquid-shine), 0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent), 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
 /* A strong chosen state for toggle pills and tabs inside a mos-segmented track
@@ -646,14 +647,14 @@ em.mos-premium {
     linear-gradient(90deg, #0a7d56, #13915f) 0 / calc(var(--at) * 100% + (0.5 - var(--at)) * 46px) 100%
       no-repeat,
     var(--mos-range-track);
-  box-shadow: 0 0 0 0.5px var(--mos-range-track-edge), inset 0 1px 2px rgb(0 0 0 / 0.1);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--mos-range-track-edge) 50%, transparent), inset 0 1px 2px rgb(0 0 0 / 0.1);
 }
 .mos-range::-moz-range-track,
 .mos-stops::-moz-range-track {
   height: 8px;
   border-radius: 999px;
   background: var(--mos-range-track);
-  box-shadow: 0 0 0 0.5px var(--mos-range-track-edge), inset 0 1px 2px rgb(0 0 0 / 0.1);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--mos-range-track-edge) 50%, transparent), inset 0 1px 2px rgb(0 0 0 / 0.1);
 }
 .mos-range::-moz-range-progress,
 .mos-stops::-moz-range-progress {
@@ -678,7 +679,7 @@ em.mos-premium {
   box-shadow:
     inset 0 1px 1px var(--mos-knob-rim),
     inset 0 -3px 6px rgb(0 0 0 / 0.06),
-    0 0 0 0.5px var(--mos-knob-edge),
+    0 0 0 1px color-mix(in oklab, var(--mos-knob-edge) 50%, transparent),
     var(--mos-knob-shadow);
   transition: transform 0.15s ease;
 }
@@ -696,7 +697,7 @@ em.mos-premium {
   box-shadow:
     inset 0 1px 1px var(--mos-knob-rim),
     inset 0 -3px 6px rgb(0 0 0 / 0.06),
-    0 0 0 0.5px var(--mos-knob-edge),
+    0 0 0 1px color-mix(in oklab, var(--mos-knob-edge) 50%, transparent),
     var(--mos-knob-shadow);
   transition: transform 0.15s ease;
 }
@@ -872,7 +873,7 @@ input[type="radio"] {
   backdrop-filter: saturate(190%) blur(26px);
   box-shadow:
     var(--mos-liquid-shine),
-    0 0 0 0.5px var(--mos-liquid-edge),
+    0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
     var(--mos-lift);
   transition:
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -884,7 +885,7 @@ input[type="radio"] {
   transform: translateY(-3px);
   box-shadow:
     var(--mos-liquid-shine),
-    0 0 0 0.5px var(--mos-liquid-edge),
+    0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
     var(--mos-shadow-md);
 }
 .tile-lead {
@@ -1034,8 +1035,8 @@ input[type="radio"] {
     var(--mos-liquid-shine),
     0 0 0 1px var(--mos-liquid-rim),
     var(--mos-shadow-sm);
-  backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
   transition:
     scale 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.2s;

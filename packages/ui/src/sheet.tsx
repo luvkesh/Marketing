@@ -41,7 +41,7 @@ export function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "mos-liquid fixed z-50 flex flex-col gap-4 text-fg shadow-lg",
+          "mos-liquid fixed z-50 flex flex-col gap-4 text-fg",
           "ease-soft data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-250",
           SIDES[side],
           className,

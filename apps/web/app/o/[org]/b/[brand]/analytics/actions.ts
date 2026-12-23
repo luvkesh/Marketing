@@ -42,7 +42,8 @@ async function store(org: string, brand: string, form: FormData): Promise<{ id?:
 export async function calculate(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const { id, state } = await store(org, brand, form);
   if (!id) return state ?? {};
-  redirect(`/o/${org}/b/${brand}/analytics?${viewSearch(form, { calculation: id }).toString()}`);
+  // Lands on the result, not the top of the page (the form sits far below it on a phone).
+  redirect(`/o/${org}/b/${brand}/analytics?${viewSearch(form, { calculation: id }).toString()}#result`);
 }
 
 /** Stores one point of a trend as a calculation and opens it, keeping the trend in view. */

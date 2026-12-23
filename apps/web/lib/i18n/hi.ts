@@ -41,6 +41,8 @@ export const hi: Record<MessageKey, string> = {
   "shell.role": "भूमिका",
   "shell.switch_business": "दूसरा व्यवसाय खोलें",
   "shell.no_businesses": "अभी कोई व्यवसाय नहीं",
+  "shell.more_business": "1 और व्यवसाय",
+  "shell.more_businesses": "{count} और व्यवसाय",
   "shell.signed_out": "साइन आउट है · फिर से साइन इन करें",
   "shell.add_account": "एक और अकाउंट जोड़ें",
   "shell.all_businesses": "सभी व्यवसाय और अकाउंट",

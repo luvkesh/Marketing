@@ -39,6 +39,8 @@ export const en = {
   "shell.role": "Role",
   "shell.switch_business": "Switch business",
   "shell.no_businesses": "No businesses yet",
+  "shell.more_business": "1 more business",
+  "shell.more_businesses": "{count} more businesses",
   "shell.signed_out": "Signed out · sign in again",
   "shell.add_account": "Add another account",
   "shell.all_businesses": "All businesses and accounts",

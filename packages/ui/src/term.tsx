@@ -40,6 +40,9 @@ export function Term({
           className={cn(
             "cursor-help rounded-sm text-left underline decoration-fg-muted/70 decoration-dotted underline-offset-4",
             "transition-colors duration-150 hover:decoration-accent",
+            // A finger-sized target on touch screens (28px tall, not 20) that moves nothing:
+            // the padding is taken back by an equal negative margin.
+            "pointer-coarse:-my-1 pointer-coarse:py-1",
             className,
           )}
         >

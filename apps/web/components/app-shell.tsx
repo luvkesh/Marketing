@@ -51,6 +51,7 @@ import { LAST_BRAND_COOKIE, rememberBrand, samePage } from "@/lib/last-brand";
 import { useCoarsePointer } from "@/lib/pointer";
 import { compactSnapshot, cookieValue, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
+import { count } from "@/lib/numbers";
 
 export interface ShellBrand {
   id: string;
@@ -90,6 +91,19 @@ export function switchTargets(
   return out;
 }
 
+/** How many other businesses the account menu lists before it points to the full list on /o. */
+export const SWITCH_SHOWN = 5;
+
+/**
+ * The businesses the account menu shows, and how many more there are. With 30 businesses the
+ * menu ran 1,600px on a phone held sideways and Sign out was far below; the rest are on /o,
+ * which has a filter.
+ */
+export function shownSwitchTargets<T>(targets: readonly T[], max = SWITCH_SHOWN): { shown: T[]; more: number } {
+  if (targets.length <= max) return { shown: [...targets], more: 0 };
+  return { shown: targets.slice(0, max), more: targets.length - max };
+}
+
 /** The account menu's words, in the person's language. */
 export interface AccountLabels {
   yourAccount: string;
@@ -97,6 +111,9 @@ export interface AccountLabels {
   role: string;
   switchBusiness: string;
   noBusinesses: string;
+  /** "1 more business" and "{count} more businesses", under the first few in the account menu. */
+  moreBusiness: string;
+  moreBusinesses: string;
   signedOut: string;
   addAccount: string;
   allBusinesses: string;
@@ -216,6 +233,7 @@ export function AppShell({
   // signed out, signing out of this one account would sign out of everything.
   const severalLive = accounts.filter((a) => !a.signedOut).length > 1;
   const switchTo = switchTargets(accounts, orgId, accountSlot);
+  const switchList = shownSwitchTargets(switchTo);
   const signedOutAccounts = accounts.filter((a) => a.signedOut);
   const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
   const others = brands.filter((b) => b.id !== brand.id);
@@ -341,15 +359,17 @@ export function AppShell({
               >
                 <Menu aria-hidden="true" />
               </Button>
-              {/* The menu scrolls inside, so its close button stays at the top while a long
-                  list of open groups scrolls under it. */}
+              {/* The brand row (with the close button over it) stays put; only the pages below
+                  it scroll, so a long list of open groups never slides under the close button. */}
               <SheetContent side="left" className="gap-0 overflow-hidden p-0 lg:hidden" closeLabel="Close the menu">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">The pages of {brand.name}</SheetDescription>
-                <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 py-4">
+                <div className="flex shrink-0 flex-col gap-5 border-b border-border/60 px-3 pt-4 pb-3">
                   {/* Room on the right for the close button, which sits over this row. */}
                   <div className="pr-11">{brandBlock(false)}</div>
                   {demo ? <Badge tone="warning">Demo data</Badge> : null}
+                </div>
+                <div data-slot="menu-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-4">
                   <SidebarNav
                     base={base}
                     items={items}
@@ -360,7 +380,7 @@ export function AppShell({
                 </div>
               </SheetContent>
             </Sheet>
-            <div className="w-full min-w-0 max-w-sm max-sm:w-auto">
+            <div className="w-full min-w-0 max-w-sm max-sm:w-auto max-sm:shrink-0">
               <CommandPalette base={base} items={items} label={labels.search} labels={labels.palette} />
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -466,7 +486,7 @@ export function AppShell({
                   {switchTo.length > 0 ? (
                     <>
                       <DropdownMenuLabel>{labels.account.switchBusiness}</DropdownMenuLabel>
-                      {switchTo.map(({ business, email: owner, slot }) => {
+                      {switchList.shown.map(({ business, email: owner, slot }) => {
                         const inner = (
                           <>
                             <BusinessMark id={business.id} name={business.name} logo={`/o/${business.id}/logo`} />
@@ -496,6 +516,16 @@ export function AppShell({
                           </DropdownMenuItem>
                         );
                       })}
+                      {switchList.more > 0 ? (
+                        <DropdownMenuItem asChild>
+                          <Link href="/o">
+                            <Building2 aria-hidden="true" />
+                            {switchList.more === 1
+                              ? labels.account.moreBusiness
+                              : labels.account.moreBusinesses.replace("{count}", count(switchList.more))}
+                          </Link>
+                        </DropdownMenuItem>
+                      ) : null}
                     </>
                   ) : null}
                   {accounts

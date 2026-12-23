@@ -114,8 +114,14 @@
   border: 0;
   background: transparent;
   color: var(--mos-text);
-  font-size: 15px;
+  /* 16px on touch: iOS zooms the whole page into a field with smaller text. */
+  font-size: 16px;
   outline: none;
+}
+@media (pointer: fine) {
+  .mos-currency-search input {
+    font-size: 15px;
+  }
 }
 .mos-currency-search input::placeholder {
   color: color-mix(in srgb, var(--mos-text-muted) 70%, transparent);

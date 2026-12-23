@@ -53,7 +53,9 @@ export function StepRail({
               <span className="mos-rail-dot" aria-hidden="true">
                 {s.state === "done" ? <Check className="size-3.5" strokeWidth={3} /> : (s.art ?? i + 1)}
               </span>
-              <span className="min-w-0 truncate max-sm:sr-only">{s.label}</span>
+              {/* Below lg the rail is one row: on a tablet only the current step keeps its words, so
+                  the row fits and shows where the person is; on a phone every step is a dot. */}
+              <span className={cn("min-w-0 truncate", s.current ? "max-sm:sr-only" : "max-lg:sr-only")}>{s.label}</span>
               {s.state === "done" ? <span className="sr-only">(done)</span> : null}
             </a>
           </li>

@@ -40,7 +40,7 @@ export function DialogContent({
         }}
         {...props}
       >
-        {children}
+        <div className="mos-dialog-scroll">{children}</div>
         <DialogPrimitive.Close className="mos-dialog-close" aria-label={closeLabel}>
           <XIcon aria-hidden="true" className="size-4" />
         </DialogPrimitive.Close>

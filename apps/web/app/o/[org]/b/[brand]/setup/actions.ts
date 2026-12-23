@@ -240,7 +240,15 @@ export async function saveGoals(org: string, brand: string, _prev: FormState, fo
 
 /** Adds one competitor; the step stays open so the person can add the next. */
 export async function addCompetitor(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  // Continue sends this form too, so a competitor typed in but not yet added is not lost.
+  const thenContinue = text(form, "then") === "continue";
   const name = text(form, "name");
+  if (!name && thenContinue) {
+    if (["website", "instagram", "notes"].some((f) => text(form, f))) {
+      return { error: "Write the competitor's name to add it, or clear the boxes to go on without it." };
+    }
+    redirect(at(org, brand, nextStep("competitors")));
+  }
   if (!name) return { error: "Write the competitor's name." };
   const website = text(form, "website");
   const domain = website ? domainOf(website) : null;
@@ -270,6 +278,7 @@ export async function addCompetitor(org: string, brand: string, _prev: FormState
     return duplicate ? { error: `${name} is already on your list.` } : problemState(result.error);
   }
   revalidatePath(base(org, brand));
+  if (thenContinue) redirect(at(org, brand, nextStep("competitors")));
   return { ok: `${result.data.name} added. Add another, or continue.` };
 }
 

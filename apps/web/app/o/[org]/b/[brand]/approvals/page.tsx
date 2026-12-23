@@ -14,7 +14,6 @@ import {
   askedBy,
   contentEntries,
   decidedMessage,
-  DECIDING_ROLES,
   OUTCOME_LABEL,
   outcomeLink,
   outcomeText,
@@ -35,7 +34,9 @@ import { channelName } from "@/lib/inbox";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
+import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { dateTime } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { approveTogether, decideApproval, emailMeDaily, removeMyNumber, saveMyNumber, whatsappMeDaily } from "./actions";
 
@@ -57,7 +58,10 @@ export default async function Approvals({
   const decided = decidedMessage(query.decided);
   const base = `/o/${org}/b/${brand}/approvals`;
   const client = await api(base);
-  const [timeZone, me, approvals, members] = await Promise.all([
+  const studio = <S extends "in_review" | "in_qa">(waiting: S) => ({
+    params: { path: { org_id: org, brand_id: brand }, query: { status: waiting, limit: STUDIO_WAITING_LIMIT } },
+  });
+  const [timeZone, me, approvals, members, briefs, masters, adaptations] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
@@ -70,9 +74,25 @@ export default async function Approvals({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
+    // Studio drafts that wait for this person's review (lib/studio-review.ts); a list that
+    // cannot be read is left out rather than failing the page.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", studio("in_review"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", studio("in_qa"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", studio("in_qa"))
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = DECIDING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const drafts =
+    status === "pending" ? (studioWaiting({ briefs, masters, adaptations }, me.id, rights, `/o/${org}/b/${brand}`) ?? []) : [];
+  const canDecide = can(rights, "approvals.decide");
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);
@@ -117,11 +137,36 @@ export default async function Approvals({
       </nav>
       <div className="flex max-w-4xl flex-col gap-3">
         {decided ? <InlineAlert tone="success" title={decided} /> : null}
+        {drafts.length ? (
+          <Card role="region" aria-label="Studio drafts waiting for your review" className="flex flex-col gap-3">
+            <div>
+              <h2 className="font-medium">Studio drafts waiting for your review</h2>
+              <p className="text-[13px] text-fg-muted">
+                Briefs and content your team sent for a yes. Open one to read it and approve it or send it back.
+              </p>
+            </div>
+            <ul className="flex flex-col divide-y divide-border text-sm">
+              {drafts.map((d) => (
+                <li key={`${d.kind}-${d.id}`} className="py-2 first:pt-0 last:pb-0">
+                  <Link className="text-accent hover:underline" href={d.href}>
+                    {studioWaitingLine(d)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
         {approvals.length === 0 ? (
           <Card>
             <EmptyState
               icon={Inbox}
-              title={status === "pending" ? "Nothing is waiting for approval" : `Nothing under “${STATUS_LABEL[status]}”`}
+              title={
+                status === "pending"
+                  ? drafts.length
+                    ? "No other requests are waiting for approval"
+                    : "Nothing is waiting for approval"
+                  : `Nothing under “${STATUS_LABEL[status]}”`
+              }
             >
               When the AI prepares something its permissions do not let it do alone, it waits here for you.
             </EmptyState>
@@ -355,7 +400,7 @@ export default async function Approvals({
                 </dl>
               </Disclosure>
               {a.status === "pending" && !canDecide ? (
-                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+                <p className="text-[13px] text-fg-muted">Your Super Admin, admins and approvers decide these.</p>
               ) : a.status === "pending" && mine(a) && a.you_may_self_approve ? (
                 <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id={`self-${a.id}`} />
               ) : a.status === "pending" && mine(a) ? (

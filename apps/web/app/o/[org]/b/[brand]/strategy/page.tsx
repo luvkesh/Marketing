@@ -2,7 +2,7 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Textarea
 import { Compass } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { dateRange, dayLabel } from "@/lib/periods";
@@ -43,8 +43,8 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Writers draft and send; approvers decide. Each sees only the controls they can use.
-  const role = roleIn(me, org);
-  const may = { write: can(role, "planning.write"), approve: can(role, "strategy.approve") };
+  const rights = rightsIn(me, org);
+  const may = { write: can(rights, "planning.write"), approve: can(rights, "strategy.approve") };
   const byId = new Map(strategies.map((s) => [s.id, s]));
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const activeObjectives = objectives.filter((o) => o.status === "active");

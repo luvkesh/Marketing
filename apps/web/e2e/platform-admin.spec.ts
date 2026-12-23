@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 /** Allow-listed for the admin API in playwright.config.ts (MOS_PLATFORM_ADMIN_SUBJECTS). */
 const OPERATOR = "operator@platform.test";
@@ -26,12 +26,12 @@ test("platform admin: only operators get in, and a suspended organization is clo
 
   // Being signed in to the product is no way in, and neither is an admin sign-in by a member.
   await adminSignIn(owner, ownerEmail);
-  await expect(owner.getByText("This account is not a platform admin.")).toBeVisible();
+  await expect(owner.getByText("This area is for the AutoGrow X team only.")).toBeVisible();
   await owner.getByRole("button", { name: "Sign out of admin" }).click();
   await owner.goto(home);
   await expect(owner).toHaveURL(home);
 
-  const admin = await (await browser.newContext()).newPage();
+  const admin = await freshPage(browser);
   await adminSignIn(admin, OPERATOR);
   await admin.getByLabel("Name or ID").fill(name);
   await admin.getByRole("button", { name: "Search" }).click();
@@ -81,7 +81,7 @@ test("platform admin: only operators get in, and a suspended organization is clo
 test("platform admin: every video is listed with its files, and a member of a business cannot see them", async ({
   browser,
 }) => {
-  const admin = await (await browser.newContext()).newPage();
+  const admin = await freshPage(browser);
   await adminSignIn(admin, OPERATOR);
   await admin.getByRole("link", { name: "Videos" }).click();
   await admin.waitForURL("**/admin/videos");
@@ -95,8 +95,8 @@ test("platform admin: every video is listed with its files, and a member of a bu
   const missing = await admin.request.get("/admin/videos/file?video=academy-director-mindset&language=en&format=uhd");
   expect(missing.status()).toBe(404);
 
-  const member = await (await browser.newContext()).newPage();
+  const member = await freshPage(browser);
   await adminSignIn(member, `member-${Date.now()}@example.test`);
   await member.goto("/admin/videos");
-  await expect(member.getByText("This account is not a platform admin.")).toBeVisible();
+  await expect(member.getByText("This area is for the AutoGrow X team only.")).toBeVisible();
 });

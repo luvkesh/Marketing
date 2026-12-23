@@ -4,9 +4,9 @@ import { DocumentUpload } from "@/components/document-upload";
 import { KnowledgeTabs } from "@/components/knowledge-tabs";
 import { api, data } from "@/lib/api";
 import { formatBytes, passages, reasonLabel, SCAN_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/knowledge";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
-import { completeUpload, documentStatus, refreshKnowledge, startUpload } from "./actions";
+import { cancelUpload, completeUpload, documentStatus, refreshKnowledge, startUpload } from "./actions";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -26,7 +26,7 @@ export default async function KnowledgeDocuments({
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "knowledge.write");
+  const canWrite = can(rightsIn(me, org), "knowledge.write");
   return (
     <>
       <PageHeader
@@ -106,6 +106,7 @@ export default async function KnowledgeDocuments({
               startUpload: startUpload.bind(null, org, brand),
               completeUpload: completeUpload.bind(null, org, brand),
               documentStatus: documentStatus.bind(null, org, brand),
+              cancelUpload: cancelUpload.bind(null, org, brand),
               refresh: refreshKnowledge.bind(null, org, brand),
             }}
           />

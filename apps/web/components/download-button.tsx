@@ -3,6 +3,8 @@
 import { Button, InlineAlert } from "@mos/ui";
 import { useState, useTransition } from "react";
 
+import { callAction, NOT_REACHED } from "@/lib/recovery";
+
 /**
  * Asks the server for a fresh download link, then opens it. The page stays as it was, so
  * the button is ready again for a second download without a reload.
@@ -25,7 +27,9 @@ export function DownloadButton({
         onClick={() =>
           startTransition(async () => {
             setError(null);
-            const result = await getLink();
+            // A page left open across an app update reloads into the new one.
+            const result = await callAction(getLink, setError).catch(() => ({ error: NOT_REACHED }));
+            if (!result) return;
             if ("url" in result) window.location.assign(result.url);
             else setError(result.error);
           })

@@ -25,9 +25,6 @@ export const CATEGORY_LABEL: Record<string, string> = {
 
 const BY: Record<string, string> = { rule: "by a rule", agent: "suggested by the AI", person: "by a person" };
 
-/** Roles that can decide about a comment (the permission community.reply will need). */
-export const COMMUNITY_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 /** Waiting for someone: shown first and counted on Home. */
 export const WAITING: ReadonlySet<string> = new Set(["escalated", "new"]);
 

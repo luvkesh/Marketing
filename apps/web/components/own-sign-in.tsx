@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, Field, Input } from "@mos/ui";
+import { Button, Field, InlineAlert, Input } from "@mos/ui";
 import { ArrowLeft, Mail, MessageCircle, MessageSquareText, Smartphone } from "lucide-react";
-import { useActionState, useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { type OwnSignInState, ownSignIn } from "@/app/sign-in/own-actions";
+import { RESUMED_AFTER_UPDATE, useResilientAction } from "@/lib/use-resilient-action";
 
 /**
  * The app's own sign-in screens on the WorkOS API (owner, 2026-12-20: "use the WorkOS API with
@@ -25,7 +26,13 @@ export function OwnSignIn({
   initial?: OwnSignInState;
   onStep?: (step: OwnSignInState["step"]) => void;
 }) {
-  const [state, action, pending] = useActionState<OwnSignInState, FormData>(ownSignIn, initial ?? { step: "email" });
+  const formRef = useRef<HTMLFormElement>(null);
+  // A page left open across an app update reloads into the new one and keeps the email.
+  const { state, formProps, pending, resumed } = useResilientAction<OwnSignInState>(
+    ownSignIn,
+    initial ?? { step: "email" },
+    formRef,
+  );
   const going = Boolean(state.go);
   useEffect(() => {
     if (state.go) window.location.assign(state.go);
@@ -33,9 +40,17 @@ export function OwnSignIn({
   useEffect(() => {
     onStep?.(state.step);
   }, [state.step, onStep]);
+  // A new step's code box takes the typing straight away ("Email me a code instead" leaves
+  // the pressed button gone and the focus nowhere otherwise).
+  useEffect(() => {
+    document.getElementById(`${id}-code`)?.focus();
+  }, [state.step, id]);
   const busy = pending || going;
   const errorId = `${id}-own-error`;
   const email = state.email ?? "";
+  // The sign-up step has two fields: put its message under the one it is about.
+  const emailError = state.errorOn === "email" ? state.error : undefined;
+  const passwordError = state.errorOn === "email" ? undefined : state.error;
 
   const who = (
     <div className="mos-signin-who">
@@ -73,6 +88,7 @@ export function OwnSignIn({
     case "password":
       body = (
         <>
+          <DefaultSubmit intent="password" busy={busy} />
           {who}
           {notice}
           <Field id={`${id}-password`} label="Password" error={state.error}>
@@ -107,6 +123,7 @@ export function OwnSignIn({
     case "code":
       body = (
         <>
+          <DefaultSubmit intent="code" busy={busy} />
           {who}
           {notice}
           {code("Code from the email", "It has 6 digits and works for 10 minutes.")}
@@ -122,14 +139,23 @@ export function OwnSignIn({
     case "sign_up":
       body = (
         <>
-          <Field id={`${id}-new-email`} label="Email">
-            <Input id={`${id}-new-email`} name="email" type="email" autoComplete="email" required defaultValue={email} />
+          <Field id={`${id}-new-email`} label="Email" error={emailError}>
+            <Input
+              id={`${id}-new-email`}
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              defaultValue={email}
+              aria-invalid={emailError ? "true" : undefined}
+              aria-describedby={emailError ? `${id}-new-email-error` : undefined}
+            />
           </Field>
           <Field
             id={`${id}-new-password`}
             label="Choose a password"
-            hint={state.error ? undefined : "At least 10 characters."}
-            error={state.error}
+            hint={passwordError ? undefined : "At least 10 characters."}
+            error={passwordError}
           >
             <Input
               id={`${id}-new-password`}
@@ -139,8 +165,8 @@ export function OwnSignIn({
               minLength={10}
               required
               autoFocus
-              aria-invalid={state.error ? "true" : undefined}
-              aria-describedby={state.error ? `${id}-new-password-error` : `${id}-new-password-hint`}
+              aria-invalid={passwordError ? "true" : undefined}
+              aria-describedby={passwordError ? `${id}-new-password-error` : `${id}-new-password-hint`}
             />
           </Field>
           <Button type="submit" name="intent" value="sign_up" size="lg" className="w-full" disabled={busy}>
@@ -332,7 +358,8 @@ export function OwnSignIn({
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-3">
+      {resumed ? <InlineAlert tone="info" title={RESUMED_AFTER_UPDATE} /> : null}
       <input type="hidden" name="returnTo" value={returnTo} />
       {state.step !== "email" && state.step !== "sign_up" ? <input type="hidden" name="email" value={email} /> : null}
       {body}
@@ -349,6 +376,19 @@ const METHOD_LABEL = {
 function MethodIcon({ method }: { method: keyof typeof METHOD_LABEL }) {
   const Icon = method === "app" ? Smartphone : method === "whatsapp" ? MessageCircle : MessageSquareText;
   return <Icon aria-hidden="true" className="size-4" />;
+}
+
+/**
+ * Enter in a field presses a form's first submit button. On the steps that start with the
+ * email and its "Change" button, that would go back to the email step instead of signing in,
+ * so an unseen copy of the step's own button comes first.
+ */
+function DefaultSubmit({ intent, busy }: { intent: string; busy: boolean }) {
+  return (
+    <button type="submit" name="intent" value={intent} className="sr-only" tabIndex={-1} aria-hidden="true" disabled={busy}>
+      Continue
+    </button>
+  );
 }
 
 function BackButton({ busy, label = "Back" }: { busy: boolean; label?: string }) {

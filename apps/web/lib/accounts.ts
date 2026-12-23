@@ -160,3 +160,24 @@ export function signInAgainPath(
   if (account?.email) query.set("hint", account.email);
   return `/auth/login?${query.toString()}`;
 }
+
+/** The part of an account the businesses page needs to choose its screen. */
+export interface DirectoryShape {
+  signedOut: boolean;
+  /** Null when the API could not list them just now (missing is not zero). */
+  businesses: readonly unknown[] | null;
+}
+
+/**
+ * Which screen the businesses page shows. "first" (the welcome form for a brand-new person) only
+ * when every listing really came back empty; when a listing could not be read and nothing else
+ * lists a business, "unreadable" asks them to try again, so nobody creates a second copy of a
+ * business they already have just because the API was briefly away.
+ */
+export function directoryView(directory: readonly DirectoryShape[]): "first" | "list" | "unreadable" {
+  const live = directory.filter((a) => !a.signedOut);
+  const anyListed = live.some((a) => (a.businesses?.length ?? 0) > 0);
+  if (!anyListed && live.some((a) => a.businesses === null)) return "unreadable";
+  if (directory.length <= 1 && !anyListed) return "first";
+  return "list";
+}

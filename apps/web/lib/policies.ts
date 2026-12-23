@@ -5,6 +5,8 @@
  */
 import type { components } from "@mos/api-client";
 
+import { CHANNEL_SUGGESTIONS } from "./autonomy";
+import { channelName } from "./inbox";
 import { actionName, departmentName, words } from "./names";
 import { formatMinor, minorToDecimal, toMinor } from "./money";
 
@@ -103,7 +105,7 @@ export function scopeLabel(s: Rule["scope"], brandName: Names): string {
   return [
     s.action_types.length ? listed(s.action_types.map(actionName)) : "every action",
     s.departments.length ? listed(s.departments.map(departmentName)) : "every department",
-    s.channels.length ? listed(s.channels) : "every channel",
+    s.channels.length ? listed(s.channels.map(channelName)) : "every channel",
     s.brand_ids.length ? listed(s.brand_ids.map((id) => brandName(id) ?? "another brand")) : "every brand",
   ].join(" · ");
 }
@@ -163,7 +165,7 @@ export function ruleValues(rule: Rule): Search {
     mode: rule.mode,
     action_types: rule.scope.action_types,
     departments: rule.scope.departments,
-    channels: rule.scope.channels.join(", "),
+    channels: rule.scope.channels,
     brands: rule.scope.brand_ids,
   };
   switch (when.kind) {
@@ -258,8 +260,10 @@ export function readDraft(
   if (mode !== "enforce" && mode !== "dry_run") return { problem: "Choose whether the rule is enforced or on trial." };
   const when = condition(kind, search);
   if (typeof when === "string") return { problem: when };
-  const channels = splitList(one(search, "channels")).map((c) => c.toLowerCase());
-  if (channels.some((c) => c.length > 40)) return { problem: "Channel names are at most 40 characters." };
+  // Ticked from the list; a rule saved earlier may name another channel, which is kept.
+  const channels = [...new Set(many(search, "channels").flatMap(splitList).map((c) => c.toLowerCase()))];
+  const known = new Set(channelChoices(editing?.scope.channels ?? []).map((c) => c.value));
+  if (channels.some((c) => !known.has(c))) return { problem: "Choose channels from the list." };
   return {
     rule: {
       id: editing?.id ?? ruleId(description, taken),
@@ -363,6 +367,12 @@ export function compareWithCurrent(earlier: readonly Rule[], current: readonly R
 
 const rulesWord = (n: number) => `${n} rule${n === 1 ? "" : "s"}`;
 
+/** The channels a rule can be limited to: the known ones, and any a saved rule names besides. */
+export function channelChoices(saved: readonly string[]): { value: string; label: string }[] {
+  const keys: string[] = [...CHANNEL_SUGGESTIONS, ...saved.filter((c) => !(CHANNEL_SUGGESTIONS as readonly string[]).includes(c))];
+  return keys.map((c) => ({ value: c, label: channelName(c) }));
+}
+
 /** What restoring the earlier version would do, in one sentence. */
 export function restoreSummary(comparison: VersionComparison): string {
   const back = comparison.rules.filter((r) => r.change === "gone").length;
@@ -371,7 +381,7 @@ export function restoreSummary(comparison: VersionComparison): string {
   if (back + changed + removed === 0) return "These are the same rules as the current version.";
   const parts = [
     back ? `bring back ${rulesWord(back)}` : null,
-    changed ? `put ${rulesWord(changed)} back as they were` : null,
+    changed ? `put ${rulesWord(changed)} back as ${changed === 1 ? "it was" : "they were"}` : null,
     removed ? `remove ${rulesWord(removed)} added since` : null,
   ].filter((p): p is string => p !== null);
   const last = parts.pop() as string;

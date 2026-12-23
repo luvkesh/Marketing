@@ -5,7 +5,7 @@ unavailable with the reason; currencies are never mixed; demo and live never mix
 organization's orders and spend are never counted."""
 
 from collections.abc import AsyncIterator
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
 from uuid import UUID
 
@@ -269,7 +269,7 @@ async def test_missing_or_zero_inputs_are_unavailable_with_the_reason(
         == "A margin is not given for every order (0 of 1 have one)."
     )
     roas = {r["model"]: r["value"] for r in found["roas"]}
-    assert roas["last_touch"]["reason"] == "No order in this window came with a touchpoint."
+    assert roas["last_touch"]["reason"] == "No order in these days came with a visit we can trace."
 
     # A second currency: amounts side by side, and no ratio across them.
     google = await connect(client, o, "simulated_google_ads")
@@ -430,3 +430,33 @@ async def test_the_cost_of_winning_a_customer_counts_ad_spend_and_ai_use(
     alone = await money(n)
     assert (alone["cac"]["value"], alone["cac"]["currency"]) == ("1.00", "USD")
     assert alone["mer"]["reason"] == "No ad spend was recorded for these days."
+
+
+@pytest.mark.integration
+async def test_sample_numbers_say_they_leave_ai_out_of_the_cost_to_win_a_customer(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Sample numbers count no AI use (it is real money): the cost to win a customer says
+    so, and does not claim that no AI was used."""
+    s = await shop(client, test_db)
+    o = await as_org(client, s)
+    r = await client.post(
+        f"{s.base}/orders/demo", json={"days": 30}, headers=auth(s.owner, mfa=True)
+    )
+    assert r.status_code == 200, r.text
+    meta = await connect(client, o, "simulated_meta_ads")
+    found = await s.get("/commercial?days=30&data_realm=demo")
+    yesterday = date.fromisoformat(found["last_day"])
+    await spend(
+        test_db,
+        o,
+        meta,
+        ("m1", yesterday, 50_000),
+        today=yesterday + timedelta(days=9),
+        realm="demo",
+    )
+    found = await s.get("/commercial?days=30&data_realm=demo")
+    cac = found["cac"]
+    assert cac["status"] == "ok", cac
+    assert "Sample numbers count no AI use: it is real money." in cac["notes"]
+    assert not any("No AI use was recorded" in n for n in cac["notes"])

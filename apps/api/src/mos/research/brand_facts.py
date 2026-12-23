@@ -13,15 +13,16 @@ From an HTML page (mode ``html``) it reads: the site's name (``og:site_name``,
 and font families written in ``<style>`` elements and ``style`` attributes, the style sheets
 the page links, Google Fonts families named in link addresses, logo candidates (a JSON-LD
 ``logo``, an ``<img>`` whose address, alt text, class or id says "logo", touch icons and
-icons), images (``og:image``, ``twitter:image`` and ``<img>`` elements), products from
-JSON-LD ``Product`` items (also inside ``@graph`` and ``ItemList``) and from product
-Open Graph tags, links to the brand's social profiles, WhatsApp and app store pages, the
-languages the page declares (``<html lang>``, ``hreflang``), the schema.org types of the
-business (JSON-LD ``@type``, minus types that only describe the page) and the countries its
-JSON-LD address or ``areaServed`` names as two-letter codes. From a style sheet (mode
-``css``) it reads the colours and font families only. An address written in the page is read
-the way a browser reads it (``mos.core.page_refs``), so a picture written with escaped
-slashes or backslashes gets the address a visitor's browser loads.
+icons), images (``og:image``, ``twitter:image`` and ``<img>`` elements, without app store
+badges, social media icons and small icons: ``mos.research.badges``), products from JSON-LD
+``Product`` items (also inside ``@graph`` and ``ItemList``) and from product Open Graph
+tags, links to the brand's social profiles, WhatsApp and app store pages, the languages the
+page declares (``<html lang>``, ``hreflang``), the schema.org types of the business (JSON-LD
+``@type``, minus types that only describe the page) and the countries its JSON-LD address or
+``areaServed`` names as two-letter codes. From a style sheet (mode ``css``) it reads the
+colours and font families only. An address written in the page is read the way a browser
+reads it (``mos.core.page_refs``), so a picture written with escaped slashes or backslashes
+gets the address a visitor's browser loads.
 
 Sources: schema.org Product, Offer and Organization (read 2026-12-19,
 https://schema.org/Product, https://schema.org/Offer, https://schema.org/Organization,
@@ -44,6 +45,7 @@ from typing import Any
 from urllib.parse import parse_qs, urldefrag, urljoin, urlsplit
 
 from mos.core import page_refs
+from mos.research import badges
 
 MAX_TEXT = 500
 MAX_URL = 2000
@@ -393,6 +395,7 @@ class _Facts(HTMLParser):
         self.products: dict[str, dict[str, Any]] = {}
         self.socials: dict[str, str] = {}
         self.og: dict[str, str] = {}
+        self.link = ""  # the address of the link being read
         self.languages: list[str] = []
         self.kinds: list[str] = []
         self.countries: list[str] = []
@@ -462,8 +465,9 @@ class _Facts(HTMLParser):
             self._link(values)
         elif tag == "img":
             self._img(values)
-        elif tag == "a" and values.get("href"):
-            url = self._resolve(values["href"])
+        elif tag == "a":
+            url = self._resolve(values.get("href", ""))
+            self.link = url or ""
             platform = social_of(url) if url else None
             if url and platform and platform not in self.socials:
                 self.socials[platform] = url
@@ -519,6 +523,10 @@ class _Facts(HTMLParser):
         ):
             return  # a tracking pixel
         alt = values.get("alt")
+        width, height = values.get("width", ""), values.get("height", "")
+        url = self._resolve(src) or ""
+        if badges.names_a_badge(url, alt) or badges.is_store_badge(self.link, url, width):
+            return  # neither the business's logo nor a photo
         said = " ".join(
             (
                 src.lower(),
@@ -529,13 +537,15 @@ class _Facts(HTMLParser):
         )
         if "logo" in said:
             self._logo(src, "img")
-        else:
+        elif not badges.is_icon_size(width, height):
             self._image(src, alt, "img")
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "svg" and self.svg_depth:
             self.svg_depth -= 1
             return
+        if tag == "a":
+            self.link = ""
         expected = "jsonld" if tag == "script" else tag
         if self.capture != expected:
             return

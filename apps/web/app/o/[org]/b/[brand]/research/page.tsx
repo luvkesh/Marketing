@@ -6,7 +6,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { todayIn } from "@/lib/when";
 import {
   bestAllowed,
@@ -68,7 +68,7 @@ export default async function Research({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Recording findings and adding sources is for the roles that write knowledge.
-  const canWrite = can(roleIn(me, org), "knowledge.write");
+  const canWrite = can(rightsIn(me, org), "knowledge.write");
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const reading = captures.some((c) => c.status === "requested");
   const cited = sources.find((s) => s.id === query.cite);

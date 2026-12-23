@@ -12,7 +12,7 @@ export function AudienceFields({
 }) {
   const field = (f: (typeof AUDIENCE_FIELDS)[number]) => (
     <Field key={f.key} id={`${id}-${f.key}`} label={f.label} hint={f.hint}>
-      <Input id={`${id}-${f.key}`} name={f.key} defaultValue={defaults ? fieldValue(defaults.definition, f.key) : undefined} />
+      <Input id={`${id}-${f.key}`} name={f.key} maxLength={1000} defaultValue={defaults ? fieldValue(defaults.definition, f.key) : undefined} />
     </Field>
   );
   return (
@@ -21,7 +21,7 @@ export function AudienceFields({
         <Input id={`${id}-name`} name="name" required maxLength={200} defaultValue={defaults?.name} />
       </Field>
       <Field id={`${id}-description`} label="Description (optional)">
-        <Input id={`${id}-description`} name="description" defaultValue={defaults?.description ?? undefined} />
+        <Input id={`${id}-description`} name="description" maxLength={2000} defaultValue={defaults?.description ?? undefined} />
       </Field>
       <Field
         id={`${id}-role`}

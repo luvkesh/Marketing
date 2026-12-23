@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea, type Tone } from "@mos/ui";
 
 import type { components } from "@mos/api-client";
@@ -7,6 +9,7 @@ import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { engagementLine, matchLine, missingNote } from "@/lib/conversations";
 import { inZone } from "@/lib/publishing";
+import { can, rightsIn } from "@/lib/roles";
 
 import {
   addSource,
@@ -30,7 +33,6 @@ type Numbers = {
   values: Pick<components["schemas"]["MetricValue"], "kpi" | "status" | "value" | "classification" | "reason">[];
 };
 
-const MANAGERS = ["owner", "admin", "marketer"];
 const PLATFORM: Record<string, string> = {
   reddit: "Reddit",
   discord: "Discord",
@@ -105,8 +107,8 @@ export default async function Conversations({
       }),
     ),
   );
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canManage = MANAGERS.includes(role);
+  const rights = rightsIn(me, org);
+  const canManage = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const sourceName = new Map(sources.map((s) => [s.id, s]));
   const draftsOf = group(drafts, (d) => d.thread_id);
@@ -377,7 +379,7 @@ function DraftItem({ d, org, brand, canApprove }: { d: Draft; org: string; brand
         </ul>
       ) : null}
       {canApprove && d.qa_passed ? (
-        <ActionForm action={approveDraft.bind(null, org, brand, d.id)} submitLabel="Approve" />
+        <ActionForm action={approveDraft.bind(null, org, brand, d.id, randomUUID())} submitLabel="Approve" />
       ) : null}
     </div>
   );

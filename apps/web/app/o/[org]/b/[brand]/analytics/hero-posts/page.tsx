@@ -3,10 +3,10 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
-import { MANAGER_ROLES } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateOnly } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { makePostAgain, refreshHeroPosts } from "./actions";
 
@@ -17,7 +17,6 @@ const CHANNELS: Record<string, string> = {
   x: "X",
   youtube: "YouTube",
 };
-const PLANNER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 async function heroPosts(org: string, brand: string) {
   const client = await api(`/o/${org}/b/${brand}/analytics/hero-posts`);
@@ -37,10 +36,10 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/analytics/hero-posts`);
   const [me, posts] = await Promise.all([client.GET("/api/v1/me").then(data), heroPosts(org, brand)]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const adsManager = MANAGER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const adsManager = can(rights, "ads.manage");
   // Planning an entry and drafting its brief (planning.write and creative.write).
-  const planner = PLANNER_ROLES.includes(role);
+  const planner = can(rights, "planning.write");
   const candidates = posts.filter((p) => p.candidate);
   const others = posts.filter((p) => !p.candidate);
   return (
@@ -57,9 +56,9 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
       </div>
       {posts.length === 0 ? (
         <Card>
-          <EmptyState title="No posts checked yet">
-            Posts published from here are compared once their numbers are read. Choose &quot;Check posts now&quot;; it needs at least 20 posts on a
-            channel and format to compare.
+          <EmptyState title="No posts to compare yet">
+            Posts published from here are compared once their numbers are read, and only when there are at least 20 posts on a channel and
+            format. Choose &quot;Check posts now&quot; to look again.
           </EmptyState>
         </Card>
       ) : (

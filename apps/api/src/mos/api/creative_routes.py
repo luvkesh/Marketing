@@ -311,9 +311,11 @@ async def list_assets(
     tag: Annotated[str | None, Query(min_length=1, max_length=50)] = None,
     licence: LicenceStateOut | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> list[AssetOut]:
     """Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose
-    licence is in that state today."""
+    licence is in that state today. ``offset`` skips that many (the next page); GET
+    /assets/count says how many there are in all."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await assets.list_assets(
             session,
@@ -324,12 +326,35 @@ async def list_assets(
             tag=tag,
             licence=licence,
             limit=limit,
+            offset=offset,
         )
         ids = [a.id for a in rows]
         current = await assets.current_versions(session, ids)
         current_licences = await licences.current(session, ids)
         on = await licences.today(session, s.brand_id)
         return [_asset_out(a, current.get(a.id), current_licences.get(a.id), on) for a in rows]
+
+
+class AssetCountOut(BaseModel):
+    total: int
+
+
+@router.get("/assets/count", response_model=AssetCountOut)
+async def count_assets(
+    s: Read,
+    maker: Maker,
+    status: Literal["active", "archived"] = "active",
+    kind: Literal["image", "logo", "video", "template", "audio"] | None = None,
+    q: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
+    tag: Annotated[str | None, Query(min_length=1, max_length=50)] = None,
+    licence: LicenceStateOut | None = None,
+) -> AssetCountOut:
+    """How many assets GET /assets finds with the same filters, on every page."""
+    async with tenant_session(s.ctx, maker) as session:
+        total = await assets.count_assets(
+            session, s.brand_id, status=status, kind=kind, q=q, tag=tag, licence=licence
+        )
+    return AssetCountOut(total=total)
 
 
 @router.post("/assets", response_model=AssetUploadStarted, status_code=201)
@@ -453,6 +478,17 @@ async def complete_version_upload(
         out = AssetVersionOut.model_validate(version)
     background.add_task(assets.verify, maker, s.ctx, store, scanner, limits, s.brand_id, version_id)
     return out
+
+
+@router.post("/asset-versions/{version_id}/cancel", response_model=AssetVersionOut)
+async def cancel_version_upload(
+    version_id: UUID, s: Write, maker: Maker, store: Store
+) -> AssetVersionOut:
+    """The file never reached storage: the version ends as cancelled, and a new asset with
+    nothing else in it is archived so the library lists no empty card."""
+    async with tenant_session(s.ctx, maker) as session:
+        version = await assets.cancel_upload(session, s.ctx, store, s.brand_id, version_id)
+        return AssetVersionOut.model_validate(version)
 
 
 @router.get("/asset-versions/{version_id}", response_model=AssetVersionOut)

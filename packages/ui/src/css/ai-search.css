@@ -17,7 +17,9 @@
     var(--mos-surface-raised);
   box-shadow: var(--mos-shadow-md);
 }
-@media (min-width: 1024px) {
+/* Side by side only when the page has the room (the app's main column is a container): at
+   1024px the menu takes 16rem and the two halves were squeezed. */
+@container main (min-width: 56rem) {
   .ais-hero {
     grid-template-columns: minmax(14rem, 17rem) 1fr;
     align-items: stretch;

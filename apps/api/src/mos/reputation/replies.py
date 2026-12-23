@@ -85,6 +85,16 @@ async def _event(session: AsyncSession, ctx: OrgContext, row: ReviewReply, event
     await outbox.emit(session, ctx, event, "review_reply", row.id, body, brand_id=row.brand_id)
 
 
+async def _by_key(session: AsyncSession, key: str) -> ReviewReply | None:
+    return await session.scalar(select(ReviewReply).where(ReviewReply.idempotency_key == key))
+
+
+def _replay(existing: ReviewReply, brand_id: UUID, review_id: UUID, text: str) -> Requested:
+    if (existing.brand_id, existing.review_id, existing.text) != (brand_id, review_id, text):
+        raise ProblemError(409, "idempotency_conflict", "this key was used for another reply")
+    return Requested(existing, created=False)
+
+
 async def request(
     session: AsyncSession,
     ctx: OrgContext,
@@ -97,13 +107,9 @@ async def request(
     if ctx.user_id is None:
         raise ProblemError(403, "person_required", "a person writes and sends a reply")
     text = text.strip()
-    existing = await session.scalar(
-        select(ReviewReply).where(ReviewReply.idempotency_key == idempotency_key)
-    )
+    existing = await _by_key(session, idempotency_key)
     if existing is not None:
-        if (existing.brand_id, existing.review_id, existing.text) != (brand_id, review_id, text):
-            raise ProblemError(409, "idempotency_conflict", "this key was used for another reply")
-        return Requested(existing, created=False)
+        return _replay(existing, brand_id, review_id, text)
     if not text:
         raise ProblemError(422, "validation_failed", "write the reply first")
     review = await session.get(Review, review_id)
@@ -146,11 +152,16 @@ async def request(
         data_realm=account.data_realm,
         requested_by=ctx.user_id,
     )
-    session.add(row)
     try:
+        # Added inside the savepoint, so a clash leaves the transaction usable.
         async with session.begin_nested():
+            session.add(row)
             await session.flush()
     except IntegrityError:
+        # Two presses that crossed: the other one saved first, and is this reply.
+        first = await _by_key(session, idempotency_key)
+        if first is not None:
+            return _replay(first, brand_id, review_id, text)
         raise ProblemError(409, "idempotency_conflict", "this key is in use") from None
     await _event(session, ctx, row, "reviews.reply.requested")
     return Requested(row, created=True)

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { readCsvFile } from "@/lib/csv-file";
 import { type FormState, problemState, text } from "@/lib/form";
 import { defaultCallingCode } from "@/lib/preferences-server";
 import { importDetails } from "@/lib/sales";
@@ -12,8 +13,10 @@ const root = (org: string, brand: string) => `/o/${org}/b/${brand}/sales`;
 /** Orders or leads from a CSV file; the same file twice adds nothing. */
 export async function importSales(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const file = form.get("file");
-  const csv = file instanceof File && file.size > 0 ? await file.text() : "";
-  if (!csv) return { error: "Choose a CSV file." };
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a CSV file." };
+  const read = await readCsvFile(file);
+  if ("error" in read) return { error: read.error };
+  const csv = read.text;
   const kind = text(form, "kind") === "conversions" ? "conversions" : "orders";
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/orders/import", {
@@ -23,7 +26,7 @@ export async function importSales(org: string, brand: string, _prev: FormState, 
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
   const r = result.data;
-  return { ok: `Read ${r.rows} ${r.rows === 1 ? "row" : "rows"}.`, details: importDetails(r) };
+  return { ok: `Read ${r.rows} ${r.rows === 1 ? "row" : "rows"}.`, details: [...(read.note ? [read.note] : []), ...importDetails(r)] };
 }
 
 /** Sample orders and leads for the last 90 days, kept apart from real sales. */

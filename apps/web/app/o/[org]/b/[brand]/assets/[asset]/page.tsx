@@ -27,11 +27,13 @@ import {
 } from "@/lib/assets";
 import { placement } from "@/lib/calendar";
 import { formatBytes } from "@/lib/knowledge";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { dateOnly, dateTime } from "@/lib/when";
 
 import {
+  assetVersionRefusal,
   assetVersionStatus,
+  cancelAssetUpload,
   completeAssetUpload,
   recordLicence,
   refreshAssets,
@@ -59,7 +61,7 @@ export default async function AssetDetail({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // New versions, rights to use and archiving are for roles that write content.
-  const canWrite = can(roleIn(me, org), "creative.write");
+  const canWrite = can(rightsIn(me, org), "creative.write");
   const current = asset.current_version;
   // Where each checked version was shown, and how QA judged it there.
   const shown = asset.versions.filter((v) => VIEWABLE.has(v.status));
@@ -238,6 +240,8 @@ export default async function AssetDetail({
                   start: startAssetUpload.bind(null, org, brand, asset.id),
                   complete: completeAssetUpload.bind(null, org, brand),
                   status: assetVersionStatus.bind(null, org, brand),
+                  refusal: assetVersionRefusal.bind(null, org, brand),
+                  cancel: cancelAssetUpload.bind(null, org, brand),
                   refresh: refreshAssets.bind(null, org, brand),
                 }}
               />

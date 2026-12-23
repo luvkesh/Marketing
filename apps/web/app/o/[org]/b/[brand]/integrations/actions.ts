@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { config } from "@/lib/config";
 import { type FormState, problemState, text } from "@/lib/form";
-import { platformLabel, syncSummary } from "@/lib/integrations";
+import { fieldsInvalidMessage, platformLabel, syncSummary } from "@/lib/integrations";
 import { PLATFORM_CALLBACK_PATH, PLATFORM_SIGN_IN_COOKIE, type PlatformSignIn, seal } from "@/lib/session";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/integrations`;
@@ -121,9 +121,7 @@ export async function connectWithToken(
   if (result.error && isProblem(result.error) && result.error.code === "fields_invalid" && Array.isArray(result.error.detail)) {
     const bad = new Set(result.error.detail.map(String));
     const labels = asked.filter(({ key }) => bad.has(key)).map(({ label }) => label);
-    if (labels.length) {
-      return { error: `Check ${labels.join(" and ")}: it does not look like what ${platformLabel(platform)} shows. Copy it again from its settings.` };
-    }
+    if (labels.length) return { error: fieldsInvalidMessage(labels, platformLabel(platform)) };
   }
   if (result.error) return problemState(result.error);
   const verb = result.response.status === 201 ? "connected" : "was already connected";

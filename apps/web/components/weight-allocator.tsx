@@ -5,6 +5,8 @@ import { type CSSProperties, useActionState, useMemo, useRef, useState, useTrans
 
 import type { FormState } from "@/lib/form";
 import { fieldsOf } from "@/lib/form-fields";
+import { resilient } from "@/lib/recovery";
+import { useResilientAction } from "@/lib/use-resilient-action";
 import { type PreviewState, previewPercentages } from "@/lib/weights";
 
 const PALETTE = ["#2f5bea", "#1a7f4b", "#9a6200", "#c42b2b", "#2463a6", "#7a4cc2", "#0f7c80", "#a33d7a"];
@@ -43,9 +45,10 @@ export function WeightAllocator({
   const [raw, setRaw] = useState<Record<string, number>>(
     Object.fromEntries(objectives.map((o) => [o.id, o.raw])),
   );
-  const [state, formAction, pending] = useActionState(action, {});
+  // A page left open across an app update reloads into the new one instead of failing.
+  const { state, formProps, pending } = useResilientAction<FormState>(action, {});
   const [previewed, previewAction, previewing] = useActionState(
-    previewRanking ?? (async (s: PreviewState) => s),
+    resilient(previewRanking ?? (async (s: PreviewState) => s)),
     {},
   );
   const [, startTransition] = useTransition();
@@ -59,12 +62,7 @@ export function WeightAllocator({
     // The `action` is for a press made before the page is ready (see ActionForm).
     <form
       ref={form}
-      action={formAction}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = fieldsOf(event.currentTarget);
-        startTransition(() => formAction(data));
-      }}
+      {...formProps}
       className="flex flex-col gap-5"
     >
       <div

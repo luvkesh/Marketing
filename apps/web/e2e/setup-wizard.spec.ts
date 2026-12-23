@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+import { freshPage } from "./helpers";
+
 test("a new business is walked through setup and its answers are saved", async ({ browser }) => {
   const run = Date.now();
-  const page = await (await browser.newContext()).newPage();
+  const page = await freshPage(browser);
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByRole("link", { name: "Continue with email" }).click();
@@ -11,10 +13,11 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.waitForURL("**/o");
   await page.getByLabel("Company name").fill(`Setup ${run}`);
   await page.getByLabel("First brand").fill("Setup Travels");
-  await page.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await page.waitForURL("**/setup");
   await expect(page.getByRole("heading", { name: "Set up your business" })).toBeVisible();
-  await expect(page.getByText("7 of 7 short steps left")).toBeVisible();
+  // Your ads is optional, so six steps count.
+  await expect(page.getByText("6 of 6 short steps left")).toBeVisible();
 
   // 1. Start here: an Instagram page only (website-scan.spec.ts covers reading a website).
   await page.getByLabel("Your Instagram page").fill("@SetupTravels");
@@ -80,20 +83,22 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.waitForURL("**/setup?step=done");
   const summary = page.getByRole("region", { name: "Setup summary" });
   await expect(summary.getByText("Done")).toHaveCount(5);
-  await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(2);
+  // Only an Instagram page was given, so there is no website to take a look from.
+  await expect(summary.getByText("Not needed: no website")).toBeVisible();
+  await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(1);
 
   // The answers are on the full pages too.
   await page.getByRole("link", { name: "Go to Home" }).click();
   await page.waitForURL("**/home");
-  // Home counts its own "Brand setup" list, so its link goes to that list, not back to
-  // the guided setup (which may have nothing left).
-  await page.getByRole("region", { name: "Setup", exact: true }).getByRole("link", { name: "See what's left" }).click();
-  await expect(page).toHaveURL(/\/home#setup$/);
-  await expect(page.getByRole("region", { name: "Brand setup" })).toBeInViewport();
-  await page.goto(page.url().replace(/\/home#setup$/, "/objectives"));
+  // Home counts the guided setup's own steps, as the summary did, and leads back into it.
+  const tile = page.getByRole("region", { name: "Setup", exact: true });
+  await expect(tile.getByText("5 of 6")).toBeVisible();
+  await expect(page.getByText("1 of 6 setup steps left.")).toBeVisible();
+  await expect(tile.getByRole("link", { name: "Continue the guided setup" })).toHaveAttribute("href", /\/setup$/);
+  await page.goto(page.url().replace(/\/home$/, "/objectives"));
   await expect(page.getByRole("link", { name: "More sales" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Fill the Goa tours" })).toBeVisible();
   await page.goto(page.url().replace(/\/objectives$/, "/company"));
   await expect(page.getByLabel("Kind of business")).toHaveValue("Online travel agency");
-  await expect(page.getByLabel("Languages")).toHaveValue(/English, Hindi/);
+  await expect(page.getByText(/^English, Hindi/)).toBeVisible();
 });

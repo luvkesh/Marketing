@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import { engagementLine, matchLine, matchReason, missingNote } from "@/lib/conversations";
 import { visibleNav } from "@/lib/nav";
 
 describe("conversations", () => {
   it("is in the navigation for every role, after Community", () => {
     for (const role of ["owner", "viewer"]) {
-      const segments = visibleNav(role).map((n) => n.segment);
+      const segments = visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment);
       expect(segments.indexOf("conversations")).toBe(segments.indexOf("community") + 1);
     }
   });

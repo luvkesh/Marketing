@@ -208,7 +208,7 @@ async def test_a_budget_counts_each_campaign_s_larger_of_reserved_and_spent(
     # The gateway counts the same: 6,000 more is refused, 5,500 fits.
     refused = await submit(test_db, org, ads(org, "s-2", spend(first=LATER, total=6_000)))
     assert (refused.request.decision, codes(refused)) == ("deny", ["budget_exceeded"])
-    assert "has 5500 of 10000" in refused.request.reasons[0]["message"]
+    assert "has ₹55.00 of ₹100.00 left" in refused.request.reasons[0]["message"]
     fits = await submit(test_db, org, ads(org, "s-3", spend(first=LATER, total=5_500)))
     assert fits.request.decision == "allow"
 

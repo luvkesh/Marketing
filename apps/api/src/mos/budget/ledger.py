@@ -56,6 +56,7 @@ from mos.budget import periods
 from mos.budget.exposure import Exposure, stored
 from mos.budget.models import Budget, BudgetReservation, SpendRecord
 from mos.core.db import OrgContext
+from mos.core.money import format_minor
 
 RELEASE_REASONS = ("failed", "rejected", "expired")
 # Changes of one campaign in doubt at once that are weighed one way and the other; past
@@ -429,7 +430,8 @@ async def check(
             exposure.currency,
             refusal=Refusal(
                 "no_budget",
-                f"no active {exposure.currency} budget covers this spend",
+                f"no active budget in {exposure.currency} covers this spend; make one on "
+                "the Budgets page first",
                 {"currency": exposure.currency},
             ),
         )
@@ -450,10 +452,7 @@ async def check(
                     exposure.currency,
                     refusal=Refusal(
                         "budget_exceeded",
-                        f"budget {b.name!r} has {max(b.limit_minor - already, 0)} of "
-                        f"{b.limit_minor} {b.currency} (minor units) left from "
-                        f"{window.start} to {window.end}; this could spend {needed}"
-                        + (" more" if pending else ""),
+                        refused_text(b, window, already, needed, more=pending is not None),
                         {
                             "budget_id": str(b.id),
                             "window_start": window.start.isoformat(),
@@ -474,6 +473,26 @@ async def check(
         over_soft=tuple(dict.fromkeys(over_soft)),
         campaign_ref=campaign_ref,
         exposure=exposure,
+    )
+
+
+def _day(d: date) -> str:
+    return f"{d.day} {d:%b %Y}"
+
+
+def refused_text(
+    b: Budget, window: periods.Window, used_minor: int, needed_minor: int, *, more: bool
+) -> str:
+    """The refusal people read, in plain words: amounts in the budget's currency and the
+    window's days with its last day (a window's ``end`` is the day after it)."""
+    last = window.end - timedelta(days=1)
+    days = _day(window.start) if last == window.start else f"{_day(window.start)} to {_day(last)}"
+    left = format_minor(max(b.limit_minor - used_minor, 0), b.currency)
+    limit = format_minor(b.limit_minor, b.currency)
+    could = format_minor(needed_minor, b.currency)
+    return (
+        f"the hard budget “{b.name}” has {left} of {limit} left for {days}; "
+        f"this could spend {could}{' more' if more else ''}"
     )
 
 
@@ -552,9 +571,14 @@ def late(r: BudgetReservation, now: datetime) -> bool:
     they stop counting: run on it or after, those days would be counted at the new budget
     only, though the old one still ran on them."""
     e = stored(r.exposure)
-    if r.replaces_from is None or e is None or r.replaces_from <= e.first_day:
+    if e is None:
         return False
-    return now.astimezone(ZoneInfo(e.time_zone)).date() >= r.replaces_from
+    today = now.astimezone(ZoneInfo(e.time_zone)).date()
+    if e.run_by is not None:
+        return today >= e.run_by
+    if r.replaces_from is None or r.replaces_from <= e.first_day:
+        return False
+    return today >= r.replaces_from
 
 
 async def applied(

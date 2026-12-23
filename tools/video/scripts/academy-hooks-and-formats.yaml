@@ -165,6 +165,19 @@ chapters:
   - id: where-they-leave
     title: { en: "Find the second people leave", hi: "वह सेकंड पकड़िए जब लोग जाते हैं" }
     scenes:
+      - id: skip-rate
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Instagram, August 2025", hi: "इंस्टाग्राम, अगस्त 2025" }
+            lines:
+              - { text: { en: "Every Reel gets a retention chart.", hi: "हर रील को मिला रिटेंशन चार्ट।" } }
+              - { text: { en: "Skip rate is taking over from view rate.", hi: "व्यू रेट की जगह अब स्किप रेट।" }, accent: { en: Skip rate, hi: स्किप रेट }, small: true }
+            source: "Instagram, August 2025, via Social Media Today"
+        say:
+          - en: In August 2025, Instagram gave every Reel a retention chart. It also began replacing view rate with skip rate, the share of views that skip in the first three seconds.
+            hi: अगस्त 2025 में इंस्टाग्राम ने हर रील को एक रिटेंशन चार्ट दिया। साथ ही व्यू रेट की जगह स्किप रेट लाना शुरू किया, यानी कितने व्यूज़ पहले तीन सेकंड में ही स्किप हो गए।
       - id: flatter-line
         type: motion
         motion:
@@ -176,10 +189,7 @@ chapters:
             who: Instagram
             role: { en: "Announcing retention charts for every Reel", hi: "हर रील के लिए रिटेंशन चार्ट की घोषणा करते हुए" }
             source: "Instagram, August 2025, via Social Media Today"
-            line: 1
         say:
-          - en: In August 2025, Instagram gave every Reel a retention chart. It also began replacing view rate with skip rate, the share of views that skip in the first three seconds.
-            hi: अगस्त 2025 में इंस्टाग्राम ने हर रील को एक रिटेंशन चार्ट दिया। साथ ही व्यू रेट की जगह स्किप रेट लाना शुरू किया, यानी कितने व्यूज़ पहले तीन सेकंड में ही स्किप हो गए।
           - en: Its advice on reading the chart fits in one sentence. The flatter the line, the more engaged your audience.
             hi: चार्ट पढ़ने की उसकी सलाह एक वाक्य में है। लाइन जितनी सपाट, दर्शक उतने जुड़े हुए।
       - id: retention-curve

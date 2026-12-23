@@ -2,14 +2,22 @@ import { Badge, Card, PageHeader, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { BrandStyleCard } from "@/components/brand-style-card";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { human } from "@/lib/objectives";
 
 import { confirmSection, decideProposal, saveStyle } from "./actions";
 
+/** A section's words. One without plain text (an AI suggestion in parts) reads as one line per part. */
 function body(content: Record<string, unknown>): string {
-  return typeof content.text === "string" ? content.text : JSON.stringify(content, null, 2);
+  if (typeof content.text === "string") return content.text;
+  return Object.entries(content)
+    .filter(([, v]) => v !== null && v !== undefined && v !== "")
+    .map(([k, v]) => {
+      const value = Array.isArray(v) ? v.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(", ") : typeof v === "string" ? v : JSON.stringify(v);
+      return `${human(k)}: ${value}`;
+    })
+    .join("\n");
 }
 
 export default async function Guidelines({
@@ -25,7 +33,7 @@ export default async function Guidelines({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/style", path).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "guidelines.write");
+  const canWrite = can(rightsIn(me, org), "guidelines.write");
   const confirmed = new Map(overview.confirmed.map((g) => [g.section, g]));
   const sections = [...overview.confirmed.map((g) => g.section), ...overview.missing_sections].sort();
   const proposals = new Map<string, typeof overview.pending_proposals>();
@@ -53,7 +61,7 @@ export default async function Guidelines({
                   <span className="font-medium">{human(section)}</span>
                   <span className="flex gap-1">
                     {proposals.get(section)?.length ? (
-                      <Badge tone="warning">{proposals.get(section)?.length} AI suggestion(s)</Badge>
+                      <Badge tone="warning">{proposals.get(section)?.length === 1 ? "1 AI suggestion" : `${proposals.get(section)?.length} AI suggestions`}</Badge>
                     ) : null}
                     {current ? <Badge tone="success">Confirmed, version {current.version}</Badge> : <Badge>Not written yet</Badge>}
                   </span>
@@ -73,8 +81,9 @@ export default async function Guidelines({
                     </div>
                   ))}
                   {canWrite ? (
-                    <ActionForm action={confirmSection.bind(null, org, brand, section)} submitLabel="Confirm section">
+                    <ActionForm action={confirmSection.bind(null, org, brand, section)} submitLabel="Confirm section" resumeKey={section}>
                       {current ? <input type="hidden" name="current" value={body(current.content)} /> : null}
+                      <input type="hidden" name="expected_version" value={current?.version ?? 0} />
                       <Textarea
                         aria-label={`${human(section)} guideline`}
                         name="text"

@@ -5,11 +5,18 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from mos.brand.schemas import BrandStyle, CompanyProfileContent
 from mos.core import places
 from mos.core.money import CurrencyCode
+from mos.core.names import VisibleName
 
 Iso2 = Field(pattern=r"^[A-Z]{2}$")
 Iso3 = Field(pattern=r"^[A-Z]{3}$")
@@ -144,11 +151,21 @@ class ClaimOut(Orm):
     decided_by: UUID | None
     decided_at: datetime | None
     decision_note: str | None
+    # The signed-in person may approve or reject it: they hold claims.approve and did not
+    # write, change or send it (brand.service.claim_decisions).
+    you_may_decide: bool = False
+    # They wrote or sent it and nobody else who can see the brand may approve statements, so
+    # they may approve it themselves with the tick (ADR-030).
+    you_may_self_approve: bool = False
+    # Approved by one of its writers under ADR-030 (derived from the audit log, not stored).
+    self_approved: bool = False
 
 
 class ClaimAction(BaseModel):
     action: Literal["submit", "approve", "reject", "retire"]
     note: str | None = Field(default=None, max_length=2000)
+    # The writer's tick to approve their own statement when nobody else can (ADR-030).
+    self_approve: bool = False
 
 
 Availability = Literal[
@@ -163,7 +180,7 @@ MAX_PRICE_MINOR = 10**17
 
 class ProductIn(BaseModel):
     sku: str = Field(min_length=1, max_length=100)
-    name: str = Field(min_length=1, max_length=300)
+    name: VisibleName = Field(min_length=1, max_length=300)
     category: str | None = Field(default=None, max_length=200)
     description: str | None = Field(default=None, max_length=20_000)
     currency: CurrencyCode
@@ -249,14 +266,17 @@ class MarketOut(Orm, MarketIn):
 
 
 class CompetitorIn(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: VisibleName = Field(min_length=1, max_length=200)
     domains: list[str] = []
     social_handles: dict[str, str] = {}
-    notes: str | None = None
+    notes: str | None = Field(default=None, max_length=5000)
 
 
 class CompetitorOut(Orm, CompetitorIn):
     id: UUID
+    # What is stored is shown as it is, even a name or notes saved before they were checked.
+    name: str
+    notes: str | None = None
 
 
 class CompetitorLogoOut(BaseModel):
@@ -317,7 +337,7 @@ AUDIENCE_LIST_MAX = 50
 
 
 class AudienceIn(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: VisibleName = Field(min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=AUDIENCE_DESCRIPTION_MAX)
     definition: dict[str, Any] = Field(default_factory=dict, max_length=40)
     journey_stage: JourneyStage | None = None

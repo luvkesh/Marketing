@@ -19,8 +19,8 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
+from mos.iam import service as iam
 from mos.iam.models import Membership
-from mos.iam.permissions import permissions_for
 
 
 def _person(ctx: OrgContext) -> UUID:
@@ -33,19 +33,23 @@ async def recipients(
     session: AsyncSession, ctx: OrgContext, permission: str, brand_id: UUID | None
 ) -> list[UUID]:
     """Active members of the organization whose role holds the permission and who may see
-    the brand, without whoever acted."""
-    rows = await session.execute(
-        select(Membership.user_id, Membership.role, Membership.brand_ids).where(
+    the brand, without whoever acted. A member with the organization's own role counts when
+    that role holds the permission (its current version)."""
+    rows = await session.scalars(
+        select(Membership).where(
             Membership.organization_id == ctx.org_id, Membership.status == "active"
         )
     )
     out: list[UUID] = []
-    for user_id, role, brand_ids in rows:
-        if user_id == ctx.user_id or permission not in permissions_for(role):
+    for membership in rows.all():
+        if membership.user_id == ctx.user_id:
             continue
+        brand_ids = membership.brand_ids
         if brand_id is not None and brand_ids is not None and brand_id not in brand_ids:
             continue
-        out.append(user_id)
+        if permission not in await iam.member_permissions(session, membership):
+            continue
+        out.append(membership.user_id)
     return sorted(out)
 
 

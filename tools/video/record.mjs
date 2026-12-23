@@ -87,16 +87,111 @@ export async function looksBroken(page) {
         // Words only for screen readers (sr-only: a 1 px box) are meant to be hidden.
         if (el.offsetWidth <= 2 || el.offsetHeight <= 2 || css.clip !== "auto" || css.clipPath !== "none") continue;
         // The words' own painted box against the element's: cut when they run past its edge.
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const words = range.getBoundingClientRect();
+        // A part inside it that ends in "..." by itself (a currency's long name) is not cut.
+        const shortens = (part) => {
+          for (let p = part; p && p !== el; p = p.parentElement) if (getComputedStyle(p).textOverflow === "ellipsis") return true;
+          return false;
+        };
         const r = el.getBoundingClientRect();
-        if (words.width > 0 && (words.right > r.right + 1 || words.left < r.left - 1 || words.bottom > r.bottom + 2))
+        const cut = (w) => w.width > 0 && (w.right > r.right + 1 || w.left < r.left - 1 || w.bottom > r.bottom + 2);
+        const range = document.createRange();
+        const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let some = false;
+        while (!some && texts.nextNode()) {
+          if (!texts.currentNode.data.trim() || shortens(texts.currentNode.parentElement)) continue;
+          range.selectNodeContents(texts.currentNode);
+          some = cut(range.getBoundingClientRect());
+        }
+        if (some)
           out.push(`cut-off words: "${name(el)}"`);
       }
       return out;
     })
     .catch((err) => [`could not check the screen: ${err.message}`]);
+}
+
+/**
+ * The dates and times the page shows, which differ in every recording: where each one stands,
+ * to the end of its line (a longer time moves the words after it), and the words around it.
+ * The fingerprint (mosvideo/build.py) leaves those places out of the pictures and keeps the
+ * words, so a film is not drawn again because a clock moved on.
+ */
+export async function clocksOf(page) {
+  return page
+    .evaluate(() => {
+      const month = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*";
+      const time = "\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s?[ap]\\.?m\\.?)?";
+      const when = new RegExp(
+        `\\b\\d{1,2} ${month}(?: \\d{4})?(?:,? ${time})?|\\b${time}|\\b\\d+ (?:second|minute|hour|day|week)s? ago\\b|\\bjust now\\b`,
+        "gi",
+      );
+      const out = [];
+      const add = (r, right, words) => {
+        if (r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= innerHeight || r.left >= innerWidth || right <= 0) return;
+        out.push({ box: [r.left, r.top, Math.max(r.right, right) - r.left, r.height].map(Math.round), words });
+      };
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+        const found = [...node.data.matchAll(when)];
+        if (!found.length) continue;
+        // The line ends with the block the text is in, or with the row of things beside it.
+        let block = node.parentElement;
+        const beside = (el) => /flex|grid/.test(getComputedStyle(el.parentElement ?? el).display);
+        while (block.parentElement && (/^inline|contents/.test(getComputedStyle(block).display) || beside(block))) block = block.parentElement;
+        const right = block.getBoundingClientRect().right;
+        // What the rest of that line says is left out of the picture too, so its words count.
+        const said = block.innerText.length <= 400 ? block.innerText : node.data;
+        const words = said.replace(when, "#").replace(/\s+/g, " ").trim();
+        for (const m of found) {
+          const range = document.createRange();
+          range.setStart(node, m.index);
+          range.setEnd(node, m.index + m[0].length);
+          for (const r of range.getClientRects()) add(r, right, words);
+        }
+      }
+      for (const el of document.querySelectorAll("input[type=date], input[type=time], input[type=datetime-local]")) {
+        const r = el.getBoundingClientRect();
+        add(r, r.right, `field ${el.type}`);
+      }
+      return out;
+    })
+    .catch(() => []);
+}
+
+/** The part of a target with something in it to read: its words and pictures, or what a field
+ * says. A heading, a row or a field is often as wide as the page while its words end early, and
+ * the close camera of a phone film must not stand in the empty rest. Null when it has none. */
+async function wordsOf(loc, timeout = 20_000) {
+  return loc.evaluate((el, [vw, vh]) => {
+    const own = el.getBoundingClientRect();
+    const cut = (l, t, r, b) => {
+      const x1 = Math.max(0, own.left, l), y1 = Math.max(0, own.top, t);
+      const x2 = Math.min(vw, own.right, r), y2 = Math.min(vh, own.bottom, b);
+      return x2 > x1 && y2 > y1 ? [x1, y1, x2 - x1, y2 - y1] : null;
+    };
+    if (el.matches("input, select, textarea")) {
+      const css = getComputedStyle(el);
+      const pen = document.createElement("canvas").getContext("2d");
+      // Piece by piece: the short form reads empty here, and the pen would keep its tiny default.
+      pen.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+      const says = el.matches("select") ? (el.selectedOptions[0]?.textContent ?? "") : el.value || el.placeholder || "";
+      const wide = Math.max(0, ...says.split("\n").map((line) => pen.measureText(line).width));
+      // At least the start of the field, so an empty one is seen for what it is.
+      return cut(own.left, own.top, own.left + Math.max(240, parseFloat(css.paddingLeft) + wide + 24), own.bottom);
+    }
+    const rects = [];
+    const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      if (!n.textContent.trim() || getComputedStyle(n.parentElement).visibility === "hidden") continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      rects.push(...range.getClientRects());
+    }
+    for (const e of el.querySelectorAll("img, svg, video, canvas, button")) rects.push(e.getBoundingClientRect());
+    const seen = rects.filter((r) => r.width > 2 && r.height > 2 && r.bottom > own.top && r.top < own.bottom && r.right > own.left && r.left < own.right);
+    if (!seen.length) return null;
+    return cut(Math.min(...seen.map((r) => r.left)), Math.min(...seen.map((r) => r.top)), Math.max(...seen.map((r) => r.right)), Math.max(...seen.map((r) => r.bottom)));
+  }, [VIEWPORT.width, VIEWPORT.height], { timeout });
 }
 
 async function box(loc) {
@@ -145,6 +240,7 @@ async function box(loc) {
   return {
     rect: [b.x, b.y, b.width, b.height],
     frame,
+    words: await wordsOf(loc),
     scrolled: before[0] !== after[0] || before[1] !== after[1],
   };
 }
@@ -288,11 +384,14 @@ async function main() {
 
   let shotCount = 0;
   const glitches = [];
+  const clocks = {};
   let filming = "";
   const shoot = async (page) => {
     await settle(page);
     const file = `s${String(++shotCount).padStart(4, "0")}.png`;
     await page.screenshot({ path: path.join(outDir, file), animations: "disabled", caret: "hide" });
+    const dated = await clocksOf(page);
+    if (dated.length) clocks[file] = dated;
     const seen = [...(page.__glitches ?? []), ...(await looksBroken(page))];
     page.__glitches = [];
     for (const what of new Set(seen)) glitches.push({ scene: filming, shot: file, what });
@@ -305,6 +404,7 @@ async function main() {
       const b = await box(t);
       ev.box = b.rect;
       ev.frame = b.frame;
+      if (b.words) ev.words = b.words;
       if (b.scrolled && record) ev.before = await shoot(page);
     }
     switch (step.do) {
@@ -345,6 +445,8 @@ async function main() {
           await t.pressSequentially(text.slice(Math.round((text.length * (i - 1)) / n), upto));
           if (record && i < n) ev.typing.push({ chars: upto, file: await shoot(page) });
         }
+        // What the field says now that it is filled in is what the viewer follows.
+        ev.words = (await wordsOf(t, 1_000).catch(() => null)) ?? ev.words;
         break;
       }
       case "select":
@@ -440,7 +542,7 @@ async function main() {
   }
   writeFileSync(
     path.join(outDir, "rec.json"),
-    JSON.stringify({ viewport: VIEWPORT, dsf, scenes, glitches }, null, 1),
+    JSON.stringify({ viewport: VIEWPORT, dsf, scenes, glitches, clocks }, null, 1),
   );
   await browser.close();
 }

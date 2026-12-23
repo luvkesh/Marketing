@@ -1,12 +1,12 @@
-import { ChipInput, Disclosure, Field, PictureChoice, QuestionCard, Textarea } from "@mos/ui";
+import { ChipChoice, ChipInput, Disclosure, Field, PictureChoice, QuestionCard, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import type { Schemas } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { ChipLimit } from "@/components/chip-limit";
 import { PromptBox } from "@/components/prompt-box";
 import { Art } from "@/components/art";
-import { LimitedChipChoice } from "@/components/trait-choice";
 import { MAX_TRAITS, TIERS, TRAITS } from "@/lib/brand-style";
 import type { FormState } from "@/lib/form";
 
@@ -41,19 +41,21 @@ export function BrandStyleCard({
     >
       {canWrite ? (
         <ActionForm action={action} submitLabel="Save the style">
+          <input type="hidden" name="expected_version" value={out.profile_version ?? 0} />
           <PictureChoice
             name="tier"
             legend="Where does your brand sit?"
             defaultValue={style?.tier ?? undefined}
             options={TIERS.map((t) => ({ value: t.value, label: t.label, hint: t.hint, icon: <Art name={t.art} size={56} /> }))}
           />
-          <LimitedChipChoice
-            name="traits"
-            legend={`Its personality, up to ${MAX_TRAITS}`}
-            defaultValue={style?.traits ?? []}
-            options={TRAITS.map((t) => ({ value: t.value, label: t.label, emoji: t.emoji }))}
-            max={MAX_TRAITS}
-          />
+          <ChipLimit name="traits" max={MAX_TRAITS}>
+            <ChipChoice
+              name="traits"
+              legend={`Its personality (up to ${MAX_TRAITS})`}
+              defaultValue={style?.traits ?? []}
+              options={TRAITS.map((t) => ({ value: t.value, label: t.label, emoji: t.emoji }))}
+            />
+          </ChipLimit>
           <Field id="style-words" label="In your own words" hint='One line, e.g. "Strong at every age: we make older members feel young again."'>
             <Textarea id="style-words" name="in_their_words" defaultValue={style?.in_their_words ?? ""} maxLength={600} className="min-h-20" />
           </Field>

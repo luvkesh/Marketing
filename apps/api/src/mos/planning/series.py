@@ -564,11 +564,22 @@ async def of_campaign(
     campaign = await session.get(Campaign, campaign_id)
     if campaign is None or campaign.brand_id != brand_id:
         raise not_found("campaign")
+    return (await of_campaigns(session, brand_id, [campaign_id])).get(campaign_id, [])
+
+
+async def of_campaigns(
+    session: AsyncSession, brand_id: UUID, campaign_ids: Sequence[UUID]
+) -> dict[UUID, list[tuple[PostSeries, list[CalendarEntry]]]]:
+    """The series of several campaigns of the brand at once (two queries, however many
+    campaigns: a list page reads them together), each campaign's in order with its posts in
+    order. A campaign of another brand, or one without series, is left out."""
+    if not campaign_ids:
+        return {}
     series = list(
         await session.scalars(
             select(PostSeries)
-            .where(PostSeries.brand_id == brand_id, PostSeries.campaign_id == campaign_id)
-            .order_by(PostSeries.part)
+            .where(PostSeries.brand_id == brand_id, PostSeries.campaign_id.in_(campaign_ids))
+            .order_by(PostSeries.campaign_id, PostSeries.part)
         )
     )
     entries = list(
@@ -581,4 +592,12 @@ async def of_campaign(
             .order_by(CalendarEntry.series_number)
         )
     )
-    return [(s, [e for e in entries if e.series_id == s.id]) for s in series]
+    posts: dict[UUID, list[CalendarEntry]] = {}
+    for e in entries:
+        if e.series_id is not None:
+            posts.setdefault(e.series_id, []).append(e)
+    out: dict[UUID, list[tuple[PostSeries, list[CalendarEntry]]]] = {}
+    for x in series:
+        if x.campaign_id is not None:
+            out.setdefault(x.campaign_id, []).append((x, posts.get(x.id, [])))
+    return out

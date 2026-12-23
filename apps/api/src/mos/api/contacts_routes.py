@@ -12,12 +12,14 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.contacts import export, imports, service
 from mos.contacts.models import MAX_TAG, MAX_TAGS, ConsentEvent, Contact, Suppression
 from mos.core.db import tenant_session
 from mos.leads import timeline
+from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring, opened
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["contacts"])
@@ -155,6 +157,10 @@ class ImportOut(BaseModel):
     created: int
     updated: int
     unchanged: int
+    repeated: int = Field(
+        description="Rows naming a contact an earlier row of the same file named, merged into "
+        "it. rows = created + updated + unchanged + repeated + invalid_count."
+    )
     consented: dict[str, int] = Field(description="New opt-ins recorded, by channel.")
     without_evidence: int = Field(
         description="Rows with an opt-in date but no evidence or notice: imported, not "
@@ -402,6 +408,8 @@ async def import_contacts(body: ImportIn, s: Manage, maker: Maker) -> Any:
     never removes consent or lifts a suppression. 413 ``file_too_large``,
     ``too_many_rows``; 422 ``address_column_required``, ``unreadable_file``."""
     async with tenant_session(s.ctx, maker) as session:
+        # Dates in the file without a zone are the brand's days, as in an orders import.
+        zone = await session.scalar(select(Brand.timezone).where(Brand.id == s.brand_id))
         result = await imports.run(
             session,
             s.ctx,
@@ -411,6 +419,7 @@ async def import_contacts(body: ImportIn, s: Manage, maker: Maker) -> Any:
             tags=body.tags,
             default_calling_code=body.default_calling_code,
             realm=body.data_realm,
+            time_zone=zone or "UTC",
         )
         return {
             "import_id": result.import_id,
@@ -418,6 +427,7 @@ async def import_contacts(body: ImportIn, s: Manage, maker: Maker) -> Any:
             "created": result.created,
             "updated": result.updated,
             "unchanged": result.unchanged,
+            "repeated": result.repeated,
             "consented": result.consented,
             "without_evidence": result.without_evidence,
             "suppressed": result.suppressed,

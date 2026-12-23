@@ -6,6 +6,7 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { api, data } from "@/lib/api";
 import { eventsUrl } from "@/lib/live";
 import {
+  RUN_EMPTY_TITLE,
   RUN_STATUS_LABEL,
   RUN_STATUSES,
   runLabel,
@@ -59,7 +60,7 @@ export default async function Workflows({
         <Card className="max-w-4xl">
           <EmptyState
             icon={Workflow}
-            title={status === "all" ? "Nothing running yet" : `No ${RUN_STATUS_LABEL[status].toLowerCase()} runs`}
+            title={RUN_EMPTY_TITLE[status]}
           >
             Work appears here when a schedule, an event or a person starts something with several steps for this brand.
           </EmptyState>

@@ -3,7 +3,7 @@ import type { Tone } from "@mos/ui";
 
 import { channelName } from "./inbox";
 import { words } from "./names";
-import { ROLE_PERMISSIONS } from "./roles";
+import { whoCan } from "./roles";
 import { agentName } from "./workforce";
 
 export type Approval = components["schemas"]["ApprovalOut"];
@@ -26,9 +26,6 @@ export const STATUS_TONE: Record<ApprovalStatus, Tone> = {
   expired: "neutral",
   void: "neutral",
 };
-
-/** Roles with `approvals.decide` (mos.iam.permissions); the API checks it again. */
-export const DECIDING_ROLES: readonly string[] = ["owner", "admin", "approver"];
 
 /** The status tab from the query string; anything unknown shows what is waiting. */
 export function statusFrom(value: string | string[] | undefined): ApprovalStatus {
@@ -157,23 +154,9 @@ export function reasonText(reason: { code: string; message: string }): string {
   }
 }
 
-const ROLE_PLURAL: Record<string, string> = {
-  owner: "owners",
-  admin: "admins",
-  marketer: "marketers",
-  approver: "approvers",
-  analyst: "analysts",
-  viewer: "viewers",
-};
-
-/** "approvals.decide" → "Owners, admins and approvers": the built-in roles that hold it. */
+/** "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that hold it. */
 export function whoMayDecide(permission: string): string {
-  const roles = Object.entries(ROLE_PERMISSIONS)
-    .filter(([, rights]) => rights.has(permission))
-    .map(([role]) => ROLE_PLURAL[role] ?? role);
-  if (roles.length === 0) return "People whose role allows it";
-  const text = roles.length === 1 ? roles[0]! : `${roles.slice(0, -1).join(", ")} and ${roles.at(-1)!}`;
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return whoCan(permission);
 }
 
 /** A team member as the API lists them, for naming who asked. */

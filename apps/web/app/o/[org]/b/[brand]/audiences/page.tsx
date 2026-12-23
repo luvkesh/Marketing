@@ -1,16 +1,26 @@
-import { Badge, Card, Disclosure, EmptyState, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { AudienceFields } from "@/components/audience-fields";
 import { api, data } from "@/lib/api";
 import { AUDIENCE_FIELDS, JOURNEY_LABEL, fieldValue } from "@/lib/audiences";
+import { doneNotice } from "@/lib/done-notice";
 import { ROLE_LABEL } from "@/lib/brand-style";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { createAudience, deleteAudience, updateAudience } from "./actions";
 
-export default async function Audiences({ params }: { params: Promise<{ org: string; brand: string }> }) {
+const DONE = { deleted: "Customer group deleted." };
+
+export default async function Audiences({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
+}) {
   const { org, brand } = await params;
+  const done = doneNotice((await searchParams).done, DONE);
   const client = await api(`/o/${org}/b/${brand}/audiences`);
   const [audiences, me] = await Promise.all([
     client
@@ -18,7 +28,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "audience.write");
+  const canWrite = can(rightsIn(me, org), "audience.write");
   return (
     <>
       <PageHeader
@@ -27,6 +37,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-3">
+          {done ? <InlineAlert tone="success" title={done} /> : null}
           {audiences.length === 0 ? (
             <Card>
               <EmptyState title="No customer groups yet">Describe the people you serve, and your content is written for them.</EmptyState>
@@ -35,19 +46,19 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
           {audiences.map((a) => (
             <Card key={a.id} className="flex min-w-0 flex-col gap-2 wrap-anywhere">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-medium">{a.name}</h2>
+                <h2 className="min-w-0 font-medium wrap-anywhere">{a.name}</h2>
                 {typeof a.definition.role === "string" && ROLE_LABEL[a.definition.role] ? (
                   <Badge tone={a.definition.role === "core" ? "success" : "info"}>{ROLE_LABEL[a.definition.role]}</Badge>
                 ) : null}
                 {a.journey_stage ? <Badge tone="info">{JOURNEY_LABEL[a.journey_stage as keyof typeof JOURNEY_LABEL] ?? a.journey_stage}</Badge> : null}
                 {a.source !== "manual" ? <Badge tone="warning">{a.source.replaceAll("_", " ")}</Badge> : null}
               </div>
-              {a.description ? <p className="text-sm text-fg-muted">{a.description}</p> : null}
-              <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+              {a.description ? <p className="text-sm text-fg-muted wrap-anywhere">{a.description}</p> : null}
+              <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
                 {AUDIENCE_FIELDS.filter((f) => fieldValue(a.definition, f.key)).map((f) => (
                   <div key={f.key} className="contents">
                     <dt className="text-fg-muted">{f.label}</dt>
-                    <dd>{fieldValue(a.definition, f.key)}</dd>
+                    <dd className="min-w-0 wrap-anywhere">{fieldValue(a.definition, f.key)}</dd>
                   </div>
                 ))}
               </dl>

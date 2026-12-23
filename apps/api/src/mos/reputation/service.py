@@ -8,13 +8,17 @@ and its flags set again. Flags are set in code, never by a model:
   the community inbox's rule), whatever the stars;
 - ``needs_reply``: it has text and no reply from the brand yet.
 The numbers per channel (average rating, reviews, complaint share) are computed here from
-the stored reviews; no reviews gives ``unavailable``, never zero.
+the stored reviews; no reviews gives ``unavailable``, never zero. After each sync the stars
+and the number of reviews of each day it touched go to measurement
+(``mos.measurement.reviews``), which is what Results' "Average review rating" is worked out
+from.
 """
 
 import re
+from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -29,6 +33,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.integrations.models import IntegrationAccount
+from mos.measurement import reviews as review_totals
 from mos.outbox import service as outbox
 from mos.reputation.models import MAX_TEXT, Review
 
@@ -86,6 +91,42 @@ def _clip(value: str, n: int) -> str:
     return value if len(value) <= n else value[: n - 1] + "…"
 
 
+def _day(at: datetime) -> date:
+    return at.astimezone(UTC).date()
+
+
+async def _hand_over_totals(
+    session: AsyncSession,
+    ctx: OrgContext,
+    account: IntegrationAccount,
+    sync_run_id: UUID,
+    touched: set[date],
+) -> None:
+    """The touched days' stars and review counts, counted from every review kept (the
+    platform may have returned only some of a day's). The first time, every day the account
+    has reviews of, each with the run that brought its newest review."""
+    source_id, first_time = await review_totals.begin(session, account.id, sync_run_id)
+    query = select(Review.reviewed_at, Review.rating, Review.sync_run_id).where(
+        Review.integration_account_id == account.id
+    )
+    if not first_time:
+        start = datetime.combine(min(touched), time.min, tzinfo=UTC)
+        end = datetime.combine(max(touched), time.min, tzinfo=UTC) + timedelta(days=1)
+        query = query.where(Review.reviewed_at >= start, Review.reviewed_at < end)
+    kept: dict[date, list[tuple[int, UUID]]] = defaultdict(list)
+    for at, rating, run_id in await session.execute(query):
+        kept[_day(at)].append((rating, run_id))
+    days = {
+        day: review_totals.DayTotal(
+            count=len(kept[day]),
+            points=sum(rating for rating, _ in kept[day]),
+            sync_run_id=sync_run_id if day in touched else max(run for _, run in kept[day]),
+        )
+        for day in (touched | set(kept) if first_time else touched)
+    }
+    await review_totals.record(session, ctx, source_id, account.id, days)
+
+
 async def ingest(
     session: AsyncSession,
     ctx: OrgContext,
@@ -106,6 +147,9 @@ async def ingest(
     }
     new_rows: list[dict[str, Any]] = []
     changed = 0
+    # Days whose totals may differ now: those the platform returned reviews of, and the
+    # earlier day of a review the platform moved.
+    touched = {_day(x.reviewed_at) for x in reviews}
     for x in reviews:
         if not 1 <= x.rating <= 5:
             continue  # a platform's answer we cannot read is left out, never guessed
@@ -139,6 +183,7 @@ async def ingest(
         if (row.rating, row.text, row.reply_text) != (x.rating, text, x.reply_text):
             row.rating, row.text = x.rating, text
             row.reply_text, row.replied_at = x.reply_text, x.replied_at
+            touched.add(_day(row.reviewed_at))
             row.reviewed_at = x.reviewed_at
             row.flags = flags(x.rating, text, replied)
             if replied and row.status == "new":
@@ -156,6 +201,7 @@ async def ingest(
         )
         added = [(rid, list(f)) for rid, f in await session.execute(statement)]
     await session.flush()
+    await _hand_over_totals(session, ctx, account, sync_run_id, touched)
     complaints = [str(rid) for rid, f in added if "complaint" in f]
     result = Ingested(len(added), changed, len(complaints))
     if added or changed:
@@ -196,6 +242,9 @@ async def listed(
         q = q.where(Review.status == status)
     if flag is not None:
         q = q.where(Review.flags.any(flag))  # type: ignore[arg-type]
+        if flag == "needs_reply":
+            # A review set aside needs nothing: it leaves the "waiting for a reply" list.
+            q = q.where(Review.status != "dismissed")
     if channel is not None:
         q = q.where(Review.channel == channel)
     return list(

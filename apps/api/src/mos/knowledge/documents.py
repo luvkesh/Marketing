@@ -10,9 +10,11 @@ then extracts text in a sandboxed child process, chunks it and embeds the chunks
 
 import hashlib
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Final
 from uuid import UUID
 
-from sqlalchemy import delete, select, text
+from sqlalchemy import and_, delete, not_, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
@@ -68,11 +70,51 @@ async def passages(session: AsyncSession, brand_id: UUID, doc_id: UUID) -> list[
     return list(rows)
 
 
-async def list_documents(session: AsyncSession, brand_id: UUID) -> list[Doc]:
+#: Why a document that never got its file ended (the person's upload failed or stopped).
+CANCELLED: Final = "upload_cancelled"
+
+
+async def list_documents(
+    session: AsyncSession, brand_id: UUID, limits: UploadLimits | None = None
+) -> list[Doc]:
+    """Newest first. Uploads that never got their file are left out: one cancelled, and,
+    with ``limits``, one still waiting long after its upload address expired (the tab was
+    closed), so no "Waiting for the file" row stays for good."""
+    never_sent = and_(Doc.status == "rejected", Doc.status_reason == CANCELLED)
+    if limits is not None:
+        cutoff = datetime.now(UTC) - timedelta(seconds=2 * limits.url_ttl_seconds)
+        never_sent = or_(never_sent, and_(Doc.status == "awaiting_upload", Doc.created_at < cutoff))
     rows = await session.scalars(
-        select(Doc).where(Doc.brand_id == brand_id).order_by(Doc.created_at.desc())
+        select(Doc)
+        .where(Doc.brand_id == brand_id, not_(never_sent))
+        .order_by(Doc.created_at.desc())
     )
     return list(rows)
+
+
+async def cancel_upload(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, brand_id: UUID, doc_id: UUID
+) -> Doc:
+    """The browser could not send the file: the document ends as cancelled and leaves the
+    list. Cancelling again is a no-op; a document that has its file is not cancelled."""
+    doc = await get_document(session, brand_id, doc_id)
+    if doc.status == "rejected" and doc.status_reason == CANCELLED:
+        return doc
+    if doc.status != "awaiting_upload":
+        raise ProblemError(409, "invalid_state", f"document is {doc.status}")
+    doc.status, doc.status_reason = "rejected", CANCELLED
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "knowledge_document.upload_cancelled",
+        "knowledge_document",
+        doc.id,
+        {"brand_id": str(brand_id)},
+    )
+    # Bytes that arrived after all are not kept: nothing checked them.
+    await store.delete(doc.storage_key)
+    return doc
 
 
 async def start_upload(

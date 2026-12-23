@@ -28,6 +28,27 @@ export const MONEY_PAGE_KPIS: ReadonlySet<string> = new Set([
   "mer",
 ]);
 
+/**
+ * Numbers built on sales credited to ads: the registry gives them `requires_context`
+ * (attribution model and window), so Results sends how sales are credited with them (a test
+ * compares this list with the registry).
+ */
+export const CREDITED_KPIS: ReadonlySet<string> = new Set([
+  "first_party_attributed_revenue",
+  "first_party_roas",
+  "marketing_roi",
+  "roas",
+]);
+
+/**
+ * The context the API wants with a credited number, worded as the Money page words it
+ * (`attribution_window` "30 days before each order"). Other numbers get none.
+ */
+export function creditingContext(kpi: string, model: string, days: number): Record<string, string> {
+  if (!CREDITED_KPIS.has(kpi)) return {};
+  return { attribution_model: model, attribution_window: `${days} days before each order` };
+}
+
 export const KPI_WORDS: Record<string, KpiWords> = {
   avg_search_position: {
     plain: "Place in Google, whole site",

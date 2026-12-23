@@ -16,10 +16,8 @@ import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
-import { PUBLISHING_ROLES } from "@/lib/publishing";
-import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
 import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge, versionListBadge } from "@/lib/studio";
-import { SUBMITTER_ROLES } from "@/lib/whatsapp";
+import { can, rightsIn } from "@/lib/roles";
 
 import { moveAdaptation, reviseFailedAdaptation } from "../../actions";
 import { PublishingPanel } from "../../publishing-panel";
@@ -86,7 +84,7 @@ export default async function AdaptationPage({
         ])
       : [[], null, [], { ai_can_draft: false, runs: [] }];
   const openNotes = notes.filter((n) => n.status === "open").length;
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   // Website content becomes a page of the brand's site, not a post (backlog 6.4.1).
   const onSite = adaptation.channel === "website";
   const [pages, sites] = onSite
@@ -168,8 +166,8 @@ export default async function AdaptationPage({
     moveAdaptation.bind(null, org, brand, adaptation.id, status);
   const revise = `${base}/content/${adaptation.master_content_id}/adapt?from=${adaptation.id}`;
   const copy = Object.entries(adaptation.copy as Record<string, string | string[]>);
-  const canWrite = WRITER_ROLES.includes(role);
-  const canApprove = REVIEWER_ROLES.includes(role);
+  const canWrite = can(rights, "creative.write");
+  const canApprove = can(rights, "content.approve");
   const [qaTeam, people] = await Promise.all([
     qaTeamOf(client, org, brand, "channel_adaptation", adaptation.id),
     teamOf(client, org, brand, me.id),
@@ -202,7 +200,7 @@ export default async function AdaptationPage({
           ← Main version
         </Link>
       </p>
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3" data-testid="adaptation-detail">
             {adaptation.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
@@ -385,7 +383,7 @@ export default async function AdaptationPage({
               adaptation={adaptation}
               changes={pages}
               sites={sites}
-              canWrite={WRITER_ROLES.includes(role)}
+              canWrite={can(rights, "creative.write")}
               timeZone={brandRow.timezone}
             />
           ) : adaptation.status === "approved" || publications.length || olderLive.length ? (
@@ -400,7 +398,7 @@ export default async function AdaptationPage({
               versionOf={versionOf}
               olderLive={olderLive}
               timeZone={brandRow.timezone}
-              canPublish={PUBLISHING_ROLES.includes(role)}
+              canPublish={can(rights, "actions.execute")}
             />
           ) : null}
           {broadcast ? (
@@ -409,7 +407,7 @@ export default async function AdaptationPage({
               brand={brand}
               adaptation={adaptation}
               templates={templates}
-              canSubmit={SUBMITTER_ROLES.includes(role)}
+              canSubmit={can(rights, "actions.execute")}
             />
           ) : null}
           {versions.length > 1 ? (

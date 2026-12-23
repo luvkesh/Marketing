@@ -12,6 +12,10 @@ describe("places", () => {
     expect(parsePlace("IN-XX")).toEqual({ error: "“IN-XX” is not an Indian state or union territory." });
     expect(parsePlace("India")).toHaveProperty("error");
     expect(parsePlace("Pune")).toHaveProperty("error");
+    // A city left empty is asked for, without the state's code.
+    expect(parsePlace("IN-MH/")).toEqual({ error: "Write the city's name, such as Pune." });
+    expect(parsePlace("IN-MH/   ")).toEqual({ error: "Write the city's name, such as Pune." });
+    expect(parsePlace("IN-MH/P*ne")).toEqual({ error: "“P*ne” is not a city name." });
   });
 
   it("lists the 36 states and union territories with the 2023 codes", () => {

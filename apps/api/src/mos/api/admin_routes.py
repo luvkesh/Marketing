@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from mos.api.deps import CurrentAdmin, PlatformMaker
@@ -37,6 +37,9 @@ class AskedPlanOut(BaseModel):
     name: str
     catalogue_key: str = Field(description="The plan to set: the newest price list's version.")
     billing: Literal["monthly", "yearly"]
+    has_fee: bool = Field(
+        default=True, description="False for a plan with no monthly fee: billing means nothing."
+    )
     note: str | None
     created_at: datetime
 
@@ -49,6 +52,7 @@ def _asked(r: PlanRequest) -> AskedPlanOut:
         name=found.name if found is not None else r.plan,
         catalogue_key=prices.catalogue_key(found) if found is not None else r.plan,
         billing="yearly" if r.billing == "yearly" else "monthly",
+        has_fee=found is None or found.price_month_minor > 0,
         note=r.note,
         created_at=r.created_at,
     )
@@ -211,6 +215,49 @@ async def create_plan(body: PlanIn, admin: CurrentAdmin, maker: PlatformMaker) -
         return _plan(await plans.create_plan(session, **body.model_dump(), admin=admin.email))
 
 
+class ListedPlanOut(BaseModel):
+    catalogue_key: str = Field(description="The plan's key once in the catalogue (growth_v2).")
+    plan: str = Field(description="The price list's plan key (growth).")
+    name: str
+    in_catalogue: bool = Field(
+        description="False: setting it adds it to the catalogue first, as plans-sync would."
+    )
+
+
+@router.get("/price-list", response_model=list[ListedPlanOut])
+async def listed_plans(admin: CurrentAdmin, maker: PlatformMaker) -> list[ListedPlanOut]:
+    """The newest price list's plans, the ones a business can ask for on Plan & usage, with
+    whether each is in the catalogue yet."""
+    prices = price_list.load()
+    async with maker() as session:
+        return [
+            ListedPlanOut(
+                catalogue_key=prices.catalogue_key(p),
+                plan=p.key,
+                name=p.name,
+                in_catalogue=await session.get(Plan, prices.catalogue_key(p)) is not None,
+            )
+            for p in prices.plans
+        ]
+
+
+class PlanRequestClose(BaseModel):
+    reason: str = Field(min_length=3, max_length=500)
+
+
+@router.post("/tenants/{org_id}/plan-request/decline", status_code=204)
+async def decline_plan_request(
+    org_id: UUID, body: PlanRequestClose, admin: CurrentAdmin, maker: PlatformMaker
+) -> Response:
+    """Close a business's open ask for a plan without changing its plan, with a reason kept
+    in its audit log (404 when none is open)."""
+    async with maker() as session, session.begin():
+        await platform.tenant(session, org_id)
+        await set_tenant(session, org_id, None)
+        await requests.decline(session, org_id, reason=body.reason, admin=admin.email)
+    return Response(status_code=204)
+
+
 @router.put("/tenants/{org_id}/plan", response_model=AssignedOut)
 async def set_plan(
     org_id: UUID, body: PlanAssignment, admin: CurrentAdmin, maker: PlatformMaker
@@ -220,6 +267,8 @@ async def set_plan(
     async with maker() as session, session.begin():
         await platform.tenant(session, org_id)
         await set_tenant(session, org_id, None)
+        # A plan from the price list that plans-sync has not added yet is added now.
+        await price_list.add_listed(session, body.plan_key, admin=admin.email)
         row = await plans.assign(
             session, org_id, body.plan_key, reason=body.reason, admin=admin.email
         )

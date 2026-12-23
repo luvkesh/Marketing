@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { AssetUpload } from "@/components/asset-upload";
 import { api, data } from "@/lib/api";
 import {
@@ -30,10 +30,13 @@ import {
   workingFileBadge,
 } from "@/lib/assets";
 import { formatBytes } from "@/lib/knowledge";
+import { searchText } from "@/lib/search-text";
 import { formatNanos } from "@/lib/costs";
 
 import {
+  assetVersionRefusal,
   assetVersionStatus,
+  cancelAssetUpload,
   completeAssetUpload,
   generateImage,
   generateVideo,
@@ -44,7 +47,10 @@ import { VideoPrice } from "./video-price";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
-type Search = { q?: string; kind?: string; licence?: string; status?: string };
+type Search = { q?: string; kind?: string; licence?: string; status?: string; page?: string };
+
+/** Files on one page of the library (bug t5-9: only the newest 100 could be seen). */
+const PER_PAGE = 100;
 
 const pick = <T extends string>(value: string | undefined, allowed: readonly T[]): T | undefined =>
   value && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
@@ -60,19 +66,25 @@ export default async function AssetLibrary({
   const search = await searchParams;
   const base = `/o/${org}/b/${brand}/assets`;
   // "#product" finds the tag "product": cards show tags with a "#".
-  const q = search.q?.trim().replace(/^#+/, "").trim().slice(0, 200) || undefined;
+  const q = searchText(search.q, 200)?.replace(/^#+/, "").trim() || undefined;
+  const page = search.page && /^\d{1,4}$/.test(search.page) ? Math.max(1, Number(search.page)) : 1;
   const kind = pick(search.kind, KINDS);
   const licence = pick(search.licence, LICENCE_STATES);
   const status = pick(search.status, ["active", "archived"] as const) ?? "active";
   const client = await api(base);
   // Video jobs: shown only where video generation is turned on (the list answers either way).
-  const [assets, jobs, me, prices] = await Promise.all([
+  const [assets, { total }, jobs, me, prices] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
         params: {
           path: { org_id: org, brand_id: brand },
-          query: { q, kind, licence, status, limit: 100 },
+          query: { q, kind, licence, status, limit: PER_PAGE, offset: (page - 1) * PER_PAGE },
         },
+      })
+      .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/count", {
+        params: { path: { org_id: org, brand_id: brand }, query: { q, kind, licence, status } },
       })
       .then((r) => data(r)),
     client
@@ -88,8 +100,21 @@ export default async function AssetLibrary({
       .then((r) => data(r)),
   ]);
   // Uploading and making pictures is for roles that write content.
-  const canWrite = can(roleIn(me, org), "creative.write");
+  const canWrite = can(rightsIn(me, org), "creative.write");
   const filtered = Boolean(q || kind || licence || status !== "active");
+  const pageHref = (n: number) => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (kind) p.set("kind", kind);
+    if (licence) p.set("licence", licence);
+    if (status !== "active") p.set("status", status);
+    if (n > 1) p.set("page", String(n));
+    const s = p.toString();
+    return `${base}${s ? `?${s}` : ""}`;
+  };
+  const first = (page - 1) * PER_PAGE + 1;
+  const lastShown = first + assets.length - 1;
+  const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const recentJobs = jobs.filter((j) => j.status !== "succeeded").slice(0, 10);
   // A video that is still being made has no file yet. Its tile says so, instead of the
   // "No right to use" a file without a recorded right gets: its right is recorded when it is made.
@@ -149,10 +174,29 @@ export default async function AssetLibrary({
       </form>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
+          {total > PER_PAGE || page > 1 ? (
+            <nav aria-label="More files" className="mb-3 flex flex-wrap items-center gap-4 text-sm" data-testid="asset-pages">
+              {assets.length ? (
+                <span className="text-fg-muted">
+                  Files {first.toLocaleString("en-GB")} to {lastShown.toLocaleString("en-GB")} of {total.toLocaleString("en-GB")}, newest first.
+                </span>
+              ) : null}
+              {page > 1 ? (
+                <Link className="text-accent hover:underline" href={pageHref(Math.min(page - 1, lastPage))}>
+                  Newer files
+                </Link>
+              ) : null}
+              {page < lastPage ? (
+                <Link className="text-accent hover:underline" href={pageHref(page + 1)}>
+                  Older files
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
           {assets.length === 0 ? (
             <Card>
-              <EmptyState title={filtered ? "No files match" : "No files yet"}>
-                {filtered ? "Try other filters." : "Upload product photos and the logo, or generate an image."}
+              <EmptyState title={filtered || page > 1 ? "No files match" : "No files yet"}>
+                {page > 1 ? "There are no files this far back." : filtered ? "Try other filters." : "Upload product photos and the logo, or generate an image."}
               </EmptyState>
             </Card>
           ) : (
@@ -273,6 +317,8 @@ export default async function AssetLibrary({
                 start: startAssetUpload.bind(null, org, brand, null),
                 complete: completeAssetUpload.bind(null, org, brand),
                 status: assetVersionStatus.bind(null, org, brand),
+                refusal: assetVersionRefusal.bind(null, org, brand),
+                cancel: cancelAssetUpload.bind(null, org, brand),
                 refresh: refreshAssets.bind(null, org, brand),
               }}
             />
@@ -411,7 +457,7 @@ export default async function AssetLibrary({
           </Card>
           </>
           ) : (
-            <p className="text-[13px] text-fg-muted">Owners, admins and marketers add pictures and videos.</p>
+            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers add pictures and videos.</p>
           )}
         </div>
       </div>

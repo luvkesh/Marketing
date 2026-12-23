@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { platformLabel } from "@/lib/integrations";
-import { editorAccounts, SITE_ROLES } from "@/lib/sites";
+import { editorAccounts } from "@/lib/sites";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addSite } from "./actions";
 
@@ -20,7 +21,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const taken = new Set(sites.filter((s) => s.status === "active").map((s) => s.integration_account_id));
   const cms = editorAccounts(accounts, connectors).filter((a) => !taken.has(a.id));
   return (
@@ -55,7 +56,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
           ))}
         </ul>
       )}
-      {SITE_ROLES.includes(role) ? (
+      {can(rights, "integrations.manage") ? (
         <Card className="flex flex-col gap-3">
           <h2 className="font-medium">Add a site</h2>
           <ActionForm action={addSite.bind(null, org, brand)} submitLabel="Add site">

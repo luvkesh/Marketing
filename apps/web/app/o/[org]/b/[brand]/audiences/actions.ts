@@ -2,6 +2,7 @@
 
 import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { JOURNEY_STAGES, buildDefinition, sensitiveLine } from "@/lib/audiences";
@@ -68,5 +69,6 @@ export async function deleteAudience(org: string, brand: string, audience: strin
   });
   if (result.error) return problem(result.error);
   revalidatePath(base(org, brand));
-  return { ok: "Deleted." };
+  // The group's card, and the form that would say so, are gone: the page says it instead.
+  redirect(`${base(org, brand)}?done=deleted`);
 }

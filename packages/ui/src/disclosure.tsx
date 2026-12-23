@@ -9,6 +9,8 @@ import { cn } from "./cn";
 const TRIGGER = cn(
   // text-left: a label that wraps in a narrow column stays left-aligned beside its chevron.
   "group inline-flex items-center gap-1 rounded-sm text-left text-sm font-medium text-accent",
+  // A phone needs a finger-sized target; on a desktop it stays a line of text.
+  "max-sm:min-h-11 pointer-coarse:min-h-11",
   "transition-colors duration-150 hover:text-accent-strong",
 );
 

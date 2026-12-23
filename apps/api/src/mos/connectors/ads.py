@@ -58,7 +58,7 @@ from typing import Any, Final
 
 from mos.connectors.sdk import AdBudget, Ads, PermanentError
 from mos.core import places
-from mos.core.money import exponent
+from mos.core.money import exponent, format_minor
 
 GENDERS: Final = ("female", "male")
 MAX_LOCATIONS: Final = 50
@@ -297,7 +297,8 @@ def check_reserved(
     most = exposure(ads, budget, first_day, last_day, time_zone, currency)["total_minor"]
     if most > spend.total_minor:
         raise PermanentError(
-            f"the budget could spend {most} minor units, more than the {spend.total_minor} reserved"
+            f"the budget could spend {format_minor(most, currency)}, more than the "
+            f"{format_minor(spend.total_minor, currency)} set aside for it"
         )
     return spend.total_minor
 

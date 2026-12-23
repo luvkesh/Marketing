@@ -4,14 +4,16 @@ import { cookies } from "next/headers";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelLogo } from "@/components/channel-logo";
+import { CountryField } from "@/components/country-field";
 import { ThemePicker } from "@/components/theme-picker";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { callingCode, countryChoices, countryName } from "@/lib/countries";
 import { formatDay, LOCALES, translator } from "@/lib/i18n";
 import { count } from "@/lib/numbers";
-import { CURRENCY_ROLES, PENDING_CODE_COOKIE, currencyName } from "@/lib/preferences";
+import { PENDING_CODE_COOKIE, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
+import { can, rightsIn } from "@/lib/roles";
 
 import {
   cancelPhoneCode,
@@ -22,6 +24,7 @@ import {
   setCountry,
   setCurrency,
   setLanguage,
+  setName,
 } from "./actions";
 
 
@@ -45,7 +48,7 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
   // Text and WhatsApp codes this deployment can send, and a code waiting to be typed back.
   const channels = secondStep?.channels ?? [];
   const [pendingChannel, , pendingTo] = ((await cookies()).get(PENDING_CODE_COOKIE)?.value ?? "").split(":");
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const currency = organization.default_currency;
   const country = organization.country;
   const code = callingCode(country);
@@ -54,6 +57,28 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
     <>
       <PageHeader title={t("prefs.title")} description={t("prefs.description")} />
       <div className="flex max-w-3xl flex-col gap-4">
+        <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.name.title")}>
+          <h2 className="text-base font-semibold">{t("prefs.name.title")}</h2>
+          <p className="text-sm text-fg-muted">{t("prefs.name.body", { email: me.email })}</p>
+          <ActionForm
+            action={setName.bind(null, org, brand)}
+            submitLabel={t("prefs.save")}
+            pendingLabel={t("prefs.saving")}
+            variant="secondary"
+          >
+            <Field id="my-name" label={t("prefs.name.field")}>
+              <Input
+                id="my-name"
+                name="name"
+                defaultValue={me.name ?? ""}
+                maxLength={80}
+                autoComplete="name"
+                className="max-w-xs"
+              />
+            </Field>
+          </ActionForm>
+        </Card>
+
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.theme.title")}>
           <h2 className="text-base font-semibold">{t("prefs.theme.title")}</h2>
           <p className="text-sm text-fg-muted">{t("prefs.theme.body")}</p>
@@ -65,10 +90,10 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
                 auto: t("theme.auto"),
                 light: t("theme.light"),
                 dark: t("theme.dark"),
+                autoHint: t("theme.auto.hint"),
               }}
             />
           </div>
-          <p className="text-[13px] text-fg-muted">{t("theme.auto.hint")}</p>
         </Card>
 
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.language.title")}>
@@ -243,7 +268,7 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.currency.title")}>
           <h2 className="text-base font-semibold">{t("prefs.currency.title")}</h2>
           <p className="text-sm text-fg-muted">{t("prefs.currency.body", { org: organization.name })}</p>
-          {CURRENCY_ROLES.includes(role) ? (
+          {can(rights, "org.update") ? (
             <ActionForm
               action={setCurrency.bind(null, org, brand)}
               submitLabel={t("prefs.save")}
@@ -263,37 +288,35 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.country.title")}>
           <h2 className="text-base font-semibold">{t("prefs.country.title")}</h2>
           <p className="text-sm text-fg-muted">{t("prefs.country.body", { org: organization.name })}</p>
-          <p className="text-sm text-fg-muted" data-testid="number-example">
-            {t("prefs.country.example", { number: count(100000) })}
-          </p>
-          {CURRENCY_ROLES.includes(role) ? (
+          {can(rights, "org.update") ? (
             <ActionForm
               action={setCountry.bind(null, org, brand)}
               submitLabel={t("prefs.save")}
               pendingLabel={t("prefs.saving")}
               variant="secondary"
+              className="flex flex-col gap-3"
             >
-              <Field
-                id="country"
+              {/* The example and the calling code follow the country picked, before it is saved. */}
+              <CountryField
                 label={t("prefs.country.field")}
-                hint={code ? t("prefs.country.hint", { code }) : t("prefs.country.hint.unknown")}
-              >
-                <Select id="country" name="country" defaultValue={country} className="max-w-xs">
-                  {countryChoices(country)
-                    .map((c) => ({ code: c, name: countryName(c, locale) }))
-                    .sort((a, b) => a.name.localeCompare(b.name, locale))
-                    .map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.name}
-                      </option>
-                    ))}
-                </Select>
-              </Field>
+                defaultCountry={country}
+                choices={countryChoices(country)
+                  .map((c) => ({ code: c, name: countryName(c, locale) }))
+                  .sort((a, b) => a.name.localeCompare(b.name, locale))}
+                example={t("prefs.country.example")}
+                hint={t("prefs.country.hint")}
+                hintUnknown={t("prefs.country.hint.unknown")}
+              />
             </ActionForm>
           ) : (
-            <p className="text-sm">
+            <>
+              <p className="text-sm text-fg-muted" data-testid="number-example">
+                {t("prefs.country.example", { number: count(100000) })}
+              </p>
+              <p className="text-sm">
               {t("prefs.country.readonly", { org: organization.name, country: countryName(country, locale) })}
-            </p>
+              </p>
+            </>
           )}
         </Card>
       </div>

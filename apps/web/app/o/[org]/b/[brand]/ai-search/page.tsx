@@ -1,7 +1,7 @@
 import { Badge, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
 import { CalendarClock, FilePlus2, FileSearch, Megaphone, PencilLine, type LucideIcon } from "lucide-react";
 
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { ActionForm } from "@/components/action-form";
 import { AssistantLogo } from "@/components/assistant-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -59,7 +59,7 @@ export default async function AiSearch({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Starting checks and changing questions or names needs knowledge.write (the API checks it too).
-  const canWrite = can(roleIn(me, org), "knowledge.write");
+  const canWrite = can(rightsIn(me, org), "knowledge.write");
   const tasks = await client.GET(`${base}/scheduled-tasks`, { params: { path } }).then((r) => r.data ?? []);
   const weekly = tasks.find((t) => t.kind === "ai_search_check" && t.status === "active") ?? null;
   const latest = checks[0] ?? null;
@@ -154,7 +154,7 @@ export default async function AiSearch({
                       <AssistantLogo provider={a.key} name={a.name} />
                       <div className="min-w-0">
                         <h3 className="text-[15px] font-semibold">{a.name}</h3>
-                        <span className="flex items-center gap-1.5 text-[12px] whitespace-nowrap text-fg-muted">
+                        <span className="flex items-center gap-1.5 text-[12px] text-fg-muted sm:whitespace-nowrap">
                           <span className="ais-dot" data-on={a.available} />
                           {/* A test check has made-up answers from every assistant, connected or not. */}
                           {demo ? "Test answers" : a.available ? "Connected" : "Not connected"}

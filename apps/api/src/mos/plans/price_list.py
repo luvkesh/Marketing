@@ -138,6 +138,41 @@ class Synced:
     present: list[str]
 
 
+def listed(catalogue_key: str) -> tuple[PriceList, PlanPrice] | None:
+    """The published price list and plan a catalogue key (``growth_v2``) comes from, if any."""
+    for prices in every():
+        for plan in prices.plans:
+            if prices.catalogue_key(plan) == catalogue_key:
+                return prices, plan
+    return None
+
+
+async def add_listed(session: AsyncSession, catalogue_key: str, *, admin: str) -> bool:
+    """Add one price-list plan to the catalogue, as ``sync`` does, when it is missing: the
+    back office can then set a plan a business asked for before ``plans-sync`` was run.
+    False when the key is in no published price list or the plan is there already."""
+    found = listed(catalogue_key)
+    if found is None or await session.get(Plan, catalogue_key) is not None:
+        return False
+    await sync_one(session, found[0], found[1], admin=admin)
+    return True
+
+
+async def sync_one(
+    session: AsyncSession, prices: PriceList, plan: PlanPrice, *, admin: str
+) -> None:
+    await service.create_plan(
+        session,
+        key=prices.catalogue_key(plan),
+        name=plan.name,
+        seats=plan.seats,
+        brands=plan.brands,
+        ai_spend_month_minor=plan.ai_spend_month_cents,
+        posts_month=plan.posts_month,
+        admin=admin,
+    )
+
+
 async def sync(session: AsyncSession, *, admin: str, prices: PriceList | None = None) -> Synced:
     """Add the price list's plans that the catalogue lacks. A plan already there is left as
     it is, even if the list now says otherwise: a changed plan needs a new list version.
@@ -150,15 +185,6 @@ async def sync(session: AsyncSession, *, admin: str, prices: PriceList | None = 
         if await session.get(Plan, key) is not None:
             present.append(key)
             continue
-        await service.create_plan(
-            session,
-            key=key,
-            name=plan.name,
-            seats=plan.seats,
-            brands=plan.brands,
-            ai_spend_month_minor=plan.ai_spend_month_cents,
-            posts_month=plan.posts_month,
-            admin=admin,
-        )
+        await sync_one(session, prices, plan, admin=admin)
         added.append(key)
     return Synced(added, present)

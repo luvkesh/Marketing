@@ -7,6 +7,7 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { todayIn } from "@/lib/when";
 import { behindLabel, datesText, dayText, EVENT_KINDS, kindLabel } from "@/lib/festivals";
+import { can, rightsIn } from "@/lib/roles";
 
 import { planEntry } from "../calendar/actions";
 import { loadChoices } from "../calendar/choices";
@@ -15,7 +16,6 @@ import { addEvent, addStarter, changeEvent, removeEvent } from "./actions";
 
 type SeasonEvent = components["schemas"]["SeasonEventOut"];
 
-const WRITE_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 /** Festivals and seasons (growth backlog EG.6): the dates the brand plans around, and for
  * the next 120 days when to plan, brief and publish (rule season-plan@2), with a way to add
@@ -36,8 +36,8 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
   ]);
   // A post for a date that is late cannot go out on a day already past: today at the earliest.
   const today = todayIn(timeZone);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canWrite = WRITE_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "planning.write");
   return (
     <>
       <PageHeader

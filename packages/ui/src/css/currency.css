@@ -12,6 +12,8 @@
   width: 100%;
   min-width: 0;
   height: 2.5rem;
+  /* A narrow column hides the name (it ellipses); nothing is drawn outside the field. */
+  overflow: hidden;
   padding: 0 0.75rem 0 0.375rem;
   border: 1px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
   border-radius: 0.75rem;

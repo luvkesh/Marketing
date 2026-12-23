@@ -25,9 +25,9 @@ export function SelfApproveForm({
   );
 }
 
-/** The same tick inside an existing Approve form (Studio briefs, content, channel versions).
- * `drafted`: the person did not write it themselves, so the tick does not say "I wrote this
- * myself". */
+/** The same tick inside an existing Approve form (Studio briefs, content, channel versions,
+ * approved statements); ``note`` replaces the line above it. `drafted`: the person did not
+ * write it themselves, so the tick does not say "I wrote this myself". */
 export function SelfApproveTick({ id, note = SELF_APPROVE_NOTE, drafted = false }: { id: string; note?: string; drafted?: boolean }) {
   return (
     <div className="flex flex-col gap-1">

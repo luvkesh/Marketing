@@ -228,7 +228,12 @@ async def archive_role(session: AsyncSession, ctx: OrgContext, role_id: UUID) ->
     await session.refresh(role)
     await _record_version(session, ctx, role, "archived")
     await audit.record(
-        session, ctx, "custom_role.archived", "custom_role", role.id, {"version": role.version}
+        session,
+        ctx,
+        "custom_role.archived",
+        "custom_role",
+        role.id,
+        {"version": role.version, "name": role.name},
     )
     return role
 

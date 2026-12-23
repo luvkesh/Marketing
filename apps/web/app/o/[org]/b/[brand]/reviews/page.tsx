@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -9,14 +11,16 @@ import { api, data } from "@/lib/api";
 import { inZone } from "@/lib/publishing";
 import {
   FILTERS,
-  REVIEW_ROLES,
   channelLabel,
   flagLabel,
+  MAX_REPLY,
   maxReply,
+  shownFlags,
   reviewReplyStatus,
   reviewStatus,
   stars,
 } from "@/lib/reviews";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideReview, replyToReview } from "./actions";
 
@@ -48,8 +52,8 @@ export default async function Reviews({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/numbers", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/review-replies", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = REVIEW_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const byReview = new Map<string, Reply[]>();
   for (const r of [...replies].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
@@ -180,7 +184,7 @@ function ReviewItem({
           <span className="text-fg-muted">
             on {channelLabel(r.channel)} · {inZone(r.reviewed_at, zone)}
           </span>
-          {r.flags.map((f) => {
+          {shownFlags(r.flags, r.status).map((f) => {
             const l = flagLabel(f);
             return (
               <Badge key={f} tone={l.tone}>
@@ -215,21 +219,23 @@ function ReviewItem({
           </ul>
         ) : null}
         {canAct && !pending ? (
-          <ActionForm action={replyToReview.bind(null, org, brand, r.id)} submitLabel="Send reply" resetOnSuccess>
-            <Field
-              id={`reply-${r.id}`}
-              label={r.reply_text ? "Change your reply" : "Reply"}
-              hint={
-                r.flags.includes("complaint")
-                  ? "A reply to a complaint always waits for approval. Check what you promise."
-                  : limit
-                    ? `Sent as you once your rules allow it (Google Play allows at most ${limit} characters).`
-                    : "Sent as you, once your rules allow it."
-              }
-            >
-              <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit} required />
-            </Field>
-          </ActionForm>
+          <Disclosure label={r.reply_text ? "Change your reply" : "Write a reply"} openLabel="Hide the reply" keepMounted>
+            <ActionForm action={replyToReview.bind(null, org, brand, r.id, randomUUID())} submitLabel="Send reply" resetOnSuccess className="mt-2 flex flex-col gap-4">
+              <Field
+                id={`reply-${r.id}`}
+                label={r.reply_text ? "Change your reply" : "Reply"}
+                hint={
+                  r.flags.includes("complaint")
+                    ? "A reply to a complaint always waits for approval. Check what you promise."
+                    : limit
+                      ? `Sent as you once your rules allow it (Google Play allows at most ${limit} characters).`
+                      : "Sent as you, once your rules allow it."
+                }
+              >
+                <Textarea id={`reply-${r.id}`} name="text" rows={2} maxLength={limit ?? MAX_REPLY} required />
+              </Field>
+            </ActionForm>
+          </Disclosure>
         ) : null}
         {canAct ? (
           <div className="flex flex-wrap gap-2 border-t border-border pt-2">

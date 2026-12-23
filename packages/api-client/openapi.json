@@ -1747,6 +1747,12 @@
             "title": "Channel",
             "type": "string"
           },
+          "checks_passed": {
+            "default": false,
+            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
           "copy": {
             "additionalProperties": {
               "anyOf": [
@@ -2091,7 +2097,7 @@
             "type": "string"
           },
           "handle": {
-            "maxLength": 101,
+            "maxLength": 40,
             "minLength": 1,
             "title": "Handle",
             "type": "string"
@@ -2407,6 +2413,196 @@
           "since"
         ],
         "title": "AdminPersonOut",
+        "type": "object"
+      },
+      "AdminVideoFileOut": {
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "format": {
+            "description": "app (1080p, the one the Academy plays), uhd (the 4K 16:9 master), vertical (9:16) or square (1:1).",
+            "enum": [
+              "app",
+              "uhd",
+              "vertical",
+              "square"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "language_name": {
+            "title": "Language Name",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "language",
+          "language_name",
+          "format",
+          "width",
+          "height",
+          "bytes"
+        ],
+        "title": "AdminVideoFileOut",
+        "type": "object"
+      },
+      "AdminVideoLinkOut": {
+        "properties": {
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "url": {
+            "description": "Downloads the file; works for a few hours.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "file_name"
+        ],
+        "title": "AdminVideoLinkOut",
+        "type": "object"
+      },
+      "AdminVideoOut": {
+        "properties": {
+          "built_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Built At"
+          },
+          "chapter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter"
+          },
+          "chapter_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Title"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course"
+          },
+          "files": {
+            "description": "Empty while the video is not made yet.",
+            "items": {
+              "$ref": "#/components/schemas/AdminVideoFileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "academy",
+              "explainer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Counted within the chapter.",
+            "title": "Lesson"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "course",
+          "chapter",
+          "chapter_title",
+          "lesson",
+          "built_at",
+          "files"
+        ],
+        "title": "AdminVideoOut",
+        "type": "object"
+      },
+      "AdminVideosOut": {
+        "properties": {
+          "unavailable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable"
+          },
+          "videos": {
+            "items": {
+              "$ref": "#/components/schemas/AdminVideoOut"
+            },
+            "title": "Videos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "videos",
+          "unavailable"
+        ],
+        "title": "AdminVideosOut",
         "type": "object"
       },
       "AdvertisementOut": {
@@ -4579,6 +4775,12 @@
             "title": "Created At",
             "type": "string"
           },
+          "has_fee": {
+            "default": true,
+            "description": "False for a plan with no monthly fee: billing means nothing.",
+            "title": "Has Fee",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -4632,6 +4834,19 @@
           "label"
         ],
         "title": "AspectRatio",
+        "type": "object"
+      },
+      "AssetCountOut": {
+        "properties": {
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "title": "AssetCountOut",
         "type": "object"
       },
       "AssetDetailOut": {
@@ -6561,6 +6776,54 @@
         "title": "AutonomyPreviewOut",
         "type": "object"
       },
+      "AutonomyRemoveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "preview_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the removal preview. Required when the removal raises any effective level.",
+            "title": "Preview Hash"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "AutonomyRemoveIn",
+        "type": "object"
+      },
+      "AutonomyRemovedOut": {
+        "properties": {
+          "preview": {
+            "$ref": "#/components/schemas/AutonomyPreviewOut"
+          },
+          "setting": {
+            "$ref": "#/components/schemas/AutonomyOut",
+            "description": "The setting taken away, now superseded."
+          }
+        },
+        "required": [
+          "setting",
+          "preview"
+        ],
+        "title": "AutonomyRemovedOut",
+        "type": "object"
+      },
       "AutonomyScopeIn": {
         "additionalProperties": false,
         "properties": {
@@ -8407,6 +8670,12 @@
             "title": "Channel",
             "type": "string"
           },
+          "checks_passed": {
+            "default": false,
+            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
           "claim_ids": {
             "items": {
               "format": "uuid",
@@ -10241,6 +10510,36 @@
         "title": "CalendarChannelOut",
         "type": "object"
       },
+      "CalendarDayOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "day": {
+            "description": "The entry's own wall-clock day.",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "entries": {
+            "title": "Entries",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "channel",
+          "status",
+          "entries"
+        ],
+        "title": "CalendarDayOut",
+        "type": "object"
+      },
       "CalendarEntryIn": {
         "additionalProperties": false,
         "properties": {
@@ -12020,6 +12319,28 @@
         "title": "CampaignSeriesIn",
         "type": "object"
       },
+      "CampaignSeriesListOut": {
+        "properties": {
+          "campaign_id": {
+            "format": "uuid",
+            "title": "Campaign Id",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesOut"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "series"
+        ],
+        "title": "CampaignSeriesListOut",
+        "type": "object"
+      },
       "CampaignSeriesOut": {
         "properties": {
           "campaign": {
@@ -13251,6 +13572,11 @@
               }
             ],
             "title": "Note"
+          },
+          "self_approve": {
+            "default": false,
+            "title": "Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -13407,6 +13733,11 @@
             "title": "No Evidence Acknowledged",
             "type": "boolean"
           },
+          "self_approved": {
+            "default": false,
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -13434,6 +13765,16 @@
               }
             ],
             "title": "Valid To"
+          },
+          "you_may_decide": {
+            "default": false,
+            "title": "You May Decide",
+            "type": "boolean"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -15775,6 +16116,7 @@
           "notes": {
             "anyOf": [
               {
+                "maxLength": 5000,
                 "type": "string"
               },
               {
@@ -15835,8 +16177,6 @@
             "type": "string"
           },
           "name": {
-            "maxLength": 200,
-            "minLength": 1,
             "title": "Name",
             "type": "string"
           },
@@ -16751,6 +17091,12 @@
       },
       "ConversationDetailOut": {
         "properties": {
+          "ai_ready": {
+            "default": true,
+            "description": "False: this deployment has no AI model set up, so messages are refused.",
+            "title": "Ai Ready",
+            "type": "boolean"
+          },
           "brand_id": {
             "format": "uuid",
             "title": "Brand Id",
@@ -19065,6 +19411,12 @@
               }
             ],
             "title": "Size Bytes"
+          },
+          "stalled": {
+            "default": false,
+            "description": "Queued or running far longer than usual: asking again stops it.",
+            "title": "Stalled",
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -25500,6 +25852,11 @@
           "invitation": {
             "$ref": "#/components/schemas/InvitationOut"
           },
+          "replaced": {
+            "default": false,
+            "title": "Replaced",
+            "type": "boolean"
+          },
           "token": {
             "title": "Token",
             "type": "string"
@@ -27581,6 +27938,37 @@
         "title": "LinkTotalOut",
         "type": "object"
       },
+      "ListedPlanOut": {
+        "properties": {
+          "catalogue_key": {
+            "description": "The plan's key once in the catalogue (growth_v2).",
+            "title": "Catalogue Key",
+            "type": "string"
+          },
+          "in_catalogue": {
+            "description": "False: setting it adds it to the catalogue first, as plans-sync would.",
+            "title": "In Catalogue",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The price list's plan key (growth).",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalogue_key",
+          "plan",
+          "name",
+          "in_catalogue"
+        ],
+        "title": "ListedPlanOut",
+        "type": "object"
+      },
       "ListingUpdateIn": {
         "additionalProperties": false,
         "properties": {
@@ -28506,6 +28894,12 @@
             "title": "Calendar Entry Id",
             "type": "string"
           },
+          "checks_passed": {
+            "default": false,
+            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
           "claim_ids": {
             "items": {
               "format": "uuid",
@@ -28751,6 +29145,17 @@
             },
             "title": "Memberships",
             "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
           }
         },
         "required": [
@@ -30271,6 +30676,13 @@
             "title": "Organization Status",
             "type": "string"
           },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
           "role": {
             "enum": [
               "owner",
@@ -30283,6 +30695,17 @@
             ],
             "title": "Role",
             "type": "string"
+          },
+          "role_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Name"
           }
         },
         "required": [
@@ -30292,6 +30715,24 @@
           "organization_status"
         ],
         "title": "MyMembership",
+        "type": "object"
+      },
+      "MyNameIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "MyNameIn",
         "type": "object"
       },
       "Narration": {
@@ -30650,6 +31091,7 @@
           "description": {
             "anyOf": [
               {
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -30657,6 +31099,19 @@
               }
             ],
             "title": "Description"
+          },
+          "expected_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "On a change: the goal's updated_at as it was loaded. When the goal was saved since, the change is refused with 409 version_conflict.",
+            "title": "Expected Updated At"
           },
           "name": {
             "maxLength": 200,
@@ -30769,6 +31224,11 @@
             "format": "date",
             "title": "Timeframe Start",
             "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
           }
         },
         "required": [
@@ -30780,7 +31240,8 @@
           "timeframe_start",
           "timeframe_end",
           "constraints",
-          "status"
+          "status",
+          "updated_at"
         ],
         "title": "ObjectiveOut",
         "type": "object"
@@ -35602,6 +36063,11 @@
             "title": "Price Year Minor",
             "type": "integer"
           },
+          "price_year_with_gst_minor": {
+            "default": 0,
+            "title": "Price Year With Gst Minor",
+            "type": "integer"
+          },
           "seats": {
             "title": "Seats",
             "type": "integer"
@@ -35629,6 +36095,17 @@
           "currency": {
             "title": "Currency",
             "type": "string"
+          },
+          "declined": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanDeclinedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last ask, when the platform team declined it and no newer ask is open."
           },
           "gst_basis_points": {
             "title": "Gst Basis Points",
@@ -35678,6 +36155,32 @@
         "title": "PlanChoicesOut",
         "type": "object"
       },
+      "PlanDeclinedOut": {
+        "properties": {
+          "declined_at": {
+            "format": "date-time",
+            "title": "Declined At",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The price list's plan key that was asked for.",
+            "title": "Plan",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the platform team declined it, as they wrote it.",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "reason",
+          "declined_at"
+        ],
+        "title": "PlanDeclinedOut",
+        "type": "object"
+      },
       "PlanIssueOut": {
         "properties": {
           "code": {
@@ -35694,6 +36197,21 @@
           "message"
         ],
         "title": "PlanIssueOut",
+        "type": "object"
+      },
+      "PlanRequestClose": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PlanRequestClose",
         "type": "object"
       },
       "PlanRequestIn": {
@@ -46628,6 +47146,101 @@
           "reason"
         ],
         "title": "ScheduledTaskRunOut",
+        "type": "object"
+      },
+      "ScheduledTaskUpdateIn": {
+        "additionalProperties": false,
+        "description": "A task's new schedule, and optionally new parameters and name. Its kind, the person\nit runs as and its data realm do not change.",
+        "properties": {
+          "cadence": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Cadence",
+            "type": "string"
+          },
+          "day_of_month": {
+            "anyOf": [
+              {
+                "maximum": 28.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Monthly only.",
+            "title": "Day Of Month"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As the kind's params_schema describes; None keeps them.",
+            "title": "Params"
+          },
+          "time_of_day": {
+            "description": "Wall-clock time in the time zone, e.g. 09:00.",
+            "format": "time",
+            "title": "Time Of Day",
+            "type": "string"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA name; default: the brand's time zone.",
+            "title": "Timezone"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None keeps a name a person gave; a name the app made follows the task.",
+            "title": "Title"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "maximum": 7.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weekly only: 1 = Monday ... 7 = Sunday.",
+            "title": "Weekday"
+          }
+        },
+        "required": [
+          "cadence",
+          "time_of_day"
+        ],
+        "title": "ScheduledTaskUpdateIn",
         "type": "object"
       },
       "Scope": {
@@ -60052,6 +60665,11 @@
             "title": "Invalid Count",
             "type": "integer"
           },
+          "repeated": {
+            "description": "Rows naming a contact an earlier row of the same file named, merged into it. rows = created + updated + unchanged + repeated + invalid_count.",
+            "title": "Repeated",
+            "type": "integer"
+          },
           "rows": {
             "title": "Rows",
             "type": "integer"
@@ -60081,6 +60699,7 @@
           "created",
           "updated",
           "unchanged",
+          "repeated",
           "consented",
           "without_evidence",
           "suppressed",
@@ -60785,6 +61404,8 @@
             "type": "boolean"
           },
           "kpi_key": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Kpi Key",
             "type": "string"
           },
@@ -60889,6 +61510,8 @@
             "type": "boolean"
           },
           "kpi_key": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Kpi Key",
             "type": "string"
           },
@@ -62189,6 +62812,104 @@
         ]
       }
     },
+    "/admin/v1/guide-videos": {
+      "get": {
+        "operationId": "list_guide_videos_admin_v1_guide_videos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Guide Videos",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/guide-videos/{video_id}/{language}/{shape}": {
+      "get": {
+        "description": "A link that downloads one file. Only files the manifest lists: the path is never built\nfrom the address.",
+        "operationId": "guide_video_link_admin_v1_guide_videos__video_id___language___shape__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "video_id",
+            "required": true,
+            "schema": {
+              "title": "Video Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "language",
+            "required": true,
+            "schema": {
+              "title": "Language",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "shape",
+            "required": true,
+            "schema": {
+              "enum": [
+                "app",
+                "uhd",
+                "vertical",
+                "square"
+              ],
+              "title": "Shape",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideoLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Guide Video Link",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
     "/admin/v1/plans": {
       "get": {
         "operationId": "list_plans_admin_v1_plans_get",
@@ -62259,6 +62980,37 @@
           }
         ],
         "summary": "Create Plan",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/price-list": {
+      "get": {
+        "description": "The newest price list's plans, the ones a business can ask for on Plan & usage, with\nwhether each is in the catalogue yet.",
+        "operationId": "listed_plans_admin_v1_price_list_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListedPlanOut"
+                  },
+                  "title": "Response Listed Plans Admin V1 Price List Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listed Plans",
         "tags": [
           "platform admin"
         ]
@@ -62555,6 +63307,58 @@
           }
         ],
         "summary": "Set Plan",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/plan-request/decline": {
+      "post": {
+        "description": "Close a business's open ask for a plan without changing its plan, with a reason kept\nin its audit log (404 when none is open).",
+        "operationId": "decline_plan_request_admin_v1_tenants__org_id__plan_request_decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequestClose"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline Plan Request",
         "tags": [
           "platform admin"
         ]
@@ -63195,6 +63999,51 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "identity"
+        ]
+      },
+      "patch": {
+        "description": "The person's own name, which their teammates see on Team and in the activity history.",
+        "operationId": "set_my_name_api_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set My Name",
         "tags": [
           "identity"
         ]
@@ -69071,6 +69920,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/cancel": {
+      "post": {
+        "description": "The file never reached storage: the version ends as cancelled, and a new asset with\nnothing else in it is archived so the library lists no empty card.",
+        "operationId": "cancel_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Version Upload",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/complete": {
       "post": {
         "description": "Checks run after the response; poll the version until it leaves ``verifying``.",
@@ -69352,7 +70270,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets": {
       "get": {
-        "description": "Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose\nlicence is in that state today.",
+        "description": "Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose\nlicence is in that state today. ``offset`` skips that many (the next page); GET\n/assets/count says how many there are in all.",
         "operationId": "list_assets_api_v1_orgs__org_id__brands__brand_id__assets_get",
         "parameters": [
           {
@@ -69482,6 +70400,18 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -69583,6 +70513,161 @@
           }
         ],
         "summary": "Start Asset Upload",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/count": {
+      "get": {
+        "description": "How many assets GET /assets finds with the same filters, on every page.",
+        "operationId": "count_assets_api_v1_orgs__org_id__brands__brand_id__assets_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "image",
+                    "logo",
+                    "video",
+                    "template",
+                    "audio"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "licence",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "valid",
+                    "expiring",
+                    "expired",
+                    "not_started",
+                    "missing"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Licence"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Assets",
         "tags": [
           "assets"
         ]
@@ -70451,6 +71536,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}": {
       "get": {
+        "description": "A reply that waited longer than ``STALE_TURN`` without a turn taking it up is failed\nhere (``turn_not_started``), so the person may write again.",
         "operationId": "get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get",
         "parameters": [
           {
@@ -70519,7 +71605,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}/messages": {
       "post": {
-        "description": "409 ``turn_in_progress`` while the last message waits for its answer, 409\n``conversation_full``, 429 ``daily_limit``.",
+        "description": "409 ``ai_not_set_up`` when no AI model is set up here, 409 ``turn_in_progress``\nwhile the last message waits for its answer (one waiting longer than ``STALE_TURN`` is\nfailed first), 409 ``conversation_full``, 429 ``daily_limit``.",
         "operationId": "post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post",
         "parameters": [
           {
@@ -70681,7 +71767,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution": {
       "get": {
-        "description": "First-party revenue in the window per channel and per our campaign under one model,\nwith its window, coverage and limitations. Never adds platform-reported conversions.",
+        "description": "First-party revenue in the window per channel and per our campaign under one model,\nwith its window, coverage and limitations. Never adds platform-reported conversions.\nWith neither start nor end, the window is the 30 full days ending yesterday in the\nbrand's time zone, the same days ``/revenue`` and the Money page count.",
         "operationId": "attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get",
         "parameters": [
           {
@@ -70932,7 +72018,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution/platform-reported": {
       "get": {
-        "description": "Each platform's own count of the conversions it claims, per platform. There is no\ntotal: platforms count the same order by their own rules, so they are never added up.",
+        "description": "Each platform's own count of the conversions it claims, per platform. There is no\ntotal: platforms count the same order by their own rules, so they are never added up.\nWith neither start nor end, the days are the 30 full days ending yesterday in the\nbrand's time zone, the same days ``/revenue`` and the Money page count.",
         "operationId": "platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get",
         "parameters": [
           {
@@ -73240,9 +74326,96 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-days": {
+      "get": {
+        "description": "How many entries each day of the range has, per channel and status, with no cap:\nthe totals and gaps a calendar page shows, however full it is.",
+        "operationId": "list_days_api_v1_orgs__org_id__brands__brand_id__calendar_days_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First day, brand time zone.",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "description": "First day, brand time zone.",
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last day (included).",
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "description": "Last day (included).",
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarDayOut"
+                  },
+                  "title": "Response List Days Api V1 Orgs  Org Id  Brands  Brand Id  Calendar Days Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Days",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries": {
       "get": {
-        "description": "Entries planned in the range, in time order (at most 1,000).",
+        "description": "Entries planned in the range, in time order (at most 1,000: GET /calendar-days\ncounts them all, so a caller can tell when there are more).",
         "operationId": "list_entries_api_v1_orgs__org_id__brands__brand_id__calendar_entries_get",
         "parameters": [
           {
@@ -74025,6 +75198,82 @@
       }
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series": {
+      "get": {
+        "description": "The series of up to 100 campaigns at once, in the order asked, so a list of\ncampaigns reads them in one call (not one per campaign). Campaigns without series, or\nnot of this brand, come back with none.",
+        "operationId": "list_series_of_campaigns_api_v1_orgs__org_id__brands__brand_id__campaign_series_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "title": "Campaign Id",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignSeriesListOut"
+                  },
+                  "title": "Response List Series Of Campaigns Api V1 Orgs  Org Id  Brands  Brand Id  Campaign Series Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Series Of Campaigns",
+        "tags": [
+          "campaigns"
+        ]
+      },
       "post": {
         "description": "A new planned campaign of post series, every post a planned calendar entry with notes\nfor the AI writer. Nothing is written, published or sent.",
         "operationId": "create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post",
@@ -74164,7 +75413,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
       "get": {
-        "description": "Tree order: each campaign, then its sub-campaigns, by start date.",
+        "description": "Tree order: each campaign, then its sub-campaigns, by start date. ``limit`` and\n``offset`` read one page of that order (all of it by default).",
         "operationId": "list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get",
         "parameters": [
           {
@@ -74211,6 +75460,36 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           }
         ],
@@ -76508,7 +77787,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}/approve": {
       "post": {
-        "description": "A person other than its writer approves a draft that passed QA, for posting. The same\nkey returns the same reply.",
+        "description": "A person other than its writer approves a draft that passed QA, for posting. The same\nkey returns the same reply (200).",
         "operationId": "approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post",
         "parameters": [
           {
@@ -76553,6 +77832,16 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityExternalReplyOut"
+                }
+              }
+            },
+            "description": "Replay of the same key."
+          },
           "201": {
             "content": {
               "application/json": {
@@ -84570,6 +85859,26 @@
               "title": "Brand Id",
               "type": "string"
             }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
+            }
           }
         ],
         "requestBody": {
@@ -86344,6 +87653,75 @@
           }
         ],
         "summary": "Get Document",
+        "tags": [
+          "knowledge"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents/{document_id}/cancel": {
+      "post": {
+        "description": "The file never reached storage: the document ends as cancelled and leaves the list.",
+        "operationId": "cancel_upload_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Upload",
         "tags": [
           "knowledge"
         ]
@@ -96461,7 +97839,7 @@
         ]
       },
       "put": {
-        "description": "Saves a new version. A body without ``brand_style`` keeps the current brand style\n(it is set on its own, with PUT /style).",
+        "description": "Saves a new version. Fields set elsewhere keep their current value when the body\nleaves them out: ``brand_style`` (set on its own, with PUT /style), and the website and\nInstagram name given at the start of setup, which the Company profile form does not show.\nSending one, even as null, changes it.",
         "operationId": "put_profile_api_v1_orgs__org_id__brands__brand_id__profile_put",
         "parameters": [
           {
@@ -96482,6 +97860,26 @@
               "format": "uuid",
               "title": "Brand Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
             }
           }
         ],
@@ -103195,6 +104593,83 @@
         "tags": [
           "scheduled-tasks"
         ]
+      },
+      "patch": {
+        "description": "Who may pause it may change it (403 otherwise; 409 ``task_removed``). An active task's\nnext time is worked out again from now.",
+        "operationId": "update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduledTaskUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledTaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Task",
+        "tags": [
+          "scheduled-tasks"
+        ]
       }
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/pause": {
@@ -108095,6 +109570,26 @@
               "format": "uuid",
               "title": "Brand Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since.",
+              "title": "Expected Version"
             }
           }
         ],
@@ -114333,6 +115828,134 @@
           }
         ],
         "summary": "Promotion Suggestions",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/removal-preview": {
+      "post": {
+        "description": "What taking one setting away would change: the places it covers follow the broader\nsettings again. Changes nothing.",
+        "operationId": "preview_autonomy_removal_api_v1_orgs__org_id__governance_autonomy__setting_id__removal_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Setting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutonomyPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Autonomy Removal",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/remove": {
+      "post": {
+        "description": "Takes one setting away (kept in the history as superseded). A removal that raises\nany effective level needs the removal preview's ``preview_hash`` (409 otherwise) and a\nrecent sign-in with a second factor (MFA step-up), as a raise does.",
+        "operationId": "remove_autonomy_api_v1_orgs__org_id__governance_autonomy__setting_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Setting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutonomyRemoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutonomyRemovedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Autonomy",
         "tags": [
           "governance"
         ]

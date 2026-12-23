@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { PATH_HEADER } from "@/lib/page-title";
+import { PATH_HEADER, URL_HEADER } from "@/lib/page-title";
 import { ACCOUNT_SLOTS, accountCookie } from "@/lib/accounts";
 import { refreshSessionCookie } from "@/lib/session-refresh";
 
@@ -53,6 +53,7 @@ export async function proxy(request: NextRequest) {
   }
   const headers = new Headers(request.headers);
   headers.set(PATH_HEADER, request.nextUrl.pathname);
+  headers.set(URL_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   const response = NextResponse.next({ request: { headers } });
   for (const { name, result } of refreshed) {
     if (result.kind === "refreshed") {

@@ -4,7 +4,7 @@
  * "a person" and "someone else on your team" instead.
  */
 import type { ApiClient } from "@mos/api-client";
-import { can } from "@/lib/roles";
+import { can, ROLE_PERMISSIONS } from "@/lib/roles";
 
 export type Team = {
   /** Names (or email addresses) by user id. */
@@ -25,7 +25,7 @@ export function teamFrom(members: readonly Member[] | null, me: string, brand: s
   );
   // A custom role's permissions are not known here, so who approves is not known either.
   if (others.some((m) => m.role === "custom")) return { names, otherApprovers: null };
-  const otherApprovers = others.filter((m) => can(m.role, "content.approve")).map((m) => m.name || m.email);
+  const otherApprovers = others.filter((m) => can(ROLE_PERMISSIONS[m.role] ?? new Set<string>(), "content.approve")).map((m) => m.name || m.email);
   return { names, otherApprovers };
 }
 

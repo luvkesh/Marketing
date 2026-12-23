@@ -61,6 +61,16 @@ describe("a press before the page is ready", () => {
     expect(without).toEqual([...NOT_YET].sort());
   });
 
+  it("a form that can only work through its script keeps its submit disabled until the page is ready", () => {
+    // The assistant's chat is not there yet; every other form on the list waits for hydration.
+    const waiting = [...NOT_YET].filter((path) => path !== "components/assistant-chat.tsx");
+    const without = waiting.filter((path) => {
+      const source = readFileSync(join(web, path), "utf8");
+      return !source.includes('from "@/lib/use-hydrated"') || !/disabled=\{!hydrated\b/.test(source);
+    });
+    expect(without).toEqual([]);
+  });
+
   it("the page's own submit leaves out React's hidden fields", () => {
     const data = new FormData();
     data.append("$ACTION_REF_3", "");

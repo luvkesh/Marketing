@@ -7,10 +7,11 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
+from mos.core.names import VisibleName
 from mos.core.timezones import known_zone
 from mos.seasons import service
 from mos.seasons.models import MAX_LEAD_DAYS, MAX_NAME, MAX_REGIONS, SeasonEvent
@@ -23,14 +24,28 @@ Kind = Literal["festival", "holiday", "travel_season", "sale"]
 Region = Annotated[str, Field(pattern=r"^[A-Za-z]{2}(-[A-Za-z0-9]{1,3})?$")]
 
 
+# How far from today an event's days may reach, either way.
+EVENT_YEARS = 10
+
+
 class SeasonEventIn(BaseModel):
-    name: str = Field(min_length=1, max_length=MAX_NAME)
+    name: VisibleName = Field(min_length=1, max_length=MAX_NAME)
     kind: Kind
     starts_on: date
     ends_on: date | None = Field(default=None, description="The last day; the first when one day.")
     lead_days: int = Field(default=30, ge=0, le=MAX_LEAD_DAYS)
     regions: list[Region] = Field(default_factory=list, max_length=MAX_REGIONS)
     note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("starts_on", "ends_on")
+    @classmethod
+    def _near(cls, value: date | None) -> date | None:
+        """A day within ten years of today, so a typo such as 9999 is refused next to its
+        own field (it was a "number or date out of range" naming none, bug t6-12)."""
+        year = datetime.now(UTC).year
+        if value is not None and not (year - EVENT_YEARS <= value.year <= year + EVENT_YEARS):
+            raise ValueError(f"must be within {EVENT_YEARS} years of today")
+        return value
 
     def to_service(self) -> service.EventIn:
         return service.EventIn(

@@ -19,6 +19,7 @@ import {
   wallClock,
   WEEKDAYS,
 } from "@/lib/post-series";
+import { callAction } from "@/lib/recovery";
 
 import { addFollowUp, createSeries, type MadeState, previewFollowUp, previewSeries } from "./actions";
 
@@ -105,19 +106,24 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
     if (!ps) return;
     setError(null);
     start(async () => {
-      const r = followUp
-        ? await previewFollowUp(org, brand, followUp.id, {
-            part: ps[0]!,
-            ...(needGoal ? { objective_id: goal, kpi_key: kpi } : {}),
-          })
-        : await previewSeries(org, brand, {
-            name: name.trim(),
-            campaign_type: type,
-            description: description.trim() || null,
-            objective_id: goal,
-            kpi_key: kpi,
-            parts: ps,
-          });
+      const r = await callAction(
+        () =>
+          followUp
+            ? previewFollowUp(org, brand, followUp.id, {
+                part: ps[0]!,
+                ...(needGoal ? { objective_id: goal, kpi_key: kpi } : {}),
+              })
+            : previewSeries(org, brand, {
+                name: name.trim(),
+                campaign_type: type,
+                description: description.trim() || null,
+                objective_id: goal,
+                kpi_key: kpi,
+                parts: ps,
+              }),
+        (text) => setError({ text }),
+      );
+      if (!r) return;
       if (r.error) setError({ text: r.error, details: r.details });
       setPreview(r.preview ?? null);
     });
@@ -128,19 +134,25 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
     if (!ps) return;
     setError(null);
     start(async () => {
-      const r = followUp
-        ? await addFollowUp(org, brand, followUp.id, {
-            part: ps[0]!,
-            ...(needGoal ? { objective_id: goal, kpi_key: kpi } : {}),
-          })
-        : await createSeries(org, brand, {
-            name: name.trim(),
-            campaign_type: type,
-            description: description.trim() || null,
-            objective_id: goal,
-            kpi_key: kpi,
-            parts: ps,
-          });
+      // A page left open across an app update reloads into the new one.
+      const r = await callAction(
+        () =>
+          followUp
+            ? addFollowUp(org, brand, followUp.id, {
+                part: ps[0]!,
+                ...(needGoal ? { objective_id: goal, kpi_key: kpi } : {}),
+              })
+            : createSeries(org, brand, {
+                name: name.trim(),
+                campaign_type: type,
+                description: description.trim() || null,
+                objective_id: goal,
+                kpi_key: kpi,
+                parts: ps,
+              }),
+        (text) => setError({ text }),
+      );
+      if (!r) return;
       if (r.error) setError({ text: r.error, details: r.details });
       else {
         setMade(r);

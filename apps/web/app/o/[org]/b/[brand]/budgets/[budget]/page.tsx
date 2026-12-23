@@ -7,12 +7,14 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
 import { actionName } from "@/lib/names";
+import { campaignRefName, namesByRef } from "@/lib/ads";
 import {
   adChannelLabel,
-  BUDGET_OWNER_ROLES,
   budgetMessage,
   countedLine,
-  GOVERNING_ROLES,
+  demoCountedMinor,
+  demoLine,
+  formatDay,
   leftLine,
   periodLabel,
   reachedLine,
@@ -26,6 +28,7 @@ import {
   windowLabel,
 } from "@/lib/budgets";
 import { formatMinor, minorToDecimal } from "@/lib/money";
+import { can, rightsIn } from "@/lib/roles";
 
 import { changeBudget, retireBudget } from "../actions";
 import { UsedMeter } from "../used-meter";
@@ -59,7 +62,7 @@ export default async function BudgetDetail({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => data(r, base)),
   ]);
-  const [spend, accounts, stops] = await Promise.all([
+  const [spend, accounts, stops, adCampaignRows] = await Promise.all([
     b.current
       ? client
           .GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/spend", {
@@ -75,12 +78,21 @@ export default async function BudgetDetail({
         params: { path: { org_id: org }, query: { budget_id: id, limit: 20 } },
       })
       .then((r) => data(r, base)),
+    // The brand's paid campaigns, to name the ones made here by their name.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", {
+        params: { path: { org_id: org, brand_id: brand }, query: { limit: 100 } },
+      })
+      .then((r) => r.data ?? []),
   ]);
   const accountName = (x: string | null) => (x ? accounts.find((a) => a.id === x)?.display_name : undefined);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const isDemoAccount = (x: string | null) => accounts.some((a) => a.id === x && a.data_realm === "demo");
+  const demoCounted = demoCountedMinor(spend, accounts);
+  const adCampaigns = namesByRef(adCampaignRows);
+  const rights = rightsIn(me, org);
   const active = b.status === "active";
-  const canChange = active && GOVERNING_ROLES.includes(role);
-  const isOwner = BUDGET_OWNER_ROLES.includes(role);
+  const canChange = active && can(rights, "governance.manage");
+  const isOwner = can(rights, "budget.manage");
   const brandName = (x: string) => brands.find((v) => v.id === x)?.name;
   const campaignName = (x: string) => campaigns.find((c) => c.id === x)?.name;
   const person = (x: string) => {
@@ -135,6 +147,12 @@ export default async function BudgetDetail({
                 {usedLine(b.current, b.currency)}. {leftLine(b.current, b.currency)}.
               </span>
               <span className="text-[13px] text-fg-muted">{spentLine(b.current, b.currency)}.</span>
+              {demoCounted > 0 ? (
+                <span className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted" data-testid="budget-demo">
+                  <Badge tone="warning">Demo data</Badge>
+                  {demoLine(demoCounted, b.currency)}
+                </span>
+              ) : null}
 <BudgetPace budget={b} />
             </div>
           ) : null}
@@ -147,7 +165,7 @@ export default async function BudgetDetail({
             </h2>
             <p className="text-[13px] text-fg-muted">
               When the spending the ad platforms report reaches this hard limit, its running campaigns are paused. They stay
-              paused for the rest of the period unless an owner raises the limit.
+              paused for the rest of the period unless your Super Admin raises the limit.
             </p>
             <ul className="flex flex-col gap-2" data-testid="budget-stops">
               {stops.map((s) => (
@@ -174,10 +192,10 @@ export default async function BudgetDetail({
           <h2 className="px-4 pt-4 font-medium">By period</h2>
           <Disclosure className="px-4 pb-2" label="What these columns mean" openLabel="Hide what these columns mean">
             <p className="mt-2 text-[13px] text-fg-muted">
-              Set aside: kept back for things that have not run yet. Used: set aside by things that ran. Money set aside
-              that is no longer needed goes back, and an old hold counts nothing. Spent: what the ad platforms report,
-              an estimate until they stop changing the day. Each campaign counts the larger of what was set aside for it
-              and what it spent.
+              Set aside, ran: set aside by things that ran. Set aside: kept back for things that have not run yet. Money
+              set aside that is no longer needed goes back, and an old hold counts nothing. Spent: what the ad platforms
+              report, an estimate until they stop changing the day. Used: what counts against the limit, as in the
+              summary above; each campaign counts the larger of what was set aside for it and what it spent.
             </p>
           </Disclosure>
           {windows.length === 0 ? (
@@ -189,10 +207,10 @@ export default async function BudgetDetail({
               <thead className="border-y border-border text-left text-[13px] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Period</th>
-                  <th className="px-4 py-2 text-right font-medium">Used</th>
+                  <th className="px-4 py-2 text-right font-medium">Set aside, ran</th>
                   <th className="px-4 py-2 text-right font-medium">Set aside</th>
                   <th className="px-4 py-2 text-right font-medium">Spent</th>
-                  <th className="px-4 py-2 text-right font-medium">Counted</th>
+                  <th className="px-4 py-2 text-right font-medium">Used</th>
                   <th className="px-4 py-2 text-right font-medium">Left</th>
                 </tr>
               </thead>
@@ -231,13 +249,14 @@ export default async function BudgetDetail({
                       <span className="tabular-nums font-medium">{money(c.counted_minor)}</span>
                       <span>
                         {c.campaign_ref
-                          ? `${adChannelLabel(c.channel)} campaign ${c.campaign_ref}`
+                          ? adCampaigns.get(c.campaign_ref) ?? `${adChannelLabel(c.channel)} ${campaignRefName(c.campaign_ref, adCampaigns)}`
                           : "A campaign in another brand"}
                       </span>
                       {accountName(c.integration_account_id) ? (
                         <span className="text-[13px] text-fg-muted">{accountName(c.integration_account_id)}</span>
                       ) : null}
                       {c.reserved_minor === 0 ? <Badge tone="warning">Nothing set aside</Badge> : null}
+                      {isDemoAccount(c.integration_account_id) ? <Badge tone="warning">Demo data</Badge> : null}
                     </span>
                     <span className="text-[13px] text-fg-muted">
                       {countedLine(c, b.currency)}. {spentLine(c, b.currency)}
@@ -281,7 +300,7 @@ export default async function BudgetDetail({
                         ? `, released: ${RELEASE_REASON[r.release_reason] ?? r.release_reason}`
                         : ""}
                       {r.replaces_from
-                        ? `, a budget change: what was set aside for the campaign earlier counts only before ${r.replaces_from}${r.applied_at ? "" : " once it runs"}`
+                        ? `, a budget change: what was set aside for the campaign earlier counts only before ${formatDay(r.replaces_from)}${r.applied_at ? "" : " once it runs"}`
                         : ""}
                     </span>
                   </li>
@@ -298,7 +317,7 @@ export default async function BudgetDetail({
               Lowering the limit, making it hard or protecting it applies at once.{" "}
               {isOwner
                 ? "Raising the limit, making it soft or taking its protection off asks you to confirm a second factor."
-                : "Only an owner can raise the limit, make it soft or take its protection off."}
+                : "Only your Super Admin can raise the limit, make it soft or take its protection off."}
             </p>
             <ActionForm
               action={changeBudget.bind(null, org, brand, { id: b.id, currency: b.currency, version: b.version })}

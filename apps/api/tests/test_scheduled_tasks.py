@@ -802,6 +802,81 @@ async def test_schedules_are_checked_and_a_brand_has_at_most_twenty_active_tasks
     assert [t["id"] for t in listed.json()] == [second["id"]]
 
 
+async def test_a_task_is_changed_in_place_by_who_may_manage_it(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    b = await new_brand(client)
+    owner_id = await user_id_of(client, b["owner"])
+    viewer, _ = await add_member(test_db, UUID(b["org"]), owner_id, "viewer")
+    task = await create(client, b, b["owner"], WEEKLY_REPORT)
+    await due_since(test_db, task["id"], 10)
+    (run,) = await run_due(test_db, b)
+    path = f"{base(b)}/scheduled-tasks/{task['id']}"
+    monthly = {
+        "cadence": "monthly",
+        "day_of_month": 3,
+        "time_of_day": "08:15",
+        "timezone": "America/New_York",
+        "params": {"kpis": ["impressions"], "period": "month"},
+    }
+    changed = await client.patch(path, json=monthly, headers=auth(b["owner"]))
+    assert changed.status_code == 200, changed.text
+    out = changed.json()
+    assert (out["id"], out["kind"], out["created_by"], out["status"]) == (
+        task["id"],
+        "results_report",
+        str(owner_id),
+        "active",
+    )
+    assert out["schedule"] == "on day 3 of every month at 08:15 (America/New_York)"
+    assert out["params"] == {"kpis": ["impressions"], "period": "month"}
+    # The name the app made follows what it does; its runs stay with it.
+    assert out["title"] != task["title"]
+    nxt = datetime.fromisoformat(out["next_run_at"]).astimezone(ZoneInfo("America/New_York"))
+    assert (nxt.day, nxt.hour, nxt.minute) == (3, 8, 15)
+    detail = (await client.get(path, headers=auth(b["owner"]))).json()
+    assert [r["id"] for r in detail["runs"]] == [str(run.id)]
+    (event,) = await audits(test_db, b["org"], "scheduled_task.updated")
+    assert (event.actor_id, event.data["params_changed"]) == (owner_id, True)
+    assert event.data["schedule"] == out["schedule"]
+
+    # A name the person gave is kept when only the schedule changes; params may stay as they are.
+    named = await client.patch(
+        path, json={**monthly, "title": "  Board   numbers "}, headers=auth(b["owner"])
+    )
+    assert named.json()["title"] == "Board numbers"
+    kept = await client.patch(
+        path,
+        json={"cadence": "daily", "time_of_day": "06:00"},
+        headers=auth(b["owner"]),
+    )
+    assert (kept.json()["title"], kept.json()["params"]) == ("Board numbers", out["params"])
+    # Left out, the time zone is the brand's again.
+    brand = (await client.get(base(b), headers=auth(b["owner"]))).json()
+    assert kept.json()["timezone"] == brand["timezone"]
+
+    # Checked as a new one is.
+    for body, code in (
+        ({**monthly, "timezone": "Mars/Olympus"}, "invalid_timezone"),
+        ({**monthly, "day_of_month": None}, "invalid_schedule"),
+        ({**monthly, "params": {"kpis": ["no_such_kpi"]}}, "invalid_params"),
+        ({**monthly, "kind": "trend_check"}, "validation_failed"),
+    ):
+        r = await client.patch(path, json=body, headers=auth(b["owner"]))
+        assert (r.status_code, r.json()["code"]) == (422, code), (body, r.text)
+    # A viewer may not change the owner's report; a removed task is not changed.
+    refused = await client.patch(path, json=monthly, headers=auth(viewer))
+    assert refused.status_code == 403, refused.text
+    paused = await client.post(f"{path}/pause", json={"reason": "x"}, headers=auth(b["owner"]))
+    assert paused.status_code == 200
+    still = await client.patch(path, json=monthly, headers=auth(b["owner"]))
+    assert still.json()["status"] == "paused"
+    assert (await client.delete(path, headers=auth(b["owner"]))).status_code == 204
+    gone = await client.patch(path, json=monthly, headers=auth(b["owner"]))
+    assert (gone.status_code, gone.json()["code"]) == (409, "task_removed")
+    assert len(await audits(test_db, b["org"], "scheduled_task.updated")) == 4
+
+
 # --- isolation -----------------------------------------------------------------------------
 
 
@@ -844,6 +919,13 @@ async def test_tasks_runs_and_reports_stay_inside_their_organization(
         f"{base(other)}/scheduled-tasks/{task['id']}", headers=auth(other["owner"])
     )
     assert r.status_code == 404
+    for org_brand in (base(other), f"/api/v1/orgs/{other['org']}/brands/{a['brand']}"):
+        r = await client.patch(
+            f"{org_brand}/scheduled-tasks/{task['id']}",
+            json={"cadence": "daily", "time_of_day": "06:00"},
+            headers=auth(other["owner"]),
+        )
+        assert r.status_code == 404, (org_brand, r.text)
     # Creating for another organization's brand.
     r = await client.post(
         f"/api/v1/orgs/{other['org']}/brands/{a['brand']}/scheduled-tasks",
@@ -874,6 +956,15 @@ async def test_tasks_runs_and_reports_stay_inside_their_organization(
             scheduled.resume(s, them, UUID(a["brand"]), UUID(task["id"])),
             scheduled.remove(s, them, UUID(a["brand"]), UUID(task["id"])),
             scheduled.run_now(s, them, UUID(a["brand"]), UUID(task["id"])),
+            scheduled.update(
+                s,
+                them,
+                UUID(a["brand"]),
+                UUID(task["id"]),
+                params=None,
+                cadence_name="daily",
+                time_of_day=datetime(2026, 1, 1, 6).time(),
+            ),
         ):
             with pytest.raises(ProblemError, match="not found"):
                 await call

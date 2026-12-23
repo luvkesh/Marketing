@@ -7,8 +7,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@mos/ui", "@mos/api-client"],
-  // Contact imports send the CSV file through a server action; the API takes up to 2 MB.
-  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+  // Imports (contacts, products, sales) send the CSV file through a server action; the API takes
+  // up to 2 MB, which the file field checks before sending (components/csv-file-field.tsx).
+  // The limit is well above that so a bigger file still reaches the action, which says it is
+  // too big, instead of the framework refusing the body and showing the error page.
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   // The service worker is always fetched fresh (Next.js PWA guide), so a fix reaches every phone.
   async headers() {
     // Pictures in public/ were revalidated on every visit (max-age=0). Icons rarely change;

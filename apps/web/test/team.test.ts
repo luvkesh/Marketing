@@ -13,6 +13,7 @@ import {
   parseRoleChoice,
   RIGHT_GROUPS,
   rightLabel,
+  rightsInOrder,
   roleChoice,
   roleLabel,
   type RolesOut,
@@ -60,6 +61,15 @@ describe("team helpers", () => {
     expect(new Set(named).size).toBe(named.length);
     expect(rightLabel("members.manage")).toBe("Invite people and change their rights");
     expect(rightLabel("new.thing")).toBe("new.thing");
+  });
+
+  it("lists a role's rights in the Roles page's order, unknown ones last", () => {
+    expect(rightsInOrder(["new.thing", "members.read", "audit.read", "org.read"])).toEqual([
+      "org.read",
+      "audit.read",
+      "members.read",
+      "new.thing",
+    ]);
   });
 
   it("works out a person's rights from their role, built-in or the business's own", () => {

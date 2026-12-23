@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import {
   Badge,
   Button,
@@ -20,7 +22,6 @@ import { api, data } from "@/lib/api";
 import {
   BUTTONS,
   DAYS,
-  LISTING_ROLES,
   PHOTO_CATEGORIES,
   TILES,
   type TileKey,
@@ -33,6 +34,7 @@ import {
   updateLine,
 } from "@/lib/listing";
 import { inZone } from "@/lib/publishing";
+import { can, rightsIn } from "@/lib/roles";
 
 import {
   addPhoto,
@@ -86,9 +88,8 @@ export default async function Listing({
       })
       .then(data),
   ]);
-  const role =
-    me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = LISTING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const pictures = assets.filter(
     (a) =>
@@ -324,7 +325,7 @@ function Account({
           {tile.key === "offer" ? (
             <>
               <ActionForm
-                action={postOffer.bind(null, org, brand, id)}
+                action={postOffer.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Post offer"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -406,7 +407,7 @@ function Account({
           ) : tile.key === "update" ? (
             <>
               <ActionForm
-                action={postUpdate.bind(null, org, brand, id)}
+                action={postUpdate.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Post update"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -452,7 +453,7 @@ function Account({
           ) : tile.key === "hours" ? (
             <>
               <ActionForm
-                action={setHours.bind(null, org, brand, id)}
+                action={setHours.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Save hours"
                 className="flex flex-col gap-2 pt-2"
               >
@@ -488,7 +489,7 @@ function Account({
           ) : tile.key === "special" ? (
             <>
               <ActionForm
-                action={setSpecialDay.bind(null, org, brand, id)}
+                action={setSpecialDay.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Save special day"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -543,7 +544,7 @@ function Account({
                 </p>
               ) : (
                 <ActionForm
-                  action={addPhoto.bind(null, org, brand, id)}
+                  action={addPhoto.bind(null, org, brand, id, randomUUID())}
                   submitLabel="Add photo"
                   resetOnSuccess
                   className="flex flex-col gap-3 pt-2"

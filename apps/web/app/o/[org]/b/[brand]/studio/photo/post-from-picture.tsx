@@ -8,9 +8,10 @@ import { useActionState, useState } from "react";
 import { ChannelLogo } from "@/components/channel-logo";
 import { PromptBox } from "@/components/prompt-box";
 import { ownFields } from "@/lib/form-fields";
-import { GETTING_READY, usePageReady } from "@/lib/page-ready";
 import { POST_PLACES } from "@/lib/photo-shoot";
 import { pressedEarly } from "@/lib/pressed-early";
+import { NOT_REACHED, staleMessage } from "@/lib/recovery";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import type { PostResult } from "./actions";
 
@@ -48,12 +49,12 @@ export function PostFromPicture({
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const hydrated = useHydrated();
   const [done, setDone] = useState<PostResult | null>(null);
   const id = `post-${versionId}`;
   // The form opens only from a button, so the page is ready by then; it still names an action
   // so that no press can turn into a plain GET with the words in the address.
   const [early, earlyAction] = useActionState(pressedEarly, null);
-  const ready = usePageReady();
 
   if (done?.ok) {
     return (
@@ -105,6 +106,10 @@ export function PostFromPicture({
           objectiveId: String(data.get("goal") ?? ""),
         })
           .then(setDone)
+          .catch((error: unknown) => {
+            // A page left open across an app update reloads into the new one; anything else is said.
+            setDone({ ok: false, error: staleMessage(error) ?? NOT_REACHED });
+          })
           .finally(() => setBusy(false));
       }}
     >
@@ -149,8 +154,8 @@ export function PostFromPicture({
         </InlineAlert>
       ) : null}
       <div>
-        <Button type="submit" size="sm" className="rounded-full" disabled={!ready || busy} aria-busy={!ready || undefined}>
-          {!ready ? GETTING_READY : busy ? "Planning…" : "Plan the post"}
+        <Button type="submit" size="sm" className="rounded-full" disabled={!hydrated || busy} aria-busy={!hydrated || busy}>
+          {busy ? "Planning…" : "Plan the post"}
         </Button>
       </div>
     </form>

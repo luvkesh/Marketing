@@ -6,6 +6,7 @@ import {
   channelKey,
   forBrand,
   type Pause,
+  pauseBadge,
   pauseMessage,
   pauseState,
   pauseStatus,
@@ -35,8 +36,16 @@ describe("pause switches", () => {
     expect(scopeLabel(pause("org"), names)).toBe("Whole organization");
     expect(scopeLabel(pause("brand", "b-1"), names)).toBe("Brand Main");
     expect(scopeLabel(pause("department", null, "organic_social"), names)).toBe("Social posts department in every brand");
-    expect(scopeLabel(pause("channel", "b-2", "instagram"), names)).toBe("instagram channel in Second");
+    expect(scopeLabel(pause("channel", "b-2", "instagram"), names)).toBe("Instagram channel in Second");
     expect(scopeLabel(pause("campaign", "b-9", "c-1"), names)).toBe("Campaign c-1 in another brand");
+  });
+
+  it("badges each pause by what it stops in this brand", () => {
+    expect(pauseBadge(pause("org"), "b-1")).toEqual({ tone: "danger", label: "Stops the whole organization" });
+    expect(pauseBadge(pause("brand", "b-1"), "b-1")).toEqual({ tone: "danger", label: "Stops this brand" });
+    expect(pauseBadge(pause("department", "b-1", "organic_social"), "b-1")).toEqual({ tone: "warning", label: "Stops part of this brand" });
+    expect(pauseBadge(pause("channel", null, "instagram"), "b-1")).toEqual({ tone: "warning", label: "Stops part of this brand" });
+    expect(pauseBadge(pause("brand", "b-2"), "b-1")).toEqual({ tone: "neutral", label: "Other brand" });
   });
 
   it("says on every page whether agents can act in this brand", () => {

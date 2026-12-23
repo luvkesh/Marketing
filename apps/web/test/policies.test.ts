@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   changeNote,
+  channelChoices,
   compareWithCurrent,
   conditionLabel,
   daysLabel,
@@ -43,7 +44,7 @@ describe("policy rules", () => {
         { action_types: ["content.publish"], departments: ["organic_social"], channels: ["instagram"], brand_ids: ["b-1", "b-9"] },
         names,
       ),
-    ).toBe("Publish content · Social posts · instagram · Main, another brand");
+    ).toBe("Publish content · Social posts · Instagram · Main, another brand");
     expect(daysLabel([7, 1, 2, 3, 4, 5, 6])).toBe("every day");
     expect(daysLabel([1, 3, 6])).toBe("Mon, Wed, Sat");
     expect(daysLabel([6, 7])).toBe("Sat, Sun");
@@ -93,6 +94,11 @@ describe("policy rules", () => {
       const found = readDraft({ ...form, ...search }, { taken: [] });
       return "problem" in found ? found.problem : null;
     };
+    // Channels come from the list, so a typo ("fb") can't make a rule that never matches.
+    expect(problem({ channels: ["instagram", "fb"] })).toBe("Choose channels from the list.");
+    expect(problem({ channels: ["instagram", "facebook"] })).toBeNull();
+    expect(channelChoices(["crm"]).map((c) => c.label)).toContain("Instagram");
+    expect(channelChoices(["crm"]).at(-1)?.value).toBe("crm");
     expect(problem({ kind: "guess" })).toBe("Choose what the rule checks.");
     expect(problem({ description: "no" })).toMatch(/^Describe the rule/);
     expect(problem({ effect: "" })).toBe("Choose what happens when the rule matches.");
@@ -119,7 +125,7 @@ describe("policy rules", () => {
       { effect: "require_approval", scope: { ...EVERYWHERE, channels: ["instagram", "x"] } },
     );
     const values = ruleValues(hours);
-    expect(values).toMatchObject({ start: "09:00", end: "18:00", days: ["1", "2", "3", "4", "5"], channels: "instagram, x" });
+    expect(values).toMatchObject({ start: "09:00", end: "18:00", days: ["1", "2", "3", "4", "5"], channels: ["instagram", "x"] });
     const draft = readDraft({ ...values, description: "Office hours only" }, { taken: ["quiet-hours"], editing: hours });
     expect(draft).toEqual({
       rule: { ...hours, description: "Office hours only", when: { ...hours.when, start: "09:00", end: "18:00" } },
@@ -173,7 +179,7 @@ describe("policy rules", () => {
     ]);
     expect(comparison.added.map((r) => r.id)).toEqual(["d"]);
     expect(restoreSummary(comparison)).toBe(
-      "Restoring it would bring back 1 rule, put 1 rule back as they were and remove 1 rule added since.",
+      "Restoring it would bring back 1 rule, put 1 rule back as it was and remove 1 rule added since.",
     );
     expect(restoreSummary(compareWithCurrent([a, c], [a]))).toBe("Restoring it would bring back 1 rule.");
     expect(restoreSummary(compareWithCurrent([], [a, b]))).toBe("Restoring it would remove 2 rules added since.");

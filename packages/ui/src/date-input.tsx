@@ -1,34 +1,16 @@
 "use client";
 
-import { type InputHTMLAttributes, useEffect, useRef } from "react";
+import type { InputHTMLAttributes } from "react";
+
+import { cn } from "./cn";
+import { Input } from "./form";
 
 /**
- * A date or time field that says when it is empty (data-empty), so the library can draw the
- * empty state muted. Safari draws an empty date field as today's date (12/22/2026), which in
- * dark mode looked exactly like a chosen day (css/app.css, "Empty date fields").
+ * A date field that looks empty while it is empty. Safari paints today's date into an empty
+ * date field, so a person reads "valid from today"; `data-empty` (set by the library Input for
+ * every date and time field, empty-marked-input.tsx) lets the library (.mos-date in styles.css)
+ * hide that until the field is focused or a date is picked.
  */
-export function DateInput(props: InputHTMLAttributes<HTMLInputElement>) {
-  const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const input = ref.current;
-    if (!input) return;
-    const mark = () => {
-      if (input.value) delete input.dataset.empty;
-      else input.dataset.empty = "true";
-    };
-    // A form reset changes the value after the reset event, so read it on the next tick.
-    const later = () => window.setTimeout(mark, 0);
-    mark();
-    input.addEventListener("input", mark);
-    input.addEventListener("change", mark);
-    const form = input.form;
-    form?.addEventListener("reset", later);
-    return () => {
-      input.removeEventListener("input", mark);
-      input.removeEventListener("change", mark);
-      form?.removeEventListener("reset", later);
-    };
-  }, []);
-  const empty = !(props.value ?? props.defaultValue);
-  return <input ref={ref} data-empty={empty ? "true" : undefined} {...props} />;
+export function DateInput({ className, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  return <Input type="date" className={cn("mos-date", className)} {...props} />;
 }

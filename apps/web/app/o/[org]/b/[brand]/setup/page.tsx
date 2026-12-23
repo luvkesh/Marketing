@@ -267,7 +267,7 @@ export default async function Setup({
           aria-live="polite"
         >
           <PollRefresh seconds={3} />
-          <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+          <div className="grid items-center gap-8 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_auto]">
             <ScanChecklist
               label="What your AI team is doing"
               items={[
@@ -327,12 +327,25 @@ export default async function Setup({
                   maxLength={300}
                   autoComplete="url"
                   inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                 />
               </label>
               <label className="mos-hero-input flex items-center gap-3">
                 <ChannelLogo channel="instagram" size={20} className="shrink-0" />
                 <span className="sr-only">Your Instagram page</span>
-                <input name="instagram" placeholder="yourinstagram" defaultValue={instagram.value} maxLength={100} autoComplete="off" />
+                <input
+                  name="instagram"
+                  placeholder="yourinstagram"
+                  defaultValue={instagram.value}
+                  maxLength={100}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                />
               </label>
               <label className="mos-chip self-start">
                 {/* Never ticked for the person: a changed address needs a fresh yes. The saved site was confirmed already. */}
@@ -384,7 +397,7 @@ export default async function Setup({
           badge={badge(prefill.business_category, prefill.industry)}
           stacked
         >
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field id="business_category" label="What kind of business is it?" hint="e.g. online travel agency, bakery">
               <Input id="business_category" name="business_category" defaultValue={prefill.business_category.value} maxLength={200} required />
             </Field>
@@ -863,7 +876,7 @@ export default async function Setup({
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="lg:sticky lg:top-20 lg:row-span-2 lg:self-start">{rail}</aside>
       <div className="min-w-0 max-lg:-order-1">
         <header className="flex flex-col gap-2">

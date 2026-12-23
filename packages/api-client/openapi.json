@@ -2415,6 +2415,196 @@
         "title": "AdminPersonOut",
         "type": "object"
       },
+      "AdminVideoFileOut": {
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "format": {
+            "description": "app (1080p, the one the Academy plays), uhd (the 4K 16:9 master), vertical (9:16) or square (1:1).",
+            "enum": [
+              "app",
+              "uhd",
+              "vertical",
+              "square"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "language_name": {
+            "title": "Language Name",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "language",
+          "language_name",
+          "format",
+          "width",
+          "height",
+          "bytes"
+        ],
+        "title": "AdminVideoFileOut",
+        "type": "object"
+      },
+      "AdminVideoLinkOut": {
+        "properties": {
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "url": {
+            "description": "Downloads the file; works for a few hours.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "file_name"
+        ],
+        "title": "AdminVideoLinkOut",
+        "type": "object"
+      },
+      "AdminVideoOut": {
+        "properties": {
+          "built_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Built At"
+          },
+          "chapter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter"
+          },
+          "chapter_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Title"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course"
+          },
+          "files": {
+            "description": "Empty while the video is not made yet.",
+            "items": {
+              "$ref": "#/components/schemas/AdminVideoFileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "academy",
+              "explainer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Counted within the chapter.",
+            "title": "Lesson"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "course",
+          "chapter",
+          "chapter_title",
+          "lesson",
+          "built_at",
+          "files"
+        ],
+        "title": "AdminVideoOut",
+        "type": "object"
+      },
+      "AdminVideosOut": {
+        "properties": {
+          "unavailable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable"
+          },
+          "videos": {
+            "items": {
+              "$ref": "#/components/schemas/AdminVideoOut"
+            },
+            "title": "Videos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "videos",
+          "unavailable"
+        ],
+        "title": "AdminVideosOut",
+        "type": "object"
+      },
       "AdvertisementOut": {
         "properties": {
           "ad_group_id": {
@@ -62154,6 +62344,104 @@
           }
         ],
         "summary": "Redeliver Event",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/guide-videos": {
+      "get": {
+        "operationId": "list_guide_videos_admin_v1_guide_videos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Guide Videos",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/guide-videos/{video_id}/{language}/{shape}": {
+      "get": {
+        "description": "A link that downloads one file. Only files the manifest lists: the path is never built\nfrom the address.",
+        "operationId": "guide_video_link_admin_v1_guide_videos__video_id___language___shape__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "video_id",
+            "required": true,
+            "schema": {
+              "title": "Video Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "language",
+            "required": true,
+            "schema": {
+              "title": "Language",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "shape",
+            "required": true,
+            "schema": {
+              "enum": [
+                "app",
+                "uhd",
+                "vertical",
+                "square"
+              ],
+              "title": "Shape",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideoLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Guide Video Link",
         "tags": [
           "platform admin"
         ]

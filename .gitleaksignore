@@ -6,3 +6,8 @@
 # tests/test_workflow_runs.py; the first version of this file quoted it (2026-12-13).
 19712e1403d62f356dac4405f00cc18e85353485:apps/api/tests/test_workflow_runs.py:generic-api-key:80
 0f231428a7a53f112fa64205fc1960568833f429:.gitleaksignore:generic-api-key:4
+#
+# The same rule matched a made-up UUID, the test's stand-in for an idempotency key, in
+# apps/web/test/idempotency.test.ts (2026-12-22, a commit on another open branch: the scan
+# reads every branch).
+7e1336c8fe91474c4cf64b0bc7b22969b290bd9c:apps/web/test/idempotency.test.ts:generic-api-key:33

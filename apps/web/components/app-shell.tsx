@@ -27,6 +27,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Pause,
   Plus,
   Settings2,
   UserPlus,
@@ -267,7 +268,7 @@ export function AppShell({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="lg:hidden"
+                className="max-sm:size-10 lg:hidden"
                 aria-label="Open the menu"
                 onClick={() => setMenuOpen(true)}
               >
@@ -276,7 +277,8 @@ export function AppShell({
               <SheetContent side="left" className="gap-5 px-3 py-4" closeLabel="Close the menu">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">The pages of {brand.name}</SheetDescription>
-                {brandBlock(false)}
+                {/* Room on the right for the close button, which sits over this row. */}
+                <div className="pr-11">{brandBlock(false)}</div>
                 {demo ? <Badge tone="warning">Demo data</Badge> : null}
                 <SidebarNav
                   base={base}
@@ -287,18 +289,31 @@ export function AppShell({
                 />
               </SheetContent>
             </Sheet>
-            <div className="w-full min-w-0 max-w-sm">
+            <div className="w-full min-w-0 max-w-sm max-sm:w-auto">
               <CommandPalette base={base} items={items} label={labels.search} />
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               <AssistantDrawer base={base} demo={demo} label={labels.ask} closeLabel={labels.askClose} />
               <VoiceGuide base={base} />
               <Link
                 href={`${base}/pauses`}
                 aria-label={labels.pauseStatus}
-                className="hidden rounded-full transition-opacity duration-150 hover:opacity-80 sm:block"
+                // A phone has room for it only when it matters: the AI is paused or limited.
+                className={cn(
+                  "rounded-full transition-opacity duration-150 hover:opacity-80",
+                  pause.tone === "neutral" ? "hidden sm:block" : "block",
+                )}
               >
-                <Badge tone={pause.tone}>{pause.label}</Badge>
+                {/* A phone's bar has no room for the words: a pause sign in the badge's colour
+                    there (the link's name says it in words). */}
+                <span className="hidden sm:inline-flex">
+                  <Badge tone={pause.tone}>{pause.label}</Badge>
+                </span>
+                <span className="inline-flex sm:hidden" title={pause.label}>
+                  <Badge tone={pause.tone}>
+                    <Pause aria-hidden="true" className="size-3.5" />
+                  </Badge>
+                </span>
               </Link>
               <Button asChild variant="ghost" size="sm" className="gap-1.5">
                 <Link

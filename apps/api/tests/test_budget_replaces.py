@@ -71,6 +71,31 @@ def test_a_raise_counts_the_old_budget_before_its_day_and_the_new_one_after() ->
     assert counted(entry(LAUNCH), entry(raise_)) == 4_050
 
 
+def test_a_raise_counts_its_day_once_at_the_new_budget() -> None:
+    # Owner, 2026-12-23: the change day counts the larger budget, never both.
+    raise_ = daily(day(15), day(31), 150, replaces=day(15))
+    assert counted(entry(LAUNCH), entry(raise_)) == 14 * 100 + 17 * 150
+    # Still in doubt: the larger of it running and not.
+    assert counted(entry(LAUNCH), entry(raise_, "held", False)) == 14 * 100 + 17 * 150
+
+
+def test_a_cut_on_a_running_day_counts_that_day_once_at_the_old_budget() -> None:
+    cut = {**daily(day(16), day(31), 50, replaces=day(16)), "run_by": day(16).isoformat()}
+    assert counted(entry(LAUNCH), entry(cut)) == 15 * 100 + 16 * 50
+
+
+def test_a_change_with_run_by_lapses_on_that_day_in_the_accounts_zone() -> None:
+    cut = {**daily(day(16), day(31), 50, replaces=day(16)), "run_by": day(16).isoformat()}
+    row = BudgetReservation(exposure=cut, replaces_from=day(16))
+    zone = ZoneInfo(IST)
+    assert not ledger.late(row, datetime(2027, 1, 15, 23, 59, tzinfo=zone))
+    assert ledger.late(row, datetime(2027, 1, 16, 0, 0, tzinfo=zone))
+    raise_ = BudgetReservation(
+        exposure=daily(day(15), day(31), 150, replaces=day(15)), replaces_from=day(15)
+    )
+    assert not ledger.late(raise_, datetime(2027, 1, 20, tzinfo=zone))
+
+
 def test_a_cut_frees_room_only_once_the_platform_says_it_ran() -> None:
     cut = daily(day(15), day(31), 50, replaces=day(16))
     assert counted(entry(LAUNCH), entry(cut, "held", False)) == 3_100

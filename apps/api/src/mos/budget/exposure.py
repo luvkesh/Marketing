@@ -16,10 +16,13 @@ each side, since a platform day then touches two of its days.
 
 A change to a running campaign (``ads.budget_change``) states the most the campaign can
 spend from its ``first_day`` on, under the new budget, and ``replaces_from``: the first
-day the campaign's earlier reservations stop counting (``mos.budget.ledger``). A daily
-budget changed today keeps today in the earlier reservations (``replaces_from`` is
-tomorrow), since today already spent under the old budget; a total budget bounds the
+day the campaign's earlier reservations stop counting (``mos.budget.ledger``). The change
+day counts the larger of the two daily budgets: a raise replaces from today; a cut on a
+running day keeps today in the earlier reservations (``replaces_from`` is tomorrow), since
+today already spent under the old budget; a total budget bounds the
 whole campaign, so its new reservation covers every day and replaces from the first.
+``run_by`` (optional) is the day by which the change must have run: committed on it or
+later, its hold has lapsed (``mos.budget.ledger.late``).
 """
 
 import re
@@ -49,6 +52,8 @@ class Exposure:
     per_month_minor: int | None = None
     # The first day the campaign's earlier reservations stop counting (a budget change).
     replaces_from: date | None = None
+    # The day by which the change must have run: on it or later its hold has lapsed.
+    run_by: date | None = None
 
     def until(self, day: date) -> "Exposure | None":
         """The same spend kept to the days before ``day``; None when none is left."""
@@ -69,6 +74,8 @@ class Exposure:
                 out[key] = getattr(self, key)
         if self.replaces_from is not None:
             out["replaces_from"] = self.replaces_from.isoformat()
+        if self.run_by is not None:
+            out["run_by"] = self.run_by.isoformat()
         return out
 
     def most_in(self, window: periods.Window, time_zone: str) -> int:
@@ -147,6 +154,7 @@ def parse(payload: Mapping[str, Any]) -> Exposure:
         per_day_minor=_optional(raw, "per_day_minor"),
         per_month_minor=_optional(raw, "per_month_minor"),
         replaces_from=replaces_from,
+        run_by=_day(raw, "run_by") if raw.get("run_by") is not None else None,
     )
 
 

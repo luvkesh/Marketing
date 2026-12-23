@@ -18,7 +18,7 @@ import {
   type Shape,
   aboutOf,
   lookPrice,
-  mostItCosts,
+  costLine,
 } from "@/lib/photo-shoot";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -172,7 +172,6 @@ export function PhotoShoot({
   const [error, setError] = useState<string | null>(null);
   const [pictures, setPictures] = useState<Picture[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
-  const most = mostItCosts(looks, chosen, cutoutNanos);
   // A press before the page is ready posts to the server (nothing lands in the address) and
   // says so; the button waits for the page, so it rarely comes to that.
   const [early, earlyAction] = useActionState(pressedEarly, null);
@@ -438,9 +437,7 @@ export function PhotoShoot({
             ))}
           </div>
           <p className="text-[13px] text-fg-muted" data-testid="photo-cost">
-            {chosen.size
-              ? `At most ${formatNanos(most, currency)}: ${formatNanos(cutoutNanos, currency)} once to cut your product out of a new photo, then each look's price. It counts toward your AI spending limit.`
-              : "Choose at least one look."}
+            {costLine(looks, chosen, cutoutNanos, currency, picked !== "")}
           </p>
           {error ? <InlineAlert tone="danger" title={error} /> : null}
           {early && !error ? <InlineAlert tone="warning" title={early} /> : null}

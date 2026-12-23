@@ -183,6 +183,32 @@
 .mos-picture-grid[data-round] {
   grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, calc(50% - 0.5rem)), 1fr));
 }
+/* Four, five or six tiles come out in even rows (PictureChoice sets data-count; its fieldset is
+   the size container): 2 + 2 or 4, 3 + 2 or 5, 3 + 3 or 6, never a lone tile on its own row
+   (six on the brand card at 1280px went 5 + 1). The widths are where 9.5rem tiles fit. */
+.mos-picture-grid:is([data-count="4"], [data-count="5"], [data-count="6"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container (min-width: 30.5rem) {
+  .mos-picture-grid:is([data-count="5"], [data-count="6"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (min-width: 41rem) {
+  .mos-picture-grid[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 51.5rem) {
+  .mos-picture-grid[data-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@container (min-width: 62rem) {
+  .mos-picture-grid[data-count="6"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 @media (max-width: 639px) {
   .mos-picture-grid {
     gap: 0.6rem;
@@ -198,7 +224,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* From the top: tiles in a row are the same height, so pictures and titles line up even
+     when one hint is a line shorter. */
+  justify-content: flex-start;
   gap: 0.6rem;
   min-height: 10rem;
   padding: 1.1rem 0.8rem 1rem;
@@ -214,6 +242,7 @@
     border-color 220ms ease;
 }
 [data-round] > .mos-picture {
+  justify-content: center;
   aspect-ratio: 1;
   /* auto, not 0: a long label makes the circle taller instead of spilling out of it. */
   min-height: auto;

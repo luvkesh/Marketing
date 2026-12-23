@@ -1,8 +1,20 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { MetricValue } from "@/components/metric-value";
-import { formatInput, formatMetric, minorToMajor, storedInputs, usualLine, withDecimals, withoutPadding } from "@/lib/metrics";
+import {
+  CURRENCY_KPIS,
+  formatInput,
+  formatMetric,
+  minorToMajor,
+  storedInputs,
+  usualLine,
+  withDecimals,
+  withoutPadding,
+} from "@/lib/metrics";
 
 describe("formatMetric", () => {
   it("formats each unit from exact decimal strings", () => {
@@ -64,6 +76,10 @@ describe("MetricValue renders every classification", () => {
     expect(render({ realm: "live" })).not.toContain("Demo data");
     expect(render({})).not.toContain("May still change");
   });
+
+  it("does not badge a demo value that is unavailable (a \"—\" has no number to mark)", () => {
+    expect(render({ realm: "demo", status: "unavailable", value: null })).not.toContain("Demo data");
+  });
 });
 
 describe("storedInputs", () => {
@@ -95,6 +111,18 @@ describe("withoutPadding", () => {
     expect(withoutPadding("1200")).toBe("1200");
     expect(withoutPadding("10.05")).toBe("10.05");
     expect(withoutPadding("not known")).toBe("not known");
+  });
+});
+
+describe("CURRENCY_KPIS", () => {
+  it("lists exactly the registry KPIs whose unit is money", () => {
+    const dir = resolve(__dirname, "../../api/src/mos/measurement/kpis");
+    const money = new Set(
+      readdirSync(dir)
+        .filter((f) => f.endsWith(".yaml") && /^unit: currency$/m.test(readFileSync(resolve(dir, f), "utf8")))
+        .map((f) => f.replace(/\.v\d+\.yaml$/, "")),
+    );
+    expect([...CURRENCY_KPIS].sort()).toEqual([...money].sort());
   });
 });
 

@@ -68,6 +68,7 @@ export const hi: Record<MessageKey, string> = {
   "palette.searching": "खोजा जा रहा है…",
   "palette.failed": "खोज का जवाब नहीं आया। फिर से कोशिश करें।",
   "palette.none": "“{q}” से कोई रिकॉर्ड नहीं मिला।",
+  "palette.pagesOnly": "“{q}” से सिर्फ़ पेज मिले, कोई रिकॉर्ड नहीं।",
   "palette.one": "“{q}” से 1 रिकॉर्ड मिला।",
   "palette.many": "“{q}” से {n} रिकॉर्ड मिले।",
   "palette.idle": "सभी पेज दिखाए गए हैं; कोई पेज या रिकॉर्ड खोजने के लिए लिखें।",

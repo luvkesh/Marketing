@@ -136,7 +136,8 @@
 .mos-flow-head,
 .mos-flow-row > summary {
   display: grid;
-  grid-template-columns: minmax(9rem, 1.7fr) repeat(8, minmax(0, 1fr));
+  /* Room for "Google listing" beside its logo at 1280px (at 9rem / 1.7fr it lost "ng"). */
+  grid-template-columns: minmax(11rem, 2fr) repeat(8, minmax(0, 1fr));
   align-items: center;
   justify-items: center;
   padding: 0.7rem 1rem;

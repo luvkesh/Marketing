@@ -38,6 +38,38 @@ export function mostItCosts(looks: readonly Look[], chosen: ReadonlySet<string>,
   return chosen.size ? pictures + cutoutNanos : 0;
 }
 
+/**
+ * What a run costs, in one sentence built from its parts: the cut-out is named as what it
+ * is (free when a saved photo was cut out before), and the looks only when they cost
+ * something. "This costs at most $0.07 to cut your product out of the photo; the look is
+ * free. It counts toward your AI spending limit."
+ */
+export function costLine(
+  looks: readonly Look[],
+  chosen: ReadonlySet<string>,
+  cutoutNanos: number,
+  currency: string,
+  savedPhoto: boolean,
+): string {
+  if (!chosen.size) return "Choose at least one look.";
+  const most = mostItCosts(looks, chosen, cutoutNanos);
+  const forLooks = most - cutoutNanos;
+  const limit = " It counts toward your AI spending limit.";
+  const one = chosen.size === 1;
+  const looksPart = forLooks > 0 ? `${formatNanos(forLooks, currency)} for the ${one ? "look" : "looks"}` : "";
+  if (most === 0) return `This is free: ${one ? "the look costs" : "the looks cost"} nothing.`;
+  if (cutoutNanos === 0) return `This costs at most ${formatNanos(most, currency)} for the ${one ? "look" : "looks"}.${limit}`;
+  const cut = savedPhoto
+    ? `to cut your product out of the photo (nothing if this photo was cut out before)`
+    : `to cut your product out of the photo`;
+  const rest = looksPart
+    ? `${formatNanos(cutoutNanos, currency)} ${cut}, and ${looksPart}`
+    : `${formatNanos(cutoutNanos, currency)} ${cut}; ${one ? "the look is" : "the looks are"} free`;
+  return looksPart
+    ? `This costs at most ${formatNanos(most, currency)}: ${rest}.${limit}`
+    : `This costs at most ${rest}.${limit}`;
+}
+
 /** Where a post from a picture can go. The picture has to fit the place's own limits. */
 export const POST_PLACES = [
   { key: "instagram/post", label: "Instagram post" },

@@ -221,6 +221,7 @@ export function Segmented(props: ChoiceProps) {
             key={option.value}
             data-slot="segmented-option"
             className={cn(
+              // Whole pills: a label never breaks inside its pill (the track scrolls), unless it carries a hint.
               "relative inline-flex cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium text-fg-muted",
               hinted ? "min-h-9 py-1.5" : "h-9 shrink-0 whitespace-nowrap",
               "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg motion-reduce:transition-none",

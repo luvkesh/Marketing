@@ -23,3 +23,22 @@ export function fitLabel(score: number, detail: Record<string, unknown>): string
     ? `Fit ${got} of ${known} checked (${100 - known} of 100 points could not be checked)`
     : `Fit ${score} of 100`;
 }
+
+/**
+ * The fit as a short pill and, when some parts could not be compared, a plain note beside
+ * it: "Fit 55 of 80" and "20 of 100 points could not be checked". The pill gives the points
+ * the parts got out of the points that could be checked, so it adds up to "Why this fit".
+ */
+export function fitBadge(score: number, detail: Record<string, unknown>): { label: string; note: string | null } {
+  let known = 0;
+  let got = 0;
+  for (const key of PARTS) {
+    const part = detail[key] as { points?: number | null; of?: number } | undefined;
+    if (part && typeof part.points === "number") {
+      known += part.of ?? 0;
+      got += part.points;
+    }
+  }
+  if (known > 0 && known < 100) return { label: `Fit ${got} of ${known}`, note: `${100 - known} of 100 points could not be checked` };
+  return { label: `Fit ${score} of 100`, note: null };
+}

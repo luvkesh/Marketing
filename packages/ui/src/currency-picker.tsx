@@ -46,6 +46,7 @@ export function CurrencyPicker({
   const [active, setActive] = useState(0);
   const hidden = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const field = useRef<HTMLButtonElement>(null);
 
   // A form that resets after saving (ActionForm's resetOnSuccess) starts this over too.
   useEffect(() => {
@@ -104,6 +105,7 @@ export function CurrencyPicker({
     <>
       <input ref={hidden} type="hidden" name={name} value={value} />
       <button
+        ref={field}
         type="button"
         id={id}
         className={cn("mos-currency-field", className)}
@@ -127,7 +129,16 @@ export function CurrencyPicker({
         <ChevronRight aria-hidden="true" className="mos-currency-chevron" />
       </button>
       <Sheet open={open} onOpenChange={onOpen}>
-        <SheetContent className="mos-currency-panel" closeLabel="Close">
+        <SheetContent
+          className="mos-currency-panel"
+          closeLabel="Close"
+          // The field opens the panel from outside the Sheet, so Radix has no trigger to give
+          // focus back to: without this it fell to the page body.
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            field.current?.focus();
+          }}
+        >
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription>Type a sign, a code or a name: ₹, AED or dirham.</SheetDescription>
@@ -154,7 +165,8 @@ export function CurrencyPicker({
             {query.trim() ? `${found.length} ${found.length === 1 ? "currency" : "currencies"} found` : ""}
           </p>
           {choices.length ? (
-            <ul ref={list} id={listId} role="listbox" aria-label="Currencies" className="mos-currency-list">
+            // Not a Tab stop: the keys work from the search box (aria-activedescendant).
+            <ul ref={list} id={listId} role="listbox" aria-label="Currencies" tabIndex={-1} className="mos-currency-list">
               {choices.map((c, i) => {
                 const code = c?.code ?? "";
                 const selected = code === value;

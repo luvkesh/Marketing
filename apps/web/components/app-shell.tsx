@@ -297,6 +297,10 @@ export function AppShell({
 
   return (
     <MotionProvider>
+      {/* The first stop for the keyboard: past the menu and the top bar, straight to the page. */}
+      <Button asChild variant="secondary" size="sm" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2.5 focus:z-50 focus:h-9 focus:px-4">
+        <a href="#main">Skip to content</a>
+      </Button>
       <div
         className={cn(
           "grid min-h-screen grid-cols-1 transition-[grid-template-columns] duration-250 ease-soft",
@@ -315,7 +319,7 @@ export function AppShell({
           ) : null}
           {/* Only the pages scroll: with a group open on a short screen (1440x900) the button
               below was pushed half off the bottom. The padding keeps focus rings unclipped. */}
-          <div data-slot="menu-scroll" className="-mx-3 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1">
+          <div data-slot="menu-scroll" className="-mx-3 -my-2 min-h-0 flex-1 scroll-py-2 overflow-y-auto overscroll-contain px-3 py-2">
             <SidebarNav
               base={base}
               items={items}
@@ -341,7 +345,9 @@ export function AppShell({
         </aside>
 
         <div className="flex min-w-0 flex-col">
-          <header className="mos-bar sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 px-4 sm:px-6 lg:px-8">
+          {/* lg: the bar's inner edges follow the page column (max-w-7xl, centred), so on a very wide
+              screen search and the buttons line up with the page, not the screen's edges. */}
+          <header className="mos-bar sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 px-4 sm:px-6 lg:px-[max(2rem,calc((100%_-_80rem)/2))]">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <Button
                 type="button"
@@ -438,7 +444,7 @@ export function AppShell({
                     )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-72">
                   <DropdownMenuLabel>
                     <span className="block truncate text-fg" title={email}>
                       {email}
@@ -485,7 +491,9 @@ export function AppShell({
                           <>
                             <BusinessMark id={business.id} name={business.name} logo={`/o/${business.id}/logo`} />
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate">{business.name}</span>
+                              <span className="block truncate" title={business.name}>
+                                {business.name}
+                              </span>
                               {several ? (
                                 <span className="block truncate text-[11px] text-fg-muted">{owner}</span>
                               ) : null}
@@ -591,7 +599,9 @@ export function AppShell({
             </div>
           </header>
           <main
-            className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8"
+            id="main"
+            tabIndex={-1}
+            className="min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8"
             data-page-art={pageArt ? "" : undefined}
             style={pageArt ? ({ "--page-art": pageArt } as CSSProperties) : undefined}
           >

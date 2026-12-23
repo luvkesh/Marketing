@@ -48,6 +48,12 @@
   /* Text on a danger fill (destructive buttons). */
   --mos-danger-fg: #ffffff;
   --mos-info: #0066cc;
+  /* Words on a tone's own tint (chips, alerts): a step darker, so they keep 4.5:1 where the
+     page's coloured backdrop shows through the tint. */
+  --mos-info-strong: #0058b0;
+  --mos-danger-strong: #b5000f;
+  --mos-success-strong: #0d5c28;
+  --mos-warning-strong: #7f4500;
   --mos-focus: #0066cc;
   /* The single-series chart line; checked for contrast and CVD in light and dark. */
   --mos-chart-1: #2f5bea;
@@ -120,6 +126,10 @@
   --mos-danger: #ff8a80;
   --mos-danger-fg: #000000;
   --mos-info: #64b2ff;
+  --mos-info-strong: #64b2ff;
+  --mos-danger-strong: #ff8a80;
+  --mos-success-strong: #30d158;
+  --mos-warning-strong: #ffb340;
   --mos-focus: #4fabff;
   --mos-chart-1: #6b8cff;
   --mos-glass: rgb(28 28 30 / 0.55);
@@ -172,6 +182,10 @@
     --mos-danger: #ff8a80;
     --mos-danger-fg: #000000;
     --mos-info: #64b2ff;
+    --mos-info-strong: #64b2ff;
+    --mos-danger-strong: #ff8a80;
+    --mos-success-strong: #30d158;
+    --mos-warning-strong: #ffb340;
     --mos-focus: #4fabff;
     --mos-chart-1: #6b8cff;
     --mos-glass: rgb(28 28 30 / 0.55);
@@ -225,6 +239,10 @@
   --color-danger: var(--mos-danger);
   --color-danger-fg: var(--mos-danger-fg);
   --color-info: var(--mos-info);
+  --color-info-strong: var(--mos-info-strong);
+  --color-danger-strong: var(--mos-danger-strong);
+  --color-success-strong: var(--mos-success-strong);
+  --color-warning-strong: var(--mos-warning-strong);
   --color-focus: var(--mos-focus);
   --color-chart-1: var(--mos-chart-1);
   --font-sans: "Sora Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
@@ -809,6 +827,23 @@ em.mos-premium {
 }
 :is(.mos-liquid, .mos-glass) [data-slot="empty-state"] {
   padding-block: 1.5rem;
+}
+/*
+ * A FieldGroup inside a card or a glass panel is not a second box either: no fill, rim or
+ * shadow, only a thin line above it, so the card's parts still read as parts.
+ */
+:is(.mos-liquid, .mos-glass) [data-slot="field-group"] {
+  border: 0;
+  border-top: 1px solid var(--mos-border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 1.25rem 0 0;
+}
+:is(.mos-liquid, .mos-glass) [data-slot="field-group"]::before {
+  content: none;
 }
 /*
  * An alert inside a card is not a second box either: no rim and no fill, only its coloured

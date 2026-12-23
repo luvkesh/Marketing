@@ -36,35 +36,38 @@ function MarketFields({ market, languages, main }: { market?: Market; languages:
   const offered = [...languages, ...leftover];
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field id={`country-${market?.id ?? "new"}`} label="Country">
-          <Select id={`country-${market?.id ?? "new"}`} name="country" defaultValue={country} disabled={Boolean(market)}>
-            {countryChoices(country)
-              .map((c) => [c, nameOf(c)] as const)
-              .sort((a, b) => a[1].localeCompare(b[1]))
-              .map(([c, n]) => (
-                <option key={c} value={c}>
-                  {n}
-                </option>
-              ))}
-          </Select>
-        </Field>
-        <Field id={`region-${market?.id ?? "new"}`} label="Name (optional)" hint="Such as Tamil Nadu or Dubai.">
-          <Input id={`region-${market?.id ?? "new"}`} name="region" maxLength={100} defaultValue={market?.region ?? ""} />
-        </Field>
-        <Field
-          id={`currency-${market?.id ?? "new"}`}
-          label="Currency"
-          hint={market ? "Prices in its posts are in this." : "Prices in its posts are in this. Leave empty for the country's own, such as AED for Dubai."}
-        >
-          <CurrencyPicker
+      {/* Three across only when the card is wide enough (its width, not the window's): large text stacks them. */}
+      <div className="@container">
+        <div className="grid items-start gap-3 @2xl:grid-cols-3">
+          <Field id={`country-${market?.id ?? "new"}`} label="Country">
+            <Select id={`country-${market?.id ?? "new"}`} name="country" defaultValue={country} disabled={Boolean(market)}>
+              {countryChoices(country)
+                .map((c) => [c, nameOf(c)] as const)
+                .sort((a, b) => a[1].localeCompare(b[1]))
+                .map(([c, n]) => (
+                  <option key={c} value={c}>
+                    {n}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+          <Field id={`region-${market?.id ?? "new"}`} label="Name (optional)" hint="Such as Tamil Nadu or Dubai.">
+            <Input id={`region-${market?.id ?? "new"}`} name="region" maxLength={100} defaultValue={market?.region ?? ""} />
+          </Field>
+          <Field
             id={`currency-${market?.id ?? "new"}`}
-            name="currency"
-            defaultValue={market?.currency ?? ""}
-            emptyLabel={market ? undefined : "The country's own"}
-            describedBy={`currency-${market?.id ?? "new"}-hint`}
-          />
-        </Field>
+            label="Currency"
+            hint={market ? "Prices in its posts are in this." : "Prices in its posts are in this. Leave empty for the country's own, such as AED for Dubai."}
+          >
+            <CurrencyPicker
+              id={`currency-${market?.id ?? "new"}`}
+              name="currency"
+              defaultValue={market?.currency ?? ""}
+              emptyLabel={market ? undefined : "The country's own"}
+              describedBy={`currency-${market?.id ?? "new"}-hint`}
+            />
+          </Field>
+        </div>
       </div>
       {market ? <input type="hidden" name="country" value={country} /> : null}
       {country === "IN" ? (

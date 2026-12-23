@@ -113,8 +113,16 @@ def text_of(parts: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 # mos.creative.formats notes the same).
 MAX_TEXT: Final = 4_096
 # Words a customer sends to stop marketing messages, as the whole message (case and
-# punctuation aside): English and the India-first languages' usual ones, and the quick reply
-# button Meta suggests for marketing templates ("Stop promotions").
+# punctuation aside): the opt-out keywords Meta's and TRAI's practice treat as an opt-out
+# (STOP, UNSUBSCRIBE, "opt out"), Meta's suggested quick reply button for marketing templates
+# ("Stop promotions"), and the usual Hindi ones. Such a message is an opt-out, recorded for
+# good with nobody needing to answer it.
+#
+# "Cancel", "End" and "Quit" are not among them (SMS keyword lists have them, WhatsApp has no
+# such list): a travel customer who writes "Cancel" more often means a booking than our
+# messages, and a permanent opt-out nobody sees is the worse mistake. Those, and a sentence
+# that asks to stop ("Please stop sending me these offers"), go to a person instead
+# (``maybe_stop``), who records the opt-out on the contact page if that is what was meant.
 STOP_WORDS: Final = frozenset(
     {
         "stop",
@@ -122,9 +130,6 @@ STOP_WORDS: Final = frozenset(
         "stop all",
         "stopall",
         "unsubscribe",
-        "cancel",
-        "end",
-        "quit",
         "opt out",
         "optout",
         "band",
@@ -135,6 +140,29 @@ STOP_WORDS: Final = frozenset(
         "रोको",
     }
 )
+# Single words that may ask to stop, or may be about a booking: a person reads them.
+MAYBE_STOP_WORDS: Final = frozenset({"cancel", "end", "quit", "remove", "remove me", "no more"})
+# Words inside a longer message that may ask to stop marketing.
+_MAYBE_STOP = re.compile(
+    r"(?<![\w\u0900-\u097f])("
+    r"stop(?: (?:sending|send|messaging|message|messages|texting|contacting|spamming|spam|"
+    r"these|this|that|it|them|all|now|please|pls|promotions|offers|marketing|whatsapp|me|us))?"
+    r"(?= (?:sending|send|messaging|message|messages|texting|contacting|spamming|spam|these|"
+    r"this|that|it|them|all|now|please|pls|promotions|offers|marketing|whatsapp|me|us)|$)|"
+    r"unsubscribe|opt ?out|remove me|"
+    r"(?:do not|dont|don t|never) (?:send|message|text|whatsapp)|"
+    r"no more (?:messages|msgs|offers|promotions|texts|marketing)|"
+    r"band karo|bhejna band|mat bhejo|"
+    r"बंद करो|बंद करें|मत भेजो|मत भेजें|रोको|रोकें"
+    r")(?![\w\u0900-\u097f])"
+)
+# "Don't stop", "never stop": not a request to stop.
+_NOT_STOP = re.compile(r"(?:do not|dont|don t|never|not) stop")
+
+
+def _normal(text: str) -> str:
+    words = re.sub(r"[^\w\s\u0900-\u097f]", " ", text.casefold())
+    return " ".join(words.split())
 
 
 # Words a customer sends, as the whole message, to take back their stop and get offers
@@ -169,6 +197,23 @@ def is_stop(text: str) -> bool:
 def is_start(text: str) -> bool:
     """Whether the whole message asks to get offers again (START, "Start!", "शुरू करो")."""
     return _whole(text) in START_WORDS
+
+
+def maybe_stop(text: str) -> str | None:
+    """The words that may ask to stop marketing in a message that is not plainly a stop
+    ("Cancel", "Please stop sending me these offers"), for a person to read; None when
+    there are none. Decided by code: a false match costs a person a look."""
+    said = _normal(text)
+    if not said or said in STOP_WORDS:
+        return None
+    if said in MAYBE_STOP_WORDS:
+        return said
+    for found in _MAYBE_STOP.finditer(said):
+        words = found.group(1)
+        if words == "stop" and _NOT_STOP.search(said[: found.end()]):
+            continue
+        return words
+    return None
 
 
 def _described(message: Mapping[str, Any]) -> tuple[str, str]:

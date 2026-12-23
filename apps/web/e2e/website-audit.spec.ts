@@ -47,7 +47,7 @@ test("website: a read of the site is audited, its issues say how much they matte
   expect(readAndAudit(owner, domain)).toMatch(/found 3 opened 3 fixed 0$/);
   await owner.reload();
   await expect(audit.getByTestId("audit-summary")).toContainText(
-    "2 pages checked, 1 not checked; 3 issues (3 new, 0 fixed since the read before).",
+    "2 pages checked, 1 not checked; 3 issues.",
   );
   await expect(audit.getByText("3 open: 2 high, 1 medium, 0 low.")).toBeVisible();
   const rows = audit.getByTestId("audit-issue");

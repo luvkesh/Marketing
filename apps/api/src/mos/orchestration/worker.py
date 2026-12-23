@@ -486,7 +486,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         deps.maker, deps.ai_search_keys or assistants.Keys(), deps.ai_search_http
     )
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
-    reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials)
     crm_sync = CrmSyncActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     review_reply = ReviewReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     listing_update = ListingUpdateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
@@ -502,7 +502,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     digests = ApprovalDigestActivities(
         deps.maker, deps.store, deps.tokens, deps.notices, deps.whatsapp_notices
     )
-    broadcasts = WhatsAppBroadcastActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    broadcasts = WhatsAppBroadcastActivities(
+        deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
+    )
     launches = AdCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )

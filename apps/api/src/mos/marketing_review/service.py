@@ -31,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
 from mos.budget.models import SpendRecord
-from mos.commerce.models import Checkout, CustomerOrder
+from mos.commerce.models import Checkout, CustomerOrder, counted
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
 from mos.core.money import exponent
@@ -256,6 +256,7 @@ async def _money_facts(
                 CustomerOrder.data_realm == realm,
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at < end,
+                counted(),
             )
             .group_by(CustomerOrder.currency)
         )

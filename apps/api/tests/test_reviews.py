@@ -270,6 +270,7 @@ async def test_a_reply_goes_out_through_the_gateway_once(
     long = {**ask, "text": "x" * 351, "idempotency_key": f"rr-{uuid4()}"}
     r = await t.call("marketer", "POST", path, long)
     assert (r.status_code, r.json()["code"]) == (422, "reply_too_long")  # Google Play: 350
+    assert r.json()["title"] == "Google Play takes a reply of at most 350 characters"
     queued = await t.made("marketer", "POST", path, ask)
     assert (queued["status"], queued["attempts"]) == ("queued", 0)
     assert queued["routine"] == (review["rating"] >= 4 and "complaint" not in review["flags"]

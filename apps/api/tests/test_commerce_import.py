@@ -162,3 +162,40 @@ async def test_demo_orders_stay_in_the_demo_realm_and_seed_once(
     sub, _ = await add_member(test_db, UUID(s.org), owner_id, "viewer")
     r = await client.post(f"{s.base}/orders/demo", json={"days": 1}, headers=auth(sub))
     assert r.status_code == 403
+
+
+async def test_a_bad_amount_is_named_by_the_files_column(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    found = await upload(
+        s,
+        "order_id,ordered_at,currency,value,margin\n"
+        "N-1,2026-12-05,INR,-5,\n"
+        "N-2,2026-12-05,INR,999999999999999999,\n"
+        "N-3,2026-12-05,INR,100,-20\n",
+    )
+    assert found["created"] == 1  # a negative margin is a loss, not a mistake
+    reasons = {p["line"]: p["reason"] for p in found["invalid"]}
+    assert reasons[2] == (
+        "value '-5' is below zero: give the amount paid (a refund goes in refund_amount)"
+    )
+    assert "value_minor" not in reasons[3]
+    assert reasons[3].startswith("value ")
+
+
+async def test_a_row_with_more_values_than_the_header_is_skipped(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """An amount typed with a comma and no quotes shifts every value after it (w1-11)."""
+    s = await shop(client, test_db)
+    found = await upload(
+        s,
+        "order_id,ordered_at,currency,value,margin,email,phone\n"
+        "RY-1004,2026-12-21 14:00,INR,999,,,\n"
+        "RY-1005,2026-12-21 15:00,INR,1,250.50,,,\n",
+    )
+    assert found["created"] == 1
+    assert [p["line"] for p in found["invalid"]] == [3]
+    assert found["invalid"][0]["reason"].startswith("it has 8 values and the header has 7.")
+    assert {o["external_id"] for o in await s.get(f"/orders{WINDOW}")} == {"RY-1004"}

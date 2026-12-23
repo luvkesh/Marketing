@@ -110,5 +110,7 @@ export function customersLine(c: Commercial["customers"]): string {
   // No orders at all: missing, not "0 new, 0 returning".
   if (c.new + c.returning + c.orders_without_customer === 0) return "not known, no orders in these days";
   const base = `${count(c.new)} new, ${count(c.returning)} returning`;
-  return c.orders_without_customer ? `${base}; ${count(c.orders_without_customer)} orders name no customer` : base;
+  const without = c.orders_without_customer;
+  if (!without) return base;
+  return `${base}; ${count(without)} ${without === 1 ? "order names" : "orders name"} no customer`;
 }

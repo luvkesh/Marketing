@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.commerce import attribution, commercial
-from mos.commerce.models import Conversion, CustomerOrder
+from mos.commerce.models import Conversion, CustomerOrder, counted
 from mos.measurement import platform_reported
 
 Realm = Literal["live", "demo", "test"]
@@ -131,6 +131,7 @@ async def orders(
             CustomerOrder.data_realm == realm,
             CustomerOrder.ordered_at >= start,
             CustomerOrder.ordered_at < end,
+            counted(),
         )
         .order_by(CustomerOrder.ordered_at.desc(), CustomerOrder.id.desc())
         .limit(min(limit, MAX_ROWS))
@@ -171,6 +172,7 @@ async def revenue(
             o.data_realm == realm,
             o.ordered_at >= start,
             o.ordered_at < end,
+            counted(),
         )
         .group_by(o.currency)
         .order_by(o.currency)

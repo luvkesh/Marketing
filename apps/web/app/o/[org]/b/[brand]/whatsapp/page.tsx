@@ -15,8 +15,10 @@ import {
   languageLabel,
   NAME_PATTERN,
   nameOf,
+  shortName,
   sourceLine,
   templateAccounts,
+  templateReason,
   templateStatus,
 } from "@/lib/whatsapp";
 import { can, rightsIn } from "@/lib/roles";
@@ -95,16 +97,16 @@ export default async function WhatsApp({
                     const s = templateStatus(t.status);
                     return (
                       <li key={t.id} className="flex flex-wrap items-center gap-2 text-sm">
-                        <Link className="font-medium text-accent hover:underline" href={`${base}/whatsapp/${t.id}`}>
-                          {t.name}
+                        <Link className="min-w-0 break-all font-medium text-accent hover:underline" href={`${base}/whatsapp/${t.id}`}>
+                          {shortName(t.name)}
                         </Link>
                         <span className="text-fg-muted">
                           {languageLabel(t.language)} · {t.category.toLowerCase()}
                         </span>
                         <Badge tone={s.tone}>{s.label}</Badge>
                         <span className="text-[13px] text-fg-muted">{sourceLine(t)}</span>
-                        {t.reason && t.status !== "deleted" ? (
-                          <span className="text-[13px] text-fg-muted">{t.reason}</span>
+                        {templateReason(t) ? (
+                          <span className="text-[13px] text-fg-muted">{templateReason(t)}</span>
                         ) : null}
                       </li>
                     );

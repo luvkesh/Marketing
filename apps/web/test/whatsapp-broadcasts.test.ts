@@ -7,8 +7,10 @@ import {
   costLine,
   countedNote,
   deliveryParts,
+  messageCost,
   metaError,
   outcomeOf,
+  skipNote,
   type BroadcastCost,
 } from "@/lib/whatsapp-broadcasts";
 
@@ -23,6 +25,7 @@ const delivery = {
   unpriced: 0,
   cost_minor: 259,
   opted_out: 1,
+  stopped: 0,
 };
 
 const cost = (fields: Partial<BroadcastCost>): BroadcastCost => ({
@@ -50,14 +53,35 @@ describe("whatsapp broadcasts", () => {
   });
 
   it("counts what became of the messages, only the parts with messages", () => {
+    // Each message once, at its furthest stage (t4-3): 2 read + 1 delivered + 1 no report + 1 lost = the 5 taken.
     expect(deliveryParts(counts, delivery).map((p) => `${p.n} ${p.label}`)).toEqual([
-      "5 sent",
-      "3 delivered",
       "2 read",
+      "1 delivered (not read)",
+      "1 sent (no report yet)",
       "1 not delivered",
-      "1 opted out",
-      "1 skipped",
+      "1 skipped (opted out)",
     ]);
+    // Each message once: a 131050 failure is inside "not delivered", an opt-out skip inside "skipped".
+    const mixed = { ...counts, failed: 1, skipped: 3 };
+    expect(deliveryParts(mixed, { ...delivery, opted_out: 3, stopped: 1 }).map((p) => `${p.n} ${p.label}`)).toEqual([
+      "2 read",
+      "1 delivered (not read)",
+      "1 sent (no report yet)",
+      "2 not delivered (1 stopped your marketing)",
+      "3 skipped (2 opted out)",
+    ]);
+    // Tester's case: 3 people, 2 sent, 1 skipped because she opted out while it waited.
+    expect(
+      deliveryParts({ pending: 0, sending: 0, sent: 2, failed: 0, unknown: 0, skipped: 1 }, { ...delivery, delivered: 0, read: 0, failed: 0, opted_out: 1, stopped: 0 }).map(
+        (p) => `${p.n} ${p.label}`,
+      ),
+    ).toEqual(["2 sent", "1 skipped (opted out)"]);
+    // W2 (t4-3 again): 2 people, one delivered and one skipped, add up to 2, not 3.
+    expect(
+      deliveryParts({ pending: 0, sending: 0, sent: 1, failed: 0, unknown: 0, skipped: 1 }, { ...delivery, delivered: 1, read: 0, failed: 0, opted_out: 1, stopped: 0 }).map(
+        (p) => `${p.n} ${p.label}`,
+      ),
+    ).toEqual(["1 delivered", "1 skipped (opted out)"]);
     expect(deliveryParts({ ...counts, sent: 0, unknown: 0, pending: 2, skipped: 0 }, null).map((p) => `${p.n} ${p.label}`)).toEqual([
       "0 sent",
       "2 not sent yet",
@@ -100,6 +124,11 @@ describe("whatsapp broadcasts", () => {
       tone: "danger",
       text: "Your controls stopped it: no INR budget",
     });
+    // Refused: it stays a draft with the reason, and the send form says why.
+    expect(outcomeOf({ status: "draft", reason: "No budget in INR covers it yet.", recipient_count: 0 })).toEqual({
+      tone: "danger",
+      text: "No budget in INR covers it yet.",
+    });
   });
 
   it("says Meta's errors in plain words, without the code", () => {
@@ -124,5 +153,21 @@ describe("whatsapp broadcasts", () => {
     expect(broadcastDone("finished", "sending")).toBeNull();
     expect(broadcastDone("cancelled", "draft")).toBeNull();
     expect(broadcastDone(undefined, "sent")).toBeNull();
+  });
+
+  it("says what each message cost, with Meta's four decimals, and never a missing rate as zero", () => {
+    expect(messageCost({ charge_per_thousand: 86310, delivery: "delivered" }, "INR")).toBe("₹0.8631");
+    expect(messageCost({ charge_per_thousand: 129450, delivery: "read" }, "INR")).toBe("₹1.2945");
+    expect(messageCost({ charge_per_thousand: 0, delivery: "delivered" }, "INR")).toBe("Free");
+    expect(messageCost({ charge_per_thousand: null, delivery: "delivered" }, "INR")).toBe("Rate not confirmed");
+    expect(messageCost({ charge_per_thousand: null, delivery: null }, "INR")).toBe("");
+  });
+
+  it("writes a skip reason as a sentence", () => {
+    expect(skipNote("no longer agrees to WhatsApp messages, or the number is suppressed")).toBe(
+      "No longer agrees to WhatsApp messages, or the number is suppressed.",
+    );
+    expect(skipNote("the broadcast was cancelled")).toBe("The broadcast was cancelled.");
+    expect(skipNote(null)).toBeNull();
   });
 });

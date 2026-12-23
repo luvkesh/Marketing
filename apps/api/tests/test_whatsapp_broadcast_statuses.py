@@ -109,6 +109,7 @@ async def test_statuses_show_what_became_of_each_message_and_what_it_cost(
         # Three marketing messages to India, rounded up once.
         "cost_minor": -(-3 * MARKETING // 1_000),
         "opted_out": 0,
+        "stopped": 0,
     }
     listed = await recipients(t, row)
     shape = {
@@ -160,6 +161,9 @@ async def test_a_lost_answer_is_settled_and_a_customer_who_stopped_marketing_is_
     }
     assert all(m["provider_ref"] for m in listed.values())
     assert listed["+919876502222"]["delivery_error"].startswith("(131050)")
+    # Counted once: in "not delivered" and as one who stopped, which the page shows inside it.
+    delivery = (await shown(t, row))["delivery"]
+    assert (delivery["failed"], delivery["opted_out"], delivery["stopped"]) == (1, 1, 1)
     stopped = listed["+919876502222"]["contact_id"]
     r = await t.call("marketer", "GET", f"/contacts/{stopped}")
     assert r.status_code == 200, r.text

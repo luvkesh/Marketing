@@ -21,6 +21,7 @@ from mos.catalog.models import Product
 from mos.community import sales_assistant
 from mos.community.assistant_models import SalesAssistantAnswer
 from mos.community.models import CommunityComment
+from mos.connectors.simulated.whatsapp import SAMPLE_MESSAGES
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.outbox.models import OutboxEvent
@@ -384,3 +385,25 @@ async def test_it_is_given_nothing_when_off_or_when_a_person_is_already_needed(
         # A catalog emptied since leaves the inbox as it was.
         await session.execute(update(Product).values(status="archived"))
         assert await sales_assistant.consider(session, system(t), comment.brand_id, []) == []
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("active_assistant")
+async def test_it_is_given_nothing_from_a_customer_no_reply_may_go_to(
+    t: Team, test_db: DbHandles
+) -> None:
+    """W2-5: a message from a suppressed (or opted-out) number gets no model turn: no reply
+    could go to it, so it would only be handed to a person."""
+    await product(t)
+    await turn(t, True)
+    asha = SAMPLE_MESSAGES[0][0]
+    r = await t.call(
+        "owner",
+        "POST",
+        "/suppressions",
+        {"channel": "whatsapp", "address": f"+{asha}", "note": "asked by phone not to message"},
+    )
+    assert r.status_code == 201, r.text
+    account = await connect(t, "simulated_whatsapp", f"waba-{uuid4().hex[:8]}")
+    assert (await read(t, account))["comments_new"] == 2
+    assert await answers(t) == []

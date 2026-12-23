@@ -28,7 +28,7 @@ from typing import Annotated, Any, Final, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -283,6 +283,40 @@ async def _event(session: AsyncSession, ctx: OrgContext, row: ListingUpdate, eve
     await outbox.emit(session, ctx, event, "listing_update", row.id, body, brand_id=row.brand_id)
 
 
+# An offer in these states is on the listing or on its way there; a failed one is not.
+_OFFER_HELD: Final = ("queued", "awaiting_approval", "live", "unknown")
+
+
+async def _refuse_same_offer(
+    session: AsyncSession,
+    account_id: UUID,
+    content: dict[str, Any],
+    starts_on: date | None,
+    ends_on: date | None,
+) -> None:
+    """The same offer (same text, same days) twice would show twice on Google: 409
+    ``duplicate_offer``. A lock per account makes two presses at once see each other."""
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"listing-offer:{account_id}"},
+    )
+    held = await session.scalars(
+        select(ListingUpdate).where(
+            ListingUpdate.integration_account_id == account_id,
+            ListingUpdate.kind == "offer",
+            ListingUpdate.starts_on == starts_on,
+            ListingUpdate.ends_on == ends_on,
+            ListingUpdate.status.in_(_OFFER_HELD),
+        )
+    )
+    if any(row.content == content for row in held):
+        raise ProblemError(
+            409,
+            "duplicate_offer",
+            "this offer, with the same text and days, is already live or on its way to the listing",
+        )
+
+
 async def request(
     session: AsyncSession,
     ctx: OrgContext,
@@ -319,6 +353,8 @@ async def request(
     action = ACTIONS[change.kind]
     if action not in integrations.connector_for(account.platform).profile.actions:
         raise _bad(f"{account.platform} cannot change a business listing", "listing_not_supported")
+    if change.kind == "offer":
+        await _refuse_same_offer(session, account.id, content, starts_on, ends_on)
     version = None
     if isinstance(change, PhotoIn):
         version, facts = await _photo(session, brand_id, change, today)

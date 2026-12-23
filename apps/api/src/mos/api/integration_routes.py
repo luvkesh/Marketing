@@ -372,12 +372,15 @@ async def sync(
             comments = await community.ingest(
                 session, s.ctx, row, outcome.ingest.run.id, outcome.comments
             )
+        # What customers sent (a STOP's opt-out and suppression) and what Meta reported is
+        # recorded as the system, as the scheduled sync does: the person only pressed Sync.
+        platform = OrgContext(org_id=s.ctx.org_id, actor_type="system", actor_id=None)
         if outcome.ingest is not None and outcome.whatsapp_messages:
             comments = await whatsapp_inbox.ingest(
-                session, s.ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
+                session, platform, row, outcome.ingest.run.id, outcome.whatsapp_messages
             )
         if outcome.ingest is not None and outcome.whatsapp_statuses:
-            await whatsapp_statuses.ingest(session, s.ctx, row, outcome.whatsapp_statuses)
+            await whatsapp_statuses.ingest(session, platform, row, outcome.whatsapp_statuses)
         if outcome.ingest is not None and body.resource == SEARCH_QUERY_PAGES:
             await query_pages.detect_after_sync(
                 session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id

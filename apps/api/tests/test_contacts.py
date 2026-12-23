@@ -81,6 +81,7 @@ async def test_a_contact_is_reachable_only_with_a_recorded_opt_in(t: Team) -> No
         "why": "no_address",
         "consent": None,
         "suppressed": None,
+        "suppressed_by_person": False,
     }
     ravi = await contact(t, email="ravi@example.com", phone="98765 43210")
     assert ravi["phone"] == "+919876543210"
@@ -104,6 +105,7 @@ async def test_a_contact_is_reachable_only_with_a_recorded_opt_in(t: Team) -> No
         "total": 2,
         "reachable": {"email": 1, "whatsapp": 0},
         "tags": {"goa trips": 1, "newsletter": 1},
+        "demo": {"total": 0, "reachable": {"email": 0, "whatsapp": 0}},
     }
 
     # The same address again, in another case, is the same contact.
@@ -351,7 +353,7 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
             {"line": 6, "reason": "the row has no email address or phone number"},
         ],
         "invalid_count": 2,
-        "ignored_columns": ["shoe size"],
+        "ignored_columns": ["Shoe size"],
     }
     listed = {c["email"]: c for c in await many(t, "owner", "/contacts")}
     assert set(listed) == {

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea, type Tone } from "@mos/ui";
 
+import { HashHighlight } from "@/components/hash-highlight";
 import type { components } from "@mos/api-client";
 import Link from "next/link";
 
@@ -35,6 +36,10 @@ type Numbers = {
   values: Pick<components["schemas"]["MetricValue"], "kpi" | "status" | "value" | "classification" | "reason">[];
 };
 
+/** Approving a thread draft posts it as the person who approves (a public post in another
+ * community), so it takes a role that may post: not the Approver role. */
+const POSTER_NOTE =
+  "An owner, admin or marketer who did not write it approves it, and it is posted as them.";
 const PLATFORM: Record<string, string> = {
   reddit: "Reddit",
   discord: "Discord",
@@ -123,6 +128,7 @@ export default async function Conversations({
   const missing = platforms.filter((p) => !p.available && p.realm === "live");
   return (
     <>
+      <HashHighlight />
       <PageHeader
         title="Community threads"
         description={`Where people talk about what you sell, beyond your own accounts: Reddit, Discord, Stack Exchange, Hacker News and the web. Every reply says it comes from your brand, follows that community's rules, and is approved by someone other than its writer. Where a platform does not let apps post, you post it yourself and paste the link. Times are in ${zoneLabel(zone)}.`}
@@ -320,7 +326,7 @@ function ThreadItem({
   const open = replies.find((r) => r.status !== "failed");
   const engagement = engagementLine(t.engagement);
   return (
-    <li>
+    <li id={`thread-${t.id}`} className="scroll-mt-24 rounded-2xl target:ring-2 target:ring-accent data-[hashed=true]:ring-2 data-[hashed=true]:ring-accent">
       <Card className="flex flex-col gap-2" data-testid="thread">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <Badge tone="accent">Score {t.relevance} of 100</Badge>
@@ -354,6 +360,7 @@ function ThreadItem({
               team={`${base}/team`}
               mine={!open && (d.created_by === me || d.edited_by === me)}
               canApprove={canManage && !open && d.created_by !== me && d.edited_by !== me}
+              othersApprove={!canManage && !open}
             />
           ))}
         {canManage && t.status === "dismissed" ? (
@@ -384,6 +391,7 @@ function DraftItem({
   team,
   mine,
   canApprove,
+  othersApprove,
 }: {
   d: Draft;
   org: string;
@@ -391,6 +399,7 @@ function DraftItem({
   team: string;
   mine: boolean;
   canApprove: boolean;
+  othersApprove: boolean;
 }) {
   return (
     <div className="flex flex-col gap-1 border-l-2 border-border pl-3 text-[13px]" data-testid="draft">
@@ -413,10 +422,15 @@ function DraftItem({
       ) : null}
       {mine && d.qa_passed ? (
         <span className="text-fg-muted" data-testid="own-draft">
-          You wrote this, so a teammate approves it.{" "}
+          {POSTER_NOTE} You wrote this, so another one does. Thread drafts are not listed in Approvals: they are
+          approved here.{" "}
           <Link className="text-accent hover:underline" href={team}>
             Invite one on Team
           </Link>
+        </span>
+      ) : othersApprove && d.qa_passed ? (
+        <span className="text-fg-muted" data-testid="others-approve">
+          {POSTER_NOTE} Your role cannot post it.
         </span>
       ) : null}
     </div>

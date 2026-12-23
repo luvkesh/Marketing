@@ -113,12 +113,23 @@ async def _stop(
     return _final(row)
 
 
+NOBODY_TO_EMAIL = (
+    "Nobody was emailed: everyone it was for had unsubscribed or can no longer be emailed "
+    "by the time it went. Their choice was respected; nothing is wrong."
+)
+
+
 async def _finish(session: AsyncSession, ctx: OrgContext, row: EmailCampaign) -> CampaignAttempt:
     found = await campaigns.counts(session, row.id)
     row.finished_at = datetime.now(UTC)
     if found["sent"] + found["unknown"] > 0:
         row.status = "sent"
         row.reason = None
+    elif found["failed"] == 0 and found["skipped"] > 0:
+        # Everyone it was for unsubscribed or can no longer be emailed: consent worked, so
+        # the reason says so rather than reading like a fault (t5-17).
+        row.status = "failed"
+        row.reason = NOBODY_TO_EMAIL
     else:
         row.status = "failed"
         row.reason = "No message went out: every recipient was refused or skipped."

@@ -50,6 +50,8 @@ describe("audit", () => {
   it("sums up an audit and counts open issues by severity", () => {
     const audit = { pages_audited: 1, pages_unread: 0, found: 1, opened: 1, fixed: 0 } as SiteAudit;
     expect(auditSummary(audit)).toBe("1 page checked; 1 issue (1 new, 0 fixed since the read before).");
+    // The first read has nothing before it to compare with.
+    expect(auditSummary({ ...audit, found: 3, opened: 3 }, true)).toBe("1 page checked; 3 issues.");
     const more = { pages_audited: 4, pages_unread: 2, found: 7, opened: 2, fixed: 3 } as SiteAudit;
     expect(auditSummary(more)).toBe("4 pages checked, 2 not checked; 7 issues (2 new, 3 fixed since the read before).");
     expect(countBySeverity([issue("a", "/", "high"), issue("b", "/", "low"), issue("c", "/", "high")])).toEqual({

@@ -106,13 +106,23 @@ function limitError(limit: number | null, currency: string): string | null {
 export const CHANNEL_PATTERN = "[a-z0-9_]+";
 
 /**
- * The ad platforms a budget can be kept to: Meta Ads and Google Ads, and any other ad
- * channel the brand has connected, as `{ value: channel, label }` for a select.
+ * The channels a budget can be kept to: Meta Ads and Google Ads, any other ad channel the
+ * brand has connected, and WhatsApp messages once a WhatsApp number is connected (t4-16: its
+ * broadcasts ask the gateway on channel `whatsapp`), as `{ value: channel, label }` for a select.
  */
 export function channelOptions(connected: readonly string[]): { value: string; label: string }[] {
-  const channels = [...new Set([...Object.keys(AD_CHANNELS), ...connected.filter((c) => c.endsWith("_ads"))])];
+  const channels = [
+    ...new Set([
+      ...Object.keys(AD_CHANNELS),
+      ...connected.filter((c) => c.endsWith("_ads")),
+      ...connected.filter((c) => c === WHATSAPP),
+    ]),
+  ];
   return channels.map((c) => ({ value: c, label: adChannelLabel(c) }));
 }
+
+/** The channel WhatsApp broadcasts are asked on: a budget kept to it has no ad campaigns. */
+export const WHATSAPP = "whatsapp";
 
 // Old names some runtimes still list (ICU keeps "Asia/Calcutta"), shown by today's names.
 const RENAMED_ZONES: Record<string, string> = {
@@ -201,9 +211,20 @@ export function leftLine(w: BudgetWindow, currency: string): string {
     : `${formatMinor(-w.remaining_minor, currency)} over the limit`;
 }
 
-/** "₹3,500.00 spent, ₹1,000.00 of it confirmed", as the ad platforms report it. */
-export function spentLine(w: Pick<BudgetWindow, "estimated_minor" | "confirmed_minor">, currency: string): string {
+/**
+ * "₹3,500.00 spent, ₹1,000.00 of it confirmed", as the ad platforms report it. A WhatsApp
+ * budget has no ad spend: its broadcasts' charges are in what is used, settling to what Meta
+ * charged as the delivery reports come in.
+ */
+export function spentLine(
+  w: Pick<BudgetWindow, "estimated_minor" | "confirmed_minor">,
+  currency: string,
+  channel?: string | null,
+): string {
   const spent = w.estimated_minor + w.confirmed_minor;
+  if (spent === 0 && channel === "whatsapp") {
+    return "WhatsApp message charges are in what is used, settling to what Meta charged";
+  }
   if (spent === 0) return "No spend reported";
   if (w.estimated_minor === 0) return `${formatMinor(spent, currency)} spent, all confirmed`;
   if (w.confirmed_minor === 0) return `${formatMinor(spent, currency)} spent, not yet confirmed`;
@@ -214,6 +235,7 @@ const AD_CHANNELS: Record<string, string> = { meta_ads: "Meta Ads", google_ads: 
 
 /** "meta_ads" → "Meta Ads"; other channels as they are named. */
 export function adChannelLabel(channel: string | null | undefined): string {
+  if (channel === WHATSAPP) return "WhatsApp messages";
   if (!channel) return "An ad account";
   return AD_CHANNELS[channel] ?? channel;
 }

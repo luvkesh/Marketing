@@ -9,7 +9,7 @@ import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { formatMinor, minorToDecimal } from "@/lib/money";
 import { localInput } from "@/lib/publishing";
-import { amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
+import { amountLine, indiaTime, moneyValue, placementLabel, upiAmountWarning } from "@/lib/payment-links";
 import { can, rightsIn } from "@/lib/roles";
 
 import { archiveLink, recordPayment, saveRazorpayQr, undoPayment } from "../actions";
@@ -34,6 +34,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
   const active = link.status === "active";
   const canRecord = can(rights, "data.manage");
   const qr = (holds: "upi" | "page", extra = "") => `${base}/qr?holds=${holds}${extra}`;
+  const tooMuch = upiAmountWarning(link.amount_minor);
   return (
     <>
       <PageHeader
@@ -50,6 +51,13 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
           <InlineAlert tone="warning" title="This link is archived">
             Its page no longer offers payment. A QR code already printed still opens the customer&apos;s UPI app, so
             payments that arrive can still be recorded here.
+          </InlineAlert>
+        </div>
+      ) : null}
+      {active && tooMuch ? (
+        <div className="mb-4">
+          <InlineAlert tone="warning" title="This amount may be too large for UPI">
+            {tooMuch} Make a link with a smaller amount, or ask for the money another way.
           </InlineAlert>
         </div>
       ) : null}
@@ -168,6 +176,14 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
                 <Input id="reference" name="reference" required maxLength={60} autoComplete="off" />
               </Field>
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="customer_email" label="Payer's email (optional)" hint="Ties the payment to the customer, so it shows on their contact page.">
+                <Input id="customer_email" name="customer_email" type="email" maxLength={254} autoComplete="off" />
+              </Field>
+              <Field id="customer_phone" label="Payer's phone (optional)" hint="An Indian number, or one starting with +.">
+                <Input id="customer_phone" name="customer_phone" type="tel" maxLength={40} autoComplete="off" />
+              </Field>
+            </div>
           </ActionForm>
         ) : (
           <p className="text-sm">Your Super Admin, admins and analysts can record payments.</p>
@@ -196,7 +212,11 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
                       variant="danger"
                       className="mt-2 flex flex-col gap-2"
                     >
-                      <Field id={`reason-${p.id}`} label="Why?" hint="It stays in the list, marked undone, and no longer counts.">
+                      <Field
+                        id={`reason-${p.id}`}
+                        label="Why?"
+                        hint="It no longer counts anywhere: not as a sale, not as a refund. It stays in the list, marked undone, until you record it again with the same reference number and the right amount and time."
+                      >
                         <Input id={`reason-${p.id}`} name="reason" required minLength={3} maxLength={200} />
                       </Field>
                     </ActionForm>

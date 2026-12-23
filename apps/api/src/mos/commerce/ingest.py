@@ -25,7 +25,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -40,7 +40,9 @@ from mos.commerce.models import (
     CustomerOrder,
     OrderRefund,
 )
+from mos.contacts import addresses
 from mos.contacts import service as contacts
+from mos.contacts.models import Contact
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
 from mos.core.money import exponent
@@ -81,6 +83,9 @@ class OrderIn:
     touchpoints: Sequence[TouchpointRaw] = ()
     # Kept with a new order only, like touchpoints (backlog H.2.2).
     referral_code: str | None = None
+    # In-process callers adding a refund to an order they made (an undone payment-link
+    # payment): the customer is the order's own, as first received. Never set from the API.
+    same_customer: bool = False
 
 
 @dataclass(frozen=True)
@@ -215,18 +220,106 @@ class _RefKey:
                 self._session, self._ctx, self._keyring, "customer_ref_key"
             )
 
-    async def ref(self, customer: customers.CustomerIn | None) -> str | None:
+    async def ref(
+        self,
+        customer: customers.CustomerIn | None,
+        brand_id: UUID,
+        *,
+        kept: str | None = None,
+    ) -> str | None:
+        """The reference to store: see ``resolve``. ``kept``: the reference of the item as
+        first received, used again when it is one of this customer's, so sending an item
+        again never reads as a change of customer."""
         if customer is None or not customer.given():
             return None
+        if self._key is None:
+            # prepare() runs first; identities() still raises for an unreadable address.
+            try:
+                customers.identities(customer)
+            except customers.CustomerError as exc:
+                raise ItemError("invalid_customer", str(exc)) from None
+            raise ItemError("invalid_customer", "the customer reference key is not open")
         try:
-            found = customers.identity(customer)
+            return await resolve(self._session, self._ctx, self._key, brand_id, customer, kept)
         except customers.CustomerError as exc:
             raise ItemError("invalid_customer", str(exc)) from None
-        if found is None:
-            return None
-        if self._key is None:  # pragma: no cover - prepare() runs first
-            raise ItemError("invalid_customer", "the customer reference key is not open")
-        return customers.reference(self._key, *found)
+
+
+async def _contact_refs(
+    session: AsyncSession,
+    ctx: OrgContext,
+    key: bytes,
+    brand_id: UUID,
+    found: Sequence[tuple[str, str]],
+) -> list[str]:
+    """The references of the brand's contacts with any of these email addresses or phone
+    numbers (each contact's email first, then phone)."""
+    hashes = [
+        addresses.address_hash(ctx.org_id, "email" if kind == "email" else "phone", value)
+        for kind, value in found
+        if kind in ("email", "phone")
+    ]
+    if not hashes:
+        return []
+    rows = await session.execute(
+        select(Contact.email, Contact.phone)
+        .where(
+            Contact.brand_id == brand_id,
+            or_(Contact.email_hash.in_(hashes), Contact.phone_hash.in_(hashes)),
+        )
+        .order_by(Contact.created_at, Contact.id)
+    )
+    out: list[str] = []
+    for email, phone in rows:
+        out.extend(customers.contact_references(key, email, phone))
+    return out
+
+
+async def resolve(
+    session: AsyncSession,
+    ctx: OrgContext,
+    key: bytes,
+    brand_id: UUID,
+    customer: customers.CustomerIn,
+    kept: str | None = None,
+) -> str | None:
+    """The one reference an item naming this customer stores, so one person is one
+    customer however each order names her (t5-1, t2-1):
+
+    1. every reference she can have: one per identifier given (id, email, phone) and those
+       of the brand's contact with that email address or phone number (so an order by
+       email and one by phone meet through her contact);
+    2. ``kept`` when it is one of them (the item sent again);
+    3. else one the brand's orders or checkouts already use, a contact's first (so the
+       order reaches her contact page), so earlier references stay as they are;
+    4. else a contact's reference, else the first identifier given (the rule before).
+    """
+    found = customers.identities(customer)
+    if not found:
+        return None
+    given = [customers.reference(key, kind, value) for kind, value in found]
+    of_contact = await _contact_refs(session, ctx, key, brand_id, found)
+    every = list(dict.fromkeys([*given, *of_contact]))
+    if kept is not None and kept in every:
+        return kept
+    used: set[str] = set()
+    for model in (CustomerOrder, Checkout):
+        used.update(
+            await session.scalars(
+                select(model.customer_ref)
+                .where(model.brand_id == brand_id, model.customer_ref.in_(every))
+                .distinct()
+            )
+        )
+    for pick in (
+        [r for r in every if r in used and r in of_contact],
+        [r for r in every if r in used],
+        [r for r in given if r in of_contact],
+        of_contact,
+    ):
+        if pick:
+            return pick[0]
+    return given[0]
 
 
 async def customer_reference(
@@ -234,14 +327,17 @@ async def customer_reference(
     ctx: OrgContext,
     keyring: secrets.Keyring,
     customer: customers.CustomerIn,
+    brand_id: UUID | None = None,
 ) -> str | None:
-    """The customer's reference, as an order naming them would get (for referral codes).
-    Raises ``customers.CustomerError`` for an address that cannot be read."""
+    """The customer's reference, as an order naming them would get (for referral codes and
+    loyalty). Raises ``customers.CustomerError`` for an address that cannot be read."""
     found = customers.identity(customer)
     if found is None:
         return None
     _, key = await secrets.ensure(session, ctx, keyring, "customer_ref_key")
-    return customers.reference(key, *found)
+    if brand_id is None:
+        return customers.reference(key, *found)
+    return await resolve(session, ctx, key, brand_id, customer)
 
 
 async def _order(
@@ -288,7 +384,15 @@ async def _order(
             )
         )
     referral_code = _referral_code(item.referral_code)
-    customer_ref = await refs.ref(item.customer)
+    key = dedup_key("order", brand_id, external_id)
+    kept = await session.scalar(
+        select(CustomerOrder.customer_ref).where(
+            CustomerOrder.organization_id == ctx.org_id, CustomerOrder.dedup_key == key
+        )
+    )
+    customer_ref = (
+        kept if item.same_customer else await refs.ref(item.customer, brand_id, kept=kept)
+    )
     content = _hash(
         {
             "ordered_at": ordered_at.astimezone(UTC).isoformat(),
@@ -298,7 +402,6 @@ async def _order(
             "customer": customer_ref,
         }
     )
-    key = dedup_key("order", brand_id, external_id)
     order_id = await session.scalar(
         insert(CustomerOrder)
         .values(
@@ -400,7 +503,13 @@ async def _conversion(
         raise ItemError("invalid_amount", "a value needs its currency, and a currency its value")
     value = None if item.value_minor is None else _amount(item.value_minor, "value_minor")
     currency = None if item.currency is None else _currency(item.currency)
-    customer_ref = await refs.ref(item.customer)
+    key = dedup_key("conversion", brand_id, external_id)
+    kept = await session.scalar(
+        select(Conversion.customer_ref).where(
+            Conversion.organization_id == ctx.org_id, Conversion.dedup_key == key
+        )
+    )
+    customer_ref = await refs.ref(item.customer, brand_id, kept=kept)
     content = _hash(
         {
             "name": name,
@@ -410,7 +519,6 @@ async def _conversion(
             "customer": customer_ref,
         }
     )
-    key = dedup_key("conversion", brand_id, external_id)
     made = await session.scalar(
         insert(Conversion)
         .values(
@@ -525,7 +633,7 @@ async def _checkout(
     url = item.resume_url
     if url is not None and (not url.startswith("https://") or len(url) > 2000):
         raise ItemError("invalid_resume_url", "a resume link is an https address of 2,000 or less")
-    customer_ref = await refs.ref(item.customer)
+    customer_ref = await refs.ref(item.customer, brand_id)
     contact_id = await _contact_of(session, ctx, brand_id, item.customer)
     made = await session.scalar(
         insert(Checkout)

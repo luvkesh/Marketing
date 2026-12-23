@@ -238,3 +238,64 @@ describe("a closed request's badge and heading", () => {
     expect(contentHeading("approved")).toBe("What was asked for");
   });
 });
+
+describe("approval cards in plain words", () => {
+  it("shows a broadcast's spend, category, language and audience in words, not JSON or codes", async () => {
+    const { contentEntries, isDemoRequest, platformName } = await import("@/lib/approvals");
+    const entries = new Map(
+      contentEntries({
+        template_name: "monsoon_sale",
+        category: "MARKETING",
+        language: "en",
+        audience_tags: [],
+        recipients: 1,
+        send_until: "2026-12-23T10:00:00+00:00",
+        spend: { currency: "INR", last_day: "2027-01-22", first_day: "2026-12-22", time_zone: "UTC", total_minor: 389 },
+        platform: "simulated_whatsapp",
+      }),
+    );
+    expect(entries.get("Spend")).toBe("At most ₹3.89 (22 Dec 2026 to 22 Jan 2027, days in UTC)");
+    expect(entries.get("Category")).toBe("Marketing");
+    expect(entries.get("Language")).toBe("English");
+    expect(entries.get("Audience tags")).toBe("Everyone who agreed to hear from you");
+    expect(entries.get("People it goes to")).toBe("1 person");
+    expect(entries.get("Sends until")).toBe("23 Dec 2026");
+    expect(entries.get("Platform")).toBe("WhatsApp (simulated)");
+    expect(platformName("simulated_google_business")).toBe("Google (your business listing) (simulated)");
+    expect(isDemoRequest({ payload: {}, target_ref: { platform: "simulated_whatsapp" } })).toBe(true);
+    expect(isDemoRequest({ payload: {}, target_ref: { platform: "whatsapp" } })).toBe(false);
+  });
+
+  it("warns on a broadcast when someone in it may have asked to stop (W2-2), and names UTC days (W2-11)", async () => {
+    const { contentEntries } = await import("@/lib/approvals");
+    const entries = new Map(contentEntries({ recipients: 3, held_for_stop: 1, send_until: "2026-12-23" }));
+    expect(entries.get("May have asked to stop")).toMatch(/^1 person of them: a message that may ask to stop waits/);
+    expect(entries.get("Sends until")).toBe("23 Dec 2026 (UTC)");
+    expect(new Map(contentEntries({ recipients: 3 })).has("May have asked to stop")).toBe(false);
+  });
+
+  it("shows a review reply's stars and flags in words, and tells its references apart", async () => {
+    const { contentEntries, referenceEntries } = await import("@/lib/approvals");
+    expect(contentEntries({ rating: 1, flags: ["complaint", "urgent", "needs_reply"], text: "Sorry" })).toEqual([
+      ["Rating", "1 of 5 stars"],
+      ["Flags", "Complaint, Needs a person, Waiting for a reply"],
+      ["Text", "Sorry"],
+    ]);
+    const labels = referenceEntries({ review_ref: "rv_c5f6" }, { review_id: "u1" }).map(([k]) => k);
+    expect(labels).toEqual(["Review on the platform", "Review reference"]);
+  });
+
+  it("links a reply or broadcast request to what it acts on, and names a withdrawal's reason", async () => {
+    const { commentLabel, requestLink } = await import("@/lib/approvals");
+    const reply = { action_type: "whatsapp.reply", payload: { reply_id: "r1" }, target_ref: { comment_id: "c1" } };
+    expect(requestLink("/b", reply)).toEqual({ href: "/b/community#comment-c1", label: "Open the message it answers" });
+    const review = { action_type: "community.review_reply", payload: {}, target_ref: { review_id: "v1" } };
+    expect(requestLink("/b", review)?.href).toBe("/b/reviews#review-v1");
+    const broadcast = { action_type: "whatsapp.broadcast", payload: { whatsapp_broadcast_id: "w1" }, target_ref: {} };
+    expect(requestLink("/b", broadcast)?.href).toBe("/b/whatsapp/broadcasts/w1");
+    expect(requestLink("/b", { action_type: "content.publish", payload: {}, target_ref: {} })).toBeNull();
+    const asker = { requester_type: "user", requester_ref: "u1" };
+    expect(commentLabel({ status: "rejected", decided_by: "u1", action_request: asker })).toBe("Why it was withdrawn");
+    expect(commentLabel({ status: "rejected", decided_by: "u2", action_request: asker })).toBe("Why it was rejected");
+  });
+});

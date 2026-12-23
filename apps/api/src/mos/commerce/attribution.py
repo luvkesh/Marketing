@@ -43,6 +43,7 @@ from mos.commerce.models import (
     AttributionSetting,
     CustomerOrder,
     OrderTouchpoint,
+    counted,
 )
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
@@ -251,6 +252,7 @@ async def report(
                 CustomerOrder.data_realm == realm,
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at < end,
+                counted(),
             )
         )
     ).all()
@@ -272,6 +274,7 @@ async def report(
                 CustomerOrder.data_realm == realm,
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at < end,
+                counted(),
             )
             .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
         )
@@ -372,6 +375,7 @@ async def by_campaign(
                     CustomerOrder.data_realm == realm,
                     CustomerOrder.ordered_at >= start,
                     CustomerOrder.ordered_at < end,
+                    counted(),
                 )
             )
         ).all()
@@ -394,6 +398,7 @@ async def by_campaign(
                 CustomerOrder.data_realm == realm,
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at < end,
+                counted(),
             )
             .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
         )

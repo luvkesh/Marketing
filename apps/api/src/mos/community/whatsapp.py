@@ -11,7 +11,10 @@ to marketing), so the inbox never stores the number itself (``author_ref``
 A message that only asks to stop (``STOP``, "unsubscribe", "बंद करो": ``parse.is_stop``)
 records an opt-out for WhatsApp marketing (method ``whatsapp_stop``), which suppresses the
 number for the whole organization, and is marked handled with a note; nobody needs to answer
-it. A message that only asks to start again (``START``, "शुरू करो": ``parse.is_start``) takes
+it. One that may ask to stop ("Cancel", "Please stop sending me these offers":
+``parse.maybe_stop``) goes to a person instead, with a note: a permanent opt-out is never
+recorded by guessing.
+A message that only asks to start again (``START``, "शुरू करो": ``parse.is_start``) takes
 back the customer's own stop (``contacts.rejoin``, method ``whatsapp_start``) and is marked
 handled the same way.
 
@@ -53,6 +56,13 @@ STARTED_NO_CONSENT = (
 STOPPED_NO_NUMBER = (
     "Asked to stop marketing messages. Meta shares no phone number for this customer, so "
     "there is no number to suppress; they are not one of the brand's contacts."
+)
+
+
+MAYBE_STOP_RULE = "whatsapp_opt_out_words@1"
+MAYBE_STOPPED = (
+    "This may ask to stop marketing messages. If it does, record the opt-out on their contact"
+    " page; if it is about a booking, answer it."
 )
 
 
@@ -102,11 +112,44 @@ async def ingest(
     result = await community.ingest(session, ctx, account, sync_run_id, drafts)
     for draft in drafts:
         comment_id = result.added.get(draft.platform_comment_id)
-        if comment_id is not None and parse.is_stop(draft.text):
+        if comment_id is None:
+            continue
+        if parse.is_stop(draft.text):
             await _stop(session, ctx, comment_id, draft)
         elif comment_id is not None and parse.is_start(draft.text):
             await _start(session, ctx, comment_id, draft)
+        elif (words := parse.maybe_stop(draft.text)) is not None:
+            await _maybe_stop(session, ctx, comment_id, words)
     return result
+
+
+async def _maybe_stop(session: AsyncSession, ctx: OrgContext, comment_id: UUID, words: str) -> None:
+    """A message that may ask to stop ("Cancel", "please stop sending these") goes to a
+    person, who records the opt-out if that is what was meant: no opt-out is recorded by
+    guessing, and the sales assistant leaves it alone (it only reads new messages)."""
+    comment = await session.get(CommunityComment, comment_id, with_for_update=True)
+    assert comment is not None  # noqa: S101 (just kept)
+    if comment.status != "new":
+        return
+    comment.status = "escalated"
+    comment.category = "escalate"
+    comment.categorized_by = "rule"
+    comment.escalated_because = f"{MAYBE_STOP_RULE}: a request to stop messages ({words})"[:300]
+    comment.note = MAYBE_STOPPED
+    await session.flush()
+    data = {"before": {"status": "new"}, "status": "escalated", "because": "whatsapp_maybe_stop"}
+    await audit.record(
+        session, ctx, "community.comment.decided", "community_comment", comment.id, data
+    )
+    await outbox.emit(
+        session,
+        ctx,
+        "community.comment.decided",
+        "community_comment",
+        comment.id,
+        data,
+        brand_id=comment.brand_id,
+    )
 
 
 async def _stop(
@@ -182,6 +225,30 @@ async def _handled(
         data,
         brand_id=comment.brand_id,
     )
+
+
+async def waiting_stops(
+    session: AsyncSession, brand_id: UUID, contact_ids: Sequence[UUID]
+) -> set[UUID]:
+    """Which of these contacts wrote the brand a message that may ask to stop
+    (``parse.maybe_stop``) that still waits for a person: broadcasts hold them out (W2-2)
+    until someone answers it, dismisses it or records the opt-out. Nothing is recorded on the
+    contact: once the message is decided the hold is gone."""
+    if not contact_ids:
+        return set()
+    refs = {f"{CONTACT}{i}": i for i in contact_ids}
+    found = await session.scalars(
+        select(CommunityComment.author_ref)
+        .where(
+            CommunityComment.brand_id == brand_id,
+            CommunityComment.channel == CHANNEL,
+            CommunityComment.status == "escalated",
+            CommunityComment.escalated_because.startswith(f"{MAYBE_STOP_RULE}:"),
+            CommunityComment.author_ref.in_(list(refs)),
+        )
+        .distinct()
+    )
+    return {refs[ref] for ref in found}
 
 
 def contact_ref(comment: CommunityComment) -> UUID | None:

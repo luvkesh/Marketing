@@ -66,6 +66,8 @@ export async function sendCampaign(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
+  // A slip must not email the whole list: the tick says the person means it (t5-8).
+  if (form.get("confirm") !== "on") return { error: "Tick the box to say you mean to email them." };
   const local = text(form, "send_local");
   const sendAt = local ? withOffset(local, timeZone) : null;
   if (local && !sendAt) return { error: "Pick a day and a time, or leave the time empty to send now." };

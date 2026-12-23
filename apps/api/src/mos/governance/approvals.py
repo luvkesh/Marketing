@@ -297,6 +297,22 @@ def is_own(request: ActionRequest, user_id: UUID | None) -> bool:
     )
 
 
+def closed_text(request: ActionRequest, row: Approval | None) -> str:
+    """Why an action that waited for an approval will not go ahead, in plain words: a
+    withdrawal by the person who asked is not called a rejection."""
+    status = effective_status(row) if row is not None else "missing"
+    if row is not None and status == "rejected":
+        if is_own(request, row.decided_by):
+            return "Withdrawn by the person who asked, so it was not sent."
+        note = f": {row.comment.strip()}" if row.comment and row.comment.strip() else ""
+        return f"Rejected in Approvals{note}. It was not sent."
+    if status == "expired":
+        return "The approval expired before anyone decided, so it was not sent."
+    if status == "void":
+        return "The approval no longer applies because what it would send changed. It was not sent."
+    return f"The approval was {status}, so it was not sent."
+
+
 def self_approved(row: Approval, request: ActionRequest) -> bool:
     """Approved by the person who asked for it, which only the one-person exception allows."""
     return row.status == "approved" and is_own(request, row.decided_by)
@@ -439,8 +455,26 @@ async def _close(
         # The asker turned their own request down: a withdrawal, not a review.
         data["withdrawn"] = True
     await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
+    # The relay also tells the workflow that waits on this request to read it now, so an
+    # approved reply or broadcast goes at once instead of at its next poll: the action type
+    # and the payload's record ids name that workflow (no content, no addresses).
+    event: dict[str, object] = dict(data)
+    asked = await session.get(ActionRequest, row.action_request_id)
+    if asked is not None:
+        event["action_type"] = asked.action_type
+        event["refs"] = {
+            k: v
+            for k, v in (asked.payload or {}).items()
+            if k.endswith("_id") and isinstance(v, str)
+        }
     await outbox.emit(
-        session, ctx, "governance.approval.decided", "approval", row.id, data, brand_id=row.brand_id
+        session,
+        ctx,
+        "governance.approval.decided",
+        "approval",
+        row.id,
+        event,
+        brand_id=row.brand_id,
     )
 
 

@@ -49,6 +49,7 @@ import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
 import { ChannelLogo, ChannelTile, PlainTile } from "@/components/channel-logo";
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
+import { LibraryRange } from "@/components/library-range";
 import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { HubSection, ProofSection } from "@/components/landing-story";
@@ -402,15 +403,7 @@ export default function CssLibrary() {
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
                   mos-range (a liquid glass slider: clear glass knob, green fill to the knob; set --at from 0 to 1)
                 </label>
-                <input
-                  id="lib-range"
-                  type="range"
-                  min={0}
-                  max={100}
-                  defaultValue={40}
-                  className="mos-range max-w-sm"
-                  style={{ ["--at" as string]: 0.4 }}
-                />
+                <LibraryRange id="lib-range" />
               </div>
               <Tabs defaultValue="one">
                 <TabsList>
@@ -1367,7 +1360,7 @@ export default function CssLibrary() {
           <div className="sg overflow-hidden rounded-[28px] pb-16">
             <ProofSection />
             <HubSection />
-            <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5 lg:grid-cols-2">
+            <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5">
               <StoryDemo which="setup" />
               <FeatureDemo art="plan" />
             </div>

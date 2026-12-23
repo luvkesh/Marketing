@@ -142,7 +142,7 @@ test("a two-step sign-in on the own screens counts for “Confirm it's you”: i
   await dialog.getByRole("button", { name: "Confirm my email" }).click();
   await dialog.getByLabel("Code from your authenticator app").fill("123456");
   await dialog.getByRole("button", { name: "Turn on two-step and sign in" }).click();
-  await page.waitForURL(`${OWN}/o`);
+  await page.waitForURL((url) => url.pathname === "/o");
   await page.getByLabel("Company name").fill("Own Steps Co");
   await page.getByLabel("First brand").fill("Main");
   await page.getByRole("button", { name: "Create business" }).click();

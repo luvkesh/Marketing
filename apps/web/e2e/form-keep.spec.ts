@@ -201,7 +201,7 @@ test("after an update, a long text comes back, in its closed section (t3-3, t3-8
 
 test("after an update, places picked in a picker come back (t3-7)", async ({ browser }) => {
   const page = await onboard(browser, `keep-pick-${Date.now()}@example.test`, "Keep Pick Co", "Main");
-  await openPage(page, "Languages and markets");
+  await openPage(page, "Languages & markets");
   const region = page.getByRole("region", { name: "Where you sell" });
   const add = region.getByRole("button", { name: "Add market" });
   await hydrated(add);

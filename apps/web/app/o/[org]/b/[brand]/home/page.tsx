@@ -13,6 +13,7 @@ import { RefreshWebsite } from "@/components/website-scan";
 import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
 import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
+import { requestExcerpt, waitingTile } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, guidedSetup, monthOf, type NextThing, nextThings, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts } from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
@@ -216,7 +217,9 @@ export default async function BrandHome({
       ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }))
       : null;
   const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
-  const pending = waitingCounts(waiting, claims, drafts);
+  // A request of one's own waits for someone else, unless one may approve it oneself (ADR-030).
+  const tile = waiting && me ? waitingTile(waiting, can(rightsIn(me, org), "approvals.decide"), me.id) : null;
+  const pending = waitingCounts(tile ? tile.shown : waiting, claims, drafts);
   const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
   const things =
     profileRead && guidelinesRead && objectives && weightsRead && documents && facts
@@ -307,8 +310,8 @@ export default async function BrandHome({
 
         <FadeIn className="grid gap-4 md:grid-cols-3">
           <Tile
-            region="Waiting for you"
-            label="Waiting for you"
+            region={tile?.label ?? "Waiting for you"}
+            label={tile?.label ?? "Waiting for you"}
             art="inbox"
             footer={
               pending.total > 0 && !pending.approvals && !pending.drafts ? (
@@ -334,11 +337,16 @@ export default async function BrandHome({
                 </p>
                 <p className="text-[13px] text-fg-muted">{pending.total === 1 ? "thing waits" : "things wait"} for a person</p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
-                  {(waiting ?? []).slice(0, 3).map((a) => (
-                    <li key={a.id} className="truncate">
-                      {actionName(a.action_request.action_type)}
-                    </li>
-                  ))}
+                  {(tile?.shown ?? waiting ?? []).slice(0, 3).map((a) => {
+                    // Its first words, so three "Publish content" requests can be told apart.
+                    const words = requestExcerpt(a.action_request.payload, 32);
+                    return (
+                      <li key={a.id} className="truncate">
+                        {actionName(a.action_request.action_type)}
+                        {words ? <span className="text-fg-muted">: “{words}”</span> : null}
+                      </li>
+                    );
+                  })}
                   {(drafts ?? []).slice(0, 3).map((d) => (
                     <li key={d.id} className="truncate">
                       <Link className="text-accent hover:underline" href={d.href}>
@@ -363,6 +371,11 @@ export default async function BrandHome({
                     </li>
                   ) : null}
                 </ul>
+                {tile && tile.others > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    And {tile.others} of yours {tile.others === 1 ? "waits" : "wait"} for someone else.
+                  </p>
+                ) : null}
               </>
             )}
           </Tile>

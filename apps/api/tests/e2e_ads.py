@@ -37,6 +37,7 @@ from mos.ads import budget_stops, campaigns, decisions, launch, spend_checks
 from mos.ads.models import AdCampaign, AdDecision
 from mos.connectors import registry
 from mos.connectors.sdk import ApprovedAction, SyncWindow
+from mos.connectors.simulated import shared as twin_state
 from mos.connectors.simulated.ads import TIME_ZONE, _SimulatedAds
 from mos.core.config import get_settings
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
@@ -86,8 +87,12 @@ async def _replay(org_id: UUID, campaign_id: UUID) -> tuple[AdCampaign, Integrat
         ]
     twin = registry.get(account.platform)
     assert isinstance(twin, _SimulatedAds)
-    for action in actions:
-        await twin.execute(integrations.account_for(account), action)
+    # With shared twin state (the default) the platform already holds what other processes
+    # ran; replaying it would make each campaign twice. Only a twin of this process alone
+    # needs the replay.
+    if not twin_state.enabled():
+        for action in actions:
+            await twin.execute(integrations.account_for(account), action)
     return c, account
 
 

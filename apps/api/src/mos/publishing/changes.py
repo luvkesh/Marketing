@@ -55,6 +55,9 @@ DEPARTMENT = "organic_social"
 ACTIONS = {"edit": "content.edit_published", "delete": "content.delete"}
 # Waits when the platform or our limiter says so, and between unknown outcomes.
 RATE_LIMIT_FLOOR = 30.0
+# What people read; the platform's own words go to the audit log with the event.
+REFUSED = "The platform refused it. Check the post on the platform, then ask again."
+NO_ANSWER = "The platform did not answer in time. We check the post before sending it again."
 
 
 @dataclass(frozen=True)
@@ -291,12 +294,17 @@ def _final(row: PublicationChange) -> ChangeAttempt:
 
 
 async def _set(
-    session: AsyncSession, ctx: OrgContext, row: PublicationChange, status: str, reason: str | None
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: PublicationChange,
+    status: str,
+    reason: str | None,
+    **data: object,
 ) -> None:
     row.status = status
     row.reason = reason[:1000] if reason else None
     await session.flush()
-    await _event(session, ctx, row, f"publishing.change.{status}")
+    await _event(session, ctx, row, f"publishing.change.{status}", **data)
 
 
 async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, Approval | None]:
@@ -506,12 +514,13 @@ async def attempt(
         if error.startswith("rate limited"):
             await session.flush()
             return ChangeAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
-        await _set(session, ctx, row, "failed", f"The platform refused it: {error}")
+        # The platform's own words go to the audit log; people read a plain sentence.
+        await _set(session, ctx, row, "failed", REFUSED, error=error)
         return _final(row)
     reason = (
         "Sent, but the platform's read does not show the change yet."
         if executed.status == "succeeded"
-        else f"Outcome unknown: {executed.error or 'no answer'}."
+        else NO_ANSWER
     )
     if row.attempts >= MAX_CHANGE_ATTEMPTS:
         await _set(
@@ -521,9 +530,10 @@ async def attempt(
             "failed",
             f"{reason} Stopped after {MAX_CHANGE_ATTEMPTS} attempts: check the post on the "
             "platform, then ask again if needed.",
+            error=executed.error,
         )
         return _final(row)
-    await _set(session, ctx, row, "unknown", reason)
+    await _set(session, ctx, row, "unknown", reason, error=executed.error)
     return ChangeAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
 
 

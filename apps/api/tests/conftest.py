@@ -5,6 +5,7 @@ Unit tests need nothing. Tests marked ``integration`` get a fresh database
 """
 
 import asyncio
+import os
 import socket
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass
@@ -32,6 +33,11 @@ from mos.core.storage import S3ObjectStore
 from mos.iam.models import AppUser
 from mos.tenancy.service import CreatedOrganization, create_organization
 from tests.doubles import ScriptedScanner, SwitchableEmbedder
+
+# Every twin runs in this one process, so twins keep their state in memory, where `sent()`,
+# `posts()` and `reset()` read it (mos.connectors.simulated.shared).
+os.environ.setdefault("MOS_SIMULATED_SHARED_STATE", "false")
+get_settings.cache_clear()
 
 
 @dataclass

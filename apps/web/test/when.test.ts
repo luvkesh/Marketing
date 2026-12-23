@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateOnly, dateTime, dateTimeIn, todayIn, zoneName } from "@/lib/when";
+import { dateOnly, dateTime, dateTimeIn, todayIn, zoneLabel, zoneName } from "@/lib/when";
 
 const MOMENT = "2026-12-19T20:30:00Z";
 
@@ -30,5 +30,19 @@ describe("zoneName (bug sweep)", () => {
     expect(zoneName("America/New_York")).toBe("New York time");
     expect(zoneName("UTC")).toBe("UTC");
     expect(dateTimeIn("2026-12-20T06:15:00Z", "Asia/Kolkata")).toMatch(/\(Kolkata time\)$/);
+  });
+});
+
+describe("zoneLabel", () => {
+  const winter = new Date("2026-12-22T10:00:00Z");
+  it("names a zone as people say it, never its raw id", () => {
+    expect(zoneLabel("Asia/Kolkata", winter)).toBe("India time (IST)");
+    expect(zoneLabel("Asia/Dubai", winter)).toBe("Gulf time (GST)");
+    expect(zoneLabel("America/New_York", winter)).toBe("Eastern time");
+    expect(zoneLabel("UTC", winter)).toBe("UTC");
+    expect(zoneLabel("", winter)).toBe("UTC");
+  });
+  it("falls back to the city for a zone Intl does not know", () => {
+    expect(zoneLabel("Mars/Olympus_Mons", winter)).toBe("Olympus Mons time");
   });
 });

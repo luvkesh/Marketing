@@ -210,6 +210,11 @@ export function syncSummary(
     if (!run.created) return "Already synced: the platform returned exactly the same comments as last time.";
     return `Synced: read ${plural(run.comments_new ?? 0, "new comment", "new comments")} into Community.`;
   }
+  if (resource === "message_templates") {
+    // Templates and Meta's review are kept on the WhatsApp page, not as numbers.
+    if (!run.created) return "Already synced: WhatsApp returned the same templates and reviews as last time.";
+    return "Synced: read the templates and Meta's review from WhatsApp.";
+  }
   if (!run.created) return "Already synced: the platform returned exactly the same numbers as last time.";
   // Messages (WhatsApp) and reviews are kept in the Inbox, not as numbers: say how many came in.
   const kept: string[] = [];
@@ -224,6 +229,95 @@ export function syncSummary(
   if (run.unchanged > 0) parts.push(`${plural(run.unchanged, "number was", "numbers were")} unchanged`);
   const text = parts.join("; ");
   return `Synced: ${text}.`;
+}
+
+/** What a platform's channel key means, for people ("organic_search" → "Google search"). */
+const CHANNEL_NAMES: Record<string, string> = {
+  simulated: "Practice social account",
+  organic_search: "Google search",
+  meta_ads: "Meta ads",
+  google_ads: "Google Ads",
+  google_business: "Google Business Profile",
+  google_play: "Google Play",
+  app_store: "App Store",
+  crm: "CRM",
+  whatsapp: "WhatsApp",
+  website: "Website",
+  email: "Email",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  linkedin: "LinkedIn",
+  x: "X",
+  youtube: "YouTube",
+  mastodon: "Mastodon",
+  bluesky: "Bluesky",
+  telegram: "Telegram",
+  viber: "Viber",
+  line: "LINE",
+  discord: "Discord",
+  reddit: "Reddit",
+};
+
+export function channelName(channel: string): string {
+  const named = CHANNEL_NAMES[channel];
+  if (named) return named;
+  const words = channel.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** What each kind of data a sync reads is called (connector `sync_resources`). */
+const RESOURCE_NAMES: Record<string, string> = {
+  daily_metrics: "Daily numbers",
+  daily_account: "Daily account numbers",
+  daily_search: "Daily search numbers",
+  daily_traffic: "Daily visits",
+  daily_page: "Daily page numbers",
+  page_search: "Search numbers by page",
+  page_traffic: "Visits by page",
+  search_queries: "Search terms",
+  search_query_pages: "Search terms by page",
+  trending_audio: "Trending audio",
+  field_vitals: "Page speed (Core Web Vitals)",
+  post_metrics: "Post numbers",
+  post_comments: "Comments",
+  reply_metrics: "Reply numbers",
+  reviews: "Reviews",
+  message_templates: "Templates and Meta's review",
+  messages: "Message statuses",
+  email_events: "Email deliveries and bounces",
+  campaign_spend: "Campaign spend",
+};
+
+export function resourceName(resource: string): string {
+  const named = RESOURCE_NAMES[resource];
+  if (named) return named;
+  const words = resource.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** One line on what a platform reads: its channel and, when it reads any, how many numbers. */
+export function readsLine(c: { channel: string; metrics: readonly string[] }): string {
+  const name = channelName(c.channel);
+  return c.metrics.length ? `${name} · ${plural(c.metrics.length, "kind of number", "kinds of numbers")}` : name;
+}
+
+/** What "Connect all" did: the accounts it connected and those that already were. */
+export function connectAllText(connected: readonly string[], already: readonly string[]): string {
+  const parts: string[] = [];
+  if (connected.length === 1) parts.push(`Connected ${connected[0]}.`);
+  else if (connected.length > 1) parts.push(`Connected ${connected.length} accounts: ${connected.join(", ")}.`);
+  if (already.length) parts.push(`${already.join(", ")} ${already.length === 1 ? "was" : "were"} already connected.`);
+  return parts.join(" ") || "Nothing to connect.";
+}
+
+/**
+ * What is wrong with a sync's dates, or null: a sync cannot end before it starts, and the
+ * platform has no numbers for days still to come (w1 #8). ISO dates compare as text.
+ */
+export function syncWindowError(start: string, end: string, today: string): string | null {
+  if (start && end && end < start) return "The end date is before the start date.";
+  if (start && start > today) return "The start date is still to come. Pick a day up to today.";
+  return null;
 }
 
 /** A label inside a sentence: "Your Bluesky handle" → "your Bluesky handle"; "API token" stays. */

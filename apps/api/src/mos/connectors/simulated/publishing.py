@@ -8,8 +8,8 @@ deletes, caps and prices) as read in its official docs on 2026-12-14.
 
 Like the real platforms, a twin takes no client idempotency key: every send makes a new
 post. That is what lets tests show that the engine, not the platform, prevents duplicates.
-Posts live in this process's memory (``sent`` and ``posts`` read them in tests); a restarted
-worker starts with an empty platform, which only matters for demo data.
+Posts live in the twin's state, shared by every process through Redis (``shared.py``;
+``sent`` and ``posts`` read them in tests).
 
 A post belongs to what was sent: the payload's ``publication_id`` when there is one (every
 attempt to publish a publication sends it), else the action's idempotency key.
@@ -61,6 +61,7 @@ from mos.connectors.sdk import (
     TransientError,
     Verification,
 )
+from mos.connectors.simulated.shared import shared_state
 from mos.core.text_length import length
 
 ACTIONS = ("content.publish", "content.edit_published", "content.delete", "community.reply")
@@ -237,6 +238,7 @@ class _Platform:
     sends: Counter[tuple[str, str]] = field(default_factory=Counter)
 
 
+@shared_state("_platform", edits=("reset", "backdate"))
 class SimulatedPublisher:
     """The twin of one platform's publishing API."""
 

@@ -87,7 +87,7 @@ test("website: a live change's page is read by the site's accounts and shown bef
   const traffic = compared.getByRole("table", { name: "Main analytics before and after" });
   const sessions = traffic.getByTestId("before-after-landing_sessions");
   await expect(sessions.getByTestId("before")).toHaveText("Read for 0 of 28 days.");
-  await expect(sessions.getByTestId("after")).toHaveText(/^The 28 days after it went live end on \d{4}-\d\d-\d\d\.$/);
+  await expect(sessions.getByTestId("after")).toHaveText(/^The 28 days after it went live end on \d{1,2} [A-Z][a-z]{2} \d{4}\.$/);
   await owner.goto(siteUrl);
   await expect(accounts.getByTestId("page-account").first()).toContainText("Reads 1 of 25 pages.");
 

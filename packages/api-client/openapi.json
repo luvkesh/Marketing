@@ -21597,17 +21597,40 @@
         "description": "One subject line's half of a campaign that tests two: counts, not rates. Opens are\nnot measured, so there is no winner.",
         "properties": {
           "bounced": {
-            "title": "Bounced",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None until the provider has reported on the campaign (missing is not zero).",
+            "title": "Bounced"
           },
           "complained": {
-            "description": "Marked as spam.",
-            "title": "Complained",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Marked as spam. None until the provider has reported on the campaign (missing is not zero).",
+            "title": "Complained"
           },
           "delivered": {
-            "title": "Delivered",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None until the provider has reported on the campaign (missing is not zero).",
+            "title": "Delivered"
           },
           "recipients": {
             "title": "Recipients",
@@ -25344,11 +25367,12 @@
             "type": "string"
           },
           "progress": {
-            "description": "draft: a reply draft waits for approval (threads). replying: a reply is on its way and not confirmed yet.",
+            "description": "draft: a reply draft that passed the checks waits for approval (threads). replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages).",
             "enum": [
               "none",
               "draft",
-              "replying"
+              "replying",
+              "failed"
             ],
             "title": "Progress",
             "type": "string"
@@ -25474,7 +25498,7 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "Waiting items by kind and by urgency, and in all, before any filter.",
+            "description": "Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency.",
             "title": "Counts",
             "type": "object"
           },
@@ -55228,6 +55252,12 @@
             "title": "Brand",
             "type": "string"
           },
+          "organization": {
+            "default": "",
+            "description": "The organization: unsubscribing stops email from all its brands.",
+            "title": "Organization",
+            "type": "string"
+          },
           "unsubscribed": {
             "title": "Unsubscribed",
             "type": "boolean"
@@ -69708,7 +69738,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}/decision": {
       "post": {
-        "description": "403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says\nwhether you may approve it yourself with ``self_approve``); 403\n``other_approver_exists`` when you tick ``self_approve`` but someone else can decide.",
+        "description": "Needs the request's permission (``approvals.decide``), except that the person who\nasked may always turn their own request down (withdraw it). 403\n``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says\nwhether you may approve it yourself with ``self_approve``); 403\n``other_approver_exists`` when you tick ``self_approve`` but someone else can decide.",
         "operationId": "decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post",
         "parameters": [
           {

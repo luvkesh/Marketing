@@ -225,10 +225,13 @@ async def test_the_unsubscribe_link_opts_the_person_out_once_and_later_batches_s
     local, _, domain = waiting.partition("@")
     assert r.json() == {
         "brand": r.json()["brand"],
+        "organization": r.json()["organization"],
         "address": f"{local[0]}***@{domain}",
         "unsubscribed": False,
     }
     assert r.json()["brand"]
+    # The suppression is the organization's, so the page names the organization too.
+    assert r.json()["organization"]
     pre = (await t.call("marketer", "GET", f"/email-campaigns/{first['id']}/preflight")).json()
     assert pre["audience"] == 3
 

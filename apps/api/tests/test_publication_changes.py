@@ -282,7 +282,7 @@ async def test_rules_pauses_and_lost_answers(
     # Lost before it arrived; the next attempt is a new request, so it needs a new approval.
     assert await send(t, test_db, s3_store, queued["id"]) == "unknown"
     (lost,) = await changes_of(t, pub["id"])
-    assert lost["reason"] == "Outcome unknown: simulated timeout before arrival."
+    assert lost["reason"] == changes.NO_ANSWER
     assert await send(t, test_db, s3_store, queued["id"]) == "awaiting_approval"
     await approve_newest(t, test_db)
     assert await send(t, test_db, s3_store, queued["id"]) == "done"

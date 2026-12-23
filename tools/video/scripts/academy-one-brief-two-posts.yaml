@@ -191,8 +191,9 @@ chapters:
             speak: { hi: "मेक अ चैनल वर्ज़न खोलिए, और इंस्टाग्राम के साथ आगे बढ़िए।" }
           - en: The editor starts from the approved words, and counts the platform's limits while you write.
             hi: एडिटर मंज़ूर किए गए शब्दों से शुरू होता है, और आपके लिखते-लिखते प्लेटफ़ॉर्म की सीमाएँ गिनता जाता है।
-          - en: Twenty-two hundred characters. Thirty hashtags. And beside them, the platform's own page those numbers came from, with the day it was checked.
-            hi: बाईस सौ अक्षर। तीस हैशटैग। और बग़ल में, प्लेटफ़ॉर्म का वह अपना पेज जहाँ से ये आँकड़े आए, और वह दिन जब उसे जाँचा गया।
+          - en: Twenty-two hundred characters. Thirty hashtags. And beside them, open Where these limits come from. There is the platform's own page.
+            hi: बाईस सौ अक्षर। तीस हैशटैग। और बग़ल में Where these limits come from खोलिए। वहाँ प्लेटफ़ॉर्म का अपना पेज है, जहाँ से ये सीमाएँ आईं।
+            speak: { hi: "बाईस सौ अक्षर। तीस हैशटैग। और बग़ल में व्हेयर दीज़ लिमिट्स कम फ़्रॉम खोलिए। वहाँ प्लेटफ़ॉर्म का अपना पेज है, जहाँ से ये सीमाएँ आईं।" }
         steps:
           - { do: click, target: { role: link, name: Make a channel version }, line: 0 }
           - { do: click, target: { role: button, name: Continue }, line: 0 }
@@ -202,6 +203,7 @@ chapters:
           - { do: zoom, target: { text: "/ 2200 characters" }, scale: 1.7, line: 2 }
           - { do: ring, target: { text: "/ 2200 characters" }, line: 2 }
           - { do: ring, target: { text: "/ 30 hashtags" }, line: 2 }
+          - { do: click, target: { role: button, name: Where these limits come from }, line: 2 }
           - { do: zoom, target: { role: link, name: "Instagram Platform: IG User Media" }, scale: 1.5, line: 2 }
           - { do: ring, target: { role: link, name: "Instagram Platform: IG User Media" }, line: 2 }
       - id: two-tellings

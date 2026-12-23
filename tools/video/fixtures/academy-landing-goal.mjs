@@ -35,7 +35,7 @@ export async function plan(page, base, topic, date, placement) {
   await form.getByLabel("Time").fill("10:00");
   await form.getByLabel("Channel and format").selectOption({ label: placement });
   await form.getByLabel("Goal it serves").selectOption({ label: GOAL });
-  await form.getByLabel("Number that shows if it worked").selectOption({ label: "Qualified leads" });
+  await form.getByLabel("Number that shows if it worked").selectOption({ label: "Good leads" });
   await form.getByRole("button", { name: "Add to calendar" }).click();
   await form.getByText(`"${topic}" planned.`).waitFor();
 }

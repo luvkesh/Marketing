@@ -103,7 +103,7 @@ export default async function Objectives({
             ) : active.length === 0 ? (
               <p className="text-sm text-fg-muted">Add a goal to set how much it matters.</p>
             ) : (
-              <>
+              <div className="flex flex-col gap-3">
               {unsaved.length > 0 ? (
                 <InlineAlert
                   tone="warning"
@@ -117,7 +117,7 @@ export default async function Objectives({
                 </InlineAlert>
               ) : null}
               {ended.length > 0 ? (
-                <p className="mb-2 text-[13px] text-fg-muted">
+                <p className="text-[13px] text-fg-muted">
                   {ended.length === 1
                     ? `“${ended[0]?.name}” has ended but still takes a share.`
                     : `${ended.length} goals have ended but still take a share.`}{" "}
@@ -130,7 +130,7 @@ export default async function Objectives({
                 action={saveWeights.bind(null, org, brand)}
                 noun="goal"
               />
-              </>
+              </div>
             )}
           </Card>
         </div>

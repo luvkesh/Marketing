@@ -5,7 +5,7 @@
  * one Priya is still writing (a draft), one she has sent for review (the owner may approve
  * it), and one the owner wrote and sent for review. Priya may not approve, so nobody else
  * can approve the owner's own brief: its page offers approval only behind the tick
- * "I wrote this myself and I'm the only approver". Everything goes through the app's own
+ * "I checked this and I'm the only approver". Everything goes through the app's own
  * screens (FORMAT.md, "Fixtures").
  */
 import { fixture as demoBusiness } from "./demo-business.mjs";

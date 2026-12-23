@@ -554,8 +554,10 @@
     position: static;
   }
 }
-/* A field brought into view (Tab, or the browser on focus) stops above the floating bar. */
-html:has(.mos-step-bar.mos-bar:not([data-flat])) {
+/* A field brought into view (Tab, or the browser on focus) stops above the floating bar. Not on
+   the public pages (sg-sky), whose demo of a step bar does not float: there it moved every
+   scroll into view, and the landing video's own scroll then hid half the film. */
+html:not(:has(.sg-sky)):has(.mos-step-bar.mos-bar:not([data-flat])) {
   scroll-padding-bottom: 6rem;
 }
 /* More solid than a plain bar: it floats over the step's fields while the page scrolls. */

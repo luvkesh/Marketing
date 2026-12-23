@@ -238,9 +238,9 @@ chapters:
         steps:
           - { do: ring, target: { label: "Topics" }, line: 0 }
           - { do: scroll, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, line: 1 }
-          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs')" }, scale: 1.5, line: 1 }
-          # The badge beside the numbers: a phone film shows it together with the creator's name.
-          - { do: ring, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=Demo data", nth: 1 }, line: 1 }
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, scale: 1.5, line: 1 }
+          # The badge and the topics on one card. This creator's badge is near the name, for the phone film.
+          - { do: ring, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids') >> text=Demo data", nth: 0 }, line: 1 }
           - { do: ring, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids') >> text=Posts about family trips, beaches." }, line: 1 }
           - { do: scroll, target: { css: "[data-testid=creator]:has-text('Jetset Explorer Official')" }, line: 2 }
           - { do: zoom, target: { css: "[data-testid=creator]:has-text('Jetset Explorer Official')" }, scale: 1.5, line: 2 }

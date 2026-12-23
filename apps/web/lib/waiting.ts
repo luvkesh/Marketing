@@ -15,7 +15,9 @@ export const WAITING_LIMIT = 100;
 type Publications = Parameters<typeof handPostsWaiting>[0];
 
 /**
- * What waits for this person on a brand, read the one way the top bar and Home both count it:
+ * What waits for this person on a brand, read from the lists Home shows. The top bar asks the
+ * API for the same count in one request (`readWaitingBadge`, mos/api/waiting.py, which counts
+ * by these same rules: keep the two in step):
  * requests they may decide (lib/approvals `decidableBy`), statements they may approve, Studio
  * drafts waiting for their review, strategies and month plans they may decide (the API's
  * `/waiting-decisions`), posts waiting for them to put up by hand, and website changes in
@@ -129,4 +131,26 @@ export function waitingBadge(w: Awaited<ReturnType<typeof readWaiting>>): number
   const { approvals, statements, drafts, changes } = w.counts;
   if (approvals === null && statements === null && drafts === null && changes === null) return null;
   return w.full ? WAITING_LIMIT + w.counts.total : w.counts.total;
+}
+
+/** The API's own count of what waits (`GET .../waiting-count`, mos.api.waiting). */
+export type WaitingCount = { decides: boolean; total: number; full: boolean };
+
+/** The top bar's number from the API's count, as `waitingBadge` gives it from the lists. */
+export function waitingBadgeOf(count: WaitingCount | null): number | null {
+  if (!count || !count.decides) return null;
+  return count.full ? WAITING_LIMIT + count.total : count.total;
+}
+
+/**
+ * The top bar's number in one request: the API counts what `readWaiting` reads from eight or
+ * more lists (with the same rights and brand limits), so fast clicking through brand pages
+ * stays inside the per-person request limit. A failure gives no number, not a zero.
+ */
+export async function readWaitingBadge(client: ApiClient, org: string, brand: string): Promise<number | null> {
+  const count = await client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-count", { params: { path: { org_id: org, brand_id: brand } } })
+    .then((r) => r.data ?? null)
+    .catch(() => null);
+  return waitingBadgeOf(count);
 }

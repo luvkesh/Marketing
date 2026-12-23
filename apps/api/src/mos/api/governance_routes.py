@@ -8,7 +8,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Path, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.api import waiting
 from mos.api.deps import (
     BrandScope,
     Maker,
@@ -968,90 +970,94 @@ async def waiting_decisions(s: BrandRead, maker: Maker) -> list[WaitingDecisionO
     approved now), strategy versions in review and month plans ready for approval. A strategy
     that a ready month plan approves is listed with the month plan only. Each says whether
     the caller may decide it: never their own work, except under ADR-030."""
-    ctx = s.ctx
-    perms = ctx.permissions
-    async with tenant_session(ctx, maker) as session:
-        briefs = list(
-            await session.scalars(
-                select(ContentBrief)
-                .where(ContentBrief.brand_id == s.brand_id, ContentBrief.status == "in_review")
-                .order_by(ContentBrief.created_at.desc())
-                .limit(_WAITING_EACH)
-            )
-        )
-        masters = list(
-            await session.scalars(
-                select(MasterContent)
-                .where(MasterContent.brand_id == s.brand_id, MasterContent.status == "in_qa")
-                .order_by(MasterContent.created_at.desc())
-                .limit(_WAITING_EACH)
-            )
-        )
-        adaptations = list(
-            await session.scalars(
-                select(ChannelAdaptation)
-                .where(
-                    ChannelAdaptation.brand_id == s.brand_id,
-                    ChannelAdaptation.status == "in_qa",
-                )
-                .order_by(ChannelAdaptation.created_at.desc())
-                .limit(_WAITING_EACH)
-            )
-        )
-        kits = list(
-            await session.scalars(
-                select(MonthKit)
-                .where(MonthKit.brand_id == s.brand_id, MonthKit.status == "ready")
-                .order_by(MonthKit.created_at.desc())
-                .limit(_WAITING_EACH)
-            )
-        )
-        in_review = list(
-            await session.scalars(
-                select(MarketingStrategy)
-                .where(
-                    MarketingStrategy.brand_id == s.brand_id,
-                    MarketingStrategy.status == "in_review",
-                )
-                .order_by(MarketingStrategy.created_at.desc())
-                .limit(_WAITING_EACH)
-            )
-        )
-        # Only what can be approved now: a version whose checks have not passed waits on its
-        # writer, not on the approver.
-        briefs = [b for b in briefs if await qa.passed(session, "content_brief", b.id)]
-        masters = [m for m in masters if await qa.passed(session, "master_content", m.id)]
-        adaptations = [
-            a for a in adaptations if await qa.passed(session, "channel_adaptation", a.id)
-        ]
-        headlines = {m.id: m.headline for m in masters}
-        missing = {a.master_content_id for a in adaptations} - set(headlines)
-        if missing:
-            rows = await session.execute(
-                select(MasterContent.id, MasterContent.headline).where(
-                    MasterContent.brand_id == s.brand_id, MasterContent.id.in_(missing)
-                )
-            )
-            headlines.update({i: h for i, h in rows.tuples()})
+    async with tenant_session(s.ctx, maker) as session:
+        return await _waiting_decisions(session, s.ctx, s.brand_id)
 
-        content_people: list[tuple[UUID | None, ...]] = [
-            (b.created_by_id, b.submitted_by_id) for b in briefs
-        ]
-        content_people += [(m.author_user_id, m.submitted_by_id) for m in masters]
-        content_people += [(a.author_user_id, a.submitted_by_id) for a in adaptations]
-        content_alone = (
-            own_work.APPROVE in perms
-            and any(_people_own(ctx, p) for p in content_people)
-            and await own_work.nobody_else(session, ctx, s.brand_id)
+
+async def _waiting_decisions(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID
+) -> list[WaitingDecisionOut]:
+    """``waiting_decisions`` in an open tenant session (also counted by ``waiting_count``)."""
+    perms = ctx.permissions
+    briefs = list(
+        await session.scalars(
+            select(ContentBrief)
+            .where(ContentBrief.brand_id == brand_id, ContentBrief.status == "in_review")
+            .order_by(ContentBrief.created_at.desc(), ContentBrief.id.desc())
+            .limit(_WAITING_EACH)
         )
-        kit_strategies = {k.strategy_id for k in kits if k.strategy_id is not None}
-        strategies_shown = [r for r in in_review if r.id not in kit_strategies]
-        strategy_alone = (
-            strategies.APPROVE in perms
-            and any(_people_own(ctx, (r.created_by_id,)) for r in strategies_shown)
-            and await strategies.nobody_else(session, ctx, s.brand_id)
+    )
+    masters = list(
+        await session.scalars(
+            select(MasterContent)
+            .where(MasterContent.brand_id == brand_id, MasterContent.status == "in_qa")
+            .order_by(MasterContent.created_at.desc(), MasterContent.id.desc())
+            .limit(_WAITING_EACH)
         )
-        kit_needs_strategy = set(kit_strategies & {r.id for r in in_review})
+    )
+    adaptations = list(
+        await session.scalars(
+            select(ChannelAdaptation)
+            .where(
+                ChannelAdaptation.brand_id == brand_id,
+                ChannelAdaptation.status == "in_qa",
+            )
+            .order_by(ChannelAdaptation.created_at.desc(), ChannelAdaptation.id.desc())
+            .limit(_WAITING_EACH)
+        )
+    )
+    kits = list(
+        await session.scalars(
+            select(MonthKit)
+            .where(MonthKit.brand_id == brand_id, MonthKit.status == "ready")
+            .order_by(MonthKit.created_at.desc())
+            .limit(_WAITING_EACH)
+        )
+    )
+    in_review = list(
+        await session.scalars(
+            select(MarketingStrategy)
+            .where(
+                MarketingStrategy.brand_id == brand_id,
+                MarketingStrategy.status == "in_review",
+            )
+            .order_by(MarketingStrategy.created_at.desc())
+            .limit(_WAITING_EACH)
+        )
+    )
+    # Only what can be approved now: a version whose checks have not passed waits on its
+    # writer, not on the approver.
+    briefs = [b for b in briefs if await qa.passed(session, "content_brief", b.id)]
+    masters = [m for m in masters if await qa.passed(session, "master_content", m.id)]
+    adaptations = [a for a in adaptations if await qa.passed(session, "channel_adaptation", a.id)]
+    headlines = {m.id: m.headline for m in masters}
+    missing = {a.master_content_id for a in adaptations} - set(headlines)
+    if missing:
+        rows = await session.execute(
+            select(MasterContent.id, MasterContent.headline).where(
+                MasterContent.brand_id == brand_id, MasterContent.id.in_(missing)
+            )
+        )
+        headlines.update({i: h for i, h in rows.tuples()})
+
+    content_people: list[tuple[UUID | None, ...]] = [
+        (b.created_by_id, b.submitted_by_id) for b in briefs
+    ]
+    content_people += [(m.author_user_id, m.submitted_by_id) for m in masters]
+    content_people += [(a.author_user_id, a.submitted_by_id) for a in adaptations]
+    content_alone = (
+        own_work.APPROVE in perms
+        and any(_people_own(ctx, p) for p in content_people)
+        and await own_work.nobody_else(session, ctx, brand_id)
+    )
+    kit_strategies = {k.strategy_id for k in kits if k.strategy_id is not None}
+    strategies_shown = [r for r in in_review if r.id not in kit_strategies]
+    strategy_alone = (
+        strategies.APPROVE in perms
+        and any(_people_own(ctx, (r.created_by_id,)) for r in strategies_shown)
+        and await strategies.nobody_else(session, ctx, brand_id)
+    )
+    kit_needs_strategy = set(kit_strategies & {r.id for r in in_review})
 
     out: list[WaitingDecisionOut] = []
 
@@ -1162,6 +1168,60 @@ async def waiting_decisions(s: BrandRead, maker: Maker) -> list[WaitingDecisionO
         )
     out.sort(key=lambda w: w.since, reverse=True)
     return out
+
+
+class WaitingCountOut(BaseModel):
+    """How much waits for the caller on a brand: the top bar's number, in one request."""
+
+    decides: bool = Field(
+        description="False when the caller may decide nothing here (no approvals.decide,"
+        " claims.approve or content.approve) and no strategy, month plan or post by hand waits"
+        " for them: the top bar shows no number. The counts are then 0."
+    )
+    approvals: int = Field(
+        description="Waiting requests the caller may decide: their permission, not their own"
+        " unless they may approve it themselves as the only approver (ADR-030). Counted among"
+        f" the newest {waiting.WAITING_LIMIT} waiting requests (see full)."
+    )
+    statements: int = Field(description="Statements sent for approval the caller may decide.")
+    drafts: int = Field(
+        description="Studio drafts whose checks passed, strategies and month plans the caller"
+        " may decide (as waiting-decisions says), and posts waiting to be put up by hand for"
+        " someone who may post them."
+    )
+    changes: int = Field(
+        description="Website changes in review whose checks passed and that the caller did not"
+        " write, for someone who may approve content."
+    )
+    total: int
+    full: bool = Field(
+        description=f"{waiting.WAITING_LIMIT} waiting requests or more were read: there may be"
+        " more than counted."
+    )
+
+
+@router.get("/brands/{brand_id}/waiting-count", response_model=WaitingCountOut)
+async def waiting_count(s: BrandRead, maker: Maker) -> WaitingCountOut:
+    """What waits for the caller on the brand, counted as Home counts its lists (approvals,
+    statements, Studio and planning decisions, posts by hand, website changes), with the same
+    rights and brand limits. Only counts, for the top bar: one request instead of one per list."""
+    async with tenant_session(s.ctx, maker) as session:
+        decisions = await _waiting_decisions(session, s.ctx, s.brand_id)
+        found = await waiting.count(
+            session,
+            s.ctx,
+            s.brand_id,
+            [waiting.Decision(d.kind, d.you_may_decide) for d in decisions],
+        )
+    return WaitingCountOut(
+        decides=found.decides,
+        approvals=found.approvals,
+        statements=found.statements,
+        drafts=found.drafts,
+        changes=found.changes,
+        total=found.total,
+        full=found.full,
+    )
 
 
 class ApproveTogetherIn(BaseModel):

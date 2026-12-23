@@ -23,7 +23,7 @@ import { soft } from "@/lib/soft-read";
 import { navCookies, preferences } from "@/lib/preferences-server";
 import { can, canOrgWide, rightsIn } from "@/lib/roles";
 import { roleLabel } from "@/lib/team";
-import { readWaiting, waitingBadge } from "@/lib/waiting";
+import { readWaitingBadge } from "@/lib/waiting";
 
 /**
  * Each page's own name in the browser tab ("Calendar · AutoGrow X"), in the person's
@@ -113,11 +113,10 @@ export default async function BrandShell({
   const status = { tone: state.tone, label: t(state.key, { n: state.n }) };
   const needs = planNeeds(plan?.missing_features ?? []);
   const rights = rightsIn(me, org);
-  // Only a count for the top bar, counted as Home counts it (lib/waiting.ts): what this person
-  // may decide. A failure shows no number rather than failing the page.
-  const waiting = await readWaiting(client, org, brand, me, rights)
-    .then(waitingBadge)
-    .catch(() => null);
+  // Only a count for the top bar, counted by the API as Home counts its lists (lib/waiting.ts):
+  // what this person may decide, in one request. A failure shows no number rather than
+  // failing the page.
+  const waiting = await readWaitingBadge(client, org, brand).catch(() => null);
   const localized = localizeNav(visibleNav(rights), NAV_GROUPS, locale);
   const menu = {
     groups: localized.groups,

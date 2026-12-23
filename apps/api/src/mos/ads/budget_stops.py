@@ -54,7 +54,7 @@ SLACK: Final = timedelta(days=1)
 
 
 def _money(minor: int, currency: str) -> str:
-    """An amount such as "₹56,820.08", as the web shows the same amount (lib/money.ts formatMinor)."""
+    """An amount such as "₹56,820.08", the way the web writes it (lib/money.ts formatMinor)."""
     return format_minor(minor, currency)
 
 

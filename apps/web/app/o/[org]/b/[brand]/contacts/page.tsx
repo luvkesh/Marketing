@@ -104,7 +104,7 @@ export default async function Contacts({
     <>
       <PageHeader
         title="Contacts"
-        description="People you may email or message. Only with their agreement, and a stop is for good."
+        description="People you may email or message. Only with their agreement, and a stop is kept until they ask to come back."
         actions={
           <>
             <Sheet>

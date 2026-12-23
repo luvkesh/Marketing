@@ -129,9 +129,9 @@ chapters:
           - en: Open How the score works. A sign-up is worth twenty points, a WhatsApp message fifteen. A fixed rule does the sum, not the AI.
             speak: { hi: "हाउ द स्कोर वर्क्स खोलिए। साइन-अप के बीस पॉइंट, व्हाट्सऐप मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, ए आई नहीं।" }
             hi: How the score works खोलिए। साइन-अप के बीस पॉइंट, WhatsApp मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, AI नहीं।
-          - en: Asha is on top, marked Hot. Open Why this score, and every point shows its reason.
-            speak: { en: "[Asha](/ˈɑʃə/) is on top, marked Hot. Open Why this score, and every point shows its reason.", hi: "सबसे ऊपर आशा हैं, हॉट के निशान के साथ। वाय दिस स्कोर खोलिए, हर पॉइंट की वजह सामने है।" }
-            hi: सबसे ऊपर आशा हैं, Hot के निशान के साथ। Why this score खोलिए, हर पॉइंट की वजह सामने है।
+          - en: Among these sample contacts, Asha is on top, marked Hot. Open Why this score, and every point shows its reason.
+            speak: { en: "Among these sample contacts, [Asha](/ˈɑʃə/) is on top, marked Hot. Open Why this score, and every point shows its reason.", hi: "इन सैंपल कॉन्टैक्ट्स में सबसे ऊपर आशा हैं, हॉट के निशान के साथ। वाय दिस स्कोर खोलिए, हर पॉइंट की वजह सामने है।" }
+            hi: इन सैंपल कॉन्टैक्ट्स में सबसे ऊपर आशा हैं, Hot के निशान के साथ। Why this score खोलिए, हर पॉइंट की वजह सामने है।
         steps:
           - { do: zoom, target: { text: "The people most likely to buy" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "The people most likely to buy" }, line: 0 }

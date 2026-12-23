@@ -67,7 +67,6 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
               {lead.name || lead.email || (lead.phone ? formatPhone(lead.phone) : null) || "Contact without a name"}
             </Link>
             <Badge tone={band.tone}>{band.label}</Badge>
-            {lead.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
             {reachNow ? (
               <Badge tone={reachNow.tone} data-testid="lead-reach">
                 {reachNow.label}

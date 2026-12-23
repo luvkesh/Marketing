@@ -162,8 +162,7 @@ export const NO_NUMBER_ADVICE =
 /** Why no reply may go to this customer at all (CommentOut.reply_blocked). */
 export function replyBlockedText(blocked: string | null | undefined): string | null {
   if (blocked === "suppressed") {
-    // W2-4: the app has no way to take a number off the list (an owner decision), so the hint promises none.
-    return "This number is on your do-not-contact list, so no reply can go to it from here. A number cannot be taken off the list in the app.";
+    return "This number is on your do-not-contact list, so no reply can go to it from here. If they sent STOP by mistake, take it off the list on Contacts, with a note of proof.";
   }
   if (blocked === "opted_out") return "This customer asked to stop WhatsApp messages, so no reply can go to them until they agree again.";
   return null;

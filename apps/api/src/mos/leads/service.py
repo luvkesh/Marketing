@@ -81,7 +81,7 @@ async def _facts(
         out.setdefault(contact_id, []).append(Fact(kind, at))
 
     # A sign-up recorded while the address was on the do-not-contact list changes nothing
-    # (a stop is for good), so it is not interest either (lead-score@3).
+    # (a stop stays until it is lifted), so it is not interest either (lead-score@3).
     blocked = exists().where(
         Suppression.organization_id == Contact.organization_id,
         Suppression.channel == ConsentEvent.channel,

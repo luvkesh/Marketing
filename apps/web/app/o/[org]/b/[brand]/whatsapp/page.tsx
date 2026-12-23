@@ -16,10 +16,10 @@ import {
   NAME_PATTERN,
   nameOf,
   sourceLine,
-  SUBMITTER_ROLES,
   templateAccounts,
   templateStatus,
 } from "@/lib/whatsapp";
+import { can, rightsIn } from "@/lib/roles";
 
 import { submitTemplate } from "./actions";
 
@@ -46,8 +46,8 @@ export default async function WhatsApp({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates", { params: { path, query: { limit: 200 } } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const submitter = SUBMITTER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const submitter = can(rights, "actions.execute");
   const shown = accounts.filter((a) => a.channel === "whatsapp" && a.status !== "revoked");
   const usable = templateAccounts(shown);
   const adaptations = submitter

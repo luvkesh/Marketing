@@ -29,7 +29,7 @@ test("hero posts: posts doing better than usual, why in plain words, a new post 
   await openPage(owner, "Results");
   await owner.getByRole("link", { name: "Posts doing better than usual" }).click();
   await expect(owner.getByRole("heading", { name: "Posts doing better than usual" })).toBeVisible();
-  await expect(owner.getByText("No posts checked yet")).toBeVisible();
+  await expect(owner.getByText("No posts to compare yet")).toBeVisible();
 
   const seeded = seedHeroPosts(owner, adaptationUrl);
   expect(seeded.posts).toBeGreaterThanOrEqual(21);

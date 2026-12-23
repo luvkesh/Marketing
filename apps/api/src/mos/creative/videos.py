@@ -497,4 +497,33 @@ async def _end(
         job.id,
         {"reason": job.error_kind, "detail": job.error_detail},
     )
+    await _archive_if_nothing_made(session, ctx, job)
     return status
+
+
+async def _archive_if_nothing_made(session: AsyncSession, ctx: OrgContext, job: VideoJob) -> None:
+    """A new video asset whose only job ended without a video (failed, refused, provider not
+    available, over budget) has nothing in it: it is archived, so the library shows no empty
+    card. The job's outcome stays in the list of videos. An asset with a file, or with
+    another video still being made, stays as it is, and so does the video maker's clips
+    asset, which its next try adds to."""
+    if job.asset_version_id is not None:
+        return
+    has_file = await session.scalar(
+        select(AssetVersion.id).where(
+            AssetVersion.asset_id == job.asset_id,
+            AssetVersion.status.in_(("stored", "awaiting_upload", "verifying")),
+        )
+    )
+    other_job = await session.scalar(
+        select(VideoJob.id).where(
+            VideoJob.asset_id == job.asset_id,
+            VideoJob.id != job.id,
+            VideoJob.status.in_(OPEN_STATUSES),
+        )
+    )
+    asset = await session.get(CreativeAsset, job.asset_id)
+    if asset is None or asset.status != "active" or "video-maker" in asset.tags:
+        return
+    if has_file is None and other_job is None:
+        await assets.set_status(session, ctx, job.brand_id, job.asset_id, "archived")

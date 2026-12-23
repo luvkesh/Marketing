@@ -16,6 +16,7 @@ import {
   isSignedOut,
   orgOfPath,
   primaryAccount,
+  samePerson,
   signInAgainPath,
   slotFor,
 } from "./accounts";
@@ -141,6 +142,22 @@ export async function writeSession(session: Session): Promise<Session> {
   return stored;
 }
 
+/**
+ * Stores a sign-in from "Add another account" and says where to go next, like Google's
+ * switcher: into the added account's first business, or to the list of businesses and
+ * accounts when it has none yet. When the provider signed in an account that is already
+ * here (its own session, or Google picking the same login), nothing is added and the list
+ * says so instead of returning as if it had worked. Throws AccountsFull like writeSession.
+ */
+export async function writeAddedSession(session: Session): Promise<string> {
+  const again = (await readAccounts()).some((a) => !a.signedOut && samePerson(a, session));
+  const businesses = session.orgs ? null : await memberships(session);
+  await writeSession({ ...session, ...(businesses ? { orgs: businesses.map(orgKey) } : {}) });
+  if (again) return "/o?notice=same_account";
+  const first = businesses?.[0];
+  return first ? `/o/${encodeURIComponent(first)}` : "/o?notice=account_added";
+}
+
 /** The stored part of an account (without its slot and signed-out flag). */
 function toSession(account: Account, changes: Partial<Session> = {}): Session {
   return {
@@ -186,6 +203,8 @@ export interface AccountBusiness {
   id: string;
   name: string;
   role: string;
+  /** The business's own role's name, when `role` is "custom". */
+  roleName?: string | null;
   suspended: boolean;
 }
 
@@ -221,6 +240,7 @@ export async function accountDirectory(): Promise<AccountEntry[]> {
             id: m.organization_id,
             name: m.organization_name,
             role: m.role,
+            roleName: m.role_name ?? null,
             suspended: m.organization_status === "suspended",
           })),
         };

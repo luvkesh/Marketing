@@ -53,7 +53,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={`${base}/calendar/plans`} className="text-accent hover:underline">
+        <Link href={`${base}/calendar/plans`} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-accent hover:underline">
           Back to monthly plans
         </Link>
       </p>

@@ -176,7 +176,9 @@ async def test_expired_withdrawn_and_replaced_invitations(
     first = await invite(client, org["id"], owner, email_of(invitee))
     second = await invite(client, org["id"], owner, email_of(invitee), "viewer")
     assert second.status_code == 201
-    # The newer invitation replaces the open one.
+    assert first.json()["replaced"] is False
+    # The newer invitation replaces the open one, and says so.
+    assert second.json()["replaced"] is True
     r = await accept(client, invitee, link(org["id"], first))
     assert (r.status_code, r.json()["code"]) == (409, "invitation_revoked")
     listed = (await client.get(base, headers=auth(owner))).json()

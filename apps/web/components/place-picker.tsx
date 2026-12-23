@@ -5,6 +5,7 @@ import { MapPin, Plus, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { countryName } from "@/lib/countries";
+import { RESTORE_EVENT } from "@/lib/form-resume";
 import { indiaRegions, MAX_CITY, parsePlace, placeCountries, placeLabel, placesProblem } from "@/lib/places";
 
 /**
@@ -42,6 +43,7 @@ export function PlacePicker({
   // A form that resets after saving (ActionForm's resetOnSuccess) starts this over too.
   const box = useRef<HTMLFieldSetElement>(null);
   const first = useRef(defaultValues);
+  const hidden = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const form = box.current?.form;
     if (!form) return;
@@ -51,7 +53,17 @@ export function PlacePicker({
       setProblem(null);
     };
     form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
+    // What was picked comes back after the page reloaded (ActionForm, lib/form-resume.ts).
+    const input = hidden.current;
+    const restore = (event: Event) => {
+      const value = (event as CustomEvent<string[]>).detail?.[0] ?? "";
+      setCodes([...new Set(value.split(",").map((c) => c.trim()).filter(Boolean))]);
+    };
+    input?.addEventListener(RESTORE_EVENT, restore);
+    return () => {
+      form.removeEventListener("reset", reset);
+      input?.removeEventListener(RESTORE_EVENT, restore);
+    };
   }, []);
 
   const add = () => {
@@ -72,7 +84,7 @@ export function PlacePicker({
       <legend id={`${id}-legend`} className="mb-1 text-[13px] font-medium text-fg">
         {legend}
       </legend>
-      <input type="hidden" name={name} value={codes.join(", ")} />
+      <input ref={hidden} type="hidden" name={name} value={codes.join(", ")} data-restores="1" />
       <ul className="mos-chips" aria-labelledby={`${id}-legend`}>
         {codes.map((c) => (
           <li key={c} className="mos-chip" data-on="">
@@ -91,13 +103,13 @@ export function PlacePicker({
         {codes.length === 0 ? <li className="text-[13px] text-fg-muted">No places yet.</li> : null}
       </ul>
       <div className="flex flex-wrap items-end gap-2">
-        <Select aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto">
+        <Select aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto max-w-full min-w-0">
           {kinds.includes("country") ? <option value="country">A country</option> : null}
           {kinds.includes("region") ? <option value="region">A state in India</option> : null}
           {kinds.includes("city") ? <option value="city">A city in India</option> : null}
         </Select>
         {kind === "country" ? (
-          <Select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} className="w-auto">
+          <Select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} className="w-auto max-w-full min-w-0">
             {countries.map(([c, n]) => (
               <option key={c} value={c}>
                 {n}
@@ -105,7 +117,7 @@ export function PlacePicker({
             ))}
           </Select>
         ) : (
-          <Select aria-label="State" value={region} onChange={(e) => setRegion(e.target.value)} className="w-auto">
+          <Select aria-label="State" value={region} onChange={(e) => setRegion(e.target.value)} className="w-auto max-w-full min-w-0">
             {regions.map(([c, n]) => (
               <option key={c} value={c}>
                 {n}

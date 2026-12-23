@@ -17,10 +17,6 @@ export type Delivery = Schemas["BroadcastDeliveryOut"];
 export type Counts = Schemas["BroadcastCountsOut"];
 type Template = Pick<Schemas["WhatsAppTemplateOut"], "adaptation_id" | "status" | "category">;
 
-/** Who may write one (`creative.write`), and who may send or cancel it (`actions.execute`). */
-export const WRITER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-export const SENDER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 const STATUS: Record<string, { label: string; tone: Tone }> = {
   draft: { label: "Draft", tone: "neutral" },
   queued: { label: "Queued", tone: "info" },

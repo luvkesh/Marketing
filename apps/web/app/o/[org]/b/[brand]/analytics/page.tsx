@@ -16,6 +16,8 @@ import { dateTime } from "@/lib/when";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
 import { GLOSSARY } from "@/lib/glossary";
 import { MONEY_PAGE_KPIS, categoryName, kpiName } from "@/lib/kpi-names";
+import { sourceName as sourceTitle } from "@/lib/integrations";
+import { MODELS, sourceLabel } from "@/lib/sales";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs, withDecimals } from "@/lib/metrics";
 import { plainReason } from "@/lib/comparisons";
 import { problemState } from "@/lib/form";
@@ -114,6 +116,10 @@ export default async function Analytics({
   const kpi = calc ? kpiByKey.get(calc.kpi_key) : undefined;
   const scope = calc ? Object.entries(calc.scope).filter(([, v]) => v !== null && v !== "") : [];
   const stale = staleWarning(explained ? staleSources(explained.sources) : []);
+  // The page's Real/Sample switch (ResultsOverview reads `sample=1`); the forms follow it.
+  const sampleRealm = query.sample === "1" ? "demo" : "live";
+  // The brand's channels, from its sources, so nobody types an internal key.
+  const channels = [...new Set(sources.map((s) => s.channel).filter((c): c is string => Boolean(c)))].sort();
 
   return (
     <>
@@ -150,7 +156,10 @@ export default async function Analytics({
                   <Inspector
                     explained={explained}
                     kpi={kpi}
-                    sourceName={(id) => sourceById.get(id)?.name ?? id}
+                    sourceName={(id) => {
+                      const found = sourceById.get(id);
+                      return found ? sourceTitle(found) : id;
+                    }}
                     when={(iso) => dateTime(iso, zone)}
                   />
                 </Drawer>
@@ -214,7 +223,7 @@ export default async function Analytics({
             <Field id="kpi" label="Number">
               <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={checkable} categories={categories} />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
               <Field id="period_start" label="From">
                 <Input id="period_start" name="period_start" type="date" defaultValue={calc?.period_start ?? window.start} required />
               </Field>
@@ -223,14 +232,14 @@ export default async function Analytics({
               </Field>
             </div>
             <Field id="realm" label="Data" hint="Demo numbers come from simulated accounts and are never added to real ones.">
-              <Select id="realm" name="realm" defaultValue={calc?.data_realm === "demo" ? "demo" : "live"}>
+              <Select id="realm" name="realm" defaultValue={calc ? (calc.data_realm === "demo" ? "demo" : "live") : sampleRealm}>
                 <option value="live">Live</option>
                 <option value="demo">Demo</option>
               </Select>
             </Field>
             <MoreFields label="Narrow it down">
-            <Field id="channel" label="Channel (optional)" hint="Count one channel only, such as social or email.">
-              <Input id="channel" name="channel" placeholder="for example social" pattern="[a-z0-9_.:\-]+" />
+            <Field id="channel" label="Channel" hint="Count one channel only.">
+              <ChannelOptions id="channel" name="channel" channels={channels} defaultValue="" />
             </Field>
             {sources.length > 1 ? (
               <Field id="data_source_id" label="Source" hint="Pick one when two accounts report the same number.">
@@ -238,13 +247,31 @@ export default async function Analytics({
                   <option value="">All sources</option>
                   {sources.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name}
+                      {sourceTitle(s)}
                       {s.data_realm === "demo" ? " (demo)" : ""}
                     </option>
                   ))}
                 </Select>
               </Field>
             ) : null}
+            </MoreFields>
+            <MoreFields label="How sales are credited">
+              <p className="text-[13px] text-fg-muted">
+                Only for numbers built on sales credited to ads, such as sales for each unit spent on ads. The same
+                choices as on the Money page.
+              </p>
+              <Field id="attribution_model" label="Credit each order to">
+                <Select id="attribution_model" name="attribution_model" defaultValue="last_touch">
+                  {MODELS.map((m) => (
+                    <option key={m.key} value={m.key}>
+                      {m.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="attribution_days" label="Count visits up to this many days before each order">
+                <Input id="attribution_days" name="attribution_days" type="number" min={1} max={90} defaultValue={30} />
+              </Field>
             </MoreFields>
           </ActionForm>
         </Card>
@@ -256,11 +283,37 @@ export default async function Analytics({
         trend={trend}
         series={series}
         window={window}
+        sampleRealm={sampleRealm}
+        channels={channels}
         kpis={checkable}
         categories={categories}
         sources={sources}
       />
     </>
+  );
+}
+
+/** The brand's channels by name, with "All channels" first (sent as no channel). */
+function ChannelOptions({
+  id,
+  name,
+  channels,
+  defaultValue,
+}: {
+  id: string;
+  name: string;
+  channels: string[];
+  defaultValue: string;
+}) {
+  return (
+    <Select id={id} name={name} defaultValue={defaultValue}>
+      <option value="">All channels</option>
+      {channels.map((c) => (
+        <option key={c} value={c}>
+          {sourceLabel(c)}
+        </option>
+      ))}
+    </Select>
   );
 }
 
@@ -311,6 +364,8 @@ function Trend({
   trend,
   series,
   window,
+  sampleRealm,
+  channels,
   kpis,
   categories,
   sources,
@@ -321,6 +376,8 @@ function Trend({
   trend: TrendQuery | null;
   series: TrendResult | null;
   window: { start: string; end: string };
+  sampleRealm: "live" | "demo";
+  channels: string[];
   kpis: Kpi[];
   categories: string[];
   sources: Source[];
@@ -369,18 +426,17 @@ function Trend({
           <Input id="trend_to" name="to" type="date" defaultValue={trend?.to ?? window.end} required />
         </Field>
         <Field id="trend_data" label="Trend data">
-          <Select id="trend_data" name="data" defaultValue={trend?.realm ?? "live"}>
+          <Select id="trend_data" name="data" defaultValue={trend?.realm ?? sampleRealm}>
             <option value="live">Live</option>
             <option value="demo">Demo</option>
           </Select>
         </Field>
         <Field id="trend_channel" label="Trend channel">
-          <Input
+          <ChannelOptions
             id="trend_channel"
             name="channel"
+            channels={trend?.channel && !channels.includes(trend.channel) ? [...channels, trend.channel] : channels}
             defaultValue={trend?.channel ?? ""}
-            placeholder="all channels"
-            pattern="[a-z0-9_.:\-]+"
           />
         </Field>
         <Button type="submit" variant="secondary">
@@ -636,7 +692,7 @@ function Inspector({
           {explained.sources.map((s) => (
             <li key={s.id} className="flex flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span>{s.name}</span>
+                <span>{sourceTitle(s)}</span>
                 <Badge>{s.kind}</Badge>
                 <Badge tone={FRESHNESS_TONE[freshnessOf(s.freshness)]}>{FRESHNESS_LABEL[freshnessOf(s.freshness)]}</Badge>
                 {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

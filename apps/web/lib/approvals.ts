@@ -3,7 +3,7 @@ import type { Tone } from "@mos/ui";
 
 import { channelName } from "./inbox";
 import { words } from "./names";
-import { can, ROLE_PERMISSIONS } from "./roles";
+import { whoCan } from "./roles";
 import { agentName } from "./workforce";
 
 export type Approval = components["schemas"]["ApprovalOut"];
@@ -26,24 +26,6 @@ export const STATUS_TONE: Record<ApprovalStatus, Tone> = {
   expired: "neutral",
   void: "neutral",
 };
-
-/** The permission that decides a request (mos.governance.approvals.REQUIRED_PERMISSION). */
-export const DECIDE_PERMISSION = "approvals.decide";
-
-/** A scheduled-task kind as the API lists it for this person and brand. */
-type KindAccess = { permission: string; can_manage: boolean };
-
-/**
- * Whether this person may approve or turn down requests on this brand. `/me` names only the
- * role, so for a custom role the answer comes from the API: the scheduled-task kinds say,
- * for this person and brand, whether they hold each kind's permission (the approval digest
- * needs `approvals.decide`). A built-in role is read from the matrix. The API checks again.
- */
-export function mayDecide(role: string, kinds: readonly KindAccess[]): boolean {
-  const told = kinds.filter((k) => k.permission === DECIDE_PERMISSION);
-  if (told.length > 0) return told.some((k) => k.can_manage);
-  return can(role, DECIDE_PERMISSION);
-}
 
 /** The status tab from the query string; anything unknown shows what is waiting. */
 export function statusFrom(value: string | string[] | undefined): ApprovalStatus {
@@ -172,23 +154,9 @@ export function reasonText(reason: { code: string; message: string }): string {
   }
 }
 
-const ROLE_PLURAL: Record<string, string> = {
-  owner: "owners",
-  admin: "admins",
-  marketer: "marketers",
-  approver: "approvers",
-  analyst: "analysts",
-  viewer: "viewers",
-};
-
-/** "approvals.decide" → "Owners, admins and approvers": the built-in roles that hold it. */
+/** "approvals.decide" → "Your Super Admin, admins and approvers": the built-in roles that hold it. */
 export function whoMayDecide(permission: string): string {
-  const roles = Object.entries(ROLE_PERMISSIONS)
-    .filter(([, rights]) => rights.has(permission))
-    .map(([role]) => ROLE_PLURAL[role] ?? role);
-  if (roles.length === 0) return "People whose role allows it";
-  const text = roles.length === 1 ? roles[0]! : `${roles.slice(0, -1).join(", ")} and ${roles.at(-1)!}`;
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return whoCan(permission);
 }
 
 /** A team member as the API lists them, for naming who asked. */

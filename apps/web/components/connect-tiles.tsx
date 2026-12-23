@@ -119,9 +119,11 @@ function TokenConnect({
           {again ? "Connect another" : "Connect"}
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        <div className="mos-dialog-body">
-          <div className="flex items-center gap-3">
+      {/* Padding here, not on an inner box, so it replaces (not adds to) any the dialog class has. */}
+      <DialogContent className="p-6 max-[400px]:p-5">
+        <div className="flex flex-col gap-4">
+          {/* Room on the right for the dialog's close button. */}
+          <div className="flex items-center gap-3 pr-8">
             <ChannelTile channel={platformLogo(platform)} size={40} />
             <DialogTitle className="text-lg font-semibold">Connect {name}</DialogTitle>
           </div>

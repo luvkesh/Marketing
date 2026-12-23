@@ -1,8 +1,5 @@
 import type { Tone } from "@mos/ui";
 
-/** Who may reply to or set aside a review: the people who answer customers. */
-export const REVIEW_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 /** Google Play accepts replies of at most 350 characters (its Reply to Reviews API). */
 export const PLAY_MAX_REPLY = 350;
 
@@ -59,6 +56,14 @@ export function reviewReplyStatus(status: string): { label: string; tone: Tone }
 export function stars(rating: number): string {
   const n = Math.max(0, Math.min(5, Math.round(rating)));
   return "★".repeat(n) + "☆".repeat(5 - n);
+}
+
+/** The longest reply the API keeps (``mos.reputation.models.MAX_REPLY``), for channels whose docs give no limit. */
+export const MAX_REPLY = 4000;
+
+/** The flags shown on a review: one set aside is no longer waiting for a reply. */
+export function shownFlags<F extends string>(flags: readonly F[], status: string): F[] {
+  return status === "dismissed" ? flags.filter((f) => f !== "needs_reply") : [...flags];
 }
 
 /** The longest reply the channel accepts, or undefined when its docs give none. */

@@ -14,6 +14,10 @@ export async function refreshHeroPosts(org: string, brand: string, _prev: FormSt
   });
   if (result.error) return problemState(result.error);
   revalidatePath(path);
+  // No post scored: say why, as the empty list under the button does.
+  if (result.data.length === 0) {
+    return { ok: "Checked. No posts could be compared yet: it needs at least 20 posts on a channel and format." };
+  }
   const found = result.data.filter((p) => p.candidate).length;
   return { ok: found === 1 ? "Checked. 1 post is doing much better than usual." : `Checked. ${found} posts are doing much better than usual.` };
 }

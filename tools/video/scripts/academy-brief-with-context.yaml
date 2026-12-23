@@ -117,9 +117,22 @@ chapters:
         say:
           - en: You need no special words for any of this. Google's guide says, write as if you are speaking to another person.
             hi: इसके लिए किसी ख़ास शब्द की ज़रूरत नहीं। गूगल की गाइड कहती है, ऐसे लिखिए जैसे किसी इंसान से बात कर रहे हों।
-          - en: AI already knows marketing in general. It knows nothing about your Goa trip until you say it.
-            hi: मार्केटिंग की आम बातें AI पहले से जानता है। आपकी गोवा ट्रिप के बारे में वह तब तक कुछ नहीं जानता, जब तक आप न बताएँ।
-            speak: { hi: "मार्केटिंग की आम बातें ए आई पहले से जानता है। आपकी गोवा ट्रिप के बारे में वह तब तक कुछ नहीं जानता, जब तक आप न बताएँ।" }
+      - id: what-ai-knows
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Why context matters", hi: "संदर्भ क्यों ज़रूरी है" }
+            lines:
+              - { text: { en: "AI knows marketing.", hi: "AI मार्केटिंग जानता है।" }, line: 0 }
+              - { text: { en: "Not your Goa trip.", hi: "आपकी गोवा ट्रिप नहीं।" }, accent: { en: your Goa trip, hi: आपकी गोवा ट्रिप }, line: 1 }
+              - { text: { en: "One honest sentence for each part.", hi: "हर हिस्से के लिए एक सच्चा वाक्य।" }, small: true, line: 2 }
+        say:
+          - en: AI already knows marketing in general.
+            hi: मार्केटिंग की आम बातें AI पहले से जानता है।
+            speak: { hi: "मार्केटिंग की आम बातें ए आई पहले से जानता है।" }
+          - en: It knows nothing about your Goa trip until you say it.
+            hi: आपकी गोवा ट्रिप के बारे में वह तब तक कुछ नहीं जानता, जब तक आप न बताएँ।
           - en: So no essay. One honest sentence for each part, and stop. Short, but complete.
             hi: तो निबंध नहीं। हर हिस्से के लिए एक सच्चा वाक्य, और बस। छोटा, पर पूरा।
 
@@ -272,13 +285,15 @@ chapters:
               - { icon: building, title: { en: "We are…", hi: "हम… हैं" }, note: { en: "and this just happened…", hi: "और अभी यह हुआ…" }, line: 0 }
               - { icon: target, title: { en: "We want…", hi: "हमें… चाहिए" }, note: { en: "by this date…", hi: "इस तारीख़ तक…" }, line: 0 }
               - { icon: shield-check, title: { en: "Do not…", hi: "… मत कीजिए" }, note: { en: "Use only…", hi: "सिर्फ़ … लीजिए" }, line: 1 }
-              - { icon: clipboard-list, title: { en: "Give me…", hi: "मुझे… दीजिए" }, note: { en: "with a source for each", hi: "हर एक के स्रोत के साथ" }, best: true, line: 1 }
+              - { icon: clipboard-list, title: { en: "Give me…", hi: "मुझे… दीजिए" }, note: { en: "with a source for each", hi: "हर एक के स्रोत के साथ" }, best: true, line: 2 }
         say:
           - en: Here is a brief you can reuse for anything. We are, and this just happened. We want this, by this date.
             hi: यह रहा एक ब्रीफ़ जो हर काम में चलेगा। हम यह हैं, और अभी यह हुआ। हमें यह चाहिए, इस तारीख़ तक।
-          - en: Do not do this, use only that. And give me this, with a source for each.
-            hi: यह मत कीजिए, सिर्फ़ वह लीजिए। और मुझे यह दीजिए, हर एक के स्रोत के साथ।
+          - en: Do not do this, use only that.
+            hi: यह मत कीजिए, सिर्फ़ वह लीजिए।
             say_as: { use: verb }
+          - en: And give me this, with a source for each.
+            hi: और मुझे यह दीजिए, हर एक के स्रोत के साथ।
           - en: You will know the brief worked when the first reply needs no follow-up question from you.
             hi: ब्रीफ़ ने काम किया या नहीं, यह तब पता चलेगा जब पहले ही जवाब के बाद आपको कुछ और पूछना न पड़े।
           - en: Save that brief. Next month, change the trip and the date, and it is ready to go again.

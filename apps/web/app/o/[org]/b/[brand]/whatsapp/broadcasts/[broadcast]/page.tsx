@@ -8,8 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { inZone } from "@/lib/publishing";
-import { CONTACT_ROLES } from "@/lib/contacts";
+import { dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import {
   broadcastDone,
@@ -20,11 +19,11 @@ import {
   IN_FLIGHT,
   metaError,
   outcomeOf,
-  SENDER_ROLES,
 } from "@/lib/whatsapp-broadcasts";
 
 import { cancelBroadcast, sendBroadcast } from "../../actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +49,7 @@ export default async function BroadcastPage({
   const { org, brand, broadcast } = await params;
   const doneParam = (await searchParams).done;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string | null | undefined) => (iso ? inZone(iso, zone) : "");
+  const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/whatsapp/broadcasts/${broadcast}`;
   const client = await api(here);
@@ -61,9 +60,9 @@ export default async function BroadcastPage({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}", { params: { path } })
       .then((r) => data(r, here)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const people = CONTACT_ROLES.includes(role);
-  const sender = SENDER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const people = can(rights, "contacts.read");
+  const sender = can(rights, "actions.execute");
   const [preflight, recipients] = people
     ? await Promise.all([
         row.status === "draft"

@@ -183,7 +183,7 @@ export default async function Workforce({
 
       {unstaffed.length ? (
         <div>
-          <h2 className="mb-3 text-[15px] font-semibold">Still done by people</h2>
+          <h2 className="mb-3 text-[15px] font-semibold">No AI helper of its own</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {unstaffed.map((d) => (
               <section key={d.key} role="region" aria-label={departmentName(d.key)} className="tile tile-quiet">
@@ -191,7 +191,11 @@ export default async function Workforce({
                   <Art name="users" size={40} />
                 </span>
                 <h3 className="mt-3 font-medium">{team(d.key, d.code)}</h3>
-                <p className="mt-1 text-[13px] text-fg-muted">No AI helpers here yet. People do this work for now.</p>
+                <p className="mt-1 text-[13px] text-fg-muted">
+                  {d.key === "governance"
+                    ? "No AI helpers here: these controls are always yours."
+                    : "No AI helpers here yet. People do this work, or helpers in other departments prepare it, and it follows your AI permissions and pauses."}
+                </p>
               </section>
             ))}
           </div>

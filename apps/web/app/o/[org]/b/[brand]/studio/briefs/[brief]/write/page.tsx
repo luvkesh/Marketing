@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { writeMaster } from "../../../actions";
 
@@ -34,7 +34,7 @@ export default async function WriteMasterPage({
       )
     : null;
   // Writing needs creative.write: viewers and approvers read the brief instead.
-  const canWrite = can(roleIn(data(await client.GET("/api/v1/me")), org), "creative.write");
+  const canWrite = can(rightsIn(data(await client.GET("/api/v1/me")), org), "creative.write");
   const used = new Set(start ? start.claim_ids : brief.claim_ids);
   // A claim's required disclosure must appear in the content wherever the claim is used.
   const disclosures = new Map(
@@ -56,7 +56,7 @@ export default async function WriteMasterPage({
       </p>
       {!canWrite ? (
         <InlineAlert title="Your role reads content here">
-          Owners, admins and marketers write the main version.{" "}
+          Your Super Admin, admins and marketers write the main version.{" "}
           <Link className="text-accent hover:underline" href={`${base}/briefs/${brief.id}`}>
             Back to the brief
           </Link>

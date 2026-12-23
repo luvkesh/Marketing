@@ -9,7 +9,6 @@ import {
   closedLabel,
   closedText,
   contentEntries,
-  mayDecide,
   OUTCOME_LABEL,
   outcomeLink,
   outcomeText,
@@ -28,6 +27,7 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { formatMinor } from "@/lib/money";
 import { actionName } from "@/lib/names";
 import { dateTime } from "@/lib/when";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideApproval } from "../actions";
 
@@ -45,7 +45,7 @@ export default async function ApprovalRequest({
   const list = `/o/${org}/b/${brand}/approvals`;
   const here = `${list}/${approval}`;
   const client = await api(here);
-  const [timeZone, me, a, members, kinds] = await Promise.all([
+  const [timeZone, me, a, members] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client
@@ -58,16 +58,10 @@ export default async function ApprovalRequest({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
-    // Whether this person holds `approvals.decide` here, also for a custom role.
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", {
-        params: { path: { org_id: org, brand_id: brand } },
-      })
-      .then((r) => data(r, here)),
   ]);
   const when = (iso: string) => dateTime(iso, timeZone);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = mayDecide(role, kinds);
+  const rights = rightsIn(me, org);
+  const canDecide = can(rights, "approvals.decide");
   const request = a.action_request;
   const label = actionName(request.action_type);
   const byPerson = request.requester_type !== "agent";
@@ -168,7 +162,7 @@ export default async function ApprovalRequest({
               <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
             </div>
           ) : !canDecide ? (
-            <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and approvers decide these.</p>
           ) : (
             <div className="flex flex-col gap-4">
               <ActionForm

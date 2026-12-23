@@ -49,13 +49,11 @@ test("pauses: a pause stops agents at once and lifting it needs a second factor"
 
   // Lifting it lets agents act again: confirm with a second factor first.
   const whole = active.getByRole("listitem", { name: "Whole organization" });
+  // The button goes straight on to the second factor, and lifts the pause on the way back.
   await whole.getByRole("button", { name: "Lift this pause" }).click();
-  await expect(whole.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
-  await whole.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/pauses(\?|$)/);
-  await active.getByRole("listitem", { name: "Whole organization" }).getByRole("button", { name: "Lift this pause" }).click();
   await expect(page.getByText("Pause lifted. The AI can act there again, within its permissions.")).toBeVisible();
   await expect(active.getByRole("listitem", { name: "Whole organization" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pause status: Partly paused: 1 pause" })).toBeVisible();

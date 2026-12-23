@@ -9,6 +9,7 @@ import { orgOfPath } from "@/lib/accounts";
 import { safeReturnTo } from "@/lib/session";
 
 import { devAdminSignIn, devSignIn } from "./actions";
+import { DevSignInForm } from "./dev-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -59,9 +60,10 @@ export default async function DevSignIn({
               ? "This change needs a recent sign-in with a second factor. Locally, any six digits stand in for the code from an authenticator app."
               : "Signs a short-lived token with the local development secret. Staging and production use the configured identity provider."}
         </p>
-        <form action={admin ? devAdminSignIn : devSignIn} className="flex flex-col gap-4">
+        <DevSignInForm action={admin ? devAdminSignIn : devSignIn}>
           {admin ? null : <input type="hidden" name="returnTo" value={returnPath} />}
           {stepUp && !admin ? <input type="hidden" name="step_up" value="1" /> : null}
+          {add === "1" && !admin ? <input type="hidden" name="add" value="1" /> : null}
           <Field id="email" label="Email" error={error === "email" ? "Enter a valid email address" : undefined}>
             <Input id="email" name="email" type="email" required autoComplete="email" defaultValue={email} />
           </Field>
@@ -71,7 +73,7 @@ export default async function DevSignIn({
             </Field>
           ) : null}
           <Button type="submit" size="lg" className="w-full">{stepUp && !admin ? "Confirm" : "Sign in"}</Button>
-        </form>
+        </DevSignInForm>
       </div>
     </WelcomeFrame>
   );

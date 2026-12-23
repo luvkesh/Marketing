@@ -99,6 +99,29 @@ export function generalLevel(
 }
 
 /**
+ * The level for a brand's posts, replies, messages, ads and money in general. For these the
+ * API takes the lowest matching level, not the most specific (AUTONOMY_POLICY.md §2), so a
+ * lower All brands level holds even where the brand has its own higher one.
+ */
+export function sensitiveLevel(
+  settings: readonly (Scope & { level: number })[],
+  brandId: string,
+  fallback: number,
+): { level: number; from: "brand" | "organization" | "default" } {
+  const broad = settings.filter(
+    (s) => s.department === null && s.channel === null && s.action_type === null && (s.brand_id === null || s.brand_id === brandId),
+  );
+  if (!broad.length) return { level: fallback, from: "default" };
+  const lowest = broad.reduce((a, b) => (b.level < a.level || (b.level === a.level && b.brand_id === null) ? b : a));
+  return { level: lowest.level, from: lowest.brand_id === null ? "organization" : "brand" };
+}
+
+/** Preview groups where what the AI may do changes; a higher level that behaves the same is left out. */
+export function changingGroups<G extends { before: Behaviour; after: Behaviour }>(groups: readonly G[]): G[] {
+  return groups.filter((g) => g.before !== g.after);
+}
+
+/**
  * A preview's changes put together: one group per place and before/after, each with the
  * actions it covers, so a change that moves nine actions the same way reads as one line.
  */

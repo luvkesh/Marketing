@@ -6,6 +6,8 @@ import {
   heldMessage,
   layers,
   personStepOpen,
+  RUN_EMPTY_TITLE,
+  RUN_STATUSES,
   runLabel,
   runStatusFrom,
   type RunTask,
@@ -121,5 +123,16 @@ describe("startedBy", () => {
     expect(startedBy({ trigger_type: "manual", created_by: "agent:planner" })).toBe("An AI teammate");
     expect(startedBy({ trigger_type: "schedule", created_by: "system:None" })).toBe("A schedule");
     expect(startedBy({ trigger_type: "event", created_by: "user:x" })).toBe("Something that happened");
+  });
+});
+
+describe("empty run lists", () => {
+  it("say plainly that nothing is there under each filter", () => {
+    expect(RUN_STATUSES.map((s) => RUN_EMPTY_TITLE[s])).toEqual([
+      "Nothing running yet",
+      "Nothing running right now",
+      "Nothing paused or blocked",
+      "Nothing finished yet",
+    ]);
   });
 });

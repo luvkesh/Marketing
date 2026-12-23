@@ -4,6 +4,7 @@ import { createApiClient, isProblem, type ApiClient, type Problem } from "@mos/a
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
+import { apiGuard } from "./api-guard";
 import { addressNotValid } from "./api-problems";
 import { requireSession } from "./auth";
 import { config } from "./config";
@@ -37,7 +38,10 @@ export async function api(returnTo: string): Promise<ApiClient> {
     const country = await countryOf(org, config().apiUrl, session.accessToken);
     if (country) setCountryForNumbers(country);
   }
-  return createApiClient(config().apiUrl, session.accessToken);
+  // A broken, garbled or hanging answer becomes a Problem the page can explain (lib/api-guard.ts).
+  const client = createApiClient(config().apiUrl, session.accessToken);
+  client.use(apiGuard());
+  return client;
 }
 
 /** Where members land when the platform operator has suspended their organization. */

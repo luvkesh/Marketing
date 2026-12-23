@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import { problemState } from "@/lib/form";
 import { visibleNav } from "@/lib/nav";
 import {
@@ -67,19 +68,19 @@ describe("site changes", () => {
   it("offers each step to the roles that may take it, never review to the writer", () => {
     const me = "u1";
     const draft = { status: "draft" as const, kind: "update" as const, created_by: me };
-    expect(changeActions(draft, "marketer", me).submit).toBe(true);
-    expect(changeActions(draft, "approver", "u2").submit).toBe(false);
+    expect(changeActions(draft, ROLE_PERMISSIONS.marketer!, me).submit).toBe(true);
+    expect(changeActions(draft, ROLE_PERMISSIONS.approver!, "u2").submit).toBe(false);
     const review = { ...draft, status: "in_review" as const };
-    expect(changeActions(review, "owner", me).decide).toBe(false);
-    expect(changeActions(review, "approver", "u2").decide).toBe(true);
-    expect(changeActions(review, "marketer", "u2").decide).toBe(false);
+    expect(changeActions(review, ROLE_PERMISSIONS.owner!, me).decide).toBe(false);
+    expect(changeActions(review, ROLE_PERMISSIONS.approver!, "u2").decide).toBe(true);
+    expect(changeActions(review, ROLE_PERMISSIONS.marketer!, "u2").decide).toBe(false);
     const approved = { ...draft, status: "approved" as const };
-    expect(changeActions(approved, "marketer", me).publish).toBe(true);
-    expect(changeActions(approved, "approver", "u2").publish).toBe(false);
+    expect(changeActions(approved, ROLE_PERMISSIONS.marketer!, me).publish).toBe(true);
+    expect(changeActions(approved, ROLE_PERMISSIONS.approver!, "u2").publish).toBe(false);
     const published = { ...draft, status: "published" as const };
-    expect(changeActions(published, "marketer", me).rollBack).toBe(true);
-    expect(changeActions(published, "viewer", "u2").rollBack).toBe(false);
-    expect(changeActions({ ...published, kind: "rollback" as const }, "owner", me).rollBack).toBe(false);
+    expect(changeActions(published, ROLE_PERMISSIONS.marketer!, me).rollBack).toBe(true);
+    expect(changeActions(published, ROLE_PERMISSIONS.viewer!, "u2").rollBack).toBe(false);
+    expect(changeActions({ ...published, kind: "rollback" as const }, ROLE_PERMISSIONS.owner!, me).rollBack).toBe(false);
   });
 
   it("names every status and says where a change stands", () => {
@@ -126,7 +127,7 @@ describe("site changes", () => {
 
   it("lists the Website page for every member", () => {
     for (const role of ["owner", "marketer", "viewer"]) {
-      expect(visibleNav(role).map((n) => n.segment)).toContain("website");
+      expect(visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment)).toContain("website");
     }
   });
 });

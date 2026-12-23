@@ -22,6 +22,7 @@ from mos.governance.models import ActionExecution, ActionRequest
 from mos.integrations.service import TokenConfig
 from mos.outbox.models import OutboxEvent
 from mos.publishing import engine
+from mos.publishing.models import MAX_ATTEMPTS
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_calendar import Team, team
@@ -218,6 +219,36 @@ async def test_holds_and_failures_say_why(
         30.0,
     )
     assert await executions(test_db, t, pub) == ["1:failed"]
+    # Bug t4-4: the post says why it is late, each wait is counted, and a platform that
+    # keeps refusing ends in a hold that says so (it waited silently forever).
+    assert (await get(t, pub))["reason"].startswith(f"{ref} asked us to wait; trying again at ")
+    for _ in range(MAX_ATTEMPTS - 2):
+        again = await attempt(t, test_db, s3_store, pub)
+        assert (again.status, again.final) == ("scheduled", False)
+    last = await attempt(t, test_db, s3_store, pub)
+    assert (last.status, last.final) == ("held", True)
+    reason = (await get(t, pub))["reason"]
+    assert reason.startswith(f"{ref} kept asking us to wait, so it was not posted: we tried ")
+    assert reason.endswith("Schedule it again when you are ready.")
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        waits = list(
+            await s.scalars(
+                select(AuditEvent.data)
+                .where(
+                    AuditEvent.entity_id == UUID(pub["id"]),
+                    AuditEvent.action == engine.RATE_LIMITED_EVENT,
+                )
+                .order_by(AuditEvent.seq)
+            )
+        )
+    assert [w["waits"] for w in waits] == list(range(1, MAX_ATTEMPTS))
+    # Waiting that long since the platform first asked: held too.
+    ref = f"ig-{uuid4().hex[:8]}:rate_limited"
+    pub = await scheduled(t, test_db, ref)
+    assert (await attempt(t, test_db, s3_store, pub)).status == "scheduled"
+    late = await attempt(t, test_db, s3_store, pub, now=LATER + engine.RATE_LIMIT_PATIENCE)
+    assert (late.status, late.final) == ("held", True)
 
     # A pause after scheduling stops it at its time.
     a = await approved_adaptation(t, test_db)

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 /** Allow-listed for the admin API in playwright.config.ts (MOS_PLATFORM_ADMIN_SUBJECTS). */
 const OPERATOR = "operator@platform.test";
@@ -26,12 +26,12 @@ test("platform admin: only operators get in, and a suspended organization is clo
 
   // Being signed in to the product is no way in, and neither is an admin sign-in by a member.
   await adminSignIn(owner, ownerEmail);
-  await expect(owner.getByText("This account is not a platform admin.")).toBeVisible();
+  await expect(owner.getByText("This area is for the AutoGrow X team only.")).toBeVisible();
   await owner.getByRole("button", { name: "Sign out of admin" }).click();
   await owner.goto(home);
   await expect(owner).toHaveURL(home);
 
-  const admin = await (await browser.newContext()).newPage();
+  const admin = await freshPage(browser);
   await adminSignIn(admin, OPERATOR);
   await admin.getByLabel("Name or ID").fill(name);
   await admin.getByRole("button", { name: "Search" }).click();
@@ -76,4 +76,27 @@ test("platform admin: only operators get in, and a suspended organization is clo
   for (const action of ["Organization suspended", "Organization resumed"]) {
     await expect(owner.getByText(action, { exact: true })).toBeVisible();
   }
+});
+
+test("platform admin: every video is listed with its files, and a member of a business cannot see them", async ({
+  browser,
+}) => {
+  const admin = await freshPage(browser);
+  await adminSignIn(admin, OPERATOR);
+  await admin.getByRole("link", { name: "Videos" }).click();
+  await admin.waitForURL("**/admin/videos");
+  await expect(admin.getByRole("heading", { name: "Videos", level: 1 })).toBeVisible();
+  // This setup has no videos bucket: the page says why there is no file, and lists the lessons.
+  await expect(admin.getByText("No files to download right now")).toBeVisible();
+  const list = admin.getByRole("region", { name: "Videos" });
+  await expect(list.getByText("The AI marketing director course")).toBeVisible();
+  await expect(list.getByRole("rowheader", { name: /^Chapter 1 · Lesson 1 You are the marketing director now/ })).toBeVisible();
+  await expect(list.getByText("Not made yet")).not.toHaveCount(0);
+  const missing = await admin.request.get("/admin/videos/file?video=academy-director-mindset&language=en&format=uhd");
+  expect(missing.status()).toBe(404);
+
+  const member = await freshPage(browser);
+  await adminSignIn(member, `member-${Date.now()}@example.test`);
+  await member.goto("/admin/videos");
+  await expect(member.getByText("This area is for the AutoGrow X team only.")).toBeVisible();
 });

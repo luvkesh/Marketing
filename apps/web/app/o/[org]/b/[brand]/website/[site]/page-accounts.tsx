@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { platformLabel } from "@/lib/integrations";
-import { DATA_ROLES, type SitePageAccounts, offered, trackedText } from "@/lib/page-numbers";
+import { type SitePageAccounts, offered, trackedText } from "@/lib/page-numbers";
+import { can, type Rights } from "@/lib/roles";
 
 import { setPageAccounts } from "../actions";
 
@@ -19,7 +20,7 @@ export function PageAccounts({
   siteId,
   found,
   unreadable = [],
-  role,
+  rights,
   active,
 }: {
   org: string;
@@ -28,10 +29,10 @@ export function PageAccounts({
   found: SitePageAccounts;
   /** The brand's page numbers accounts that cannot read this site, with why. */
   unreadable?: { id: string; display_name: string; platform: string; reason: string }[];
-  role: string;
+  rights: Rights;
   active: boolean;
 }) {
-  const canChoose = DATA_ROLES.includes(role) && active;
+  const canChoose = can(rights, "data.manage") && active;
   const options = offered(found);
   return (
     <Card className="mb-4 flex flex-col gap-3" role="region" aria-labelledby="page-accounts-title">

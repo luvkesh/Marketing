@@ -13,12 +13,11 @@ import { proposalSummary, SEO_STATUS } from "@/lib/seo";
 import {
   CHANGE_STATUS,
   type SiteChange,
-  WRITER_ROLES,
-  ZONE_ROLES,
   changeKindLabel,
   zoneLines,
   zoneWhy,
 } from "@/lib/sites";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addZone, removeZone } from "../actions";
 import { SiteAudit } from "./audit";
@@ -65,9 +64,9 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
     site.mode === "cms"
       ? await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages", { params: { path } })
       : null;
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canWrite = WRITER_ROLES.includes(role) && site.status === "active" && site.mode === "cms";
-  const canGovern = ZONE_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "creative.write") && site.status === "active" && site.mode === "cms";
+  const canGovern = can(rights, "governance.manage");
   const writable = new Set(site.cms?.kinds ?? []);
   const zone = brandRow.timezone;
   // The newest change per page that is not settled, to show beside it.
@@ -190,7 +189,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         siteId={siteId}
         found={vitals}
         platforms={vitalsPlatforms}
-        role={role}
+        rights={rights}
         zone={zone}
         active={site.status === "active"}
       />
@@ -201,7 +200,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         siteId={siteId}
         found={pageAccounts}
         unreadable={cannotRead(pageAccounts, brandAccounts, connectors, site)}
-        role={role}
+        rights={rights}
         active={site.status === "active"}
       />
 
@@ -236,11 +235,13 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
             you.
           </p>
         </Disclosure>
-        <ul className="flex flex-col gap-1 text-[13px]">
-          {zoneLines(site.zones).map(({ key, text, reason, zone: z }) => (
+        {(() => {
+          // The brand's own areas are listed in full; the built-in ones (about 30) wait behind a
+          // disclosure so a phone does not scroll past them to reach the form.
+          const zoneRow = ({ key, text, reason, zone: z }: ReturnType<typeof zoneLines<(typeof site.zones)[number]>>[number]) => (
             <li key={key} className="flex flex-wrap items-center gap-2" data-testid="zone">
-              <span className="font-medium">{text}</span>
-              <span className="text-fg-muted">{reason}</span>
+              <span className="min-w-0 font-medium wrap-anywhere">{text}</span>
+              <span className="min-w-0 text-fg-muted">{reason}</span>
               {z?.id && canGovern ? (
                 <ActionForm
                   action={removeZone.bind(null, org, brand, siteId, z.id)}
@@ -250,8 +251,24 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                 />
               ) : null}
             </li>
-          ))}
-        </ul>
+          );
+          const lines = zoneLines(site.zones);
+          const own = lines.filter((l) => l.zone?.source === "brand");
+          const fixed = lines.filter((l) => l.zone?.source !== "brand");
+          return (
+            <>
+              {own.length > 0 ? <ul className="flex flex-col gap-1 text-[13px]">{own.map(zoneRow)}</ul> : null}
+              {fixed.length > 0 ? (
+                <Disclosure
+                  label={`Show the ${fixed.length} ${fixed.length === 1 ? "area" : "areas"} that are always protected`}
+                  openLabel="Hide the areas that are always protected"
+                >
+                  <ul className="flex flex-col gap-1 text-[13px]">{fixed.map(zoneRow)}</ul>
+                </Disclosure>
+              ) : null}
+            </>
+          );
+        })()}
         {canGovern ? (
           <ActionForm
             action={addZone.bind(null, org, brand, siteId)}

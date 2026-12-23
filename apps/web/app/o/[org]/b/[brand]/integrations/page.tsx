@@ -1,15 +1,16 @@
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Term } from "@mos/ui";
 import { Plug } from "lucide-react";
 
-import { AccountIdFields } from "@/components/account-id-fields";
 import { ActionForm } from "@/components/action-form";
 import { ChannelTile } from "@/components/channel-logo";
+import { ConnectByIdFields } from "@/components/connect-by-id-fields";
 import { ConnectTiles } from "@/components/connect-tiles";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
   channelName,
+  accountIdHint,
   connectOffers,
   directlyConnectable,
   platformLabel,
@@ -40,9 +41,9 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Connecting and syncing are for the roles that may: others read the page only.
-  const role = roleIn(me, org);
-  const canManage = can(role, "integrations.manage");
-  const canSync = can(role, "data.manage");
+  const rights = rightsIn(me, org);
+  const canManage = can(rights, "integrations.manage");
+  const canSync = can(rights, "data.manage");
   const byPlatform = new Map(connectors.map((c) => [c.platform, c]));
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
@@ -60,7 +61,11 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
     <>
       <PageHeader
         title="Connected accounts"
-        description="Press Connect, sign in on the platform's own page and pick your account. That's all. Only a person connects or disconnects one, and it is kept in the activity history. Practice accounts are badged and never mixed with real numbers."
+        description={`${
+          canManage
+            ? "Press Connect, sign in on the platform's own page and pick your account. That's all."
+            : "The accounts your AI team reads and posts through. Your Super Admin or an admin connects them."
+        } Only a person connects or disconnects one, and it is kept in the activity history. Practice accounts are badged and never mixed with real numbers.`}
       />
       {canManage && offers.length ? (
         <section aria-labelledby="add-account" className="mb-8 flex flex-col gap-3">
@@ -76,7 +81,9 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           {accounts.length === 0 ? (
             <Card>
               <EmptyState icon={Plug} title="No accounts connected">
-                Connect one above, and your AI team can read its numbers and, only with your permission, post to it.
+                {canManage
+                  ? "Connect one above, and your AI team can read its numbers and, only with your permission, post to it."
+                  : "Your Super Admin or an admin connects them. Then your AI team can read their numbers and, only with your permission, post to them."}
               </EmptyState>
             </Card>
           ) : null}
@@ -199,8 +206,8 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           })}
         </div>
         <div className="flex flex-col gap-6">
-          {!canManage ? (
-            <p className="text-[13px] text-fg-muted">Owners and admins connect and disconnect accounts.</p>
+          {!canManage && accounts.length ? (
+            <p className="text-[13px] text-fg-muted">Your Super Admin or an admin connects and disconnects accounts.</p>
           ) : null}
           {canManage ? (
           <Card>
@@ -219,7 +226,9 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
               <p className="text-sm text-fg-muted">No platform can be connected this way yet.</p>
             ) : (
               <ActionForm action={connectAccount.bind(null, org, brand)} submitLabel="Connect" resetOnSuccess>
-                <AccountIdFields platforms={connectable.map((c) => c.platform)} />
+                <ConnectByIdFields
+                  options={connectable.map((c) => ({ platform: c.platform, label: platformLabel(c.platform), hint: accountIdHint(c) }))}
+                />
               </ActionForm>
             )}
           </Card>

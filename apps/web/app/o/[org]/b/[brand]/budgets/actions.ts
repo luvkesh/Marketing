@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
-import { type Budget, readBudgetForm, readChangeForm } from "@/lib/budgets";
+import { type Budget, budgetProblem, readBudgetForm, readChangeForm } from "@/lib/budgets";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { formatMinor } from "@/lib/money";
 
@@ -19,7 +19,7 @@ export async function createBudget(org: string, brand: string, _prev: FormState,
     params: { path: { org_id: org } },
     body: parsed.body,
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return budgetProblem(result.error);
   revalidatePath(path(org, brand));
   redirect(`${path(org, brand)}/${result.data.id}?done=created`);
 }

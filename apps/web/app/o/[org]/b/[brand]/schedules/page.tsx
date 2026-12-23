@@ -3,11 +3,13 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { ConfirmAction } from "@/components/confirm-action";
-import { NewScheduledTask } from "@/components/new-scheduled-task";
+import { EditScheduledTask, NewScheduledTask } from "@/components/new-scheduled-task";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { resultsName } from "@/lib/kpi-names";
+import { rightsIn } from "@/lib/roles";
 import {
+  cantChangeText,
   KIND_LABEL,
   KIND_KEYS,
   MAX_ACTIVE,
@@ -16,6 +18,7 @@ import {
   resultHref,
   RUN_STATUS,
   type Run,
+  runReason,
   runSentence,
   scheduleInWords,
   type Task,
@@ -25,7 +28,7 @@ import {
   when,
 } from "@/lib/scheduled-tasks";
 
-import { createTask, pauseTask, removeTask, resumeTask, runTask } from "./actions";
+import { createTask, pauseTask, removeTask, resumeTask, runTask, updateTask } from "./actions";
 
 const TASK_LIMIT = 50;
 const RUN_LIMIT = 10;
@@ -66,8 +69,10 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
   const kpiName = new Map(kpis.map((k) => [k.key, resultsName(k.key, k.name)]));
   const consoles = sources.filter((s) => s.connector === "search_console").map((s) => ({ id: s.id, name: s.name }));
   const sourceName = new Map(sources.map((s) => [s.id, s.name]));
+  const kpiChoices = kpis.map((k) => ({ key: k.key, label: kpiName.get(k.key) ?? k.name, category: k.category }));
   const email = new Map(members.map((m) => [m.user_id, m.email]));
   const runsAs = (id: string) => (id === me.id ? "You" : (email.get(id) ?? "A team member"));
+  const rights = rightsIn(me, org);
   const active = tasks.filter((t) => t.status === "active").length;
   const running = runs.some((r) => r[0]?.status === "pending");
 
@@ -75,13 +80,13 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
     <>
       <PageHeader
         title="Scheduled tasks"
-        description="Routine work that runs itself: a results summary, a check for rising searches, a research question. Each runs with its owner's permissions and changes nothing outside the app."
+        description="Routine work that runs itself: a results summary, a check for rising searches, a research question. Each runs with the permissions of the person who set it up and changes nothing outside the app."
         actions={
           allowed.length ? (
             <NewScheduledTask
               action={createTask.bind(null, org, brand)}
               kinds={allowed}
-              kpis={kpis.map((k) => ({ key: k.key, label: kpiName.get(k.key) ?? k.name, category: k.category }))}
+              kpis={kpiChoices}
               timezone={about.timezone}
               consoles={consoles}
               full={active >= MAX_ACTIVE}
@@ -126,6 +131,9 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
                   runs={runs[i] ?? []}
                   description={kindByKey.get(t.kind)?.description ?? ""}
                   runsAs={runsAs(t.created_by)}
+                  cantChange={cantChangeText(t, rights)}
+                  kpis={kpiChoices}
+                  consoles={consoles}
                   settings={taskSettings(t, {
                     kpi: (key) => kpiName.get(key) ?? key,
                     source: (id) => sourceName.get(id) ?? "A Google search account that is no longer listed",
@@ -148,7 +156,10 @@ function TaskCard({
   runs,
   description,
   runsAs,
+  kpis,
+  consoles,
   settings,
+  cantChange,
 }: {
   org: string;
   brand: string;
@@ -157,7 +168,11 @@ function TaskCard({
   runs: Run[];
   description: string;
   runsAs: string;
+  kpis: { key: string; label: string; category: string }[];
+  consoles: { id: string; name: string }[];
   settings: [string, string][];
+  /** Why this person may not change it, shown when they can't. */
+  cantChange: string;
 }) {
   const status = TASK_STATUS[t.status];
   const last = runs[0];
@@ -191,6 +206,7 @@ function TaskCard({
             <Badge tone={RUN_STATUS[last.status].tone}>{RUN_STATUS[last.status].label}</Badge>
             <span>{runSentence(last)}</span>
             <RunLink run={last} base={base} />
+            <FixLink run={last} base={base} />
           </p>
         ) : (
           <p className="text-fg-muted">Not run yet.</p>
@@ -198,9 +214,18 @@ function TaskCard({
       </div>
 
       {t.can_manage ? (
-        // The forms lay their button and message out in this row: the buttons stay together on
-        // one line and a result ("Ran. …") goes on its own line under them.
-        <div className="flex flex-wrap items-center gap-2 [&>[data-slot=alert]]:order-last [&>[data-slot=alert]]:basis-full">
+        // The forms (display: contents) lay their button and message out in this row: the buttons
+        // stay together on one line and a message goes on its own line under them. The message
+        // is the form's child, so the selector goes through the form.
+        <div className="flex flex-wrap items-center gap-2 [&>form>[data-slot=alert]]:order-last [&>form>[data-slot=alert]]:basis-full">
+          {KIND_KEYS.includes(t.kind) ? (
+            <EditScheduledTask
+              action={updateTask.bind(null, org, brand, t.id)}
+              task={t}
+              kpis={kpis}
+              consoles={consoles}
+            />
+          ) : null}
           <ActionForm
             action={runTask.bind(null, org, brand, t.id)}
             submitLabel="Run now"
@@ -234,9 +259,7 @@ function TaskCard({
           />
         </div>
       ) : (
-        <p className="text-[12px] text-fg-muted">
-          Your role can&rsquo;t change this task: it needs permission to {PERMISSION_LABEL[t.permission] ?? t.permission}.
-        </p>
+        <p className="text-[12px] text-fg-muted">{cantChange}</p>
       )}
 
       <Disclosure label="Show details and past runs" openLabel="Hide details and past runs">
@@ -251,7 +274,7 @@ function TaskCard({
               </div>
             ))}
             <dt className="text-fg-muted">Runs as</dt>
-            <dd>{runsAs}, with their permissions when it runs</dd>
+            <dd>{runsAs === "You" ? "You, with your permissions when it runs" : `${runsAs}, with their permissions when it runs`}</dd>
             <dt className="text-fg-muted">Needs permission to</dt>
             <dd>{PERMISSION_LABEL[t.permission] ?? t.permission}</dd>
             <dt className="text-fg-muted">Set up</dt>
@@ -277,7 +300,7 @@ function TaskCard({
                       <span className="text-fg-muted">{TRIGGER_LABEL[r.trigger]}</span>
                     </p>
                     <p>
-                      {runSentence(r)} <RunLink run={r} base={base} />
+                      {runSentence(r)} <RunLink run={r} base={base} /> <FixLink run={r} base={base} />
                     </p>
                   </li>
                 ))}
@@ -292,6 +315,18 @@ function TaskCard({
         </div>
       </Disclosure>
     </Card>
+  );
+}
+
+/** The page that fixes why a run was skipped or failed, when there is one. */
+function FixLink({ run, base }: { run: Run; base: string }) {
+  if (run.status !== "skipped" && run.status !== "failed") return null;
+  const { fix } = runReason(run, base);
+  if (!fix) return null;
+  return (
+    <Link href={fix.href} className="font-medium text-accent hover:underline">
+      {fix.label}
+    </Link>
   );
 }
 

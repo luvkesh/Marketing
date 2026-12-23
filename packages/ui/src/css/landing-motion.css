@@ -28,17 +28,24 @@
   pointer-events: none;
   margin-bottom: -44px;
 }
+/* A phone turned sideways has about 320px of height: the header alone is enough there. */
+@media (max-height: 500px) {
+  .sgm-chapnav {
+    display: none;
+  }
+}
 .sgm-chapnav ol {
   pointer-events: auto;
   display: flex;
   gap: 2px;
   padding: 4px;
   border-radius: 999px;
-  background: var(--sg-header);
+  /* Nearly solid: headings and numbers scrolling under the pill must not read through it. */
+  background: color-mix(in srgb, var(--sg-surface) 96%, transparent);
   border: 1px solid var(--sg-line);
   box-shadow: 0 10px 30px -18px rgb(20 24 60 / 0.35);
-  backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 .sgm-chapnav a {
   display: flex;
@@ -285,6 +292,10 @@
       animation-range: entry 1% cover 50%;
     }
 
+    /* The two pinned stages need a screen at least as tall as they are: on a small phone,
+       and on any phone turned sideways, their last steps played below the fold. There they
+       stay plain sections that scroll by (the layout without motion). */
+    @media (min-height: 601px) and (min-width: 381px) {
     /* ----- Pinned: "Marketing is a full-time job." -----
        The section is tall and its stage stays on screen while you scroll through it: the
        headline settles, the four pains come in one by one and are crossed off, then
@@ -298,6 +309,7 @@
       position: sticky;
       top: 0;
       min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -353,6 +365,7 @@
       position: sticky;
       top: 0;
       min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -403,6 +416,7 @@
       .sgm-pin2 .sgs-demands {
         margin-top: 28px;
       }
+    }
     }
 
     /* ----- The hub: each channel pops in and gets its tick ----- */

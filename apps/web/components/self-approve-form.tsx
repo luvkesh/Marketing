@@ -27,11 +27,12 @@ export function SelfApproveForm({
   );
 }
 
-/** The same tick inside an existing Approve form (Studio briefs, content, channel versions). */
-export function SelfApproveTick({ id }: { id: string }) {
+/** The same tick inside an existing Approve form (Studio briefs, content, channel versions,
+ * approved statements); ``note`` replaces the line above it. */
+export function SelfApproveTick({ id, note = SELF_APPROVE_NOTE }: { id: string; note?: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-[13px] text-fg-muted">{SELF_APPROVE_NOTE}</p>
+      <p className="text-[13px] text-fg-muted">{note}</p>
       <label htmlFor={id} className="flex items-center gap-2 text-sm">
         <input id={id} type="checkbox" name="self_approve" value="yes" required className="size-4" />
         {SELF_APPROVE_LABEL}

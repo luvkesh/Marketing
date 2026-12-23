@@ -283,7 +283,11 @@ async def connect(
             existing.status = "error"
             existing.last_error = health.detail[:500]
             await session.flush()
-        return Outcome(existing, problem=ProblemError(422, "connection_failed", health.detail))
+        # The platform's own reason goes in the detail, which the web shows to the person.
+        refused = ProblemError(
+            422, "connection_failed", "the platform did not accept the connection", health.detail
+        )
+        return Outcome(existing, problem=refused)
 
     source_id = existing.data_source_id if existing is not None else None
     if source_id is None and profile.sync_resources:
@@ -293,7 +297,7 @@ async def connect(
             brand_id,
             kind="simulated" if profile.simulated else (profile.source_kind or platform),
             connector=platform,
-            name=f"{display_name} ({platform})",
+            name=display_name,
             channel=profile.channel,
             account_ref=account_ref,
             realm=realm,

@@ -20,20 +20,17 @@ test("data export: an owner confirms a second factor, the export is made, and do
   const email = `export-${Date.now()}@example.test`;
   const page = await onboard(browser, email, "Archive Co", "Main");
   await openPage(page, "Export & delete");
-  await expect(page.getByRole("heading", { name: "Export and deletion", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Export & delete", exact: true })).toBeVisible();
   await expect(page.getByText("No exports yet.")).toBeVisible();
 
   // Asking needs a recent sign-in with a second factor; nothing is queued without one.
   const card = page.getByRole("region", { name: "New export" });
-  await card.getByRole("button", { name: "Export all data" }).click();
-  await expect(card.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
+  // The button goes straight on to the second factor, and asks for the export on the way back.
   await expect(page.getByText("No exports yet.")).toBeVisible();
-  await card.getByRole("link", { name: "Confirm it's you" }).click();
+  await card.getByRole("button", { name: "Export all data" }).click();
   await page.getByLabel("Authentication code").fill("123456");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL("**/export");
-
-  await card.getByRole("button", { name: "Export all data" }).click();
   await expect(page.getByText(/^Export queued\./)).toBeVisible();
   const exports = page.getByRole("region", { name: "Exports" });
   await expect(exports.getByText("Queued")).toBeVisible();
@@ -76,19 +73,16 @@ test("deletion: an owner schedules it after a second factor, everyone is told, a
   await card.getByRole("button", { name: "Delete organization" }).click();
   await expect(card.getByText("Type the organization's name exactly as shown to confirm.")).toBeVisible();
 
-  // Then a recent second factor; nothing happens without one.
-  await card.getByLabel(/Type the organization's name/).fill("sunset co");
-  await card.getByRole("button", { name: "Delete organization" }).click();
-  await expect(card.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
-  await expect(banner).toHaveCount(0);
-  await card.getByRole("link", { name: "Confirm it's you" }).click();
-  await page.getByLabel("Authentication code").fill("123456");
-  await page.getByRole("button", { name: "Confirm" }).click();
-  await page.waitForURL("**/export");
-
+  // Then a recent second factor: the button goes straight there, nothing happens before it,
+  // and on the way back the deletion is asked for again by itself with what was typed.
   await card.getByLabel(/Type the organization's name/).fill("Sunset Co");
   await card.getByLabel("Reason (optional)").fill("Closing the pilot");
   await card.getByRole("button", { name: "Delete organization" }).click();
+  await expect(page.getByLabel("Authentication code")).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  await page.getByLabel("Authentication code").fill("123456");
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await page.waitForURL("**/export");
   await expect(page.getByText("Deletion scheduled. Everything in this organization is paused now.")).toBeVisible();
   await expect(card.getByText("This organization will be deleted in 30 days. Everything is paused until then.")).toBeVisible();
   await expect(card.getByText(/Reason: Closing the pilot/)).toBeVisible();

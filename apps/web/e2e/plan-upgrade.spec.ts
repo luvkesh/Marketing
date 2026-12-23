@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 /** Allow-listed for the admin API in playwright.config.ts (MOS_PLATFORM_ADMIN_SUBJECTS). */
 const OPERATOR = "operator@platform.test";
@@ -20,7 +20,8 @@ test("plan upgrade: the Super Admin asks for a plan on Plan & usage and the oper
   const owner = await onboard(browser, `upgrade-${stamp}@example.test`, name, "Main");
 
   await openPage(owner, "Plan & usage");
-  await owner.getByRole("link", { name: "Upgrade plan" }).click();
+  // On the default unlimited plan every choice is smaller: "Change plan", not "Upgrade plan".
+  await owner.getByRole("link", { name: "Change plan" }).click();
   const growth = owner.getByRole("group", { name: "Growth" });
   await expect(growth.getByText("₹5,999")).toBeVisible();
   await growth.getByRole("link", { name: "Choose Growth" }).click();
@@ -35,7 +36,7 @@ test("plan upgrade: the Super Admin asks for a plan on Plan & usage and the oper
   await expect(growth.getByText("Requested")).toBeVisible();
 
   // The operator sees what was asked for, on the list and on the business's page.
-  const admin = await (await browser.newContext()).newPage();
+  const admin = await freshPage(browser);
   await adminSignIn(admin);
   await admin.getByLabel("Name or ID").fill(name);
   await admin.getByRole("button", { name: "Search" }).click();

@@ -28,7 +28,46 @@ export const MAX_LINKS = 10;
 export const MAX_REFERENCES = 6;
 /** A post covers at most five inspirations (links, pictures and the words). */
 export const MAX_INSPIRATIONS = 5;
-export const MAX_WORDS = 4000;
+/**
+ * The most the box takes, which is what the API keeps: a post's words become an inspiration's
+ * note (1,000 characters), a picture's or a video's words its prompt (2,000). Nothing is cut
+ * on the way: more is refused with this limit named.
+ */
+export const MAX_WORDS = 2000;
+export const MAX_POST_WORDS = 1000;
+export const maxWordsFor = (make: Make): number => (make === "post" ? MAX_POST_WORDS : MAX_WORDS);
+
+/** A press whose request did not come back (the connection dropped, the server restarted). */
+export const SEND_FAILED = "That did not work: the server could not be reached. Your words are kept; try again.";
+
+/** Why the words are too long for what is made, naming the limit and how much to take out. */
+export function wordsLimitProblem(make: Make, length: number): string {
+  const max = maxWordsFor(make);
+  const what = make === "post" ? "a post" : make === "picture" ? "a picture" : "a video";
+  return `Keep it to ${max.toLocaleString("en-IN")} characters for ${what}: take out ${(length - max).toLocaleString("en-IN")}.`;
+}
+
+/** A lone half of an emoji (a surrogate not in a pair) is no character: the API refuses it. */
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+export const wellFormed = (value: string): string => value.replace(LONE_SURROGATE, "\uFFFD");
+
+const graphemes = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+
+/**
+ * At most `max` characters of the text, cut between whole characters as a person sees them:
+ * an emoji, a flag or a letter with its accent is kept whole or left out, never split.
+ */
+export function cutText(value: string, max: number): string {
+  const text = wellFormed(value);
+  if (text.length <= max) return text;
+  let out = "";
+  const parts = graphemes ? Array.from(graphemes.segment(text), (g) => g.segment) : Array.from(text);
+  for (const part of parts) {
+    if (out.length + part.length > max) break;
+    out += part;
+  }
+  return out;
+}
 
 export type FileKind = "picture" | "video";
 export function fileKind(file: { name: string; type: string }): FileKind | null {
@@ -71,7 +110,7 @@ export function topicOf(words: string): string {
     .replace(/\s+/g, " ")
     .trim();
   const first = plain.split(/(?<=[.!?])\s/)[0] ?? plain;
-  return (first.length >= 12 ? first : plain).slice(0, 300).trim();
+  return cutText(first.length >= 12 ? first : plain, 300).trim();
 }
 
 /** A short name for what is made, from the words: at most 80 characters, cut at a word. */
@@ -79,8 +118,9 @@ export function titleOf(words: string, fallback: string): string {
   const topic = topicOf(words);
   if (!topic) return fallback;
   if (topic.length <= 80) return topic.replace(/[.!?]+$/, "");
-  const cut = topic.slice(0, 80);
-  return `${cut.slice(0, cut.lastIndexOf(" ") > 40 ? cut.lastIndexOf(" ") : 80)}…`;
+  const cut = cutText(topic, 80);
+  const space = cut.lastIndexOf(" ");
+  return `${space > 40 ? cut.slice(0, space) : cut}…`;
 }
 
 /** The picture a video starts from: the first JPEG or PNG given (the video models take no WebP). */

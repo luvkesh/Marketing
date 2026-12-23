@@ -85,11 +85,11 @@ export async function fixture(ctx) {
     await writer.getByRole("button", { name: "Save draft" }).click();
     await writer.getByText("Statement saved as a draft.").waitFor();
     await writer.getByRole("button", { name: "Send for approval" }).first().click();
-    await writer.getByText("pending approval", { exact: true }).waitFor();
+    await writer.getByTestId("claim").getByText("Waiting for approval", { exact: true }).waitFor();
     if (i === 0) {
       await page.goto(`${base}/claims`);
       await page.getByRole("button", { name: "Approve", exact: true }).first().click();
-      await page.getByText("approved", { exact: true }).waitFor();
+      await page.getByTestId("claim").getByText("Approved", { exact: true }).waitFor();
     }
   }
 

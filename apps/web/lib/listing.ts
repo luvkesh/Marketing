@@ -3,9 +3,6 @@ import type { Tone } from "@mos/ui";
 import type { ArtName } from "./art";
 import { datesText, dayText } from "./festivals";
 
-/** Who may change the Google listing: the people who publish. */
-export const LISTING_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 export const DAYS = [
   "MONDAY",
   "TUESDAY",

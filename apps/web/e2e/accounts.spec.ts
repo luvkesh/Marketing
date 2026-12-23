@@ -37,18 +37,18 @@ test("two accounts, two businesses, one browser", async ({ browser }) => {
   await openAccountMenu(alpha);
   await alpha.getByRole("menuitem", { name: "Add another account" }).click();
   await devSignIn(alpha, second);
-  await alpha.waitForURL(alphaHome);
-  await expect(alpha.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  // The added account opens, like Google's switcher: it has no business yet, so the list.
+  await alpha.waitForURL("**/o?notice=account_added");
+  await expect(alpha.getByText("Account added")).toBeVisible();
 
   // The list shows both accounts; the second creates its own business.
-  await alpha.goto("/o");
   await expect(alpha.getByText("2 accounts signed in")).toBeVisible();
   await expect(alpha.getByRole("group", { name: first })).toBeVisible();
   await expect(alpha.getByRole("group", { name: second }).getByText("No businesses yet.")).toBeVisible();
   await alpha.getByLabel("Owned by").selectOption({ label: second });
   await alpha.getByLabel("Company name").fill(`Beta ${stamp}`);
   await alpha.getByLabel("First brand").fill("Beta brand");
-  await alpha.getByRole("button", { name: "Create organization" }).click();
+  await alpha.getByRole("button", { name: "Create business" }).click();
   await alpha.waitForURL("**/setup");
   const betaHome = alpha.url().replace(/\/setup$/, "/home");
 
@@ -86,7 +86,7 @@ test("at most five accounts at once", async ({ browser }) => {
     await page.goto(n === 0 ? "/auth/login?returnTo=/o" : "/auth/login?add=1&returnTo=/o");
     await page.getByLabel("Email").fill(`five-${n}-${stamp}@accounts.test`);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL("**/o");
+    await page.waitForURL((url) => url.pathname === "/o");
   }
   await expect(page.getByText("5 accounts signed in")).toBeVisible();
   await expect(page.getByRole("link", { name: "Add another account" })).toHaveCount(0);
@@ -121,7 +121,8 @@ test("the switcher works on a phone", async ({ browser }) => {
   await openAccountMenu(page);
   await page.getByRole("menuitem", { name: "Add another account" }).click();
   await devSignIn(page, `phone-two-${stamp}@accounts.test`);
-  await page.waitForURL(home);
+  await page.waitForURL("**/o?notice=account_added");
+  await page.goto(home);
   await openAccountMenu(page);
   const menu = page.getByRole("menu");
   await expect(menu.getByRole("menuitem", { name: `Sign out of this account` })).toBeVisible();
@@ -133,4 +134,40 @@ test("the switcher works on a phone", async ({ browser }) => {
   await page.screenshot({ path: "test-results/accounts-phone-menu.png" });
   const box = await menu.boundingBox();
   expect(box && box.x >= 0 && box.x + box.width <= 390, JSON.stringify(box)).toBe(true);
+});
+
+test("adding an account that is already signed in says so", async ({ browser }) => {
+  const stamp = Date.now();
+  const email = `again-${stamp}@accounts.test`;
+  const page = await onboard(browser, email, `Again Co ${stamp}`, "Again brand");
+  opened.push(page.context());
+  await openAccountMenu(page);
+  await page.getByRole("menuitem", { name: "Add another account" }).click();
+  await devSignIn(page, email);
+  await page.waitForURL("**/o?notice=same_account");
+  await expect(page.getByText("That account is already signed in here")).toBeVisible();
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+
+  // Adding a business is its own item in the menu, not a sign-in.
+  await page.getByRole("link", { name: new RegExp(`Again Co ${stamp}`) }).click();
+  await openAccountMenu(page);
+  await page.getByRole("menuitem", { name: "Add another business" }).click();
+  await page.waitForURL((url) => url.pathname === "/o");
+  await expect(page.getByRole("heading", { name: "Add another business" })).toBeVisible();
+});
+
+test("an added account with a business opens it", async ({ browser }) => {
+  const stamp = Date.now();
+  const second = `owner-two-${stamp}@accounts.test`;
+  const other = await onboard(browser, second, `Second Co ${stamp}`, "Second brand");
+  opened.push(other.context());
+  const secondOrg = new URL(other.url()).pathname.split("/")[2];
+  const page = await onboard(browser, `owner-one-${stamp}@accounts.test`, `First Co ${stamp}`, "First brand");
+  opened.push(page.context());
+  await openAccountMenu(page);
+  await page.getByRole("menuitem", { name: "Add another account" }).click();
+  await devSignIn(page, second);
+  await page.waitForURL((url) => url.pathname.startsWith(`/o/${secondOrg}/`));
+  await openAccountMenu(page);
+  await expect(page.getByRole("menu").getByText(second, { exact: true }).first()).toBeVisible();
 });

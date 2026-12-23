@@ -33,3 +33,29 @@ export async function saveLevel(org: string, brand: string, _prev: FormState, fo
   revalidatePath(path);
   redirect(`${path}?saved=${result.data.setting.level}&changed=${result.data.changed ? 1 : 0}`);
 }
+
+/**
+ * Takes one choice away, so its work follows the broader setting again. When that raises a
+ * level it needs the box ticked and MFA step-up, as a raise does.
+ */
+export async function removeLevel(
+  org: string,
+  brand: string,
+  setting: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const raises = text(form, "raises") === "1";
+  if (raises && form.get("acknowledge") !== "on") {
+    return { error: "Tick the box to confirm you have read what this unlocks." };
+  }
+  const path = `/o/${org}/b/${brand}/autonomy`;
+  const client = await api(path);
+  const result = await client.POST("/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/remove", {
+    params: { path: { org_id: org, setting_id: setting } },
+    body: { reason: optional(form, "reason"), preview_hash: raises ? text(form, "preview_hash") : null },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(path);
+  redirect(`${path}?removed=1`);
+}

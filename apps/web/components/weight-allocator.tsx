@@ -5,6 +5,8 @@ import { type CSSProperties, useActionState, useMemo, useRef, useState, useTrans
 
 import type { FormState } from "@/lib/form";
 import { fieldsOf } from "@/lib/form-fields";
+import { resilient } from "@/lib/recovery";
+import { useResilientAction } from "@/lib/use-resilient-action";
 import { type PreviewState, previewPercentages } from "@/lib/weights";
 
 const PALETTE = ["#2f5bea", "#1a7f4b", "#9a6200", "#c42b2b", "#2463a6", "#7a4cc2", "#0f7c80", "#a33d7a"];
@@ -43,9 +45,10 @@ export function WeightAllocator({
   const [raw, setRaw] = useState<Record<string, number>>(
     Object.fromEntries(objectives.map((o) => [o.id, o.raw])),
   );
-  const [state, formAction, pending] = useActionState(action, {});
+  // A page left open across an app update reloads into the new one instead of failing.
+  const { state, formProps, pending } = useResilientAction<FormState>(action, {});
   const [previewed, previewAction, previewing] = useActionState(
-    previewRanking ?? (async (s: PreviewState) => s),
+    resilient(previewRanking ?? (async (s: PreviewState) => s)),
     {},
   );
   const [, startTransition] = useTransition();
@@ -59,12 +62,7 @@ export function WeightAllocator({
     // The `action` is for a press made before the page is ready (see ActionForm).
     <form
       ref={form}
-      action={formAction}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = fieldsOf(event.currentTarget);
-        startTransition(() => formAction(data));
-      }}
+      {...formProps}
       className="flex flex-col gap-5"
     >
       <div
@@ -81,14 +79,14 @@ export function WeightAllocator({
       </div>
       <ul className="flex flex-col gap-4">
         {objectives.map((o, i) => (
-          <li key={o.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1">
-            <label htmlFor={`range-${o.id}`} className="flex items-center gap-2 text-sm font-medium">
+          <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
+            <label htmlFor={`range-${o.id}`} className="flex min-w-0 items-center gap-2 text-sm font-medium">
               <span
                 aria-hidden
-                className="inline-block size-2.5 rounded-full"
+                className="inline-block size-2.5 shrink-0 rounded-full"
                 style={{ background: PALETTE[i % PALETTE.length] }}
               />
-              {o.name}
+              <span className="min-w-0 wrap-anywhere">{o.name}</span>
             </label>
             <span className="text-right text-sm tabular-nums text-fg-muted">
               {preview ? `${(preview[o.id] ?? 0).toFixed(1)}%` : "-"}
@@ -113,7 +111,7 @@ export function WeightAllocator({
               max={100}
               value={raw[o.id] ?? 0}
               onChange={(e) => set(o.id, Number(e.target.value))}
-              className="h-8 w-20 rounded-md border border-border bg-surface px-2 text-right text-sm tabular-nums"
+              className="h-8 w-20 rounded-md border border-border bg-surface px-2 text-right text-[16px] tabular-nums sm:pointer-fine:text-sm"
             />
           </li>
         ))}

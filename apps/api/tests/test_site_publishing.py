@@ -197,10 +197,14 @@ async def test_an_update_is_published_once_verified_and_can_be_rolled_back(
     )
 
     # Roll it back: the page as the change found it, the field it added emptied.
-    r = await act(t, site, "marketer", change, "rollback", ask())
+    key = ask()
+    r = await act(t, site, "marketer", change, "rollback", key)
     assert r.status_code == 202, r.text
     rollback = r.json()
     assert (rollback["kind"], rollback["status"]) == ("rollback", "queued")
+    # Pressed again from the same page: the same rollback, said as a replay (200).
+    again = await act(t, site, "marketer", change, "rollback", key)
+    assert (again.status_code, again.json()["id"]) == (200, rollback["id"])
     assert rollback["rollback_of_id"] == change["id"]
     assert rollback["fields"]["title"] == "About us"
     assert rollback["fields"]["meta_description"] == ""

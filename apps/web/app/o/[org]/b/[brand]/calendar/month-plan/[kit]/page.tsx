@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn, whoCan } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -62,7 +62,7 @@ export default async function MonthPlan({
   );
   const studio = `${base}/studio`;
   // Deciding a month plan needs planning.write: approvers and viewers read it.
-  const canDecide = can(roleIn(me, org), "planning.write");
+  const canDecide = can(rightsIn(me, org), "planning.write");
   const month = monthLabel(k.month);
   const status = KIT_STATUS[k.status];
   const working = KIT_IN_PROGRESS.includes(k.status);
@@ -81,7 +81,7 @@ export default async function MonthPlan({
       <p className="mb-4 text-sm">
         <Link
           href={`${base}/calendar/month-plan`}
-          className="text-accent hover:underline"
+          className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-accent hover:underline"
         >
           Back to Plan my month
         </Link>
@@ -286,7 +286,7 @@ export default async function MonthPlan({
       ) : null}
 
       {k.status === "ready" && !canDecide ? (
-        <p className="text-sm text-fg-muted">Owners, admins and marketers approve or reject a month plan.</p>
+        <p className="text-sm text-fg-muted">Your Super Admin, admins and marketers approve or reject a month plan.</p>
       ) : null}
       {k.status === "ready" && canDecide ? (
         <section
@@ -307,7 +307,7 @@ export default async function MonthPlan({
                   ? `${does.join(" · ")}.`
                   : "Nothing here can be used. Reject it and plan the month again."}
                 {k.needs_strategy_approval
-                  ? " Approving a strategy is the owner's call."
+                  ? ` Approving it also approves the strategy, which ${whoCan("strategy.approve").replace(/^Your/, "your")} do.`
                   : ""}
               </p>
             </div>

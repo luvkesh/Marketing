@@ -27,7 +27,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ org:
   if (status !== 200 || !result.data) {
     const why =
       status === 403
-        ? "Only owners and admins can download contacts."
+        ? "Only your Super Admin and admins can download contacts."
         : status === 413
           ? "Too many contacts to download at once (50,000 is the most). Narrow the search first."
           : "The contacts could not be downloaded. Try again.";

@@ -9,9 +9,6 @@ import type { Tone } from "@mos/ui";
 
 export type Template = Schemas["WhatsAppTemplateOut"];
 
-/** Who may submit one (`actions.execute`). */
-export const SUBMITTER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 /** Languages offered first; Meta takes others in the same form (en, en_US, hi). */
 export const LANGUAGES: readonly { code: string; label: string }[] = [
   { code: "en", label: "English" },

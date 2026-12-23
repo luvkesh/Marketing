@@ -318,7 +318,9 @@ async def test_a_customer_who_sent_stop_can_start_again_themselves(
             )
         )
     assert len(lifted) == 2
-    assert all(by is None and (note or "").startswith("The customer rejoined") for by, note in lifted)
+    assert all(
+        by is None and (note or "").startswith("The customer rejoined") for by, note in lifted
+    )
 
 
 def test_webhook_bodies_and_stop_words_are_read_as_meta_sends_them() -> None:

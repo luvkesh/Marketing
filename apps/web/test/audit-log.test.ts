@@ -35,6 +35,16 @@ describe("activity history in plain words", () => {
     ).toBe("Default currency INR → USD");
   });
 
+  it("says what name a person now goes by", () => {
+    expect(auditActionLabel("user.name_changed")).toBe("Name changed");
+    expect(auditChange(ev("user.name_changed", { before: { name: null }, after: { name: "Priya" } }), members)).toBe(
+      "Now goes by Priya",
+    );
+    expect(auditChange(ev("user.name_changed", { before: { name: "Priya" }, after: { name: null } }), members)).toBe(
+      "Name removed",
+    );
+  });
+
   it("tells a removal from a role change, and names the member", () => {
     const removed = ev(
       "membership.updated",

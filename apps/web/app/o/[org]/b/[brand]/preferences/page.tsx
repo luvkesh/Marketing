@@ -24,6 +24,7 @@ import {
   setCountry,
   setCurrency,
   setLanguage,
+  setName,
 } from "./actions";
 
 
@@ -56,6 +57,28 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
     <>
       <PageHeader title={t("prefs.title")} description={t("prefs.description")} />
       <div className="flex max-w-3xl flex-col gap-4">
+        <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.name.title")}>
+          <h2 className="text-base font-semibold">{t("prefs.name.title")}</h2>
+          <p className="text-sm text-fg-muted">{t("prefs.name.body", { email: me.email })}</p>
+          <ActionForm
+            action={setName.bind(null, org, brand)}
+            submitLabel={t("prefs.save")}
+            pendingLabel={t("prefs.saving")}
+            variant="secondary"
+          >
+            <Field id="my-name" label={t("prefs.name.field")}>
+              <Input
+                id="my-name"
+                name="name"
+                defaultValue={me.name ?? ""}
+                maxLength={80}
+                autoComplete="name"
+                className="max-w-xs"
+              />
+            </Field>
+          </ActionForm>
+        </Card>
+
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.theme.title")}>
           <h2 className="text-base font-semibold">{t("prefs.theme.title")}</h2>
           <p className="text-sm text-fg-muted">{t("prefs.theme.body")}</p>

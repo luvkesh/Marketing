@@ -22,6 +22,7 @@ from mos.api.schemas import (
     MemberUpdate,
     MeOut,
     MyMembership,
+    MyNameIn,
     OrganizationCreate,
     OrganizationOut,
     OrganizationUpdate,
@@ -32,7 +33,7 @@ from mos.core.db import OrgContext, tenant_session, user_session
 from mos.core.errors import not_found
 from mos.iam import roles as custom_roles
 from mos.iam import service as iam
-from mos.iam.models import Invitation, Membership
+from mos.iam.models import AppUser, Invitation, Membership
 from mos.iam.permissions import PRIVILEGED_ROLES, privileged
 from mos.tenancy import invitations
 from mos.tenancy import service as tenancy
@@ -81,7 +82,20 @@ async def me(principal: CurrentPrincipal, maker: Maker) -> MeOut:
                     organization_status="suspended" if org_status == "suspended" else "active",
                 )
             )
-    return MeOut(id=principal.user_id, email=principal.email, memberships=memberships)
+        user = await session.get(AppUser, principal.user_id)
+    return MeOut(
+        id=principal.user_id,
+        email=principal.email,
+        name=user.name if user is not None else None,
+        memberships=memberships,
+    )
+
+
+@router.patch("/me", response_model=MeOut, tags=["identity"])
+async def set_my_name(body: MyNameIn, principal: CurrentPrincipal, maker: Maker) -> MeOut:
+    """The person's own name, which their teammates see on Team and in the activity history."""
+    await iam.set_own_name(maker, principal.user_id, body.name)
+    return await me(principal, maker)
 
 
 @router.post(

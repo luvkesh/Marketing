@@ -19,6 +19,8 @@ const require = createRequire(path.join(ROOT, "apps/web/package.json"));
 const { chromium } = require("@playwright/test");
 
 export const VIEWPORT = { width: 1600, height: 900 };
+/** Where customers open the app (stack.sh gives payment links the same address). */
+const LIVE = "https://marketing.aertrip.com";
 // Device pixels per window pixel: 2 fills the 1080p film even when zoomed in; the build asks
 // for 3 (--dsf 3) when it makes a 4K master.
 const DSF = 2;
@@ -52,6 +54,25 @@ async function settle(page) {
     .catch(() => {});
   await page.evaluate(() => document.fonts?.ready).catch(() => {});
   await page.waitForTimeout(250);
+}
+
+/** A link the app shows starts with this stack's own address (http://localhost:3000): the film
+ * shows the live app's, as a customer sees it. Only what is on screen changes, never a field a
+ * person types in. */
+async function showLiveAddress(page) {
+  await page
+    .evaluate((live) => {
+      const here = /https?:\/\/localhost:300[01](?!\d)/g;
+      for (const el of document.querySelectorAll("input[readonly], textarea[readonly]")) {
+        if (el.value.search(here) >= 0) el.value = el.value.replace(here, live);
+      }
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        const n = texts.currentNode;
+        if (n.data.search(here) >= 0) n.data = n.data.replace(here, live);
+      }
+    }, LIVE)
+    .catch(() => {});
 }
 
 /** What a viewer would call a bug on the screen as it is now (owner, 2026-12-21: "Each video
@@ -388,6 +409,7 @@ async function main() {
   let filming = "";
   const shoot = async (page) => {
     await settle(page);
+    await showLiveAddress(page);
     const file = `s${String(++shotCount).padStart(4, "0")}.png`;
     await page.screenshot({ path: path.join(outDir, file), animations: "disabled", caret: "hide" });
     const dated = await clocksOf(page);

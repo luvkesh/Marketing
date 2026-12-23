@@ -13,7 +13,7 @@ test("two organizations onboard through the UI and stay isolated", async ({ brow
   await expect(a.getByRole("cell", { name: `owner-a-${run}@example.test` })).toBeVisible();
 
   await openPage(a, "Activity history");
-  await expect(a.getByText("Organization created", { exact: true })).toBeVisible();
+  await expect(a.getByText("Business created", { exact: true })).toBeVisible();
   await a.getByRole("link", { name: "Check nothing was altered" }).click();
   await expect(a.getByText(/Nothing was altered: \d+ entries checked/)).toBeVisible();
 

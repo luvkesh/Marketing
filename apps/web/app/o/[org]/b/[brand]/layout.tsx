@@ -10,15 +10,19 @@ import { PlanNotice } from "@/components/plan-notice";
 import { canAddAccount } from "@/lib/accounts";
 import { api, data } from "@/lib/api";
 import { accountDirectory, readAccounts, readSession } from "@/lib/auth";
-import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
+import { deletionNotice } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { PATH_HEADER, URL_HEADER, pageTitle } from "@/lib/page-title";
+import { paletteLabels } from "@/lib/palette";
 import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
+import { SITE_NAME } from "@/lib/site";
 import { soft } from "@/lib/soft-read";
 import { navCookies, preferences } from "@/lib/preferences-server";
+import { can, rightsIn } from "@/lib/roles";
+import { roleLabel } from "@/lib/team";
 
 /** Approvals counted for the top bar; more reads "99+". */
 const WAITING_LIMIT = 100;
@@ -31,7 +35,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await preferences();
   const { items } = localizeNav(NAV, NAV_GROUPS, locale);
   const title = pageTitle((await headers()).get(PATH_HEADER) ?? "", items);
-  return { ...(title ? { title } : {}), robots: { index: false, follow: false } };
+  // A template, so a page that names itself ("Fix a drop") keeps "· AutoGrow X" too.
+  return {
+    ...(title ? { title: { default: title, template: `%s · ${SITE_NAME}` } } : {}),
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function BrandShell({
@@ -113,7 +121,8 @@ export default async function BrandShell({
   const state = pauseState(pauses, brand);
   const status = { tone: state.tone, label: t(state.key, { n: state.n }) };
   const needs = planNeeds(plan?.missing_features ?? []);
-  const localized = localizeNav(visibleNav(membership.role), NAV_GROUPS, locale);
+  const rights = rightsIn(me, org);
+  const localized = localizeNav(visibleNav(rights), NAV_GROUPS, locale);
   const menu = {
     groups: localized.groups,
     items: localized.items.map((item) =>
@@ -133,7 +142,8 @@ export default async function BrandShell({
       pause={status}
       waiting={waiting}
       email={me.email}
-      role={membership.role}
+      roleName={roleLabel(membership.role, membership.role_name)}
+      mayAddBrand={can(rights, "brand.manage")}
       accounts={directory.map((a) => ({
         slot: a.slot,
         email: a.email,
@@ -157,6 +167,20 @@ export default async function BrandShell({
         ask: t("shell.ask"),
         askClose: t("shell.ask.close"),
         pauseStatus: t("shell.pause.status", { status: status.label }),
+        palette: paletteLabels(t),
+        menu: { narrow: t("shell.menu.narrow"), widen: t("shell.menu.widen") },
+        account: {
+          yourAccount: t("shell.account"),
+          role: t("shell.role"),
+          switchBusiness: t("shell.switch_business"),
+          noBusinesses: t("shell.no_businesses"),
+          signedOut: t("shell.signed_out"),
+          addAccount: t("shell.add_account"),
+          allBusinesses: t("shell.all_businesses"),
+          signOut: t("shell.sign_out"),
+          signOutOne: t("shell.sign_out_one"),
+          signOutAll: t("shell.sign_out_all"),
+        },
       }}
     >
       {!deletion ? (
@@ -166,12 +190,12 @@ export default async function BrandShell({
       ) : deletion.deletion ? (
         <div className="mb-6" role="region" aria-label="Scheduled deletion">
           <InlineAlert tone="warning" title={deletionNotice(deletion.deletion)}>
-            {EXPORT_ROLES.includes(membership.role) ? (
+            {can(rights, "org.export") ? (
               <Link className="font-medium underline" href={`${base}/export`}>
                 Review or cancel the deletion
               </Link>
             ) : (
-              "If this is a mistake, ask an owner to cancel it."
+              "If this is a mistake, ask your Super Admin to cancel it."
             )}
           </InlineAlert>
         </div>

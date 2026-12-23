@@ -35,7 +35,7 @@ export function CreateOrganizationForm({
       {resumed ? <InlineAlert tone="info" title={RESUMED_AFTER_UPDATE} /> : null}
       {state.error ? <InlineAlert tone="danger" title={state.error} /> : null}
       {accounts.length > 1 ? (
-        <Field id="account" label="Owned by" hint="The signed-in account that becomes its owner.">
+        <Field id="account" label="Owned by" hint="The signed-in account that becomes its Super Admin.">
           <Select id="account" name="account" defaultValue={String(initialSlot ?? 0)}>
             {accounts.map((a) => (
               <option key={a.slot} value={String(a.slot)}>

@@ -106,6 +106,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/price-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listed Plans
+         * @description The newest price list's plans, the ones a business can ask for on Plan & usage, with
+         *     whether each is in the catalogue yet.
+         */
+        get: operations["listed_plans_admin_v1_price_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/tenants": {
         parameters: {
             query?: never;
@@ -204,6 +225,27 @@ export interface paths {
          */
         put: operations["set_plan_admin_v1_tenants__org_id__plan_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/plan-request/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline Plan Request
+         * @description Close a business's open ask for a plan without changing its plan, with a reason kept
+         *     in its audit log (404 when none is open).
+         */
+        post: operations["decline_plan_request_admin_v1_tenants__org_id__plan_request_decline_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2077,7 +2119,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Conversation */
+        /**
+         * Get Conversation
+         * @description A reply that waited longer than ``STALE_TURN`` without a turn taking it up is failed
+         *     here (``turn_not_started``), so the person may write again.
+         */
         get: operations["get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get"];
         put?: never;
         post?: never;
@@ -2098,8 +2144,9 @@ export interface paths {
         put?: never;
         /**
          * Post Message
-         * @description 409 ``turn_in_progress`` while the last message waits for its answer, 409
-         *     ``conversation_full``, 429 ``daily_limit``.
+         * @description 409 ``ai_not_set_up`` when no AI model is set up here, 409 ``turn_in_progress``
+         *     while the last message waits for its answer (one waiting longer than ``STALE_TURN`` is
+         *     failed first), 409 ``conversation_full``, 429 ``daily_limit``.
          */
         post: operations["post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post"];
         delete?: never;
@@ -8940,7 +8987,12 @@ export interface paths {
         delete: operations["remove_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Task
+         * @description Who may pause it may change it (403 otherwise; 409 ``task_removed``). An active task's
+         *     next time is worked out again from now.
+         */
+        patch: operations["update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch"];
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/pause": {
@@ -11414,6 +11466,49 @@ export interface paths {
         get: operations["promotion_suggestions_api_v1_orgs__org_id__governance_autonomy_promotion_suggestions_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/removal-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Autonomy Removal
+         * @description What taking one setting away would change: the places it covers follow the broader
+         *     settings again. Changes nothing.
+         */
+        post: operations["preview_autonomy_removal_api_v1_orgs__org_id__governance_autonomy__setting_id__removal_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Autonomy
+         * @description Takes one setting away (kept in the history as superseded). A removal that raises
+         *     any effective level needs the removal preview's ``preview_hash`` (409 otherwise) and a
+         *     recent sign-in with a second factor (MFA step-up), as a raise does.
+         */
+        post: operations["remove_autonomy_api_v1_orgs__org_id__governance_autonomy__setting_id__remove_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14301,6 +14396,12 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Has Fee
+             * @description False for a plan with no monthly fee: billing means nothing.
+             * @default true
+             */
+            has_fee: boolean;
             /** Name */
             name: string;
             /** Note */
@@ -15016,6 +15117,22 @@ export interface components {
              * @description Needs the preview acknowledged and MFA step-up.
              */
             raises: boolean;
+        };
+        /** AutonomyRemoveIn */
+        AutonomyRemoveIn: {
+            /**
+             * Preview Hash
+             * @description From the removal preview. Required when the removal raises any effective level.
+             */
+            preview_hash?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** AutonomyRemovedOut */
+        AutonomyRemovedOut: {
+            preview: components["schemas"]["AutonomyPreviewOut"];
+            /** @description The setting taken away, now superseded. */
+            setting: components["schemas"]["AutonomyOut"];
         };
         /** AutonomyScopeIn */
         AutonomyScopeIn: {
@@ -19017,6 +19134,12 @@ export interface components {
         /** ConversationDetailOut */
         ConversationDetailOut: {
             /**
+             * Ai Ready
+             * @description False: this deployment has no AI model set up, so messages are refused.
+             * @default true
+             */
+            ai_ready: boolean;
+            /**
              * Brand Id
              * Format: uuid
              */
@@ -19992,6 +20115,12 @@ export interface components {
             sha256: string | null;
             /** Size Bytes */
             size_bytes: number | null;
+            /**
+             * Stalled
+             * @description Queued or running far longer than usual: asking again stops it.
+             * @default false
+             */
+            stalled: boolean;
             /**
              * Status
              * @enum {string}
@@ -22575,6 +22704,11 @@ export interface components {
         /** InvitationCreated */
         InvitationCreated: {
             invitation: components["schemas"]["InvitationOut"];
+            /**
+             * Replaced
+             * @default false
+             */
+            replaced: boolean;
             /** Token */
             token: string;
         };
@@ -23355,6 +23489,26 @@ export interface components {
              */
             placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
             received: components["schemas"]["MetricValue"];
+        };
+        /** ListedPlanOut */
+        ListedPlanOut: {
+            /**
+             * Catalogue Key
+             * @description The plan's key once in the catalogue (growth_v2).
+             */
+            catalogue_key: string;
+            /**
+             * In Catalogue
+             * @description False: setting it adds it to the catalogue first, as plans-sync would.
+             */
+            in_catalogue: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Plan
+             * @description The price list's plan key (growth).
+             */
+            plan: string;
         };
         /** ListingUpdateIn */
         ListingUpdateIn: {
@@ -24418,11 +24572,15 @@ export interface components {
              * @enum {string}
              */
             organization_status: "active" | "suspended";
+            /** Permissions */
+            permissions?: string[];
             /**
              * Role
              * @enum {string}
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
+            /** Role Name */
+            role_name?: string | null;
         };
         /**
          * Narration
@@ -26558,6 +26716,11 @@ export interface components {
              * @description Paying yearly, before GST (`yearly_months_charged` months for twelve).
              */
             price_year_minor: number;
+            /**
+             * Price Year With Gst Minor
+             * @default 0
+             */
+            price_year_with_gst_minor: number;
             /** Seats */
             seats: number;
         };
@@ -26565,6 +26728,8 @@ export interface components {
         PlanChoicesOut: {
             /** Currency */
             currency: string;
+            /** @description The last ask, when the platform team declined it and no newer ask is open. */
+            declined?: components["schemas"]["PlanDeclinedOut"] | null;
             /** Gst Basis Points */
             gst_basis_points: number;
             /**
@@ -26581,12 +26746,35 @@ export interface components {
             /** Yearly Months Charged */
             yearly_months_charged: number;
         };
+        /** PlanDeclinedOut */
+        PlanDeclinedOut: {
+            /**
+             * Declined At
+             * Format: date-time
+             */
+            declined_at: string;
+            /**
+             * Plan
+             * @description The price list's plan key that was asked for.
+             */
+            plan: string;
+            /**
+             * Reason
+             * @description Why the platform team declined it, as they wrote it.
+             */
+            reason: string;
+        };
         /** PlanIssueOut */
         PlanIssueOut: {
             /** Code */
             code: string;
             /** Message */
             message: string;
+        };
+        /** PlanRequestClose */
+        PlanRequestClose: {
+            /** Reason */
+            reason: string;
         };
         /** PlanRequestIn */
         PlanRequestIn: {
@@ -31021,6 +31209,51 @@ export interface components {
              * @enum {string}
              */
             trigger: "schedule" | "manual";
+        };
+        /**
+         * ScheduledTaskUpdateIn
+         * @description A task's new schedule, and optionally new parameters and name. Its kind, the person
+         *     it runs as and its data realm do not change.
+         */
+        ScheduledTaskUpdateIn: {
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "daily" | "weekly" | "monthly";
+            /**
+             * Day Of Month
+             * @description Monthly only.
+             */
+            day_of_month?: number | null;
+            /**
+             * Params
+             * @description As the kind's params_schema describes; None keeps them.
+             */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Time Of Day
+             * Format: time
+             * @description Wall-clock time in the time zone, e.g. 09:00.
+             */
+            time_of_day: string;
+            /**
+             * Timezone
+             * @description IANA name; default: the brand's time zone.
+             */
+            timezone?: string | null;
+            /**
+             * Title
+             * @description None keeps a name a person gave; a name the app made follows the task.
+             */
+            title?: string | null;
+            /**
+             * Weekday
+             * @description Weekly only: 1 = Monday ... 7 = Sunday.
+             */
+            weekday?: number | null;
         };
         /**
          * Scope
@@ -37273,6 +37506,26 @@ export interface operations {
             };
         };
     };
+    listed_plans_admin_v1_price_list_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListedPlanOut"][];
+                };
+            };
+        };
+    };
     list_tenants_admin_v1_tenants_get: {
         parameters: {
             query?: never;
@@ -37418,6 +37671,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AssignedOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_plan_request_admin_v1_tenants__org_id__plan_request_decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequestClose"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -56296,6 +56582,43 @@ export interface operations {
             };
         };
     };
+    update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduledTaskUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     pause_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__pause_post: {
         parameters: {
             query?: never;
@@ -61415,6 +61738,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromotionSuggestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_autonomy_removal_api_v1_orgs__org_id__governance_autonomy__setting_id__removal_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutonomyPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_autonomy_api_v1_orgs__org_id__governance_autonomy__setting_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutonomyRemoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutonomyRemovedOut"];
                 };
             };
             /** @description Validation Error */

@@ -4775,6 +4775,12 @@
             "title": "Created At",
             "type": "string"
           },
+          "has_fee": {
+            "default": true,
+            "description": "False for a plan with no monthly fee: billing means nothing.",
+            "title": "Has Fee",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -6768,6 +6774,54 @@
           "preview_hash"
         ],
         "title": "AutonomyPreviewOut",
+        "type": "object"
+      },
+      "AutonomyRemoveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "preview_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the removal preview. Required when the removal raises any effective level.",
+            "title": "Preview Hash"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "AutonomyRemoveIn",
+        "type": "object"
+      },
+      "AutonomyRemovedOut": {
+        "properties": {
+          "preview": {
+            "$ref": "#/components/schemas/AutonomyPreviewOut"
+          },
+          "setting": {
+            "$ref": "#/components/schemas/AutonomyOut",
+            "description": "The setting taken away, now superseded."
+          }
+        },
+        "required": [
+          "setting",
+          "preview"
+        ],
+        "title": "AutonomyRemovedOut",
         "type": "object"
       },
       "AutonomyScopeIn": {
@@ -17029,6 +17083,12 @@
       },
       "ConversationDetailOut": {
         "properties": {
+          "ai_ready": {
+            "default": true,
+            "description": "False: this deployment has no AI model set up, so messages are refused.",
+            "title": "Ai Ready",
+            "type": "boolean"
+          },
           "brand_id": {
             "format": "uuid",
             "title": "Brand Id",
@@ -19343,6 +19403,12 @@
               }
             ],
             "title": "Size Bytes"
+          },
+          "stalled": {
+            "default": false,
+            "description": "Queued or running far longer than usual: asking again stops it.",
+            "title": "Stalled",
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -25778,6 +25844,11 @@
           "invitation": {
             "$ref": "#/components/schemas/InvitationOut"
           },
+          "replaced": {
+            "default": false,
+            "title": "Replaced",
+            "type": "boolean"
+          },
           "token": {
             "title": "Token",
             "type": "string"
@@ -27857,6 +27928,37 @@
           "received"
         ],
         "title": "LinkTotalOut",
+        "type": "object"
+      },
+      "ListedPlanOut": {
+        "properties": {
+          "catalogue_key": {
+            "description": "The plan's key once in the catalogue (growth_v2).",
+            "title": "Catalogue Key",
+            "type": "string"
+          },
+          "in_catalogue": {
+            "description": "False: setting it adds it to the catalogue first, as plans-sync would.",
+            "title": "In Catalogue",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The price list's plan key (growth).",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalogue_key",
+          "plan",
+          "name",
+          "in_catalogue"
+        ],
+        "title": "ListedPlanOut",
         "type": "object"
       },
       "ListingUpdateIn": {
@@ -30555,6 +30657,13 @@
             "title": "Organization Status",
             "type": "string"
           },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
           "role": {
             "enum": [
               "owner",
@@ -30567,6 +30676,17 @@
             ],
             "title": "Role",
             "type": "string"
+          },
+          "role_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Name"
           }
         },
         "required": [
@@ -35890,6 +36010,11 @@
             "title": "Price Year Minor",
             "type": "integer"
           },
+          "price_year_with_gst_minor": {
+            "default": 0,
+            "title": "Price Year With Gst Minor",
+            "type": "integer"
+          },
           "seats": {
             "title": "Seats",
             "type": "integer"
@@ -35917,6 +36042,17 @@
           "currency": {
             "title": "Currency",
             "type": "string"
+          },
+          "declined": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanDeclinedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last ask, when the platform team declined it and no newer ask is open."
           },
           "gst_basis_points": {
             "title": "Gst Basis Points",
@@ -35966,6 +36102,32 @@
         "title": "PlanChoicesOut",
         "type": "object"
       },
+      "PlanDeclinedOut": {
+        "properties": {
+          "declined_at": {
+            "format": "date-time",
+            "title": "Declined At",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The price list's plan key that was asked for.",
+            "title": "Plan",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the platform team declined it, as they wrote it.",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "reason",
+          "declined_at"
+        ],
+        "title": "PlanDeclinedOut",
+        "type": "object"
+      },
       "PlanIssueOut": {
         "properties": {
           "code": {
@@ -35982,6 +36144,21 @@
           "message"
         ],
         "title": "PlanIssueOut",
+        "type": "object"
+      },
+      "PlanRequestClose": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PlanRequestClose",
         "type": "object"
       },
       "PlanRequestIn": {
@@ -46897,6 +47074,101 @@
           "reason"
         ],
         "title": "ScheduledTaskRunOut",
+        "type": "object"
+      },
+      "ScheduledTaskUpdateIn": {
+        "additionalProperties": false,
+        "description": "A task's new schedule, and optionally new parameters and name. Its kind, the person\nit runs as and its data realm do not change.",
+        "properties": {
+          "cadence": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Cadence",
+            "type": "string"
+          },
+          "day_of_month": {
+            "anyOf": [
+              {
+                "maximum": 28.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Monthly only.",
+            "title": "Day Of Month"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As the kind's params_schema describes; None keeps them.",
+            "title": "Params"
+          },
+          "time_of_day": {
+            "description": "Wall-clock time in the time zone, e.g. 09:00.",
+            "format": "time",
+            "title": "Time Of Day",
+            "type": "string"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA name; default: the brand's time zone.",
+            "title": "Timezone"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None keeps a name a person gave; a name the app made follows the task.",
+            "title": "Title"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "maximum": 7.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weekly only: 1 = Monday ... 7 = Sunday.",
+            "title": "Weekday"
+          }
+        },
+        "required": [
+          "cadence",
+          "time_of_day"
+        ],
+        "title": "ScheduledTaskUpdateIn",
         "type": "object"
       },
       "Scope": {
@@ -62611,6 +62883,37 @@
         ]
       }
     },
+    "/admin/v1/price-list": {
+      "get": {
+        "description": "The newest price list's plans, the ones a business can ask for on Plan & usage, with\nwhether each is in the catalogue yet.",
+        "operationId": "listed_plans_admin_v1_price_list_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListedPlanOut"
+                  },
+                  "title": "Response Listed Plans Admin V1 Price List Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listed Plans",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
     "/admin/v1/tenants": {
       "get": {
         "description": "Every organization, newest first, with its plan, this month's AI spend and last\nactivity.",
@@ -62902,6 +63205,58 @@
           }
         ],
         "summary": "Set Plan",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/plan-request/decline": {
+      "post": {
+        "description": "Close a business's open ask for a plan without changing its plan, with a reason kept\nin its audit log (404 when none is open).",
+        "operationId": "decline_plan_request_admin_v1_tenants__org_id__plan_request_decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequestClose"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline Plan Request",
         "tags": [
           "platform admin"
         ]
@@ -71034,6 +71389,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}": {
       "get": {
+        "description": "A reply that waited longer than ``STALE_TURN`` without a turn taking it up is failed\nhere (``turn_not_started``), so the person may write again.",
         "operationId": "get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get",
         "parameters": [
           {
@@ -71102,7 +71458,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}/messages": {
       "post": {
-        "description": "409 ``turn_in_progress`` while the last message waits for its answer, 409\n``conversation_full``, 429 ``daily_limit``.",
+        "description": "409 ``ai_not_set_up`` when no AI model is set up here, 409 ``turn_in_progress``\nwhile the last message waits for its answer (one waiting longer than ``STALE_TURN`` is\nfailed first), 409 ``conversation_full``, 429 ``daily_limit``.",
         "operationId": "post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post",
         "parameters": [
           {
@@ -104019,6 +104375,83 @@
         "tags": [
           "scheduled-tasks"
         ]
+      },
+      "patch": {
+        "description": "Who may pause it may change it (403 otherwise; 409 ``task_removed``). An active task's\nnext time is worked out again from now.",
+        "operationId": "update_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduledTaskUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledTaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Task",
+        "tags": [
+          "scheduled-tasks"
+        ]
       }
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/pause": {
@@ -115177,6 +115610,134 @@
           }
         ],
         "summary": "Promotion Suggestions",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/removal-preview": {
+      "post": {
+        "description": "What taking one setting away would change: the places it covers follow the broader\nsettings again. Changes nothing.",
+        "operationId": "preview_autonomy_removal_api_v1_orgs__org_id__governance_autonomy__setting_id__removal_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Setting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutonomyPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Autonomy Removal",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/{setting_id}/remove": {
+      "post": {
+        "description": "Takes one setting away (kept in the history as superseded). A removal that raises\nany effective level needs the removal preview's ``preview_hash`` (409 otherwise) and a\nrecent sign-in with a second factor (MFA step-up), as a raise does.",
+        "operationId": "remove_autonomy_api_v1_orgs__org_id__governance_autonomy__setting_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Setting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutonomyRemoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutonomyRemovedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Autonomy",
         "tags": [
           "governance"
         ]

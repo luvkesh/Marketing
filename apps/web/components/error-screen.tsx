@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { DocumentTitle } from "@/components/document-title";
 import { notePollFailure, pollRetryAfter } from "@/lib/poll";
 import { canReloadNow, errorWords, isStaleBuildError, reloadOnce } from "@/lib/recovery";
 
@@ -54,6 +55,7 @@ export function ErrorScreen({ error, retry, home }: ErrorScreenProps) {
   };
   return (
     <div className="w-full max-w-md" role="alert">
+      <DocumentTitle title={stale ? "The app was just updated" : "Something went wrong"} />
       <InlineAlert tone="danger" title={stale ? "The app was just updated" : "Something went wrong"}>
         <p>
           {!stale

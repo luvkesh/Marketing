@@ -1,8 +1,5 @@
 import type { Tone } from "@mos/ui";
 
-/** Who may reply to or set aside a review: the people who answer customers. */
-export const REVIEW_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 /** Google Play accepts replies of at most 350 characters (its Reply to Reviews API). */
 export const PLAY_MAX_REPLY = 350;
 

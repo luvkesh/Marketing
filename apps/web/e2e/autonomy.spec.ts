@@ -46,7 +46,7 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   // The finer choices stay open after saving, so they are not opened again.
   await expect(page.getByLabel("Kind of work", { exact: true })).toBeVisible();
   await page.getByLabel("Kind of work", { exact: true }).selectOption({ label: "Social posts" });
-  await page.getByLabel("Channel", { exact: true }).fill("instagram");
+  await page.getByLabel("Channel", { exact: true }).selectOption("instagram");
   await page.getByRole("button", { name: "See what changes" }).click();
   await expect(preview.getByTestId("change-group").filter({ hasText: "Publish content" })).toContainText("Prepare for a person");
   await expect(preview.getByRole("checkbox")).toHaveCount(0);

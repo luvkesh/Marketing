@@ -146,7 +146,10 @@ def parse_ref(account_ref: str) -> Ref:
     """The account reference's parts, or ``PermanentError``."""
     parts = account_ref.split(":")
     if len(parts) != 3:
-        raise PermanentError("the account is <region>:<sending domain>:<configuration set>")
+        raise PermanentError(
+            "write the account ID as region:sending domain:configuration set, "
+            "for example ap-south-1:mail.example.com:marketing"
+        )
     region, domain, configuration_set = parts
     if not _REGION.match(region):
         raise PermanentError(f"{region!r} is not an AWS region")
@@ -314,7 +317,12 @@ class AmazonSES:
             await self._owned(account, ref)
             sqs = self._clients.sqs(ref.region)
             await self._call(sqs.get_queue_url, QueueName=ref.configuration_set)
-        except (PermanentError, AuthExpiredError, TransientError, RateLimitedError) as exc:
+        except AuthExpiredError as exc:
+            # Shown to the person connecting: the deployment's own setup, said plainly.
+            if str(exc).startswith("no AWS credentials"):
+                return Health(False, "email sending isn't set up for this app yet")
+            return Health(False, str(exc)[:300])
+        except (PermanentError, TransientError, RateLimitedError) as exc:
             return Health(False, str(exc)[:300])
         quota = got.get("SendQuota", {})
         where = "production" if got.get("ProductionAccessEnabled") else "the sandbox"

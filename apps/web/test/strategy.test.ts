@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import {
   campaignFields,
   campaignPage,
@@ -47,7 +48,7 @@ const version = (over: Partial<Strategy>): Strategy => ({
 describe("strategy", () => {
   it("puts Strategy and Campaigns in the navigation for every role, after Opportunities", () => {
     for (const role of ["owner", "viewer"]) {
-      const segments = visibleNav(role).map((n) => n.segment);
+      const segments = visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment);
       const at = segments.indexOf("opportunities");
       expect(segments.slice(at, at + 3)).toEqual(["opportunities", "strategy", "campaigns"]);
     }

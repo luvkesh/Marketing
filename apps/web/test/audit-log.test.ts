@@ -1,0 +1,139 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { describe, expect, it } from "vitest";
+
+import { auditActionLabel, auditChange } from "@/lib/audit-log";
+
+const members = [
+  { id: "m1", user_id: "u1", name: null, email: "asha@example.test" },
+  { id: "m2", user_id: "u2", name: "Ravi", email: "ravi@example.test" },
+];
+const ev = (action: string, data: Record<string, unknown>, entity_id: string | null = null, entity_type = "x") => ({
+  action,
+  entity_type,
+  entity_id,
+  data,
+});
+
+describe("activity history in plain words", () => {
+  it("names actions as the screens do", () => {
+    expect(auditActionLabel("invitation.revoked")).toBe("Invitation withdrawn");
+    expect(auditActionLabel("governance.autonomy.set")).toBe("AI autonomy changed");
+    expect(auditActionLabel("data_export.requested")).toBe("Data export requested");
+    expect(auditActionLabel("governance.pause.activated")).toBe("Paused");
+    expect(auditActionLabel("governance.policy.changed")).toBe("Rules changed");
+  });
+
+  it("says what a settings change changed", () => {
+    expect(
+      auditChange(
+        ev("organization.updated", { before: { default_currency: "INR" }, after: { default_currency: "USD" } }),
+        members,
+      ),
+    ).toBe("Default currency INR → USD");
+  });
+
+  it("tells a removal from a role change, and names the member", () => {
+    const removed = ev(
+      "membership.updated",
+      { before: { role: "marketer", status: "active" }, after: { role: "marketer", status: "revoked" } },
+      "m1",
+    );
+    expect(auditChange(removed, members)).toBe("asha@example.test removed from the team");
+    const changed = ev(
+      "membership.updated",
+      { before: { role: "viewer", status: "active", brand_ids: null }, after: { role: "admin", status: "active", brand_ids: null } },
+      "m2",
+    );
+    expect(auditChange(changed, members)).toBe("Ravi: Viewer → Admin");
+  });
+
+  it("names a withdrawn invitation from the entry that made it", () => {
+    const made = ev("invitation.created", { email: "new@example.test", role: "viewer", brand_ids: null }, "i1");
+    const gone = ev("invitation.revoked", {}, "i1");
+    expect(auditChange(made, members)).toBe("new@example.test invited as Viewer, all brands");
+    expect(auditChange(gone, members, [gone, made])).toBe("Invitation for new@example.test withdrawn");
+    expect(auditChange(gone, members)).toBe("An invitation withdrawn");
+  });
+
+  it("leaves out billing for pay as you go, and repeats nothing the action already says", () => {
+    expect(auditChange(ev("org.plan_requested", { plan: "payg", billing: "monthly" }), members)).toBe("Asked for Pay as you go");
+    expect(auditChange(ev("org.plan_set", { plan: "growth_v2", previous: "unlimited", reason: "Asked" }), members)).toBe(
+      "Unlimited → Growth: Asked",
+    );
+    expect(auditChange(ev("thing.done", {}, null, "data_export"), members)).toBe("");
+    expect(auditChange(ev("thing.done", { name: "Spring sale" }, null, "campaign"), members)).toBe("Spring sale");
+  });
+
+  it("says what was paused, what was retired and who joined", () => {
+    const brandName = (id: string) => (id === "b1" ? "Main" : undefined);
+    expect(
+      auditChange(ev("governance.pause.activated", { scope: "channel", key: "instagram", brand_id: "b1", reason: "Bad post" }), members, [], brandName),
+    ).toBe("Instagram channel in Main. Reason: Bad post");
+    expect(auditChange(ev("governance.pause.activated", { scope: "org", key: null, brand_id: null }), members)).toBe("Whole organization");
+    expect(auditChange(ev("custom_role.archived", { name: "Writer B" }), members)).toBe("Role “Writer B” retired");
+    expect(auditChange(ev("invitation.accepted", { membership_id: "m2" }), members)).toBe("Ravi accepted an invitation and joined");
+    expect(auditChange(ev("data_export.requested", {}, null, "data_export"), members)).not.toContain("Data export");
+    expect(auditChange(ev("org.deletion_cancelled", {}, null, "org_deletion"), members)).toBe("The organization will not be deleted");
+  });
+});
+
+/**
+ * Every action the API writes to the activity history: the action names in its
+ * `audit.record(session, ctx, "<action>", …)` calls, and in the constants such calls name.
+ */
+function auditedActions(): string[] {
+  const root = fileURLToPath(new URL("../../api/src/mos", import.meta.url));
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (name.endsWith(".py")) files.push(readFileSync(path, "utf8"));
+    }
+  };
+  walk(root);
+  const actions = new Set<string>();
+  const constants = new Set<string>();
+  const passed = new Set<string>();
+  const call = /audit\.record\(\s*[\w.]+,\s*[\w.]+,\s*([^,]+?),/g;
+  for (const text of files) {
+    for (const m of text.matchAll(call)) {
+      const arg = (m[1] ?? "").trim();
+      for (const lit of arg.matchAll(/"([a-z_]+(?:\.[a-z_]+)+)"/g)) actions.add(lit[1] ?? "");
+      if (/^[A-Z_]+$/.test(arg)) constants.add(arg);
+      // A helper's parameter ("kind", "event"): the file's own action names, passed in to it.
+      if (/^[a-z_]+$/.test(arg)) for (const lit of text.matchAll(/"([a-z_]+(?:\.[a-z_]+)+)"/g)) passed.add(lit[1] ?? "");
+    }
+  }
+  const families = new Set([...actions].map((a) => a.split(".")[0]));
+  for (const name of passed) if (families.has(name.split(".")[0])) actions.add(name);
+  for (const text of files) {
+    for (const m of text.matchAll(/^([A-Z_]+)(?::[^=]+)? = "([a-z_]+(?:\.[a-z_]+)+)"$/gm)) {
+      if (constants.has(m[1] ?? "")) actions.add(m[2] ?? "");
+    }
+  }
+  return [...actions].sort();
+}
+
+/** Words that belong to the code, not to the people reading the history. */
+const CODE_WORDS = /\b(governance|measurement|outbox|vault|driver|execution|ingested|sync run|superseded|versioned|indexnow|voc|seeded|quota|mfa|two step|second step|generation|optimization|planning|notices)\b/i;
+
+describe("every audited action has a plain label", () => {
+  const actions = auditedActions();
+
+  it("finds the API's audited actions", () => {
+    expect(actions.length).toBeGreaterThan(300);
+    expect(actions).toContain("governance.pause.activated");
+    expect(actions).toContain("data_export.requested");
+  });
+
+  it.each(actions)("%s", (action) => {
+    const label = auditActionLabel(action);
+    expect(label).not.toMatch(/[._]/);
+    expect(label).not.toMatch(CODE_WORDS);
+    expect(label.charAt(0)).toBe(label.charAt(0).toUpperCase());
+  });
+});

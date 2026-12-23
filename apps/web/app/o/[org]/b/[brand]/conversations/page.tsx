@@ -9,6 +9,7 @@ import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { engagementLine, matchLine, missingNote } from "@/lib/conversations";
 import { inZone } from "@/lib/publishing";
+import { can, rightsIn } from "@/lib/roles";
 
 import {
   addSource,
@@ -32,7 +33,6 @@ type Numbers = {
   values: Pick<components["schemas"]["MetricValue"], "kpi" | "status" | "value" | "classification" | "reason">[];
 };
 
-const MANAGERS = ["owner", "admin", "marketer"];
 const PLATFORM: Record<string, string> = {
   reddit: "Reddit",
   discord: "Discord",
@@ -107,8 +107,8 @@ export default async function Conversations({
       }),
     ),
   );
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canManage = MANAGERS.includes(role);
+  const rights = rightsIn(me, org);
+  const canManage = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const sourceName = new Map(sources.map((s) => [s.id, s]));
   const draftsOf = group(drafts, (d) => d.thread_id);

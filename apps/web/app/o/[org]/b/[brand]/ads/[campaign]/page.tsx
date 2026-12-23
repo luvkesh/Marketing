@@ -30,7 +30,6 @@ import {
   linkHost,
   OBJECTIVE_WORDS,
   objectiveName,
-  MANAGER_ROLES,
   notOffered,
   observedLine,
   platformTerms,
@@ -44,6 +43,7 @@ import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
 import { formatMinor, minorToDecimal } from "@/lib/money";
+import { can, rightsIn } from "@/lib/roles";
 
 import { cancelCampaign, changeDraft, decideCampaign, launchCampaign, recheckCampaign } from "../actions";
 import { DecisionFields } from "../decision-fields";
@@ -283,8 +283,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then((r) => r.data ?? null),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const manager = MANAGER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const manager = can(rights, "ads.manage");
   const status = CAMPAIGN_STATUS[c.status];
   const account = accounts.find((a) => a.id === c.integration_account_id);
   const inFlight = c.status === "launching" || decisions.some((d) => d.status === "requested");

@@ -7,7 +7,8 @@ import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
-import { can, roleIn } from "@/lib/roles";
+import { headerButton } from "@/lib/plan-choices";
+import { can, rightsIn } from "@/lib/roles";
 
 import { UsedMeter } from "../budgets/used-meter";
 import { PlanChoices } from "./plan-choices";
@@ -56,7 +57,7 @@ export default async function PlanPage({
     .GET("/api/v1/me")
     .then((r) => r.data ?? null)
     .catch(() => null);
-  const canAsk = me ? can(roleIn(me, org), "org.update") : false;
+  const canAsk = me ? can(rightsIn(me, org), "org.update") : false;
   const left = credits ? leftShare(credits.grants) : null;
   const reached = plan.limits.filter((l) => l.reached);
   const since = plan.since ? new Date(plan.since).toLocaleDateString("en-IN", { dateStyle: "medium" }) : null;
@@ -73,12 +74,16 @@ export default async function PlanPage({
             <h2 className="font-medium">{plan.name}</h2>
             <p className="text-[13px] text-fg-muted">
               {since ? `Since ${since}.` : "The standard plan, until you choose another."}{" "}
-              {choices ? "To change it, pick a plan below." : "To change plans, contact your provider."}
+              {!choices
+                ? "To change plans, contact your provider."
+                : canAsk
+                  ? "To change it, pick a plan below."
+                  : "Your Super Admin or an admin can ask to change it."}
             </p>
           </div>
           {choices ? (
             <Button asChild>
-              <a href="#change-plan">{canAsk ? "Upgrade plan" : "See plans"}</a>
+              <a href="#change-plan">{headerButton(choices.plans, canAsk)}</a>
             </Button>
           ) : null}
         </Card>
@@ -187,7 +192,9 @@ export default async function PlanPage({
           Monthly limits start again on {new Date(plan.month_resets_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{" "}
           (UTC). Counts are measured from what the app has recorded.
         </p>
-        {choices ? <PlanChoices org={org} brand={brand} choices={choices} canAsk={canAsk} choose={choose} /> : null}
+        {choices ? (
+          <PlanChoices org={org} brand={brand} choices={choices} canAsk={canAsk} choose={choose} usage={plan.limits} />
+        ) : null}
       </div>
     </>
   );

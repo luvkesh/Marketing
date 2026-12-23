@@ -124,6 +124,15 @@ export function directlyConnectable<
   return connectors.filter((c) => c.connectable && c.sign_in === null && !c.web_vitals && !c.token_sign_in);
 }
 
+/** The Account ID hint for the platform picked in "Connect an account by its ID". */
+export function accountIdHint(c: { platform: string; simulated?: boolean }): string {
+  if (c.platform === "amazon_ses") {
+    return "Write it as region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing.";
+  }
+  if (c.simulated) return "Any short name you like, for example practice-1. It makes demo numbers only.";
+  return "The platform's own ID for the page or account.";
+}
+
 /** Platforms a person connects by pasting a token from the platform's own settings. */
 export function tokenConnectable<T extends { connectable: boolean; token_sign_in?: unknown }>(connectors: T[]): T[] {
   return connectors.filter((c) => c.connectable && Boolean(c.token_sign_in));

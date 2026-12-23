@@ -4,7 +4,7 @@ import { MoreFields } from "@/components/more-fields";
 
 import { ActionForm } from "@/components/action-form";
 import { CsvFileField } from "@/components/csv-file-field";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { formatMinor, minorToDecimal } from "@/lib/money";
@@ -44,14 +44,14 @@ export default async function Catalog({
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "catalog.write");
+  const canWrite = can(rightsIn(me, org), "catalog.write");
   const currency = await defaultCurrency(client, org);
   const active = products.filter((p) => p.status === "active");
   const archived = products.filter((p) => p.status !== "active");
   return (
     <>
       <PageHeader
-        title="Products and services"
+        title="Products"
         description="What you sell, with prices and costs. Profit is worked out, never guessed: a missing cost shows as not available, not zero."
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">

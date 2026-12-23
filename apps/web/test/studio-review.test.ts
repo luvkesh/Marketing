@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { studioWaiting, studioWaitingLine, type StudioLists } from "@/lib/studio-review";
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 
 const ME = "user-me";
 const OTHER = "user-other";
@@ -43,7 +44,7 @@ const lists = (over: Partial<StudioLists> = {}): StudioLists => ({
 
 describe("Studio drafts waiting for a person's review", () => {
   it("shows an approver each kind waiting for them, with a link to its Studio page", () => {
-    const items = studioWaiting(lists(), ME, "approver", BASE)!;
+    const items = studioWaiting(lists(), ME, ROLE_PERMISSIONS.approver!, BASE)!;
     expect(items.map((i) => [i.kind, i.href])).toEqual([
       ["brief", `${BASE}/studio/briefs/b1`],
       ["master", `${BASE}/studio/content/m1`],
@@ -57,8 +58,8 @@ describe("Studio drafts waiting for a person's review", () => {
   });
 
   it("shows nothing to someone who may not approve content", () => {
-    expect(studioWaiting(lists(), ME, "marketer", BASE)).toEqual([]);
-    expect(studioWaiting(lists(), ME, "viewer", BASE)).toEqual([]);
+    expect(studioWaiting(lists(), ME, ROLE_PERMISSIONS.marketer!, BASE)).toEqual([]);
+    expect(studioWaiting(lists(), ME, ROLE_PERMISSIONS.viewer!, BASE)).toEqual([]);
   });
 
   it("leaves out what the person wrote or sent on (creator is not the reviewer)", () => {
@@ -67,12 +68,12 @@ describe("Studio drafts waiting for a person's review", () => {
       masters: [master({ submitted_by_id: ME })],
       adaptations: [adaptation({ author_user_id: ME })],
     });
-    expect(studioWaiting(own, ME, "owner", BASE)).toEqual([]);
+    expect(studioWaiting(own, ME, ROLE_PERMISSIONS.owner!, BASE)).toEqual([]);
   });
 
   it("keeps their own work when the API says they are the only one who may approve it (ADR-030)", () => {
     const alone = lists({ briefs: [brief({ created_by_id: ME, you_may_self_approve: true })], masters: [], adaptations: [] });
-    expect(studioWaiting(alone, ME, "owner", BASE)!.map((i) => i.id)).toEqual(["b1"]);
+    expect(studioWaiting(alone, ME, ROLE_PERMISSIONS.owner!, BASE)!.map((i) => i.id)).toEqual(["b1"]);
   });
 
   it("leaves out drafts, decided versions and ones whose checks or AI reviews did not pass", () => {
@@ -81,12 +82,12 @@ describe("Studio drafts waiting for a person's review", () => {
       masters: [master({ checks_passed: false })],
       adaptations: [adaptation({ status: "in_review" })],
     });
-    expect(studioWaiting(notYet, ME, "approver", BASE)).toEqual([]);
+    expect(studioWaiting(notYet, ME, ROLE_PERMISSIONS.approver!, BASE)).toEqual([]);
   });
 
   it("says when nothing could be read, and keeps what could", () => {
-    expect(studioWaiting({ briefs: null, masters: null, adaptations: null }, ME, "approver", BASE)).toBeNull();
-    expect(studioWaiting(lists({ briefs: null, masters: null }), ME, "approver", BASE)!.map((i) => i.kind)).toEqual([
+    expect(studioWaiting({ briefs: null, masters: null, adaptations: null }, ME, ROLE_PERMISSIONS.approver!, BASE)).toBeNull();
+    expect(studioWaiting(lists({ briefs: null, masters: null }), ME, ROLE_PERMISSIONS.approver!, BASE)!.map((i) => i.kind)).toEqual([
       "adaptation",
     ]);
   });

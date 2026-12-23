@@ -100,6 +100,10 @@ async def test_another_organizations_domain_is_not_connected(
     r = await connect(client, org)
     assert r.status_code == 422
     assert r.json()["code"] == "connection_failed"
+    # The platform's reason travels in the detail, where the web shows it.
+    assert r.json()["title"] == "the platform did not accept the connection"
+    assert isinstance(r.json()["detail"], str)
+    assert r.json()["detail"]
     accounts = await client.get(
         f"{org.base}/brands/{org.brand_id}/integrations", headers=auth(org.owner)
     )

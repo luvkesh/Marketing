@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { ART } from "@/lib/art";
 import { NAV } from "@/lib/nav";
 import {
+  ASK_TO_CONNECT,
   connectionOf,
   FLOW_CHANNELS,
   flowRows,
   homeRows,
+  pageLinkLabel,
   realOpen,
   STEP_INFO,
   STEPS,
@@ -95,5 +97,20 @@ describe("how it works", () => {
     expect(realOpen(channel("linkedin"), [{ channel: "linkedin", simulated: false, connectable: true }])).toBe(false);
     expect(flowRows([], closed).find((r) => r.channel.key === "instagram")?.realOpen).toBe(false);
     expect(flowRows([])[0]?.realOpen).toBeNull();
+  });
+});
+
+describe("how it works: links say where they go", () => {
+  it("a channel planned in the Calendar says so, not \"Open Instagram\"", () => {
+    for (const channel of FLOW_CHANNELS) {
+      const label = pageLinkLabel(channel);
+      if (channel.page === "calendar") expect(label).toBe(`Plan ${channel.name} posts in the Calendar`);
+      else expect(label).not.toMatch(/Calendar/);
+    }
+    expect(pageLinkLabel({ name: "Reddit", page: "conversations" })).toBe("Open Conversations");
+    expect(pageLinkLabel({ name: "Email", page: "email" })).toBe("Open Email");
+  });
+  it("tells someone who may not connect accounts who can", () => {
+    expect(ASK_TO_CONNECT).toMatch(/your Super Admin or an admin/);
   });
 });

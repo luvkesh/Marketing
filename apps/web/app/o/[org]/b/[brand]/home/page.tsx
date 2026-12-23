@@ -22,10 +22,10 @@ import { targetValue } from "@/lib/objectives";
 import { domainOf, setupProgress } from "@/lib/onboarding";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
+import { can, rightsIn } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
-import { roleIn } from "@/lib/roles";
 import { STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
@@ -175,6 +175,7 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path)
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Only to offer "Connect …" in the flow to those who may connect accounts.
     client
       .GET("/api/v1/me")
       .then((r) => r.data ?? null)
@@ -214,7 +215,7 @@ export default async function BrandHome({
     profileRead && objectives && competitors && adAccounts && accounts
       ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan }))
       : null;
-  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, roleIn(me, org), base) : null;
+  const drafts = me ? studioWaiting({ briefs, masters, adaptations }, me.id, rightsIn(me, org), base) : null;
   const pending = waitingCounts(waiting, claims, drafts);
   const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
   const things =
@@ -379,6 +380,15 @@ export default async function BrandHome({
                   ? "Your AI team is at work, inside the permissions and rules you set."
                   : "Nothing new starts where it is paused, whether the AI or a person asks."}
             </p>
+            {pauses?.pauses.some((p) => p.scope_type === "org") ? null : (
+              <p className="mt-2 text-[13px] text-fg-muted">
+                Something going wrong?{" "}
+                <Link className="text-accent hover:underline" href={`/o/${org}/stop`}>
+                  Emergency stop
+                </Link>
+                : anyone in the team can stop everything at once.
+              </p>
+            )}
           </Tile>
           <Tile
             region="Setup"
@@ -480,7 +490,12 @@ export default async function BrandHome({
             {accounts === null ? (
               <p className="text-sm text-fg-muted">Your connected accounts couldn&apos;t be loaded just now.</p>
             ) : (
-              <FlowMap rows={homeRows(flowRows(accounts, connectors ?? undefined), FLOW_SHOWN)} base={base} bare />
+              <FlowMap
+                rows={homeRows(flowRows(accounts, connectors ?? undefined), FLOW_SHOWN)}
+                base={base}
+                bare
+                canConnect={me ? can(rightsIn(me, org), "integrations.manage") : false}
+              />
             )}
           </Card>
         </FadeIn>

@@ -9,7 +9,6 @@ import { ActionForm } from "@/components/action-form";
 import { ChannelLogo } from "@/components/channel-logo";
 import { api, data } from "@/lib/api";
 import {
-  INBOX_ROLES,
   KIND_FILTERS,
   KIND_LABEL,
   canReplyNow,
@@ -26,6 +25,7 @@ import {
 } from "@/lib/inbox";
 import { inZone } from "@/lib/publishing";
 import { stars } from "@/lib/reviews";
+import { can, rightsIn } from "@/lib/roles";
 
 import { dismissFromInbox, escalateFromInbox, replyFromInbox } from "./actions";
 
@@ -56,8 +56,8 @@ export default async function Inbox({
       })
       .then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = INBOX_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const now = new Date().getTime();
   const counts = inbox.counts;

@@ -2,7 +2,7 @@ import { isProblem } from "@mos/api-client";
 
 import { API_BAD_ANSWER, API_TIMEOUT, API_UNREACHABLE } from "./api-guard";
 import { captureReason } from "./research";
-import { STEP_UP_CODE, stepUpMaxAge } from "./step-up";
+import { STEP_UP_CODE, stepUpMaxAge, stepUpMessage } from "./step-up";
 
 export interface FormState {
   ok?: string;
@@ -128,7 +128,7 @@ const MESSAGES: Record<string, string> = {
   site_read_not_finished: "Wait until the website has been read.",
   no_pages: "No page of the website could be read, so there is nothing to propose from.",
   profile_draft_in_progress: "The AI brand profiler is already drafting proposals for this brand.",
-  [STEP_UP_CODE]: "Confirm it's you with your second factor, then save again. Nothing was changed.",
+  [STEP_UP_CODE]: stepUpMessage(),
   two_step_unavailable: "Two-step sign-in can't be checked right now. Try again in a minute. Nothing was changed.",
   two_step_not_offered: "Two-step sign-in can't be managed here yet.",
   two_step_not_set_up: "There is no authenticator app to reset yet. Your next sign-in will ask you to set one up.",
@@ -164,6 +164,7 @@ const MESSAGES: Record<string, string> = {
   deletion_scheduled: "A deletion is already scheduled.",
   no_deletion: "No deletion is scheduled.",
   purge_started: "The deletion has started and can no longer be cancelled.",
+  deletion_pause: "This organization is set to be deleted, so this pause ends only when the deletion is cancelled.",
   organization_suspended: "This organization is suspended by the platform. Nothing can change until it is resumed; contact support.",
   source_needs_origin: "Give the source's link or its publisher.",
   retrieved_in_future: "The date you read it cannot be in the future.",
@@ -364,7 +365,7 @@ const MESSAGES: Record<string, string> = {
   task_removed: "This task was removed. Refresh the page.",
   run_exists: "This task is already running. Wait a moment and refresh the page.",
   brand_archived: "This brand is archived, so nothing in it can change.",
-  payee_required: "An owner must first say which UPI ID the business is paid on.",
+  payee_required: "Your Super Admin must first say which UPI ID the business is paid on.",
   invalid_upi_id: "A UPI ID looks like name@bank.",
   invalid_payee_name: "Give the name payers will see (up to 99 characters).",
   reference_taken: "A payment with this reference number is already counted.",
@@ -393,7 +394,7 @@ export function sentence(title: string): string {
 
 /** Said when a save reaches a business the person was removed from while the page was open. */
 export const NO_LONGER_MEMBER =
-  "You no longer have access to this business, so nothing was saved. Ask an owner to invite you again, or open Your businesses to pick another.";
+  "You no longer have access to this business, so nothing was saved. Ask your Super Admin to invite you again, or open Your businesses to pick another.";
 
 export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
   // Not the API's own answer (a gateway's page): it may have been saved behind it.
@@ -476,6 +477,8 @@ function fieldReason(loc: unknown[], msg: string): string {
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
 function problemDetails(code: string, detail: unknown, title?: string): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
+  // The platform's own reason for refusing a connection (a mistyped ID, a missing setup).
+  if (code === "connection_failed" && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
     if (code === "action_not_allowed" && Array.isArray(d.reasons)) {

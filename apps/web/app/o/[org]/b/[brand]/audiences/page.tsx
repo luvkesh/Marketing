@@ -6,7 +6,7 @@ import { api, data } from "@/lib/api";
 import { AUDIENCE_FIELDS, JOURNEY_LABEL, fieldValue } from "@/lib/audiences";
 import { doneNotice } from "@/lib/done-notice";
 import { ROLE_LABEL } from "@/lib/brand-style";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { createAudience, deleteAudience, updateAudience } from "./actions";
 
@@ -28,7 +28,7 @@ export default async function Audiences({
       .then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
-  const canWrite = can(roleIn(me, org), "audience.write");
+  const canWrite = can(rightsIn(me, org), "audience.write");
   return (
     <>
       <PageHeader

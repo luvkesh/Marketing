@@ -4,7 +4,7 @@ import Link from "next/link";
 import { api, data } from "@/lib/api";
 import { channelLabel, formatLabel } from "@/lib/calendar";
 import { groupKpis } from "@/lib/kpi-groups";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 import { Creator, type CreatorChoices } from "./creator";
 
@@ -51,7 +51,7 @@ export default async function CampaignCreator({
       : Promise.resolve([]),
     client.GET("/api/v1/me").then((r) => data(r, here)),
   ]);
-  const canPlan = can(roleIn(me, org), "planning.write");
+  const canPlan = can(rightsIn(me, org), "planning.write");
   const choices: CreatorChoices = {
     objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
     kpiGroups: groupKpis(kpis).map((g) => ({

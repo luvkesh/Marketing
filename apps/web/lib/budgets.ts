@@ -57,11 +57,6 @@ export function paceBadge(pace: Pace | null | undefined): { label: string; tone:
   return { label: `${pace.threshold}% used`, tone: pace.threshold >= 80 ? "warning" : "info" };
 }
 
-/** `governance.manage`: lower a limit, make a budget hard or protected, rename it. */
-export const GOVERNING_ROLES: readonly string[] = ["owner", "admin"];
-/** `budget.manage`: make, raise, soften, unprotect and retire budgets. */
-export const BUDGET_OWNER_ROLES: readonly string[] = ["owner"];
-
 export const PERIODS: { value: Period; label: string }[] = [
   { value: "month", label: "Each month" },
   { value: "week", label: "Each week (from Monday)" },

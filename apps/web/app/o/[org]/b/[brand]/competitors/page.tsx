@@ -5,7 +5,7 @@ import { Art } from "@/components/art";
 import { ConfirmAction } from "@/components/confirm-action";
 import { brandTimeZone } from "@/lib/brand-time";
 import { competitorLogoPath, logoSourcesOf } from "@/lib/onboarding";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 import { api, data } from "@/lib/api";
 
@@ -49,8 +49,8 @@ export default async function Competitors({
     brandTimeZone(org, brand),
   ]);
   // Viewers and approvers read this page: the controls are for people who may change it.
-  const canWrite = can(roleIn(me, org), "knowledge.write");
-  const canEditCompetitors = can(roleIn(me, org), "catalog.write");
+  const canWrite = can(rightsIn(me, org), "knowledge.write");
+  const canEditCompetitors = can(rightsIn(me, org), "catalog.write");
   // How each page or account stands now: its newest reading says whether it is still being
   // read (the time a reading was asked for is not the time it was read).
   const latest = new Map(

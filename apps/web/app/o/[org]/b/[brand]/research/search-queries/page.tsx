@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { day } from "@/lib/research";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { defaultPeriod, formatCount, periodOf, totalsLine } from "@/lib/search-queries";
 
 import { addTerm, makeReport, removeTerm } from "./actions";
@@ -24,7 +24,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // Anyone who reads results can make a report; the search terms are for data managers.
-  const canManage = can(roleIn(me, org), "data.manage");
+  const canManage = can(rightsIn(me, org), "data.manage");
   const consoles = sources.filter((s) => s.connector === "search_console");
   const period = defaultPeriod(new Date());
 

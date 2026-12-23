@@ -115,7 +115,7 @@ test("team: a withdrawn invitation link no longer works", async ({ browser }) =>
   await openPage(owner, "Team");
   const link = await createInvitation(owner, invitee);
   await owner.reload();
-  await owner.getByRole("listitem", { name: `Invitation for ${invitee}` }).getByRole("button", { name: "Withdraw" }).click();
+  await owner.getByRole("listitem", { name: `Invitation for ${invitee}` }).getByRole("button", { name: "Withdraw", exact: true }).click();
   await expect(owner.getByText("Invitation withdrawn. Its link no longer works.")).toBeVisible();
 
   const page = await openAs(browser, link, invitee);

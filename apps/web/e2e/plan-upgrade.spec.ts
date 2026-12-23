@@ -20,7 +20,8 @@ test("plan upgrade: the Super Admin asks for a plan on Plan & usage and the oper
   const owner = await onboard(browser, `upgrade-${stamp}@example.test`, name, "Main");
 
   await openPage(owner, "Plan & usage");
-  await owner.getByRole("link", { name: "Upgrade plan" }).click();
+  // On the default unlimited plan every choice is smaller: "Change plan", not "Upgrade plan".
+  await owner.getByRole("link", { name: "Change plan" }).click();
   const growth = owner.getByRole("group", { name: "Growth" });
   await expect(growth.getByText("₹5,999")).toBeVisible();
   await growth.getByRole("link", { name: "Choose Growth" }).click();

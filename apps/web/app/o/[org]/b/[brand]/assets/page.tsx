@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { AssetUpload } from "@/components/asset-upload";
 import { api, data } from "@/lib/api";
 import {
@@ -101,7 +101,7 @@ export default async function AssetLibrary({
       ? ` (about ${formatNanos(prices.video_cost_nanos, prices.currency)} for ${prices.video_seconds} seconds at 720p)`
       : "";
   // Uploading and making pictures is for roles that write content.
-  const canWrite = can(roleIn(me, org), "creative.write");
+  const canWrite = can(rightsIn(me, org), "creative.write");
   const filtered = Boolean(q || kind || licence || status !== "active");
   const pageHref = (n: number) => {
     const p = new URLSearchParams();
@@ -449,7 +449,7 @@ export default async function AssetLibrary({
           </Card>
           </>
           ) : (
-            <p className="text-[13px] text-fg-muted">Owners, admins and marketers add pictures and videos.</p>
+            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers add pictures and videos.</p>
           )}
         </div>
       </div>

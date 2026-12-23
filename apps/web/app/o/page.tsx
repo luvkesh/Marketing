@@ -9,6 +9,7 @@ import { directoryView, MAX_ACCOUNTS, signInAgainPath } from "@/lib/accounts";
 import { accountDirectory, requireSession, type AccountBusiness } from "@/lib/auth";
 import { initial } from "@/lib/names";
 import { SITE_NAME } from "@/lib/site";
+import { roleLabel } from "@/lib/team";
 
 import { CreateOrganizationForm } from "./create-org-form";
 
@@ -219,7 +220,7 @@ function BusinessRow({ business: m }: { business: AccountBusiness }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{m.name}</span>
-        <span className="block text-[12px] text-fg-muted">{m.role.charAt(0).toUpperCase() + m.role.slice(1)}</span>
+        <span className="block text-[12px] text-fg-muted">{roleLabel(m.role, m.roleName)}</span>
       </span>
       <ChevronRight
         aria-hidden="true"

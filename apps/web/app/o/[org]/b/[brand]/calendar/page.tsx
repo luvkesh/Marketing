@@ -8,7 +8,7 @@ import { monthLabel, WAITING } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
 import { notShown } from "@/lib/calendar-gaps";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { pageMarks } from "@/lib/content-pages";
 import {
   addDays,
@@ -101,7 +101,7 @@ export default async function Calendar({
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // People who only read see the calendar without the Plan buttons, dragging or the form.
-  const canPlan = can(roleIn(me, org), "planning.write");
+  const canPlan = can(rightsIn(me, org), "planning.write");
   const href = (id: string) => `${base}/calendar/${id}`;
   // An empty period says so and points at the next entry, so a calendar whose entries are
   // all next month does not look like an empty calendar.

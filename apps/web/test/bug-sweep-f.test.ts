@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { auditActionLabel, auditPerson } from "@/lib/audit-log";
-import { ADMIN_MESSAGES, auditPrefix, isTenantId, monthOf, recentMonths, regionName, tenantName } from "@/lib/tenants";
+import { ADMIN_MESSAGES, NOT_ADMIN_TEXT, auditPrefix, isTenantId, monthOf, recentMonths, regionName, tenantName } from "@/lib/tenants";
 
 describe("activity history says who did it", () => {
   const members = [
@@ -49,5 +49,10 @@ describe("back office", () => {
   });
   it("says so when a business is already on the chosen plan", () => {
     expect(ADMIN_MESSAGES.already_on_plan).toMatch(/already on that plan/);
+  });
+  it("tells a customer who reached the back office plainly, with no server settings named", () => {
+    const text = `${ADMIN_MESSAGES.not_platform_admin ?? ""} ${NOT_ADMIN_TEXT}`;
+    expect(text).toMatch(/AutoGrow X team only/);
+    expect(text).not.toMatch(/PLATFORM_ADMIN|SUBJECTS|platform admin/);
   });
 });

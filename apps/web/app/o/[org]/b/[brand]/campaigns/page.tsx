@@ -26,7 +26,7 @@ import {
   VIEW_STATUSES,
 } from "@/lib/campaigns";
 import { dateRange } from "@/lib/periods";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { type Series, seriesLine } from "@/lib/post-series";
 
 import { createCampaign, editCampaign, moveCampaign, repeatCampaign } from "./actions";
@@ -76,7 +76,7 @@ export default async function Campaigns({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Viewers, approvers and analysts read campaigns; only people who plan change them.
-  const canPlan = can(roleIn(me, org), "planning.write");
+  const canPlan = can(rightsIn(me, org), "planning.write");
   // One page of the list (bug t5-7: 500 tiles, each with an edit form, took 28 s).
   const pages = campaignPageOf(listed.length, campaignPage(query.page));
   const shown = listed.slice(pages.start, pages.end);

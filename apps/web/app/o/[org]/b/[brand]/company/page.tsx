@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 
 const CREATED_BY: Record<string, string> = { user: "saved by a person", agent: "written by the AI", system: "made by the app" };
 import { api, data } from "@/lib/api";
@@ -58,7 +58,7 @@ export default async function CompanyProfile({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", path).then((r) => r.data ?? null),
   ]);
   // Everyone reads the profile; only roles that may change it get working fields.
-  const canWrite = can(roleIn(me, org), "company.write");
+  const canWrite = can(rightsIn(me, org), "company.write");
   const p = current?.content;
   const compareVersion = Number(compare);
   // A version that does not exist (an old link) compares nothing; the page still opens.
@@ -83,7 +83,7 @@ export default async function CompanyProfile({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="min-w-0">
           {!canWrite ? (
-            <p className="mb-4 text-[13px] text-fg-muted">Owners, admins and marketers change the profile.</p>
+            <p className="mb-4 text-[13px] text-fg-muted">Your Super Admin, admins and marketers change the profile.</p>
           ) : null}
           <fieldset disabled={!canWrite} className="contents">
           <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save profile">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_PERMISSIONS } from "@/lib/roles";
 import { visibleNav } from "@/lib/nav";
 import {
   bestAllowed,
@@ -54,7 +55,7 @@ const finding = (id: string, topic: string, relevance: string, created_at: strin
 describe("research", () => {
   it("is in the navigation for every role", () => {
     for (const role of ["owner", "admin", "marketer", "approver", "analyst", "viewer"]) {
-      expect(visibleNav(role).map((n) => n.segment)).toContain("research");
+      expect(visibleNav(ROLE_PERMISSIONS[role]!).map((n) => n.segment)).toContain("research");
     }
   });
 

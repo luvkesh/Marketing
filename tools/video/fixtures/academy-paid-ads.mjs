@@ -74,9 +74,9 @@ async function makeBudget(page, base, { name, limit, first, last, channel }) {
   await make.getByLabel("Last day (optional)").fill(last);
   await make.getByLabel("Limit", { exact: true }).fill(String(limit));
   if (channel) {
-    const field = make.getByLabel("Channel (optional)");
+    const field = make.getByLabel("Ad platform (optional)");
     if (!(await field.isVisible())) await make.getByText("Channel, campaign, currency and more").click();
-    await field.fill(channel);
+    await field.selectOption(channel);
   }
   await saveBudget(page, make);
 }
@@ -137,7 +137,7 @@ async function approvedPost(owner, writer, base, { message, idea, headline, text
  * Drafts a paid campaign from the approved post, for parents in Pune and Mumbai. `budget`
  * is { kind: "Each day" | "In total", amount, days }.
  */
-async function draftCampaign(page, base, { name, account, aim, link, idea, ages, languages = true, budget, why, expected }) {
+async function draftCampaign(page, base, { name, account, aim, link, idea, ages, budget, why, expected }) {
   await page.goto(`${base}/ads`);
   const draft = page.getByRole("region", { name: "Draft a campaign" });
   await draft.getByLabel("Name", { exact: true }).fill(name);
@@ -153,8 +153,6 @@ async function draftCampaign(page, base, { name, account, aim, link, idea, ages,
     await draft.getByLabel("City").fill(city);
     await draft.getByRole("button", { name: "Add place" }).click();
   }
-  // Google takes no languages; the form starts with English ticked (for Meta).
-  if (!languages) await draft.getByLabel("English", { exact: true }).uncheck();
   if (ages) {
     await draft.getByLabel("Youngest age").fill(String(ages[0]));
     await draft.getByLabel("Oldest age").fill(String(ages[1]));
@@ -257,7 +255,6 @@ export async function fixture(ctx) {
     aim: "Show up in Google searches",
     link: "https://sunriseholidays.example/may-family-holidays",
     idea: "Parents in Pune and Mumbai who search for a family holiday in May find one clear price with no hidden costs.",
-    languages: false,
     budget: { kind: "In total", amount: 15000, days: 28 },
     why: "Parents who search for a May family holiday are already planning one; be there when they look.",
     expected: 25,

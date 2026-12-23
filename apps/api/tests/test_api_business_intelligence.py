@@ -585,3 +585,47 @@ async def test_viewer_is_read_only(
         assert (
             await client.request(method, f"{base}{path}", json=body, headers=h)
         ).status_code == 403, path
+
+
+async def test_saves_from_a_stale_form_are_refused(
+    client: AsyncClient, setup: tuple[str, str, str]
+) -> None:
+    """Bug t3-1: profile, brand style and guideline saves made from a form loaded before
+    someone else saved are refused (409 version_conflict) instead of undoing that save."""
+    owner, _, base = setup
+    h = auth(owner)
+    # Company profile: both people loaded "none yet" (0); the second save is refused.
+    first = await client.put(
+        f"{base}/profile?expected_version=0", json={"industry": "Travel"}, headers=h
+    )
+    assert first.status_code == 200, first.text
+    late = await client.put(
+        f"{base}/profile?expected_version=0", json={"industry": "Hotels"}, headers=h
+    )
+    assert late.status_code == 409
+    assert late.json()["code"] == "version_conflict"
+    assert (await client.get(f"{base}/profile", headers=h)).json()["content"]["industry"] == (
+        "Travel"
+    )
+    ok = await client.put(
+        f"{base}/profile?expected_version=1", json={"industry": "Hotels"}, headers=h
+    )
+    assert ok.status_code == 200
+    assert ok.json()["version"] == 2
+    # Brand style: a new profile version, checked against the same number.
+    style = {"tier": "premium"}
+    stale = await client.put(f"{base}/style?expected_version=1", json=style, headers=h)
+    assert stale.status_code == 409, stale.text
+    fresh = await client.put(f"{base}/style?expected_version=2", json=style, headers=h)
+    assert fresh.status_code == 200, fresh.text
+    assert fresh.json()["profile_version"] == 3
+    # A guideline section.
+    url = f"{base}/guidelines/tone_of_voice"
+    a = await client.put(f"{url}?expected_version=0", json={"content": {"text": "A"}}, headers=h)
+    assert a.status_code == 200, a.text
+    b = await client.put(f"{url}?expected_version=0", json={"content": {"text": "B"}}, headers=h)
+    assert b.status_code == 409
+    c = await client.put(
+        f"{url}?expected_version={a.json()['version']}", json={"content": {"text": "C"}}, headers=h
+    )
+    assert c.status_code == 200, c.text

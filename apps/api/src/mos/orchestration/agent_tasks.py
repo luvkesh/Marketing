@@ -21,6 +21,7 @@ Running a task:
      the caller retries later.
 """
 
+import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
@@ -46,10 +47,37 @@ from mos.model_gateway.service import Gateway
 from mos.workflow import service as workflow
 from mos.workflow.models import Task, WorkflowInstance
 
-QUOTA_USED: Final = "The organization's model spend quota is used up."
+logger = logging.getLogger(__name__)
+
+QUOTA_USED: Final = "Your organization has used up its AI spending limit for now."
 NO_CREDITS: Final = "There are not enough credits left for this work."
 REJECTED: Final = "The model provider rejected the request; check the input or the definition."
 UNAVAILABLE: Final = "The model stayed unavailable on every attempt; resume to try again."
+
+# Why an agent handed its work to a person, in plain words. The machine-readable codes stay on
+# the agent execution (``reason``, ``escalated_to``) and in its audit event.
+ESCALATION_WHY: Final[Mapping[str, str]] = {
+    "validation_failed": "Its draft did not pass the app's checks",
+    "invalid_output": "Its answer was not in a form the app can use",
+    "refused": "The AI would not write this one",
+    "over_budget": "Finishing it would have cost more than this task is allowed",
+    "step_limit": "It ran out of steps before it finished",
+}
+ESCALATION_WHO: Final[Mapping[str, str]] = {
+    "human.marketer": "a marketer on your team",
+    "human.approver": "an approver on your team",
+    "human.analyst": "an analyst on your team",
+    "human.owner": "the business owner",
+}
+
+
+def escalation_text(reason: str | None, target: str | None) -> str:
+    """Why a task waits for a person, in words people read: no role ids or reason codes.
+
+    For example: Its draft did not pass the app's checks, so it needs a marketer on your team."""
+    why = ESCALATION_WHY.get(reason or "", "The AI could not finish it")
+    who = ESCALATION_WHO.get(target or "", "a person on your team")
+    return f"{why}, so it needs {who}."
 
 
 @dataclass(frozen=True)
@@ -121,6 +149,23 @@ async def _locked(session: AsyncSession, task_id: UUID) -> Task:
     return task
 
 
+# Why a task could not start or finish, in words people read (bug t4-1: they read agent ids,
+# contract names and raw exception text). The details for developers go to the log.
+NOT_SET_UP: Final = "This task is missing what the AI needs to start, so a person needs to do it."
+AGENT_GONE: Final = (
+    "The AI team member for this task is no longer available, so a person needs to do it."
+)
+AGENT_CANNOT_START: Final = (
+    "The AI team member could not start this task as it is set up, so a person needs to look at it."
+)
+PROVIDER_REFUSED: Final = (
+    "The AI service turned this request down, so a person needs to look at it."
+)
+MODEL_DOWN: Final = (
+    "The AI service did not answer, even after several tries. Ask for it again in a while."
+)
+
+
 async def claim(session: AsyncSession, ctx: OrgContext, task_id: UUID) -> str:
     """The task's state after claiming: ``in_progress`` means run it now."""
     task = await _locked(session, task_id)
@@ -141,15 +186,21 @@ async def run(
     if task.state != "in_progress":
         return TaskRun(task.state)
     if task.agent_key is None or task.input is None:
-        return await _block(session, ctx, task, "The task has no agent or no input.")
+        return await _block(session, ctx, task, NOT_SET_UP)
     try:
         definition = definition_for(task.agent_key)
     except ValueError:
-        return await _block(session, ctx, task, f"Unknown agent {task.agent_key}.")
+        logger.warning("task %s names an unknown agent %s", task.id, task.agent_key)
+        return await _block(session, ctx, task, AGENT_GONE)
     if task.input_contract != definition.input_contract:
-        return await _block(
-            session, ctx, task, f"{definition.ref} takes {definition.input_contract}."
+        logger.warning(
+            "task %s carries %s; %s takes %s",
+            task.id,
+            task.input_contract,
+            definition.ref,
+            definition.input_contract,
         )
+        return await _block(session, ctx, task, AGENT_CANNOT_START)
     instance = await session.get(WorkflowInstance, task.workflow_instance_id)
     try:
         context = await build_context(session, ctx, definition, task.brand_id)
@@ -167,7 +218,8 @@ async def run(
             context=context,
         )
     except (AgentNotRunnableError, InputContractError) as exc:
-        return await _block(session, ctx, task, f"The agent cannot run: {exc}"[:500])
+        logger.warning("task %s: %s cannot run: %s", task.id, definition.ref, exc)
+        return await _block(session, ctx, task, AGENT_CANNOT_START)
     except ProblemError as exc:
         if exc.code != "credits_exhausted":
             raise
@@ -180,13 +232,13 @@ async def run(
         return TaskRun(task.state, execution, retry=True)
     match execution.status, execution.reason:
         case "escalated", reason:
-            why = f"Escalated to {execution.escalated_to} ({reason})."
+            why = escalation_text(reason, execution.escalated_to)
         case "blocked", _:
             why = QUOTA_USED
         case "failed", "rejected":
-            why = REJECTED
+            why = PROVIDER_REFUSED
         case _:
-            why = UNAVAILABLE
+            why = MODEL_DOWN
     await workflow.transition(session, ctx, task, "blocked", workflow.Evidence(reason=why))
     return TaskRun(task.state, execution)
 

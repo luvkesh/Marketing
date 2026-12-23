@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
@@ -216,7 +218,7 @@ function ReviewItem({
         ) : null}
         {canAct && !pending ? (
           <Disclosure label={r.reply_text ? "Change your reply" : "Write a reply"} openLabel="Hide the reply" keepMounted>
-            <ActionForm action={replyToReview.bind(null, org, brand, r.id)} submitLabel="Send reply" resetOnSuccess className="mt-2 flex flex-col gap-4">
+            <ActionForm action={replyToReview.bind(null, org, brand, r.id, randomUUID())} submitLabel="Send reply" resetOnSuccess className="mt-2 flex flex-col gap-4">
               <Field
                 id={`reply-${r.id}`}
                 label={r.reply_text ? "Change your reply" : "Reply"}

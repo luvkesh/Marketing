@@ -19,6 +19,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
+import { CsvFileField } from "@/components/csv-file-field";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
@@ -160,9 +161,7 @@ export default async function Contacts({
                 </SheetHeader>
                 <div className="flex flex-col gap-4 px-5 pb-6">
                   <ActionForm action={importContacts.bind(null, org, brand)} submitLabel="Import" pendingLabel="Importing…">
-                    <Field id="file" label="CSV file">
-                      <Input id="file" name="file" type="file" accept=".csv,text/csv" />
-                    </Field>
+                    <CsvFileField id="file" label="CSV file" />
                     <Field id="import-tags" label="Tags for everyone (optional)">
                       <Input id="import-tags" name="tags" maxLength={400} />
                     </Field>

@@ -9,7 +9,6 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    StringConstraints,
     field_validator,
     model_validator,
 )
@@ -17,6 +16,7 @@ from pydantic import (
 from mos.brand.schemas import BrandStyle, CompanyProfileContent
 from mos.core import places
 from mos.core.money import CurrencyCode
+from mos.core.names import VisibleName
 
 Iso2 = Field(pattern=r"^[A-Z]{2}$")
 Iso3 = Field(pattern=r"^[A-Z]{3}$")
@@ -180,7 +180,7 @@ MAX_PRICE_MINOR = 10**17
 
 class ProductIn(BaseModel):
     sku: str = Field(min_length=1, max_length=100)
-    name: str = Field(min_length=1, max_length=300)
+    name: VisibleName = Field(min_length=1, max_length=300)
     category: str | None = Field(default=None, max_length=200)
     description: str | None = Field(default=None, max_length=20_000)
     currency: CurrencyCode
@@ -266,14 +266,17 @@ class MarketOut(Orm, MarketIn):
 
 
 class CompetitorIn(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: VisibleName = Field(min_length=1, max_length=200)
     domains: list[str] = []
     social_handles: dict[str, str] = {}
-    notes: str | None = None
+    notes: str | None = Field(default=None, max_length=5000)
 
 
 class CompetitorOut(Orm, CompetitorIn):
     id: UUID
+    # What is stored is shown as it is, even a name or notes saved before they were checked.
+    name: str
+    notes: str | None = None
 
 
 class CompetitorLogoOut(BaseModel):
@@ -327,9 +330,8 @@ JourneyStage = Literal["awareness", "consideration", "conversion", "retention", 
 
 
 class AudienceIn(BaseModel):
-    # Kept without the spaces around it, so "students " is not a second group.
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-    description: str | None = None
+    name: VisibleName = Field(min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=5000)
     definition: dict[str, Any] = {}
     journey_stage: JourneyStage | None = None
 

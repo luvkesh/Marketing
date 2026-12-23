@@ -17,10 +17,14 @@ import { STATUS_ICON } from "@/lib/calendar-icons";
 import type { FormState } from "@/lib/form";
 import { useCoarsePointer } from "@/lib/pointer";
 import type { PostMark } from "@/lib/publishing";
+import { callFormAction } from "@/lib/recovery";
 import { useHydrated } from "@/lib/use-hydrated";
 
 export type Marks = Readonly<Record<string, PostMark>>;
 export type Reschedule = (entry: string, version: number, plannedLocal: string) => Promise<FormState>;
+
+/** Shown while the page reloads after an app update; the person drags the entry again. */
+export const MOVE_AFTER_UPDATE = "The app was just updated, so the page is reloading. Drag the entry again.";
 
 const DRAG_TYPE = "application/x-mos-calendar-entry";
 const byTime = (a: Entry, b: Entry) => a.planned_local.localeCompare(b.planned_local);
@@ -151,7 +155,8 @@ export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
     const plannedLocal = onDay(e, day);
     startTransition(async () => {
       move({ id, planned_local: plannedLocal });
-      setResult(await reschedule(id, e.version, plannedLocal));
+      // A page left open across an app update reloads into the new one (the move is not saved).
+      setResult(await callFormAction(() => reschedule(id, e.version, plannedLocal), MOVE_AFTER_UPDATE));
     });
   };
 

@@ -3,6 +3,7 @@ import { CurrencyPicker, Badge, Card, EmptyState, Field, InlineAlert, Input, Pag
 import { MoreFields } from "@/components/more-fields";
 
 import { ActionForm } from "@/components/action-form";
+import { CsvFileField } from "@/components/csv-file-field";
 import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
@@ -235,9 +236,7 @@ export default async function Catalog({
               price, unit_cost, availability. Rows with a product code already here are updated. Any error rejects the whole file.
             </p>
             <ActionForm action={importProducts.bind(null, org, brand)} submitLabel="Import" variant="secondary" resetOnSuccess>
-              <Field id="csv" label="CSV file">
-                <Input id="csv" name="file" type="file" accept=".csv,text/csv" required className="py-1.5" />
-              </Field>
+              <CsvFileField id="csv" label="CSV file" required className="py-1.5" />
             </ActionForm>
           </Card>
         </div>

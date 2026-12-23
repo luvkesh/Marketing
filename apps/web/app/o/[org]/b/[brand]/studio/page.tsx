@@ -35,7 +35,14 @@ import { can, roleIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 import { isWorkingFile } from "@/lib/video-maker";
 
-import { assetVersionStatus, completeAssetUpload, keptVersion, startAssetUpload } from "../assets/actions";
+import {
+  assetVersionRefusal,
+  assetVersionStatus,
+  cancelAssetUpload,
+  completeAssetUpload,
+  keptVersion,
+  startAssetUpload,
+} from "../assets/actions";
 import {
   addInspiration,
   addPictureInspiration,
@@ -182,6 +189,8 @@ export default async function Studio({
               start: startAssetUpload.bind(null, org, brand, null),
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
+              refusal: assetVersionRefusal.bind(null, org, brand),
+              cancel: cancelAssetUpload.bind(null, org, brand),
               kept: keptVersion.bind(null, org, brand),
               owned: markOwned.bind(null, org, brand),
               make: makeFromBox.bind(null, org, brand),
@@ -392,6 +401,8 @@ export default async function Studio({
               start: startAssetUpload.bind(null, org, brand, null),
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
+              refusal: assetVersionRefusal.bind(null, org, brand),
+              cancel: cancelAssetUpload.bind(null, org, brand),
               keep: addPictureInspiration.bind(null, org, brand),
             }}
           />

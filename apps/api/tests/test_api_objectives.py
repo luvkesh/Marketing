@@ -251,3 +251,52 @@ async def test_goal_dates_are_checked_in_plain_words(
         headers=h,
     )
     assert (far.status_code, far.json()["code"]) == (422, "period_out_of_range")
+
+
+async def test_a_save_from_a_stale_form_is_refused_not_silently_applied(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    """Bug t3-1: two people edit the same goal; the later save must not undo the earlier."""
+    h, base = setup
+    r = await client.post(
+        f"{base}/objectives", json={**OBJ, "name": "Goal one", "category": "sales"}, headers=h
+    )
+    assert r.status_code == 201, r.text
+    loaded = r.json()
+    oid, seen = loaded["id"], loaded["updated_at"]
+    body = {**OBJ, "category": "sales", "expected_updated_at": seen}
+    a = await client.put(
+        f"{base}/objectives/{oid}", json={**body, "name": "Renamed by A"}, headers=h
+    )
+    assert a.status_code == 200, a.text
+    assert a.json()["updated_at"] != seen
+    b = await client.put(
+        f"{base}/objectives/{oid}",
+        json={**body, "name": "Goal one", "description": "From B"},
+        headers=h,
+    )
+    assert b.status_code == 409, b.text
+    assert b.json()["code"] == "version_conflict"
+    got = (await client.get(f"{base}/objectives", headers=h)).json()
+    assert [o["name"] for o in got if o["id"] == oid] == ["Renamed by A"]
+    # Saving again from the fresh copy works; leaving the field out keeps the old behaviour.
+    fresh = {**body, "expected_updated_at": a.json()["updated_at"], "name": "B again"}
+    assert (await client.put(f"{base}/objectives/{oid}", json=fresh, headers=h)).status_code == 200
+    plain = {**OBJ, "category": "sales", "name": "No check"}
+    assert (await client.put(f"{base}/objectives/{oid}", json=plain, headers=h)).status_code == 200
+
+
+async def test_a_goal_description_is_as_long_as_the_form_allows(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    """Bug t6-11: a 2 MB description was stored."""
+    h, base = setup
+    body = {**OBJ, "name": "Long", "category": "sales"}
+    long = await client.post(
+        f"{base}/objectives", json={**body, "description": "x" * 2001}, headers=h
+    )
+    assert long.status_code == 422
+    ok = await client.post(
+        f"{base}/objectives", json={**body, "description": "x" * 2000}, headers=h
+    )
+    assert ok.status_code == 201, ok.text

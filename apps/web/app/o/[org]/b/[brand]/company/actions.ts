@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { profileFromForm } from "@/lib/company-profile";
+import { changedMeanwhile, expectedVersion } from "@/lib/edit-conflict";
 import { type FormState, problemState } from "@/lib/form";
 
 const path = (org: string, brand: string) => `/o/${org}/b/${brand}/company`;
@@ -24,10 +25,13 @@ export async function saveProfile(
   // Languages and markets, so the two never disagree.
   const content = profileFromForm(current.data?.content, form, languages.data?.languages ?? null);
   const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", {
-    ...params,
+    params: { ...params.params, query: { expected_version: expectedVersion(form) } },
     body: content,
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) {
+    const conflict = changedMeanwhile(result.error, "profile");
+    return conflict ? { error: conflict } : problemState(result.error);
+  }
   revalidatePath(path(org, brand));
   return {
     ok:

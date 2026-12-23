@@ -65,3 +65,45 @@ export function contentGaps(entries: Planned[], today: string): Gaps {
   const channels = [...last].map(([channel, d]) => ({ channel, last: d })).sort((a, b) => a.channel.localeCompare(b.channel));
   return { runs, channels };
 }
+
+/** How many entries a day has on one channel with one status, counted by the API with no cap. */
+export interface DayCount {
+  day: string;
+  channel: string;
+  status: string;
+  entries: number;
+}
+
+/**
+ * The day counts as one stand-in entry per day, channel and status, which is all
+ * {@link contentGaps} reads: gaps come from every entry, not from a list that stops at a cap.
+ */
+export function plannedFromCounts(days: DayCount[]): Planned[] {
+  return days.filter((d) => d.entries > 0).map((d) => ({ planned_local: d.day, status: d.status, channel: d.channel }));
+}
+
+export interface NotShown {
+  /** Entries the period has in all. */
+  total: number;
+  /** Entries the page got (the list stops at a cap). */
+  shown: number;
+  /** Per day, the entries the page does not show. */
+  perDay: Record<string, number>;
+}
+
+/**
+ * What a capped list leaves out (bug t5-8): null when every entry is shown. The page then
+ * says how many are missing instead of showing full days as empty.
+ */
+export function notShown(entries: { planned_local: string }[], days: DayCount[]): NotShown | null {
+  const total = days.reduce((n, d) => n + d.entries, 0);
+  if (total <= entries.length) return null;
+  const perDay: Record<string, number> = {};
+  for (const d of days) perDay[d.day] = (perDay[d.day] ?? 0) + d.entries;
+  for (const e of entries) {
+    const day = e.planned_local.slice(0, 10);
+    if (perDay[day] !== undefined) perDay[day] -= 1;
+  }
+  for (const [day, n] of Object.entries(perDay)) if (n <= 0) delete perDay[day];
+  return { total, shown: entries.length, perDay };
+}

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea, type Tone } from "@mos/ui";
 
 import type { components } from "@mos/api-client";
@@ -377,7 +379,7 @@ function DraftItem({ d, org, brand, canApprove }: { d: Draft; org: string; brand
         </ul>
       ) : null}
       {canApprove && d.qa_passed ? (
-        <ActionForm action={approveDraft.bind(null, org, brand, d.id)} submitLabel="Approve" />
+        <ActionForm action={approveDraft.bind(null, org, brand, d.id, randomUUID())} submitLabel="Approve" />
       ) : null}
     </div>
   );

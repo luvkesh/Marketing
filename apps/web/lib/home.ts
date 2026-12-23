@@ -206,3 +206,21 @@ export function coverage(point: { days: number; days_with_data: number }): strin
   if (point.days_with_data === 0 || point.days_with_data >= point.days) return null;
   return `Data for ${point.days_with_data} of ${point.days} days`;
 }
+
+/**
+ * The Home checks that could not be read this time, in words ("posts, budgets"), so the
+ * "Needs attention" card never reads as all clear when it simply could not look. Null in
+ * a part means it could not be read (missing is not zero).
+ */
+export function unreadChecks(parts: Readonly<Record<string, unknown>>): string[] {
+  return Object.entries(parts)
+    .filter(([, value]) => value === null)
+    .map(([name]) => name);
+}
+
+/** The line shown when some checks could not be read, or null when every one was. */
+export function unreadLine(names: readonly string[]): string | null {
+  if (names.length === 0) return null;
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  return `We couldn't check ${list} just now, so something there may need you. Reload the page in a moment.`;
+}

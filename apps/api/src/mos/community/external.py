@@ -264,6 +264,13 @@ async def _open(
     return row
 
 
+async def by_key(session: AsyncSession, key: str) -> CommunityExternalReply | None:
+    """The reply an approval with this key made, if one did."""
+    return await session.scalar(
+        select(CommunityExternalReply).where(CommunityExternalReply.idempotency_key == key)
+    )
+
+
 async def approve(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, draft_id: UUID, key: str
 ) -> CommunityExternalReply:

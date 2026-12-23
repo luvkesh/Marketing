@@ -3,12 +3,12 @@ import Link from "next/link";
 
 import { api, data } from "@/lib/api";
 import { addDays, channelLabel } from "@/lib/calendar";
-import { contentGaps, GAP_DAYS_AHEAD, GAP_DAYS_BACK } from "@/lib/calendar-gaps";
+import { contentGaps, GAP_DAYS_AHEAD, GAP_DAYS_BACK, plannedFromCounts } from "@/lib/calendar-gaps";
 import { dayLabel } from "@/lib/periods";
 
 /**
- * Where the next two weeks are empty. Reads the calendar entries only, so it shows what is
- * (not) planned and makes no claim about results.
+ * Where the next two weeks are empty. Reads the calendar's day counts (every entry, counted
+ * by the API with no cap), so it shows what is (not) planned and makes no claim about results.
  */
 export async function ContentGaps({
   org,
@@ -22,8 +22,8 @@ export async function ContentGaps({
   returnTo: string;
 }) {
   const client = await api(returnTo);
-  const entries = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+  const days = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-days", {
       params: {
         path: { org_id: org, brand_id: brand },
         query: { from: addDays(today, -GAP_DAYS_BACK), to: addDays(today, GAP_DAYS_AHEAD - 1) },
@@ -31,7 +31,7 @@ export async function ContentGaps({
     }),
     returnTo,
   );
-  const gaps = contentGaps(entries, today);
+  const gaps = contentGaps(plannedFromCounts(days), today);
   if (gaps.runs.length === 0 && gaps.channels.length === 0) return null;
   const week = (day: string) => `/o/${org}/b/${brand}/calendar?view=week&date=${day}`;
   return (

@@ -44,11 +44,30 @@ async def current_profile(session: AsyncSession, brand_id: UUID) -> CompanyProfi
     )
 
 
+def check_version(current: int | None, expected: int | None, what: str) -> None:
+    """Refuse (409 ``version_conflict``) a save made from a form that was loaded when
+    another version was current (``expected`` 0: none existed yet), so a later save
+    never silently undoes someone else's. ``expected`` None skips the check."""
+    if expected is not None and (current or 0) != expected:
+        raise ProblemError(
+            409,
+            "version_conflict",
+            f"someone changed the {what} while you were editing; reload to see their changes",
+        )
+
+
 async def save_profile(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, content: dict[str, Any]
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    content: dict[str, Any],
+    *,
+    expected_version: int | None = None,
+    what: str = "company profile",
 ) -> CompanyProfileVersion:
     await _lock_brand(session, brand_id)
     previous = await current_profile(session, brand_id)
+    check_version(previous.version if previous else None, expected_version, what)
     if previous is not None and previous.content == content:
         return previous  # no-op: identical content does not create a version
     if previous is not None:
@@ -154,7 +173,13 @@ def _require_human(ctx: OrgContext) -> None:
 
 
 async def confirm_section(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, section: str, content: dict[str, Any]
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    section: str,
+    content: dict[str, Any],
+    *,
+    expected_version: int | None = None,
 ) -> GuidelineSectionVersion:
     _check_section(section)
     _require_human(ctx)
@@ -167,6 +192,7 @@ async def confirm_section(
             GuidelineSectionVersion.status == "confirmed",
         )
     )
+    check_version(current.version if current else None, expected_version, "guideline")
     if current is not None and current.content == content:
         # Confirming the same words again changes nothing: no new version.
         return current

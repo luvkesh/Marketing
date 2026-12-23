@@ -9,15 +9,17 @@ import {
   DialogDescription,
   DialogTitle,
   Field,
+  InlineAlert,
   Input,
 } from "@mos/ui";
 import { Building2, Mail, ShieldCheck } from "lucide-react";
-import { type MouseEvent, type ReactNode, useActionState, useEffect, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { type CompanySignInState, signInWithCompany } from "@/app/sign-in/actions";
 import type { OwnSignInState } from "@/app/sign-in/own-actions";
 
 import { SIGN_IN_PROVIDERS, type SignInProvider } from "@/lib/sign-in-providers";
+import { RESUMED_AFTER_UPDATE, useResilientAction } from "@/lib/use-resilient-action";
 
 import { BrandLogo } from "./brand-mark";
 import { OwnSignIn } from "./own-sign-in";
@@ -52,7 +54,12 @@ export function SignInPanel({
 }) {
   const [ownStep, setOwnStep] = useState<OwnSignInState["step"]>(ownInitial?.step ?? "email");
   const others = !own || ownStep === "email";
-  const [state, action, pending] = useActionState<CompanySignInState, FormData>(signInWithCompany, {});
+  const companyForm = useRef<HTMLFormElement>(null);
+  const { state, formProps, pending, resumed } = useResilientAction<CompanySignInState>(
+    signInWithCompany,
+    {},
+    companyForm,
+  );
   const going = Boolean(state.go);
   useEffect(() => {
     if (state.go) window.location.assign(state.go);
@@ -100,7 +107,8 @@ export function SignInPanel({
       {others ? <p className="mos-signin-or">or</p> : null}
 
       {others ? (
-      <form action={action} className="flex flex-col gap-3">
+      <form ref={companyForm} {...formProps} className="flex flex-col gap-3">
+        {resumed ? <InlineAlert tone="info" title={RESUMED_AFTER_UPDATE} /> : null}
         <input type="hidden" name="returnTo" value={returnTo} />
         <Field
           id={fieldId}

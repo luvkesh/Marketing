@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { formatNanos } from "@/lib/costs";
+import { NOT_REACHED, staleMessage } from "@/lib/recovery";
 
 import type { VideoResult } from "./actions";
 
@@ -79,6 +80,10 @@ export function VideoFromPicture({
             setBusy(true);
             void make({ versionId, about, costNanos })
               .then(setDone)
+              .catch((error: unknown) => {
+                // A page left open across an app update reloads into the new one; anything else is said.
+                setDone({ ok: false, error: staleMessage(error) ?? NOT_REACHED });
+              })
               .finally(() => setBusy(false));
           }}
         >

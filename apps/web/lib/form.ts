@@ -1,5 +1,6 @@
 import { isProblem } from "@mos/api-client";
 
+import { API_BAD_ANSWER, API_TIMEOUT, API_UNREACHABLE } from "./api-guard";
 import { captureReason } from "./research";
 import { STEP_UP_CODE, stepUpMaxAge } from "./step-up";
 
@@ -12,6 +13,23 @@ export interface FormState {
   /** A value shown once, to copy now (for example an invitation link). */
   reveal?: { label: string; value: string; hint?: string };
 }
+
+/**
+ * When a save failed on the way and nobody can tell whether it went through. Pressing again
+ * blindly could make it twice, so each says to look first. What was typed stays in the form.
+ */
+export const MAYBE_SAVED = {
+  unreachable:
+    "We could not reach the server, so this may or may not have been saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  badAnswer:
+    "The server did not answer properly, so this may have been saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  timeout:
+    "This is taking too long, and it may still be saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  offline:
+    "You seem to be offline, so this may not have been saved. When you are back online, check (open the page again in a new tab) before you press it again. What you typed is still here.",
+  unknown:
+    "Something went wrong while saving, and we can't tell whether it went through. Check (open the page again in a new tab) before you press it again, so it is not made twice. What you typed is still here.",
+} as const;
 
 const MESSAGES: Record<string, string> = {
   library_off: "That free library is not turned on here.",
@@ -355,6 +373,10 @@ const MESSAGES: Record<string, string> = {
   invalid_qr_id: "A Razorpay QR code id starts with qr_ and then has letters and digits.",
   qr_taken: "Another link already has this QR code.",
   link_archived: "This link is archived.",
+  // The API did not answer properly (lib/api-guard.ts): the save may have gone through.
+  [API_UNREACHABLE]: MAYBE_SAVED.unreachable,
+  [API_BAD_ANSWER]: MAYBE_SAVED.badAnswer,
+  [API_TIMEOUT]: MAYBE_SAVED.timeout,
 };
 
 /** Turns an API problem into a message a person can act on. */
@@ -369,10 +391,19 @@ export function sentence(title: string): string {
   return /[.!?…]$/.test(first) ? first : `${first}.`;
 }
 
+/** Said when a save reaches a business the person was removed from while the page was open. */
+export const NO_LONGER_MEMBER =
+  "You no longer have access to this business, so nothing was saved. Ask an owner to invite you again, or open Your businesses to pick another.";
+
 export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
-  if (!isProblem(error)) return { error: fallback };
+  // Not the API's own answer (a gateway's page): it may have been saved behind it.
+  if (!isProblem(error)) return { error: typeof error === "string" && error.trim() ? MAYBE_SAVED.badAnswer : fallback };
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
+  }
+  // The API answers 404 for a business the caller is not (or no longer) a member of.
+  if (error.code === "not_found" && /^organization not found$/i.test(error.title ?? "")) {
+    return { error: NO_LONGER_MEMBER };
   }
   return {
     error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),

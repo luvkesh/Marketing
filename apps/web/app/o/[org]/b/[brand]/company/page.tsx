@@ -90,6 +90,7 @@ export default async function CompanyProfile({
             {/* Keyed by version: after a save or a restore the fields show the new version, so the
                 next save cannot write the old values back. The form itself stays, with its message. */}
             <Fragment key={current?.version ?? 0}>
+            <input type="hidden" name="expected_version" value={current?.version ?? 0} />
             <div className="grid gap-4 md:grid-cols-2">
               <Field id="legal_identity" label="Registered company name">
                 <Input id="legal_identity" name="legal_identity" defaultValue={p?.legal_identity ?? ""} maxLength={300} />

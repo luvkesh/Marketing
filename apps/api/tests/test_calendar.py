@@ -4,7 +4,7 @@
 brand."""
 
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -387,6 +387,34 @@ async def test_the_calendar_reads_by_day_in_brand_time(
     channels = (await t.call("viewer", "GET", "/calendar-channels")).json()
     assert {"channel": "instagram", "formats": ["post", "carousel", "reel", "story"]} in channels
     assert "tiktok" not in [c["channel"] for c in channels]
+
+
+async def test_day_counts_have_no_cap_and_follow_the_entry_day(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Bug t5-8: the list stops at a cap; the day counts count every entry (in SQL), on
+    the day planned_local shows, so the page can say there are more and gaps stay right."""
+    t = await team(client, test_db)
+    for hour in ("00:30", "09:00", "23:30"):
+        await t.plan(topic=f"At {hour}", planned_local=f"2027-01-05T{hour}:00")
+    await t.plan(topic="YT", planned_local="2027-01-06T09:00:00", channel="youtube", format="short")
+    days = await t.call("viewer", "GET", "/calendar-days?from=2027-01-01&to=2027-01-31")
+    assert days.status_code == 200, days.text
+    assert days.json() == [
+        {"day": "2027-01-05", "channel": "instagram", "status": "planned", "entries": 3},
+        {"day": "2027-01-06", "channel": "youtube", "status": "planned", "entries": 1},
+    ]
+    ctx = OrgContext(org_id=UUID(t.org), actor_type="system", actor_id=None)
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        first, last = date(2027, 1, 1), date(2027, 1, 31)
+        few = await svc.entries(s, UUID(t.brand), start=first, end=last, limit=2)
+    assert [e.topic for e in few] == ["At 00:30", "At 09:00"]
+    outsider = new_sub()
+    await new_org(client, outsider)
+    r = await client.get(
+        f"{t.base}/calendar-days?from=2027-01-01&to=2027-01-31", headers=auth(outsider)
+    )
+    assert r.status_code in (403, 404)
 
 
 async def test_entries_stay_inside_their_organization_and_brand(

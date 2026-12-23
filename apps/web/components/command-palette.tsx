@@ -172,7 +172,7 @@ export function CommandPalette({
         {/* A phone's bar has room for the magnifier only; the button keeps its name. */}
         <span className="min-w-0 flex-1 truncate text-left max-sm:hidden">{label}</span>
         {/* Phones have no keyboard shortcut, and the top bar has no room for one. */}
-        <Kbd className="hidden sm:inline-flex pointer-coarse:hidden">{shortcut}</Kbd>
+        <Kbd className="hidden sm:inline-flex pointer-coarse:hidden!">{shortcut}</Kbd>
       </button>
       <dialog
         ref={dialog}

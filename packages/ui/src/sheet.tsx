@@ -19,7 +19,7 @@ const SIDES = {
     "inset-y-0 right-0 h-full w-[min(100vw,28rem)] border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
   left: "inset-y-0 left-0 h-full w-[min(calc(100vw-3rem),20rem)] border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
   bottom:
-    "inset-x-0 bottom-0 max-h-[85vh] rounded-t-[28px] border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-[28px] border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
 } as const;
 
 export function SheetContent({

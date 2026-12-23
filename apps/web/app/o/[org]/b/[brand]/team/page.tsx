@@ -142,11 +142,11 @@ export default async function Team({
                       </p>
                       {m.name ? <p className="text-[13px] text-fg-muted wrap-anywhere">{m.email}</p> : null}
                     </td>
-                    <td className="px-4 py-2 max-sm:block max-sm:py-1">
+                    <td className="px-4 py-2 max-sm:block max-sm:py-1 sm:whitespace-nowrap">
                       <span className="text-fg-muted sm:hidden">Role: </span>
                       {roleLabel(m.role, m.custom_role_name)}
                     </td>
-                    <td className="px-4 py-2 text-fg-muted max-sm:block max-sm:py-1">
+                    <td className="px-4 py-2 text-fg-muted max-sm:block max-sm:py-1 sm:whitespace-nowrap">
                       <span className="sm:hidden">Brands: </span>
                       {brandSummary(m.brand_ids, brandName)}
                     </td>

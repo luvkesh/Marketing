@@ -18,7 +18,9 @@ const control = [
 ].join(" ");
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, "h-10", className)} {...props} />;
+  // A file field draws its own "Choose file" button (mos-file), big enough to tap.
+  const file = props.type === "file";
+  return <input className={cn(control, file ? "mos-file h-auto min-h-10 py-1" : "h-10", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {

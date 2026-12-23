@@ -4,10 +4,10 @@ workflow would, for the browser tests (apps/web/e2e).
 Browser tests run no Temporal worker, so nothing is published there. ``publish`` runs the
 engine (``mos.website.publishing.attempt``: zones, pre-publish checks, the Action Gateway,
 the connector worker, the CMS read and the public address) for every queued change of the
-brand in this process. The twin's pages live in each process's memory only (the API
-process's twin never sees them); the rows say what happened, which is what the Website page
-reads. ``rollback <change id>`` runs in a new process, so it first writes the published
-fields onto its own twin's page (what the CMS holds after publishing an update), then asks,
+brand in this process. The twin's pages are shared with the API through Redis
+(mos.connectors.simulated.shared); the rows say what happened, which is what the Website
+page reads. ``rollback <change id>`` first makes sure the twin's page holds the published
+fields (what the CMS holds after publishing an update), then asks,
 as the person who published the change, for its rollback and publishes that the same way.
 Test data only; not part of the product.
 
@@ -29,6 +29,7 @@ from mos.core.config import get_settings
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.iam import service as iam
+from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.website import publishing
@@ -78,7 +79,12 @@ async def rollback(org_id: UUID, brand_id: UUID, change_id: UUID) -> dict[str, s
         assert account is not None
     twin = registry.get(account.platform)
     assert isinstance(twin, SimulatedSite)
-    twin.edit_on_site(account.account_ref, row.path, **row.fields)
+    # Twins share their state through Redis (mos.connectors.simulated.shared), so the page
+    # usually reads as published already; write the fields only when it does not.
+    pages = await twin.pages(integrations.account_for(account))
+    page = next((p for p in pages if p.path == row.path), None)
+    if page is None or any(page.fields.get(k) != v for k, v in row.fields.items()):
+        twin.edit_on_site(account.account_ref, row.path, **row.fields)
     async with tenant_session(person, maker) as session:
         site = await session.get(Site, row.site_id)
         assert site is not None

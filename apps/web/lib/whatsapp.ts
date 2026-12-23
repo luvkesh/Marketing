@@ -26,6 +26,10 @@ export const CATEGORIES: readonly { code: "MARKETING" | "UTILITY"; label: string
   { code: "UTILITY", label: "Utility (about something the customer did)" },
 ];
 
+/** One hint for both types, since it sits under a plain select. */
+export const CATEGORY_HINT =
+  "Marketing is for offers and news. Utility is for something the customer did, such as a booking or an order: Meta charges less for it and refuses offers in it.";
+
 const STATUS: Record<string, { label: string; tone: Tone }> = {
   queued: { label: "Queued", tone: "info" },
   awaiting_approval: { label: "Waiting for approval", tone: "warning" },

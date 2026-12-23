@@ -98,6 +98,9 @@ class EmailTestOut(BaseModel):
     finished_at: datetime | None
 
 
+_UNREPORTED = "None until the provider has reported on the campaign (missing is not zero)."
+
+
 class EmailVariantOut(BaseModel):
     """One subject line's half of a campaign that tests two: counts, not rates. Opens are
     not measured, so there is no winner."""
@@ -106,9 +109,9 @@ class EmailVariantOut(BaseModel):
     subject: str
     recipients: int
     sent: int = Field(description="Taken by the provider, or sent without an answer.")
-    delivered: int
-    bounced: int
-    complained: int = Field(description="Marked as spam.")
+    delivered: int | None = Field(description=_UNREPORTED)
+    bounced: int | None = Field(description=_UNREPORTED)
+    complained: int | None = Field(description=f"Marked as spam. {_UNREPORTED}")
     unsubscribed: int
 
 

@@ -58,7 +58,7 @@ chapters:
           - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
           - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4, line: 0 }
           - { do: select, target: { label: Platform }, option: Amazon SES, line: 0 }
-          - { do: ring, target: { text: "For Amazon SES: region:sending domain:configuration set" }, line: 0 }
+          - { do: ring, target: { text: "Write it as region:sending domain:configuration set" }, line: 0 }
           - { do: select, target: { label: Platform }, option: Simulated email, line: 1 }
           - { do: type, target: { label: Display name }, text: Newsletter, line: 2 }
           - { do: type, target: { label: Account ID }, text: news-sunrise, line: 2 }

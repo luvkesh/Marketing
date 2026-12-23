@@ -38,8 +38,8 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   const panel = writer.getByTestId("publishing");
   await expect(panel.getByText("Not scheduled anywhere yet.")).toBeVisible();
   await expect(panel.getByLabel("Where").locator("option")).toHaveText([
-    "Company page (demo): publish automatically",
-    "No account: a person posts it",
+    "Automatically: Company page (demo)",
+    "A person posts it: no account",
   ]);
   await panel.getByRole("button", { name: "Schedule" }).click();
   await expect(panel.getByText("Scheduled.", { exact: true })).toBeVisible();
@@ -48,8 +48,8 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(auto.getByText("Demo data", { exact: true })).toBeVisible();
 
   // A second one there is not offered (r2 N10); one by hand is fine.
-  await expect(panel.getByLabel("Where").locator("option")).toHaveText(["No account: a person posts it"]);
-  await panel.getByLabel("Where").selectOption({ label: "No account: a person posts it" });
+  await expect(panel.getByLabel("Where").locator("option")).toHaveText(["A person posts it: no account"]);
+  await panel.getByLabel("Where").selectOption({ label: "A person posts it: no account" });
   await panel.getByRole("button", { name: "Schedule" }).click();
   const byHand = panel.getByTestId("publication").filter({ hasText: "By hand" });
   // With every place taken, the form gives way to a line saying so.
@@ -98,7 +98,7 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   // Scheduled again and published (as the workflow would), the post can be taken down. An
   // edit needs a newer approved version first.
   await writer.goto(adaptationUrl);
-  await panel.getByLabel("Where").selectOption({ label: "Company page (demo): publish automatically" });
+  await panel.getByLabel("Where").selectOption({ label: "Automatically: Company page (demo)" });
   await panel.getByRole("button", { name: "Schedule" }).click();
   // Its only place is now taken, so the form gives way to the line that says so.
   await expect(panel.getByText("Already scheduled everywhere it can go. Cancel one above to schedule it again.")).toBeVisible();

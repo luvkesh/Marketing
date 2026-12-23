@@ -39,6 +39,7 @@ from mos.connectors.sdk import (
     SyncWindow,
     Verification,
 )
+from mos.connectors.simulated.shared import shared_state
 
 SYNC = "integration.crm_sync"
 MAX_RECORDS = 100
@@ -78,6 +79,7 @@ PLATFORMS = (
 )
 
 
+@shared_state("contacts")
 class SimulatedCrm:
     def __init__(self, spec: CrmPlatform) -> None:
         self.spec = spec

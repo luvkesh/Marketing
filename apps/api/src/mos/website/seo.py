@@ -95,11 +95,46 @@ def _label(kind: str) -> str:
     return kind.replace("_", " ").capitalize()
 
 
+def _day(day: date) -> str:
+    """'22 Nov 2026', as the page shows days."""
+    return f"{day.day} {day:%b %Y}"
+
+
+# The page numbers' plain names, as the change page shows them (apps/web/lib/kpi-names.ts
+# KPI_WORDS; a web test compares the two). Other numbers keep the registry's name.
+PLAIN_NAMES: Final = {
+    "page_clicks": "Clicks from Google to a page",
+    "page_impressions": "Times a page was shown in Google",
+    "page_ctr": "Click rate from Google to a page",
+    "page_search_position": "Place in Google, one page",
+    "landing_sessions": "Visits to landing pages",
+    "landing_key_events": "Key actions from landing pages",
+    "landing_key_event_rate": "Key actions per visit to a landing page",
+}
+
+
+def _name(key: str) -> str:
+    kpi = kpi_registry().get(key)
+    return PLAIN_NAMES.get(key) or (kpi.name if kpi is not None else key)
+
+
+def _window_value(read: page_kpis.WindowValue, days: int) -> str:
+    """A page number over the window; one with days missing says how many, in words."""
+    if (read.value.status != "ok" or read.value.value is None) and read.days_read < days:
+        missing = days - read.days_read
+        has = "has" if missing == 1 else "have"
+        return (
+            f"{_name(read.value.kpi)}: not enough data yet "
+            f"({missing} of these {days} days {has} no numbers)"
+        )
+    return _value(read.value)
+
+
 def _value(value: MetricValue) -> str:
-    kpi = kpi_registry().get(value.kpi)
-    name = kpi.name if kpi is not None else value.kpi
+    name = _name(value.kpi)
     if value.status != "ok" or value.value is None:
-        return f"{name}: unavailable ({value.reason or 'no value'})"
+        why = (value.reason or "no value").strip().rstrip(".")
+        return f"{name}: unavailable ({why})"
     unit = {"percent": "%", "milliseconds": " ms"}.get(value.unit, "")
     return f"{name}: {value.value}{unit}"
 
@@ -159,8 +194,8 @@ async def _search(
                 windows=[window],
                 today=today,
             )
-            shown = "; ".join(_value(v.value) for v in values[0])
-            days = f"{window[0].isoformat()} to {window[1].isoformat()}"
+            shown = "; ".join(_window_value(v, WINDOW_DAYS) for v in values[0])
+            days = f"{_day(window[0])} to {_day(window[1])}"
             text = f"Numbers from {row.display_name}, {WINDOW_DAYS} days from {days}: {shown}."
             found.setdefault(_path(page.path), []).append(
                 SeoEvidence(ref=f"search:{page.ref}:{n}", kind="search", text=text[:600])

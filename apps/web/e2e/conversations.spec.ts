@@ -46,7 +46,7 @@ test("conversations: watch a community, find threads, a draft is checked, approv
   await expect(source.getByText("Demo data", { exact: true })).toBeVisible();
 
   await source.getByRole("button", { name: "Read now" }).click();
-  await expect(page.getByText(/^Read: \d+ new threads?, 0 seen before\.$/)).toBeVisible();
+  await expect(page.getByText(/^Read: \d+ new threads?, 0 seen before\./)).toBeVisible();
   const threads = page.getByTestId("thread");
   await expect(threads.first()).toBeVisible();
   await expect(threads.first().getByText("Demo data", { exact: true })).toBeVisible();
@@ -70,6 +70,8 @@ test("conversations: watch a community, find threads, a draft is checked, approv
   const reply = page.getByTestId("external-reply");
   await expect(reply.getByText("Approved, not posted yet")).toBeVisible();
   await reply.getByRole("button", { name: "Post now" }).click();
+  // The answered thread leaves New: the page shows it under Answered, posted.
+  await page.waitForURL(/threads=answered/);
   await expect(reply.getByText("Posted", { exact: true })).toBeVisible();
   await expect(reply.getByRole("link", { name: "Open the reply" })).toBeVisible();
   await expect(reply.getByRole("button", { name: "Post now" })).toHaveCount(0);

@@ -186,18 +186,25 @@ async def schedule(
     else:
         mode, reason = "assisted", "No account was chosen; a person posts it."
 
-    live = await session.scalar(
-        select(Publication.id).where(
-            Publication.adaptation_id == adaptation.id,
-            Publication.integration_account_id.is_(None)
-            if account is None
-            else Publication.integration_account_id == account.id,
-            Publication.status.in_(LIVE),
+    live = (
+        await session.execute(
+            select(Publication.id, Publication.status).where(
+                Publication.adaptation_id == adaptation.id,
+                Publication.integration_account_id.is_(None)
+                if account is None
+                else Publication.integration_account_id == account.id,
+                Publication.status.in_(LIVE),
+            )
         )
-    )
+    ).first()
     if live is not None:
+        if live.status in {"published", "posted_by_person"}:
+            # Already out: it has nothing to cancel, only a delete or an update.
+            raise ProblemError(
+                409, "already_posted", "this adaptation is already posted there", [str(live.id)]
+            )
         raise ProblemError(
-            409, "already_scheduled", "this adaptation is already going out there", [str(live)]
+            409, "already_scheduled", "this adaptation is already going out there", [str(live.id)]
         )
 
     entry = await session.get(CalendarEntry, adaptation.calendar_entry_id)

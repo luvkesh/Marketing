@@ -255,22 +255,3 @@ main :is(p, li) > a.text-accent {
   backdrop-filter: none;
 }
 
-/*
- * Empty date fields (the library Input marks them data-empty). Safari draws an empty date or
- * time field as today's date, full strength in dark mode, so "Ends (included)" read as "ends
- * today" although nothing was chosen. The empty parts are drawn muted instead.
- */
-input[data-empty="true"]::-webkit-datetime-edit,
-input[data-empty="true"]::-webkit-datetime-edit-fields-wrapper,
-input[data-empty="true"]::-webkit-datetime-edit-text,
-input[data-empty="true"]::-webkit-datetime-edit-month-field,
-input[data-empty="true"]::-webkit-datetime-edit-day-field,
-input[data-empty="true"]::-webkit-datetime-edit-year-field,
-input[data-empty="true"]::-webkit-datetime-edit-hour-field,
-input[data-empty="true"]::-webkit-datetime-edit-minute-field,
-input[data-empty="true"]::-webkit-datetime-edit-ampm-field {
-  color: color-mix(in srgb, var(--mos-text-muted) 70%, transparent);
-}
-input[data-empty="true"]:focus::-webkit-datetime-edit {
-  color: var(--mos-text-muted);
-}

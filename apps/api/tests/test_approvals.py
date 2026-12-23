@@ -194,6 +194,14 @@ async def test_pending_rejected_and_expired_approvals_do_not_execute(
         unchanged = await approvals.expire(session, ctx, rejected.id, now=later)
         assert unchanged is not None
         assert unchanged.status == "rejected"
+    # Once the timer marked it, deciding it still says it expired, not that someone decided it.
+    for approve in (True, False):
+        with pytest.raises(ProblemError) as closed:
+            await decide(test_db, org, overdue.id, approve=approve, comment="Too late", now=later)
+        assert closed.value.code == "approval_expired"
+    with pytest.raises(ProblemError) as decided:
+        await decide(test_db, org, rejected.id, approve=True)
+    assert decided.value.code == "already_decided"
     r = await client.get(
         f"{org.base}/brands/{org.brand_id}/approvals?status=expired", headers=auth(org.owner)
     )
@@ -227,6 +235,11 @@ async def test_changed_payload_voids_the_approval(test_db: DbHandles, org: Org) 
     stale = await authorize(test_db, org, pending, {"text": "Draft, edited"})
     assert isinstance(stale, ProblemError)
     assert (await approval_of(test_db, org, pending)).status == "void"
+    # Deciding a void approval says so, not that someone decided it.
+    pending_row = await approval_of(test_db, org, pending)
+    with pytest.raises(ProblemError) as void:
+        await decide(test_db, org, pending_row.id, approve=True)
+    assert void.value.code == "approval_void"
 
 
 async def test_who_may_decide(client: AsyncClient, test_db: DbHandles, org: Org) -> None:

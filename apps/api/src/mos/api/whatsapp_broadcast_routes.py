@@ -194,6 +194,13 @@ def _cost(row: WhatsAppBroadcast, found: costs.Summary) -> dict[str, Any] | None
             "classification": "unavailable",
             "reason": f"{found.unpriced} delivered without a confirmed rate",
         }
+    elif found.charged == 0 and found.open > 0:
+        # Nothing reported yet: unknown, not zero (it is zero only once Meta has said so).
+        charged |= {
+            "amount_minor": None,
+            "classification": "unavailable",
+            "reason": "Meta has not reported on these messages yet",
+        }
     else:
         charged["classification"] = "calculated"
     counted: dict[str, Any] = {**money, "amount_minor": found.most_minor}

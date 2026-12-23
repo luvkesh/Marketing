@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/site";
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
@@ -33,8 +34,8 @@ export default async function Website({ params }: { params: Promise<{ org: strin
       {sites.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No sites yet">
-            Connect the tool your website is edited in (such as WordPress) under Connected accounts, then add the site
-            here. A site without one is changed by a person.
+            Add your site here. For now a person makes its changes: {SITE_NAME} is still finishing its links with the
+            tools websites are edited in, such as WordPress.
           </EmptyState>
         </Card>
       ) : (

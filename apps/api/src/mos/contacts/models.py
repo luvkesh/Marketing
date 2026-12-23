@@ -26,6 +26,8 @@ CONSENT_STATUSES = ("opted_in", "opted_out")
 # "stop" message.
 # ``marketing_stopped``: Meta reported that the customer stopped the business's marketing
 # messages in WhatsApp (error 131050 on a broadcast's message).
+# ``resubscribe`` and ``whatsapp_start``: the customer rejoined on their own, from the email
+# unsubscribe page or by writing START (``mos.contacts.service.rejoin``).
 CONSENT_METHODS = (
     "manual",
     "import",
@@ -34,6 +36,8 @@ CONSENT_METHODS = (
     "unsubscribe",
     "whatsapp_stop",
     "marketing_stopped",
+    "resubscribe",
+    "whatsapp_start",
 )
 # How a contact came to be: entered, imported, from a sign-up form, or a WhatsApp message
 # the customer sent (messaging the brand is not consent to marketing).
@@ -163,7 +167,7 @@ class Suppression(IdMixin, Base):
         ),
         CheckConstraint(
             "(lifted_at IS NULL AND lifted_by IS NULL AND lift_note IS NULL)"
-            " OR (lifted_at IS NOT NULL AND lifted_by IS NOT NULL AND lift_note IS NOT NULL)",
+            " OR (lifted_at IS NOT NULL AND lift_note IS NOT NULL)",
             name="lift_complete",
         ),
         CheckConstraint(_in("channel", CHANNELS), name="channel_valid"),
@@ -186,5 +190,6 @@ class Suppression(IdMixin, Base):
         DateTime(timezone=True), server_default=text("now()")
     )
     lifted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The person who lifted it; none when the customer rejoined on their own.
     lifted_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     lift_note: Mapped[str | None] = mapped_column(String(500))

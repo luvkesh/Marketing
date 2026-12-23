@@ -284,6 +284,7 @@ UNSCOPED = {
     "POST /api/v1/invitations/preview",
     "GET /api/v1/unsubscribe/{token}",
     "POST /api/v1/unsubscribe/{token}",
+    "POST /api/v1/unsubscribe/{token}/resubscribe",
     "GET /api/v1/pay/{token}",
     "POST /api/v1/pay/{token}/opened",
     "GET /api/v1/pay/{token}/qr",

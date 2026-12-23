@@ -270,6 +270,57 @@ async def test_a_customer_known_only_by_metas_user_id_is_answered_in_whatsapp_it
     assert problem(r) == (409, "no_phone_number")
 
 
+async def test_a_customer_who_sent_stop_can_start_again_themselves(
+    t: Team, test_db: DbHandles
+) -> None:
+    """Owner 2026-12-23: "They can add themselves again". START takes back their own stop;
+    their earlier yes stands again, or, with none, they wait for one off the list."""
+    ref = f"waba-{uuid4().hex[:8]}"
+    account = await connect(t, "simulated_whatsapp", ref)
+    await read(t, account)
+    asha_id = (await inbox_of(t))["Do you have fares to Shimla this weekend?"]["contact_id"]
+    agreed = {
+        "channel": "whatsapp",
+        "status": "opted_in",
+        "method": "form",
+        "evidence": "Ticked 'WhatsApp offers' at checkout",
+        "notice_version": "privacy-2026-01",
+        "occurred_at": (datetime.now(UTC) - timedelta(hours=1)).isoformat(),
+    }
+    r = await t.call("marketer", "POST", f"/contacts/{asha_id}/consent", agreed)
+    assert r.status_code in (200, 201), r.text
+    twin().receive(ref, ASHA, "Asha", "Stop")
+    await read(t, account)
+    twin().receive(ref, ASHA, "Asha", "START")
+    twin().receive(ref, RAVI, "Ravi", "Start!")
+    await read(t, account)
+
+    messages = await inbox_of(t)
+    started = [m for m in messages.values() if m["text"] in ("START", "Start!")]
+    notes = {m["text"]: (m["status"], m["note"]) for m in started}
+    assert notes == {
+        "START": ("handled", inbox.STARTED),
+        "Start!": ("handled", inbox.STARTED_NO_CONSENT),
+    }
+    asha = await t.made("marketer", "GET", f"/contacts/{asha_id}", None)
+    assert asha["channels"]["whatsapp"]["reachable"] is True
+    assert asha["history"][0]["method"] == "whatsapp_start"
+    assert asha["history"][0]["notice_version"] == "privacy-2026-01"
+    ravi = await t.made("marketer", "GET", f"/contacts/{messages['STOP']['contact_id']}", None)
+    assert ravi["channels"]["whatsapp"]["suppressed"] is None
+    assert ravi["channels"]["whatsapp"]["why"] == "opted_out"
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        lifted = list(
+            await session.execute(
+                select(Suppression.lifted_by, Suppression.lift_note).where(
+                    Suppression.channel == "whatsapp", Suppression.lifted_at.is_not(None)
+                )
+            )
+        )
+    assert len(lifted) == 2
+    assert all(by is None and note.startswith("The customer rejoined") for by, note in lifted)
+
+
 def test_webhook_bodies_and_stop_words_are_read_as_meta_sends_them() -> None:
     raw = (
         b'{"object":"whatsapp_business_account","entry":[{"id":"1","changes":[{"field":'
@@ -291,5 +342,9 @@ def test_webhook_bodies_and_stop_words_are_read_as_meta_sends_them() -> None:
         assert parse.is_stop(text), text
     for text in ("stop sending me fares to Goa?", "ok", "Don't stop"):
         assert not parse.is_stop(text), text
+    for text in ("START", "Start!", "शुरू करो", "start promotions"):
+        assert parse.is_start(text), text
+    for text in ("When does the tour start?", "stop"):
+        assert not parse.is_start(text), text
     with pytest.raises(Exception, match="not readable"):
         parse.inbound(b'{"entry":[{"changes":[{"field":"messages","value":{"messages":[{}]}}]}]}')

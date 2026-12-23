@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { negotiate, translator, type Locale } from "@/lib/i18n";
 import { readLink } from "@/lib/unsubscribe";
 
-import { confirmUnsubscribe } from "./actions";
+import { confirmResubscribe, confirmUnsubscribe } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +40,15 @@ function Frame({ lang, title, children }: { lang: Locale; title: string; childre
  * mail scanners open links too: the button does. Mail clients that offer their own
  * unsubscribe button post to ./one-click instead (RFC 8058). Localized (backlog 9.4.1).
  */
-export default async function UnsubscribePage({ params }: { params: Promise<{ token: string }> }) {
+export default async function UnsubscribePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ back?: string }>;
+}) {
   const { token } = await params;
+  const { back } = await searchParams;
   const lang = await locale();
   const t = translator(lang);
   const found = await readLink(token);
@@ -59,11 +66,23 @@ export default async function UnsubscribePage({ params }: { params: Promise<{ to
     return (
       <Frame lang={lang} title={t("unsubscribe.done.title")}>
         <p className="text-sm">{t("unsubscribe.done.body", values)}</p>
+        <p className="text-sm text-fg-muted">{t("unsubscribe.again.body", values)}</p>
+        <ActionForm
+          action={confirmResubscribe.bind(null, token, lang)}
+          submitLabel={t("unsubscribe.again.submit")}
+          pendingLabel={t("unsubscribe.again.pending")}
+          variant="secondary"
+        />
       </Frame>
     );
   }
   return (
     <Frame lang={lang} title={t("unsubscribe.ask.title", values)}>
+      {back ? (
+        <InlineAlert tone="success" title={t("unsubscribe.again.done.title")}>
+          {t("unsubscribe.again.done.body", values)}
+        </InlineAlert>
+      ) : null}
       <p className="text-sm">{t("unsubscribe.ask.body", values)}</p>
       <ActionForm
         action={confirmUnsubscribe.bind(null, token, lang)}

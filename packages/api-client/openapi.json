@@ -117555,6 +117555,52 @@
         ]
       }
     },
+    "/api/v1/unsubscribe/{token}/resubscribe": {
+      "post": {
+        "description": "The person takes their unsubscribe back (\"Subscribe me again\"): their earlier yes\nstands again. A bounce, a spam complaint or an address a person put on the do-not-contact\nlist stays unsubscribed; ``unsubscribed`` in the answer says which.",
+        "operationId": "resubscribe_by_link_api_v1_unsubscribe__token__resubscribe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 10,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resubscribe By Link",
+        "tags": [
+          "unsubscribe"
+        ]
+      }
+    },
     "/healthz": {
       "get": {
         "operationId": "healthz_healthz_get",

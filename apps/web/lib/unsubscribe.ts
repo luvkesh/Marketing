@@ -7,7 +7,7 @@ import { config } from "./config";
 /**
  * Unsubscribe links in campaign email (backlog 6.5.4). The people who use them have no
  * account here: the signed token in the link is all the API needs, and grants nothing but
- * reading whose address it is and unsubscribing it.
+ * reading whose address it is, unsubscribing it and taking that back.
  */
 export type UnsubscribeState = Schemas["UnsubscribeOut"];
 
@@ -40,4 +40,19 @@ export async function unsubscribeByLink(token: string, oneClick: boolean): Promi
   if (result.data) return result.data;
   if (result.response.status === 404 || result.response.status === 422) return null;
   throw new Error(`The unsubscribe link could not be used (${result.response.status})`);
+}
+
+/**
+ * Takes the link's unsubscribe back ("Subscribe me again"); null when the link is not ours.
+ * A bounce, a spam complaint or an address a person put on the do-not-contact list stays
+ * unsubscribed: the answer's `unsubscribed` says so.
+ */
+export async function resubscribeByLink(token: string): Promise<UnsubscribeState | null> {
+  if (!isToken(token)) return null;
+  const result = await createPublicApiClient(config().apiUrl).POST("/api/v1/unsubscribe/{token}/resubscribe", {
+    params: { path: { token } },
+  });
+  if (result.data) return result.data;
+  if (result.response.status === 404 || result.response.status === 422) return null;
+  throw new Error(`The link could not be used to subscribe again (${result.response.status})`);
 }

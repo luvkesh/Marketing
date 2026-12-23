@@ -55,6 +55,7 @@ async def after_use(
             limit_minor=u.limit_minor,
             used_minor=u.used_minor,
             ahead_minor=u.ahead_minor,
+            spent_minor=u.estimated_minor + u.confirmed_minor,
             today=usage.today(b.time_zone, now),
         )
         if p.threshold is None:

@@ -40,6 +40,8 @@ import {
   TOGETHER_MAX,
   whoMayDecide,
 } from "@/lib/approvals";
+import { adRequestEntries } from "@/lib/ad-approvals";
+import { platformLabel } from "@/lib/integrations";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
@@ -114,6 +116,22 @@ export default async function Approvals({
           .catch(() => null)
       : Promise.resolve(null),
   ]);
+  const path = { org_id: org, brand_id: brand };
+  // Ad requests name their ad account and campaign (lib/ad-approvals.ts).
+  const [adAccountsList, adCampaignsList] = approvals.some((a) => a.action_request.action_type.startsWith("ads."))
+    ? await Promise.all([
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } })
+          .then((r) => r.data ?? [])
+          .catch(() => []),
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", { params: { path, query: { limit: 200 } } })
+          .then((r) => r.data ?? [])
+          .catch(() => []),
+      ])
+    : [[], []];
+  const accountNames = new Map(adAccountsList.map((x) => [x.id, x]));
+  const campaignNames = new Map(adCampaignsList.map((x) => [x.id, x.name]));
   const rights = rightsIn(me, org);
   const drafts =
     status === "pending"
@@ -135,7 +153,6 @@ export default async function Approvals({
   const when = (iso: string) => dateTime(iso, timeZone);
   // The daily email is a person's own schedule: offered to those who may decide, and only
   // where this site can send it.
-  const path = { org_id: org, brand_id: brand };
   const [kinds, tasks, channels] = canDecide
     ? await Promise.all([
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
@@ -269,12 +286,21 @@ export default async function Approvals({
         {approvals.map((a) => {
           const request = a.action_request;
           const label = actionName(request.action_type);
+          const adCampaign = request.target_ref.ad_campaign_id;
           const place = requestPlace(request.target_ref, accounts, publications, when);
-          const content = [
-            ...place,
-            ...contentEntries(request.payload),
-            ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
-          ];
+          const content =
+            adRequestEntries(
+              request.action_type,
+              request.payload,
+              request.target_ref,
+              accountNames,
+              platformLabel,
+              typeof adCampaign === "string" ? campaignNames.get(adCampaign) : null,
+            ) ?? [
+              ...place,
+              ...contentEntries(request.payload),
+              ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
+            ];
           const references = referenceEntries(request.payload, request.target_ref);
           const technical = technicalEntries(request.payload, request.target_ref);
           const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when) : null;

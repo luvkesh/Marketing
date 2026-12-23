@@ -1,20 +1,17 @@
+import { todayIn } from "./when";
+
 const iso = (d: Date): string => d.toISOString().slice(0, 10);
 
-/** The calendar day `at` falls on in `timeZone` ("2026-12-23"). */
-function dayIn(at: Date, timeZone: string): { y: number; m: number; d: number } {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(at);
-  const part = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  return { y: part("year"), m: part("month") - 1, d: part("day") };
-}
-
 /**
- * The last `days` complete days before `today`, in `timeZone` (UTC when not given). Today
- * is left out because platforms keep revising the current day's numbers. Pages that sit
- * next to Sales and Money pass the brand's zone, so they name the same days (w1-5).
+ * The last `days` complete days before today in `timeZone` (UTC when not given), as Money
+ * and "Your key numbers" count them: just after midnight in Kolkata it already ends on the
+ * day that just closed, not a day earlier as UTC would. Today is left out because
+ * platforms keep revising the current day's numbers. Pages that sit next to Sales and
+ * Money pass the brand's zone, so they name the same days (w1-5).
  */
-export function defaultWindow(today: Date, days = 30, timeZone = "UTC"): { start: string; end: string } {
-  const { y, m, d } = dayIn(today, timeZone);
-  const end = new Date(Date.UTC(y, m, d - 1));
+export function defaultWindow(now: Date, days = 30, timeZone = "UTC"): { start: string; end: string } {
+  const end = new Date(`${todayIn(timeZone, now)}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() - 1);
   const start = new Date(end);
   start.setUTCDate(end.getUTCDate() - (days - 1));
   return { start: iso(start), end: iso(end) };

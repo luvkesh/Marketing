@@ -109,24 +109,39 @@ export function attentionItems(
   inbox?: InboxCounts,
   spend: readonly SpendAlertLike[] = [],
   stops: readonly BudgetStopLike[] = [],
+  resumable = 0,
 ): AttentionItem[] {
   const items: AttentionItem[] = [];
   for (const b of stops.slice(0, 3)) {
+    const none = b.paused === 0 && b.failed === 0 && Boolean(b.settled_at);
     const done =
       b.paused === 0 && b.failed === 0
         ? b.settled_at
-          ? "No campaign under it was running"
-          : "Its campaigns are being paused"
-        : `${count(b.paused, "campaign", "campaigns")} paused${b.failed > 0 ? `, ${b.failed} could not be` : ""}`;
+          ? "No campaign under it was running."
+          : "Its campaigns are being paused."
+        : `${count(b.paused, "campaign", "campaigns")} paused${b.failed > 0 ? `, ${b.failed} could not be` : ""}.`;
+    // Raising the budget restarts nothing: each campaign is resumed by a decision.
+    const after = none ? "" : " They stay paused until you raise the budget and then resume each one.";
     items.push({
       key: `stop-${b.id}`,
       label: "Budget spent",
       text: `The hard budget ${b.budget_name} is spent until ${shortDay(dayBefore(b.window_end))} (${formatMinor(
         b.spent_minor,
         b.currency,
-      )} of ${formatMinor(b.limit_minor, b.currency)}). ${done}: they resume once it is raised.`,
+      )} of ${formatMinor(b.limit_minor, b.currency)}). ${done}${after}`,
       href: `${base}/budgets/${b.budget_id}`,
       tone: "danger",
+    });
+  }
+  if (resumable > 0) {
+    items.push({
+      key: "budget-lifted",
+      label: "can resume",
+      text: `${count(resumable, "campaign a hard budget paused is", "campaigns a hard budget paused are")} no longer held by it. ${
+        resumable === 1 ? "It stays" : "They stay"
+      } paused until you resume ${resumable === 1 ? "it" : "each one"} with a decision.`,
+      href: `${base}/ads`,
+      tone: "warning",
     });
   }
   for (const s of spend.slice(0, 3)) {

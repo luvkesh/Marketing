@@ -8,8 +8,8 @@ turned into Temporal calls:
   run under the same id is joined, a finished one is left alone), so every approval expires
   at its deadline;
 - ``governance.approval.decided`` signals that run to read the decision now, and the
-  ``Publish`` run of a publication waiting on it. A run that is not there is fine: the
-  decision is in Postgres, which is what the workflow reads;
+  ``Publish`` run of a publication, or the paid campaign launch or decision, waiting on it.
+  A run that is not there is fine: the decision is in Postgres, which is what the workflow reads;
 - ``integration.connected`` starts the account's scheduled syncs (``AccountSync``), or tells
   the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
   it to plan again, so it stops or pauses syncing at once;
@@ -152,6 +152,8 @@ from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
     ACCOUNT_CHANGED,
+    AD_CAMPAIGN_CHANGED,
+    AD_DECISION_CHANGED,
     APPROVAL_DECIDED,
     DELETION_CHANGED,
     EMAIL_CAMPAIGN_CHANGED,
@@ -1085,32 +1087,58 @@ class Relay:
 
 def waiting_on_approval(event: OutboxEvent) -> tuple[str, str] | None:
     """The workflow (its id and signal) that waits on a decided approval's request, so an
-    approved or withdrawn reply, broadcast or post is read at once rather than at its next poll.
-    None for a request no workflow here polls for; that workflow reads Postgres anyway."""
+    approved or withdrawn reply, broadcast, post, paid campaign launch or ad decision is read
+    at once rather than at its next poll. None for a request no workflow here polls for; that
+    workflow reads Postgres anyway."""
     data = event.data or {}
-    refs = data.get("refs")
-    if not isinstance(refs, dict):
-        return None
     action = data.get("action_type")
     org = event.organization_id
-    try:
-        if action == "content.publish" and "publication_id" in refs:
-            # The publication waiting on it reads the decision now, not at its next poll.
-            publish = PublishRequest(org_id=org, publication_id=UUID(str(refs["publication_id"])))
-            return publish.workflow_id, PUBLICATION_CHANGED
-        if action in ("community.reply", "whatsapp.reply") and "reply_id" in refs:
-            reply = ReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
-            return reply.workflow_id, REPLY_CHANGED
-        if action == "community.review_reply" and "reply_id" in refs:
-            review = ReviewReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
-            return review.workflow_id, REVIEW_REPLY_CHANGED
-        if action == "whatsapp.broadcast" and "whatsapp_broadcast_id" in refs:
-            broadcast = WhatsAppBroadcastRequest(
-                org_id=org, broadcast_id=UUID(str(refs["whatsapp_broadcast_id"]))
-            )
-            return broadcast.workflow_id, WHATSAPP_BROADCAST_CHANGED
-    except ValueError:
+    refs = data.get("refs")
+    if isinstance(refs, dict):
+        try:
+            if action == "content.publish" and "publication_id" in refs:
+                # The publication waiting on it reads the decision now, not at its next poll.
+                publication = UUID(str(refs["publication_id"]))
+                publish = PublishRequest(org_id=org, publication_id=publication)
+                return publish.workflow_id, PUBLICATION_CHANGED
+            if action in ("community.reply", "whatsapp.reply") and "reply_id" in refs:
+                reply = ReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
+                return reply.workflow_id, REPLY_CHANGED
+            if action == "community.review_reply" and "reply_id" in refs:
+                review = ReviewReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
+                return review.workflow_id, REVIEW_REPLY_CHANGED
+            if action == "whatsapp.broadcast" and "whatsapp_broadcast_id" in refs:
+                broadcast = WhatsAppBroadcastRequest(
+                    org_id=org, broadcast_id=UUID(str(refs["whatsapp_broadcast_id"]))
+                )
+                return broadcast.workflow_id, WHATSAPP_BROADCAST_CHANGED
+        except ValueError:
+            return None
+    # A paid campaign: the AdDecision run of a decision, or the AdCampaign run of the launch
+    # it belongs to (``launch`` in the request's target).
+    target = data.get("target_ref")
+    if not isinstance(target, dict):
         return None
+    decision = target.get("ad_decision_id")
+    if isinstance(decision, str):
+        try:
+            found = AdDecisionRequest(org_id=org, decision_id=UUID(decision))
+        except ValueError:
+            return None
+        return found.workflow_id, AD_DECISION_CHANGED
+    campaign, run = target.get("ad_campaign_id"), target.get("launch")
+    if (
+        action == "ads.create_campaign"
+        and isinstance(campaign, str)
+        and isinstance(run, int)
+        and not isinstance(run, bool)
+        and run >= 1
+    ):
+        try:
+            launch = AdCampaignRequest(org_id=org, campaign_id=UUID(campaign), launch=run)
+        except ValueError:
+            return None
+        return launch.workflow_id, AD_CAMPAIGN_CHANGED
     return None
 
 

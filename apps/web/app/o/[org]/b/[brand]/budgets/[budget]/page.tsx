@@ -1,11 +1,12 @@
 import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { BudgetPace } from "@/components/budget-pace";
 import { ActionForm } from "@/components/action-form";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { dateTime, dateTimeIn } from "@/lib/when";
 import { actionName } from "@/lib/names";
 import { campaignRefName, namesByRef } from "@/lib/ads";
 import {
@@ -44,7 +45,6 @@ export default async function BudgetDetail({
 }) {
   const { org, brand, budget: id } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
   const done = budgetMessage((await searchParams).done);
   const list = `/o/${org}/b/${brand}/budgets`;
   const base = `${list}/${id}`;
@@ -63,6 +63,9 @@ export default async function BudgetDetail({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => data(r, base)),
   ]);
+  // Moments are shown on the brand's clock; when the budget keeps another zone, the page
+  // names the brand's so they are not read as the budget's.
+  const when = (iso: string) => (b.time_zone === zone ? dateTime(iso, zone) : dateTimeIn(iso, zone));
   const [spend, accounts, stops, adCampaignRows] = await Promise.all([
     b.current
       ? client
@@ -318,7 +321,7 @@ export default async function BudgetDetail({
             <p className="text-[13px] text-fg-muted">
               Lowering the limit, making it hard or protecting it applies at once.{" "}
               {isOwner
-                ? "Raising the limit, making it soft or taking its protection off asks you to confirm a second factor."
+                ? "Raising the limit, making it soft or taking its protection off asks you to confirm a second factor, unless you confirmed one in the last 5 minutes."
                 : "Only your Super Admin can raise the limit, make it soft or take its protection off."}
             </p>
             <ActionForm
@@ -327,6 +330,9 @@ export default async function BudgetDetail({
               className="grid gap-3 sm:grid-cols-2"
             >
               <input type="hidden" name="version" value={b.version} />
+              {/* Keyed on the version: after a save every field shows the saved budget ("61000.00", not
+                  the "61000" typed) and the note starts empty, so it is not saved again with the next change. */}
+              <Fragment key={b.version}>
               <Field id="name" label="Name">
                 <Input id="name" name="name" defaultValue={b.name} maxLength={120} required />
               </Field>
@@ -345,10 +351,10 @@ export default async function BudgetDetail({
               </label>
               <div className="sm:col-span-2">
                 <Field id="note" label="Note (optional)">
-                  {/* Keyed on the version: after a save the note starts empty, so it is not saved again with the next change. */}
-                  <Textarea key={b.version} id="note" name="note" maxLength={500} rows={2} />
+                  <Textarea id="note" name="note" maxLength={500} rows={2} />
                 </Field>
               </div>
+              </Fragment>
             </ActionForm>
           </Card>
         ) : null}

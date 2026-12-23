@@ -153,6 +153,7 @@ describe("the money spreadsheet", () => {
     const campaigns = { data_realm: "demo", model: "last_touch", lines: [] } as unknown as CampaignMoney;
     const summary: MoneySummary = {
       data_realm: "demo",
+      currencies: ["INR"],
       spend: [{ currency: "INR", confirmed_minor: 10_250_452, estimated_minor: 940_428 }],
       ai_cost: [],
       customers: { new: 175, returning: 30, orders_without_customer: 0 },
@@ -164,7 +165,7 @@ describe("the money spreadsheet", () => {
     const lines = moneyCsv(compared, campaigns, "INR", summary).split("\r\n");
     // No orders: the page's empty "Sales after refunds" row is in the file too.
     expect(lines).toContain("compared,Sales after refunds,,,,,unavailable,Both periods: No orders from your own shop in either period.,sample");
-    expect(lines).toContain("roas_by_channel,Sales for every 1 spent on Meta Ads (Last visit),,5.12,measured,,sample");
+    expect(lines).toContain("roas_by_channel,Sales for every ₹1 spent on Meta Ads (Last visit),,5.12,measured,,sample");
     expect(lines.some((l) => l.includes("9.99"))).toBe(false);
     expect(lines).toContain("spend_split,Ad spend confirmed,INR,102504.52,measured,,sample");
     expect(lines).toContain("spend_split,Ad spend still an estimate,INR,9404.28,estimated,,sample");

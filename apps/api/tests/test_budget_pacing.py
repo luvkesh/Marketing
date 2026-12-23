@@ -148,3 +148,31 @@ def test_set_aside_money_never_counts_for_more_than_what_is_used() -> None:
         **JAN, limit_minor=100_000, used_minor=100_000, ahead_minor=100_000, today=date(2027, 1, 1)
     )
     assert (full.status, full.daily_rate_minor, full.threshold) == ("spent", None, 100)
+
+
+def test_money_held_with_no_spend_reported_is_not_a_daily_rate() -> None:
+    # 100,000.50 held on 22 Dec for spends of that day alone, nothing reported spent: no
+    # rate spread over the 22 days gone, and what is used is what is used on the last day.
+    dec: Window = {"start": date(2026, 12, 1), "end": date(2027, 1, 1)}
+    p = pace(
+        **dec,
+        limit_minor=20_000_000,
+        used_minor=10_000_050,
+        today=date(2026, 12, 22),
+        spent_minor=0,
+    )
+    assert (p.status, p.daily_rate_minor, p.projected_used_minor) == (
+        "on_track",
+        None,
+        10_000_050,
+    )
+    # Only what the platforms reported is carried forward; the rest counts once.
+    p = pace(
+        **JAN, limit_minor=100_000, used_minor=60_000, today=date(2027, 1, 10), spent_minor=10_000
+    )
+    assert (p.daily_rate_minor, p.projected_used_minor) == (1_000, 50_000 + 31_000)
+    # Reported spend above what is used past the part set aside changes nothing.
+    same = pace(
+        **JAN, limit_minor=100_000, used_minor=60_000, today=date(2027, 1, 10), spent_minor=90_000
+    )
+    assert same == pace(**JAN, limit_minor=100_000, used_minor=60_000, today=date(2027, 1, 10))

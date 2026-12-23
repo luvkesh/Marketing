@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Literal, cast
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -138,14 +138,34 @@ def _realm(value: str) -> Realm:
 EXPIRED = "The sign-in expired. Reconnect the account."
 
 
-def account_for(row: IntegrationAccount) -> Account:
-    return Account(
+def account_for(row: IntegrationAccount, currency: str | None = None) -> Account:
+    account = Account(
         row.organization_id,
         row.brand_id,
         row.account_ref,
         _realm(row.data_realm),
         tracked_urls=tuple(row.tracked_urls or ()),
     )
+    return account if currency is None else replace(account, currency=currency)
+
+
+async def practice_currency(session: AsyncSession, org_id: UUID, platform: str) -> str | None:
+    """The currency a simulated platform's practice account starts in: the business's own
+    (``organization.default_currency``, read under row-level security), so a USD or JPY
+    business can try ads within its own budgets. A real platform reports its account's
+    currency itself: None."""
+    if not connector_for(platform).profile.simulated:
+        return None
+    found = await session.scalar(
+        text("SELECT default_currency FROM organization WHERE id = :org"), {"org": org_id}
+    )
+    return found if isinstance(found, str) and len(found) == 3 else None
+
+
+async def platform_account(session: AsyncSession, row: IntegrationAccount) -> Account:
+    """The account a connector call is for (``account_for``), with a practice account's
+    currency."""
+    return account_for(row, await practice_currency(session, row.organization_id, row.platform))
 
 
 def _refused(request: ActionRequest) -> ProblemError:
@@ -253,7 +273,10 @@ async def connect(
     )
     if isinstance(redeemed, ProblemError):
         return Outcome(existing, problem=redeemed)
+    currency = await practice_currency(session, ctx.org_id, platform)
     account = Account(ctx.org_id, brand_id, account_ref, _realm(realm))
+    if currency is not None:
+        account = replace(account, currency=currency)
     if sign_in is not None:
         # The API cannot open the sealed tokens; the provider listing the account for this
         # sign-in is the check. The first sync confirms it can be read.
@@ -627,7 +650,7 @@ async def sync(
                 429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
             )
     try:
-        account = account_for(row)
+        account = await platform_account(session, row)
         if provider is not None and credentials is not None:
             token = await access_token(session, ctx, credentials, row, provider, datetime.now(UTC))
             account = replace(account, access_token=token, prove=call_prover(credentials, provider))
@@ -719,7 +742,7 @@ async def read[T](
             raise ProblemError(
                 429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
             )
-    account = account_for(row)
+    account = await platform_account(session, row)
     try:
         if provider is not None and credentials is not None:
             token = await access_token(session, ctx, credentials, row, provider, datetime.now(UTC))

@@ -25,9 +25,13 @@ from sqlalchemy import (
     DateTime,
     ForeignKeyConstraint,
     Index,
+    Numeric,
     String,
     UniqueConstraint,
+    case,
+    cast,
     exists,
+    func,
     or_,
     text,
 )
@@ -114,6 +118,18 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
     # The ingestion key that sent it (vault_secret), or the person who imported it.
     received_with: Mapped[UUID | None]
     imported_by: Mapped[UUID | None]
+
+
+def kept_margin() -> ColumnElement[int]:
+    """The order's margin after refunds, in proportion to the part refunded (a refund of a
+    quarter of the order takes a quarter of its margin), rounded to a minor unit. ``NULL``
+    when the order gives no margin."""
+    o = CustomerOrder
+    share = cast(o.margin_minor, Numeric) * (o.value_minor - o.refunded_minor) / o.value_minor
+    return case(
+        (o.value_minor == 0, o.margin_minor),
+        else_=cast(func.round(share), BigInteger),
+    )
 
 
 class OrderRefund(IdMixin, Base):

@@ -909,6 +909,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/automatic-pauses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Automatic Pauses
+         * @description Oldest first: the pauses a hard budget or an emergency pause asked for the campaign,
+         *     for its history beside the decisions people made.
+         */
+        get: operations["list_automatic_pauses_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__automatic_pauses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/cancel": {
         parameters: {
             query?: never;
@@ -12789,6 +12810,11 @@ export interface components {
             budget_kind: string;
             /** Budget Minor */
             budget_minor: number;
+            /**
+             * Budget Stop
+             * @description Paused by a hard budget its spend reached: still held paused by it, or lifted (the budget was raised or changed, or its period is over), when it can be resumed with a decision. Nothing resumes on its own.
+             */
+            budget_stop?: ("holding" | "lifted") | null;
             /** Campaign Id */
             campaign_id: string | null;
             /** Cancelled At */
@@ -15118,6 +15144,41 @@ export interface components {
              * @description What it waits for, in words.
              */
             waiting: string | null;
+        };
+        /**
+         * AutomaticPauseOut
+         * @description A pause of the campaign that no person decided: a hard budget its spend reached
+         *     (7.5.2) or an emergency pause that pauses the platforms' campaigns (7.8.1).
+         */
+        AutomaticPauseOut: {
+            /**
+             * By
+             * @enum {string}
+             */
+            by: "budget" | "pause";
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Name
+             * @description The hard budget's name, or the pause's scope and reason.
+             */
+            name: string;
+            /**
+             * Reason
+             * @description Why it could not pause it.
+             */
+            reason: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /**
+             * Status
+             * @description executed once the platform read it back paused.
+             * @enum {string}
+             */
+            status: "requested" | "executed" | "failed";
         };
         /** AutonomyChangeOut */
         AutonomyChangeOut: {
@@ -19007,10 +19068,21 @@ export interface components {
             /** Budget Kinds */
             budget_kinds: string[];
             /**
+             * Day Most
+             * @description The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).
+             */
+            day_most?: number[];
+            /**
              * Kpis
              * @description Registry KPIs a campaign's own numbers give, so it can be judged on them.
              */
             kpis: string[];
+            /**
+             * Learning Days
+             * @description Days after a launch when only a pause or a resume changes it.
+             * @default 7
+             */
+            learning_days: number;
             /** Name */
             name: string;
             /**
@@ -19491,10 +19563,11 @@ export interface components {
             brand_id: string | null;
             /**
              * Classification
-             * @default measured
+             * @description Each call's tokens or pictures priced by its stored price version, the same as usage.ai_cost (rule 7): a calculation, not a reading.
+             * @default calculated
              * @constant
              */
-            classification: "measured";
+            classification: "calculated";
             /**
              * End
              * Format: date
@@ -39468,6 +39541,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdGroupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_automatic_pauses_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__automatic_pauses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomaticPauseOut"][];
                 };
             };
             /** @description Validation Error */

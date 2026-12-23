@@ -275,7 +275,7 @@ chapters:
           - { do: click, target: { role: link, name: "May family holidays", exact: true }, line: 0 }
           - { do: zoom, target: { text: "Settling in", exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Demo data: simulated ad platform", nth: 0 }, line: 0 }
-          - { do: ring, target: { text: "Settling in", exact: true }, line: 0 }
+          - { do: ring, target: { css: "span:has-text('Settling in until')" }, line: 0 }
           - { do: scroll, target: { text: "is at most 15 within 7 days", exact: false }, line: 1 }
           - { do: zoom, target: { text: "is at most 15 within 7 days", exact: false }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "is at most 15 within 7 days", exact: false }, line: 1 }

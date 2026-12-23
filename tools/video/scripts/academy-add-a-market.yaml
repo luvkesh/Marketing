@@ -90,7 +90,7 @@ chapters:
           - en: And its prices are in rupees.
             hi: और इसके दाम रुपये में हैं।
         steps:
-          - { do: ring, target: { css: "nav a:has-text('Languages and markets')" }, line: 0 }
+          - { do: ring, target: { css: "nav a:has-text('Languages & markets')" }, line: 0 }
           - { do: zoom, target: { text: "Each market is a place you sell" }, scale: 1.8, line: 1 }
           - { do: ring, target: { text: "Each market is a place you sell" }, line: 1 }
           - { do: zoom, target: { text: "Pune and Mumbai, India" }, scale: 1.6, line: 2 }
@@ -139,8 +139,8 @@ chapters:
           - en: The page says so itself. Such as AED for Dubai.
             hi: पेज पर ख़ुद यही लिखा है। जैसे दुबई के लिए AED।
             speak: { en: "The page says so itself. Such as A.E.D. for Dubai.", hi: "पेज पर ख़ुद यही लिखा है। जैसे दुबई के लिए ए ई डी।" }
-          - en: Then tick the languages its posts are written in. These families chat in English and Hindi, so tick both.
-            hi: फिर वे भाषाएँ चुनिए जिनमें इसकी पोस्ट लिखी जाएँगी। ये परिवार अंग्रेज़ी और हिंदी में बात करते हैं, तो दोनों चुनिए।
+          - en: Then the languages its posts are written in. English is ticked already. These families also chat in Hindi, so tick Hindi too.
+            hi: फिर वे भाषाएँ जिनमें इसकी पोस्ट लिखी जाएँगी। अंग्रेज़ी पहले से चुनी हुई है। ये परिवार हिंदी में भी बात करते हैं, तो हिंदी भी चुनिए।
           - en: Then press Add market.
             hi: फिर Add market दबाइए।
             speak: { hi: "फिर ऐड मार्केट दबाइए।" }
@@ -150,7 +150,7 @@ chapters:
           - { do: type, target: { css: "#region-new" }, text: "Dubai", line: 0 }
           - { do: ring, target: { css: "#currency-new" }, line: 1 }
           - { do: ring, target: { text: "such as AED for Dubai" }, line: 2 }
-          - { do: click, target: { css: "form:has(#country-new) label:has(input[value='en-IN'])" }, line: 3 }
+          - { do: ring, target: { css: "form:has(#country-new) label:has(input[value='en-IN'])" }, line: 3 }
           - { do: click, target: { css: "form:has(#country-new) label:has(input[value='hi-IN'])" }, line: 3 }
           - { do: ring, target: { role: button, name: Add market }, line: 4 }
       - id: two-markets
@@ -159,7 +159,6 @@ chapters:
         setup:
           - { do: select, target: { css: "#country-new" }, option: United Arab Emirates }
           - { do: type, target: { css: "#region-new" }, text: "Dubai" }
-          - { do: click, target: { css: "form:has(#country-new) label:has(input[value='en-IN'])" } }
           - { do: click, target: { css: "form:has(#country-new) label:has(input[value='hi-IN'])" } }
           - { do: click, target: { role: button, name: Add market } }
           - { do: wait, target: { text: "Market added." } }

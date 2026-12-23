@@ -10816,6 +10816,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Waiting Count
+         * @description What waits for the caller on the brand, counted as Home counts its lists (approvals,
+         *     statements, Studio and planning decisions, posts by hand, website changes), with the same
+         *     rights and brand limits. Only counts, for the top bar: one request instead of one per list.
+         */
+        get: operations["waiting_count_api_v1_orgs__org_id__brands__brand_id__waiting_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-decisions": {
         parameters: {
             query?: never;
@@ -35861,6 +35883,44 @@ export interface components {
             /** Themes */
             themes: components["schemas"]["VocThemeCountOut"][];
         };
+        /**
+         * WaitingCountOut
+         * @description How much waits for the caller on a brand: the top bar's number, in one request.
+         */
+        WaitingCountOut: {
+            /**
+             * Approvals
+             * @description Waiting requests the caller may decide: their permission, not their own unless they may approve it themselves as the only approver (ADR-030). Counted among the newest 100 waiting requests (see full).
+             */
+            approvals: number;
+            /**
+             * Changes
+             * @description Website changes in review whose checks passed and that the caller did not write, for someone who may approve content.
+             */
+            changes: number;
+            /**
+             * Decides
+             * @description False when the caller may decide nothing here (no approvals.decide, claims.approve or content.approve) and no strategy, month plan or post by hand waits for them: the top bar shows no number. The counts are then 0.
+             */
+            decides: boolean;
+            /**
+             * Drafts
+             * @description Studio drafts whose checks passed, strategies and month plans the caller may decide (as waiting-decisions says), and posts waiting to be put up by hand for someone who may post them.
+             */
+            drafts: number;
+            /**
+             * Full
+             * @description 100 waiting requests or more were read: there may be more than counted.
+             */
+            full: boolean;
+            /**
+             * Statements
+             * @description Statements sent for approval the caller may decide.
+             */
+            statements: number;
+            /** Total */
+            total: number;
+        };
         /** WaitingDecisionOut */
         WaitingDecisionOut: {
             /** Brief Id */
@@ -60874,6 +60934,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceMessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    waiting_count_api_v1_orgs__org_id__brands__brand_id__waiting_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingCountOut"];
                 };
             };
             /** @description Validation Error */

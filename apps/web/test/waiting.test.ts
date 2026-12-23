@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ApiClient } from "@mos/api-client";
 
 import { ROLE_PERMISSIONS } from "@/lib/roles";
-import { readWaiting, waitingBadge } from "@/lib/waiting";
+import { readWaiting, readWaitingBadge, WAITING_LIMIT, waitingBadge, waitingBadgeOf } from "@/lib/waiting";
 
 const ME = "u-me";
 
@@ -81,5 +81,28 @@ describe("one waiting count for the top bar and Home (lib/waiting.ts)", () => {
     expect(w.counts.approvals).toBe(0);
     expect(w.drafts?.map((d) => d.kind)).toEqual(["month_kit", "hand_post"]);
     expect(waitingBadge(w)).toBe(2);
+  });
+});
+
+describe("the top bar's number in one request (readWaitingBadge)", () => {
+  it("reads only the API's count, once", async () => {
+    const { client, asked } = fakeClient({
+      "/waiting-count": { decides: true, approvals: 1, statements: 1, drafts: 2, changes: 1, total: 5, full: false },
+    });
+    expect(await readWaitingBadge(client, "o", "b")).toBe(5);
+    expect(asked).toEqual(["/api/v1/orgs/{org_id}/brands/{brand_id}/waiting-count"]);
+  });
+
+  it("shows no number when the count cannot be read, or nothing is for this person", async () => {
+    const failing = { GET: () => Promise.reject(new Error("429")) } as unknown as ApiClient;
+    expect(await readWaitingBadge(failing, "o", "b")).toBeNull();
+    const empty = { GET: () => Promise.resolve({ data: undefined }) } as unknown as ApiClient;
+    expect(await readWaitingBadge(empty, "o", "b")).toBeNull();
+    expect(waitingBadgeOf({ decides: false, total: 0, full: false })).toBeNull();
+    expect(waitingBadgeOf({ decides: true, total: 0, full: false })).toBe(0);
+  });
+
+  it("says there may be more when the API read its most, as waitingBadge does", () => {
+    expect(waitingBadgeOf({ decides: true, total: 100, full: true })).toBe(WAITING_LIMIT + 100);
   });
 });

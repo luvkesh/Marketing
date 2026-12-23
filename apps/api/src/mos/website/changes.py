@@ -413,3 +413,13 @@ async def decide(
         session, ctx, f"website.change_{decision}", "site_change", row.id, {"note": text}
     )
     return row
+
+
+async def in_review(session: AsyncSession, brand_id: UUID) -> list[SiteChange]:
+    """The brand's changes in review on every site (archived sites too, as the site lists
+    show them), oldest first: one query for the top bar's count, not one per site."""
+    query = select(SiteChange).where(
+        SiteChange.brand_id == brand_id, SiteChange.status == "in_review"
+    )
+    rows = await session.scalars(query.order_by(SiteChange.submitted_at, SiteChange.id))
+    return list(rows)
